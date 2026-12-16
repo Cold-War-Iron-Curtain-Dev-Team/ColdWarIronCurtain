@@ -1,7 +1,68 @@
 
+cwic_ft_obs_begin = {
+	if = {
+		limit = { NOT = { has_variable = cwic_ft_obs_epoch } }
+		set_variable = { cwic_ft_obs_epoch = 1 }
+	}
+	set_temp_variable = { cwic_ft_obs_active = 1 }
+	set_temp_variable = { cwic_ft_obs_owner = THIS.id }
+	set_temp_variable = { cwic_ft_obs_inherited = 0 }
+	set_temp_variable = { cwic_ft_obs_status = 0 }
+	if = {
+		limit = { has_country_flag = cwic_ft_obs_complete }
+		set_temp_variable = { cwic_ft_obs_status = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_ft_obs_epoch > 1 } }
+		set_temp_variable = { cwic_ft_obs_status = 3 }
+	}
+	set_temp_variable = { cwic_ft_obs_open_d = currentMoney }
+	set_temp_variable = { cwic_ft_obs_open_debt_d = currentDebt }
+	set_temp_variable = { cwic_ft_obs_open_x = CWIC_fx_reserves }
+	if = {
+		limit = {
+			has_country_flag = cwic_ft_obs_complete
+			NOT = { has_country_flag = { flag = cwic_ft_obs_complete days > 31 } }
+		}
+		set_temp_variable = { cwic_ft_obs_status = 1 }
+		set_temp_variable = { cwic_ft_obs_gap_d = { value = currentMoney subtract = cwic_ft_obs_end_d } }
+		set_temp_variable = { cwic_ft_obs_gap_debt_d = { value = currentDebt subtract = cwic_ft_obs_end_debt_d } }
+		set_temp_variable = { cwic_ft_obs_gap_x = { value = CWIC_fx_reserves subtract = cwic_ft_obs_end_x } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];gap;[?cwic_ft_obs_end_d|.5];[?cwic_ft_obs_end_debt_d|.5];[?cwic_ft_obs_end_x|.5];[?cwic_ft_obs_gap_d|.5];[?cwic_ft_obs_gap_debt_d|.5];[?cwic_ft_obs_gap_x|.5]"
+	}
+	set_temp_variable = { cwic_ft_obs_draw = 0 }
+	set_temp_variable = { cwic_ft_obs_booked = 0 }
+	set_temp_variable = { cwic_ft_obs_discarded = 0 }
+	set_temp_variable = { cwic_ft_obs_request = 0 }
+	set_temp_variable = { cwic_ft_obs_peg = 0 }
+	set_temp_variable = { cwic_ft_obs_subsidy = 0 }
+}
+
+cwic_ft_obs_finish = {
+	set_temp_variable = { cwic_ft_obs_principal = { value = cwic_ft_obs_service subtract = cwic_ft_obs_interest } }
+	set_temp_variable = { cwic_ft_obs_unfunded = { value = cwic_ft_obs_request subtract = cwic_ft_obs_peg } }
+	set_temp_variable = { cwic_ft_obs_cash_error = { value = currentMoney subtract = cwic_ft_obs_open_d subtract = cwic_ft_obs_op add = cwic_ft_obs_service subtract = cwic_ft_obs_draw subtract = cwic_ft_obs_tranche } }
+	set_temp_variable = { cwic_ft_obs_debt_error = { value = currentDebt subtract = cwic_ft_obs_open_debt_d add = cwic_ft_obs_principal subtract = cwic_ft_obs_booked subtract = cwic_ft_obs_inherited add = cwic_ft_obs_discarded } }
+	set_temp_variable = { cwic_ft_obs_fx_error = { value = CWIC_fx_reserves subtract = cwic_ft_obs_open_x add = cwic_ft_obs_peg } }
+	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];flows;[?cwic_ft_obs_gross|.5];[?cwic_ft_obs_expense|.5];[?cwic_ft_obs_reparations|.5];[?cwic_ft_obs_subsidy|.5];[?cwic_ft_obs_op|.5];[?cwic_ft_obs_principal|.5];[?cwic_ft_obs_interest|.5];[?cwic_ft_obs_service|.5];[?cwic_ft_obs_draw|.5];[?cwic_ft_obs_booked|.5];[?cwic_ft_obs_tranche|.5];[?cwic_ft_obs_discarded|.5];[?cwic_ft_obs_inherited|.5]"
+	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];reserves;[?cwic_ft_obs_request|.5];[?cwic_ft_obs_peg|.5];[?cwic_ft_obs_unfunded|.5];[?cwic_ft_obs_cash_error|.5];[?cwic_ft_obs_debt_error|.5];[?cwic_ft_obs_fx_error|.5]"
+	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];capacity;[?cwic_tn_offsite|.5];[?cwic_tn_export_civs|.5];[?cwic_tn_buffer|.5];[?cwic_tn_cg_add|.5];[?cwic_tn_civ_use|.5];[?cwic_tn_fac|.5];[?cwic_econ_skip|.5]"
+	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];close;[?cwic_ft_obs_status|.5];[?cwic_ft_obs_open_d|.5];[?cwic_ft_obs_open_debt_d|.5];[?cwic_ft_obs_open_x|.5];[?currentMoney|.5];[?currentDebt|.5];[?CWIC_fx_reserves|.5]"
+	set_variable = { cwic_ft_obs_end_d = currentMoney }
+	set_variable = { cwic_ft_obs_end_debt_d = currentDebt }
+	set_variable = { cwic_ft_obs_end_x = CWIC_fx_reserves }
+	set_temp_variable = { cwic_ft_obs_active = 0 }
+	clr_country_flag = cwic_ft_obs_complete
+	set_country_flag = cwic_ft_obs_complete
+}
+
 ic_financial_monthly_pulse = {
 	if = {
 		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled NOT = { has_country_flag = { flag = cwic_ft_obs_complete days < 28 } } }
+			cwic_ft_obs_begin = yes
+		}
 		income_effect = yes
 		if = {	# AI countries refresh resources and food every third month (cwic_econ_skip, see gdp_calculation_effect)
 			limit = { check_variable = { cwic_econ_skip = 0 } }
@@ -10,7 +71,16 @@ ic_financial_monthly_pulse = {
 
 		monthly_borrowing_and_interest_pulse = yes
 		cwic_imf_eligibility_update = yes
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_before_imf = currentMoney }
+		}
 		cwic_imf_tranche_payout = yes
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_tranche = { value = currentMoney subtract = cwic_ft_obs_before_imf } }
+			cwic_ft_obs_finish = yes
+		}
 	}
 	else = {
 		cwic_insurgency_funding_political_power_upkeep = yes

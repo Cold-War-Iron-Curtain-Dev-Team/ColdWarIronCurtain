@@ -1,14 +1,37 @@
-# Economy rework: B18 receipts for input-starved countries
+# Economy rework: Phase 2A offline reconciliation
 
-**First action on `econ-ic-rework`: give input-starved countries real material receipts under gated trade, using the [B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years) household rule.** In three-year campaigns at both starts, basic-first orders with a 70% construction floor matched the 50% ceiling's coverage with 8–11% more construction staffing and no idle holds. Singapore and Kuwait still had no inputs and zero coverage for three years in every gated arm. Compare a domestic-first allocation of world steel or a scripted delivery contract against live imports. Then repeat 1949 B and F and vary the floor. Use disposable overlays. Do not reset to development or change production. Phase 2 is still in preparation.
+Stay on `econ-ic-rework`. B1–B20 and the [static inventory](economy_finance_trade_inventory.md) are complete at the caller-group level. No gameplay changes yet. Keep native delivery, payment, compensation and the live economy rule. No new campaign sweep.
 
-Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
+## Start here
 
-## Decision carried forward
+**Phase 2A recorder implemented. Next commit:** `test(economy): reconcile monthly finance and trade snapshots offline`. Read [CWIC_FT1](economy_finance_trade_inventory.md#production-recorder-cwic_ft1), [verification evidence](economy_phase_2_preparation.md#phase-2a-recorder-verification), [accounting standard](economy_phase_2_preparation.md#a-accounting-standard) and [D4](economy_phase_2_preparation.md#d4-arithmetic-acceptance-cases). Keep `econ-ic-rework`. No controller or live posting changes.
 
-The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-monthly-order-migration-and-performance) now requires one simulated economy with Manual, Assisted and Automated controls. Assisted is a proposed default, not a settled lobby setting. Global changes are eligible for comparison. Keep the live rule intact until replacement controls, caller migration and save policy pass review. B11 selects the hybrid for testing, not release.
+- Enable `cwic_ft_obs_enabled` as a global flag in a scratch overlay. Collect `game.log` per bookmark and branch of play. Run `python _tools/economy_check/check_snapshots.py START.log [RELOAD.log ...]`. Reuse `records` and `check`; the smoke checker validates shape and control totals, not calendar ordering, physical delivery or individual price arithmetic.
+- Extend the checker with deterministic fixtures for Phase 1, signed residuals, missing inputs, cap and FX floors. Keep absent SoldRatio distinct from measured zero. Test chronology across December, gaps, repeated keys, reload branches and rebases. Trace scalar debt versus schedule principal before treating a discarded row as a write-off. No global sum of D.
+- Add separate offline D4 and B20 fixtures (including stock below .21, reversed registration, interrupted application and repeated payment). Do not infer a seller, invoice, inventory or actual receipt from the recorder. Keep the next commit offline; see the [implementation gates](economy_finance_trade_inventory.md#decisions-and-implementation-gates) before Finance conversion.
 
-A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
+Then migrate Finance callers by family, separate Trade requests and entitlements, prove destination receipts and exclusive settlement and only then switch over. Incidence and FX, sub-tick billing, concessions, household custody and save compatibility need decisions before posting. Q7 retirement is approved; Assisted default is not.
+## Retained evidence and sandbox reference
+
+The following notes preserve the experimental controls, not instructions to rerun them. [Preparation](economy_phase_2_preparation.md) holds the full historical record.
+
+## B20 result: one dispatch, two buyers, two productive closes
+
+[Three short 1949 starts](economy_phase_2_preparation.md#b20-shared-steel-lots). Both paid registration orders produced five Singapore and two Kuwait basic goods in July and again in August. One June US steel left 0.58 in seller inventory after 0.42 applied. Buyer payments equalled US receipts of 0.00420 per run. US basic output matched the no-dispatch control. This proves carry in the fixture, not recovery into native production or fair rationing.
+
+The disposable overlay used B17 B. At first pool sync restore the old US dispatch cost before applying its replacement, reserve the unit only once, and cap combined buyer shares at opening inventory. At the recipe debit reduce seller inventory by actual imported use, exclude it from domestic holds and guard payment by close and buyer. Keep forecasts separate from withdrawals.
+
+## B19 result: pay for use, share the lot
+
+[Two 1949 starts and one reload](economy_phase_2_preparation.md#b19-settlement-on-application-under-a-one-unit-offer). KUW won in both orders, used 0.06 steel for two goods in July and September and left 0.94 recorded for the USA each time. SGP got nothing. The paid arm transferred 0.00060 each productive close, never twice. August interruption and September retry reconciled through reload. The offer was capped, not the seller's physical stock.
+
+Reload shortcut: copy the day-75 save into scratch `save games`, set `filename` in scratch `continue_game.json`, launch with `-continuelastsave -force_text_save` instead of hands-off, and verify mount, date and counter before accepting evidence. The B19 overlay was disposable.
+
+## B18 result: deliver to the household pool
+
+[B18 evidence](economy_phase_2_preparation.md#b18-household-material-receipts). Both free allocation and paid monthly bundles restored Singapore and Kuwait from zero to full final basic coverage at both starts. The USA supplied every tested dispatch. The 1980 output gap reversed in the allocation repeat; seller safety under scarcity remains open. No gated checkpoint showed native routes or lent CIC.
+
+Balanced cash did not make the purchase efficient. In the first 1949 contract run, 136 payments transferred 0.544, but 63.36 steel and all 136 units each of aluminium, oil and tungsten exceeded same-close recipe use. Keep delivery separate from consumption. Neither the 1949 B/F solvency ranking nor B17's zero idle holds held consistently. Retain 70% as a comparator, not a calibrated floor.
 
 ## B17 result: basic first, construction floor
 
@@ -65,18 +88,24 @@ The previous overlays, logs and saves were disposable and removed. Do not assume
 
 For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a private `/dev` exposing only the required render node if software rendering is too slow. Verify the nested display and profile mount before sending input. A scratch `continue_game.json` pointing to the shortage checkpoint and Singleplayer → Continue worked for reload; check the loaded date and counter, not just the launch arguments.
 
-## Remaining experiments
+**B18 harness notes.** The original `~/b16/kit` is unchanged. The external B18 copy wrapped `build_overlay.py` in `build.py` and used `batch.py` with `name:start:arm:1095`. Rebuild from B17 if absent. Keep the requested arm in the run name: D, C, 60 and 80 all build on B. Change the ceiling only for 60/80. Verify the nested X socket, fail closed on a missing profile mount or final marker, and require seven parsed checkpoints for long runs.
+
+- At the first post-start close log zero feasible basic orders with positive demand and civs (`B16Z`) and freeze recipients (`B16T`). Sample membership changed between campaigns. Pin tags for paired tests.
+- At the first pool sync per date restore only the prior dispatch to the seller balance, set the replacement `country_resource_cost_*`, and adjust the seller pool by old minus new dispatch. Add receipts after clamping the buyer's domestic pool, including at mid-month. Remove the imported portion from the new domestic hold. Never add the same credit to national production.
+- `report.py` joined `B16A` (close coverage/output), `B16R` (opening/free/sent/in/bill per input), `B16P` (cash deltas) and `B16F` (failure) to `long.py`. Reconcile by close and material, not just campaign totals. Reject any unmatched debit. For B19 add a batch ID and a separate applied-quantity receipt.
+
+## Later integration gates
 
 | Trial | Required evidence before cutover |
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
 | CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
-| B18 receipts | Deliver materials to input-starved countries under gated trade and measure coverage, cost and seller effects over three years against live imports. Repeat 1949 B and F for solvency and borrowing; vary the floor (60, 70, 80%). Decide how accumulator balances settle when a controller changes or a country is annexed. Direct and delegated orders matched at close. Delegated orders survived player-to-AI reload; production presets, Assisted, overrides and multiplayer still need testing. |
+| Shared inventory regression | Reuse B20, then offer less than combined demand. Reverse claims, interrupt and reload. Reconcile native return or continued custody. Trace idle holds and settle accumulators on handover or annexation. |
 
 Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
 
 ## Approved transition: implementation gates
 
 - Implement Manual (player decides), Assisted (recommendations, explicit acceptance) and Automated (delegated execution) as control presets over identical accounts. Decide which are lobby defaults versus changeable per-country settings. Support separate delegation for taxes/spending, imports, allocation and investment. Preserve manual overrides, existing orders, budgets and critical alerts. Never let two controllers place the same order. Automation is not a performance substitute for Disabled.
-- Inventory `common/game_rules/00_game_rules.txt`, `CWIC_game_rule_triggers.txt`, `CWIC_game_rule_effects.txt`, rule modifiers, AI, UI, localisation and content callers. The initial scan found 118 direct trigger lines in 42 scripts, not a complete dependency graph. Audit frozen balances, crisis clearing, alternative consumer industry rewards and insurgency PP upkeep before deleting any fallback.
+- [Rule migration queue](economy_finance_trade_inventory.md#household-loop-and-rules): 118 direct trigger references in 42 scripts, not a complete dependency graph. Preserve policy rewards and retire frozen balances, crisis clearing, substitute consumer industry and insurgency PP upkeep together.
 - Decide save policy explicitly. Disabled seeds `currentMoney = 1000000`, zeroes debt and freezes indicators. Do not enable simulation on that state without a tested migration. Prefer fresh starts if reconstruction cannot be proven. Test both bookmarks, multiplayer ownership changes, delegation toggles and reloads. Before removing the rule, exercise the Q7 acceptance cases and interface handover checks. Do not treat hands-off runs as human delegation tests.

@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B18 receipts for input-starved countries](economy_rework_handoff.md). B17 ran basic-first household orders with a 70% construction floor for three years at both starts. It held basic coverage close to the 50% ceiling with more construction and no idle holds. Countries without inputs stayed at zero coverage for three years under gated trade. B12b's trade cutover conditions still apply.
+**Status:** B1–B20 and the first Phase 2A production change are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) is off by default. [Next session](economy_rework_handoff.md): deterministic offline reconciliation. No production switch or further campaign sweep.
 
 ## A. Accounting standard
 
@@ -678,6 +678,108 @@ G (20%) and F (50%) are the B16 arms with whole-factory locks rounded up and rel
 
 **Next:** give input-starved countries real receipts. Compare a domestic-first allocation of world steel or a scripted delivery contract against live imports for Singapore, Kuwait and a sample of other zero-input tags. Repeat 1949 B and F to test the USA cash and Swedish borrowing differences. Vary the floor (60, 70, 80%) for India-sized demand. Trade cutover remains blocked by B12b.
 
+### B18. Household material receipts
+
+**Decision: keep direct household receipts for testing. Reject the fixed four-material bundle as a buying rule.** Singapore and Kuwait ended at 100% basic coverage in all eight receipt campaigns, against zero in four B controls and 100% in two live runs. Cash balanced, but the contracts paid for oil and tungsten the recipes never used. Keep native settlement authoritative.
+
+**Method.** Nineteen serial 1095-day hands-off campaigns in disposable overlays. Verified the scratch profile mount in each sandbox. No overlay errors identified. Order: 1949 B, D, C, live, F, 60, 80; 1980 80, 60, live, C, D, B; then 1949 C, D, B and 1980 B, D, C. B retained B12b gates, input-feasible basic-first orders, 30% household ceiling, accumulator locks and day-14 recalculation. D and C changed receipts only. F repeated B17 F. The 60 and 80 arms changed only B's construction floor, without receipts.
+
+- First close: select positive basic demand, at least one civ and zero feasible basic units. Keep SGP, KUW and the first two other eligible non-sellers. In the first 1949 B/D/C runs 78 qualified (HOL and YUG sampled); in their repeats 77 (YUG and SWI). All six 1980 B/D/C runs had 96 (YUG and SWI). Start deliveries at the second close. HOL recovered even without receipts.
+- D: before production, offer one unit per selected buyer and input when prior pool ≤1 and corresponding category demand positive. Use USA then CAN, requiring more than 20 free units before each debit after native demand and existing domestic holds. No cash. This samples world surplus from two named suppliers, not a global clearing market.
+- C: USA supplies one steel, aluminium, oil and tungsten each month for 0.004 cash per buyer. Require the same buffer for every input and sufficient cash. Skip close 12 deliberately. No payment on failure.
+- Restore the previous dispatch before replacing the seller's material cost. Credit only the buyer's household pool after clamping domestic shortages, including at mid-month. Deduct imported use from the domestic hold. Unused imports expire. Residual below means sum of positive receipts less same-close recipe bills, floored at zero per buyer and input; it assumes imported units used first.
+
+**Results.** Each row is one campaign; r marks the reverse-order repeat. Coverage at last close (%), world staffed construction at day 1090, B17 inferred completions across seven saves, peak idle civs after first close, USA daily minimum cash and final debt, final Swedish debt. Timing is whole-game ms/day over days 18–365, 366–730 and 731–1094, including saves.
+
+| 1949 | SGP / KUW | HOL / YUG (r: YUG / SWI) | India | Staff / completions / idle | US min / debt | SWE debt | ms/day Y1 / Y2 / Y3 |
+|---|---|---|---:|---|---|---:|---|
+| Live | 100 / 100 | 40.8 / 100 | 96.3 | 929 / 230 / — | −168 / 6557 | 291 | 765 / 722 / 725 |
+| B | 0 / 0 | 94 / 0 | 83.6 | 1062 / 281 / 5 | 0 / 6387 | 45 | 632 / 605 / 612 |
+| D | 100 / 100 | 94.2 / 99.7 | 80.9 | 1058 / 294 / 5 | 0 / 6388 | 45 | 736 / 713 / 698 |
+| C | 100 / 100 | 97.1 / 98.8 | 80.2 | 1059 / 278 / 5 | −178 / 6553 | 283 | 724 / 710 / 722 |
+| Br | 0 / 0 | 0 / 0 | 83.5 | 1084 / 302 / 6 | −246 / 6541 | 158 | 689 / 668 / 670 |
+| Dr | 100 / 100 | 95.6 / 90.2 | 80.6 | 1087 / 292 / 1 | −204 / 6567 | 254 | 680 / 660 / 673 |
+| Cr | 100 / 100 | 95.6 / 90.2 | 78.5 | 1078 / 291 / 1 | 0 / 6387 | 45 | 901 / 698 / 675 |
+| F | — | — | 100 | 1009 / 253 / 10 | −197 / 6563 | 270 | 693 / 658 / 716 |
+| 60 | — | — | 98.1 | 1027 / 280 / 4 | 0 / 6382 | 45 | 702 / 730 / 733 |
+| 80 | — | — | 54.9 | 1149 / 302 / 4 | 0 / 6377 | 45 | 695 / 712 / 707 |
+
+| 1980 | SGP / KUW | YUG / SWI | India | Staff / completions / idle | US basic output / final coverage | ms/day Y1 / Y2 / Y3 |
+|---|---|---|---:|---|---|---|
+| Live | 100 / 100 | 100 / 78 | 72.9 | 808 / 229 / — | 41742 / 90.8 | 668 / 692 / 727 |
+| B | 0 / 0 | 0 / 0 | 74.3 | 976 / 263 / 0 | 20676 / 100 | 945 / 829 / 808 |
+| D | 100 / 100 | 98.8 / 99.7 | 74.4 | 971 / 258 / 0 | 19881 / 99.6 | 623 / 692 / 732 |
+| C | 100 / 100 | 98.8 / 99.7 | 78.7 | 963 / 263 / 3 | 19920 / 100 | 593 / 594 / 596 |
+| Br | 0 / 0 | 0 / 0 | 80 | 975 / 257 / 0 | 19908 / 100 | 662 / 661 / 683 |
+| Dr | 100 / 100 | 98.8 / 99.7 | 76.8 | 965 / 263 / 0 | 20679 / 100 | 682 / 665 / 669 |
+| Cr | 100 / 100 | 98.8 / 99.7 | 77 | 968 / 266 / 3 | 20672 / 100 | 647 / 610 / 677 |
+| 60 | 0 / 0 | 0 / 0 | 98.9 | 939 / 254 / 5 | 20649 / 100 | 622 / 649 / 706 |
+| 80 | 0 / 0 | 0 / 0 | 49.6 | 1024 / 277 / 0 | 20063 / 100 | 711 / 631 / 631 |
+
+- **Seller.** USA supplied every dispatch. Across eight receipt runs the lowest post-dispatch balances for steel / aluminium / oil / tungsten were 9553 / 2587 / 6087 / 610. In six 1949 B/D/C runs US basic output totalled 23018–23022 per campaign with 100% final coverage. The 1980 output gap reversed on repeat. No consistent loss observed; no scarce seller tested.
+- **Materials.** Opening less free equalled dispatch; dispatch equalled receipts per close and input in all eight runs. First 1949 D sent 106 / 105 / 105 / 105, leaving 63.87 / 105 / 105 / 105 unused. The other three D runs sent 140 / 70 / 105 / 105 each, leaving 76.84–77.12 / 69.45–70 / 105 / 105. No D shortage failures.
+- **Payments.** Each of four C runs delivered 136 bundles and skipped four at the forced interruption. No cash or supply failures. Each buyer debit matched the US credit at five decimals: −0.544 / +0.544 aggregate per campaign, zero net. Unused per campaign: 63.36–77.34 steel, 131.4–136 aluminium, all 136 oil and 136 tungsten. Payment bought delivery, not consumption.
+- **Solvency.** The B17 ranking did not repeat. Both 1949 B outcomes occurred again across two runs (minimum zero or negative); in the single new F run US cash went negative and Sweden borrowed from 49, unlike B17 F. All nine 1980 runs had US minimum 428, final debt 6386 and Swedish debt zero. Across the four 1949 receipt runs SGP/KUW daily minima stayed above 4, ending debt 1.82/0; both ended debt-free in all four 1980 receipt runs.
+- **Floor and idle holds.** One 60 and one 80 run per start: lowering the floor raised Indian coverage but reduced staffing. Keep 70 as a comparator. Unlike B17, both 1949 B runs idled civs. Both 1980 C runs peaked at three versus zero in B and D. Trace by tag before attributing this to interruption.
+- **Trade and timing.** Zero native routes and lent CIC in all 119 gated saves. Seven live saves per start: 272–314 routes lending 402–490 CIC in 1949; 338–396 lending 536–685 in 1980. The slow 1980 B run and the first 1949 D/B gap did not repeat. No stable timing ranking.
+
+**Limitations.** Four buyers, one actual seller, abundant supply and no transport, reload, FX, escrow or preferential rights. Logged material arithmetic checks the scripted pools, not independent native line use. Checkpoints cannot exclude transient routes. Completion is a disappearance proxy. Sample membership changed in 1949. Hands-off campaigns do not isolate the cause of borrowing or output differences.
+
+**Next:** B19. Run short matched tests with one scarce steel unit, competing buyers, recipe-sized orders, interruption and reload. Reconcile seller output, applied quantities, payment and ownership of residuals. Keep B12b gates in the experiment only.
+
+### B19. Settlement on application under a one-unit offer
+
+**Decision: retain the application receipt; reject exclusive whole-lot allocation for these buyers.** Kuwait used 0.06 of one steel on each productive close. Singapore received nothing despite positive demand. Recording the US remainder did not make it reusable.
+
+**Method.** Two 108-day 1949 starts with B17 B and B12b gates, then one paid reload. Register SGP then KUW for free allocation, KUW then SGP for paid. Both requested basic goods. Cap the US offer at one whole steel from free supply after existing holds. Use KUW first in stable tag order. Reserve the unit against US resources and credit the winner's household pool. Settle twice per close with a saved batch marker. Charge 0.01 per steel actually consumed by the basic recipe in the paid arm. Interrupt August before dispatch; retain a forecast for September's retry.
+
+| Close | US basic units, both starts | KUW basic units, both | Steel applied / US remainder, both | Paid KUW / USA cash change |
+|---|---:|---:|---|---|
+| June | 719 | 0 | 0 / 1 | 0 / 0 |
+| July | 720 | 2 | 0.06 / 0.94 | −0.00060 / +0.00060 |
+| August | 720 | 0 | No dispatch | 0 / 0 |
+| September | 718 | 2 | 0.06 / 0.94 | −0.00060 / +0.00060 |
+
+- Free settlement moved no cash. Paid settlement totalled 0.00120 each way. Neither duplicate call nor interruption added a charge. Singapore made zero basic units throughout both starts.
+- Reloaded 6 August at counter 76. September batch 3 again posted once, bringing cumulative payment to 0.00120. US basic output matched, but free steel differed (9801 versus 9779 uninterrupted). No full-state equivalence claim.
+- All eight fresh-run checkpoints showed zero native routes and lent CIC. All three mounts verified; no overlay errors identified.
+
+**Limitations.** Scarcity was an offer cap, not a depleted seller. Price and registration order changed together. No untreated seller, FX, transport or physical return. The US remainder was a recorded claim only. The whole unit was still reserved even when no goods were produced. The reload used player USA.
+
+**Next:** B20. Split one seller reservation between both recipes. Reconcile actual use plus unallocated and returned material to one. Test both registration orders at the same price and compare against no dispatch.
+
+### B20. Shared steel lots
+
+**Decision: carry seller-owned inventory and bill applied quantities.** Both buyers produced basic goods twice from one US dispatch in either registration order. Keep this as a test case, not a production cutover.
+
+**Method.** Three serial 78-day 1949 starts under B17 B and B12b gates: register SGP then KUW, no dispatch, then KUW then SGP. In the paid runs reserve one whole US steel in June only. Offer each buyer its whole basic demand times the tier recipe, bounded by remaining stock. Retain unused stock for the USA. Charge 0.01 per steel applied, calling settlement twice with a saved close marker. Recompute orders at mid-month.
+
+| Close | Paid runs (n=2), SGP / KUW basic units | Steel used SGP / KUW | US inventory left | US receipts this close | US basic units, all three runs |
+|---|---|---|---:|---:|---:|
+| June | 0 / 0 | 0 / 0 | 1.00 | 0 | 719 |
+| July | 5 / 2 | 0.15 / 0.06 | 0.79 | 0.00210 | 720 |
+| August | 5 / 2 | 0.15 / 0.06 | 0.58 | 0.00210 | 720 |
+
+- Each paid run: the June US steel pool was 9867 versus 9868 in the control. No further dispatch. Applied steel plus inventory equalled one at every close. Singapore paid 0.00300 and Kuwait 0.00120; US cash gained 0.00420 net of duplicate attempts. The control produced nothing for either buyer and transferred no cash.
+- US basic steel bills matched across all three starts (28.76 / 28.80 / 28.80). Neither buyer held a whole civ at the sampled closes. All nine saves had zero routes and lent CIC. All mounts verified; no overlay errors identified.
+
+**Limitations.** Combined orders used only 0.21 per productive close. Reversing registration did not test rationing when requests exceed stock. Carry worked inside the scripted account; return to native supply, shared-stock reload, FX and legal access were not tested. One start per configuration; no long-run or performance claim.
+
+**Next:** inventory Finance and Trade callers. Use B20 as a regression case for a shadow ledger. Add a stock limit below combined demand and test reversed order, interruption and reload before enabling settlement.
+
+## C. Static inventory after B20
+
+[Source matrix and reproducible census](economy_finance_trade_inventory.md#literal-census), baseline `46e4d32792`. No new runtime observations. The “Next” lines in B are historical.
+
+| Finding | Consequence for D |
+|---|---|
+| Setup runs income and two household ticks. Delayed export resync can order raw imports and adjusts projections. | Record only inside Full `ic_financial_monthly_pulse`; rebase after seeds. Never replay income or refresh helpers to obtain a quote. |
+| Six raw and four CG prices feed one capped D debit. Seller D receipts use world ratios; neither side posts trade X. Coal enters factory offsets only among these accounts. | Capture exact prices at use, six-item bill, combined raw bill, cap relief and both credits. Do not fabricate bilateral matches or expect national D to balance globally. |
+| Twelve script sites plus native orders. CG promises increment before confirmation with no literal release found. Quantity, price, resource rights and factory transfers have separate sources. | Replace purchases at entry. Preserve treaty benefits and track actual remaining commitments. Do not use current promises as opening inventory. |
+| 1,395 money-helper calls coexist with 112 direct cash mutations including 76 history writes. The helper can borrow. | Classify spending authority and migrate affordability checks with writers. Protect holds from off-pulse spending, not just auto-buyers. |
+
+**D2/D3 exception for review:** one whole dispatch may enter seller-owned household custody. Allocate fractional recipe shares within the lot; bill on application, not again on arrival. D3 arrival terms remain the ordinary comparison. B20's 0.00420 fixture cash is unrounded evidence, not A2 tick validation. At A1 startup prices even one basic unit quotes at 0.00009 X. Decide aggregation, minimum billing interval or finer precision before posting.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -740,4 +842,24 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** provide receipts for input-starved countries under gated trade (B17), then calibrate the B17 construction floor. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** the recorder is approved independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). B12b exclusivity and destination proof still block cutover.
+
+## Phase 2A recorder verification
+
+HOI4 1.20.2, separate bubblewrap profiles with mount verification, headless Sway, normal native economy, accelerated calendar. Short fresh hands-off starts and plaintext reloads only. The [schema and activation instructions](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) describe the production observer. The fixtures and extra comparison logging were disposable.
+
+| Capture | Closes | Cached state passes | Cap relief | Countries missing raw SoldRatio | Snapshot log bytes |
+|---|---:|---:|---:|---:|---:|
+| June 1, 1949 | 187 | 0 | 20 | 145 | 377835 |
+| February 1, 1980 | 211 | 147 | 9 | 184 | 439867 |
+| July 1, 1949, controlled reload | 184 | 0 | 16 | 0 | 390811 |
+
+All 582 closes passed `check_snapshots.py`, with zero unexplained treasury, principal or FX residuals. Independently checked 5,820 priced item pairs using decimal multiplication and division truncated toward zero at five places per step. This reproduces the samples, not the A2 range proof. Missing initial raw ratios affected all six raw items for the indicated countries; the engine valued those sales at zero. All CG ratios were present. Do not treat an unset ratio as measured zero demand. Startup and day-two resync generated no close. Full with the flag off at both starts and Disabled with it on in 1949 emitted no records or saved closing balances.
+
+**Accounting findings.** A first comparison of principal repayments and draws did not explain the debt stock. Compaction removed positive remnants in 27 June and two February observations. The GDP pass also transfers debt during income, before service: VIE received .00068 D in June and lost the same amount to compaction. In July INO received .86628 D and VIE 1.39440 D, neither a cash draw. Measuring both sources closed these differences. No change to debt policy. No new double payment established.
+
+**Reload fixtures.** Resumed June 4 at counter 12, stopped at 44. Of 182 continuous observations, seven had nonzero outside changes. A deliberately aged ENG marker produced status 2, calling the rebase hook for SGP gave epoch 2/status 3, and a fresh KUW marker suppressed duplicate collection. The sandbox set HOL cash to −10 D (9.48665 D drawn and booked), enabled a Swedish tranche (+4 D) and set a Canadian peg with .001 X left (.760 requested, .001 funded, .759 unfunded). These are probes, not normal policy outcomes. Duplicate, missing, truncated, wrong-width and inconsistent rows were rejected offline. Debug skip bypasses the caller by source inspection; no separate UI, release or debug campaign.
+
+**Isolation limits.** In independent off/on saves, native routes differed (265/267 in 1949, 321/315 in 1980), as did cash, factory use and output. Debt and reserves agreed. For a tighter control, loaded byte-identical May 31 input three times and logged 19 live fields at IMF return across 187 tags. The on/off comparison during recorder development matched all sampled debt, FX, trade and factory values. Four cash results differed by at most .00836 D and MNL basic/durable production differed (20/2 versus 10/1). An off/off repeat reproduced three of the cash differences. BUL cash and MNL production remain unattributed. Plaintext loads logged save parsing errors including upgrade and AI strategy entries. No errors named recorder symbols or changed scripts. Do not claim identical AI campaigns or enable wider collection on that basis.
+
+**Static checks.** Original script lines retained in order; diagnostic writes only, no RNG, scheduling or extra state/world loops. BOMs and line endings preserved. Guard flagged 22 existing character scopes in `IC_scripted_effects.txt`; no new unknown commands. File and scoped validation found no syntax errors but left helper scopes and argument blocks unresolved. Strings flagged for length rendered complete. Disabled cost is branch checks only; enabled cost includes 16–17 log lines per close, four saved scalars and one dated flag per observed country. No timing claim.

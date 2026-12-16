@@ -2,9 +2,9 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2A has begun with an opt-in, non-posting [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1). Native settlement remains authoritative. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
-**Resume here:** [Economy handoff: B18 receipts for input-starved countries](economy_rework_handoff.md). Q7 is approved: retire Disabled once delegation and migration checks pass. Keep [B14's single charge](economy_phase_2_preparation.md#b14-consumer-goods-deductions-and-usable-capacity) for testing. [B15](economy_phase_2_preparation.md#b15-ai-and-performance) rejected fixed shares and a compulsory whole factory when inputs are missing. [B16](economy_phase_2_preparation.md#b16-input-feasible-household-orders) sized orders from available inputs and removed idle holds. [B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years) made basic-first orders with a 70% construction floor and accumulator locking the AI baseline for further tests. Countries without inputs still need receipts. Content conversion is still required.
+**Resume here:** [First implementation handoff](economy_rework_handoff.md) · [Finance and Trade inventory](economy_finance_trade_inventory.md). Keep B14's single charge and B17's basic-first orders with accumulator locking and a 70% construction floor as test controls. [B20](economy_phase_2_preparation.md#b20-shared-steel-lots) shared one seller reservation across buyers and closes. Compare against live postings without spending or supplying twice. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
 
 ## 1. What a country can afford and what it can produce
 
@@ -93,6 +93,8 @@ Keep real output in annualised constant-price units, budget flows in monthly dom
 
 **Phase 1 accounting baseline.** The [audit](economy_phase_1_audit.md) reconciles raw save units, not real dollars. `grossdomesticproduct` is annual; divide by 12 once for monthly bases. `currentMoney`, `currentDebt` and `CWIC_fx_reserves` are separate stocks. `IncomeCheck` is monthly operating net; `display_balance` already deducts principal and interest. Only principal reduces debt. Include outside-pulse flows such as Soviet COMECON upkeep separately when reconciling cash. Do not post display refreshes or factory adjustments as money.
 
+Capture operating net and service when posted. Policy previews and startup trade resync can rewrite `IncomeCheck` and `display_balance` without posting that difference. `resource_import_bill` covers six raw items; `cwic_import_bill_raw` includes four finished goods too. Only capped `resource_cost` is deducted. Offers discounted by world sales ratios are estimates, not counterparty receipts. Neither trade valuation moves reserves.
+
 Startup comments say millions; treasury helpers and UI labels say billions. The ×1,000 display copies and /1,000 trade valuations do not establish a currency conversion. Resolve the unit, price base and exchange convention before changing postings. Current trade already credits discounted exports and charges capped imports to domestic cash without settling FX. Replace those postings where appropriate rather than adding a second charge. Retain native delivery and compensation until the zero-civ and delivery tests pass.
 
 ```
@@ -137,6 +139,8 @@ A foreign-owned plant contributes domestic value added. Only the owner's remitte
 Quotes must distinguish hard currency, agreed bilateral clearing and aid. A restricted clearing credit can offset eligible obligations only; it cannot fund unrelated hard-currency imports. Show the counterparty, outstanding balance, limit and terms for settling or carrying a deficit. This is an accounting requirement, not a requirement to build the full commodity catalogue or bloc system in Phase 2.
 
 **Decision Q5: replace vanilla civilian-factory settlement.** `cwic_update_trade_civ_neutrality` estimates factory use from imports and adjusts offsite factories and CG. Reimbursement cannot guarantee that a buyer with no spare factory can initiate a deal. Retire compensation, corresponding deductions from true factory totals and vanilla trade payments together when monetary trade takes over. No `IC_imports` or `IC_exports` term.
+
+Preserve ordinary, subject and targeted access, price concessions and resource rights separately. Factory transfers bundled with a treaty are not necessarily reimbursement. Resolve coal explicitly: it contributes to compensation but has no legacy import price. The shared cap and factory offset preclude an item-by-item switch without demonstrated separation.
 
 Reuse the world market, commodity shocks, embargoes, seller lists and automatic import logic in `IC_Trade_Scripted_Effects.txt` where compatible. Audit native resource reads and writes first. A replacement must make delivered resources available to actual production and CG without duplicating native supplies or leaving a second purchasable route.
 
@@ -317,6 +321,10 @@ Classify value added once: heavy industry is separate from other manufacturing. 
 
 ### 6.2 Consumer goods and mobilisation
 
+Distinguish delivery to the household pool from recipe consumption. Size purchases from the accepted order after domestic inputs, tier, points and eligibility limits. At close record applied quantities and account separately for excess. Do not reserve domestic material again for the imported share or make it available for resale. B18's fixed bundle balanced cash but routinely supplied unused goods.
+
+For the B19–B20 comparison, a whole seller dispatch can support fractional withdrawals by several households across closes. Pay once on each recipe receipt. The seller retains unapplied inventory; it is not simultaneously native supply. This does not change ordinary arrival terms or establish a general right to store a recurring native rate. Scarce rationing, recovery and sub-tick billing remain open.
+
 1. Calculate monthly CG demand with `cwic_calculate_consumer_goods_monthly_demand`. Account for usable imports and existing stocks once. Reserve domestic points for unmet demand up to available IC; report shortages by category and tier. A lack of inputs or an office gate cannot be solved merely by allocating more IC. Size each household order from the inputs it can actually use and recompute it at each close, so an order whose inputs are gone is released ([B16](economy_phase_2_preparation.md#b16-input-feasible-household-orders)). Fixed shares and compulsory minimum factories left idle holds and stopped small-country construction. Give basic goods the first claim on the household share and keep a construction floor ([B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years)).
 2. `cwic_cg_allocate_monthly_production_points` currently sets **25 points per factory**; 10 is the fallback. Use one shared effective rate including modifiers for demand conversion and production. Keep fractional allocations in points. Replace the vanilla factory-count input and caps in `IC_Consumer_Goods.txt`. Preserve the four categories, tiers, resource pools, trade goods and `cwic_apply_consumer_goods_pressure_master`.
 3. Allow extra CG for living standards, stability and reduced black-market pressure. Split the remainder between construction and military production with 5-point slider steps. Show requested and effective allocations, constraints and time to target. Disable duplicate vanilla CG deductions in the reworked mode.
@@ -325,6 +333,8 @@ Classify value added once: heavy industry is separate from other manufacturing. 
 Keep allocations closed-form. Synchronise only changed whole factory targets using `add_offsite_building` deltas against separately tracked held civs and mils. Do not remove unrelated grants. Preserve stable production lines rather than rotating a fractional factory on and off each month.
 
 ### 6.3 Small countries and public works
+
+Test the destination directly. In B18 Singapore and Kuwait reached full final basic coverage with dedicated household receipts despite zero feasible basic orders at the first close. A national credit can instead clear an unrelated deficit (B12b). Neither a delivery nor an accumulator guarantees continuous construction staffing.
 
 Provide modest continuous **construction-only** capacity independent of discretionary IC. It represents local labour and public works. It cannot be reassigned to military production, sold, used for settlement or counted in GDP. Fund larger projects through budget spending, development loans or foreign construction contracts. Foreign contractors consume money and, where applicable, FX; their capacity ends with the project.
 
@@ -444,6 +454,8 @@ For each operation publish the caller scope, explicit targets, input names, unit
 Inventory legacy fallbacks for removal at cutover. Do not add a parallel vanilla API. Do not silently turn money into political power or capital into free factories. Scripts cannot intercept global defines, state history, native queue actions or autonomous purchases. Test those separately.
 
 At each phase, inventory direct writers and readers, migrate callers with their owner and remove superseded paths. Test a real content caller, insufficient funds, lost control, duplicate settlement, expiry and reload as applicable. Verify tooltips against actual results. Start Phase 2 with Finance and Trade; do not build speculative wrappers for later phases.
+
+Use the [minimum Finance and Trade contract](economy_finance_trade_inventory.md#minimum-api-and-ownership). `cwic_change_money` can borrow to cover a shortfall, so it is not an affordability check. Distinguish mandatory obligations from discretionary spending. The recorder observes the existing Full monthly pulse only; §8 describes the target order, not today's hook ordering.
 
 ### 10.1 Interface delivery boundaries
 
