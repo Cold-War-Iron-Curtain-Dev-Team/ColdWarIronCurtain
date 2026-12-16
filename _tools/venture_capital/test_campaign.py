@@ -292,7 +292,7 @@ class CampaignTests(unittest.TestCase):
         f.paused = True
         f.run("ai_invest", self.b)
         f.paused = False
-        for key, val in (("display_balance", -1), ("grossdomesticproduct", 2), ("currentMoney", 0.05)):
+        for key, val in (("cwic_monthly_balance", -1), ("grossdomesticproduct", 2), ("currentMoney", 0.05)):
             base = self.b.vars.get(key, 0)
             self.b.vars[key] = val
             f.run("ai_invest", self.b)
@@ -647,6 +647,76 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 0)
         self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [])
         self.assertEqual(a.arrays["cwic_vc_pos_uid"], [201])
+
+    def test_no_gdp_blocks_subscriptions_follow_ons_and_draws_not_repayment(self):
+        f, a = self.fx, self.a
+        f.offer(uid=201)
+        a.vars.pop("grossdomesticproduct")
+        self.assertEqual(f.buy(a), 5)
+        a.vars["grossdomesticproduct"] = 100
+        self.assertEqual(f.buy(a), 1)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars.update(grossdomesticproduct=0, cwic_vc_credit_drawn=1,
+                      cwic_vc_idx=0, cwic_vc_board_uid=201, cwic_vc_ui_credit_room=500)
+        cash = a.vars["currentMoney"]
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 5)
+        f.run("draw_credit", a)
+        self.assertEqual(a.vars["currentMoney"], cash)
+        self.assertEqual(a.vars["cwic_vc_credit_drawn"], 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [1])
+        a.vars["currentMoney"] = 0.001
+        f.run("repay_credit", a)
+        self.assertEqual(a.vars["cwic_vc_credit_drawn"], 0)
+        self.assertAlmostEqual(a.vars["currentMoney"], 0)
+
+    def test_unpaid_interest_preserves_fractional_change(self):
+        f, a = self.fx, self.a
+        a.vars.update(currentMoney=0, cwic_vc_credit_drawn=126, cwic_vc_carry=0.25)
+        f.run("service_credit", a)
+        self.assertEqual(a.vars["cwic_vc_credit_drawn"], 129)
+        self.assertAlmostEqual(a.vars["cwic_vc_carry"], 0.73)
+        self.assertEqual(a.vars["currentMoney"], 0)
+
+    def test_bridge_charges_exact_cash_and_preserves_change(self):
+        for action, charge in (("lead", 0.35), ("cram", 0.15)):
+            f = Fixture()
+            a = f.people[0]
+            f.offer()
+            self.assertEqual(f.buy(a), 1)
+            a.arrays["cwic_vc_pos_cost"][0] = 11
+            a.vars.update(cwic_vc_active_cost_total=11, cwic_vc_carry=0.25,
+                          cwic_vc_dil_idx=0, cwic_vc_dil_uid=201, cwic_vc_dil_id=201,
+                          cwic_vc_dil_week=2200, currentMoney=0.1, grossdomesticproduct=0)
+            effect = "dil_bridge_" + action
+            f.run(effect, a)
+            self.assertEqual(a.vars["currentMoney"], 0.1)
+            self.assertEqual(a.vars["cwic_vc_dil_uid"], 201)
+            whole = 4 if action == "lead" else 2
+            a.vars.update(grossdomesticproduct=100, currentMoney=whole/1000)
+            f.run(effect, a)
+            self.assertAlmostEqual(a.vars["currentMoney"], 0)
+            self.assertAlmostEqual(a.vars["cwic_vc_carry"], whole + 0.25 - 11*charge)
+            self.assertAlmostEqual(a.vars["cwic_vc_active_cost_total"], 11*(1 + charge))
+
+    def test_stale_seller_or_missing_output_cannot_charge_secondary_buyer(self):
+        f, a, b = self.fx, self.a, self.b
+        f.st.gvars["cwic_vc_schema"] = 3
+        f.run("phase3_init")
+        f.offer(uid=201, stage=3)
+        self.assertEqual(f.buy(a), 1)
+        a.vars["cwic_vc_board_uid"] = 201
+        f.run("screen_refresh", a)
+        f.run("click_list_sec", a)
+        before = a.vars["currentMoney"], b.vars["currentMoney"]
+        for gdp, pending, reason in ((0, 11, 5), (100, 0, 27)):
+            b.vars["grossdomesticproduct"] = gdp
+            a.arrays["cwic_vc_pos_pending"][0] = pending
+            f.run("buy_secondary", b)
+            self.assertEqual(b.vars["cwic_vc_last_result"], reason)
+            self.assertEqual((a.vars["currentMoney"], b.vars["currentMoney"]), before)
+            self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [201])
+            self.assertFalse(b.arrays.get("cwic_vc_pos_uid"))
 
     def test_phase3_venture_credit_cap_interest_and_margin_call(self):
         f, a = self.fx, self.a

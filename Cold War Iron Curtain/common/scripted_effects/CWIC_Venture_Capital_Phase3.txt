@@ -213,7 +213,7 @@ cwic_vc_phase3_milestones = {
 
 # Compute +1.5% GDP venture credit ceiling in treasury thousandths -> cwic_vc_credit_limit.
 cwic_vc_read_credit_limit = {
-	set_temp_variable = { cwic_vc_credit_limit = 2500 }
+	set_temp_variable = { cwic_vc_credit_limit = 0 }
 	if = {
 		limit = { check_variable = { grossdomesticproduct > 0 } }
 		set_temp_variable = { cwic_vc_credit_limit = { value = grossdomesticproduct multiply = 15 } }
@@ -227,7 +227,7 @@ cwic_vc_draw_credit = {
 		cwic_vc_read_credit_limit = yes
 		set_temp_variable = { cwic_vc_cr_room = { value = cwic_vc_credit_limit subtract = cwic_vc_credit_drawn } }
 		if = {
-			limit = { check_variable = { cwic_vc_cr_room > 0 } }
+			limit = { check_variable = { cwic_vc_cr_room > 0 } check_variable = { grossdomesticproduct > 0 } }
 			set_temp_variable = { cwic_vc_tranche = 100 }
 			if = {
 				limit = { check_variable = { grossdomesticproduct > 20 } }
@@ -292,24 +292,17 @@ cwic_vc_service_credit = {
 		set_temp_variable = { cwic_vc_int_th = { value = cwic_vc_credit_drawn multiply = 0.02 } }
 		if = { limit = { check_variable = { cwic_vc_int_th < 1 } } set_temp_variable = { cwic_vc_int_th = 1 } }
 		set_temp_variable = { cwic_vc_need = { value = cwic_vc_int_th subtract = cwic_vc_carry } }
-		set_temp_variable = { cwic_vc_whole = 0 }
-		if = {
-			limit = { check_variable = { cwic_vc_need > 0 } }
-			set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
-			set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
-			if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
-		}
-		set_temp_variable = { cwic_vc_int_u = { value = cwic_vc_whole divide = 1000 } }
+		cwic_vc_price_debit = yes
 		if = {
 			limit = {
 				OR = {
 					NOT = { check_variable = { cwic_vc_whole > 0 } }
-					NOT = { check_variable = { cwic_vc_int_u > currentMoney } }
+					NOT = { check_variable = { cwic_vc_cash > currentMoney } }
 				}
 			}
 			if = {
 				limit = { check_variable = { cwic_vc_whole > 0 } }
-				set_temp_variable = { money_change_temp = { value = cwic_vc_int_u multiply = -1 } }
+				set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
 				cwic_change_money = yes
 			}
 			set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
@@ -321,8 +314,8 @@ cwic_vc_service_credit = {
 		}
 		else = {
 			# Unpaid interest capitalizes into principal outside crash margin call
-			add_to_variable = { cwic_vc_credit_drawn = cwic_vc_int_th }
-			round_variable = cwic_vc_credit_drawn
+			add_to_variable = { cwic_vc_credit_drawn = cwic_vc_whole }
+			set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
 		}
 	}
 }
@@ -355,6 +348,7 @@ cwic_vc_settle_seller_secondary = {
 		if = {
 			limit = {
 				check_variable = { cwic_vc_pos_uid^cwic_vc_sk = global.cwic_vc_sec_xfer_uid }
+				check_variable = { cwic_vc_pos_deal_id^cwic_vc_sk = global.cwic_vc_sec_xfer_deal }
 				check_variable = { cwic_vc_pos_pending^cwic_vc_sk = 11 }
 			}
 			set_temp_variable = { cwic_vc_sidx = cwic_vc_sk }
@@ -363,6 +357,7 @@ cwic_vc_settle_seller_secondary = {
 	if = {
 		limit = { NOT = { check_variable = { cwic_vc_sidx < 0 } } }
 		set_temp_variable = { cwic_vc_ex_cost = cwic_vc_pos_cost^cwic_vc_sidx }
+		set_variable = { global.cwic_vc_sec_xfer_done = 1 }
 		set_temp_variable = { cwic_vc_payout_th = global.cwic_vc_sec_xfer_payout }
 		cwic_vc_credit_payout = yes
 		set_temp_variable = { cwic_vc_pnl = { value = cwic_vc_payout_th subtract = cwic_vc_ex_cost } }
@@ -461,16 +456,9 @@ cwic_vc_buy_secondary = {
 		cwic_vc_read_cap_limit = yes
 		set_temp_variable = { cwic_vc_b_after = { value = cwic_vc_active_cost_total add = cwic_vc_sec_pick_price } }
 		set_temp_variable = { cwic_vc_need = { value = cwic_vc_sec_pick_price subtract = cwic_vc_carry } }
-		set_temp_variable = { cwic_vc_whole = 0 }
+		cwic_vc_price_debit = yes
 		if = {
-			limit = { check_variable = { cwic_vc_need > 0 } }
-			set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
-			set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
-			if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
-		}
-		set_temp_variable = { cwic_vc_cash = { value = cwic_vc_whole divide = 1000 } }
-		if = {
-			limit = { check_variable = { cwic_vc_b_after > cwic_vc_cap_limit } }
+			limit = { OR = { NOT = { check_variable = { grossdomesticproduct > 0 } } check_variable = { cwic_vc_b_after > cwic_vc_cap_limit } } }
 			set_variable = { cwic_vc_last_result = 5 }
 		}
 		else_if = {
@@ -492,39 +480,10 @@ cwic_vc_buy_secondary = {
 			set_temp_variable = { cwic_vc_a_mark = global.cwic_vc_sec_mark^cwic_vc_sec_pick }
 			set_temp_variable = { cwic_vc_a_cost = global.cwic_vc_sec_price^cwic_vc_sec_pick }
 
-			set_temp_variable = { cwic_vc_srem = cwic_vc_sec_pick }
-			cwic_vc_remove_sec_lot = yes
-
-			# Charge buyer
-			if = {
-				limit = { check_variable = { cwic_vc_whole > 0 } }
-				set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
-				cwic_change_money = yes
-			}
-			set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
-			set_variable = { cwic_vc_last_cash = cwic_vc_cash }
-			set_variable = { cwic_vc_last_result = 25 }
-
-			# Transfer seasoned stake atomically to buyer
-			add_to_array = { cwic_vc_pos_deal_id = cwic_vc_a_id }
-			add_to_array = { cwic_vc_pos_hub = cwic_vc_a_hub }
-			add_to_array = { cwic_vc_pos_sector = cwic_vc_a_sec }
-			add_to_array = { cwic_vc_pos_tag = cwic_vc_a_tag }
-			add_to_array = { cwic_vc_pos_stage = cwic_vc_a_stg }
-			add_to_array = { cwic_vc_pos_quality = cwic_vc_a_q }
-			add_to_array = { cwic_vc_pos_bubble = cwic_vc_a_bub }
-			add_to_array = { cwic_vc_pos_cost = cwic_vc_a_cost }
-			add_to_array = { cwic_vc_pos_mark = cwic_vc_a_mark }
-			add_to_array = { cwic_vc_pos_followon = 0 }
-			add_to_array = { cwic_vc_pos_age = cwic_vc_a_age }
-			set_temp_variable = { cwic_vc_principal = cwic_vc_a_cost }
-			cwic_vc_extend_stake = yes
-			cwic_vc_note_backing = yes
-
-			add_to_variable = { cwic_vc_active_cost_total = cwic_vc_a_cost }
-			set_country_flag = cwic_vc_has_positions
-
-			# Pay seller 85% and clear seller's frozen slot
+			# Only a live, matching frozen position can settle. A stale listing
+			# must leave the buyer's cash, carry and holdings untouched.
+			set_variable = { global.cwic_vc_sec_xfer_done = 0 }
+			set_variable = { global.cwic_vc_sec_xfer_deal = cwic_vc_a_id }
 			set_variable = { global.cwic_vc_sec_xfer_uid = cwic_vc_d_id }
 			set_variable = { global.cwic_vc_sec_xfer_seller = cwic_vc_a_seller }
 			set_variable = { global.cwic_vc_sec_xfer_payout = cwic_vc_a_cost }
@@ -532,6 +491,41 @@ cwic_vc_buy_secondary = {
 				limit = { check_variable = { cwic_vc_lp_id = global.cwic_vc_sec_xfer_seller } }
 				cwic_vc_settle_seller_secondary = yes
 			}
+			if = {
+				limit = { check_variable = { global.cwic_vc_sec_xfer_done = 1 } }
+				set_temp_variable = { cwic_vc_srem = cwic_vc_sec_pick }
+				cwic_vc_remove_sec_lot = yes
+
+				# Charge buyer
+				if = {
+					limit = { check_variable = { cwic_vc_whole > 0 } }
+					set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
+					cwic_change_money = yes
+				}
+				set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
+				set_variable = { cwic_vc_last_cash = cwic_vc_cash }
+				set_variable = { cwic_vc_last_result = 25 }
+
+				# Transfer seasoned stake atomically to buyer
+				add_to_array = { cwic_vc_pos_deal_id = cwic_vc_a_id }
+				add_to_array = { cwic_vc_pos_hub = cwic_vc_a_hub }
+				add_to_array = { cwic_vc_pos_sector = cwic_vc_a_sec }
+				add_to_array = { cwic_vc_pos_tag = cwic_vc_a_tag }
+				add_to_array = { cwic_vc_pos_stage = cwic_vc_a_stg }
+				add_to_array = { cwic_vc_pos_quality = cwic_vc_a_q }
+				add_to_array = { cwic_vc_pos_bubble = cwic_vc_a_bub }
+				add_to_array = { cwic_vc_pos_cost = cwic_vc_a_cost }
+				add_to_array = { cwic_vc_pos_mark = cwic_vc_a_mark }
+				add_to_array = { cwic_vc_pos_followon = 0 }
+				add_to_array = { cwic_vc_pos_age = cwic_vc_a_age }
+				set_temp_variable = { cwic_vc_principal = cwic_vc_a_cost }
+				cwic_vc_extend_stake = yes
+				cwic_vc_note_backing = yes
+
+				add_to_variable = { cwic_vc_active_cost_total = cwic_vc_a_cost }
+				set_country_flag = cwic_vc_has_positions
+			}
+			else = { set_variable = { cwic_vc_last_result = 27 } }
 		}
 	}
 }
@@ -544,6 +538,7 @@ cwic_vc_expire_secondary_pool = {
 		subtract_from_temp_variable = { cwic_vc_se = 1 }
 		if = {
 			limit = { check_variable = { global.cwic_stock_week > global.cwic_vc_sec_expires^cwic_vc_se } }
+			set_variable = { global.cwic_vc_sec_xfer_deal = global.cwic_vc_sec_deal_id^cwic_vc_se }
 			set_variable = { global.cwic_vc_sec_xfer_uid = global.cwic_vc_sec_uid^cwic_vc_se }
 			set_variable = { global.cwic_vc_sec_xfer_seller = global.cwic_vc_sec_seller^cwic_vc_se }
 			set_variable = { global.cwic_vc_sec_xfer_payout = { value = global.cwic_vc_sec_mark^cwic_vc_se multiply = 0.70 } }

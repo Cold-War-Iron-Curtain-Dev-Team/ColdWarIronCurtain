@@ -75,7 +75,7 @@ Call effects in an effect block, then test the results in an `if` limit. Use the
 
 The portfolio includes `stock_lots`, `stock_value`, `stock_cost`, `option_contracts`, `option_value` and `option_cost`. Option value uses today's contract pricing. The contract count sums quantities across open positions. Venture capital is accounted for separately.
 
-Combined outputs are `total_value`, `total_cost`, `unrealised`, `realised` and `fees`. Costs include purchase commissions. The investment ceiling counts shares and option premiums at cost. `gdp_limit` and `gdp_room` return -1 if the engine supplies no ceiling. `gdp_used_pct` measures the percentage of the ceiling used, returning zero without a ceiling.
+Combined outputs are `total_value`, `total_cost`, `unrealised`, `realised` and `fees`. Costs include purchase commissions. The investment ceiling counts shares and option premiums at cost. `gdp_limit` and `gdp_room` return zero when GDP is missing or nonpositive. This blocks purchases, including queued purchases at execution. Sales remain available. `gdp_used_pct` measures the percentage of the ceiling used, returning zero without a ceiling.
 
 ## Trading
 

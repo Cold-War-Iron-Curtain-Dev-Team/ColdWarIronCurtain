@@ -1,180 +1,66 @@
 # Scripted GUI Pie Chart example by Yard1
 # Feel free to use in your mods, but give credits to Yard1 (both in code, with comments; and on your download page)
 
-# this creates a pie chart of popularities - can be easily adapted to show anything that adds up to 100%
+# Each slice ends at the rounded cumulative percentage. The last slice
+# fills to 100. Empty charts stay hidden, with all 100 GUI indices valid.
+cwic_chart_boundaries = {
+	set_temp_variable = { cwic_chart_total = { value = cwic_slice_a add = cwic_slice_b add = cwic_slice_c add = cwic_slice_d } }
+	set_temp_variable = { cwic_chart_ab = { value = cwic_slice_a add = cwic_slice_b } }
+	set_temp_variable = { cwic_end_a = 0 }
+	set_temp_variable = { cwic_end_b = 0 }
+	set_temp_variable = { cwic_end_c = 0 }
+	if = {
+		limit = { check_variable = { cwic_chart_total > 0 } }
+		set_temp_variable = { cwic_end_a = { value = cwic_slice_a divide = cwic_chart_total multiply = 100 } }
+		set_temp_variable = { cwic_end_b = { value = cwic_chart_ab divide = cwic_chart_total multiply = 100 } }
+		set_temp_variable = { cwic_end_c = { value = cwic_chart_ab add = cwic_slice_c divide = cwic_chart_total multiply = 100 } }
+		round_temp_variable = cwic_end_a
+		round_temp_variable = cwic_end_b
+		round_temp_variable = cwic_end_c
+	}
+}
+
 create_pie_chart = {
-	set_variable = { income_comparator = total_personal_income_tax }
-	add_to_variable = { income_comparator = total_corporate_tax }
-	add_to_variable = { income_comparator = trade_income }
-	add_to_variable = { income_comparator = tourism_infrastructure_total }
-
-    clear_array = pie_chart_4
-	resize_array = {
-		array = pie_chart_4
-		value = 1 # 1 is value for neutrality frame, so we don't have to make a loop for it
-		size = 100 # 100 pieces, each percent is one piece
-	}
-	set_temp_variable = { tax_pop = total_personal_income_tax }
-	divide_temp_variable = {tax_pop = income_comparator }
-	multiply_temp_variable = { tax_pop = 100 }
-	round_temp_variable = tax_pop
-
-	set_temp_variable = { services_pop = total_corporate_tax }
-	divide_temp_variable = {services_pop = income_comparator }
-	multiply_temp_variable = { services_pop = 100 }
-	round_temp_variable = services_pop 
-	set_variable = { ROOT.last_idx = tax_pop }
-	add_to_temp_variable = { services_pop = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = services_pop
-		set_variable = { pie_chart_4^v = 2 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { industry_pop = trade_income }
-	divide_temp_variable = {industry_pop = income_comparator }
-	multiply_temp_variable = { industry_pop = 100 }
-	round_temp_variable = industry_pop
-	add_to_temp_variable = { industry_pop = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = industry_pop
-		set_variable = { pie_chart_4^v = 3 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { farm_pop = tourism_infrastructure_total }
-	divide_temp_variable = {farm_pop = income_comparator }
-	multiply_temp_variable = { farm_pop = 100 }
-	round_temp_variable = farm_pop 
-	add_to_temp_variable = { farm_pop = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = farm_pop
-		set_variable = { pie_chart_4^v = 4 }
-	}
-
-	clear_variable = ROOT.last_idx
+	set_variable = { cwic_other_income = { value = tourism_infrastructure_total add = custom_income } }
+	set_temp_variable = { cwic_slice_a = { value = total_personal_income_tax max = 0 } }
+	set_temp_variable = { cwic_slice_b = { value = total_corporate_tax max = 0 } }
+	set_temp_variable = { cwic_slice_c = { value = trade_income max = 0 } }
+	set_temp_variable = { cwic_slice_d = { value = cwic_other_income max = 0 } }
+	cwic_chart_boundaries = yes
+	set_variable = { income_comparator = cwic_chart_total }
+	clear_array = pie_chart_4
+	resize_array = { array = pie_chart_4 value = 4 size = 100 }
+	for_loop_effect = { end = cwic_end_a value = cwic_bar set_variable = { pie_chart_4^cwic_bar = 1 } }
+	for_loop_effect = { start = cwic_end_a end = cwic_end_b value = cwic_bar set_variable = { pie_chart_4^cwic_bar = 2 } }
+	for_loop_effect = { start = cwic_end_b end = cwic_end_c value = cwic_bar set_variable = { pie_chart_4^cwic_bar = 3 } }
 	add_to_variable = { pie_chart_4_dirty = 1 }
 
-
-	##military chart
-	set_variable = { military_total_gui = mil_gui_total }
-	add_to_variable = { military_total_gui = navy_gui_total }
-	add_to_variable = { military_total_gui = af_gui_total }
-	add_to_variable = { military_total_gui = sf_gui_total }
-
+	set_temp_variable = { cwic_slice_a = { value = mil_gui_total max = 0 } }
+	set_temp_variable = { cwic_slice_b = { value = navy_gui_total max = 0 } }
+	set_temp_variable = { cwic_slice_c = { value = af_gui_total max = 0 } }
+	set_temp_variable = { cwic_slice_d = { value = sf_gui_total max = 0 } }
+	cwic_chart_boundaries = yes
+	set_variable = { military_total_gui = cwic_chart_total }
 	clear_array = pie_chart_2
-	resize_array = {
-		array = pie_chart_2
-		value = 1 # 1 is value for neutrality frame, so we don't have to make a loop for it
-		size = 100 # 100 pieces, each percent is one piece
-	}
-	set_temp_variable = { army_pop = mil_gui_total }
-	divide_temp_variable = {army_pop = military_total_gui }
-	multiply_temp_variable = { army_pop = 100 }
-	round_temp_variable = army_pop
-
-	set_temp_variable = { navy_pop = navy_gui_total }
-	divide_temp_variable = {navy_pop = military_total_gui }
-	multiply_temp_variable = { navy_pop = 100 }
-	round_temp_variable = navy_pop 
-	set_variable = { ROOT.last_idx = army_pop }
-	add_to_temp_variable = { navy_pop = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = navy_pop
-		set_variable = { pie_chart_2^v = 2 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { airforce_pop = af_gui_total }
-	divide_temp_variable = {airforce_pop = military_total_gui }
-	multiply_temp_variable = { airforce_pop = 100 }
-	round_temp_variable = airforce_pop
-	add_to_temp_variable = { airforce_pop = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = airforce_pop
-		set_variable = { pie_chart_2^v = 3 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { sf_pop = sf_gui_total }
-	divide_temp_variable = {sf_pop = military_total_gui }
-	multiply_temp_variable = { sf_pop = 100 }
-	round_temp_variable = sf_pop 
-	add_to_temp_variable = { sf_pop = ROOT.last_idx }
-
-	# clamp
-	if = {
-		limit = { check_variable = { sf_pop > 100 } }
-		set_temp_variable = { sf_pop = 100 }
-	}
-
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = sf_pop
-		set_variable = { pie_chart_2^v = 4 }
-	}
-
-	clear_variable = ROOT.last_idx
+	resize_array = { array = pie_chart_2 value = 4 size = 100 }
+	for_loop_effect = { end = cwic_end_a value = cwic_bar set_variable = { pie_chart_2^cwic_bar = 1 } }
+	for_loop_effect = { start = cwic_end_a end = cwic_end_b value = cwic_bar set_variable = { pie_chart_2^cwic_bar = 2 } }
+	for_loop_effect = { start = cwic_end_b end = cwic_end_c value = cwic_bar set_variable = { pie_chart_2^cwic_bar = 3 } }
 	add_to_variable = { pie_chart_2_dirty = 1 }
 
-	##expenditure pie chart
-	
+	# Public spending already includes welfare and healthcare.
+	set_variable = { cwic_other_expense = { value = domestic_cost add = development_expenditure } }
+	set_variable = { public_gui_total = { value = public_expenditure_total add = cwic_other_expense } }
+	set_temp_variable = { cwic_slice_a = { value = military_total_exp max = 0 } }
+	set_temp_variable = { cwic_slice_b = { value = policing_expenditure max = 0 } }
+	set_temp_variable = { cwic_slice_c = { value = education_expenditure max = 0 } }
+	set_temp_variable = { cwic_slice_d = { value = public_gui_total max = 0 } }
+	cwic_chart_boundaries = yes
+	set_variable = { cwic_chart_expenses = cwic_chart_total }
 	clear_array = pie_chart_3
-	resize_array = {
-		array = pie_chart_3
-		value = 1 # 1 is value for neutrality frame, so we don't have to make a loop for it
-		size = 100 # 100 pieces, each percent is one piece
-	}
-
-	set_temp_variable = { military_expenditure = land_army_expenditure }
-	divide_temp_variable = { military_expenditure = totalexp }
-	multiply_temp_variable = { military_expenditure = 100 }
-	round_temp_variable = military_expenditure
-
-	set_temp_variable = { police_expenditure_gui = policing_expenditure }
-	divide_temp_variable = { police_expenditure_gui = totalexp }
-	multiply_temp_variable = { police_expenditure_gui = 100 }
-	round_temp_variable = police_expenditure_gui 
-	set_variable = { ROOT.last_idx = military_expenditure }
-	add_to_temp_variable = { police_expenditure_gui = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = police_expenditure_gui
-		set_variable = { pie_chart_3^v = 2 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { edu_expenditure = education_expenditure }
-	divide_temp_variable = { edu_expenditure = totalexp }
-	multiply_temp_variable = { edu_expenditure = 100 }
-	round_temp_variable = edu_expenditure
-	add_to_temp_variable = { edu_expenditure = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = edu_expenditure
-		set_variable = { pie_chart_3^v = 3 }
-		add_to_variable = { ROOT.last_idx = 1 }
-	}
-
-	set_temp_variable = { public_expenditure = public_expenditure_total }
-	add_to_temp_variable = { public_expenditure = welfare_cost }
-	add_to_temp_variable = { public_expenditure = health_cost }
-	set_variable = { public_gui_total = public_expenditure }
-	divide_temp_variable = { public_expenditure = totalexp }
-	multiply_temp_variable = { public_expenditure = 100 }
-	round_temp_variable = public_expenditure 
-	add_to_temp_variable = { public_expenditure = ROOT.last_idx }
-	for_loop_effect = {
-		start = ROOT.last_idx
-		end = public_expenditure
-		set_variable = { pie_chart_3^v = 4 }
-	}
-
-	clear_variable = ROOT.last_idx
+	resize_array = { array = pie_chart_3 value = 4 size = 100 }
+	for_loop_effect = { end = cwic_end_a value = cwic_bar set_variable = { pie_chart_3^cwic_bar = 1 } }
+	for_loop_effect = { start = cwic_end_a end = cwic_end_b value = cwic_bar set_variable = { pie_chart_3^cwic_bar = 2 } }
+	for_loop_effect = { start = cwic_end_b end = cwic_end_c value = cwic_bar set_variable = { pie_chart_3^cwic_bar = 3 } }
 	add_to_variable = { pie_chart_3_dirty = 1 }
 }

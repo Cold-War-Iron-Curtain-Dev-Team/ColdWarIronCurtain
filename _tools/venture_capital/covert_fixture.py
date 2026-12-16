@@ -4,6 +4,9 @@
   covert_fixture.py check <game.log>    compare the game's lines with covert_reference.Book
 
 The test mod runs once, on the first day the book exists, in the scope of the United States:
+  P  a programme paid for in stages: a year the treasury cannot pay, the last stage, the research bonus it
+     hands on, and its end. It runs first, while the country has no such bonus yet: the course in A hands on
+     every programme's bonus, and the country keeps them (a test mod's leavings);
   A  the course of the record, step by step, with a money scale that changes every year;
   B  a subsidy the treasury cannot pay, and a holding it cannot open;
   C  the decision's own test of the treasury, at sums around the edge;
@@ -11,7 +14,9 @@ The test mod runs once, on the first day the book exists, in the scope of the Un
   T  the stored year put one back, so that the next day's pulse, on the game's own clock, meets a new year:
      the day after, the fixture logs what the pulse made of it. A game run waits for that line (AFTER).
 It also carries a copy of the decisions with every date gate set to the start of 1949, so the decisions can be
-seen and pressed in a campaign that begins in May 1949. Nothing else differs from the mod's own files.
+seen and pressed in a campaign that begins in May 1949, and one decision of its own among the programmes that
+runs the yearly settlement for the next year in turn, so a person can see a programme through its stages
+without waiting years. Nothing else differs from the mod's own files.
 """
 import argparse
 import re
@@ -31,6 +36,8 @@ DESCRIPTOR = 'name="CWIC Covert Book Fixture"\nversion="1"\ndependencies={\n\t"C
 COURSE_CASH, SMALL_CASH = "1000", "10"
 FIELDS = ("held", "retained", "paid", "returned", "exposure", "carry", "money")
 EDGE = ("0.078", "0.079", "0.08", "0.081", "0.082", "0.083")      # around the 80 thousandths the insurance complex costs at 20
+STAGED, STAGED_OPEN = "u2", 1954                                 # the programme part P takes through its stages
+LOOK = "CWIC_cbfx_settle_next"                                   # the test mod's own decision
 
 
 def scale(year):
@@ -97,6 +104,61 @@ def part_b(book):
     return lines
 
 
+def stage_log(slot, token):
+    names = (f"cwic_cb_built^{slot}", f"cwic_cb_served^{slot}", f"cwic_cb_unpaid^{slot}", f"cwic_cb_mod_{token}",
+             "cwic_cb_serving", "cwic_cb_building", "cwic_cb_paid_tech")
+    lines = [f"set_variable = {{ global.cwic_cbfx_{index} = {name} }}" for index, name in enumerate(names)]
+    shown = ";".join(f"[?global.cwic_cbfx_{index}|5]" for index in range(len(names)))
+    return [*lines, f'log = "CWIC_CBFX;stage;{shown}"']
+
+
+def bonus_log(label, category):
+    return [f'if = {{ limit = {{ has_tech_bonus = {{ category = {category} }} }} log = "CWIC_CBFX;bonus;{label};1" }}',
+            f'else = {{ log = "CWIC_CBFX;bonus;{label};0" }}']
+
+
+def programme_steps(book):
+    """Part P as steps: ("open" | "end" | "settle", year), ("cash", sum), ("stage",), ("bonus", label)."""
+    yield ("cash", SMALL_CASH)
+    yield ("bonus", "before")
+    yield ("open", STAGED_OPEN)
+    yield ("settle", STAGED_OPEN)            # the year of the contract: no stage
+    yield ("stage",)
+    yield ("cash", "0.0001")
+    yield ("settle", STAGED_OPEN + 1)        # a stage the treasury cannot pay: a year lost
+    yield ("stage",)
+    yield ("cash", "5")
+    year = STAGED_OPEN + 2
+    for _ in next(h for h in cr.holdings(book) if h.key == STAGED).stages:
+        yield ("settle", year)
+        yield ("stage",)
+        year += 1
+    yield ("bonus", "after")
+    yield ("end", year)
+    yield ("stage",)
+
+
+def part_p(book):
+    holding = next(h for h in cr.holdings(book) if h.key == STAGED)
+    token = next(iter(holding.effects))
+    lines = ['log = "CWIC_CBFX;begin;P"', "cwic_cbfx_reset = yes", *set_scale(fp.raw("20"))]
+    for step in programme_steps(book):
+        if step[0] == "cash":
+            lines.append(f"set_variable = {{ currentMoney = {step[1]} }}")
+        elif step[0] == "bonus":
+            lines += bonus_log(step[1], holding.handover)
+        elif step[0] == "open":
+            lines += call("cwic_cb_open", slot=holding.slot, open_year=step[1])
+        elif step[0] == "end":
+            lines += call("cwic_cb_end", slot=holding.slot, close_year=step[1])
+        elif step[0] == "settle":
+            lines += settle(step[1])
+        else:
+            lines += stage_log(holding.slot, token)
+    lines.append('log = "CWIC_CBFX;end;P"')
+    return lines
+
+
 def part_c(book):
     insurance = next(h for h in cr.holdings(book) if h.key == "insurance")
     lines = ['log = "CWIC_CBFX;begin;C"', "cwic_cbfx_reset = yes", *set_scale(fp.raw("20"))]
@@ -117,8 +179,11 @@ def render(book):
         "\tclear_array = cwic_cb_state",
         "\tclear_array = cwic_cb_since",
         "\tclear_array = cwic_cb_unpaid",
+        "\tclear_array = cwic_cb_built",
+        "\tclear_array = cwic_cb_served",
         "\tset_variable = { cwic_cb_retained = 0 }",
         "\tset_variable = { cwic_cb_paid = 0 }",
+        "\tset_variable = { cwic_cb_paid_tech = 0 }",
         "\tset_variable = { cwic_cb_returned = 0 }",
         "\tset_variable = { cwic_vc_carry = 0 }",
         "\tset_variable = { cwic_vc_covert_exposure = 0 }",
@@ -137,7 +202,7 @@ def render(book):
         "\tif = { limit = { has_global_flag = cwic_vc_church_committee_ban } set_variable = { global.cwic_cbfx_1 = 1 } }",
         '\tlog = "CWIC_CBFX;seat;[?global.cwic_cbfx_k|5];[?global.cwic_stock_k|5];[?global.cwic_cbfx_money|5];[?global.cwic_cbfx_0|0];[?global.cwic_cbfx_1|0];[?global.year|0];[?global.cwic_cbfx_carry|5]"',
         "",
-        *("\t" + line for part in (part_a(book), part_b(book), part_c(book)) for line in [*part, ""]),
+        *("\t" + line for part in (part_p(book), part_a(book), part_b(book), part_c(book)) for line in [*part, ""]),
         "\t# S. A clean book with the President's leave, the treasury and the scale as they were.",
         "\tcwic_cbfx_reset = yes",
         "\tset_variable = { currentMoney = global.cwic_cbfx_money }",
@@ -192,12 +257,48 @@ def render(book):
         "}",
         "",
     ])
+    look = "\n".join([
+        "# Generated by _tools/venture_capital/covert_fixture.py. A test fixture: not part of the mod.",
+        "# One more decision among the programmes: the yearly settlement for the next year in turn, starting with",
+        "# the year after the campaign's own, so that a programme signed today is paid its first stage at once.",
+        f"{bc.TECH_CATEGORY} = {{",
+        f"\t{LOOK} = {{",
+        "\t\ticon = generic_research",
+        f"\t\tallowed = {{ original_tag = {PLAYER} }}",
+        "\t\tvisible = { has_global_flag = cwic_cbfx_done }",
+        "\t\tai_will_do = { factor = 0 }",
+        "\t\tcomplete_effect = {",
+        f"\t\t\tcustom_effect_tooltip = {LOOK}_tt",
+        "\t\t\thidden_effect = {",
+        "\t\t\t\tif = {",
+        "\t\t\t\t\tlimit = { NOT = { check_variable = { global.cwic_cbfx_look > 0 } } }",
+        "\t\t\t\t\tset_variable = { global.cwic_cbfx_look = global.year }",
+        "\t\t\t\t\tadd_to_variable = { global.cwic_cbfx_look = 1 }",
+        "\t\t\t\t}",
+        "\t\t\t\tset_temp_variable = { cwic_cb_year = global.cwic_cbfx_look }",
+        "\t\t\t\tcwic_cb_settle_year = yes",
+        "\t\t\t\tadd_to_variable = { global.cwic_cbfx_look = 1 }",
+        "\t\t\t}",
+        "\t\t}",
+        "\t}",
+        "}",
+        "",
+    ])
+    words = "\n".join([
+        "l_english:",
+        f' {LOOK}:0 "TEST MOD: settle the next year"',
+        f' {LOOK}_desc:0 "Not part of the mod. Runs the yearly settlement of the book for the next year in turn, so that a programme can be seen through its stages without waiting."',
+        f' {LOOK}_tt:0 "The book is settled for one more year."',
+        "",
+    ])
     return {
         "descriptor.mod": DESCRIPTOR,
         "common/scripted_effects/zz_cwic_covert_fixture_effects.txt": "\n".join(effects),
         "common/on_actions/zz_cwic_covert_fixture_on_actions.txt": actions,
         # The same file name as the mod's, so this copy takes its place: every date gate at the start of 1949.
         "common/decisions/" + bc.DECISIONS.name: bc.build_decisions(book, lift_dates=True),
+        "common/decisions/zz_cwic_covert_fixture_decisions.txt": look,
+        "localisation/english/zz_cwic_covert_fixture_l_english.yml": words,
     }
 
 
@@ -240,6 +341,10 @@ def book_line(kind, year, slot, twin):
     return ["CWIC_COVERT", kind, str(year), str(slot), *(fp.show(value, 0 if index == 0 else 5) for index, value in enumerate(values))]
 
 
+def deliver_line(year, slot):
+    return ["CWIC_COVERT", "deliver", str(year), str(slot)]
+
+
 def same_line(logged, expected):
     """Words equal, numbers equal as counts: the game may print fewer trailing digits than the reference."""
     if len(logged) != len(expected) or logged[:2] != expected[:2]:
@@ -254,7 +359,9 @@ def expected_course(book):
         year = step[1] + 1 if step[0] == "settle" else step[-1]
         k = scale(year)
         if step[0] == "settle":
+            before = len(twin.delivered)
             twin.settle(step[1], k, ban=step[2])
+            lines += [deliver_line(step[1] + 1, slot) for slot, _ in twin.delivered[before:]]
             lines.append(book_line("settle", step[1], -1, twin))
         elif step[0] == "open":
             twin.open(step[1], step[2], k)
@@ -289,6 +396,44 @@ def expected_unpaid(book):
     opened = twin.open(slot["insurance"], 1962, k)
     lines.append(["CWIC_CBFX", "refused", "1" if opened else "0"])
     return lines
+
+
+def expected_programme(book):
+    holding = next(h for h in cr.holdings(book) if h.key == STAGED)
+    token = next(iter(holding.effects))
+    slot, k = holding.slot, fp.raw("20")
+    twin = cr.Book(book, 0)
+    lines = []
+    for step in programme_steps(book):
+        if step[0] == "cash":
+            twin.money = fp.raw(step[1])
+        elif step[0] == "bonus":
+            lines.append(["CWIC_CBFX", "bonus", step[1], "1" if twin.delivered else "0"])
+        elif step[0] == "open":
+            twin.open(slot, step[1], k)
+            lines.append(book_line("open", step[1], slot, twin))
+        elif step[0] == "end":
+            twin.close(slot, step[1], k)
+            lines.append(book_line("end", step[1], slot, twin))
+        elif step[0] == "settle":
+            before = len(twin.delivered)
+            twin.settle(step[1], k)
+            lines += [deliver_line(step[1] + 1, done) for done, _ in twin.delivered[before:]]
+            lines.append(book_line("settle", step[1], -1, twin))
+        else:
+            values = (twin.built[slot], twin.served[slot], twin.unpaid[slot], twin.effects()[token],
+                      twin.serving() * ONE, twin.building() * ONE, twin.paid_tech)
+            lines.append(["CWIC_CBFX", "stage", *(fp.show(value, 5) for value in values)])
+    return twin, lines
+
+
+def same_lines(logged, wanted):
+    """(equal, detail) for two lists of log lines; a line of words alone is compared as words."""
+    def same(a, b):
+        return a == b if b[1] == "bonus" else same_line(a, b)
+    wrong = [(a, b) for a, b in zip(logged, wanted) if not same(a, b)]
+    detail = f"{len(logged)} lines" + (f"; first difference: game {';'.join(wrong[0][0])} / reference {';'.join(wrong[0][1])}" if wrong else "")
+    return len(logged) == len(wanted) and not wrong, detail
 
 
 def check(path):
@@ -332,6 +477,14 @@ def check(path):
                logged == wanted, " ".join(fields[3] for fields in logged) + " / " + " ".join(fields[3] for fields in wanted))
     report.add("C: the edge is met from both sides", {fields[3] for fields in wanted} == {"0", "1"})
 
+    twin, wanted = expected_programme(book)
+    passed, detail = same_lines(parts.get("P", []), wanted)
+    report.add("P: a programme is paid for in stages, loses a year the treasury cannot pay, and serves with the last",
+               passed, detail)
+    bonus = {fields[2]: fields[3] for fields in parts.get("P", []) if fields[:2] == ["CWIC_CBFX", "bonus"]}
+    report.add("P: the country holds the research bonus after the delivery and not before",
+               bonus == {"before": "0", "after": "1"} and len(twin.delivered) == 1, f"{bonus}")
+
     # T. Between the fixture's last line and the line of the day after, the game's own pulse has settled once.
     # The treasury and the carry are the campaign's own by then and may have moved overnight: they are not compared.
     done = next((index for index, fields in enumerate(outside) if fields[:2] == ["CWIC_CBFX", "complete"]), None)
@@ -364,7 +517,8 @@ def main():
         for name, text in render(book).items():
             target = Path(args.path) / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(text.encode("utf-8"))
+            # A text file is read by the game only with the byte-order mark.
+            target.write_bytes(text.encode("utf-8-sig" if name.endswith(".yml") else "utf-8"))
         print(f"Test mod written to {args.path}.")
     elif not check(args.path):
         sys.exit(1)

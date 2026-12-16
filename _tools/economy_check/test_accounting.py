@@ -1,0 +1,204 @@
+"""Run the shipped loan, display and investment effects with the stock fixed-point fixture."""
+import sys
+import unittest
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS / "stock_market"))
+import fixedpoint as fp
+from content_harness import COMMON, ONE, Country, get, parse
+from market_data import MarketData
+
+MARKET = MarketData()
+NYSE = "constant:cwic_stock_id.nyse"
+DEBT = ("debtTotalsArray", "debtPaymentArray", "debtOwnerArray",
+        "debtOwnerDomesticStatusArray", "debtInterestArray")
+
+
+class Treasury(Country):
+    def __init__(self):
+        super().__init__(MARKET)
+        for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
+                     "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
+                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect"):
+            path = COMMON / "scripted_effects" / (name + ".txt")
+            self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
+        self.saved.update(grossdomesticproduct=100*ONE, Interest_Rate=6*ONE,
+                          max_borrowable_modifier=fp.raw("0.1"))
+
+    def condition(self, key, op, arg):
+        if key == "cwic_economy_disabled":
+            return (not self.economy) == (arg == "yes")
+        return super().condition(key, op, arg)
+
+    def execute(self, block):
+        # Let the parent handle entire conditional chains. Extend only the array
+        # and rounding commands needed by the economy effects.
+        i = 0
+        while i < len(block):
+            key, _, arg = block[i]
+            i += 1
+            if key == "for_each_loop":
+                for index, amount in enumerate(self.arrays.get(get(arg, "array"), [])):
+                    self.temp[get(arg, "index", "index")] = index * ONE
+                    self.temp[get(arg, "value", "value")] = amount
+                    self.execute([row for row in arg if row[0] not in ("array", "index", "value")])
+            elif key == "remove_from_array":
+                self.arrays[get(arg, "array")].pop(self.value(get(arg, "index")) // ONE)
+            elif key == "resize_array":
+                self.arrays[get(arg, "array")] = [self.value(get(arg, "value"))] * (self.value(get(arg, "size")) // ONE)
+            elif key == "round_temp_variable":
+                self.temp[arg] = fp.round_whole(self.value(arg))
+            else:
+                start = i - 1
+                if key == "if":
+                    while i < len(block) and block[i][0] in ("else", "else_if"):
+                        i += 1
+                super().execute(block[start:i])
+
+
+class Accounts(unittest.TestCase):
+    def setUp(self):
+        self.c = Treasury()
+
+    def test_capacity_is_a_delta_even_with_cached_ai_months(self):
+        c = self.c
+        for skip in (False, True, True, False):
+            c.temp["cwic_econ_skip"] = ONE if skip else 0
+            if not skip:
+                c.run("set_international_commercial_rates")
+            c.run("set_reserve_rate")
+            c.run("monthly_borrowing_and_interest_pulse")
+            self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 50*ONE)
+            for bank in ("Paris", "Morgan", "World", "IMF", "Barclays", "Deutsche", "Suisse", "Mitsubishi"):
+                self.assertEqual(c.value("Current"+bank+"MaxBorrowable"), c.value(bank+"MaxBorrowable"))
+        c.saved["CurrentWorldMaxBorrowable"] -= ONE
+        c.run("set_international_commercial_rates")
+        self.assertEqual(c.value("CurrentWorldMaxBorrowable"), c.value("WorldMaxBorrowable") - ONE)
+
+    def test_different_schedules_survive_compaction_and_paid_history_is_frozen(self):
+        c = self.c
+        c.saved.update(IncomeCheck=10*ONE, currentDebtPayments=7*ONE, cwic_monthly_balance=3*ONE)
+        rows = [(11, 1, 8, 2, "0.12"), (0, 0, 0, 0, 0), (3, 5, 8, 2, "0.03"),
+                (4, 1, 0, 1, 0), ("0.00001", 0, 3, 12, 0)]
+        for name, column in zip(DEBT, zip(*rows)):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.run("cwic_compact_debt_arrays")
+        self.assertEqual(list(zip(*(c.arrays[k] for k in DEBT))),
+                         [tuple(map(fp.raw, rows[i])) for i in (0, 2, 4)])
+        self.assertEqual(c.value("cwic_invalid_debt_removed"), 4*ONE)
+        self.assertEqual(c.value("currentDebt"), 14*ONE+1)
+        self.assertEqual(c.value("domesticTotalDebt"), 14*ONE)
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("4.10001"))
+        self.assertEqual(c.value("display_balance"), fp.raw("5.89999"))
+        self.assertEqual(c.value("currentDebtPayments"), 7*ONE)
+        self.assertEqual(c.value("cwic_monthly_balance"), 3*ONE)
+
+    def test_stale_quote_requires_review_and_cannot_be_booked_twice(self):
+        c = self.c
+        c.saved.update(show_loan_screen=ONE, cwic_draft_amount=60*ONE, cwic_draft_bank=2*ONE,
+                       available_liquidity=60*ONE, IncomeCheck=3*ONE)
+        c.run("cwic_quote_loan_draft")
+        self.assertEqual(c.value("cwic_draft_cost"), fp.raw("1.295"))
+        for field, new in (("Interest_Rate", 5), ("available_liquidity", 30)):
+            c.saved[field] = new*ONE
+            c.run("cwic_confirm_loan_draft")
+            self.assertEqual(c.value("currentMoney"), 100*ONE)
+            self.assertEqual(c.value("debtTotalsArray^num"), 0)
+        c.run("cwic_confirm_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("currentMoney"), 130*ONE)
+        self.assertEqual(c.value("currentDebt"), 30*ONE)
+        self.assertEqual(c.value("available_liquidity"), 0)
+        self.assertEqual(c.value("cwic_next_debt_service"), c.value("cwic_draft_cost"))
+        self.assertEqual(c.value("currentDebtPayments"), 0)
+
+    def test_emergency_borrowing_uses_remaining_room_and_ten_year_floor(self):
+        c = self.c
+        c.saved.update(CurrentReserveMaxBorrowable=ONE, available_liquidity=2*ONE,
+                       pulse_deficit=2*ONE, currentMoney=-2*ONE)
+        c.temp["cwic_loan_need"] = 2*ONE
+        c.run("cwic_choose_loan_source")
+        self.assertEqual(c.value("bank_name_prompt"), 2*ONE)
+        c.run("automatic_loan_setting")
+        self.assertEqual(c.value("potential_loan_monthly_length"), 120*ONE)
+        self.assertEqual(c.value("currentMoney"), 0)
+        self.assertEqual(c.value("currentDebt"), 2*ONE)
+        self.assertEqual(c.value("available_liquidity"), 0)
+
+    def test_creditor_specific_relief_releases_only_forgiven_principal(self):
+        c = self.c
+        c.saved.update(CurrentReserveMaxBorrowable=20*ONE, currentDebtPayments=ONE)
+        for name, column in zip(DEBT, zip((10, 1, 8, 1, "0.06"), (3, 1, 4, 12, 0))):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.temp.update(debt_forgive_share_temp=fp.raw("0.4"), debt_forgive_lender_temp=8*ONE)
+        c.run("cwic_forgive_debt")
+        self.assertEqual(c.value("currentDebt"), 9*ONE)
+        self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 24*ONE)
+        self.assertEqual(c.value("currentDebtPayments"), ONE)
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("1.627"))
+        c.temp["debt_forgive_share_temp"] = ONE
+        c.run("cwic_forgive_debt")
+        self.assertEqual(c.arrays["debtTotalsArray"], [3*ONE])
+        self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 30*ONE)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
+
+    def test_growth_flows_to_stocks_in_hundredths_of_a_percent(self):
+        c = self.c
+        for old, now, monthly, yearly in ((0, 20, 0, 0), (100, 101, 1200, 100), (100, 98, -2400, -200)):
+            c.saved.update(cwic_gdp_kept_last_month=old*ONE, cwic_gdp_kept_now=now*ONE,
+                           cwic_gdp_kept_last_year=old*ONE, cwic_gdp_kept_now_year=now*ONE)
+            c.run("cwic_store_gdp_and_monthly_growth")
+            c.run("cwic_update_yearly_gdp_growth")
+            self.assertEqual(c.value("CWIC_gdp_growth_mom_annualized"), monthly*ONE)
+            self.assertEqual(c.value("CWIC_real_gdp_growth_yoy"), yearly*ONE)
+
+    def test_monthly_tightening_uses_percentage_points(self):
+        c = self.c
+        pulse = c.effects["cwic_inflation_monthly_pulse"]
+        def start(name):
+            return next(i for i, (_, _, arg) in enumerate(pulse) if isinstance(arg, list) and arg[0][0] == name)
+        for rate, expected in ((0, 0), (1, 0), (4, 250), (13, 833)):
+            c.saved["Interest_Rate"] = rate*ONE
+            c.temp["t_cap"] = 10*ONE
+            c.execute(pulse[start("tight"):start("cred")])
+            self.assertEqual(c.temp["td"], expected)
+
+    def test_chart_uses_cumulative_rounding_and_all_expenses(self):
+        c = self.c
+        c.run("create_pie_chart")
+        self.assertEqual(c.value("cwic_chart_expenses"), 0)
+        c.saved.update(military_total_exp=ONE, education_expenditure=ONE, policing_expenditure=ONE,
+                       public_expenditure_total=ONE, domestic_cost=ONE, development_expenditure=ONE,
+                       custom_income=ONE, tourism_infrastructure_total=ONE, trade_income=2*ONE)
+        c.run("create_pie_chart")
+        self.assertEqual(c.value("cwic_chart_expenses"), 6*ONE)
+        self.assertEqual(c.arrays["pie_chart_3"], [ONE]*17 + [2*ONE]*16 + [3*ONE]*17 + [4*ONE]*50)
+        self.assertEqual(c.arrays["pie_chart_4"], [3*ONE]*50 + [4*ONE]*50)
+
+    def test_no_output_blocks_new_risk_but_allows_sales(self):
+        c = self.c
+        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 1)
+        c.saved.pop("grossdomesticproduct")
+        for gdp in (None, 0, -ONE):
+            if gdp is not None:
+                c.saved["grossdomesticproduct"] = gdp
+            c.call("read_portfolio")
+            self.assertEqual((c.out("gdp_limit"), c.out("gdp_room")), (0, 0))
+            self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 7)
+        self.assertEqual(c.call("submit_order", lots=-1), 6)
+
+    def test_queued_purchase_rechecks_gdp(self):
+        c = self.c
+        c.market(weekday=6)
+        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 19)
+        c.temp.clear()
+        c.saved["grossdomesticproduct"] = 0
+        c.market(weekday=0)
+        c.run("cwic_stock_settle_weekend_orders")
+        self.assertEqual(c.call("read_order", asset=NYSE), 7)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
+
+
+if __name__ == "__main__":
+    unittest.main()

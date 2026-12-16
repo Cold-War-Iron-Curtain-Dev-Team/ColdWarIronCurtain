@@ -3,9 +3,9 @@ import argparse
 from collections import Counter
 from decimal import Decimal
 
-RAW = ('oil', 'steel', 'aluminium', 'tungsten', 'chromium', 'rubber')
+RAW = ('oil', 'steel', 'aluminium', 'tungsten', 'chromium', 'rubber', 'coal')
 CG = ('cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')
-WIDTH = {**dict.fromkeys(RAW, 7), **dict.fromkeys(CG, 11), 'coal': 2,
+WIDTH = {**dict.fromkeys(RAW, 7), **dict.fromkeys(CG, 11),
          'trade': 10, 'flows': 13, 'reserves': 6, 'capacity': 7, 'close': 7, 'gap': 6}
 
 
@@ -71,6 +71,9 @@ def check(key, rows, previous):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('logs', nargs='+')
+    parser.add_argument('--strict', action='store_true',
+                        help='Fail on any unexplained in-pulse cash, debt or FX change. '
+                             'Between-month changes are validated separately.')
     args = parser.parse_args()
     previous = {}
     counts = Counter()
@@ -86,6 +89,8 @@ def main():
             print(*key, 'residuals D/debt/X:', *errors)
             counts['with_residuals'] += 1
     print(dict(counts))
+    if args.strict and counts['with_residuals']:
+        parser.error('unreconciled monthly accounts')
 
 
 if __name__ == '__main__':

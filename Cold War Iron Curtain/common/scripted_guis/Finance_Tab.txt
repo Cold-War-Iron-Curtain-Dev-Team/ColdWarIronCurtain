@@ -1886,6 +1886,9 @@ scripted_gui = {
 		}
 
 		triggers = {
+			inc_spending_pie_container_visible = { check_variable = { income_comparator > 0 } }
+			exp_3pie_container_visible = { check_variable = { cwic_chart_expenses > 0 } }
+			mil_spending_pie_container_visible = { check_variable = { military_total_gui > 0 } }
 			Taxes_Slider_Left_click_enabled = {
 				tax_policy_free_change_enabled = yes
 				check_variable = {
@@ -2617,7 +2620,7 @@ scripted_gui = {
 					set_temp_variable = { cwic_payoff_row = i }
 					set_temp_variable = { i = -1 }
 					if = {
-						limit = { check_variable = { cwic_payoff_row < cwic_loan_rows^num } }
+						limit = { NOT = { check_variable = { cwic_payoff_row < 0 } } check_variable = { cwic_payoff_row < cwic_loan_rows^num } }
 						set_temp_variable = { i = cwic_loan_rows^cwic_payoff_row }
 					}
 					if = {
@@ -2650,8 +2653,9 @@ scripted_gui = {
 								check_variable = { debtOwnerArray^i > 0 }
 								NOT = { check_variable = { debtOwnerArray^i = THIS.ID } }
 							}
+							set_temp_variable = { cwic_principal_receipt = debtTotalsArray^i }
 							var:debtOwnerArray^i = {
-								add_to_variable = { currentMoney = PREV.debtTotalsArray^i }
+								add_to_variable = { currentMoney = cwic_principal_receipt }
 							}
 						}
 						cwic_restore_loan_liquidity_on_payoff = yes

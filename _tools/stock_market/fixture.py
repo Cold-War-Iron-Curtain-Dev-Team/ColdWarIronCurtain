@@ -394,7 +394,7 @@ def part_e(market):
         "set_variable = { global.cwic_stock_k = 20 }",
         f"{AI_TRADER} = {{",
         f"\tset_variable = {{ currentMoney = {START_CASH} }}",
-        "\tset_variable = { display_balance = 1 }",
+        "\tset_variable = { cwic_monthly_balance = 1 }",
         "\tset_variable = { global.cwic_fx_v1 = THIS.id }",
         "\tset_variable = { global.cwic_fx_v2 = grossdomesticproduct }",
         f'\tlog = "CWIC_FX;ai_country;{AI_TRADER};[?global.cwic_fx_v1|5];[?global.cwic_fx_v2|5]"',
@@ -723,7 +723,7 @@ def check_orders(market, lines, report):
     names = slot_names(market)
     economy = next(fields for fields in lines if fields[1] == "economy")
     day, gdp, debt = int(economy[2]), fp.raw(economy[3]), fp.raw(economy[4])
-    limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else None
+    limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else 0
     book = er.Portfolio(fp.raw(START_CASH), len(names))
     prices, lots_out, results = {}, [0] * len(names), {}
     received = [fields for fields in lines if fields[1] == "order"]
@@ -956,7 +956,7 @@ def check_ai(market, lines, report):
         return
     slot = int(bought[0][3])
     gdp = fp.raw(country[4])
-    limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else None
+    limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else 0
     book = er.Portfolio(cash, len(names))
     rate = er.fee_rate(market, names[slot], game_day(RUN_START))
     code, fill = book.order(slot, 1, fp.raw(AI_QUOTES[slot]), rate, fp.raw("20"), limit, er.float_lots(market, names[slot]), 0)

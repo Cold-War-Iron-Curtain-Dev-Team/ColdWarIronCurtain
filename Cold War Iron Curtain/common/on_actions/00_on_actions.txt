@@ -44,6 +44,18 @@ on_actions = {
 	}
 	on_monthly = {
 		effect = {
+			# Publish a single set of quotes before any national accounts close.
+			# Waiting for a specific tag mixes months and leaves early exporters
+			# without sold ratios on the first pulse.
+			if = {
+				limit = {
+					cwic_economy_enabled = yes
+					NOT = { check_variable = { global.cwic_market_quote_date = global.date } }
+				}
+				set_variable = { global.cwic_market_quote_date = global.date }
+				cwic_update_world_resource_market = yes
+				cwic_update_world_cg_market = yes
+			}
 			# Continue the world tick when the Vatican has been annexed.
 			if = {
 				limit = { NOT = { country_exists = VTC } NOT = { has_global_flag = cwic_global_monthly_tick_done } }
@@ -79,8 +91,6 @@ on_actions = {
 				if = {
 					limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
 					credit_calculation_work = yes
-					cwic_update_world_resource_market = yes
-					cwic_update_world_cg_market = yes
 				}
 			}
 			#gdp_calculation_effect = yes

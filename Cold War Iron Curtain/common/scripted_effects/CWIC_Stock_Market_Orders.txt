@@ -221,8 +221,10 @@ cwic_stock_price_purchase = {
 	set_temp_variable = { cwic_stock_whole_billions = { value = cwic_stock_whole divide = 1000 } }
 	if = {
 		limit = {
-			NOT = { check_variable = { cwic_stock_gdp_limit < 0 } }
-			check_variable = { cwic_stock_cost_after > cwic_stock_gdp_limit }
+			OR = {
+				NOT = { check_variable = { cwic_stock_gdp_limit > 0 } }
+				check_variable = { cwic_stock_cost_after > cwic_stock_gdp_limit }
+			}
 		}
 		set_temp_variable = { cwic_stock_result = 7 } # Over the country's cap.
 	}
@@ -344,7 +346,7 @@ cwic_stock_ai_trade = {
 		}
 	}
 	else_if = {
-		limit = { check_variable = { currentMoney > 0 } }
+		limit = { check_variable = { currentMoney > 0 } check_variable = { grossdomesticproduct > 0 } }
 		set_temp_variable = { cwic_stock_ai_has_position = 0 }
 		for_loop_effect = {
 			end = cwic_stock_lots^num

@@ -47,6 +47,7 @@ cwic_vc_can_use_covert_channel = {
 
 # Can click Invest on the deal selected on the Deals page.
 cwic_vc_can_invest_selected = {
+	check_variable = { grossdomesticproduct > 0 }
 	cwic_vc_can_invest = yes
 	check_variable = { cwic_vc_sel_deal_id > 0 }
 	check_variable = { cwic_vc_preview_result = 1 }
@@ -68,6 +69,7 @@ cwic_vc_can_audit_selected = {
 
 # Can click Add (pro-rata follow-on) on row i of the Holdings page.
 cwic_vc_can_follow_on_row = {
+	check_variable = { grossdomesticproduct > 0 }
 	check_variable = { cwic_vc_pos_pending^i = 0 }
 	cwic_vc_can_invest = yes
 	check_variable = { cwic_vc_pos_followon^i = 1 }
@@ -165,15 +167,16 @@ cwic_vc_can_wait = {
 
 # Available from Era 3 (1970+) when under the +1.5% GDP credit ceiling.
 cwic_vc_can_draw_credit = {
+	check_variable = { grossdomesticproduct > 0 }
 	cwic_vc_can_invest = yes
 	NOT = { check_variable = { global.cwic_vc_era < 3 } }
-	check_variable = { cwic_vc_ui_credit_room > 0 }
+	NOT = { check_variable = { cwic_vc_ui_credit_room < 1 } }
 }
 
 cwic_vc_can_repay_credit = {
 	cwic_vc_enabled = yes
 	check_variable = { cwic_vc_credit_drawn > 0 }
-	check_variable = { currentMoney > 0.001 }
+	NOT = { check_variable = { currentMoney < 0.001 } }
 }
 
 # Can list selected Boardroom holding onto the global 4-lot Secondary Auction at 85% of mark.
@@ -187,6 +190,7 @@ cwic_vc_can_list_sec = {
 
 # True when an open Secondary Auction lot exists that ROOT does not own or already hold.
 cwic_vc_can_buy_sec = {
+	check_variable = { grossdomesticproduct > 0 }
 	cwic_vc_can_invest = yes
 	check_variable = { cwic_vc_ui_sec_avail > 0 }
 	check_variable = { cwic_vc_pos_deal_id^num < 16 }

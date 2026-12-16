@@ -687,15 +687,25 @@ cwic_vc_fill_procedural_deals = {
 	}
 }
 
+# Costs and carry are in treasury thousandths. Round only the cash transfer
+# up to a whole thousandth. Commit the unused change only on success.
+cwic_vc_price_debit = {
+	set_temp_variable = { cwic_vc_whole = 0 }
+	if = {
+		limit = { check_variable = { cwic_vc_need > 0 } }
+		set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
+		set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
+		if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
+	}
+	set_temp_variable = { cwic_vc_cash = { value = cwic_vc_whole divide = 1000 } }
+}
+
 # Read country's 3% of GDP VC allocation limit (+ active Venture Credit) in treasury thousandths -> cwic_vc_cap_limit.
 cwic_vc_read_cap_limit = {
-	set_temp_variable = { cwic_vc_cap_limit = 5000 }
+	set_temp_variable = { cwic_vc_cap_limit = 0 }
 	if = {
 		limit = { check_variable = { grossdomesticproduct > 0 } }
 		set_temp_variable = { cwic_vc_cap_limit = { value = grossdomesticproduct multiply = 30 } }
-	}
-	if = {
-		limit = { check_variable = { cwic_vc_credit_drawn > 0 } }
 		add_to_temp_variable = { cwic_vc_cap_limit = cwic_vc_credit_drawn }
 	}
 }
@@ -773,7 +783,7 @@ cwic_vc_price_investment = {
 		else_if = { limit = { is_in_array = { array = cwic_vc_record_uid value = cwic_vc_d_id } } set_temp_variable = { cwic_vc_p_result = 21 } }
 		else_if = { limit = { check_variable = { cwic_vc_dup = 1 } } set_temp_variable = { cwic_vc_p_result = 7 } }
 		else_if = { limit = { NOT = { check_variable = { cwic_vc_pos_deal_id^num < 16 } } } set_temp_variable = { cwic_vc_p_result = 6 } }
-		else_if = { limit = { check_variable = { cwic_vc_cost_after > cwic_vc_cap_limit } } set_temp_variable = { cwic_vc_p_result = 5 } }
+		else_if = { limit = { OR = { NOT = { check_variable = { grossdomesticproduct > 0 } } check_variable = { cwic_vc_cost_after > cwic_vc_cap_limit } } } set_temp_variable = { cwic_vc_p_result = 5 } }
 		else_if = {
 			limit = {
 				check_variable = { cwic_vc_p_whole > 0 }
@@ -850,9 +860,9 @@ cwic_vc_execute_follow_on = {
 	if = {
 		limit = {
 			cwic_vc_can_invest = yes
+			NOT = { check_variable = { cwic_vc_pidx < 0 } }
 			check_variable = { cwic_vc_pidx < cwic_vc_pos_deal_id^num }
 			check_variable = { cwic_vc_pos_pending^cwic_vc_pidx = 0 }
-			NOT = { check_variable = { cwic_vc_pidx < 0 } }
 		}
 		if = {
 			limit = { NOT = { check_variable = { cwic_vc_pos_followon^cwic_vc_pidx = 1 } } }
@@ -867,16 +877,9 @@ cwic_vc_execute_follow_on = {
 			cwic_vc_read_cap_limit = yes
 			set_temp_variable = { cwic_vc_after = { value = cwic_vc_active_cost_total add = cwic_vc_fo_cost } }
 			set_temp_variable = { cwic_vc_need = { value = cwic_vc_fo_cost subtract = cwic_vc_carry } }
-			set_temp_variable = { cwic_vc_whole = 0 }
+			cwic_vc_price_debit = yes
 			if = {
-				limit = { check_variable = { cwic_vc_need > 0 } }
-				set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
-				set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
-				if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
-			}
-			set_temp_variable = { cwic_vc_cash = { value = cwic_vc_whole divide = 1000 } }
-			if = {
-				limit = { check_variable = { cwic_vc_after > cwic_vc_cap_limit } }
+				limit = { OR = { NOT = { check_variable = { grossdomesticproduct > 0 } } check_variable = { cwic_vc_after > cwic_vc_cap_limit } } }
 				set_variable = { cwic_vc_last_result = 5 }
 			}
 			else_if = {
@@ -951,9 +954,9 @@ cwic_vc_remove_position = {
 cwic_vc_execute_secondary_exit = {
 	if = {
 		limit = {
+			NOT = { check_variable = { cwic_vc_pidx < 0 } }
 			check_variable = { cwic_vc_pidx < cwic_vc_pos_deal_id^num }
 			check_variable = { cwic_vc_pos_pending^cwic_vc_pidx = 0 }
-			NOT = { check_variable = { cwic_vc_pidx < 0 } }
 		}
 		if = {
 			limit = {
@@ -1184,17 +1187,27 @@ cwic_vc_dil_compromise = {
 cwic_vc_dil_bridge_lead = {
 	if = {
 		limit = { cwic_vc_dilemma_valid = yes }
-		set_variable = { cwic_vc_dil_uid = 0 }
 		if = {
 			limit = { check_variable = { cwic_vc_dil_idx < cwic_vc_pos_deal_id^num } check_variable = { cwic_vc_pos_deal_id^cwic_vc_dil_idx = cwic_vc_dil_id } }
 			set_temp_variable = { cwic_vc_br_th = { value = cwic_vc_pos_cost^cwic_vc_dil_idx multiply = 0.35 } }
 			cwic_vc_read_cap_limit = yes
 			set_temp_variable = { cwic_vc_br_total = { value = cwic_vc_active_cost_total add = cwic_vc_br_th } }
-			set_temp_variable = { cwic_vc_br_u = { value = cwic_vc_br_th divide = 1000 } }
+			set_temp_variable = { cwic_vc_need = { value = cwic_vc_br_th subtract = cwic_vc_carry } }
+			cwic_vc_price_debit = yes
 			if = {
-				limit = { cwic_vc_can_invest = yes check_variable = { currentMoney > cwic_vc_br_u } NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } } }
-				set_temp_variable = { money_change_temp = { value = cwic_vc_br_u multiply = -1 } }
-				cwic_change_money = yes
+				limit = {
+					cwic_vc_can_invest = yes
+					check_variable = { grossdomesticproduct > 0 }
+					NOT = { check_variable = { cwic_vc_cash > currentMoney } }
+					NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } }
+				}
+				set_variable = { cwic_vc_dil_uid = 0 }
+				if = {
+					limit = { check_variable = { cwic_vc_whole > 0 } }
+					set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
+					cwic_change_money = yes
+				}
+				set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
 				add_to_variable = { cwic_vc_pos_cost^cwic_vc_dil_idx = cwic_vc_br_th }
 				add_to_variable = { cwic_vc_pos_principal^cwic_vc_dil_idx = cwic_vc_br_th }
 				add_to_variable = { cwic_vc_active_cost_total = cwic_vc_br_th }
@@ -1208,17 +1221,27 @@ cwic_vc_dil_bridge_lead = {
 cwic_vc_dil_bridge_cram = {
 	if = {
 		limit = { cwic_vc_dilemma_valid = yes }
-		set_variable = { cwic_vc_dil_uid = 0 }
 		if = {
 			limit = { check_variable = { cwic_vc_dil_idx < cwic_vc_pos_deal_id^num } check_variable = { cwic_vc_pos_deal_id^cwic_vc_dil_idx = cwic_vc_dil_id } }
 			set_temp_variable = { cwic_vc_br_th = { value = cwic_vc_pos_cost^cwic_vc_dil_idx multiply = 0.15 } }
 			cwic_vc_read_cap_limit = yes
 			set_temp_variable = { cwic_vc_br_total = { value = cwic_vc_active_cost_total add = cwic_vc_br_th } }
-			set_temp_variable = { cwic_vc_br_u = { value = cwic_vc_br_th divide = 1000 } }
+			set_temp_variable = { cwic_vc_need = { value = cwic_vc_br_th subtract = cwic_vc_carry } }
+			cwic_vc_price_debit = yes
 			if = {
-				limit = { cwic_vc_can_invest = yes check_variable = { currentMoney > cwic_vc_br_u } NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } } }
-				set_temp_variable = { money_change_temp = { value = cwic_vc_br_u multiply = -1 } }
-				cwic_change_money = yes
+				limit = {
+					cwic_vc_can_invest = yes
+					check_variable = { grossdomesticproduct > 0 }
+					NOT = { check_variable = { cwic_vc_cash > currentMoney } }
+					NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } }
+				}
+				set_variable = { cwic_vc_dil_uid = 0 }
+				if = {
+					limit = { check_variable = { cwic_vc_whole > 0 } }
+					set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
+					cwic_change_money = yes
+				}
+				set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
 				add_to_variable = { cwic_vc_pos_cost^cwic_vc_dil_idx = cwic_vc_br_th }
 				add_to_variable = { cwic_vc_pos_principal^cwic_vc_dil_idx = cwic_vc_br_th }
 				add_to_variable = { cwic_vc_active_cost_total = cwic_vc_br_th }
@@ -1280,11 +1303,11 @@ cwic_vc_dil_reject_buyout = {
 
 cwic_vc_dil_patent_fight = {
 	if = {
-		limit = { cwic_vc_dilemma_valid = yes has_political_power > 14.9 check_variable = { currentMoney > 0.15 } cwic_vc_can_invest = yes }
+		limit = { cwic_vc_dilemma_valid = yes has_political_power > 14.9 NOT = { check_variable = { currentMoney < 0.15 } } cwic_vc_can_invest = yes }
 		set_variable = { cwic_vc_dil_uid = 0 }
 		add_political_power = -15
 		if = {
-			limit = { check_variable = { currentMoney > 0.15 } }
+			limit = { NOT = { check_variable = { currentMoney < 0.15 } } }
 			set_temp_variable = { money_change_temp = -0.15 }
 			cwic_change_money = yes
 		}
@@ -1311,11 +1334,11 @@ cwic_vc_dil_patent_settle = {
 
 cwic_vc_dil_prop_shell = {
 	if = {
-		limit = { cwic_vc_dilemma_valid = yes has_political_power > 29.9 check_variable = { currentMoney > 0.10 } cwic_vc_can_invest = yes }
+		limit = { cwic_vc_dilemma_valid = yes has_political_power > 29.9 NOT = { check_variable = { currentMoney < 0.10 } } cwic_vc_can_invest = yes }
 		set_variable = { cwic_vc_dil_uid = 0 }
 		add_political_power = -30
 		if = {
-			limit = { check_variable = { currentMoney > 0.10 } }
+			limit = { NOT = { check_variable = { currentMoney < 0.10 } } }
 			set_temp_variable = { money_change_temp = -0.10 }
 			cwic_change_money = yes
 		}

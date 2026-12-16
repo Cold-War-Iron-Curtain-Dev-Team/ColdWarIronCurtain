@@ -8,6 +8,12 @@
 #   Radio Liberty: church-i; frus-v29-28; frus-v29-50; frus-v29-52; gao-1972
 #   The Congress for Cultural Freedom: csi-warner; warner-1999
 #   The foundation conduits: church-i; csi-troy; frus-pubdip-186; warner-1999
+#   ATLAS: bhc-norberg; nsa-snyder
+#   The U-2: cia-overhead
+#   CORONA: csi-corona; csi-spy-capitalism; nro-corona-facts
+#   HARVEST: nsa-museum-harvest; nsa-snyder
+#   OXCART: csi-archangel
+#   In-Q-Tel: bens-2001
 #
 #   church-i: U.S. Senate, Select Committee to Study Governmental Operations with Respect to Intelligence Activities, Final Report, Book I: Foreign and Military Intelligence, S. Rep. 94-755 (1976), https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
 #   church-iv: The same report, Book IV: Supplementary Detailed Staff Reports on Foreign and Military Intelligence (History of the Central Intelligence Agency), https://archive.org/stream/finalreportofsel04unit/finalreportofsel04unit_djvu.txt
@@ -26,6 +32,15 @@
 #   cia-cat-history: Central Intelligence Agency, Clandestine Services History: Civil Air Transport (CAT), A Proprietary Airline, 1946-1955, vol. 2, https://archive.org/details/CivilAirTransport
 #   cia-air-america-2016: Central Intelligence Agency, 'Air America: Upholding the Airmen's Bond' (2016), https://www.cia.gov/static/14b5cb0c24d269915fb8cd20517002cf/Air-America-Upholding-the-Airmens-Bond.pdf
 #   senate-church: U.S. Senate Historical Office, 'Church Committee', https://www.senate.gov/about/powers-procedures/investigations/church-committee.htm
+#   cia-overhead: Gregory W. Pedlow and Donald E. Welzenbach, The Central Intelligence Agency and Overhead Reconnaissance: The U-2 and OXCART Programs, 1954-1974 (CIA History Staff, 1992; release C01462740 of 17 October 2017), https://documents.theblackvault.com/documents/ufos/CIAOverheadRecon-u2-oxcart.pdf
+#   csi-corona: Kenneth E. Greer, 'Corona', Studies in Intelligence, Supplement 17 (1973), reprinted in Kevin C. Ruffner (ed.), CORONA: America's First Satellite Program (CIA History Staff, 1995), https://cia.gov/resources/csi/static/corona.pdf
+#   nro-corona-facts: National Reconnaissance Office, 'Corona Facts' (page as archived on 16 September 2008), https://webarchive.library.unt.edu/eot2008/20080916004829/http://nro.gov/corona/facts.html
+#   csi-spy-capitalism: David S. Robarge, review of Jonathan E. Lewis, 'Spy Capitalism: Itek and the CIA', Studies in Intelligence 47, no. 1 (2003), https://www.cia.gov/resources/csi/static/Review-Spy-Capitalism.pdf
+#   csi-archangel: David Robarge, Archangel: CIA's Supersonic A-12 Reconnaissance Aircraft, second edition (CIA Center for the Study of Intelligence, 2012), https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf
+#   nsa-snyder: Samuel S. Snyder, History of NSA General-Purpose Electronic Digital Computers (National Security Agency, 1964; approved for release 2004), https://nsarchive.gwu.edu/sites/default/files/documents/3121322/Document-02.pdf
+#   nsa-museum-harvest: National Security Agency, National Cryptologic Museum, 'Computer Development and Supercomputers Exhibit: Harvest Tape Drive' (page as archived on 16 September 2008), https://webarchive.library.unt.edu/eot2008/20080916054533/http:/www.nsa.gov/museum/museu00018.cfm
+#   bhc-norberg: Arthur L. Norberg, 'New Engineering Companies and the Evolution of the United States Computer Industry', Business and Economic History 22, no. 1 (1993), pp. 181-193, https://thebhc.org/sites/default/files/beh/BEHprint/v022n1/p0181-p0193.pdf
+#   bens-2001: Business Executives for National Security, Accelerating the Acquisition and Implementation of New Technologies for Intelligence: The Report of the Independent Panel on the Central Intelligence Agency In-Q-Tel Venture (June 2001), https://bens.org/wp-content/uploads/2022/03/In-Q-Tel-Panel-Report-Jun2001.pdf
 # Quotations, pages and the values that are design and not record: _tools/venture_capital/data/covert_book.json.
 
 CWIC_covert_book_decisions = {
@@ -388,6 +403,306 @@ CWIC_covert_book_decisions = {
 			custom_effect_tooltip = CWIC_cb_end_foundations_tt
 			hidden_effect = {
 				set_temp_variable = { cwic_cb_slot = 6 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+}
+
+CWIC_covert_tech_decisions = {
+
+	# ATLAS: open from 1949-01-01
+	CWIC_cb_open_atlas = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^7 = 0 }
+			date > 1948.12.31
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_atlas_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 7 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# ATLAS: retire from 1959-11-01
+	CWIC_cb_end_atlas = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^7 = 1 }
+		}
+		available = { date > 1959.10.31 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1959.10.31 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_atlas_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 7 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# The U-2: open from 1954-12-22
+	CWIC_cb_open_u2 = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^8 = 0 }
+			date > 1954.12.21
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 1.256 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_u2_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 8 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# The U-2: transfer from 1973-08-30
+	CWIC_cb_end_u2 = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^8 = 1 }
+		}
+		available = { date > 1973.8.29 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1974.7.31 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_u2_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 8 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# CORONA: open from 1958-04-16
+	CWIC_cb_open_corona = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^9 = 0 }
+			date > 1958.4.15
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_corona_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 9 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# CORONA: retire from 1972-05-31
+	CWIC_cb_end_corona = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^9 = 1 }
+		}
+		available = { date > 1972.5.30 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1972.5.30 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_corona_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 9 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# HARVEST: open from 1958-04-30
+	CWIC_cb_open_harvest = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^10 = 0 }
+			date > 1958.4.29
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_harvest_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 10 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# HARVEST: retire from 1976-01-01
+	CWIC_cb_end_harvest = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^10 = 1 }
+		}
+		available = { date > 1975.12.31 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1975.12.31 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_harvest_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 10 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# OXCART: open from 1960-02-11
+	CWIC_cb_open_oxcart = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^11 = 0 }
+			date > 1960.2.10
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_oxcart_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 11 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# OXCART: retire from 1966-12-12
+	CWIC_cb_end_oxcart = {
+		icon = generic_research
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^11 = 1 }
+		}
+		available = { date > 1966.12.11 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1968.6.20 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_oxcart_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 11 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# In-Q-Tel: open from 1999-02-16
+	CWIC_cb_open_inqtel = {
+		icon = generic_industry
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^12 = 0 }
+			date > 1999.2.15
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 28.7 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_inqtel_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 12 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# In-Q-Tel: wind up from 1999-02-16
+	CWIC_cb_end_inqtel = {
+		icon = generic_industry
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^12 = 1 }
+		}
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_inqtel_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 12 }
 				set_temp_variable = { cwic_cb_close_year = global.year }
 				cwic_cb_end = yes
 			}

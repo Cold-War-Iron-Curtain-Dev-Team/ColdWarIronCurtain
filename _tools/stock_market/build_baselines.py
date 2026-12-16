@@ -236,9 +236,9 @@ def render_tables(market):
     lines.extend([
         "}",
         "",
-        f"# The most a country may hold at cost, in thousandths of a treasury unit: {engine['caps']['gdp_share']:.0%} of its output. -1 without an output figure.",
+        f"# The most a country may hold at cost, in thousandths of a treasury unit: {engine['caps']['gdp_share']:.0%} of its output. No new purchases without positive output.",
         "cwic_stock_read_gdp_limit = {",
-        "\tset_temp_variable = { cwic_stock_gdp_limit = -1 }",
+        "\tset_temp_variable = { cwic_stock_gdp_limit = 0 }",
         "\tif = {",
         "\t\tlimit = { check_variable = { grossdomesticproduct > 0 } }",
         f"\t\tset_temp_variable = {{ cwic_stock_gdp_limit = {{ value = grossdomesticproduct multiply = {literal(er.gdp_limit_factor(market))} }} }}",

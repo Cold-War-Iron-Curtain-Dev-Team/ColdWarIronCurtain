@@ -194,10 +194,6 @@ cwic_stock_api_read_portfolio = {
 			set_temp_variable = { cwic_stock_api_gdp_room = { value = cwic_stock_gdp_limit subtract = cwic_sc_cost max = 0 divide = 1000 } }
 			set_temp_variable = { cwic_stock_api_gdp_used_pct = { value = cwic_sc_cost divide = cwic_stock_gdp_limit multiply = 100 } }
 		}
-		else = {
-			set_temp_variable = { cwic_stock_api_gdp_limit = -1 }
-			set_temp_variable = { cwic_stock_api_gdp_room = -1 }
-		}
 	}
 }
 
@@ -249,6 +245,10 @@ cwic_stock_content_check_order = {
 		else_if = {
 			limit = { check_variable = { cwic_stock_api_lots > 0 } has_country_flag = CWIC_DEFAULTED }
 			set_temp_variable = { cwic_stock_api_result = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_stock_api_lots > 0 } NOT = { check_variable = { grossdomesticproduct > 0 } } }
+			set_temp_variable = { cwic_stock_api_result = 7 }
 		}
 		else = { set_temp_variable = { cwic_stock_api_result = 5 } }
 	}

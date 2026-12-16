@@ -1,9 +1,12 @@
 """The covert book: checks on data/covert_book.json and the reference twin of CWIC_Covert_Book.txt.
 
-The book lists enterprises an intelligence service owned (proprietaries) or paid for (conduits). A holding is
-opened by a decision from its sourced date, settled once a year and ended by a decision. Sums in the book are
-million dollars of the day; the treasury is paid and credited in thousandths of a treasury unit through the
-venture module's carry, so no fraction of a thousandth is lost or made.
+The book lists enterprises an intelligence service owned (proprietaries) or paid for (conduits), the technical
+programmes it contracted for with private firms, and the venture body it chartered. A holding is opened by a
+decision from its sourced date, settled once a year and ended by a decision. A programme is paid for in stages,
+one at each yearly settlement after the year of the contract, and comes into service with the last: only then
+does it give its effects, and it hands one research bonus on to the country. Sums in the book are million
+dollars of the day; the treasury is paid and credited in thousandths of a treasury unit through the venture
+module's carry, so no fraction of a thousandth is lost or made.
 
 Book is the twin: the same steps as the script, in the game's fixed-point arithmetic (fixedpoint.py).
 test_covert.py runs the script itself through the offline interpreter and compares every value with it.
@@ -20,7 +23,8 @@ import fixedpoint as fp  # noqa: E402
 
 DATA = HERE / "data" / "covert_book.json"
 ONE = fp.SCALE
-KINDS = ("proprietary", "conduit")
+KINDS = ("proprietary", "conduit", "programme", "venture")
+TECH = ("programme", "venture")     # the kinds the second ledger shows
 BASES = ("sourced", "derived", "design")
 TEXTS = ("open_title", "open_desc", "end_title", "end_desc", "effect")
 TITLE_MAX = 40      # characters: a decision's name is one line of the list
@@ -35,6 +39,19 @@ MODIFIERS = {
     "boost_ideology_mission_factor": "Boost ideology missions",
     "opinion_gain_monthly_factor": "Opinion gained by improving relations",
     "drift_defence_factor": "Ideology drift defence",
+    "decryption_factor": "Decryption",
+    "airforce_intel_factor": "Air force intelligence",
+    "army_intel_factor": "Army intelligence",
+    "navy_intel_factor": "Navy intelligence",
+}
+# The technology categories a delivered programme may hand a research bonus to, each a category of the mod
+# (common/technology_tags/00_technology.txt), with the words the decision's tooltip uses for it.
+CATEGORIES = {
+    "hardware_tech": "computer hardware",
+    "supercomputer_tech": "supercomputers",
+    "air_recon": "reconnaissance aircraft",
+    "fighter_interceptor_highmach": "high-Mach interceptors",
+    "rocketry": "rocketry",
 }
 
 
@@ -64,6 +81,10 @@ class Holding:
         self.open_day = day(entry["open"]["date"])
         self.open_usd = raw(entry["open_usd_m"]["value"])
         self.flows = sorted((row["from_year"], raw(row["value"])) for row in entry["yearly_usd_m"])
+        self.stages = [raw(row["value"]) for row in entry.get("stages_usd_m", [])]
+        self.service_day = day(entry["service"]["record"]) if entry.get("service") else None
+        self.contractor = entry.get("contractor")
+        self.tech = self.kind in TECH
         self.end_day = max(day(entry["end"]["from"]), self.open_day)
         self.end_usd = raw(entry["end"]["proceeds_usd_m"])
         self.end_sourced = entry["end"]["basis"] == "sourced"
@@ -73,6 +94,8 @@ class Holding:
         self.sold_on_ban = key in design["sold_on_ban"]["keys"]
         self.effects = {token: raw(value) for token, value in design["effects"][key].items()}
         self.needs_authority = design["needs_authority"][self.kind]
+        self.closed_by_inquiry = design["closed_by_inquiry"][self.kind]
+        self.handover = design["handover"]["category"].get(key)
         self.text = entry["text"]
         self.entry = entry
 
@@ -148,7 +171,28 @@ def problems(book):
                 found.append(f"{where}: a yearly row has no basis")
             if row["from_year"] <= day(entry["open"]["date"]).year:
                 found.append(f"{where}: a yearly row starts before the first full year")
-        for number in [entry["open_usd_m"]["value"], entry["end"]["proceeds_usd_m"]] + [r["value"] for r in entry["yearly_usd_m"]]:
+        stages = entry.get("stages_usd_m", [])
+        if stages and entry["kind"] != "programme":
+            found.append(f"{where}: only a programme is paid for in stages")
+        for row in stages:
+            if row.get("basis") not in BASES:
+                found.append(f"{where}: a stage has no basis")
+            if not row["value"] > 0:
+                found.append(f"{where}: a stage must cost something")
+        if stages:
+            # On the record's dates the programme serves from the January after its last stage year.
+            served = day(entry["open"]["date"]).year + len(stages) + 1
+            if "service" not in entry:
+                found.append(f"{where}: a programme in stages needs the record's first day of service")
+            elif not 0 <= served - day(entry["service"]["record"]).year <= 1:
+                found.append(f"{where}: {len(stages)} stages put it in service in {served}, not within a year of the record")
+            if key not in design["handover"]["category"]:
+                found.append(f"design.handover: no category for {key}")
+        elif key in design["handover"]["category"]:
+            found.append(f"design.handover: {key} is not delivered in stages and hands nothing on")
+        if design["handover"]["category"].get(key, next(iter(CATEGORIES))) not in CATEGORIES:
+            found.append(f"design.handover: {design['handover']['category'][key]} is not a category this book may use")
+        for number in [entry["open_usd_m"]["value"], entry["end"]["proceeds_usd_m"]] + [r["value"] for r in entry["yearly_usd_m"]] + [r["value"] for r in stages]:
             if abs(float(number) - float(literal(number))) > 1e-9:
                 found.append(f"{where}: {number} has more than five decimals")
         if entry["open_usd_m"]["value"] < 0 or entry["end"]["proceeds_usd_m"] < 0:
@@ -172,6 +216,12 @@ def problems(book):
     for key in design["sold_on_ban"]["keys"]:
         if key not in {entry["key"] for entry in entries}:
             found.append(f"design.sold_on_ban: {key} is no holding")
+    for table in ("needs_authority", "closed_by_inquiry"):
+        for kind in KINDS:
+            if not isinstance(design[table].get(kind), bool):
+                found.append(f"design.{table}: no yes or no for {kind}")
+    if not 0 < design["handover"]["bonus"] <= 1 or design["handover"]["uses"] < 1:
+        found.append("design.handover: the bonus is a share of 1 and is used at least once")
     rules = book["rules"]
     if not rules["retain_from_year"] < rules["return_from_year"]:
         found.append("rules: profits are kept before they are returned")
@@ -186,6 +236,11 @@ def decay(book):
     return raw(book["design"]["exposure_decay_per_year"]["value"])
 
 
+def books(book, tech):
+    """The holdings of one of the two ledgers: the covert book proper, or the technical programmes."""
+    return [h for h in holdings(book) if h.tech == tech]
+
+
 class Book:
     """One country's covert book. Every number is a count of hundred-thousandths, as in the game."""
 
@@ -193,7 +248,9 @@ class Book:
         self.holdings = holdings(book)
         count = len(self.holdings)
         self.state, self.since, self.unpaid = [0] * count, [0] * count, [0] * count
-        self.retained = self.paid = self.returned = 0
+        self.built, self.served = [0] * count, [0] * count
+        self.retained = self.paid = self.paid_tech = self.returned = 0
+        self.delivered = []        # (slot, technology category) of every hand-over, in order
         self.money, self.carry, self.exposure = money, carry, exposure
         self.retain_from, self.return_from = book["rules"]["retain_from_year"], book["rules"]["return_from_year"]
         self.decay = decay(book)
@@ -216,7 +273,7 @@ class Book:
         cash = fp.divide(need + ONE, 1000 * ONE)
         return need <= 0 or (self.money > 0 and cash <= self.money)
 
-    def pay(self, amount, k):
+    def pay(self, amount, k, tech=False):
         need, whole = self.due(amount, k)
         cash = fp.divide(whole, 1000 * ONE)
         if whole > 0 and not (self.money > 0 and cash <= self.money):
@@ -224,6 +281,8 @@ class Book:
         self.money -= cash
         self.carry = whole - need
         self.paid += amount
+        if tech:
+            self.paid_tech += amount
         return True
 
     def credit(self, amount, k):
@@ -245,9 +304,11 @@ class Book:
 
     # --- steps -----------------------------------------------------------------------------------------------
     def open(self, slot, year, k):
-        if self.state[slot] != 0 or not self.pay(self.holdings[slot].open_usd, k):
+        holding = self.holdings[slot]
+        if self.state[slot] != 0 or not self.pay(holding.open_usd, k, holding.tech):
             return False
         self.state[slot], self.since[slot], self.unpaid[slot] = ONE, year * ONE, 0
+        self.built[slot], self.served[slot] = 0, 0
         return True
 
     def close(self, slot, year, k, relief=True):
@@ -272,11 +333,23 @@ class Book:
             if self.state[slot] != ONE:
                 continue
             any_held = True
-            flow = holding.flow(year)
-            if flow > 0:
-                self.receive(flow, year, k)
-            elif flow < 0:
-                self.unpaid[slot] = 0 if self.pay(-flow, k) else ONE
+            if self.built[slot] < len(holding.stages) * ONE:
+                # In development: one stage for each full year after the year of the contract.
+                if year * ONE > self.since[slot]:
+                    if self.pay(holding.stages[self.built[slot] // ONE], k, holding.tech):
+                        self.unpaid[slot] = 0
+                        self.built[slot] += ONE
+                        if self.built[slot] == len(holding.stages) * ONE:
+                            self.served[slot] = (year + 1) * ONE
+                            self.delivered.append((slot, holding.handover))
+                    else:
+                        self.unpaid[slot] = ONE
+            else:
+                flow = holding.flow(year)
+                if flow > 0:
+                    self.receive(flow, year, k)
+                elif flow < 0:
+                    self.unpaid[slot] = 0 if self.pay(-flow, k, holding.tech) else ONE
             self.exposure += holding.weight
             if ban and holding.sold_on_ban:
                 self.close(slot, year + 1, k, relief=False)
@@ -289,13 +362,25 @@ class Book:
     def held(self):
         return sum(1 for state in self.state if state == ONE)
 
+    def in_service(self, slot):
+        return self.state[slot] == ONE and self.built[slot] >= len(self.holdings[slot].stages) * ONE
+
+    def held_book(self):
+        return sum(1 for h in self.holdings if not h.tech and self.state[h.slot] == ONE)
+
+    def serving(self):
+        return sum(1 for h in self.holdings if h.tech and self.in_service(h.slot))
+
+    def building(self):
+        return sum(1 for h in self.holdings if h.tech and self.state[h.slot] == ONE and not self.in_service(h.slot))
+
     def companies(self):
         return sum(1 for h in self.holdings if h.kind == "proprietary" and self.state[h.slot] == ONE)
 
     def effects(self):
         total = dict.fromkeys(MODIFIERS, 0)
         for holding in self.holdings:
-            if self.state[holding.slot] == ONE and self.unpaid[holding.slot] == 0:
+            if self.in_service(holding.slot) and self.unpaid[holding.slot] == 0:
                 for token, value in holding.effects.items():
                     total[token] += value
         return total
@@ -310,20 +395,23 @@ def course_steps(book):
     ("open", slot, year), ("close", slot, year) and ("press", year).
 
     Every holding is opened in its year and ended in the year the record ends it; one whose end is not in the
-    record stays. The ban of 1975 sells the companies it names at the next settlement. "leave" is the 12 the
-    module's event of 1 August 1950 puts on the meter with the President's leave to own companies; "press" is
-    the 15 its event of 1 March 1967 takes from a meter above 39.
+    record stays. The ban of 1975 sells the companies it names at the next settlement and closes the book to new
+    companies and conduits; programmes and the venture body are entered after it as before. "leave" is the 12
+    the module's event of 1 August 1950 puts on the meter with the President's leave to own companies; "press"
+    is the 15 its event of 1 March 1967 takes from a meter above 39. The course runs two years past its last
+    dated step.
     """
     listed = holdings(book)
     first = min(h.open_day.year for h in listed)
     ban_year = book["rules"]["return_from_year"]
-    for year in range(first, ban_year + 2):
+    last = max([ban_year] + [h.open_day.year for h in listed] + [h.record_end.year for h in listed if h.record_end])
+    for year in range(first, last + 3):
         if year > first:
             yield ("settle", year - 1, year - 1 >= ban_year)
         if year == LEAVE_YEAR:
             yield ("leave", year)
         for holding in listed:
-            if holding.open_day.year == year and year < ban_year:
+            if holding.open_day.year == year and (year < ban_year or not holding.closed_by_inquiry):
                 yield ("open", holding.slot, year)
             if holding.record_end and holding.record_end.year == year:
                 yield ("close", holding.slot, year)
@@ -348,7 +436,8 @@ def historical_course(book, k=None, money=None):
         elif twin.exposure > raw(PRESS_ABOVE):
             twin.exposure -= raw(PRESS_TAKES)
         year = step[1] + 1 if step[0] == "settle" else step[-1]
-        lines[year] = (year, twin.held(), twin.retained, twin.paid, twin.returned, twin.exposure)
+        lines[year] = (year, twin.held_book(), twin.building(), twin.serving(), twin.retained, twin.paid - twin.paid_tech,
+                       twin.paid_tech, twin.returned, twin.exposure)
     return twin, list(lines.values())
 
 
@@ -360,9 +449,10 @@ def main():
     if found:
         return 1
     _, lines = historical_course(book)
-    print("year  held  kept in the book  from the Treasury  returned to it  meter")
-    for year, held, retained, paid, returned, exposure in lines:
-        print(f"{year}  {held:>4}  {fp.show(retained, 2):>16}  {fp.show(paid, 2):>17}  {fp.show(returned, 2):>14}  {fp.show(exposure, 1):>5}")
+    print("year  held  building  serving  kept in the book  paid for the book  for programmes  returned  meter")
+    for year, held, building, serving, retained, paid, tech, returned, exposure in lines:
+        print(f"{year}  {held:>4}  {building:>8}  {serving:>7}  {fp.show(retained, 2):>16}  {fp.show(paid, 2):>17}  "
+              f"{fp.show(tech, 2):>14}  {fp.show(returned, 2):>8}  {fp.show(exposure, 1):>5}")
     return 0
 
 

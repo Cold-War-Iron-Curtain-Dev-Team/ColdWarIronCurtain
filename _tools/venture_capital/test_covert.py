@@ -32,7 +32,10 @@ ON_ACTIONS = MOD / "common" / "on_actions" / "CWIC_Covert_Book_on_actions.txt"
 HAND_WRITTEN = (ENGINE, TRIGGERS, ON_ACTIONS)
 VC_ENGINE = MOD / "common" / "scripted_effects" / "CWIC_Venture_Capital_Engine.txt"
 VC_CATALOG = MOD / "common" / "scripted_effects" / "CWIC_Venture_Capital_Catalog.txt"
-SPECIAL = ("add_dynamic_modifier", "remove_dynamic_modifier", "force_update_dynamic_modifier", "log")
+SPECIAL = ("add_dynamic_modifier", "remove_dynamic_modifier", "force_update_dynamic_modifier", "log", "add_tech_bonus")
+BOOK_KEYS = [holding.key for holding in cr.books(BOOK, False)]
+TECH_KEYS = [holding.key for holding in cr.books(BOOK, True)]
+STAGED = [holding for holding in cr.holdings(BOOK) if holding.stages]
 
 
 def blocks(path, only=None):
@@ -54,7 +57,8 @@ CHECKS = blocks(TRIGGERS)
 
 
 class BookCountry(ch.Country):
-    """One country for the book's scripts. Stand-ins: the dynamic modifier is a switch, and the log keeps its lines."""
+    """One country for the book's scripts. Stand-ins: the dynamic modifier is a switch, the log keeps its lines,
+    and a research bonus is kept as (slot it was given for, technology category)."""
 
     def __init__(self, money, k, year=1950):
         self.effects = EFFECTS
@@ -64,7 +68,7 @@ class BookCountry(ch.Country):
         self.closed, self.refresh, self.tips = set(), [], []
         self.tags = {"USA": ONE}
         self.saved.update({"THIS.id": ONE, "currentMoney": money, "global.cwic_cb_k": k, "global.year": year * ONE})
-        self.modifier, self.updates = False, 0
+        self.modifier, self.updates, self.bonuses = False, 0, []
 
     def execute(self, block):
         ordinary = []
@@ -80,6 +84,12 @@ class BookCountry(ch.Country):
             elif key == "force_update_dynamic_modifier":
                 assert self.modifier, "updated a modifier the country does not have"
                 self.updates += 1
+            elif key == "add_tech_bonus":
+                design = BOOK["design"]["handover"]
+                assert (get(arg, "bonus"), get(arg, "uses")) == (cr.literal(design["bonus"]), str(design["uses"]))
+                slot = self.temp["cwic_cb_slot"] // ONE
+                assert get(arg, "name") == "CWIC_cb_handover_" + cr.holdings(BOOK)[slot].key
+                self.bonuses.append((slot, get(arg, "category")))
             else:
                 assert get(arg, "modifier") == bc.MODIFIER
                 assert self.modifier == (key == "remove_dynamic_modifier"), "the modifier was put on or taken off twice"
@@ -91,6 +101,8 @@ class BookCountry(ch.Country):
             return self.limit(CHECKS[key]) == (arg == "yes")
         if key == "has_dynamic_modifier":
             return self.modifier
+        if key == "has_tech_bonus":
+            return any(category == get(arg, "category") for _, category in self.bonuses)
         if key == "original_tag":
             return self.saved["THIS.id"] == self.tags[arg]
         return super().condition(key, op, arg)
@@ -161,19 +173,22 @@ class Pair:
         if changed and twin.held() > 0:
             case.assertGreater(country.updates, self.updates, f"{where}: the modifier is refreshed")
         self.updates = country.updates
-        for name in ("state", "since", "unpaid"):
+        for name in bc.ARRAYS:
             case.assertEqual(country.arrays["cwic_cb_" + name], getattr(twin, name), f"{where}: {name}")
         for name, value in (("cwic_cb_retained", twin.retained), ("cwic_cb_paid", twin.paid),
+                            ("cwic_cb_paid_tech", twin.paid_tech), ("cwic_cb_ui_paid_book", twin.paid - twin.paid_tech),
                             ("cwic_cb_returned", twin.returned), ("currentMoney", twin.money),
                             ("cwic_vc_carry", twin.carry), ("cwic_vc_covert_exposure", twin.exposure),
-                            ("cwic_cb_held", twin.held() * ONE)):
+                            ("cwic_cb_held", twin.held() * ONE), ("cwic_cb_held_book", twin.held_book() * ONE),
+                            ("cwic_cb_serving", twin.serving() * ONE), ("cwic_cb_building", twin.building() * ONE)):
             case.assertEqual(saved.get(name, 0), value, f"{where}: {name}")
+        case.assertEqual(country.bonuses, twin.delivered, f"{where}: the research bonuses handed on")
         for token, value in twin.effects().items():
             case.assertEqual(saved.get("cwic_cb_mod_" + token, 0), value, f"{where}: {token}")
         case.assertEqual(country.modifier, twin.held() > 0, f"{where}: the modifier is on exactly while something is held")
         case.assertTrue(0 <= twin.carry < ONE, f"{where}: the carry is a fraction of a thousandth")
         for holding in twin.holdings:
-            for name in ("state", "since", "unpaid"):
+            for name in ("state", "since", "unpaid") + (("built", "served") if holding.stages else ()):
                 case.assertEqual(saved[f"cwic_cb_ui_{name}_{holding.slot}"], getattr(twin, name)[holding.slot], f"{where}: ledger copy")
 
 
@@ -190,13 +205,39 @@ class Pack(unittest.TestCase):
 
     def test_every_value_is_marked_record_or_design(self):
         for entry in BOOK["holdings"]:
-            for row in [entry["open_usd_m"], entry["end"], *entry["yearly_usd_m"]]:
+            for row in [entry["open_usd_m"], entry["end"], *entry["yearly_usd_m"], *entry.get("stages_usd_m", [])]:
                 self.assertIn(row["basis"], cr.BASES, entry["key"])
                 if row["basis"] == "design":
                     self.assertNotIn("source", row, f"{entry['key']}: a design value must not carry a source")
         for key in ("exposure_per_year", "exposure_relief_on_end", "effects", "sold_on_ban", "exposure_decay_per_year",
-                    "remit_when_no_company", "needs_authority"):
+                    "remit_when_no_company", "needs_authority", "closed_by_inquiry", "handover", "stages", "programmes_off_the_meter"):
             self.assertIn(key, BOOK["design"])
+
+    def test_the_stages_of_a_programme_add_up_to_the_sums_the_sources_give(self):
+        total = {holding.key: sum(holding.stages) / ONE for holding in STAGED}
+        self.assertEqual(sorted(total), ["atlas", "corona", "harvest", "oxcart", "u2"])
+        self.assertAlmostEqual(total["atlas"], 0.95)                                   # "cost about $950,000"
+        self.assertAlmostEqual(total["u2"] + HOLDING["u2"].open_usd / ONE, 35)         # the 35 million authorised
+        self.assertAlmostEqual(total["oxcart"], 400 + 300)                             # spent by late 1963, and still needed
+        self.assertAlmostEqual(sum(HOLDING["oxcart"].stages[:3]) / ONE, 400)
+        # Where no source gives a sum, every stage says so.
+        for key in ("corona", "harvest"):
+            entry = next(entry for entry in BOOK["holdings"] if entry["key"] == key)
+            self.assertEqual({row["basis"] for row in entry["stages_usd_m"]}, {"design"}, key)
+
+    def test_a_programme_serves_within_a_year_of_the_record(self):
+        twin, _ = cr.historical_course(BOOK)
+        served = {holding.key: (twin.served[holding.slot] // ONE, holding.service_day.year) for holding in STAGED}
+        self.assertEqual(served, {"atlas": (1951, 1950), "u2": (1957, 1956), "corona": (1961, 1960), "harvest": (1962, 1962),
+                                  "oxcart": (1966, 1965)})
+        self.assertEqual([slot for slot, _ in twin.delivered], [SLOT[key] for key in ("atlas", "u2", "corona", "harvest", "oxcart")])
+
+    def test_the_programmes_are_off_the_meter(self):
+        for key in TECH_KEYS:
+            self.assertEqual((HOLDING[key].weight, HOLDING[key].relief), (0, 0), key)
+            self.assertFalse(HOLDING[key].sold_on_ban or HOLDING[key].needs_authority or HOLDING[key].closed_by_inquiry, key)
+        for key in BOOK_KEYS:
+            self.assertTrue(HOLDING[key].closed_by_inquiry, key)
 
     def test_the_insurance_profit_agrees_with_the_retained_earnings_the_report_gives(self):
         # About 9 million dollars kept from 1962 to the report: the yearly figure is that sum spread over the years.
@@ -210,8 +251,17 @@ class Pack(unittest.TestCase):
         broken["holdings"][0]["open_usd_m"]["source"] = "nowhere"
         broken["holdings"][1]["text"]["open_desc"] = "Costs $5."
         broken["design"]["effects"]["cat"]["operation_risk"] = -0.1
+        by_key = {entry["key"]: entry for entry in broken["holdings"]}
+        by_key["u2"]["stages_usd_m"].append(dict(by_key["u2"]["stages_usd_m"][0]))
+        by_key["harvest"]["stages_usd_m"][0]["value"] = 0
+        by_key["inqtel"]["stages_usd_m"] = [{"value": 1, "basis": "design"}]
+        broken["design"]["handover"]["category"]["corona"] = "nuclear"
+        del broken["design"]["closed_by_inquiry"]["venture"]
         found = "\n".join(cr.problems(broken))
-        for part in ("'nowhere' is not in the list of sources", "a character the text files cannot carry", "operation_risk is not a modifier"):
+        for part in ("'nowhere' is not in the list of sources", "a character the text files cannot carry", "operation_risk is not a modifier",
+                     "holdings.u2: 3 stages put it in service in 1958, not within a year of the record", "holdings.harvest: a stage must cost something",
+                     "holdings.inqtel: only a programme is paid for in stages", "nuclear is not a category this book may use",
+                     "design.closed_by_inquiry: no yes or no for venture"):
             self.assertIn(part, found)
 
 
@@ -245,20 +295,23 @@ class Files(unittest.TestCase):
         used = set(re.findall(r"localization_key = (\w+)", bc.SLOC.read_text(encoding="utf-8")))
         used |= set(re.findall(r'text = "(\w+)"', bc.GUI.read_text(encoding="utf-8")))
         used |= set(re.findall(r"tooltip = (\w+)", bc.DECISIONS.read_text(encoding="utf-8")))
-        decisions = get(parse(bc.DECISIONS.read_text(encoding="utf-8")), bc.CATEGORY)
-        for name, _, _ in decisions:
-            used |= {name, name + "_desc"}
-        used |= {bc.CATEGORY, bc.CATEGORY + "_desc", bc.MODIFIER}
+        used |= set(re.findall(r"add_tech_bonus = \{ name = (\w+)", bc.TABLES.read_text(encoding="utf-8")))
+        for category in (bc.CATEGORY, bc.TECH_CATEGORY):
+            for name, _, _ in get(parse(bc.DECISIONS.read_text(encoding="utf-8")), category):
+                used |= {name, name + "_desc"}
+            used |= {category, category + "_desc"}
+        used.add(bc.MODIFIER)
         self.assertEqual(used - keys, set())
         self.assertEqual({key for key in keys - used if not re.fullmatch(r"CWIC_cb_row_\d+_\w+", key)}, set())
         for name in re.findall(r"\[(GetCWICCBRow\d+)\]", bc.YML.read_text(encoding="utf-8-sig")):
             self.assertIn(f"name = {name}\n", bc.SLOC.read_text(encoding="utf-8"))
 
     def test_the_decisions_stand_as_the_pack_says(self):
-        decisions = get(parse(bc.DECISIONS.read_text(encoding="utf-8")), bc.CATEGORY)
-        names = [name for name, _, _ in decisions]
-        self.assertEqual(len(names), 2 * len(BOOK["holdings"]))
+        parsed = parse(bc.DECISIONS.read_text(encoding="utf-8"))
+        self.assertEqual([name for name, _, _ in parsed], [bc.CATEGORY, bc.TECH_CATEGORY])
         for holding in cr.holdings(BOOK):
+            decisions = get(parsed, bc.TECH_CATEGORY if holding.tech else bc.CATEGORY)
+            self.assertEqual(len(decisions), 2 * len(cr.books(BOOK, holding.tech)))
             opened, ended = get(decisions, f"CWIC_cb_open_{holding.key}"), get(decisions, f"CWIC_cb_end_{holding.key}")
             visible = get(opened, "visible")
             before = holding.open_day.fromordinal(holding.open_day.toordinal() - 1)
@@ -267,7 +320,9 @@ class Files(unittest.TestCase):
             refused = ("NOT", "=", [("has_global_flag", "=", "cwic_vc_wisner_refused")]) in visible
             self.assertEqual(refused, holding.kind == "proprietary", holding.key)
             self.assertEqual("cwic_vc_covert_channel_authorized" in str(get(opened, "available")), holding.kind == "proprietary")
-            self.assertIn(("NOT", "=", [("has_global_flag", "=", "cwic_vc_church_committee_ban")]), visible)
+            # The inquiry of 1975 closes the book to new companies and conduits; a contract can still be signed.
+            banned = ("NOT", "=", [("has_global_flag", "=", "cwic_vc_church_committee_ban")]) in visible
+            self.assertEqual(banned, not holding.tech, holding.key)
             for block, effect in ((opened, "cwic_cb_open"), (ended, "cwic_cb_end")):
                 hidden = get(get(block, "complete_effect"), "hidden_effect")
                 self.assertEqual(get(hidden, "set_temp_variable"), [("cwic_cb_slot", "=", str(holding.slot))])
@@ -281,13 +336,23 @@ class Files(unittest.TestCase):
             self.assertLessEqual(set(effects), set(cr.MODIFIERS))
 
     def test_the_ledger_fits_its_window(self):
-        window = get(get(parse(bc.GUI.read_text(encoding="utf-8")), "guiTypes"), "containerWindowType")
-        height = int(get(get(window, "size"), "height"))
-        boxes = [value for key, _, value in window if key == "instantTextBoxType"]
-        self.assertEqual(len(boxes), 1 + bc.LINES + len(BOOK["holdings"]))
-        tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)
-        self.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
-        self.assertLessEqual(tops[-1] + 18, height)
+        windows = [value for key, _, value in get(parse(bc.GUI.read_text(encoding="utf-8")), "guiTypes") if key == "containerWindowType"]
+        self.assertEqual(len(windows), 2)
+        categories = parse(bc.CATEGORIES.read_text(encoding="utf-8"))
+        guis = get(parse(bc.SGUI.read_text(encoding="utf-8")), "scripted_gui")
+        for tech, window in zip((False, True), windows):
+            category, sgui, name, _, lines = bc.LEDGERS[tech]
+            self.assertEqual(get(window, "name"), name)
+            self.assertEqual(get(get(categories, category), "scripted_gui"), sgui)
+            self.assertEqual(get(get(guis, sgui), "window_name"), name)
+            height = int(get(get(window, "size"), "height"))
+            boxes = [value for key, _, value in window if key == "instantTextBoxType"]
+            self.assertEqual(len(boxes), 1 + lines + len(cr.books(BOOK, tech)))
+            rows = {get(box, "text") for box in boxes if get(box, "text").startswith("CWIC_cb_row_")}
+            self.assertEqual(rows, {f"CWIC_cb_row_{holding.slot}" for holding in cr.books(BOOK, tech)}, "each ledger shows its own holdings")
+            tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)
+            self.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
+            self.assertLessEqual(tops[-1] + 18, height)
 
 
 class Steps(unittest.TestCase):
@@ -430,7 +495,7 @@ class Steps(unittest.TestCase):
         pair.settle(1974)
         meter = pair.twin.exposure
         pair.settle(1975, ban=True)
-        by_key = {key: pair.twin.state[slot] // ONE for key, slot in SLOT.items()}
+        by_key = {key: pair.twin.state[SLOT[key]] // ONE for key in BOOK_KEYS}
         self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 1, "liberty": 0, "congress": 0, "foundations": 0})
         weights = sum(HOLDING[key].weight for key in opened)
         self.assertEqual(pair.twin.exposure, meter + weights - fp.raw("4"), "a forced sale brings no relief")
@@ -455,12 +520,14 @@ class Steps(unittest.TestCase):
 
     def test_the_course_of_the_record_step_by_step(self):
         pair = Pair(self, money="1000")
-        seen = []
+        seen, inquiry = [], None
         for step in cr.course_steps(BOOK):
             year = step[1] + 1 if step[0] == "settle" else step[-1]
             pair.scale(k_of(year))
             if step[0] == "settle":
                 pair.settle(step[1], ban=step[2])
+                if year == BOOK["rules"]["return_from_year"]:
+                    inquiry = pair.twin.exposure
             elif step[0] == "open":
                 self.assertTrue(pair.open(step[1], step[2]))
             elif step[0] == "close":
@@ -473,12 +540,16 @@ class Steps(unittest.TestCase):
             seen.append(step[0])
         self.assertEqual(set(seen), {"settle", "open", "close", "leave", "press"})
         by_key = {key: pair.twin.state[slot] // ONE for key, slot in SLOT.items()}
-        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 2, "liberty": 2, "congress": 2, "foundations": 2})
-        self.assertEqual(len(pair.country.logs), sum(1 for kind in seen if kind in ("settle", "open", "close")), "one line a step of the book")
+        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 2, "liberty": 2, "congress": 2, "foundations": 2,
+                                  "atlas": 2, "u2": 2, "corona": 2, "harvest": 2, "oxcart": 2, "inqtel": 1})
+        self.assertEqual(len(pair.country.logs), sum(1 for kind in seen if kind in ("settle", "open", "close")) + len(STAGED),
+                         "one line a step of the book, and one a delivery")
+        self.assertEqual(sorted(pair.country.bonuses), sorted((holding.slot, holding.handover) for holding in STAGED))
         # A book that hands each radio over in 1971, as the record does, has paid the sums the report of 1972 gives.
         radios = sum(-holding.flow(year) for holding in (HOLDING["free_europe"], HOLDING["liberty"]) for year in range(1949, 1971)) / ONE
         self.assertAlmostEqual(radios, 306.849270 + 158.833599, delta=0.05)
-        self.assertLess(pair.twin.exposure, fp.raw(30), "on the record's course the inquiry of 1975 finds the book wound down")
+        self.assertEqual(inquiry, fp.raw("18.5"), "on the record's course the inquiry of 1975 finds the book wound down, "
+                                                   "and the programmes have added nothing to the meter")
 
     def test_the_reference_course_is_the_same_course(self):
         twin, lines = cr.historical_course(BOOK)
@@ -496,7 +567,138 @@ class Steps(unittest.TestCase):
                 pair.meter(pair.twin.exposure - fp.raw(cr.PRESS_TAKES))
         self.assertEqual((pair.twin.state, pair.twin.retained, pair.twin.paid, pair.twin.returned, pair.twin.exposure, pair.twin.money),
                          (twin.state, twin.retained, twin.paid, twin.returned, twin.exposure, twin.money))
-        self.assertEqual([line[0] for line in lines], list(range(1949, 1977)))
+        self.assertEqual((pair.twin.built, pair.twin.served, pair.twin.paid_tech), (twin.built, twin.served, twin.paid_tech))
+        self.assertEqual([line[0] for line in lines], list(range(1949, 2002)))
+        self.assertEqual(twin.state[SLOT["inqtel"]], ONE, "the course reaches the venture body of 1999")
+
+
+class Programmes(unittest.TestCase):
+    """The technical programmes: paid for in stages, in service with the last, and what they hand on."""
+
+    def test_a_programme_is_paid_in_stages_and_serves_with_the_last(self):
+        pair = Pair(self, money="10", k="20")
+        u2 = SLOT["u2"]
+        self.assertTrue(pair.open(u2, 1954))
+        self.assertEqual(pair.twin.paid_tech, fp.raw("1.256"), "the first cheque")
+        pair.settle(1954)
+        self.assertEqual((pair.twin.built[u2], pair.twin.paid_tech), (0, fp.raw("1.256")), "the year of the contract is no stage")
+        pair.settle(1955)
+        self.assertEqual((pair.twin.built[u2], pair.twin.served[u2]), (ONE, 0))
+        self.assertEqual(pair.country.saved["cwic_cb_mod_airforce_intel_factor"], 0, "nothing before it serves")
+        self.assertEqual((pair.twin.building(), pair.twin.serving()), (1, 0))
+        self.assertTrue(pair.country.modifier, "the book's modifier is on, and empty")
+        pair.settle(1956)
+        self.assertEqual((pair.twin.built[u2], pair.twin.served[u2]), (2 * ONE, 1957 * ONE))
+        self.assertEqual(pair.country.saved["cwic_cb_mod_airforce_intel_factor"], fp.raw("0.1"))
+        self.assertEqual(pair.country.saved["cwic_cb_mod_army_intel_factor"], fp.raw("0.05"))
+        self.assertEqual((pair.twin.building(), pair.twin.serving()), (0, 1))
+        self.assertEqual(pair.country.bonuses, [(u2, "air_recon")])
+        self.assertEqual(pair.twin.paid_tech, fp.raw("35"), "the 35 million dollars the President authorised")
+        self.assertIn("CWIC_COVERT;deliver;1957;" + str(u2), pair.country.logs)
+        for year in range(1957, 1973):
+            pair.settle(year)
+        self.assertEqual(pair.twin.paid_tech, fp.raw("35"), "nothing more is paid once it serves")
+        self.assertEqual(pair.country.bonuses, [(u2, "air_recon")], "the bonus is handed on once")
+        self.assertEqual(pair.twin.exposure, 0)
+
+    def test_a_year_the_treasury_cannot_pay_is_a_year_lost(self):
+        pair = Pair(self, money="10", k="20")
+        harvest = SLOT["harvest"]                       # three stages of 5 million dollars: 100 thousandths each
+        pair.open(harvest, 1958)
+        pair.settle(1959)
+        pair.money("0.05")
+        pair.settle(1960)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest]), (ONE, ONE))
+        self.assertEqual(pair.twin.money, fp.raw("0.05"), "an unpaid stage takes nothing")
+        pair.money("10")
+        pair.settle(1961)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest], pair.twin.served[harvest]), (2 * ONE, 0, 0))
+        self.assertEqual(pair.country.bonuses, [])
+        pair.settle(1962)
+        self.assertEqual(pair.twin.served[harvest], 1963 * ONE, "a year later than the record's 1962")
+        self.assertEqual(pair.country.saved["cwic_cb_mod_decryption_factor"], fp.raw("0.1"))
+
+    def test_a_programme_signed_late_takes_as_long(self):
+        pair = Pair(self, money="100", k="20")
+        oxcart = SLOT["oxcart"]
+        pair.open(oxcart, 1970)
+        for year in range(1970, 1976):
+            pair.settle(year, ban=year >= 1975)
+        self.assertEqual(pair.twin.served[oxcart], 1976 * ONE, "five stages from 1971")
+        self.assertEqual(pair.twin.state[oxcart], ONE, "the ban of 1975 sells companies, not contracts")
+        self.assertEqual(pair.twin.paid_tech, fp.raw("700"))
+
+    def test_a_programme_ended_in_development_hands_nothing_on(self):
+        pair = Pair(self, money="10", k="20")
+        corona = SLOT["corona"]
+        pair.open(corona, 1958)
+        pair.settle(1959)
+        pair.close(corona, 1960)
+        self.assertEqual((pair.twin.state[corona], pair.twin.built[corona], pair.twin.served[corona]), (2 * ONE, ONE, 0))
+        pair.settle(1960)
+        pair.settle(1961)
+        self.assertEqual(pair.country.bonuses, [])
+        self.assertEqual(pair.twin.paid_tech, fp.raw("30"), "the stage paid is spent")
+        self.assertFalse(pair.country.modifier)
+
+    def test_the_venture_body_serves_at_once_and_is_paid_by_the_year(self):
+        pair = Pair(self, money="10", k="20")
+        inqtel = SLOT["inqtel"]
+        pair.open(inqtel, 1999)
+        self.assertEqual(pair.twin.paid_tech, fp.raw("28.7"))
+        self.assertEqual((pair.twin.serving(), pair.twin.building()), (1, 0))
+        self.assertEqual(pair.country.saved["cwic_cb_mod_civilian_intel_factor"], fp.raw("0.05"))
+        pair.settle(1999)
+        self.assertEqual(pair.twin.paid_tech, fp.raw("28.7"), "the year of the charter is paid by the charter")
+        pair.settle(2000)
+        pair.settle(2001)
+        self.assertEqual(pair.twin.paid_tech, fp.raw("28.7") + fp.raw("37.27") + fp.raw("33"))
+        pair.money("0")
+        pair.settle(2002)
+        self.assertEqual(pair.twin.unpaid[inqtel], ONE)
+        self.assertEqual(pair.country.saved["cwic_cb_mod_civilian_intel_factor"], 0)
+        self.assertEqual(pair.country.bonuses, [])
+
+    def test_the_two_ledgers_keep_their_own_counts_and_sums(self):
+        pair = Pair(self, money="100", k="20")
+        for key, year in (("free_europe", 1949), ("congress", 1950), ("atlas", 1949), ("u2", 1954)):
+            pair.open(SLOT[key], year)
+        pair.settle(1955)
+        saved = pair.country.saved
+        self.assertEqual((saved["cwic_cb_held"], saved["cwic_cb_held_book"], saved["cwic_cb_serving"], saved["cwic_cb_building"]),
+                         (4 * ONE, 2 * ONE, ONE, ONE))
+        self.assertEqual(saved["cwic_cb_paid_tech"], fp.raw("0.95") + fp.raw("1.256") + fp.raw("16.872"))
+        self.assertEqual(saved["cwic_cb_ui_paid_book"], fp.raw("0.05") + fp.raw("14.42") + fp.raw("0.5"))
+        self.assertEqual(saved["cwic_cb_paid"], saved["cwic_cb_paid_tech"] + saved["cwic_cb_ui_paid_book"])
+
+    def test_a_book_kept_before_the_programmes_grows_to_fit(self):
+        country = BookCountry(fp.raw("10"), fp.raw("20"))
+        old = len(BOOK_KEYS)
+        radio = SLOT["free_europe"]
+        country.arrays.update({"cwic_cb_state": [0] * old, "cwic_cb_since": [0] * old, "cwic_cb_unpaid": [0] * old})
+        country.arrays["cwic_cb_state"][radio], country.arrays["cwic_cb_since"][radio] = ONE, 1949 * ONE
+        country.flags.add("cwic_cb_has_book")
+        country.modifier = True
+        country.run("cwic_cb_sync")
+        for name in bc.ARRAYS:
+            self.assertEqual(len(country.arrays["cwic_cb_" + name]), len(BOOK["holdings"]), name)
+        self.assertEqual(country.arrays["cwic_cb_state"][radio], ONE)
+        self.assertEqual(country.saved["cwic_cb_mod_propaganda_mission_factor"], fp.raw("0.1"), "what was held still gives its effect")
+        self.assertEqual((country.saved["cwic_cb_held_book"], country.saved["cwic_cb_serving"]), (ONE, 0))
+
+    def test_every_stage_table_matches_the_pack(self):
+        country = BookCountry(fp.raw("10"), fp.raw("20"))
+        country.run("cwic_cb_seat_books")
+        for holding in cr.holdings(BOOK):
+            for index in range(len(holding.stages) + 1):
+                country.temp.clear()
+                country.temp["cwic_cb_slot"] = holding.slot * ONE
+                country.arrays["cwic_cb_built"][holding.slot] = index * ONE
+                country.run("cwic_cb_read_holding")
+                country.run("cwic_cb_read_stage")
+                self.assertEqual(country.temp["cwic_cb_stages"], len(holding.stages) * ONE)
+                self.assertEqual(country.temp["cwic_cb_tech"], int(holding.tech) * ONE)
+                self.assertEqual(country.temp["cwic_cb_stage_usd"], holding.stages[index] if index < len(holding.stages) else 0)
 
 
 class Pulse(unittest.TestCase):

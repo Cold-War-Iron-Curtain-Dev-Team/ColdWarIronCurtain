@@ -1829,156 +1829,56 @@ monthly_borrowing_and_interest_pulse = {
 	#}
 }
 
+# Restore principal only. Domestic liquidity replenishes separately through
+# domestic_bond_calc and bilateral loans have no commercial credit line.
 loan_payoff_change_to_liquidity = {
-	if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 1
-			}
-		}
-		add_to_variable = {
-			CurrentReserveMaxBorrowable = debtPaymentArray^i
-		}			#1
-	}
-	else_if = {
-		#Uses Older System as Base
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 2
-			}
-		}
-		subtract_from_variable = {
-			domesticTotalDebt = debtPaymentArray^i
-		}
-		clamp_variable = {
-			var = domesticTotalDebt
-			min = 0
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 10
-			}
-		}
-		add_to_variable = {
-			CurrentWorldMaxBorrowable = debtPaymentArray^i
-		}			#10
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 8
-			}
-		}
-		add_to_variable = {
-			CurrentMorganMaxBorrowable = debtPaymentArray^i
-		}			#8
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 3
-			}
-		}
-		add_to_variable = {
-			CurrentParisMaxBorrowable = debtPaymentArray^i
-		}			#3
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 4
-			}
-		}
-		add_to_variable = {
-			CurrentBarclaysMaxBorrowable = debtPaymentArray^i
-		}			#4
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 5
-			}
-		}
-		add_to_variable = {
-			CurrentMitsubishiMaxBorrowable = debtPaymentArray^i
-		}			#5
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 7
-			}
-		}
-		add_to_variable = {
-			CurrentDeutscheMaxBorrowable = debtPaymentArray^i
-		}			#7
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 6
-			}
-		}
-		add_to_variable = {
-			CurrentSuisseMaxBorrowable = debtPaymentArray^i
-		}			#6
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				debtOwnerDomesticStatusArray^i = 9
-			}
-		}
-		add_to_variable = {
-			CurrentIMFMaxBorrowable = debtPaymentArray^i
-		}			#9
-	}
+	set_temp_variable = { cwic_released = debtPaymentArray^i }
+	set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
+	cwic_release_loan_capacity = yes
 }
 
-# Restores borrowable capacity / domestic debt ledger on early lump-sum payoff (index i still live).
 cwic_restore_loan_liquidity_on_payoff = {
+	set_temp_variable = { cwic_released = debtTotalsArray^i }
+	set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
+	cwic_release_loan_capacity = yes
+}
+
+cwic_release_loan_capacity = {
 	if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 1 } }
-		add_to_variable = { CurrentReserveMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 1 } }
+		add_to_variable = { CurrentReserveMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
-		subtract_from_variable = { domesticTotalDebt = debtTotalsArray^i }
-		clamp_variable = { var = domesticTotalDebt min = 0 }
+		limit = { check_variable = { cwic_released_bank = 10 } }
+		add_to_variable = { CurrentWorldMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 10 } }
-		add_to_variable = { CurrentWorldMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 8 } }
+		add_to_variable = { CurrentMorganMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 8 } }
-		add_to_variable = { CurrentMorganMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 3 } }
+		add_to_variable = { CurrentParisMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 3 } }
-		add_to_variable = { CurrentParisMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 4 } }
+		add_to_variable = { CurrentBarclaysMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 4 } }
-		add_to_variable = { CurrentBarclaysMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 5 } }
+		add_to_variable = { CurrentMitsubishiMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 5 } }
-		add_to_variable = { CurrentMitsubishiMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 7 } }
+		add_to_variable = { CurrentDeutscheMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 7 } }
-		add_to_variable = { CurrentDeutscheMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 6 } }
+		add_to_variable = { CurrentSuisseMaxBorrowable = cwic_released }
 	}
 	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 6 } }
-		add_to_variable = { CurrentSuisseMaxBorrowable = debtTotalsArray^i }
-	}
-	else_if = {
-		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 9 } }
-		add_to_variable = { CurrentIMFMaxBorrowable = debtTotalsArray^i }
+		limit = { check_variable = { cwic_released_bank = 9 } }
+		add_to_variable = { CurrentIMFMaxBorrowable = cwic_released }
 	}
 }
 
@@ -2330,6 +2230,9 @@ cwic_transfer_state_debt = {
 				subtract_from_variable = { debtTotalsArray^i = cwic_dt_total }
 				subtract_from_variable = { debtPaymentArray^i = cwic_dt_payment }
 				subtract_from_variable = { currentDebt = cwic_dt_total }
+				set_temp_variable = { cwic_released = cwic_dt_total }
+				set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
+				cwic_release_loan_capacity = yes
 				if = {
 					limit = {
 						check_variable = { cwic_dt_repudiate = 0 }
@@ -2345,6 +2248,9 @@ cwic_transfer_state_debt = {
 						add_to_array = { debtOwnerDomesticStatusArray = cwic_dt_status }
 						add_to_array = { debtInterestArray = cwic_dt_interest }
 						add_to_variable = { currentDebt = cwic_dt_total }
+						# Move the outstanding draw along with the obligation.
+						set_temp_variable = { cwic_released = { value = cwic_dt_total multiply = -1 } }
+						cwic_release_loan_capacity = yes
 						if = {
 							limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } }
 							add_to_temp_variable = { cwic_ft_obs_inherited = cwic_dt_total }
