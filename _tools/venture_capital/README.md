@@ -92,6 +92,57 @@ py -3.9 -B _tools/venture_capital/covert_reference.py
 
 The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
 
+## The sponsor's ledger (sample: United States)
+
+A third ledger, in one decision category, for the United States only, once the venture module is ready. In it the government picks no company: it makes measures, and private managers do the rest. It stands beside the fund and the covert book. Nothing of the older play has been taken out or changed for it.
+
+A measure is one of four kinds:
+
+- **Lending.** The Small Business Investment Act of 1958: the Treasury lends to licensed private investment companies year by year, is repaid with interest and writes off what is lost.
+- **First orders.** The integrated circuits of the Apollo guidance computer, from 1962: paid for in three yearly payments.
+- **Grants.** The research awards of the Small Business Innovation Development Act of 1982, and the Sematech grants from 1987: paid year by year.
+- **Rules.** The Revenue Act of 1978, the Labor Department's prudence regulation of 1979 and the Small Business Investment Incentive Act of 1980: no money moves.
+
+How the ledger works:
+
+- **Enacting.** One decision enacts each measure, from the date of its record, for political power. No money moves that day.
+- **Settlement.** Once a year, in January, for the year that has ended. Under a lending law a share of what is out on loan is repaid with interest and a share is written off; then the year's sum is lent. An order gets one payment for each full year after it was placed. Grants are the year's sum. A year the Treasury cannot pay, nothing is lent, an order loses a year, and grants give no effect.
+- **Mandates.** A decision puts the lending law under the amendments of 1966, for political power: less is written off each year. The record takes the step in November 1966, and the AI takes it then.
+- **Delivery.** With its last payment an order is delivered: the country gets one research bonus, used once, in the order's field, and only then does the order add its effects.
+- **Winding up.** A lending law or grants can be wound up by a decision. Nothing more is lent or paid; what is out on loan goes on being repaid and written off, and the last of it is repaid whole.
+- **Effects.** The measures that are in force and paid add up to one national spirit, "Sponsor of New Industry".
+- **Reports.** Sixteen dated lines from the record, 1963 to 1992. A report is filed in the settlement of its year if the measures it rests on are then in force and paid; one report also needs the lending law to be under the 1966 amendments. A report that is not filed is counted as missed. Two reports hand a research bonus on. The header shows the three newest.
+
+| File | Role |
+| --- | --- |
+| [sponsor.json](data/sponsor.json) | The data: seven measures, sixteen reports, the sources with links and quotations, and the design values |
+| [sponsor_reference.py](sponsor_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year |
+| [build_sponsor.py](build_sponsor.py) | Writes the tables, decisions, category, national spirit, ledger header and English text |
+| [test_sponsor.py](test_sponsor.py) | Runs the game's script files through the offline interpreter and compares every step with the model, on the mod's own data and on data made up to reach every branch. Also holds the data to its sources: the dates of the statutes, the yearly sums, and the fit described below |
+| [sponsor_fixture.py](sponsor_fixture.py) | `write <folder>` makes a test mod that takes the ledger through its steps and replays the record inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_SPFX;after` |
+
+The hand-written engine is `CWIC_Sponsor.txt` under the mod's `common/scripted_effects`, with an on_actions file of the same name. A change to it needs the same change in `sponsor_reference.py`. The ledger shares the venture module's money scale, its carry of fractions and its payout step. Its pulse runs once a day by the market's own day number (`global.cwic_stock_day`).
+
+Write every `NOT` with one condition inside. The game reads `NOT = { a b }` as "neither a nor b"; the offline interpreter reads it as "not both", so the tests cannot see the difference. The first game run filed reports for measures that were not in force because of it. `test_sponsor.py` now fails on a `NOT` that holds more than one condition.
+
+Each date and sum names its source in the data file, with a quotation. A sum marked `sourced` stands in the source. A sum marked `derived` is worked out from the source's figures, and its note says how. A sum marked `design`, and everything under `design` (the effects, the political power, the research field and size of each bonus), is a proposal for play and does not come from the record.
+
+The lending law has the most design in it, because no yearly series of its money was found:
+
+- **From the record:** the sums lent in 1966, in 1970 to 1976 and from 1990; the average of 1959 to 1965; the rate of interest (the mean of the 1970 to 1976 rates).
+- **Design:** the sums for 1967 to 1969 and for 1977 to 1989, the share repaid each year, and the share written off under each mandate.
+- **The fit.** The design values were chosen so that the record's course meets four figures the sources give: about 18 million dollars expected lost in mid-1966, about 467 million out on loan in March 1976, about 1,100 million in fiscal 1990, and between 365 and 487 million lost from 1967 to 1996. `test_sponsor.py` fails if the course leaves them. The course does not follow the fall to 806 million by fiscal 1994.
+
+The research awards of 1982 are a share of money the agencies already spent on research. The ledger charges them to the Treasury as grants all the same; that too is a proposal.
+
+```powershell
+py -3.9 -B _tools/venture_capital/build_sponsor.py --check
+py -3.9 -B -m unittest _tools/venture_capital/test_sponsor.py
+py -3.9 -B _tools/venture_capital/sponsor_reference.py
+```
+
+The test mod lifts the date gates of the decisions, so that every decision can be looked at from the first day. It adds two decisions of its own, "TEST MOD: settle the next year" and "TEST MOD: settle the next ten years", which run the yearly settlement without waiting. Its replay of the record also leaves the country the research bonuses. Use it only in a separate copy of the game.
+
 ## Authoring and compatibility
 
 - [deals.json](data/deals.json) stores the original 85 named IDs, 48 additions in 201–248, and generated archetypes 101–124. Each new named company has a source link for its historical background. Offer dates are gameplay windows. Investment sizes, prospects, board discussions, policy choices and outcomes are fictional scenarios.

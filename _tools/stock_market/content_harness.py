@@ -121,8 +121,18 @@ class Country:
     def condition(self, key, op, arg):
         if key == "OR":
             return any(self.condition(*row) for row in arg)
-        if key in ("AND", "NOT"):
-            return self.limit(arg) == (key == "AND")
+        if key == "AND":
+            return self.limit(arg)
+        if key == "NOT":
+            # The game reads NOT = { a b } as "neither a nor b", not as "not both" (seen in game 2026-12-16).
+            # An else_if or else row stays with the if before it.
+            groups = []
+            for row in arg:
+                if row[0] in ("else_if", "else") and groups:
+                    groups[-1].append(row)
+                else:
+                    groups.append([row])
+            return not any(self.limit(group) for group in groups)
         if key == "set_temp_variable":
             self.execute([(key, op, arg)])
             return True

@@ -615,6 +615,18 @@ class ContentAPI(unittest.TestCase):
             fixture_content.check_reload(path, report, fp.raw("0.96"))
             self.assertEqual(all(row[1] for row in report.rows), passes, report.rows)
 
+    def test_a_not_with_several_conditions_reads_as_neither(self):
+        # As the game does (seen in game 2026-12-16): NOT = { a b } holds only when neither a nor b holds.
+        c = self.c
+        for a, b in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            c.temp.update(a=a * ONE, b=b * ONE)
+            block = parse("NOT = { check_variable = { a = 1 } check_variable = { b = 1 } }")
+            self.assertEqual(c.limit(block), not (a or b), (a, b))
+            one = parse("NOT = { check_variable = { a = 1 } }")
+            self.assertEqual(c.limit(one), not a, (a, b))
+            both = parse("OR = { NOT = { check_variable = { a = 1 } } NOT = { check_variable = { b = 1 } } }")
+            self.assertEqual(c.limit(both), not (a and b), (a, b))
+
 
 if __name__ == "__main__":
     unittest.main()
