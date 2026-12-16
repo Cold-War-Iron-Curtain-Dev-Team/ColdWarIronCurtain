@@ -879,7 +879,6 @@ def check_run(market, lines, report):
     anchors = {asset.slot: set(asset.path.anchors) for asset in engine.assets}
     off = [fields for fields in weeks if int(fields[1]) in anchors[int(fields[3])] and fp.raw(fields[6]) != 0]
     report.add("no deviation in any sourced week", weeks and not off, f"{len(off)} sourced weeks with a deviation")
-    first_switch = week_of(min(day for day, _, action in SWITCHES if action))
     for asset in engine.assets:
         if asset.base is None:
             continue
@@ -887,11 +886,13 @@ def check_run(market, lines, report):
         rows = [fields for fields in weeks if int(fields[3]) == asset.slot]
         composed = all(fp.raw(fields[5]) == asset.path.level(int(fields[1])) for fields in rows)
         opened = bool(rows) and (asset.listed_from <= game_day(RUN_START) or asset.listed_from <= int(rows[0][2]) < asset.listed_from + 7)
-        closes = [fields for fields in rows if int(fields[1]) in asset.path.closes and int(fields[1]) < first_switch]
+        # A published close is quoted as printed while no switch above has moved the share's factors.
+        closes = [fields for fields in rows
+                  if int(fields[1]) in asset.path.closes and fp.raw(fields[7]) == 0 and fp.raw(fields[8]) == ONE]
         met = all(fp.raw(fields[4]) == er.round_price(asset.path.closes[int(fields[1])]) for fields in closes)
         report.add(f"{names[asset.slot]}: its exchange's record times its ratio in every week, and its published closes",
                    opened and composed and closes and met,
-                   f"{len(rows)} weeks from day {rows[0][2] if rows else 'none'}, {len(closes)} published closes before the first switch")
+                   f"{len(rows)} weeks from day {rows[0][2] if rows else 'none'}, {len(closes)} published closes with neutral factors")
     quiet = [fields for fields in weeks if week_of(date(1985, 1, 7)) <= int(fields[1]) < week_of(date(1986, 1, 6))]
     report.add("record-only prices: no deviation while the switch is on",
                quiet and all(fp.raw(fields[6]) == 0 for fields in quiet), f"{len(quiet)} lines in 1985")

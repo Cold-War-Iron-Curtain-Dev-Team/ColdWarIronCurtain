@@ -64,6 +64,22 @@ Every size is a design value in `links.py` (`DEFAULTS`; `engine.links` in the ca
 
 Not built yet: holdings of a closed exchange still count at their quote on the Portfolio view (orders are refused; the quote goes on). That comes with the screen changes.
 
+### Company shares
+
+A company share (General Electric, Ford) has no path of its own. Its level is its exchange's historical level times a ratio:
+
+```text
+level(share, week) = level(exchange, week) x ratio(week) / 1000
+```
+
+The ratio has a knot at every week with a published close of the company and runs straight between them, so the share moves with its exchange inside a year (a crash is there) and stands on its own record at each published close. It has the six values of any stretch and is written by the same tree writer; `cwic_stock_read_level` reads the share's stretch, asks the generated `cwic_stock_read_base` for its exchange, reads the exchange's stretch through the exchange's own cache cells and multiplies. A share takes its exchange's record only, never the exchange's deviation in a campaign: it has a deviation, a lasting and a passing factor of its own, and events at the host reach it like any listing there. `relative_path.py` holds the builder and explains the choices; the twin is `Engine.read_level`.
+
+Closes are per share of their day and are restated by the company's splits (`corporate_actions` in the catalogue). The share is an index of the restated price: `initial_points` at its `base_week`. The volatility of its deviation is solved, per five-year block, from the printed lowest and highest sale of each year: it is the weekly volatility at which a walk pinned at both ends of the year, on top of the level the share already has, is expected to range as far as the share did. A block with fewer than three ranges takes the nearest block's. The fidelity report's fifth section prints both sides.
+
+`data/share_closes.csv` and `data/share_ranges.csv` hold the figures, each with its source, the place in it and how well it could be read. To add a company: its closes and ranges there, an asset with `relative: {base, volatility_scale}` and its split table in the catalogue, a listing at its exchange's venue, the next free slot. A share needs a base with an earlier slot and the same currency, and it cannot be the base of another.
+
+Engine 4 adds only this; a campaign of engine 3 keeps every stored value and gains the new slots as unlisted assets that open at their record.
+
 ### What "follows history" means here
 
 `fidelity_report.py` measures it, and the unit tests assert the first three:
@@ -114,6 +130,8 @@ A Teletext screen stood between the ledger and the Workbench screen for a few da
 | `import_sources.py` | Rebuilds `observations.csv` from the downloads (which are not in the repository) |
 | `market_data.py` | Loads and validates the pack |
 | `history_path.py` | Turns the figures into knots and volatilities |
+| `data/share_closes.csv`, `data/share_ranges.csv` | Published closes and yearly ranges of the company shares |
+| `relative_path.py` | A company share as its exchange's level times a ratio; the yield path |
 | `fixedpoint.py` | The game's arithmetic as measured on 1.20.1 (`data/engine_probe_*.csv`, `engine_probe.py`) |
 | `engine_reference.py` | The price engine and the order book, step for step as the game scripts run them |
 | `data/host_growth.csv` | Real GDP growth of the exchange hosts by year, with its source |
@@ -145,7 +163,7 @@ For offline previews, set `HOI4_DIR` to the directory containing `hoi4.exe` so t
 
 ## Adding to the pack
 
-Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before. Keep existing slots; append new ones. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
+Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before (a company share has no chain: see [Company shares](#company-shares)). Keep existing slots; append new ones. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
 
 ## Local API
 
@@ -170,5 +188,7 @@ IBM uses its own weekly closes from the week of 29 June 1959 through 30 June 196
 The Sao Paulo basket opens on 2 February 1968, the first weekly grid point of the Ibovespa series. Its market-value cap remains open pending an exchange-specific observation. The IFC country total includes other Brazilian exchanges. Bombay uses the IFC's 1990 BSE figure.
 
 London models buyer stamp duty. Tokyo models customer sales tax from August 1953. The available schedules exclude full broker charges in both venues. For New York in 1964–74 the model divides the exchange-wide effective commission between both sides. Other New York years, Tokyo before August 1953, Bombay, Johannesburg and Sao Paulo use the provisional rates marked in the catalogue.
+
+General Electric and Ford follow New York between their own year-end closes: 1948 to 1984 and 29 November 1985 from the *Bank and Quotation Record* on FRASER, 1985 to 1992 from the first *Financial Times* or *International Herald Tribune* of the following year. Neither has a close for the end of 1965 (the issue prints only the last day's range), so 1964 to 1966 is one stretch. Four of Ford's closes are marked uncertain by a fraction of a point. Ford's listing day was not found in the pages read: the pack uses 12 March 1956, the earliest day of sale in the yearly table. Neither share has a sourced market value, so neither has a cap of its own yet. The newspaper ranges of 1986 to 1991 are twelve-month ranges, taken as restated for the year's splits by the newspaper.
 
 The alternate-history shock sizes remain proposals. Source and rights notes are recorded in the catalogue.
