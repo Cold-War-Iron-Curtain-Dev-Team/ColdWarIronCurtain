@@ -1,6 +1,8 @@
 # CurtainTalk 0.1.0
 
-CurtainTalk is a small language for writing interactive, low-resolution scenes. HyperCurtain is the offline editor. The first two examples are a market terminal for Cold War Iron Curtain and a miniature museum exhibit.
+**CurtainTalk (CT)** is a small, line-oriented language for interactive multimedia documents called stacks. **HyperCurtain** is the offline editor and player. Authors use the same `.ct` file to draw a low-resolution card, time a transition and link a button to another card. CWIC is the first export target.
+
+**For Claude and contributors** · [Project handoff](CLAUDE.md) · [Design and example stack](DESIGN.md) · [Implementation plan and acceptance tests](ROADMAP.md)
 
 **Start here** · [Run the editor](#try-it-in-a-minute) · [Language reference](#the-language) · [Build and test](#build-and-test) · [CWIC testing guide](CWIC_TESTING.md)
 
@@ -125,6 +127,6 @@ Edit the source or examples and rebuild with `node build.js` before running the 
 
 The tests cover syntax, errors, timing boundaries, click paths, raster samples, export references, debug events and the embedded editor scripts. The editor tests simulate DOM controls in Node. Browser layout, native downloads and the HOI4 runtime still need a live check.
 
-## Next experiment
+## Next work
 
-Use the museum stack as a small in-game smoke test, then repeat with the market handoff. Once that works, test a single precomputed dither sequence against a real UI animation mechanism while the game is paused. Keep millisecond playback separate from campaign ticks. A future adapter can reuse the same card data for another mod without coupling its effects to CWIC.
+The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Neither the visual authoring study nor native timed playback ships in 0.1.

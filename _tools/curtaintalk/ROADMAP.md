@@ -1,0 +1,85 @@
+# CurtainTalk implementation plan
+
+**Baseline** · [0.1 prototype](https://github.com/Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain/commit/736c76f3efa06962138ff2d51e0dbe713d255223)
+
+**Next proposed deliverable** · Retarget one existing button in the visual editor and prove that it still works in 0.1.
+
+This plan is a sequence of independently testable changes. The milestone numbers express order, not release dates. Read [the handoff](CLAUDE.md) and [the design](DESIGN.md) before implementing a step.
+
+## Ready-to-use Claude task
+
+> Work on `curtaintalk-dev` in `_tools/curtaintalk`. Read the local CLAUDE.md, DESIGN.md and this plan. Implement **0.2A only**. Add Browse and Edit behavior for an existing GO TO button. Preserve the source except for the selected destination, support undo and redo, and test reloading the result. Keep the 0.1 language and CWIC export behavior compatible. Update the guide, rebuild HyperCurtain.html and report the tests you actually ran. Keep game files and other branches unchanged.
+
+## 0.2A Edit a link in place
+
+**User story.** A writer follows **HyperCard → Follow the link → Quadra**. On returning to HyperCard, the writer points the button at Windows 95 and immediately tries it. There is no need to locate a line or type a coordinate.
+
+### Implementation sequence
+
+1. **Pin the example.** Use the [Computer room stack](DESIGN.md#try-the-link-experiment) as a fixture. Capture the original source, both links to the Quadra and the expected one-token diff. Test with LF and CRLF.
+2. **Expose the correct token.** In [src/language.js](src/language.js), reuse the parser’s knowledge of tokens, quotes and comments. Provide an editor-only way to locate the destination span for a specific button in a specific source revision. Keep compiled JSON compatible. Avoid global replacement or serializing the whole stack back to text.
+3. **Write a pure edit function.** Given current text, a valid selection and a destination that exists, replace only that token and compile the proposed result. Return either accepted text and selection or a useful diagnostic. A changed document invalidates stale spans. Declining an edit must preserve the original text and undo history.
+4. **Connect the inspector.** Add a Browse/Edit switch and an accessible destination picker in [studio/index.html](studio/index.html). In [studio/app.js](studio/app.js), route clicks according to mode. Stop playback and resolve pending source edits before selecting a button. Keep the current card visible. Recreate the overlay when mode changes, even if the card and time have stayed the same.
+5. **Apply one transaction.** Apply updates the source, dirty state, preview and selected button together. Cancel changes nothing. Undo and redo restore source and card context. A newer manual source edit must never be overwritten by a stale inspector. On file replacement, clear the old document’s history.
+6. **Rebuild and document.** If a new editor module is added, include it in [build.js](build.js). Document the interaction in the in-app guide and README. Run the tests below and review the generated HTML diff.
+
+### Acceptance tests
+
+| Check | Expected result |
+| --- | --- |
+| Browse before editing | The button navigates to `quadra` after the 320 ms fade. |
+| Edit the same button | Its action is selected. No navigation, host call or timer starts. |
+| Set destination to `windows` | Exactly the selected target changes. The label, trailing comment, whitespace and catalog link survive. |
+| Select a target in a file with escaped quotes and a quoted # | Only the action token changes. Label text and real comments remain intact. |
+| Apply or cancel without a change | No new undo entry. The current card stays visible. |
+| Insert lines or change the source while the inspector is open | The editor re-resolves safely or asks for reselection. No other button changes. |
+| Type a broken command | The last valid preview remains visible and stale. Applying a visual edit and exporting are blocked until recovery. |
+| Undo, redo, save, reopen | Undo restores Quadra. Redo restores Windows 95. The reopened file compiles in 0.1 and follows the new link. |
+| Try OPEN, CLOSE and a timed automatic card | The existing playback and game handoff behavior is preserved. Unsupported visual targets are clearly identified. |
+
+**Stop point.** One successful end-to-end link edit is the milestone. Defer drag tools, new language constructs, media, game integration and the standalone design study’s other controls to later steps.
+
+## Complete the 0.2 editor
+
+| Step | Deliverable | Acceptance case |
+| --- | --- | --- |
+| 0.2B · Text and geometry | Select and drag local TEXT and BUTTON objects. Convert pointer coordinates to integer card pixels. Offer keyboard movement and direct entry. | The same drag at different zoom levels lands on the same logical pixel. A canceled or overlapping move leaves the document intact. One drag produces one undo entry. |
+| 0.2C · Linked creation | Add a button or create a new card with an incoming link and a Back button. Pick a unique name and check available space before applying. | A writer adds a fifth exhibit to Computer room, edits its title, saves, reopens, follows the link and returns. Undo removes the entire insertion without orphan links. |
+| 0.2D · Shared layer text | Select existing layer text separately from local objects. Count the cards where it is visible. Account for HIDE and CLEAR. | One masthead edit changes all four visible uses. A local headline changes only its own card. Repeated SHOW never counts a card twice. |
+
+All 0.2 output should remain valid 0.1 source. The visual study informs these tasks. It is independent of the production editor, and copying a generated HTML document over the source would lose the existing build and tests.
+
+## Longer-term proposals
+
+| Milestone | Scope and dependencies | Evidence needed |
+| --- | --- | --- |
+| 0.3 · Document model | Add background layout, local field values, named objects and entry/click handlers. Keep simple one-line buttons. Specify grammar, scope and compatibility before implementation. | Move a headline field on twelve cards and change only one value. Old stacks still load. Invalid references report the responsible card and line. |
+| 0.4 · Multimedia | Import existing art and audio. Keep originals separate from palette conversion, nearest-neighbor resizing, ordered dithering, trim points and fades. Use a relative-path manifest. | Rebuild deterministic frames across platforms. A missing file names the affected object. Leaving a card stops its cue. |
+| 0.5 · Timeline and map | Add a cue timeline, silent scrubbing, deliberate audio audition, card links, incoming references and unreachable-card diagnostics. | Script edits and timeline changes agree on time. A skipped sequence performs at most one handoff. Back links stay legal. |
+| 0.6 · CWIC museum pilot | Connect a small read-only archive to confirmed deliveries of two existing exhibits. Keep the original event logic responsible for campaign effects. | Revisit each exhibit ten times. Verify no extra reward, report, construction or automatic cue. Check host and foreign-reader saves separately. |
+| 0.7 · Native timing experiment | Evaluate one short dither sequence in an isolated game build. Retain an explicit static fallback if timing is unavailable. | Check pause, game speed, skip, close and reopen. Document observed behavior. Never infer engine timing from the browser preview. |
+| 0.8 · Portable projects | Package source, media references and original assets for offline exchange. Isolate each host’s actions and capabilities. | Open a moved project without absolute paths. Unknown host actions produce a clear export diagnostic. |
+| 1.0 · Stable authoring suite | Publish versioned syntax and project formats, migration notes, a compatibility corpus, tutorials and tested export profiles. | A new contributor can author, share, reopen and export a complete exhibit using the documentation. |
+
+The 0.3+ syntax and implementation choices remain open. Candidate value types are integer, text and yes/no. Treat proposed commands such as FIELD, PLAY and ON CLICK as design ideas until the compiler, tests and help all support them.
+
+## Verification for each change
+
+From the tool directory, rebuild before testing the embedded editor. Run these exports in a clean temporary directory or use fresh output filenames. The CLI avoids overwriting existing files.
+
+```sh
+node build.js
+node --test
+node cli.js check examples/blank.ct
+node cli.js check examples/museum.ct
+node cli.js check examples/market.ct
+node cli.js json examples/market.ct ct-check.json
+node cli.js frames examples/market.ct ct-frames.zip
+node cli.js cwic examples/museum.ct ct-museum.zip
+node cli.js cwic examples/market.ct ct-market.zip
+```
+
+- At 0.1 the market route takes 2,500 ms, with 35 frame PNGs across the full stack. The static market package has 13 PNG textures. If a fixture changes intentionally, explain the change in the test.
+- Open the rebuilt HTML in a desktop browser when available. Check pointer and keyboard use, script edits, playback, downloads and reloading an actual saved file. Record any checks that were only simulated.
+- For changes to game output, follow [CWIC_TESTING.md](CWIC_TESTING.md) in a separate test checkout. A successful ZIP build establishes packaging only.
+- Record the completed step, tests, known limitations and next unfinished case in the handoff. Keep changes limited to the task the user assigned.

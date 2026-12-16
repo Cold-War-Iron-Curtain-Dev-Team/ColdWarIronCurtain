@@ -20,6 +20,12 @@ The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets).
 
 ## Git branches
 
+### CurtainTalk experiments on `curtaintalk-dev`
+
+For CurtainTalk (CT) or HyperCurtain tasks on the dedicated `curtaintalk-dev` branch, read [the CT handoff](_tools/curtaintalk/CLAUDE.md) before switching branches. Keep that work on `curtaintalk-dev` unless the user selects another target. Skip the development-branch commands below for this experiment. The code-only checkout guidance above still applies.
+
+### Default for other CWIC work
+
 - Work directly on `development-branch`. Do **not** create new branches — including per-session `claude/...` branches — unless the user explicitly asks for one.
 - At the start of a session, get onto the latest development branch:
   ```bash
