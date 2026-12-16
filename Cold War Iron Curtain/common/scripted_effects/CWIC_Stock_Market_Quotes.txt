@@ -1,7 +1,9 @@
 # Price engine 3. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
 #
-# Weekly close = level x lasting factor x (1 + passing factor) x (1 + deviation):
+# Weekly close = level x lasting factor x (1 + passing factor) x (1 + growth) x (1 + deviation):
 #   level      the historical record, a straight line between two knots (CWIC_Stock_Market_Knots.txt);
+#   growth     the host's growth against the record (CWIC_Stock_Market_Links.txt): zero while the campaign's
+#              economy keeps the pace it has shown, and zero with the deviation under the record-only rule;
 #   deviation  the campaign's own course. It is pulled to zero at every sourced week,
 #              so each campaign differs between sourced dates and meets the record on them;
 #   factors    alternate history: 1 and 0 while the campaign has given prices no reason to leave the record.
@@ -172,6 +174,8 @@ cwic_stock_market_day = {
 			limit = { NOT = { has_global_flag = cwic_stock_week_active } }
 			set_global_flag = cwic_stock_week_active
 			set_temp_variable = { cwic_stock_new_week = 1 }
+			# The economy's news of the week, before any close is set.
+			cwic_stock_links_week = yes
 		}
 		for_loop_effect = {
 			end = global.cwic_stock_quote^num
@@ -291,6 +295,18 @@ cwic_stock_week_step = {
 	set_temp_variable = { cwic_stock_price = global.cwic_stock_level^cwic_stock_asset }
 	multiply_temp_variable = { cwic_stock_price = global.cwic_stock_alt_p^cwic_stock_asset }
 	set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_alt_t^cwic_stock_asset add = 1 } }
+	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
+	# The host's growth factor, as the week's pass left it (cwic_stock_host_country: cwic_stock_campaign_shocks).
+	set_temp_variable = { cwic_stock_factor = 1 }
+	if = {
+		limit = { cwic_stock_campaign_paths = yes }
+		var:cwic_stock_host_country = {
+			if = {
+				limit = { has_variable = cwic_stock_growth }
+				set_temp_variable = { cwic_stock_factor = { value = cwic_stock_growth add = 1 } }
+			}
+		}
+	}
 	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
 	set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_dev^cwic_stock_asset add = 1 } }
 	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }

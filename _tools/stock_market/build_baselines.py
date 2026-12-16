@@ -3,8 +3,8 @@
 Writes, under Cold War Iron Curtain/common/scripted_effects:
   CWIC_Stock_Market_Knots.txt   the historical level path of every asset
   CWIC_Stock_Market_Tables.txt  the normal and bridge tables, commissions, caps and shocks
-the catalogue files of build_catalog.py, and the Workbench screen of build_workbench.py (its windows,
-pictures and font). Nothing in them is edited by hand.
+the catalogue files of build_catalog.py, the link tables and ideas of build_links.py, and the Workbench
+screen of build_workbench.py (its windows, pictures and font). Nothing in them is edited by hand.
 """
 
 import argparse
@@ -15,6 +15,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 from build_catalog import render_catalog
+from build_links import render_links
 from build_workbench import ART as WORKBENCH_ART
 from build_workbench import png_pixels, render_workbench
 from history_path import game_day
@@ -238,7 +239,7 @@ def render_tables(market):
 
 def outputs(market):
     return [(KNOTS, render_knots(market).encode("utf-8")), (TABLES, render_tables(market).encode("utf-8")),
-            *render_catalog(market, MOD), *render_workbench(MOD)]
+            *render_catalog(market, MOD), *render_links(market, MOD), *render_workbench(MOD)]
 
 
 def matches(path, content):

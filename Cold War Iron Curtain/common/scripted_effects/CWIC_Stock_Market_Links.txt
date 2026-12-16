@@ -1,0 +1,250 @@
+# The market's weekly look at the economy, and what it does to prices and to other hosts.
+#
+# Once a week, before any price of the week is set (cwic_stock_market_day), every exchange host is visited:
+#   growth      the economy's yearly growth figure is set against the host's growth in history. What counts is
+#               the change of pace: the gap less its own mean over the last readings, so a standing bias of the
+#               economy leaves prices on the record. The factor walks to its target over a quarter and enters
+#               the weekly close as (1 + growth) (cwic_stock_week_step).
+#   conditions  crises, a broken peg, capital controls, leaving the market economy, a nuclear strike. Each
+#               strikes once, in the week it first holds, through the content API's shock call.
+#   contagion   a spreading move reaches every other host by the share its exchange has taken of the origin's
+#               moves in history, and a fall leaves the reached host a timed penalty.
+# The first look at a host or at the world only takes stock: what already holds is not news.
+#
+# Every size and table is compiled from _tools/stock_market/links.py into CWIC_Stock_Market_Link_Tables.txt.
+# Every step here has a twin there (HostLinks) and in engine_reference.py (Engine.hosts_week), with the same
+# operations in the same order. Change them together; the fixture compares them.
+#
+# The economy is only read: its yearly growth (CWIC_real_gdp_growth_yoy, cwic_gdp_year_index), its crisis
+# flags, CWIC_fx_pegged_currency_break, CWIC_capital_controls_heavy, and the open-market trigger of the
+# corporations. The one write goes through its own helper (decrease_credit_rating_progress).
+#
+# Log lines, for replay (weeks count from Monday 21 May 1945; hosts by their number in cwic_stock_links_every_host):
+#   CWIC_LINK;growth;week;host;yearly reading;factor;target;weeks left
+#   CWIC_LINK;event;week;host;event;passing change;lasting change;size that spreads;listings moved
+#   CWIC_LINK;reach;week;host reached;host of origin;passing change;idea (0 none, 1 tremor, 2 panic);listings moved
+#   CWIC_LINK;world;week;event;passing change;lasting change;listings moved
+
+# Any scope. Called on the first session of a week, before the week's closes are set.
+cwic_stock_links_week = {
+	cwic_stock_links_constants = yes
+	cwic_stock_links_check_world = yes
+	cwic_stock_links_every_host = yes
+}
+
+# Host scope; cwic_sl_host is its number.
+cwic_stock_host_week = {
+	cwic_stock_links_load_host = yes
+	cwic_stock_links_growth = yes
+	set_temp_variable = { cwic_sl_first = 1 }
+	if = {
+		limit = { has_country_flag = cwic_stock_links_ready }
+		set_temp_variable = { cwic_sl_first = 0 }
+	}
+	set_country_flag = cwic_stock_links_ready
+	cwic_stock_links_check_host = yes
+}
+
+# The growth factor of the host. Twin: links.growth_reading and links.growth_week.
+cwic_stock_links_growth = {
+	if = {
+		limit = { NOT = { has_variable = cwic_stock_growth } }
+		set_variable = { cwic_stock_growth = 0 }
+		set_variable = { cwic_stock_growth_target = 0 }
+		set_variable = { cwic_stock_growth_step = 0 }
+		set_variable = { cwic_stock_growth_weeks = 0 }
+		set_variable = { cwic_stock_growth_index = 0 }
+		clear_array = cwic_stock_growth_gaps
+	}
+	set_temp_variable = { cwic_sl_moved = 0 }
+	# The economy rolls its year on the country's first monthly tick of a game year; the figure is then the
+	# growth of the year just ended. The roll that makes the count 1 only sets the economy's own baseline.
+	if = {
+		limit = { check_variable = { cwic_gdp_year_index > cwic_stock_growth_index } }
+		set_variable = { cwic_stock_growth_index = cwic_gdp_year_index }
+		set_temp_variable = { cwic_sl_moved = 1 }
+		if = {
+			limit = { check_variable = { cwic_gdp_year_index > 1 } }
+			cwic_stock_links_read_record = yes
+			if = {
+				# A year the record does not cover: back to zero, and the year leaves no gap behind.
+				limit = { check_variable = { cwic_sl_record = cwic_sl_no_figure } }
+				set_variable = { cwic_stock_growth_target = 0 }
+			}
+			else = {
+				set_temp_variable = { cwic_sl_gap = { value = CWIC_real_gdp_growth_yoy subtract = cwic_sl_record } }
+				# The first full year only sets the level the later ones are measured from.
+				set_temp_variable = { cwic_sl_pace = 0 }
+				if = {
+					limit = { check_variable = { cwic_stock_growth_gaps^num > 0 } }
+					set_temp_variable = { cwic_sl_total = 0 }
+					for_each_loop = {
+						array = cwic_stock_growth_gaps
+						value = v
+						add_to_temp_variable = { cwic_sl_total = v }
+					}
+					set_temp_variable = { cwic_sl_pace = { value = cwic_sl_total divide = cwic_stock_growth_gaps^num multiply = -1 add = cwic_sl_gap } }
+				}
+				add_to_array = { cwic_stock_growth_gaps = cwic_sl_gap }
+				if = {
+					limit = { check_variable = { cwic_stock_growth_gaps^num > cwic_sl_memory_years } }
+					remove_from_array = { array = cwic_stock_growth_gaps index = 0 }
+				}
+				set_temp_variable = { cwic_sl_target = { value = cwic_sl_pace multiply = cwic_sl_gain } }
+				set_temp_variable = { cwic_sl_floor = { value = cwic_sl_cap multiply = -1 } }
+				if = {
+					limit = { check_variable = { cwic_sl_target > cwic_sl_cap } }
+					set_temp_variable = { cwic_sl_target = cwic_sl_cap }
+				}
+				if = {
+					limit = { check_variable = { cwic_sl_target < cwic_sl_floor } }
+					set_temp_variable = { cwic_sl_target = cwic_sl_floor }
+				}
+				set_variable = { cwic_stock_growth_target = cwic_sl_target }
+			}
+			set_variable = { cwic_stock_growth_weeks = cwic_sl_walk_weeks }
+			set_variable = { cwic_stock_growth_step = { value = cwic_stock_growth_target subtract = cwic_stock_growth divide = cwic_sl_walk_weeks } }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_growth_weeks > 0 } }
+		subtract_from_variable = { cwic_stock_growth_weeks = 1 }
+		set_temp_variable = { cwic_sl_moved = 1 }
+		if = {
+			# The last step lands on the target itself, so the cut steps leave no remainder.
+			limit = { check_variable = { cwic_stock_growth_weeks = 0 } }
+			set_variable = { cwic_stock_growth = cwic_stock_growth_target }
+		}
+		else = {
+			add_to_variable = { cwic_stock_growth = cwic_stock_growth_step }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_sl_moved = 1 } }
+		set_variable = { global.cwic_sl_log_0 = cwic_sl_host }
+		set_variable = { global.cwic_sl_log_1 = cwic_stock_growth_index }
+		set_variable = { global.cwic_sl_log_2 = cwic_stock_growth }
+		set_variable = { global.cwic_sl_log_3 = cwic_stock_growth_target }
+		set_variable = { global.cwic_sl_log_4 = cwic_stock_growth_weeks }
+		log = "CWIC_LINK;growth;[?global.cwic_stock_week|0];[?global.cwic_sl_log_0|0];[?global.cwic_sl_log_1|0];[?global.cwic_sl_log_2|5];[?global.cwic_sl_log_3|5];[?global.cwic_sl_log_4|0]"
+	}
+}
+
+# The host's growth in history for the year before the market's year, in cwic_sl_record (the economy's units),
+# or cwic_sl_no_figure. The year comes from the market's own day, which a fixture may step by itself: four
+# years from 1949 are 1461 days, the leap day closing the fourth. Twin: links.market_year.
+cwic_stock_links_read_record = {
+	set_temp_variable = { cwic_sl_record = cwic_sl_no_figure }
+	set_temp_variable = { cwic_sl_since = { value = global.cwic_stock_day subtract = cwic_sl_first_year_day } }
+	set_temp_variable = { cwic_sl_block = { value = cwic_sl_since divide = 1461 } }
+	set_temp_variable = { cwic_sl_part = { value = cwic_sl_block mod = 1 } }
+	subtract_from_temp_variable = { cwic_sl_block = cwic_sl_part }
+	set_temp_variable = { cwic_sl_year = { value = cwic_sl_block multiply = -1461 add = cwic_sl_since divide = 365 } }
+	set_temp_variable = { cwic_sl_part = { value = cwic_sl_year mod = 1 } }
+	subtract_from_temp_variable = { cwic_sl_year = cwic_sl_part }
+	clamp_temp_variable = { var = cwic_sl_year min = 0 max = 3 }
+	# Years from 1949 to the year just ended.
+	set_temp_variable = { cwic_sl_year = { value = cwic_sl_block multiply = 4 add = cwic_sl_year subtract = 1 } }
+	if = {
+		limit = {
+			NOT = { check_variable = { cwic_sl_year < 0 } }
+			check_variable = { cwic_sl_year < cwic_stock_hist_growth^num }
+		}
+		set_temp_variable = { cwic_sl_record = cwic_stock_hist_growth^cwic_sl_year }
+	}
+}
+
+# One weekly look at a tiered condition. cwic_sl_reached is the highest tier of the table that holds (0 for
+# none), cwic_sl_paid the highest already paid in the episode, cwic_sl_seen the week the condition last held.
+# Away for longer than the gap, the episode is over and the next one pays in full. Twin: links.episode.
+cwic_stock_links_episode = {
+	set_temp_variable = { cwic_sl_owed = 0 }
+	if = {
+		limit = { check_variable = { cwic_sl_reached > 0 } }
+		set_temp_variable = { cwic_sl_seen = global.cwic_stock_week }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_sl_paid > 0 } }
+		set_temp_variable = { cwic_sl_away = { value = global.cwic_stock_week subtract = cwic_sl_seen } }
+		if = {
+			limit = { check_variable = { cwic_sl_away > cwic_sl_gap_weeks } }
+			set_temp_variable = { cwic_sl_paid = 0 }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_sl_reached > cwic_sl_paid } }
+		set_temp_variable = { cwic_sl_owed = 1 }
+	}
+}
+
+# Host scope. The move of one event on every listing of the host (cwic_sl_temporary, cwic_sl_lasting), and what
+# spreads of it (cwic_sl_size, when cwic_sl_spreads is 1). The shock call is the one route by which the
+# economy moves prices; the week's step applies it.
+cwic_stock_links_strike = {
+	if = {
+		limit = { check_variable = { cwic_sl_first = 0 } }
+		set_temp_variable = { cwic_stock_api_affected = 0 }
+		if = {
+			limit = {
+				NOT = {
+					AND = {
+						check_variable = { cwic_sl_temporary = 0 }
+						check_variable = { cwic_sl_lasting = 0 }
+					}
+				}
+			}
+			set_temp_variable = { cwic_stock_api_temporary_change = cwic_sl_temporary }
+			set_temp_variable = { cwic_stock_api_lasting_change = cwic_sl_lasting }
+			cwic_stock_api_shock_host = yes
+		}
+		set_variable = { global.cwic_sl_log_0 = cwic_sl_host }
+		set_variable = { global.cwic_sl_log_1 = cwic_sl_event }
+		set_variable = { global.cwic_sl_log_2 = cwic_sl_temporary }
+		set_variable = { global.cwic_sl_log_3 = cwic_sl_lasting }
+		set_variable = { global.cwic_sl_log_4 = cwic_sl_size }
+		set_variable = { global.cwic_sl_log_5 = cwic_stock_api_affected }
+		log = "CWIC_LINK;event;[?global.cwic_stock_week|0];[?global.cwic_sl_log_0|0];[?global.cwic_sl_log_1|0];[?global.cwic_sl_log_2|5];[?global.cwic_sl_log_3|5];[?global.cwic_sl_log_4|5];[?global.cwic_sl_log_5|0]"
+		if = {
+			limit = { check_variable = { cwic_sl_spreads = 1 } }
+			cwic_stock_links_spread = yes
+		}
+	}
+}
+
+# Scope: a host the move reaches. cwic_sl_beta is its share of the origin's move, cwic_sl_size the move.
+# Only a passing change spreads. Twin: links.reach.
+cwic_stock_links_reach = {
+	set_temp_variable = { cwic_sl_move = cwic_sl_size }
+	multiply_temp_variable = { cwic_sl_move = cwic_sl_beta }
+	clamp_temp_variable = { var = cwic_sl_move min = -0.9 max = 9 }
+	if = {
+		limit = { NOT = { check_variable = { cwic_sl_move = 0 } } }
+		set_temp_variable = { cwic_stock_api_temporary_change = cwic_sl_move }
+		set_temp_variable = { cwic_stock_api_lasting_change = 0 }
+		cwic_stock_api_shock_host = yes
+		set_temp_variable = { cwic_sl_idea = 0 }
+		if = {
+			limit = { NOT = { check_variable = { cwic_sl_move > cwic_sl_panic_at } } }
+			set_temp_variable = { cwic_sl_idea = 2 }
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { cwic_sl_move > cwic_sl_tremor_at } } }
+			set_temp_variable = { cwic_sl_idea = 1 }
+		}
+		set_variable = { global.cwic_sl_log_0 = cwic_sl_reached_host }
+		set_variable = { global.cwic_sl_log_1 = cwic_sl_origin }
+		set_variable = { global.cwic_sl_log_2 = cwic_sl_move }
+		set_variable = { global.cwic_sl_log_3 = cwic_sl_idea }
+		set_variable = { global.cwic_sl_log_4 = cwic_stock_api_affected }
+		log = "CWIC_LINK;reach;[?global.cwic_stock_week|0];[?global.cwic_sl_log_0|0];[?global.cwic_sl_log_1|0];[?global.cwic_sl_log_2|5];[?global.cwic_sl_log_3|0];[?global.cwic_sl_log_4|0]"
+		# No penalty where the host has no listing yet, or is no longer on the map.
+		if = {
+			limit = {
+				exists = yes
+				check_variable = { cwic_sl_idea > 0 }
+				check_variable = { cwic_stock_api_affected > 0 }
+			}
+			cwic_stock_links_penalty = yes
+		}
+	}
+}

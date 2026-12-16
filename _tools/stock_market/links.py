@@ -46,6 +46,8 @@ DEFAULTS = {
         "tremor_days": 180,
         "panic_days": 365,
         "panic_credit_progress": -10,
+        "tremor_modifiers": {"stability_factor": -0.02, "consumer_goods_factor": 0.02},
+        "panic_modifiers": {"stability_factor": -0.05, "consumer_goods_factor": 0.05},
     },
     "episodes": {
         "gap_weeks": 26,          # a tiered condition away for longer than this ends its episode: the next one pays in full
