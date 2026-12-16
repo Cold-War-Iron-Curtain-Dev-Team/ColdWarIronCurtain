@@ -25,13 +25,15 @@ class Treasury(Country):
         super().__init__(MARKET)
         for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
                      "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
-                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect"):
+                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects"):
             path = COMMON / "scripted_effects" / (name + ".txt")
             self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
         self.saved.update(grossdomesticproduct=100*ONE, Interest_Rate=6*ONE,
                           max_borrowable_modifier=fp.raw("0.1"))
 
     def condition(self, key, op, arg):
+        if key == "is_in_array":
+            return self.value(get(arg, "value")) in self.arrays.get(get(arg, "array"), [])
         if key == "cwic_economy_disabled":
             return (not self.economy) == (arg == "yes")
         return super().condition(key, op, arg)
@@ -52,8 +54,14 @@ class Treasury(Country):
                 self.arrays[get(arg, "array")].pop(self.value(get(arg, "index")) // ONE)
             elif key == "resize_array":
                 self.arrays[get(arg, "array")] = [self.value(get(arg, "value"))] * (self.value(get(arg, "size")) // ONE)
-            elif key == "round_temp_variable":
-                self.temp[arg] = fp.round_whole(self.value(arg))
+            elif key in ("round_variable", "round_temp_variable"):
+                target = self.temp if key == "round_temp_variable" else self.saved
+                target[arg] = fp.round_whole(self.value(arg))
+            elif key == "add_offsite_building":
+                assert get(arg, "type") == "industrial_complex"
+                self.saved["num_of_civilian_factories"] += self.value(get(arg, "level"))
+            elif key == "force_update_dynamic_modifier":
+                self.refresh.append(key)
             else:
                 start = i - 1
                 if key == "if":
@@ -65,6 +73,76 @@ class Treasury(Country):
 class Accounts(unittest.TestCase):
     def setUp(self):
         self.c = Treasury()
+
+    def test_trade_neutrality_switches_from_export_to_import_and_back(self):
+        c = self.c
+        c.ai = True
+        c.saved.update(num_of_civilian_factories=20*ONE, num_of_military_factories=4*ONE,
+                       num_of_naval_factories=ONE, num_of_controlled_factories=21*ONE)
+        c.saved["modifier@consumer_goods_expected_value"] = fp.raw("0.25")
+        c.saved["modifier@country_resource_cost_oil"] = 20*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_civ_use"), 3*ONE)
+        self.assertEqual(c.value("cwic_tn_cg_add"), fp.raw("0.125"))
+        self.assertEqual(c.value("cwic_tn_res_oil"), 3*ONE)
+        # Native expected value includes the last dynamic adjustment.
+        c.saved["modifier@consumer_goods_expected_value"] += c.value("cwic_tn_cg_add")
+        c.saved["resource_imported@oil"] = 32*ONE
+        c.saved["resource_imported@cg_durable"] = 2*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_cg_add"), 0)
+        self.assertEqual(c.value("cwic_tn_civ_use"), 0)
+        self.assertEqual(c.value("cwic_tn_offsite"), 3*ONE)
+        self.assertEqual(c.value("cwic_tn_fac"), fp.divide(7*ONE, 28*ONE))
+        self.assertEqual(c.value("cwic_tn_res_oil"), 5*ONE)
+        c.saved["num_of_controlled_factories"] += 3*ONE
+        c.saved["modifier@consumer_goods_expected_value"] = fp.raw("0.25")
+        c.saved["resource_imported@oil"] = c.saved["resource_imported@cg_durable"] = 0
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_offsite"), 0)
+        self.assertEqual(c.value("cwic_tn_civ_use"), 3*ONE)
+        self.assertEqual(len(c.refresh), 3)
+
+    def test_trade_neutrality_rounds_once_and_skips_redundant_refresh(self):
+        c = self.c
+        c.ai = True
+        c.saved["num_of_civilian_factories"] = c.saved["num_of_controlled_factories"] = 0
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_fac"), 0)
+        self.assertEqual(c.refresh, [])
+        c.saved.update({"resource_imported@coal": ONE, "resource_imported@cg_vehicles": ONE,
+                        "resource_imported@cg_basic": ONE, "resource@steel": -ONE,
+                        "modifier@consumer_goods_factor": fp.raw("0.01")})
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_buffer"), 2*ONE)
+        self.assertEqual(c.value("cwic_tn_offsite"), 3*ONE)
+        c.saved["num_of_controlled_factories"] = 3*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(len(c.refresh), 1)
+
+    def test_monthly_debt_skips_cleanup_only_for_intact_books(self):
+        c = self.c
+        for size, gap in ((0, None), (1, None), (24, None), (24, "paid"), (24, "owner"), (24, "length")):
+            with self.subTest(size=size, gap=gap):
+                rows = [(str(i + 1), "0.33333", 3, 1+i % 3, "0.05789") for i in range(size)]
+                for idx, name in enumerate(DEBT):
+                    c.arrays[name] = [fp.raw(row[idx]) for row in rows]
+                if gap == "paid":
+                    c.arrays["debtTotalsArray"][1] = 0
+                elif gap == "owner":
+                    c.arrays["debtOwnerArray"][1] = 0
+                elif gap == "length":
+                    c.arrays["debtOwnerArray"].append(0)
+                with patch.object(c, "run", wraps=c.run) as run:
+                    c.run("cwic_finish_monthly_debt")
+                    calls = [call.args[0] for call in run.call_args_list]
+                    self.assertEqual("cwic_compact_debt_arrays" in calls, gap is not None)
+                self.assertEqual(c.value("currentDebt"), (sum(range(1, size+1)) -
+                                 (2 if gap in ("paid", "owner") else 0)) * ONE)
+                totals = ("currentDebt", "domesticTotalDebt", "cwic_next_debt_service", "display_balance")
+                monthly = [c.value(k) for k in totals]
+                c.run("cwic_compact_debt_arrays")
+                self.assertEqual(monthly, [c.value(k) for k in totals])
 
     def test_capacity_is_a_delta_even_with_cached_ai_months(self):
         c = self.c

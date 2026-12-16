@@ -116,7 +116,7 @@ cwic_stock_screen_build_rows = {
 
 cwic_stock_screen_refresh = {
 	cwic_stock_screen_build_rows = yes
-	cwic_stock_value_portfolio = yes
+	cwic_stock_begin_valuation = yes
 	clear_array = cwic_stock_positions
 	clear_array = cwic_stock_week_changes
 	set_variable = { cwic_stock_screen_receipt_date = cwic_stock_order_date^cwic_stock_screen_slot }
@@ -130,17 +130,18 @@ cwic_stock_screen_refresh = {
 		set_temp_variable = { cwic_stock_delta = 0 }
 		if = {
 			limit = { check_variable = { global.cwic_stock_prior_close^cwic_stock_slot > 0 } }
-			set_temp_variable = { cwic_stock_delta = global.cwic_stock_quote^cwic_stock_slot }
-			divide_temp_variable = { cwic_stock_delta = global.cwic_stock_prior_close^cwic_stock_slot }
-			subtract_from_temp_variable = { cwic_stock_delta = 1 }
-			multiply_temp_variable = { cwic_stock_delta = 100 }
+			set_temp_variable = {
+				cwic_stock_delta = {
+					value = global.cwic_stock_quote^cwic_stock_slot
+					divide = global.cwic_stock_prior_close^cwic_stock_slot
+					subtract = 1
+					multiply = 100
+				}
+			}
 		}
 		add_to_array = { cwic_stock_week_changes = cwic_stock_delta }
-		set_temp_variable = { cwic_stock_row_value = global.cwic_stock_quote^cwic_stock_slot }
-		divide_temp_variable = { cwic_stock_row_value = 100 }
-		multiply_temp_variable = { cwic_stock_row_value = global.cwic_stock_k }
-		multiply_temp_variable = { cwic_stock_row_value = cwic_stock_lots^cwic_stock_slot }
-		divide_temp_variable = { cwic_stock_row_value = 1000 }
+		cwic_stock_measure_slot = yes
+		set_temp_variable = { cwic_stock_row_value = { value = cwic_stock_slot_mark divide = 1000 } }
 		add_to_array = { cwic_stock_position_values = cwic_stock_row_value }
 		set_temp_variable = { cwic_stock_row_cost = cwic_stock_cost^cwic_stock_slot }
 		divide_temp_variable = { cwic_stock_row_cost = 1000 }
@@ -161,6 +162,7 @@ cwic_stock_screen_refresh = {
 			add_to_array = { cwic_stock_positions = cwic_stock_slot }
 		}
 	}
+	cwic_stock_store_valuation = yes
 	set_variable = { cwic_stock_summary_value = cwic_stock_value }
 	divide_variable = { cwic_stock_summary_value = 1000 }
 	set_variable = { cwic_stock_summary_cost = cwic_stock_cost_total }
@@ -610,12 +612,13 @@ cwic_stock_screen_refresh_options = {
 		cwic_stock_round_price = yes
 		set_temp_variable = { cwic_opt_strike_in = cwic_stock_price }
 		add_to_array = { cwic_opt_chain_strikes = cwic_opt_strike_in }
+		cwic_opt_prepare_strike = yes
 		set_temp_variable = { cwic_opt_type_in = 1 }
-		cwic_opt_price_contract = yes
+		cwic_opt_price_side = yes
 		set_temp_variable = { cwic_opt_call_p = cwic_opt_price }
 		add_to_array = { cwic_opt_chain_calls = cwic_opt_call_p }
 		set_temp_variable = { cwic_opt_type_in = -1 }
-		cwic_opt_price_contract = yes
+		cwic_opt_price_side = yes
 		set_temp_variable = { cwic_opt_put_p = cwic_opt_price }
 		add_to_array = { cwic_opt_chain_puts = cwic_opt_put_p }
 	}

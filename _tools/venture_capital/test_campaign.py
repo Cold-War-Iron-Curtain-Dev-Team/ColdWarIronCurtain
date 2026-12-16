@@ -131,9 +131,13 @@ class Fixture(Eval):
                     taken = True
                     self.execute(v, c)
             elif k == "for_loop_effect":
+                stop = get(v, "break")
+                body = [row for row in v if row[0] not in ("end", "value", "break")]
                 for i in range(int(self.var(get(v, "end"), c))):
                     c.vars[get(v, "value")] = i
-                    self.execute([row for row in v if row[0] not in ("end", "value")], c)
+                    self.execute(body, c)
+                    if stop and self.var(stop, c):
+                        break
             elif k == "while_loop_effect":
                 for _ in range(256):
                     if not self.all(get(v, "limit"), c): break
@@ -228,6 +232,35 @@ class CampaignTests(unittest.TestCase):
     def setUp(self):
         self.fx = Fixture()
         self.a, self.b, self.c = self.fx.people
+
+    def test_registry_rechecks_slot_after_reordering_and_counts_each_vote_once(self):
+        f = self.fx
+        for uid in (201, 202, 203):
+            f.offer(uid=uid)
+        for i in range(3):
+            self.assertEqual(f.buy(self.a, slot=i), 1)
+        for i in (1, 0):
+            self.assertEqual(f.buy(self.b, slot=i), 1)
+        self.assertEqual(f.buy(self.c, slot=1), 1)
+        # Old positions can point beyond the new registry or at a different company.
+        self.a.arrays["cwic_vc_pos_reg"][:] = [9, 0, 1]
+        self.b.arrays["cwic_vc_pos_reg"][:] = [0, 2]
+        self.c.arrays["cwic_vc_pos_reg"][:] = [1]
+        self.a.arrays["cwic_vc_pos_vote"][:] = [1, 1, 0]
+        self.b.arrays["cwic_vc_pos_vote"][:] = [-1, 0]
+        self.b.arrays["cwic_vc_pos_age"][0] = 3
+        # Stop at the registry boundary, before outcome draws consume those votes.
+        for country in f.people:
+            for i in range(len(country.arrays["cwic_vc_pos_uid"])):
+                country.vars["cwic_vc_p"] = i
+                f.run("register_stake", country)
+        self.assertEqual(self.a.arrays["cwic_vc_reg_uid"], [201, 202, 203])
+        self.assertEqual(self.a.arrays["cwic_vc_reg_investors"], [2, 3, 1])
+        self.assertEqual(self.a.arrays["cwic_vc_reg_vote"], [self.a.arrays["cwic_vc_pos_principal"][0], 0, 0])
+        self.assertEqual(self.a.arrays["cwic_vc_reg_age"][1], 3)
+        self.assertEqual(self.b.arrays["cwic_vc_pos_reg"], [1, 0])
+        self.assertEqual(self.b.vars["cwic_vc_j"], 0)  # Stopped on the first matching slot.
+        self.assertNotIn("cwic_vc_j", self.c.vars)  # Still valid from last quarter.
 
     def test_co_investment_single_ipo_three_separate_proceeds(self):
         f = self.fx

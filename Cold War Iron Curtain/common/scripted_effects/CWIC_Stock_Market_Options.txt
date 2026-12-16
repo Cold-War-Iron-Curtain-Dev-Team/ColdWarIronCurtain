@@ -104,7 +104,43 @@ cwic_opt_calc_rem_days = {
 # Inputs: cwic_stock_asset, cwic_opt_type_in (1=Call, -1=Put), cwic_opt_strike_in, cwic_opt_expiry_in.
 # Twin: price_option in _tools/stock_market/engine_reference.py.
 cwic_opt_price_contract = {
+	cwic_opt_prepare_strike = yes
+	cwic_opt_price_side = yes
+}
+
+# A call and put at the same strike and expiry have identical discount,
+# time and distribution inputs. These temporaries live only for this quote.
+cwic_opt_prepare_strike = {
 	set_temp_variable = { cwic_opt_spot = global.cwic_stock_quote^cwic_stock_asset }
+	if = {
+		limit = { check_variable = { cwic_opt_spot > 0 } check_variable = { cwic_opt_strike_in > 0 } }
+		cwic_opt_calc_rem_days = yes
+		if = {
+			limit = { check_variable = { cwic_opt_rem_days > 0 } }
+			set_temp_variable = { cwic_opt_vol = { value = global.cwic_stock_seg_sigma^cwic_stock_asset max = 0.01 } }
+			set_temp_variable = { cwic_opt_v = { value = cwic_opt_vol multiply = global.cwic_stock_opt_sqrt_t^cwic_opt_rem_days } }
+			set_temp_variable = { cwic_opt_disc = global.cwic_stock_opt_disc^cwic_opt_rem_days }
+			set_temp_variable = { cwic_opt_kpv = { value = cwic_opt_strike_in multiply = cwic_opt_disc } }
+			set_temp_variable = { cwic_opt_m = { value = cwic_opt_spot divide = cwic_opt_kpv } }
+			if = {
+				limit = { check_variable = { cwic_opt_m > 0.4 } check_variable = { cwic_opt_m < 2.5 } }
+				cwic_opt_lookup_ln = yes
+				set_temp_variable = { cwic_opt_half_v2 = { value = cwic_opt_v multiply = cwic_opt_v multiply = 0.5 } }
+				set_temp_variable = { cwic_opt_d1 = { value = cwic_opt_ln_m add = cwic_opt_half_v2 divide = cwic_opt_v } }
+				set_temp_variable = { cwic_opt_d2 = { value = cwic_opt_d1 subtract = cwic_opt_v } }
+				set_temp_variable = { cwic_opt_x = cwic_opt_d1 }
+				cwic_opt_lookup_ncdf = yes
+				set_temp_variable = { cwic_opt_nd1 = cwic_opt_p }
+				set_temp_variable = { cwic_opt_x = cwic_opt_d2 }
+				cwic_opt_lookup_ncdf = yes
+				set_temp_variable = { cwic_opt_nd2 = cwic_opt_p }
+			}
+		}
+	}
+}
+
+# The two sides still do their own fixed-point products and final rounding.
+cwic_opt_price_side = {
 	set_temp_variable = { cwic_opt_price = 0 }
 	if = {
 		limit = {
@@ -112,15 +148,14 @@ cwic_opt_price_contract = {
 			check_variable = { cwic_opt_strike_in > 0 }
 		}
 		if = {
-			limit = { check_variable = { cwic_opt_type_in > 0 } }
-			set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_spot subtract = cwic_opt_strike_in max = 0 } }
-		}
-		else = {
-			set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_strike_in subtract = cwic_opt_spot max = 0 } }
-		}
-		cwic_opt_calc_rem_days = yes
-		if = {
 			limit = { NOT = { check_variable = { cwic_opt_rem_days > 0 } } }
+			if = {
+				limit = { check_variable = { cwic_opt_type_in > 0 } }
+				set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_spot subtract = cwic_opt_strike_in max = 0 } }
+			}
+			else = {
+				set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_strike_in subtract = cwic_opt_spot max = 0 } }
+			}
 			if = {
 				limit = { check_variable = { cwic_opt_intrinsic > 0 } }
 				set_temp_variable = {
@@ -135,11 +170,6 @@ cwic_opt_price_contract = {
 			}
 		}
 		else = {
-			set_temp_variable = { cwic_opt_vol = { value = global.cwic_stock_seg_sigma^cwic_stock_asset max = 0.01 } }
-			set_temp_variable = { cwic_opt_v = { value = cwic_opt_vol multiply = global.cwic_stock_opt_sqrt_t^cwic_opt_rem_days } }
-			set_temp_variable = { cwic_opt_disc = global.cwic_stock_opt_disc^cwic_opt_rem_days }
-			set_temp_variable = { cwic_opt_kpv = { value = cwic_opt_strike_in multiply = cwic_opt_disc } }
-			set_temp_variable = { cwic_opt_m = { value = cwic_opt_spot divide = cwic_opt_kpv } }
 			if = {
 				limit = {
 					OR = {
@@ -156,16 +186,6 @@ cwic_opt_price_contract = {
 				}
 			}
 			else = {
-				cwic_opt_lookup_ln = yes
-				set_temp_variable = { cwic_opt_half_v2 = { value = cwic_opt_v multiply = cwic_opt_v multiply = 0.5 } }
-				set_temp_variable = { cwic_opt_d1 = { value = cwic_opt_ln_m add = cwic_opt_half_v2 divide = cwic_opt_v } }
-				set_temp_variable = { cwic_opt_d2 = { value = cwic_opt_d1 subtract = cwic_opt_v } }
-				set_temp_variable = { cwic_opt_x = cwic_opt_d1 }
-				cwic_opt_lookup_ncdf = yes
-				set_temp_variable = { cwic_opt_nd1 = cwic_opt_p }
-				set_temp_variable = { cwic_opt_x = cwic_opt_d2 }
-				cwic_opt_lookup_ncdf = yes
-				set_temp_variable = { cwic_opt_nd2 = cwic_opt_p }
 				if = {
 					limit = { check_variable = { cwic_opt_type_in > 0 } }
 					set_temp_variable = { cwic_opt_term1 = { value = cwic_opt_spot multiply = cwic_opt_nd1 } }

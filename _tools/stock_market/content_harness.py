@@ -194,9 +194,13 @@ class Country:
                 self.saved["THIS.id"] = old
             elif key == "for_loop_effect":
                 first = self.value(get(arg, "start", "0")) // ONE
+                stop = get(arg, "break")
+                body = [row for row in arg if row[0] not in ("start", "end", "value", "break")]
                 for i in range(first, self.value(get(arg, "end")) // ONE):
                     self.temp[get(arg, "value")] = i * ONE
-                    self.execute([row for row in arg if row[0] not in ("start", "end", "value")])
+                    self.execute(body)
+                    if stop and self.value(stop):
+                        break
             elif key == "every_country":
                 if self.limit(get(arg, "limit")):
                     self.execute(arg)
@@ -217,7 +221,11 @@ class Country:
                 name, _, val = arg[0]
                 if key.startswith("clamp"):
                     name = get(arg, "var")
-                    result = fp.clamp(self.value(name), self.value(get(arg, "min")), self.value(get(arg, "max")))
+                    result = self.value(name)
+                    if get(arg, "min") is not None:
+                        result = max(result, self.value(get(arg, "min")))
+                    if get(arg, "max") is not None:
+                        result = min(result, self.value(get(arg, "max")))
                 else:
                     result = self.value(val)
                     if not key.startswith("set"):

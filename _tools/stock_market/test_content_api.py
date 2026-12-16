@@ -222,6 +222,72 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.saved["currentMoney"], ONE)
         self.assertEqual(c.arrays["cwic_stock_lots"][0], 0)
 
+    def test_ai_prices_the_first_affordable_listed_slot_once_even_on_refusal(self):
+        for cap, result in ((500, 1), ("0.00001", 7)):
+            c = Country(MARKET)
+            c.ai = True
+            c.saved["grossdomesticproduct"] = fp.raw(cap)
+            n = len(c.array("quote"))
+            first = (c.value("THIS.id") + c.value("global.cwic_stock_day")) // ONE % n
+            slot = (first + 1) % n
+            c.array("quote")[first] = 0
+            c.array("quote")[slot] = 100 * ONE
+            c.run = Mock(wraps=c.run)
+            c.run("cwic_stock_ai_trade")
+            self.assertEqual(sum(call.args == ("cwic_stock_price_order",) for call in c.run.call_args_list), 1)
+            self.assertEqual(c.arrays["cwic_stock_order_result"][slot], result * ONE)
+            self.assertEqual(sum(c.arrays["cwic_stock_lots"]), ONE if result == 1 else 0)
+
+    def test_screen_totals_use_unrounded_marks_and_clear_empty_slots(self):
+        c = self.c
+        c.run("cwic_stock_init_portfolio")
+        # Layout and the scrollbar are outside the valuation pass.
+        c.effects["cwic_stock_screen_build_rows"] = []
+        c.saved.update(cwic_stock_screen_slot=0, cwic_stock_quantity=ONE)
+        c.market(k="1.23456")
+        c.array("quote")[:3] = list(map(fp.raw, ("11.117", "12.009", "0.001")))
+        c.arrays["cwic_stock_lots"][:3] = [3 * ONE, 0, 11 * ONE]
+        c.run("cwic_stock_value_portfolio")
+        expected = [c.saved[k] for k in ("cwic_stock_value", "cwic_stock_value_usd", "cwic_stock_lots_total")]
+        c.saved["cwic_stock_value"] = 0
+        c.run("cwic_stock_screen_refresh")
+        self.assertEqual([c.saved[k] for k in ("cwic_stock_value", "cwic_stock_value_usd", "cwic_stock_lots_total")], expected)
+        self.assertEqual(c.arrays["cwic_stock_positions"], [0, 2 * ONE])
+        self.assertEqual(c.arrays["cwic_stock_position_values"][1], 0)
+        self.assertNotEqual(sum(c.arrays["cwic_stock_position_values"]) * 1000, expected[0])
+
+    def test_chain_prices_both_sides_with_one_distribution_per_strike(self):
+        c = self.c
+        c.run("cwic_stock_fill_tables")
+        tables = er.build_option_tables()
+        c.saved.update(cwic_stock_screen_slot=0, cwic_opt_screen_tenor=12 * ONE)
+        c.array("quote")[0] = fp.raw("105.123")
+        c.array("seg_sigma")[0] = fp.raw("0.03751")
+        c.run = Mock(wraps=c.run)
+        c.run("cwic_stock_screen_refresh_options")
+        self.assertEqual(sum(call.args == ("cwic_opt_lookup_ncdf",) for call in c.run.call_args_list), 10)
+        self.assertEqual(len(c.arrays["cwic_opt_chain_strikes"]), 5)
+        for side, key in ((1, "calls"), (-1, "puts")):
+            self.assertEqual(c.arrays["cwic_opt_chain_" + key], [
+                er.price_option(c.array("quote")[0], k, side, er.opt_remaining_days(232, 220, 0),
+                                c.array("seg_sigma")[0], tables)
+                for k in c.arrays["cwic_opt_chain_strikes"]])
+
+    def test_single_contract_does_not_reuse_previous_strike_inputs(self):
+        c = self.c
+        c.run("cwic_stock_fill_tables")
+        tables = er.build_option_tables()
+        c.market(weekday=4)
+        for days in (20, 0):
+            for spot, strike in ((100, 99), (10, 100), (1000, 100), (0, 1), (1, 0), (99, 100)):
+                c.array("quote")[0] = spot * ONE
+                for side in (-1, 1):
+                    c.temp.update(cwic_stock_asset=0, cwic_opt_expiry_in=(220 + days // 5) * ONE,
+                                  cwic_opt_strike_in=strike * ONE, cwic_opt_type_in=side * ONE)
+                    c.run("cwic_opt_price_contract")
+                    self.assertEqual(c.value("cwic_opt_price"), er.price_option(
+                        spot * ONE, strike * ONE, side, days, c.array("seg_sigma")[0], tables))
+
     def test_options_only_and_combined_portfolio_marks_without_cache_writes(self):
         c = self.c
         c.run("cwic_stock_fill_tables")

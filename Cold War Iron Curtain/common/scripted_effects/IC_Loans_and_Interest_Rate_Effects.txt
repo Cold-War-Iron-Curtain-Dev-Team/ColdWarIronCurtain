@@ -2273,6 +2273,22 @@ cwic_transfer_state_debt = {
 	}
 }
 
+# The monthly payment loop has already set exhausted and negative balances to
+# zero. Only that caller can skip the reverse cleanup when all rows survived.
+# Legacy arrays of unequal lengths still go through full validation.
+cwic_finish_monthly_debt = {
+	if = {
+		limit = {
+			check_variable = { debtTotalsArray^num = debtPaymentArray^num }
+			check_variable = { debtTotalsArray^num = debtOwnerArray^num }
+			NOT = { is_in_array = { array = debtTotalsArray value = 0 } }
+			NOT = { is_in_array = { array = debtOwnerArray value = 0 } }
+		}
+		cwic_refresh_debt_summary = yes
+	}
+	else = { cwic_compact_debt_arrays = yes }
+}
+
 # Never pool live contracts. Even equal rates can have different maturities and
 # rounding. The reverse pass is linear and removes only invalid or exhausted rows.
 cwic_compact_debt_arrays = {

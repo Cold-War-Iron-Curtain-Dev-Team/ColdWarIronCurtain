@@ -104,19 +104,43 @@ cwic_vc_resolve_syndicates = {
 }
 
 cwic_vc_register_stake = {
-	set_temp_variable = { cwic_vc_ridx = -1 }
-	for_loop_effect = {
-		end = global.cwic_vc_reg_uid^num
-		value = cwic_vc_j
+	# Registration order can change after exits or a pending vote. Reuse the
+	# previous slot only if this quarter already has the same issue there.
+	set_temp_variable = { cwic_vc_field = cwic_vc_pos_uid^cwic_vc_p }
+	set_temp_variable = { cwic_vc_ridx = cwic_vc_pos_reg^cwic_vc_p }
+	if = {
+		limit = {
+			NOT = { check_variable = { cwic_vc_ridx < 0 } }
+			check_variable = { cwic_vc_ridx < global.cwic_vc_reg_uid^num }
+		}
 		if = {
-			limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_j = cwic_vc_pos_uid^cwic_vc_p } }
-			set_temp_variable = { cwic_vc_ridx = cwic_vc_j }
+			limit = { NOT = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_ridx = cwic_vc_field } } }
+			set_temp_variable = { cwic_vc_ridx = -1 }
+		}
+	}
+	else = { set_temp_variable = { cwic_vc_ridx = -1 } }
+	# New issues need no scripted search. Only locate a co-investor's
+	# existing row when the hint missed, and stop at the unique match.
+	if = {
+		limit = {
+			check_variable = { cwic_vc_ridx < 0 }
+			is_in_array = { array = global.cwic_vc_reg_uid value = cwic_vc_field }
+		}
+		set_temp_variable = { cwic_vc_found_issue = 0 }
+		for_loop_effect = {
+			end = global.cwic_vc_reg_uid^num
+			value = cwic_vc_j
+			break = cwic_vc_found_issue
+			if = {
+				limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_j = cwic_vc_field } }
+				set_temp_variable = { cwic_vc_ridx = cwic_vc_j }
+				set_temp_variable = { cwic_vc_found_issue = 1 }
+			}
 		}
 	}
 	if = {
 		limit = { check_variable = { cwic_vc_ridx < 0 } }
 		set_temp_variable = { cwic_vc_ridx = global.cwic_vc_reg_uid^num }
-		set_temp_variable = { cwic_vc_field = cwic_vc_pos_uid^cwic_vc_p }
 		add_to_array = { global.cwic_vc_reg_uid = cwic_vc_field }
 		set_temp_variable = { cwic_vc_field = cwic_vc_pos_age^cwic_vc_p }
 		add_to_array = { global.cwic_vc_reg_age = cwic_vc_field }
@@ -304,18 +328,29 @@ cwic_vc_company_quarter = {
 		limit = { check_variable = { cwic_vc_out = 2 } }
 		add_to_variable = { global.cwic_vc_hub_ipos^cwic_vc_p_hub = 1 }
 	}
-	for_loop_effect = {
-		end = global.cwic_vc_deal_uid^num
-		value = cwic_vc_slot
-		if = {
-			limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_ridx = global.cwic_vc_deal_uid^cwic_vc_slot } }
-			if = {
-				limit = { check_variable = { cwic_vc_out > 0 } check_variable = { cwic_vc_out < 4 } }
-				set_variable = { global.cwic_vc_deal_until^cwic_vc_slot = -1 }
+	# Only exits and a stage increase can change a live offer. Older issues
+	# often no longer have an offer on the board.
+	if = {
+		limit = {
+			OR = {
+				AND = { check_variable = { cwic_vc_out > 0 } check_variable = { cwic_vc_out < 4 } }
+				AND = { check_variable = { cwic_vc_out = 4 } check_variable = { cwic_vc_p_stg < 4 } }
 			}
-			else_if = {
-				limit = { check_variable = { cwic_vc_out = 4 } check_variable = { cwic_vc_p_stg < 4 } }
-				set_variable = { global.cwic_vc_deal_stage^cwic_vc_slot = { value = cwic_vc_p_stg add = 1 } }
+			is_in_array = { array = global.cwic_vc_deal_uid value = global.cwic_vc_reg_uid^cwic_vc_ridx }
+		}
+		for_loop_effect = {
+			end = global.cwic_vc_deal_uid^num
+			value = cwic_vc_slot
+			if = {
+				limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_ridx = global.cwic_vc_deal_uid^cwic_vc_slot } }
+				if = {
+					limit = { check_variable = { cwic_vc_out > 0 } check_variable = { cwic_vc_out < 4 } }
+					set_variable = { global.cwic_vc_deal_until^cwic_vc_slot = -1 }
+				}
+				else_if = {
+					limit = { check_variable = { cwic_vc_out = 4 } check_variable = { cwic_vc_p_stg < 4 } }
+					set_variable = { global.cwic_vc_deal_stage^cwic_vc_slot = { value = cwic_vc_p_stg add = 1 } }
+				}
 			}
 		}
 	}

@@ -30,6 +30,17 @@ py -3.9 -B -m unittest discover -s _tools/venture_capital
 
 The accounting tests execute selected shipped effects through the stock fixed-point fixture. The venture campaign fixture uses Python numbers. Engine parsing, rendering, on-action order and save persistence require separate game checks.
 
+## Performance regressions
+
+Keep the daily, weekly, monthly and quarterly schedules intact when comparing script costs. The offline suites cover the following boundaries.
+
+- Trade combines all three import rates before rounding, then reads the live factory count after an offsite adjustment.
+- Only the monthly payment loop normalizes exhausted balances before calling `cwic_finish_monthly_debt`. Debt transfers and relief still need the full cleanup pass.
+- Portfolio totals use the unrounded row marks. A call and put can share distribution inputs for one strike and expiry. Weekend orders require fresh prices at settlement.
+- A venture position's previous registry index is a hint. Check the current quarter's issue ID before using it, including after exits or a change in registration order.
+
+For timing, put renamed copies of the original effects in a disposable overlay. Warm up the same inputs and alternate batches of original and revised calls within one game tick. Compare the returned fields as well as elapsed times. Include short loan books, a long book, a missing lender and a paid-off row. Measure campaign pacing separately because repeated calls to a single effect exclude the rest of the simulation.
+
 ## Native monthly observations
 
 Use a disposable profile and a separate test overlay. Set the global flag `cwic_ft_obs_enabled` at startup and run through at least three closes for each bookmark to cover cached AI months. Save and exit, preserve the first log, then reload the same save with the same mod names and run past another close. Pass consecutive log segments of one campaign in chronological order.
