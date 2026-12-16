@@ -1,14 +1,20 @@
-# Economy rework: B18 receipts for input-starved countries
+# Economy rework: B19 demand-sized receipts under scarcity
 
-**First action on `econ-ic-rework`: give input-starved countries real material receipts under gated trade, using the [B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years) household rule.** In three-year campaigns at both starts, basic-first orders with a 70% construction floor matched the 50% ceiling's coverage with 8–11% more construction staffing and no idle holds. Singapore and Kuwait still had no inputs and zero coverage for three years in every gated arm. Compare a domestic-first allocation of world steel or a scripted delivery contract against live imports. Then repeat 1949 B and F and vary the floor. Use disposable overlays. Do not reset to development or change production. Phase 2 is still in preparation.
+**First action on `econ-ic-rework`: run a short matched shortage test, not another three-year sweep.** Keep B17 B and the B12b gates. Use Singapore and Kuwait, one seller and one available steel unit after domestic orders. Reverse buyer order. Compare free rationing with a paid order for the feasible basic recipe only. Record the seller's own output, the buyer's actual recipe debit, unused material and both cash changes. Interrupt one delivery, retry and reload. Require one payment for applied goods and an explicit owner for the remainder. Stop after the first few closes if any ledger fails.
 
-Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
+Read [Phase 2 preparation](economy_phase_2_preparation.md) B12b, B17, B18 and D, then [the specification](economy_industrial_capacity_spec.md) §§6–8 and 10.0. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting. Use external disposable overlays only. Do not reset to development or change production.
 
 ## Decision carried forward
 
 The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-monthly-order-migration-and-performance) now requires one simulated economy with Manual, Assisted and Automated controls. Assisted is a proposed default, not a settled lobby setting. Global changes are eligible for comparison. Keep the live rule intact until replacement controls, caller migration and save policy pass review. B11 selects the hybrid for testing, not release.
 
 A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
+
+## B18 result: deliver to the household pool
+
+[B18 evidence](economy_phase_2_preparation.md#b18-household-material-receipts). Both free allocation and paid monthly bundles restored Singapore and Kuwait from zero to full final basic coverage at both starts. The USA supplied every tested dispatch. The 1980 output gap reversed in the allocation repeat; seller safety under scarcity remains open. No gated checkpoint showed native routes or lent CIC.
+
+Balanced cash did not make the purchase efficient. In the first 1949 contract run, 136 payments transferred 0.544, but 63.36 steel and all 136 units each of aluminium, oil and tungsten exceeded same-close recipe use. Keep delivery separate from consumption. Neither the 1949 B/F solvency ranking nor B17's zero idle holds held consistently. Retain 70% as a comparator, not a calibrated floor.
 
 ## B17 result: basic first, construction floor
 
@@ -65,13 +71,19 @@ The previous overlays, logs and saves were disposable and removed. Do not assume
 
 For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a private `/dev` exposing only the required render node if software rendering is too slow. Verify the nested display and profile mount before sending input. A scratch `continue_game.json` pointing to the shortage checkpoint and Singleplayer → Continue worked for reload; check the loaded date and counter, not just the launch arguments.
 
+**B18 harness notes.** The original `~/b16/kit` is unchanged. The external B18 copy wrapped `build_overlay.py` in `build.py` and used `batch.py` with `name:start:arm:1095`. Rebuild from B17 if absent. Keep the requested arm in the run name: D, C, 60 and 80 all build on B. Change the ceiling only for 60/80. Verify the nested X socket, fail closed on a missing profile mount or final marker, and require seven parsed checkpoints for long runs.
+
+- At the first post-start close log zero feasible basic orders with positive demand and civs (`B16Z`) and freeze recipients (`B16T`). Sample membership changed between campaigns. Pin tags for paired tests.
+- At the first pool sync per date restore only the prior dispatch to the seller balance, set the replacement `country_resource_cost_*`, and adjust the seller pool by old minus new dispatch. Add receipts after clamping the buyer's domestic pool, including at mid-month. Remove the imported portion from the new domestic hold. Never add the same credit to national production.
+- `report.py` joined `B16A` (close coverage/output), `B16R` (opening/free/sent/in/bill per input), `B16P` (cash deltas) and `B16F` (failure) to `long.py`. Reconcile by close and material, not just campaign totals. Reject any unmatched debit. For B19 add a batch ID and a separate applied-quantity receipt.
+
 ## Remaining experiments
 
 | Trial | Required evidence before cutover |
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
 | CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
-| B18 receipts | Deliver materials to input-starved countries under gated trade and measure coverage, cost and seller effects over three years against live imports. Repeat 1949 B and F for solvency and borrowing; vary the floor (60, 70, 80%). Decide how accumulator balances settle when a controller changes or a country is annexed. Direct and delegated orders matched at close. Delegated orders survived player-to-AI reload; production presets, Assisted, overrides and multiplayer still need testing. |
+| B19 scarce receipts | Price applied quantities, protect domestic production, ration competing claims, settle unused and interrupted cargo through retry and reload. Trace idle holds. Keep accumulator settlement on handover or annexation, Assisted, overrides and multiplayer open. |
 
 Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
 

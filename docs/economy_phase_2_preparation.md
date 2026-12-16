@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B18 receipts for input-starved countries](economy_rework_handoff.md). B17 ran basic-first household orders with a 70% construction floor for three years at both starts. It held basic coverage close to the 50% ceiling with more construction and no idle holds. Countries without inputs stayed at zero coverage for three years under gated trade. B12b's trade cutover conditions still apply.
+**Next session:** [B19 demand-sized receipts under scarcity](economy_rework_handoff.md). B18 restored basic coverage but paid for unused material. Test competing claims, seller protection and settlement on application before trade cutover.
 
 ## A. Accounting standard
 
@@ -678,6 +678,55 @@ G (20%) and F (50%) are the B16 arms with whole-factory locks rounded up and rel
 
 **Next:** give input-starved countries real receipts. Compare a domestic-first allocation of world steel or a scripted delivery contract against live imports for Singapore, Kuwait and a sample of other zero-input tags. Repeat 1949 B and F to test the USA cash and Swedish borrowing differences. Vary the floor (60, 70, 80%) for India-sized demand. Trade cutover remains blocked by B12b.
 
+### B18. Household material receipts
+
+**Decision: keep direct household receipts for testing. Reject the fixed four-material bundle as a buying rule.** Singapore and Kuwait ended at 100% basic coverage in all eight receipt campaigns, against zero in four B controls and 100% in two live runs. Cash balanced, but the contracts paid for oil and tungsten the recipes never used. Keep native settlement authoritative.
+
+**Method.** Nineteen serial 1095-day hands-off campaigns in disposable overlays. Verified the scratch profile mount in each sandbox. No overlay errors identified. Order: 1949 B, D, C, live, F, 60, 80; 1980 80, 60, live, C, D, B; then 1949 C, D, B and 1980 B, D, C. B retained B12b gates, input-feasible basic-first orders, 30% household ceiling, accumulator locks and day-14 recalculation. D and C changed receipts only. F repeated B17 F. The 60 and 80 arms changed only B's construction floor, without receipts.
+
+- First close: select positive basic demand, at least one civ and zero feasible basic units. Keep SGP, KUW and the first two other eligible non-sellers. In the first 1949 B/D/C runs 78 qualified (HOL and YUG sampled); in their repeats 77 (YUG and SWI). All six 1980 B/D/C runs had 96 (YUG and SWI). Start deliveries at the second close. HOL recovered even without receipts.
+- D: before production, offer one unit per selected buyer and input when prior pool ≤1 and corresponding category demand positive. Use USA then CAN, requiring more than 20 free units before each debit after native demand and existing domestic holds. No cash. This samples world surplus from two named suppliers, not a global clearing market.
+- C: USA supplies one steel, aluminium, oil and tungsten each month for 0.004 cash per buyer. Require the same buffer for every input and sufficient cash. Skip close 12 deliberately. No payment on failure.
+- Restore the previous dispatch before replacing the seller's material cost. Credit only the buyer's household pool after clamping domestic shortages, including at mid-month. Deduct imported use from the domestic hold. Unused imports expire. Residual below means sum of positive receipts less same-close recipe bills, floored at zero per buyer and input; it assumes imported units used first.
+
+**Results.** Each row is one campaign; r marks the reverse-order repeat. Coverage at last close (%), world staffed construction at day 1090, B17 inferred completions across seven saves, peak idle civs after first close, USA daily minimum cash and final debt, final Swedish debt. Timing is whole-game ms/day over days 18–365, 366–730 and 731–1094, including saves.
+
+| 1949 | SGP / KUW | HOL / YUG (r: YUG / SWI) | India | Staff / completions / idle | US min / debt | SWE debt | ms/day Y1 / Y2 / Y3 |
+|---|---|---|---:|---|---|---:|---|
+| Live | 100 / 100 | 40.8 / 100 | 96.3 | 929 / 230 / — | −168 / 6557 | 291 | 765 / 722 / 725 |
+| B | 0 / 0 | 94 / 0 | 83.6 | 1062 / 281 / 5 | 0 / 6387 | 45 | 632 / 605 / 612 |
+| D | 100 / 100 | 94.2 / 99.7 | 80.9 | 1058 / 294 / 5 | 0 / 6388 | 45 | 736 / 713 / 698 |
+| C | 100 / 100 | 97.1 / 98.8 | 80.2 | 1059 / 278 / 5 | −178 / 6553 | 283 | 724 / 710 / 722 |
+| Br | 0 / 0 | 0 / 0 | 83.5 | 1084 / 302 / 6 | −246 / 6541 | 158 | 689 / 668 / 670 |
+| Dr | 100 / 100 | 95.6 / 90.2 | 80.6 | 1087 / 292 / 1 | −204 / 6567 | 254 | 680 / 660 / 673 |
+| Cr | 100 / 100 | 95.6 / 90.2 | 78.5 | 1078 / 291 / 1 | 0 / 6387 | 45 | 901 / 698 / 675 |
+| F | — | — | 100 | 1009 / 253 / 10 | −197 / 6563 | 270 | 693 / 658 / 716 |
+| 60 | — | — | 98.1 | 1027 / 280 / 4 | 0 / 6382 | 45 | 702 / 730 / 733 |
+| 80 | — | — | 54.9 | 1149 / 302 / 4 | 0 / 6377 | 45 | 695 / 712 / 707 |
+
+| 1980 | SGP / KUW | YUG / SWI | India | Staff / completions / idle | US basic output / final coverage | ms/day Y1 / Y2 / Y3 |
+|---|---|---|---:|---|---|---|
+| Live | 100 / 100 | 100 / 78 | 72.9 | 808 / 229 / — | 41742 / 90.8 | 668 / 692 / 727 |
+| B | 0 / 0 | 0 / 0 | 74.3 | 976 / 263 / 0 | 20676 / 100 | 945 / 829 / 808 |
+| D | 100 / 100 | 98.8 / 99.7 | 74.4 | 971 / 258 / 0 | 19881 / 99.6 | 623 / 692 / 732 |
+| C | 100 / 100 | 98.8 / 99.7 | 78.7 | 963 / 263 / 3 | 19920 / 100 | 593 / 594 / 596 |
+| Br | 0 / 0 | 0 / 0 | 80 | 975 / 257 / 0 | 19908 / 100 | 662 / 661 / 683 |
+| Dr | 100 / 100 | 98.8 / 99.7 | 76.8 | 965 / 263 / 0 | 20679 / 100 | 682 / 665 / 669 |
+| Cr | 100 / 100 | 98.8 / 99.7 | 77 | 968 / 266 / 3 | 20672 / 100 | 647 / 610 / 677 |
+| 60 | 0 / 0 | 0 / 0 | 98.9 | 939 / 254 / 5 | 20649 / 100 | 622 / 649 / 706 |
+| 80 | 0 / 0 | 0 / 0 | 49.6 | 1024 / 277 / 0 | 20063 / 100 | 711 / 631 / 631 |
+
+- **Seller.** USA supplied every dispatch. Across eight receipt runs the lowest post-dispatch balances for steel / aluminium / oil / tungsten were 9553 / 2587 / 6087 / 610. In six 1949 B/D/C runs US basic output totalled 23018–23022 per campaign with 100% final coverage. The 1980 output gap reversed on repeat. No consistent loss observed; no scarce seller tested.
+- **Materials.** Opening less free equalled dispatch; dispatch equalled receipts per close and input in all eight runs. First 1949 D sent 106 / 105 / 105 / 105, leaving 63.87 / 105 / 105 / 105 unused. The other three D runs sent 140 / 70 / 105 / 105 each, leaving 76.84–77.12 / 69.45–70 / 105 / 105. No D shortage failures.
+- **Payments.** Each of four C runs delivered 136 bundles and skipped four at the forced interruption. No cash or supply failures. Each buyer debit matched the US credit at five decimals: −0.544 / +0.544 aggregate per campaign, zero net. Unused per campaign: 63.36–77.34 steel, 131.4–136 aluminium, all 136 oil and 136 tungsten. Payment bought delivery, not consumption.
+- **Solvency.** The B17 ranking did not repeat. Both 1949 B outcomes occurred again across two runs (minimum zero or negative); in the single new F run US cash went negative and Sweden borrowed from 49, unlike B17 F. All nine 1980 runs had US minimum 428, final debt 6386 and Swedish debt zero. Across the four 1949 receipt runs SGP/KUW daily minima stayed above 4, ending debt 1.82/0; both ended debt-free in all four 1980 receipt runs.
+- **Floor and idle holds.** One 60 and one 80 run per start: lowering the floor raised Indian coverage but reduced staffing. Keep 70 as a comparator. Unlike B17, both 1949 B runs idled civs. Both 1980 C runs peaked at three versus zero in B and D. Trace by tag before attributing this to interruption.
+- **Trade and timing.** Zero native routes and lent CIC in all 119 gated saves. Seven live saves per start: 272–314 routes lending 402–490 CIC in 1949; 338–396 lending 536–685 in 1980. The slow 1980 B run and the first 1949 D/B gap did not repeat. No stable timing ranking.
+
+**Limitations.** Four buyers, one actual seller, abundant supply and no transport, reload, FX, escrow or preferential rights. Logged material arithmetic checks the scripted pools, not independent native line use. Checkpoints cannot exclude transient routes. Completion is a disappearance proxy. Sample membership changed in 1949. Hands-off campaigns do not isolate the cause of borrowing or output differences.
+
+**Next:** B19. Run short matched tests with one scarce steel unit, competing buyers, recipe-sized orders, interruption and reload. Reconcile seller output, applied quantities, payment and ownership of residuals. Keep B12b gates in the experiment only.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -740,4 +789,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** provide receipts for input-starved countries under gated trade (B17), then calibrate the B17 construction floor. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** test B19 scarcity and settlement on applied quantities. B18 restored coverage but paid for unused inputs. Trade cutover remains blocked on B12b. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.

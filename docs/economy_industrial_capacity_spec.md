@@ -4,7 +4,7 @@
 
 Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
-**Resume here:** [Economy handoff: B18 receipts for input-starved countries](economy_rework_handoff.md). Q7 is approved: retire Disabled once delegation and migration checks pass. Keep [B14's single charge](economy_phase_2_preparation.md#b14-consumer-goods-deductions-and-usable-capacity) for testing. [B15](economy_phase_2_preparation.md#b15-ai-and-performance) rejected fixed shares and a compulsory whole factory when inputs are missing. [B16](economy_phase_2_preparation.md#b16-input-feasible-household-orders) sized orders from available inputs and removed idle holds. [B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years) made basic-first orders with a 70% construction floor and accumulator locking the AI baseline for further tests. Countries without inputs still need receipts. Content conversion is still required.
+**Resume here:** [B19: demand-sized receipts under scarcity](economy_rework_handoff.md). Keep B14's single charge and B17's input-feasible, basic-first orders with accumulator locking and a 70% construction floor as test controls. [B18](economy_phase_2_preparation.md#b18-household-material-receipts) restored coverage but paid for unused inputs. Test scarce supply and settlement before trade cutover. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
 
 ## 1. What a country can afford and what it can produce
 
@@ -317,6 +317,8 @@ Classify value added once: heavy industry is separate from other manufacturing. 
 
 ### 6.2 Consumer goods and mobilisation
 
+Distinguish delivery to the household pool from recipe consumption. Size purchases from the accepted order after domestic inputs, tier, points and eligibility limits. At close record applied quantities and account separately for excess. Do not reserve domestic material again for the imported share or make it available for resale. B18's fixed bundle balanced cash but routinely supplied unused goods.
+
 1. Calculate monthly CG demand with `cwic_calculate_consumer_goods_monthly_demand`. Account for usable imports and existing stocks once. Reserve domestic points for unmet demand up to available IC; report shortages by category and tier. A lack of inputs or an office gate cannot be solved merely by allocating more IC. Size each household order from the inputs it can actually use and recompute it at each close, so an order whose inputs are gone is released ([B16](economy_phase_2_preparation.md#b16-input-feasible-household-orders)). Fixed shares and compulsory minimum factories left idle holds and stopped small-country construction. Give basic goods the first claim on the household share and keep a construction floor ([B17](economy_phase_2_preparation.md#b17-basic-first-orders-over-three-years)).
 2. `cwic_cg_allocate_monthly_production_points` currently sets **25 points per factory**; 10 is the fallback. Use one shared effective rate including modifiers for demand conversion and production. Keep fractional allocations in points. Replace the vanilla factory-count input and caps in `IC_Consumer_Goods.txt`. Preserve the four categories, tiers, resource pools, trade goods and `cwic_apply_consumer_goods_pressure_master`.
 3. Allow extra CG for living standards, stability and reduced black-market pressure. Split the remainder between construction and military production with 5-point slider steps. Show requested and effective allocations, constraints and time to target. Disable duplicate vanilla CG deductions in the reworked mode.
@@ -325,6 +327,8 @@ Classify value added once: heavy industry is separate from other manufacturing. 
 Keep allocations closed-form. Synchronise only changed whole factory targets using `add_offsite_building` deltas against separately tracked held civs and mils. Do not remove unrelated grants. Preserve stable production lines rather than rotating a fractional factory on and off each month.
 
 ### 6.3 Small countries and public works
+
+Test the destination directly. In B18 Singapore and Kuwait reached full final basic coverage with dedicated household receipts despite zero feasible basic orders at the first close. A national credit can instead clear an unrelated deficit (B12b). Neither a delivery nor an accumulator guarantees continuous construction staffing.
 
 Provide modest continuous **construction-only** capacity independent of discretionary IC. It represents local labour and public works. It cannot be reassigned to military production, sold, used for settlement or counted in GDP. Fund larger projects through budget spending, development loans or foreign construction contracts. Foreign contractors consume money and, where applicable, FX; their capacity ends with the project.
 
