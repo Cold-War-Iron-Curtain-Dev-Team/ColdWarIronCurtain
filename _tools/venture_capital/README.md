@@ -92,6 +92,50 @@ py -3.9 -B _tools/venture_capital/covert_reference.py
 
 The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
 
+## The covert book of a second service (sample: Soviet Union)
+
+The same engine keeps a book for the Soviet Union, from its own data file. A country that keeps a book has a number in `cwic_cb_service` (0 the United States, 1 the Soviet Union), and every step of the engine reads its figures from the tables of that service. A country with no number reads as 0, so a campaign saved before this keeps the American book. Nothing of the module's older Soviet play (its events on the banks abroad, Directorate T and the gas pipeline) has been taken out or changed.
+
+- **Banks, Funds and Fronts**: four banks abroad (Eurobank in Paris, Moscow Narodny Bank in London, Wozchod Handelsbank in Zurich, Donaubank in Vienna), the International Fund that paid foreign parties, and the World Peace Council.
+- **Scientific and Technical Intelligence**: Directorate T of the KGB, the trade diversion channel, the Leningrad Design Bureau, and the propeller milling machines contracted in 1981.
+
+What differs from the American book:
+
+- **No leave and no inquiry.** No holding needs leave to open, and no ban closes the book.
+- **Profits.** The banks' profits stay in the book from 1960 and go to the State Bank from 1981.
+- **Bodies paid by the year.** Directorate T and the diversion channel are of a new kind, `service`: they stand in the second ledger, work from the day they are set up and are paid at every yearly settlement. The design bureau is a `venture`, as In-Q-Tel is.
+- **Results.** A holding at work hands on the dated results of the record (`yields` in the data): one research bonus, used once, in the settlement of the result's year, for example the IBM 370 documents in 1975. A year that was not paid for loses its result, and so does a year of silence.
+- **Exposures.** Three dated exposures of the record (`exposures` in the data): the London expulsions of 1971, the Farewell papers and the French expulsions of 1983, and the propeller machines affair of 1987. At the settlement of its year an exposure strikes the holdings it names that are held. Each gives no effect and no result for some yearly settlements, more of them when the meter stands above the exposure's mark, and the meter falls. An exposure can also need a holding (`needs`): the affair of 1987 strikes only a book that bought the machines. The first ledger shows the last exposure.
+
+| File | Role |
+| --- | --- |
+| [covert_book_sov.json](data/covert_book_sov.json) | The data: ten holdings (six of the book, four in the second ledger), three exposures, the rules, the words of its ledgers (`words`), the sources with links and quotations, and the design values |
+| [test_covert_sov.py](test_covert_sov.py) | The Soviet book against the model, the two books side by side (one country each, and both settled in one pass), and the Soviet test mod |
+
+The other files are shared. `covert_reference.py` lists the data files in `PACKS`, and their order gives each service its number. `build_covert.py` writes one set of files a service: the American ones keep their names, the Soviet ones are `CWIC_Covert_Book_Sov_*`, with effects named `cwic_cb_sov_*` and text keys `CWIC_cb_sov_*`. It also writes `CWIC_Covert_Book_Dispatch.txt`, which seats each book and sends every call of the engine to the tables of the country's service. Every line the engine logs ends with the service's number.
+
+To add a service: write its data file, add it to `PACKS`, give `covert_fixture.py` a cast in `CASTS`, and write its test file on the helpers of `test_covert.py` (`BookCountry` and `Pair` take any service's data). The engine file does not change.
+
+In the game one effect settles every book in turn, and the temporary variables one country's settlement leaves are still there for the next. So every step must set a temporary variable before it reads it. `test_covert_sov.py` settles the two books one after the other with the first one's leavings, in both orders.
+
+As in the American book, each date and sum names its source in the data file, with a quotation. What is `design` or `derived` in the Soviet data, and so a proposal for play:
+
+- **Sums.** The yearly cost of Directorate T (no budget was found), of the diversion channel (the source says "perhaps billions of dollars" over two decades; read as two billion and spread evenly), of the design bureau, and of the World Peace Council before 1979. The International Fund's yearly sums before 1969 are the study's total for its life, 500 million dollars, less the sourced years, divided evenly.
+- **Dates.** Eurobank and Moscow Narodny Bank are older than the campaign and enter with a date of 1 January 1949. The fund is closed in the data in mid-1991 so that its last year is paid. Where a source dates a result only to a span of years, the year is a choice.
+- **Exposures.** The marks, the years of silence, the fall of the meter, and the link of the London expulsions to Directorate T. The marks are set so that the record's own course meets 1971 below its mark and 1983 and 1987 above theirs.
+- **Everything under `design`**: the exposure weights, the relief on ending, the effects, and the field and size of each research bonus.
+
+Left out of the sample, on purpose: the Ryad computers (no service date was found; the IBM 370 documents are a result instead), the party's trading firms abroad, the military-industrial commission's own fund, the Singapore losses of Moscow Narodny Bank (who bore them is not in the sources), and the East German trading network.
+
+```powershell
+py -3.9 -B _tools/venture_capital/build_covert.py --check
+py -3.9 -B -m unittest _tools/venture_capital/test_covert_sov.py
+py -3.9 -B _tools/venture_capital/covert_reference.py sov
+py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service sov
+```
+
+The Soviet test mod works as the American one does and ends with the log line `CWIC_CBFS;after`. `check <game.log> --service sov` reads only the lines of its own service, so both test mods can be loaded in one game and each checked on the same log. A test mod lifts the date gates, and a keeper run by the AI then opens holdings at once (in the proving run, thirteen game hours after its test mod ran). If it does so before the next day's settlement, that test mod's last check finds a book that is no longer empty and fails. Play the keeper whose result matters, or load one test mod a game.
+
 ## The sponsor's ledger (sample: United States)
 
 A third ledger, in one decision category, for the United States only, once the venture module is ready. In it the government picks no company: it makes measures, and private managers do the rest. It stands beside the fund and the covert book. Nothing of the older play has been taken out or changed for it.

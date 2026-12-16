@@ -2,7 +2,8 @@
 
 The script is not imitated here: BookCountry runs the game files themselves through the offline interpreter
 of the stock tools (content_harness.Country), in the game's fixed-point arithmetic, and every value it leaves
-is compared with covert_reference.Book.
+is compared with covert_reference.Book. This file holds the book of the United States; BookCountry and Pair
+take any service's pack, and test_covert_sov.py uses them for the Soviet book.
 """
 import re
 import sys
@@ -50,24 +51,30 @@ def blocks(path, only=None):
     return found
 
 
-EFFECTS = {**blocks(ENGINE), **blocks(bc.TABLES),
+BOOKS = cr.load_all()
+EFFECTS = {**blocks(ENGINE), **blocks(bc.DISPATCH),
            # The venture module's own steps the book calls, as they stand in its files.
            **blocks(VC_ENGINE, only=("cwic_vc_credit_payout",)), **blocks(VC_CATALOG, only=("cwic_vc_read_k",))}
+for _book in BOOKS:
+    EFFECTS.update(blocks(bc.names(_book).tables))
 CHECKS = blocks(TRIGGERS)
+TAGS = {cr.tag(_book): (cr.service(_book)[1] + 1) * ONE for _book in BOOKS}
 
 
 class BookCountry(ch.Country):
     """One country for the book's scripts. Stand-ins: the dynamic modifier is a switch, the log keeps its lines,
     and a research bonus is kept as (slot it was given for, technology category)."""
 
-    def __init__(self, money, k, year=1950):
+    def __init__(self, money, k, year=1950, book=None):
+        self.book = BOOK if book is None else book
+        self.names = bc.names(self.book)
         self.effects = EFFECTS
         self.temp, self.arrays, self.saved = {}, {}, {}
         self.logs, self.flags, self.global_flags = [], set(), set()
         self.ai, self.economy, self.rules = False, True, {}
         self.closed, self.refresh, self.tips = set(), [], []
-        self.tags = {"USA": ONE}
-        self.saved.update({"THIS.id": ONE, "currentMoney": money, "global.cwic_cb_k": k, "global.year": year * ONE})
+        self.tags = TAGS
+        self.saved.update({"THIS.id": TAGS[cr.tag(self.book)], "currentMoney": money, "global.cwic_cb_k": k, "global.year": year * ONE})
         self.modifier, self.updates, self.bonuses = False, 0, []
 
     def execute(self, block):
@@ -85,13 +92,19 @@ class BookCountry(ch.Country):
                 assert self.modifier, "updated a modifier the country does not have"
                 self.updates += 1
             elif key == "add_tech_bonus":
-                design = BOOK["design"]["handover"]
-                assert (get(arg, "bonus"), get(arg, "uses")) == (cr.literal(design["bonus"]), str(design["uses"]))
+                # A delivered programme's bonus, or the dated result of the settled year: each under its own name.
                 slot = self.temp["cwic_cb_slot"] // ONE
-                assert get(arg, "name") == "CWIC_cb_handover_" + cr.holdings(BOOK)[slot].key
+                holding = cr.holdings(self.book)[slot]
+                year = self.temp.get("cwic_cb_year", 0) // ONE
+                if get(arg, "name") == f"{self.names.loc}_handover_{holding.key}":
+                    design = self.book["design"]["handover"]
+                else:
+                    assert get(arg, "name") == f"{self.names.loc}_yield_{holding.key}_{year}", get(arg, "name")
+                    design = self.book["design"]["yields"]
+                assert (get(arg, "bonus"), get(arg, "uses")) == (cr.literal(design["bonus"]), str(design["uses"]))
                 self.bonuses.append((slot, get(arg, "category")))
             else:
-                assert get(arg, "modifier") == bc.MODIFIER
+                assert get(arg, "modifier") == self.names.modifier
                 assert self.modifier == (key == "remove_dynamic_modifier"), "the modifier was put on or taken off twice"
                 self.modifier = key == "add_dynamic_modifier"
         super().execute(ordinary)
@@ -127,11 +140,13 @@ def k_of(year):
 class Pair:
     """The script and the twin, taken through the same steps."""
 
-    def __init__(self, case, money="1000", k="20", exposure="0"):
+    def __init__(self, case, money="1000", k="20", exposure="0", book=None):
         self.case = case
-        self.country = BookCountry(fp.raw(money), fp.raw(k))
+        self.book = BOOK if book is None else book
+        self.struck = bc.struck_slots(self.book)
+        self.country = BookCountry(fp.raw(money), fp.raw(k), book=self.book)
         self.country.saved["cwic_vc_covert_exposure"] = fp.raw(exposure)
-        self.twin = cr.Book(BOOK, fp.raw(money), exposure=fp.raw(exposure))
+        self.twin = cr.Book(self.book, fp.raw(money), exposure=fp.raw(exposure))
         self.k = fp.raw(k)
         self.updates = 0
         self.country.run("cwic_cb_seat_books")
@@ -180,7 +195,8 @@ class Pair:
                             ("cwic_cb_returned", twin.returned), ("currentMoney", twin.money),
                             ("cwic_vc_carry", twin.carry), ("cwic_vc_covert_exposure", twin.exposure),
                             ("cwic_cb_held", twin.held() * ONE), ("cwic_cb_held_book", twin.held_book() * ONE),
-                            ("cwic_cb_serving", twin.serving() * ONE), ("cwic_cb_building", twin.building() * ONE)):
+                            ("cwic_cb_serving", twin.serving() * ONE), ("cwic_cb_building", twin.building() * ONE),
+                            ("cwic_cb_last_strike", twin.last_strike), ("cwic_cb_service", cr.service(self.book)[1] * ONE)):
             case.assertEqual(saved.get(name, 0), value, f"{where}: {name}")
         case.assertEqual(country.bonuses, twin.delivered, f"{where}: the research bonuses handed on")
         for token, value in twin.effects().items():
@@ -188,8 +204,12 @@ class Pair:
         case.assertEqual(country.modifier, twin.held() > 0, f"{where}: the modifier is on exactly while something is held")
         case.assertTrue(0 <= twin.carry < ONE, f"{where}: the carry is a fraction of a thousandth")
         for holding in twin.holdings:
-            for name in ("state", "since", "unpaid") + (("built", "served") if holding.stages else ()):
+            copied = ("state", "since", "unpaid") + (("built", "served") if holding.stages else ())
+            for name in copied + (("dark",) if holding.slot in self.struck else ()):
                 case.assertEqual(saved[f"cwic_cb_ui_{name}_{holding.slot}"], getattr(twin, name)[holding.slot], f"{where}: ledger copy")
+        # Every line the script logs beside those of the book has its like in the twin, in order.
+        logged = [line.split(";")[1:-1] for line in country.logs if line.split(";")[1] in ("deliver", "yield", "strike")]
+        case.assertEqual(logged, [[str(field) for field in event] for event in twin.events], f"{where}: deliveries, results and exposures")
 
 
 class Pack(unittest.TestCase):
@@ -270,7 +290,7 @@ class Files(unittest.TestCase):
         self.assertEqual(bc.drift(BOOK), [])
 
     def test_line_ends_and_characters(self):
-        for path in [*HAND_WRITTEN, *(path for path, _, _ in bc.outputs(BOOK))]:
+        for path in [*HAND_WRITTEN, *(path for path, _, _ in bc.all_outputs())]:
             data = path.read_bytes()
             self.assertNotIn(b"\n", data.replace(b"\r\n", b""), f"{path.name}: every line ends CRLF")
             text = data.decode("utf-8-sig")
@@ -279,6 +299,39 @@ class Files(unittest.TestCase):
             self.assertTrue(all(ch.isascii() or ch in allowed for ch in text), f"{path.name}: ASCII, and colour marks in the text file only")
             self.assertNotIn("$", text, path.name)
             self.assertNotIn("\t ", text.replace("\t\t", "\t"), path.name)
+
+    def test_every_generated_file_matches_its_pack(self):
+        self.assertEqual(bc.stale(bc.all_outputs()), [])
+        self.assertEqual([cr.service(book)[1] for book in BOOKS], list(range(len(BOOKS))), "the packs stand in the order of the services")
+
+    def test_every_call_of_the_steps_is_sent_to_the_tables_of_the_country_s_service(self):
+        dispatch = blocks(bc.DISPATCH)
+        self.assertEqual(sorted(dispatch), sorted(["cwic_cb_seat_books", *("cwic_cb_" + call for call in bc.CALLS)]))
+        engine = ENGINE.read_text(encoding="utf-8")
+        for call in bc.CALLS:
+            # Each is called by the hand-written steps (cwic_cb_ensure and cwic_cb_sum_effects through cwic_cb_sync).
+            self.assertIn(f"cwic_cb_{call} = yes", engine, call)
+            rows = dispatch["cwic_cb_" + call]
+            self.assertEqual([key for key, _, _ in rows], ["if"] + ["else_if"] * (len(BOOKS) - 1))
+            for book, (_, _, row) in zip(BOOKS, rows):
+                self.assertEqual(get(row, "limit"), [("check_variable", "=", [("cwic_cb_service", "=", str(cr.service(book)[1]))])])
+                self.assertEqual(row[-1], (bc.names(book).effect + call, "=", "yes"))
+                self.assertIn(bc.names(book).effect + call, EFFECTS)
+        seated = [get(row, "limit")[0] for _, _, row in dispatch["cwic_cb_seat_books"]]
+        self.assertEqual(seated, [("original_tag", "=", cr.tag(book)) for book in BOOKS])
+
+    def test_every_not_holds_one_condition(self):
+        # The game reads NOT = { a b } as "neither a nor b"; write "not both" as an OR of two NOTs.
+        def crowded(rows, where):
+            for key, _, value in rows:
+                if isinstance(value, list):
+                    if key.upper() == "NOT" and len(value) != 1:
+                        yield f"{where}: NOT = {{ {' '.join(row[0] for row in value)} }}"
+                    yield from crowded(value, where)
+        scripts = [(path.name, path.read_text(encoding="utf-8-sig")) for path in HAND_WRITTEN]
+        scripts += [(path.name, content) for path, content, _ in bc.all_outputs() if path.suffix == ".txt"]
+        self.assertGreater(sum(text.count("NOT = {") for _, text in scripts), 20)
+        self.assertEqual([line for name, text in scripts for line in crowded(parse(text), name)], [])
 
     def test_no_literal_has_more_than_five_decimals(self):
         for path in (ENGINE, TRIGGERS, bc.TABLES, bc.DECISIONS):
@@ -594,7 +647,7 @@ class Programmes(unittest.TestCase):
         self.assertEqual((pair.twin.building(), pair.twin.serving()), (0, 1))
         self.assertEqual(pair.country.bonuses, [(u2, "air_recon")])
         self.assertEqual(pair.twin.paid_tech, fp.raw("35"), "the 35 million dollars the President authorised")
-        self.assertIn("CWIC_COVERT;deliver;1957;" + str(u2), pair.country.logs)
+        self.assertIn(f"CWIC_COVERT;deliver;1957;{u2};0", pair.country.logs)
         for year in range(1957, 1973):
             pair.settle(year)
         self.assertEqual(pair.twin.paid_tech, fp.raw("35"), "nothing more is paid once it serves")

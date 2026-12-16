@@ -1,15 +1,20 @@
-"""The covert book: checks on data/covert_book.json and the reference twin of CWIC_Covert_Book.txt.
+"""The covert book: checks on the packs in data/ and the reference twin of CWIC_Covert_Book.txt.
 
-The book lists enterprises an intelligence service owned (proprietaries) or paid for (conduits), the technical
-programmes it contracted for with private firms, and the venture body it chartered. A holding is opened by a
-decision from its sourced date, settled once a year and ended by a decision. A programme is paid for in stages,
-one at each yearly settlement after the year of the contract, and comes into service with the last: only then
-does it give its effects, and it hands one research bonus on to the country. Sums in the book are million
-dollars of the day; the treasury is paid and credited in thousandths of a treasury unit through the venture
-module's carry, so no fraction of a thousandth is lost or made.
+A book lists enterprises a country's services owned (proprietaries) or paid for (conduits), the technical
+programmes they contracted for, and the bodies they kept by the year (a venture body, a collecting service).
+A holding is opened by a decision from its sourced date, settled once a year and ended by a decision. A
+programme is paid for in stages, one at each yearly settlement after the year of the contract, and comes into
+service with the last: only then does it give its effects, and it hands one research bonus on to the country.
+A holding in service may also hand on dated results of the record (yields), each in the settlement of its
+year. A dated exposure of the record strikes the holdings it names, if they are held: they give nothing for
+some years, more of them when the meter stands high. Sums in a book are million dollars of the day; the
+treasury is paid and credited in thousandths of a treasury unit through the venture module's carry, so no
+fraction of a thousandth is lost or made.
 
-Book is the twin: the same steps as the script, in the game's fixed-point arithmetic (fixedpoint.py).
-test_covert.py runs the script itself through the offline interpreter and compares every value with it.
+There is one pack a service (PACKS); every country that keeps a book keeps the book of one service, on the
+same steps. Book is the twin: the same steps as the script, in the game's fixed-point arithmetic
+(fixedpoint.py). test_covert.py and test_covert_sov.py run the script itself through the offline interpreter
+and compare every value with it.
 """
 import datetime as dt
 import json
@@ -22,9 +27,12 @@ sys.path.insert(0, str(HERE.parent / "stock_market"))
 import fixedpoint as fp  # noqa: E402
 
 DATA = HERE / "data" / "covert_book.json"
+# One pack a service. A country's cwic_cb_service holds the place of its service in this order: never reorder.
+PACKS = {"usa": DATA, "sov": HERE / "data" / "covert_book_sov.json"}
+SERVICES = tuple(PACKS)
 ONE = fp.SCALE
-KINDS = ("proprietary", "conduit", "programme", "venture")
-TECH = ("programme", "venture")     # the kinds the second ledger shows
+KINDS = ("proprietary", "conduit", "programme", "venture", "service")
+TECH = ("programme", "venture", "service")     # the kinds the second ledger shows
 BASES = ("sourced", "derived", "design")
 TEXTS = ("open_title", "open_desc", "end_title", "end_desc", "effect")
 TITLE_MAX = 40      # characters: a decision's name is one line of the list
@@ -43,6 +51,7 @@ MODIFIERS = {
     "airforce_intel_factor": "Air force intelligence",
     "army_intel_factor": "Army intelligence",
     "navy_intel_factor": "Navy intelligence",
+    "research_speed_factor": "Research speed",
 }
 # The technology categories a delivered programme may hand a research bonus to, each a category of the mod
 # (common/technology_tags/00_technology.txt), with the words the decision's tooltip uses for it.
@@ -52,11 +61,27 @@ CATEGORIES = {
     "air_recon": "reconnaissance aircraft",
     "fighter_interceptor_highmach": "high-Mach interceptors",
     "rocketry": "rocketry",
+    "computing_tech": "computing",
+    "transistor_tech": "transistors",
+    "radar_tech": "radar",
+    "submarine_tech": "submarines",
 }
 
 
 def load(path=DATA):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    """One pack: the book of the United States unless a path or the key of a service is given."""
+    return json.loads(Path(PACKS.get(path, path)).read_text(encoding="utf-8"))
+
+
+def load_all():
+    """Every pack that exists, in the order of SERVICES."""
+    return [load(key) for key, path in PACKS.items() if path.exists()]
+
+
+def service(book):
+    """The key of the book's service, and its place in SERVICES (what cwic_cb_service holds)."""
+    key = book["service"]["key"]
+    return key, SERVICES.index(key)
 
 
 def day(text):
@@ -96,6 +121,8 @@ class Holding:
         self.needs_authority = design["needs_authority"][self.kind]
         self.closed_by_inquiry = design["closed_by_inquiry"][self.kind]
         self.handover = design["handover"]["category"].get(key)
+        # Dated results of the record, handed on in the settlement of their year: {year: technology category}.
+        self.yields = {row["year"]: row["category"] for row in entry.get("yields", [])}
         self.text = entry["text"]
         self.entry = entry
 
@@ -110,6 +137,26 @@ class Holding:
 
 def holdings(book):
     return sorted((Holding(entry, book["design"]) for entry in book["holdings"]), key=lambda h: h.slot)
+
+
+class Exposure:
+    """A dated exposure of the record. In the settlement of its year it strikes the holdings it names that are
+    held: each gives nothing for some years (more when the meter stands above the mark), and the meter falls.
+    An exposure that came of one holding (needs) strikes only a book that holds it."""
+
+    def __init__(self, number, entry, slots):
+        self.number, self.key, self.year, self.name = number, entry["key"], entry["year"], entry["name"]
+        self.above, self.takes = raw(entry["above"]), raw(entry["takes"])
+        self.mild, self.severe = entry["dark_years"]["mild"], entry["dark_years"]["severe"]
+        self.slots = [slots[key] for key in entry["hits"]]
+        self.needs = [slots[key] for key in entry.get("needs", [])]
+        self.entry = entry
+
+
+def exposures(book):
+    """The pack's exposures in the order of the pack, numbered from 1."""
+    slots = {entry["key"]: entry["slot"] for entry in book["holdings"]}
+    return [Exposure(index + 1, entry, slots) for index, entry in enumerate(book.get("exposures", []))]
 
 
 def cited(node, path="book"):
@@ -192,6 +239,20 @@ def problems(book):
             found.append(f"design.handover: {key} is not delivered in stages and hands nothing on")
         if design["handover"]["category"].get(key, next(iter(CATEGORIES))) not in CATEGORIES:
             found.append(f"design.handover: {design['handover']['category'][key]} is not a category this book may use")
+        yields = entry.get("yields", [])
+        if yields and "yields" not in design:
+            found.append("design.yields: the pack hands dated results on and does not say with what bonus")
+        if len({row["year"] for row in yields}) != len(yields):
+            found.append(f"{where}: two yields in one year")
+        for row in yields:
+            if row["category"] not in CATEGORIES:
+                found.append(f"{where}: {row['category']} is not a category this book may use")
+            if row["year"] <= day(entry["open"]["date"]).year + len(stages):
+                found.append(f"{where}: a yield of {row['year']} falls before the first full year in service")
+            if not row.get("source") or not row.get("text"):
+                found.append(f"{where}: a yield needs its source and a line of text")
+            elif "$" in row["text"] or '"' in row["text"] or "\n" in row["text"] or "[" in row["text"]:
+                found.append(f"{where}: a yield's text has a character the text files cannot carry")
         for number in [entry["open_usd_m"]["value"], entry["end"]["proceeds_usd_m"]] + [r["value"] for r in entry["yearly_usd_m"]] + [r["value"] for r in stages]:
             if abs(float(number) - float(literal(number))) > 1e-9:
                 found.append(f"{where}: {number} has more than five decimals")
@@ -217,14 +278,43 @@ def problems(book):
         if key not in {entry["key"] for entry in entries}:
             found.append(f"design.sold_on_ban: {key} is no holding")
     for table in ("needs_authority", "closed_by_inquiry"):
-        for kind in KINDS:
+        for kind in sorted({entry["kind"] for entry in entries if entry["kind"] in KINDS}):
             if not isinstance(design[table].get(kind), bool):
                 found.append(f"design.{table}: no yes or no for {kind}")
-    if not 0 < design["handover"]["bonus"] <= 1 or design["handover"]["uses"] < 1:
-        found.append("design.handover: the bonus is a share of 1 and is used at least once")
+    for part in ("handover", "yields"):
+        if part in design and (not 0 < design[part]["bonus"] <= 1 or design[part]["uses"] < 1):
+            found.append(f"design.{part}: the bonus is a share of 1 and is used at least once")
     rules = book["rules"]
     if not rules["retain_from_year"] < rules["return_from_year"]:
         found.append("rules: profits are kept before they are returned")
+    if book["service"].get("key") not in SERVICES:
+        found.append(f"service.key: {book['service'].get('key')!r} is not one of {SERVICES}")
+    listed = book.get("exposures", [])
+    if len({row["year"] for row in listed}) != len(listed) or len({row["key"] for row in listed}) != len(listed):
+        found.append("exposures: one exposure a year, each under its own key")
+    for row in listed:
+        where = f"exposures.{row['key']}"
+        if not row.get("hits") or not set(row["hits"]) <= {entry["key"] for entry in entries}:
+            found.append(f"{where}: it must strike holdings of this book")
+        if not set(row.get("needs", [])) <= {entry["key"] for entry in entries}:
+            found.append(f"{where}: what it needs must be a holding of this book")
+        dark = row["dark_years"]
+        if not (isinstance(dark["mild"], int) and isinstance(dark["severe"], int) and 0 <= dark["mild"] <= dark["severe"]):
+            found.append(f"{where}: the years of silence are whole, and the severe case is not the shorter")
+        if not (0 <= row["above"] < 100 and 0 <= row["takes"] <= 100):
+            found.append(f"{where}: the mark and what the meter loses lie between 0 and 100")
+        for number in (row["above"], row["takes"]):
+            if abs(float(number) - float(literal(number))) > 1e-9:
+                found.append(f"{where}: {number} has more than five decimals")
+        if not row.get("source"):
+            found.append(f"{where}: no source")
+        for name in ("name", "text"):
+            text = row.get(name, "")
+            if not text or "$" in text or '"' in text or "\n" in text or "[" in text:
+                found.append(f"{where}.{name}: missing, or a character the text files cannot carry")
+    for where, text in strings(book.get("words", {}), "words"):
+        if "$" in text or '"' in text or "\n" in text:
+            found.append(f"{where}: a character the text files cannot carry")
     return found
 
 
@@ -248,9 +338,14 @@ class Book:
         self.holdings = holdings(book)
         count = len(self.holdings)
         self.state, self.since, self.unpaid = [0] * count, [0] * count, [0] * count
-        self.built, self.served = [0] * count, [0] * count
+        self.built, self.served, self.dark = [0] * count, [0] * count, [0] * count
         self.retained = self.paid = self.paid_tech = self.returned = 0
-        self.delivered = []        # (slot, technology category) of every hand-over, in order
+        self.delivered = []        # (slot, technology category) of every research bonus handed on, in order
+        # What the script logs beside its lines of the book, in order: ("deliver", year of service, slot),
+        # ("yield", year settled, slot), ("strike", year settled, number of the exposure, 1 if severe, holdings hit).
+        self.events = []
+        self.last_strike = 0
+        self.exposures = exposures(book)
         self.money, self.carry, self.exposure = money, carry, exposure
         self.retain_from, self.return_from = book["rules"]["retain_from_year"], book["rules"]["return_from_year"]
         self.decay = decay(book)
@@ -308,7 +403,7 @@ class Book:
         if self.state[slot] != 0 or not self.pay(holding.open_usd, k, holding.tech):
             return False
         self.state[slot], self.since[slot], self.unpaid[slot] = ONE, year * ONE, 0
-        self.built[slot], self.served[slot] = 0, 0
+        self.built[slot], self.served[slot], self.dark[slot] = 0, 0, 0
         return True
 
     def close(self, slot, year, k, relief=True):
@@ -333,6 +428,10 @@ class Book:
             if self.state[slot] != ONE:
                 continue
             any_held = True
+            # A year of silence after an exposure passes with each settlement.
+            was_dark = self.dark[slot] > 0
+            if was_dark:
+                self.dark[slot] -= ONE
             if self.built[slot] < len(holding.stages) * ONE:
                 # In development: one stage for each full year after the year of the contract.
                 if year * ONE > self.since[slot]:
@@ -342,21 +441,46 @@ class Book:
                         if self.built[slot] == len(holding.stages) * ONE:
                             self.served[slot] = (year + 1) * ONE
                             self.delivered.append((slot, holding.handover))
+                            self.events.append(("deliver", year + 1, slot))
                     else:
                         self.unpaid[slot] = ONE
             else:
                 flow = holding.flow(year)
-                if flow > 0:
-                    self.receive(flow, year, k)
-                elif flow < 0:
+                if flow < 0:
                     self.unpaid[slot] = 0 if self.pay(-flow, k, holding.tech) else ONE
+                else:
+                    # A year that asks nothing of the treasury leaves nothing unpaid.
+                    self.unpaid[slot] = 0
+                    if flow > 0:
+                        self.receive(flow, year, k)
+                if year in holding.yields and self.unpaid[slot] == 0 and not was_dark:
+                    self.delivered.append((slot, holding.yields[year]))
+                    self.events.append(("yield", year, slot))
             self.exposure += holding.weight
             if ban and holding.sold_on_ban:
                 self.close(slot, year + 1, k, relief=False)
         if not module_decays:
             self.exposure -= self.decay
         self.exposure = fp.clamp(self.exposure, 0, 100 * ONE)
+        self.strike(year)
         return any_held
+
+    def strike(self, year):
+        """The exposure the record dates to the settled year, if the book holds anything it names."""
+        for exposure in self.exposures:
+            if exposure.year != year or any(self.state[slot] != ONE for slot in exposure.needs):
+                continue
+            severe = self.exposure > exposure.above
+            years = (exposure.severe if severe else exposure.mild) * ONE
+            hits = 0
+            for slot in exposure.slots:
+                if self.state[slot] == ONE:
+                    hits += 1
+                    self.dark[slot] = max(self.dark[slot], years)
+            if hits:
+                self.exposure = fp.clamp(self.exposure - exposure.takes, 0, 100 * ONE)
+                self.last_strike = exposure.number * ONE
+                self.events.append(("strike", year, exposure.number, int(severe), hits))
 
     # --- what the country gets -------------------------------------------------------------------------------
     def held(self):
@@ -380,7 +504,7 @@ class Book:
     def effects(self):
         total = dict.fromkeys(MODIFIERS, 0)
         for holding in self.holdings:
-            if self.in_service(holding.slot) and self.unpaid[holding.slot] == 0:
+            if self.in_service(holding.slot) and self.unpaid[holding.slot] == 0 and self.dark[holding.slot] == 0:
                 for token, value in holding.effects.items():
                     total[token] += value
         return total
@@ -403,19 +527,25 @@ def course_steps(book):
     """
     listed = holdings(book)
     first = min(h.open_day.year for h in listed)
-    ban_year = book["rules"]["return_from_year"]
-    last = max([ban_year] + [h.open_day.year for h in listed] + [h.record_end.year for h in listed if h.record_end])
+    # Only a book with a ban on record has one, and only the book of the United States meets the venture
+    # module's two events.
+    ban_year = day(book["rules"]["ban"]["date"]).year if "ban" in book["rules"] else None
+    module = book["service"]["key"] == "usa"
+    dated = [h.open_day.year for h in listed] + [h.record_end.year for h in listed if h.record_end]
+    dated += [year for h in listed for year in h.yields] + [e.year for e in exposures(book)]
+    last = max(dated + ([ban_year] if ban_year else []))
     for year in range(first, last + 3):
+        banned = ban_year is not None and year - 1 >= ban_year
         if year > first:
-            yield ("settle", year - 1, year - 1 >= ban_year)
-        if year == LEAVE_YEAR:
+            yield ("settle", year - 1, banned)
+        if module and year == LEAVE_YEAR:
             yield ("leave", year)
         for holding in listed:
-            if holding.open_day.year == year and (year < ban_year or not holding.closed_by_inquiry):
+            if holding.open_day.year == year and not (holding.closed_by_inquiry and ban_year is not None and year >= ban_year):
                 yield ("open", holding.slot, year)
             if holding.record_end and holding.record_end.year == year:
                 yield ("close", holding.slot, year)
-        if year == PRESS_YEAR:
+        if module and year == PRESS_YEAR:
             yield ("press", year)
 
 
@@ -442,7 +572,7 @@ def historical_course(book, k=None, money=None):
 
 
 def main():
-    book = load()
+    book = load(sys.argv[1] if len(sys.argv) > 1 else DATA)
     found = problems(book)
     for line in found:
         print("PROBLEM", line)
