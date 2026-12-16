@@ -275,7 +275,20 @@ For B20-style consignment record `lot_id, seller, item, opening, dispatch, appli
 
 ### Production recorder: CWIC_FT1
 
-Full economy only. In a diagnostic overlay or console `eval_effect`, run `set_global_flag = cwic_ft_obs_enabled`; use `clr_global_flag = cwic_ft_obs_enabled` to stop. Absent by default. Collect `logs/game.log` separately per campaign and bookmark, preserving order across reload segments. Run `python _tools/economy_check/check_snapshots.py START.log [CONTINUATION.log ...]`. Do not concatenate independent runs or alternate reload branches. The checker rejects partial and duplicate records and inconsistent control totals. It reports nonzero residuals without treating them as corrupt records.
+Full economy only. In a diagnostic overlay or console `eval_effect`, run `set_global_flag = cwic_ft_obs_enabled`; use `clr_global_flag = cwic_ft_obs_enabled` to stop. Absent by default. Collect `logs/game.log` separately per campaign, bookmark and branch. From the repository root:
+
+```sh
+python _tools/economy_check/check_snapshots.py START.log
+python _tools/economy_check/check_snapshots.py --run june-a --bookmark 1949 START.log RELOAD.log --country USA --period 1949-07 --json
+python _tools/economy_check/check_snapshots.py --run feb-b --bookmark 1980 FEB.log --country USA
+python -m unittest discover -s _tools/economy_check -p 'test_*.py'
+```
+
+One invocation declares one lineage. Multiple complete segments require `--run`, oldest first. For a fork, run the common prefix and each continuation separately with distinct labels. No branch or bookmark ID exists in FT1; matching balances cannot prove provenance. Preserve newline-terminated rows and whole observations. English month names and month numbers 1–12 are recognised; for another language pass `--months` with twelve exact comma-separated names from January. Unknown names fail. Use decimal points and optional comma thousands groups.
+
+Filters limit output, not validation. JSON uses exact decimal strings, `observed` rows, `unavailable` quote inputs, link status, residuals and failed identities with source and expected/observed values. Counts only across countries. Exit 0: reconciled supplied records (inspect gaps and unavailable inputs separately); 1: identity mismatch or unexplained residual, including outside filters; 2: input, chronology, duplicate, incomplete or no matching records. On error discard partial results. Missing periods count calendar holes between supplied observations of a tag, not proven missed live pulses. A continuous close can carry a saved prior from an omitted log. Compare prior stocks only for adjacent same-epoch closes. Startup, debug skip, collection off, duplicate suppression and absent logs can all leave no row. Rebase does not identify the cause.
+
+Recompute imports as `trunc(trunc(imports × price) / 1000)` and exports by substituting `trunc(offers × ratio)` for imports, truncating toward zero at five places. Validate the charged minimum against the recorded cap. FT1 omits monthly GDP: add `--country TAG --period YYYY-MM --monthly-gdp VALUE` with the independently sampled `cwic_gdp_monthly` to check `trunc(.30 × VALUE)` too. Otherwise `monthly_gdp` is null. Check automatic draw against booked principal and funded intervention against opening X and request. FT1 does not carry individual tax, expense or schedule rows, inflation inputs, or shipment receipts. Control identities cannot independently authenticate those inputs.
 
 `IC_scripted_effects.txt` opens before income and commits after IMF. Only this caller arms the temporary capture. `IncomeGenerator.txt` samples gross before deductions, net at the treasury add, service and interest before compaction, and cash and principal changes around automatic borrowing. `IC_Loans_and_Interest_Rate_Effects.txt` observes positive principal dropped without merging. `IC_Economic_Scripted_Effects.txt` copies the actual peg request and measures reserves after the floor. IMF is the cash delta across monthly payout, not an estimate from eligibility. Programme entry outside this pulse belongs to the gap. No resync, calibration, UI refresh, Disabled or debug-skipped pulse opens a record.
 
