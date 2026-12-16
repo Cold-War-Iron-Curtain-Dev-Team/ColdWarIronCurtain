@@ -3,12 +3,15 @@
     python _tools/economy_check/finance_runtime.py build DIR
     python _tools/economy_check/finance_runtime.py check --mode enabled FRESH.log RELOAD.log
 
-The overlay mutates DDR and must only be used in an isolated scratch profile. Each Struggle for
-Africa row runs against the pre-migration legacy effect from the same opening state as its oracle.
+The overlay mutates DDR and must only be used in an isolated scratch profile. It derives
+card rows and historical controls from revision ac9fecb840. Controls compare sampled
+outcomes; they do not reset or observe every persistent reward and foreign effect.
 """
 import argparse
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import re
+import subprocess
 import sys
 
 MARKER = 'CWIC_FIN_ACCEPT;'
@@ -109,13 +112,7 @@ set_temp_variable = { money_change_temp = -0.04 } cwic_change_money = yes
 add_dynamic_modifier = { modifier = gdr_underground_syndicalist_print_modifier days = 365 }
 add_timed_idea = { idea = local_intellectual_mobilization days = 365 }''',
 }
-PAID = tuple(d for d, cost in COSTS.items() if cost)
-FREE = tuple(d for d, cost in COSTS.items() if not cost)
-PAID_CASES = ('below', 'exact', 'above', 'zero', 'negative', 'pp15', 'pp16', 'stale_funds', 'wrong_card',
-              'stale_selection', 'missing_hand', 'wrong_list', 'wrong_row', 'hidden', 'map',
-              'control', 'success', 'duplicate', 'repeat')
-FREE_CASES = ('zero', 'negative', 'pp15', 'wrong_card', 'hidden', 'control', 'success', 'duplicate', 'repeat')
-ACCEPTS = {'above', 'pp16', 'success', 'repeat', 'reload_success', 'reload_above', 'edu_cap'}
+ACCEPTS = {'above', 'pp16', 'success', 'reload_success', 'reload_above', 'edu_cap'}
 FREE_ACCEPTS = {'zero', 'negative'}
 D = Decimal
 STEP = D('.00001')
@@ -123,19 +120,6 @@ STEP = D('.00001')
 
 def money(value):
     return f'{D(value):.5f}'
-
-
-def case_names():
-    names = [f'{kind}_{d}' for d in PAID for kind in PAID_CASES]
-    names += [f'{kind}_{d}' for d in FREE for kind in FREE_CASES]
-    names += ['edu_cap_control', 'edu_cap', 'row_negative', 'row_overflow', 'mandatory', 'api', 'grant',
-              'legacy_exact', 'pre_save', 'reload_duplicate']
-    names += [f'reload_success_{d}' for d in COSTS] + [f'reload_exact_{d}' for d in PAID]
-    names += [f'reload_above_{d}' for d in PAID]
-    return names
-
-
-CASES = {name: number for number, name in enumerate(case_names())}
 
 
 def support_effects():
@@ -148,7 +132,13 @@ set_temp_variable = {{ fa_op_{tag.lower()}_in = -999 }}
 if = {{ limit = {{ country_exists = {tag} }} set_temp_variable = {{ fa_op_{tag.lower()} = opinion@{tag} }} set_temp_variable = {{ fa_op_{tag.lower()}_in = {tag}.opinion@DDR }} }}'''
                          for tag in ('WGR', 'ALG', 'CMR'))
     values = ';'.join(f'[?{expr}|.5]' for _, expr in COLUMNS)
-    removals = '\n'.join(f'remove_dynamic_modifier = {{ modifier = {m} }}' for m in MODIFIERS)
+    modifiers = set(MODIFIERS)
+    ideas = {'local_intellectual_mobilization'}
+    for body in OLD_BODIES.values():
+        modifiers.update(re.findall(r'add_dynamic_modifier\s*=\s*\{\s*modifier\s*=\s*([\w.]+)', body))
+        ideas.update(re.findall(r'add_timed_idea\s*=\s*\{\s*idea\s*=\s*([\w.]+)', body))
+    removals = '\n'.join(f'remove_dynamic_modifier = {{ modifier = {m} }}' for m in sorted(modifiers))
+    idea_removals = '\n'.join(f'remove_ideas = {idea}' for idea in sorted(ideas))
     return f'''fa_snap = {{
 set_temp_variable = {{ fa_mods = 0 }}
 {bits}
@@ -161,7 +151,7 @@ if = {{ limit = {{ power_balance_value = {{ id = GDR_Government_Support value > 
 if = {{ limit = {{ power_balance_value = {{ id = GDR_Government_Support value > 0.03999 }} power_balance_value = {{ id = GDR_Government_Support value < 0.04001 }} }} set_temp_variable = {{ fa_bop = 1 }} }}
 if = {{ limit = {{ power_balance_value = {{ id = GDR_Government_Support value > 0.09999 }} power_balance_value = {{ id = GDR_Government_Support value < 0.10001 }} }} set_temp_variable = {{ fa_bop = 2 }} }}
 set_temp_variable = {{ fa_hand = 0 }}
-if = {{ limit = {{ is_in_array = {{ CURRENT_GDR_CARD_DECK = 1 }} }} set_temp_variable = {{ fa_hand = 1 }} }}
+if = {{ limit = {{ check_variable = {{ GDR_CURRENT_CARD_VALUE > -1 }} is_in_array = {{ CURRENT_GDR_CARD_DECK = GDR_CURRENT_CARD_VALUE }} }} set_temp_variable = {{ fa_hand = 1 }} }}
 {opinions}
 set_temp_variable = {{ fa_decision = -1 }}
 set_temp_variable = {{ fa_preview = 0 }}
@@ -198,15 +188,41 @@ clr_country_flag = gdr_recognized_fln
 clr_country_flag = gdr_fln_arms_support
 clr_country_flag = gdr_support_bamileke
 set_country_flag = flag_name_here
-remove_ideas = local_intellectual_mobilization
+{idea_removals}
+remove_ideas = policy_women_temp_0
+remove_ideas = policy_women_temp_1
+remove_ideas = policy_women_temp_2
+remove_ideas = policy_women_temp_3
+remove_ideas = policy_women_temp_4
+add_ideas = policy_women_temp_1
 remove_opinion_modifier = {{ target = WGR modifier = gdr_western_blame_penalty }}
+remove_opinion_modifier = {{ target = WGR modifier = gdr_agri_propaganda_blame }}
+WGR = {{
+ remove_opinion_modifier = {{ target = DDR modifier = gdr_accuses_wgr_poaching_modifier }}
+ remove_opinion_modifier = {{ target = DDR modifier = gdr_blames_west_psyops_mod }}
+ remove_opinion_modifier = {{ target = DDR modifier = gdr_neutral_reunification_proposal }}
+ remove_opinion_modifier = {{ target = DDR modifier = gdr_conditional_worker_talks }}
+ remove_opinion_modifier = {{ target = DDR modifier = gdr_adenauer_denunciation }}
+}}
 remove_opinion_modifier = {{ target = ALG modifier = gdr_recognition_of_fln_opinion }}
 remove_opinion_modifier = {{ target = ALG modifier = gdr_fln_arms_support_opinion }}
 remove_opinion_modifier = {{ target = CMR modifier = gdr_bamileke_autonomy_support }}
 add_power_balance_value = {{ id = GDR_Government_Support value = -2 }}
 add_power_balance_value = {{ id = GDR_Government_Support value = 1 }}
 set_variable = {{ education_level_value = 10 }}
+set_variable = {{ policing_level_value = 10 }}
+set_variable = {{ welfare_level_value = 10 }}
+set_variable = {{ healthcare_level_value = 10 }}
+set_variable = {{ public_services_level_value = 10 }}
+set_variable = {{ army_level_value = 10 }}
+set_variable = {{ lower_middle_tax_level_value = 10 }}
+refresh_lower_middle_tax_rate = yes
 refresh_education_policy_rate = yes
+refresh_policing_policy_rate = yes
+refresh_welfare_policy_rate = yes
+refresh_healthcare_policy_rate = yes
+refresh_services_policy_rate = yes
+refresh_army_policy_rate = yes
 set_stability = 0.5
 set_war_support = 0.5
 set_popularities = {{ communism = 50 maoism = 1 trotskyism = 1 socialist = 10 democratic = 8 liberal = 5 centrist = 5 conservative = 5 neutrality = 5 nationalist = 4 monarchism = 2 fascism = 2 islamism = 1 radical_shiaism = 1 }}
@@ -236,67 +252,6 @@ log = "{MARKER}temps;{CASES[case]};[?cwic_elective_cost|.5]"
 ''' + snap(case, 1, row)
 
 
-def control(case, d, setup):
-    return setup + snap(case, 0, d - 1) + LEGACY[d] + '\ngdr_consume_selected_card = yes\n' + snap(case, 1, d - 1)
-
-
-def redraw():
-    return '''set_variable = { CURRENT_GDR_CARD_DECK^0 = 1 }
-set_variable = { GDR_CURRENT_CARD_VALUE = CURRENT_GDR_CARD_DECK^0 }
-add_card_id_1_decisions = yes
-'''
-
-
-def family_cases(d):
-    row, cost = d - 1, COSTS[d]
-    other = 2 if d == 1 else 1
-    common = {
-        'pp15': prep('1', 15), 'wrong_card': prep() + 'add_to_array = { CURRENT_GDR_CARD_DECK = 2 }\nset_variable = { GDR_CURRENT_CARD_VALUE = 2 }\n',
-        'hidden': prep() + 'set_variable = { show_gdr_gui = 0 }\n', 'zero': prep('0'), 'negative': prep('-1'),
-    }
-    text = []
-    for kind in PAID_CASES if cost else FREE_CASES:
-        name = f'{kind}_{d}'
-        if kind == 'control':
-            text.append(control(name, d, prep()))
-        elif kind == 'duplicate':
-            text.append(action(name, row))
-        elif kind == 'repeat':
-            text.append(action(name, row, before=redraw()))
-        elif kind == 'success':
-            text.append(action(name, row, prep()))
-        elif kind in common:
-            text.append(action(name, row, common[kind]))
-        elif kind == 'below':
-            text.append(action(name, row, prep(money(D(cost) - STEP))))
-        elif kind == 'exact':
-            text.append(action(name, row, prep(money(cost))))
-        elif kind == 'above':
-            text.append(action(name, row, prep(money(D(cost) + STEP))))
-        elif kind == 'pp16':
-            text.append(action(name, row, prep('1', 16)))
-        elif kind == 'stale_funds':
-            text.append(action(name, row, prep(), f'''set_temp_variable = {{ i = {row} }}
-set_variable = {{ fa_stale_preview = 0 }}
-if = {{ limit = {{ gdr_card_decision_enabled = yes }} set_variable = {{ fa_stale_preview = 1 }} }}
-log = "{MARKER}preview;{d};[?fa_stale_preview|.0]"
-set_variable = {{ currentMoney = {money(D(cost) - STEP)} }}
-'''))
-        elif kind == 'stale_selection':
-            text.append(action(name, row, prep() + 'add_to_array = { CURRENT_GDR_CARD_DECK = 6 }\nset_variable = { GDR_CURRENT_CARD_VALUE = 6 }\nadd_card_id_6_decisions = yes\n'))
-        elif kind == 'missing_hand':
-            text.append(action(name, row, prep() + 'clear_array = CURRENT_GDR_CARD_DECK\nadd_to_array = { CURRENT_GDR_CARD_DECK = -1 }\n'))
-        elif kind == 'wrong_list':
-            text.append(action(name, row, prep() + 'add_card_id_7_decisions = yes\n'))
-        elif kind == 'wrong_row':
-            text.append(action(name, row, prep() + f'set_variable = {{ ddr_current_card_decisions^{row} = {other} }}\n'))
-        elif kind == 'map':
-            text.append(action(name, row, prep() + 'set_variable = { DDR_Map_View = 1 }\n'))
-        else:
-            raise AssertionError(kind)
-    return ''.join(text)
-
-
 def build(directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -306,6 +261,8 @@ def build(directory):
 refresh_education_policy_rate = yes
 '''
     cases = ''.join(family_cases(d) for d in COSTS)
+    cases += ''.join(structural_cases(card) for card in CARDS)
+    cases += ''.join(action(f'disabled_{d}', OWNER[d][1], card_setup(next(x for x in CARDS[OWNER[d][0]] if x in COSTS))) for d in (18, 66, 67))
     cases += control('edu_cap_control', 10, prep() + edu) + action('edu_cap', 9, prep() + edu)
     cases += action('row_negative', -1, prep()) + action('row_overflow', 12, prep())
     direct = prep('0') + snap('mandatory', 0, 0) + '''set_variable = { ReserveMaxBorrowable = 10 }
@@ -337,9 +294,9 @@ else = {{ log = "{MARKER}actor;[THIS.GetTag];[GetDateText];human" }}
 log = "{MARKER}fresh_done"
 '''
     reload = action('reload_duplicate', 9)
-    reload += ''.join(action(f'reload_success_{d}', d - 1, prep()) for d in COSTS)
-    reload += ''.join(action(f'reload_exact_{d}', d - 1, prep(money(COSTS[d]))) for d in PAID)
-    reload += ''.join(action(f'reload_above_{d}', d - 1, prep(money(D(COSTS[d]) + STEP))) for d in PAID)
+    reload += ''.join(action(f'reload_success_{d}', OWNER[d][1], card_setup(d)) for d in COSTS)
+    reload += ''.join(action(f'reload_exact_{d}', OWNER[d][1], card_setup(d, money(COSTS[d]))) for d in PAID)
+    reload += ''.join(action(f'reload_above_{d}', OWNER[d][1], card_setup(d, money(D(COSTS[d]) + STEP))) for d in PAID)
     reload += f'log = "{MARKER}reload_done"\n'
     events = f'''add_namespace = cwic_fin_accept
 country_event = {{
@@ -359,15 +316,18 @@ country_event = {{
  }}
 }}
 '''
-    hooks = '''on_actions = {
- on_daily_USA = {
-  effect = {
-   add_to_variable = { global.fin_accept_day = 1 }
-   if = { limit = { check_variable = { global.fin_accept_day = 1 } country_exists = DDR } DDR = { country_event = { id = cwic_fin_accept.1 } } }
-   if = { limit = { check_variable = { global.fin_accept_day = 4 } country_exists = DDR } DDR = { country_event = { id = cwic_fin_accept.2 } } }
-  }
- }
-}
+    ledger = ';'.join(f'[?{expr}|.5]' for _, expr in COLUMNS[:14])
+    hooks = f'''on_actions = {{
+ on_daily_USA = {{
+  effect = {{
+   add_to_variable = {{ global.fin_accept_day = 1 }}
+   if = {{ limit = {{ check_variable = {{ global.fin_accept_day = 1 }} country_exists = DDR }} DDR = {{ country_event = {{ id = cwic_fin_accept.1 }} }} }}
+   if = {{ limit = {{ check_variable = {{ global.fin_accept_day = 4 }} country_exists = DDR }} DDR = {{ country_event = {{ id = cwic_fin_accept.2 }} }} }}
+   if = {{ limit = {{ date > 1949.5.30 date < 1949.6.1 country_exists = DDR }} DDR = {{ log = "{MARKER}human_boundary;before;{ledger}" }} }}
+   if = {{ limit = {{ date > 1949.6.2 date < 1949.6.3 country_exists = DDR }} DDR = {{ log = "{MARKER}human_boundary;after;{ledger}" }} log = "{MARKER}gdp;USA;[?cwic_gdp_monthly|.5]" }}
+  }}
+ }}
+}}
 '''
     tests = '''last_date = 1950.1.1
 tests = {
@@ -420,6 +380,8 @@ def parse(paths):
                 actors.append(pieces[1:])
             elif kind in ('fresh_done', 'reload_done', 'observer_enabled'):
                 markers.append(kind)
+            elif kind in ('human_boundary', 'gdp'):
+                continue
             else:
                 raise ValueError(f'{path}: unknown marker {kind}')
     return rows, temps, api, [m for m in markers if m != 'observer_enabled'], grants, modes, previews, actors
@@ -482,7 +444,8 @@ def check(paths, mode):
         print('actor:', ';'.join(actors[0]))
     if modes != [mode]:
         failures.append(f'game rule mode {modes}, expected {mode}')
-    if previews != {d: D(1) for d in PAID}:
+    expected_previews = {card: D(1) for card in CARDS}
+    if previews != expected_previews:
         failures.append(f'stale previews were not all eligible: {previews}')
     if markers != ['fresh_done', 'reload_done']:
         failures.append(f'incomplete or duplicate markers: {markers}')
@@ -497,7 +460,13 @@ def check(paths, mode):
         if temps.get(case) != 0:
             failures.append(f'{case}: cwic_elective_cost left at {temps.get(case)}')
         kind, d = classify(case)
-        accept = kind in ACCEPTS or case == 'pre_save' or (kind in FREE_ACCEPTS and d in FREE)
+        if kind.startswith('card_'):
+            ids = CARDS[d]
+            d = next((x for x in ids if x in PAID), next(x for x in ids if x in COSTS))
+            if kind == 'card_stale_funds' and d in FREE and before['cash'] != -1:
+                failures.append(f'{case}: expected negative treasury after eligible preview')
+        accept = (kind in ACCEPTS or kind == 'card_repeat' or case == 'pre_save'
+                  or (kind in FREE_ACCEPTS | {'card_stale_funds'} and d in FREE))
         if accept:
             accepted += 1
             reference = None
@@ -507,7 +476,35 @@ def check(paths, mode):
                 if None in reference:
                     failures.append(f'{case}: missing legacy control {name}')
                     reference = None
-            check_accept(case, before, after, mode, reference, failures)
+            if kind == 'success' and d not in RANDOM and reference and before != reference[0]:
+                failures.append(f'{case}: opening state differs from historical control')
+            if d <= 12 and not kind.startswith('card_'):
+                check_accept(case, before, after, mode, reference, failures)
+            else:
+                cost = D(COSTS[d] or 0) if mode == 'enabled' else D(0)
+                if after['cash'] != before['cash'] - cost:
+                    failures.append(f'{case}: incorrect cash debit')
+                if any(before[field] != after[field] for field in LEDGER):
+                    failures.append(f'{case}: debt schedule or FX changed')
+                if after['pp'] - before['pp'] != PP_DELTAS[d]:
+                    failures.append(f'{case}: incorrect political power delta')
+                if after['decisions_n'] != 0 or after['selected'] != -1 or after['hand'] != 0:
+                    failures.append(f'{case}: card not consumed')
+                if before['preview'] != 1 or after['preview'] != 0:
+                    failures.append(f'{case}: incorrect preview state')
+                if reference and d not in RANDOM and kind != 'card_repeat':
+                    cb, ca = reference
+                    for field in REWARDS:
+                        if after[field] - before[field] != ca[field] - cb[field]:
+                            failures.append(f'{case}: {field} differs from historical control')
+                if d in RANDOM and kind != 'card_repeat':
+                    expected_pop = D('.01') if d == 19 else D(0)
+                    if after['pop'] - before['pop'] != expected_pop:
+                        failures.append(f'{case}: unexpected communist popularity delta')
+                    if d in (19, 57) and after['bop'] != {19: 1, 57: 2}[d]:
+                        failures.append(f'{case}: unexpected government support')
+                    if d == 254 and after['stability'] <= before['stability']:
+                        failures.append(f'{case}: stability did not increase')
         else:
             rejected += 1
             for field in FIELDS:
@@ -528,8 +525,8 @@ def check(paths, mode):
         row = rows.get((f'above_{d}', 'after'))
         if row is not None and row['cash'] != (STEP if mode == 'enabled' else D(COSTS[d]) + STEP):
             failures.append(f'above_{d}: closing cash {row["cash"]}')
-        if rows.get((f'pp15_{d}', 'before'), {}).get('pp') != 15:
-            failures.append(f'pp15_{d}: PP boundary setup did not reach exactly 15')
+        if rows.get((f'pp15_{d}', 'before'), {}).get('pp') != PP_COSTS[d]:
+            failures.append(f'pp15_{d}: PP boundary setup did not reach {PP_COSTS[d]}')
     for d in FREE:
         for case in (f'zero_{d}', f'negative_{d}'):
             row = rows.get((case, 'before'))
@@ -582,6 +579,156 @@ def check(paths, mode):
     if not failures:
         print(f'PASS {mode}: {rejected} rejected, {accepted} accepted against legacy controls, API and grant; reload marker present')
     return bool(failures)
+
+
+def historical_tables():
+    source = subprocess.run(
+        ['git', 'show', 'ac9fecb840:Cold War Iron Curtain/common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt'],
+        check=True, capture_output=True, text=True, encoding='utf-8').stdout
+
+    def block(start):
+        opening = source.index('{', start)
+        depth = 1
+        pos = opening + 1
+        while depth:
+            if source[pos] == '{':
+                depth += 1
+            elif source[pos] == '}':
+                depth -= 1
+            pos += 1
+        return source[opening + 1:pos - 1]
+
+    cards = {}
+    for match in re.finditer(r'(?m)^add_card_id_(\d+)_decisions\s*=\s*\{', source):
+        ids = [int(n) for n in re.findall(r'add_to_array\s*=\s*\{\s*ddr_current_card_decisions\s*=\s*(\d+)', block(match.start()))]
+        if ids:
+            cards[int(match.group(1))] = ids
+    other = source.index('gdr_card_other_decision_effect =')
+    entries = {}
+    pattern = r'(?m)^\s*if\s*=\s*\{\s*limit\s*=\s*\{\s*check_variable\s*=\s*\{\s*ROOT\.ddr_current_card_decisions\^i\s*=\s*(\d+)\s*\}\s*\}'
+    for match in re.finditer(pattern, source[other:]):
+        start = other + match.start()
+        body = block(start)
+        limit = re.match(r'\s*limit\s*=\s*\{\s*check_variable\s*=\s*\{[^}]*\}\s*\}', body)
+        entries[int(match.group(1))] = body[limit.end():]
+    costs = dict(COSTS)
+    pp = {d: 15 for d in COSTS}
+    for d, body in entries.items():
+        charge = re.search(r'money_change_temp\s*=\s*(-[\d.]+)', body)
+        costs[d] = str(-D(charge.group(1))) if charge else None
+        power = re.search(r'add_political_power\s*=\s*(-[\d.]+)', body)
+        if not power:
+            raise ValueError(f'decision {d}: missing political power cost')
+        pp[d] = int(-D(power.group(1)))
+    if set(entries) != set(range(13, 263)) - {18, 66, 67}:
+        raise ValueError('historical decision table is incomplete')
+    return cards, entries, costs, pp
+
+
+CARDS, OLD_BODIES, COSTS, PP_COSTS = historical_tables()
+PAID = tuple(d for d, cost in COSTS.items() if cost)
+FREE = tuple(d for d, cost in COSTS.items() if not cost)
+OWNER = {d: (card, row) for card, ids in CARDS.items() for row, d in enumerate(ids)}
+RANDOM = {d for d, body in OLD_BODIES.items() if re.search(r'\brandom_(?:owned_state|list|state|country)\b', body)}
+PP_DELTAS = {d: sum(D(value) for value in re.findall(r'add_political_power\s*=\s*(-?[\d.]+)', body))
+             for d, body in {**LEGACY, **OLD_BODIES}.items()}
+
+def case_names():
+    names = []
+    for d in COSTS:
+        names += [f'{kind}_{d}' for kind in
+                  (('below', 'exact', 'above') if COSTS[d] else ()) +
+                  ('zero', 'negative', 'pp15', 'pp16', 'control', 'success', 'duplicate')]
+    for card, ids in CARDS.items():
+        if not any(d in COSTS for d in ids):
+            continue
+        names += [f'{kind}_{card}' for kind in
+                  ('card_stale_funds', 'card_wrong_card', 'card_empty0', 'card_empty6', 'card_empty8',
+                   'card_missing_hand', 'card_wrong_list', 'card_wrong_row', 'card_hidden', 'card_map',
+                   'card_negative', 'card_overflow', 'card_repeat')]
+    names += [f'disabled_{d}' for d in (18, 66, 67)]
+    names += ['edu_cap_control', 'edu_cap', 'row_negative', 'row_overflow', 'mandatory', 'api', 'grant',
+              'legacy_exact', 'pre_save', 'reload_duplicate']
+    names += [f'reload_success_{d}' for d in COSTS] + [f'reload_exact_{d}' for d in PAID]
+    names += [f'reload_above_{d}' for d in PAID]
+    return names
+
+
+CASES = {name: number for number, name in enumerate(case_names())}
+
+
+def card_setup(d, cash='1', pp=500):
+    card, _ = OWNER[d]
+    return prep(cash, pp) + f'''set_variable = {{ GDR_CURRENT_CARD_VALUE = {card} }}
+clear_array = CURRENT_GDR_CARD_DECK
+add_to_array = {{ CURRENT_GDR_CARD_DECK = {card} }}
+add_card_id_{card}_decisions = yes
+'''
+
+
+def control(case, d, setup):
+    row = OWNER[d][1]
+    body = LEGACY[d] if d <= 12 else OLD_BODIES[d]
+    return setup + snap(case, 0, row) + body + '\ngdr_consume_selected_card = yes\n' + snap(case, 1, row)
+
+
+def family_cases(d):
+    card, row = OWNER[d]
+    cost = COSTS[d]
+    setup = lambda cash='1', pp=500: card_setup(d, cash, pp)
+    result = []
+    for kind in ('below', 'exact', 'above', 'zero', 'negative', 'pp15', 'pp16', 'control', 'success', 'duplicate'):
+        name = f'{kind}_{d}'
+        if kind in ('below', 'exact', 'above') and not cost:
+            continue
+        if kind == 'control':
+            result.append(control(name, d, setup()))
+        elif kind == 'duplicate':
+            result.append(action(name, row))
+        else:
+            cash = {'below': money(D(cost) - STEP) if cost else '1',
+                    'exact': money(cost) if cost else '1',
+                    'above': money(D(cost) + STEP) if cost else '1',
+                    'zero': '0', 'negative': '-1'}.get(kind, '1')
+            pp = PP_COSTS[d] if kind == 'pp15' else PP_COSTS[d] + 1 if kind == 'pp16' else 500
+            result.append(action(name, row, setup(cash, pp)))
+    return ''.join(result)
+
+
+def structural_cases(card):
+    ids = CARDS[card]
+    d = next((d for d in ids if d in PAID), next(d for d in ids if d in COSTS))
+    row = OWNER[d][1]
+    other = next(c for c in CARDS if c != card)
+    setup = card_setup(d)
+    probes = {
+        'card_wrong_card': f'add_to_array = {{ CURRENT_GDR_CARD_DECK = {other} }}\nset_variable = {{ GDR_CURRENT_CARD_VALUE = {other} }}\n',
+        'card_missing_hand': 'clear_array = CURRENT_GDR_CARD_DECK\n',
+        'card_wrong_list': f'add_card_id_{other}_decisions = yes\n',
+        'card_wrong_row': f'set_variable = {{ ddr_current_card_decisions^{row} = -1 }}\n',
+        'card_hidden': 'set_variable = { show_gdr_gui = 0 }\n',
+        'card_map': 'set_variable = { DDR_Map_View = 1 }\n',
+    }
+    for empty in (0, 6, 8):
+        probes[f'card_empty{empty}'] = f'add_to_array = {{ CURRENT_GDR_CARD_DECK = {empty} }}\nset_variable = {{ GDR_CURRENT_CARD_VALUE = {empty} }}\nadd_card_id_{empty}_decisions = yes\n'
+    result = [action(f'{kind}_{card}', row, setup + extra) for kind, extra in probes.items()]
+    result += [action(f'card_negative_{card}', -1, setup),
+               action(f'card_overflow_{card}', len(ids), setup)]
+    cash = money(D(COSTS[d]) - STEP) if COSTS[d] else '-1'
+    stale = f'''set_temp_variable = {{ i = {row} }}
+set_variable = {{ fa_stale_preview = 0 }}
+if = {{ limit = {{ gdr_card_decision_enabled = yes }} set_variable = {{ fa_stale_preview = 1 }} }}
+log = "{MARKER}preview;{card};[?fa_stale_preview|.0]"
+set_variable = {{ currentMoney = {cash} }}
+'''
+    result.append(action(f'card_stale_funds_{card}', row, setup, stale))
+    result.append(action(f'card_repeat_{card}', row, setup + f'''set_temp_variable = {{ i = {row} }}
+gdr_card_state_pseudo_decision_effect = yes
+set_variable = {{ CURRENT_GDR_CARD_DECK^0 = {card} }}
+set_variable = {{ GDR_CURRENT_CARD_VALUE = {card} }}
+add_card_id_{card}_decisions = yes
+'''))
+    return ''.join(result)
 
 
 def main():
