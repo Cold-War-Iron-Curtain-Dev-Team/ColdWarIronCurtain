@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Status:** B1–B20 complete. [Finance and Trade inventory](economy_finance_trade_inventory.md) maps the literal callers and conversion groups. [Next session](economy_rework_handoff.md): implement an opt-in recorder at the existing monthly boundary, subject to approval. No production switch or further campaign sweep.
+**Status:** B1–B20 and the first Phase 2A production change are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) is off by default. [Next session](economy_rework_handoff.md): deterministic offline reconciliation. No production switch or further campaign sweep.
 
 ## A. Accounting standard
 
@@ -842,4 +842,24 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** approve [the recorder boundary and evidence fields](economy_finance_trade_inventory.md#non-posting-shadow-contract) independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). Keep native settlement and the existing rule authoritative. The recorder needs neither a second economy nor a decision on live prices, payer classes or custody. B12b exclusivity and destination proof still block cutover.
+**Next decision:** the recorder is approved independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). B12b exclusivity and destination proof still block cutover.
+
+## Phase 2A recorder verification
+
+HOI4 1.20.2, separate bubblewrap profiles with mount verification, headless Sway, normal native economy, accelerated calendar. Short fresh hands-off starts and plaintext reloads only. The [schema and activation instructions](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) describe the production observer. The fixtures and extra comparison logging were disposable.
+
+| Capture | Closes | Cached state passes | Cap relief | Countries missing raw SoldRatio | Snapshot log bytes |
+|---|---:|---:|---:|---:|---:|
+| June 1, 1949 | 187 | 0 | 20 | 145 | 377835 |
+| February 1, 1980 | 211 | 147 | 9 | 184 | 439867 |
+| July 1, 1949, controlled reload | 184 | 0 | 16 | 0 | 390811 |
+
+All 582 closes passed `check_snapshots.py`, with zero unexplained treasury, principal or FX residuals. Independently checked 5,820 priced item pairs using decimal multiplication and division truncated toward zero at five places per step. This reproduces the samples, not the A2 range proof. Missing initial raw ratios affected all six raw items for the indicated countries; the engine valued those sales at zero. All CG ratios were present. Do not treat an unset ratio as measured zero demand. Startup and day-two resync generated no close. Full with the flag off at both starts and Disabled with it on in 1949 emitted no records or saved closing balances.
+
+**Accounting findings.** A first comparison of principal repayments and draws did not explain the debt stock. Compaction removed positive remnants in 27 June and two February observations. The GDP pass also transfers debt during income, before service: VIE received .00068 D in June and lost the same amount to compaction. In July INO received .86628 D and VIE 1.39440 D, neither a cash draw. Measuring both sources closed these differences. No change to debt policy. No new double payment established.
+
+**Reload fixtures.** Resumed June 4 at counter 12, stopped at 44. Of 182 continuous observations, seven had nonzero outside changes. A deliberately aged ENG marker produced status 2, calling the rebase hook for SGP gave epoch 2/status 3, and a fresh KUW marker suppressed duplicate collection. The sandbox set HOL cash to −10 D (9.48665 D drawn and booked), enabled a Swedish tranche (+4 D) and set a Canadian peg with .001 X left (.760 requested, .001 funded, .759 unfunded). These are probes, not normal policy outcomes. Duplicate, missing, truncated, wrong-width and inconsistent rows were rejected offline. Debug skip bypasses the caller by source inspection; no separate UI, release or debug campaign.
+
+**Isolation limits.** In independent off/on saves, native routes differed (265/267 in 1949, 321/315 in 1980), as did cash, factory use and output. Debt and reserves agreed. For a tighter control, loaded byte-identical May 31 input three times and logged 19 live fields at IMF return across 187 tags. The on/off comparison during recorder development matched all sampled debt, FX, trade and factory values. Four cash results differed by at most .00836 D and MNL basic/durable production differed (20/2 versus 10/1). An off/off repeat reproduced three of the cash differences. BUL cash and MNL production remain unattributed. Plaintext loads logged save parsing errors including upgrade and AI strategy entries. No errors named recorder symbols or changed scripts. Do not claim identical AI campaigns or enable wider collection on that basis.
+
+**Static checks.** Original script lines retained in order; diagnostic writes only, no RNG, scheduling or extra state/world loops. BOMs and line endings preserved. Guard flagged 22 existing character scopes in `IC_scripted_effects.txt`; no new unknown commands. File and scoped validation found no syntax errors but left helper scopes and argument blocks unresolved. Strings flagged for length rendered complete. Disabled cost is branch checks only; enabled cost includes 16–17 log lines per close, four saved scalars and one dated flag per observed country. No timing claim.

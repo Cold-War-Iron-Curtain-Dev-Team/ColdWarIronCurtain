@@ -1,21 +1,16 @@
-# Economy rework: first Phase 2 commit
+# Economy rework: Phase 2A offline reconciliation
 
 Stay on `econ-ic-rework`. B1–B20 and the [static inventory](economy_finance_trade_inventory.md) are complete at the caller-group level. No gameplay changes yet. Keep native delivery, payment, compensation and the live economy rule. No new campaign sweep.
 
 ## Start here
 
-**Recommended, pending approval:** `feat(economy): record non-posting monthly finance and trade snapshots`. Read GOTCHAS and `skill://cwic-hoi4-tools`, then the [field contract](economy_finance_trade_inventory.md#non-posting-shadow-contract), [actual clocks](economy_finance_trade_inventory.md#actual-clocks), [accounting standard](economy_phase_2_preparation.md#a-accounting-standard) and [spec §10.0](economy_industrial_capacity_spec.md#100-content-api-effects-and-triggers).
+**Phase 2A recorder implemented. Next commit:** `test(economy): reconcile monthly finance and trade snapshots offline`. Read [CWIC_FT1](economy_finance_trade_inventory.md#production-recorder-cwic_ft1), [verification evidence](economy_phase_2_preparation.md#phase-2a-recorder-verification), [accounting standard](economy_phase_2_preparation.md#a-accounting-standard) and [D4](economy_phase_2_preparation.md#d4-arithmetic-acceptance-cases). Keep `econ-ic-rework`. No controller or live posting changes.
 
-| Boundary under `Cold War Iron Curtain/common/scripted_effects/` | First change |
-|---|---|
-| `IC_scripted_effects.txt:2–13` | Gate diagnostics off by default. Capture country, year/month and opening cash, debt and FX before Full income. Finish after IMF. Keep prior closing stocks for off-pulse differences. |
-| `IncomeGenerator.txt:263–309,368–497,751–773,1244–1376` | Observe actual item quantities, price and sold ratio, six and ten-item bills, cap, both revenue components, operating add, service, borrowing and peg movement at source. No second calculation. |
-| `IC_Economy_Effects.txt:786–819` | Invalidate continuity on reseed. Startup calls income, CG twice and replaces balances. `trade.50` can buy via export resync. Neither is a monthly close. |
+- Enable `cwic_ft_obs_enabled` as a global flag in a scratch overlay. Collect `game.log` per bookmark and branch of play. Run `python _tools/economy_check/check_snapshots.py START.log [RELOAD.log ...]`. Reuse `records` and `check`; the smoke checker validates shape and control totals, not calendar ordering, physical delivery or individual price arithmetic.
+- Extend the checker with deterministic fixtures for Phase 1, signed residuals, missing inputs, cap and FX floors. Keep absent SoldRatio distinct from measured zero. Test chronology across December, gaps, repeated keys, reload branches and rebases. Trace scalar debt versus schedule principal before treating a discarded row as a write-off. No global sum of D.
+- Add separate offline D4 and B20 fixtures (including stock below .21, reversed registration, interrupted application and repeated payment). Do not infer a seller, invoice, inventory or actual receipt from the recorder. Keep the next commit offline; see the [implementation gates](economy_finance_trade_inventory.md#decisions-and-implementation-gates) before Finance conversion.
 
-Check the diagnostic write set, guard and validate changed scripts. Test missing/duplicate periods, Disabled and skipped passes, re-entry, display refresh and reload. Compare both starts with collection off/on before expanding it. Only diagnostic state may differ. Do not build a matcher or change purchasing in this commit.
-
-Next: deterministic reconciliation, Finance caller conversion, Trade requests and entitlements, destination receipts and exclusive settlement, then gated cutover. [Commit checks and decisions](economy_finance_trade_inventory.md#decisions-and-implementation-gates) separate implementation from policy approval. Decide incidence and FX, sub-tick billing, concessions, household custody and save compatibility before live posting. Q7 retirement is approved; Assisted default is not.
-
+Then migrate Finance callers by family, separate Trade requests and entitlements, prove destination receipts and exclusive settlement and only then switch over. Incidence and FX, sub-tick billing, concessions, household custody and save compatibility need decisions before posting. Q7 retirement is approved; Assisted default is not.
 ## Retained evidence and sandbox reference
 
 The following notes preserve the experimental controls, not instructions to rerun them. [Preparation](economy_phase_2_preparation.md) holds the full historical record.

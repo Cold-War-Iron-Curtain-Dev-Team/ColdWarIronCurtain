@@ -279,6 +279,11 @@ income_effect = {
 	#if = { limit = { is_ai = no } #log = "TOTAL INCOME: [?IncomeTotal]" }
 	#### EXPENSES ####
 	#if = { limit = { is_ai = no } #log = "------ EXPENSES ------" }
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_gross = IncomeTotal }
+		set_temp_variable = { cwic_ft_obs_reparations = modifier@war_reperations }
+	}
 	ic_calc_trade_imports = yes
 	add_to_variable = { totalexp = resource_cost }
 	subtract_from_variable = {
@@ -364,10 +369,19 @@ income_effect = {
 		add_to_variable = {
 			IncomeTotal = subsidiy_base
 		}
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base }
+		}
 	}
 	add_to_variable = {
 		currentMoney = IncomeTotal
 	}	# add income to money
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_op = IncomeTotal }
+		set_temp_variable = { cwic_ft_obs_expense = { value = resource_cost add = custom_expenses add = total_insurgency_funding add = total_expenses } }
+	}
 	if = {
 		limit = {
 			is_ai = yes
@@ -475,6 +489,11 @@ income_effect = {
 				debtOwnerDomesticStatusArray^i = 0
 			}
 		}
+	}
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_service = currentDebtPayments }
+		set_temp_variable = { cwic_ft_obs_interest = cwic_interest_payments }
 	}
 	cwic_compact_debt_arrays = yes
 	set_variable = { currentDebt = 0 }
@@ -748,7 +767,17 @@ income_effect = {
 			set_variable = { max_index = 0 }
 			set_variable = { current_index = 0 }
 		}
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_draw = currentMoney }
+			set_temp_variable = { cwic_ft_obs_booked = currentDebt }
+		}
 		automatic_loan_setting = yes
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_draw = { value = currentMoney subtract = cwic_ft_obs_draw } }
+			set_temp_variable = { cwic_ft_obs_booked = { value = currentDebt subtract = cwic_ft_obs_booked } }
+		}
 	}
 	if = {
 		limit = { is_ai = no }
@@ -1362,6 +1391,53 @@ ic_calc_trade_imports = {
 	if = {
 		limit = { check_variable = { resource_cost > cwic_import_cap } }
 		set_variable = { resource_cost = cwic_import_cap }
+	}
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.oilBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.oilSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];oil;[?cwic_nt_oil_imported|.5];[?cwic_nt_oil_exported|.5];[?global.oilBasePrice|.5];[?global.oilSoldRatio|.5];[?oil_imports|.5];[?oil_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.steelBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.steelSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];steel;[?cwic_nt_steel_imported|.5];[?cwic_nt_steel_exported|.5];[?global.steelBasePrice|.5];[?global.steelSoldRatio|.5];[?steel_imports|.5];[?steel_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.aluminiumBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.aluminiumSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];aluminium;[?cwic_nt_aluminium_imported|.5];[?cwic_nt_aluminium_exported|.5];[?global.aluminiumBasePrice|.5];[?global.aluminiumSoldRatio|.5];[?aluminium_imports|.5];[?aluminium_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.rareEarthBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.rareEarthSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];tungsten;[?cwic_nt_tungsten_imported|.5];[?cwic_nt_tungsten_exported|.5];[?global.rareEarthBasePrice|.5];[?global.rareEarthSoldRatio|.5];[?tungsten_imports|.5];[?tungsten_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.chromiumBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.chromiumSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];chromium;[?cwic_nt_chromium_imported|.5];[?cwic_nt_chromium_exported|.5];[?global.chromiumBasePrice|.5];[?global.chromiumSoldRatio|.5];[?chromium_imports|.5];[?chromium_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.foodBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.foodSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];rubber;[?cwic_nt_rubber_imported|.5];[?cwic_nt_rubber_exported|.5];[?global.foodBasePrice|.5];[?global.foodSoldRatio|.5];[?rubber_imports|.5];[?rubber_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.cgBasicBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.cgBasicSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_basic;[?resource_imported@cg_basic|.5];[?resource_exported@cg_basic|.5];[?global.cgBasicBasePrice|.5];[?global.cgBasicSoldRatio|.5];[?cg_basic_import_cost|.5];[?cg_basic_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_basic_coverage_now|.5];[?cg_basic_coverage|.5];[?cg_basic_produced_this_month|.5];[?cg_basic_demand|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.cgDurableBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.cgDurableSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_durable;[?resource_imported@cg_durable|.5];[?resource_exported@cg_durable|.5];[?global.cgDurableBasePrice|.5];[?global.cgDurableSoldRatio|.5];[?cg_durable_import_cost|.5];[?cg_durable_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_durable_coverage_now|.5];[?cg_durable_coverage|.5];[?cg_durable_produced_this_month|.5];[?cg_durable_demand|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.cgVehiclesBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.cgVehiclesSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_vehicles;[?resource_imported@cg_vehicles|.5];[?resource_exported@cg_vehicles|.5];[?global.cgVehiclesBasePrice|.5];[?global.cgVehiclesSoldRatio|.5];[?cg_vehicles_import_cost|.5];[?cg_vehicles_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_vehicles_coverage_now|.5];[?cg_vehicles_coverage|.5];[?cg_vehicles_produced_this_month|.5];[?cg_vehicles_demand|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.cgElectronicsBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.cgElectronicsSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_electronics;[?resource_imported@cg_electronics|.5];[?resource_exported@cg_electronics|.5];[?global.cgElectronicsBasePrice|.5];[?global.cgElectronicsSoldRatio|.5];[?cg_electronics_import_cost|.5];[?cg_electronics_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_consumer_electronics_coverage_now|.5];[?cg_consumer_electronics_coverage|.5];[?cg_consumer_electronics_produced_this_month|.5];[?cg_consumer_electronics_demand|.5]"
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];coal;[?resource_imported@coal|.5];[?resource_exported@coal|.5]"
+		set_temp_variable = { cwic_ft_obs_relief = { value = cwic_import_bill_raw subtract = resource_cost } }
+		set_temp_variable = { cwic_ft_obs_net = { value = trade_income subtract = resource_cost } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];trade;[?resource_import_bill|.5];[?consumer_goods_import_cost|.5];[?cwic_import_bill_raw|.5];[?cwic_import_cap|.5];[?resource_cost|.5];[?cwic_ft_obs_relief|.5];[?resource_income|.5];[?consumer_goods_export_income|.5];[?trade_income|.5];[?cwic_ft_obs_net|.5]"
 	}
 	set_variable = { cwic_tb_imp = cwic_import_bill_raw }
 	multiply_variable = { cwic_tb_imp = 1000 }

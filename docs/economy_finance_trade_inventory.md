@@ -1,6 +1,6 @@
 # Finance and Trade: caller inventory and migration order
 
-`econ-ic-rework` · `46e4d32792` · static mod source. **Start by capturing the existing close, not by matching sellers.** The native route, daily factory offset, monthly D valuation and household recipe are four different records. None identifies both a paid shipment and its final consumer. A shadow report can reconcile national totals now; it cannot infer bilateral settlement.
+`econ-ic-rework` · `46e4d32792` · static census baseline; production recorder documented below. **Start by capturing the existing close, not by matching sellers.** The native route, daily factory offset, monthly D valuation and household recipe are four different records. None identifies both a paid shipment and its final consumer. A shadow report can reconcile national totals now; it cannot infer bilateral settlement.
 
 [Specification](economy_industrial_capacity_spec.md) · [Phase 1 formulas and observations](economy_phase_1_audit.md) · [Display contracts](economy_phase_1_5_handoff.md) · [Accounting and B1–B20 evidence](economy_phase_2_preparation.md)
 
@@ -256,7 +256,7 @@ Expose status, accepted quantity, due amounts, missing constraint and next revie
 
 **First commit is a recorder, not a simulator.** Reuse the actual Full country pulse in `E/IC_scripted_effects.txt:2–13`. Opt-in diagnostic switch off by default. Snapshot before `income_effect`, take source values at the original calculations in `Budget`, finish after IMF. Never invoke calculation effects again. Prior observation end → next opening is a separate interval. Capture rebase invalidation in `E/IC_Economy_Effects.txt:786` if persisting across seeds. No new on-action or click path. No observation on Disabled, debug skip, seed, resync or forecast. Never early-return from live logic on a duplicate diagnostic.
 
-Proposed country prefix `cwic_ft_obs_` (not found in script search). Suffixes below are a data contract, not a requirement to persist every field. Use temporary values within a pulse and one structured log row per country/period with item subrows keyed identically. Save only last complete period, ending stocks and continuity/rebase marker for cross-pulse comparison; no unbounded history. If observations are disabled or discontinuous, invalidate the gap. No live consumer, AI, trigger or UI reads these fields.
+The implemented `cwic_ft_obs_` record format and saved state are specified below. The following field contract describes the accounting meaning, not literal saved variable names.
 
 | Key / capture point | Value and reconciliation |
 |---|---|
@@ -272,6 +272,30 @@ Proposed country prefix `cwic_ft_obs_` (not found in script search). Suffixes be
 For B20-style consignment record `lot_id, seller, item, opening, dispatch, applied_by_buyer, loss, returned, closing`. Shares are claims within one lot. `closing = opening + new dispatch − applied − loss − returned`; sum of claims ≤ usable custody. Forecast is neither dispatch nor withdrawal. One receipt per batch/buyer/use/sequence; receipt ID plus beneficiary and leg guards payment. One X amount mirrored, independent local conversions. Whole native dispatch does not require a whole household application. No silent native return. Reverse registration fixture: 1 → .79 → .58, .15 + .06 used twice, .00420 total **fixture cash**, no June goods bill. This is not proof of .001-tick or FX settlement.
 
 **Isolation invariant:** diagnostic writes only to its namespace/log. No changes to treasury, debt, reserves, existing arrays, orders, promises, flags controlling gameplay, modifiers, factories, resource costs, recipes, prices, route access, RNG or scheduling. No calls to buyer, refund, display, money or settlement helpers from diagnostics. Compare enabled/disabled runs on the same inputs, ignoring diagnostic keys only; separately check reload markers and save growth. A mismatch blocks expansion, not the live pulse.
+
+### Production recorder: CWIC_FT1
+
+Full economy only. In a diagnostic overlay or console `eval_effect`, run `set_global_flag = cwic_ft_obs_enabled`; use `clr_global_flag = cwic_ft_obs_enabled` to stop. Absent by default. Collect `logs/game.log` separately per campaign and bookmark, preserving order across reload segments. Run `python _tools/economy_check/check_snapshots.py START.log [CONTINUATION.log ...]`. Do not concatenate independent runs or alternate reload branches. The checker rejects partial and duplicate records and inconsistent control totals. It reports nonzero residuals without treating them as corrupt records.
+
+`IC_scripted_effects.txt` opens before income and commits after IMF. Only this caller arms the temporary capture. `IncomeGenerator.txt` samples gross before deductions, net at the treasury add, service and interest before compaction, and cash and principal changes around automatic borrowing. `IC_Loans_and_Interest_Rate_Effects.txt` observes positive principal dropped without merging. `IC_Economic_Scripted_Effects.txt` copies the actual peg request and measures reserves after the floor. IMF is the cash delta across monthly payout, not an estimate from eligibility. Programme entry outside this pulse belongs to the gap. No resync, calibration, UI refresh, Disabled or debug-skipped pulse opens a record.
+
+Each row starts `CWIC_FT1;tag;year;month;epoch;kind;` after the engine prefix. Month is `[GetMonth]` in the running language. Use one locale per series. Epoch starts at 1 on first observation. The key is run + tag + year + month + epoch. Five-place raw values, semicolon-separated, in this order:
+
+| Kind | Columns |
+|---|---|
+| `oil`, `steel`, `aluminium`, `tungsten`, `chromium`, `rubber` | imported units, offered units, BasePrice, SoldRatio, uncapped buyer D, imputed seller D, quote mask (1 price present + 2 ratio present). Tungsten uses rareEarth, rubber uses food. An absent input reads as engine zero, not a known zero quote. |
+| `cg_basic`, `cg_durable`, `cg_vehicles`, `cg_electronics` | Same seven, then coverage now, smoothed coverage, produced units, demand. Electronics uses `cg_consumer_electronics_*` for household fields. |
+| `coal` | imports, offers only. No price, seller or consumer receipt inferred. |
+| `trade` | raw six D, CG D, uncapped ten D, cap D, charged D, relief D, raw seller D, CG seller D, combined seller D, legacy net D. |
+| `flows` | gross, expenses (including charged imports), signed reparations, subsidy received, operating net, principal paid, interest paid, service, automatic cash draw, booked principal, IMF tranche, discarded positive principal, state debt received within this pulse (all D). |
+| `reserves` | requested X, funded X, unfunded X, cash residual D, principal residual D, reserve residual X. |
+| `capacity` | held offsite CIC, inferred export CIC, buffer CIC, CG adjustment, `cwic_tn_civ_use`, `cwic_tn_fac` (share), cached state pass (1 cached, 0 full). Last existing compensation values, not measured lent CIC. |
+| `gap` | Prior closing treasury D, debt D, reserves X, then opening minus prior close in the same order. Present only on a continuous close. |
+| `close` | status, opening treasury D, debt D, reserves X, then closing stocks in that order. Commit marker: require exactly one of each mandatory row and no duplicate key. Status 0 first, 1 continuous, 2 missed interval, 3 rebased. Missing gap is unknown. |
+
+Valuation rows are emitted inside the import calculation immediately after the cap. The six saved quantities per direction and ten per-item postings come from the live calculation. CG quantities and globals are read in that same synchronous valuation sequence, with no intervening purchase, resource refresh or market update. No recomputation from end-of-month world prices. No identified bilateral receipts, freight, use, trade FX or route data. `gross − expenses + reparations + subsidy = op`. Principal is service less its interest component. Cash residual follows the identity above; debt residual = end − open + principal paid − booked + discarded − state debt received. FX residual = end − open + funded. A positive discard is a schedule observation, not necessarily a booked write-off. Keep mismatches visible.
+
+Only epoch, three closing stocks and a dated completion flag persist per observed country. The sole caller runs on the first of the month: under 28 days suppresses only repeat collection, 28–31 days links the prior close, longer gaps break continuity. This is not a general daily event API. `cwic_seed_conventional_economy` and annexation cleanup clear the marker and advance an existing epoch even with collection off. A fresh released tag needs no initialization. An unhooked same-tag reconstruction without either signal is indistinguishable from outside postings. A skipped interval never produces a synthetic zero month. Unchanged saved markers resume after reload.
 
 ## Decisions and implementation gates
 

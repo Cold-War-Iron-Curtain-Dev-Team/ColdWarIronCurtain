@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2A has begun with an opt-in, non-posting [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1). Native settlement remains authoritative. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
 **Resume here:** [First implementation handoff](economy_rework_handoff.md) · [Finance and Trade inventory](economy_finance_trade_inventory.md). Keep B14's single charge and B17's basic-first orders with accumulator locking and a 70% construction floor as test controls. [B20](economy_phase_2_preparation.md#b20-shared-steel-lots) shared one seller reservation across buyers and closes. Compare against live postings without spending or supplying twice. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
 
@@ -455,7 +455,7 @@ Inventory legacy fallbacks for removal at cutover. Do not add a parallel vanilla
 
 At each phase, inventory direct writers and readers, migrate callers with their owner and remove superseded paths. Test a real content caller, insufficient funds, lost control, duplicate settlement, expiry and reload as applicable. Verify tooltips against actual results. Start Phase 2 with Finance and Trade; do not build speculative wrappers for later phases.
 
-Use the [minimum Finance and Trade contract](economy_finance_trade_inventory.md#minimum-api-and-ownership). `cwic_change_money` can borrow to cover a shortfall, so it is not an affordability check. Distinguish mandatory obligations from discretionary spending. The first proposed change observes the existing Full monthly pulse only; §8 describes the target order, not today's hook ordering.
+Use the [minimum Finance and Trade contract](economy_finance_trade_inventory.md#minimum-api-and-ownership). `cwic_change_money` can borrow to cover a shortfall, so it is not an affordability check. Distinguish mandatory obligations from discretionary spending. The recorder observes the existing Full monthly pulse only; §8 describes the target order, not today's hook ordering.
 
 ### 10.1 Interface delivery boundaries
 

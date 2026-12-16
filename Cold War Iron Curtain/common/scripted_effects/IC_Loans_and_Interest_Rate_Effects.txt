@@ -2213,6 +2213,10 @@ cwic_transfer_state_debt = {
 						add_to_array = { debtOwnerDomesticStatusArray = cwic_dt_status }
 						add_to_array = { debtInterestArray = cwic_dt_interest }
 						add_to_variable = { currentDebt = cwic_dt_total }
+						if = {
+							limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } }
+							add_to_temp_variable = { cwic_ft_obs_inherited = cwic_dt_total }
+						}
 						add_to_variable = { currentDebtPayments = cwic_dt_payment }
 					}
 				}
@@ -2267,6 +2271,10 @@ cwic_compact_debt_arrays = {
 				}
 			}
 			set_temp_variable = { cwic_debt_drop = 1 }
+			if = {
+				limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } check_variable = { debtTotalsArray^cwic_debt_i > 0 } }
+				add_to_temp_variable = { cwic_ft_obs_discarded = debtTotalsArray^cwic_debt_i }
+			}
 		}
 		else_if = {
 			# Keep new bilateral contracts distinct so each keeps its own installment schedule.
@@ -2306,6 +2314,7 @@ cwic_compact_debt_arrays = {
 # annexed country's debt follows its states on the next monthly GDP pass (cwic_transfer_state_debt),
 # which also empties the arrays once the last state has moved.
 cwic_clear_dead_country_arrays = {
+	cwic_ft_obs_rebase = yes
 	clear_array = currentDebtTotalsArray
 	clear_array = currentDebtPaymentArray
 	clear_array = currentDebtOwnerArray
