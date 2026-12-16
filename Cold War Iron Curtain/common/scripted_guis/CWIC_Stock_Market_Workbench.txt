@@ -157,19 +157,31 @@ scripted_gui = {
 		parent_scripted_gui = "cwic_stock_wb1"
 		window_name = "cwic_stock_wb1_venture"
 		visible = { has_country_flag = cwic_stock_screen_venture }
-		dynamic_lists = {
-			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb1_vc_deal_row }
-			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb1_vc_pos_row }
-			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb1_vc_hub_row }
-			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb1_vc_archive_row }
-		}
 		triggers = {
 			vc_sub_deals_sel_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 			vc_sub_port_sel_visible = { has_country_flag = cwic_vc_sub_port }
 			vc_sub_hubs_sel_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_board_sel_visible = { has_country_flag = cwic_vc_sub_board }
 			vc_sub_record_sel_visible = { has_country_flag = cwic_vc_sub_record }
-			vc_page_deals_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		}
+		effects = {
+			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
+		}
+	}
+	cwic_stock_wb1_venture_deals = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_deals"
+		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		dynamic_lists = {
+			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb1_vc_deal_row }
+		}
+		triggers = {
 			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
 			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
 			vc_tier_half_sel_visible = { check_variable = { cwic_vc_ticket_tier = 0 } }
@@ -177,13 +189,66 @@ scripted_gui = {
 			vc_tier_two_sel_visible = { check_variable = { cwic_vc_ticket_tier = 2 } }
 			vc_audit_click_enabled = { cwic_vc_can_audit_selected = yes }
 			vc_invest_click_enabled = { cwic_vc_can_invest_selected = yes }
-			vc_page_port_visible = { has_country_flag = cwic_vc_sub_port }
+			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
+		}
+		effects = {
+			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
+			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
+			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
+			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
+			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
+			vc_audit_click = { cwic_vc_click_audit = yes }
+			vc_invest_click = { cwic_vc_click_invest = yes }
+			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
+		}
+	}
+	cwic_stock_wb1_venture_port = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_port"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_port }
+		dynamic_lists = {
+			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb1_vc_pos_row }
+		}
+		triggers = {
 			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
-			vc_page_hubs_visible = { has_country_flag = cwic_vc_sub_hubs }
+			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
+			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
+		}
+		effects = {
+			vc_pos_name_click = { cwic_vc_click_inspect = yes }
+			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
+			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
+		}
+	}
+	cwic_stock_wb1_venture_hubs = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_hubs"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_hubs }
+		dynamic_lists = {
+			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb1_vc_hub_row }
+		}
+		triggers = {
 			vc_credit_draw_click_enabled = { cwic_vc_can_draw_credit = yes }
 			vc_credit_repay_click_enabled = { cwic_vc_can_repay_credit = yes }
 			vc_sec_buy_click_enabled = { cwic_vc_can_buy_sec = yes }
-			vc_page_board_visible = { has_country_flag = cwic_vc_sub_board }
+		}
+		effects = {
+			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
+			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
+			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
+		}
+	}
+	cwic_stock_wb1_venture_board = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_board"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
+		triggers = {
 			vc_board_empty_visible = { NOT = { cwic_vc_board_valid = yes } }
 			vc_board_name_visible = { cwic_vc_board_valid = yes }
 			vc_next_visible = { cwic_vc_board_valid = yes }
@@ -221,27 +286,8 @@ scripted_gui = {
 			vc_round_visible = { cwic_vc_board_valid = yes }
 			vc_settlement_visible = { cwic_vc_board_valid = yes }
 			vc_board_note_visible = { cwic_vc_board_valid = yes }
-			vc_page_record_visible = { has_country_flag = cwic_vc_sub_record }
-			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
-			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
-			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
 		}
 		effects = {
-			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
-			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
-			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
-			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
-			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
-			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
-			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
-			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
-			vc_audit_click = { cwic_vc_click_audit = yes }
-			vc_invest_click = { cwic_vc_click_invest = yes }
-			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
-			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
-			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
 			vc_next_click = { cwic_vc_click_next = yes }
 			vc_manage_click = { cwic_vc_click_manage = yes }
 			vc_hearing_click = { cwic_vc_click_hearing = yes }
@@ -257,10 +303,18 @@ scripted_gui = {
 			vc_cash_click = { cwic_vc_click_cash = yes }
 			vc_license_click = { cwic_vc_click_license = yes }
 			vc_wait_click = { cwic_vc_click_wait = yes }
-			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
-			vc_pos_name_click = { cwic_vc_click_inspect = yes }
-			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
-			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
+		}
+	}
+	cwic_stock_wb1_venture_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_record"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_record }
+		dynamic_lists = {
+			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb1_vc_archive_row }
+		}
+		effects = {
 		}
 	}
 	cwic_stock_wb2 = {
@@ -419,19 +473,31 @@ scripted_gui = {
 		parent_scripted_gui = "cwic_stock_wb2"
 		window_name = "cwic_stock_wb2_venture"
 		visible = { has_country_flag = cwic_stock_screen_venture }
-		dynamic_lists = {
-			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb2_vc_deal_row }
-			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb2_vc_pos_row }
-			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb2_vc_hub_row }
-			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb2_vc_archive_row }
-		}
 		triggers = {
 			vc_sub_deals_sel_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 			vc_sub_port_sel_visible = { has_country_flag = cwic_vc_sub_port }
 			vc_sub_hubs_sel_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_board_sel_visible = { has_country_flag = cwic_vc_sub_board }
 			vc_sub_record_sel_visible = { has_country_flag = cwic_vc_sub_record }
-			vc_page_deals_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		}
+		effects = {
+			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
+		}
+	}
+	cwic_stock_wb2_venture_deals = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_deals"
+		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		dynamic_lists = {
+			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb2_vc_deal_row }
+		}
+		triggers = {
 			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
 			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
 			vc_tier_half_sel_visible = { check_variable = { cwic_vc_ticket_tier = 0 } }
@@ -439,13 +505,66 @@ scripted_gui = {
 			vc_tier_two_sel_visible = { check_variable = { cwic_vc_ticket_tier = 2 } }
 			vc_audit_click_enabled = { cwic_vc_can_audit_selected = yes }
 			vc_invest_click_enabled = { cwic_vc_can_invest_selected = yes }
-			vc_page_port_visible = { has_country_flag = cwic_vc_sub_port }
+			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
+		}
+		effects = {
+			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
+			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
+			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
+			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
+			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
+			vc_audit_click = { cwic_vc_click_audit = yes }
+			vc_invest_click = { cwic_vc_click_invest = yes }
+			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
+		}
+	}
+	cwic_stock_wb2_venture_port = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_port"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_port }
+		dynamic_lists = {
+			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb2_vc_pos_row }
+		}
+		triggers = {
 			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
-			vc_page_hubs_visible = { has_country_flag = cwic_vc_sub_hubs }
+			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
+			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
+		}
+		effects = {
+			vc_pos_name_click = { cwic_vc_click_inspect = yes }
+			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
+			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
+		}
+	}
+	cwic_stock_wb2_venture_hubs = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_hubs"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_hubs }
+		dynamic_lists = {
+			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb2_vc_hub_row }
+		}
+		triggers = {
 			vc_credit_draw_click_enabled = { cwic_vc_can_draw_credit = yes }
 			vc_credit_repay_click_enabled = { cwic_vc_can_repay_credit = yes }
 			vc_sec_buy_click_enabled = { cwic_vc_can_buy_sec = yes }
-			vc_page_board_visible = { has_country_flag = cwic_vc_sub_board }
+		}
+		effects = {
+			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
+			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
+			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
+		}
+	}
+	cwic_stock_wb2_venture_board = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_board"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
+		triggers = {
 			vc_board_empty_visible = { NOT = { cwic_vc_board_valid = yes } }
 			vc_board_name_visible = { cwic_vc_board_valid = yes }
 			vc_next_visible = { cwic_vc_board_valid = yes }
@@ -483,27 +602,8 @@ scripted_gui = {
 			vc_round_visible = { cwic_vc_board_valid = yes }
 			vc_settlement_visible = { cwic_vc_board_valid = yes }
 			vc_board_note_visible = { cwic_vc_board_valid = yes }
-			vc_page_record_visible = { has_country_flag = cwic_vc_sub_record }
-			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
-			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
-			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
 		}
 		effects = {
-			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
-			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
-			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
-			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
-			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
-			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
-			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
-			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
-			vc_audit_click = { cwic_vc_click_audit = yes }
-			vc_invest_click = { cwic_vc_click_invest = yes }
-			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
-			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
-			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
 			vc_next_click = { cwic_vc_click_next = yes }
 			vc_manage_click = { cwic_vc_click_manage = yes }
 			vc_hearing_click = { cwic_vc_click_hearing = yes }
@@ -519,10 +619,18 @@ scripted_gui = {
 			vc_cash_click = { cwic_vc_click_cash = yes }
 			vc_license_click = { cwic_vc_click_license = yes }
 			vc_wait_click = { cwic_vc_click_wait = yes }
-			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
-			vc_pos_name_click = { cwic_vc_click_inspect = yes }
-			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
-			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
+		}
+	}
+	cwic_stock_wb2_venture_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_record"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_record }
+		dynamic_lists = {
+			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb2_vc_archive_row }
+		}
+		effects = {
 		}
 	}
 }

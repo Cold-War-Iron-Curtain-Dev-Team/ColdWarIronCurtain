@@ -598,12 +598,6 @@ def grid(name, x, y, w, h, slot, array, entry, index=None, across=0):
             "array": array, "entry": entry, "index": index, "across": across}
 
 
-def page(name, x, y, w, h, visible, elements):
-    """A part of a view that shows on a condition of its own."""
-    return {"kind": "window", "name": name, "x": x, "y": y, "w": w, "h": h, "scroll": False,
-            "visible": visible, "elements": elements}
-
-
 def scroll(name, x, y, w, h, rows):
     """A wheel-scrolled list inside a box: the box, then a clipped window two pixels in."""
     inner = {"kind": "window", "name": name + "_scroll", "x": x + 2, "y": y + 2, "w": w - 4, "h": h - 4,
@@ -617,6 +611,8 @@ NO_VIEW = ("NOT = { has_country_flag = cwic_stock_screen_history } "
            "NOT = { has_country_flag = cwic_stock_screen_options } "
            "NOT = { has_country_flag = cwic_stock_screen_venture }")
 VC = "has_global_flag = cwic_vc_ui_mounted"
+VENTURE = "has_country_flag = cwic_stock_screen_venture"
+VC_STRIP_H = 28                 # the Venture view's row of page buttons; its pages fill the view below it
 SELECTED_ROW = IS % ("v", "cwic_stock_screen_slot")
 # list columns: (x in the row, width)
 NAME, QUOTE, CHANGE, HELD, PENDING = (6, 276), (284, 80), (366, 64), (432, 40), (474, 88)
@@ -625,7 +621,7 @@ W_CLOSE, W_RETURN = (290, 100), (400, 112)
 O_SPEC, O_WKS, O_QTY, O_MARK, O_SELL = (284, 88), (374, 32), (408, 32), (442, 72), (518, 48)
 C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 104), (116, 80), (200, 96), (304, 64), (376, 96), (480, 64)
 # the Venture view: open deals, the stakes held, the hubs
-V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 56), (306, 72), (382, 88), (474, 88)
+V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 56), (306, 72), (382, 90), (474, 88)
 H_NAME, H_STAGE, H_COST, H_MARK, H_ADD, H_EXIT = (6, 184), (194, 72), (270, 80), (354, 80), (444, 48), (496, 68)
 U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (474, 88)
 VC_DEALS = 5                    # deal rows on a page (cwic_vc_page in cwic_vc_build_deal_rows)
@@ -665,7 +661,8 @@ def root_window():
     widths = title_widths()
     els += [icon("wb_title_patch_" + view, fx + 26, fy, "patch", widths[view] + 12, TITLE_H, visible=shown[view])
             for view in VIEWS]
-    els.append(text("wb_window_title", fx + 32, fy + 3, max(widths.values()), "CWIC_wb_window_title"))
+    # one glyph of slack: a title exactly as wide as its box would wrap
+    els.append(text("wb_window_title", fx + 32, fy + 3, max(widths.values()) + GLYPH_W, "CWIC_wb_window_title"))
     clicks = {"quotes": "trading", "options": "options", "portfolio": "portfolio", "record": "history",
               "venture": "venture"}
     tips = {"quotes": "CWIC_stock_screen_trading", "options": "CWIC_stock_screen_options_tip",
@@ -679,7 +676,8 @@ def root_window():
                    tip=tips[view], sprite="ico_" + view, visible=gate),
             icon("wb_ico_" + view + "_sel", x, ICONS_Y, "ico_" + view + "_sel",
                  visible=f"{gate} {shown[view]}" if gate else shown[view]),
-            text("wb_ico_" + view + "_label", x + ICON[0] + 4, ICONS_Y + 8, ICON_SLOT - ICON[0] - 6,
+            # the label's box runs to the next icon: a text exactly as wide as its box wraps in the game
+            text("wb_ico_" + view + "_label", x + ICON[0] + 4, ICONS_Y + 8, ICON_SLOT - ICON[0] - 4,
                  "CWIC_wb_ico_" + view, visible=gate),
         ]
     return {"suffix": "", "elements": els, "entries": [], "root": True}
@@ -1011,7 +1009,7 @@ def venture_view():
         text("vc_board_note", 4, 404, 582, "CWIC_vc_board_note", h=48, visible=valid)]
     record = [
         text("vc_record_summary", 4, 2, 582, "CWIC_vc_record_summary", h=36),
-        text("vc_record_cols", 6, 48, 576, "CWIC_vc_record_cols"),
+        text("vc_record_cols", 6, 48, 582, "CWIC_vc_record_cols"),
         *scroll("vc_archive", 0, 72, 590, 340,
                 grid("vc_archive_rows", 0, 0, 0, 0, (LIST_W, 24), "cwic_vc_record_id", "_vc_archive_row")),
         text("vc_record_note", 4, 420, 582, "CWIC_vc_record_note")]
@@ -1020,16 +1018,20 @@ def venture_view():
         for name, x, w, align in (("year", 4, 46, "left"), ("name", 52, 190, "left"),
                                   ("type", 252, 110, "left"), ("mult", 364, 76, "right"),
                                   ("gain", 442, 122, "right"))]}
-    page_at = (0, 28, CONTENT[2], CONTENT[3] - 28)
-    els += [page("vc_page_deals", *page_at, on_deals, deals), page("vc_page_port", *page_at, sub_port, port),
-            page("vc_page_hubs", *page_at, sub_hubs, hubs), page("vc_page_board", *page_at, sub_board, board),
-            page("vc_page_record", *page_at, sub_record, record)]
-    return {"suffix": "_venture", "visible": "has_country_flag = cwic_stock_screen_venture", "elements": els,
-            "entries": [deal, held, hub, archive]}
+    # The game shows or hides a scripted window, not a window nested in one: a nested page's _visible
+    # trigger is never read and every page is drawn at once. So the row of page buttons and each page
+    # are windows of their own, like the other views.
+    x, y, w, h = CONTENT
+    strip = {"suffix": "_venture", "visible": VENTURE, "at": (x, y, w, VC_STRIP_H), "elements": els, "entries": []}
+    pages = (("deals", on_deals, deals, [deal]), ("port", sub_port, port, [held]), ("hubs", sub_hubs, hubs, [hub]),
+             ("board", sub_board, board, []), ("record", sub_record, record, [archive]))
+    return [strip, *({"suffix": "_venture_" + name, "visible": f"{VENTURE} {when}",
+                      "at": (x, y + VC_STRIP_H, w, h - VC_STRIP_H), "elements": elements, "entries": entries}
+                     for name, when, elements, entries in pages)]
 
 
 def windows():
-    return [root_window(), quotes_view(), options_view(), portfolio_view(), record_view(), venture_view()]
+    return [root_window(), quotes_view(), options_view(), portfolio_view(), record_view(), *venture_view()]
 
 
 def walk(elements):
@@ -1196,14 +1198,15 @@ def render_gui():
            "# (Workbench 2.x). Written by _tools/stock_market/build_workbench.py from one layout; the two differ",
            f"# only in fonts and sprites. Every view sits at x = {x}, y = {y}, {width} x {height} inside its skin's window.",
            "# The Venture view (elements vc_*) shows on country flag cwic_stock_screen_venture; its icon stays",
-           "# hidden until the venture capital module sets global flag cwic_vc_ui_mounted.",
+           "# hidden until the venture capital module sets global flag cwic_vc_ui_mounted. It is a row of page",
+           f"# buttons ({VC_STRIP_H} high) and one window for each page below it, because a window nested in a",
+           "# scripted window cannot be shown or hidden on its own.",
            "guiTypes = {"]
     for skin in SKINS:
         out += scrollbar(skin)
         for window in windows():
             name = f"cwic_stock_{skin}{window['suffix']}"
-            left, top = ORIGIN if window.get("root") else (x, y)
-            w, h = SCREEN if window.get("root") else (width, height)
+            left, top, w, h = (*ORIGIN, *SCREEN) if window.get("root") else window.get("at", CONTENT)
             head = [f'name = "{name}"', f"position = {{ x = {left} y = {top} }}",
                     f"size = {{ width = {w} height = {h} }}"]
             if window.get("root"):

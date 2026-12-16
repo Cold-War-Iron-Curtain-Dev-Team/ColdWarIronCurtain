@@ -70,7 +70,25 @@ class MarketData:
                 listing = next(row for row in self.catalog["listings"] if row["asset"] == key)
                 if min(week_of(iso_date(asset["base_week"])), week_of(iso_date(listing["from"]))) < first:
                     raise ValueError(f"{key} opens before its first published close.")
+        # Real growth of an exchange host in history, percent a year: what the campaign's growth is set against.
+        self.host_growth = {}
+        with (directory / "host_growth.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                key = (row["host"], int(row["year"]))
+                value = Decimal(row["growth_percent"])
+                if key in self.host_growth or row["source"] not in self.catalog["sources"] or not value.is_finite():
+                    raise ValueError(f"Invalid growth figure: {key}")
+                self.host_growth[key] = value
         self._paths = {}
+
+    def hosts(self):
+        """Exchange hosts in the order of their first listing's slot: the order the game visits them in."""
+        order = {}
+        for listing in self.catalog["listings"]:
+            host = self.catalog["venues"][listing["venue"]]["host"]
+            slot = self.assets[listing["asset"]]["slot"]
+            order[host] = min(slot, order.get(host, slot))
+        return sorted(order, key=order.get)
 
     def validate_catalog(self):
         catalog = self.catalog

@@ -7,8 +7,11 @@ game to the last decimal. The in-game fixture compares the two.
 
 All values are counts of 0.00001 (see fixedpoint.py).
 
-Weekly close = H x Dp x (1 + dt) x (1 + e), rounded to thousandths:
+Weekly close = H x Dp x (1 + dt) x (1 + g) x (1 + e), rounded to thousandths:
   H   the historical level, a straight line between two knots;
+  g   the host's growth against the record (links.py): zero while the campaign's
+      economy keeps the pace it has shown, and zero with e under the rule
+      that holds prices to the record;
   e   the campaign's own deviation, a bridge that is pulled to zero at each
       anchor: e = e - e/r + sigma x z x c(r) x (1 + e), r weeks to the anchor;
   Dp  a lasting alternate-history factor (1 on the historical course);
@@ -27,6 +30,7 @@ from datetime import date, timedelta
 from statistics import NormalDist
 
 import fixedpoint as fp
+import links
 from history_path import EPOCH_GAME_DAY, game_day, level_in_segment, week_of
 from market_data import iso_date
 
@@ -238,7 +242,7 @@ class Asset:
         self.path, self.slot, self.listed_from, self.host = path, path.slot, listed_from, host
         self.quote = self.prior_close = self.open_quote = self.target_close = 0
         self.rng_a = self.rng_b = self.rng_d = 0
-        self.deviation = self.transient = self.intraweek = self.level = 0
+        self.deviation = self.transient = self.intraweek = self.level = self.growth = 0
         self.persistent = ONE
         self.next_add, self.next_mult = 0, ONE
         self.segment = None
@@ -264,6 +268,17 @@ class Engine:
             listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
             host = market.catalog["venues"][listing["venue"]]["host"]
             self.assets.append(Asset(market.path(key), game_day(iso_date(listing["from"])), host))
+        # The economy's side (CWIC_Stock_Market_Links.txt). economy holds what a campaign shows of each host:
+        # {host: {"year_index": the economy's count of yearly rolls, "growth": its yearly figure as a count,
+        # "conditions": see links.HostLinks.week}}; world holds the conditions that belong to no host.
+        self.host_order = market.hosts()
+        self.link_config = links.settings(market.catalog)
+        self.links = {host: links.HostLinks(self.link_config) for host in self.host_order}
+        self.betas = links.compiled_betas(market, self.host_order, self.link_config)
+        self.growth_records = {host: links.growth_record(market, host) for host in self.host_order}
+        self.economy, self.world = {}, {}
+        self.world_ready, self.world_was = False, {}
+        self.link_log = []  # the CWIC_LINK lines, as tuples
         self.week_active = False
         self.day = self.weekday = self.week = None
         self.last_session_day = None
@@ -314,6 +329,7 @@ class Engine:
             self.day = EPOCH_GAME_DAY + 7 * week
             self.k = self.read_k(week)
             self.k_records.append((week, self.k))
+            self.hosts_week()
             for asset in self.assets:
                 if asset.quote == 0 and self.day + 4 >= asset.listed_from:
                     self.open_listing(asset)
@@ -374,6 +390,8 @@ class Engine:
         if self.weekday < SESSIONS:
             new_week = not self.week_active
             self.week_active = True
+            if new_week:
+                self.hosts_week()
             for asset in self.assets:
                 if asset.quote > 0:
                     if new_week:
@@ -387,6 +405,48 @@ class Engine:
                     asset.quote = asset.target_close  # a week cut short by 29 February still closes
                     self.archive(asset)
             self.k_records.append((self.week, self.k))
+
+    # --- cwic_stock_links_week --------------------------------------------------
+    def hosts_week(self):
+        """The world's news, then every host in turn, before any price of the week is set."""
+        events = links.compiled_events(self.link_config)
+        first, self.world_ready = not self.world_ready, True
+        for key, event in events.items():
+            if event["scope"] != "world":
+                continue
+            held = bool(self.world.get(key))
+            if held and not self.world_was.get(key) and not first:
+                temporary, lasting, _size = event["move"]
+                affected = self.queue_shock(temporary, lasting)
+                self.link_log.append(("world", self.week, event["number"], temporary, lasting, affected))
+            self.world_was[key] = held
+        for number, host in enumerate(self.host_order, 1):
+            shown, memory = self.economy.get(host, {}), self.links[host]
+            before = (memory.growth["index"], memory.growth["weeks_left"])
+            strikes = memory.week(self.week, self.day, shown.get("year_index", 0), shown.get("growth", 0),
+                                  self.growth_records[host], shown.get("conditions", {}))
+            growth = memory.growth
+            if before != (growth["index"], growth["weeks_left"]):
+                self.link_log.append(("growth", self.week, number, growth["index"], growth["factor"],
+                                      growth["target"], growth["weeks_left"]))
+            for key, temporary, lasting, size, spreads in strikes:
+                reopens = key.endswith("_reopens")
+                event = events[key[:-len("_reopens")] if reopens else key]
+                affected = self.queue_shock(temporary, lasting, host=host) if temporary or lasting else 0
+                self.link_log.append(("event", self.week, number, event["number"] + 100 * reopens,
+                                      temporary, lasting, size, affected))
+                if not spreads:
+                    continue
+                for reached_number, reached in enumerate(self.host_order, 1):
+                    beta = self.betas.get((reached, host))
+                    if not beta:
+                        continue
+                    move, idea = links.reach(size, beta, self.link_config)
+                    if move:
+                        affected = self.queue_shock(move, 0, host=reached)
+                        self.link_log.append(("reach", self.week, reached_number, number, move, idea, affected))
+            if shown.get("conditions", {}).get("nuclear_strike"):
+                shown["conditions"]["nuclear_strike"] = False  # the pass takes the signal down
 
     # --- cwic_stock_week_step -------------------------------------------------
     def week_step(self, asset):
@@ -417,8 +477,10 @@ class Engine:
             asset.next_add, asset.next_mult = 0, ONE
         asset.persistent = fp.clamp(asset.persistent, *PERSISTENT_LIMITS)
         asset.transient = fp.clamp(asset.transient, *DEVIATION_LIMITS)
+        asset.growth = self.links[asset.host].growth["factor"] if self.wiggle else 0
         close = fp.multiply(asset.level, asset.persistent)
         close = fp.multiply(close, fp.add(asset.transient, ONE))
+        close = fp.multiply(close, fp.add(asset.growth, ONE))
         close = fp.multiply(close, fp.add(asset.deviation, ONE))
         asset.target_close = round_price(close)
 

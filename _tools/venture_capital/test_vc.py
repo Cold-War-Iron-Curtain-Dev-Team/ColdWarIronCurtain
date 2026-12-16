@@ -58,6 +58,7 @@ class VentureCapitalTest(unittest.TestCase):
     # The panel is the Venture view of the Workbench stock screen, once in each of its two looks. Both
     # files are written by _tools/stock_market/build_workbench.py.
     SKINS = ("wb1", "wb2")
+    PAGES = ("deals", "port", "hubs", "board", "record")
 
     def test_compiler_has_no_drift(self):
         proc = subprocess.run(
@@ -139,6 +140,19 @@ class VentureCapitalTest(unittest.TestCase):
             with self.subTest(file=rel):
                 walk(parse_script(rel))
 
+    def venture_panels(self, sgui_root, skin):
+        """The Venture view's scripted windows of one look: the strip of tabs, then its five pages.
+
+        Each page is a scripted window of its own, because the game does not hide a window nested inside a
+        scripted window (seen on 1.20.1: all five pages were drawn at once).
+        """
+        root = f"cwic_stock_{skin}"
+        names = [root + "_venture", *(f"{root}_venture_{page}" for page in self.PAGES)]
+        panels = [get(sgui_root, name) for name in names]
+        for name, panel in zip(names, panels):
+            self.assertIsNotNone(panel, name)
+        return names, panels
+
     def test_scripted_gui_bindings_and_widgets(self):
         sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         screen_effects = parse_script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
@@ -148,24 +162,10 @@ class VentureCapitalTest(unittest.TestCase):
 
         for skin in self.SKINS:
             root = f"cwic_stock_{skin}"
-            panel = get(sgui_root, root + "_venture")
-            self.assertIsNotNone(panel)
-            self.assertEqual(get(get(panel, "ai_enabled"), "always"), "no")
-            self.assertEqual(get(panel, "parent_scripted_gui"), root)
-            self.assertEqual(get(get(panel, "visible"), "has_country_flag"), "cwic_stock_screen_venture")
-
-            for btn, _, body in get(panel, "effects"):
-                with self.subTest(skin=skin, button=btn):
-                    self.assertEqual(len(body), 1)
-                    eff_name, _, arg = body[0]
-                    self.assertEqual(arg, "yes")
-                    self.assertIsNotNone(get(screen_effects, eff_name), f"Missing screen effect {eff_name}")
-
-            # Collect all widget names of the view and of its row templates
-            rows = [get(entry, "entry_container") for _, _, entry in get(panel, "dynamic_lists")]
-            self.assertEqual(rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row", root + "_vc_archive_row"])
-            widgets = set()
+            names, panels = self.venture_panels(sgui_root, skin)
+            all_rows = []
             gui_texts = set()
+            widgets = set()
 
             def collect_gui(node):
                 for kind, _, el in node:
@@ -179,15 +179,37 @@ class VentureCapitalTest(unittest.TestCase):
                                 gui_texts.add(val)
                         collect_gui(el)
 
-            for name in [root + "_venture", *rows]:
-                self.assertIn(name, windows)
-                collect_gui(windows[name])
-            for page in ("vc_page_deals", "vc_page_port", "vc_page_hubs", "vc_page_board", "vc_page_record"):
-                self.assertIn(page, widgets)
+            for name, panel in zip(names, panels):
+                self.assertEqual(get(get(panel, "ai_enabled"), "always"), "no")
+                self.assertEqual(get(panel, "parent_scripted_gui"), root)
+                # every one of them shows only in the Venture view; a page also names its own flag
+                shown_on = getall(get(panel, "visible"), "has_country_flag")
+                self.assertEqual(shown_on[0], "cwic_stock_screen_venture", name)
+                page = name.rsplit("_", 1)[1]
+                if page in ("port", "hubs", "board", "record"):
+                    self.assertEqual(shown_on[1:], ["cwic_vc_sub_" + page], name)
+                else:
+                    self.assertEqual(shown_on[1:], [], name)
 
-            for btn, _, _ in get(panel, "effects"):
-                widget = btn.replace("_click", "")
-                self.assertIn(widget, widgets, f"Button widget {widget} missing in GUI")
+                for btn, _, body in get(panel, "effects", []):
+                    with self.subTest(skin=skin, button=btn):
+                        self.assertEqual(len(body), 1)
+                        eff_name, _, arg = body[0]
+                        self.assertEqual(arg, "yes")
+                        self.assertIsNotNone(get(screen_effects, eff_name), f"Missing screen effect {eff_name}")
+
+                # A click belongs to a widget of its own window or of that window's row templates
+                rows = [get(entry, "entry_container") for _, _, entry in get(panel, "dynamic_lists", [])]
+                all_rows += rows
+                widgets.clear()
+                for window in [name, *rows]:
+                    self.assertIn(window, windows)
+                    collect_gui(windows[window])
+                for btn, _, _ in get(panel, "effects", []):
+                    widget = btn.replace("_click", "")
+                    self.assertIn(widget, widgets, f"Button widget {widget} missing in {name}")
+            self.assertEqual(all_rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row",
+                                        root + "_vc_archive_row"])
 
             for tk in gui_texts:
                 self.assertIn(tk, yml_keys, f"Missing UI loc key {tk}")
@@ -264,8 +286,8 @@ class VentureCapitalTest(unittest.TestCase):
 
         sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         for skin in self.SKINS:
-            panel = get(sgui_root, f"cwic_stock_{skin}_venture")
-            effects = {k for k, _, _ in get(panel, "effects")}
+            _, panels = self.venture_panels(sgui_root, skin)
+            effects = {k for panel in panels for k, _, _ in get(panel, "effects", [])}
             self.assertIn("vc_audit_click", effects)
 
     def test_phase3_soviet_bureaus_linex_credit_and_secondary_ui(self):
@@ -293,8 +315,8 @@ class VentureCapitalTest(unittest.TestCase):
 
         sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         for skin in self.SKINS:
-            panel = get(sgui_root, f"cwic_stock_{skin}_venture")
-            effects = {k for k, _, _ in get(panel, "effects")}
+            _, panels = self.venture_panels(sgui_root, skin)
+            effects = {k for panel in panels for k, _, _ in get(panel, "effects", [])}
             for btn in ("vc_list_sec_click", "vc_credit_draw_click", "vc_credit_repay_click", "vc_sec_buy_click"):
                 self.assertIn(btn, effects, f"Missing Phase 3 button {btn} in {skin}")
 

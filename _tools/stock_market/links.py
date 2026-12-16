@@ -47,6 +47,9 @@ DEFAULTS = {
         "panic_days": 365,
         "panic_credit_progress": -10,
     },
+    "episodes": {
+        "gap_weeks": 26,          # a tiered condition away for longer than this ends its episode: the next one pays in full
+    },
     "corporate": {
         "factor_at_most": 0.8,    # a listed corporation whose own factor is at or below this ...
         "timer_months": 6,        # ... keeps its investment shock timer at this many months or more
@@ -55,6 +58,8 @@ DEFAULTS = {
     },
     # scope: "host" (every listing of the country), "world" (every listing), "asset" (one listing).
     # tiers: the whole move owed once that tier has been reached in one episode; a later tier pays the difference.
+    # detect (events without tiers): "edge" strikes in the week the condition first holds; "signal" is a flag an
+    # on_action raises and the weekly pass takes down; "close" shuts the exchange while the condition holds.
     "events": {
         "financial_crisis": {
             "condition": "CWIC_CRISIS_FINANCIAL_CREDIT", "scope": "host", "spreads": True,
@@ -69,23 +74,23 @@ DEFAULTS = {
             "tiers": {"HIGH": {"persistent": 0.90, "transient": -0.15}},
         },
         "peg_break": {
-            "condition": "CWIC_fx_pegged_currency_break", "scope": "host", "spreads": True,
+            "condition": "CWIC_fx_pegged_currency_break", "scope": "host", "spreads": True, "detect": "edge",
             "persistent": 0.90, "transient": -0.05, "currency_persistent": 0.85,
         },
         "capital_controls": {
-            "condition": "CWIC_capital_controls_heavy", "scope": "host", "spreads": False,
+            "condition": "CWIC_capital_controls_heavy", "scope": "host", "spreads": False, "detect": "edge",
             "transient": -0.05, "foreign_sell_fee_percent": 15,
         },
         "leaves_market_economy": {
-            "condition": "not cwic_mnc_host_open_market", "scope": "host", "spreads": True,
+            "condition": "not cwic_mnc_host_open_market", "scope": "host", "spreads": True, "detect": "close",
             "closes_exchange": True, "reopen_persistent": 0.5, "spread_as": -0.25,
         },
         "nuclear_strike": {
-            "condition": "on_nuke_drop", "scope": "host", "spreads": True,
+            "condition": "on_nuke_drop", "scope": "host", "spreads": True, "detect": "signal",
             "persistent": 0.75, "transient": -0.20,
         },
         "first_nuclear_use": {
-            "condition": "wmd_first_nuke", "scope": "world", "spreads": False,
+            "condition": "wmd_first_nuke", "scope": "world", "spreads": False, "detect": "edge",
             "transient": -0.15,
         },
     },
@@ -117,9 +122,13 @@ def validate(config):
     contagion = config["contagion"]
     if not contagion["panic_at"] < contagion["tremor_at"] < 0:
         raise ValueError("The panic threshold must lie below the tremor threshold, both below zero.")
+    if config["episodes"]["gap_weeks"] < 1:
+        raise ValueError("An episode needs a gap of at least a week.")
     for key, event in config["events"].items():
         if event.get("scope") not in ("host", "world", "asset"):
             raise ValueError(f"Event {key} needs a scope.")
+        if "tiers" not in event and event.get("detect") not in ("edge", "signal", "close"):
+            raise ValueError(f"Event {key} needs tiers or a way to detect it.")
         moves = list(event.get("tiers", {}).values()) or [event]
         if "tiers" in event and any(tier not in TIER_ORDER for tier in event["tiers"]):
             raise ValueError(f"Event {key} names an unknown tier.")
@@ -151,6 +160,9 @@ def growth_reading(state, year_index, campaign, historical, config=None):
     it is skipped. campaign and historical are in the economy's units
     (percent x 100), as counts.
 
+    historical is None for a year the record does not cover: the factor then
+    walks back to zero and the year leaves no gap behind.
+
     Returns the pace (gap less its trailing mean) or None when nothing was read.
     """
     growth = (config or DEFAULTS)["growth"]
@@ -158,6 +170,11 @@ def growth_reading(state, year_index, campaign, historical, config=None):
         return None
     state["index"] = year_index
     if year_index <= 1:
+        return None
+    if historical is None:
+        state["target"] = 0
+        state["weeks_left"] = growth["walk_weeks"]
+        state["step"] = divide(subtract(0, state["factor"]), growth["walk_weeks"] * SCALE)
         return None
     gap = subtract(campaign, historical)
     if state["gaps"]:
@@ -334,3 +351,162 @@ def corporate_timer(persistent, transient, timer, config=None):
     if persistent * (1.0 + transient) <= corporate["factor_at_most"]:
         return max(timer, corporate["timer_months"])
     return timer
+
+
+# ---------------------------------------------------------------------------
+# 4. A host's week, as CWIC_Stock_Market_Links.txt runs it (game arithmetic)
+
+FIRST_YEAR = 1949
+FIRST_YEAR_DAY = 711492  # history_path.game_day(date(1949, 1, 1))
+NO_FIGURE = 1000000 * SCALE  # stands in the game's growth table for a year the record does not cover
+IDEAS = (None, "tremor", "panic")  # the number a reach line logs
+
+
+def count(value):
+    """A design value as the game holds it: rounded to five decimals."""
+    return raw(f"{value:.5f}")
+
+
+def market_year(day):
+    """The calendar year of a market day (history_path.game_day), by the arithmetic the script uses.
+
+    Four years from 1949 are 1461 days, the leap day closing the fourth (1952, 1956 and so on): right until 2100.
+    """
+    block, rest = divmod(day - FIRST_YEAR_DAY, 1461)
+    return FIRST_YEAR + 4 * block + min(rest // 365, 3)
+
+
+def tier_rank(tier):
+    """1 for LOW to 4 for EXTREME; 0 stands for no tier."""
+    return TIER_ORDER.index(tier) + 1
+
+
+def move_counts(move):
+    """(temporary change, lasting change, the whole move that spreads) as counts."""
+    temporary, lasting = api_arguments(move)
+    return count(temporary), count(lasting), count(size_of(move))
+
+
+def compiled_events(config=None):
+    """The event table as the game holds it, in table order.
+
+    {key: {"number", "scope", "condition", "spreads", "kind", ...}} with
+      kind "tiers":  "ranks" (the tiers of the table) and "steps" {(rank paid, rank reached): move};
+      kind "edge" and "signal": "move";
+      kind "close":  "spread_size" (what the closing spreads as) and "reopen" (the move when it opens again).
+    A move is move_counts' triple. Events of one listing (scope "asset") are left to the company shares.
+    """
+    result = {}
+    for number, (key, event) in enumerate((config or DEFAULTS)["events"].items(), 1):
+        if event["scope"] == "asset":
+            continue
+        entry = {"number": number, "scope": event["scope"], "condition": event["condition"],
+                 "spreads": bool(event.get("spreads"))}
+        if "tiers" in event:
+            ranks = sorted(tier_rank(tier) for tier in event["tiers"])
+            steps = {}
+            for reached in ranks:
+                for paid in [0] + [rank for rank in ranks if rank < reached]:
+                    move = tier_move(event, TIER_ORDER[reached - 1], TIER_ORDER[paid - 1] if paid else None)
+                    steps[(paid, reached)] = move_counts(move)
+            entry.update(kind="tiers", ranks=ranks, steps=steps)
+        elif event["detect"] == "close":
+            entry.update(kind="close", spread_size=count(event["spread_as"]),
+                         reopen=(0, count(event["reopen_persistent"] - 1.0), 0))
+        else:
+            entry.update(kind=event["detect"], move=move_counts(event))
+        result[key] = entry
+    return result
+
+
+def compiled_betas(market, hosts, config=None):
+    """{(host reached, host of origin): beta as a count} for the pairs with a link, hosts in the given order."""
+    table = beta_table(market, config)
+    result = {}
+    for origin in hosts:
+        for reached in hosts:
+            value = count(table.get((reached, origin), (0.0, None, 0))[0])
+            if reached != origin and value > 0:
+                result[(reached, origin)] = value
+    return result
+
+
+def growth_record(market, host):
+    """{year: the host's growth in history as a count, in the economy's units (percent x 100)}."""
+    return {year: raw(str(percent * 100)) for (tag, year), percent in market.host_growth.items() if tag == host}
+
+
+def episode(reached, paid, seen, week, gap_weeks):
+    """One weekly look at a tiered condition. Returns (whether a move is owed, paid, seen).
+
+    reached is the highest tier of the table that holds (0 for none), paid the highest already paid in the
+    episode, seen the week the condition last held. Away for longer than the gap, the episode is over.
+    """
+    if reached > 0:
+        seen = week
+    elif paid > 0 and week - seen > gap_weeks:
+        paid = 0
+    return reached > paid, paid, seen
+
+
+def reach(size, beta, config=None):
+    """What a spreading move does at a host it reaches: (passing change as a count, idea number)."""
+    contagion = (config or DEFAULTS)["contagion"]
+    move = clamp(multiply(size, beta), count(TEMPORARY_LIMITS[0]), count(TEMPORARY_LIMITS[1]))
+    idea = 2 if move <= count(contagion["panic_at"]) else 1 if move <= count(contagion["tremor_at"]) else 0
+    return move, idea
+
+
+class HostLinks:
+    """One exchange host's memory, and its weekly pass (cwic_stock_host_week)."""
+
+    def __init__(self, config=None):
+        self.config = config or settings()
+        self.events = compiled_events(self.config)
+        self.growth = new_growth_state()
+        self.ready = False
+        self.closed = False
+        self.paid, self.seen, self.was = {}, {}, {}
+
+    def week(self, week, day, year_index, campaign, record, conditions):
+        """One weekly pass. Returns the week's strikes in order: (event key, temporary, lasting, size, spreads).
+
+        record: {year: historical growth as a count, in the economy's units}. conditions: what holds at the host:
+        a tier name (or None) for a tiered event, True or False for the others; "leaves_market_economy" is True
+        while the host is not a market economy. The first pass only takes stock: what already holds is not news.
+        A reopening comes back as the closing event's key with "_reopens" added.
+        """
+        growth_reading(self.growth, year_index, campaign, record.get(market_year(day) - 1), self.config)
+        growth_week(self.growth)
+        first, self.ready = not self.ready, True
+        gap = self.config["episodes"]["gap_weeks"]
+        strikes = []
+        for key, event in self.events.items():
+            if event["scope"] != "host":
+                continue
+            held = conditions.get(key)
+            if event["kind"] == "tiers":
+                reached = max((rank for rank in event["ranks"] if held and rank <= tier_rank(held)), default=0)
+                owed, paid, seen = episode(reached, self.paid.get(key, 0), self.seen.get(key, 0), week, gap)
+                if owed:
+                    strikes.append((key, *event["steps"][(paid, reached)], event["spreads"]))
+                    paid = reached
+                self.paid[key], self.seen[key] = paid, seen
+            elif event["kind"] == "signal":
+                if held:
+                    strikes.append((key, *event["move"], event["spreads"]))
+            elif event["kind"] == "edge":
+                if held and not self.was.get(key):
+                    strikes.append((key, *event["move"], event["spreads"]))
+                self.was[key] = bool(held)
+            elif not first:  # close
+                if held and not self.was.get(key):
+                    self.closed = True
+                    strikes.append((key, 0, 0, event["spread_size"], event["spreads"]))
+                elif not held and self.closed:
+                    self.closed = False
+                    strikes.append((key + "_reopens", *event["reopen"], False))
+                self.was[key] = bool(held)
+            else:
+                self.was[key] = bool(held)
+        return [] if first else strikes

@@ -15,6 +15,11 @@ TOOLS = Path(__file__).resolve().parents[1]
 MOD = TOOLS.parent / "Cold War Iron Curtain"
 
 
+# The Venture view is a strip of tabs and five pages, each a scripted window of its own: the game does not
+# hide a window nested inside a scripted window (seen on 1.20.1, where all five pages were drawn at once).
+VENTURE_PAGES = ("_venture_deals", "_venture_port", "_venture_hubs", "_venture_board", "_venture_record")
+
+
 def script(path):
     return parse((MOD / path).read_text(encoding="utf-8-sig"))
 
@@ -176,13 +181,14 @@ class FinanceScreenTest(unittest.TestCase):
         for skin in ("wb1", "wb2"):
             root = "cwic_stock_" + skin
             shape = []
-            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture"):
+            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture", *VENTURE_PAGES):
                 gui = get(guis, root + suffix)
                 self.assertIsNotNone(gui, root + suffix)
                 self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
                 self.assertEqual(get(gui, "parent_scripted_gui"), root if suffix else None)
+                conditions = {name for name, _, _ in get(gui, "triggers", [])}
                 clicks = {}
-                for name, _, body in get(gui, "effects"):
+                for name, _, body in get(gui, "effects", []):
                     for effect, _, value in body:
                         self.assertIn(effect, known, name)
                         self.assertEqual(value, "yes")
@@ -194,6 +200,9 @@ class FinanceScreenTest(unittest.TestCase):
                         element = get(body, "name")
                         if kind == "buttontype":
                             self.assertIn(element + "_click", clicks, name)
+                        if kind == "containerwindowtype":
+                            # a nested window cannot be hidden: what shows on a condition is a scripted window
+                            self.assertNotIn(f"{element}_visible", conditions, name)
                         for key in ("spriteType", "quadTextureSprite"):
                             if get(body, key):
                                 self.assertIn(get(body, key), sprites, element)
@@ -296,13 +305,16 @@ class FinanceScreenTest(unittest.TestCase):
         for key in set(re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]+)"', layout)):
             self.assertIn(key, keys | {"CLOSE"})
         for skin in ("wb1", "wb2"):
-            view = get(guis, f"cwic_stock_{skin}_venture")
-            self.assertEqual({get(entry, "array") for _, _, entry in get(view, "dynamic_lists")},
-                             {"cwic_vc_ui_deal_slots", "cwic_vc_pos_deal_id", "cwic_vc_ui_hubs", "cwic_vc_record_id"})
-            for name, _, body in get(view, "triggers"):
-                for trigger, _, _ in body:
-                    self.assertIn(trigger, triggers | native, name)
-            clicks = {name: body[0][0] for name, _, body in get(view, "effects")}
+            views = [get(guis, f"cwic_stock_{skin}{suffix}") for suffix in ("_venture", *VENTURE_PAGES)]
+            self.assertEqual([[get(entry, "array") for _, _, entry in get(view, "dynamic_lists", [])] for view in views],
+                             [[], ["cwic_vc_ui_deal_slots"], ["cwic_vc_pos_deal_id"], ["cwic_vc_ui_hubs"], [],
+                              ["cwic_vc_record_id"]])
+            clicks = {}
+            for view in views:
+                for name, _, body in get(view, "triggers", []):
+                    for trigger, _, _ in body:
+                        self.assertIn(trigger, triggers | native, name)
+                clicks.update({name: body[0][0] for name, _, body in get(view, "effects", [])})
             self.assertEqual(len(clicks), 34)
             self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
 

@@ -208,12 +208,17 @@ def workbench(skin):
                "options": ("_options", ("cwic_stock_screen_options",), LISTED),
                "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
                "record": ("_record", ("cwic_stock_screen_history",), LISTED),
-               # the Venture view's five pages; each of its lists gives v itself
-               "venture": ("_venture", ("cwic_stock_screen_venture",), None),
-               "venture_holdings": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
-               "venture_board": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_board"), None),
-               "venture_record": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_record"), None),
-               "venture_hubs": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_hubs"), None)})
+               # the Venture view: its strip of tabs and one of its five pages, each a scripted window of its own
+               # (the game does not hide a window nested in a scripted window); each of its lists gives v itself
+               "venture": (("_venture", "_venture_deals"), ("cwic_stock_screen_venture",), None),
+               "venture_holdings": (("_venture", "_venture_port"),
+                                    ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
+               "venture_board": (("_venture", "_venture_board"),
+                                 ("cwic_stock_screen_venture", "cwic_vc_sub_board"), None),
+               "venture_record": (("_venture", "_venture_record"),
+                                  ("cwic_stock_screen_venture", "cwic_vc_sub_record"), None),
+               "venture_hubs": (("_venture", "_venture_hubs"),
+                                ("cwic_stock_screen_venture", "cwic_vc_sub_hubs"), None)})
 
 
 STYLES = {
@@ -333,7 +338,8 @@ def main():
         renderer.scroll = {}
         cv = G.Canvas(620, 630, (40,43,46,255))
         root = style["root"]
-        for window in (root, root + suffix):
+        parts = suffix if isinstance(suffix, tuple) else (suffix,)
+        for window in (root, *(root + part for part in parts)):
             block = renderer.window(window)
             renderer.ctx_sgui = renderer.sgui[window]
             pos = G.get(block, "position")
