@@ -1,0 +1,95 @@
+'use strict';
+// Run the actual embedded scripts under a minimal DOM adapter. This is a logic
+// check, not a substitute for browser layout and download tests.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('HyperCurtain.html','utf8');
+
+function start() {
+  class Element {
+    constructor(){
+      this.children=[]; this.style={};this.dataset={};this.attrs={};this.listeners={};
+      this.value='';this.scrollLeft=0;this.scrollTop=0;this.hidden=false;
+      this.clientWidth=680;this.clientHeight=490;this.nodes={};
+    }
+    getContext(){return {putImageData:img=>{this.image=img;}};}
+    setSelectionRange(i){this.selectionStart=i;}
+    setAttribute(k,v){this.attrs[k]=v;}
+    append(node){this.children.push(node);}
+    replaceChildren(){this.children=[];}
+    querySelector(name){return this.nodes[name]??=new Element();}
+    addEventListener(name,cb){this.listeners[name]=cb;}
+    focus(){}
+    click(){this.onclick?.();}
+    remove(){}
+    closest(){return this;}
+  }
+  const elements=Object.fromEntries(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>[m[1],new Element()]));
+  const document=new Element();
+  document.body=new Element();
+  document.getElementById=id=>{assert.ok(elements[id],'Missing '+id);return elements[id];};
+  document.createElement=()=>new Element();
+  const callbacks=new Map();
+  let seq=0,clock=0;
+  const ctx=vm.createContext({document,window:new Element(),getComputedStyle:()=>({padding:'20px'}),
+    ResizeObserver:class{observe(){}},ImageData:class{constructor(data,w,h){assert.equal(data.length,w*h*4);this.data=data;}},
+    requestAnimationFrame:f=>{callbacks.set(++seq,f);return seq;},cancelAnimationFrame:i=>callbacks.delete(i),
+    setTimeout,clearTimeout,performance:{now:()=>clock},TextEncoder,Blob,URL,confirm:()=>true});
+  for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(js,ctx);
+  function advance(ms){
+    clock+=ms;
+    for (const [id,cb] of [...callbacks]) {callbacks.delete(id);cb(clock);}
+  }
+  return {el:elements,advance,document};
+}
+test('bundled studio runs, pauses, resumes, navigates, and previews a handoff',()=>{
+  const {el,advance}=start();
+  assert.equal(el.feedback.textContent,'Compiled');
+  assert.equal(el.strip.children.length,3);
+  assert.equal(el.cardInfo.textContent,'desk · interactive');
+  assert(el.screen.image.data.some(x=>x===255));
+  el.play.click();advance(600);
+  assert.equal(el.cardInfo.textContent,'boot · timed');
+  el.play.click();advance(800);
+  assert.equal(el.clock.textContent,'0.60 / 2.50 s');
+  el.play.click();advance(1900);
+  assert.equal(el.actions.children.length,3);
+  el.actions.children[2].click();advance(240);
+  assert.equal(el.cardInfo.textContent,'archive · interactive');
+  el.actions.children[1].click();
+  assert.equal(el.handoff.hidden,false);
+  assert.match(el.effect.textContent,/cwic_stock_click_history/);
+  el.return.click();assert.equal(el.handoff.hidden,true);
+  el.actions.children[0].click();advance(350);
+  assert.equal(el.cardInfo.textContent,'desk · interactive');
+});
+test('invalid builds retain the previous image, disable export and recover',()=>{
+  const {el}=start();
+  const src=el.code.value, image=el.screen.image;
+  el.code.value=src+'\nGO TO missing';el.code.oninput();el.restart.click();
+  assert.equal(el.screen.image,image);assert.equal(el.export.disabled,true);
+  assert.equal(el.stale.hidden,false);
+  el.code.value=src;el.code.oninput();el.restart.click();
+  assert.equal(el.export.disabled,false);
+  assert.equal(el.stale.hidden,true);
+});
+test('palette selection updates the source and card selection moves to the right time',()=>{
+  const {el}=start();
+  el.palette.value='mono';el.palette.onchange();
+  assert.match(el.code.value,/PALETTE mono/);
+  el.strip.children[0].click();
+  assert.equal(el.clock.textContent,'1.80 / 2.15 s');
+  el.time.value='400';el.time.oninput();assert.equal(el.clock.textContent,'0.40 / 2.15 s');
+});
+test('the alternate example starts with a directly usable menu',()=>{
+  const {el,document,advance}=start();
+  el.file.dataset.example='museum';
+  document.listeners.click({target:el.file});
+  assert.equal(el.filename.textContent,'museum.ct');
+  el.actions.children[0].click();advance(800);
+  assert.equal(el.cardInfo.textContent,'room · interactive');
+  el.actions.children[1].click();
+  assert.equal(el.target.textContent,'Stack closed');
+});

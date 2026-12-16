@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperCurtain · CurtainTalk 0.1</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<noscript>Download this file and open it in a browser with JavaScript enabled to run the editor.</noscript>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="openIcon" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
+ <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H4V3zM8 3v6h8V3M8 21v-8h8v8"/></symbol>
+ <symbol id="downIcon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="arrowIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="bookIcon" viewBox="0 0 24 24"><path d="M3 5q4-2 9 0 5-2 9 0v15q-4-2-9 0-5-2-9 0zm9 0v15"/></symbol>
+ <symbol id="restartIcon" viewBox="0 0 24 24"><path d="M5 5v5h5M5 10a8 8 0 1 1 0 5"/></symbol>
+ <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16m8-16v16"/></symbol>
+ <symbol id="stackIcon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="codeIcon" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+ <symbol id="screenIcon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M9 21h6M12 18v3"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+ <div class="bar">
+  <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ea5527" d="M1 9 19 2l16 7-18 8zM1 13l16 8 18-8v6l-18 8L1 19zM1 23l16 8 18-8v5l-18 8L1 28z"/><path fill="#fffbec" d="m13 9 6-2 5 2-6 3z"/></svg>
+  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.1</span></div>
+  <nav aria-label="File controls">
+   <button id="open"><svg><use href="#openIcon"/></svg>Open</button>
+   <button id="save"><svg><use href="#saveIcon"/></svg>Save<span class="wide"> .ct</span></button>
+   <div class="menu"><button id="export" class="dark" aria-expanded="false"><svg><use href="#arrowIcon"/></svg>Export<svg class="tiny"><use href="#downIcon"/></svg></button>
+    <div class="popover" id="choices" hidden>
+     <button data-kind="cwic">CWIC package <small>Clickable cards · manual timing</small></button>
+     <button data-kind="frames">Animation frames <small>Timed PNGs and cue sheet</small></button>
+     <button data-kind="json">Compiled stack <small>Instructions and links as JSON</small></button>
+    </div>
+   </div>
+   <button id="guide" title="Language guide" aria-label="Language guide"><svg><use href="#bookIcon"/></svg><span class="wide">Guide</span></button>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="panel source" aria-label="Source editor">
+  <div class="head">
+   <h2><svg><use href="#codeIcon"/></svg>Source</h2>
+   <div class="menu"><button id="file" class="flat" aria-label="Examples and new stack" aria-expanded="false"><span id="filename"></span><svg class="tiny"><use href="#downIcon"/></svg></button>
+    <div class="popover" id="stacks" hidden>
+     <button data-example="market">Market Workbench<small>Timed intro and CWIC links</small></button>
+     <button data-example="museum">Museum terminal<small>Clickable dither study</small></button>
+     <button data-example="blank">New stack<small>Start with one card</small></button>
+    </div>
+   </div>
+  </div>
+  <div class="editor">
+    <div class="gutter" aria-hidden="true"><pre id="numbers"></pre></div>
+    <div class="mirror" aria-hidden="true"><pre id="highlight"></pre></div>
+    <textarea aria-label="CurtainTalk source" wrap="off" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+  </div>
+  <div class="status"><button id="feedback" type="button" aria-live="polite"></button><span id="position"></span></div>
+ </section>
+ <section class="panel viewer" aria-label="Stack player">
+  <div class="head">
+   <h2><svg><use href="#screenIcon"/></svg>Preview</h2>
+   <div class="settings"><span id="dimensions"></span><div id="swatches"></div>
+    <select id="palette" aria-label="Stack palette" title="Change PALETTE in source">
+     <option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option>
+    </select>
+   </div>
+  </div>
+  <div class="stage">
+   <div id="screenWrap">
+    <canvas id="screen" width="310" height="210" aria-label="Interactive card preview"></canvas>
+    <div id="actions"></div>
+   </div>
+   <div id="handoff" hidden><h3 id="target"></h3><p id="explain"></p><pre id="effect"></pre><button id="return">Back to preview</button></div>
+   <span id="stale" hidden>Showing last valid build</span>
+  </div>
+  <div class="transport">
+   <button id="play" class="orange"><svg><use id="playSymbol" href="#playIcon"/></svg><span id="playText">Run</span></button>
+   <button id="restart" class="flat" title="Run stack from the first card (Ctrl+Enter)" aria-label="Run stack from the first card"><svg><use href="#restartIcon"/></svg></button>
+   <input type="range" min="0" max="2500" value="2500" step="1" id="time" aria-label="Playback position">
+   <output id="clock"></output>
+  </div>
+  <div class="cardHead"><h2><svg><use href="#stackIcon"/></svg>Cards <span id="count"></span></h2><span id="cardInfo"></span></div>
+  <div id="strip" aria-label="Jump to a card"></div>
+ </section>
+</main>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.1.0</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<input id="picker" type="file" accept=".ct,.txt" hidden>
+<dialog id="help">
+ <div class="head"><h2>CurtainTalk guide</h2><button class="flat" aria-label="Close guide" id="dismiss"><svg><use href="#closeIcon"/></svg></button></div>
+ <article>
+ <p>Edit the source, then press <b>Run</b> to start from the first card. Click a thumbnail to inspect a card and find its source. Changes compile locally. Save your .ct file before closing.</p>
+ <h3>First stack</h3>
+ <pre>STACK hello
+PALETTE amber
+CARD first
+  TEXT 20 20 2 paper "Hello"
+  BUTTON 20 60 100 20 "Next" GO TO last
+  FADE IN 400 8
+CARD last
+  BUTTON 20 60 100 20 "Back" GO TO first</pre>
+ <p>One command per line. Names ignore case. Quoted strings preserve it. Use # for a comment. Coordinates start at the upper left. Times are in milliseconds.</p>
+ <h3>Layout</h3>
+ <dl>
+ <dt>SIZE width height</dt><dd>Optional, before all layers and cards. Default 310 × 210. Valid sizes range from 120 × 64 to 310 × 290.</dd>
+ <dt>PALETTE name</dt><dd>Choose workbench, amber, phosphor or mono. Colors in order are ink, mid, paper and accent.</dd>
+ <dt>LAYER name … END</dt><dd>Group drawing commands before the first CARD. Use SHOW name or HIDE name inside a card. CLEAR color resets the drawing.</dd>
+ <dt>TEXT x y size color "label"</dt><dd>Printable ASCII, 6 × 8 cells, sizes 1 through 4.</dd>
+ <dt>BOX x y w h color [density]</dt><dd>0–16 lit pixels per 4 × 4 tile. Default 16. FRAME takes the same arguments without density.</dd>
+ <dt>LINE x1 y1 x2 y2 color</dt><dd>Draw a one-pixel line.</dd>
+ <dt>PLOT x y w h color v1 v2 …</dt><dd>Plot equally spaced values from 0 to 100.</dd>
+ </dl>
+ <h3>Time and interaction</h3>
+ <dl>
+ <dt>WAIT ms</dt><dd>Advance the clock. Drawing commands take no time.</dd>
+ <dt>FADE IN ms steps &nbsp; / &nbsp; FADE OUT ms steps</dt><dd>1–16 ordered dither steps. Draw the scene before fading it in.</dd>
+ <dt>GO TO card &nbsp; / &nbsp; OPEN target &nbsp; / &nbsp; CLOSE</dt><dd>End this card. OPEN simulates a CWIC handoff to quotes, portfolio or history. The editor shows the game effects.</dd>
+ <dt>BUTTON x y w h "label" action</dt><dd>Use one of the three actions above. Buttons activate when the card finishes. Cards with buttons wait for input.</dd>
+ </dl>
+ <h3>Exports</h3>
+ <p>The CWIC package contains static, clickable cards. Continue advances timed exits. No automatic launcher is installed. OPEN requires the CWIC stock-market-dev branch. See the included test instructions. For exact fade steps and wait times choose Animation frames.</p>
+ </article>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*EXAMPLES*/
+/*APP*/
+</script>
+</body>
+</html>

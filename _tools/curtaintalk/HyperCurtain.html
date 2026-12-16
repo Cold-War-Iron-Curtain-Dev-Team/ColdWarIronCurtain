@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperCurtain · CurtainTalk 0.1</title>
+<style>:root{--ink:#212823;--edge:#d3d4cb;--paper:#fffef9;--muted:#646961;--orange:#ea5527;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--lh:23px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#efefe8;color:var(--ink);font:14px Arial,Helvetica,sans-serif}
+button,select{cursor:pointer;color:inherit;font:inherit;border:none;background:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap}
+button:hover{background:#eaece5}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e98549;outline-offset:2px}
+button:disabled,select:disabled{cursor:default;opacity:.58}
+button svg,h2 svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.tiny{width:13px;height:13px}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+.bar,main,footer{max-width:1590px;margin:auto;padding:0 3.1vw}
+.bar,.brand,nav,.head,.settings,.status,.transport,.cardHead,footer,h2{display:flex;align-items:center}
+.bar,.head,.status,.cardHead,footer{justify-content:space-between}
+.bar{height:74px}
+.logo{margin-right:10px;width:33px;height:33px}
+h1,h2,h3{margin:0}
+h1{font-size:24px;letter-spacing:-1.15px}
+.version{font:12px var(--mono);margin-left:18px;padding:4px 0 4px 17px;border-left:1px solid var(--edge);color:var(--muted)}
+nav{gap:5px}
+#save{gap:5px}
+.dark{background:#27332f;color:white;padding:0 16px}
+.dark:hover{background:#3f5048}
+.menu{position:relative}
+.popover{position:absolute;right:0;top:calc(100% + 7px);background:var(--paper);z-index:20;padding:6px;border:1px solid var(--edge);border-radius:10px;box-shadow:0 8px 32px #16201422}
+.popover button{display:block;text-align:left;width:100%;min-width:206px;padding:11px 12px}
+.popover small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:4px}
+main{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.13fr);gap:20px;margin-top:24px;min-height:640px;height:calc(100dvh - 145px);max-height:1080px}
+.panel{background:var(--paper);border:1px solid #c7c9bf;box-shadow:0 2px 3px #19251709;border-radius:12px;min-width:0;display:flex;flex-direction:column;min-height:0}
+.head{height:52px;flex-shrink:0;border-bottom:1px solid var(--edge);padding:0 18px}
+h2{font-size:15px;gap:9px;letter-spacing:-.25px}
+.flat{padding:0 6px}
+#file,.settings,#cardInfo,#count{font:12px var(--mono);color:#4f5750}
+.settings{gap:12px}
+#swatches{display:flex;gap:1px;outline:1px solid #2223;border-radius:2px;overflow:hidden}
+#swatches i{width:12px;height:14px}
+select{font:12px var(--mono);max-width:130px}
+.editor{--inset:51px;background:#192420;flex:1;position:relative;overflow:hidden;color:#f1f4ea}
+.gutter,.mirror,#code{position:absolute;inset:0;overflow:hidden}
+.gutter{width:var(--inset);color:#82918a;background:#17201d;text-align:right;border-right:1px solid #33403a}
+.mirror,#code{left:var(--inset)}
+#numbers,#highlight,#code{margin:0;padding:17px 16px;font:14px/var(--lh) var(--mono);white-space:pre;font-variant-ligatures:none;tab-size:2;letter-spacing:0}
+#highlight{width:max-content;min-width:100%}
+#numbers{padding:17px 12px 17px 0}
+#code{overflow:auto;display:block;border:none;outline:none;resize:none;width:calc(100% - var(--inset));height:100%;color:transparent;caret-color:white;background:transparent;-webkit-text-fill-color:transparent;scrollbar-color:#5c7065 #192420;scrollbar-width:thin}
+#code::selection{background:#8cbdaa55}
+.cmd{color:#ff9870;font-weight:600}
+.lit{color:#e6d499}
+.num{color:#8cdac9}
+.comment{color:#97ac9f}
+.err{background-color:#ad332577;box-shadow:0 0 0 3px #ad332577}
+.status{min-height:40px;padding:0 13px;gap:6px;font:11px var(--mono)}
+#feedback{font:12px var(--mono);padding:5px 3px;justify-content:start;text-align:left;white-space:normal;color:#21654e}
+#feedback:before{content:'';background:currentColor;width:7px;height:7px;flex-shrink:0;border-radius:100%}
+#feedback.error{color:#ae3316}
+#feedback.warning{color:#915411}
+#position{white-space:nowrap;color:var(--muted)}
+.stage{isolation:isolate;position:relative;display:flex;justify-content:center;align-items:center;flex:1;min-height:0;padding:20px;background-color:#dfe2d9;background-image:radial-gradient(#bfc6ba .8px, transparent .9px);background-size:9px 9px;overflow:hidden}
+#screenWrap{position:relative;box-shadow:0 0 0 1px #1117,0 6px 14px #243c3526}
+canvas{display:block;image-rendering:pixelated;width:100%;height:100%}
+#actions{position:absolute;inset:0;pointer-events:none}
+#actions button{pointer-events:auto;position:absolute;background:transparent;border-radius:0;min-height:0;padding:0}
+#actions button:hover,#actions button:focus-visible{outline:2px solid #ff8c25;outline-offset:0;box-shadow:inset 0 0 0 2px #ffc151}
+#stale{position:absolute;bottom:8px;padding:6px 10px;font:12px var(--mono);background:#842e1b;color:white}
+#handoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#18241ff7;color:white;padding:12px}
+#handoff h3{font-size:22px}
+#handoff p{color:#c7d6cc;font-size:13px;max-width:370px}
+#handoff pre{font:13px/1.6 var(--mono);margin:5px 0 20px;color:#92e5c8;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+#return{background:var(--paper);color:var(--ink)}
+.transport{padding:11px 17px;gap:10px;border-bottom:1px solid var(--edge)}
+.orange{background:var(--orange);color:#fff;min-width:85px}
+.orange:hover{background:#cb431b}
+#play svg{width:14px;height:14px}
+input[type=range]{accent-color:var(--orange);width:100%;min-width:15px;cursor:pointer;margin:0 4px}
+output{white-space:nowrap;font:12px var(--mono)}
+.cardHead{padding:16px 18px 12px}
+#count{background:#e9eae4;border-radius:4px;padding:2px 6px;font-size:11px}
+#strip{display:flex;gap:12px;overflow-x:auto;flex-shrink:0;padding:1px 17px 17px}
+.card{display:flex;flex-direction:column;gap:6px;align-items:stretch;font:12px var(--mono);background:#f2f2eb;border:1px solid #d4d6ce;border-radius:7px;padding:6px 6px 7px;flex:0 0 calc((100% - 24px)/3);max-width:184px;min-width:100px;overflow:hidden}
+.card[aria-pressed=true]{border-color:var(--orange);background:#fff2e9;box-shadow:0 0 0 1px var(--orange)}
+.card .mini{height:70px;display:flex;justify-content:center;background:#26302e;overflow:hidden;border-radius:3px}
+.mini canvas{object-fit:contain}
+.card span{display:flex;gap:7px;padding:0 1px;text-align:left;align-items:center}
+.card em{font-style:normal;color:#747770;font-size:11px}
+.card b{overflow:hidden;text-overflow:ellipsis}
+footer{font:10px var(--mono);color:#676f67;letter-spacing:.9px;height:43px}
+#tip{letter-spacing:0;font-size:11px}
+dialog{width:min(650px,94vw);padding:0;border:0;background:var(--paper);color:var(--ink);border-radius:12px;box-shadow:0 10px 80px #0003}
+dialog::backdrop{background:#0b191677}
+dialog .head{position:sticky;top:0;background:var(--paper)}
+article{padding:4px 23px 18px;line-height:1.55}
+article pre{background:#192420;color:#f2f1df;border-radius:7px;padding:14px;overflow:auto;font:13px/1.5 var(--mono)}
+dt{font:600 13px/1.5 var(--mono);margin-top:10px}
+dd{margin:3px 0;color:#50574f}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#18241f;color:white;padding:12px 18px;border-radius:6px;max-width:94vw;z-index:25}
+@media(min-width:1450px){.card .mini{height:86px}#numbers,#highlight,#code{font-size:15px}}
+@media(max-width:970px){main{gap:12px;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr)}.version,#tip{display:none}.bar,main,footer{padding:0 2vw}.head{padding:0 12px}.editor{--inset:38px}#numbers,#highlight,#code{font-size:13px}.settings{gap:7px}.transport{gap:5px;padding:10px}.card .mini{height:55px}#strip{gap:9px;padding:1px 12px 13px}#dimensions{display:none}}
+@media(max-width:760px){.bar,main,footer{padding:0 12px}.bar{height:61px}h1{font-size:20px}.logo{width:26px;height:26px;margin-right:7px}main{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;margin-top:13px}.viewer{order:-1}.stage{flex:none;height:clamp(255px,64vw,430px);padding:12px}.head{height:44px}.cardHead{padding:10px 12px 9px}.source{height:68dvh;min-height:400px}.wide{display:none}.card .mini{height:48px}.card{min-width:84px}.transport output{font-size:11px}nav{gap:1px}nav button{padding:0 7px;gap:4px;font-size:12px}.dark{padding:0 9px}.orange{min-width:70px}.editor{--inset:36px}#numbers,#highlight,#code{padding-top:10px}#highlight,#code{padding-left:10px}#position{font-size:10px}}
+@media(max-width:500px){.bar{flex-wrap:wrap;height:auto;padding-top:11px;padding-bottom:6px;gap:7px}nav{width:100%;justify-content:space-between}#guide .wide{display:inline}.version{display:block;margin-left:auto;border:0}.brand{width:100%}.menu #choices{right:-55px}#play{padding:0 7px}#swatches i{width:9px}#restart{padding:0 4px}.card{padding:4px}.card span{gap:4px}}
+</style>
+</head>
+<body>
+<noscript>Download this file and open it in a browser with JavaScript enabled to run the editor.</noscript>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="openIcon" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
+ <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H4V3zM8 3v6h8V3M8 21v-8h8v8"/></symbol>
+ <symbol id="downIcon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="arrowIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="bookIcon" viewBox="0 0 24 24"><path d="M3 5q4-2 9 0 5-2 9 0v15q-4-2-9 0-5-2-9 0zm9 0v15"/></symbol>
+ <symbol id="restartIcon" viewBox="0 0 24 24"><path d="M5 5v5h5M5 10a8 8 0 1 1 0 5"/></symbol>
+ <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16m8-16v16"/></symbol>
+ <symbol id="stackIcon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="codeIcon" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+ <symbol id="screenIcon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M9 21h6M12 18v3"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+ <div class="bar">
+  <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ea5527" d="M1 9 19 2l16 7-18 8zM1 13l16 8 18-8v6l-18 8L1 19zM1 23l16 8 18-8v5l-18 8L1 28z"/><path fill="#fffbec" d="m13 9 6-2 5 2-6 3z"/></svg>
+  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.1</span></div>
+  <nav aria-label="File controls">
+   <button id="open"><svg><use href="#openIcon"/></svg>Open</button>
+   <button id="save"><svg><use href="#saveIcon"/></svg>Save<span class="wide"> .ct</span></button>
+   <div class="menu"><button id="export" class="dark" aria-expanded="false"><svg><use href="#arrowIcon"/></svg>Export<svg class="tiny"><use href="#downIcon"/></svg></button>
+    <div class="popover" id="choices" hidden>
+     <button data-kind="cwic">CWIC package <small>Clickable cards · manual timing</small></button>
+     <button data-kind="frames">Animation frames <small>Timed PNGs and cue sheet</small></button>
+     <button data-kind="json">Compiled stack <small>Instructions and links as JSON</small></button>
+    </div>
+   </div>
+   <button id="guide" title="Language guide" aria-label="Language guide"><svg><use href="#bookIcon"/></svg><span class="wide">Guide</span></button>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="panel source" aria-label="Source editor">
+  <div class="head">
+   <h2><svg><use href="#codeIcon"/></svg>Source</h2>
+   <div class="menu"><button id="file" class="flat" aria-label="Examples and new stack" aria-expanded="false"><span id="filename"></span><svg class="tiny"><use href="#downIcon"/></svg></button>
+    <div class="popover" id="stacks" hidden>
+     <button data-example="market">Market Workbench<small>Timed intro and CWIC links</small></button>
+     <button data-example="museum">Museum terminal<small>Clickable dither study</small></button>
+     <button data-example="blank">New stack<small>Start with one card</small></button>
+    </div>
+   </div>
+  </div>
+  <div class="editor">
+    <div class="gutter" aria-hidden="true"><pre id="numbers"></pre></div>
+    <div class="mirror" aria-hidden="true"><pre id="highlight"></pre></div>
+    <textarea aria-label="CurtainTalk source" wrap="off" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+  </div>
+  <div class="status"><button id="feedback" type="button" aria-live="polite"></button><span id="position"></span></div>
+ </section>
+ <section class="panel viewer" aria-label="Stack player">
+  <div class="head">
+   <h2><svg><use href="#screenIcon"/></svg>Preview</h2>
+   <div class="settings"><span id="dimensions"></span><div id="swatches"></div>
+    <select id="palette" aria-label="Stack palette" title="Change PALETTE in source">
+     <option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option>
+    </select>
+   </div>
+  </div>
+  <div class="stage">
+   <div id="screenWrap">
+    <canvas id="screen" width="310" height="210" aria-label="Interactive card preview"></canvas>
+    <div id="actions"></div>
+   </div>
+   <div id="handoff" hidden><h3 id="target"></h3><p id="explain"></p><pre id="effect"></pre><button id="return">Back to preview</button></div>
+   <span id="stale" hidden>Showing last valid build</span>
+  </div>
+  <div class="transport">
+   <button id="play" class="orange"><svg><use id="playSymbol" href="#playIcon"/></svg><span id="playText">Run</span></button>
+   <button id="restart" class="flat" title="Run stack from the first card (Ctrl+Enter)" aria-label="Run stack from the first card"><svg><use href="#restartIcon"/></svg></button>
+   <input type="range" min="0" max="2500" value="2500" step="1" id="time" aria-label="Playback position">
+   <output id="clock"></output>
+  </div>
+  <div class="cardHead"><h2><svg><use href="#stackIcon"/></svg>Cards <span id="count"></span></h2><span id="cardInfo"></span></div>
+  <div id="strip" aria-label="Jump to a card"></div>
+ </section>
+</main>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.1.0</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<input id="picker" type="file" accept=".ct,.txt" hidden>
+<dialog id="help">
+ <div class="head"><h2>CurtainTalk guide</h2><button class="flat" aria-label="Close guide" id="dismiss"><svg><use href="#closeIcon"/></svg></button></div>
+ <article>
+ <p>Edit the source, then press <b>Run</b> to start from the first card. Click a thumbnail to inspect a card and find its source. Changes compile locally. Save your .ct file before closing.</p>
+ <h3>First stack</h3>
+ <pre>STACK hello
+PALETTE amber
+CARD first
+  TEXT 20 20 2 paper "Hello"
+  BUTTON 20 60 100 20 "Next" GO TO last
+  FADE IN 400 8
+CARD last
+  BUTTON 20 60 100 20 "Back" GO TO first</pre>
+ <p>One command per line. Names ignore case. Quoted strings preserve it. Use # for a comment. Coordinates start at the upper left. Times are in milliseconds.</p>
+ <h3>Layout</h3>
+ <dl>
+ <dt>SIZE width height</dt><dd>Optional, before all layers and cards. Default 310 × 210. Valid sizes range from 120 × 64 to 310 × 290.</dd>
+ <dt>PALETTE name</dt><dd>Choose workbench, amber, phosphor or mono. Colors in order are ink, mid, paper and accent.</dd>
+ <dt>LAYER name … END</dt><dd>Group drawing commands before the first CARD. Use SHOW name or HIDE name inside a card. CLEAR color resets the drawing.</dd>
+ <dt>TEXT x y size color "label"</dt><dd>Printable ASCII, 6 × 8 cells, sizes 1 through 4.</dd>
+ <dt>BOX x y w h color [density]</dt><dd>0–16 lit pixels per 4 × 4 tile. Default 16. FRAME takes the same arguments without density.</dd>
+ <dt>LINE x1 y1 x2 y2 color</dt><dd>Draw a one-pixel line.</dd>
+ <dt>PLOT x y w h color v1 v2 …</dt><dd>Plot equally spaced values from 0 to 100.</dd>
+ </dl>
+ <h3>Time and interaction</h3>
+ <dl>
+ <dt>WAIT ms</dt><dd>Advance the clock. Drawing commands take no time.</dd>
+ <dt>FADE IN ms steps &nbsp; / &nbsp; FADE OUT ms steps</dt><dd>1–16 ordered dither steps. Draw the scene before fading it in.</dd>
+ <dt>GO TO card &nbsp; / &nbsp; OPEN target &nbsp; / &nbsp; CLOSE</dt><dd>End this card. OPEN simulates a CWIC handoff to quotes, portfolio or history. The editor shows the game effects.</dd>
+ <dt>BUTTON x y w h "label" action</dt><dd>Use one of the three actions above. Buttons activate when the card finishes. Cards with buttons wait for input.</dd>
+ </dl>
+ <h3>Exports</h3>
+ <p>The CWIC package contains static, clickable cards. Continue advances timed exits. No automatic launcher is installed. OPEN requires the CWIC stock-market-dev branch. See the included test instructions. For exact fade steps and wait times choose Animation frames.</p>
+ </article>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// Shared by the standalone editor and the command line. Input is data only.
+const Language = (() => {
+  const palettes = {
+    workbench: ['#000022','#0055aa','#ffffff','#ff8800'],
+    amber:     ['#160e09','#794011','#ffe2a1','#ffa522'],
+    phosphor:  ['#001b18','#126654','#c1ffcd','#42ee8b'],
+    mono:      ['#12141b','#595b66','#ffffef','#bcbdb7']
+  };
+  const colors = ['ink','mid','paper','accent'];
+  const destinations = ['quotes','portfolio','history'];
+  class Diagnostic extends Error {
+    constructor(line, message) {
+      super('Line ' + line + ' · ' + message);
+      this.name = 'CurtainTalkError';
+      this.line = line;
+    }
+  }
+  function compile(source) {
+    let line = 1;
+    function fail(message, at = line) { throw new Diagnostic(at, message); }
+    if (new TextEncoder().encode(source).length > 131072) fail('The source limit is 128 KiB of text.');
+    const stack = {version: 1, name: '', width: 310, height: 210, palette: 'workbench',
+      layers: [], cards: [], warnings: []};
+    const lines = source.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+    const settings = new Set();
+    const primitives = ['box','frame','line','text','plot'];
+    let card, layer, ended = false, count = 0;
+    for (const raw of lines) {
+      parseLine(raw);
+      line++;
+    }
+    if (layer) fail('Missing END for layer ' + layer.name, layer.line);
+    if (!stack.cards.length) fail('Add a CARD after STACK.', 1);
+    const find = name => stack.cards.find(c => c.name === name);
+    // Resolve forward references. Only automatic edges must be acyclic.
+    for (const c of stack.cards) {
+      for (const act of [c.next, ...c.buttons.map(b => b.action)]) {
+        if (act?.type === 'go' && !find(act.target)) fail('Unknown card "' + act.target + '".', act.line);
+      }
+    }
+    for (const c of stack.cards) {
+      let path = new Set(), n = c;
+      while (n.next?.type === 'go') {
+        if (path.has(n)) fail('Automatic loop through ' + n.name + '. Use a button to go back.', n.next.line);
+        path.add(n);
+        n = find(n.next.target);
+      }
+      const lastFade = c.ops.filter(d => d.op === 'fade').at(-1);
+      if (lastFade?.direction === 'out' && !c.next)
+        fail('A fade out needs a destination, or a fade in.', lastFade.line);
+    }
+    const seen = new Set();
+    function visit(c) {
+      if (seen.has(c)) return;
+      seen.add(c);
+      for (const a of [c.next, ...c.buttons.map(b => b.action)]) if (a?.type === 'go') visit(find(a.target));
+    }
+    visit(stack.cards[0]);
+    for (const c of stack.cards) if (!seen.has(c)) stack.warnings.push({line:c.line, message:'Unreachable card ' + c.name});
+    return stack;
+
+    function parseLine(raw) {
+      // Keep comments outside quoted text. Only quote and backslash can be escaped.
+      const tokens = [];
+      let pos = 0;
+      while (pos < raw.length) {
+        if (/\s/.test(raw[pos])) { pos++; continue; }
+        if (raw[pos] === '#') break;
+        const quoted = raw[pos] === '"';
+        let value = '';
+        if (quoted) {
+          pos++;
+          while (pos < raw.length && raw[pos] !== '"') {
+            if (raw[pos] === '\\') {
+              pos++;
+              if (!['"','\\'].includes(raw[pos])) fail('Only double quotes and backslashes can be escaped.');
+            }
+            value += raw[pos++];
+          }
+          if (raw[pos++] !== '"') fail('Unclosed string.');
+          if (pos < raw.length && !/[\s#]/.test(raw[pos])) fail('Expected a space after the string.');
+        } else {
+          while (pos < raw.length && !/[\s#]/.test(raw[pos])) value += raw[pos++];
+          value = value.toLowerCase();
+        }
+        tokens.push({quoted, value});
+      }
+      if (!tokens.length) return;
+      if (++count > 1500) fail('A stack can contain up to 1500 instructions.');
+      function take(label, quoted = false) {
+        const t = tokens.shift();
+        if (!t || t.quoted !== quoted) fail('Expected ' + label + '.');
+        return t.value;
+      }
+      function done() { if (tokens.length) fail('Unexpected argument "' + tokens[0].value + '".'); }
+      function id() {
+        const v = take('a name');
+        if (!/^[a-z][a-z0-9_]{0,31}$/.test(v)) fail('Names start with a letter and allow 1–32 letters, digits or underscores.');
+        return v;
+      }
+      function oneOf(options) {
+        const v = take(options.join(' / '));
+        if (!options.includes(v)) fail('Expected ' + options.join(' / ') + ', got "' + v + '".');
+        return v;
+      }
+      function number(label, lo, hi) {
+        const v = take(label);
+        if (!/^\d+$/.test(v) || +v < lo || +v > hi) fail(label + ' must be an integer from ' + lo + ' to ' + hi + '.');
+        return +v;
+      }
+      function string() {
+        const v = take('text in double quotes', true);
+        if (!/^[ -~]+$/.test(v)) fail('Use printable ASCII for the bitmap font.');
+        return v;
+      }
+      const color = () => colors.indexOf(oneOf(colors));
+      const point = () => ({x:number('X',0,stack.width-1),y:number('Y',0,stack.height-1)});
+      function rect(minW=1, minH=1) {
+        const {x,y} = point();
+        const w = number('Width',minW,stack.width), h = number('Height',minH,stack.height);
+        if (x+w > stack.width || y+h > stack.height) fail('Rectangle exceeds the card bounds.');
+        return {x,y,w,h};
+      }
+      function action(type) {
+        if (type === 'go') { oneOf(['to']); return {type,target:id(),line}; }
+        if (type === 'open') return {type,target:oneOf(destinations),line};
+        if (type === 'close') return {type,line};
+        fail('Expected GO TO, OPEN or CLOSE.');
+      }
+      function draw(op) {
+        const d = {op,line};
+        if (op === 'line') {
+          const a=point(), b=point();
+          return {...d,...a,x2:b.x,y2:b.y,color:color()};
+        }
+        if (op === 'text') {
+          const {x,y} = point(), scale=number('Type size',1,4), c=color(), text=string();
+          if (x+(text.length*6-1)*scale>stack.width || y+7*scale>stack.height)
+            fail('Text exceeds the card bounds. Shorten it or move it.');
+          return {...d,x,y,scale,color:c,text};
+        }
+        Object.assign(d, op === 'plot' ? rect(2,2) : rect(), {color:color()});
+        if (op === 'box') d.density = tokens.length ? number('Density',0,16) : 16;
+        if (op === 'plot') {
+          d.values = [];
+          if (tokens.length < 2 || tokens.length > d.w) fail('PLOT needs 2 to ' + d.w + ' values.');
+          while (tokens.length) d.values.push(number('Sample',0,100));
+        }
+        return d;
+      }
+      const op = take('a command');
+      if (!stack.name && op !== 'stack') fail('Start with STACK followed by a name.');
+      if (layer) {
+        if (op === 'end') layer = undefined;
+        else if (primitives.includes(op)) layer.ops.push(draw(op));
+        else fail('Only drawing commands and END are allowed in a layer.');
+      } else if (['stack','size','palette'].includes(op)) {
+        if (card || stack.layers.length || settings.has(op)) fail('Set ' + op.toUpperCase() + ' once, before layers and cards.');
+        settings.add(op);
+        if (op === 'stack') stack.name = id();
+        if (op === 'size') { stack.width=number('Width',120,310); stack.height=number('Height',64,290); }
+        if (op === 'palette') stack.palette = oneOf(Object.keys(palettes));
+      } else if (op === 'layer') {
+        if (card) fail('Define layers before the first card.');
+        layer = {name:id(),line,ops:[]};
+        if (stack.layers.some(l=>l.name===layer.name)) fail('Duplicate layer ' + layer.name + '.');
+        stack.layers.push(layer);
+      } else if (op === 'card') {
+        if (stack.cards.length >= 32) fail('A stack can contain up to 32 cards.');
+        card = {name:id(),line,duration:0,ops:[],buttons:[],next:null};
+        if (stack.cards.some(c=>c.name===card.name)) fail('Duplicate card ' + card.name + '.');
+        stack.cards.push(card);
+        ended = false;
+      } else {
+        if (!card) fail('Expected a CARD or LAYER definition.');
+        if (ended) fail('The previous action already ended this card.');
+        const at = card.duration;
+        let instr = {op,line,at};
+        if (primitives.includes(op)) Object.assign(instr,draw(op));
+        else if (op === 'clear') instr.color = color();
+        else if (op === 'show' || op === 'hide') {
+          instr.layer = id();
+          if (!stack.layers.some(l=>l.name===instr.layer)) fail('Unknown layer ' + instr.layer + '.');
+        } else if (op === 'wait' || op === 'fade') {
+          if (op === 'fade') instr.direction = oneOf(['in','out']);
+          instr.ms = number('Milliseconds',1,60000);
+          if (op === 'fade') instr.steps = number('Steps',1,Math.min(16,instr.ms));
+          card.duration += instr.ms;
+          if (card.duration > 120000) fail('Card duration exceeds two minutes.');
+        } else if (op === 'button') {
+          if (card.buttons.length >= 16) fail('A card allows up to 16 buttons.');
+          const b = {line,at,...rect(10,11),text:string(),action:action(take('a button action'))};
+          if (b.text.length*6+4>b.w) fail('Button is too narrow for "' + b.text + '".');
+          if (card.buttons.some(o=>b.x<o.x+o.w && o.x<b.x+b.w && b.y<o.y+o.h && o.y<b.y+b.h))
+            fail('Button overlaps another button.');
+          card.buttons.push(b);
+          instr = null;
+        } else if (['go','open','close'].includes(op)) {
+          if (card.buttons.length) fail('Use either buttons or an automatic exit on a card.');
+          card.next = action(op);
+          ended = true;
+          instr = null;
+        } else fail('Unknown command "' + op + '".');
+        if (instr) card.ops.push(instr);
+      }
+      done();
+    }
+  }
+
+  function route(stack, start = stack.cards[0].name) {
+    const cards = [];
+    let duration = 0, name = start;
+    while (name) {
+      const card = stack.cards.find(c => c.name === name);
+      if (!card || cards.length >= stack.cards.length) throw new Error('Invalid card path.');
+      cards.push({card,offset:duration});
+      duration += card.duration;
+      name = card.next?.type === 'go' ? card.next.target : null;
+    }
+    return {cards, duration};
+  }
+  function locate(path, elapsed) {
+    const time = Math.min(path.duration,Math.max(0,elapsed));
+    let i = path.cards.length-1;
+    while (i > 0 && path.cards[i].offset > time) i--;
+    const {card,offset} = path.cards[i];
+    const ms = time-offset;
+    return {card,ms,done:time === path.duration,action:ms===card.duration ? card.next : null};
+  }
+  return {compile, route, locate, palettes, colors, Diagnostic};
+})();
+if (typeof module !== 'undefined') module.exports = Language;
+
+'use strict';
+const Raster = (() => {
+  // Five columns per glyph, least significant bit at the top. 6x8 cell.
+  const letters = {
+    A:'7e0909097e',B:'7f49494936',C:'3e41414122',D:'7f4141221c',E:'7f49494941',
+    F:'7f09090901',G:'3e41415132',H:'7f0808087f',I:'00417f4100',J:'204040403f',
+    K:'7f08142241',L:'7f40404040',M:'7f020c027f',N:'7f0204087f',O:'3e4141413e',
+    P:'7f09090906',Q:'3e4151215e',R:'7f09192946',S:'2649494932',T:'01017f0101',
+    U:'3f4040403f',V:'1f2040201f',W:'7f2018207f',X:'6314081463',Y:'0304780403',Z:'6151494543',
+    a:'2054545478',b:'7f44444438',c:'3844444428',d:'384444447f',e:'3854545418',
+    f:'087e090102',g:'0c5252523e',h:'7f04040478',i:'00447d4000',j:'2040443d00',
+    k:'7f10284400',l:'00417f4000',m:'7c04180478',n:'7c08040478',o:'3844444438',
+    p:'7e1212120c',q:'0c1212127e',r:'7c08040408',s:'4854545424',t:'043f444420',
+    u:'3c4040207c',v:'1c2040201c',w:'3c4030403c',x:'4428102844',y:'0e5050503e',z:'4464544c44',
+    0:'3e5149453e',1:'00427f4000',2:'6251494946',3:'2241494936',4:'1814127f10',
+    5:'2745454539',6:'3e49494930',7:'0161110907',8:'3649494936',9:'064949493e',
+    ' ':'0000000000','.':'0060600000',',':'0040300000',':':'0036360000',';':'0046360000',
+    '!':'00005f0000','?':'0201510906','+':'08083e0808','-':'0808080808','=':'1414141414',
+    '<':'0814224100','>':'0041221408','/':'6010080403','\\':'0304081060','|':'00007f0000',
+    '(':'001c224100',')':'0041221c00','[':'007f414100',']':'0041417f00','_':'4040404040',
+    '{':'0008364100','}':'0041360800','~':'0804081008','^':'0402010204','*':'14083e0814',
+    '"':'0007000700',"'":'0000070000','\x60':'0001020000','@':'3e415d551e','#':'147f147f14',
+    '$':'244a7f5224','%':'2313086462','&':'3649592250'
+  };
+  const glyphs = Object.fromEntries(Object.entries(letters).map(([k,v]) => [k,v.match(/../g).map(x=>parseInt(x,16))]));
+  const bayer = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+  function surface(width,height) {
+    const pixels = new Uint8Array(width*height);
+    function box(x,y,w,h,color,density=16) {
+      for (let j=y;j<y+h;j++) {
+        if (density===16) pixels.fill(color, j*width+x, j*width+x+w);
+        else for (let i=x;i<x+w;i++) if (bayer[(j&3)*4+(i&3)]<density) pixels[j*width+i]=color;
+      }
+    }
+    function frame(x,y,w,h,c) {
+      box(x,y,w,1,c); box(x,y+h-1,w,1,c);
+      box(x,y,1,h,c); box(x+w-1,y,1,h,c);
+    }
+    function text(x,y,s,c,label) {
+      for (const ch of label) {
+        const cols = glyphs[ch];
+        for (let i=0;i<5;i++) for (let j=0;j<7;j++)
+          if (cols[i] & (1<<j)) box(x+i*s,y+j*s,s,s,c);
+        x += 6*s;
+      }
+    }
+    function line(x,y,x2,y2,c) {
+      const dx=Math.abs(x2-x), sx=x<x2?1:-1, dy=-Math.abs(y2-y), sy=y<y2?1:-1;
+      let err=dx+dy;
+      for (;;) {
+        pixels[y*width+x]=c;
+        if (x===x2 && y===y2) break;
+        const step=2*err;
+        if (step>=dy) { err+=dy; x+=sx; }
+        if (step<=dx) { err+=dx; y+=sy; }
+      }
+    }
+    function draw(d) {
+      const {x,y,w,h,color:c} = d;
+      if (d.op==='box') box(x,y,w,h,c,d.density);
+      if (d.op==='frame') frame(x,y,w,h,c);
+      if (d.op==='text') text(x,y,d.scale,c,d.text);
+      if (d.op==='line') line(x,y,d.x2,d.y2,c);
+      if (d.op==='plot') {
+        let a,b;
+        d.values.forEach((v,i)=>{
+          const nx=x+Math.round((w-1)*i/(d.values.length-1)), ny=y+Math.round((h-1)*(100-v)/100);
+          if (i) line(a,b,nx,ny,c);
+          a=nx; b=ny;
+        });
+      }
+    }
+    function button({x,y,w,h,text:label},hot=false) {
+      box(x,y,w,h,hot?3:2);
+      frame(x,y,w,h,0);
+      box(x+1,y+h-2,w-2,1,1);
+      box(x+w-2,y+1,1,h-2,1);
+      text(x+Math.floor((w-label.length*6+1)/2), y+Math.floor((h-7)/2),1,0,label);
+    }
+    return {width,height,pixels,box,frame,text,line,draw,button};
+  }
+  function render(stack,card,ms=card.duration,options={}) {
+    const s = surface(stack.width,stack.height);
+    // Replay into a display list, so HIDE restores all of the underlying artwork.
+    let list=[], level=16, activeLine=card.line;
+    for (const d of card.ops) {
+      if (d.at>ms) break;
+      activeLine=d.line;
+      if (d.op==='clear') { list=[]; s.pixels.fill(d.color); }
+      else if (d.op==='hide') list=list.filter(i=>i.layer!==d.layer);
+      else if (d.op==='show') {
+        list=list.filter(i=>i.layer!==d.layer);
+        list.push(d);
+      } else if (d.op==='fade') {
+        const step=Math.min(d.steps,Math.floor((ms-d.at)*d.steps/d.ms));
+        const amount=Math.round(16*step/d.steps);
+        level=d.direction==='in'?amount:16-amount;
+      } else if (d.op!=='wait') list.push(d);
+    }
+    for (const d of list) {
+      if (d.op==='show') stack.layers.find(l=>l.name===d.layer).ops.forEach(s.draw);
+      else s.draw(d);
+    }
+    if (!options.backgroundOnly) for (const b of card.buttons) if (ms>=b.at) s.button(b, b===options.hover);
+    if (level<16 && !options.noFade) s.box(0,0,s.width,s.height,0,16-level);
+    s.activeLine=activeLine;
+    return s;
+  }
+  function rgba(s,palette,scale=1) {
+    const data = new Uint8ClampedArray(s.width*s.height*scale*scale*4);
+    const colors=palette.map(c=>c.slice(1).match(/../g).map(h=>parseInt(h,16)));
+    for (let y=0,at=0;y<s.height*scale;y++) {
+      for (let x=0;x<s.width*scale;x++) {
+        const rgb=colors[s.pixels[Math.floor(y/scale)*s.width+Math.floor(x/scale)]];
+        data[at++]=rgb[0]; data[at++]=rgb[1]; data[at++]=rgb[2]; data[at++]=255;
+      }
+    }
+    return data;
+  }
+  return {render,surface,rgba};
+})();
+if (typeof module !== 'undefined') module.exports = Raster;
+
+'use strict';
+// Dependency-free encoders shared by the browser and Node. Indexed PNG keeps a
+// full-size CWIC frame to two bits per pixel even with stored DEFLATE blocks.
+const Binary = (() => {
+  const utf8 = s => new TextEncoder().encode(s);
+  const le16 = n => Uint8Array.of(n,n>>>8);
+  const le32 = n => Uint8Array.of(n,n>>>8,n>>>16,n>>>24);
+  const be32 = n => le32(n).reverse();
+  function join(...parts) {
+    const data = new Uint8Array(parts.reduce((n,a)=>n+a.length,0));
+    let i=0;
+    for (const p of parts) {data.set(p,i); i+=p.length;}
+    return data;
+  }
+  const table = Uint32Array.from({length:256},(_,n)=>{
+    for (let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n;
+  });
+  function crc(data) {
+    let c=0xffffffff;
+    for (const b of data) c=table[(c^b)&255]^(c>>>8);
+    return ~c;
+  }
+  function zlib(data) {
+    const parts=[Uint8Array.of(0x78,1)];
+    let a=1,b=0;
+    for (const n of data) { a=(a+n)%65521; b=(b+a)%65521; }
+    for (let i=0;i<data.length;i+=65535) {
+      const block=data.subarray(i,i+65535);
+      parts.push(Uint8Array.of(i+block.length===data.length?1:0),le16(block.length),le16(~block.length),block);
+    }
+    return join(...parts,be32((b<<16)|a));
+  }
+  function png(s,palette,scale=1,rgba=null) {
+    const w=s.width*scale, h=s.height*scale, stride=1+(rgba?w*4:Math.ceil(w/4));
+    const data=new Uint8Array(h*stride);
+    if (rgba) {
+      if (rgba.length!==w*h*4) throw new Error('RGBA buffer has wrong dimensions.');
+      for(let y=0;y<h;y++) data.set(rgba.subarray(y*w*4,(y+1)*w*4),y*stride+1);
+    } else for (let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const index=s.pixels[Math.floor(y/scale)*s.width+Math.floor(x/scale)];
+      data[y*stride+1+(x>>2)]|=index<<(6-2*(x&3));
+    }
+    function chunk(tag,payload) {
+      const value=join(utf8(tag),payload);
+      return join(be32(payload.length),value,be32(crc(value)));
+    }
+    const colors=rgba ? new Uint8Array(0) :
+      chunk('PLTE',Uint8Array.from(palette.flatMap(c=>c.slice(1).match(/../g).map(v=>parseInt(v,16)))));
+    return join(Uint8Array.of(137,80,78,71,13,10,26,10),
+      chunk('IHDR',join(be32(w),be32(h),rgba?Uint8Array.of(8,6,0,0,0):Uint8Array.of(2,3,0,0,0))),
+      colors,
+      chunk('IDAT',zlib(data)),chunk('IEND',new Uint8Array(0)));
+  }
+  function zip(files) {
+    const local=[], central=[];
+    let offset=0;
+    for (const [path,content] of Object.entries(files)) {
+      const name=utf8(path), data=typeof content==='string'?utf8(content):content;
+      const common=join(le16(20),le16(2048),le16(0),le16(0),le16(33),le32(crc(data)),
+        le32(data.length),le32(data.length),le16(name.length),le16(0));
+      const head=join(le32(0x04034b50),common,name);
+      local.push(head,data);
+      central.push(join(le32(0x02014b50),le16(20),common,new Uint8Array(10),le32(offset),name));
+      offset+=head.length+data.length;
+    }
+    const directory=join(...central);
+    return join(...local,directory,le32(0x06054b50),le16(0),le16(0),
+      le16(central.length),le16(central.length),le32(directory.length),le32(offset),le16(0));
+  }
+  return {png,zip};
+})();
+if (typeof module !== 'undefined') module.exports = Binary;
+
+'use strict';
+const Exporter = ((L,R,B) => {
+  const profile = {
+    repo:'Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain', branch:'stock-market-dev',
+    ref:'a878b4b9d3ff5a5adb9d951d784fa04e260ee206',
+    open:'cwic_stock_open_finance_screen', enabled:'cwic_stock_enabled', ready:'cwic_stock_ready',
+    tabs:{quotes:null, portfolio:'cwic_stock_click_portfolio', history:'cwic_stock_click_history'}
+  };
+  function effectsFor(target) {
+    if (!Object.hasOwn(profile.tabs,target)) throw new Error('Unknown CWIC target.');
+    return [profile.open,profile.tabs[target]].filter(Boolean);
+  }
+  function times(card) {
+    const points=new Set([0,card.duration]);
+    for (const d of [...card.ops,...card.buttons]) {
+      points.add(d.at);
+      if (d.op==='fade') for (let i=1;i<=d.steps;i++) points.add(d.at+Math.ceil(i*d.ms/d.steps));
+    }
+    return [...points].sort((a,b)=>a-b);
+  }
+  function frames(stack,source) {
+    const files={[stack.name+'.ct']:source};
+    const manifest={version:1,units:'ms',width:stack.width,height:stack.height,entry:stack.cards[0].name,cards:[]};
+    const size=stack.cards.reduce((sum,c)=>sum+times(c).length,0);
+    if (size>512) throw new Error('Frame export allows up to 512 cue points. Split this stack first.');
+    for (const card of stack.cards) {
+      const frames=times(card).map(at=>{
+        const file=card.name+'/'+String(at).padStart(6,'0')+'.png';
+        files[file]=B.png(R.render(stack,card,at),L.palettes[stack.palette]);
+        return {at,file};
+      });
+      manifest.cards.push({name:card.name,duration:card.duration,frames,buttons:card.buttons,next:card.next});
+    }
+    files['timeline.json']=JSON.stringify(manifest,null,2)+'\n';
+    return files;
+  }
+
+  // CWIC consumes static, clickable cards. Millisecond cues are deliberately
+  // absent from native scripts and remain available in the independent frame pack.
+  function cwic(stack,source) {
+    const id='ct_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'/';
+    const files={}, palette=L.palettes[stack.palette], used=new Set();
+    const gui=['guiTypes = {'], gfx=['spriteTypes = {'], script=['scripted_gui = {'], effects=[];
+    const prefix=c=>id+'_card_'+c.name;
+    const clear=id+'_stop', start=id+'_start';
+    const flags=stack.cards.map(c=>'  clr_country_flag = '+prefix(c));
+    effects.push(clear+' = {',...flags,'}', '',start+' = {','  '+clear+' = yes','  set_country_flag = '+prefix(stack.cards[0]),'}');
+    function sprite(name,s,button=false) {
+      const file=art+name+'.png';
+      files[root+file]=B.png(s,palette,2,R.rgba(s,palette,2));
+      gfx.push('  spriteType = {','    name = "GFX_'+name+'"','    textureFile = "'+file+'"');
+      if (button) gfx.push('    effectFile = "gfx/FX/buttonstate.lua"');
+      gfx.push('  }');
+    }
+    for (const c of stack.cards) {
+      const name=prefix(c);
+      // The final fully lit composition, before any fade to black.
+      const artboard=R.render(stack,c,c.duration,{backgroundOnly:true,noFade:true});
+      const panel=R.surface(stack.width,stack.height+20);
+      panel.pixels.set(artboard.pixels);
+      panel.box(0,stack.height,stack.width,20,1);
+      sprite(name,panel);
+      gui.push('  containerWindowType = {','    name = "'+name+'"','    position = { x = 5 y = 78 }',
+        '    size = { width = '+panel.width*2+' height = '+panel.height*2+' }',
+        '    background = { name = "Background" quadTextureSprite = "GFX_'+name+'" }');
+      const controls=[...c.buttons];
+      if (c.next && c.next.type!=='close') controls.push({x:2,y:stack.height+2,w:68,h:16,text:'Continue >',action:c.next});
+      controls.push({x:stack.width-48,y:stack.height+2,w:46,h:16,text:'Close',action:{type:'close'}});
+      const triggers=[],clicks=[];
+      controls.forEach((b,i)=>{
+        const key=id+'_btn_'+i+'_'+c.name, a=b.action, tile=R.surface(b.w,b.h);
+        tile.button({...b,x:0,y:0});
+        sprite(key,tile,true);
+        gui.push('    buttonType = {','      name = "'+key+'"','      position = { x = '+b.x*2+' y = '+b.y*2+' }',
+          '      spriteType = "GFX_'+key+'"','      clicksound = click_default','    }');
+        clicks.push('      '+key+'_click = {','        '+clear+' = yes');
+        if (a.type==='go') clicks.push('        set_country_flag = '+id+'_card_'+a.target);
+        if (a.type==='open') {
+          used.add(a.target);
+          triggers.push('      '+key+'_click_enabled = { '+profile.enabled+' = yes has_global_flag = '+profile.ready+' }');
+          for(const effect of effectsFor(a.target)) clicks.push('        '+effect+' = yes');
+        }
+        clicks.push('      }');
+      });
+      gui.push('  }');
+      script.push('  '+name+' = {','    ai_enabled = { always = no }','    context_type = player_context',
+        '    window_name = "'+name+'"','    visible = { has_country_flag = '+name+' }');
+      if (triggers.length) script.push('    triggers = {',...triggers,'    }');
+      script.push('    effects = {',...clicks,'    }','  }');
+    }
+    const write=(path,lines)=>{ files[root+path]=lines.join('\r\n')+'\r\n'; };
+    write('interface/'+id+'.gui',[...gui,'}']);
+    write('interface/'+id+'.gfx',[...gfx,'}']);
+    write('common/scripted_guis/'+id+'.txt',[...script,'}']);
+    write('common/scripted_effects/'+id+'.txt',effects);
+    // No automatic on-action or edits to the host Finance GUI. Test with the console.
+    const ns=id+'_debug';
+    const events=['add_namespace = '+ns];
+    for (const [i,action] of [start,clear].entries()) {
+      events.push('', 'country_event = {', '  id = '+ns+'.'+(i+1), '  hidden = yes',
+        '  is_triggered_only = yes', '  immediate = { '+action+' = yes }', '}');
+    }
+    write('events/'+ns+'.txt',events);
+    files[stack.name+'.ct']=source;
+    files['README.txt']=[
+      'CurtainTalk 0.1   /   '+stack.name+'   /   CWIC click-through prototype',
+      '',
+      'Use an isolated test checkout. No automatic launcher or on-action is installed.',
+      'Copy the contents of Cold War Iron Curtain into the mod of the same name on a disposable branch.',
+      'After starting a test campaign, close Finance. In the game console use event '+ns+'.1 to open.',
+      'Use event '+ns+'.2 to reset. Remove events/'+ns+'.txt before shipping.',
+      'For an alternative country-scoped test decision, call '+start+' = yes',
+      'Close with the footer or call '+clear+' = yes before switching to another interface.',
+      'Check error.log, card order, each button, close and reopen, saved flags and the appearance at your UI scale.',
+      'Each card is a still. Continue replaces automatic exits. WAIT and FADE play only in HyperCurtain and the frame data.',
+      'The panel uses the Finance origin (5, 78). Do not launch on top of an already open Finance window.',
+      'Text is baked into the art. This sample has no localization.',
+      ...(used.size ? ['','Requires '+profile.repo+' / '+profile.branch+' at '+profile.ref+' or compatible.',
+        'OPEN requires '+profile.enabled+' and global flag '+profile.ready+'.',
+        ...[...used].map(t=>t+' -> '+effectsFor(t).join(' -> '))] : ['No stock market effects are required.']),
+      '', 'Generated for review. No in-game validation has been performed.'
+    ].join('\r\n')+'\r\n';
+    return files;
+  }
+  return {cwic,frames,times,profile,effectsFor};
+})(typeof module === 'undefined' ? Language : require('./language'),
+   typeof module === 'undefined' ? Raster : require('./raster'),
+   typeof module === 'undefined' ? Binary : require('./binary'));
+if (typeof module !== 'undefined') module.exports = Exporter;
+
+</script>
+<script>
+const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nPALETTE workbench\n\n# Shared title bar and status strip\nLAYER desktop\n  BOX 0 0 310 210 mid\n  BOX 0 0 310 13 paper\n  BOX 3 3 7 7 ink\n  BOX 4 4 5 5 accent\n  TEXT 15 3 1 ink \"CWIC  /  Market Workbench\"\n  TEXT 266 3 1 ink \"DISK 1\"\n  FRAME 6 19 298 171 paper\n  BOX 8 21 294 167 ink\n  TEXT 8 196 1 paper \"FINANCE\"\n  TEXT 236 196 1 paper \"LOCAL DATA\"\nEND\n\nLAYER connecting\n  TEXT 76 135 1 paper \"Reading exchange record...\"\nEND\n\nCARD boot\n  SHOW desktop\n  BOX 18 32 274 86 mid 6\n  TEXT 42 55 3 paper \"MARKET WIRE\"\n  TEXT 44 88 1 accent \"COLD WAR  /  IRON CURTAIN\"\n  SHOW connecting\n  FADE IN 400 8\n  WAIT 300\n  BOX 48 154 214 6 mid\n  BOX 48 154 72 6 accent\n  WAIT 320\n  BOX 48 154 148 6 accent\n  WAIT 320\n  BOX 48 154 214 6 accent\n  HIDE connecting\n  TEXT 115 135 1 paper \"Record online\"\n  WAIT 460\n  FADE OUT 350 7\n  GO TO desk\n\nCARD desk\n  SHOW desktop\n  TEXT 17 29 2 paper \"MARKET WIRE\"\n  TEXT 221 34 1 accent \"OFFLINE DEMO\"\n  LINE 17 51 292 51 mid\n  TEXT 17 60 1 paper \"EXCHANGE INDEX\"\n  TEXT 228 60 1 paper \"26 SESSIONS\"\n  BOX 17 74 276 63 mid 4\n  LINE 17 89 292 89 mid\n  LINE 17 105 292 105 mid\n  LINE 17 121 292 121 mid\n  LINE 85 74 85 136 mid\n  LINE 154 74 154 136 mid\n  LINE 223 74 223 136 mid\n  PLOT 17 74 276 63 paper 15 22 21 28 31 25 26 23 41 35 49 65 50 53 47 32 29 36 38 46 50 55 72 63 66 72\n  PLOT 17 74 276 63 accent 9 14 9 16 27 35 30 42 51 46 66 61 68 75 62 66 51 60 49 52 67 70 92 85 91 97\n  TEXT 17 144 1 accent \"SAMPLE A\"\n  TEXT 79 144 1 paper \"SAMPLE B\"\n  TEXT 209 144 1 paper \"SELECT A VIEW\"\n  BUTTON 16 160 87 20 \"Quotes\" OPEN quotes\n  BUTTON 110 160 89 20 \"Portfolio\" OPEN portfolio\n  BUTTON 206 160 88 20 \"Archive >\" GO TO archive\n  FADE IN 350 7\n\nCARD archive\n  SHOW desktop\n  TEXT 17 30 2 paper \"WEEKLY RECORD\"\n  LINE 17 53 292 53 mid\n  TEXT 17 70 1 accent \"FROM THE ARCHIVE\"\n  TEXT 17 89 1 paper \"Open the latest week in Finance to see\"\n  TEXT 17 101 1 paper \"the closing prices in your campaign.\"\n  BOX 17 123 276 20 mid 8\n  BUTTON 16 160 87 20 \"\u003c Back\" GO TO desk\n  BUTTON 110 160 110 20 \"Weekly record\" OPEN history\n  BUTTON 227 160 67 20 \"Exit\" CLOSE\n  FADE IN 240 6\n","museum":"# Small two-card stack with no market dependencies\nSTACK museum\nSIZE 310 210\nPALETTE amber\n\nCARD index\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              01-02\"\n  BOX 18 38 274 58 mid 7\n  TEXT 30 51 3 paper \"AFTER HOURS\"\n  TEXT 31 80 1 accent \"FROM THE COMPUTER COLLECTION\"\n  TEXT 22 112 1 paper \"A card can be a page, a menu, or a scene.\"\n  TEXT 22 126 1 paper \"This one opens the next exhibit.\"\n  BUTTON 22 162 186 24 \"Enter the reading room >\" GO TO room\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n\nCARD room\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              02-02\"\n  TEXT 23 48 2 paper \"DITHER STUDY\"\n  BOX 24 78 42 49 paper 2\n  BOX 68 78 42 49 paper 4\n  BOX 112 78 42 49 paper 6\n  BOX 156 78 42 49 paper 8\n  BOX 200 78 42 49 paper 12\n  BOX 244 78 42 49 paper 16\n  TEXT 33 137 1 accent \"2/16\"\n  TEXT 77 137 1 accent \"4/16\"\n  TEXT 121 137 1 accent \"6/16\"\n  TEXT 165 137 1 accent \"8/16\"\n  TEXT 206 137 1 accent \"12/16\"\n  TEXT 250 137 1 accent \"16/16\"\n  BUTTON 22 162 186 24 \"\u003c Return to the index\" GO TO index\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n  FADE IN 800 16\n","blank":"STACK untitled\nSIZE 310 210\nPALETTE workbench\n\nCARD first\n  CLEAR ink\n  TEXT 20 25 2 paper \"Hello, CurtainTalk\"\n  BUTTON 20 60 100 20 \"Exit\" CLOSE\n  FADE IN 400 8\n"};
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const code=$('code'), screen=$('screen'), stage=document.querySelector('.stage');
+  const ctx=screen.getContext('2d',{alpha:false});
+  let stack,path,now=0,state,playing=false,base=0,raf=0,valid=true,issue,dirty=false,debounce,toastTimer;
+  const clocks=v=>(v/1000).toFixed(2);
+  function notify(s) {
+    $('toast').textContent=s;
+    $('toast').hidden=false;
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>$('toast').hidden=true,3500);
+  }
+  function fit() {
+    const pad=parseFloat(getComputedStyle(stage).padding)*2;
+    const ratio=Math.min((stage.clientWidth-pad)/screen.width,(stage.clientHeight-pad)/screen.height,3);
+    $('screenWrap').style.width=Math.floor(screen.width*ratio)+'px';
+    $('screenWrap').style.height=Math.floor(screen.height*ratio)+'px';
+  }
+  new ResizeObserver(fit).observe(stage);
+  function draw(canvas,frame) {
+    const data=Raster.rgba(frame,Language.palettes[stack.palette]);
+    const context=canvas===screen?ctx:canvas.getContext('2d');
+    context.putImageData(new ImageData(data,frame.width,frame.height),0,0);
+  }
+  function playUI() {
+    $('playSymbol').setAttribute('href',playing?'#pauseIcon':'#playIcon');
+    $('playText').textContent=playing?'Pause':now<path.duration?'Play':'Run';
+    $('play').title=playing?'Pause playback':now<path.duration?'Play current path':'Run stack from first card';
+    $('time').max=path.duration||1;
+    $('time').disabled=!path.duration;
+    $('time').value=now;
+    $('clock').textContent=clocks(now)+' / '+clocks(path.duration)+' s';
+  }
+  function paint() {
+    const previous=state;
+    state=Language.locate(path,now);
+    const {card,ms,done}=state;
+    draw(screen,Raster.render(stack,card,ms));
+    $('cardInfo').textContent=card.name+' · '+(done?(card.buttons.length?'interactive':'end'):'timed');
+    if (previous?.card!==card || previous.done!==done) {
+      for (const b of $('strip').children) b.setAttribute('aria-pressed',String(b.dataset.name===card.name));
+      $('actions').replaceChildren();
+      if (done) for (const b of card.buttons) {
+        const el=document.createElement('button');
+        el.setAttribute('aria-label',b.text);
+        el.title=b.text;
+        Object.assign(el.style,{left:100*b.x/stack.width+'%',top:100*b.y/stack.height+'%',
+          width:100*b.w/stack.width+'%',height:100*b.h/stack.height+'%'});
+        el.onclick=()=>navigate(b.action);
+        $('actions').append(el);
+      }
+    }
+    playUI();
+  }
+  function stop() {cancelAnimationFrame(raf); playing=false;}
+  function hideExit() {
+    $('handoff').hidden=true;
+    $('actions').inert=false;
+  }
+  function tick(t) {
+    if (!playing) return;
+    now=Math.max(0,Math.min(path.duration,Math.floor(t-base)));
+    if (now===path.duration) stop();
+    paint();
+    if (playing) raf=requestAnimationFrame(tick);
+    else if (state.action) navigate(state.action);
+  }
+  function resume() {
+    stop(); hideExit();
+    playing=true;
+    base=performance.now()-now;
+    tick(performance.now());
+  }
+  function selectCard(name,run=false) {
+    stop(); hideExit();
+    path=Language.route(stack,name);
+    if (!run) {
+      // Inspect a single card, even if it normally advances automatically.
+      const first=path.cards[0];
+      path={cards:[first],duration:first.card.duration};
+      const out=first.card.ops.findLast(d=>d.op==='fade' && d.direction==='out');
+      now=out?out.at:path.duration;
+      paint();
+    } else {
+      now=0;
+      resume();
+    }
+  }
+  function navigate(a) {
+    if (!valid) return;
+    if (a.type==='go') return selectCard(a.target,true);
+    stop();
+    $('actions').inert=true;
+    $('target').textContent=a.type==='open'?'Finance / '+a.target:'Stack closed';
+    $('explain').textContent=a.type==='open'?'Preview only. In CWIC this button calls these effects after closing the stack.':'The CWIC panel closes here.';
+    $('effect').textContent=a.type==='open'?Exporter.effectsFor(a.target).map(e=>e+' = yes').join('\n'):'ct_'+stack.name+'_stop = yes';
+    $('handoff').hidden=false;
+    $('return').focus({preventScroll:true});
+  }
+  function restart() {
+    if (debounce) compile();
+    if (valid) selectCard(stack.cards[0].name,true);
+  }
+  $('play').onclick=()=>{
+    if (debounce) compile();
+    if (!valid) return;
+    if (playing) {stop();playUI();}
+    else if (now===path.duration) restart();
+    else resume();
+  };
+  $('restart').onclick=restart;
+  $('return').onclick=hideExit;
+  $('time').oninput=()=>{stop();hideExit();now=+$('time').value;paint();};
+  function goLine(n,focus=true) {
+    const idx=code.value.split('\n').slice(0,n-1).reduce((k,v)=>k+v.length+1,0);
+    if (focus) {code.focus({preventScroll:true});code.setSelectionRange(idx,idx);}
+    code.scrollTop=(n-1)*23; code.scrollLeft=0;
+    sync(); cursor();
+  }
+  function thumbs() {
+    $('strip').replaceChildren();
+    $('count').textContent=stack.cards.length;
+    stack.cards.forEach((c,i)=>{
+      const b=document.createElement('button');
+      b.className='card'; b.dataset.name=c.name;
+      b.title='Inspect '+c.name+' · '+c.duration+' ms';
+      b.innerHTML='<div class="mini"><canvas></canvas></div><span><em></em><b></b></span>';
+      b.querySelector('b').textContent=c.name;
+      b.querySelector('em').textContent=String(i+1).padStart(2,'0');
+      const canvas=b.querySelector('canvas');
+      canvas.width=stack.width; canvas.height=stack.height;
+      draw(canvas,Raster.render(stack,c,c.duration,{noFade:true}));
+      b.onclick=()=>{selectCard(c.name);goLine(c.line,false);};
+      $('strip').append(b);
+    });
+  }
+  function sync() {
+    $('highlight').style.transform='translate('+-code.scrollLeft+'px,'+-code.scrollTop+'px)';
+    $('numbers').style.transform='translateY('+-code.scrollTop+'px)';
+  }
+  function cursor() {
+    const before=code.value.slice(0,code.selectionStart);
+    $('position').textContent='Ln '+before.split('\n').length+'  Col '+(before.length-before.lastIndexOf('\n'));
+  }
+  function highlight() {
+    const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const rows=code.value.split('\n');
+    $('numbers').textContent=rows.map((_,i)=>i+1).join('\n');
+    $('highlight').innerHTML=rows.map((row,i)=>{
+      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close)\b/gi, token=>{
+        const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^\d/.test(token)?'num':'cmd';
+        return '<span class="'+cls+'">'+token+'</span>';
+      });
+      return !valid&&issue?.line===i+1?'<span class="err">'+(result||' ')+'</span>':result;
+    }).join('\n')+'\n';
+    sync();cursor();
+  }
+  function filename() {return (stack?.name||'draft')+'.ct';}
+  function compile(reset=false) {
+    clearTimeout(debounce); debounce=0;
+    stop();hideExit();
+    const old=reset?null:state?.card.name;
+    try {
+      stack=Language.compile(code.value);
+      issue=stack.warnings[0];
+      valid=true;
+    } catch (e) {
+      if (!(e instanceof Language.Diagnostic)) throw e;
+      issue=e; valid=false;
+    }
+    $('feedback').textContent=issue?(valid?'Line '+issue.line+' · '+issue.message:issue.message):'Compiled';
+    $('feedback').className=valid?(issue?'warning':''):'error';
+    $('feedback').title=issue?'Jump to source line':'Click to compile again';
+    $('filename').textContent=filename()+(dirty?' *':'');
+    $('stale').hidden=valid;
+    $('actions').inert=!valid;
+    for (const id of ['export','palette','restart','play']) $(id).disabled=!valid;
+    highlight();
+    if (!valid) {playUI();return;}
+    state=null;
+    screen.width=stack.width;screen.height=stack.height;
+    $('dimensions').textContent=stack.width+' × '+stack.height;
+    $('palette').value=stack.palette;
+    $('swatches').innerHTML=Language.palettes[stack.palette].map(c=>'<i style="background:'+c+'"></i>').join('');
+    thumbs(); fit();
+    path=Language.route(stack);
+    if (old && stack.cards.some(c=>c.name===old) && old!==path.cards.at(-1).card.name) selectCard(old);
+    else {now=path.duration;paint();}
+  }
+  $('feedback').onclick=()=>issue?goLine(issue.line):compile();
+  code.onscroll=sync;
+  code.oninput=()=>{dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
+  document.addEventListener('selectionchange',cursor);
+  code.addEventListener('keydown',e=>{
+    if (e.key==='Tab'&&!e.shiftKey) {
+      e.preventDefault();code.setRangeText('  ',code.selectionStart,code.selectionEnd,'end');code.oninput();
+    }
+  });
+  $('palette').onchange=()=>{
+    const re=/^[ \t]*PALETTE[ \t]+\w+/im;
+    const command='PALETTE '+$('palette').value;
+    const top=code.scrollTop;
+    code.value=re.test(code.value)?code.value.replace(re,command):code.value.replace(/^[ \t]*STACK\b.*/im,s=>s+'\n'+command);
+    code.scrollTop=top;
+    dirty=true;compile();
+  };
+  function loadSource(s) {
+    if (dirty&&!confirm('Replace unsaved source? Save a copy first if you want to keep it.')) return;
+    code.value=s.replace(/^\uFEFF/,''); code.scrollTop=0; code.scrollLeft=0;
+    code.setSelectionRange(0,0);
+    dirty=false;compile(true);
+  }
+  function download(name,content,kind) {
+    const url=URL.createObjectURL(new Blob([content],{type:kind}));
+    const a=document.createElement('a');
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  $('save').onclick=()=>{
+    if (debounce) compile();
+    download(filename(),code.value,'text/plain;charset=utf-8');
+    dirty=false;$('filename').textContent=filename();
+  };
+  $('open').onclick=()=>$('picker').click();
+  $('picker').onchange=async()=>{
+    const file=$('picker').files[0];
+    $('picker').value='';
+    if (!file) return;
+    if (file.size>131072) return notify('Choose a .ct file under 128 KiB.');
+    try {loadSource(await file.text());} catch(e) {notify(e.message);}
+  };
+  function menus() {
+    for (const [id,panel] of [['export','choices'],['file','stacks']]) {
+      $(panel).hidden=true; $(id).setAttribute('aria-expanded','false');
+    }
+  }
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    const panel=button===$('file')?'stacks':button===$('export')?'choices':null;
+    const show=panel&&$(panel).hidden;
+    menus();
+    if (show) {
+      $(panel).hidden=false;button.setAttribute('aria-expanded','true');
+    }
+    if (button?.dataset.example) loadSource(demos[button.dataset.example]);
+    const kind=button?.dataset.kind;
+    if (kind) {
+      if (debounce) compile();
+      if (!valid) return;
+      try {
+        if (kind==='json') download(stack.name+'.json',JSON.stringify(stack,null,2)+'\n','application/json');
+        else download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](stack,code.value)),'application/zip');
+      } catch(e) {notify(e.message);}
+    }
+  });
+  $('guide').onclick=()=>$('help').showModal();
+  $('dismiss').onclick=()=>$('help').close();
+  document.addEventListener('keydown',e=>{
+    if ($('help').open) return;
+    if (e.key==='Escape') {menus();hideExit();}
+    if (e.ctrlKey||e.metaKey) {
+      if (e.key==='Enter') { e.preventDefault();restart(); }
+      if (e.key.toLowerCase()==='s') {e.preventDefault();$('save').click();}
+    }
+  });
+  window.addEventListener('beforeunload',e=>{ if(dirty) {e.preventDefault();e.returnValue='';} });
+  loadSource(demos.market);
+})();
+
+</script>
+</body>
+</html>
