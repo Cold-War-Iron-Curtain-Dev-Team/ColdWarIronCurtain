@@ -600,33 +600,8 @@ gdr_card_state_pseudo_decision_effect = {
             check_variable = { i < ddr_current_card_decisions^num }
         }
         if = {
-            limit = {
-                OR = {
-                    check_variable = { ROOT.ddr_current_card_decisions^i = 1 }
-                    AND = {
-                        check_variable = { GDR_CURRENT_CARD_VALUE = 1 }
-                        check_variable = { i = 0 }
-                    }
-                }
-            }
-            if = {
-                limit = { gdr_african_education_eligible = yes }
-                set_temp_variable = { cwic_elective_cost = 0.1 }
-                cwic_try_elective_spend = yes
-                if = {
-                    limit = { check_variable = { cwic_elective_paid = 1 } }
-                    add_political_power = -15
-                    add_stability = 0.01
-                    add_popularity = { ideology = communism popularity = 0.01 }
-                    add_dynamic_modifier = { modifier = gdr_african_education_program_modifier days = 365 }
-                    add_power_balance_value = {
-                        id = GDR_Government_Support
-                        value = 0.04
-                        tooltip_side = DDR_government_approval
-                    }
-                    gdr_consume_selected_card = yes
-                }
-            }
+            limit = { gdr_struggle_for_africa_claimed = yes }
+            gdr_struggle_for_africa_effect = yes
         }
         else = {
             gdr_card_other_decision_effect = yes
@@ -635,137 +610,133 @@ gdr_card_state_pseudo_decision_effect = {
     }
 }
 
-gdr_card_other_decision_effect = {
+# DDR scope, temp i = decision row. Revalidates the row, pays its elective treasury cost once,
+# then applies the decision and consumes the card. A rejected row changes nothing.
+gdr_struggle_for_africa_effect = {
     if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 2 }
+        limit = { gdr_struggle_for_africa_eligible = yes }
+        set_temp_variable = { gdr_card_authorized = 1 }
+        if = {
+            limit = { check_variable = { cwic_elective_cost > 0 } }
+            cwic_try_elective_spend = yes
+            set_temp_variable = { gdr_card_authorized = cwic_elective_paid }
         }
+        if = {
+            limit = { check_variable = { gdr_card_authorized = 1 } }
+            gdr_struggle_for_africa_decision_effect = yes
+            gdr_consume_selected_card = yes
+        }
+    }
+    set_temp_variable = { cwic_elective_cost = 0 }
+}
+
+# DDR scope, temp gdr_card_decision from gdr_struggle_for_africa_eligible. Treasury cost is
+# already paid; applies the decision's other effects.
+gdr_struggle_for_africa_decision_effect = {
+    if = {
+        limit = { check_variable = { gdr_card_decision = 1 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.15 } cwic_change_money = yes
+        add_stability = 0.01
+        add_popularity = { ideology = communism popularity = 0.01 }
+        add_dynamic_modifier = { modifier = gdr_african_education_program_modifier days = 365 }
+        add_power_balance_value = {
+            id = GDR_Government_Support
+            value = 0.04
+            tooltip_side = DDR_government_approval
+        }
+    }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 2 } }
+        add_political_power = -15
         add_war_support = 0.02
         add_popularity = { ideology = communism popularity = 0.02 }
         add_dynamic_modifier = { modifier = gdr_african_field_ops_modifier days = 365 }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 3 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 3 } }
         add_political_power = -15
         add_stability = -0.01
         add_popularity = { ideology = communism popularity = 0.01 }
         custom_effect_tooltip = gdr_africa_propaganda_tt
         add_dynamic_modifier = { modifier = gdr_trade_liberalization_modifier days = 730 }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 4 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 4 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.05 } cwic_change_money = yes
         set_country_flag = gdr_recognized_fln
         clr_country_flag = flag_name_here # adjust in later scripting
         add_opinion_modifier = { target = ALG modifier = gdr_recognition_of_fln_opinion }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 5 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 5 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.08 } cwic_change_money = yes
         add_dynamic_modifier = { modifier = gdr_africa_trade_focus_modifier days = 730 }
         add_dynamic_modifier = { modifier = gdr_trade_liberalization_modifier days = 730 }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 6 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 6 } }
         add_political_power = -15
         add_stability = -0.01
         add_popularity = { ideology = communism popularity = 0.01 }
         custom_effect_tooltip = gdr_western_arms_propaganda_tt
         add_stability = 0.01
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 7 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 7 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.2 } cwic_change_money = yes
         set_country_flag = gdr_fln_arms_support
         clr_country_flag = flag_name_here # adjust in later scripting
         add_opinion_modifier = { target = ALG modifier = gdr_fln_arms_support_opinion }
         add_dynamic_modifier = { modifier = gdr_clandestine_africa_ops_modifier days = 365 }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 8 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 8 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.05 } cwic_change_money = yes
         add_popularity = { ideology = communism popularity = 0.01 }
         add_dynamic_modifier = { modifier = gdr_radio_africa_modifier days = 730 }
         add_timed_idea = { idea = local_intellectual_mobilization days = 365 }
         add_opinion_modifier = { target = WGR modifier = gdr_western_blame_penalty }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 9 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 9 } }
         add_political_power = -15
         add_popularity = { ideology = communism popularity = 0.02 }
         custom_effect_tooltip = gdr_mau_mau_condemn_tt
         add_dynamic_modifier = { modifier = local_agitprop_drive days = 120 }
         add_dynamic_modifier = { modifier = gdr_trade_liberalization_modifier days = 730 }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 10 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 10 } }
         increase_education_rate = yes
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.1 } cwic_change_money = yes
         add_dynamic_modifier = { modifier = gdr_kikuyu_training_program_modifier days = 730 }
         add_power_balance_value = {
-        id = GDR_Government_Support
-        value = 0.1
-        tooltip_side = DDR_government_approval
+            id = GDR_Government_Support
+            value = 0.1
+            tooltip_side = DDR_government_approval
         }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 11 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 11 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.12 } cwic_change_money = yes
         set_country_flag = gdr_support_bamileke
         clr_country_flag = flag_name_here # adjust in later scripting
         add_opinion_modifier = { target = CMR modifier = gdr_bamileke_autonomy_support }
         add_power_balance_value = {
-        id = GDR_Government_Support
-        value = 0.04
-        tooltip_side = DDR_government_approval
+            id = GDR_Government_Support
+            value = 0.04
+            tooltip_side = DDR_government_approval
         }
     }
-
-    if = {
-        limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 12 }
-        }
+    else_if = {
+        limit = { check_variable = { gdr_card_decision = 12 } }
         add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.04 } cwic_change_money = yes
         add_dynamic_modifier = { modifier = gdr_underground_syndicalist_print_modifier days = 365 }
         add_timed_idea = { idea = local_intellectual_mobilization days = 365 }
     }
+}
 
+gdr_card_other_decision_effect = {
     if = {
         limit = {
             check_variable = { ROOT.ddr_current_card_decisions^i = 13 }

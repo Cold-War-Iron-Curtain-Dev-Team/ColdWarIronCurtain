@@ -1,74 +1,54 @@
-gdr_african_education_eligible = {
+# DDR scope, temp i = decision row. Struggle for Africa (card 1) owns decisions 1-12. A row
+# holding one of them, or any row while card 1 is selected, never reaches another card's effects.
+gdr_struggle_for_africa_claimed = {
+    OR = {
+        check_variable = { GDR_CURRENT_CARD_VALUE = 1 }
+        AND = {
+            check_variable = { ddr_current_card_decisions^i > 0 }
+            check_variable = { ddr_current_card_decisions^i < 13 }
+        }
+    }
+}
+
+# DDR scope, temp i = decision row. True for a usable Struggle for Africa row: card view open,
+# card 1 selected and in hand, row i holding decision i + 1 and PP above 15. Sets temp
+# gdr_card_decision and its elective treasury cost cwic_elective_cost (0 for PP-only rows).
+gdr_struggle_for_africa_eligible = {
     tag = DDR
-    check_variable = { i = 0 }
     check_variable = { show_gdr_gui = 1 }
     check_variable = { DDR_Map_View = 0 }
     check_variable = { GDR_CURRENT_CARD_VALUE = 1 }
     is_in_array = { CURRENT_GDR_CARD_DECK = 1 }
-    check_variable = { ROOT.ddr_current_card_decisions^i = 1 }
+    check_variable = { i > -1 }
+    check_variable = { i < 12 }
+    check_variable = { i < ddr_current_card_decisions^num }
+    set_temp_variable = { gdr_card_decision = i }
+    add_to_temp_variable = { gdr_card_decision = 1 }
+    check_variable = { ddr_current_card_decisions^i = gdr_card_decision }
     has_political_power > 15
+    set_temp_variable = { cwic_elective_cost = 0 }
+    if = { limit = { check_variable = { gdr_card_decision = 1 } } set_temp_variable = { cwic_elective_cost = 0.1 } }
+    if = { limit = { check_variable = { gdr_card_decision = 2 } } set_temp_variable = { cwic_elective_cost = 0.15 } }
+    if = { limit = { check_variable = { gdr_card_decision = 4 } } set_temp_variable = { cwic_elective_cost = 0.05 } }
+    if = { limit = { check_variable = { gdr_card_decision = 5 } } set_temp_variable = { cwic_elective_cost = 0.08 } }
+    if = { limit = { check_variable = { gdr_card_decision = 7 } } set_temp_variable = { cwic_elective_cost = 0.2 } }
+    if = { limit = { check_variable = { gdr_card_decision = 8 } } set_temp_variable = { cwic_elective_cost = 0.05 } }
+    if = { limit = { check_variable = { gdr_card_decision = 10 } } set_temp_variable = { cwic_elective_cost = 0.1 } }
+    if = { limit = { check_variable = { gdr_card_decision = 11 } } set_temp_variable = { cwic_elective_cost = 0.12 } }
+    if = { limit = { check_variable = { gdr_card_decision = 12 } } set_temp_variable = { cwic_elective_cost = 0.04 } }
 }
 
 gdr_card_decision_enabled = {
-	OR = {
-        AND = {
-            gdr_african_education_eligible = yes
-            set_temp_variable = { cwic_elective_cost = 0.1 }
+    if = {
+        limit = { gdr_struggle_for_africa_claimed = yes }
+        gdr_struggle_for_africa_eligible = yes
+        OR = {
+            check_variable = { cwic_elective_cost = 0 }
             cwic_can_afford_elective = yes
         }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 2 }
-            check_variable = { currentMoney > 0.15 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 3 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 4 }
-            check_variable = { currentMoney > 0.05 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 5 }
-            check_variable = { currentMoney > 0.08 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 6 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 7 }
-            check_variable = { currentMoney > 0.2 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 8 }
-            check_variable = { currentMoney > 0.05 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 9 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 10 }
-            check_variable = { currentMoney > 0.1 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 11 }
-            check_variable = { currentMoney > 0.12 }
-            has_political_power > 15        }
-
-        AND = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 12 }
-            check_variable = { currentMoney > 0.04 }
-            has_political_power > 15        }
-
+    }
+    else = {
+	OR = {
         AND = {
             check_variable = { ROOT.ddr_current_card_decisions^i = 13 }
             check_variable = { currentMoney > 0.05 }        }
@@ -1069,6 +1049,7 @@ gdr_card_decision_enabled = {
             check_variable = { ROOT.ddr_current_card_decisions^i = 262 }
             check_variable = { currentMoney > 0.05 }        }
 	}
+    }
 }
 
 DDR_1956_high_unrest = {

@@ -379,7 +379,9 @@ Target one monthly state pass and cached national aggregates. Update situation m
 
 Allow a country to delegate taxes and spending, imports, allocation and investment separately. Show the controller and limits for each area. A manual override takes precedence. Keep accepted orders, reservations, budgets and critical alerts across switches, reloads and multiplayer handovers. One controller may submit each order; changing controller cannot replay a transaction. Automation does not reduce the simulation workload.
 
-Keep the existing rule in production until the caller audit and replacement controls pass. Retire its fallback paths together, without duplicate settlement or factory grants. Initialise held values, reservations and era state once. Require a fresh start for legacy Disabled campaigns unless a tested migration can reconstruct their frozen accounts.
+Keep the existing rule in production until the caller audit and replacement controls pass. Retire its fallback paths together, without duplicate settlement or factory grants. Initialise held values, reservations and era state once.
+
+**Save policy (approved 2026-12-16): fresh campaigns only.** The rework breaks compatibility with saves from earlier economy implementations, including Disabled campaigns. Do not build migration shims, compatibility aliases or reconstruction of old balances; mark breaking commits with `!`. Within the new implementation, saving, reloading and continuing must not duplicate postings or lose balances, schedules or outstanding orders; every phase keeps reload regression tests.
 
 ## 9. Calibration and acceptance cases
 
@@ -467,4 +469,4 @@ Preparation A, B and D can proceed independently of Phase 1.5 review. Test paire
 - **Phase 5:** connect effective IC, CG, public works, construction and resource-site limits to Industry and Sectors. Retain old controls until their replacements reconcile.
 - **Phase 6:** integrate plans, bloc clearing agreements, power, complete comparative reporting and long-run AI evaluation. Victory scoring remains optional and requires a separate decision. Do not defer basic AI handling of any earlier feature to this phase.
 
-Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates, plan penalties and save compatibility.
+Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates and plan penalties.

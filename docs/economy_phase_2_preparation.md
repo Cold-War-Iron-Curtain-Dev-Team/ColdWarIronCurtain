@@ -840,7 +840,7 @@ Independent examples, not calibration targets. Except where noted use public cou
 
 Keep the existing production, native deals, market refunds, compensation and legacy budget path authoritative during comparison. A shadow calculation may record differences only, never spend or supply. Compare the current capped import debit, discounted exports and raw bill to the replacement by cause. Convert the old cap to an explicit affordability policy if retained; do not ship unpaid excess.
 
-Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
+Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. The cutover targets fresh campaigns only (approved 2026-12-16): no mid-campaign migration, compatibility alias or reconstruction of live deals from older saves. Saves made after the cutover must reload without duplicated or lost postings. Until the approved retirement ships, isolate global trials from the existing production rule.
 
 **Next decision:** the recorder is approved independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). B12b exclusivity and destination proof still block cutover.
 
@@ -904,9 +904,35 @@ Every binary reload logged the same 14 save-parser errors. No clean reload was e
 - In a separate Full reload, switching to DDR before the events produced `is_ai=no` on May 26. The same action checks passed under player control. Both events ran after load, not across another human save boundary.
 - With CWIC_FT1 enabled, the June 1 Full close reconciled 187 countries with no failed identities or residuals. There were 870 incomplete commodity quotes (missing ratios); no independent GDP sample for cap verification. This checks the monthly pulse, not attribution of off-pulse movements.
 
+## Phase 2B Struggle for Africa family
+
+[Family contract](economy_finance_trade_inventory.md#phase-2b-domestic-spending). Same isolation as above: HOI4 1.20, 1949 bookmark, Sway/Xwayland, bubblewrap profiles verified by `/proc` inode, binary saves. A hidden DDR event ran the production preview, dispatcher, Finance API and content effects. Every accepted row was compared with the **pre-migration effect body (b3c54ad407) run from the same opening state** as an in-engine oracle, plus independent expectations per decision.
+
+| Decision | Cost D | Cost − .00001 | Exact | Cost + .00001 (Full end D) |
+|---:|---:|---|---|---:|
+| 1 | .10 | Reject | Reject | Accept (.00001) |
+| 2 | .15 | Reject | Reject | Accept (.00001) |
+| 4, 8 | .05 | Reject | Reject | Accept (.00001) |
+| 5 | .08 | Reject | Reject | Accept (.00001) |
+| 7 | .20 | Reject | Reject | Accept (.00001) |
+| 10 | .10 | Reject | Reject | Accept (.00001) |
+| 11 | .12 | Reject | Reject | Accept (.00001) |
+| 12 | .04 | Reject | Reject | Accept (.00001) |
+| 3, 6, 9 | PP only | Accept at 0 and −1 D | | No treasury change |
+
+- **Matrix.** Full and Disabled each passed 150 rejected and 71 accepted checks across a fresh run and a separate binary reload. Per paid decision: the three boundaries, zero and negative treasury, PP 15 (reject) and 16 (accept), eligible preview then funds removed, card 2 selected over card 1's list, card 6 selected through its empty builder (the real stale GUI state), card missing from hand, card 7's list under card 1, row remapped to another Africa decision, hidden window, map view, success, duplicate and redraw-then-repeat. Rows −1 and 12, ID 10 at education 20 and each PP-only decision at zero, negative, PP 15, wrong card, hidden and duplicate were covered too. Rejections left all 35 sampled fields unchanged, including PP, treasury, debt, five schedule arrays, X, stability, war support, communist popularity, education, nine family modifiers, four flags, the timed idea, government support, six opinion values, hand, list and selection. No rejected row reached a legacy branch; card 7's list would otherwise have run decision 37.
+- **Accepted rows.** Full debited exactly the table cost once; Disabled debited nothing; both spent 15 PP (ID 10 at education 20: +35, matching the legacy +50 alternative). 7 D principal, .2 payment, every array and 91 X stayed unchanged; no loan was created. All deltas matched the legacy body. Card, hand slot, list and selection cleared once. `cwic_elective_cost` was 0 after every family action, including consecutive actions in one execution.
+- **Observed content.** ID 2: war support +.02, popularity +.02. ID 8: DDR's opinion of WGR −10 → −30. ID 11: toward CMR −10 → +5, support +.04. ID 10: education 10 → 11, support +.10. IDs 4, 7 and 11 cleared a set `flag_name_here`. ALG does not exist in 1949, so IDs 4 and 7 changed no opinion. Communist popularity moves stability (ID 2 +.0045 without a stability effect) in legacy and migrated rows alike.
+- **Reload.** Separate May 25 binary loads in Full and Disabled kept modifiers, flags, idea, education, hand, list, selection and ledger; the replay rejected; all twelve decisions then succeeded and the exact/+.00001 boundaries held. Each load logged the same 14 save-parser errors; no fixture, observer or DDR script errors.
+- **Human control.** A Full reload switched to DDR before the events: `is_ai=no`, all checks passed. Across a **separate human save boundary**: DDR as player ran the fresh event on May 26, the monthly autosave of June 1 was loaded as DDR, and the post-load event on June 3 passed every action check. Only the persisted ledger comparison differed, by the June 1 scheduled service (principal 7 → 6.8, payment .2 → .22833), which is expected across a monthly close.
+- **Physical GUI clicks.** At 1920×1200 on that human autosave, with the hand set by console `eval_effect` and the game paused: clicking "Send Advisors" took 1 → .85 D and 500 → 485 PP, war support and popularity +.02, added the field-ops modifier and consumed the card; ledger unchanged. With .1 D, clicks on decisions 1 and 2 changed nothing. "Condemn ... Atrocities" (ID 3) kept 1 D, spent 15 PP, added +.01 popularity and the trade modifier. The window showed only because fixture state set `show_gdr_gui = 1`; production still has no opener.
+- **CWIC_FT1.** June 1 Full close: 187 closes, no failed identities or residuals, 870 incomplete quotes (missing ratios). Import caps checked with `cwic_gdp_monthly` sampled on June 2: DDR 13.96465, USA 545.13219, BUL 2.00485, all passed.
+- **Unattributed engine noise.** The Full observer run logged one `NEGATIVE RESOURCE EXCHANGE` assertion during the June 1 pulse, outside the fixture window. The other assertions appeared in a fixture-free probe too.
+- Disposable profiles, overlays, saves, logs and input helpers were removed after reconciliation.
+
 ### Reproduction
 
-Use [sandbox isolation](economy_rework_handoff.md#rebuilding-the-test-environment) only. Build a new overlay outside the mod, add the scratch descriptor and 1949 bookmark, use `save_as_binary=yes` without `-force_text_save`. For Disabled swap `default` and `option` only inside `CWIC_economy` in an overlay copy of `common/game_rules/00_game_rules.txt`. For Full enable `cwic_ft_obs_enabled` on day one and retain the complete June close. Use the deliberate `TEST_FAIL_finance_checkpoint_1949_5_25.hoi4` in a second scratch profile with complete `continue_game.json` and `-continuelastsave`. Verify mount, save load, date and controller before accepting logs. Dismiss the USA introduction and unpause in the nested display. The checker cannot authenticate a reload from two filenames: never substitute day four from the same process.
+Use [sandbox isolation](economy_rework_handoff.md#rebuilding-the-test-environment) only. Build a new overlay outside the mod, add the scratch descriptor and 1949 bookmark, use `save_as_binary=yes` without `-force_text_save`. For Disabled swap `default` and `option` only inside `CWIC_economy` in an overlay copy of `common/game_rules/00_game_rules.txt`. For Full enable `cwic_ft_obs_enabled` on day one and retain the complete June close; log `cwic_gdp_monthly` on June 2 for `--monthly-gdp`. Use the deliberate `TEST_FAIL_finance_checkpoint_1949_5_25.hoi4` in a second scratch profile with complete `continue_game.json` and `-continuelastsave`. Verify mount, save load, date and controller before accepting logs. Dismiss the USA introduction (click 650,627 at 1280×720) and unpause in the nested display. For a human boundary use console `tag DDR`, scratch `autosave="MONTHLY"` and move the post-load event past June 1. The checker cannot authenticate a reload from two filenames: never substitute day four from the same process.
 
 ```sh
 python -m unittest discover -s _tools/economy_check -p 'test_*.py'
@@ -916,12 +942,13 @@ for mode in enabled disabled; do
   sed '/CWIC_FIN_ACCEPT;fresh_done/q' "$scratch/$mode/profile/logs/game.log" > "$scratch/$mode.log"
   python _tools/economy_check/finance_runtime.py check --mode "$mode" "$scratch/$mode.log" "$scratch/reload-$mode/profile/logs/game.log"
 done
-python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --period 1949-06 --json
+python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --period 1949-06
+python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --country DDR --period 1949-06 --monthly-gdp "$ddr_gdp" --json
 paths=(common/scripted_effects/{IC_Economic_Scripted_Effects,CWIC_GDR_Card_Game_Effects}.txt common/scripted_triggers/{IC_Economic_System_Triggers,DDR_scripted_triggers}.txt common/scripted_guis/East_Germany.txt)
 mcp__hoi4_agent_tools_hoi4_script_guard -j "$(jq -cn --args '{paths:$ARGS.positional}' "${paths[@]}")"
-for path in "${paths[@]}"; do mcp__hoi4_agent_tools_hoi4_script_validate --path "$path"; done
-# body is the extracted inner script, kind is effect or trigger
-mcp__hoi4_agent_tools_hoi4_script_validate --scope country --kind "$kind" --source "$body"
+for path in "${paths[@]}"; do mcp__hoi4_agent_tools_hoi4_script_validate -j "$(jq -cn --arg p "$path" '{path:$p}')"; done
+# body.json: {"source": extracted inner script, "scope": "country", "kind": "effect" or "trigger"}
+mcp__hoi4_agent_tools_hoi4_script_validate @body.json
 ```
 
-36 offline tests passed. Guard found no invented commands. File validation reported no findings but does not establish helper scopes or parse this GUI family. Country-scoped checks included the click body. Native argument blocks and scripted helpers remained unresolved and long legacy bodies hit the command limit. The mechanic model could not choose the game-rule branch. These are not runtime passes.
+36 offline tests passed. Guard found no invented commands in the five files. File validation reported zero findings in both changed files. Country-scoped checks of the claim, eligibility, preview, dispatcher, family and reward bodies found no errors; scripted helpers and native argument blocks stayed unresolved and the long preview body hit the command limit. These are not runtime passes.
