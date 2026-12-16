@@ -1,6 +1,6 @@
-# Economy rework: B20 shared steel lots
+# Economy rework: Finance and Trade caller inventory
 
-**First action on `econ-ic-rework`: keep it short.** Compare two paid registration orders and one no-dispatch control over the first productive closes only. Reserve one US steel once. Split it between feasible SGP and KUW basic recipes, charge actual use once and release or carry the balance without creating supply. Keep B17 B and B12b gates.
+**First action on `econ-ic-rework`: map live Finance and Trade writers, not another campaign sweep.** Start with B12b's twelve purchase sites, `IncomeGenerator.txt`, native trade costs, reimbursement and consumer-goods receipts. Record caller, payer, unit, timing, side effects, reader and proposed owner. Identify double postings and preserved content benefits. Define the non-posting shadow comparison before enabling any new writer.
 
 Read [Phase 2 preparation](economy_phase_2_preparation.md) B12b, B17, B18 and D, then [the specification](economy_industrial_capacity_spec.md) §§6–8 and 10.0. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting. Use external disposable overlays only. Do not reset to development or change production.
 
@@ -9,6 +9,12 @@ Read [Phase 2 preparation](economy_phase_2_preparation.md) B12b, B17, B18 and D,
 The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-monthly-order-migration-and-performance) now requires one simulated economy with Manual, Assisted and Automated controls. Assisted is a proposed default, not a settled lobby setting. Global changes are eligible for comparison. Keep the live rule intact until replacement controls, caller migration and save policy pass review. B11 selects the hybrid for testing, not release.
 
 A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
+
+## B20 result: one dispatch, two buyers, two productive closes
+
+[Three short 1949 starts](economy_phase_2_preparation.md#b20-shared-steel-lots). Both paid registration orders produced five Singapore and two Kuwait basic goods in July and again in August. One June US steel left 0.58 in seller inventory after 0.42 applied. Buyer payments equalled US receipts of 0.00420 per run. US basic output matched the no-dispatch control. This proves carry in the fixture, not recovery into native production or fair rationing.
+
+The disposable overlay used B17 B. At first pool sync restore the old US dispatch cost before applying its replacement, reserve the unit only once, and cap combined buyer shares at opening inventory. At the recipe debit reduce seller inventory by actual imported use, exclude it from domestic holds and guard payment by close and buyer. Keep forecasts separate from withdrawals.
 
 ## B19 result: pay for use, share the lot
 
@@ -89,7 +95,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
 | CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
-| B20 shared lots | Split a single reservation, prove seller recovery of unused material and compare seller production with no dispatch. Trace idle holds. Keep accumulator settlement on handover or annexation, Assisted, overrides and multiplayer open. |
+| Shared inventory regression | Reuse B20, then offer less than combined demand. Reverse claims, interrupt and reload. Reconcile native return or continued custody. Trace idle holds and settle accumulators on handover or annexation. |
 
 Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
 

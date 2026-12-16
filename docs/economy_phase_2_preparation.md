@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B20 shared steel lots](economy_rework_handoff.md). B19 settled actual use once, but Kuwait won the whole lot while Singapore received nothing. Test splitting the same unit before another campaign.
+**Next session:** [Finance and Trade caller inventory](economy_rework_handoff.md). B20 shared one steel lot across buyers and closes. Map the live writers and their replacements before building a non-posting comparison ledger.
 
 ## A. Accounting standard
 
@@ -748,6 +748,25 @@ G (20%) and F (50%) are the B16 arms with whole-factory locks rounded up and rel
 
 **Next:** B20. Split one seller reservation between both recipes. Reconcile actual use plus unallocated and returned material to one. Test both registration orders at the same price and compare against no dispatch.
 
+### B20. Shared steel lots
+
+**Decision: carry seller-owned inventory and bill applied quantities.** Both buyers produced basic goods twice from one US dispatch in either registration order. Keep this as a test case, not a production cutover.
+
+**Method.** Three serial 78-day 1949 starts under B17 B and B12b gates: register SGP then KUW, no dispatch, then KUW then SGP. In the paid runs reserve one whole US steel in June only. Offer each buyer its whole basic demand times the tier recipe, bounded by remaining stock. Retain unused stock for the USA. Charge 0.01 per steel applied, calling settlement twice with a saved close marker. Recompute orders at mid-month.
+
+| Close | Paid runs (n=2), SGP / KUW basic units | Steel used SGP / KUW | US inventory left | US receipts this close | US basic units, all three runs |
+|---|---|---|---:|---:|---:|
+| June | 0 / 0 | 0 / 0 | 1.00 | 0 | 719 |
+| July | 5 / 2 | 0.15 / 0.06 | 0.79 | 0.00210 | 720 |
+| August | 5 / 2 | 0.15 / 0.06 | 0.58 | 0.00210 | 720 |
+
+- Each paid run: the June US steel pool was 9867 versus 9868 in the control. No further dispatch. Applied steel plus inventory equalled one at every close. Singapore paid 0.00300 and Kuwait 0.00120; US cash gained 0.00420 net of duplicate attempts. The control produced nothing for either buyer and transferred no cash.
+- US basic steel bills matched across all three starts (28.76 / 28.80 / 28.80). Neither buyer held a whole civ at the sampled closes. All nine saves had zero routes and lent CIC. All mounts verified; no overlay errors identified.
+
+**Limitations.** Combined orders used only 0.21 per productive close. Reversing registration did not test rationing when requests exceed stock. Carry worked inside the scripted account; return to native supply, shared-stock reload, FX and legal access were not tested. One start per configuration; no long-run or performance claim.
+
+**Next:** inventory Finance and Trade callers. Use B20 as a regression case for a shadow ledger. Add a stock limit below combined demand and test reversed order, interruption and reload before enabling settlement.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -810,4 +829,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** B20 shared lots and reusable remainders. B19 balanced application payments but excluded the second buyer. Trade cutover remains blocked on B12b. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** map Finance and Trade writers to one owner per posting and define shadow comparisons. Trade cutover remains blocked on B12b. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
