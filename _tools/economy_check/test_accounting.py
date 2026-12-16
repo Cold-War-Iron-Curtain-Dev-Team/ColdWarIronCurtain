@@ -1,7 +1,12 @@
 """Run the shipped loan, display and investment effects with the stock fixed-point fixture."""
+import io
 import sys
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
+
+import check_snapshots as snapshots
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS / "stock_market"))
@@ -188,6 +193,31 @@ class Accounts(unittest.TestCase):
             self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 7)
         self.assertEqual(c.call("submit_order", lots=-1), 6)
 
+    def test_option_premiums_share_the_equity_limit_and_can_be_sold_at_zero_gdp(self):
+        c = self.c
+        c.run("cwic_stock_fill_tables")
+        c.temp.update(cwic_stock_asset=0, cwic_opt_type_in=ONE, cwic_opt_strike_in=92*ONE,
+                      cwic_opt_expiry_in=226*ONE, cwic_opt_qty=ONE)
+        c.saved["grossdomesticproduct"] = 0
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
+        premium = c.value("cwic_opt_cost_now")
+        self.assertGreater(premium, 0)
+        # 1B GDP allows 100 thousandths at cost, including commissions.
+        c.saved.update(grossdomesticproduct=ONE, cwic_stock_cost_total=100*ONE-premium+1)
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
+        c.saved["cwic_stock_cost_total"] -= 1
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), ONE)
+        self.assertEqual(c.value("cwic_opt_cost_total") + c.value("cwic_stock_cost_total"), 100*ONE)
+        c.saved["grossdomesticproduct"] = 0
+        c.temp["cwic_opt_index"] = 0
+        c.run("cwic_opt_sell_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 6*ONE)
+        self.assertEqual(c.value("cwic_opt_cost_total"), 0)
+
     def test_queued_purchase_rechecks_gdp(self):
         c = self.c
         c.market(weekday=6)
@@ -198,6 +228,45 @@ class Accounts(unittest.TestCase):
         c.run("cwic_stock_settle_weekend_orders")
         self.assertEqual(c.call("read_order", asset=NYSE), 7)
         self.assertEqual(c.value("currentMoney"), 100*ONE)
+
+
+class SnapshotTests(unittest.TestCase):
+    key = ("USA", "1949", "June", "1")
+
+    def setUp(self):
+        self.rows = {kind: [0]*width for kind, width in snapshots.WIDTH.items()}
+        for good in snapshots.RAW + snapshots.CG:
+            self.rows[good][6] = 3
+        self.rows["coal"][:6] = [8, 0, 1, 1, 8, 0]
+        self.rows["trade"] = [8, 0, 8, 5, 5, 3, 0, 0, 0, -5]
+        # A loss of two consumes one of cash and requires one new loan.
+        self.rows["flows"] = [8, 8, 0, 0, 0, 1, 1, 2, 1, 1, 0, 0, 0]
+        self.rows["close"] = [1, 1, 20, 3, 0, 20, 3]
+        self.rows["gap"] = [5, 20, 3, -4, 0, 0]
+
+    def test_coal_is_counted_and_between_month_cash_changes_are_separate(self):
+        self.assertEqual(snapshots.check(self.key, self.rows, (5, 20, 3)), (0, 0, 0))
+        self.rows["coal"][4] = 0
+        with self.assertRaisesRegex(ValueError, "group cost"):
+            snapshots.check(self.key, self.rows, None)
+
+    def run_checker(self, pairs):
+        args = ["check_snapshots", "--strict", "--check-quotes", "game.log"]
+        with patch.object(snapshots, "records", return_value=pairs), patch.object(sys, "argv", args):
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                snapshots.main()
+
+    def test_strict_rejects_even_an_accurately_reported_residual(self):
+        self.rows["close"][4] = 1
+        self.rows["reserves"][3] = 1
+        with self.assertRaises(SystemExit) as caught:
+            self.run_checker([(self.key, self.rows)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_quote_comparison_checks_countries_in_the_same_month(self):
+        other = {**self.rows, "coal": [8, 0, 1, 0, 8, 0, 3]}
+        with self.assertRaisesRegex(ValueError, "coal quote"):
+            self.run_checker([(self.key, self.rows), (("ENG", *self.key[1:]), other)])
 
 
 if __name__ == "__main__":
