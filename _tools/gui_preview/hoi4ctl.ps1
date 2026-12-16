@@ -4,7 +4,8 @@ param(
   [string]$Do = 'status',
   [string]$Out, [double]$Scale = 0.5,
   [int]$X, [int]$Y, [int]$W = 0, [int]$H = 0,
-  [string]$Text, [int]$Vk = 0, [int]$Wheel = 0, [int]$Repeat = 1
+  [string]$Text, [int]$Vk = 0, [int]$Wheel = 0, [int]$Repeat = 1,
+  [int]$GamePid = 0
 )
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
@@ -25,7 +26,17 @@ public static class U32 {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 }
 '@
-$game = Get-Process hoi4 -ErrorAction SilentlyContinue | Select-Object -First 1
+# -GamePid names the one game to control. Without it, a second running game makes the choice
+# unsafe (input could reach the wrong window), so nothing is done.
+$running = @(Get-Process hoi4 -ErrorAction SilentlyContinue)
+if ($GamePid -gt 0) {
+  $game = $running | Where-Object Id -eq $GamePid | Select-Object -First 1
+  if (-not $game) { "REFUSED: no hoi4 process has id $GamePid"; return }
+} elseif ($running.Count -gt 1) {
+  "REFUSED: $($running.Count) hoi4 processes are running ($(($running | ForEach-Object Id) -join ', ')); name one with -GamePid"; return
+} else {
+  $game = $running | Select-Object -First 1
+}
 function Test-Front {
   if (-not $game) { return $false }
   $fg = [U32]::GetForegroundWindow(); $procId = 0

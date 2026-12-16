@@ -1,0 +1,16 @@
+# CWIC covert book triggers. The steps are in common/scripted_effects/CWIC_Covert_Book.txt.
+
+# Can the treasury pay cwic_cb_due million dollars? Never looser than cwic_cb_pay: it asks for one
+# thousandth of a unit more, so a decision this lets through always goes through.
+cwic_cb_can_pay = {
+	check_variable = { global.cwic_cb_k > 0 }
+	set_temp_variable = { cwic_cb_t_need = { value = cwic_cb_due multiply = global.cwic_cb_k subtract = cwic_vc_carry } }
+	set_temp_variable = { cwic_cb_t_cash = { value = cwic_cb_t_need add = 1 divide = 1000 } }
+	OR = {
+		NOT = { check_variable = { cwic_cb_t_need > 0 } }
+		AND = {
+			check_variable = { currentMoney > 0 }
+			NOT = { check_variable = { cwic_cb_t_cash > currentMoney } }
+		}
+	}
+}
