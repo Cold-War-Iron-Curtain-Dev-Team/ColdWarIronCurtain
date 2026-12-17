@@ -1,0 +1,80 @@
+# Every kind of route in one small stack, for the motion tests and the game probe:
+# a fade and changing content, an effect in the middle of a route onto a card that
+# starts dark, a button that shows late, effects on buttons, a timed card that closes
+# with an effect, one that closes without, and two timed cards in a row.
+# Its times share a unit of 2 ms or more on every route, as the game's fixed frame
+# rates require of a fade.
+STACK trial
+SIZE 160 96
+PALETTE amber
+
+LAYER plate
+  BOX 0 0 160 96 paper
+  FRAME 2 2 156 92 ink
+END
+
+LAYER stamp
+  BOX 100 8 40 12 accent
+END
+
+CARD intro
+  CLEAR ink
+  FADE IN 200 4
+  TEXT 8 8 1 paper "ONE"
+  WAIT 150
+  TEXT 8 20 1 accent "TWO"
+  SHOW stamp
+  WAIT 50
+  HIDE stamp
+  WAIT 30
+  VISUAL wipe right 120 4
+  GO TO menu
+
+CARD menu
+  SHOW plate
+  FADE IN 90 3
+  BUTTON 8 70 60 18 "Early" GO TO twice
+  WAIT 130
+  TEXT 8 8 1 ink "LATE"
+  SHOW stamp
+  WAIT 70
+  VISUAL dissolve 80 4
+  BUTTON 80 70 60 18 "Leave" GO TO outro
+  VISUAL barn door close 60 3
+  BUTTON 80 40 60 18 "Shut" CLOSE
+  BUTTON 8 40 60 18 "Gone" GO TO gone
+  VISUAL iris open 64 4
+  BUTTON 8 22 60 14 "Again" GO TO menu
+
+CARD outro
+  SHOW plate
+  TEXT 8 8 2 ink "BYE"
+  WAIT 100
+  BOX 8 40 20 20 accent 8
+  WAIT 60
+  VISUAL iris close 96 8
+  CLOSE
+
+CARD gone
+  CLEAR paper
+  FADE IN 60 2
+  WAIT 40
+  TEXT 8 8 1 ink "GOING"
+  WAIT 40
+  FADE OUT 60 2
+  CLOSE
+
+CARD twice
+  CLEAR accent
+  WAIT 40
+  TEXT 8 8 1 ink "FIRST"
+  WAIT 40
+  GO TO thrice
+
+CARD thrice
+  CLEAR mid
+  FADE IN 50 5
+  TEXT 8 8 1 ink "SECOND"
+  WAIT 30
+  VISUAL venetian blinds 80 8
+  GO TO menu

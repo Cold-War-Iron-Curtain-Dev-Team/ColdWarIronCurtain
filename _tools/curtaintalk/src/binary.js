@@ -21,7 +21,14 @@ const Binary = (() => {
     for (const b of data) c=table[(c^b)&255]^(c>>>8);
     return ~c;
   }
-  function zlib(data) {
+  // Stored blocks are the default: the same bytes on every platform. Animation strips
+  // ask for real compression, which only Node can do synchronously; a browser stores.
+  let deflate=null;
+  if (typeof require==='function') {
+    try { const z=require('node:zlib'); deflate=data=>new Uint8Array(z.deflateSync(data,{level:9})); } catch { deflate=null; }
+  }
+  function zlib(data,pack=false) {
+    if (pack && deflate) return deflate(data);
     const parts=[Uint8Array.of(0x78,1)];
     let a=1,b=0;
     for (const n of data) { a=(a+n)%65521; b=(b+a)%65521; }
@@ -31,7 +38,7 @@ const Binary = (() => {
     }
     return join(...parts,be32((b<<16)|a));
   }
-  function png(s,palette,scale=1,rgba=null) {
+  function png(s,palette,scale=1,rgba=null,pack=false) {
     const w=s.width*scale, h=s.height*scale, stride=1+(rgba?w*4:Math.ceil(w/4));
     const data=new Uint8Array(h*stride);
     if (rgba) {
@@ -50,7 +57,18 @@ const Binary = (() => {
     return join(Uint8Array.of(137,80,78,71,13,10,26,10),
       chunk('IHDR',join(be32(w),be32(h),rgba?Uint8Array.of(8,6,0,0,0):Uint8Array.of(2,3,0,0,0))),
       colors,
-      chunk('IDAT',zlib(data)),chunk('IEND',new Uint8Array(0)));
+      chunk('IDAT',zlib(data,pack)),chunk('IEND',new Uint8Array(0)));
+  }
+  // Uncompressed A8R8G8B8, the header the mod's own font textures carry.
+  function dds(width,height,rgba) {
+    if (rgba.length!==width*height*4) throw new Error('RGBA buffer has wrong dimensions.');
+    const head=new Uint8Array(128), view=new DataView(head.buffer);
+    head.set(utf8('DDS '));
+    for (const [at,value] of [[4,124],[8,0x100f],[12,height],[16,width],[20,width*4],[76,32],[80,0x41],
+      [88,32],[92,0xff0000],[96,0xff00],[100,0xff],[104,0xff000000],[108,0x1000]]) view.setUint32(at,value,true);
+    const body=new Uint8Array(rgba.length);
+    for (let i=0;i<rgba.length;i+=4) { body[i]=rgba[i+2]; body[i+1]=rgba[i+1]; body[i+2]=rgba[i]; body[i+3]=rgba[i+3]; }
+    return join(head,body);
   }
   function zip(files) {
     const local=[], central=[];
@@ -68,6 +86,6 @@ const Binary = (() => {
     return join(...local,directory,le32(0x06054b50),le16(0),le16(0),
       le16(central.length),le16(central.length),le32(directory.length),le32(offset),le16(0));
   }
-  return {png,zip};
+  return {png,dds,zip};
 })();
 if (typeof module !== 'undefined') module.exports = Binary;

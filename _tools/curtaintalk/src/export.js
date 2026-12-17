@@ -4,7 +4,18 @@ const Exporter = ((L,R,B) => {
     repo:'Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain', branch:'stock-market-dev',
     ref:'a878b4b9d3ff5a5adb9d951d784fa04e260ee206',
     open:'cwic_stock_open_finance_screen', enabled:'cwic_stock_enabled', ready:'cwic_stock_ready',
-    tabs:{quotes:null, portfolio:'cwic_stock_click_portfolio', history:'cwic_stock_click_history'}
+    tabs:{quotes:null, portfolio:'cwic_stock_click_portfolio', history:'cwic_stock_click_history'},
+    // What LIVE TEXT prints and LIVE PLOT draws. `prepare` runs when the card is shown;
+    // a % stands for the package's own prefix.
+    sources:{
+      date:{text:'[GetDateText]'},
+      treasury:{text:'[?currentMoney|1]'},
+      issues:{text:'[?global.cwic_stock_listed_slots^num|0]'},
+      weeks:{text:'[?global.cwic_stock_history_count|0]'},
+      asset:{text:'[GetCWICScreenSelected]'},
+      quote:{text:'[?%_quote|3]',prepare:['set_variable = { %_quote = global.cwic_stock_quote^cwic_stock_screen_slot }']}
+    },
+    series:{selected:{array:'cwic_stock_chart_samples',prepare:['cwic_stock_screen_build_chart = yes']}}
   };
   function effectsFor(target) {
     if (!Object.hasOwn(profile.tabs,target)) throw new Error('Unknown CWIC target.');
@@ -12,7 +23,7 @@ const Exporter = ((L,R,B) => {
   }
   function times(card) {
     const points=new Set([0,card.duration]);
-    for (const d of [...card.ops,...card.buttons]) {
+    for (const d of [...card.ops,...card.buttons,...(card.lives||[])]) {
       points.add(d.at);
       if (d.op==='fade') for (let i=1;i<=d.steps;i++) points.add(d.at+Math.ceil(i*d.ms/d.steps));
     }

@@ -66,6 +66,49 @@ Each OPEN button requires the `cwic_stock_enabled` trigger and the global flag `
 - [Stock availability](../../Cold%20War%20Iron%20Curtain/common/scripted_triggers/CWIC_Stock_Market_Triggers.txt)
 - [Workbench layout](../../Cold%20War%20Iron%20Curtain/interface/CWIC_Stock_Market_Workbench.gui)
 
+## Motion packages
+
+A motion package plays `WAIT`, `FADE` and `VISUAL` in the game and shows `LIVE` values. Build one with `node cli.js motion <stack.ct> <archive.zip>` and install it as in section 2. Its ids start with `ctm_`: `event ctm_<name>_debug.1` opens it and `event ctm_<name>_debug.2` closes it. [motion.json](README.md#the-motion-package) in the archive lists every way into a card, its cues and its live values.
+
+### What was measured
+
+Measured on HOI4 1.20.1 on 16 and 17 December 2026, in an isolated game copy with its own profile. Each play was recorded at 60 frames a second and every recorded frame was held against the offline player in [src/motion.js](src/motion.js) with [tools/measure_motion.js](tools/measure_motion.js). A play passes when every frame is one whole picture of the route, the pictures come in order, none is missing, and each is within 50 ms of its time.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| All 13 visual-effect routes of [effects.ct](examples/effects.ct) | Base game, test mod | Pass, paused and at speed 5. Totals within 23 ms. A step due for under 50 ms is sometimes passed over. |
+| Every kind of route in [test/trial.ct](test/trial.ct), and the museum fade | Base game | Pass. One play in about 60 had its last two changes about 350 ms late at speed 5. Not reproduced in six more takes. Cause unknown. |
+| Close in the middle of a play, then start again | Base game | Pass. The play starts from the beginning. |
+| A button pressed while still covered | Base game | Nothing happens. The same press after it shows works. |
+| Save with a card open, then load | Base game | The card plays its way in again from the start, on time. |
+| The two start-up sequences, 620 × 630 px, 2.5 s | Base game over the map; CWIC over the Finance Workbench (1980 start) | Pass, except the first play of each in CWIC: one long game frame near 2.1 s, pictures 58 and 67 ms late, then on time. Second plays pass. |
+| [desk.ct](examples/desk.ct): six live texts and a live plot | Base game with known figures | Pass on the way in and on the way back through blinds: texts and plot match the expected values pixel for pixel. Figures changed while the card was open appeared in place (seen in a frame, not measured). |
+| The desk in CWIC | CWIC, 1980 USA start, day one | Date, treasury (1508.0), issues (9), weeks (0), the selected asset (NYSE basket) and its quote (723.755) match the game log and the Finance screen. The first show lost one early fade picture to a long game frame. The chart was empty: there are no weekly closes on day one. |
+
+Not yet seen in the game: the desk's chart with CWIC's own price history (it needs weeks of game time), the start-up sequences opened by the Finance screen itself (they are not wired), and other UI scales.
+
+### What to expect
+
+| Behavior | Why |
+| --- | --- |
+| A step shorter than about 33 ms may not be seen. | The game draws a frame every 17 to 33 ms. The order never changes. |
+| The first play of a package in CWIC can stutter once. | Observed in CWIC only. Later plays were on time. |
+| A covered button cannot be pressed. A shown button can be pressed at once. | Covers block clicks until they turn transparent. |
+| A card that is open when a save is loaded plays its way in again. | The game shows the window anew. |
+| Base-game news pop-ups can open over the card while the clock runs. | Dismiss them before judging a recording. |
+
+### Recording a play
+
+The tools in [tools/](tools) need ffmpeg and the isolated game copy described in the repository's run scripts.
+
+```sh
+node tools/make_probe.js <folder>        # base-game test mod: engine probes and motion packages
+node tools/make_cwic_run.js <folder>     # run-only mod for CWIC: the desk and the start-up sequences
+node tools/measure_motion.js examples/effects.ct r3 <recording.mkv> --sheet <sheet.png>
+```
+
+`record_window.ps1` records the card area while it sends clicks to the game. `measure_motion.js` takes `--live source=text` and `--series name=v1,v2,...` to say what the live values should show.
+
 ## Troubleshooting and cleanup
 
 | Symptom | Check |
@@ -73,7 +116,7 @@ Each OPEN button requires the `cwic_stock_enabled` trigger and the global flag `
 | Unknown event | Confirm the debug file path, stack name, active local checkout and a full game restart after installation. |
 | Blank panel or missing button | Check the texture paths in the generated .gfx file against the extracted PNGs. Check the game log for missing sprites. |
 | Inactive market buttons | Verify both market conditions above. Test the museum to isolate a general GUI problem. |
-| No motion in-game | Use HyperCurtain for playback. For individual timed PNGs run `node cli.js frames examples/market.ct market-frames.zip` from the tool directory and inspect `timeline.json`. |
+| No motion in-game | The static package has none. Build a motion package with `node cli.js motion`. For individual timed PNGs run `node cli.js frames examples/market.ct market-frames.zip` from the tool directory and inspect `timeline.json`. |
 
 Before cleanup, close the test panels and exit the game. Use the archive as the file list. Remove only files added by the test. Replace `<name>` with `market` or `museum` below. Paths are relative to the mod folder.
 

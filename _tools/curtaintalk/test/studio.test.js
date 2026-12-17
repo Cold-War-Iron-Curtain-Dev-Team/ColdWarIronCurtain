@@ -93,3 +93,37 @@ test('the alternate example starts with a directly usable menu',()=>{
   el.actions.children[1].click();
   assert.equal(el.target.textContent,'Stack closed');
 });
+test('a visual effect plays between cards and a closing one ends on the host',()=>{
+  const {el,document,advance}=start();
+  el.file.dataset.example='effects';
+  document.listeners.click({target:el.file});
+  assert.equal(el.filename.textContent,'effects.ct');
+  assert.equal(el.cardInfo.textContent,'home · interactive');
+  assert.equal(el.actions.children.length,7);
+  const still=el.screen.image.data.slice();
+  el.actions.children[2].click();advance(240);
+  assert.equal(el.cardInfo.textContent,'home > iris · iris open');
+  assert.equal(el.actions.children.length,0);
+  assert.equal(el.clock.textContent,'0.24 / 0.48 s');
+  const half=el.screen.image.data;
+  // Half way the middle is the new card and the corner still the old one.
+  assert.deepEqual([...half.slice(0,4)],[...still.slice(0,4)]);
+  assert(half.some((v,i)=>v!==still[i]));
+  advance(240);
+  assert.equal(el.cardInfo.textContent,'iris · interactive');
+  el.actions.children[0].click();advance(480);
+  assert.equal(el.cardInfo.textContent,'home · interactive');
+  assert.deepEqual([...el.screen.image.data],[...still]);
+  // Selecting a card to inspect it shows the card, not the way in.
+  el.strip.children[3].click();
+  assert.equal(el.cardInfo.textContent,'iris · interactive');
+  el.strip.children[0].click();
+  el.actions.children[6].click();advance(240);
+  assert.equal(el.cardInfo.textContent,'home > close · iris close');
+  assert.equal(el.handoff.hidden,true);
+  advance(240);
+  assert.equal(el.handoff.hidden,false);
+  assert.equal(el.target.textContent,'Stack closed');
+  // The host shows through: the checked ground, not a card colour.
+  assert.deepEqual([...el.screen.image.data.slice(0,4)],[62,66,63,255]);
+});

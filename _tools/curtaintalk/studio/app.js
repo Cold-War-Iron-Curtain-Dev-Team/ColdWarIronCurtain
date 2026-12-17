@@ -19,7 +19,8 @@
   }
   new ResizeObserver(fit).observe(stage);
   function draw(canvas,frame) {
-    const data=Raster.rgba(frame,Language.palettes[stack.palette]);
+    // A closing effect lets the host show through. Here that is a checked ground.
+    const data=Raster.rgba(frame,Language.palettes[stack.palette],1,[[62,66,63],[46,49,47]]);
     const context=canvas===screen?ctx:canvas.getContext('2d');
     context.putImageData(new ImageData(data,frame.width,frame.height),0,0);
   }
@@ -35,13 +36,14 @@
   function paint() {
     const previous=state;
     state=Language.locate(path,now);
-    const {card,ms,done}=state;
-    draw(screen,Raster.render(stack,card,ms));
-    $('cardInfo').textContent=card.name+' · '+(done?(card.buttons.length?'interactive':'end'):'timed');
-    if (previous?.card!==card || previous.done!==done) {
+    const {card,done,transition}=state;
+    draw(screen,Raster.picture(stack,state));
+    $('cardInfo').textContent=transition?card.name+' > '+(transition.to?.name||'close')+' · '+transition.visual.effect
+      :card.name+' · '+(done?(card.buttons.length?'interactive':'end'):'timed');
+    if (previous?.card!==card || previous.done!==done || !previous.transition!==!transition) {
       for (const b of $('strip').children) b.setAttribute('aria-pressed',String(b.dataset.name===card.name));
       $('actions').replaceChildren();
-      if (done) for (const b of card.buttons) {
+      if (done && !transition) for (const b of card.buttons) {
         const el=document.createElement('button');
         el.setAttribute('aria-label',b.text);
         el.title=b.text;
@@ -64,7 +66,7 @@
     if (now===path.duration) stop();
     paint();
     if (playing) raf=requestAnimationFrame(tick);
-    else if (state.action) navigate(state.action);
+    else if (state.action) navigate(state.action,true);
   }
   function resume() {
     stop(); hideExit();
@@ -72,9 +74,9 @@
     base=performance.now()-now;
     tick(performance.now());
   }
-  function selectCard(name,run=false) {
+  function selectCard(name,run=false,lead=null) {
     stop(); hideExit();
-    path=Language.route(stack,name);
+    path=Language.route(stack,name,run?lead:null);
     if (!run) {
       // Inspect a single card, even if it normally advances automatically.
       const first=path.cards[0];
@@ -87,9 +89,16 @@
       resume();
     }
   }
-  function navigate(a) {
+  // `played` is true once a path has run to its end: its visual effects are behind us.
+  function navigate(a,played=false) {
     if (!valid) return;
-    if (a.type==='go') return selectCard(a.target,true);
+    if (a.type==='go') return selectCard(a.target,true,a.visual?{from:state.card,visual:a.visual}:null);
+    if (a.visual && !played) {
+      stop(); hideExit();
+      path=Language.exit(stack,state.card,a);
+      now=0;
+      return resume();
+    }
     stop();
     $('actions').inert=true;
     $('target').textContent=a.type==='open'?'Finance / '+a.target:'Stack closed';
@@ -148,7 +157,7 @@
     const rows=code.value.split('\n');
     $('numbers').textContent=rows.map((_,i)=>i+1).join('\n');
     $('highlight').innerHTML=rows.map((row,i)=>{
-      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close)\b/gi, token=>{
+      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
         const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^\d/.test(token)?'num':'cmd';
         return '<span class="'+cls+'">'+token+'</span>';
       });

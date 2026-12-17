@@ -5,10 +5,17 @@ const Language = (() => {
     workbench: ['#000022','#0055aa','#ffffff','#ff8800'],
     amber:     ['#160e09','#794011','#ffe2a1','#ffa522'],
     phosphor:  ['#001b18','#126654','#c1ffcd','#42ee8b'],
-    mono:      ['#12141b','#595b66','#ffffef','#bcbdb7']
+    mono:      ['#12141b','#595b66','#ffffef','#bcbdb7'],
+    workbench2:['#000000','#aaaaaa','#ffffff','#6688bb']
   };
   const colors = ['ink','mid','paper','accent'];
   const destinations = ['quotes','portfolio','history'];
+  // What a host can show on a card as it stands at that moment: texts and series.
+  const sources = ['date','treasury','issues','weeks','asset','quote'];
+  const series = ['selected'];
+  // Visual effects, HyperCard's names. Each word list is what must follow the first word.
+  const effects = {dissolve:[], checkerboard:[], venetian:[['blinds']], wipe:[['left','right','up','down']],
+    iris:[['open','close']], barn:[['door'],['open','close']]};
   class Diagnostic extends Error {
     constructor(line, message) {
       super('Line ' + line + ' · ' + message);
@@ -25,12 +32,13 @@ const Language = (() => {
     const lines = source.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
     const settings = new Set();
     const primitives = ['box','frame','line','text','plot'];
-    let card, layer, ended = false, count = 0;
+    let card, layer, ended = false, count = 0, queued = null;
     for (const raw of lines) {
       parseLine(raw);
       line++;
     }
     if (layer) fail('Missing END for layer ' + layer.name, layer.line);
+    if (queued) fail('VISUAL needs a BUTTON or an exit after it.', queued.line);
     if (!stack.cards.length) fail('Add a CARD after STACK.', 1);
     const find = name => stack.cards.find(c => c.name === name);
     // Resolve forward references. Only automatic edges must be acyclic.
@@ -46,6 +54,8 @@ const Language = (() => {
         path.add(n);
         n = find(n.next.target);
       }
+      if (c.lives && !c.buttons.length)
+        fail('LIVE values belong on a card that waits. Give ' + c.name + ' a button.', c.lives[0].line);
       const lastFade = c.ops.filter(d => d.op === 'fade').at(-1);
       if (lastFade?.direction === 'out' && !c.next)
         fail('A fade out needs a destination, or a fade in.', lastFade.line);
@@ -123,10 +133,30 @@ const Language = (() => {
         return {x,y,w,h};
       }
       function action(type) {
-        if (type === 'go') { oneOf(['to']); return {type,target:id(),line}; }
-        if (type === 'open') return {type,target:oneOf(destinations),line};
-        if (type === 'close') return {type,line};
-        fail('Expected GO TO, OPEN or CLOSE.');
+        let a;
+        if (type === 'go') { oneOf(['to']); a = {type,target:id(),line}; }
+        else if (type === 'open') a = {type,target:oneOf(destinations),line};
+        else if (type === 'close') a = {type,line};
+        else fail('Expected GO TO, OPEN or CLOSE.');
+        // A waiting VISUAL belongs to the first action after it.
+        if (queued) {
+          if (type === 'open') fail('VISUAL works with GO TO and CLOSE. OPEN hands over to the host at once.', queued.line);
+          a.visual = queued;
+          queued = null;
+        }
+        return a;
+      }
+      function visual() {
+        const words = [oneOf(Object.keys(effects))];
+        for (const options of effects[words[0]]) words.push(oneOf(options));
+        const ms = number('Milliseconds',1,10000);
+        let steps = 16;
+        if (tokens.length) {
+          steps = number('Steps',1,24);
+          if (ms % steps) fail('VISUAL milliseconds must be a multiple of the steps.');
+          if (words[0] === 'venetian' && steps > 16) fail('A blind has 16 lines to a slat. Use 16 steps or fewer.');
+        } else while (ms % steps) steps--;
+        return {effect:words.join(' '),ms,steps,line};
       }
       function draw(op) {
         const d = {op,line};
@@ -149,6 +179,22 @@ const Language = (() => {
         }
         return d;
       }
+      function live() {
+        const kind = oneOf(['text','plot']), v = {kind,line};
+        if (kind === 'text') {
+          const {x,y} = point(), scale = number('Type size',1,4), c = color(), source = oneOf(sources);
+          const chars = number('Characters',1,48), text = string();
+          if (text.length > chars) fail('The sample is longer than the ' + chars + ' characters set aside.');
+          if (x+(chars*6-1)*scale>stack.width || y+7*scale>stack.height)
+            fail('The live text exceeds the card bounds. Set fewer characters aside or move it.');
+          return {...v,x,y,w:(chars*6-1)*scale,h:7*scale,scale,color:c,source,chars,text};
+        }
+        Object.assign(v, rect(2,2), {color:color(),series:oneOf(series),values:[]});
+        if (tokens.length < 2 || tokens.length > Math.min(64,v.w)) fail('LIVE PLOT needs 2 to ' + Math.min(64,v.w) + ' values.');
+        while (tokens.length) v.values.push(number('Sample',0,100));
+        if (v.w % v.values.length) fail('The width of a LIVE PLOT must be a multiple of its ' + v.values.length + ' values.');
+        return v;
+      }
       const op = take('a command');
       if (!stack.name && op !== 'stack') fail('Start with STACK followed by a name.');
       if (layer) {
@@ -159,7 +205,7 @@ const Language = (() => {
         if (card || stack.layers.length || settings.has(op)) fail('Set ' + op.toUpperCase() + ' once, before layers and cards.');
         settings.add(op);
         if (op === 'stack') stack.name = id();
-        if (op === 'size') { stack.width=number('Width',120,310); stack.height=number('Height',64,290); }
+        if (op === 'size') { stack.width=number('Width',120,310); stack.height=number('Height',64,315); }
         if (op === 'palette') stack.palette = oneOf(Object.keys(palettes));
       } else if (op === 'layer') {
         if (card) fail('Define layers before the first card.');
@@ -167,6 +213,7 @@ const Language = (() => {
         if (stack.layers.some(l=>l.name===layer.name)) fail('Duplicate layer ' + layer.name + '.');
         stack.layers.push(layer);
       } else if (op === 'card') {
+        if (queued) fail('VISUAL needs a BUTTON or an exit after it.', queued.line);
         if (stack.cards.length >= 32) fail('A stack can contain up to 32 cards.');
         card = {name:id(),line,duration:0,ops:[],buttons:[],next:null};
         if (stack.cards.some(c=>c.name===card.name)) fail('Duplicate card ' + card.name + '.');
@@ -201,6 +248,15 @@ const Language = (() => {
           card.next = action(op);
           ended = true;
           instr = null;
+        } else if (op === 'live') {
+          card.lives ??= [];
+          if (card.lives.length >= 16) fail('A card allows up to 16 live values.');
+          card.lives.push({...live(),at});
+          instr = null;
+        } else if (op === 'visual') {
+          if (queued) fail('A VISUAL is already waiting for a BUTTON or an exit.');
+          queued = visual();
+          instr = null;
         } else fail('Unknown command "' + op + '".');
         if (instr) card.ops.push(instr);
       }
@@ -208,26 +264,54 @@ const Language = (() => {
     }
   }
 
-  function route(stack, start = stack.cards[0].name) {
+  // The way from a card to the next stop. `lead` is a visual effect that brings the first
+  // card in, as {from: card, visual}. An effect takes its own time between two cards:
+  // an entry with a lead has `begins` (the effect starts) ahead of `offset` (the card's
+  // clock starts). A closing effect at the very end is the path's `tail`.
+  function route(stack, start = stack.cards[0].name, lead = null) {
     const cards = [];
-    let duration = 0, name = start;
+    let duration = 0, name = start, tail = null;
     while (name) {
       const card = stack.cards.find(c => c.name === name);
       if (!card || cards.length >= stack.cards.length) throw new Error('Invalid card path.');
-      cards.push({card,offset:duration});
+      if (lead) {
+        const begins = duration;
+        duration += lead.visual.ms;
+        cards.push({card,offset:duration,begins,lead});
+      } else cards.push({card,offset:duration});
       duration += card.duration;
-      name = card.next?.type === 'go' ? card.next.target : null;
+      const next = card.next;
+      name = next?.type === 'go' ? next.target : null;
+      lead = name && next.visual ? {from:card,visual:next.visual} : null;
+      if (next?.type === 'close' && next.visual) {
+        tail = {from:card,visual:next.visual,offset:duration};
+        duration += next.visual.ms;
+      }
     }
-    return {cards, duration};
+    return tail ? {cards,duration,tail} : {cards,duration};
+  }
+  // A button's CLOSE with a visual effect: the card as it stands, then the effect alone.
+  function exit(stack, card, action) {
+    return {cards:[{card,offset:-card.duration}],duration:action.visual.ms,
+      tail:{from:card,visual:action.visual,offset:0},then:action};
   }
   function locate(path, elapsed) {
     const time = Math.min(path.duration,Math.max(0,elapsed));
+    const done = time === path.duration;
+    if (path.tail && time > path.tail.offset) {
+      const {from,visual,offset} = path.tail;
+      return {card:from,ms:from.duration,done,action:done ? path.then ?? from.next : null,
+        transition:{from,to:null,visual,ms:time-offset}};
+    }
     let i = path.cards.length-1;
-    while (i > 0 && path.cards[i].offset > time) i--;
-    const {card,offset} = path.cards[i];
+    while (i > 0 && (path.cards[i].begins ?? path.cards[i].offset) > time) i--;
+    const {card,offset,lead} = path.cards[i];
+    // During an effect the old card is still the current one, standing at its end.
+    if (lead && time < offset) return {card:lead.from,ms:lead.from.duration,done:false,action:null,
+      transition:{from:lead.from,to:card,visual:lead.visual,ms:time-(offset-lead.visual.ms)}};
     const ms = time-offset;
-    return {card,ms,done:time === path.duration,action:ms===card.duration ? card.next : null};
+    return {card,ms,done,action:ms===card.duration ? card.next : null};
   }
-  return {compile, route, locate, palettes, colors, Diagnostic};
+  return {compile, route, exit, locate, palettes, colors, effects, sources, series, Diagnostic};
 })();
 if (typeof module !== 'undefined') module.exports = Language;

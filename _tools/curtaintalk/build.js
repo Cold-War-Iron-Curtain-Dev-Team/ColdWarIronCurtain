@@ -8,7 +8,7 @@ const eol=template.includes('\r\n')?'\r\n':'\n';
 const normalize=text=>text.replace(/\r\n?/g,'\n');
 const read=file=>normalize(readFileSync(join(__dirname,file),'utf8'));
 const engines=['language','raster','binary','export'].map(n=>read('src/'+n+'.js')).join('\n');
-const demos=Object.fromEntries(['market','museum','blank'].map(n=>[n,read('examples/'+n+'.ct')]));
+const demos=Object.fromEntries(['market','museum','effects','desk','blank'].map(n=>[n,read('examples/'+n+'.ct')]));
 const parts={STYLE:read('studio/style.css'),ENGINE:engines,EXAMPLES:'const demos='+JSON.stringify(demos).replace(/</g,'\\u003c')+';',APP:read('studio/app.js')};
 const html=normalize(template).replace(/\/\*([A-Z]+)\*\//g,(_,name)=>parts[name]);
 writeFileSync(join(__dirname,'HyperCurtain.html'),html.replace(/\n/g,eol));

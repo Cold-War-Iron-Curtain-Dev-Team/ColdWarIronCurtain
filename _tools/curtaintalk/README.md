@@ -13,6 +13,9 @@ Everything here lives under `_tools/curtaintalk/`. Checking out this branch leav
 | [blank.ct](examples/blank.ct) | Change the greeting on one card and save a new stack. |
 | [museum.ct](examples/museum.ct) | Navigate between cards and compare six dither levels without using the market system. |
 | [market.ct](examples/market.ct) | Run the 2.5-second intro, then preview the Finance actions. |
+| [effects.ct](examples/effects.ct) | Change cards with HyperCard's visual effects: dissolve, wipe, iris, checkerboard, venetian blinds and barn door. |
+| [desk.ct](examples/desk.ct) | Put the game's own figures on a card: six live texts and a live chart, with sample values in the editor. |
+| [wbboot1.ct](examples/wbboot1.ct), [wbboot2.ct](examples/wbboot2.ct) | Two screen-sized start-up sequences for the Finance screen's two Workbench looks. Proposals for review. Open them from a file. |
 
 **Try editing a card visually** · Open [HyperCurtain-Card-Study.html](study/HyperCurtain-Card-Study.html) locally to change a link on the card itself. The [study guide](study/README.md) walks through the gesture and explains how to open your saved stack in the main editor below.
 
@@ -63,8 +66,8 @@ Use one instruction per line. The parser ignores case outside quotes. Names begi
 | Command | Behavior |
 | --- | --- |
 | `STACK name` | Required first instruction. Also names the output files and scripted effects. |
-| `SIZE w h` | Optional. Default 310 × 210. Width 120–310 and height 64–290. |
-| `PALETTE name` | workbench, amber, phosphor or mono. Workbench is the default. |
+| `SIZE w h` | Optional. Default 310 × 210. Width 120–310 and height 64–315. |
+| `PALETTE name` | workbench, amber, phosphor, mono or workbench2. Workbench is the default. |
 | `LAYER name` … `END` | Define a reusable group of drawing commands before the first CARD. |
 | `CARD name` | Start a new scene. Its clock begins at zero. The next CARD or end of file ends the scene. |
 | `SHOW name` / `HIDE name` | Show a layer on top, or remove it to reveal the content beneath. |
@@ -80,10 +83,66 @@ Use one instruction per line. The parser ignores case outside quotes. Names begi
 | `GO TO name` | Enter the named card. Forward references are allowed. |
 | `OPEN target` | Preview or export a named CWIC market action. Targets are quotes, portfolio and history. |
 | `CLOSE` | End playback or clear the active game panel. |
+| `VISUAL effect ms [steps]` | Change the card with a visual effect. Applies to the BUTTON, GO TO or CLOSE that follows it. See below. |
+| `LIVE TEXT x y size color source chars "sample"` | A text the game prints as the campaign stands. The editor shows the sample. See below. |
+| `LIVE PLOT x y w h color series values…` | A stepped line the game draws from a series. The values, 0–100, are the editor's sample. |
 
 The four colors are **ink**, **mid**, **paper** and **accent**. Coordinates start at the upper left. Use GO TO, OPEN or CLOSE after a button label or as a standalone final command. A card cannot mix buttons and an automatic exit. Click-driven loops are valid. Automatic cycles are rejected. Unreachable cards generate a warning.
 
-Version 0.1 limits each stack to 128 KiB, 1,500 instructions, 32 cards and 16 buttons per card. A card can last up to two minutes. The frame pack supports up to 512 cue points per stack. There are no imported bitmaps, custom fonts, audio tracks, game-variable reads, or general-purpose variables yet.
+### Visual effects
+
+`VISUAL` works as HyperTalk's `visual effect` did: it waits for the next way out of the card and belongs to that one action. The old card gives way to the new one in 1–24 equal steps over 1–10,000 ms. The time must be a whole multiple of the steps. Without a step count the compiler takes the largest number up to 16 that divides the time.
+
+```text
+CARD index
+  SHOW masthead
+  VISUAL iris open 480 16
+  BUTTON 16 100 96 20 "Reading room" GO TO room
+  VISUAL dissolve 640 8
+  BUTTON 124 100 72 20 "Exit" CLOSE
+```
+
+| Effect | What it does |
+| --- | --- |
+| `dissolve` | The new card arrives dot by dot in an ordered pattern. |
+| `checkerboard` | Every other 16-pixel square fills from the top, then the squares between. |
+| `venetian blinds` | 16-line slats open together. 16 steps at most. |
+| `wipe left` / `right` / `up` / `down` | A straight edge crosses the card in that direction. |
+| `iris open` / `iris close` | A window grows from the middle, or closes onto it. |
+| `barn door open` / `barn door close` | Two doors part at the middle, or shut. |
+
+Before `CLOSE` the card gives way to whatever lies under the panel: the game screen, or a checked ground in the editor. `OPEN` hands over to the host at once and takes no effect. A card's buttons are inactive while an effect runs.
+
+### Live values
+
+Everything else on a card is a drawing. A `LIVE` line marks a place where the game shows a figure of its own, in the card's type and colors.
+
+```text
+CARD desk
+  SHOW plate
+  LIVE TEXT 118 30 1 paper date 24 "12:00, 1 January, 1980"
+  LIVE PLOT 17 107 260 56 accent selected 20 22 21 25 28 27 30 34 33 31 36 40 44
+  BUTTON 246 180 48 22 "Close" CLOSE
+```
+
+| Name | Kind | What CWIC shows |
+| --- | --- | --- |
+| `date` | text | The game date. |
+| `treasury` | text | The country's money, one decimal. |
+| `issues` | text | The number of listed assets. |
+| `weeks` | text | The weeks of price history on record. |
+| `asset` | text | The name of the asset selected on the Finance screen. |
+| `quote` | text | That asset's quote, three decimals. |
+| `selected` | series | That asset's weekly closes as the Finance chart samples them, 52 at most. |
+
+- `chars` sets aside room for the longest value, up to 48 characters. The sample must fit in it.
+- A plot has one cell to a value, so its width is a multiple of the number of values, 64 at most. The game scales the series to the box: the lowest value on the bottom row, the highest on the top row. It shows the last values when there are more than cells, and fills from the left when there are fewer. A value of zero or less is a gap.
+- Live values belong on a card that has a button. Write the line after the last change to the picture beneath it.
+- A live value appears at its place in the card's timing, lies under a fade like the rest of the card, and leaves at once when a visual effect takes the card.
+- The names are a closed list. A stack still holds no game commands and no expressions.
+- Only the motion package shows live values in the game. The static package leaves them out.
+
+Version 0.1 limits each stack to 128 KiB, 1,500 instructions, 32 cards, 16 buttons and 16 live values per card. A card can last up to two minutes. The frame pack supports up to 512 cue points per stack. There are no imported bitmaps, custom fonts, audio tracks or general-purpose variables yet. A stack reads the game only through the named live values.
 
 ## Choose an output
 
@@ -92,10 +151,30 @@ Version 0.1 limits each stack to 128 KiB, 1,500 instructions, 32 cards and 16 bu
 | Compiled stack | JSON with operations, source lines, layer definitions, buttons and resolved action names | Integer milliseconds from the start of each card |
 | Animation frames | Indexed PNGs at logical resolution, original source and timeline.json | Hold each frame until the next cue. For an automatic exit, transition at the card duration. Otherwise hold the last frame until input. |
 | CWIC package | Doubled RGBA PNG textures, interface files, scripted GUIs, scripted effects, test events, source and instructions | Static final composition with **Continue** for a timed GO TO or OPEN. The footer always has **Close**. |
+| CWIC motion package | The same kinds of file, with the stack's timing as frame strips, a font and a text file for live values, and motion.json | `WAIT`, `FADE` and `VISUAL` play in the game in real time. A timed OPEN still waits for **Continue**. Command line only. |
+
+### The motion package
+
+The game has no script timer. What it can do on a clock is play a strip of frames once, from the moment a window is shown, at one fixed rate. [src/motion.js](src/motion.js) therefore compiles every way into a waiting card (the start, and each button) into a pile of pictures that lie there from the first moment. The earliest is on top. Each vanishes when its time is over and uncovers the next. The last one stays, with the real buttons on it. A fade is a small tiled strip of ink patterns over the card. A visual effect is the old card cut into the parts that leave at each step.
+
+The same file holds an offline player for these piles. The tests hold it to the editor's own pictures, pixel for pixel, at every moment something changes. [The testing guide](CWIC_TESTING.md#motion-packages) records how the game itself was measured against it.
+
+```sh
+node cli.js motion examples/effects.ct effects-motion.zip
+```
+
+| Limit | Reason |
+| --- | --- |
+| A card's fades must share a time unit that gives 256 frames or fewer. | One strip carries all the ink of a card. Times in multiples of 50 ms are safe. The compiler names the card and the unit when it refuses. |
+| A step shorter than about 33 ms may not be seen. | The game draws a frame every 17 to 33 ms. The picture still arrives in order. |
+| A button can be pressed as soon as it shows. | The 0.1 editor waits for the card's last timed command. The game has no way to wait. |
+| A timed `OPEN` waits for **Continue**. | An effect cannot run on a clock. |
+| An open card plays its way in again after a save is loaded. | The game shows the window anew. |
+| The picture may not change under a live value once it shows. | The value is the game's and is in no picture. |
 
 ## Testing in CWIC
 
-The game export uses clickable stills. HyperCurtain plays the timed fades. The [CWIC testing guide](CWIC_TESTING.md) covers both example packages, installation, console events, the Finance effects and cleanup.
+The static package uses clickable stills. The motion package plays the stack's timing and visual effects in the game and shows live values. The [CWIC testing guide](CWIC_TESTING.md) covers the example packages, installation, console events, the Finance effects, cleanup, and what has been measured in the game.
 
 ## Build and test
 
@@ -111,6 +190,7 @@ node cli.js check examples/market.ct
 node cli.js json examples/market.ct market.json
 node cli.js frames examples/market.ct market-frames.zip
 node cli.js cwic examples/market.ct market-cwic.zip
+node cli.js motion examples/effects.ct effects-motion.zip
 ```
 
 The compiler accepts a stack when `check` exits with code 0. The market example reports three cards and 2500 ms to the first stop. If you get a line diagnostic, fix the indicated command and run the check again. Pick a fresh output filename for each export.
@@ -121,12 +201,14 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | --- | --- |
 | [src/language.js](src/language.js) | Parse commands, check destinations and follow automatic transitions. |
 | [src/raster.js](src/raster.js) | Draw the bitmap font, layers, buttons and dithered fades at a given millisecond. |
-| [src/export.js](src/export.js) | Translate compiled cards into frame sequences or CWIC files. This is where the Finance effects are mapped. |
+| [src/export.js](src/export.js) | Translate compiled cards into frame sequences or static CWIC files. This is where the Finance effects and the live values' names are mapped. |
+| [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package. Not part of the editor bundle. |
 | [src/binary.js](src/binary.js) | Encode PNG and ZIP files locally. |
 | [studio](studio) | Edit the interface, playback controls and in-editor guide. |
 | [build.js](build.js) | Bundle the source and examples into a single HTML file. |
 | [study](study/) | Run or rebuild the separate visual authoring reference from the same core modules. |
-| [test](test) | Check the language, rendering, exports and editor controls. |
+| [test](test) | Check the language, rendering, exports and editor controls. [trial.ct](test/trial.ct) holds every kind of route for the motion tests. |
+| [tools](tools) | Game test tools: write the engine test mod and the CWIC run mod, record the game window, and hold a recording against the offline player. |
 
 Edit the source or examples and rebuild with `node build.js` before running the tests. If you change a shared `src/` module or the study inputs, rebuild the study with `node study/build.js` as well. Commit refreshed HTML with its source. Keep local test exports outside the commit.
 
@@ -134,4 +216,4 @@ The tests cover syntax, errors, timing boundaries, click paths, raster samples, 
 
 ## Next work
 
-The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Visual editing currently lives in the study. The 0.1 CWIC export uses static cards with manual advancement.
+The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Visual editing currently lives in the study. The static CWIC export uses still cards with manual advancement. The motion package is produced by the command line only.
