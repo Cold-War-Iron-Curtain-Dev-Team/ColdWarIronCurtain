@@ -1,0 +1,921 @@
+"""Census of Finance outcomes in ordinary focus, event and decision spending.
+
+Reads the mod at a git revision (default: the pre-migration oracle) and accounts for every literal
+`cwic_change_money = yes` under common/ and events/, assigning each to a queue. Rows of the ordinary
+queue are posting sites in national focuses, events and decisions, and in the scripted effects they
+reach: a literal call, or a call of a pass-through wrapper (`add_money_with_tooltip_effect`,
+`PRC_50s_spend_money_tt`, `PRC_50s_gain_money_tt`, `cwic_space_pay_launch`). Each row lists its
+container, block, payer scope, amount and formula, gates and their cash relation, preview, AI weight,
+repeatability, alternatives, rewards, flags, proposed class and migration batch.
+
+  python _tools/economy_check/ordinary_finance_census.py                 # queues, classes, batches
+  python _tools/economy_check/ordinary_finance_census.py --rows          # one TSV row per posting site
+  python _tools/economy_check/ordinary_finance_census.py --sites         # every literal call and its queue
+  python _tools/economy_check/ordinary_finance_census.py --rows --batch space --rev worktree
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batch 1
+"""
+import argparse
+import collections
+import re
+import subprocess
+import sys
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from special_project_census import MOD, first, parse, render, values  # noqa: E402
+
+ORACLE = '64710ea523'
+REPO = Path(__file__).resolve().parents[2]
+SCOPE_DIRS = ('common/national_focus/', 'common/decisions/', 'events/')
+EFFECTS_DIR = 'common/scripted_effects/'
+OTHER_ENTRIES = ('common/scripted_guis/', 'common/on_actions/')
+TRIGGERS_DIR = 'common/scripted_triggers/'
+LITERAL = 'cwic_change_money'
+CALL = re.compile(r'\bcwic_change_money\s*=\s*yes')
+# Pass-through wrappers: amount variable and sign applied before cwic_change_money.
+WRAPPERS = {'add_money_with_tooltip_effect': ('money_to_gain', 1), 'PRC_50s_spend_money_tt': ('temp_x', -1),
+            'PRC_50s_gain_money_tt': ('temp_x', 1), 'cwic_space_pay_launch': ('cwic_space_launch_cost', -1),
+            'd_add_money': ('args^0', 1)}
+POSTING = {LITERAL: ('money_change_temp', 1), **WRAPPERS}
+HIDDEN_WRAPPERS = {'cwic_space_pay_launch'}
+# Literal calls outside the ordinary queue, by file prefix: queue name.
+SEPARATE = (
+    ('common/scripted_effects/IncomeGenerator.txt', 'budget operating post and subsidy legs'),
+    ('common/scripted_effects/IC_Economic_Scripted_Effects.txt', 'Finance API'),
+    ('common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt', 'loans and restructuring'),
+    ('common/scripted_effects/IC_Financial_Scripted_Effects_for_Content.txt', 'loans and restructuring'),
+    ('common/scripted_effects/CWIC_MNC_Generated_Effects.txt', 'MNC corporate books and seizures'),
+    ('common/scripted_effects/CWIC_MNC_Effects.txt', 'MNC corporate books and seizures'),
+    ('common/scripted_effects/IMF_effects.txt', 'IMF programme grants'),
+    ('common/scripted_effects/COMECON_Effects.txt', 'COMECON bloc upkeep'),
+    ('common/scripted_guis/COMECON.txt', 'COMECON bloc upkeep'),
+    ('common/scripted_guis/Finance_Tab.txt', 'Finance tab payoff and loans'),
+    ('common/scripted_guis/Arab_League_gui.txt', 'scripted GUI spending'),
+    ('common/scripted_effects/IC_Malaya_Effects.txt', 'MLA/VIE conflict (migrated)'),
+    ('common/special_projects/', 'special projects (N1 test stand compulsory)'),
+)
+EXCLUDED = {('common/decisions/Religious_Decisions.txt', 'Sunni_Missionaries'): 'Sunni missionaries grant (keep)',
+            ('common/scripted_effects/VIE_Effects.txt', 'TRP_pay_commissariat_remittance'): 'paired transfer (TRP)'}
+EVENT_TYPES = ('country_event', 'news_event', 'state_event', 'unit_leader_event', 'operative_leader_event')
+CONTROL = {'if', 'else_if', 'else', 'hidden_effect', 'random_list', 'random', 'while_loop_effect',
+           'for_loop_effect', 'for_each_loop', 'for_each_scope_loop', 'custom_effect_tooltip'}
+GATE_KEYS = {'focus': ('prerequisite', 'mutually_exclusive', 'available', 'bypass', 'allow_branch'),
+             'decision': ('visible', 'available', 'allowed', 'custom_cost_trigger', 'cancel_trigger',
+                          'remove_trigger', 'target_trigger'),
+             'event': ('trigger',), 'effect': ()}
+COLUMNS = ('id', 'batch', 'class', 'flags', 'file', 'line', 'kind', 'container', 'block', 'option', 'timing',
+           'scope', 'payer', 'recipient', 'posting', 'amount', 'formula', 'direction', 'hidden', 'conditional',
+           'preview', 'tooltips', 'tooltip_d', 'gates', 'cash_gate', 'cash_relation', 'pp_cost', 'ai', 'repeat',
+           'alternatives', 'rewards', 'entries')
+TIMING = {'completion_reward': 'focus completion', 'select_effect': 'focus selection',
+          'bypass_effect': 'focus bypass', 'complete_effect': 'decision click or mission completion',
+          'remove_effect': 'decision expiry (days_remove)', 'timeout_effect': 'mission timeout',
+          'cancel_effect': 'decision cancel', 'option': 'event option choice', 'immediate': 'event fires'}
+NEAR = Decimal('0.011')
+D = Decimal
+
+
+# ---------------------------------------------------------------------------- sources
+
+def _git(*args):
+    return subprocess.run(['git', *args], cwd=REPO, capture_output=True, check=True).stdout
+
+
+def listing(rev, prefixes=('common/', 'events/')):
+    """Relative paths of every .txt file below the prefixes at rev (None = worktree)."""
+    if rev is None:
+        base = REPO / MOD
+        return sorted(str(p.relative_to(base)) for prefix in prefixes for p in (base / prefix).rglob('*.txt'))
+    out = _git('ls-tree', '-r', '-z', '--name-only', rev, '--', *(f'{MOD}/{p}' for p in prefixes)).decode()
+    return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
+
+
+def read_many(rev, paths):
+    """{path: text} with the BOM removed, read in one git cat-file batch."""
+    if rev is None:
+        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                .replace('\r\n', '\n') for p in paths}
+    request = ''.join(f'{rev}:{MOD}/{p}\n' for p in paths).encode()
+    raw = subprocess.run(['git', 'cat-file', '--batch'], cwd=REPO, input=request, capture_output=True,
+                         check=True).stdout
+    texts, position = {}, 0
+    for path in paths:
+        end = raw.index(b'\n', position)
+        size = int(raw[position:end].split()[2])
+        body = raw[end + 1:end + 1 + size]
+        position = end + 2 + size
+        texts[path] = body.decode('utf-8', errors='replace').removeprefix('\ufeff').replace('\r\n', '\n')
+    return texts
+
+
+class Mod:
+    """Parsed files at one revision, loaded on demand."""
+
+    def __init__(self, rev):
+        self.rev = rev
+        self.paths = listing(rev)
+        self.texts = read_many(rev, self.paths)
+        self._parsed = {}
+
+    def parse(self, path):
+        if path not in self._parsed:
+            self._parsed[path] = parse(self.texts[path])
+        return self._parsed[path]
+
+    def line(self, path, offset):
+        return self.texts[path].count('\n', 0, offset) + 1
+
+
+def literal_lines(text):
+    """Line numbers of literal calls, comments removed."""
+    text = re.sub(r'#[^\n]*', '', text)
+    return [text.count('\n', 0, m.start()) + 1 for m in CALL.finditer(text)]
+
+
+# ---------------------------------------------------------------------------- tree helpers
+
+def walk(items, path=()):
+    for item in items:
+        yield item, path
+        if isinstance(item[2], list):
+            yield from walk(item[2], path + (item,))
+
+
+def number(token):
+    try:
+        return D(token)
+    except (InvalidOperation, TypeError):
+        return None
+
+
+def assignment(item):
+    """(variable, value) of a set/add/multiply... block in either short or var/value form."""
+    body = item[2]
+    if not isinstance(body, list):
+        return None, None
+    var = first(body, 'var')
+    if var is not None:
+        return var, first(body, 'value')
+    plain = [(k, v) for k, _, v, _ in body if not isinstance(v, list)]
+    return plain[0] if len(plain) == 1 else (None, None)
+
+
+OPS = {'set_temp_variable': '=', 'set_variable': '=', 'add_to_temp_variable': '+', 'add_to_variable': '+',
+       'subtract_from_temp_variable': '-', 'subtract_from_variable': '-', 'multiply_temp_variable': '*',
+       'multiply_variable': '*', 'divide_temp_variable': '/', 'divide_variable': '/',
+       'clamp_temp_variable': 'clamp', 'round_temp_variable': 'round'}
+
+
+def amount_ops(path, item, variable):
+    """Operations on the amount variable that precede the call, innermost block outwards.
+
+    Stops at the first assignment; returns (ops oldest first, found_assignment)."""
+    ops = []
+    chain = list(path) + [item]
+    for depth in range(len(chain) - 1, -1, -1):
+        node = chain[depth]
+        siblings = chain[depth - 1][2] if depth else None
+        if siblings is None:
+            break
+        index = next(i for i, s in enumerate(siblings) if s is node)
+        for sibling in reversed(siblings[:index]):
+            op = OPS.get(sibling[0])
+            if op is None:
+                continue
+            var, value = assignment(sibling)
+            if var != variable and not (op == 'clamp' and first(sibling[2], 'var') == variable):
+                continue
+            ops.append((op, value))
+            if op == '=':
+                return list(reversed(ops)), True
+    return list(reversed(ops)), False
+
+
+def evaluate(ops, sign):
+    """Numeric D amount (signed, receipt positive) or None, and a readable formula."""
+    formula = ' '.join(f'{op}{value}' for op, value in ops) or 'set by caller'
+    if not ops or ops[0][0] != '=':
+        return None, formula
+    total = number(ops[0][1])
+    for op, value in ops[1:]:
+        n = number(value)
+        if total is None or n is None or op not in '+-*/':
+            return None, formula
+        total = {'+': total + n, '-': total - n, '*': total * n, '/': total / n if n else None}[op]
+    return (None if total is None else total * sign), formula
+
+
+def direction(amount, ops, sign):
+    if amount is not None:
+        return 'debit' if amount < 0 else 'receipt' if amount > 0 else 'zero'
+    negative = sum(1 for op, value in ops if op == '*' and value in ('-1', '-1.0'))
+    if ops and ops[0][0] == '=' and str(ops[0][1]).startswith('-'):
+        negative += 1
+    effective = (negative % 2 == 1) != (sign < 0)
+    return 'debit' if effective else 'receipt?'
+
+
+# ---------------------------------------------------------------------------- gates
+
+def money_relations(items, triggers, negated=False, seen=()):
+    """Every currentMoney comparison under a trigger block: (operator, value, negated, via)."""
+    found = []
+    for key, operator, value, _ in items:
+        if key in ('NOT', 'NOR') and isinstance(value, list):
+            found += money_relations(value, triggers, not negated, seen)
+        elif key == 'check_variable' and isinstance(value, list):
+            var = first(value, 'var')
+            if var is not None:
+                if 'currentMoney' in var:
+                    compare = first(value, 'compare', 'greater_than_or_equals')
+                    found.append((compare, first(value, 'value'), negated, var))
+            else:
+                for k, op, v, _ in value:
+                    if k and 'currentMoney' in k:
+                        found.append((op, v, negated, k))
+        elif key in triggers and value == 'yes' and key not in seen:
+            found += [(op, v, negated ^ n, f'{key}') for op, v, n, _ in
+                      money_relations(triggers[key], triggers, False, seen + (key,))]
+        elif isinstance(value, list) and key not in ('ai_will_do', 'ai_chance'):
+            found += money_relations(value, triggers, negated, seen)
+    return found
+
+
+def relation(relations, debit):
+    """Strongest cash relation of a gate set to a positive debit."""
+    if not relations:
+        return 'missing'
+    labels = []
+    for op, value, negated, _ in relations:
+        threshold = number(value)
+        positive = {('>', False), ('<', True), ('greater_than', False), ('less_than', True),
+                    ('greater_than_or_equals', False), ('>=', False)}
+        if (op, negated) not in positive and not (op == '=' and not negated):
+            labels.append('negative-test')
+            continue
+        strict = (op, negated) in {('>', False), ('greater_than', False)}
+        kind = 'strict' if strict else 'inclusive'
+        if threshold is None:
+            labels.append(f'{kind}-variable:{value}')
+        elif debit is None:
+            labels.append(f'{kind}-unpriced:{threshold}')
+        elif threshold == debit:
+            labels.append(f'{kind}-equal')
+        elif threshold > debit:
+            labels.append(f'{kind}-above:{threshold}')
+        elif debit - threshold <= NEAR:
+            labels.append(f'{kind}-near-below:{threshold}')
+        else:
+            labels.append(f'{kind}-below:{threshold}')
+    return ';'.join(sorted(set(labels)))
+
+
+# ---------------------------------------------------------------------------- localisation
+
+PRICE = re.compile(r'\$?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|bil|mil|B|M|bn)\b', re.I)
+
+
+def english(rev):
+    """Key -> text for every English localisation line (first definition wins)."""
+    if rev is None:
+        base = REPO / MOD / 'localisation/english'
+        paths = sorted(str(p.relative_to(REPO / MOD)) for p in base.rglob('*.yml'))
+    else:
+        out = _git('ls-tree', '-r', '--name-only', rev, '--', f'{MOD}/localisation/english').decode()
+        paths = [line[len(MOD) + 1:] for line in out.splitlines() if line.endswith('.yml')]
+    texts = read_many(rev, paths)
+    table = {}
+    for text in texts.values():
+        for m in re.finditer(r'^\s*([\w.\-]+):\d*\s*"(.*)"', text, re.M):
+            table.setdefault(m.group(1), m.group(2))
+    return table
+
+
+def tooltip_prices(keys, loc):
+    found = set()
+    for key in keys:
+        for m in PRICE.finditer(loc.get(key, '')):
+            value = D(m.group(1).replace(',', '.'))
+            found.add(value / 1000 if m.group(2).lower().startswith('m') else value)
+    return sorted(found)
+
+
+# ---------------------------------------------------------------------------- containers
+
+def scripted_triggers(mod):
+    table = {}
+    for path in mod.paths:
+        if path.startswith(TRIGGERS_DIR):
+            for key, _, value, _ in mod.parse(path):
+                if isinstance(value, list):
+                    table.setdefault(key, value)
+    return table
+
+
+def scripted_effects(mod):
+    table = {}
+    for path in mod.paths:
+        if path.startswith(EFFECTS_DIR):
+            for key, _, value, offset in mod.parse(path):
+                if isinstance(value, list):
+                    table.setdefault(key, (path, value, offset))
+    return table
+
+
+def container(path, chain):
+    """(kind, container item, block item, option item or None) for a posting site path."""
+    if path.startswith('common/national_focus/'):
+        focus = next((n for n in chain if n[0] in ('focus', 'shared_focus')), None)
+        if focus is None:
+            return 'focus', chain[0], chain[1] if len(chain) > 1 else chain[0], None
+        block = chain[chain.index(focus) + 1] if chain.index(focus) + 1 < len(chain) else focus
+        return 'focus', focus, block, None
+    if path.startswith('common/decisions/'):
+        return 'decision', chain[1], chain[2] if len(chain) > 2 else chain[1], None
+    if path.startswith('events/'):
+        event = chain[0]
+        block = chain[1] if len(chain) > 1 else event
+        return 'event', event, block, block if block[0] == 'option' else None
+    return 'effect', chain[0], chain[0], None
+
+
+def container_id(kind, node):
+    if kind in ('focus', 'event'):
+        return first(node[2], 'id', node[0])
+    return node[0]
+
+
+def ai_weight(kind, node, option):
+    if kind == 'event':
+        block = first(option[2], 'ai_chance') if option else None
+    else:
+        block = first(node[2], 'ai_will_do')
+    if block is None:
+        return 'none'
+    if not isinstance(block, list):
+        return f'base {block}'
+    base = first(block, 'base', first(block, 'factor', '?'))
+    zeros = sum(1 for k, _ in walk(block) if k[0] == 'factor' and number(k[2]) == 0)
+    upkeep = any(k[0] == 'cwic_can_afford_upkeep' for k, _ in walk(block))
+    cash = any('currentMoney' in render([k]) for k, _ in walk(block) if k[0] == 'check_variable')
+    return (f'base {base}' + (f' zero-factors {zeros}' if zeros else '') + (' upkeep' if upkeep else '')
+            + (' cash' if cash else ''))
+
+
+def repeat(kind, node, event_info):
+    body = node[2]
+    if kind == 'decision':
+        parts = [f'{k} {first(body, k)}' for k in ('fire_only_once', 'days_re_enable', 'days_remove')
+                 if first(body, k) is not None]
+        return ' '.join(parts) or 'fire_only_once no(default)'
+    if kind == 'event':
+        return ' '.join(f'{k} {first(body, k)}' for k in ('is_triggered_only', 'fire_only_once')
+                        if first(body, k) is not None) or 'mtth'
+    if kind == 'focus':
+        return 'once per tree'
+    return ''
+
+
+def rewards(block_items, skip):
+    keys = []
+    for key, _, value, _ in block_items:
+        if key in skip or key in OPS or key in ('custom_effect_tooltip', 'hidden_effect', 'name', 'trigger',
+                                                'ai_chance', 'ai_will_do', 'log'):
+            continue
+        if key and key not in keys:
+            keys.append(key)
+    return keys
+
+
+def gates(kind, node, option, triggers, chain):
+    blocks = []
+    keys = GATE_KEYS[kind]
+    for key in keys:
+        block = first(node[2], key)
+        if isinstance(block, list):
+            blocks.append((key, block))
+    if kind == 'event':
+        trigger = first(node[2], 'trigger')
+        if option is not None and isinstance(first(option[2], 'trigger'), list):
+            blocks.append(('option.trigger', first(option[2], 'trigger')))
+        if not isinstance(trigger, list):
+            blocks = [b for b in blocks if b[0] != 'trigger']
+    for item in chain:
+        if item[0] in ('if', 'else_if') and isinstance(first(item[2], 'limit'), list):
+            blocks.append((f'{item[0]}.limit', first(item[2], 'limit')))
+    relations = []
+    for _, block in blocks:
+        relations += money_relations(block, triggers)
+    return [name for name, _ in blocks], relations
+
+
+# ---------------------------------------------------------------------------- census
+
+def assign_queue(path, definition):
+    if (path, definition) in EXCLUDED:
+        return EXCLUDED[(path, definition)]
+    for prefix, queue in SEPARATE:
+        if path.startswith(prefix):
+            return queue
+    return None
+
+
+def reachable_effects(mod, effects):
+    """Scripted effects reached from focuses, events or decisions, with their entry files and names."""
+    calls = collections.defaultdict(set)
+    for path in mod.paths:
+        if not (path.startswith(SCOPE_DIRS) or path.startswith(EFFECTS_DIR) or path.startswith(OTHER_ENTRIES)):
+            continue
+        if path.startswith(OTHER_ENTRIES):
+            for (name, _, v, offset), chain in walk(mod.parse(path)):
+                if name in effects and v == 'yes':
+                    label = 'gui' if 'scripted_guis' in path else 'on_action'
+                    calls[name].add(('entry', f'{label}:{Path(path).stem}:{chain[-1][0] if chain else ""}'))
+            continue
+        if path.startswith(EFFECTS_DIR):
+            for key, _, value, _ in mod.parse(path):
+                if isinstance(value, list):
+                    for (name, _, v, _), _ in walk(value):
+                        if name in effects and v == 'yes':
+                            calls[name].add(('effect', key))
+            continue
+        for (name, _, v, offset), chain in walk(mod.parse(path)):
+            if name in effects and v == 'yes':
+                kind, node, _, _ = container(path, list(chain) + [(name, '=', v, offset)])
+                calls[name].add(('entry', f'{kind}:{container_id(kind, node)}'))
+    entries = {}
+
+    def resolve(name, seen):
+        if name in seen:
+            return set()
+        found = set()
+        for kind, ref in calls.get(name, ()):
+            found |= {ref} if kind == 'entry' else resolve(ref, seen | {name})
+        return found
+
+    for name in effects:
+        reached = resolve(name, frozenset())
+        if reached:
+            entries[name] = sorted(reached)
+    return entries
+
+
+def event_references(mod):
+    """Event IDs referenced by any script (caller check for triggered-only events)."""
+    refs = collections.Counter()
+    pattern = re.compile(r'\b(?:country_event|news_event|state_event)\s*=\s*(?:\{[^{}]*?\bid\s*=\s*)?([\w.]+)')
+    for path, text in mod.texts.items():
+        for m in pattern.finditer(re.sub(r'#[^\n]*', '', text)):
+            refs[m.group(1)] += 1
+    return refs
+
+
+def focus_trees(mod):
+    """Focus file -> (tree id, assignment) where assignment is load_focus_tree references or country factor."""
+    loaded = set()
+    pattern = re.compile(r'load_focus_tree\s*=\s*(?:\{[^{}]*?\btree\s*=\s*)?(\w+)')
+    for text in mod.texts.values():
+        loaded.update(pattern.findall(re.sub(r'#[^\n]*', '', text)))
+    trees = {}
+    for path in mod.paths:
+        if path.startswith('common/national_focus/'):
+            for key, _, value, _ in mod.parse(path):
+                if key == 'focus_tree' and isinstance(value, list):
+                    country = first(value, 'country')
+                    factor = first(country, 'factor') if isinstance(country, list) else None
+                    tid = first(value, 'id')
+                    status = ('loaded' if tid in loaded else
+                              'country-factor' if number(factor) not in (None, D(0)) or
+                              (isinstance(country, list) and values(country, 'modifier')) else 'unassigned')
+                    trees[path] = (tid, status)
+    return trees
+
+
+def sites(mod, rows):
+    """Every literal call of cwic_change_money or a pass-through wrapper, with its queue."""
+    ordinary = {(r['file'], r['offset']) for r in rows}
+    found = []
+    for path in mod.paths:
+        if not any(name in mod.texts[path] for name in POSTING):
+            continue
+        for (name, _, value, offset), chain in walk(mod.parse(path)):
+            if name not in POSTING or value != 'yes':
+                continue
+            line = mod.line(path, offset)
+            definition = chain[0][0] if chain else ''
+            if path.startswith('common/decisions/') and len(chain) > 1:
+                definition = chain[1][0]
+            if (path, offset) in ordinary:
+                queue = 'ordinary'
+            elif path.startswith(EFFECTS_DIR) and definition in WRAPPERS:
+                queue = 'pass-through wrapper definition'
+            else:
+                queue = assign_queue(path, definition) or ('scripted effect without caller'
+                                                           if path.startswith(EFFECTS_DIR) else 'unclassified')
+            found.append({'file': path, 'line': line, 'definition': definition, 'posting': name, 'queue': queue})
+    return found
+
+
+def census(rev=ORACLE, mod=None):
+    mod = mod or Mod(rev)
+    loc = english(rev)
+    triggers = scripted_triggers(mod)
+    effects = scripted_effects(mod)
+    reached = reachable_effects(mod, effects)
+    events = event_references(mod)
+    trees = focus_trees(mod)
+    rows = []
+    for path in mod.paths:
+        text = mod.texts[path]
+        in_scope = path.startswith(SCOPE_DIRS)
+        if not in_scope and not path.startswith(EFFECTS_DIR):
+            continue
+        if not any(name in text for name in POSTING):
+            continue
+        parsed = mod.parse(path)
+        for item, chain in walk(parsed):
+            name, _, value, offset = item
+            if name not in POSTING or value != 'yes' or not chain:
+                continue
+            chain = list(chain)
+            kind, node, block, option = container(path, chain)
+            ident = container_id(kind, node)
+            if kind == 'effect':
+                if ident in WRAPPERS or ident not in reached or assign_queue(path, ident):
+                    continue
+            if (path, ident) in EXCLUDED or (in_scope and assign_queue(path, ident)):
+                continue
+            variable, sign = POSTING[name]
+            ops, assigned = amount_ops(chain, item, variable)
+            amount, formula = evaluate(ops, sign)
+            direct = direction(amount, ops, sign)
+            inner = chain[chain.index(block) + 1:] if block in chain else chain[1:]
+            scope = [n[0] for n in inner if n[0] not in CONTROL and not number(n[0]) and n[0] != 'limit']
+            hidden = any(n[0] == 'hidden_effect' for n in chain) or name in HIDDEN_WRAPPERS
+            preview_only = any(n[0] == 'effect_tooltip' for n in chain)
+            conditional = [n[0] for n in inner if n[0] in ('if', 'else_if', 'else', 'random_list') or number(n[0])]
+            parent = chain[-1][2]
+            tips = [v for k, _, v, _ in parent if k == 'custom_effect_tooltip' and not isinstance(v, list)]
+            tips += [v for k, _, v, _ in (option or block)[2] if k == 'custom_effect_tooltip'
+                     and not isinstance(v, list) and v not in tips]
+            gate_names, relations = gates(kind, node, option, triggers, chain)
+            debit = -amount if amount is not None and amount < 0 else None
+            cash = relation(relations, debit) if direct == 'debit' else ''
+            pp = first(node[2], 'cost') if kind in ('decision', 'focus') else None
+            alternatives = ''
+            if kind == 'event':
+                options = values(node[2], 'option')
+                paying = [i for i, o in enumerate(options) if any(k[0] in POSTING for k, _ in walk(o))]
+                index = next((i for i, o in enumerate(options) if o is option[2]), None) if option else None
+                alternatives = f'{len(options)} options, paying {paying}, this {index}'
+            flags = []
+            if preview_only:
+                flags.append('preview-only')
+            if not assigned:
+                flags.append('amount-from-caller')
+            if amount is None and assigned:
+                flags.append('variable-amount')
+            if hidden and not tips:
+                flags.append('hidden-no-price')
+            if conditional:
+                flags.append('conditional')
+            prices = tooltip_prices(tips, loc)
+            if prices and amount is not None and abs(amount) not in prices:
+                flags.append('price-text-mismatch')
+            ai = ai_weight(kind, node, option)
+            if kind == 'event' and first(node[2], 'is_triggered_only') == 'yes' and not events.get(ident):
+                flags.append('no-caller')
+            if kind == 'focus':
+                tree = trees.get(path, (None, 'no-tree'))
+                if tree[1] == 'unassigned':
+                    flags.append('tree-unassigned')
+            if direct == 'debit' and cash == 'missing':
+                flags.append('no-cash-gate')
+            labels = cash.split(';')
+            if any(re.match(r'(strict|inclusive)-below', label) for label in labels):
+                flags.append('gate-below-debit')
+            if any('near-below' in label for label in labels):
+                flags.append('gate-near-below-debit')
+            if 'inclusive' in cash:
+                flags.append('gate-inclusive')
+            if re.search(r'debug', path + ident, re.I):
+                flags.append('debug')
+            scope_text = '/'.join(scope) or 'ROOT'
+            preview = ('tooltip-only' if preview_only else 'hidden' + (':custom' if tips else ':none') if hidden
+                       else 'helper line' + (' + custom' if tips else ''))
+            row = {'file': path, 'line': mod.line(path, offset), 'offset': offset, 'kind': kind, 'container': ident,
+                   'block': block[0], 'option': first(option[2], 'name', '') if option else '',
+                   'timing': TIMING.get(block[0], block[0] if kind != 'effect' else 'via entries'),
+                   'scope': scope_text, 'payer': scope_text if direct == 'debit' else '',
+                   'recipient': scope_text if direct.startswith('receipt') else '', 'preview': preview,
+                   'posting': name, 'amount': amount, 'formula': formula,
+                   'direction': direct, 'hidden': hidden, 'conditional': '/'.join(conditional),
+                   'tooltips': tips, 'tooltip_d': prices, 'gates': gate_names, 'cash_gate': relations,
+                   'cash_relation': cash, 'pp_cost': pp, 'ai': ai, 'repeat': repeat(kind, node, events),
+                   'alternatives': alternatives, 'rewards': rewards(block[2] if block is not node else [], ()),
+                   'entries': reached.get(ident, []) if kind == 'effect' else [], 'flags': flags,
+                   'source': render([node])}
+            rows.append(row)
+    pair_transfers(rows)
+    for number_, row in enumerate(sorted(rows, key=lambda r: (r['file'], r['line'])), 1):
+        row['id'] = number_
+        row['class'] = classify(row)
+        row['batch'] = batch(row)
+    return sorted(rows, key=lambda r: r['id'])
+
+
+def pair_transfers(rows):
+    """Mark debit/receipt legs in the same container block paid by different scopes."""
+    groups = collections.defaultdict(list)
+    for row in rows:
+        groups[(row['file'], row['container'], row['block'], row['option'])].append(row)
+    for group in groups.values():
+        scopes = {(r['scope'], r['direction']) for r in group}
+        debits = {s for s, d in scopes if d == 'debit'}
+        receipts = {s for s, d in scopes if d.startswith('receipt')}
+        if debits and receipts and debits != receipts:
+            for row in group:
+                row['flags'].append('paired-legs')
+
+
+def classify(row):
+    flags, kind, block, direct = row['flags'], row['kind'], row['block'], row['direction']
+    if 'preview-only' in flags:
+        return 'preview only'
+    if 'debug' in flags:
+        return 'debug grant' if direct.startswith('receipt') else 'debug'
+    if 'paired-legs' in flags:
+        return 'paired transfer'
+    if direct.startswith('receipt'):
+        return 'grant/receipt'
+    if direct == 'zero':
+        return 'zero'
+    own_tag = re.fullmatch(r'[A-Z]{3}', row['scope']) and row['container'].startswith(row['scope'])
+    other_payer = row['scope'] != 'ROOT' and not row['scope'].startswith('ROOT') and not own_tag
+    if kind == 'effect':
+        return 'effect debit (by entry)'
+    if other_payer:
+        return 'imposed debit (other payer)'
+    if kind == 'decision':
+        if block in ('complete_effect', 'select_effect'):
+            return 'elective decision purchase'
+        return 'decision obligation (' + block + ')'
+    if kind == 'focus':
+        if block == 'completion_reward':
+            return 'focus completion cost'
+        return 'focus obligation (' + block + ')'
+    if kind == 'event':
+        if row['option']:
+            info = re.match(r'(\d+) options, paying \[(.*)\]', row['alternatives'])
+            count, paying = int(info.group(1)), [p for p in info.group(2).split(', ') if p]
+            if count == 1:
+                return 'compulsory event (single option)'
+            if len(paying) == count:
+                return 'compulsory event (every option pays)'
+            return 'elective event option (free alternative)'
+        return 'compulsory event (' + row['block'] + ')'
+    return 'special'
+
+
+SPACE = {'cwic_space_launch_satellite', 'cwic_space_launch_crewed', 'cwic_space_launch_probe',
+         'cwic_space_joint.1'}
+RELIGION = ('common/national_focus/SWK_RAJ_50s.txt', 'common/national_focus/GPLA_1950s.txt')
+
+
+def batch(row):
+    cls = row['class']
+    if row['container'] in SPACE:
+        return '1 space'
+    if cls in ('grant/receipt', 'debug grant', 'debug', 'preview only', 'zero'):
+        return 'keep'
+    if cls == 'paired transfer' or cls.startswith('imposed'):
+        return 'separate transfers'
+    if cls == 'elective decision purchase':
+        return '2 decisions'
+    if cls == 'elective event option (free alternative)':
+        return '3 event options'
+    if cls.startswith('compulsory event'):
+        return '5 compulsory events'
+    if cls.startswith('focus'):
+        return '4 focuses'
+    if cls.startswith('decision obligation'):
+        return '6 decision obligations'
+    return '7 effects and special'
+
+
+# ---------------------------------------------------------------------------- batch 1: space
+
+SPACE_DECISIONS = 'common/decisions/space_race_decisions.txt'
+SPACE_EFFECTS = 'common/scripted_effects/CWIC_space_race_effects.txt'
+SPACE_PROJECTS = 'common/special_projects/projects/cwic_space_special_projects.txt'
+JOINT_EVENTS = 'events/CWIC_space_joint_events.txt'
+
+
+def space(mod):
+    """Launch prices, writers, gates, preview and AI weights, and the joint-mission options."""
+    prices = collections.defaultdict(list)
+    for (key, _, value, offset), chain in walk(mod.parse(SPACE_PROJECTS)):
+        if key in ('set_variable', 'multiply_variable') and isinstance(value, list):
+            var, amount = assignment((key, '=', value, offset))
+            if var and var.startswith('cwic_space_cost_'):
+                project = chain[0][0] if chain else ''
+                prices[var].append((key, amount, project, mod.line(SPACE_PROJECTS, offset)))
+    effects = dict((k, v) for k, _, v, _ in mod.parse(SPACE_EFFECTS) if isinstance(v, list))
+    halving = sorted(var for (k, _, v, o), _ in walk(effects['cwic_space_reusable_launches'])
+                     if k == 'multiply_variable' for var, amount in [assignment((k, '=', v, o))] if amount == '0.5')
+    reusable_callers = [mod.line(SPACE_PROJECTS, o) for (k, _, v, o), _ in walk(mod.parse(SPACE_PROJECTS))
+                        if k == 'cwic_space_reusable_launches' and v == 'yes']
+    launches = {}
+    category = first(mod.parse(SPACE_DECISIONS), 'space_missions')
+    for name in ('cwic_space_launch_satellite', 'cwic_space_launch_crewed', 'cwic_space_launch_probe'):
+        body = first(category, name)
+        launches[name] = {'allowed': render(first(body, 'allowed')), 'visible': render(first(body, 'visible')),
+                          'cost_trigger': render(first(body, 'custom_cost_trigger')),
+                          'cost_text': first(body, 'custom_cost_text'), 'cost': first(body, 'cost'),
+                          'repeat': (first(body, 'fire_only_once'), first(body, 'days_re_enable')),
+                          'complete': render(first(body, 'complete_effect')),
+                          'ai': render(first(body, 'ai_will_do'))}
+    event = next(v for k, _, v, _ in mod.parse(JOINT_EVENTS) if k == 'country_event'
+                 and first(v, 'id') == 'cwic_space_joint.1')
+    options = [{'name': first(o, 'name'), 'trigger': render(first(o, 'trigger') or []),
+                'body': render([i for i in o if i[0] not in ('name', 'ai_chance')]),
+                'ai': render(first(o, 'ai_chance') or [])} for o in values(event, 'option')]
+    senders = joint_senders(mod)
+    pay = render(effects['cwic_space_pay_launch'])
+    return {'prices': {k: sorted(v) for k, v in prices.items()}, 'halving': halving,
+            'reusable_callers': reusable_callers, 'launches': launches, 'pay_launch': pay,
+            'joint': {'header': render([i for i in event if i[0] != 'option']), 'options': options,
+                      'senders': senders}}
+
+
+def joint_senders(mod):
+    pattern = re.compile(r'country_event[ \t]*=[ \t]*\{[ \t]*id[ \t]*=[ \t]*cwic_space_joint\.1\b')
+    found = []
+    for path in mod.paths:
+        text = re.sub(r'#[^\n]*', '', mod.texts[path])
+        if 'cwic_space_joint.1' in text:
+            found += [f'{path}:{text.count(chr(10), 0, m.start()) + 1}' for m in pattern.finditer(text)]
+    return sorted(found)
+
+
+# ---------------------------------------------------------------------------- batch 1 compare
+
+BATCH_ONE_FILES = (SPACE_DECISIONS, SPACE_EFFECTS, JOINT_EVENTS)
+SPACE_LOCALISATION = 'localisation/english/CWIC_space_race_l_english.yml'
+UNFUNDED_JOINT = ('cwic_space_unfunded_joint_tt',
+                  'If we cannot pay when we answer, we stay out of the programme.')
+PAID = 'check_variable = { cwic_elective_paid = 1 }'
+APPROVED_PAY_LAUNCH = 'set_temp_variable = { cwic_elective_cost = cwic_space_launch_cost } cwic_try_elective_spend = yes'
+JOINT_AI_FACTOR = 'modifier = { factor = 0 NOT = { check_variable = { currentMoney > 0.5 } } }'
+
+
+def expected_launch(old):
+    """Approved launch decision fields built from the oracle (approved 2026-12-17)."""
+    head, rewards = old['complete'].split(' cwic_space_pay_launch = yes ')
+    variable = head.split('cwic_space_launch_cost = ')[1].split(' ')[0]
+    return {**old, 'cost_trigger': f'check_variable = {{ currentMoney > {variable} }}',
+            'complete': f'{head} effect_tooltip = {{ {rewards} }} hidden_effect = {{ cwic_space_pay_launch = yes '
+                        f'if = {{ limit = {{ {PAID} }} {rewards} }} }}'}
+
+
+def expected_joint_option(old):
+    price, legacy = old['body'].split(' hidden_effect = { set_temp_variable = { money_change_temp = -0.5 } '
+                                      'cwic_change_money = yes } ')
+    return {**old, 'body': f'{price} effect_tooltip = {{ {legacy} }} custom_effect_tooltip = {UNFUNDED_JOINT[0]} '
+                           f'hidden_effect = {{ set_temp_variable = {{ cwic_elective_cost = 0.5 }} '
+                           f'cwic_try_elective_spend = yes if = {{ limit = {{ {PAID} }} {legacy} }} }}',
+            'ai': f'{old["ai"]} {JOINT_AI_FACTOR}'}
+
+
+def english_file(rev):
+    return read_many(rev, [SPACE_LOCALISATION])[SPACE_LOCALISATION]
+
+
+def compare(old, new, old_loc=None, new_loc=None):
+    """Check a worktree Mod against the oracle Mod and the approved batch 1 form."""
+    failures = []
+    for path in sorted(set(old.paths) | set(new.paths)):
+        if path not in BATCH_ONE_FILES and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batch 1')
+    before, after = space(old), space(new)
+    for key in ('prices', 'halving', 'reusable_callers'):
+        if before[key] != after[key]:
+            failures.append(f'space {key} changed')
+    if after['pay_launch'] != APPROVED_PAY_LAUNCH:
+        failures.append(f'cwic_space_pay_launch is not the approved elective charge: {after["pay_launch"]}')
+    for name, launch in before['launches'].items():
+        want, got = expected_launch(launch), after['launches'].get(name, {})
+        for field in want:
+            if want[field] != got.get(field):
+                failures.append(f'{name} {field}: {got.get(field)!r} != approved {want[field]!r}')
+    if before['joint']['header'] != after['joint']['header'] or before['joint']['senders'] != after['joint']['senders']:
+        failures.append('cwic_space_joint.1 header or senders changed')
+    want = [expected_joint_option(before['joint']['options'][0]), before['joint']['options'][1]]
+    if after['joint']['options'] != want:
+        failures.append(f'cwic_space_joint.1 options differ from the approved form: {after["joint"]["options"]}')
+    for path in BATCH_ONE_FILES:
+        if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
+            failures.append(f'{path} still calls {LITERAL}')
+    old_rows, new_rows = census(old.rev, old), census(new.rev, new)
+    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE])
+    if keep(old_rows) != keep(new_rows):
+        failures.append('ordinary rows outside batch 1 changed')
+    if old_loc is not None:
+        expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
+        line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
+        expected_loc = (expected_loc[:line_end] + f' {UNFUNDED_JOINT[0]}:0 "{UNFUNDED_JOINT[1]}"\n'
+                        + expected_loc[line_end:]).replace('\0', ' cwic_space_unfunded_apollo13_tt:0')
+        if new_loc != expected_loc:
+            failures.append(f'{SPACE_LOCALISATION} differs from the oracle plus the unfunded joint line')
+    return failures
+
+
+# ---------------------------------------------------------------------------- compare support
+
+def sources(rev, mod=None):
+    """Container renders a later --compare needs, keyed by (file, container, block, option)."""
+    return {(r['file'], r['container'], r['block'], r['option']): r['source'] for r in census(rev, mod)}
+
+
+def invariants(rows):
+    """Per-row fields a migration must keep: amount, direction, scope, rewards and gates other than cash."""
+    return {(r['file'], r['container'], r['block'], r['option'], r['line']): (
+        r['amount'], r['direction'], r['scope'], tuple(r['rewards']), tuple(r['gates'])) for r in rows}
+
+
+# ---------------------------------------------------------------------------- output
+
+def cell(value):
+    if isinstance(value, Decimal):
+        return f'{value.normalize():f}'
+    if isinstance(value, (list, tuple)):
+        return ','.join(cell(v) if not isinstance(v, tuple) else ':'.join(cell(x) for x in v) for v in value)
+    return '' if value is None else str(value)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--rev', default=ORACLE, help=f'git revision (default {ORACLE}); "worktree" for files on disk')
+    parser.add_argument('--rows', action='store_true', help='print one TSV row per ordinary posting site')
+    parser.add_argument('--sites', action='store_true', help='print every literal call and its queue')
+    parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
+    parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batch 1')
+    args = parser.parse_args()
+    if args.compare:
+        failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
+        print('\n'.join(failures) or 'compare OK: batch 1 (space launches, joint mission) matches the approved migration')
+        return bool(failures)
+    rev = None if args.rev == 'worktree' else args.rev
+    mod = Mod(rev)
+    if args.space:
+        detail = space(mod)
+        for var, writes in detail['prices'].items():
+            print(f'{var}: ' + ', '.join(f'{k} {a} ({p}:{line})' for k, a, p, line in writes))
+        print(f'reusable halves {detail["halving"]} at {SPACE_PROJECTS} lines {detail["reusable_callers"]}')
+        print(f'pay_launch: {detail["pay_launch"]}')
+        for name, launch in detail['launches'].items():
+            print(f'{name}: ' + '; '.join(f'{k} [{v}]' for k, v in launch.items()))
+        print(f'joint.1 header: {detail["joint"]["header"]}')
+        for option in detail['joint']['options']:
+            print(f'  option {option["name"]}: trigger [{option["trigger"]}] ai [{option["ai"]}] body [{option["body"]}]')
+        print(f'joint.1 senders: {detail["joint"]["senders"]}')
+        return 0
+    rows = census(rev, mod)
+    if args.sites:
+        print('file\tline\tdefinition\tposting\tqueue')
+        for s in sites(mod, rows):
+            print(f'{s["file"]}\t{s["line"]}\t{s["definition"]}\t{s["posting"]}\t{s["queue"]}')
+        return 0
+    if args.rows:
+        print('\t'.join(COLUMNS))
+        for row in rows:
+            if args.batch and not (row['batch'].startswith(args.batch) or args.batch in row['batch']):
+                continue
+            print('\t'.join(cell(row[c]) for c in COLUMNS))
+        return 0
+    accounted = sites(mod, rows)
+    for posting in POSTING:
+        subset = [s for s in accounted if s['posting'] == posting]
+        if subset:
+            print(f'literal {posting} calls: {len(subset)}: ' + ', '.join(
+                f'{q} {c}' for q, c in collections.Counter(s['queue'] for s in subset).most_common()))
+    print(f'ordinary posting sites: {len(rows)} (literal {sum(r["posting"] == LITERAL for r in rows)}, '
+          + ', '.join(f'{k} {v}' for k, v in collections.Counter(
+              r['posting'] for r in rows if r['posting'] != LITERAL).items()) + ')')
+    for title, key in (('kinds', 'kind'), ('directions', 'direction'), ('classes', 'class'), ('batches', 'batch'),
+                       ('cash relations', 'cash_relation')):
+        counter = collections.Counter(r[key] for r in rows)
+        print(f'{title}: ' + ', '.join(f'{k or "-"} {v}' for k, v in sorted(counter.items(), key=lambda x: -x[1])))
+    flags = collections.Counter(f for r in rows for f in r['flags'])
+    print('flags: ' + ', '.join(f'{k} {v}' for k, v in flags.most_common()))
+    debits = [-r['amount'] for r in rows if r['direction'] == 'debit' and r['amount'] is not None]
+    receipts = [r['amount'] for r in rows if r['direction'] == 'receipt' and r['amount'] is not None]
+    print(f'priced debits {len(debits)}: {min(debits)}..{max(debits)} D, total {sum(debits)}; '
+          f'priced receipts {len(receipts)}: total {sum(receipts)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

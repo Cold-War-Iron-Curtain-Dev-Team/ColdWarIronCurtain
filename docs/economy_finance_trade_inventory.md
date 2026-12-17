@@ -329,6 +329,57 @@ Classified at `af97e64201`; migrated 2026-12-17 after approval. The table and no
 
 **Implemented as approved, 2026-12-17.** The three enabled triggers call `religion_campaign_target_allowed` (`T/CWIC_state_campaign_triggers.txt`, the oracle body). Every entry click and Exit clear the selection. The confirm gate requires a selection in the current list, the shared trigger and no running campaign on the stored state, PP strictly above and cash strictly above the stored price. Finalize rechecks the same in ROOT, recomputes the price in the target state and stops if PP or D changed (the stored price is now the new one, no charge). Otherwise, with PP strictly above, it sets `cwic_elective_cost` to the D price and calls `cwic_try_elective_spend`. Only when paid: mission +12, `sd_view_dirty`, PP, then selection, state and window reset. An unpaid confirm changes nothing and the window stays open. Disabled authorizes above the price without posting; its frozen counter is unchanged and reported for Q7. Prices, entries, tooltips, missions, countdown and the Sunni grant are unchanged. See [runtime evidence](economy_phase_2_preparation.md#religion-implementation-and-runtime-evidence-2026-12-17).
 
+### Phase 2B ordinary spending (focuses, events, decisions)
+
+Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_check/ordinary_finance_census.py` (queues, kinds, classes, batches, cash relations, flags), `--rows [--batch B]` (one TSV row per posting site: batch, class, flags, file, line, kind, container, block, option, timing, scope, payer, recipient, posting, amount, formula, direction, hidden, conditional, preview, tooltips, tooltip price, gates, cash gate, cash relation, PP cost, AI weight, repeat, alternatives, rewards, entries), `--sites` (every literal call of `cwic_change_money` and of the pass-through wrappers, with its queue), `--space` (batch 1 prices, writers, gates and options) and `--rev worktree|REV`. `sources()`, `invariants()` and `space()` capture what a later `--compare` needs. `test_ordinary_finance.py` reconciles the parser against the literal counts.
+
+**Accounting.** The oracle has 586 literal `cwic_change_money = yes` calls under `common/` and `events/`. 496 are ordinary rows (494 in focuses, events and decisions; `MLA_Launch_General_Uprising` and `add_three_owned_controlled_office_parks` reached from them). The other 90 stay in their queues: MNC 67, COMECON 7 (effects 2, GUI 5), pass-through wrapper bodies 6 (`FRA_scripted_effects.txt` 3, `PRC_49_66_scripted_effects.txt` 2, `cwic_space_pay_launch` 1), IMF 2, TRP remittance 2, Finance tab 2, Sunni missionaries grant 1, Malaya dispatcher 1, Arab League GUI 1, N1 test stand 1. The wrappers add 412 ordinary rows: `add_money_with_tooltip_effect` 404 (all literal calls; the amount is `money_to_gain`), `PRC_50s_spend_money_tt` 5 and `cwic_space_pay_launch` 3. No focus, event or decision writes `currentMoney` directly. **908 rows**: focus 463, decision 315, event 91, scripted effect 39 (VIE faction GUI click 23, JAP development 14, office parks 1, Malayan uprising 1).
+
+| Class | Rows | Notes |
+|---|---:|---|
+| Elective decision purchase (`complete_effect`) | 269 | 101 without a cash gate; 50 strict at the price; 57 strict a cent or less below it (e.g. `> 0.24` for .25); 15 strict further below; 19 inclusive at the price; 3 inclusive above; 24 against a variable (RGO tiers 120/240/360 D; space launches) |
+| Focus completion cost | 220 | All without a cash gate; charged when the focus completes, 70+ days after selection |
+| Focus obligation at selection/bypass | 25 | 23 `select_effect` (15 strict at the price, e.g. `GPLA_1950s.txt:3780` 5 D), 2 `bypass_effect` |
+| Grant or receipt | 253 | Focus 187, event 33, decision 11, effects 22 (JAP development 14, VIE faction GUI 7, Malayan uprising 1); preserve |
+| Paired transfer | 55 | Debit and receipt in the same block paid by different countries (SOV aid to PRC/KPA/PDG, Saudi aid and arms purchases, WGR reparations, `WGR_Franke_57.txt:779/786` USA pays 3 and WGR gets 2, Arab League vote); legs are not always equal |
+| Imposed debit (another country pays) | 1 | `TIB_SIK_MEN_Events.txt:238` CHI pays 10 in a Tibet event |
+| Elective event option with a free alternative | 21 | Includes the joint mission; no option has a trigger or a cash gate |
+| Compulsory event (one option, or every option pays) | 26 | Up to 400 D (`SovietUnion_Focus_Events.txt:1717`, one option) |
+| Decision obligation (`remove_effect`) | 9 | `US_HOUSE.txt` 8 (charged when the vote timer ends), `CAM.txt` 1 |
+| GUI effect debit | 17 | `vietnam_faction_ui_decision_click` (VIE faction GUI) 16, office parks 1 |
+| Preview only (`effect_tooltip`) | 9 | `US_HOUSE.txt` 7 price lines, `Brunei.txt` 2 receipt lines; not executed there |
+| Debug grant | 3 | AI weight 0 |
+
+- **Directions:** 624 debits (540 priced, .02–1,000 D), 283 receipts (8,056 D priced), one variable receipt (Arab League aid). 85 amounts are variables.
+- **Flags:** 433 debits have no cash gate; 64 rows are conditional (`if`/`random_list` branches); 17 price texts disagree with the debit, all by unit or value: `Beijing_pact_decisions.txt` PRC development debits 200 D but says "200 Million" (×8), `MOR_Enact_the_Reforms` 250 D vs "250 Million", `SAU_desalination_projects` 25 D vs "500 Million", `PDG_Soviet_Aid`/`YUG_American_Financial_Aid` +200 D vs "200 Million", `JOR` grants 50/75/50 D vs "50/75/50 Million", `YUG_70s` loans +4 D vs "35bn". Two hidden debits have no price text (`VIE.txt:3072`, `50s_FIN.txt:2564`). The `PRC_50s_Interim` tree has no assignment.
+- **Out of scope here:** IncomeGenerator operating post, subsidy and service/lender legs, the Finance tab payoff, seeds, reconstruction and freeze, loans, restructuring, intervention, the paired transfers above, the N1 test stand debit and the Sunni grant.
+
+**Proposed batches** (classes above; `batch` column):
+
+| Batch | Rows | Scope | Main question |
+|---|---:|---|---|
+| 1 space | 4 | Three launch decisions, the joint-mission event | Classified below |
+| 2 decisions | 266 | Elective decision purchases: VIE 50, RGO development 74, JAP 39, generic 20, IC_Influence investments 12, others | Gate the decision on strict cash at the actual price; split by file group (gated first, 101 ungated next) |
+| 3 event options | 20 | Paying options with a free alternative | Unpaid outcome = the free option's; timeout default |
+| 4 focuses | 245 | Completion costs, selection and bypass charges | Focus cost cannot be refused after 70 days: refuse at selection, fall back at completion, or keep compulsory |
+| 5 compulsory events | 26 | One-option or all-paying events | Compulsory obligations: keep legacy financing or a funded fallback |
+| 6 decision obligations | 9 | US House votes, CAM | Charged at expiry |
+| 7 effects | 17 | VIE faction GUI, office parks | GUI preview path |
+| keep / separate | 321 | Grants, debug, preview lines (265); paired and imposed transfers (56) | Preserve grants; transfers with the paired-transfer queue |
+
+### Phase 2B batch 1: space launches and the joint mission
+
+| Path | Entry, scope and actor | Treasury | Class |
+|---|---|---|---|
+| `D/space_race_decisions.txt:10/40/70` `cwic_space_launch_{satellite,crewed,probe}` | USA/SOV (`allowed`), visible once the base project flag is set; `fire_only_once = no`, `days_re_enable = 365`, no PP. Human click or AI (`ai_will_do` base 1, factor 0 without `cwic_can_afford_upkeep`, i.e. a budget deficit). | `custom_cost_trigger`: `cwic_economy_disabled` OR strict `currentMoney > cwic_space_cost_X`; `complete_effect` charges the same variable through `cwic_space_pay_launch` (`E/CWIC_space_race_effects.txt:191`, hidden legacy debit) and then applies the bonus and a 180/270-day modifier | Elective purchases, strict at the price (legacy borrowing unreachable from the click) |
+| `events/CWIC_space_joint_events.txt:17` `cwic_space_joint.1` option a | Sent 30 days after `sp_crew_orbital_capsule` to every country in the inviter's faction (`cwic_space_special_projects.txt:245`; debug `cwic_dbg_space_joint_invite`). Country scope, FROM = inviter. Option a ai_chance 3 (0 in a budget deficit), option b 1. | Hidden legacy debit .5 D, shown as "Costs 500M"; no cash gate. Rewards: 50% one-use electronics/rocketry tech bonus, mutual opinion, flag `cwic_space_guest_crew` (never read), FROM +1 space breakthrough point. Option b does nothing. | Elective option with a free alternative; the paying option is first (timeout default); AI and timeout borrow |
+
+- **Prices:** `cwic_space_cost_sat` 2, `crew` 5, `probe` 3, set once in project output (`cwic_space_special_projects.txt:75,242,750`); `cwic_space_reusable_launches` (Shuttle/Buran, `:2878,3008`) halves satellite and crewed to 1 and 2.5. The cost text and tooltip show `[?cwic_space_cost_X|1]B`, equal to the debit. A reusable project completing before the base project would be overwritten by the later `set_variable` [INFERENCE: ordering not observed].
+- **Disabled:** launches pass the cost trigger and post nothing; the joint mission is free. Both still give their rewards.
+- **Runtime before migration (Full, see [evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-1-space)):** the AI took a launch within a day at 2.00001 D and not in eight days at exactly 2 D; no launch borrowed. Of 16 invited AI members, the 4 in a budget deficit declined and 8 of the other 12 joined, five at .2 D and one at −1 D by borrowing (.3 and 1.5 D, one debt row each). A human who left the event open had option a applied on timeout after 13 days at .2 D: cash 0, debt +.3, one new row.
+
+**Implemented as approved, 2026-12-17.** Launch cost triggers require strict `currentMoney > cwic_space_cost_X` in both modes. `cwic_space_pay_launch` sets `cwic_elective_cost` and calls `cwic_try_elective_spend`; each launch applies its bonus and modifier only when paid. Joint option a spends .5 strictly before its rewards, an unfunded answer (click or timeout) has the decline's outcome, the AI weight is 0 at or below .5 D, option a stays first and shows "If we cannot pay when we answer, we stay out of the programme." Disabled authorizes above the price without posting. `ordinary_finance_census.py --compare` checks the worktree against `64710ea523`; `space_finance_runtime.py build|check` exercises the boundaries. See [runtime evidence](economy_phase_2_preparation.md#batch-1-implementation-and-runtime-evidence-2026-12-17).
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.
