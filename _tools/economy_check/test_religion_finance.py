@@ -93,9 +93,64 @@ class ReligionFinanceCensusTests(unittest.TestCase):
         self.assertEqual(writes['current_missionary_options_selected'],
                          ['common/scripted_guis/State_Category.txt:29', 'common/scripted_guis/State_Category.txt:37'])
 
-    def test_worktree_keeps_oracle_invariants(self):
-        self.assertEqual(census.invariants(None), census.invariants(census.ORACLE))
-        self.assertEqual(census.census(None), self.rows)
+    def test_worktree_matches_approved_migration(self):
+        self.assertEqual(census.compare(census.sources(census.ORACLE), census.sources(None)), [])
+        old, new = census.invariants(census.ORACLE), census.invariants(None)
+        for key in ('prices', 'builders', 'missions', 'select', 'pulse'):
+            self.assertEqual(new[key], old[key], key)
+        for button, entry in new['entries'].items():
+            self.assertEqual(entry['enabled'], 'religion_campaign_target_allowed = yes', button)
+            self.assertTrue(entry['resets_selection'], button)
+            for key in ('visible', 'prices', 'options', 'tooltip', 'position'):
+                self.assertEqual(entry[key], old['entries'][button][key], (button, key))
+        live, grant = census.census(None)
+        self.assertEqual((live['api'], live['payer'], live['gate_relation']),
+                         ('elective', 'ROOT', 'pp strict currentMoney strict'))
+        self.assertEqual(grant, self.rows[1])
+        self.assertEqual(literal_lines(census.LIVE), {380})
+        self.assertNotRegex(census.read(None, census.LIVE), CALL)
+
+    def test_compare_rejects_unsafe_migrations(self):
+        old, work = census.sources(census.ORACLE), census.sources(None)
+        live, gui = work[census.LIVE], work[census.STATE_GUI]
+        effect_mutants = {
+            'free': live.replace('cwic_try_elective_spend = yes', '', 1),
+            'legacy': live.replace('cwic_try_elective_spend = yes',
+                                   'set_temp_variable = { money_change_temp = -1 } cwic_change_money = yes', 1),
+            'stored_price_paid': live.replace('check_variable = { pros_cost_money = religion_shown_money }', '', 1),
+            'no_recompute': live.replace('var:religion_conversion_state = { religion_proselytization_cost = yes }',
+                                         '', 1),
+            'pp_inclusive': live.replace('has_political_power > var:pros_cost_pp',
+                                         'NOT = { has_political_power < var:pros_cost_pp }', 1),
+            'no_recheck': live.replace('religion_campaign_target_allowed = yes', '', 1),
+            'stale_selection': live.replace('is_in_array = { array = current_missionary_options '
+                                            'value = current_missionary_options_selected }', '', 1),
+            'mission_first': live.replace('set_temp_variable = { cwic_elective_cost = pros_cost_money }',
+                                          'var:religion_conversion_state = { add_to_variable = '
+                                          '{ ReligionHinduMission = 12 } } '
+                                          'set_temp_variable = { cwic_elective_cost = pros_cost_money }', 1),
+        }
+        gui_mutants = {
+            'inclusive_cash': gui.replace('check_variable = { currentMoney > pros_cost_money }',
+                                          'NOT = { check_variable = { currentMoney < pros_cost_money } }', 1),
+            'exit_keeps_selection': gui.replace(
+                'exit_button_click = {\n\t\t\t\tset_variable = { current_missionary_options_selected = 0 }',
+                'exit_button_click = {', 1),
+            'click_keeps_selection': gui.replace(
+                'add_state_atheist_missionary_options = yes\n\t\t\t\t\t\tset_variable = '
+                '{ current_missionary_options_selected = 0 }', 'add_state_atheist_missionary_options = yes', 1),
+            'confirm_resets_unpaid': gui.replace('finalize_religion_campaign_effect = yes',
+                                                 'finalize_religion_campaign_effect = yes '
+                                                 'set_variable = { religion_conversion_open = 0 }', 1),
+        }
+        trigger = work[census.CAMPAIGN_TRIGGER].replace('NOT = { tag = ISR }', 'always = yes', 1)
+        cases = [(name, census.LIVE, source) for name, source in effect_mutants.items()]
+        cases += [(name, census.STATE_GUI, source) for name, source in gui_mutants.items()]
+        cases.append(('trigger_changed', census.CAMPAIGN_TRIGGER, trigger))
+        for name, path, source in cases:
+            with self.subTest(name):
+                self.assertNotEqual(source, work[path])
+                self.assertTrue(census.compare(old, {**work, path: source}))
 
 
 if __name__ == '__main__':

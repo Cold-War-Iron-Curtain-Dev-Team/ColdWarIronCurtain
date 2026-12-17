@@ -182,6 +182,11 @@ def confirm(rev):
             elif inner == 'check_variable':
                 key, op, amount, _ = inner_value[0]
                 relations.append((key, 'inclusive' if op == '<' else op, amount))
+        elif name == 'has_political_power':
+            relations.append(('pp', 'strict' if operator == '>' else operator, value))
+        elif name == 'check_variable' and value[0][0] == 'currentMoney':
+            key, op, amount, _ = value[0]
+            relations.append((key, 'strict' if op == '>' else op, amount))
     return {'context': first(window, 'context_type'), 'dirty': first(window, 'dirty'),
             'ai': render(first(window, 'ai_enabled')), 'gate': render(gate), 'relations': relations,
             'confirm': render(first(effects, 'religion_button_confirm_click')),
@@ -189,10 +194,23 @@ def confirm(rev):
             'select': render(first(effects, 'religion_button_click'))}
 
 
+def mission_chain(items):
+    """The var:religion_conversion_state block that adds the mission counters, wherever it is nested."""
+    for name, _, value, _ in items:
+        if not isinstance(value, list):
+            continue
+        if name == 'var:religion_conversion_state' and first(value, 'else') is not None:
+            return value
+        found = mission_chain(value)
+        if found is not None:
+            return found
+    return None
+
+
 def missions(rev):
     """Selection value -> mission counter and amount added by finalize, and their monthly countdown."""
     body, _ = definition(read(rev, LIVE), 'finalize_religion_campaign_effect')
-    target = first(body, 'var:religion_conversion_state')
+    target = mission_chain(body)
     mapping = {}
     for name, _, clause, _ in target:
         if name not in ('if', 'else_if'):
@@ -228,18 +246,22 @@ def payments(rev):
     """Every literal cwic_change_money in the live campaign and the religion decisions."""
     rows = []
     text = read(rev, LIVE)
-    body, _ = definition(text, 'finalize_religion_campaign_effect')
-    root = first(body, 'ROOT')
-    pp_expression = render(first(root, 'set_temp_variable'))
-    money_offset = next(o for n, _, _, o in root if n == 'cwic_change_money')
+    body, start = definition(text, 'finalize_religion_campaign_effect')
+    elective = 'cwic_try_elective_spend = yes' in render(body)
+    call = re.compile(r'\bcwic_try_elective_spend\s*=\s*yes' if elective else r'\bcwic_change_money\s*=\s*yes')
+    money_offset = call.search(text, start).start()
+    pp_expression = re.search(r'set_temp_variable = \{ religion_campaign_pp_payment = \{ [^}]* \} \}',
+                              render(body)).group(0)
     gate = confirm(rev)
     relation = ' '.join(f'{k} {r}' for k, r, _ in gate['relations'])
     rows.append({'family': 'religion_campaign', 'file': LIVE, 'line': line_of(text, money_offset),
                  'definition': 'finalize_religion_campaign_effect',
                  'entry': 'religion_list_selection religion_button_confirm_click',
                  'scope': 'ROOT (player_context country)', 'payer': 'ROOT',
-                 'debit': 'ROOT.pros_cost_money (stored at the State view click)',
-                 'pp': pp_expression, 'api': 'legacy', 'timing': 'confirm click, after the mission write',
+                 'debit': 'ROOT.pros_cost_money ' + ('(recomputed at confirm, must equal the stored price)' if elective
+                                                     else '(stored at the State view click)'),
+                 'pp': pp_expression, 'api': 'elective' if elective else 'legacy',
+                 'timing': 'confirm click, ' + ('before the mission write' if elective else 'after the mission write'),
                  'gate': gate['gate'], 'gate_relation': relation,
                  'reward': 'var:religion_conversion_state mission counter +12', 'ai': gate['ai'],
                  'class': 'elective_purchase'})
@@ -284,6 +306,87 @@ def invariants(rev):
             'exit': gate['exit'], 'select': gate['select'], 'pulse': pulse(rev)}
 
 
+SHARED_TRIGGER = 'religion_campaign_target_allowed'
+TARGET_CHECK = (f'var:religion_conversion_state = {{ NOT = {{ state_has_religion_campaign = yes }} '
+                f'{SHARED_TRIGGER} = yes }}')
+SELECTION_CHECK = ('check_variable = { current_missionary_options_selected > 0 } is_in_array = { array = '
+                   'current_missionary_options value = current_missionary_options_selected }')
+RESET = 'set_variable = { current_missionary_options_selected = 0 }'
+
+
+def expected_finalize(old_body):
+    """Approved finalize body built from the oracle mission chain and PP payment."""
+    chain = render(first(old_body, 'var:religion_conversion_state'))
+    pp = render(first(old_body, 'ROOT')[:2])
+    return render(parse(f'''ROOT = {{ if = {{ limit = {{ {SELECTION_CHECK} {TARGET_CHECK} }}
+ set_temp_variable = {{ religion_shown_pp = pros_cost_pp }}
+ set_temp_variable = {{ religion_shown_money = pros_cost_money }}
+ var:religion_conversion_state = {{ religion_proselytization_cost = yes }}
+ if = {{ limit = {{ check_variable = {{ pros_cost_pp = religion_shown_pp }}
+   check_variable = {{ pros_cost_money = religion_shown_money }} has_political_power > var:pros_cost_pp }}
+  set_temp_variable = {{ cwic_elective_cost = pros_cost_money }}
+  cwic_try_elective_spend = yes
+  if = {{ limit = {{ check_variable = {{ cwic_elective_paid = 1 }} }}
+   var:religion_conversion_state = {{ {chain} }}
+   ROOT = {{ {pp} {RESET} set_variable = {{ religion_conversion_state = 0 }}
+    set_variable = {{ religion_conversion_open = 0 }} }} }} }} }} }}'''))
+
+
+def expected_gui(old_text):
+    """Approved State_Category.txt render built from the oracle by the approved substitutions."""
+    text = render(parse(old_text))
+    window = first(first(parse(old_text), 'scripted_gui'), 'religion_list_selection')
+    gate = render(first(first(window, 'triggers'), 'religion_button_confirm_click_enabled'))
+    effects = first(window, 'effects')
+    enabled = render(first(first(first(first(parse(old_text), 'scripted_gui'), 'sd_window_access'), 'triggers'),
+                           'Religion_Prosyletize_click_enabled'))
+    swaps = [(gate, f'{SELECTION_CHECK} {TARGET_CHECK} has_political_power > var:pros_cost_pp '
+                    'check_variable = { currentMoney > pros_cost_money }', 1),
+             (render(first(effects, 'religion_button_confirm_click')), 'finalize_religion_campaign_effect = yes', 1),
+             ('exit_button_click = { set_variable = { religion_conversion_open = 0 } }',
+              f'exit_button_click = {{ {RESET} set_variable = {{ religion_conversion_open = 0 }} }}', 1),
+             (enabled, f'{SHARED_TRIGGER} = yes', 3),
+             ('_missionary_options = yes set_variable = { religion_conversion_open = 1 }',
+              f'_missionary_options = yes {RESET} set_variable = {{ religion_conversion_open = 1 }}', 3)]
+    for old, new, count in swaps:
+        if text.count(old) != count:
+            raise ValueError(f'oracle GUI shape changed: {old[:60]}')
+        text = text.replace(old, new)
+    return text, enabled
+
+
+def compare(old, new):
+    """Check the worktree migration against the oracle sources and the approved shape."""
+    failures = []
+    old_defs = {n: v for n, _, v, _ in parse(old[LIVE])}
+    new_items = parse(new[LIVE])
+    new_defs = {n: v for n, _, v, _ in new_items}
+    if len(new_items) != len(new_defs) or set(new_defs) != set(old_defs):
+        failures.append('CWIC_Religion_GUI.txt definitions added, removed or duplicated')
+    for name, body in old_defs.items():
+        if name != 'finalize_religion_campaign_effect' and render(new_defs.get(name, [])) != render(body):
+            failures.append(f'{name} changed')
+    if render(new_defs.get('finalize_religion_campaign_effect', [])) != \
+            expected_finalize(old_defs['finalize_religion_campaign_effect']):
+        failures.append('finalize_religion_campaign_effect does not match the approved elective form')
+    if CALL.search(re.sub(r'#[^\n]*', '', new[LIVE])):
+        failures.append('cwic_change_money remains in CWIC_Religion_GUI.txt')
+    gui_text, enabled = expected_gui(old[STATE_GUI])
+    if render(parse(new[STATE_GUI])) != gui_text:
+        failures.append('State_Category.txt does not match the approved religion gates and resets')
+    old_triggers = {n: render(v) for n, _, v, _ in parse(old[CAMPAIGN_TRIGGER])}
+    new_triggers = {n: render(v) for n, _, v, _ in parse(new[CAMPAIGN_TRIGGER])}
+    if new_triggers != {**old_triggers, SHARED_TRIGGER: enabled}:
+        failures.append(f'{CAMPAIGN_TRIGGER} must add only {SHARED_TRIGGER} with the oracle entry body')
+    for path in (DRIFT, PULSE, DECISIONS, SCRIPTED_LOC):
+        if render(parse(old[path])) != render(parse(new[path])):
+            failures.append(f'{path} changed')
+    for path in (LOCALISATION, GUI_LAYOUT):
+        if old[path] != new[path]:
+            failures.append(f'{path} changed')
+    return failures
+
+
 def cell(value):
     if isinstance(value, (list, tuple)):
         return ' | '.join(map(cell, value))
@@ -297,7 +400,12 @@ def main():
     parser.add_argument('--rev', default=ORACLE, help=f'git revision (default {ORACLE}); "worktree" for files on disk')
     parser.add_argument('--rows', action='store_true', help='print one TSV row per treasury call')
     parser.add_argument('--prices', action='store_true', help='print one TSV row per HDI band and category group')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved migration')
     args = parser.parse_args()
+    if args.compare:
+        failures = compare(sources(ORACLE), sources(None))
+        print('\n'.join(failures) or 'compare OK: religion campaign matches the approved migration')
+        return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     if args.rows:
         print('\t'.join(COLUMNS))

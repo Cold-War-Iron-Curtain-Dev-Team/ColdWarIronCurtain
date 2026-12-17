@@ -140,12 +140,20 @@ def compare(old, new):
             failures.append(f'{effect} does not match the approved elective form')
     if CALL.search(re.sub(r'#[^\n]*', '', new[ENVIRONMENT])):
         failures.append('cwic_change_money remains in CWIC_Enviroment.txt')
-    for path in (STATE_GUI, PULSE):
-        if render(parse(old[path])) != render(parse(new[path])):
-            failures.append(f'{path} changed')
+    if render(parse(old[PULSE])) != render(parse(new[PULSE])):
+        failures.append(f'{PULSE} changed')
+    if environment_entries(old[STATE_GUI]) != environment_entries(new[STATE_GUI]):
+        failures.append(f'{STATE_GUI} environment campaign entries changed')
     if price_lines(old[LOCALISATION]) != price_lines(new[LOCALISATION]):
         failures.append('campaign price text changed')
     return failures
+
+
+def environment_entries(text):
+    """Rendered land and water campaign effects and triggers of the State view window."""
+    window = first(first(parse(text), 'scripted_gui'), 'sd_window_access')
+    return [render([item]) for section in ('effects', 'triggers') for item in first(window, section)
+            if item[0].startswith(('land_pollution', 'water_pollution'))]
 
 
 def price_lines(text):

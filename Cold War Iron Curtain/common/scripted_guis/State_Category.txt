@@ -18,19 +18,21 @@ scripted_gui = {
 		triggers = {
 			religion_button_confirm_click_enabled = {
 				check_variable = { current_missionary_options_selected > 0 }
-				var:religion_conversion_state = { NOT = { state_has_religion_campaign = yes } }
-				NOT = { has_political_power < var:pros_cost_pp }
-				NOT = { check_variable = { currentMoney < pros_cost_money } }
+				is_in_array = { array = current_missionary_options value = current_missionary_options_selected }
+				var:religion_conversion_state = {
+					NOT = { state_has_religion_campaign = yes }
+					religion_campaign_target_allowed = yes
+				}
+				has_political_power > var:pros_cost_pp
+				check_variable = { currentMoney > pros_cost_money }
 			}
 		}
 		effects = {
 			religion_button_confirm_click = {
 				finalize_religion_campaign_effect = yes
-				set_variable = { current_missionary_options_selected = 0 }
-				set_variable = { religion_conversion_state = 0 } 
-				set_variable = { religion_conversion_open = 0 }
 			}
 			exit_button_click = {
+				set_variable = { current_missionary_options_selected = 0 }
 				set_variable = { religion_conversion_open = 0 }
 			}
 			religion_button_click = { 
@@ -57,6 +59,7 @@ scripted_gui = {
 				hidden_effect = {  
 					ROOT = {
 						add_all_missionary_options = yes
+						set_variable = { current_missionary_options_selected = 0 }
 						set_variable = { religion_conversion_open = 1 }
 						set_variable = { religion_conversion_state = PREV }
 					}
@@ -67,6 +70,7 @@ scripted_gui = {
 				hidden_effect = {  
 					ROOT = {
 						add_state_atheist_missionary_options = yes
+						set_variable = { current_missionary_options_selected = 0 }
 						set_variable = { religion_conversion_open = 1 }
 						set_variable = { religion_conversion_state = PREV }
 					}
@@ -78,6 +82,7 @@ scripted_gui = {
 				hidden_effect = {  
 					ROOT = {
 						add_all_missionary_options = yes
+						set_variable = { current_missionary_options_selected = 0 }
 						set_variable = { religion_conversion_open = 1 }
 						set_variable = { religion_conversion_state = PREV }
 					}
@@ -151,109 +156,13 @@ scripted_gui = {
 				state_has_religion_campaign = yes
 			}
 			Religion_Prosyletizeb_click_enabled = {
-				#State Atheism policy_religion_temp_0a
-				ROOT = { NOT = { tag = ISR } }  
-				OR = {
-					AND = {
-						NOT = { ROOT = { has_idea = policy_religion_temp_3 } }
-						is_owned_by = ROOT
-						is_controlled_by = ROOT
-					}
-					controller = {
-						PREV = {
-							NOT = {
-								is_owned_by = ROOT
-								is_controlled_by = ROOT
-							}
-						}
-
-						OR = {
-							AND = {	#State Atheists can only in State Atheists
-								ROOT = { has_idea = policy_religion_temp_0a }
-								has_idea = policy_religion_temp_0a
-							}
-							NOT = { has_idea = policy_religion_temp_0a }	#Not if State Atheist Unless Exception
-							NOT = { has_idea = policy_religion_temp_1 }		#Not if Have State Religion
-						}
-						
-						check_variable = {
-							Sphere_Leader = ROOT.id
-						}
-						PREV = {
-							is_owned_by = PREV
-						}
-					}
-				}
+				religion_campaign_target_allowed = yes
 			}
 			Religion_Prosyletizea_click_enabled = {
-				#State Atheism policy_religion_temp_0a
-				ROOT = { NOT = { tag = ISR } }  
-				OR = {
-					AND = {
-						NOT = { ROOT = { has_idea = policy_religion_temp_3 } }
-						is_owned_by = ROOT
-						is_controlled_by = ROOT
-					}
-					controller = {
-						PREV = {
-							NOT = {
-								is_owned_by = ROOT
-								is_controlled_by = ROOT
-							}
-						}
-
-						OR = {
-							AND = {	#State Atheists can only in State Atheists
-								ROOT = { has_idea = policy_religion_temp_0a }
-								has_idea = policy_religion_temp_0a
-							}
-							NOT = { has_idea = policy_religion_temp_0a }	#Not if State Atheist Unless Exception
-							NOT = { has_idea = policy_religion_temp_1 }		#Not if Have State Religion
-						}
-						
-						check_variable = {
-							Sphere_Leader = ROOT.id
-						}
-						PREV = {
-							is_owned_by = PREV
-						}
-					}
-				}
+				religion_campaign_target_allowed = yes
 			}
 			Religion_Prosyletize_click_enabled = {
-				#State Atheism policy_religion_temp_0a
-				ROOT = { NOT = { tag = ISR } }  
-				OR = {
-					AND = {
-						NOT = { ROOT = { has_idea = policy_religion_temp_3 } }
-						is_owned_by = ROOT
-						is_controlled_by = ROOT
-					}
-					controller = {
-						PREV = {
-							NOT = {
-								is_owned_by = ROOT
-								is_controlled_by = ROOT
-							}
-						}
-
-						OR = {
-							AND = {	#State Atheists can only in State Atheists
-								ROOT = { has_idea = policy_religion_temp_0a }
-								has_idea = policy_religion_temp_0a
-							}
-							NOT = { has_idea = policy_religion_temp_0a }	#Not if State Atheist Unless Exception
-							NOT = { has_idea = policy_religion_temp_1 }		#Not if Have State Religion
-						}
-						
-						check_variable = {
-							Sphere_Leader = ROOT.id
-						}
-						PREV = {
-							is_owned_by = PREV
-						}
-					}
-				}
+				religion_campaign_target_allowed = yes
 			}
 			land_pollution_campaign_visible = {
 				is_owned_by = ROOT
