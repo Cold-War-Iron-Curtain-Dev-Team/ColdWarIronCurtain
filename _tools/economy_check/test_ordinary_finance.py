@@ -156,7 +156,46 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 584)
+        self.assertEqual(len(literal), 510)
+
+    def test_worktree_rgo_is_gated_and_priced_as_approved(self):
+        work = census.Mod(None)
+        before = {d['decision']: d for d in census.rgo(self.mod)}
+        after = census.rgo(work)
+        self.assertEqual(len(after), 74)
+        for d in after:
+            with self.subTest(d['decision']):
+                self.assertEqual(d['price'], before[d['decision']]['price'])
+                self.assertEqual(d['gate'], f'> {d["price_term"]}')
+                self.assertIn(f'custom_cost_trigger = {{ check_variable = {{ currentMoney > {d["price_term"]} }} }}',
+                              d['source'])
+                self.assertNotIn('no-cash-gate', d['flags'])
+                self.assertNotIn('title-price-mismatch', d['flags'])
+
+    def test_compare_rejects_unsafe_batch_two_a(self):
+        self.work = census.Mod(None)
+        east, north, sov = census.RGO_FILES[1], census.RGO_FILES[0], census.RGO_FILES[2]
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'inclusive gate': (east, 'custom_cost_trigger = { check_variable = { currentMoney > global.RGOTierOne } }',
+                               'custom_cost_trigger = { NOT = { check_variable = { currentMoney < global.RGOTierOne } } }'),
+            'gate below price': (north, 'currentMoney > global.RGOTierThree }', 'currentMoney > global.RGOTierTwo }'),
+            'gate removed': (sov, 'custom_cost_trigger = { check_variable = { currentMoney > 360 } }', ''),
+            'legacy charge': (sov, 'set_temp_variable = { cwic_elective_cost = 360 } cwic_try_elective_spend = yes',
+                              'set_temp_variable = { money_change_temp = -360 } cwic_change_money = yes'),
+            'repriced': (east, 'cwic_elective_cost = global.RGOTierOne', 'cwic_elective_cost = global.RGOTierTwo'),
+            'SOV tier term': (sov, 'cwic_elective_cost = 360', 'cwic_elective_cost = global.RGOTierThree'),
+            'unpaid body runs': (east, paid, 'limit = { always = yes }'),
+            'reward unguarded': (east, 'limit = { check_variable = { coal_pol_belchatow_I_develop_duration > 0 } }',
+                                 'limit = { always = yes }'),
+            'AI weight changed': (north, 'factor = 1', 'factor = 2'),
+        }
+        for label, (path, old, new) in cases.items():
+            with self.subTest(label):
+                self.assertTrue(census.compare_rgo(self.mod, self.mutated(path, old, new)))
+        loc = census.read_many(census.ORACLE, [census.RGO_LOCALISATION])[census.RGO_LOCALISATION]
+        self.assertIn('(\u00a7C$240\u00a7!) Mt Lemmon', census.expected_rgo_localisation(loc))
+        self.assertEqual(census.expected_rgo_localisation(loc).count('cwic_rgo_cost_'), 12)
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)

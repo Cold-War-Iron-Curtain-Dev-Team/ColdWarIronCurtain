@@ -14,7 +14,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rows --batch space --rev worktree
   python _tools/economy_check/ordinary_finance_census.py --rows --batch 2a  # one batch 2 sub-batch
   python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batch 1
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1 and 2a
 """
 import argparse
 import collections
@@ -814,8 +814,8 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check a worktree Mod against the oracle Mod and the approved batch 1 form."""
     failures = []
     for path in sorted(set(old.paths) | set(new.paths)):
-        if path not in BATCH_ONE_FILES and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batch 1')
+        if path not in BATCH_ONE_FILES + RGO_FILES and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batches 1 and 2a')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -836,9 +836,9 @@ def compare(old, new, old_loc=None, new_loc=None):
         if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
-    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE])
+    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE and r['file'] not in RGO_FILES])
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batch 1 changed')
+        failures.append('ordinary rows outside batches 1 and 2a changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -846,6 +846,7 @@ def compare(old, new, old_loc=None, new_loc=None):
                         + expected_loc[line_end:]).replace('\0', ' cwic_space_unfunded_apollo13_tt:0')
         if new_loc != expected_loc:
             failures.append(f'{SPACE_LOCALISATION} differs from the oracle plus the unfunded joint line')
+    failures += compare_rgo(old, new)
     return failures
 
 
@@ -884,9 +885,12 @@ def rgo(mod, loc=None):
                 part = lambda key: render(first(node, key)) if isinstance(first(node, key), list) else first(node, key)
                 visible, available, complete, remove = (part(k) or '' for k in
                                                         ('visible', 'available', 'complete_effect', 'remove_effect'))
-                price_term = re.search(r'money_change_temp = (global\.RGOTier\w+|-?[\d.]+)', complete).group(1)
-                price = tiers[price_term][0] if price_term in tiers else -D(price_term)
-                gate = re.findall(r'check_variable = \{ currentMoney ([<>]) ([\w.]+) \}', available)
+                price_term = re.search(r'(?:money_change_temp|cwic_elective_cost) = (global\.RGOTier\w+|-?[\d.]+)',
+                                       complete).group(1)
+                price = tiers[price_term][0] if price_term in tiers else abs(D(price_term))
+                price_term = price_term.lstrip('-')
+                gate = re.findall(r'check_variable = \{ currentMoney ([<>]) ([\w.]+) \}',
+                                  available + ' ' + (part('custom_cost_trigger') or ''))
                 title = loc.get(name, '')
                 title_price = TITLE_PRICE.search(title)
                 title_price = D(title_price.group(1)) if title_price else None
@@ -946,6 +950,72 @@ def rgo(mod, loc=None):
 RGO_COLUMNS = ('file', 'line', 'decision', 'allowed', 'states', 'price_term', 'price', 'title_price', 'gate',
                'pp_cost', 'fire_only_once', 'days_remove', 'duration', 'cancel_trigger', 'prerequisites', 'rewards',
                'ai', 'flags')
+RGO_LOCALISATION = 'localisation/english/wtt_decisions_l_english.yml'
+RGO_COST_TEXT = {'global.RGOTierOne': 'cwic_rgo_cost_tier_one_text', 'global.RGOTierTwo': 'cwic_rgo_cost_tier_two_text',
+                 'global.RGOTierThree': 'cwic_rgo_cost_tier_three_text', '360': 'cwic_rgo_cost_360_text'}
+RGO_COST_LINES = ''.join(
+    f' {key}: "\u00a3dollarsmall  \u00a7Y{value}B\u00a7!"\n'
+    f' {key}_blocked: "\u00a3dollarsmall  \u00a7R{value}B\u00a7!"\n'
+    f' {key}_tooltip: "It costs \u00a3dollarsmall  \u00a7Y{value}B\u00a7! to take the decision"\n' for key, value in (
+        ('cwic_rgo_cost_tier_one_text', '[?global.RGOTierOne|0]'), ('cwic_rgo_cost_tier_two_text', '[?global.RGOTierTwo|0]'),
+        ('cwic_rgo_cost_tier_three_text', '[?global.RGOTierThree|0]'), ('cwic_rgo_cost_360_text', '360')))
+RGO_LEGACY = re.compile(r'^set_temp_variable = \{ money_change_temp = (-?[\w.]+) \}'
+                        r'(?: multiply_temp_variable = \{ money_change_temp = -1 \})? cwic_change_money = yes (.+)$')
+
+
+def rgo_fields(mod):
+    """{(file, decision): [(key, rendered value)]} for every RGO development decision, in source order."""
+    return {(path, name): [(key, render(value) if isinstance(value, list) else value) for key, _, value, _ in node]
+            for path in RGO_FILES for _, _, body, _ in mod.parse(path)
+            for name, _, node, _ in body if isinstance(node, list)}
+
+
+def expected_rgo(fields):
+    """Approved batch 2a decision (2026-12-17) built from the oracle fields."""
+    get = dict(fields)
+    term, rest = RGO_LEGACY.match(get['complete_effect']).groups()
+    term = term.lstrip('-')
+    out = []
+    for key, value in fields:
+        if key == 'available':
+            out.append((key, value.replace(f' check_variable = {{ currentMoney > {term} }}', '')))
+            out += [('custom_cost_trigger', f'check_variable = {{ currentMoney > {term} }}'),
+                    ('custom_cost_text', RGO_COST_TEXT[term])]
+        elif key == 'complete_effect':
+            out.append((key, f'set_temp_variable = {{ cwic_elective_cost = {term} }} cwic_try_elective_spend = yes '
+                             f'if = {{ limit = {{ {PAID} }} {rest} }}'))
+        elif key == 'remove_effect':
+            out.append((key, f'if = {{ limit = {{ check_variable = {{ {get["days_remove"]} > 0 }} }} {value} }}'))
+        else:
+            out.append((key, value))
+    return out
+
+
+def expected_rgo_localisation(old):
+    anchor = old.index('\n', old.index(' prospect_for_resources_desc:')) + 1
+    new = old[:anchor] + RGO_COST_LINES + old[anchor:]
+    return new.replace('tungsten_arizona_I_develop: "(RARE EARTHS)(\u00a7C$360\u00a7!)',
+                       'tungsten_arizona_I_develop: "(RARE EARTHS)(\u00a7C$240\u00a7!)', 1)
+
+
+def compare_rgo(old, new):
+    failures = []
+    before, after = rgo_fields(old), rgo_fields(new)
+    if list(before) != list(after):
+        failures.append('RGO decisions added, removed or reordered')
+    for key, fields in before.items():
+        want, got = expected_rgo(fields), after.get(key)
+        if want != got:
+            diff = [f'{k}: {g!r} != approved {w!r}' for (k, w), (_, g) in zip(want, got or [])
+                    if w != g] or [f'fields {[k for k, _ in got or []]}']
+            failures.append(f'{key[1]} ' + '; '.join(diff))
+    for path in RGO_FILES:
+        if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
+            failures.append(f'{path} still calls {LITERAL}')
+    loc_old, loc_new = (read_many(rev, [RGO_LOCALISATION])[RGO_LOCALISATION] for rev in (old.rev, new.rev))
+    if loc_new != expected_rgo_localisation(loc_old):
+        failures.append(f'{RGO_LOCALISATION} differs from the oracle plus the RGO cost texts and Arizona price')
+    return failures
 
 
 # ---------------------------------------------------------------------------- compare support
@@ -979,11 +1049,12 @@ def main():
     parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
-    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batch 1')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1 and 2a')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
-        print('\n'.join(failures) or 'compare OK: batch 1 (space launches, joint mission) matches the approved migration')
+        print('\n'.join(failures) or 'compare OK: batch 1 (space launches, joint mission) and batch 2a '
+                                      '(74 RGO development decisions) match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
