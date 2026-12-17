@@ -734,6 +734,38 @@ cwic_add_food_production_factor = {
 	}
 }
 
+cwic_try_elective_spend = {
+	set_temp_variable = { cwic_elective_paid = 0 }
+	if = {
+		limit = { cwic_can_afford_elective = yes }
+		if = {
+			limit = { cwic_economy_disabled = yes }
+			cwic_economy_inactive_tooltip = yes
+		}
+		else = {
+			set_temp_variable = { money_change_temp = cwic_elective_cost }
+			cwic_post_funded_spend = yes
+			set_temp_variable = { money_change_temp = 0 }
+			set_temp_variable = { money_change_temp_mil = 0 }
+		}
+		set_temp_variable = { cwic_elective_paid = 1 }
+	}
+	set_temp_variable = { cwic_elective_cost = 0 }
+}
+
+cwic_post_funded_spend = {
+	subtract_from_variable = { currentMoney = money_change_temp }
+	if = {
+		limit = { check_variable = { money_change_temp < 1 } }
+		set_temp_variable = { money_change_temp_mil = money_change_temp }
+		multiply_temp_variable = { money_change_temp_mil = 1000 }
+		custom_effect_tooltip = cwic_spend_money_debtless_mil_tt
+	}
+	else = {
+		custom_effect_tooltip = cwic_spend_money_debtless_bil_tt
+	}
+}
+
 cwic_change_money = {
 	if = {
 		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
@@ -826,26 +858,7 @@ cwic_change_money = {
 				automatic_loan_setting_spending = yes
 			}
 			else = {
-				subtract_from_variable = {
-					currentMoney = money_change_temp
-				}
-				if = {
-					limit = {
-						check_variable = {
-							money_change_temp < 1
-						}
-					}
-					set_temp_variable = {
-						money_change_temp_mil = money_change_temp
-					}
-					multiply_temp_variable = {
-						money_change_temp_mil = 1000
-					}
-					custom_effect_tooltip = cwic_spend_money_debtless_mil_tt
-				}
-				else = {
-					custom_effect_tooltip = cwic_spend_money_debtless_bil_tt
-				}
+				cwic_post_funded_spend = yes
 			}
 		}
 		else = {

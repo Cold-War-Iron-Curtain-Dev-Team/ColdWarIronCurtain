@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Status:** B1–B20 and the first Phase 2A production change are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) is off by default. [Next session](economy_rework_handoff.md): deterministic offline reconciliation. No production switch or further campaign sweep.
+**Status:** B1–B20 and Phase 2A are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. [Phase 2B](economy_rework_handoff.md) starts with DDR African education. No settlement switch or further campaign sweep.
 
 ## A. Accounting standard
 
@@ -840,7 +840,7 @@ Independent examples, not calibration targets. Except where noted use public cou
 
 Keep the existing production, native deals, market refunds, compensation and legacy budget path authoritative during comparison. A shadow calculation may record differences only, never spend or supply. Compare the current capped import debit, discounted exports and raw bill to the replacement by cause. Convert the old cap to an explicit affordability policy if retained; do not ship unpaid excess.
 
-Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
+Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. The cutover targets fresh campaigns only (approved 2026-12-16): no mid-campaign migration, compatibility alias or reconstruction of live deals from older saves. Saves made after the cutover must reload without duplicated or lost postings. Until the approved retirement ships, isolate global trials from the existing production rule.
 
 **Next decision:** the recorder is approved independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). B12b exclusivity and destination proof still block cutover.
 
@@ -863,3 +863,397 @@ All 582 closes passed `check_snapshots.py`, with zero unexplained treasury, prin
 **Isolation limits.** In independent off/on saves, native routes differed (265/267 in 1949, 321/315 in 1980), as did cash, factory use and output. Debt and reserves agreed. For a tighter control, loaded byte-identical May 31 input three times and logged 19 live fields at IMF return across 187 tags. The on/off comparison during recorder development matched all sampled debt, FX, trade and factory values. Four cash results differed by at most .00836 D and MNL basic/durable production differed (20/2 versus 10/1). An off/off repeat reproduced three of the cash differences. BUL cash and MNL production remain unattributed. Plaintext loads logged save parsing errors including upgrade and AI strategy entries. No errors named recorder symbols or changed scripts. Do not claim identical AI campaigns or enable wider collection on that basis.
 
 **Static checks.** Original script lines retained in order; diagnostic writes only, no RNG, scheduling or extra state/world loops. BOMs and line endings preserved. Guard flagged 22 existing character scopes in `IC_scripted_effects.txt`; no new unknown commands. File and scoped validation found no syntax errors but left helper scopes and argument blocks unresolved. Strings flagged for length rendered complete. Disabled cost is branch checks only; enabled cost includes 16–17 log lines per close, four saved scalars and one dated flag per observed country. No timing claim.
+
+## Phase 2A offline reconciliation
+
+Run `python -m unittest discover -s _tools/economy_check -p 'test_*.py'` from the repository root. [Checker commands and input limits](economy_finance_trade_inventory.md#production-recorder-cwic_ft1). The original logs were removed. No new game runs; the runtime totals above belong to the earlier recorder check.
+
+- `test_snapshots.py` reconstructs rows with Phase 1 USA June/July and February financial observations, synthetic commodity/cap inputs and separate probes combining documented adjustment magnitudes. These are **not** captured records. The tests compare individual postings, totals, previous balances and all three residuals, perturb individual fields, and distinguish malformed, incomplete, discontinuous and unavailable evidence. Repeated filtered JSON must match byte for byte. A fractional seller case gives .49999 with intermediate truncation versus .50000 with final truncation only. This is the legacy observation rule, not settlement policy.
+- `test_accounting.py` checks A1–A3 units, free balances, signed reversals and residuals, peg floors and small flows. `test_contracts.py` checks all eight D4 examples, including .660 X partial settlement, restricted earnings, advance refunds and missed instalments. They are hypothetical comparisons, not a production contract system or HOI4 range proof.
+- `test_inventory.py` reproduces B19's .00120 paid total and B20's 1 → .79 → .58 and .00420 receipts in both orders. A **separate comparison** divides .12 steel into hundredths using equal-priority D2 shares and stable largest remainders: SGP .09, KUW .03. Mid-close serialization, retry and reversal leave no reusable stock or second charge. Neither fractional rationing nor the historical cash precision is approved for live settlement.
+- Still open: numeric range and save precision, debt schedule versus scalar audit, seller depletion and native return, legal delivery and cutover exclusivity. These checks cannot establish causality for missing pulses or certify a production switch.
+
+## Controlled neutrality follow-up
+
+Seven isolated reloads of the byte-identical May 31, 1949 binary checkpoint covered 187 countries each. Of 1,309 completed observations, 561 enabled closes yielded 5,610 independently reconciled commodity valuations and 561 independently verified import caps. No accounting identity failed and no accounting residual was unexplained.
+
+| Bulgaria | Off A | On | Off B |
+|---|---:|---:|---:|
+| Deployed manpower (thousands), before activation | 141.6 | 149.8 | 149.8 |
+| Land expenditure D | .11899 | .12320 | .12320 |
+| Military expenditure D | .15610 | .16031 | .16031 |
+| Closing treasury D | 5.09161 | 5.08740 | 5.08740 |
+
+The .00421 D cash difference exactly offsets military expenditure. The input differed before activation, and disabled runs diverged too. On and Off B matched on all 31,298 sampled values. All seven earlier paired cash differences also reconciled to military expenditure. A one-unit Chinese coal pool difference was inconsistent. MNL made 10 basic and 1 durable in all seven runs; the earlier 20/2 versus 10/1 remains unattributed.
+
+Every binary reload logged the same 14 save-parser errors. No clean reload was established and no recorder-specific script errors were found. No reproducible recorder-caused economic mutation was identified. Retain the observer without correction; do not infer universal equivalence or repeat this investigation without new evidence. Disposable profiles, overlays, saves, logs and instrumentation were removed.
+
+## Phase 2B African education
+
+[Production contract](economy_finance_trade_inventory.md#phase-2b-domestic-spending). HOI4 1.20, 1949 bookmark, isolated Sway/Xwayland and bubblewrap profiles verified by device and inode under `/proc`. A hidden DDR country event supplied the hand, visibility and fiscal inputs, then invoked the production preview, dispatcher and Finance effects. It did not click the GUI or test its opener, tooltip rendering, natural AI selection or modifier expiry.
+
+| Full treasury D | Preview and execution | End D |
+|---:|---|---:|
+| .09999 | Reject | .09999 |
+| .10000 | Reject | .10000 |
+| .10001 | Accept | .00001 |
+
+- Full and Disabled each passed 13 rejected and six accepted action checks, including duplicate processing, retry, fresh selection and the post-load cases. Zero, negative, .05 D, PP exactly 15, wrong card, missing hand, hidden window, map view and loss of funding after an eligible preview left sampled state unchanged. A successful 1 D Full purchase left .9 D and 485 of 500 PP. Disabled left 1 D and charged the same PP. Decision list and selection cleared, the slot became vacant and the modifier appeared. Stability and communist popularity matched native control effects (+.01225 displayed stability for the .01 script award and +.01 popularity in Full); government support moved from 0 to .04. PP-only ID 3 still consumed the card.
+- Existing 7 D debt, .2 payment, all five schedule arrays and 91 X were unchanged by purchases. A second API call without a cost and an unaffordable call both rejected. Full legacy +.25 took 1 to 1.25; exact legacy spending exhausted funds without debt. A mandatory .5 at zero increased debt to 7.5 and payments to .20833, appending one entry per array without changing row zero. Disabled left grants and obligations unposted.
+- Fresh AI actions ran May 23 at 22:00. Separate May 25 binary loads reached May 26 at 22:00. Consumption, modifier and schedule survived. The replay attempt had no effect. **Do not infer continuity of all stocks between actions:** Full DDR went from .9 to 6.9 D before replay in both the uninterrupted and reloaded runs. That intervening +6 D is unattributed; PP also differed across runs. Neither moved during the rejected replay. Each load logged 14 save-parser errors, none specific to the fixture or observer.
+- In a separate Full reload, switching to DDR before the events produced `is_ai=no` on May 26. The same action checks passed under player control. Both events ran after load, not across another human save boundary.
+- With CWIC_FT1 enabled, the June 1 Full close reconciled 187 countries with no failed identities or residuals. There were 870 incomplete commodity quotes (missing ratios); no independent GDP sample for cap verification. This checks the monthly pulse, not attribution of off-pulse movements.
+
+## Phase 2B Struggle for Africa family
+
+[Family contract](economy_finance_trade_inventory.md#phase-2b-domestic-spending). Same isolation as above: HOI4 1.20, 1949 bookmark, Sway/Xwayland, bubblewrap profiles verified by `/proc` inode, binary saves. A hidden DDR event ran the production preview, dispatcher, Finance API and content effects. Every accepted row was compared with the **pre-migration effect body (b3c54ad407) run from the same opening state** as an in-engine oracle, plus independent expectations per decision.
+
+| Decision | Cost D | Cost − .00001 | Exact | Cost + .00001 (Full end D) |
+|---:|---:|---|---|---:|
+| 1 | .10 | Reject | Reject | Accept (.00001) |
+| 2 | .15 | Reject | Reject | Accept (.00001) |
+| 4, 8 | .05 | Reject | Reject | Accept (.00001) |
+| 5 | .08 | Reject | Reject | Accept (.00001) |
+| 7 | .20 | Reject | Reject | Accept (.00001) |
+| 10 | .10 | Reject | Reject | Accept (.00001) |
+| 11 | .12 | Reject | Reject | Accept (.00001) |
+| 12 | .04 | Reject | Reject | Accept (.00001) |
+| 3, 6, 9 | PP only | Accept at 0 and −1 D | | No treasury change |
+
+- **Matrix.** Full and Disabled each passed 150 rejected and 71 accepted checks across a fresh run and a separate binary reload. Per paid decision: the three boundaries, zero and negative treasury, PP 15 (reject) and 16 (accept), eligible preview then funds removed, card 2 selected over card 1's list, card 6 selected through its empty builder (the real stale GUI state), card missing from hand, card 7's list under card 1, row remapped to another Africa decision, hidden window, map view, success, duplicate and redraw-then-repeat. Rows −1 and 12, ID 10 at education 20 and each PP-only decision at zero, negative, PP 15, wrong card, hidden and duplicate were covered too. Rejections left all 35 sampled fields unchanged, including PP, treasury, debt, five schedule arrays, X, stability, war support, communist popularity, education, nine family modifiers, four flags, the timed idea, government support, six opinion values, hand, list and selection. No rejected row reached a legacy branch; card 7's list would otherwise have run decision 37.
+- **Accepted rows.** Full debited exactly the table cost once; Disabled debited nothing; both spent 15 PP (ID 10 at education 20: +35, matching the legacy +50 alternative). 7 D principal, .2 payment, every array and 91 X stayed unchanged; no loan was created. All deltas matched the legacy body. Card, hand slot, list and selection cleared once. `cwic_elective_cost` was 0 after every family action, including consecutive actions in one execution.
+- **Observed content.** ID 2: war support +.02, popularity +.02. ID 8: DDR's opinion of WGR −10 → −30. ID 11: toward CMR −10 → +5, support +.04. ID 10: education 10 → 11, support +.10. IDs 4, 7 and 11 cleared a set `flag_name_here`. ALG does not exist in 1949, so IDs 4 and 7 changed no opinion. Communist popularity moves stability (ID 2 +.0045 without a stability effect) in legacy and migrated rows alike.
+- **Reload.** Separate May 25 binary loads in Full and Disabled kept modifiers, flags, idea, education, hand, list, selection and ledger; the replay rejected; all twelve decisions then succeeded and the exact/+.00001 boundaries held. Each load logged the same 14 save-parser errors; no fixture, observer or DDR script errors.
+- **Human control.** A Full reload switched to DDR before the events: `is_ai=no`, all checks passed. Across a **separate human save boundary**: DDR as player ran the fresh event on May 26, the monthly autosave of June 1 was loaded as DDR, and the post-load event on June 3 passed every action check. Only the persisted ledger comparison differed, by the June 1 scheduled service (principal 7 → 6.8, payment .2 → .22833), which is expected across a monthly close.
+- **Physical GUI clicks.** At 1920×1200 on that human autosave, with the hand set by console `eval_effect` and the game paused: clicking "Send Advisors" took 1 → .85 D and 500 → 485 PP, war support and popularity +.02, added the field-ops modifier and consumed the card; ledger unchanged. With .1 D, clicks on decisions 1 and 2 changed nothing. "Condemn ... Atrocities" (ID 3) kept 1 D, spent 15 PP, added +.01 popularity and the trade modifier. The window showed only because fixture state set `show_gdr_gui = 1`; production still has no opener.
+- **CWIC_FT1.** June 1 Full close: 187 closes, no failed identities or residuals, 870 incomplete quotes (missing ratios). Import caps checked with `cwic_gdp_monthly` sampled on June 2: DDR 13.96465, USA 545.13219, BUL 2.00485, all passed.
+- **Unattributed engine noise.** The Full observer run logged one `NEGATIVE RESOURCE EXCHANGE` assertion during the June 1 pulse, outside the fixture window. The other assertions appeared in a fixture-free probe too.
+- Disposable profiles, overlays, saves, logs and input helpers were removed after reconciliation.
+
+### Reproduction
+
+Use [sandbox isolation](economy_rework_handoff.md#rebuilding-the-test-environment) only. Build a new overlay outside the mod, add the scratch descriptor and 1949 bookmark, use `save_as_binary=yes` without `-force_text_save`. For Disabled swap `default` and `option` only inside `CWIC_economy` in an overlay copy of `common/game_rules/00_game_rules.txt`. For Full enable `cwic_ft_obs_enabled` on day one and retain the complete June close; log `cwic_gdp_monthly` on June 2 for `--monthly-gdp`. Use the deliberate `TEST_FAIL_finance_checkpoint_1949_5_25.hoi4` in a second scratch profile with complete `continue_game.json` and `-continuelastsave`. Verify mount, save load, date and controller before accepting logs. Dismiss the USA introduction (click 650,627 at 1280×720) and unpause in the nested display. For a human boundary use console `tag DDR`, scratch `autosave="MONTHLY"` and move the post-load event past June 1. The checker cannot authenticate a reload from two filenames: never substitute day four from the same process.
+
+```sh
+python -m unittest discover -s _tools/economy_check -p 'test_*.py'
+python _tools/economy_check/finance_runtime.py build "$scratch/overlay"
+# After running each verified fresh / reload pair:
+for mode in enabled disabled; do
+  sed '/CWIC_FIN_ACCEPT;fresh_done/q' "$scratch/$mode/profile/logs/game.log" > "$scratch/$mode.log"
+  python _tools/economy_check/finance_runtime.py check --mode "$mode" "$scratch/$mode.log" "$scratch/reload-$mode/profile/logs/game.log"
+done
+python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --period 1949-06
+python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --country DDR --period 1949-06 --monthly-gdp "$ddr_gdp" --json
+paths=(common/scripted_effects/{IC_Economic_Scripted_Effects,CWIC_GDR_Card_Game_Effects}.txt common/scripted_triggers/{IC_Economic_System_Triggers,DDR_scripted_triggers}.txt common/scripted_guis/East_Germany.txt)
+mcp__hoi4_agent_tools_hoi4_script_guard -j "$(jq -cn --args '{paths:$ARGS.positional}' "${paths[@]}")"
+for path in "${paths[@]}"; do mcp__hoi4_agent_tools_hoi4_script_validate -j "$(jq -cn --arg p "$path" '{path:$p}')"; done
+# body.json: {"source": extracted inner script, "scope": "country", "kind": "effect" or "trigger"}
+mcp__hoi4_agent_tools_hoi4_script_validate @body.json
+```
+
+36 offline tests passed. Guard found no invented commands in the five files. File validation reported zero findings in both changed files. Country-scoped checks of the claim, eligibility, preview, dispatcher, family and reward bodies found no errors; scripted helpers and native argument blocks stayed unresolved and the long preview body hit the command limit. These are not runtime passes.
+
+## Phase 2B East German cards
+
+[Family contract](economy_finance_trade_inventory.md#phase-2b-domestic-spending). Approved gates: PP strictly above the row's own gross charge; cash strictly above any positive D price; 18, 66 and 67 disabled without consuming the card. Decisions 13–262 contributed 233 paid rows and 14 PP-only rows. Including Struggle for Africa gives 242 paid and 17 PP-only. Card 41 has no paid action. No GUI activation or compatibility path was added.
+
+- **Reference.** Run from a checkout containing `ac9fecb840`. The generator extracts the old builders, gross charges and reward bodies for 13–262 from that revision. The original 1–12 controls still include their pre-Finance debit. Comparing ordered script tokens separately found all 259 reward bodies identical after stripping the old money calls. This covers target and duration literals, not whether a target exists in a given campaign.
+- **Oracle isolation.** An early run exposed an invalid comparison: repeated policy changes reached the policing cap, so decision 15 spent 20 PP on first use but later netted +30. Reset the policy and reward state before comparing controls. Decision 218 always spends 8 and grants 5 back; its gate is above 8, not above 3. Compare observed deltas, not an assumption that PP is the only changed quantity.
+- **Random scope.** IDs 13, 19, 42, 57, 58, 110, 199 and 254 choose an owned state. Check state-independent effects rather than requiring a second roll to pick the same state. The fixture is not proof of every building, faction, technology bonus, foreign effect or modifier lifetime.
+- **Final AI runs.** HOI4 1.20, 1949, nested Sway/Xwayland, separate bubblewrap profiles verified by mount and inode. Full and Disabled each passed 2,237 rejections and 1,340 acceptances across a May 23 fresh event and a separate May 25 binary reload. All 251 deterministic success rows had identical 35-field openings and matching sampled reward deltas after resetting reciprocal WGR opinions. The remaining eight used independent checks. This exercises the scripted dispatcher under AI control, not AI card selection.
+- **Boundaries.** For each paid action, cost − .00001, exact, zero, negative cash and PP at cost rejected. Cost + .00001 left .00001 in Full and the entire opening cash in Disabled; PP one above cost allowed execution. All 17 PP-only actions worked at zero and −1 D. The 42 builder probes covered stale previews (card 41 still succeeds with negative cash), wrong card/list/row, stale builders 0/6/8, missing card, hidden window, map, both out-of-range indices and repeat after redraw. Duplicate and disabled clicks did not consume another card.
+- **Posting.** No rejected sample changed. Accepted actions preserved principal 7, payment .2, five schedule lengths and entries, and 91 X. Cost scratch cleared. API retry, grant and compulsory borrowing controls passed. Each `HOI4bin5` reload retained the saved content and ledger, rejected replay and repeated success and paid exact/above tests. Each logged 14 save-parser errors; no matches for the fixture or changed scripts.
+- **June close.** Full CWIC_FT1: 187 closes, zero failed identities or residuals; 870 quote ratios unavailable. USA import cap passed with June 2 22:00 monthly GDP 545.13219. No separate DDR/BUL GDP sample in this close. One `NEGATIVE RESOURCE EXCHANGE` assertion at June 1 02:00 remains unattributed; reconciliation is not a clean engine log.
+- **Reproduction.** Use the [preceding commands](#reproduction) with a fresh overlay per mode and separate scratch profiles for each `-continuelastsave` run. Preserve the original checkpoint bytes and provide complete continue metadata. Truncate only the fresh log at `fresh_done`: the uninterrupted campaign also fires the second event. Use only the second process for `reload_done`. For human tests delay the two events around the June 1 monthly autosave and verify the actor rather than inferring it from console input.
+- **Full human boundary.** In a separate run use console `tag DDR`, scratch `MONTHLY` autosaves, delay the fresh event to May 29 and the second to June 2, and log `is_ai` separately on both sides. Copy the first autosave on close, then continue it in a new process. DDR was human May 29 22:00 and again June 2 22:00 after loading June 1 02:00. Close the obstructing panel with `eval_effect set_variable = { show_gdr_gui = 0 }`; the fixture sets it again for each prepared action. Check any extra actor marker separately from the standard log format. All action checks passed. The ordinary same-month checker correctly flagged exactly three differences across the close: principal and first schedule total 7 → 6.8, current payment .2 → .22833. First scheduled payment stayed .2, other entries and lengths held, FX stayed 91. Cash .9 → 12.59844 includes monthly operations and is not an action debit. No physical card clicks were tested in this batch.
+- **Static checks.** 36 unit tests passed. Guard clean across both changed scripts, `East_Germany.txt` and both Finance owners. File validation was partial (unfixed scope or no recognized block). Country checks split long chains at branch boundaries, starting each slice with `if` to stay under the 64,000-character and 256-command limits. No errors; unresolved helpers and native arguments remain outside static proof.
+
+## Phase 2B special-project outcomes
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-special-project-outcomes). Census oracle `57a001e474`; `special_project_census.py` and `test_special_projects.py` reproduce it. The classification sections below predate the migration; [implementation evidence](#implementation-and-runtime-evidence-2026-12-16) follows the acceptance plan.
+
+### Engine feasibility
+
+D = installed 1.20 documentation (`common/special_projects/**/documentation.md`, `documentation/*.md`, vanilla loc); B = strings in the 1.20 `hoi4` binary, source-inferred; P = proven in the isolated probe below; U = unproven.
+
+| Question | Finding | Basis |
+|---|---|---|
+| Option-level gates | `allowed`, `available`, `visible`, `trigger` and `ai_chance` inside `option` each log `Unexpected token`. Options accept only `token`, `default`, `narrative` and `iteration_output`. No option can be hidden, disabled or AI-weighted. | P, D; vanilla 264 and mod 1,272 options use no other key |
+| Reward-level gates | `allowed`, `threshold`, `weight` (ROOT project, FROM country), `fire_only_once`, `force_reward_if_available` select the reward, not the option. Removing a reward when broke would skip its setback. | D |
+| Default | At most one `default = yes`, else the first option; the database asserts a default exists. It is chosen "automatically if a new iteration completes, or if the project is completed". No calendar timeout. | D (vanilla `SPECIAL_PROJECT_DEFAULT_ITERATION_REWARD_OPTION_CHOICE`), B |
+| Human choice | Multiple-choice window with a confirm button (`No reward option is selected - cannot confirm`) sent as `CPrototypeRewardOptionCommand`. Effects therefore run at confirmation or default resolution, possibly after the treasury changed. Pending rewards are counted as unread; the load path validates saved iteration rewards against the database. | B; execution timing and reload U |
+| AI choice | No documented policy and no option weights. | U |
+| Scopes | `country_effects`: country, FROM project; `facility_state_effects`: state; `scientist_effects`: character. Temporary variables do not span weight, preview and execution. | D; temps source-inferred |
+| Progress | Iteration progress is engine-owned; options change it only through `FROM = { add_project_progress_ratio }` (used by all 395 defaults). Legacy debits never grant progress without payment or loan. | D, source |
+| Scripted resolution | `complete_special_project` with `iteration_output` uses the default when no option is named. `complete_prototype_reward_option` accepts `prototype_reward_option`; the documented `prototyp_reward_option` and `option` are rejected. Calling it on a project with no running program **crashed** (exit 11). No production caller. | D, P |
+| GUI | No scripted GUI is needed for the approved design. Hiding options would require replacing the engine window. | D, B |
+
+**Consequence.** Atomicity must live inside the option's `country_effects`: one synchronous revalidation, then either the funded debit or the refusal outcome. No persisted marker is required because every legitimate resolution is a separate purchase. Option a cannot be removed from the AI or a broke player.
+
+### Isolated probes
+
+HOI4 1.20, 1949 bookmark, nested headless Sway/Xwayland, bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime. The scratch profile was bound over the real profile path; the launcher required the hoi4 PID's `/proc/<pid>/mountinfo` to show that mount and its profile inode to match before accepting evidence. Binary saves. Full and Disabled (rule swap only in the overlay copy). The overlay added a USA/SOV test project with a fast complexity constant, a repeatable reward mirroring `sp_cwic_space_cx_1001` with the proposed gated option a, a legacy control and an unreferenced parser probe.
+
+- **Parser:** both modes logged the five option-level `Unexpected token` errors above.
+- **No DLC in the sandbox:** `Active DLC Count: 0`; `Could not find DLC 'Gotterdammerung' in store backend` (no Steam client: `SteamAPI_Init` could not load `steamclient.so`). Neither AI started the test project in 400 days (`SPP;never`), so no reward resolved naturally. **This applies to every earlier sandbox run too**: DLC-gated content never ran there.
+- **Forced resolution:** `sp:fa_probe_project = { complete_prototype_reward_option = { prototype_reward = fa_probe_reward prototype_reward_option = fa_probe_reward_a } }` on the idle project crashed immediately after the first logged case (1949-05-24). The minidump stayed in the scratch profile.
+- Scratch data, overlays, logs, dumps and helpers were removed. `~/b16` is intact.
+
+No probe proved the reward-path debit, fallback, AI choice, preview or pending-reward reload. The `cwic_try_elective_spend` boundaries remain proven by the DDR runs; the setback effect is the production default's own effect.
+
+### Approved implementation (2026-12-16)
+
+- **CX (395 options a).** Keep the existing price tooltip and add one static ASCII line: "If the treasury cannot cover this when it resolves, the project loses 5% progress instead." In `hidden_effect` set `cwic_elective_cost` to the old magnitude and call one project helper in `common/scripted_effects/CWIC_space_race_effects.txt` (space owner). The helper calls `cwic_try_elective_spend` and, when `cwic_elective_paid = 0`, applies `FROM = { add_project_progress_ratio = constant:sp_progress.loss.low }`. It is not a Finance API: no other caller, no PP or borrowing branch. Options b and c are unchanged.
+- **Four-Inch Flight b** (`space_projects.toml`): the same helper, because its refusal (option a) is also loss .05.
+- **N1 "Keep going" and Apollo 13 a** (toml): inline in the option. Paid: keep the option's other effects (loss .10; stability +.02). Unpaid: apply the alternative's outcome (loss .15 and +50 PP; loss .10). Each gets its own static unfunded line.
+- **N1 test stand a**: unchanged legacy `cwic_change_money` (compulsory, automatic borrowing). Default content defect reported only.
+- **Prices.** Engine tooltip evaluation of temporary variables in reward options is unproven, so keep the literal in the tooltip key and the effect. The planned census `--compare` check enforces equality. Regenerate the SP file with `build_space_projects.py`; its French output must stay byte-identical.
+- **Modes.** Full posts once with strict surplus and never borrows. Disabled authorizes without posting (cash 1,000,000), so option a remains free there as before.
+- **AI.** No per-option control is possible. An AI that picks an unaffordable option a now takes the setback instead of a loan. Defaults are unchanged.
+
+### Acceptance plan for the implementation commit
+
+Automated offline, using `57a001e474` as the oracle:
+
+- Add `--compare` to `special_project_census.py`. Require all 395 CX options a to keep their price and tooltip key, call the helper and drop `cwic_change_money`. Options b/c and all reward headers must have token-identical bodies. Only the three approved SP options may change, matching the inline bodies above; the test stand must still call legacy. SP must equal fresh generator output. No other `cwic_change_money` may remain under `common/special_projects`.
+- The helper's fallback must match every migrated reward's default effect (loss .05). New loc keys must be English, ASCII, in a BOM file, and used.
+- Run `script_guard` and `script_validate` on the changed files, the generator tests and `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+
+Runtime (approved: Steam-connected sandbox; the bubblewrap profile binding is unchanged and DLC must be logged active before evidence counts):
+
+- **Fixture project** for USA and SOV, listing all 395 CX generic rewards, with a fast complexity constant. Start it under AI and observe natural selections per option to measure AI policy. Never force a reward on an idle project. While the program runs, force each option a with `complete_prototype_reward_option` at cost − .00001, exact, + .00001, zero and −1. Expected: Full pays only above the cost and leaves .00001; every other case leaves cash unchanged and takes the setback. Debt, payments, five arrays and FX must not change, `cwic_elective_cost` must end at 0, and there must be no loan. Disabled never posts. Paired legacy controls must still borrow (mandatory) and grant. Repeat a resolution to confirm two independent charges. Run PP options at 0 PP for unchanged legacy behaviour.
+- **Exceptions:** run the real USA/SOV projects with `sp_unlock_all`/`sp_fast` in the human sandbox and cover the same boundaries for Four-Inch Flight, Keep going and Apollo 13. The test stand must still borrow at zero cash.
+- **Human:** after the console tag switch, open a pending reward at cost + .00001. Check the preview lines, then drain cash by `eval_effect` before confirming: the setback must apply with no debit. Leave one reward pending across the next iteration: the default must resolve once. Save a binary game with a reward pending, reload it with complete `continue_game.json` and `-continuelastsave`, and confirm it resolves once. Verify actor (`is_ai`) and dates from the log.
+- **Progress:** scripts cannot read project progress. Record it from the facility view or a separate diagnostic plaintext save, never the reload save.
+- **Close:** Full CWIC_FT1 June 1949 close with `cwic_gdp_monthly` sampled independently for `--monthly-gdp`.
+- Keep the DDR fixture unchanged; build a separate disposable overlay generated from the census rows.
+
+### Implementation and runtime evidence (2026-12-16)
+
+Implemented as approved. `special_project_census.py --compare` passes: 398 elective options, N1 test stand a still legacy, every other option body and reward header token-identical to `57a001e474`, helper fallback equal to the migrated defaults, new loc keys present and ASCII. `test_special_projects.py` also rejects a free, repriced or legacy option a, a helper without fallback and a missing loc key. The SP file was regenerated with `build_space_projects.py`; only the three options changed and English and French generated loc are byte-identical. The toml had drifted from hand-edited tech names in the generated file (51 unknown techs blocked the generator); it was resynced to the committed names, which reproduces HEAD exactly. The generator would also reorder two debug-decision tech lines; that file was left unchanged.
+
+**Sandbox.** Same bubblewrap isolation and mountinfo/inode gate as above, plus a read-only bind of `~/.steam` and the host `/dev/shm` for the running Steam client. The game directory's `steam_appid.txt` prevents a relaunch outside the sandbox; no unsandboxed `hoi4` appeared. Logs show `Active DLC Count: 36` and Gotterdammerung active. Fixture: `python _tools/economy_check/special_project_runtime.py build DIR` (USA/SOV project, complexity 5, one-day iterations, all 395 CX rewards, a forced watch reward, the four paid SP options re-hosted verbatim, legacy controls); `check --mode enabled|disabled FRESH.log RELOAD.log` checks every row.
+
+| Run | Result |
+|---|---|
+| Full, fresh 1949 hands-off | USA started the project on day 2. Fresh and post matrices: 2 × 2,000 forced resolutions at cost − .00001, exact, + .00001, 0 and −1. Only + .00001 paid, leaving .00001; debt, payments, five arrays, FX unchanged; `cwic_elective_cost` 0. |
+| Full, binary reload (28 May) | Post matrix 2,000 rows passed; no fresh matrix or restart repeated. |
+| Disabled, fresh and reload | 6,000 rows passed: no posting; above the price authorizes, at or below applies the setback. |
+| Natural AI | Watch reward with the production helper at five cash levels: paid only at .20001 (16 Full and 17 Disabled cases). Hands-off USA chose a/b/c 16/17/10 (Full) and 17/11/15 (Disabled), so the AI does not only take the default. SOV never started the fixture. |
+| Exceptions | Four-Inch Flight b as CX. Keep going: paid leaves PP unchanged; unpaid adds 50 PP, no debit. Apollo 13: paid raised stability (.98175 to the 1.0 cap); unpaid unchanged. Test stand still borrows: .00001 at cost − .00001, 1.5 at 0, 2.5 at −1 (cash reset to 0). |
+| Controls | Repeat charge 1 → .8 → .6. PP option at PP 10 → −15 (unchanged, unconditional). Legacy spend at .1 borrowed .1 with one new debt row; grant added .25. |
+| Human | Console `tag USA` under `-hands_off` left USA AI. Reloading a hands-off binary save made USA the player (`is_ai` 0); a reward was pending on load. Preview showed `Costs 350M` and the unfunded line. After funding to 50 and draining to .10 while pending, confirming option a kept cash .10 and debt unchanged; the facility view showed 50% → 45%. A funded option a (100M) took cash 50 → 49.90 with progress unchanged. Two unattended rewards resolved to their defaults at the next iteration with no ledger change. |
+| June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219`: one full close, 0 failed identities, residuals 0. |
+
+`error.log` has no entry for the changed files; the only fixture warning is the expected `force_reward_if_available` on a repeatable reward. Exception options ran re-hosted in the fixture, not inside their real projects. Forced resolutions cannot read progress; the setback was observed only in the human run. Sandbox data was removed; `~/b16` is intact.
+
+## Phase 2B conflict financing
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-conflict-financing-mlavie). Census oracle `d2976ac85c`; `conflict_finance_census.py` and `test_conflict_finance.py` reproduce it. The paths and census below describe the original implementation. See [conflict purchase verification](#conflict-purchase-verification) for the migration.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Malaya human click (`G/MLA_gui.txt:270`) | Enabled: no 5-day flag, PP > 25, `malaya_state_decision_enabled` on the selected state. Click: refresh, flag, −25 PP, then the row effect in state scope. | PP and cooldown are spent before any payment. A row whose cash gate is below its debit, or has none, borrows the shortfall. |
+| Malaya AI (`E/MLA_scripted_effects.txt:373`) | Monthly for AI MLA and MAL with an active contest, PP > 25 and no flag. Picks a state, loops the list, runs the first enabled row, then −25 PP and the flag. | The loop did not stop after one row in the sandbox; see defects. ENG, NBO, SRM and SIA never act as AI. |
+| VIE state actions (`G/South_Vietnam_gui.txt:2434`) | Enabled and every effect branch test `VIE_Can_*_trigger`: PP and cash strictly above the shown price, state conditions. Then −PP, debit, state effects. | Cannot borrow. The trailing struggle award retests the trigger after spending. |
+| TRP remittance (`O/VIE_on_actions.txt:145`) | Monthly: TRP pays .8 × its tax take, VIE receives it. | Paired transfer; the payer can borrow. Out of scope here. |
+
+### Runtime census
+
+Steam-connected sandbox (same isolation as the special-project runs: bubblewrap, read-only root, scratch profile bound over the real one, mountinfo and inode verified, Gotterdammerung active). 1949 bookmark, Full, hands-off, 23 May 1949 to 5 June 1952. The overlay only logged daily cash, debt, debt rows, PP, AI and insurgency status and list length for MLA, MAL, ENG, VIE, TRP, NBO, SIA and SRM; the production `IC_MALAYA|AI_ACTION` lines identified Malaya actions.
+
+| Tag | Cash start → end (minimum) | Debt start → end, rows | Actions |
+|---|---|---|---|
+| MLA | 5.00 → 3.31 (3.26) until it ceased on 2 April 1952 | 0 → 0, rows 3 → 0 | 24 AI actions on four monthly turns (1000, 1001, 1003, 1004, 1005, 1008, 1009) |
+| MAL | 5.00 → 0.00 (0.00) | 10.21 → 14.14, rows 4 → 6 | 4 AI actions (1107 and 1109 on each of two turns) at 4.16 and 2.12 D |
+| ENG | 29 → 285 | 1,923 → 1,655 | none (no AI turn) |
+| VIE | 4.90 → 33.00 (0.00) | 0 → 3.06, rows 3 → 8 | Purchases only above the price (cash steps −.25, −.30, −.40); none at zero cash |
+
+No Malaya action changed debt or debt rows, so legacy borrowing never fired in this window. Each MLA turn took five to seven actions in one day: on 1 November 1950 cash fell .44 (1000, 1001, 1003, 1005, 1009 at .12 + .08 + .05 + .09 + .11) and PP fell from 75 to −39; on 1 March 1951 PP reached −88. NBO, SIA and SRM lists stayed empty and TRP never existed, so those families have no runtime evidence. Scratch data was removed afterwards.
+
+### Approved implementation (2026-12-16)
+
+- **Malaya, one entry.** Move the shared wrapper (flag, −25 PP) behind the row's payment, so the GUI click and the AI turn call one effect that revalidates `malaya_state_decision_enabled`, pays and only then spends PP, sets the flag and applies the row. Unpaid: nothing happens. Free rows 1010 and 1110 always proceed.
+- **Malaya prices.** Each paid row's price is its legacy ROOT debit. Every paid row's enabled clause tests `ROOT.currentMoney >` that price (replacing the 60 mismatched gates where needed and adding the 17 missing ones), and each "Funds above $X" line shows it (fix the 54 existing lines, add lines for rows without one). Payment uses `cwic_try_elective_spend` with `cwic_elective_cost` in ROOT scope.
+- **1000.** Require and pay .12 first; if paid and MLA is not an insurgency, credit MLA .06 with the legacy grant path; the insurgency branch is unchanged.
+- **1104.** After ROOT pays .12, MLA pays .08 through `cwic_try_elective_spend` in MLA scope: taken only from a surplus above .08, never by loan, and the row's other effects do not depend on it.
+- **Unreachable families** 1300, 1400, 1500 and 1700 get the same treatment.
+- **VIE.** In each Open Diplomacy and Promise Funds branch, pay the shown price (.25/.5, .05/.15) with the elective API before the state effects and apply them only when paid. Evaluate `VIE_Can_Open_Diplomacy_trigger` once into a temporary before the branches and use it for the struggle award.
+- **Unchanged.** TRP remittance (paired-transfer queue), sect wealth gates, the `V:1169` seed write, and the AI loop and loc defects (report only).
+
+### Acceptance plan for the implementation commit
+
+- Extend the census with `--compare` against `d2976ac85c`: every paid Malaya row calls the shared payment once with its legacy debit; its gate and shown funds equal that debit; non-money row effects are token-identical; 1000 and 1104 match the approved order; no `cwic_change_money` debit remains in the two systems except the 1000 credit; VIE branches charge the shown price and keep their state effects; the struggle award reads the pre-payment result; the remittance is unchanged.
+- `script_guard` and `script_validate` on the changed files; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture (Steam sandbox, Full and Disabled, binary reload): call the shared Malaya entry for every row at price − .00001, exact, + .00001, 0 and −1 with PP 500 and the row's state prepared. Only + .00001 pays; otherwise cash, debt, five arrays, FX, PP and the flag are unchanged and no row effect applies. Cover 1000 inside and outside an insurgency and 1104 with MLA below, at and above .08. Disabled posts nothing. Run the MLA and MAL AI turns at the boundaries. For VIE, call both effects for every display at the same boundaries and confirm the struggle award follows every successful Open Diplomacy. Check a human click and the tooltip after funds change, binary reload mid-cooldown, and the next CWIC_FT1 close.
+
+### Conflict purchase verification
+
+`python _tools/economy_check/conflict_finance_census.py --compare` checks both callers, the payment and reward order, the gates and English prices, the struggle award, remittance and sect gates against `d2976ac85c`. The mutation tests reject free, repriced and legacy-payment versions of both systems. Guard reported 18 existing character-scope uses (five Malaya, thirteen VIE); the names occur in `common/characters`. Validation was partial: helper scopes are inferred at runtime and the validator did not recognize the scripted GUI family.
+
+**Reproduction.** Run `python _tools/economy_check/conflict_finance_runtime.py build DIR` into a new directory. Use the [Steam sandbox](#implementation-and-runtime-evidence-2026-12-16) with that overlay, the 1949 bookmark, `save_as_binary=yes`, USA hands-off and the test checkpoint enabled. Wait for `CFA;done`, preserve `game.log`, then reload the 25 May `HOI4bin` checkpoint with the game's complete `continue_game.json` and `-continuelastsave`. Unpause after the introduction appears. Run `conflict_finance_runtime.py check --mode enabled FRESH.log RELOAD.log`; repeat with `disabled` and the DISABLED option body first under `default` in an overlay copy of `common/game_rules/00_game_rules.txt`. Keep that file BOM-free. A BOM in an early scratch copy caused parser errors and the supposed Disabled run logged `CFA;mode;enabled`; it was discarded. Require `CFA;mode;disabled` and no FT1 records. Verify the profile mount and inode before input or evidence. Each launch used private Sway/Xwayland, read-only root and Steam bind, shared `/dev/shm` and a scratch profile. Gotterdammerung was among 36 active DLC.
+
+The fixture gives ENG a one-row list and prepares the state, equipment and divisions even for actions without production callers. Its copy of the Malaya effect records the selected reward ID immediately after the PP/cooldown helper. The marker tests entry into the reward, not the success of every individual content effect. The VIE setup clears the war-over flag and resets the two struggle scores between cases so that every award is tested during an active struggle. AI cases use one eligible target (Perak), one candidate and retries only for the historical skip. They do not test multi-row AI loop termination.
+
+**Results per mode (2026-12-16).** Fresh and post matrices plus a post matrix from the binary reload passed: 1,198 Malaya actions, 1,080 VIE actions and ten AI turns. The fresh campaign includes a final funded 1003 action before saving. On reload ENG retained its five-day cooldown and only the post matrix ran.
+
+- All 79 Malaya rows and both VIE actions on 36 displays ran at price − .00001, exact, + .00001, zero and −1. Only + .00001 authorized a paid action. Full left .00001; Disabled posted nothing, including the other-party legs. Rows 1010 and 1110 ran at all five balances. Unpaid actions left PP, cooldown and the observed rewards unchanged. The cost cleared, and debt, payments, all five schedule arrays (counts and entries) and FX remained unchanged.
+- Outside the insurgency 1000 charged .12 before the separate .06 MLA grant. During it MLA gained 10 PP and no cash. On 1104 MLA kept .07999 and .08; .08001 fell to .00001 in Full. The main action ran in all three cases. MLA AI 1001 and MAL AI 1107 acted only above price. Every funded Open Diplomacy added 15 pro-ethnic and 25 de-escalation points, including at the last .00001 of surplus.
+- `check_snapshots.py LOG --country USA --period 1949-06 --monthly-gdp 545.13219` used the June 2 observation. Full fresh and reload each had one full close, zero failed identities and zero D/debt/FX residuals. Six resource ratios were missing in each first close. Disabled emitted no FT1 records. The unchanged Malaya resistance effects logged that Perak had no resistance (28 per matrix); those local outcomes are not verified.
+
+**Human, Full.** On a separate 25 May binary reload with the uninstrumented Malaya effect, switched to MLA (`is_ai = 0`) and opened row 1003 in Perak. At .05001 the preview showed “Funds above $50M”, a 50M debit and −25 PP. Draining to .05 and refreshing disabled the row and cleared the effect preview. Clicking left .05, 500 PP, zero debt and no cooldown. Restoring .05001 and clicking twice left .00001, 475 PP, zero debt and the cooldown set. The separate `Decision_1003_Completed` state flag did not read back as set; this does not establish the longer content lockout. The AI break and duplicate description selector were not changed.
+
+No unsandboxed game process appeared. Scratch profiles, logs, saves and helpers were removed.
+
+## Phase 2B environment spending
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-environment-spending). Census oracle `62e6a99a4f`; `environment_finance_census.py` and `test_environment_finance.py` reproduce it. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Land/water click (`G/State_Category.txt:86–91`) | Enabled: owned and controlled by ROOT, no running campaign, tier flag, PP and cash strictly above the tier price. Click: the effect runs in state scope; `var:owner` pays with legacy `cwic_change_money`, then loses PP; the state counter becomes 12. | No AI path (`ai_enabled = no`). The effect has no gate of its own, so any other caller would borrow. |
+| Monthly countdown (`E/CWIC_Enviroment.txt:237` via `industrial_pulse`) | −1 counter and campaign recovery per state pollution pass; Full only. | Players: twelve months. An AI owner after July 1949 ticks every third month. Disabled never ticks. |
+| `religion_prosyletization_cost` (`E/CWIC_Enviroment.txt:706`) | No caller. The live, differently spelled `religion_proselytization_cost` is in `E/CWIC_Religion_GUI.txt`. | Unreachable. |
+
+### Runtime evidence (2026-12-16)
+
+Steam-connected sandbox with the documented isolation: bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime, scratch profile bound over the real profile (mountinfo entry and inode checked before evidence), `~/.steam` read-only in the scratch HOME, `/dev/shm` bound, nested headless Sway/Xwayland with a private runtime directory, 1280×720 in both settings files, binary saves. `steam_appid.txt` present; every run logged `Active DLC: Gotterdammerung`. Full used the original rules; Disabled swapped only the option bodies in a BOM-free overlay copy of `00_game_rules.txt`, and the fixture logged `cwic_economy_disabled`. The disposable overlay ran on USA's first day: it set state 360's land or water pollution to each tier, reset its counter, set USA cash to price − .00001, exact, + .00001, 0 and −1 with 500 PP, called the production effect and logged cash, debt, debt rows, PP and counter. It also started both campaigns in state 1742 and logged every counter change.
+
+| Run | Observed |
+|---|---|
+| Full, fresh, hands-off | `var:owner` resolved to USA in all 50 cases. Every case charged the full PP and set the counter to 12. Above: cash fell by the price, leaving .00001. Exact: cash 0, no debt. Below: cash 0 and a new .00001 debt row. Zero: a new row for the full price. −1: cash reset to 0, debt rose by price + 1. The religion duplicate called directly at HDI .5 charged .3 D and 15 PP. |
+| Disabled, fresh | 50 cases: cash, debt and rows unchanged; PP charged; counter 12. State 1742 stayed at 12 through 1 December 1949. |
+| Countdown | Hands-off USA (AI): 12 on 23 May, then 11 (1 Jun), 10 (1 Jul), 9 (1 Sep), 8 (1 Dec). Land pollution 250 → 205.42, water 250 → 215.57. |
+| Full, binary reload | 26 May test checkpoint reloaded with a complete `continue_game.json` and `-continuelastsave`; no matrix repeated. As player, the counter fell monthly from 11 (1 Jun) to 5 (1 Dec). |
+| Human GUI (same reload) | Tier text showed "Cost: 30 PP, 0.7B$". At cash .7 after a view refresh the click posted nothing. After raising cash to .70001 by console the button stayed disabled until `sd_view_dirty` changed; then one click paid .7 and 30 PP and set 12, with no debt change. After the view was refreshed at .70001 and cash then drained to .5, the click posted nothing. |
+
+1949 start: no state is catastrophic or dead zone. Full counts: land disturbed/degraded/severe 87/64/31 (USA 13/23/14), water 70/32/36 (USA 15/11/16). Disabled counts differed (land 90/37/58).
+
+**Limitations.** The 50-case matrix called the effect directly. It does not show that the engine rechecks the click trigger at execution: the drained click may have been stopped by a refreshed view [INFERENCE]. The fixture's `is_ai` log field was not a reliable actor marker. Human status rests on the monthly cadence and the working player clicks. No AI path exists to test. The Disabled run had no reload. Catastrophic and dead-zone tiers were forced, not reached naturally. No FT1 close was checked because no production script changed. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+### Proposed environment semantics
+
+| Family | Proposal |
+|---|---|
+| Land and water campaigns (10 tiers) | Elective. In the payer scope set `cwic_elective_cost` to the tier's legacy debit, call `cwic_try_elective_spend` once and read `cwic_elective_paid` immediately. If paid: charge the tier PP and set the counter to 12. If not: no PP, no counter, nothing else. The GUI gate, prices and text stay as they are. |
+| Exact and short funds | Full: exact and below are refused, as the GUI already does; only a strict surplus pays, without a loan. Disabled: above the price authorizes without posting, PP and counter as today; at or below refuses. |
+| Human and AI | Human only, unchanged. No new AI path. |
+| Religion duplicate (8 branches) | Unreachable; no migration. |
+
+**Decisions needing approval:**
+
+1. **Effect-level recheck.** Recommended: the effect also rechecks the click conditions it relies on: no running campaign and PP strictly above the price. Then a stale or future caller cannot run a free or doubled campaign. Alternative: payment recheck only, trusting the GUI for PP and cooldown.
+2. **Payer.** Recommended: keep `var:owner`, which runtime showed is the clicking owner, and keep the land disturbed `add_to_variable` as is. Alternative: switch to `ROOT` and `set_variable` for consistency (behaviour-neutral under the GUI gate).
+3. **Disabled lockout.** Today Disabled charges PP and freezes the counter at 12 forever with no recovery. Recommended: leave as is and report it under the Q7 rule retirement. Alternatives: hide both buttons in Disabled, or refuse there.
+4. **Religion duplicate.** Recommended: delete `religion_prosyletization_cost` in the migration commit as code the migration makes obsolete. Alternative: leave it untouched.
+5. **Live religion debit** (`CWIC_Religion_GUI.txt:380`, inclusive gate, legacy borrowing at exact funds): keep it out of this migration and classify it with ordinary spending.
+
+Owner files: `common/scripted_effects/CWIC_Enviroment.txt` (both effects, inline per tier, no new helper; `cwic_try_elective_spend` already exists in `IC_Economic_Scripted_Effects.txt`). No GUI, trigger or localisation change unless decision 3 hides the buttons.
+
+### Acceptance plan for the implementation commit
+
+- Add `--compare` to `environment_finance_census.py` against `62e6a99a4f`. Each of the ten branches must set `cwic_elective_cost` to the oracle debit in the payer scope and call `cwic_try_elective_spend` once. Its PP and counter must apply only under `cwic_elective_paid = 1`. No `cwic_change_money` may remain in the two effects. Tier limits, prices, PP, counter values, GUI gates, button text, the countdown and its rule gate must stay token-identical. The religion duplicate must be removed or unchanged per decision 4. Mutation tests must reject free, repriced, legacy and PP-before-payment versions.
+- `script_guard` and `script_validate` on the changed file; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture (`environment_finance_runtime.py build|check`, Steam sandbox, Full and Disabled, fresh and binary reload): the same 50-case matrix. Full: only + .00001 pays, leaving .00001, with PP and counter 12. Every other case leaves cash, debt, rows, the five debt arrays, FX, PP and counter unchanged and clears `cwic_elective_cost`. Disabled: never posts; above authorizes. With decision 1, add a running-campaign case and a PP = price case at + .00001 cash; neither may post. The reload repeats the post matrix without the fresh one, and a campaign started before the save keeps counting monthly as player.
+- Human: on a reload, refresh the view at exact and + .00001 and click both; drain after a refresh and click; click twice at + .00001. Expect exactly one charge and no debt change. Check the next CWIC_FT1 June close with `check_snapshots.py`.
+
+**Approved 2026-12-16 as recommended:** 1 recheck in the effect, 2 keep `var:owner` and the disturbed `add_to_variable`, 3 leave Disabled as is, 4 delete the religion duplicate, 5 live religion debit out of scope.
+
+### Environment implementation and runtime evidence (2026-12-16)
+
+Implemented as approved in `common/scripted_effects/CWIC_Enviroment.txt` only. `environment_finance_census.py --compare` passes: both effects equal the approved form generated from the oracle rows, every other definition is token-identical, the religion duplicate is gone, no `cwic_change_money` remains in the file, and the State view gates, countdown and campaign text are unchanged. `script_guard`: clean. `script_validate`: no findings, partial (helper scopes are set by callers). 56 economy tests pass.
+
+**Sandbox.** Same isolation and gates as the classification runs (mountinfo and inode verified each launch, `~/.steam` read-only, `/dev/shm`, nested Sway/Xwayland, 1280×720, binary saves, `Active DLC: Gotterdammerung` in every run, BOM-free Disabled rules copy, mode logged). Fixture `environment_finance_runtime.py build DIR [--disabled]`: on day 1 and day 5 the production effect runs on state 360 for every tier at price − .00001, exact, + .00001, 0 and −1 with 500 PP, plus + .00001 with a running campaign and with PP equal to the tier PP. Each case logs cash, debt, payments, FX, five debt-array counts and entries, PP, `cwic_elective_cost` and the counter. State 1742 runs a campaign through the 25 May checkpoint save.
+
+| Run | Result |
+|---|---|
+| Full fresh + binary reload | `check --mode enabled`: 210 cases OK (fresh and post matrices, then post only on reload). Only + .00001 paid, leaving .00001, −PP and counter 12. Every other case, including running and PP = price, left the ledger, arrays, PP and counter unchanged; debt never moved. Payment attempts cleared `cwic_elective_cost`; the two precheck refusals never reached payment and left the fixture's sentinel cost untouched. |
+| Disabled fresh + binary reload | `check --mode disabled`: 210 cases OK. No posting; + .00001 charged PP and set the counter. The campaign counter stayed 12. |
+| Countdown | Fresh hands-off USA (AI): 12 → 11 (1 Jun) → 10 (1 Jul) → 9 (1 Sep). Reload as player: monthly 11 → 7 by 1 October. |
+| Human (an earlier Full reload of the same fixture without the FT1 flag, paused) | Console prepared the selected state at degraded (30 PP, .7). Exact after a view refresh: click did nothing. Refreshed at .70001, drained to .5, click: nothing. Refreshed at .70001, clicked twice: one charge to .00001, PP 500 → 470, counter 12, debt unchanged. |
+| June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
+
+`error.log` had no entry for the changed file. The forced catastrophic and dead-zone tiers are not reachable at the 1949 start. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+## Phase 2B religion campaign
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-religion-campaign). Census oracle `af97e64201`; `religion_finance_census.py` and `test_religion_finance.py` reproduce it. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| State view click (`G/State_Category.txt:54–84`) | Enabled trigger (ownership or ROOT's sphere, `temp_3`, ISR; no PP or cash). Click runs `religion_proselytization_cost` in the selected state, stores the price on ROOT, builds ROOT's option list, stores the state and opens the window. Does not touch the selection. | Price and target fixed at open. |
+| Confirm (`G/State_Category.txt:19–31`) | Inclusive PP and cash gate on the stored price, selection > 0, no running campaign. Finalize: mission +12, PP, legacy debit; then selection 0, state 0, window closed. | Exact funds pass; finalize itself has no gate, so any other caller borrows. |
+| Exit (`:33`) | Closes the window only. | Selection survives into the next window. |
+| Countdown (`E/pop_effects.txt:96` via `monthly_education_pulse`) | Owner's state pass: −1 and conversion per pass; Full only. | Foreign campaigns tick on the owner's cadence. Disabled never ticks. |
+
+### Runtime evidence (2026-12-16)
+
+Steam-connected sandbox with the documented isolation: bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime; scratch profile bound over the real profile, mountinfo entry and inode checked before input or evidence; `~/.steam` read-only in the scratch HOME; `/dev/shm`; nested headless Sway/Xwayland (gles2 on `renderD129`, game on `renderD128` and NVIDIA nodes); 1280×720 in both settings files; binary saves; `steam_appid.txt` present, `Active DLC: Gotterdammerung` in every run, no unsandboxed `hoi4`. Disabled swapped only the option bodies in a BOM-free overlay copy of `00_game_rules.txt`; the probe logged its mode. A disposable overlay ran on USA's first day (23 May 1949): it priced state 360 at eight HDI values for rural, city, megalopolis and wasteland; then, with ROOT = USA, stored price 1.25 D and 20 PP and target state 360, it evaluated a replica of the confirm gate and called the production `finalize_religion_campaign_effect` at cash price − .00001, exact, + .00001, 0 and −1 (500 PP), and at + .00001 with PP 20 and 19. The 25 May checkpoint was reloaded with a complete `continue_game.json` and `-continuelastsave`; day 5 repeated the matrix.
+
+| Run | Observed |
+|---|---|
+| Price | All 32 sampled cells equal the census (e.g. city at HDI .5: 34 PP, 1.8 D; megalopolis at .98: 168.75 PP, 9 D; wasteland = rural). |
+| Full, fresh and binary reload | Gate replica true at exact cash and at PP = price; false below, at 0 and −1, and at PP 19. Finalize ignores it: every case charged 20 PP (19 → −1) and set the mission to 12. Above left .00001; exact left 0 with no debt change; below set cash 0 and added .00001 debt and one debt row; 0 added a 1.25 row; −1 reset cash to 0 and added 2.25. The reload repeated the post matrix only, with identical results. |
+| Disabled, fresh and binary reload | Cash, debt and rows unchanged in every case; PP charged; mission 12. State 360's mission stayed 12 through 2 August. |
+| Countdown (Full) | Hands-off USA: 12 (23 May) → 11 (1 Jun) → 10 (1 Jul). Reload as player: 11 → 10 → 9 (1 Aug). |
+| Human, Full reload, paused | USA has `policy_religion_temp_3` and 26 countries list `Sphere_Leader = USA` (including USA itself; the probe made CAN a member). Canadian state (HDI .64, rural): outreach tooltip 25 PP, 1.00B; the click opened the window with price 25/1 stored and a stale selection 1 left by the probe. The confirm tooltip read "Launch Catholic Campaign" although nothing had been picked. A USA state (tooltip 30 PP, 1.20B) did nothing on click. |
+| Confirm gate refresh | With the window open, console cash .5 (below 1): confirm click posted nothing and the window stayed open. The player_context gate updated without any `dirty` change. |
+| Stale price, exact funds, foreign payer | After opening, the state's HDI was raised to .95 (new price 40 PP, 1.75) and USA cash set to exactly 1. Confirm paid the stored 1 D and 25 PP: USA cash 0, debt unchanged; Canada's cash, debt and PP unchanged; the Canadian state got Catholic mission 12; selection, state and window reset. |
+| Selection across windows | `temp_3` removed and the view refreshed: a USA state opened at 30/1.2; Protestant picked (selection 2); exit closed the window with selection 2. A second USA state opened at 25/1; confirm without a pick charged 1 D and 25 PP and started a Protestant campaign there. |
+
+**Limitations.** The cash matrix called finalize directly and the gate was a replica; the GUI clicks were single cases, not a matrix. Disabled had no human session. Foreign payment was observed for one sphere member made by the probe. The stale-price case was forced by console, not by a monthly HDI update with the window open. Countdown timing after the July AI throttle was not rerun. No FT1 close was checked (no production change). `error.log` had no entry for the probe or the religion files. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+### Proposed religion semantics
+
+| Item | Proposal |
+|---|---|
+| Campaign purchase (finalize) | Elective, human only. At confirm, recheck in order: a valid selection (in `current_missionary_options`), the target still allowed (the shared entry trigger) and not running; recompute the price in the target state; if PP or D differs from the stored price, store the new price and stop (no charge; the window shows the new price). Then require PP strictly above the price, set `cwic_elective_cost` to the D price in ROOT, call `cwic_try_elective_spend` once and read `cwic_elective_paid`. Paid: PP, mission +12, `sd_view_dirty`, then reset selection, state and window as today. Unpaid: nothing changes and the window stays open. |
+| Confirm gate | Strict `currentMoney > pros_cost_money` and `has_political_power > pros_cost_pp`, plus the shared entry trigger on the stored state. It refreshes live (observed). |
+| Exact and short funds | Full: exact and below are unavailable and, if reached, refused without posting or loan. Disabled: above the price authorizes without posting, PP and mission as today; at or below refuses. |
+| Selection | Clear `current_missionary_options_selected` on every entry click and on exit, so each window starts at "Make a Selection". |
+| Foreign sphere states | Keep ROOT (the player) as payer; the owner pays nothing. |
+| Price, entries, ideas, tooltips, missions, countdown | Unchanged. The stale "deducted immediately upon activation" wording stays unless you want a text fix. |
+| Sunni missionaries grant | Unchanged (preserve grants). |
+| AI | No path today; none added. |
+
+Owner files: `common/scripted_effects/CWIC_Religion_GUI.txt` (finalize only, inline, no new effect), `common/scripted_guis/State_Category.txt` (confirm gate, selection resets, three enabled triggers pointing at the shared trigger) and `common/scripted_triggers/CWIC_state_campaign_triggers.txt` (one state-scope trigger holding today's enabled body token-identically; no such helper exists in `common/`). No localisation change unless decision 6 asks for one.
+
+**Decisions needing approval:**
+
+1. **Price at confirm.** Recommended: recompute; if it changed, refresh the stored price and refuse that click. Alternatives: pay the stored price (today; observed stale), or pay the recomputed price if affordable (the shown price can differ from the charge).
+2. **Exact funds and PP.** Recommended: strict cash (contract) and strict PP, as for environment and DDR. Alternative: strict cash, inclusive PP (PP may reach 0, as today).
+3. **Eligibility at confirm.** Recommended: move the identical enabled body into one shared trigger and recheck it in the confirm gate and effect, so ownership, sphere or idea changes while the window is open refuse the purchase. Alternative: trust the click-time check.
+4. **Stale selection.** Recommended: clear it on entry click and exit and reject a selection not in the current list. Alternative: keep today's carry-over (a confirm without a pick applies the last choice).
+5. **Disabled lockout.** Recommended: leave as is (PP charged, counter frozen, state locked) and report under Q7 rule retirement, as decided for environment. Alternatives: hide the buttons or refuse in Disabled.
+6. **Text.** Recommended: no change. Alternative: replace "Costs are deducted immediately upon activation" in the three button tooltips with "Costs are paid when you confirm the campaign."
+
+### Acceptance plan for the implementation commit
+
+- Add `--compare` to `religion_finance_census.py` against `af97e64201`. `invariants()` (price grid, button visibility, tooltips, positions, option builders, mission map, pulse gate) must be token-identical; the three enabled triggers must call the one shared trigger whose body equals the oracle body. Finalize: no `cwic_change_money`; one `cwic_try_elective_spend` with `cwic_elective_cost = ROOT.pros_cost_money`, after the selection, eligibility, running, price-equality and PP checks and before any PP, mission or `sd_view_dirty` write. Confirm gate strict; selection cleared in all three clicks and exit. `Religious_Decisions.txt` unchanged. Mutation tests reject free, legacy, PP-first, mission-first, inclusive, stored-price-paid and no-reset versions.
+- `script_guard` and `script_validate` on the changed files; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture `religion_finance_runtime.py build DIR [--disabled]` and `check --mode enabled|disabled FRESH.log RELOAD.log`, Steam sandbox, fresh and binary reload. On day 1 and day 5, for state 360 at three price cells (rural .5 D, city 1.8, megalopolis 9): cash price − .00001, exact, + .00001, 0, −1 at 500 PP; + .00001 with PP = price; a running campaign; a selection outside the list; a stored price differing from the recomputed one (refuse, stored price refreshed); a lost entry (owner changed). Log cash, debt, payments, FX, five debt arrays, PP, `cwic_elective_cost`, mission and stored price. Full: only + .00001 pays, leaving .00001, PP and mission 12; all others unchanged. Disabled: never posts; + .00001 authorizes. A sphere case charges ROOT and leaves the owner unchanged. A campaign started before the save keeps counting after reload as player.
+- Human (Full reload, paused): own and sphere states; exact and + .00001; drain while open; double click; exit and reopen shows no selection; HDI change while open refuses once and shows the new price; `temp_3` own state stays disabled. Check the next CWIC_FT1 June close with `check_snapshots.py`.
+
+**Approved 2026-12-17 as recommended:** 1 recompute and refuse on change, 2 strict cash and PP, 3 recheck eligibility, 4 clear the selection, 5 leave Disabled, 6 no text change.
+
+### Religion implementation and runtime evidence (2026-12-17)
+
+Implemented as approved in `common/scripted_effects/CWIC_Religion_GUI.txt` (finalize, inline), `common/scripted_guis/State_Category.txt` (gate, resets, enabled triggers) and `common/scripted_triggers/CWIC_state_campaign_triggers.txt` (`religion_campaign_target_allowed`). `religion_finance_census.py --compare` passes: finalize equals the approved form generated from the oracle mission chain and PP payment, every other definition is token-identical, no `cwic_change_money` remains in the file, State_Category.txt equals the oracle with only the approved substitutions, the shared trigger equals the oracle enabled body, and the drift, pulse, decisions, scripted localisation, English text and GUI layout are unchanged. Mutation tests reject free, legacy, stored-price-paid, unrecomputed, inclusive PP or cash, unrechecked, stale-selection, mission-first, kept-selection, reset-when-unpaid and changed-trigger versions. `script_guard`: clean. `script_validate`: partial, no findings beyond the existing `temp.` prefix warnings in the price and PP lines (those reads work at runtime). 65 economy tests pass.
+
+**Sandbox.** Same isolation and gates as the classification runs (mountinfo and inode verified at every launch, `~/.steam` read-only, `/dev/shm`, nested Sway/Xwayland, 1280×720, binary saves, `Active DLC: Gotterdammerung` in all four runs, BOM-free Disabled rules copy, mode logged). Fixture `religion_finance_runtime.py build DIR [--disabled]`: USA without `temp_3`, CAN in USA's sphere. On day 1 and day 5, for state 360 as rural (HDI .2: 10 PP, .5 D), city (.5: 34, 1.8) and megalopolis (.98: 168.75, 9): the production price effect stores the price, then finalize runs at cash price − .00001, exact, + .00001, 0 and −1 (500 PP), and at + .00001 with PP = price, a running campaign, selection 21 (not in the list), a stored D .1 below the recomputed one, and `temp_3` re-added (entry lost). Kamloops (CAN) is priced rural and confirmed at + .00001. Each case logs USA cash, debt, payments, FX, five debt-array counts and entries, PP, `cwic_elective_cost` (sentinel 5), stored price, selection, window, mission and Canada's cash, debt and PP. State 1742 starts a campaign before the 25 May checkpoint save.
+
+| Run | Result |
+|---|---|
+| Full fresh + binary reload | `check --mode enabled`: 93 cases OK. Only + .00001 and the sphere case paid, leaving .00001, −PP, mission 12, selection and window reset; the sphere case left Canada unchanged. Boundary refusals cleared the cost and changed nothing else; the five precheck refusals kept the sentinel; the stale case refreshed the stored price to the recomputed one. Debt and arrays never moved. |
+| Disabled fresh + binary reload | `check --mode disabled`: 93 cases OK. No posting; paid cases charged PP and set mission 12. State 1742 stayed at 12. |
+| Countdown | Full fresh hands-off USA: 12 → 11 (1 Jun) → 10 (1 Jul). Reload as player: 11 → 10 → 9 (1 Aug). |
+| Human (Full reload, paused, Canadian state, 25 PP, 1 D) | Opening cleared the selection; confirm without a pick did nothing. Pick then Exit cleared it; reopening showed none. Exact cash 1: nothing. 1.00001 then drained to .5: nothing. Cash 100, HDI raised to .95: the first click charged nothing and the confirm tooltip changed to 40 PP, 1.75B; the next click paid 1.75 and 40 PP, and an immediate second click did nothing (one charge, Catholic 12, Canada unchanged, debt unchanged). With `temp_3` re-added, a USA state's button did not open the window. |
+| June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
+
+`error.log` had no entry for the changed files or the fixture. The stale price was forced by console, not a monthly HDI update. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.

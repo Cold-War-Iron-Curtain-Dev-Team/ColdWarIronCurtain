@@ -354,6 +354,29 @@ religion_proselytization_cost = {
 }
 
 finalize_religion_campaign_effect = {
+	ROOT = {
+		if = {
+			limit = {
+				check_variable = { current_missionary_options_selected > 0 }
+				is_in_array = { array = current_missionary_options value = current_missionary_options_selected }
+				var:religion_conversion_state = {
+					NOT = { state_has_religion_campaign = yes }
+					religion_campaign_target_allowed = yes
+				}
+			}
+			set_temp_variable = { religion_shown_pp = pros_cost_pp }
+			set_temp_variable = { religion_shown_money = pros_cost_money }
+			var:religion_conversion_state = { religion_proselytization_cost = yes }
+			if = {
+				limit = {
+					check_variable = { pros_cost_pp = religion_shown_pp }
+					check_variable = { pros_cost_money = religion_shown_money }
+					has_political_power > var:pros_cost_pp
+				}
+				set_temp_variable = { cwic_elective_cost = pros_cost_money }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
     var:religion_conversion_state = {
         if = { limit = { check_variable = { ROOT.current_missionary_options_selected = 1  }  } add_to_variable = { ReligionChristianityCatholicMission = 12 } }
         else_if = { limit = { check_variable = { ROOT.current_missionary_options_selected = 2  }  } add_to_variable = { ReligionChristianityProtestantMission = 12 } }
@@ -377,7 +400,12 @@ finalize_religion_campaign_effect = {
 	ROOT = {
 		set_temp_variable = { religion_campaign_pp_payment = { value = pros_cost_pp multiply = -1 } }
 		add_political_power = temp.religion_campaign_pp_payment
-		set_temp_variable = { money_change_temp = pros_cost_money } multiply_temp_variable = { money_change_temp = -1 } cwic_change_money = yes
+		set_variable = { current_missionary_options_selected = 0 }
+		set_variable = { religion_conversion_state = 0 }
+		set_variable = { religion_conversion_open = 0 }
 	}
-
+				}
+			}
+		}
+	}
 }
