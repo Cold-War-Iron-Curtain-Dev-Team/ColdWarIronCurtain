@@ -270,7 +270,7 @@ Classified at `57a001e474`; migrated on `econ-ic-rework` after approval (2026-12
 
 ### Phase 2B conflict financing (MLA/VIE)
 
-Classified at `d2976ac85c`; not migrated. Reproduce: `python _tools/economy_check/conflict_finance_census.py` (summary) and `--rows` (one TSV row per action: system, ID, actors, file, line, debit, gate, shown funds, PP gate, row PP, other legs, gate relation, class), `--rev worktree|REV`. `test_conflict_finance.py` reconciles the parser against a literal `cwic_change_money = yes` count (79 + 74). **M** = `E/IC_Malaya_Effects.txt`, **V** = `E/VIE_Effects.txt`.
+Migrated 2026-12-16. The table and census below describe the pre-migration oracle `d2976ac85c`. Reproduce: `python _tools/economy_check/conflict_finance_census.py` (summary) and `--rows` (one TSV row per action: system, ID, actors, file, line, debit, gate, shown funds, PP gate, row PP, other legs, gate relation, class), `--rev worktree|REV`. `test_conflict_finance.py` reconciles the parser against a literal `cwic_change_money = yes` count (79 + 74). **M** = `E/IC_Malaya_Effects.txt`, **V** = `E/VIE_Effects.txt`.
 
 | Family | Entry and actor | Treasury | Class |
 |---|---|---|---|
@@ -287,7 +287,9 @@ Classified at `d2976ac85c`; not migrated. Reproduce: `python _tools/economy_chec
 - **Runtime census** (Steam sandbox, 1949 hands-off to June 1952): MLA took 24 AI actions, MAL 4; MLA cash stayed at or above 3.26 D with no debt; MAL acted at 4.16 and 2.12 D. No Malaya action borrowed. VIE bought only above the price; its debt (0 → 3.06) has other sources. TRP never existed in the window; the NBO, SIA and SRM lists stayed empty. See [evidence](economy_phase_2_preparation.md#phase-2b-conflict-financing).
 - **Content defects, not fixed:** the Malaya AI loop's `break = MAL_emergency_ai_done` did not stop it: one monthly turn took 5–7 actions and drove MLA PP to −88. `common/scripted_localisation/IC_Malaya_Scripted_loc.txt` defines `GetMalayaFactionDecisionDesc` twice; the first references `*_StateDec_DESC_*` keys of which only 1010 and 1110 exist.
 
-**Approved 2026-12-16** (implementation not started): Malaya prices are the actual debits; fix the 54 "Funds above" lines and every gate to the debit and add the missing gates and lines. Unaffordable actions are unavailable (strict surplus); the effect revalidates and, when unpaid, does nothing and spends no PP or cooldown. 1104 takes the .08 from MLA only from a surplus above it, never by loan. 1000 requires and pays .12 first, then credits .06 if MLA is not an insurgency. Migrate the 22 unreachable rows the same way. VIE charges the shown price exactly (.5/.05) through the elective API. Decide the struggle award before paying, so it follows every successful Open Diplomacy. The TRP remittance stays unchanged for the paired-transfer queue; sect wealth gates stay.
+**Implemented as approved, 2026-12-16.** `python _tools/economy_check/conflict_finance_census.py --compare` checks the worktree against the oracle. The GUI and AI use the same state entry. It rechecks the row, requires strict surplus at the displayed legacy debit and calls `cwic_try_elective_spend` before the 25 PP charge, five-day cooldown and rewards. All 77 paid actions, including 22 without callers, follow this rule. Rows 1010 and 1110 retain their non-cash requirements. Row 1000 pays .12 before the non-insurgent .06 grant. Row 1104 attempts a separate .08 elective debit from MLA; refusal does not cancel the action. Disabled checks the same thresholds without posting.
+
+VIE pays the displayed .25/.50 or .05/.15 before PP and state effects. Open Diplomacy caches eligibility before payment and awards the struggle points on success while the war is active. TRP remittance remains in the paired-transfer queue. Sect wealth gates and the Binh Xuyen seed are unchanged. See [runtime evidence](economy_phase_2_preparation.md#conflict-purchase-verification).
 
 ## Minimum API and ownership
 

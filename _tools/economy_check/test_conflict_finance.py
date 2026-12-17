@@ -60,6 +60,43 @@ class ConflictFinanceCensusTests(unittest.TestCase):
                                   ('vie_promise_funds', D('0.15'), D('0.15'))})
         self.assertTrue(census.struggle_recheck(census.ORACLE))
 
+    def test_worktree_matches_approved_migration(self):
+        self.assertEqual(census.compare(census.sources(census.ORACLE), census.sources(None)), [])
+
+    def test_compare_rejects_unsafe_migrations(self):
+        old, work = census.sources(census.ORACLE), census.sources(None)
+        body = census.definition(work[census.MALAYA], 'mla_malaya_state_pseudo_decision_effect')
+        _, clause, offset = next(census.malaya_branches(body))
+        end = next((off for _, _, off in census.malaya_branches(body) if off > offset), len(work[census.MALAYA]))
+        row = work[census.MALAYA][offset:end]
+        mutations = {
+            'free': row.replace('cwic_try_elective_spend = yes', 'cwic_try_elective_spend = no', 1),
+            'repriced': re.sub(r'(cwic_elective_cost\s*=\s*)[\d.]+', r'\g<1>9', row, count=1),
+            'legacy': row.replace('cwic_try_elective_spend = yes', 'cwic_change_money = yes', 1),
+        }
+        for label, changed in mutations.items():
+            with self.subTest(label=label):
+                self.assertNotEqual(row, changed)
+                mutant = dict(work, **{census.MALAYA: work[census.MALAYA][:offset] + changed +
+                                       work[census.MALAYA][end:]})
+                self.assertTrue(any('Malaya 1000:' in failure for failure in census.compare(old, mutant)))
+
+        vie = work[census.VIE]
+        start = vie.index('VIE_OpenDiplomacy_effect =')
+        end = vie.index('VIE_PromiseFunds_effect =', start)
+        section = vie[start:end]
+        mutations = {
+            'free': section.replace('cwic_try_elective_spend = yes', 'cwic_try_elective_spend = no', 1),
+            'repriced': re.sub(r'(cwic_elective_cost\s*=\s*)0\.25', r'\g<1>9', section, count=1),
+            'legacy': section.replace('cwic_try_elective_spend = yes', 'cwic_change_money = yes', 1),
+        }
+        for label, changed in mutations.items():
+            with self.subTest(system='VIE', label=label):
+                self.assertNotEqual(section, changed)
+                mutant = dict(work, **{census.VIE: vie[:start] + changed + vie[end:]})
+                self.assertTrue(any('VIE_OpenDiplomacy_effect:' in failure
+                                    for failure in census.compare(old, mutant)))
+
     def test_remittance_and_wealth_gates(self):
         remit = next(r for r in self.rows if r['system'] == 'trp_remittance')
         self.assertEqual(remit['other_legs'], [('if/if', 'trp_remit'), ('if/if/VIE', 'trp_remit')])
