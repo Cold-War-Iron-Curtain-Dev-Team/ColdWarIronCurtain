@@ -8,6 +8,7 @@ the proposed Finance class.
   python _tools/economy_check/special_project_census.py            # families and totals
   python _tools/economy_check/special_project_census.py --rows     # one TSV row per option
   python _tools/economy_check/special_project_census.py --rows --money --rev HEAD
+  python _tools/economy_check/special_project_census.py --compare   # worktree against the oracle
 """
 import argparse
 import collections
@@ -26,7 +27,38 @@ PROGRESS = {f'constant:sp_progress.{kind}.{size}': Decimal(value) * sign
             for size, value in (('low', '0.05'), ('medium', '0.1'), ('high', '0.15'))}
 TOKEN = re.compile(r'"[^"]*"|[{}=<>]|[^\s{}=<>"]+')
 COLUMNS = ('file', 'line', 'project', 'reward', 'option', 'index', 'options', 'default', 'once', 'allowed',
-           'money_d', 'tooltip_d', 'money_lines', 'pp', 'progress', 'other', 'projects', 'class')
+           'api', 'money_d', 'tooltip_d', 'money_lines', 'pp', 'progress', 'other', 'projects', 'class')
+HELPERS = 'common/scripted_effects/CWIC_space_race_effects.txt'
+LOCALISATION = 'localisation/english/CWIC_space_race_l_english.yml'
+HELPER = 'cwic_space_pay_complication'
+LOW_SETBACK = 'FROM = { add_project_progress_ratio = constant:sp_progress.loss.low }'
+# Approved 2026-12-16: options whose unfunded outcome is the alternative option's, inline.
+APPROVED = {
+    'sp_ev_sov_n1_failures_a': '''iteration_output = { country_effects = {
+        effect_tooltip = { FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium } }
+        custom_effect_tooltip = cwic_space_costs_1_tt
+        custom_effect_tooltip = cwic_space_unfunded_n1_failures_tt
+        hidden_effect = {
+            set_temp_variable = { cwic_elective_cost = 1 }
+            cwic_try_elective_spend = yes
+            if = { limit = { check_variable = { cwic_elective_paid = 1 } }
+                FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium } }
+            else = { FROM = { add_project_progress_ratio = constant:sp_progress.loss.high } add_political_power = 50 }
+        } } }''',
+    'sp_ev_usa_apollo13_a': '''iteration_output = { country_effects = {
+        custom_effect_tooltip = cwic_space_costs_1_tt
+        effect_tooltip = { add_stability = 0.02 }
+        custom_effect_tooltip = cwic_space_unfunded_apollo13_tt
+        hidden_effect = {
+            set_temp_variable = { cwic_elective_cost = 1 }
+            cwic_try_elective_spend = yes
+            if = { limit = { check_variable = { cwic_elective_paid = 1 } } add_stability = 0.02 }
+            else = { FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium } }
+        } } }''',
+}
+COMPULSORY = {'sp_ev_sov_n1_design_a'}
+UNFUNDED_KEYS = ('cwic_space_unfunded_setback_low_tt', 'cwic_space_unfunded_n1_failures_tt',
+                 'cwic_space_unfunded_apollo13_tt')
 
 
 def read(rev, relative):
@@ -92,16 +124,20 @@ def render(items):
 
 
 def effects(items, text):
-    found = {'money': [], 'lines': [], 'tooltips': [], 'pp': Decimal(0), 'progress': [], 'other': []}
+    found = {'money': [], 'elective': [], 'lines': [], 'tooltips': [], 'pp': Decimal(0), 'progress': [],
+             'other': []}
 
     def walk(block):
         for name, _, value, offset in block:
             if name == 'set_temp_variable' and isinstance(value, list):
                 for key, _, amount, _ in value:
-                    target = found['money'] if key == 'money_change_temp' else found['other']
-                    target.append(Decimal(amount) if key == 'money_change_temp' else f'temp {key} = {amount}')
-            elif name == 'cwic_change_money':
+                    if key in ('money_change_temp', 'cwic_elective_cost'):
+                        found['money' if key == 'money_change_temp' else 'elective'].append(Decimal(amount))
+                    else:
+                        found['other'].append(f'temp {key} = {amount}')
+            elif name in ('cwic_change_money', HELPER, 'cwic_try_elective_spend'):
                 found['lines'].append(text.count('\n', 0, offset) + 1)
+                found.setdefault('api', 'legacy' if name == 'cwic_change_money' else 'elective')
             elif name == 'custom_effect_tooltip':
                 found['tooltips'].append(value)
             elif name == 'add_political_power':
@@ -170,12 +206,19 @@ def census(rev=ORACLE):
         for index, (option, offset) in enumerate(options):
             output = first(option, 'iteration_output', [])
             found = effects(first(output, 'country_effects', []), text)
+            paid = Decimal(0)
+            if found.get('api') == 'legacy':
+                paid = -sum(found['money'], Decimal(0))
+            elif found.get('api') == 'elective':
+                paid = sum(found['elective'], Decimal(0))
             group.append({
                 'file': path, 'line': text.count('\n', 0, offset) + 1, 'project': owner or '',
                 'reward': reward, 'option': first(option, 'token'), 'index': index, 'options': len(options),
                 'default': index == default, 'once': first(body, 'fire_only_once', 'no'),
-                'allowed': render(first(body, 'allowed', [])) or 'always',
-                'money_d': -sum(found['money'], Decimal(0)) if found['lines'] else Decimal(0),
+                'allowed': render(first(body, 'allowed', [])) or 'always', 'api': found.get('api', ''),
+                'body': render([item for item in option if item[0] not in ('token', 'default', 'narrative')]),
+                'header': render([item for item in body if item[0] != 'option']),
+                'money_d': paid,
                 'tooltip_d': displayed(found['tooltips']), 'money_lines': found['lines'], 'pp': found['pp'],
                 'progress': found['progress'],
                 'other': found['other'] + [k for k, _, _, _ in output if k != 'country_effects'],
@@ -202,6 +245,65 @@ def families(rows):
     return result
 
 
+def helper_fallback(text):
+    for name, _, value, _ in parse(text):
+        if name == HELPER:
+            return value
+    return None
+
+
+def compare(oracle, work, helpers, localisation):
+    """Return failures of the worktree census against the oracle and the approved migration."""
+    failures = []
+    if [(r['reward'], r['option']) for r in oracle] != [(r['reward'], r['option']) for r in work]:
+        return ['reward or option set or order changed']
+    expected_helper = render(parse(f'''cwic_try_elective_spend = yes
+        if = {{ limit = {{ check_variable = {{ cwic_elective_paid = 0 }} }} {LOW_SETBACK} }}'''))
+    body = helper_fallback(helpers)
+    if body is None or render(body) != expected_helper:
+        failures.append(f'{HELPER} body differs from the approved fallback')
+    keys = dict(re.findall(r'^ (\w+):\d* "(.*)"$', localisation, re.M))
+    for key in UNFUNDED_KEYS:
+        if key not in keys or not keys[key].isascii():
+            failures.append(f'missing or non-ASCII localisation {key}')
+    grouped = collections.defaultdict(list)
+    for old, new in zip(oracle, work):
+        grouped[old['reward']].append((old, new))
+    migrated = 0
+    for reward, pairs in grouped.items():
+        if pairs[0][0]['header'] != pairs[0][1]['header']:
+            failures.append(f'{reward}: reward header changed')
+        refusal = [old for old, _ in pairs if old['class'] == 'refusal_fallback']
+        for old, new in pairs:
+            expected = old['body']
+            if old['option'] in APPROVED:
+                expected = render(parse(APPROVED[old['option']]))
+            elif old['class'] == 'elective_funded' and old['option'] not in COMPULSORY:
+                if len(refusal) != 1 or refusal[0]['body'] != render(parse(
+                        f'iteration_output = {{ country_effects = {{ {LOW_SETBACK} }} }}')):
+                    failures.append(f'{old["option"]}: refusal is not the helper fallback')
+                amount = old['money_d']
+                legacy = f'set_temp_variable = {{ money_change_temp = -{amount} }} cwic_change_money = yes'
+                price = f'custom_effect_tooltip = cwic_space_costs_{str(amount).replace(".", "_")}_tt '
+                replacement = (f'custom_effect_tooltip = {UNFUNDED_KEYS[0]} hidden_effect = {{ set_temp_variable = '
+                               f'{{ cwic_elective_cost = {amount} }} {HELPER} = yes }}')
+                if f'hidden_effect = {{ {legacy} }}' in expected:
+                    expected = expected.replace(f'hidden_effect = {{ {legacy} }}', replacement)
+                else:
+                    expected = expected.replace(legacy, price + replacement)
+            if new['body'] != expected:
+                failures.append(f'{old["option"]}: body differs from the approved migration')
+            if new['api'] == 'elective':
+                migrated += 1
+                if new['money_d'] != old['money_d'] or new['tooltip_d'] != old['money_d']:
+                    failures.append(f'{old["option"]}: price or displayed price changed')
+            elif new['api'] == 'legacy' and old['option'] not in COMPULSORY:
+                failures.append(f'{old["option"]}: legacy cwic_change_money remains')
+    if migrated != 398:
+        failures.append(f'{migrated} elective options, expected 398')
+    return failures
+
+
 def cell(value):
     if isinstance(value, list):
         return ','.join(map(str, value))
@@ -212,17 +314,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--rev', default=ORACLE, help=f'git revision (default {ORACLE}); "worktree" for files on disk')
     parser.add_argument('--rows', action='store_true', help='print one TSV row per option')
-    parser.add_argument('--money', action='store_true', help='with --rows: only options that call cwic_change_money')
+    parser.add_argument('--money', action='store_true', help='with --rows: only options that pay treasury D')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the oracle migration')
     args = parser.parse_args()
+    if args.compare:
+        failures = compare(census(ORACLE), census(None), read(None, HELPERS), read(None, LOCALISATION))
+        print('\n'.join(failures) or 'compare OK: 398 elective options, 1 compulsory, all other options unchanged')
+        return 1 if failures else 0
     rows = census(None if args.rev == 'worktree' else args.rev)
     if args.rows:
         print('\t'.join(COLUMNS))
         for row in rows:
             if not args.money or row['money_lines']:
-                print('\t'.join(cell(row['projects'] if c == 'projects' else row[c]) for c in COLUMNS))
+                print('\t'.join(cell(row[c]) for c in COLUMNS), flush=True)
         return 0
     calls = sum(len(r['money_lines']) for r in rows)
-    print(f'rewards {len({r["reward"] for r in rows})}, options {len(rows)}, cwic_change_money calls {calls}')
+    print(f'rewards {len({r["reward"] for r in rows})}, options {len(rows)}, treasury calls {calls}')
     for path in (COMPLICATIONS, PROJECTS):
         paid = [r for r in rows if r['file'] == path and r['money_lines']]
         if paid:

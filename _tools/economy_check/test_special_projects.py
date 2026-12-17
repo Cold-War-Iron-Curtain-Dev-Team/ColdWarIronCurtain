@@ -71,6 +71,33 @@ class SpecialProjectCensusTests(unittest.TestCase):
                 self.assertEqual({(r['project'], r['allowed'], r['once']) for r in rows}, {(project, allowed, 'yes')})
                 self.assertTrue(all(r['tooltip_d'] is None for r in rows))
 
+    def test_worktree_matches_approved_migration(self):
+        work = census.census(None)
+        helpers, loc = census.read(None, census.HELPERS), census.read(None, census.LOCALISATION)
+        self.assertEqual(census.compare(self.rows, work, helpers, loc), [])
+        legacy = [r['option'] for r in work if r['api'] == 'legacy']
+        self.assertEqual(legacy, ['sp_ev_sov_n1_design_a'])
+
+    def test_compare_rejects_unsafe_migrations(self):
+        work = census.census(None)
+        helpers, loc = census.read(None, census.HELPERS), census.read(None, census.LOCALISATION)
+        target = next(i for i, r in enumerate(work) if r['option'] == 'sp_cwic_space_cx_1001_a')
+        free = census.render(census.parse('''iteration_output = { country_effects = {
+            custom_effect_tooltip = cwic_space_costs_0_2_tt
+            hidden_effect = { set_temp_variable = { cwic_elective_cost = 0.2 } cwic_try_elective_spend = yes } } }'''))
+        cases = {
+            'free progress': dict(work[target], body=free),
+            'repriced': dict(work[target], body=work[target]['body'].replace('= 0.2 }', '= 0.25 }'), money_d=D('0.25')),
+            'legacy kept': dict(work[target], body=self.rows[target]['body'], api='legacy'),
+        }
+        for name, row in cases.items():
+            with self.subTest(name):
+                mutated = work[:target] + [row] + work[target + 1:]
+                self.assertTrue(census.compare(self.rows, mutated, helpers, loc))
+        no_fallback = helpers.replace('FROM = { add_project_progress_ratio = constant:sp_progress.loss.low }', '')
+        self.assertTrue(census.compare(self.rows, work, no_fallback, loc))
+        self.assertTrue(census.compare(self.rows, work, helpers, loc.replace('cwic_space_unfunded_apollo13_tt', 'x')))
+
     def test_complications_reach_only_superpower_space_projects(self):
         used = {r['reward'] for r in self.rows if r['file'] == census.COMPLICATIONS}
         self.assertTrue(all(self.rewards[r][0]['projects'] for r in used))

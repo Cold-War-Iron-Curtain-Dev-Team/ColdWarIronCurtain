@@ -493,8 +493,9 @@ sp_crew_suborbital_capsule = {
 				token = sp_ev_usa_four_inch_flight_b
 				iteration_output = {
 					country_effects = {
-						set_temp_variable = { money_change_temp = -0.3 }
-						cwic_change_money = yes
+						custom_effect_tooltip = cwic_space_costs_0_3_tt
+						custom_effect_tooltip = cwic_space_unfunded_setback_low_tt
+						hidden_effect = { set_temp_variable = { cwic_elective_cost = 0.3 } cwic_space_pay_complication = yes }
 					}
 				}
 			}
@@ -992,9 +993,21 @@ sp_crew_lunar_capsule = {
 				token = sp_ev_sov_n1_failures_a
 				iteration_output = {
 					country_effects = {
-						FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium }
-						set_temp_variable = { money_change_temp = -1 }
-						cwic_change_money = yes
+						effect_tooltip = { FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium } }
+						custom_effect_tooltip = cwic_space_costs_1_tt
+						custom_effect_tooltip = cwic_space_unfunded_n1_failures_tt
+						hidden_effect = {
+							set_temp_variable = { cwic_elective_cost = 1 }
+							cwic_try_elective_spend = yes
+							if = {
+								limit = { check_variable = { cwic_elective_paid = 1 } }
+								FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium }
+							}
+							else = {
+								FROM = { add_project_progress_ratio = constant:sp_progress.loss.high }
+								add_political_power = 50
+							}
+						}
 					}
 				}
 			}
@@ -4212,9 +4225,20 @@ sp_outpost_lunar = {
 				token = sp_ev_usa_apollo13_a
 				iteration_output = {
 					country_effects = {
-						set_temp_variable = { money_change_temp = -1 }
-						cwic_change_money = yes
-						add_stability = 0.02
+						custom_effect_tooltip = cwic_space_costs_1_tt
+						effect_tooltip = { add_stability = 0.02 }
+						custom_effect_tooltip = cwic_space_unfunded_apollo13_tt
+						hidden_effect = {
+							set_temp_variable = { cwic_elective_cost = 1 }
+							cwic_try_elective_spend = yes
+							if = {
+								limit = { check_variable = { cwic_elective_paid = 1 } }
+								add_stability = 0.02
+							}
+							else = {
+								FROM = { add_project_progress_ratio = constant:sp_progress.loss.medium }
+							}
+						}
 					}
 				}
 			}

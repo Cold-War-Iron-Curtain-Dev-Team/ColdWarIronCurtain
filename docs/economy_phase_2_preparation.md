@@ -970,7 +970,7 @@ mcp__hoi4_agent_tools_hoi4_script_validate @body.json
 
 ## Phase 2B special-project outcomes
 
-[Classification and counts](economy_finance_trade_inventory.md#phase-2b-special-project-outcomes). This commit is classification only: no production script changed. Census oracle `57a001e474`; `special_project_census.py` and `test_special_projects.py` reproduce it.
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-special-project-outcomes). Census oracle `57a001e474`; `special_project_census.py` and `test_special_projects.py` reproduce it. The classification sections below predate the migration; [implementation evidence](#implementation-and-runtime-evidence-2026-12-16) follows the acceptance plan.
 
 ### Engine feasibility
 
@@ -1027,3 +1027,22 @@ Runtime (approved: Steam-connected sandbox; the bubblewrap profile binding is un
 - **Progress:** scripts cannot read project progress. Record it from the facility view or a separate diagnostic plaintext save, never the reload save.
 - **Close:** Full CWIC_FT1 June 1949 close with `cwic_gdp_monthly` sampled independently for `--monthly-gdp`.
 - Keep the DDR fixture unchanged; build a separate disposable overlay generated from the census rows.
+
+### Implementation and runtime evidence (2026-12-16)
+
+Implemented as approved. `special_project_census.py --compare` passes: 398 elective options, N1 test stand a still legacy, every other option body and reward header token-identical to `57a001e474`, helper fallback equal to the migrated defaults, new loc keys present and ASCII. `test_special_projects.py` also rejects a free, repriced or legacy option a, a helper without fallback and a missing loc key. The SP file was regenerated with `build_space_projects.py`; only the three options changed and English and French generated loc are byte-identical. The toml had drifted from hand-edited tech names in the generated file (51 unknown techs blocked the generator); it was resynced to the committed names, which reproduces HEAD exactly. The generator would also reorder two debug-decision tech lines; that file was left unchanged.
+
+**Sandbox.** Same bubblewrap isolation and mountinfo/inode gate as above, plus a read-only bind of `~/.steam` and the host `/dev/shm` for the running Steam client. The game directory's `steam_appid.txt` prevents a relaunch outside the sandbox; no unsandboxed `hoi4` appeared. Logs show `Active DLC Count: 36` and Gotterdammerung active. Fixture: `python _tools/economy_check/special_project_runtime.py build DIR` (USA/SOV project, complexity 5, one-day iterations, all 395 CX rewards, a forced watch reward, the four paid SP options re-hosted verbatim, legacy controls); `check --mode enabled|disabled FRESH.log RELOAD.log` checks every row.
+
+| Run | Result |
+|---|---|
+| Full, fresh 1949 hands-off | USA started the project on day 2. Fresh and post matrices: 2 × 2,000 forced resolutions at cost − .00001, exact, + .00001, 0 and −1. Only + .00001 paid, leaving .00001; debt, payments, five arrays, FX unchanged; `cwic_elective_cost` 0. |
+| Full, binary reload (28 May) | Post matrix 2,000 rows passed; no fresh matrix or restart repeated. |
+| Disabled, fresh and reload | 6,000 rows passed: no posting; above the price authorizes, at or below applies the setback. |
+| Natural AI | Watch reward with the production helper at five cash levels: paid only at .20001 (16 Full and 17 Disabled cases). Hands-off USA chose a/b/c 16/17/10 (Full) and 17/11/15 (Disabled), so the AI does not only take the default. SOV never started the fixture. |
+| Exceptions | Four-Inch Flight b as CX. Keep going: paid leaves PP unchanged; unpaid adds 50 PP, no debit. Apollo 13: paid raised stability (.98175 to the 1.0 cap); unpaid unchanged. Test stand still borrows: .00001 at cost − .00001, 1.5 at 0, 2.5 at −1 (cash reset to 0). |
+| Controls | Repeat charge 1 → .8 → .6. PP option at PP 10 → −15 (unchanged, unconditional). Legacy spend at .1 borrowed .1 with one new debt row; grant added .25. |
+| Human | Console `tag USA` under `-hands_off` left USA AI. Reloading a hands-off binary save made USA the player (`is_ai` 0); a reward was pending on load. Preview showed `Costs 350M` and the unfunded line. After funding to 50 and draining to .10 while pending, confirming option a kept cash .10 and debt unchanged; the facility view showed 50% → 45%. A funded option a (100M) took cash 50 → 49.90 with progress unchanged. Two unattended rewards resolved to their defaults at the next iteration with no ledger change. |
+| June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219`: one full close, 0 failed identities, residuals 0. |
+
+`error.log` has no entry for the changed files; the only fixture warning is the expected `force_reward_if_available` on a repeatable reward. Exception options ran re-hosted in the fixture, not inside their real projects. Forced resolutions cannot read progress; the setback was observed only in the human run. Sandbox data was removed; `~/b16` is intact.
