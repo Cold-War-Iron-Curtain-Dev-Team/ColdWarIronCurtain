@@ -1046,3 +1046,45 @@ Implemented as approved. `special_project_census.py --compare` passes: 398 elect
 | June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219`: one full close, 0 failed identities, residuals 0. |
 
 `error.log` has no entry for the changed files; the only fixture warning is the expected `force_reward_if_available` on a repeatable reward. Exception options ran re-hosted in the fixture, not inside their real projects. Forced resolutions cannot read progress; the setback was observed only in the human run. Sandbox data was removed; `~/b16` is intact.
+
+## Phase 2B conflict financing
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-conflict-financing-mlavie). Census oracle `d2976ac85c`; `conflict_finance_census.py` and `test_conflict_finance.py` reproduce it. Classification only: no production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Malaya human click (`G/MLA_gui.txt:270`) | Enabled: no 5-day flag, PP > 25, `malaya_state_decision_enabled` on the selected state. Click: refresh, flag, −25 PP, then the row effect in state scope. | PP and cooldown are spent before any payment. A row whose cash gate is below its debit, or has none, borrows the shortfall. |
+| Malaya AI (`E/MLA_scripted_effects.txt:373`) | Monthly for AI MLA and MAL with an active contest, PP > 25 and no flag. Picks a state, loops the list, runs the first enabled row, then −25 PP and the flag. | The loop did not stop after one row in the sandbox; see defects. ENG, NBO, SRM and SIA never act as AI. |
+| VIE state actions (`G/South_Vietnam_gui.txt:2434`) | Enabled and every effect branch test `VIE_Can_*_trigger`: PP and cash strictly above the shown price, state conditions. Then −PP, debit, state effects. | Cannot borrow. The trailing struggle award retests the trigger after spending. |
+| TRP remittance (`O/VIE_on_actions.txt:145`) | Monthly: TRP pays .8 × its tax take, VIE receives it. | Paired transfer; the payer can borrow. Out of scope here. |
+
+### Runtime census
+
+Steam-connected sandbox (same isolation as the special-project runs: bubblewrap, read-only root, scratch profile bound over the real one, mountinfo and inode verified, Gotterdammerung active). 1949 bookmark, Full, hands-off, 23 May 1949 to 5 June 1952. The overlay only logged daily cash, debt, debt rows, PP, AI and insurgency status and list length for MLA, MAL, ENG, VIE, TRP, NBO, SIA and SRM; the production `IC_MALAYA|AI_ACTION` lines identified Malaya actions.
+
+| Tag | Cash start → end (minimum) | Debt start → end, rows | Actions |
+|---|---|---|---|
+| MLA | 5.00 → 3.31 (3.26) until it ceased on 2 April 1952 | 0 → 0, rows 3 → 0 | 24 AI actions on four monthly turns (1000, 1001, 1003, 1004, 1005, 1008, 1009) |
+| MAL | 5.00 → 0.00 (0.00) | 10.21 → 14.14, rows 4 → 6 | 4 AI actions (1107 and 1109 on each of two turns) at 4.16 and 2.12 D |
+| ENG | 29 → 285 | 1,923 → 1,655 | none (no AI turn) |
+| VIE | 4.90 → 33.00 (0.00) | 0 → 3.06, rows 3 → 8 | Purchases only above the price (cash steps −.25, −.30, −.40); none at zero cash |
+
+No Malaya action changed debt or debt rows, so legacy borrowing never fired in this window. Each MLA turn took five to seven actions in one day: on 1 November 1950 cash fell .44 (1000, 1001, 1003, 1005, 1009 at .12 + .08 + .05 + .09 + .11) and PP fell from 75 to −39; on 1 March 1951 PP reached −88. NBO, SIA and SRM lists stayed empty and TRP never existed, so those families have no runtime evidence. Scratch data was removed afterwards.
+
+### Approved implementation (2026-12-16)
+
+- **Malaya, one entry.** Move the shared wrapper (flag, −25 PP) behind the row's payment, so the GUI click and the AI turn call one effect that revalidates `malaya_state_decision_enabled`, pays and only then spends PP, sets the flag and applies the row. Unpaid: nothing happens. Free rows 1010 and 1110 always proceed.
+- **Malaya prices.** Each paid row's price is its legacy ROOT debit. Every paid row's enabled clause tests `ROOT.currentMoney >` that price (replacing the 60 mismatched gates where needed and adding the 17 missing ones), and each "Funds above $X" line shows it (fix the 54 existing lines, add lines for rows without one). Payment uses `cwic_try_elective_spend` with `cwic_elective_cost` in ROOT scope.
+- **1000.** Require and pay .12 first; if paid and MLA is not an insurgency, credit MLA .06 with the legacy grant path; the insurgency branch is unchanged.
+- **1104.** After ROOT pays .12, MLA pays .08 through `cwic_try_elective_spend` in MLA scope: taken only from a surplus above .08, never by loan, and the row's other effects do not depend on it.
+- **Unreachable families** 1300, 1400, 1500 and 1700 get the same treatment.
+- **VIE.** In each Open Diplomacy and Promise Funds branch, pay the shown price (.25/.5, .05/.15) with the elective API before the state effects and apply them only when paid. Evaluate `VIE_Can_Open_Diplomacy_trigger` once into a temporary before the branches and use it for the struggle award.
+- **Unchanged.** TRP remittance (paired-transfer queue), sect wealth gates, the `V:1169` seed write, and the AI loop and loc defects (report only).
+
+### Acceptance plan for the implementation commit
+
+- Extend the census with `--compare` against `d2976ac85c`: every paid Malaya row calls the shared payment once with its legacy debit; its gate and shown funds equal that debit; non-money row effects are token-identical; 1000 and 1104 match the approved order; no `cwic_change_money` debit remains in the two systems except the 1000 credit; VIE branches charge the shown price and keep their state effects; the struggle award reads the pre-payment result; the remittance is unchanged.
+- `script_guard` and `script_validate` on the changed files; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture (Steam sandbox, Full and Disabled, binary reload): call the shared Malaya entry for every row at price − .00001, exact, + .00001, 0 and −1 with PP 500 and the row's state prepared. Only + .00001 pays; otherwise cash, debt, five arrays, FX, PP and the flag are unchanged and no row effect applies. Cover 1000 inside and outside an insurgency and 1104 with MLA below, at and above .08. Disabled posts nothing. Run the MLA and MAL AI turns at the boundaries. For VIE, call both effects for every display at the same boundaries and confirm the struggle award follows every successful Open Diplomacy. Check a human click and the tooltip after funds change, binary reload mid-cooldown, and the next CWIC_FT1 close.
