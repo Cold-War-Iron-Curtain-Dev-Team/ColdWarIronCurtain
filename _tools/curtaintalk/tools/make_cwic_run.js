@@ -36,6 +36,9 @@ const MOD = path.join(__dirname,'../../../Cold War Iron Curtain');
 const shipped = require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'../ship.js'),'--list'],{encoding:'utf8'}).trim().split('\n');
 for (const file of [...shipped,'common/scripted_effects/CWIC_Stock_Market_Screen.txt']) files[file] = fs.readFileSync(path.join(MOD,file));
 layout.shipped = shipped.length;
+// The 1980 click-run mod opens Finance on the first market day by itself, which would
+// put a start-up sequence away as well. Its on-action is emptied here.
+files['common/on_actions/zz_cwic_click_run_on_actions.txt'] = 'on_actions = {\r\n}\r\n';
 
 // The column of buttons.
 const PAL = ['#000000','#ffffff'], art = 'gfx/interface/ct_run/';
@@ -52,7 +55,7 @@ const buttons = [
   ['forget seen','clr_country_flag = ct_wbboot1_seen clr_country_flag = ct_wbboot2_seen'],
   ['log flags','log = "CT_RUN;flags;[GetDateText];" if = { limit = { has_country_flag = ct_wbboot1_seen } log = "CT_RUN;seen1" } '+
     'if = { limit = { has_country_flag = ct_wbboot2_seen } log = "CT_RUN;seen2" } if = { limit = { has_country_flag = ctm_wbboot1_r0 } log = "CT_RUN;playing1" } '+
-    'if = { limit = { has_country_flag = ctm_wbboot2_r0 } log = "CT_RUN;playing2" } log = "CT_RUN;flags-end"'],
+    'if = { limit = { has_country_flag = ctm_wbboot2_r0 } log = "CT_RUN;playing2" } log = "CT_RUN;day=[?ct_wbboot_day|0];today=[?global.num_days|0]" log = "CT_RUN;flags-end"'],
   ['look 2.x','set_country_flag = cwic_stock_ui_force_wb2'],
   ['look by date','clr_country_flag = cwic_stock_ui_force_wb2']
 ];

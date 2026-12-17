@@ -33,7 +33,8 @@ The study adds 10 tests to the original 33. Its Computer room stack has four car
 | **In this branch at 0.1** | Source editing, compiler, raster preview, palette selector, card thumbnails, timing controls, command-line checks, JSON, timed PNG frames and an experimental static CWIC exporter. |
 | **Working reference in [study/](study/)** | Visual selection, dragging, link editing, shared layer text, linked-card creation, undo and redo. The main 0.1 editor still uses source editing. |
 | **Proposed** | True shared fields, named object handlers, image import, audio cues, a visual timeline, a card map, game-aware museum receipts and other game adapters. |
-| **Unverified in game** | Generated panel behavior, save and reload, and native animation timing. The current exporter uses static cards and manual advancement. |
+| **Measured in game** | Motion packages: native timing, visual effects, live values, save and reload, and the Finance start-up sequence that [ship.js](ship.js) puts in the mod. See [the testing guide](CWIC_TESTING.md#what-was-measured). |
+| **Unverified in game** | The static CWIC package, which uses still cards and manual advancement. |
 
 ## Follow an edit through the code
 

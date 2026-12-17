@@ -45,6 +45,7 @@ files['common/scripted_effects/CWIC_Stock_Market_Workbench_boot.txt'] = crlf([NO
   '\t\t\tNOT = { has_country_flag = ct_wbboot2_seen }',
   '\t\t}',
   '\t\tset_country_flag = ct_wbboot2_seen',
+  '\t\tset_variable = { ct_wbboot_day = global.num_days }',
   '\t\tctm_wbboot2_start = yes',
   '\t}',
   '\telse_if = {',
@@ -54,14 +55,21 @@ files['common/scripted_effects/CWIC_Stock_Market_Workbench_boot.txt'] = crlf([NO
   '\t\t\tNOT = { has_country_flag = ct_wbboot1_seen }',
   '\t\t}',
   '\t\tset_country_flag = ct_wbboot1_seen',
+  '\t\tset_variable = { ct_wbboot_day = global.num_days }',
   '\t\tctm_wbboot1_start = yes',
   '\t}',
   '}']);
-// A finished sequence is all holes, but its window is still shown: after a load the game
-// would play it again. Loading puts it away.
+// A finished sequence is all holes, but its window is still shown, and a save loaded with
+// Finance open would play it again: the game has no on-action for loading (on_startup is
+// a new game only, seen in game 2026-12-17). So a daily tick puts it away once it is more
+// than three game days old. A game day can pass in 1.3 s at top speed (CWIC 1980, measured
+// 2026-12-17), shorter than the 2.5 s sequence, so clearing it on the next day would cut it.
 files['common/on_actions/CWIC_Stock_Market_Workbench_boot.txt'] = crlf([NOTE,
-  'on_actions = {','\ton_startup = {','\t\teffect = {',
-  ...boots.flatMap(([name])=>['\t\t\tevery_country = {','\t\t\t\tlimit = { has_country_flag = ctm_'+name+'_r0 }','\t\t\t\tctm_'+name+'_stop = yes','\t\t\t}']),
+  'on_actions = {','\ton_daily = {','\t\teffect = {',
+  ...boots.flatMap(([name])=>['\t\t\tif = {','\t\t\t\tlimit = { has_country_flag = ctm_'+name+'_r0 }',
+    '\t\t\t\tset_temp_variable = { ct_wbboot_age = global.num_days }',
+    '\t\t\t\tsubtract_from_temp_variable = { ct_wbboot_age = ct_wbboot_day }',
+    '\t\t\t\tif = {','\t\t\t\t\tlimit = { check_variable = { ct_wbboot_age > 3 } }','\t\t\t\t\tctm_'+name+'_stop = yes','\t\t\t\t}','\t\t\t}']),
   '\t\t}','\t}','}']);
 
 // The pixels of a PNG, whatever its compression.

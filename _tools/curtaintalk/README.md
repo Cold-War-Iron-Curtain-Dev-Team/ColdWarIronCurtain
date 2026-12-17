@@ -15,7 +15,7 @@ Everything here lives under `_tools/curtaintalk/`. Checking out this branch leav
 | [market.ct](examples/market.ct) | Run the 2.5-second intro, then preview the Finance actions. |
 | [effects.ct](examples/effects.ct) | Change cards with HyperCard's visual effects: dissolve, wipe, iris, checkerboard, venetian blinds and barn door. |
 | [desk.ct](examples/desk.ct) | Put the game's own figures on a card: six live texts and a live chart, with sample values in the editor. |
-| [wbboot1.ct](examples/wbboot1.ct), [wbboot2.ct](examples/wbboot2.ct) | Two screen-sized start-up sequences for the Finance screen's two Workbench looks. Proposals for review. Open them from a file. |
+| [wbboot1.ct](examples/wbboot1.ct), [wbboot2.ct](examples/wbboot2.ct) | Two screen-sized start-up sequences, one for each Workbench look of the Finance screen. They ship in the mod and play the first time Finance opens in each look ([see below](#the-finance-start-up-sequence)). Open them from a file. |
 
 **Try editing a card visually** · Open [HyperCurtain-Card-Study.html](study/HyperCurtain-Card-Study.html) locally to change a link on the card itself. The [study guide](study/README.md) walks through the gesture and explains how to open your saved stack in the main editor below.
 
@@ -172,6 +172,30 @@ node cli.js motion examples/effects.ct effects-motion.zip
 | An open card plays its way in again after a save is loaded. | The game shows the window anew. |
 | The picture may not change under a live value once it shows. | The value is the game's and is in no picture. |
 
+### The Finance start-up sequence
+
+[wbboot1.ct](examples/wbboot1.ct) and [wbboot2.ct](examples/wbboot2.ct) ship in the mod as motion packages mounted on the two Workbench windows. [ship.js](ship.js) writes every one of their files from the stacks. Do not edit those files by hand: change a stack and run it again.
+
+```sh
+node ship.js           # write the files into the mod folder
+node ship.js --check   # compare the mod with the stacks: text byte for byte, textures by pixel
+node ship.js --list    # print the shipped paths
+```
+
+| Shipped file, under `Cold War Iron Curtain/` | Purpose |
+| --- | --- |
+| `common/scripted_effects/CWIC_Stock_Market_Workbench_boot.txt` | `ct_wbboot_on_open`: stops both sequences, then plays the current look's sequence if this country has not seen it. |
+| `common/on_actions/CWIC_Stock_Market_Workbench_boot.txt` | Puts a sequence away once it is more than three game days old. |
+| `ctm_wbboot1` and `ctm_wbboot2` files in `common/scripted_effects`, `common/scripted_localisation` and `interface`; `common/scripted_guis/zz_ctm_wbboot1.txt` and `zz_ctm_wbboot2.txt`; `gfx/interface/curtaintalk/wbboot1_motion/` and `wbboot2_motion/` | The two motion packages. The scripted GUI files sort after the Workbench's own. |
+
+The one line written by hand is `ct_wbboot_on_open = yes` in `cwic_stock_open_screen` ([CWIC_Stock_Market_Screen.txt](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Stock_Market_Screen.txt)). Every way into Finance passes through it: the Finance button, the decisions and the Venture terminal.
+
+| Behavior | Why |
+| --- | --- |
+| A player sees each sequence once per game: the 1.x look on the first open from 23 September 1974, the 2.x look on the first open from 24 April 1990. AI countries never play it. | The country flags `ct_wbboot1_seen` and `ct_wbboot2_seen`. |
+| A daily tick puts a sequence away once it is more than three game days old. | The game has no on-action for loading a save (`on_startup` runs for new games only). A finished sequence left in a shown window would play again when a save made with Finance open is loaded. A game day can pass in 1.3 s at top speed, less than the 2.5 s sequence, so clearing it on the next day would cut it short. |
+| A save made with Finance open within three game days of the sequence plays it once more when loaded. | The gap left by the rule above. |
+
 ## Testing in CWIC
 
 The static package uses clickable stills. The motion package plays the stack's timing and visual effects in the game and shows live values. The [CWIC testing guide](CWIC_TESTING.md) covers the example packages, installation, console events, the Finance effects, cleanup, and what has been measured in the game.
@@ -191,6 +215,7 @@ node cli.js json examples/market.ct market.json
 node cli.js frames examples/market.ct market-frames.zip
 node cli.js cwic examples/market.ct market-cwic.zip
 node cli.js motion examples/effects.ct effects-motion.zip
+node ship.js --check
 ```
 
 The compiler accepts a stack when `check` exits with code 0. The market example reports three cards and 2500 ms to the first stop. If you get a line diagnostic, fix the indicated command and run the check again. Pick a fresh output filename for each export.
@@ -204,6 +229,7 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | [src/export.js](src/export.js) | Translate compiled cards into frame sequences or static CWIC files. This is where the Finance effects and the live values' names are mapped. |
 | [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package. Not part of the editor bundle. |
 | [src/binary.js](src/binary.js) | Encode PNG and ZIP files locally. |
+| [ship.js](ship.js) | Write the Finance start-up sequences into the mod, and check that the mod still matches the stacks. |
 | [studio](studio) | Edit the interface, playback controls and in-editor guide. |
 | [build.js](build.js) | Bundle the source and examples into a single HTML file. |
 | [study](study/) | Run or rebuild the separate visual authoring reference from the same core modules. |

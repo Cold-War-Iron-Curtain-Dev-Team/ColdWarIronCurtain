@@ -83,18 +83,21 @@ Measured on HOI4 1.20.1 on 16 and 17 December 2026, in an isolated game copy wit
 | Save with a card open, then load | Base game | The card plays its way in again from the start, on time. |
 | The two start-up sequences, 620 × 630 px, 2.5 s | Base game over the map; CWIC over the Finance Workbench (1980 start) | Pass, except the first play of each in CWIC: one long game frame near 2.1 s, pictures 58 and 67 ms late, then on time. Second plays pass. |
 | [desk.ct](examples/desk.ct): six live texts and a live plot | Base game with known figures | Pass on the way in and on the way back through blinds: texts and plot match the expected values pixel for pixel. Figures changed while the card was open appeared in place (seen in a frame, not measured). |
+| The start-up sequences opened by Finance through the shipped hook | CWIC, 1980 USA start | Plays on the first open and not on later opens. Plays once more for the 2.x look (forced by a test button). Plays when Finance is opened from the Venture terminal. No frame mixes two pictures. The first picture is held too long on first show: 75 ms on a quiet open, 225 ms from Venture, about 270 ms with the clock at top speed, where the second picture is never seen. The rest keeps time. |
+| The clock at top speed during a sequence | CWIC, 1980 USA start | Four game days passed during and just after it, and it played to the end. The play flag was still set at three days and gone at thirteen. The seen flag stayed. |
+| Save with Finance open, then load | CWIC, 1980 USA start | With a clear on `on_startup`, which never runs on loading, the sequence played again. With the shipped daily clear and the save made after it, nothing played (120 s recorded across the load). |
 | The desk in CWIC | CWIC, 1980 USA start, day one | Date, treasury (1508.0), issues (9), weeks (0), the selected asset (NYSE basket) and its quote (723.755) match the game log and the Finance screen. The first show lost one early fade picture to a long game frame. The chart was empty: there are no weekly closes on day one. |
 
-Not yet seen in the game: the desk's chart with CWIC's own price history (it needs weeks of game time), the start-up sequences opened by the Finance screen itself (they are not wired), and other UI scales.
+Not yet seen in the game: the desk's chart with CWIC's own price history (it needs weeks of game time), the 2.x look reached by date in a 1990 game rather than forced, and other UI scales.
 
 ### What to expect
 
 | Behavior | Why |
 | --- | --- |
 | A step shorter than about 33 ms may not be seen. | The game draws a frame every 17 to 33 ms. The order never changes. |
-| The first play of a package in CWIC can stutter once. | Observed in CWIC only. Later plays were on time. |
+| The first play of a package in CWIC holds its first picture too long, by 50 to 270 ms, longer when the game is busy. | Observed in CWIC only, cause unknown. Later plays were on time. |
 | A covered button cannot be pressed. A shown button can be pressed at once. | Covers block clicks until they turn transparent. |
-| A card that is open when a save is loaded plays its way in again. | The game shows the window anew. |
+| A card that is open when a save is loaded plays its way in again. | The game shows the window anew. The Finance start-up sequence avoids this by putting itself away after three game days. |
 | Base-game news pop-ups can open over the card while the clock runs. | Dismiss them before judging a recording. |
 
 ### Recording a play
@@ -128,4 +131,4 @@ Before cleanup, close the test panels and exit the game. Use the archive as the 
 | `interface/ct_<name>.gui` and `interface/ct_<name>.gfx` | Window and sprite definitions |
 | `gfx/interface/curtaintalk/<name>/` | Card and button textures |
 
-Check `git status --short` from the repository root for leftover test files. The exporter leaves the existing Finance window, on-actions and stock scripts unchanged.
+Check `git status --short` from the repository root for leftover test files. The exporter leaves the existing Finance window, on-actions and stock scripts unchanged. The shipped start-up sequence is separate: [ship.js](README.md#the-finance-start-up-sequence) writes its files into the mod.

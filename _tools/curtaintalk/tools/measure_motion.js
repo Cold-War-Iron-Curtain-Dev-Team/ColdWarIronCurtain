@@ -183,7 +183,9 @@ decode.on('close',()=>{
   }
   // Between the first and the last picture every frame must be a whole picture, and the
   // pictures must not go backwards.
-  const last = closes ? runs.length : runs.findLastIndex(r=>r.key===states.length-1)+1;
+  // A closing route's play ends with its last picture: after it the panel is gone and what
+  // shows is whatever lies beneath, which may be another window of the same colors.
+  const last = closes ? runs.findLastIndex(r=>r.key>=0)+1 : runs.findLastIndex(r=>r.key===states.length-1)+1;
   let reached = 0, back = 0;
   for (const r of runs.slice(from,last)) {
     if (r.key<0) { if (!closes || (r.worst<states[r.near].known/2 && !r.backdrop)) mixed+=r.frames; }
