@@ -108,6 +108,50 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         self.assertEqual(census.relation([('>', '10', False, 'currentMoney')], D('0.5')), 'strict-above:10')
         self.assertEqual(census.relation([], D('0.5')), 'missing')
 
+    def mutated(self, path, old, new):
+        mod = census.Mod.__new__(census.Mod)
+        mod.rev, mod.paths, mod._parsed = None, self.work.paths, {}
+        self.assertIn(old, self.work.texts[path])
+        mod.texts = {**self.work.texts, path: self.work.texts[path].replace(old, new, 1)}
+        return mod
+
+    def test_worktree_matches_approved_batch_one(self):
+        self.work = census.Mod(None)
+        self.assertEqual(census.compare(self.mod, self.work, census.english_file(census.ORACLE),
+                                        census.english_file(None)), [])
+        for path in census.BATCH_ONE_FILES:
+            self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
+        literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
+        self.assertEqual(len(literal), 584)
+
+    def test_compare_rejects_unsafe_batch_one(self):
+        self.work = census.Mod(None)
+        pay = census.SPACE_EFFECTS
+        decisions, joint = census.SPACE_DECISIONS, census.JOINT_EVENTS
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'free launch': (pay, 'cwic_try_elective_spend = yes', ''),
+            'legacy launch': (pay, 'set_temp_variable = { cwic_elective_cost = cwic_space_launch_cost }\n\tcwic_try_elective_spend = yes',
+                              'set_temp_variable = { money_change_temp = cwic_space_launch_cost }\n\t'
+                              'multiply_temp_variable = { money_change_temp = -1 }\n\tcwic_change_money = yes'),
+            'ungated launch reward': (decisions, paid, 'limit = { always = yes }'),
+            'inclusive launch gate': (decisions, 'check_variable = { currentMoney > cwic_space_cost_sat }',
+                                      'NOT = { check_variable = { currentMoney < cwic_space_cost_sat } }'),
+            'disabled bypass kept': (decisions, 'check_variable = { currentMoney > cwic_space_cost_crew }',
+                                     'OR = { cwic_economy_disabled = yes check_variable = { currentMoney > cwic_space_cost_crew } }'),
+            'repriced joint': (joint, 'cwic_elective_cost = 0.5', 'cwic_elective_cost = 0.4'),
+            'free joint': (joint, 'cwic_try_elective_spend = yes', ''),
+            'joint reward first': (joint, paid, 'limit = { always = yes }'),
+            'joint AI unchanged': (joint, 'modifier = { factor = 0 NOT = { check_variable = { currentMoney > 0.5 } } }', ''),
+            'decline changed': (joint, 'name = cwic_space_joint.1.b', 'name = cwic_space_joint.1.b\n\t\tadd_political_power = 1'),
+        }
+        for label, (path, old, new) in cases.items():
+            with self.subTest(label):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, old, new)))
+        loc = census.english_file(None)
+        self.assertTrue(census.compare(self.mod, self.work, census.english_file(census.ORACLE),
+                                       loc.replace('stay out of the programme', 'decline')))
+
     def test_flags_reported(self):
         flags = collections.Counter(f for r in self.rows for f in r['flags'])
         self.assertEqual(flags['price-text-mismatch'], 17)

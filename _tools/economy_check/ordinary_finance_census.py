@@ -12,6 +12,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rows          # one TSV row per posting site
   python _tools/economy_check/ordinary_finance_census.py --sites         # every literal call and its queue
   python _tools/economy_check/ordinary_finance_census.py --rows --batch space --rev worktree
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batch 1
 """
 import argparse
 import collections
@@ -86,14 +87,15 @@ def listing(rev, prefixes=('common/', 'events/')):
     if rev is None:
         base = REPO / MOD
         return sorted(str(p.relative_to(base)) for prefix in prefixes for p in (base / prefix).rglob('*.txt'))
-    out = _git('ls-tree', '-r', '--name-only', rev, '--', *(f'{MOD}/{p}' for p in prefixes)).decode()
-    return sorted(line[len(MOD) + 1:] for line in out.splitlines() if line.endswith('.txt'))
+    out = _git('ls-tree', '-r', '-z', '--name-only', rev, '--', *(f'{MOD}/{p}' for p in prefixes)).decode()
+    return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
 
 
 def read_many(rev, paths):
     """{path: text} with the BOM removed, read in one git cat-file batch."""
     if rev is None:
-        return {p: (REPO / MOD / p).read_text(encoding='utf-8-sig', errors='replace') for p in paths}
+        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                .replace('\r\n', '\n') for p in paths}
     request = ''.join(f'{rev}:{MOD}/{p}\n' for p in paths).encode()
     raw = subprocess.run(['git', 'cat-file', '--batch'], cwd=REPO, input=request, capture_output=True,
                          check=True).stdout
@@ -103,7 +105,7 @@ def read_many(rev, paths):
         size = int(raw[position:end].split()[2])
         body = raw[end + 1:end + 1 + size]
         position = end + 2 + size
-        texts[path] = body.decode('utf-8', errors='replace').removeprefix('\ufeff')
+        texts[path] = body.decode('utf-8', errors='replace').removeprefix('\ufeff').replace('\r\n', '\n')
     return texts
 
 
@@ -757,6 +759,78 @@ def joint_senders(mod):
     return sorted(found)
 
 
+# ---------------------------------------------------------------------------- batch 1 compare
+
+BATCH_ONE_FILES = (SPACE_DECISIONS, SPACE_EFFECTS, JOINT_EVENTS)
+SPACE_LOCALISATION = 'localisation/english/CWIC_space_race_l_english.yml'
+UNFUNDED_JOINT = ('cwic_space_unfunded_joint_tt',
+                  'If we cannot pay when we answer, we stay out of the programme.')
+PAID = 'check_variable = { cwic_elective_paid = 1 }'
+APPROVED_PAY_LAUNCH = 'set_temp_variable = { cwic_elective_cost = cwic_space_launch_cost } cwic_try_elective_spend = yes'
+JOINT_AI_FACTOR = 'modifier = { factor = 0 NOT = { check_variable = { currentMoney > 0.5 } } }'
+
+
+def expected_launch(old):
+    """Approved launch decision fields built from the oracle (approved 2026-12-17)."""
+    head, rewards = old['complete'].split(' cwic_space_pay_launch = yes ')
+    variable = head.split('cwic_space_launch_cost = ')[1].split(' ')[0]
+    return {**old, 'cost_trigger': f'check_variable = {{ currentMoney > {variable} }}',
+            'complete': f'{head} effect_tooltip = {{ {rewards} }} hidden_effect = {{ cwic_space_pay_launch = yes '
+                        f'if = {{ limit = {{ {PAID} }} {rewards} }} }}'}
+
+
+def expected_joint_option(old):
+    price, legacy = old['body'].split(' hidden_effect = { set_temp_variable = { money_change_temp = -0.5 } '
+                                      'cwic_change_money = yes } ')
+    return {**old, 'body': f'{price} effect_tooltip = {{ {legacy} }} custom_effect_tooltip = {UNFUNDED_JOINT[0]} '
+                           f'hidden_effect = {{ set_temp_variable = {{ cwic_elective_cost = 0.5 }} '
+                           f'cwic_try_elective_spend = yes if = {{ limit = {{ {PAID} }} {legacy} }} }}',
+            'ai': f'{old["ai"]} {JOINT_AI_FACTOR}'}
+
+
+def english_file(rev):
+    return read_many(rev, [SPACE_LOCALISATION])[SPACE_LOCALISATION]
+
+
+def compare(old, new, old_loc=None, new_loc=None):
+    """Check a worktree Mod against the oracle Mod and the approved batch 1 form."""
+    failures = []
+    for path in sorted(set(old.paths) | set(new.paths)):
+        if path not in BATCH_ONE_FILES and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batch 1')
+    before, after = space(old), space(new)
+    for key in ('prices', 'halving', 'reusable_callers'):
+        if before[key] != after[key]:
+            failures.append(f'space {key} changed')
+    if after['pay_launch'] != APPROVED_PAY_LAUNCH:
+        failures.append(f'cwic_space_pay_launch is not the approved elective charge: {after["pay_launch"]}')
+    for name, launch in before['launches'].items():
+        want, got = expected_launch(launch), after['launches'].get(name, {})
+        for field in want:
+            if want[field] != got.get(field):
+                failures.append(f'{name} {field}: {got.get(field)!r} != approved {want[field]!r}')
+    if before['joint']['header'] != after['joint']['header'] or before['joint']['senders'] != after['joint']['senders']:
+        failures.append('cwic_space_joint.1 header or senders changed')
+    want = [expected_joint_option(before['joint']['options'][0]), before['joint']['options'][1]]
+    if after['joint']['options'] != want:
+        failures.append(f'cwic_space_joint.1 options differ from the approved form: {after["joint"]["options"]}')
+    for path in BATCH_ONE_FILES:
+        if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
+            failures.append(f'{path} still calls {LITERAL}')
+    old_rows, new_rows = census(old.rev, old), census(new.rev, new)
+    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE])
+    if keep(old_rows) != keep(new_rows):
+        failures.append('ordinary rows outside batch 1 changed')
+    if old_loc is not None:
+        expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
+        line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
+        expected_loc = (expected_loc[:line_end] + f' {UNFUNDED_JOINT[0]}:0 "{UNFUNDED_JOINT[1]}"\n'
+                        + expected_loc[line_end:]).replace('\0', ' cwic_space_unfunded_apollo13_tt:0')
+        if new_loc != expected_loc:
+            failures.append(f'{SPACE_LOCALISATION} differs from the oracle plus the unfunded joint line')
+    return failures
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -787,7 +861,12 @@ def main():
     parser.add_argument('--sites', action='store_true', help='print every literal call and its queue')
     parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batch 1')
     args = parser.parse_args()
+    if args.compare:
+        failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
+        print('\n'.join(failures) or 'compare OK: batch 1 (space launches, joint mission) matches the approved migration')
+        return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
     if args.space:
