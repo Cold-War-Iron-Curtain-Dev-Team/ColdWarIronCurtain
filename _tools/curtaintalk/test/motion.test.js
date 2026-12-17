@@ -351,6 +351,13 @@ test('the package is the same every time and the command line writes it',()=>{
   assert.deepEqual([...fs.readFileSync(out).subarray(0,4)],[0x50,0x4b,3,4]);
   fs.rmSync(path.dirname(out),{recursive:true});
 });
+test('the start-up sequences in the mod are what ship.js writes from the stacks',()=>{
+  const said=execFileSync(process.execPath,['ship.js','--check'],{encoding:'utf8'});
+  assert.match(said,/The mod matches the stacks: \d+ files\./);
+  const screen=fs.readFileSync('../../Cold War Iron Curtain/common/scripted_effects/CWIC_Stock_Market_Screen.txt','utf8');
+  assert.match(screen,/\tset_country_flag = cwic_stock_screen_open\r\n\tct_wbboot_on_open = yes\r\n/);
+  assert.equal((screen.match(/ct_wbboot_on_open/g)||[]).length,1);
+});
 test('the static export and the editor core do not need the motion compiler',()=>{
   for (const file of ['src/language.js','src/raster.js','src/binary.js','src/export.js','build.js','study/build.js'])
     assert.doesNotMatch(fs.readFileSync(file,'utf8'),/motion/i,file);

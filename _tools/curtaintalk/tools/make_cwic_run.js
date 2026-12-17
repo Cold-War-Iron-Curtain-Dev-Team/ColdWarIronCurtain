@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-// Writes a run-only mod that puts motion packages into Cold War Iron Curtain for a game
-// test, without changing a file of CWIC: the market desk with the Finance screen's own
-// figures, and the two start-up sequences mounted over the Finance screen's Workbench
-// windows. Load it after CWIC in an isolated profile.
+// Writes a run-only mod for a game test in Cold War Iron Curtain: the market desk with the
+// Finance screen's own figures, and the start-up sequences exactly as ship.js puts them
+// in the mod, with the Finance screen's effects file that calls them, both copied from
+// this checkout. Load it after a CWIC copy in an isolated profile.
 //
 //   node tools/make_cwic_run.js <output folder>
 //
-// A column of buttons at the right starts and stops each package, so that a recording
-// has nothing else on the card. The packages' console events work as well
-// (event ctm_desk_debug.1, event ctm_wbboot1_debug.1, event ctm_wbboot2_debug.1).
+// A column of buttons at the right opens and closes Finance and the desk, forces the
+// Workbench look and forgets which looks have played their start-up sequence.
 // "log figures" writes what the desk should be showing to game.log, for measure_motion.js.
 // run.json lists where the buttons are.
 const fs = require('node:fs');
@@ -25,27 +24,35 @@ const files = {}, layout = {origin:{x:5,y:78},packages:{}};
 const prefix = 'Cold War Iron Curtain/';
 // The Finance screen's two Workbench windows are 620 x 630 at (5, 78); a start-up
 // sequence is a child of the one it belongs to and covers it.
-for (const [file,mount] of [['examples/desk.ct',{}],['examples/wbboot1.ct',{parent:'cwic_stock_wb1',x:0,y:0}],
-  ['examples/wbboot2.ct',{parent:'cwic_stock_wb2',x:0,y:0}]]) {
+for (const [file,mount] of [['examples/desk.ct',{}]]) {
   const source = fs.readFileSync(path.join(__dirname,'..',file),'utf8'), stack = L.compile(source);
   for (const [name,content] of Object.entries(M.cwic(stack,source,mount)))
     if (name.startsWith(prefix)) files[name.slice(prefix.length)] = content;
     else if (name==='motion.json') layout.packages[stack.name] = {source:file,...JSON.parse(content)};
 }
 
+// The shipped files, as they are in the mod.
+const MOD = path.join(__dirname,'../../../Cold War Iron Curtain');
+const shipped = require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'../ship.js'),'--list'],{encoding:'utf8'}).trim().split('\n');
+for (const file of [...shipped,'common/scripted_effects/CWIC_Stock_Market_Screen.txt']) files[file] = fs.readFileSync(path.join(MOD,file));
+layout.shipped = shipped.length;
+
 // The column of buttons.
 const PAL = ['#000000','#ffffff'], art = 'gfx/interface/ct_run/';
 const samples = Array.from({length:52},(_,i)=>'[?cwic_stock_chart_samples^'+i+'|3]').join(',');
 const buttons = [
-  ['desk play','ctm_wbboot1_stop = yes ctm_wbboot2_stop = yes ctm_desk_start = yes'],
+  ['desk play','ctm_desk_start = yes'],
   ['desk off','ctm_desk_stop = yes'],
   ['desk refresh','ctm_desk_refresh_desk = yes'],
   ['log figures','ctm_desk_refresh_desk = yes log = "CT_RUN;figures;[GetDateText];[?currentMoney|1];[?global.cwic_stock_listed_slots^num|0];'+
     '[?global.cwic_stock_history_count|0];[GetCWICScreenSelected];[?ctm_desk_quote|3];[?cwic_stock_chart_samples^num|0];'+samples+'"'],
-  ['boot 1 play','ctm_desk_stop = yes ctm_wbboot1_start = yes'],
-  ['boot 2 play','ctm_desk_stop = yes ctm_wbboot2_start = yes'],
-  ['boots off','ctm_wbboot1_stop = yes ctm_wbboot2_stop = yes'],
-  ['finance','cwic_stock_open_finance_screen = yes'],
+  ['finance','ctm_desk_stop = yes cwic_stock_open_finance_screen = yes'],
+  ['close finance','cwic_stock_click_close = yes'],
+  ['venture','ctm_desk_stop = yes cwic_vc_open_terminal_direct = yes'],
+  ['forget seen','clr_country_flag = ct_wbboot1_seen clr_country_flag = ct_wbboot2_seen'],
+  ['log flags','log = "CT_RUN;flags;[GetDateText];" if = { limit = { has_country_flag = ct_wbboot1_seen } log = "CT_RUN;seen1" } '+
+    'if = { limit = { has_country_flag = ct_wbboot2_seen } log = "CT_RUN;seen2" } if = { limit = { has_country_flag = ctm_wbboot1_r0 } log = "CT_RUN;playing1" } '+
+    'if = { limit = { has_country_flag = ctm_wbboot2_r0 } log = "CT_RUN;playing2" } log = "CT_RUN;flags-end"'],
   ['look 2.x','set_country_flag = cwic_stock_ui_force_wb2'],
   ['look by date','clr_country_flag = cwic_stock_ui_force_wb2']
 ];
