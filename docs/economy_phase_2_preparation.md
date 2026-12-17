@@ -1160,3 +1160,21 @@ Owner files: `common/scripted_effects/CWIC_Enviroment.txt` (both effects, inline
 - `script_guard` and `script_validate` on the changed file; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
 - Runtime fixture (`environment_finance_runtime.py build|check`, Steam sandbox, Full and Disabled, fresh and binary reload): the same 50-case matrix. Full: only + .00001 pays, leaving .00001, with PP and counter 12. Every other case leaves cash, debt, rows, the five debt arrays, FX, PP and counter unchanged and clears `cwic_elective_cost`. Disabled: never posts; above authorizes. With decision 1, add a running-campaign case and a PP = price case at + .00001 cash; neither may post. The reload repeats the post matrix without the fresh one, and a campaign started before the save keeps counting monthly as player.
 - Human: on a reload, refresh the view at exact and + .00001 and click both; drain after a refresh and click; click twice at + .00001. Expect exactly one charge and no debt change. Check the next CWIC_FT1 June close with `check_snapshots.py`.
+
+**Approved 2026-12-16 as recommended:** 1 recheck in the effect, 2 keep `var:owner` and the disturbed `add_to_variable`, 3 leave Disabled as is, 4 delete the religion duplicate, 5 live religion debit out of scope.
+
+### Environment implementation and runtime evidence (2026-12-16)
+
+Implemented as approved in `common/scripted_effects/CWIC_Enviroment.txt` only. `environment_finance_census.py --compare` passes: both effects equal the approved form generated from the oracle rows, every other definition is token-identical, the religion duplicate is gone, no `cwic_change_money` remains in the file, and the State view gates, countdown and campaign text are unchanged. `script_guard`: clean. `script_validate`: no findings, partial (helper scopes are set by callers). 56 economy tests pass.
+
+**Sandbox.** Same isolation and gates as the classification runs (mountinfo and inode verified each launch, `~/.steam` read-only, `/dev/shm`, nested Sway/Xwayland, 1280×720, binary saves, `Active DLC: Gotterdammerung` in every run, BOM-free Disabled rules copy, mode logged). Fixture `environment_finance_runtime.py build DIR [--disabled]`: on day 1 and day 5 the production effect runs on state 360 for every tier at price − .00001, exact, + .00001, 0 and −1 with 500 PP, plus + .00001 with a running campaign and with PP equal to the tier PP. Each case logs cash, debt, payments, FX, five debt-array counts and entries, PP, `cwic_elective_cost` and the counter. State 1742 runs a campaign through the 25 May checkpoint save.
+
+| Run | Result |
+|---|---|
+| Full fresh + binary reload | `check --mode enabled`: 210 cases OK (fresh and post matrices, then post only on reload). Only + .00001 paid, leaving .00001, −PP and counter 12. Every other case, including running and PP = price, left the ledger, arrays, PP and counter unchanged; debt never moved. Payment attempts cleared `cwic_elective_cost`; the two precheck refusals never reached payment and left the fixture's sentinel cost untouched. |
+| Disabled fresh + binary reload | `check --mode disabled`: 210 cases OK. No posting; + .00001 charged PP and set the counter. The campaign counter stayed 12. |
+| Countdown | Fresh hands-off USA (AI): 12 → 11 (1 Jun) → 10 (1 Jul) → 9 (1 Sep). Reload as player: monthly 11 → 7 by 1 October. |
+| Human (an earlier Full reload of the same fixture without the FT1 flag, paused) | Console prepared the selected state at degraded (30 PP, .7). Exact after a view refresh: click did nothing. Refreshed at .70001, drained to .5, click: nothing. Refreshed at .70001, clicked twice: one charge to .00001, PP 500 → 470, counter 12, debt unchanged. |
+| June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
+
+`error.log` had no entry for the changed file. The forced catastrophic and dead-zone tiers are not reachable at the 1949 start. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.

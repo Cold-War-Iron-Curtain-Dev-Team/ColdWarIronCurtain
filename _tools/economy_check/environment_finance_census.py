@@ -8,6 +8,7 @@ callers and the proposed Finance class.
   python _tools/economy_check/environment_finance_census.py            # families and totals
   python _tools/economy_check/environment_finance_census.py --rows     # one TSV row per branch
   python _tools/economy_check/environment_finance_census.py --rows --rev worktree
+  python _tools/economy_check/environment_finance_census.py --compare   # worktree against the oracle
 """
 import argparse
 import collections
@@ -30,7 +31,7 @@ EFFECTS = {'start_local_land_pollution_campaign': ('land', 'local_land_recovery_
            'start_local_water_pollution_campaign': ('water', 'local_water_recovery_initiative'),
            'religion_prosyletization_cost': ('religion', None)}
 CALLER_ROOTS = ('common', 'events', 'interface', 'history')
-COLUMNS = ('family', 'tier', 'file', 'line', 'money_line', 'payer', 'debit_d', 'pp', 'initiative_op',
+COLUMNS = ('family', 'tier', 'file', 'line', 'money_line', 'api', 'payer', 'debit_d', 'pp', 'initiative_op',
            'initiative', 'gate_d', 'gate_pp', 'gate_relation', 'text_d', 'text_pp', 'callers', 'other', 'class')
 D = Decimal
 
@@ -56,7 +57,7 @@ def tier(limit):
 def branch_row(family, effect, clause, text):
     limit = first(clause, 'limit')
     row = {'family': family, 'tier': tier(limit), 'file': ENVIRONMENT, 'payer': None, 'debit_d': None,
-           'pp': None, 'initiative_op': None, 'initiative': None, 'money_line': None}
+           'pp': None, 'initiative_op': None, 'initiative': None, 'money_line': None, 'api': None}
     counter = EFFECTS[effect][1]
     other = []
     for name, operator, value, offset in clause:
@@ -70,7 +71,9 @@ def branch_row(family, effect, clause, text):
                 if inner == 'set_temp_variable' and first(item, 'money_change_temp') is not None:
                     row['debit_d'] = -D(first(item, 'money_change_temp'))
                 elif inner == 'cwic_change_money':
-                    row['money_line'] = line_of(text, inner_offset)
+                    row['money_line'], row['api'] = line_of(text, inner_offset), 'legacy'
+                elif inner == 'if' and first(item, 'cwic_try_elective_spend'):
+                    elective_branch(row, counter, item, text)
                 elif inner == 'add_political_power':
                     row['pp'] = -D(item)
                 else:
@@ -80,6 +83,73 @@ def branch_row(family, effect, clause, text):
     row['line'] = line_of(text, clause[0][3]) if clause else None
     row['other'] = other
     return row
+
+
+def elective_branch(row, counter, gate, text):
+    """Fill row from the migrated form: owner gate, elective payment, then paid-only PP and counter."""
+    row['api'] = 'elective'
+    row['debit_d'] = D(first(first(gate, 'set_temp_variable'), 'cwic_elective_cost'))
+    row['money_line'] = line_of(text, next(o for n, _, _, o in gate if n == 'cwic_try_elective_spend'))
+    paid = first(gate, 'if')
+    row['pp'] = -D(first(paid, 'add_political_power'))
+    write = first(first(paid, 'PREV'), 'set_variable'), first(first(paid, 'PREV'), 'add_to_variable')
+    for name, value in zip(('set_variable', 'add_to_variable'), write):
+        if value is not None:
+            row['initiative_op'], row['initiative'] = name, D(first(value, counter))
+
+
+def expected_effect(rows, counter):
+    """Approved migrated body for one campaign effect, built from the oracle rows."""
+    chunks = []
+    for index, row in enumerate(rows):
+        chunks.append(f'''{'if' if index == 0 else 'else_if'} = {{
+ limit = {{ has_state_flag = {row['family']}_pollution_{row['tier']} }}
+ var:owner = {{ if = {{
+  limit = {{ has_political_power > {row['pp']} PREV = {{ NOT = {{ check_variable = {{ {counter} > 0 }} }} }} }}
+  set_temp_variable = {{ cwic_elective_cost = {row['debit_d']} }}
+  cwic_try_elective_spend = yes
+  if = {{ limit = {{ check_variable = {{ cwic_elective_paid = 1 }} }}
+   PREV = {{ {row['initiative_op']} = {{ {counter} = {row['initiative']} }} }}
+   add_political_power = -{row['pp']} }} }} }} }}''')
+    return render(parse('\n'.join(chunks)))
+
+
+def compare(old, new):
+    """Check the worktree migration against the oracle sources and the approved shape."""
+    failures = []
+    oracle_rows = census(ORACLE)
+    old_defs = {n: render(v) for n, _, v, _ in parse(old[ENVIRONMENT])}
+    new_items = parse(new[ENVIRONMENT])
+    new_defs = {n: render(v) for n, _, v, _ in new_items}
+    names = [n for n, _, _, _ in new_items]
+    if len(names) != len(set(names)):
+        failures.append('duplicate top-level definitions in CWIC_Enviroment.txt')
+    if 'religion_prosyletization_cost' in new_defs:
+        failures.append('dead religion_prosyletization_cost still defined')
+    for name, body in old_defs.items():
+        if name in EFFECTS:
+            continue
+        if new_defs.get(name) != body:
+            failures.append(f'{name} changed')
+    for name in set(new_defs) - set(old_defs):
+        failures.append(f'unexpected new definition {name}')
+    for effect in ('start_local_land_pollution_campaign', 'start_local_water_pollution_campaign'):
+        family, counter = EFFECTS[effect]
+        rows = [r for r in oracle_rows if r['family'] == family]
+        if new_defs.get(effect) != expected_effect(rows, counter):
+            failures.append(f'{effect} does not match the approved elective form')
+    if CALL.search(re.sub(r'#[^\n]*', '', new[ENVIRONMENT])):
+        failures.append('cwic_change_money remains in CWIC_Enviroment.txt')
+    for path in (STATE_GUI, PULSE):
+        if render(parse(old[path])) != render(parse(new[path])):
+            failures.append(f'{path} changed')
+    if price_lines(old[LOCALISATION]) != price_lines(new[LOCALISATION]):
+        failures.append('campaign price text changed')
+    return failures
+
+
+def price_lines(text):
+    return re.findall(r'^ (?:land|water|LAND|WATER)_\w*(?:CAMPAIGN|campaign)\w*:.*$', text, re.M)
 
 
 def branches(effect, body, text):
@@ -177,6 +247,9 @@ def sources(rev):
     return {path: read(rev, path) for path in (ENVIRONMENT, STATE_GUI, LOCALISATION, PULSE)}
 
 
+CALL = re.compile(r'\bcwic_change_money\s*=\s*yes')
+
+
 def cell(value):
     if isinstance(value, list):
         return ' | '.join(value)
@@ -187,7 +260,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--rev', default=ORACLE, help=f'git revision (default {ORACLE}); "worktree" for files on disk')
     parser.add_argument('--rows', action='store_true', help='print one TSV row per paid branch')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the oracle migration')
     args = parser.parse_args()
+    if args.compare:
+        failures = compare(sources(ORACLE), sources(None))
+        print('\n'.join(failures) or 'compare OK: environment campaigns match the approved migration')
+        return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     rows = census(rev)
     if args.rows:
@@ -198,8 +276,11 @@ def main():
     print(f'treasury calls {Path(ENVIRONMENT).name} {sum(1 for r in rows if r["money_line"])}')
     for family in ('land', 'water', 'religion'):
         group = [r for r in rows if r['family'] == family]
+        if not group:
+            print(f'{family}: not defined')
+            continue
         classes = collections.Counter(r['class'] for r in group)
-        relations = collections.Counter(r['gate_relation'] for r in group)
+        relations = collections.Counter(f'{r["api"]} {r["gate_relation"]}' for r in group)
         ops = collections.Counter(f'{r["initiative_op"]} {r["initiative"]}' for r in group if r['initiative_op'])
         print(f'{family}: {len(group)} branches, classes {dict(classes)}, gate vs debit {dict(relations)}, '
               f'D {min(r["debit_d"] for r in group)}..{max(r["debit_d"] for r in group)}, '

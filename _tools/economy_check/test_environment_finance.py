@@ -55,6 +55,35 @@ class EnvironmentFinanceCensusTests(unittest.TestCase):
         self.assertEqual({g['cooldown'] for k, g in gates.items() if k[0] == 'land'},
                          {'check_variable = { local_land_recovery_initiative > 0 }'})
 
+    def test_worktree_matches_approved_migration(self):
+        self.assertEqual(census.compare(census.sources(census.ORACLE), census.sources(None)), [])
+        rows = census.census(None)
+        self.assertEqual({r['family'] for r in rows}, {'land', 'water'})
+        self.assertEqual({r['api'] for r in rows}, {'elective'})
+        keys = ('tier', 'payer', 'debit_d', 'pp', 'initiative_op', 'initiative', 'gate_relation', 'text_d')
+        self.assertEqual([tuple(r[k] for k in keys) for r in rows],
+                         [tuple(r[k] for k in keys) for r in self.rows if r['family'] != 'religion'])
+
+    def test_compare_rejects_unsafe_migrations(self):
+        old, work = census.sources(census.ORACLE), census.sources(None)
+        text = work[census.ENVIRONMENT]
+        mutants = {
+            'free': text.replace('cwic_try_elective_spend = yes', '', 1),
+            'repriced': text.replace('cwic_elective_cost = 0.3', 'cwic_elective_cost = 0.2', 1),
+            'legacy': text.replace('cwic_try_elective_spend = yes',
+                                   'set_temp_variable = { money_change_temp = -0.3 } cwic_change_money = yes', 1),
+            'pp_first': text.replace('set_temp_variable = { cwic_elective_cost = 0.3 }',
+                                     'add_political_power = -15 set_temp_variable = { cwic_elective_cost = 0.3 }', 1),
+            'no_recheck': text.replace('has_political_power > 15 ', '', 1),
+            'religion_kept': text + '\nreligion_prosyletization_cost = { }\n',
+        }
+        for name, source in mutants.items():
+            with self.subTest(name):
+                self.assertNotEqual(source, text)
+                self.assertTrue(census.compare(old, {**work, census.ENVIRONMENT: source}))
+        gui = work[census.STATE_GUI].replace('ROOT.currentMoney > 0.3', 'ROOT.currentMoney > 0.2', 1)
+        self.assertTrue(census.compare(old, {**work, census.STATE_GUI: gui}))
+
     def test_countdown_runs_only_in_full_economy(self):
         facts = census.countdown(census.ORACLE)
         self.assertEqual(facts['decrements'], {'local_land_recovery_initiative': D(-1),

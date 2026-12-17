@@ -293,7 +293,7 @@ VIE pays the displayed .25/.50 or .05/.15 before PP and state effects. Open Dipl
 
 ### Phase 2B environment spending
 
-Classified at `62e6a99a4f`; not migrated (awaiting approval). Reproduce: `python _tools/economy_check/environment_finance_census.py` (summary) and `--rows` (one TSV row per branch: family, tier, file, line, call line, payer, debit, PP, campaign write, click cash and PP gates, gate relation, English price text, callers, other effects, class), `--rev worktree|REV`. `test_environment_finance.py` reconciles the parser against the 18 literal `cwic_change_money = yes` lines. **EN** = `E/CWIC_Enviroment.txt`, **SC** = `G/State_Category.txt`.
+Classified at `62e6a99a4f`; migrated 2026-12-16 after approval. The table and notes below describe the oracle. Reproduce: `python _tools/economy_check/environment_finance_census.py` (summary) and `--rows` (one TSV row per branch: family, tier, file, line, call line, payer, debit, PP, campaign write, click cash and PP gates, gate relation, English price text, callers, other effects, class), `--rev worktree|REV` and `--compare` (worktree against the oracle and the approved form). `test_environment_finance.py` reconciles the parser against the 18 literal `cwic_change_money = yes` lines and rejects free, repriced, legacy, PP-first and unchecked migrations. **EN** = `E/CWIC_Enviroment.txt`, **SC** = `G/State_Category.txt`.
 
 | Family | Entry and actor | Treasury | Class |
 |---|---|---|---|
@@ -307,7 +307,7 @@ Classified at `62e6a99a4f`; not migrated (awaiting approval). Reproduce: `python
 - **Disabled:** cash 1,000,000 passes every gate; the helper only shows the inactive tooltip, but PP is charged and the counter set to 12. The counter never decreases because the pulse is off, so the state is locked out permanently and gets no recovery.
 - **Not spending, separate queue:** the live religion campaign (`E/CWIC_Religion_GUI.txt:296` price, `:380` legacy debit after `SC:20–25`) uses an inclusive `NOT currentMoney < cost` gate. No other treasury writes, debt operations, wealth gates, grants or paired transfers occur in EN.
 
-**Proposed (approval pending):** see [proposal](economy_phase_2_preparation.md#proposed-environment-semantics). Elective strict surplus for all ten campaign tiers, payment before PP and counter; unpaid does nothing. The religion duplicate is unreachable and has no migration target.
+**Implemented as approved, 2026-12-16.** In each of the ten tiers the owner (`var:owner`) first requires PP strictly above the tier PP and no running campaign on the state, then sets `cwic_elective_cost` to the legacy debit and calls `cwic_try_elective_spend`. Only when paid does the state get its counter (land disturbed still adds 12, the rest set 12) and the owner lose the PP. Unpaid or prechecked-out clicks change nothing. Disabled authorizes above the price without posting; its frozen counter is unchanged and reported for the Q7 rule retirement. The dead `religion_prosyletization_cost` was deleted. GUI gates, prices, text and the countdown are unchanged; the live religion debit stays in the ordinary-spending queue. See [runtime evidence](economy_phase_2_preparation.md#environment-implementation-and-runtime-evidence-2026-12-16).
 
 ## Minimum API and ownership
 
