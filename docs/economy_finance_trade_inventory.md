@@ -380,6 +380,34 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 
 **Implemented as approved, 2026-12-17.** Launch cost triggers require strict `currentMoney > cwic_space_cost_X` in both modes. `cwic_space_pay_launch` sets `cwic_elective_cost` and calls `cwic_try_elective_spend`; each launch applies its bonus and modifier only when paid. Joint option a spends .5 strictly before its rewards, an unfunded answer (click or timeout) has the decline's outcome, the AI weight is 0 at or below .5 D, option a stays first and shows "If we cannot pay when we answer, we stay out of the programme." Disabled authorizes above the price without posting. `ordinary_finance_census.py --compare` checks the worktree against `64710ea523`; `space_finance_runtime.py build|check` exercises the boundaries. See [runtime evidence](economy_phase_2_preparation.md#batch-1-implementation-and-runtime-evidence-2026-12-17).
 
+### Phase 2B batch 2: elective decision purchases
+
+Classified at `64710ea523`; nothing migrated. `ordinary_finance_census.py` adds a `subbatch` column (`--rows --batch 2a` and so on), a sub-batch line in the summary and `--rgo` (one TSV row per RGO development decision with tier prices, gate, preview, timing, AI and content flags; `rgo()` keeps each decision's source render for a later `--compare`). The batch 1 `--compare` is unchanged and passes.
+
+| Sub-batch | Rows | Files | Cash gate (strict = `>`, inclusive = `>=`) | Posting | Main question |
+|---|---:|---|---|---|---|
+| 2a RGO development | 74 | `rgo_development_northamerica` 47, `_eastern_bloc` 21, `_indevalpha` 6 | 53 missing; 21 strict at a global tier variable | literal, variable price 120/240/360 D | Unpaid outcome of a timed decision whose reward is in `remove_effect`; classified below |
+| 2b VIE | 50 | `VIE.txt` | 48 strict a cent or less below; 2 strict at the price | 48 `add_money_with_tooltip_effect`, 2 literal | Near-below gates; `VIE.txt:3072` hidden debit with no price text |
+| 2c JAP | 39 | `JAP_decisions.txt` | 13 strict at the price; 15 strict further below; 11 missing | 20 literal, 19 wrapper | Gates far below the price |
+| 2d generic and influence | 32 | `_generic_decisions.txt` 20, `IC_Influence.txt` 12 | 20 strict at the price; 12 missing (`Invest_in_*`, variable `base_cost`, `days_remove = 5`) | literal | Targeted, variable-price investments |
+| 2e country decisions | 71 | WGR 11, KMT 10, Beijing pact 8, FIN 1990s 8, SOV 7, 1980 recovery 6, Indonesia 6, Pakistan GUI 5, FRE 4, VIN 3, PRC 50s 2, Huks 1 | 25 missing; 19 inclusive at the price; 3 inclusive above; 15 strict at the price; 9 strict a cent or less below | 43 literal, 26 wrapper, 2 `PRC_50s_spend_money_tt` | Inclusive gates; Beijing pact 200 D vs "200 Million" (×8) |
+
+Batch total 266: 101 without a cash gate, 50 strict at the price, 57 strict a cent or less below, 15 strict further below, 19 inclusive at the price, 3 inclusive above, 21 against a variable. Classify and migrate one sub-batch at a time in this order.
+
+#### Batch 2a: RGO development (74 decisions)
+
+| Group | Decisions | Payer, timing, repeat | Price and gate | Preview | AI | Reward |
+|---|---:|---|---|---|---|---|
+| North America (`rgo_development_northamerica.txt`) | 47 | USA in 1949 (state owner and controller; `allowed` empty). `complete_effect` posts, `days_remove = <name>_duration`; 46 `fire_only_once`, `tungsten_arizona_I_develop` none (hidden after its flag). PP 0 (39) or 20–150 (8). | 46 `global.RGOTierThree` (360), 1 `RGOTierTwo` (240); **no cash gate** | `cwic_change_money` M/B line; title "(§C$360§!)" | 46 base 1 (borrows); Arizona 0, +10 with a desire flag or > 500 D | `remove_effect`: state flag and +12–50 resource; 5 Pittsburgh links also add steel in state 360 |
+| Eastern bloc (`rgo_development_eastern_bloc.txt`) | 21 | `allowed = original_tag` POL, CZE, HUN, ROM, BUL, DDR, ALB (3 each); `fire_only_once`; `cancel_trigger` on the developed flag; duration 365 / (1.03 + `RGOConSpeed`) | 7 each at tier one/two/three; `available` strict `currentMoney > global.RGOTierX` | M/B line; title price equals the tier | factor 0, +10 with `AI_desire_X` (never set) or > 500 D | state flag and resource |
+| Soviet (`rgo_development_indevalpha.txt`) | 6 | SOV (Odessa 192, Chukotka 644 I–V); `fire_only_once`; duration 365 | literal −360; **no cash gate** (commented out) | M/B line; title "$360" | base 1 (borrows) | state flag and resource |
+
+- **Prices** are startup globals (`on_startup_defines.txt:2745–2747`, read in country scope as 120/240/360 at runtime). Titles carry the price as "$N"; `tungsten_arizona_I_develop` says $360 but charges 240; `petrochemicals_texas_V_develop` has no price in its title.
+- **Flags** (`--rgo`): no cash gate 53; AI borrows 52; dead repeat logic 52 (`fire_only_once` with flag values and duration increments meant for up to five builds); `AI_desire_*` read but never set 22; literal durations 9 (365 for SOV, 90 for Pennsylvania/Pittsburgh, 10 for California II); `metals_pittsburgh_I_develop` uses `metals_pittsburg_I_*` names consistently; the `tungsten_arizona_I_develop` `available` sphere branch is moot (`visible` requires ownership).
+- **Disabled today:** the legacy call shows the inactive tooltip and posts nothing; ungated decisions are free, the 21 gated ones pass against the 1,000,000 D seed.
+- **Runtime (Full, see [evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-2a-rgo-development)):** an AI did not take a decision with `custom_cost_trigger` strict at `global.RGOTierOne` in eight days at exactly 120 D and took it after cash rose above. `remove_decision` on the decision itself inside `complete_effect` did not cancel it: `remove_effect` still ran and `fire_only_once` was consumed. A `days_remove` variable left at 0 removed the decision the same day.
+- **Text defects outside Finance:** `rgo_eastern_bloc_l_english.yml` has 29 non-ASCII lines and `wtt_decisions_l_english.yml` 9 (diacritics in place names), against the ASCII rule.
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.

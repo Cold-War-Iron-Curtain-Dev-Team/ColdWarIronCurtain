@@ -100,6 +100,40 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                          ['common/decisions/cwic_space_debug_decisions.txt:388',
                           'common/special_projects/projects/cwic_space_special_projects.txt:245'])
 
+    def test_batch_two_sub_batches(self):
+        split = collections.Counter(r['subbatch'] for r in self.rows if r['batch'] == '2 decisions')
+        self.assertEqual(split, {'2a rgo development': 74, '2b vie': 50, '2c jap': 39,
+                                 '2d generic and influence': 32, '2e country decisions': 71})
+        self.assertEqual({r['subbatch'] for r in self.rows if r['batch'] != '2 decisions'}, {''})
+        cash = collections.Counter(r['cash_relation'].split(':')[0] for r in self.rows if r['batch'] == '2 decisions')
+        self.assertEqual(cash['missing'], 101)
+        self.assertEqual(cash['strict-equal'], 50)
+        self.assertEqual(cash['inclusive-equal'], 19)
+        self.assertEqual(cash['inclusive-above'], 3)
+
+    def test_rgo_decisions_match_sub_batch_rows(self):
+        rgo = census.rgo(self.mod)
+        rows = [r for r in self.rows if r['subbatch'] == '2a rgo development']
+        self.assertEqual(sorted((r['file'], r['container']) for r in rows),
+                         sorted((d['file'], d['decision']) for d in rgo))
+        self.assertEqual({k: v for k, (v, _) in census.rgo_tiers(self.mod).items() if k.endswith(('One', 'Two', 'Three'))},
+                         {'global.RGOTierOne': D(120), 'global.RGOTierTwo': D(240), 'global.RGOTierThree': D(360)})
+        prices = collections.Counter((d['file'].rsplit('_', 1)[1], d['price']) for d in rgo)
+        self.assertEqual(prices, {('northamerica.txt', D(360)): 46, ('northamerica.txt', D(240)): 1,
+                                  ('bloc.txt', D(120)): 7, ('bloc.txt', D(240)): 7, ('bloc.txt', D(360)): 7,
+                                  ('indevalpha.txt', D(360)): 6})
+        gated = [d for d in rgo if d['gate'] != 'missing']
+        self.assertEqual(len(gated), 21)
+        self.assertTrue(all(d['gate'] == f'> {d["price_term"]}' for d in gated))
+        flags = collections.Counter(f for d in rgo for f in d['flags'])
+        self.assertEqual(flags, {'no-cash-gate': 53, 'ai-borrows': 52, 'dead-repeat-logic': 52,
+                                 'ai-desire-flag-never-set': 22, 'literal-duration': 9, 'literal-price': 6,
+                                 'reward-outside-target-states': 5, 'title-price-mismatch': 1, 'repeatable': 1,
+                                 'sphere-available-moot': 1, 'no-title-price': 1, 'days-remove-variable-name': 1})
+        arizona = next(d for d in rgo if d['decision'] == 'tungsten_arizona_I_develop')
+        self.assertEqual((arizona['price'], arizona['title_price']), (D(240), D(360)))
+        self.assertTrue(all(d['source'] for d in rgo))
+
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')
         self.assertEqual(census.relation([('<', '0.5', True, 'currentMoney')], D('0.5')), 'inclusive-equal')

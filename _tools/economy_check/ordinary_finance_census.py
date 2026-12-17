@@ -12,6 +12,8 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rows          # one TSV row per posting site
   python _tools/economy_check/ordinary_finance_census.py --sites         # every literal call and its queue
   python _tools/economy_check/ordinary_finance_census.py --rows --batch space --rev worktree
+  python _tools/economy_check/ordinary_finance_census.py --rows --batch 2a  # one batch 2 sub-batch
+  python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
   python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batch 1
 """
 import argparse
@@ -64,7 +66,7 @@ GATE_KEYS = {'focus': ('prerequisite', 'mutually_exclusive', 'available', 'bypas
              'decision': ('visible', 'available', 'allowed', 'custom_cost_trigger', 'cancel_trigger',
                           'remove_trigger', 'target_trigger'),
              'event': ('trigger',), 'effect': ()}
-COLUMNS = ('id', 'batch', 'class', 'flags', 'file', 'line', 'kind', 'container', 'block', 'option', 'timing',
+COLUMNS = ('id', 'batch', 'subbatch', 'class', 'flags', 'file', 'line', 'kind', 'container', 'block', 'option', 'timing',
            'scope', 'payer', 'recipient', 'posting', 'amount', 'formula', 'direction', 'hidden', 'conditional',
            'preview', 'tooltips', 'tooltip_d', 'gates', 'cash_gate', 'cash_relation', 'pp_cost', 'ai', 'repeat',
            'alternatives', 'rewards', 'entries')
@@ -622,6 +624,7 @@ def census(rev=ORACLE, mod=None):
         row['id'] = number_
         row['class'] = classify(row)
         row['batch'] = batch(row)
+        row['subbatch'] = subbatch(row)
     return sorted(rows, key=lambda r: r['id'])
 
 
@@ -702,6 +705,21 @@ def batch(row):
     if cls.startswith('decision obligation'):
         return '6 decision obligations'
     return '7 effects and special'
+
+
+# Batch 2 split by file group: (sub-batch, file test), first match wins.
+SUBBATCHES = (('2a rgo development', lambda f: f.startswith('common/decisions/rgo_development_')),
+              ('2b vie', lambda f: f == 'common/decisions/VIE.txt'),
+              ('2c jap', lambda f: f == 'common/decisions/JAP_decisions.txt'),
+              ('2d generic and influence', lambda f: f in ('common/decisions/_generic_decisions.txt',
+                                                           'common/decisions/IC_Influence.txt')),
+              ('2e country decisions', lambda f: True))
+
+
+def subbatch(row):
+    if row['batch'] != '2 decisions':
+        return ''
+    return next(name for name, test in SUBBATCHES if test(row['file']))
 
 
 # ---------------------------------------------------------------------------- batch 1: space
@@ -831,6 +849,105 @@ def compare(old, new, old_loc=None, new_loc=None):
     return failures
 
 
+# ---------------------------------------------------------------------------- batch 2a: RGO development
+
+RGO_FILES = ('common/decisions/rgo_development_northamerica.txt', 'common/decisions/rgo_development_eastern_bloc.txt',
+             'common/decisions/rgo_development_indevalpha.txt')
+RGO_DEFINES = 'common/on_actions/on_startup_defines.txt'
+TITLE_PRICE = re.compile(r'\$(\d+)')
+
+
+def rgo_tiers(mod):
+    """Global RGO tier prices and construction length set at startup: {variable: (value, line)}."""
+    found = {}
+    for (key, _, value, offset), _ in walk(mod.parse(RGO_DEFINES)):
+        if key == 'set_variable' and isinstance(value, list):
+            var, amount = assignment((key, '=', value, offset))
+            if var and (var.startswith('RGOTier') or var == 'RGOConstructionLength'):
+                found['global.' + var] = (D(amount), mod.line(RGO_DEFINES, offset))
+    return found
+
+
+def rgo(mod, loc=None):
+    """Every RGO development decision: price, gate, preview, timing, AI and content anomalies."""
+    loc = loc if loc is not None else english(mod.rev)
+    tiers = rgo_tiers(mod)
+    text = '\n'.join(re.sub(r'#[^\n]*', '', mod.texts[p]) for p in mod.paths)
+    set_flags = set(re.findall(r'set_state_flag\s*=\s*(?:\{\s*flag\s*=\s*)?(\w+)', text))
+    set_flags_country = set(re.findall(r'set_country_flag\s*=\s*(?:\{\s*flag\s*=\s*)?(\w+)', text))
+    out = []
+    for path in RGO_FILES:
+        for category, _, body, _ in mod.parse(path):
+            for name, _, node, offset in body:
+                if not isinstance(node, list):
+                    continue
+                part = lambda key: render(first(node, key)) if isinstance(first(node, key), list) else first(node, key)
+                visible, available, complete, remove = (part(k) or '' for k in
+                                                        ('visible', 'available', 'complete_effect', 'remove_effect'))
+                price_term = re.search(r'money_change_temp = (global\.RGOTier\w+|-?[\d.]+)', complete).group(1)
+                price = tiers[price_term][0] if price_term in tiers else -D(price_term)
+                gate = re.findall(r'check_variable = \{ currentMoney ([<>]) ([\w.]+) \}', available)
+                title = loc.get(name, '')
+                title_price = TITLE_PRICE.search(title)
+                title_price = D(title_price.group(1)) if title_price else None
+                ai = part('ai_will_do') or ''
+                ai_base = D(re.match(r'factor = ([\d.]+)', ai).group(1))
+                duration_var = first(node, 'days_remove')
+                duration = re.search(rf'(?:set_variable = \{{ var = )?{re.escape(duration_var)}(?: = | value = )'
+                                     r'([\w.]+)', complete)
+                states = sorted(set(re.findall(r'(?:owns_state|state) = (\d+)', visible + available
+                                               + render(first(node, 'highlight_states')))), key=int)
+                reward_states = sorted(set(re.findall(r'(\d+) = \{', remove)), key=int)
+                resources = re.findall(r'add_resource = \{ type = (\w+) amount = (\d+) \}', remove)
+                prereq = sorted(set(re.findall(r'(?<!NOT = \{ )has_state_flag = (\w+)', visible + ' ' + available)))
+                own = re.search(r'set_state_flag = (?:\{ flag = )?(\w+)', remove).group(1)
+                prereq = [f for f in prereq if f != own]
+                desire = re.findall(r'has_country_flag = (AI_desire_\w+)', ai)
+                flags = []
+                if not gate:
+                    flags.append('no-cash-gate')
+                if not gate and ai_base > 0:
+                    flags.append('ai-borrows')
+                if title_price is None:
+                    flags.append('no-title-price')
+                elif title_price != price:
+                    flags.append('title-price-mismatch')
+                if not price_term.startswith('global.'):
+                    flags.append('literal-price')
+                if first(node, 'fire_only_once') != 'yes':
+                    flags.append('repeatable')
+                if duration_var != name + '_duration':
+                    flags.append('days-remove-variable-name')
+                if duration and not duration.group(1).startswith('global.'):
+                    flags.append('literal-duration')
+                if first(node, 'fire_only_once') == 'yes' and 'modify_state_flag' in remove:
+                    flags.append('dead-repeat-logic')
+                if 'sphere_tag_list' in available and 'owns_state' in visible:
+                    flags.append('sphere-available-moot')
+                if set(reward_states) - set(states):
+                    flags.append('reward-outside-target-states')
+                if any(f not in set_flags_country for f in desire):
+                    flags.append('ai-desire-flag-never-set')
+                if any(f not in set_flags for f in prereq):
+                    flags.append('prerequisite-never-set')
+                out.append({'file': path, 'line': mod.line(path, offset), 'category': category, 'decision': name,
+                            'allowed': part('allowed') or '', 'states': states, 'price_term': price_term,
+                            'price': price, 'title_price': title_price,
+                            'gate': ';'.join(f'{op} {value}' for op, value in gate) or 'missing',
+                            'pp_cost': first(node, 'cost'), 'fire_only_once': first(node, 'fire_only_once') or '',
+                            'days_remove': duration_var, 'duration': duration.group(1) if duration else '',
+                            'cancel_trigger': part('cancel_trigger') or '', 'prerequisites': prereq,
+                            'rewards': [f'{state}:{kind}+{amount}' for state, (kind, amount) in
+                                        zip(reward_states[-len(resources):] if resources else [], resources)]
+                            or resources, 'ai': ai, 'flags': flags, 'source': render([(name, '=', node, offset)])})
+    return out
+
+
+RGO_COLUMNS = ('file', 'line', 'decision', 'allowed', 'states', 'price_term', 'price', 'title_price', 'gate',
+               'pp_cost', 'fire_only_once', 'days_remove', 'duration', 'cancel_trigger', 'prerequisites', 'rewards',
+               'ai', 'flags')
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -861,6 +978,7 @@ def main():
     parser.add_argument('--sites', action='store_true', help='print every literal call and its queue')
     parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
+    parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
     parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batch 1')
     args = parser.parse_args()
     if args.compare:
@@ -869,6 +987,13 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.rgo:
+        tiers = rgo_tiers(mod)
+        print('# ' + ', '.join(f'{k} = {cell(v)} ({RGO_DEFINES}:{line})' for k, (v, line) in tiers.items()))
+        print('\t'.join(RGO_COLUMNS))
+        for item in rgo(mod):
+            print('\t'.join(cell(item[c]) for c in RGO_COLUMNS))
+        return 0
     if args.space:
         detail = space(mod)
         for var, writes in detail['prices'].items():
@@ -891,7 +1016,8 @@ def main():
     if args.rows:
         print('\t'.join(COLUMNS))
         for row in rows:
-            if args.batch and not (row['batch'].startswith(args.batch) or args.batch in row['batch']):
+            if args.batch and not (row['batch'].startswith(args.batch) or args.batch in row['batch']
+                                   or row['subbatch'].startswith(args.batch)):
                 continue
             print('\t'.join(cell(row[c]) for c in COLUMNS))
         return 0
@@ -905,7 +1031,7 @@ def main():
           + ', '.join(f'{k} {v}' for k, v in collections.Counter(
               r['posting'] for r in rows if r['posting'] != LITERAL).items()) + ')')
     for title, key in (('kinds', 'kind'), ('directions', 'direction'), ('classes', 'class'), ('batches', 'batch'),
-                       ('cash relations', 'cash_relation')):
+                       ('batch 2 sub-batches', 'subbatch'), ('cash relations', 'cash_relation')):
         counter = collections.Counter(r[key] for r in rows)
         print(f'{title}: ' + ', '.join(f'{k or "-"} {v}' for k, v in sorted(counter.items(), key=lambda x: -x[1])))
     flags = collections.Counter(f for r in rows for f in r['flags'])

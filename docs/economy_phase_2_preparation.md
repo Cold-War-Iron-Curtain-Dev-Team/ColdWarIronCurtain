@@ -1331,3 +1331,59 @@ Implemented as approved in `common/decisions/space_race_decisions.txt` (three co
 | June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
 
 **Limitations.** No human launch click (the AI path runs the same decision). The scheduled exact-.5 click invitation was overtaken at speed 5; its outcome was not observed (cash stayed .5 with no flag until the next invitation), and the human exact case was not clicked. The console invitation's FROM was USA itself. Each reload logged the usual 14 save-parser errors; `error.log` had no entry for the space files or the overlay. Scratch profiles, logs, saves, overlays and helpers were removed; the real profile and `~/b16` are unchanged. Steam was started for the runs and stopped afterwards.
+
+## Phase 2B ordinary spending: batch 2a RGO development
+
+[Split and classification](economy_finance_trade_inventory.md#phase-2b-batch-2-elective-decision-purchases). Oracle `64710ea523`. Batch 2 (266 rows) is split into 2a RGO development 74, 2b VIE 50, 2c JAP 39, 2d generic and influence 32 and 2e country decisions 71 (`--rows --batch 2a` etc.). Only 2a is classified in detail; `--rgo` lists the 74 decisions. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Click or AI, 53 ungated (`northamerica` 47, `indevalpha` 6) | `visible`/`available` (ownership, control, tech, infrastructure, prerequisite flags; no cash), PP `cost`, then `complete_effect`: legacy debit of the tier price (`indevalpha` literal 360), duration set, then the engine starts `days_remove = <name>_duration`; `remove_effect` sets the state flag and adds the resource | Short or negative cash borrows the shortfall. 52 have AI base 1, so an AI owner buys whenever the triggers pass. Disabled: free. |
+| Click or AI, 21 gated (`eastern_bloc`) | Same, with `available` strict `currentMoney > global.RGOTierX`; `complete_effect` charges the same variable in the same tick and clears `AI_desire_X` | Legacy borrowing unreachable. AI factor 0 unless `AI_desire_X` (never set) or cash > 500 D. |
+| `cancel_trigger` (22) | The developed flag set by other script cancels the running decision | `remove_effect` does not run on cancel [INFERENCE: engine behaviour, not observed]; the price is already paid. |
+| Timer end | `remove_effect` | The reward; nothing reads payment. |
+
+### Runtime evidence (2026-12-17)
+
+Steam-connected sandbox: Steam started as a supervised service and logged on; bubblewrap with read-only root, private `/dev`, `/proc` and `/tmp`, scratch HOME, cache and runtime under `/var/tmp`; scratch profile bound over the real profile path, mountinfo entry and inode (4474110) verified before evidence; `~/.steam` read-only; `/dev/shm`; nested headless Sway/Xwayland (gles2 on `renderD129`, game on `renderD128` and NVIDIA nodes); `steam_appid.txt` present, `Active DLC: Gotterdammerung` logged, no unsandboxed `hoi4`; 1280×720 in both settings files, `save_as_binary=yes`; 1949 bookmark, Full rules (mode logged), hands-off USA, unbound speed. A disposable overlay added three probe decisions in a new category, AI weight 100, and pinned cash daily from `on_daily_USA` (120 D on days 1–8, 120.00001 from day 9).
+
+| Probe | Observed |
+|---|---|
+| Tier globals in country scope | `global.RGOTierOne/Two/Three` 120/240/360, `RGOConstructionLength` 365. |
+| P2 CZE: `custom_cost_trigger` strict `currentMoney > global.RGOTierOne`, `days_remove = 2` | Not taken in eight days at exactly 120. Taken on 1 June after the monthly close (cash 126.77); removed two days later. |
+| P1 POL: `complete_effect` calls `remove_decision` on itself, `fire_only_once`, `days_remove = 2` | Taken at the first tick; the call logged no error but did not cancel it. `remove_effect` ran the next day; never taken again. |
+| P3 HUN: proposed charge without a gate: `cwic_elective_cost = global.RGOTierOne`, `cwic_try_elective_spend`, `remove_decision` if unpaid, duration set only if paid | Taken at the first tick at 5 D: unpaid, cost cleared, no posting, cash and debt unchanged. `remove_effect` still ran the same day (duration variable 0), and the decision was never taken again although cash later stayed at 120.00001. |
+
+**Limitations.** One Full fresh run; no Disabled run, binary reload or human click. The real RGO decisions were not exercised; the probes mirrored their shape. When the engine reads a `days_remove` variable relative to `complete_effect` was not settled (P3 read 0 either way). Display of a `custom_cost_text` beside a PP `cost` was not observed (vanilla `AUS.txt` combines `cost = 25` with a custom cost trigger). `error.log` had no entry for the overlay. Scratch profile, overlay, logs, Steam dumps created by the run and helpers were removed; the real profile and `~/b16` are unchanged. Steam was stopped afterwards.
+
+### Proposed batch 2a semantics
+
+| Item | Proposal |
+|---|---|
+| Purchase | Elective, human and AI. In each `complete_effect` replace the legacy line with `set_temp_variable = { cwic_elective_cost = <price> }` and `cwic_try_elective_spend = yes`, then run the existing body (duration, `clr_country_flag`) only when `cwic_elective_paid = 1`. Price terms unchanged (`global.RGOTierX`; the six SOV decisions keep literal 360). |
+| Gate | Strict `currentMoney > <price term>` on all 74, in `custom_cost_trigger` with a `custom_cost_text` per tier (three new keys "£dollarsmall §Y[?global.RGOTierX|0]B§!"). The 21 eastern-bloc `available` cash lines move there. Same check in both modes (Disabled seeds 1,000,000 D). |
+| Exact or short funds | Unavailable in the list; the AI does not take it (probe P2). |
+| Unpaid (unreachable from a click or AI, since gate and charge run in the same tick) | Consumed without reward or posting: wrap each `remove_effect` in `if = { limit = { check_variable = { <name>_duration > 0 } } ... }`. Only a paid `complete_effect` sets the duration (365/1.03 to 365, 90 or 10); the decision then expires the same day and `fire_only_once` stays consumed (probes P1, P3). A decision cannot withdraw itself. |
+| AI | Weights unchanged. The gate removes borrowing; the 52 base-1 decisions still buy whenever cash exceeds the price. |
+| Disabled | Authorizes above the price without posting; rewards as today. |
+| Text | Fix `tungsten_arizona_I_develop` title to $240. No other text change. |
+| Out of scope | Dead repeat logic, unset `AI_desire_*` flags, literal durations, the moot sphere branch, non-ASCII place names, `RGOTierFour`–`Six` (unused here). |
+
+Owner files: the three `common/decisions/rgo_development_*.txt` (eastern bloc is marked generated, but no generator exists in the repo), `common/scripted_effects` unchanged, one English localisation file for the three cost keys and the Arizona title (`wtt_decisions_l_english.yml`). No new helper.
+
+**Decisions needing approval:**
+
+1. **Gate location.** Recommended: `custom_cost_trigger` and a tier cost text, as for space launches. Alternative: strict check in `available` on all 74 (the eastern-bloc form; no new text, the tooltip shows the raw variable comparison).
+2. **Unpaid outcome.** Recommended: consumed with no reward, using the duration variable as the paid marker. Alternatives: no reward gate (an unpaid activation would still grant the resource; unreachable in practice), or a per-decision paid flag.
+3. **SOV price term.** Recommended: keep literal 360. Alternative: use `global.RGOTierThree` (same value).
+4. **Arizona mismatch.** Recommended: title to $240 (keep the charge). Alternative: charge `RGOTierThree` 360.
+5. **AI weight.** Recommended: unchanged. Alternative: add an affordability margin factor for the 52 base-1 decisions.
+6. **Next sub-batches.** Recommended order 2b VIE, 2c JAP, 2d generic/influence, 2e country decisions, each classified and approved separately.
+
+### Acceptance plan for the batch 2a implementation commit
+
+- Extend `--compare` against `64710ea523`: for each of the 74 decisions every field except `available` cash lines, `custom_cost_trigger`/`custom_cost_text`, `complete_effect` and `remove_effect` is token-identical; `custom_cost_trigger` is strict at the oracle price term; `complete_effect` sets `cwic_elective_cost` to that term and calls `cwic_try_elective_spend` before the paid-only body; `remove_effect` equals the oracle body inside the duration guard; no `cwic_change_money` in the three files; all other census rows and the batch 1 checks unchanged. Mutation tests reject inclusive, below-price, legacy, reward-first and repriced forms.
+- `script_guard` and `script_validate` on the changed files; localisation ASCII and single BOM; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture, Full and Disabled, fresh and binary reload: one decision per tier and the SOV literal (price −.00001, exact, +.00001, 0, −1) by AI; reward and debt after the timer across reload; a human click at +.00001 and the preview at exact (cost text, PP beside it); the next CWIC_FT1 close.
