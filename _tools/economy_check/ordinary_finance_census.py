@@ -14,6 +14,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rows --batch space --rev worktree
   python _tools/economy_check/ordinary_finance_census.py --rows --batch 2a  # one batch 2 sub-batch
   python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
+  python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1 and 2a
 """
 import argparse
@@ -519,9 +520,10 @@ def sites(mod, rows):
     return found
 
 
-def census(rev=ORACLE, mod=None):
+def census(rev=ORACLE, mod=None, loc=None):
     mod = mod or Mod(rev)
-    loc = english(rev)
+    if loc is None:
+        loc = english(rev)
     triggers = scripted_triggers(mod)
     effects = scripted_effects(mod)
     reached = reachable_effects(mod, effects)
@@ -1018,6 +1020,86 @@ def compare_rgo(old, new):
     return failures
 
 
+# ---------------------------------------------------------------------------- batch 2b: VIE
+
+VIE_FILE = 'common/decisions/VIE.txt'
+VIE_CATEGORIES = 'common/decisions/categories/VIE_decision_categories.txt'
+VIE_FIELDS = ('allowed', 'visible', 'available', 'custom_cost_trigger', 'custom_cost_text', 'cost',
+              'ai_will_do', 'fire_only_once', 'days_re_enable', 'days_remove', 'selectable_mission',
+              'state_target', 'target_array', 'target_trigger', 'complete_effect', 'remove_trigger',
+              'remove_effect', 'cancel_trigger', 'cancel_effect', 'timeout_effect')
+VIE_COLUMNS = ('file', 'line', 'container', 'category', 'class', 'scope', 'payer', 'recipient', 'posting',
+               'amount', 'formula', 'engine_price', 'cash_relation', 'engine_relation', 'preview',
+               'label', 'blocked', 'tooltip',
+               'manual_pp', 'ai_shortfall', 'flags', 'category_allowed', 'category_visible', *VIE_FIELDS)
+
+
+def vie(mod, rows=None, loc=None):
+    """Join ordinary debit sites to decision and category fields; keep receipts inside the original body."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    categories = mod.parse(VIE_CATEGORIES)
+    decisions = {name: (category, body) for category, _, group, _ in mod.parse(VIE_FILE)
+                 for name, _, body, _ in group if isinstance(body, list)}
+
+    def field(body, key):
+        value = first(body, key, '')
+        return render(value) if isinstance(value, list) else value
+
+    out = []
+    for row in rows:
+        if row['subbatch'] != '2b vie':
+            continue
+        category, body = decisions[row['container']]
+        group = first(categories, category)
+        fields = {key: field(body, key) for key in VIE_FIELDS}
+        key = fields['custom_cost_text']
+        complete = first(body, 'complete_effect')
+        manual = -sum(D(item[2]) for item, _ in walk(complete) if item[0] == 'add_political_power')
+        pp = manual + D(fields['cost'] or 0)
+        price = -row['amount'] if row['amount'] is not None else None
+        flags = list(row['flags'])
+        if 'hidden-no-price' in flags and loc.get(key):
+            flags.remove('hidden-no-price')
+            flags.append('hidden-effect-price')
+        # Full engine probes of both signs: the six-place VIE literal is read at ten times face value.
+        if row['formula'] == '=-0.499999':
+            price = D('4.99999')
+            flags.append('precision-mismatch')
+        engine_relation = relation(row['cash_gate'], price)
+        texts = {}
+        for suffix, label in (('', 'label'), ('_blocked', 'blocked'), ('_tooltip', 'tooltip')):
+            text = texts[label] = loc.get(key + suffix, '')
+            if not text:
+                flags.append('missing-' + label)
+                continue
+            plain = re.sub('§.', '', text)
+            if tooltip_prices([key], {key: plain}) != [price]:
+                flags.append(label + '-money-mismatch')
+            shown = re.search(r'£pol_power\s*(\d+)|(\d+) Political Power', plain)
+            if D((shown[1] or shown[2]) if shown else 0) != pp:
+                flags.append(label + '-pp-mismatch')
+        ai = fields['ai_will_do']
+        # Only the OR vetoes here force zero on low cash alone; AND permits high-PP buyers.
+        veto = re.search(r'factor = 0 OR = \{ (?:has_political_power < \d+ )?check_variable = \{ currentMoney < ([\d.]+)', ai)
+        if not price:
+            risk = 'unpriced'
+        elif engine_relation == 'strict-equal' or (veto and D(veto[1]) >= price):
+            risk = 'blocked'
+        elif not ai:
+            risk = 'no-explicit-weight'
+        else:
+            risk = 'possible'
+            flags.append('ai-can-borrow')
+        out.append({**row, **fields, **texts, 'category': category, 'category_source': render(group),
+                    'category_allowed': field(group, 'allowed'), 'category_visible': field(group, 'visible'),
+                    'manual_pp': manual, 'engine_price': price, 'engine_relation': engine_relation,
+                    'ai_shortfall': risk, 'flags': flags})
+    return out
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1049,6 +1131,7 @@ def main():
     parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
+    parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
     parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1 and 2a')
     args = parser.parse_args()
     if args.compare:
@@ -1058,6 +1141,11 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.vie:
+        print('\t'.join(VIE_COLUMNS))
+        for item in vie(mod):
+            print('\t'.join(cell(item[c]) for c in VIE_COLUMNS))
+        return 0
     if args.rgo:
         tiers = rgo_tiers(mod)
         print('# ' + ', '.join(f'{k} = {cell(v)} ({RGO_DEFINES}:{line})' for k, (v, line) in tiers.items()))

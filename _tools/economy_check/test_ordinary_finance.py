@@ -17,7 +17,9 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = census.Mod(census.ORACLE)
-        cls.rows = census.census(census.ORACLE, cls.mod)
+        loc = census.english(census.ORACLE)
+        cls.rows = census.census(census.ORACLE, cls.mod, loc)
+        cls.vie = census.vie(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -133,6 +135,58 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         arizona = next(d for d in rgo if d['decision'] == 'tungsten_arizona_I_develop')
         self.assertEqual((arizona['price'], arizona['title_price']), (D(240), D(360)))
         self.assertTrue(all(d['source'] for d in rgo))
+
+    def test_vie_debits_not_receipts_or_conflict_gui(self):
+        rows = [r for r in self.rows if r['file'] == census.VIE_FILE and r['direction'] == 'debit']
+        self.assertEqual([(d['line'], d['container']) for d in self.vie],
+                         [(r['line'], r['container']) for r in rows])
+        self.assertEqual(collections.Counter(d['posting'] for d in self.vie),
+                         {'add_money_with_tooltip_effect': 48, census.LITERAL: 2})
+        self.assertEqual({(d['payer'], d['recipient'], d['category_allowed']) for d in self.vie},
+                         {('ROOT', '', 'original_tag = VIE')})
+        agreement = next(d for d in self.vie if d['container'] == 'Huu_USA_Economic_Agreement')
+        self.assertEqual(agreement['amount'], D('-.25'))
+        self.assertIn('money_to_gain = 0.3 } add_money_with_tooltip_effect = yes', agreement['complete_effect'])
+        self.assertEqual(agreement['manual_pp'], 30)
+        self.assertEqual(collections.Counter(d['ai_shortfall'] for d in self.vie),
+                         {'possible': 32, 'blocked': 14, 'no-explicit-weight': 4})
+
+    def test_vie_price_and_preview_exceptions(self):
+        def flagged(flag):
+            return {d['container'] for d in self.vie if flag in d['flags']}
+
+        exact = {d['container'] for d in self.vie if d['cash_relation'] == 'strict-equal'}
+        self.assertEqual(exact, {'VIE_NamPhan_Delta_Rice', 'VIE_Bason_MilPort'})
+        literals = [d for d in self.vie if d['posting'] == census.LITERAL]
+        self.assertEqual([d['line'] for d in literals], [3072, 4026])
+        for d in literals:
+            self.assertEqual((d['amount'], d['engine_price'], d['cash_relation']),
+                             (D('-.499999'), D('4.99999'), 'strict-near-below:0.49'))
+            self.assertIn('500M', d['label'])
+        self.assertEqual(flagged('hidden-effect-price'), {'State_Industrialization_Ready'})
+        self.assertEqual(flagged('label-money-mismatch'), {'VIE_Hinh_Buy_the_Officer_Corps',
+                                                          'State_Industrialization_Ready', 'Buy_Blackmarket_Guns'})
+        self.assertIn('VIE_CanTho_Rice', flagged('tooltip-money-mismatch'))
+        self.assertEqual(flagged('label-pp-mismatch'), {'Huu_USA_Diplomatic_Mission', 'Huu_French_Cultural_Exchange',
+                                                       'Huu_USA_Economic_Agreement', 'Huu_French_Military_Cooperation'})
+        for flag in ('missing-blocked', 'missing-tooltip'):
+            self.assertEqual(flagged(flag), {'VIE_Hinh_Buy_the_Officer_Corps', 'VIE_Cadres_To_Barracks',
+                                             'VIE_Cadres_To_Villages'})
+
+    def test_vie_lifecycle(self):
+        self.assertEqual(collections.Counter(d['days_remove'] for d in self.vie),
+                         {'': 16, '120': 23, '90': 7, '60': 2, '45': 1, '7': 1})
+        self.assertEqual({d['container'] for d in self.vie if d['cost']},
+                         {'VIE_Land_Reform_Measures', 'VIE_Cadres_To_Barracks', 'VIE_Cadres_To_Villages'})
+        self.assertEqual(sum(bool(d['cancel_effect']) for d in self.vie), 31)
+        self.assertEqual(sum(bool(d['state_target']) for d in self.vie), 3)
+        for d in self.vie:
+            self.assertEqual(bool(d['remove_effect']), bool(d['days_remove']))
+            self.assertFalse(d['timeout_effect'])
+            if d['state_target']:
+                self.assertEqual(d['target_array'], 'VIE.owned_controlled_states')
+                self.assertIn('is_owned_and_controlled_by = VIE', d['cancel_trigger'])
+                self.assertIn('FROM = {', d['remove_effect'])
 
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')
