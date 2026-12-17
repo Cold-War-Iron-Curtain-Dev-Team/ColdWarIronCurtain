@@ -1106,3 +1106,57 @@ The fixture gives ENG a one-row list and prepares the state, equipment and divis
 **Human, Full.** On a separate 25 May binary reload with the uninstrumented Malaya effect, switched to MLA (`is_ai = 0`) and opened row 1003 in Perak. At .05001 the preview showed “Funds above $50M”, a 50M debit and −25 PP. Draining to .05 and refreshing disabled the row and cleared the effect preview. Clicking left .05, 500 PP, zero debt and no cooldown. Restoring .05001 and clicking twice left .00001, 475 PP, zero debt and the cooldown set. The separate `Decision_1003_Completed` state flag did not read back as set; this does not establish the longer content lockout. The AI break and duplicate description selector were not changed.
 
 No unsandboxed game process appeared. Scratch profiles, logs, saves and helpers were removed.
+
+## Phase 2B environment spending
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-environment-spending). Census oracle `62e6a99a4f`; `environment_finance_census.py` and `test_environment_finance.py` reproduce it. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Land/water click (`G/State_Category.txt:86–91`) | Enabled: owned and controlled by ROOT, no running campaign, tier flag, PP and cash strictly above the tier price. Click: the effect runs in state scope; `var:owner` pays with legacy `cwic_change_money`, then loses PP; the state counter becomes 12. | No AI path (`ai_enabled = no`). The effect has no gate of its own, so any other caller would borrow. |
+| Monthly countdown (`E/CWIC_Enviroment.txt:237` via `industrial_pulse`) | −1 counter and campaign recovery per state pollution pass; Full only. | Players: twelve months. An AI owner after July 1949 ticks every third month. Disabled never ticks. |
+| `religion_prosyletization_cost` (`E/CWIC_Enviroment.txt:706`) | No caller. The live, differently spelled `religion_proselytization_cost` is in `E/CWIC_Religion_GUI.txt`. | Unreachable. |
+
+### Runtime evidence (2026-12-16)
+
+Steam-connected sandbox with the documented isolation: bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime, scratch profile bound over the real profile (mountinfo entry and inode checked before evidence), `~/.steam` read-only in the scratch HOME, `/dev/shm` bound, nested headless Sway/Xwayland with a private runtime directory, 1280×720 in both settings files, binary saves. `steam_appid.txt` present; every run logged `Active DLC: Gotterdammerung`. Full used the original rules; Disabled swapped only the option bodies in a BOM-free overlay copy of `00_game_rules.txt`, and the fixture logged `cwic_economy_disabled`. The disposable overlay ran on USA's first day: it set state 360's land or water pollution to each tier, reset its counter, set USA cash to price − .00001, exact, + .00001, 0 and −1 with 500 PP, called the production effect and logged cash, debt, debt rows, PP and counter. It also started both campaigns in state 1742 and logged every counter change.
+
+| Run | Observed |
+|---|---|
+| Full, fresh, hands-off | `var:owner` resolved to USA in all 50 cases. Every case charged the full PP and set the counter to 12. Above: cash fell by the price, leaving .00001. Exact: cash 0, no debt. Below: cash 0 and a new .00001 debt row. Zero: a new row for the full price. −1: cash reset to 0, debt rose by price + 1. The religion duplicate called directly at HDI .5 charged .3 D and 15 PP. |
+| Disabled, fresh | 50 cases: cash, debt and rows unchanged; PP charged; counter 12. State 1742 stayed at 12 through 1 December 1949. |
+| Countdown | Hands-off USA (AI): 12 on 23 May, then 11 (1 Jun), 10 (1 Jul), 9 (1 Sep), 8 (1 Dec). Land pollution 250 → 205.42, water 250 → 215.57. |
+| Full, binary reload | 26 May test checkpoint reloaded with a complete `continue_game.json` and `-continuelastsave`; no matrix repeated. As player, the counter fell monthly from 11 (1 Jun) to 5 (1 Dec). |
+| Human GUI (same reload) | Tier text showed "Cost: 30 PP, 0.7B$". At cash .7 after a view refresh the click posted nothing. After raising cash to .70001 by console the button stayed disabled until `sd_view_dirty` changed; then one click paid .7 and 30 PP and set 12, with no debt change. After the view was refreshed at .70001 and cash then drained to .5, the click posted nothing. |
+
+1949 start: no state is catastrophic or dead zone. Full counts: land disturbed/degraded/severe 87/64/31 (USA 13/23/14), water 70/32/36 (USA 15/11/16). Disabled counts differed (land 90/37/58).
+
+**Limitations.** The 50-case matrix called the effect directly. It does not show that the engine rechecks the click trigger at execution: the drained click may have been stopped by a refreshed view [INFERENCE]. The fixture's `is_ai` log field was not a reliable actor marker. Human status rests on the monthly cadence and the working player clicks. No AI path exists to test. The Disabled run had no reload. Catastrophic and dead-zone tiers were forced, not reached naturally. No FT1 close was checked because no production script changed. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+### Proposed environment semantics
+
+| Family | Proposal |
+|---|---|
+| Land and water campaigns (10 tiers) | Elective. In the payer scope set `cwic_elective_cost` to the tier's legacy debit, call `cwic_try_elective_spend` once and read `cwic_elective_paid` immediately. If paid: charge the tier PP and set the counter to 12. If not: no PP, no counter, nothing else. The GUI gate, prices and text stay as they are. |
+| Exact and short funds | Full: exact and below are refused, as the GUI already does; only a strict surplus pays, without a loan. Disabled: above the price authorizes without posting, PP and counter as today; at or below refuses. |
+| Human and AI | Human only, unchanged. No new AI path. |
+| Religion duplicate (8 branches) | Unreachable; no migration. |
+
+**Decisions needing approval:**
+
+1. **Effect-level recheck.** Recommended: the effect also rechecks the click conditions it relies on: no running campaign and PP strictly above the price. Then a stale or future caller cannot run a free or doubled campaign. Alternative: payment recheck only, trusting the GUI for PP and cooldown.
+2. **Payer.** Recommended: keep `var:owner`, which runtime showed is the clicking owner, and keep the land disturbed `add_to_variable` as is. Alternative: switch to `ROOT` and `set_variable` for consistency (behaviour-neutral under the GUI gate).
+3. **Disabled lockout.** Today Disabled charges PP and freezes the counter at 12 forever with no recovery. Recommended: leave as is and report it under the Q7 rule retirement. Alternatives: hide both buttons in Disabled, or refuse there.
+4. **Religion duplicate.** Recommended: delete `religion_prosyletization_cost` in the migration commit as code the migration makes obsolete. Alternative: leave it untouched.
+5. **Live religion debit** (`CWIC_Religion_GUI.txt:380`, inclusive gate, legacy borrowing at exact funds): keep it out of this migration and classify it with ordinary spending.
+
+Owner files: `common/scripted_effects/CWIC_Enviroment.txt` (both effects, inline per tier, no new helper; `cwic_try_elective_spend` already exists in `IC_Economic_Scripted_Effects.txt`). No GUI, trigger or localisation change unless decision 3 hides the buttons.
+
+### Acceptance plan for the implementation commit
+
+- Add `--compare` to `environment_finance_census.py` against `62e6a99a4f`. Each of the ten branches must set `cwic_elective_cost` to the oracle debit in the payer scope and call `cwic_try_elective_spend` once. Its PP and counter must apply only under `cwic_elective_paid = 1`. No `cwic_change_money` may remain in the two effects. Tier limits, prices, PP, counter values, GUI gates, button text, the countdown and its rule gate must stay token-identical. The religion duplicate must be removed or unchanged per decision 4. Mutation tests must reject free, repriced, legacy and PP-before-payment versions.
+- `script_guard` and `script_validate` on the changed file; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture (`environment_finance_runtime.py build|check`, Steam sandbox, Full and Disabled, fresh and binary reload): the same 50-case matrix. Full: only + .00001 pays, leaving .00001, with PP and counter 12. Every other case leaves cash, debt, rows, the five debt arrays, FX, PP and counter unchanged and clears `cwic_elective_cost`. Disabled: never posts; above authorizes. With decision 1, add a running-campaign case and a PP = price case at + .00001 cash; neither may post. The reload repeats the post matrix without the fresh one, and a campaign started before the save keeps counting monthly as player.
+- Human: on a reload, refresh the view at exact and + .00001 and click both; drain after a refresh and click; click twice at + .00001. Expect exactly one charge and no debt change. Check the next CWIC_FT1 June close with `check_snapshots.py`.
