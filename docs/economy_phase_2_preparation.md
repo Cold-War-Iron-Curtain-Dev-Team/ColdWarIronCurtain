@@ -1257,3 +1257,60 @@ Implemented as approved in `common/scripted_effects/CWIC_Religion_GUI.txt` (fina
 | June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
 
 `error.log` had no entry for the changed files or the fixture. The stale price was forced by console, not a monthly HDI update. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+## Phase 2B ordinary spending: batch 1 space
+
+[Census, classes and batches](economy_finance_trade_inventory.md#phase-2b-ordinary-spending-focuses-events-decisions). Oracle `64710ea523`; `ordinary_finance_census.py` and `test_ordinary_finance.py` reproduce the census (908 posting sites, 586 literal calls reconciled to queues). Only batch 1 is classified in detail here. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Launch click or AI (`D/space_race_decisions.txt:10/40/70`) | `custom_cost_trigger` (Disabled OR strict `currentMoney > cwic_space_cost_X`), then `complete_effect`: temp `cwic_space_launch_cost`, price tooltip, `cwic_space_pay_launch` (hidden legacy debit), `cwic_space_update_launch_bonuses`, a 180-day modifier (270 with the orbital lab). Cooldown 365 days. | The gate and the debit run in the same tick on the same variable, so the legacy shortfall branch is not reached from the decision. Disabled: rewards free. |
+| Joint invitation (`cwic_space_special_projects.txt:245`) | `sp_crew_orbital_capsule` output sends `cwic_space_joint.1` with `days = 30` to every other country in the owner's faction. Debug `cwic_dbg_space_joint_invite` sends it to the owner itself. | Many AI recipients (NATO or the Soviet bloc) per superpower. |
+| Joint option a | Price tooltip (500M), hidden legacy debit .5 D, tech bonus, mutual opinion, unused flag, FROM +1 space breakthrough point. No trigger, no cash check. ai_chance 3 (0 in a budget deficit). | Short or negative cash borrows the shortfall. |
+| Joint option b | Nothing. ai_chance 1. | Free decline. |
+| Joint timeout | `EVENT_TIMEOUT_DEFAULT = 13` (game defines); the first option applies. | A human who ignores the event pays .5 D, borrowing if short. |
+
+### Runtime evidence (2026-12-17)
+
+Steam-connected sandbox with the documented isolation: bubblewrap with read-only root, private `/dev` and `/proc`, scratch HOME, cache and runtime; scratch profile bound over the real profile path, mountinfo entry and inode verified for every launch before evidence; `~/.steam` read-only in the scratch HOME; `/dev/shm`; nested headless Sway/Xwayland (gles2 on `renderD129`, game on `renderD128` and NVIDIA nodes); `steam_appid.txt` present, `Active DLC: Gotterdammerung` logged, no unsandboxed `hoi4`; 1949 bookmark, Full rules (mode logged), 1280×720 in both settings files, binary saves (`HOI4bin`). A disposable overlay on USA's first day set the launch flags and prices (2/5/3) for USA and SOV, pinned SOV at 2.00001 D until its satellite launch and USA at exactly 2 D daily, and sent `cwic_space_joint.1` from USA to 16 AI countries at prepared cash. It logged cash, debt, debt rows, `display_balance`, `cwic_can_afford_upkeep`, launch modifiers and the guest-crew flag daily. Earlier attempts (overlay path shadowed by the private `/tmp`, a text save, a 3840×2160 window) were discarded and rerun.
+
+| Case | Observed |
+|---|---|
+| AI launches | SOV (2.00001 D, balance +96.6) launched a satellite on day 2: cash .00001, no debt change. USA at exactly 2 D took nothing for eight days; after the 1 June close raised its cash it launched a satellite. SOV launched crewed and probe launches on 1–2 June as soon as cash exceeded the price. No launch changed debt. |
+| AI joint invitation | `cwic_can_afford_upkeep` was false for POR, TUR, GRE and SAF; all four declined. Of the other twelve, eight joined on day 2: ENG, FRA, CAN, ITA, HOL at .2 D (cash 0, debt +.3, one new debt row each), NOR at exactly .5 (cash 0, no debt change), AST at .50001 (cash .00001), LUX at −1 (cash 0, debt +1.5, one row). BEL, DEN, NZL and ICE declined (the 3:1 weight). The AI weight ignores cash. |
+| Human timeout (binary reload as USA, Full) | The reload loaded paused; the intro was closed and the game unpaused with XTest. The overlay set USA cash .2 D, pinned it daily and sent `cwic_space_joint.1` from SOV on 25 May. Nobody clicked. On 8 June (13 days) option a applied: guest flag set, cash .2 → 0, debt 6808.138 → 6808.438, debt rows 2 → 3. |
+
+**Limitations.** Disabled was not run (the rule only swaps in the inactive tooltip; launches and the joint mission are then free, by source). Launch decisions were not clicked by a human; the human preview text and the live refresh of `custom_cost_trigger` were not observed. Option `trigger` refresh was not tested because no option has one. Reusable-launch halving and its ordering against the base projects were not exercised. The AI joint result is one random draw per country under the bookmark seed. Each reload logged the usual 14 save-parser errors; `error.log` had no entry for the space files or the overlay. Scratch profiles, logs, saves, the overlay and helpers were removed; the real profile and `~/b16` are unchanged. Steam was started for the run and stopped afterwards.
+
+### Proposed batch 1 semantics
+
+| Item | Proposal |
+|---|---|
+| Launch purchase | Elective, human and AI. `cwic_space_pay_launch` (only these three callers) becomes: set `cwic_elective_cost = cwic_space_launch_cost`, call `cwic_try_elective_spend`. Each `complete_effect` keeps its price tooltip, shows the bonus and modifier through `effect_tooltip` and applies them in a hidden block only when `cwic_elective_paid = 1`. |
+| Launch gate | `custom_cost_trigger` = strict `currentMoney > cwic_space_cost_X` without the Disabled bypass, so preview and execution test the same thing (Disabled seeds 1,000,000 D). Prices, visibility, cooldown, cost text, AI weights unchanged. |
+| Launch exact and short funds | Unavailable in the decision list; if reached, refused without posting or loan, no bonus (the engine still starts the 365-day cooldown; unreachable from a click because the gate and the charge run in the same tick). |
+| Joint option a | Elective with the decline as unpaid outcome. Keep the 500M tooltip; add one line "If we cannot pay when we answer, we stay out of the programme."; set `cwic_elective_cost = 0.5`, call `cwic_try_elective_spend`; only when paid apply the tech bonus, opinions, flag and the inviter's breakthrough point. Unpaid: nothing (option b's outcome), no loan. |
+| Joint AI | Add `ai_chance` factor 0 for `NOT currentMoney > 0.5` so an unfunded AI picks the decline itself. Keep the budget-deficit factor. |
+| Joint timeout | Keep option a first: an unattended human joins only if funded when the event times out, otherwise nothing happens. |
+| Disabled | Authorizes above the price without posting (as every migrated family); rewards as today. |
+| Out of batch | N1 test stand, CX options, debug decisions (`cwic_dbg_space_money` grant), the unused `cwic_space_guest_crew` flag. |
+
+Owner files: `common/decisions/space_race_decisions.txt`, `common/scripted_effects/CWIC_space_race_effects.txt` (`cwic_space_pay_launch` body only), `events/CWIC_space_joint_events.txt` and one new key in `localisation/english/CWIC_space_race_l_english.yml`. No new helper; `cwic_can_afford_elective` and `cwic_try_elective_spend` are the existing API.
+
+**Decisions needing approval:**
+
+1. **Launch gate parity.** Recommended: drop `cwic_economy_disabled = yes` from the three cost triggers (strict cash in both modes). Alternative: keep the bypass and let Disabled refuse at execution below the price.
+2. **Launch helper.** Recommended: keep `cwic_space_pay_launch` as the elective charge (same name, new body), rewards gated in the decisions. Alternative: inline the two lines in each decision and delete the helper.
+3. **Joint unpaid outcome.** Recommended: keep option a visible and resolve an unfunded answer as the decline. Alternative: also add an option `trigger` hiding option a at or below .5 D (refresh while the event is open is untested; the click recheck stays).
+4. **Joint AI weight.** Recommended: weight 0 at or below .5 D. Alternative: leave the 3:1 weight (unfunded AI joins resolve as declines).
+5. **Timeout default.** Recommended: keep option a first (funded unattended join). Alternative: move the decline first so an unattended event never charges.
+6. **Text.** Recommended: add the one unfunded line to option a; no other text change.
+7. **Batches.** Recommended order after batch 1: 2 decisions (gated rows first, by file group), 3 event options, 6 decision obligations, 7 GUI effects, then 4 focuses and 5 compulsory events, which need a policy for costs that cannot be refused when they fall due. Grants stay; paired and imposed transfers join the paired-transfer queue.
+
+### Acceptance plan for the implementation commit
+
+- Add `--compare` to `ordinary_finance_census.py` against `64710ea523` for batch 1. `space()` prices, halving, visibility, allowed, cost text, cooldown, AI weights and option b must be token-identical; cost triggers strict without the bypass; each launch `complete_effect` calls the elective helper before any reward and gates every reward on `cwic_elective_paid`; option a calls `cwic_try_elective_spend` with .5 before its rewards; no `cwic_change_money` in the four sites; every other census row unchanged. Mutation tests reject free, legacy, reward-first, inclusive and repriced versions.
+- `script_guard` and `script_validate` on the changed files; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture, Full and Disabled, fresh and binary reload: for each launch at price −.00001, exact, +.00001, 0 and −1, plus the halved prices; AI take at +.00001 and not at exact; joint option a by human click at the same boundaries, by timeout at .2 (no loan, no rewards) and at .50001 (paid), AI at .2 declines. Log cash, debt, payments, FX, the five debt arrays, `cwic_elective_cost`, modifiers, tech bonus, opinions and the inviter's breakthrough points. Check the next CWIC_FT1 close with `check_snapshots.py`.
