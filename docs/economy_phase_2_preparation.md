@@ -1178,3 +1178,64 @@ Implemented as approved in `common/scripted_effects/CWIC_Enviroment.txt` only. `
 | June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
 
 `error.log` had no entry for the changed file. The forced catastrophic and dead-zone tiers are not reachable at the 1949 start. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+## Phase 2B religion campaign
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-religion-campaign). Census oracle `af97e64201`; `religion_finance_census.py` and `test_religion_finance.py` reproduce it. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| State view click (`G/State_Category.txt:54–84`) | Enabled trigger (ownership or ROOT's sphere, `temp_3`, ISR; no PP or cash). Click runs `religion_proselytization_cost` in the selected state, stores the price on ROOT, builds ROOT's option list, stores the state and opens the window. Does not touch the selection. | Price and target fixed at open. |
+| Confirm (`G/State_Category.txt:19–31`) | Inclusive PP and cash gate on the stored price, selection > 0, no running campaign. Finalize: mission +12, PP, legacy debit; then selection 0, state 0, window closed. | Exact funds pass; finalize itself has no gate, so any other caller borrows. |
+| Exit (`:33`) | Closes the window only. | Selection survives into the next window. |
+| Countdown (`E/pop_effects.txt:96` via `monthly_education_pulse`) | Owner's state pass: −1 and conversion per pass; Full only. | Foreign campaigns tick on the owner's cadence. Disabled never ticks. |
+
+### Runtime evidence (2026-12-16)
+
+Steam-connected sandbox with the documented isolation: bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime; scratch profile bound over the real profile, mountinfo entry and inode checked before input or evidence; `~/.steam` read-only in the scratch HOME; `/dev/shm`; nested headless Sway/Xwayland (gles2 on `renderD129`, game on `renderD128` and NVIDIA nodes); 1280×720 in both settings files; binary saves; `steam_appid.txt` present, `Active DLC: Gotterdammerung` in every run, no unsandboxed `hoi4`. Disabled swapped only the option bodies in a BOM-free overlay copy of `00_game_rules.txt`; the probe logged its mode. A disposable overlay ran on USA's first day (23 May 1949): it priced state 360 at eight HDI values for rural, city, megalopolis and wasteland; then, with ROOT = USA, stored price 1.25 D and 20 PP and target state 360, it evaluated a replica of the confirm gate and called the production `finalize_religion_campaign_effect` at cash price − .00001, exact, + .00001, 0 and −1 (500 PP), and at + .00001 with PP 20 and 19. The 25 May checkpoint was reloaded with a complete `continue_game.json` and `-continuelastsave`; day 5 repeated the matrix.
+
+| Run | Observed |
+|---|---|
+| Price | All 32 sampled cells equal the census (e.g. city at HDI .5: 34 PP, 1.8 D; megalopolis at .98: 168.75 PP, 9 D; wasteland = rural). |
+| Full, fresh and binary reload | Gate replica true at exact cash and at PP = price; false below, at 0 and −1, and at PP 19. Finalize ignores it: every case charged 20 PP (19 → −1) and set the mission to 12. Above left .00001; exact left 0 with no debt change; below set cash 0 and added .00001 debt and one debt row; 0 added a 1.25 row; −1 reset cash to 0 and added 2.25. The reload repeated the post matrix only, with identical results. |
+| Disabled, fresh and binary reload | Cash, debt and rows unchanged in every case; PP charged; mission 12. State 360's mission stayed 12 through 2 August. |
+| Countdown (Full) | Hands-off USA: 12 (23 May) → 11 (1 Jun) → 10 (1 Jul). Reload as player: 11 → 10 → 9 (1 Aug). |
+| Human, Full reload, paused | USA has `policy_religion_temp_3` and 26 countries list `Sphere_Leader = USA` (including USA itself; the probe made CAN a member). Canadian state (HDI .64, rural): outreach tooltip 25 PP, 1.00B; the click opened the window with price 25/1 stored and a stale selection 1 left by the probe. The confirm tooltip read "Launch Catholic Campaign" although nothing had been picked. A USA state (tooltip 30 PP, 1.20B) did nothing on click. |
+| Confirm gate refresh | With the window open, console cash .5 (below 1): confirm click posted nothing and the window stayed open. The player_context gate updated without any `dirty` change. |
+| Stale price, exact funds, foreign payer | After opening, the state's HDI was raised to .95 (new price 40 PP, 1.75) and USA cash set to exactly 1. Confirm paid the stored 1 D and 25 PP: USA cash 0, debt unchanged; Canada's cash, debt and PP unchanged; the Canadian state got Catholic mission 12; selection, state and window reset. |
+| Selection across windows | `temp_3` removed and the view refreshed: a USA state opened at 30/1.2; Protestant picked (selection 2); exit closed the window with selection 2. A second USA state opened at 25/1; confirm without a pick charged 1 D and 25 PP and started a Protestant campaign there. |
+
+**Limitations.** The cash matrix called finalize directly and the gate was a replica; the GUI clicks were single cases, not a matrix. Disabled had no human session. Foreign payment was observed for one sphere member made by the probe. The stale-price case was forced by console, not by a monthly HDI update with the window open. Countdown timing after the July AI throttle was not rerun. No FT1 close was checked (no production change). `error.log` had no entry for the probe or the religion files. Scratch profiles, logs, saves and helpers were removed; the real profile and `~/b16` are unchanged.
+
+### Proposed religion semantics
+
+| Item | Proposal |
+|---|---|
+| Campaign purchase (finalize) | Elective, human only. At confirm, recheck in order: a valid selection (in `current_missionary_options`), the target still allowed (the shared entry trigger) and not running; recompute the price in the target state; if PP or D differs from the stored price, store the new price and stop (no charge; the window shows the new price). Then require PP strictly above the price, set `cwic_elective_cost` to the D price in ROOT, call `cwic_try_elective_spend` once and read `cwic_elective_paid`. Paid: PP, mission +12, `sd_view_dirty`, then reset selection, state and window as today. Unpaid: nothing changes and the window stays open. |
+| Confirm gate | Strict `currentMoney > pros_cost_money` and `has_political_power > pros_cost_pp`, plus the shared entry trigger on the stored state. It refreshes live (observed). |
+| Exact and short funds | Full: exact and below are unavailable and, if reached, refused without posting or loan. Disabled: above the price authorizes without posting, PP and mission as today; at or below refuses. |
+| Selection | Clear `current_missionary_options_selected` on every entry click and on exit, so each window starts at "Make a Selection". |
+| Foreign sphere states | Keep ROOT (the player) as payer; the owner pays nothing. |
+| Price, entries, ideas, tooltips, missions, countdown | Unchanged. The stale "deducted immediately upon activation" wording stays unless you want a text fix. |
+| Sunni missionaries grant | Unchanged (preserve grants). |
+| AI | No path today; none added. |
+
+Owner files: `common/scripted_effects/CWIC_Religion_GUI.txt` (finalize only, inline, no new effect), `common/scripted_guis/State_Category.txt` (confirm gate, selection resets, three enabled triggers pointing at the shared trigger) and `common/scripted_triggers/CWIC_state_campaign_triggers.txt` (one state-scope trigger holding today's enabled body token-identically; no such helper exists in `common/`). No localisation change unless decision 6 asks for one.
+
+**Decisions needing approval:**
+
+1. **Price at confirm.** Recommended: recompute; if it changed, refresh the stored price and refuse that click. Alternatives: pay the stored price (today; observed stale), or pay the recomputed price if affordable (the shown price can differ from the charge).
+2. **Exact funds and PP.** Recommended: strict cash (contract) and strict PP, as for environment and DDR. Alternative: strict cash, inclusive PP (PP may reach 0, as today).
+3. **Eligibility at confirm.** Recommended: move the identical enabled body into one shared trigger and recheck it in the confirm gate and effect, so ownership, sphere or idea changes while the window is open refuse the purchase. Alternative: trust the click-time check.
+4. **Stale selection.** Recommended: clear it on entry click and exit and reject a selection not in the current list. Alternative: keep today's carry-over (a confirm without a pick applies the last choice).
+5. **Disabled lockout.** Recommended: leave as is (PP charged, counter frozen, state locked) and report under Q7 rule retirement, as decided for environment. Alternatives: hide the buttons or refuse in Disabled.
+6. **Text.** Recommended: no change. Alternative: replace "Costs are deducted immediately upon activation" in the three button tooltips with "Costs are paid when you confirm the campaign."
+
+### Acceptance plan for the implementation commit
+
+- Add `--compare` to `religion_finance_census.py` against `af97e64201`. `invariants()` (price grid, button visibility, tooltips, positions, option builders, mission map, pulse gate) must be token-identical; the three enabled triggers must call the one shared trigger whose body equals the oracle body. Finalize: no `cwic_change_money`; one `cwic_try_elective_spend` with `cwic_elective_cost = ROOT.pros_cost_money`, after the selection, eligibility, running, price-equality and PP checks and before any PP, mission or `sd_view_dirty` write. Confirm gate strict; selection cleared in all three clicks and exit. `Religious_Decisions.txt` unchanged. Mutation tests reject free, legacy, PP-first, mission-first, inclusive, stored-price-paid and no-reset versions.
+- `script_guard` and `script_validate` on the changed files; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture `religion_finance_runtime.py build DIR [--disabled]` and `check --mode enabled|disabled FRESH.log RELOAD.log`, Steam sandbox, fresh and binary reload. On day 1 and day 5, for state 360 at three price cells (rural .5 D, city 1.8, megalopolis 9): cash price − .00001, exact, + .00001, 0, −1 at 500 PP; + .00001 with PP = price; a running campaign; a selection outside the list; a stored price differing from the recomputed one (refuse, stored price refreshed); a lost entry (owner changed). Log cash, debt, payments, FX, five debt arrays, PP, `cwic_elective_cost`, mission and stored price. Full: only + .00001 pays, leaving .00001, PP and mission 12; all others unchanged. Disabled: never posts; + .00001 authorizes. A sphere case charges ROOT and leaves the owner unchanged. A campaign started before the save keeps counting after reload as player.
+- Human (Full reload, paused): own and sphere states; exact and + .00001; drain while open; double click; exit and reopen shows no selection; HDI change while open refuses once and shows the new price; `temp_3` own state stays disabled. Check the next CWIC_FT1 June close with `check_snapshots.py`.
