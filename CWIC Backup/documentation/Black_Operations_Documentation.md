@@ -193,7 +193,7 @@ On the country unless marked global.
 | `GLADIO_MEMBER` and three parallel arrays (15 each) | startup | Gladio panel, `CWIC_espionage_resolve_gladio_index` |
 | project progress flags (e.g. `Cuban_Emigre_Contacts_Token`, `CIA_Tibet_Contact_Done`) | project outcomes | `current_entry_visible_trigger`, `CWIC_espionage_project_token_done_trigger` |
 | `esp_ai_squads`, `esp_ai_quality`, `CWIC_esp_ai_*` | AI tick | AI tick |
-| `CWIC_espionage_gui_revision`, `paramilitary_toggle` | `CWIC_espionage_mark_gui_dirty`; window button | two GUIs' `dirty`; the tab's `visible` |
+| `CWIC_espionage_gui_revision`, `paramilitary_toggle` | `CWIC_espionage_mark_gui_dirty`; window button | `dirty` of 22 GUIs (list under Interface); the tab's `visible` |
 | global `espionage_squad_synergy_options`, `default_risk_level`, `default_risk_modifier`, `mission_type` | startup | synergy menu, calculation |
 
 ## Interface
@@ -217,8 +217,19 @@ why the MKUltra and Directorate tabs on the WMD window live in `WMD_Tab_case_fil
 every parent is defined above its children in the same file; keep it so, and put a child in a
 new file only if that file sorts after `IC_Espionage_Expansion.txt`.
 
-Only `intelligence_button_overlay` and the replacement list carry
-`dirty = CWIC_espionage_gui_revision`.
+22 scripted GUIs carry `dirty = CWIC_espionage_gui_revision`: `intelligence_button_overlay`,
+the replacement list, and (since 17 December 2026) both bulletin GUIs,
+`country_special_operations_selection_list`, `paramilitary_tab_menu_window`,
+`espionage_paramilitary_display_select`, `Paramilitary_Intel_Button_Placeholder`,
+`black_ops_projects_list_menu_list`, the trait tree and its three children, `synergy_menu`,
+and the project panes except `_gladio_desc`, `_operation_valuable_desc` and `_tibet_desc`.
+These redraw only when the revision changes, so **any new effect that writes a variable one
+of them reads must end in `CWIC_espionage_mark_gui_dirty`** (directly or through its caller),
+or the window shows stale text until the next click. Left without `dirty`, because they read
+things that change on their own: `operation_overview_window_black_ops` and
+`country_special_operations_recruitment_list` (money, political power),
+`paramilitary_operation_list` (war, control, resistance, flags), `_gladio_desc` (ideas,
+factions), `_operation_valuable_desc` and `_tibet_desc` (country flags).
 
 ## Adding an operation to the generic list
 
@@ -409,8 +420,6 @@ All four passed on the tree of 2026-11-30.
   (`IC_Espionage_Name_Effects.txt:130-131` rajput, `:562-563` maya), but
   `Espionage_Name_Generation.txt` has no block that rolls them. The name-list test covers only
   rolled lists.
-- **dirty.** 2 of 29 scripted GUIs declare `dirty`; the others redraw without a refresh
-  variable.
 - **Black-market boost never applies.** `CWIC_esp_black_market_boost` is read
   (`CWIC_Espionage_lifecycle_effects.txt`, -10% cost in
   `CWIC_espionage_calculate_selected_operation`) but set nowhere. The squad stat that looks
@@ -474,13 +483,16 @@ variable check for every country with nothing running. In-game cost is low. Wher
   `CWIC_espionage_mark_gui_dirty`) would leave one copy plus the base and cut about 23 MB.
   That is a rework of the member blocks of `interface/CWIC_Espionage.gui` and has to be
   checked in the game; not done.
-- **The windows, while open.** 26 of the 28 scripted GUIs redraw every frame. The trait tree
-  and its children, the synergy menu and the target list could take
-  `dirty = CWIC_espionage_gui_revision` safely: every click and every change made outside a
-  click (close-out, casualties, reconcile, healing, MIA exchange, abort) already raises the
-  revision. The launch and recruitment windows could not (they read money and political
-  power, which change on their own). Not done until a game run confirms that `dirty` does
-  not freeze text boxes too.
+- **The windows, while open.** Done 17 December 2026: 20 more scripted GUIs take
+  `dirty = CWIC_espionage_gui_revision` (list under Interface). Before adding each, every
+  variable it reads (its `.gui` subtree, scripted localisation, loc and scripted triggers)
+  was traced to every effect that writes it; every chain that writes one ends in a revision
+  bump (clicks through `CWIC_espionage_refresh_preview`; close-out, casualties, reconcile,
+  healing, MIA exchange and abort through their own or their caller's
+  `CWIC_espionage_mark_gui_dirty`), and none of the 20 tests anything the engine changes by
+  itself. Six windows stay without it (see Interface). **Needs a game run:** open each pane,
+  click through squads, pages and traits, let an operation close and a casualty land with
+  the window open, and check that nothing stays stale.
 
 Done on 1 December 2026: the 15 trait-tree "complete" triggers test the row's trait type
 before scanning the selected traits (180 blocks, same result, far fewer scans per frame);

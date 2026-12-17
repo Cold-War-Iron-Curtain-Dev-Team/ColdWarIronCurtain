@@ -167,17 +167,24 @@ Static work only; none of it has been run in the game.
   Valuable finale cannot run), and the differences from the approved tables are listed
   for the espionage author, all in `Black_Operations_Documentation.md`.
 - **Left as they are, on purpose:**
-  - *`dirty` on the espionage windows.* 26 of the 28 scripted GUIs redraw every tick. The
-    game's own documentation says a window with `dirty` is updated only when its variable
-    changes, so anything that changes outside a click (an operation's progress and
-    close-out, money, casualties) would stay stale until the next click unless every such
-    path bumps the variable. That cannot be proved without playing every window, and the
-    saving only matters while the window is open. Not done; revisit with a profile.
   - *The black-market cost boost* and the other squad statistics the operation
     calculation resets but never reads (see `Black_Operations_Documentation.md`): a
     balance decision for the espionage author.
   - *The allied events 710, 712, 714 and `cwic_tripartite.1`/`.2`:* their text waits on
     the Cooper opinion (1986), which would not open and has to be supplied by hand.
+
+## Performance work (December 17, 2026, on `mkultra-dev`)
+
+Source changes only; none of it has been seen in game yet.
+
+- **`dirty` on 20 more espionage windows.** They now redraw only when
+  `CWIC_espionage_gui_revision` changes instead of every frame. Every variable each one
+  reads was traced to every effect that writes it, and every such chain ends in
+  `CWIC_espionage_mark_gui_dirty`; windows that read money, political power, war, ideas or
+  flags were left alone. The list and the rule for new effects are under Interface in
+  `Black_Operations_Documentation.md`. **Game check:** with each pane open, click through
+  squads, pages and traits, and let an operation close and a casualty land; nothing should
+  stay stale.
 
 ## Source regression checks
 
