@@ -967,3 +967,63 @@ mcp__hoi4_agent_tools_hoi4_script_validate @body.json
 - **Reproduction.** Use the [preceding commands](#reproduction) with a fresh overlay per mode and separate scratch profiles for each `-continuelastsave` run. Preserve the original checkpoint bytes and provide complete continue metadata. Truncate only the fresh log at `fresh_done`: the uninterrupted campaign also fires the second event. Use only the second process for `reload_done`. For human tests delay the two events around the June 1 monthly autosave and verify the actor rather than inferring it from console input.
 - **Full human boundary.** In a separate run use console `tag DDR`, scratch `MONTHLY` autosaves, delay the fresh event to May 29 and the second to June 2, and log `is_ai` separately on both sides. Copy the first autosave on close, then continue it in a new process. DDR was human May 29 22:00 and again June 2 22:00 after loading June 1 02:00. Close the obstructing panel with `eval_effect set_variable = { show_gdr_gui = 0 }`; the fixture sets it again for each prepared action. Check any extra actor marker separately from the standard log format. All action checks passed. The ordinary same-month checker correctly flagged exactly three differences across the close: principal and first schedule total 7 → 6.8, current payment .2 → .22833. First scheduled payment stayed .2, other entries and lengths held, FX stayed 91. Cash .9 → 12.59844 includes monthly operations and is not an action debit. No physical card clicks were tested in this batch.
 - **Static checks.** 36 unit tests passed. Guard clean across both changed scripts, `East_Germany.txt` and both Finance owners. File validation was partial (unfixed scope or no recognized block). Country checks split long chains at branch boundaries, starting each slice with `if` to stay under the 64,000-character and 256-command limits. No errors; unresolved helpers and native arguments remain outside static proof.
+
+## Phase 2B special-project outcomes
+
+[Classification and counts](economy_finance_trade_inventory.md#phase-2b-special-project-outcomes). This commit is classification only: no production script changed. Census oracle `57a001e474`; `special_project_census.py` and `test_special_projects.py` reproduce it.
+
+### Engine feasibility
+
+D = installed 1.20 documentation (`common/special_projects/**/documentation.md`, `documentation/*.md`, vanilla loc); B = strings in the 1.20 `hoi4` binary, source-inferred; P = proven in the isolated probe below; U = unproven.
+
+| Question | Finding | Basis |
+|---|---|---|
+| Option-level gates | `allowed`, `available`, `visible`, `trigger` and `ai_chance` inside `option` each log `Unexpected token`. Options accept only `token`, `default`, `narrative` and `iteration_output`. No option can be hidden, disabled or AI-weighted. | P, D; vanilla 264 and mod 1,272 options use no other key |
+| Reward-level gates | `allowed`, `threshold`, `weight` (ROOT project, FROM country), `fire_only_once`, `force_reward_if_available` select the reward, not the option. Removing a reward when broke would skip its setback. | D |
+| Default | At most one `default = yes`, else the first option; the database asserts a default exists. It is chosen "automatically if a new iteration completes, or if the project is completed". No calendar timeout. | D (vanilla `SPECIAL_PROJECT_DEFAULT_ITERATION_REWARD_OPTION_CHOICE`), B |
+| Human choice | Multiple-choice window with a confirm button (`No reward option is selected - cannot confirm`) sent as `CPrototypeRewardOptionCommand`. Effects therefore run at confirmation or default resolution, possibly after the treasury changed. Pending rewards are counted as unread; the load path validates saved iteration rewards against the database. | B; execution timing and reload U |
+| AI choice | No documented policy and no option weights. | U |
+| Scopes | `country_effects`: country, FROM project; `facility_state_effects`: state; `scientist_effects`: character. Temporary variables do not span weight, preview and execution. | D; temps source-inferred |
+| Progress | Iteration progress is engine-owned; options change it only through `FROM = { add_project_progress_ratio }` (used by all 395 defaults). Legacy debits never grant progress without payment or loan. | D, source |
+| Scripted resolution | `complete_special_project` with `iteration_output` uses the default when no option is named. `complete_prototype_reward_option` accepts `prototype_reward_option`; the documented `prototyp_reward_option` and `option` are rejected. Calling it on a project with no running program **crashed** (exit 11). No production caller. | D, P |
+| GUI | No scripted GUI is needed for the approved design. Hiding options would require replacing the engine window. | D, B |
+
+**Consequence.** Atomicity must live inside the option's `country_effects`: one synchronous revalidation, then either the funded debit or the refusal outcome. No persisted marker is required because every legitimate resolution is a separate purchase. Option a cannot be removed from the AI or a broke player.
+
+### Isolated probes
+
+HOI4 1.20, 1949 bookmark, nested headless Sway/Xwayland, bubblewrap with read-only root, private `/dev`, `/proc`, HOME, cache and runtime. The scratch profile was bound over the real profile path; the launcher required the hoi4 PID's `/proc/<pid>/mountinfo` to show that mount and its profile inode to match before accepting evidence. Binary saves. Full and Disabled (rule swap only in the overlay copy). The overlay added a USA/SOV test project with a fast complexity constant, a repeatable reward mirroring `sp_cwic_space_cx_1001` with the proposed gated option a, a legacy control and an unreferenced parser probe.
+
+- **Parser:** both modes logged the five option-level `Unexpected token` errors above.
+- **No DLC in the sandbox:** `Active DLC Count: 0`; `Could not find DLC 'Gotterdammerung' in store backend` (no Steam client: `SteamAPI_Init` could not load `steamclient.so`). Neither AI started the test project in 400 days (`SPP;never`), so no reward resolved naturally. **This applies to every earlier sandbox run too**: DLC-gated content never ran there.
+- **Forced resolution:** `sp:fa_probe_project = { complete_prototype_reward_option = { prototype_reward = fa_probe_reward prototype_reward_option = fa_probe_reward_a } }` on the idle project crashed immediately after the first logged case (1949-05-24). The minidump stayed in the scratch profile.
+- Scratch data, overlays, logs, dumps and helpers were removed. `~/b16` is intact.
+
+No probe proved the reward-path debit, fallback, AI choice, preview or pending-reward reload. The `cwic_try_elective_spend` boundaries remain proven by the DDR runs; the setback effect is the production default's own effect.
+
+### Approved implementation (2026-12-16)
+
+- **CX (395 options a).** Keep the existing price tooltip and add one static ASCII line: "If the treasury cannot cover this when it resolves, the project loses 5% progress instead." In `hidden_effect` set `cwic_elective_cost` to the old magnitude and call one project helper in `common/scripted_effects/CWIC_space_race_effects.txt` (space owner). The helper calls `cwic_try_elective_spend` and, when `cwic_elective_paid = 0`, applies `FROM = { add_project_progress_ratio = constant:sp_progress.loss.low }`. It is not a Finance API: no other caller, no PP or borrowing branch. Options b and c are unchanged.
+- **Four-Inch Flight b** (`space_projects.toml`): the same helper, because its refusal (option a) is also loss .05.
+- **N1 "Keep going" and Apollo 13 a** (toml): inline in the option. Paid: keep the option's other effects (loss .10; stability +.02). Unpaid: apply the alternative's outcome (loss .15 and +50 PP; loss .10). Each gets its own static unfunded line.
+- **N1 test stand a**: unchanged legacy `cwic_change_money` (compulsory, automatic borrowing). Default content defect reported only.
+- **Prices.** Engine tooltip evaluation of temporary variables in reward options is unproven, so keep the literal in the tooltip key and the effect. The planned census `--compare` check enforces equality. Regenerate the SP file with `build_space_projects.py`; its French output must stay byte-identical.
+- **Modes.** Full posts once with strict surplus and never borrows. Disabled authorizes without posting (cash 1,000,000), so option a remains free there as before.
+- **AI.** No per-option control is possible. An AI that picks an unaffordable option a now takes the setback instead of a loan. Defaults are unchanged.
+
+### Acceptance plan for the implementation commit
+
+Automated offline, using `57a001e474` as the oracle:
+
+- Add `--compare` to `special_project_census.py`. Require all 395 CX options a to keep their price and tooltip key, call the helper and drop `cwic_change_money`. Options b/c and all reward headers must have token-identical bodies. Only the three approved SP options may change, matching the inline bodies above; the test stand must still call legacy. SP must equal fresh generator output. No other `cwic_change_money` may remain under `common/special_projects`.
+- The helper's fallback must match every migrated reward's default effect (loss .05). New loc keys must be English, ASCII, in a BOM file, and used.
+- Run `script_guard` and `script_validate` on the changed files, the generator tests and `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+
+Runtime (approved: Steam-connected sandbox; the bubblewrap profile binding is unchanged and DLC must be logged active before evidence counts):
+
+- **Fixture project** for USA and SOV, listing all 395 CX generic rewards, with a fast complexity constant. Start it under AI and observe natural selections per option to measure AI policy. Never force a reward on an idle project. While the program runs, force each option a with `complete_prototype_reward_option` at cost − .00001, exact, + .00001, zero and −1. Expected: Full pays only above the cost and leaves .00001; every other case leaves cash unchanged and takes the setback. Debt, payments, five arrays and FX must not change, `cwic_elective_cost` must end at 0, and there must be no loan. Disabled never posts. Paired legacy controls must still borrow (mandatory) and grant. Repeat a resolution to confirm two independent charges. Run PP options at 0 PP for unchanged legacy behaviour.
+- **Exceptions:** run the real USA/SOV projects with `sp_unlock_all`/`sp_fast` in the human sandbox and cover the same boundaries for Four-Inch Flight, Keep going and Apollo 13. The test stand must still borrow at zero cash.
+- **Human:** after the console tag switch, open a pending reward at cost + .00001. Check the preview lines, then drain cash by `eval_effect` before confirming: the setback must apply with no debit. Leave one reward pending across the next iteration: the default must resolve once. Save a binary game with a reward pending, reload it with complete `continue_game.json` and `-continuelastsave`, and confirm it resolves once. Verify actor (`is_ai`) and dates from the log.
+- **Progress:** scripts cannot read project progress. Record it from the facility view or a separate diagnostic plaintext save, never the reload save.
+- **Close:** Full CWIC_FT1 June 1949 close with `cwic_gdp_monthly` sampled independently for `--monthly-gdp`.
+- Keep the DDR fixture unchanged; build a separate disposable overlay generated from the census rows.
