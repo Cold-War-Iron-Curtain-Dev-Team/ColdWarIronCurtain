@@ -185,6 +185,11 @@ Source changes only; none of it has been seen in game yet.
   `Black_Operations_Documentation.md`. **Game check:** with each pane open, click through
   squads, pages and traits, and let an operation close and a casualty land; nothing should
   stay stale.
+- **Name lists cut from 34.9 MB to 8.7 MB.** The five identical per-seat copies of the 714
+  culture lists are gone; the seat names in the trait tree and the after-action report are
+  now gridboxes that print one `_v` copy by seat number. **Game check:** open the trait tree
+  on several squads (one with a retired or dead member) and an after-action report; all five
+  names should show where they did, seats 2-5 in white.
 
 ## Source regression checks
 

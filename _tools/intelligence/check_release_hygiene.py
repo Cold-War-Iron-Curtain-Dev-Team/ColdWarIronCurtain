@@ -377,11 +377,11 @@ class ReleaseHygieneTests(unittest.TestCase):
         generator = (MOD / 'common/scripted_effects/Espionage_Name_Generation.txt').read_text(encoding='utf-8-sig', errors='replace')
         rolled = sorted(set(re.findall(r'max = ([a-z_0-9]+_(?:first_name|surname)_number)', generator)))
         self.assertGreater(len(rolled), 600)
+        # The plain list serves the recruitment list (by index i); the _v list serves every seat
+        # gridbox (by seat number v, through the arrays CWIC_espionage_refresh_seat_names builds).
         slot_vars = {
-            'first_name': ['first_name^i', 'paramilitary_operative_squad_leader_first_name^current_page']
-            + [f'paramilitary_operative_squad_unit_{n}_first_name^current_page' for n in (2, 3, 4, 5)],
-            'surname': ['surname^i', 'paramilitary_operative_squad_leader_surname^current_page']
-            + [f'paramilitary_operative_squad_unit_{n}_surname^current_page' for n in (2, 3, 4, 5)],
+            'first_name': ['first_name^i', 'CWIC_esp_seat_first^v'],
+            'surname': ['surname^i', 'CWIC_esp_seat_last^v'],
         }
         problems = []
         for roll in rolled:
@@ -390,7 +390,7 @@ class ReleaseHygieneTests(unittest.TestCase):
             if roll not in sizes:
                 problems.append(f'{roll} is rolled but never set')
                 continue
-            for suffix, var in zip(('', '_1', '_2', '_3', '_4', '_5'), slot_vars[kind]):
+            for suffix, var in zip(('', '_v'), slot_vars[kind]):
                 rows = lists.get(base + suffix)
                 if rows is None:
                     problems.append(f'list {base + suffix} is not defined')
@@ -420,7 +420,7 @@ class ReleaseHygieneTests(unittest.TestCase):
         selector_keys = set(re.findall(r'localization_key\s*=\s*"?([A-Za-z0-9_.]+)"?', script))
         problems = []
         for key in sorted(selector_keys):
-            if re.fullmatch(r'[A-Z][A-Za-z_]*_NAME(?:_[1-5])?', key) and key not in values and key not in self.loc_keys:
+            if re.fullmatch(r'[A-Z][A-Za-z_]*_NAME(?:_V)?', key) and key not in values and key not in self.loc_keys:
                 problems.append(f'name key {key} is not defined (keys are case-sensitive)')
         for key, value in values.items():
             if key not in used and key not in selector_keys:

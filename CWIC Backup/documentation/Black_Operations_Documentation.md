@@ -151,8 +151,8 @@ They do not use squads or the Black Operations window.
 | | `IC_Espionage_Replacement_Agent_Sub_Menu.txt` | replacement recruit list |
 | scripted_localisation | `IC_espionage.txt` | 86 selectors: bulletins, titles, costs, phases, traits, synergies |
 | | `IC_operation_gladio.txt` | Gladio panel text |
-| | `IC_Espionage_Cloned_Entries.txt` | per-seat type, name, portrait and loyalty selectors |
-| | `IC_Espionage_Name_Lists.txt` | culture name lists (34.9 MB, see gaps) |
+| | `IC_Espionage_Cloned_Entries.txt` | per-seat type, portrait and loyalty selectors; `CWIC_ESP_SEAT_NAME`, the one seat-name selector |
+| | `IC_Espionage_Name_Lists.txt` | culture name lists, plain (recruitment) and `_v` (seats); 8.7 MB |
 | | `CWIC_Espionage_polish_names_scripted_localisation.txt`, `_recruitment_`, `_completion_` | Polish names; Create Group tooltip lines; after-action lines |
 | ideas | `CWIC_Espionage_Skill_Traits_GUI.txt` | trait ideas used by the trait window |
 | | `CWIC_Espionage_completion_ideas.txt` | national traits `CWIC_esp_trait_601`-`606` |
@@ -412,10 +412,17 @@ All four passed on the tree of 2026-11-30.
   (lines 34-75, 629, 882-895) call `[GetCurrentSquadTitle]`, `[GetTargetPlaceholder]` or
   `[GetSquadHistoryTooltip]`, defined nowhere. No script, GUI or event uses those keys; the
   hygiene test skips unused keys, which is why it passes.
-- **Name list size.** `IC_Espionage_Name_Lists.txt` is 34.9 MB: 714 culture lists, each six
-  times (4,284 `defined_text` blocks). The plain list reads `first_name^i` / `surname^i`; `_1`
-  reads `paramilitary_operative_squad_leader_*^current_page`, `_2`-`_5` read
-  `paramilitary_operative_squad_unit_<N>_*^current_page`.
+- **Name lists (since 17 December 2026).** `IC_Espionage_Name_Lists.txt` holds 714 culture
+  lists twice (8.7 MB, was 34.9 MB with six copies). The plain list reads `first_name^i` /
+  `surname^i` for the recruitment list; the `_v` list reads `CWIC_esp_seat_first^v` /
+  `CWIC_esp_seat_last^v` for every seat. The seat names in the trait tree and the after-action
+  report are gridboxes (`CWIC_esp_tt_lead_grid`, `_tt_crew_grid`, `_aar_lead_grid`,
+  `_aar_crew_grid`) over `CWIC_esp_seats_lead` ([1]) and `CWIC_esp_seats_crew` ([2,3,4,5]); each
+  entry prints `CWIC_ESP_SEAT_NAME`, which picks the culture key `<CULTURE>_NAME_V` from
+  `CWIC_esp_seat_type^v`. `CWIC_espionage_refresh_seat_names`, called by
+  `CWIC_espionage_mark_gui_dirty`, copies seat 1-5 of `current_page` into the three
+  `CWIC_esp_seat_*` arrays. A new culture needs its plain and `_v` lists, `<CULTURE>_NAME`
+  and `<CULTURE>_NAME_V`, and a line in both selectors.
 - **maya and rajput.** Their six lists exist and their sizes are set
   (`IC_Espionage_Name_Effects.txt:130-131` rajput, `:562-563` maya), but
   `Espionage_Name_Generation.txt` has no block that rolls them. The name-list test covers only
@@ -474,15 +481,15 @@ recurring hook is monthly, and most run for one country; the all-country monthly
 (slot reconcile, upkeep, the AI tick) leave after a game-rule or a
 variable check for every country with nothing running. In-game cost is low. Where the cost is:
 
-- **Load time: `common/scripted_localisation/IC_Espionage_Name_Lists.txt`, 34 MB.** It holds
-  714 culture lists six times over (4,284 `defined_text` blocks, 256,938 entries; 37% of the
-  bytes under `common/`). The copies `_1` to `_5` are identical to the base set; they exist
-  only because the five fixed member boxes of the squad window, and the after-action lines,
-  each read a different per-seat variable, and scripted localisation takes no parameters.
-  Showing the five members through one gridbox that reads view arrays by `i` (rebuilt in
-  `CWIC_espionage_mark_gui_dirty`) would leave one copy plus the base and cut about 23 MB.
-  That is a rework of the member blocks of `interface/CWIC_Espionage.gui` and has to be
-  checked in the game; not done.
+- **Load time: the name lists.** Done 17 December 2026: `IC_Espionage_Name_Lists.txt` went
+  from 34.9 MB (714 lists six times over, 37% of the bytes under `common/`) to 8.7 MB, and
+  the Polish list file from 65 KB to 16 KB. The five per-seat copies were identical but for the
+  variable they read; they gave way to one `_v` copy read by seat number through gridboxes
+  (see Gaps, Name lists). With them went the five `NAME_SELECTOR_SCREEN_<N>` selectors
+  (14,000 lines of `IC_Espionage_Cloned_Entries.txt`) and 1,780 `<CULTURE>_NAME_<N>` keys
+  per language. **Needs a game run:** open the trait tree on several squads (one with a
+  retired or dead member) and an after-action report, and check each of the five names
+  shows, in white for seats 2-5, in the same place as before.
 - **The windows, while open.** Done 17 December 2026: 20 more scripted GUIs take
   `dirty = CWIC_espionage_gui_revision` (list under Interface). Before adding each, every
   variable it reads (its `.gui` subtree, scripted localisation, loc and scripted triggers)

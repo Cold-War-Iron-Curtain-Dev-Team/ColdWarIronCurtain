@@ -322,8 +322,10 @@ class RecruitmentTests(unittest.TestCase):
         for idx in range(1, 41):
             self.assertIn(f'first_name^i = {idx}', pol_sloc)
             self.assertIn(f'surname^i = {idx}', pol_sloc)
-        for member in range(1, 6):
-            self.assertIn(f' POLISH_NAME_{member}:0 ', loc)
+        self.assertIn(' POLISH_NAME_V:0 ', loc)
+        for idx in range(1, 41):
+            self.assertIn(f'CWIC_esp_seat_first^v = {idx}', pol_sloc)
+            self.assertIn(f'CWIC_esp_seat_last^v = {idx}', pol_sloc)
         for sloc_path in ('common/scripted_localisation/IC_espionage.txt',
                           'common/scripted_localisation/IC_Espionage_Cloned_Entries.txt'):
             txt = (MOD / sloc_path).read_text('utf-8-sig')
