@@ -971,6 +971,14 @@ cwic80_calendar_IRE = {
 }
 
 cwic80_calendar_IRQ = {
+	# An early peace must not let the 1988 ceasefire end a later war.
+	if = {
+		limit = {
+			has_global_flag = cwic80_border_war
+			NOT = { has_war_with = PER }
+		}
+		clr_global_flag = cwic80_border_war
+	}
 	if = {
 		limit = {
 			NOT = { date < 1980.1.1 } date < 1981.1.1
@@ -980,20 +988,21 @@ cwic80_calendar_IRQ = {
 				NOT = { date < 1980.9.22 }
 				date < 1980.9.23
 				NOT = { has_country_flag = cwic80_seen_iran_iraq }
-				cwic80_historical_ai = yes is_ai = yes country_exists = PER owns_state = 291 PER = {
-					is_ai = yes
-				}
-				is_subject = no PER = {
-					is_subject = no
-				}
+				cwic80_historical_ai = yes
+				is_ai = yes
+				is_subject = no
+				owns_state = 291
+				has_country_leader = { character = IRQ_Saddam_Hussein ruling_only = yes }
+				country_exists = PER
+				PER = { is_ai = yes is_subject = no }
 				NOT = {
-					has_war_with = PER
-				}
-				NOT = {
-					is_in_faction_with = PER
-				}
-				has_country_leader = {
-					name = "Saddam Hussein" ruling_only = yes
+					OR = {
+						has_war_with = PER
+						has_war_together_with = PER
+						is_in_faction_with = PER
+						has_truce_with = PER
+						has_non_aggression_pact_with = PER
+					}
 				}
 			}
 			set_country_flag = cwic80_seen_iran_iraq
@@ -1011,9 +1020,12 @@ cwic80_calendar_IRQ = {
 				NOT = { date < 1988.8.20 }
 				date < 1988.10.19
 				NOT = { has_country_flag = cwic80_seen_iran_iraq_ceasefire }
-				cwic80_historical_ai = yes is_ai = yes has_war_with = PER PER = {
-					is_ai = yes
-				}
+				has_global_flag = cwic80_border_war
+				has_country_flag = cwic80_seen_iran_iraq
+				cwic80_historical_ai = yes
+				is_ai = yes
+				has_war_with = PER
+				PER = { is_ai = yes }
 				NOT = {
 					any_country = {
 						NOT = {
@@ -1029,6 +1041,7 @@ cwic80_calendar_IRQ = {
 			}
 			set_country_flag = cwic80_seen_iran_iraq_ceasefire
 			white_peace = PER
+			clr_global_flag = cwic80_border_war
 			set_global_flag = cwic80_iran_iraq_ceasefire
 			log = "CWIC80|[GetDateText]|IRQ|iran_iraq_ceasefire|dispatched"
 		}

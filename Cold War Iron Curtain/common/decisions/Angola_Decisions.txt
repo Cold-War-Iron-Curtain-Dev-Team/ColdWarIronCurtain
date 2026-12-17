@@ -4,6 +4,8 @@ Iran_Iraq_War_decision_category = {
 		allowed = {
 			original_tag = IRQ
 		}
+		# Iranian_Iraq_War.4 starts the timer. Auto-activation would cancel it at peace on day one.
+		activation = { always = no }
 		available = {
 			has_global_flag = Iran_Iraq_war_ended
 		}
@@ -11,19 +13,31 @@ Iran_Iraq_War_decision_category = {
 		days_mission_timeout = 2920
 		fire_only_once = yes
 
+		cancel_trigger = {
+			NOT = { has_war_with = PER }
+		}
+		cancel_effect = {
+			set_global_flag = Iran_Iraq_war_ended
+		}
 		timeout_effect = {
 			if = {
-				limit = { controls_state = 413 }
-				transfer_state = 413
-				white_peace = PER
-				413 = { add_core_of = IRQ }
-				news_event = Iranian_Iraq_War.9
+				limit = {
+					has_war_with = PER
+					NOT = { has_global_flag = Iran_Iraq_war_ended }
+				}
+				if = {
+					limit = { controls_state = 413 }
+					transfer_state = 413
+					white_peace = PER
+					413 = { add_core_of = IRQ }
+					news_event = Iranian_Iraq_War.9
+				}
+				else = {
+					news_event = Iranian_Iraq_War.10
+					white_peace = PER
+				}
 			}
-			else = {
-				news_event = Iranian_Iraq_War.10
-				white_peace = PER
-			}
-
+			set_global_flag = Iran_Iraq_war_ended
 		}
 
 		complete_effect = {
@@ -392,8 +406,9 @@ biafra_war_categorty = {
 			tag = BFR
 		}
 		available = {
-			controls_state = 1014
-
+			has_war_with = NGA
+			1014 = { is_owned_by = NGA is_fully_controlled_by = BFR }
+			NOT = { country_exists = BNN }
 		}
 		ai_will_do = {
 			factor = 1
@@ -410,10 +425,7 @@ biafra_war_categorty = {
 				add_core_of = BNN
 			}
 			BFR = { set_autonomy = { target = BNN autonomy_state = autonomy_easternbloc } }
-			news_event = Biafra_War.2
-			NGA = {
-				clr_country_flag = biafran_war
-			}
+			news_event = BFR.106
 		}
 	}
 
@@ -523,12 +535,7 @@ biafra_war_categorty = {
 
 
 		timeout_effect = {
-			white_peace = NGA
-			if = { limit = { country_exists = BNN } BNN = { white_peace = NGA } }
-			news_event = BFR.104
-			NGA = {
-				clr_country_flag = biafran_war
-			}
+			cwic_biafra_secure_independence = yes
 		}
 
 		complete_effect = {
