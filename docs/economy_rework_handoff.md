@@ -129,6 +129,10 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 
 **Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. Compare the latest draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
 
+**Housing proposal (open):** When reviewing the owner's next draft, consider two additional sectors: Construction & Civil Engineering and Real Estate & Housing Services. Keep housing buildings as physical stock. Count construction value added and recurring housing services in GDP, not the full value of the housing stock. Imputed rent on owner-occupied homes creates no treasury receipts.
+
+Compare state housing demand with capacity to see where shortages could slow rural workers' movement into industrial jobs. Track quality separately. Compare public and private investment and modernization options such as prefabrication and insulation.
+
 | Trial | Required evidence before cutover |
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
