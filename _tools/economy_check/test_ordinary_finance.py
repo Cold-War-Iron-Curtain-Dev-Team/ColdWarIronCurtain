@@ -17,7 +17,11 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = census.Mod(census.ORACLE)
-        cls.rows = census.census(census.ORACLE, cls.mod)
+        loc = census.english(census.ORACLE)
+        cls.rows = census.census(census.ORACLE, cls.mod, loc)
+        cls.vie = census.vie(cls.mod, cls.rows, loc)
+        cls.jap = census.jap(cls.mod, cls.rows, loc)
+        cls.influence = census.influence(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -100,6 +104,196 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                          ['common/decisions/cwic_space_debug_decisions.txt:388',
                           'common/special_projects/projects/cwic_space_special_projects.txt:245'])
 
+    def test_batch_two_sub_batches(self):
+        split = collections.Counter(r['subbatch'] for r in self.rows if r['batch'] == '2 decisions')
+        self.assertEqual(split, {'2a rgo development': 74, '2b vie': 50, '2c jap': 39,
+                                 '2d generic and influence': 32, '2e country decisions': 71})
+        self.assertEqual({r['subbatch'] for r in self.rows if r['batch'] != '2 decisions'}, {''})
+        cash = collections.Counter(r['cash_relation'].split(':')[0] for r in self.rows if r['batch'] == '2 decisions')
+        self.assertEqual(cash['missing'], 101)
+        self.assertEqual(cash['strict-equal'], 50)
+        self.assertEqual(cash['inclusive-equal'], 19)
+        self.assertEqual(cash['inclusive-above'], 3)
+
+    def test_rgo_decisions_match_sub_batch_rows(self):
+        rgo = census.rgo(self.mod)
+        rows = [r for r in self.rows if r['subbatch'] == '2a rgo development']
+        self.assertEqual(sorted((r['file'], r['container']) for r in rows),
+                         sorted((d['file'], d['decision']) for d in rgo))
+        self.assertEqual({k: v for k, (v, _) in census.rgo_tiers(self.mod).items() if k.endswith(('One', 'Two', 'Three'))},
+                         {'global.RGOTierOne': D(120), 'global.RGOTierTwo': D(240), 'global.RGOTierThree': D(360)})
+        prices = collections.Counter((d['file'].rsplit('_', 1)[1], d['price']) for d in rgo)
+        self.assertEqual(prices, {('northamerica.txt', D(360)): 46, ('northamerica.txt', D(240)): 1,
+                                  ('bloc.txt', D(120)): 7, ('bloc.txt', D(240)): 7, ('bloc.txt', D(360)): 7,
+                                  ('indevalpha.txt', D(360)): 6})
+        gated = [d for d in rgo if d['gate'] != 'missing']
+        self.assertEqual(len(gated), 21)
+        self.assertTrue(all(d['gate'] == f'> {d["price_term"]}' for d in gated))
+        flags = collections.Counter(f for d in rgo for f in d['flags'])
+        self.assertEqual(flags, {'no-cash-gate': 53, 'ai-borrows': 52, 'dead-repeat-logic': 52,
+                                 'ai-desire-flag-never-set': 22, 'literal-duration': 9, 'literal-price': 6,
+                                 'reward-outside-target-states': 5, 'title-price-mismatch': 1, 'repeatable': 1,
+                                 'sphere-available-moot': 1, 'no-title-price': 1, 'days-remove-variable-name': 1})
+        arizona = next(d for d in rgo if d['decision'] == 'tungsten_arizona_I_develop')
+        self.assertEqual((arizona['price'], arizona['title_price']), (D(240), D(360)))
+        self.assertTrue(all(d['source'] for d in rgo))
+
+    def test_vie_debits_not_receipts_or_conflict_gui(self):
+        rows = [r for r in self.rows if r['file'] == census.VIE_FILE and r['direction'] == 'debit']
+        self.assertEqual([(d['line'], d['container']) for d in self.vie],
+                         [(r['line'], r['container']) for r in rows])
+        self.assertEqual(collections.Counter(d['posting'] for d in self.vie),
+                         {'add_money_with_tooltip_effect': 48, census.LITERAL: 2})
+        self.assertEqual({(d['payer'], d['recipient'], d['category_allowed']) for d in self.vie},
+                         {('ROOT', '', 'original_tag = VIE')})
+        agreement = next(d for d in self.vie if d['container'] == 'Huu_USA_Economic_Agreement')
+        self.assertEqual(agreement['amount'], D('-.25'))
+        self.assertIn('money_to_gain = 0.3 } add_money_with_tooltip_effect = yes', agreement['complete_effect'])
+        self.assertEqual(agreement['manual_pp'], 30)
+        self.assertEqual(collections.Counter(d['ai_shortfall'] for d in self.vie),
+                         {'possible': 32, 'blocked': 14, 'no-explicit-weight': 4})
+
+    def test_vie_price_and_preview_exceptions(self):
+        def flagged(flag):
+            return {d['container'] for d in self.vie if flag in d['flags']}
+
+        exact = {d['container'] for d in self.vie if d['cash_relation'] == 'strict-equal'}
+        self.assertEqual(exact, {'VIE_NamPhan_Delta_Rice', 'VIE_Bason_MilPort'})
+        literals = [d for d in self.vie if d['posting'] == census.LITERAL]
+        self.assertEqual([d['line'] for d in literals], [3072, 4026])
+        for d in literals:
+            self.assertEqual((d['amount'], d['engine_price'], d['cash_relation']),
+                             (D('-.499999'), D('4.99999'), 'strict-near-below:0.49'))
+            self.assertIn('500M', d['label'])
+        self.assertEqual(flagged('hidden-effect-price'), {'State_Industrialization_Ready'})
+        self.assertEqual(flagged('label-money-mismatch'), {'VIE_Hinh_Buy_the_Officer_Corps',
+                                                          'State_Industrialization_Ready', 'Buy_Blackmarket_Guns'})
+        self.assertIn('VIE_CanTho_Rice', flagged('tooltip-money-mismatch'))
+        self.assertEqual(flagged('label-pp-mismatch'), {'Huu_USA_Diplomatic_Mission', 'Huu_French_Cultural_Exchange',
+                                                       'Huu_USA_Economic_Agreement', 'Huu_French_Military_Cooperation'})
+        for flag in ('missing-blocked', 'missing-tooltip'):
+            self.assertEqual(flagged(flag), {'VIE_Hinh_Buy_the_Officer_Corps', 'VIE_Cadres_To_Barracks',
+                                             'VIE_Cadres_To_Villages'})
+
+    def test_vie_lifecycle(self):
+        self.assertEqual(collections.Counter(d['days_remove'] for d in self.vie),
+                         {'': 16, '120': 23, '90': 7, '60': 2, '45': 1, '7': 1})
+        self.assertEqual({d['container'] for d in self.vie if d['cost']},
+                         {'VIE_Land_Reform_Measures', 'VIE_Cadres_To_Barracks', 'VIE_Cadres_To_Villages'})
+        self.assertEqual(sum(bool(d['cancel_effect']) for d in self.vie), 31)
+        self.assertEqual(sum(bool(d['state_target']) for d in self.vie), 3)
+        for d in self.vie:
+            self.assertEqual(bool(d['remove_effect']), bool(d['days_remove']))
+            self.assertFalse(d['timeout_effect'])
+            if d['state_target']:
+                self.assertEqual(d['target_array'], 'VIE.owned_controlled_states')
+                self.assertIn('is_owned_and_controlled_by = VIE', d['cancel_trigger'])
+                self.assertIn('FROM = {', d['remove_effect'])
+
+    def test_jap_rows_are_the_sub_batch(self):
+        rows = [r for r in self.rows if r['subbatch'] == '2c jap']
+        self.assertEqual([d['line'] for d in self.jap], [r['line'] for r in rows])
+        self.assertEqual(collections.Counter((d['group'], d['posting'], d['cash_relation']) for d in self.jap), {
+            ('national projects', census.LITERAL, 'missing'): 11,
+            ('keiretsu', census.LITERAL, 'strict-equal'): 9,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-equal'): 4,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:0.5'): 7,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:0.1'): 1,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:3'): 5,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:5'): 2})
+        for d in self.jap:
+            self.assertEqual((d['direction'], d['scope'], d['payer'], d['timing']),
+                             ('debit', 'ROOT', 'ROOT', 'decision click or mission completion'), d['container'])
+            self.assertEqual(d['engine_price'], -d['amount'])
+            self.assertNotIn('duplicate-definition', d['flags'])
+            self.assertEqual(d['category_allowed'], 'original_tag = JAP')
+
+    def test_jap_gates_and_price_texts(self):
+        def flagged(flag):
+            return {d['container'] for d in self.jap if flag in d['flags']}
+
+        tenth = {d['container'] for d in self.jap if d['group'] == 'income doubling'} - {
+            'JAP_Medium_Investment_To_Infrastructure', 'JAP_Keihin_Industrial_Park', 'JAP_Chukyo_Industrial_Park',
+            'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park'}
+        self.assertEqual(flagged('gate-1/10-of-price'), tenth)
+        self.assertEqual(flagged('gate-1/100-of-price'), {'JAP_Medium_Investment_To_Infrastructure'})
+        self.assertEqual(flagged('gate-scope-JAP'), flagged('gate-in-available'))
+        self.assertEqual(flagged('gate-scope-JAP'), {d['container'] for d in self.jap if d['group'] == 'keiretsu'})
+        self.assertEqual(flagged('missing-label'), {
+            'JAP_Heavy_Industry_Investment', 'JAP_Keihin_Industrial_Park', 'JAP_Chukyo_Industrial_Park',
+            'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park', 'JAP_Expand_STEM_Students',
+            'JAP_Boost_Nuclear_Technology'})
+        self.assertEqual(flagged('missing-tooltip'), tenth | flagged('missing-label') | {
+            'JAP_Medium_Investment_To_Infrastructure'})
+        self.assertEqual({d['price_key'] for d in self.jap if 'blocked-money-mismatch' in d['flags']},
+                         {'decision_cost_money30'})
+        self.assertEqual(len(flagged('blocked-money-mismatch')), 5)
+        self.assertEqual(next(d for d in self.jap if d['container'] == 'JAP_Expand_STEM_Students')['price_key'],
+                         'decision_cost_money50')
+        self.assertFalse(flagged('effect-text-money-mismatch') | flagged('label-money-mismatch'))
+        self.assertEqual(census.shown_price('£dollar2  §R300§!'), D(300))
+        self.assertEqual(census.shown_price('§R-$25B§!'), D(25))
+        self.assertEqual(census.shown_price('£dollar2 500M'), D('.5'))
+
+    def test_jap_ai_lifecycle_and_development_receipts(self):
+        self.assertEqual(collections.Counter((d['group'], d['ai_shortfall']) for d in self.jap), {
+            ('national projects', 'borrows'): 11, ('keiretsu', 'blocked'): 9, ('income doubling', 'no-weight'): 19})
+        self.assertEqual({d['container'] for d in self.jap if 'repeat-no-cooldown' in d['flags']}, {
+            'JAP_Fund_EPC_Projects_Decision', 'JAP_Helicopter_Industry_Investment', 'JAP_Keihin_Industrial_Park',
+            'JAP_Chukyo_Industrial_Park', 'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park',
+            'JAP_Build_Technical_College', 'JAP_Boost_Nuclear_Technology'})
+        self.assertEqual(collections.Counter(d['lifecycle'] for d in self.jap),
+                         {'once': 18, 're-enable 100': 12, 'repeat on removal': 8, 're-enable 365': 1})
+        receipts = {d['container']: d['development'] for d in self.jap if 'development-receipt' in d['flags']}
+        self.assertEqual(set(receipts), {d['container'] for d in self.jap if d['group'] == 'income doubling'})
+        for container, legs in receipts.items():
+            self.assertTrue(all(leg.startswith('remove_effect:Add_JAP_') for leg in legs), container)
+            self.assertTrue(all('JAP_Economic_Development +1..10' in leg for leg in legs), container)
+        self.assertEqual(len(receipts['JAP_Import_US_Extra_Crops']), 2)
+
+    def test_influence_scope_and_previews(self):
+        self.assertEqual([r['id'] for r in self.influence],
+                         [r['id'] for r in self.rows if r['subbatch'] == '2d generic and influence'])
+        for r in self.influence:
+            self.assertEqual((r['payer'], r['recipient'], r['block'], r['ai'], r['preview']),
+                             ('ROOT', '', 'complete_effect', 'none', 'helper line'))
+            self.assertFalse(any(r[k] for k in ('allowed', 'custom_cost_text', 'custom_cost_trigger', 'label',
+                                                'blocked', 'tooltip', 'fire_only_once', 'cancel_effect',
+                                                'remove_effect', 'timeout_effect', 'category_available')))
+        mal = [r for r in self.influence if r['category'] == 'MAL_ethnic_influence_bop_category']
+        self.assertEqual(len(mal), 20)
+        self.assertEqual(collections.Counter(p for r in mal for p in r['pp_rewards']),
+                         {'increase_education_rate:50': 2, 'increase_service_policy:50': 1})
+        for r in mal:
+            self.assertEqual({r[k] for k in ('visible', 'category_visible', 'category_allowed')}, {'tag = MAL'})
+            self.assertEqual(r['cash_relation'], 'strict-equal')
+            self.assertTrue(D(r['balance']) and int(r['cost']) and int(r['days_re_enable']))
+            self.assertFalse(r['missions'] or r['days_remove'])
+        relief = next(r for r in mal if 'tax_relief' in r['container'])
+        self.assertEqual((relief['amount'], relief['cost'], relief['days_re_enable']), (D('-.2'), '15', '365'))
+
+    def test_hidden_investment_price_and_mission_chain(self):
+        investments = [r for r in self.influence if r['category'] == 'FORIEGN_INVESTMENT']
+        self.assertEqual(collections.Counter(r['base'] for r in investments), {20: 3, 15: 3, 10: 1, 5: 5})
+        self.assertEqual(len({m for r in investments for m in r['missions']}), 120)
+        for r in investments:
+            self.assertTrue({'category-hidden', 'positive-state-id-test', 'global-price-target',
+                             'variable-amount', 'no-cash-gate'} <= set(r['flags']))
+            self.assertEqual((r['cost'], r['days_remove'], r['days_re_enable']), ('0', '5', '0'))
+            self.assertEqual(r['multiplier'], 'Investment_State.development_level_increase')
+            self.assertIn('10', r['slot_text'])
+            self.assertEqual(len(r['building']), 1)
+            self.assertEqual(len(r['duration']), 1)
+            for i, slot in enumerate(r['missions'], 1):
+                self.assertTrue(slot.endswith(f'_Slot_{i}'))
+                self.assertIn(f'{slot}_Location = current_investment_state_scope', r['complete_effect'])
+                self.assertIn(f'{slot}_Duration = {r["duration"][0]}', r['complete_effect'])
+                mission = r['mission_sources'][slot]
+                self.assertIn(f'days_mission_timeout = {slot}_Duration', mission)
+                self.assertIn('civilian_factory_use = 5', mission)
+                self.assertIn(f'var:{slot}_Location', mission)
+                self.assertIn(f'type = {r["building"][0]} level = 1 instant_build = yes', mission)
+
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')
         self.assertEqual(census.relation([('<', '0.5', True, 'currentMoney')], D('0.5')), 'inclusive-equal')
@@ -122,7 +316,181 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 584)
+        self.assertEqual(len(literal), 488)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 337)
+
+    def test_worktree_rgo_is_gated_and_priced_as_approved(self):
+        work = census.Mod(None)
+        before = {d['decision']: d for d in census.rgo(self.mod)}
+        after = census.rgo(work)
+        self.assertEqual(len(after), 74)
+        for d in after:
+            with self.subTest(d['decision']):
+                self.assertEqual(d['price'], before[d['decision']]['price'])
+                self.assertEqual(d['gate'], f'> {d["price_term"]}')
+                self.assertIn(f'custom_cost_trigger = {{ check_variable = {{ currentMoney > {d["price_term"]} }} }}',
+                              d['source'])
+                self.assertNotIn('no-cash-gate', d['flags'])
+                self.assertNotIn('title-price-mismatch', d['flags'])
+
+    def test_compare_rejects_unsafe_batch_two_a(self):
+        self.work = census.Mod(None)
+        east, north, sov = census.RGO_FILES[1], census.RGO_FILES[0], census.RGO_FILES[2]
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'inclusive gate': (east, 'custom_cost_trigger = { check_variable = { currentMoney > global.RGOTierOne } }',
+                               'custom_cost_trigger = { NOT = { check_variable = { currentMoney < global.RGOTierOne } } }'),
+            'gate below price': (north, 'currentMoney > global.RGOTierThree }', 'currentMoney > global.RGOTierTwo }'),
+            'gate removed': (sov, 'custom_cost_trigger = { check_variable = { currentMoney > 360 } }', ''),
+            'legacy charge': (sov, 'set_temp_variable = { cwic_elective_cost = 360 } cwic_try_elective_spend = yes',
+                              'set_temp_variable = { money_change_temp = -360 } cwic_change_money = yes'),
+            'repriced': (east, 'cwic_elective_cost = global.RGOTierOne', 'cwic_elective_cost = global.RGOTierTwo'),
+            'SOV tier term': (sov, 'cwic_elective_cost = 360', 'cwic_elective_cost = global.RGOTierThree'),
+            'unpaid body runs': (east, paid, 'limit = { always = yes }'),
+            'reward unguarded': (east, 'limit = { check_variable = { coal_pol_belchatow_I_develop_duration > 0 } }',
+                                 'limit = { always = yes }'),
+            'AI weight changed': (north, 'factor = 1', 'factor = 2'),
+        }
+        for label, (path, old, new) in cases.items():
+            with self.subTest(label):
+                self.assertTrue(census.compare_rgo(self.mod, self.mutated(path, old, new)))
+        loc = census.read_many(census.ORACLE, [census.RGO_LOCALISATION])[census.RGO_LOCALISATION]
+        self.assertIn('(\u00a7C$240\u00a7!) Mt Lemmon', census.expected_rgo_localisation(loc))
+        self.assertEqual(census.expected_rgo_localisation(loc).count('cwic_rgo_cost_'), 12)
+
+    def test_compare_rejects_unsafe_batch_two_b(self):
+        self.work = census.Mod(None)
+        path = census.VIE_FILE
+        text = census.render(self.work.parse(path))
+        old_loc, new_loc = (census.read_many(rev, [census.VIE_LOCALISATION])[census.VIE_LOCALISATION]
+                            for rev in (census.ORACLE, None))
+        decisions = {name: census.render([(name, '=', body, offset)])
+                     for _, _, group, _ in self.work.parse(path) if isinstance(group, list)
+                     for name, _, body, offset in group if isinstance(body, list)}
+        def altered(name, before, after):
+            decision = decisions[name]
+            self.assertIn(before, decision)
+            changed = decision.replace(before, after, 1)
+            self.assertNotEqual(decision, changed)
+            mod = census.Mod.__new__(census.Mod)
+            mod.rev, mod.paths, mod._parsed = None, self.work.paths, {}
+            mod.texts = {**self.work.texts, path: text.replace(decision, changed, 1)}
+            return mod
+
+        paid = 'check_variable = { cwic_elective_paid = 1 }'
+        target = 'cwic_paid_State_Industrialization_Ready'
+        cases = [
+            ('inclusive', 'VIE_Land_Reform_Measures', 'currentMoney > 0.2', 'currentMoney < 0.2'),
+            ('stale gate', 'VIE_Land_Reform_Measures', 'currentMoney > 0.2', 'currentMoney > 0.19'),
+            ('precision', 'Buy_Blackmarket_Guns', 'cwic_elective_cost = 0.5', 'cwic_elective_cost = 0.499999'),
+            ('duplicate payment', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            ('direct post', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'cwic_change_money = yes cwic_try_elective_spend = yes'),
+            ('early effect', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'add_war_support = -0.02 cwic_try_elective_spend = yes'),
+            ('unpaid reward', 'VIE_Cadres_To_Barracks', paid, 'always = yes'),
+            ('native PP', 'VIE_Land_Reform_Measures', 'add_political_power = -20', 'add_political_power = -19'),
+            ('target flag', 'State_Industrialization_Ready', f'set_state_flag = {target}',
+             f'set_country_flag = {target}'),
+            ('unpaid expiry', 'State_Industrialization_Ready', f'has_state_flag = {target}', 'always = yes'),
+            ('unpaid cancel', 'VIE_Expand_ThienLy_Highway',
+             'cancel_effect = { if = { limit = { FROM = { has_state_flag = cwic_paid_VIE_Expand_ThienLy_Highway } }',
+             'cancel_effect = { if = { limit = { always = yes }'),
+            ('lost receipt', 'Huu_USA_Economic_Agreement',
+             'money_to_gain = 0.3', 'money_to_gain = 0.2'),
+            ('changed AI', 'Huu_USA_Economic_Agreement', 'base = 26', 'base = 27'),
+            ('changed target', 'State_Industrialization_Ready', 'has_state_flag = Not_Industrialized',
+             'has_state_flag = Wrong_Target'),
+            ('changed PP gate', 'VIE_Land_Reform_Measures', 'has_political_power > 19', 'has_political_power > 18'),
+            ('changed cooldown', 'VIE_Cadres_To_Barracks', 'days_remove = 60', 'days_remove = 59'),
+            ('wrong label', 'Huu_USA_Economic_Agreement', 'custom_cost_text = VIE_has_250_mil_30pp',
+             'custom_cost_text = VIE_has_250_mil'),
+            ('landlord cleanup', 'VIE_Landlord_Possessions', 'complete_effect = {',
+             'cancel_effect = { clr_country_flag = Development_Scheme_Cooldown } complete_effect = {'),
+        ]
+        for label, name, before, after in cases:
+            with self.subTest(label=label):
+                self.assertTrue(census.compare_vie(self.mod, altered(name, before, after), self.rows,
+                                                   old_loc, new_loc))
+        flags = {'cwic_paid_' + d['container'] for d in self.vie if d['days_remove']}
+        self.assertEqual(len(flags), 34)
+        self.assertEqual(census.compare_vie_localisation(old_loc, new_loc, flags), [])
+        for before, after in [
+            ('VIE_has_400_mil_tooltip:', 'VIE_has_400_mil_missing:'),
+            ('VIE_has_100_mil_25pp_blocked:', 'VIE_has_100_mil_25pp_missing:'),
+            ('VIE_has_250_mil_30pp_blocked:', 'VIE_has_250_mil_30pp_missing:'),
+            ('cwic_paid_State_Industrialization_Ready:', 'cwic_paid_State_Industrialization_missing:'),
+        ]:
+            with self.subTest(localisation=before):
+                self.assertIn(before, new_loc)
+                self.assertTrue(census.compare_vie_localisation(old_loc, new_loc.replace(before, after, 1), flags))
+
+    def test_compare_rejects_unsafe_batch_two_c(self):
+        self.work = census.Mod(None)
+        path = census.JAP_FILE
+        text = census.render(self.work.parse(path))
+        old_loc, new_loc = (census.read_many(rev, [census.JAP_LOCALISATION])[census.JAP_LOCALISATION]
+                            for rev in (census.ORACLE, None))
+        loc = census.english(census.ORACLE)
+        decisions = {name: census.render([(name, '=', body, offset)])
+                     for _, _, group, _ in self.work.parse(path) if isinstance(group, list)
+                     for name, _, body, offset in group if isinstance(body, list)}
+
+        def altered(name, before, after):
+            decision = decisions[name]
+            self.assertIn(before, decision)
+            mod = census.Mod.__new__(census.Mod)
+            mod.rev, mod.paths, mod._parsed = None, self.work.paths, {}
+            mod.texts = {**self.work.texts, path: text.replace(decision, decision.replace(before, after, 1), 1)}
+            return mod
+
+        self.assertEqual(census.compare_jap(self.mod, self.work, self.rows, old_loc, new_loc, loc), [])
+        paid = 'check_variable = { cwic_elective_paid = 1 }'
+        mhi = 'cwic_paid_JAP_Reintegrate_MHI_Decision'
+        cases = [
+            ('inclusive', 'JAP_Fertilizer_Aid', 'currentMoney > 5', 'currentMoney < 5'),
+            ('old tenth gate', 'JAP_Fertilizer_Aid', 'currentMoney > 5', 'currentMoney > 0.5'),
+            ('JAP-scoped gate', 'JAP_Subsidise_Chiyoda_Bank_Decision', 'currentMoney > 10', 'JAP.currentMoney > 10'),
+            ('gate in available', 'JAP_Revive_Mitsui_Group_Decision', 'available = {',
+             'available = { check_variable = { currentMoney > 5 }'),
+            ('missing gate', 'JAP_Kurobe_Dam_Decision', 'custom_cost_trigger = { check_variable = { currentMoney > 50 } }',
+             ''),
+            ('repriced', 'JAP_Keihin_Industrial_Park', 'cwic_elective_cost = 100', 'cwic_elective_cost = 10'),
+            ('legacy post', 'JAP_Haneda_1955_Decision', 'cwic_try_elective_spend = yes',
+             'set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes'),
+            ('duplicate payment', 'JAP_Haneda_1955_Decision', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            ('reward before payment', 'JAP_Fund_IBJ_Decision', 'set_temp_variable = { cwic_elective_cost = 25 }',
+             'add_timed_idea = { idea = JAP_Industrial_Funding days = 365 } '
+             'set_temp_variable = { cwic_elective_cost = 25 }'),
+            ('unpaid reward', 'JAP_Fund_IBJ_Decision', paid, 'always = yes'),
+            ('unguarded expiry', 'JAP_Reintegrate_MHI_Decision', f'has_country_flag = {mhi}', 'always = yes'),
+            ('flag not cleared', 'JAP_Reintegrate_MHI_Decision', f'clr_country_flag = {mhi}', ''),
+            ('lost development', 'JAP_Import_US_Extra_Crops', 'Add_JAP_Food_Development = yes', ''),
+            ('changed AI', 'JAP_Kurobe_Dam_Decision', 'ai_will_do = { factor = 1 }', 'ai_will_do = { factor = 2 }'),
+            ('old cost text', 'JAP_Expand_STEM_Students', 'custom_cost_text = cwic_jap_cost_5_text',
+             'custom_cost_text = decision_cost_money50'),
+            ('preview line kept', 'JAP_Tokyo_Metro_Marunouchi_Decision', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes custom_effect_tooltip = JAP_5_minus_money_tt'),
+        ]
+        for label, name, before, after in cases:
+            with self.subTest(label=label):
+                self.assertTrue(census.compare_jap(self.mod, altered(name, before, after), self.rows,
+                                                   old_loc, new_loc, loc))
+        flags = {'cwic_paid_' + d['container']: None for d in self.jap if d['days_remove']}
+        self.assertEqual(len(flags), 38)
+        self.assertEqual(sum(new_loc.count(f' {flag}:') for flag in flags), 38)
+        for before, after in [
+            ('cwic_jap_cost_50_text_blocked: "£dollarsmall  §R50B§!"', 'cwic_jap_cost_50_text_blocked: "£dollarsmall  §R500B§!"'),
+            ('cwic_jap_cost_30_text_tooltip:', 'cwic_jap_cost_30_text_missing:'),
+            (f'{mhi}: "Paid: Reintegrate', f'{mhi}: "Reintegrate'),
+            ('JAP_50_minus_money_tt: "§R-$50B§!"', 'JAP_50_minus_money_tt: "§R-$5B§!"'),
+        ]:
+            with self.subTest(localisation=before):
+                self.assertIn(before, new_loc)
+                self.assertTrue(census.compare_jap(self.mod, self.work, self.rows, old_loc,
+                                                   new_loc.replace(before, after, 1), loc))
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)

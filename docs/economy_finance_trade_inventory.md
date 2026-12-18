@@ -380,6 +380,157 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 
 **Implemented as approved, 2026-12-17.** Launch cost triggers require strict `currentMoney > cwic_space_cost_X` in both modes. `cwic_space_pay_launch` sets `cwic_elective_cost` and calls `cwic_try_elective_spend`; each launch applies its bonus and modifier only when paid. Joint option a spends .5 strictly before its rewards, an unfunded answer (click or timeout) has the decline's outcome, the AI weight is 0 at or below .5 D, option a stays first and shows "If we cannot pay when we answer, we stay out of the programme." Disabled authorizes above the price without posting. `ordinary_finance_census.py --compare` checks the worktree against `64710ea523`; `space_finance_runtime.py build|check` exercises the boundaries. See [runtime evidence](economy_phase_2_preparation.md#batch-1-implementation-and-runtime-evidence-2026-12-17).
 
+### Phase 2B batch 2: elective decision purchases
+
+Classified at `64710ea523`; nothing migrated. `ordinary_finance_census.py` adds a `subbatch` column (`--rows --batch 2a` and so on), a sub-batch line in the summary and `--rgo` (one TSV row per RGO development decision with tier prices, gate, preview, timing, AI and content flags; `rgo()` keeps each decision's source render for a later `--compare`). The batch 1 `--compare` is unchanged and passes.
+
+| Sub-batch | Rows | Files | Cash gate (strict = `>`, inclusive = `>=`) | Posting | Main question |
+|---|---:|---|---|---|---|
+| 2a RGO development | 74 | `rgo_development_northamerica` 47, `_eastern_bloc` 21, `_indevalpha` 6 | 53 missing; 21 strict at a global tier variable | literal, variable price 120/240/360 D | Unpaid outcome of a timed decision whose reward is in `remove_effect`; classified below |
+| 2b VIE | 50 | `VIE.txt` | Source: 48 near-below, 2 strict at price. Engine: 46 near-below, 2 far below, 2 at price | 48 `add_money_with_tooltip_effect`, 2 literal | Hidden effect at :3072 has a decision cost label; both literals charge 4.99999 D for a displayed 500M |
+| 2c JAP | 39 | `JAP_decisions.txt` | 13 strict at the price; 15 strict further below; 11 missing | 20 literal, 19 wrapper | Gates a tenth of the price; classified below |
+| 2d generic and influence | 32 | `_generic_decisions.txt` 20, `IC_Influence.txt` 12 | 20 strict at the price; 12 missing (`Invest_in_*`, variable `base_cost`, `days_remove = 5`) | literal | MAL balance of power; hidden investments with separate location and price scopes |
+| 2e country decisions | 71 | WGR 11, KMT 10, Beijing pact 8, FIN 1990s 8, SOV 7, 1980 recovery 6, Indonesia 6, Pakistan GUI 5, FRE 4, VIN 3, PRC 50s 2, Huks 1 | 25 missing; 19 inclusive at the price; 3 inclusive above; 15 strict at the price; 9 strict a cent or less below | 43 literal, 26 wrapper, 2 `PRC_50s_spend_money_tt` | Inclusive gates; Beijing pact 200 D vs "200 Million" (×8) |
+
+Batch total 266: 101 without a cash gate, 50 strict at the price, 57 strict a cent or less below, 15 strict further below, 19 inclusive at the price, 3 inclusive above, 21 against a variable. Classify and migrate one sub-batch at a time in this order.
+
+#### Batch 2a: RGO development (74 decisions)
+
+| Group | Decisions | Payer, timing, repeat | Price and gate | Preview | AI | Reward |
+|---|---:|---|---|---|---|---|
+| North America (`rgo_development_northamerica.txt`) | 47 | USA in 1949 (state owner and controller; `allowed` empty). `complete_effect` posts, `days_remove = <name>_duration`; 46 `fire_only_once`, `tungsten_arizona_I_develop` none (hidden after its flag). PP 0 (39) or 20–150 (8). | 46 `global.RGOTierThree` (360), 1 `RGOTierTwo` (240); **no cash gate** | `cwic_change_money` M/B line; title "(§C$360§!)" | 46 base 1 (borrows); Arizona 0, +10 with a desire flag or > 500 D | `remove_effect`: state flag and +12–50 resource; 5 Pittsburgh links also add steel in state 360 |
+| Eastern bloc (`rgo_development_eastern_bloc.txt`) | 21 | `allowed = original_tag` POL, CZE, HUN, ROM, BUL, DDR, ALB (3 each); `fire_only_once`; `cancel_trigger` on the developed flag; duration 365 / (1.03 + `RGOConSpeed`) | 7 each at tier one/two/three; `available` strict `currentMoney > global.RGOTierX` | M/B line; title price equals the tier | factor 0, +10 with `AI_desire_X` (never set) or > 500 D | state flag and resource |
+| Soviet (`rgo_development_indevalpha.txt`) | 6 | SOV (Odessa 192, Chukotka 644 I–V); `fire_only_once`; duration 365 | literal −360; **no cash gate** (commented out) | M/B line; title "$360" | base 1 (borrows) | state flag and resource |
+
+- **Prices** are startup globals (`on_startup_defines.txt:2745–2747`, read in country scope as 120/240/360 at runtime). Titles carry the price as "$N"; `tungsten_arizona_I_develop` says $360 but charges 240; `petrochemicals_texas_V_develop` has no price in its title.
+- **Flags** (`--rgo`): no cash gate 53; AI borrows 52; dead repeat logic 52 (`fire_only_once` with flag values and duration increments meant for up to five builds); `AI_desire_*` read but never set 22; literal durations 9 (365 for SOV, 90 for Pennsylvania/Pittsburgh, 10 for California II); `metals_pittsburgh_I_develop` uses `metals_pittsburg_I_*` names consistently; the `tungsten_arizona_I_develop` `available` sphere branch is moot (`visible` requires ownership).
+- **Disabled today:** the legacy call shows the inactive tooltip and posts nothing; ungated decisions are free, the 21 gated ones pass against the 1,000,000 D seed.
+- **Runtime (Full, see [evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-2a-rgo-development)):** an AI did not take a decision with `custom_cost_trigger` strict at `global.RGOTierOne` in eight days at exactly 120 D and took it after cash rose above. `remove_decision` on the decision itself inside `complete_effect` did not cancel it: `remove_effect` still ran and `fire_only_once` was consumed. A `days_remove` variable left at 0 removed the decision the same day.
+- **Text defects outside Finance:** `rgo_eastern_bloc_l_english.yml` has 29 non-ASCII lines and `wtt_decisions_l_english.yml` 9 (diacritics in place names), against the ASCII rule.
+
+**Implemented as approved, 2026-12-17.** All 74 decisions carry `custom_cost_trigger` strict `currentMoney > <price term>` (tier globals; SOV literal 360) with `cwic_rgo_cost_<tier>_text` (plus the engine's `_blocked` and `_tooltip` variants) in both modes; the eastern-bloc `available` cash lines moved there. `complete_effect` sets `cwic_elective_cost` and calls `cwic_try_elective_spend`; the rest of the body (duration, desire flag) runs only when paid. `remove_effect` runs only when the decision's duration variable is above 0, so an unpaid activation is consumed without reward or posting. AI weights unchanged; the Arizona tungsten title says $240. `ordinary_finance_census.py --compare` checks every decision field against `64710ea523`; `rgo_finance_runtime.py build|check` exercises the boundaries. See [runtime evidence](economy_phase_2_preparation.md#batch-2a-implementation-and-runtime-evidence-2026-12-17).
+
+#### Batch 2b: VIE decision purchases (50)
+
+Oracle `64710ea523`. Run `python _tools/economy_check/ordinary_finance_census.py --vie` for one TSV record per debit in `common/decisions/VIE.txt`, in source order (ordinals below). `--rows --batch 2b` retains the source arithmetic and effect-only preview classification. `--vie` joins the category, all decision gates, ordered completion, expiry and cancellation bodies, AI, PP and three cost strings. `amount` is signed source D; `engine_price` is positive D incorporating the [literal probes](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-2b-vie). `source` and `category_source` retain the renders for later comparison.
+
+All are elective country decisions for `original_tag = VIE`. ROOT pays at `complete_effect`, human or AI; no cash recipient, no variable or conditional charge, no ungated row. FROM is a state on three rows, never the payer. No decision-level `allowed`; category visibility also matters. No mission, timeout or external activation found. `custom_cost_trigger` is strict throughout; no cash test in `visible` or `available`. PP gates are `> N-1` for N PP; Michelin has none. No additional PP is taken by the cost label.
+
+| Ordinals | Count | Entry and price (D) | Lifecycle and rewards |
+|---|---:|---|---|
+| 1–4 | 4 | Bao Dai category before republic; Cuong De main or opposition, focus and recruitment limits; .25/25 PP | Weapons every 10 days, 1,500 rifles and influence; three one-shot approaches fire `VIE_CD_Recruit.1/.4/.7` and increment recruits. Favoritism selects the cap; Phan's low branch requires recruits < 0, unavailable at zero. |
+| 5–14 | 10 | Same category; Long, Huu or Hinh flags, relevant focuses, influence or country existence; .1–.25 | Repeat after 10–25 days. Equipment, opinions, influence, favoritism or standoff. #9 pays .25 before a separate ROOT +.3 grant and aid shipment; never net these. |
+| 15 | 1 | Land reform: Diem ruling, penalty < .6, stability > .14; .2, native 20 PP | Every 365 days; tooltip and penalty +.05 precede payment today. |
+| 16 | 1 | Industrialization: FROM `Not_Industrialized`, > .49, 25 PP | Hidden debit. At 90 days clear flag, weighted random agricultural/civilian/steel plant (10 each, agriculture x1.5 with water infrastructure). |
+| 17 | 1 | State integration GUI active, rifles < 500, > .49, 25 PP | Black market: −.02 war support and roll 1–3; day 7 restore .02, 500/2,500/5,000 US rifles by roll, missing-variable text fallback, clear roll. Re-enable 3 days. |
+| 18–48 | 31 | Development Scheme cooldown absent; ownership, unification, plantation policy, rubber or tourism focuses where specified; .025–.55 | #19 landlord: random controlled owned state +1 slot, 30-day repeat. 28 one-shots (22 at 120 days, six tourism at 90); #39 highway 45 and #41 plantations 120 clear target eligibility on reward. Tech, equipment, buildings, resources, slots or rail. All 31 have cancel cleanup; #19 has no timer. |
+| 49–50 | 2 | Marxist category flag, cadres > 0, deployment cooldown absent, villages also penalty < .6; .1, native 25 PP | Repeatable. Consume one cadre before debit, give 10 army XP and 5 command power or penalty +.05, set cooldown; day 60 clear it, 20% `DiemMarx.1` after six hours, 80% nothing. |
+
+- **Posting cross-tab:** 45 wrappers gate .01 below, Michelin .001 below (.024 for .025), `VIE_NamPhan_Delta_Rice` and `VIE_Bason_MilPort` strictly > .3 for .3. Both literals (:3072, :4026) gate > .49 for source −.499999, **engine −4.99999**. Exact cash passes the 48 below-price gates, without borrowing at the engine price; any positive shortfall inside the gap reaches automatic financing in Full. Disabled still checks cash and PP, skips monetary posts and grants, runs noncash effects.
+- **Preview correction:** the old `hidden-no-price` flag only checked effect tooltips. #16 suppresses the helper, but both literals use `VIE_has_500_mil` (500M/25 PP). #17 can show the contradictory Finance line. `FRA_scripted_effects.txt:3` forwards `money_to_gain` once in either branch, with no separate price of its own. The 48 visible wrappers inherit `cwic_change_money` (funded M, debt split or inactive). The shortfall M localisation reads `money_change_temp` and `deficit_temp` in D rather than their scaled `_mil` temps; shared defect, not a 2b localisation edit.
+- **English exceptions:** Hinh says “0.1 Million” for 100M. Hinh and both cadre decisions lack `_blocked` and `_tooltip`. Can Tho shows 400M/40 PP but hover says 450M/45. Huu diplomacy, exchange, economic agreement and military cooperation show 20/15/25/20 PP but gate and deduct 25/20/30/25. Preserve the charges, not those strings.
+- **AI:** explicit shortfall paths 32 (Hinh, land reform, black market and 29 development). High PP defeats joint low-cash **and** low-PP vetoes; black market can borrow even above 3 D. Four omit weights (#2–4, #16); no assumption of AI use. Twelve cash vetoes (#1, #5–13, #49–50) and two exact gates block borrowing. Strategy triggers and other prerequisites still apply. No missing focus definition or unwritten direct eligibility flag found; this does not establish every campaign path. No guaranteed unreachable decision identified.
+- **Exclusions:** 356 of 404 wrapper calls are outside these debits, including the agreement receipt. Keep the wrapper. `South_Vietnam_gui.txt` invokes the already migrated Open Diplomacy and Promise Funds effects (36 states each), not these decisions. Leave faction GUI spending, TRP remittance, grants and all other queues separate.
+
+**Implemented as approved, 2026-12-17.** The table above records the oracle. All 50 now require a strict cash surplus and call `cwic_try_elective_spend` once before any PP, grant or reward. Industrialization and guns cost .5 D. Land reform and the two cadre deployments now deduct PP in the paid branch instead of using native `cost`. Michelin remains PP-free. The 34 timers consume dedicated payment flags on expiry or cancellation (three on the target state, 31 on the country). Landlord's orphan cancel cleanup was removed. Unpaid activation cannot deliver benefits or clear someone else's cooldown. Existing AI weights and paid content remain unchanged. Corrected Huu, Hinh, Can Tho and cadre previews; industrialization exposes the Finance line. Space blocked and hover variants shipped separately in `08961a21c4`. See [verification](economy_phase_2_preparation.md#batch-2b-implementation-and-runtime-evidence).
+
+#### Batch 2c: JAP decision purchases (39)
+
+Oracle `64710ea523`; classification only, nothing migrated. Run `python _tools/economy_check/ordinary_finance_census.py --jap` for one TSV record per debit in `common/decisions/JAP_decisions.txt`, in source order. It joins the census row to its category (`allowed`/`visible`/`available`), the decision fields, the field and scope holding the cash test, the price key and the three cost strings, AI exposure, lifecycle and the Japanese development receipts each decision reaches. `decision_source` and `category_source` retain the renders for a later `--compare`.
+
+All 39 are elective country decisions for `original_tag = JAP` (every category's `allowed`). ROOT pays at `complete_effect`, human or AI; no recipient, no variable, conditional or random charge, no `cost` above 0, no manual PP, no mission, timeout, cancellation or target. Every amount is an integer from 5 to 100 D, so the six-place parser defect found in 2b does not arise. No duplicate definition, no other money leg in the decision body and no missing prerequisite focus: every category and decision focus is defined in `Japan_historical_focus_tree` (`JAP_national_focus.txt`), which JAP history loads at the 1949 start, and the focus prerequisite chains resolve. None is reachable at the 1980 start (`JAP_1980` has none of those focuses). `script_guard` on the file is clean.
+
+| # | Line | Decision | D | Gate (field, relation) | Preview | AI | Lifecycle | Reward and other legs |
+|---:|---:|---|---:|---|---|---|---|---|
+| | | **National projects** (category: `JAP_Relax_Export_Regulations`) | | | | | | |
+| 1 | 215 | `JAP_Fund_IBJ_Decision` | 25 | none | `JAP_25_minus_money_tt` "-$25B", legacy hidden | 1, borrows | re-enable 365 | complete: timed idea `JAP_Industrial_Funding` 365 days |
+| 2 | 234 | `JAP_Fund_EPC_Projects_Decision` | 25 | none | "-$25B", hidden | 1, borrows | `days_remove` 2555, repeat on removal | random owned state +1 slot, renewable plant |
+| 3 | 264 | `JAP_Kurobe_Dam_Decision` | 50 | none | "-$50B", hidden | 1, borrows | once, 2500 | Toyama +2 slots, renewable plant 2 |
+| 4–8 | 294–437 | Marunouchi metro, Hakodate, Tohoku, Chuo, Sanyo lines | 5 each | none | "-$5B", hidden | 1, borrows | once; 1000 (metro), 365 | infrastructure +1 in one to three named states |
+| 9–11 | 473–548 | Okadama 1956, Haneda 1955, Sendai 1957 airports | 10 each | none; `available` NOT JAP puppet of USA | "-$10B", hidden | 1, borrows | once; 30, 730, 180 | air base +1/+2/+2; no date gate despite the names |
+| | | **Keiretsu** (category: `JAP_Reverse_Course`) | | | | | | |
+| 12, 15, 17, 19 | 827, 970, 1048, 1126 | Subsidise Chiyoda, Dai-Ichi, Sumitomo, Mitsui bank | 10 each | `available` strict `JAP.currentMoney > 10` | "-$10B", hidden; cash test as a trigger line | 1, blocked | once, 100 | Tokyo +1 slot, office park; bank flag |
+| 13, 16, 18, 20 | 871, 1014, 1092, 1170 | Revive Mitsubishi, DKB, Sumitomo, Mitsui group | 5 each | `available` strict `JAP.currentMoney > 5`, bank flag | "-$5B", hidden | 1, blocked | once, 100 | group flag (read by `JAP_Corp_Ideas.txt`) |
+| 14 | 910 | `JAP_Reintegrate_MHI_Decision` | 25 | `available` strict `JAP.currentMoney > 25`, date > 1957, Mitsubishi flag | "-$25B", hidden | 1, blocked | once, 180 | two factories and a dockyard with slots; MHI flag |
+| | | **Income Doubling Plan** (category: `JAP_The_Income_Doubling_Plan`; decision focus in `visible`/`available`) | | | | | | |
+| 21 | 1376 | `JAP_Import_US_Extra_Crops` | 5 | cost trigger `> 0.5` | `decision_cost_money_5` "5"; Finance line | none | re-enable 100, 30 | food +.05, agriculture −.025 (two development calls) |
+| 22–26 | 1400–1525 | Fertilizer, Pesticides, Franchising, Service industry, Small infrastructure | 5 each | `> 0.5` | `decision_cost_money_5` | none | re-enable 100, 50 | development +.05 (agriculture, energy, business ×2, infrastructure); small infrastructure also needs infrastructure ≤ .8 |
+| 27 | 1548 | `JAP_Medium_Investment_To_Infrastructure` | 10 | `> 0.1` | `decision_cost_money_10` "10" | none | re-enable 100, 100 | infrastructure +.1; needs ≤ .8 |
+| 28–30 | 1570–1616 | Massive infrastructure, Motor vehicle, Aeroplane | 30 each | `> 3` | `decision_cost_money30` "30", blocked "300" | none | re-enable 100; 300, 100, 100 | infrastructure +.3, industry +.1 |
+| 31 | 1637 | `JAP_Helicopter_Industry_Investment` | 30 | `> 3` | `decision_cost_money30` | none | repeat on removal, 100 | industry +.1, helicopter tech bonus |
+| 32 | 1666 | `JAP_Heavy_Industry_Investment` | 50 | `> 5` | `decision_cost_money50` **undefined** | none | re-enable 100, 150 | industry +.05 |
+| 33 | 1687 | `JAP_Keihin_Industrial_Park` | 100 | `> 100` | `decision_cost_money100` **undefined** | none | repeat on removal, 600 | industry +.1; Tokyo and Yokohama +3 slots, 2 factories, infrastructure each |
+| 34–36 | 1734–1803 | Chukyo, Hanshin, Kitakyushu parks | 50 each | `> 50` | `decision_cost_money50` **undefined** | none | repeat on removal, 500 | industry +.1; one state +3 slots, 2 factories, infrastructure |
+| 37 | 1853 | `JAP_Expand_STEM_Students` | 5 | `> 0.5` | `decision_cost_money50` **undefined** (copied key) | none | re-enable 100, 60 | technology +.05 |
+| 38 | 1874 | `JAP_Build_Technical_College` | 30 | `> 3` | `decision_cost_money30` | none | repeat on removal, 100 | technology +.3, `education_reform_2` |
+| 39 | 1913 | `JAP_Boost_Nuclear_Technology` | 50 | `> 5` | `decision_cost_money50` **undefined** | none | repeat on removal, 100 | technology +.1, space breakthrough +1 |
+
+- **Below-price gates (15).** Fourteen income-doubling cost triggers test a tenth of the price (`> 0.5` for 5, `> 3` for 30, `> 5` for 50); Medium infrastructure tests a hundredth (`> 0.1` for 10). The four parks test the price. No row has a variable price, conditional purchase or intended financing, and the charged amount agrees with the shown cost, the Finance line and the sibling national-project prices. Read the gates as a unit error (D thresholds written in tens of D), with Medium copied from a smaller tier. `decision_cost_money30_blocked` shows 300 and `decision_cost_money10_blocked` 200: the same ×10 slip in the shared strings. Between the gate and the price a purchase borrows the shortfall in Full.
+- **Preview.** National projects and keiretsu hide the legacy call behind `JAP_N_minus_money_tt`, which matches the debit but omits the Finance funded/borrowed split. The keiretsu cash test is in `available`, read from `JAP.currentMoney` while ROOT pays (identical for JAP; any other `original_tag = JAP` tag would be gated on JAP's treasury). The income-doubling wrapper shows the Finance helper line. No income-doubling cost string has a `_tooltip`; `decision_cost_money50` and `decision_cost_money100` (seven decisions, including STEM priced 5) have no English string or variants at all. `decision_cost_money_5`/`_10` are shared with `Indonesia.txt` (2e); `decision_cost_money30` is used only here.
+- **AI.** National projects: base 1, no gate. Runtime: AI JAP bought all eleven at 1 D in four days and borrowed each shortfall (below). Keiretsu: base 1, gate at the price, no borrowing path. Income doubling: no `ai_will_do`; the wiki documents that the AI never takes such a decision, and the runtime probe saw none taken in 26 days at 1 D or 200 D.
+- **Development receipts (grants, keep).** Each income-doubling expiry calls `Add_JAP_<sector>_Development`, which runs the sector effect and `Add_JAP_Economic_Development`. Reached receipts (`--jap` `development`): business +1 D while business ≤ .7, industry and technology +1 D while below .5, and an economic grant of 1–10 D on every call (`JAP_scripted_effects.txt:620–665`). The economic index only rises (+.04 plus seven running averages, clamped at 1 after the grant test). An offline model from the `JAP_The_Income_Doubling_Plan_setup` values gives 2 D at the setup, then 4, 7 and 9 D on the next calls and 9 D on every call after (above 1 before the clamp, so the exact-1 branch for 10 D is rarely reached). A 5 D purchase therefore returns about 9 D (18 D for the two calls of US crops) at expiry, repeatable every 100 days after removal. These receipts are separate grants; the 2c migration should not net or change them.
+- **Repeat and lifecycle.** Eight decisions have neither `fire_only_once` nor `days_re_enable` and can be taken again as soon as they expire (EPC, helicopter, four parks, technical college, nuclear). Keiretsu rewards and chain flags are set in `remove_effect`; the next decision in each chain needs that flag. Airports carry years in their names but no date trigger; JAP is not a USA puppet at the 1949 start, so they are available at once (observed).
+- **Disabled today.** Both posting paths show the inactive line and post nothing; the 1,000,000 D seed passes every gate, so the purchases and their rewards are free. Development receipts do not post either.
+- **Out of scope.** The 14 development receipts, the IBJ idea's content, the Gentan, Shosha, high-school and technology-council PP decisions, the LDP and radicalism categories, the focus costs and grants in the Japanese trees, Indonesia's use of the shared cost strings and every other queue.
+
+**Implemented as approved, 2026-12-17.** The table above records the oracle. All 39 now require a strict `currentMoney > price` cost trigger on ROOT and call `cwic_try_elective_spend` once before the completion body; the keiretsu cash lines left `available`. The 38 timers consume dedicated `cwic_paid_<decision>` flags at expiry before the unchanged reward, chain flag and development call. New `cwic_jap_cost_<N>_text` strings with variants replace the shared and undefined keys and the hidden price lines. AI weights, grants and content unchanged. `ordinary_finance_census.py --compare` covers batch 2c; `jap_finance_runtime.py build|check` passed Full and Disabled, fresh and binary reload. See [verification](economy_phase_2_preparation.md#batch-2c-implementation-and-runtime-evidence).
+
+#### Batch 2d: MAL and foreign investment (32)
+
+Classification only, oracle `64710ea523`. `ordinary_finance_census.py --rows --batch 2d` lists the postings; `--influence` joins gates, PP, price writes, balance changes, slot text, mission IDs, duration and construction. `influence()` retains decision, category and mission renders. [Probe and approval choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-2d-mal-and-foreign-investment).
+
+All 32 are elective country decisions. ROOT pays once in `complete_effect` via visible `cwic_change_money`; no FROM, native targets, opposite cash leg, compulsory payments, grants, influence points or opinion changes. No decision `allowed`, `custom_cost_trigger`, `custom_cost_text` (so no label, `_blocked` or `_tooltip`), manual PP charge, `ai_will_do`, `fire_only_once`, cancellation, removal reward or purchase timeout. Neither category has `available`. No below-price gate. The helper supplies the only monetary effect preview (M below 1 D, B otherwise, debt split on shortfall, inactive in Disabled); titles and descriptions give no competing price. No six-place prices. Missing weights are not explicit zeroes.
+
+**`common/decisions/_generic_decisions.txt`**. `MAL_ethnic_influence_bop_category` in `categories/00_decision_categories.txt:88` requires `tag = MAL` in both `allowed` and `visible`, repeated in each decision's `visible`. `common/bop/MAL.txt` links the category; MAL history sets the balance to −.30 at 1949.1.1. Not global. Every `available` is just `ROOT.currentMoney > price`; equality and shortfall blocked for humans and AI in either mode, no normal borrowing. Native `cost` in PP, repeat after `days_re_enable` below; no `days_remove`. Signed D and balance deltas; S = stability, W = war support. All rewards immediate, including the start of timed ideas.
+
+| Debit line | MAL action | D | PP | Days | Balance | Other effects |
+|---:|---|---:|---:|---:|---:|---|
+|3874|National language|−3|30|120|−.04|S +.02|
+|3893|Broadcasting|−2.5|20|90|−.03|W +.03|
+|3912|Cultural organizations|−2|25|100|−.03|`YUG_idea_cultural_societies_endorsed` 100 days|
+|3934|Civil service|−1|100|120|−.05|S +.015|
+|3953|Rural grants|−3|30|365|−.035|S +.01, `rural_development_spirit` 365 days, random owned controlled state +1 slot|
+|3979|Education network|−2|20|90|−.03|Education step|
+|3998|Affirmative policy|−3.5|40|150|−.045|S +.02, corruption +.005|
+|4018|Local contracts|−1.5|20|80|−.025|Corruption +.01|
+|4037|Resettlement|−3.5|35|140|−.05|None|
+|4055|Language bill|−2|25|100|−.03|S +.02|
+|4073|School autonomy|−3|30|120|+.04|Education step|
+|4092|Commercial rights|−3.5|35|110|+.05|W and S −.01 each|
+|4112|Newspapers|−2|75|90|+.03|S −.01|
+|4131|Multilingual policy|−2.5|30|100|+.035|S and W −.03 each|
+|4151|Property rights|−2.5|75|100|+.04|S −.02|
+|4170|Business restrictions|−2|100|365|+.03|S −.10, `economic_growth` 365 days|
+|4193|Community centers|−2.5|30|100|+.035|S +.01|
+|4212|Tax relief|−.2|15|365|+.10|Lower-middle and corporate taxes each down one if above 1|
+|4232|University admissions|−2|20|90|+.03|None|
+|4251|Local government|−3.5|40|140|+.05|S −.05, services step|
+
+`CWIC_spending_policies.txt`: education and services increase by one below 20 and refresh; **at cap give +50 PP instead** (net +30/+20/+10 respectively at :3979/:4073/:4251). Tax floors give nothing. Corruption clamps to [0,1] and recalculates ideas. Balance callbacks change flags. No second money post through those helpers. The rural grant is not cash.
+
+**`common/decisions/IC_Influence.txt`**. `FORIEGN_INVESTMENT` (spelling in source) has no tag restriction but `categories/USA_decision_categories.txt:33` sets `visible = { always = no }`. No external activation found. Independently, decision visibility requires a nonzero `current_investment_state_scope`, availability requires **positive** (fails for encoded state IDs), state eligibility below and one of ten missions inactive. GUI `ai_enabled = { always = no }`. No live human or AI borrowing route identified. Forced execution with positive price can borrow in Full and skips posting in Disabled. PP 0; repeat after five active days (`days_re_enable = 0`).
+
+| Debit line | `Invest_in_` suffix | Signed D | State development | Duration base days |
+|---:|---|---:|---|---:|
+|3939|Renewable_Power_Plant|−20m|2–5|360|
+|4069|Fossil_Fuel_Power_Plant|−20m|0–4|360|
+|4197|Office_Park|−20m|4–5|360|
+|4326|Factory|−15m|1–3|360|
+|4454|Arms_Factory|−15m|2–4|360|
+|4585|Air_Base|−5m|0–5|60|
+|4716|Anti_Air_Installations|−5m|0–5|60|
+|4847|Dockyard|−15m|2–5|360|
+|4977|Farms|−10m|0–2|180|
+|5132|State_Infrastructure|−5m|0–5|180|
+|5286|Water_Infrastructure|−5m|0–5|180|
+|5441|Infrastructure|−5m|0–5|180|
+
+Here `m` is a multiplier, not millions. First nine need >1 free unlocked slot for that building; dockyard also coastal. Renewables require ROOT tech I/II/III/IV/V/VII with cached level =0/<2/<3/<4/<5/<6 respectively. Last three require corresponding cached level below 1/2/4/6/8/10 by development 0–5. `Available_*_Investment_TT` describes capacity, not price.
+
+- `common/on_actions/on_startup_defines.txt:2454` seeds every country's selection from its capital. `common/scripted_guis/influence_scripted_gui.txt:22–64`: country click rebuilds the owned-state list and clears selection; state click stores `THIS.id` on ROOT, caches building levels on the state and replaces **global** `Investment_State`. It writes state `development_level_increase` = 1/1.25/1.5/1.75/2/2.25 for `state_development` 0–5 (`IC_Pops_Triggers.txt`, independent tests, no default). Same click rounds 60/180/360 × (100 − 3.33 × sum of the three infrastructure levels) / 100 to short/medium/long durations. No automatic refresh on later state changes.
+- Only these twelve completions set country `base_cost` to the table base then multiply it by `Investment_State.development_level_increase`; temp `money_change_temp = base_cost × −1`. Building database `base_cost` fields are not variable writes. No separate quote or stored preview: the helper follows that arithmetic, but a different selection can change it before execution. The global price and duration can disagree with the buyer's location. An unset target gave zero in the probe; no guaranteed positive debit.
+- After the unconditional call, ordered `if`/`else_if` take the first inactive slot 1–10 of the type. ROOT saves its selection as location, global target's cached duration as duration and activates the mission. No fallback if all slots filled after preview. Each of 120 missions has automatic activation and availability false, `fire_only_once = no`, `civilian_factory_use = 5`, `days_mission_timeout` and `days_remove` from the slot duration. Timeout instantly adds one corresponding building in the saved state; no ownership recheck, refund, cancellation effect or other payment. The five-day purchase is not the construction timer.
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.

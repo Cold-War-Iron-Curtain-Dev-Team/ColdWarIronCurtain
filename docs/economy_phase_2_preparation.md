@@ -1331,3 +1331,235 @@ Implemented as approved in `common/decisions/space_race_decisions.txt` (three co
 | June close | `check_snapshots.py --country USA --period 1949-06 --monthly-gdp 545.13219` on the Full fresh and reload logs: one full close each, 0 failed identities, residuals 0; six resource ratios missing in the first close as before. |
 
 **Limitations.** No human launch click (the AI path runs the same decision). The scheduled exact-.5 click invitation was overtaken at speed 5; its outcome was not observed (cash stayed .5 with no flag until the next invitation), and the human exact case was not clicked. The console invitation's FROM was USA itself. Each reload logged the usual 14 save-parser errors; `error.log` had no entry for the space files or the overlay. Scratch profiles, logs, saves, overlays and helpers were removed; the real profile and `~/b16` are unchanged. Steam was started for the runs and stopped afterwards.
+
+## Phase 2B ordinary spending: batch 2a RGO development
+
+[Split and classification](economy_finance_trade_inventory.md#phase-2b-batch-2-elective-decision-purchases). Oracle `64710ea523`. Batch 2 (266 rows) is split into 2a RGO development 74, 2b VIE 50, 2c JAP 39, 2d generic and influence 32 and 2e country decisions 71 (`--rows --batch 2a` etc.). Only 2a is classified in detail; `--rgo` lists the 74 decisions. No production script changed.
+
+### Execution paths
+
+| Path | Order today | Consequence |
+|---|---|---|
+| Click or AI, 53 ungated (`northamerica` 47, `indevalpha` 6) | `visible`/`available` (ownership, control, tech, infrastructure, prerequisite flags; no cash), PP `cost`, then `complete_effect`: legacy debit of the tier price (`indevalpha` literal 360), duration set, then the engine starts `days_remove = <name>_duration`; `remove_effect` sets the state flag and adds the resource | Short or negative cash borrows the shortfall. 52 have AI base 1, so an AI owner buys whenever the triggers pass. Disabled: free. |
+| Click or AI, 21 gated (`eastern_bloc`) | Same, with `available` strict `currentMoney > global.RGOTierX`; `complete_effect` charges the same variable in the same tick and clears `AI_desire_X` | Legacy borrowing unreachable. AI factor 0 unless `AI_desire_X` (never set) or cash > 500 D. |
+| `cancel_trigger` (22) | The developed flag set by other script cancels the running decision | `remove_effect` does not run on cancel [INFERENCE: engine behaviour, not observed]; the price is already paid. |
+| Timer end | `remove_effect` | The reward; nothing reads payment. |
+
+### Runtime evidence (2026-12-17)
+
+Steam-connected sandbox: Steam started as a supervised service and logged on; bubblewrap with read-only root, private `/dev`, `/proc` and `/tmp`, scratch HOME, cache and runtime under `/var/tmp`; scratch profile bound over the real profile path, mountinfo entry and inode (4474110) verified before evidence; `~/.steam` read-only; `/dev/shm`; nested headless Sway/Xwayland (gles2 on `renderD129`, game on `renderD128` and NVIDIA nodes); `steam_appid.txt` present, `Active DLC: Gotterdammerung` logged, no unsandboxed `hoi4`; 1280×720 in both settings files, `save_as_binary=yes`; 1949 bookmark, Full rules (mode logged), hands-off USA, unbound speed. A disposable overlay added three probe decisions in a new category, AI weight 100, and pinned cash daily from `on_daily_USA` (120 D on days 1–8, 120.00001 from day 9).
+
+| Probe | Observed |
+|---|---|
+| Tier globals in country scope | `global.RGOTierOne/Two/Three` 120/240/360, `RGOConstructionLength` 365. |
+| P2 CZE: `custom_cost_trigger` strict `currentMoney > global.RGOTierOne`, `days_remove = 2` | Not taken in eight days at exactly 120. Taken on 1 June after the monthly close (cash 126.77); removed two days later. |
+| P1 POL: `complete_effect` calls `remove_decision` on itself, `fire_only_once`, `days_remove = 2` | Taken at the first tick; the call logged no error but did not cancel it. `remove_effect` ran the next day; never taken again. |
+| P3 HUN: proposed charge without a gate: `cwic_elective_cost = global.RGOTierOne`, `cwic_try_elective_spend`, `remove_decision` if unpaid, duration set only if paid | Taken at the first tick at 5 D: unpaid, cost cleared, no posting, cash and debt unchanged. `remove_effect` still ran the same day (duration variable 0), and the decision was never taken again although cash later stayed at 120.00001. |
+
+**Limitations.** One Full fresh run; no Disabled run, binary reload or human click. The real RGO decisions were not exercised; the probes mirrored their shape. When the engine reads a `days_remove` variable relative to `complete_effect` was not settled (P3 read 0 either way). Display of a `custom_cost_text` beside a PP `cost` was not observed (vanilla `AUS.txt` combines `cost = 25` with a custom cost trigger). `error.log` had no entry for the overlay. Scratch profile, overlay, logs, Steam dumps created by the run and helpers were removed; the real profile and `~/b16` are unchanged. Steam was stopped afterwards.
+
+### Proposed batch 2a semantics
+
+| Item | Proposal |
+|---|---|
+| Purchase | Elective, human and AI. In each `complete_effect` replace the legacy line with `set_temp_variable = { cwic_elective_cost = <price> }` and `cwic_try_elective_spend = yes`, then run the existing body (duration, `clr_country_flag`) only when `cwic_elective_paid = 1`. Price terms unchanged (`global.RGOTierX`; the six SOV decisions keep literal 360). |
+| Gate | Strict `currentMoney > <price term>` on all 74, in `custom_cost_trigger` with a `custom_cost_text` per tier (three new keys "£dollarsmall §Y[?global.RGOTierX|0]B§!"). The 21 eastern-bloc `available` cash lines move there. Same check in both modes (Disabled seeds 1,000,000 D). |
+| Exact or short funds | Unavailable in the list; the AI does not take it (probe P2). |
+| Unpaid (unreachable from a click or AI, since gate and charge run in the same tick) | Consumed without reward or posting: wrap each `remove_effect` in `if = { limit = { check_variable = { <name>_duration > 0 } } ... }`. Only a paid `complete_effect` sets the duration (365/1.03 to 365, 90 or 10); the decision then expires the same day and `fire_only_once` stays consumed (probes P1, P3). A decision cannot withdraw itself. |
+| AI | Weights unchanged. The gate removes borrowing; the 52 base-1 decisions still buy whenever cash exceeds the price. |
+| Disabled | Authorizes above the price without posting; rewards as today. |
+| Text | Fix `tungsten_arizona_I_develop` title to $240. No other text change. |
+| Out of scope | Dead repeat logic, unset `AI_desire_*` flags, literal durations, the moot sphere branch, non-ASCII place names, `RGOTierFour`–`Six` (unused here). |
+
+Owner files: the three `common/decisions/rgo_development_*.txt` (eastern bloc is marked generated, but no generator exists in the repo), `common/scripted_effects` unchanged, one English localisation file for the three cost keys and the Arizona title (`wtt_decisions_l_english.yml`). No new helper.
+
+**Decisions needing approval:**
+
+1. **Gate location.** Recommended: `custom_cost_trigger` and a tier cost text, as for space launches. Alternative: strict check in `available` on all 74 (the eastern-bloc form; no new text, the tooltip shows the raw variable comparison).
+2. **Unpaid outcome.** Recommended: consumed with no reward, using the duration variable as the paid marker. Alternatives: no reward gate (an unpaid activation would still grant the resource; unreachable in practice), or a per-decision paid flag.
+3. **SOV price term.** Recommended: keep literal 360. Alternative: use `global.RGOTierThree` (same value).
+4. **Arizona mismatch.** Recommended: title to $240 (keep the charge). Alternative: charge `RGOTierThree` 360.
+5. **AI weight.** Recommended: unchanged. Alternative: add an affordability margin factor for the 52 base-1 decisions.
+6. **Next sub-batches.** Recommended order 2b VIE, 2c JAP, 2d generic/influence, 2e country decisions, each classified and approved separately.
+
+**Approved as recommended, 2026-12-17 (questions 1-6).**
+
+### Acceptance plan for the batch 2a implementation commit
+
+- Extend `--compare` against `64710ea523`: for each of the 74 decisions every field except `available` cash lines, `custom_cost_trigger`/`custom_cost_text`, `complete_effect` and `remove_effect` is token-identical; `custom_cost_trigger` is strict at the oracle price term; `complete_effect` sets `cwic_elective_cost` to that term and calls `cwic_try_elective_spend` before the paid-only body; `remove_effect` equals the oracle body inside the duration guard; no `cwic_change_money` in the three files; all other census rows and the batch 1 checks unchanged. Mutation tests reject inclusive, below-price, legacy, reward-first and repriced forms.
+- `script_guard` and `script_validate` on the changed files; localisation ASCII and single BOM; `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`.
+- Runtime fixture, Full and Disabled, fresh and binary reload: one decision per tier and the SOV literal (price −.00001, exact, +.00001, 0, −1) by AI; reward and debt after the timer across reload; a human click at +.00001 and the preview at exact (cost text, PP beside it); the next CWIC_FT1 close.
+
+### Batch 2a implementation and runtime evidence (2026-12-17)
+
+**Change.** The three `rgo_development_*.txt` files were rewritten mechanically (74 decisions, no other field touched; the commented SOV `#check_variable = { currentMoney > 360 }` line was dropped). `wtt_decisions_l_english.yml` gained 12 keys: `cwic_rgo_cost_tier_one/two/three_text` and `cwic_rgo_cost_360_text`, each with `_blocked` (red) and `_tooltip` variants, and the Arizona tungsten title now reads $240. The engine looks up `<custom_cost_text>_blocked` while the cost trigger fails and showed the raw key without it (observed in the first Full reload before the variants existed). The batch 1 space keys (`cwic_space_cost_*_text`) have no `_blocked` variant either, so blocked launches show the raw key [INFERENCE from the same engine behaviour; not observed on a launch]; left unchanged as outside this batch.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds the approved form of each decision from the oracle fields and compares the worktree field by field; the localisation file must equal the oracle plus the 12 keys and the Arizona price. Tests reject an inclusive gate, a gate below the price, a removed gate, the legacy charge, a repriced or tier-substituted SOV charge, an unguarded paid body or reward and an AI weight change. 510 literal `cwic_change_money` calls remain (584 − 74). `script_guard` and `script_validate` on the three decision files: clean.
+
+**Runtime.** Steam-connected sandbox as for the batch 2a probes (bubblewrap, read-only root, scratch profile bound over the real profile with mountinfo and inode verified before each launch's evidence, `~/.steam` read-only, `/dev/shm`, nested headless Sway/Xwayland, `steam_appid.txt`, Gotterdammerung active, 1280×720 in both settings files, `save_as_binary=yes`). Disabled swapped only the rule option bodies in a BOM-free overlay copy; each run logged its mode. Fixture: `python _tools/economy_check/rgo_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. Cases on real decisions: POL tier one (120), CZE tier two (240), HUN tier three (360), SOV literal 360 and USA (any North American decision); the overlay grants the needed technologies and +3 state infrastructure, sets the eastern AI desire flags and shortens `global.RGOConstructionLength` to 6.
+
+| Run | Observed |
+|---|---|
+| Full fresh (AI) | No purchase at price − .00001 or the exact price (two days each), 0 or −1; all five bought within one day at price + .00001, leaving exactly .00001 D, debt and debt rows unchanged. The June CWIC_FT1 close ran (USA `cwic_gdp_monthly` 545.1). |
+| Full binary reload (human USA) | `HOI4bin` checkpoint (4 June), loaded paused as USA. Rewards arrived after the reload (USA's 10-day survey on 7 June; POL/CZE/HUN by the first reload log) with no debt change. At exactly 360 D the RGO rows showed the blocked cost; after the 360.00001 pin, a click on Coeur d'Alene (state 387 infrastructure raised from the console) took it: cash .00001, debt unchanged, 6-day timer. The preview listed the Finance helper line "We will spend 360.000B". |
+| Disabled fresh (AI) | Same stage results; purchases left cash at price + .00001 (no posting), debt 0. With the 1,000,000 D seed, the first Disabled run's USA AI bought its two available 360 D decisions on the bookmark day; the fixture now zeroes case cash in `on_startup` (logged 0) and the rerun passed. |
+| Disabled binary reload (human USA) | At exactly 360 D the cost showed red and a click did nothing; at 360.00001 a click bought Big Bend (unlocked by the AI purchase's reward after the reload), cash unchanged, debt 0; reward on schedule. Preview: "No effect: the Economy Simulation game rule is Disabled" and "It costs 360B to take the decision". |
+
+`error.log` had no entry for the RGO files, the localisation file or the overlay in any run. **Observed engine behaviour:** `days_remove` reads its variable after `complete_effect` (paid purchases ran the 6-day timer). **Limitations.** The Full runs used the fixture before the `on_startup` cash reset (Full USA starts at 73 D, below every price) and before the `_blocked` keys existed. The unpaid guard is unreachable by click or AI and was checked offline only. The AI-desire purchase weights, the dead repeat logic and the non-ASCII place names are unchanged. Scratch profiles, overlays, saves, logs and the two Steam dump files were removed; the real profile and `~/b16` are unchanged; Steam was started for the runs and stopped afterwards.
+
+## Phase 2B ordinary spending: batch 2b VIE
+
+Pre-migration classification, 2026-12-17. [Inventory and execution groups](economy_finance_trade_inventory.md#batch-2b-vie-decision-purchases-50). Oracle `64710ea523`; `--vie` supplements `--rows --batch 2b`. The 48 wrapper calls and 48 near-below gates are different sets.
+
+### Runtime evidence: precision and AI
+
+Two short fresh 1949 Full runs, Steam logged on, Gotterdammerung active. Nested headless Sway/Xwayland :1, 1280×720, binary saves, isolated bubblewrap profile (mount and matching inode 4474871 verified on each launch), private HOME/runtime, read-only Steam and repo. No other game running. Disposable overlay replaced tests and bookmarks, zeroed POL/HUN cash at startup and set the cases on day 1 from `on_daily_USA`. Use 23–31 May only, before June changes balances. Day-six test checkpoints wrote `HOI4bin` saves. No overlay or VIE decision errors found. Services stopped; scratch data and launch dumps removed.
+
+| Probe | Observed |
+|---|---|
+| CZE, `money_change_temp = -0.499999` then `cwic_change_money` | Temp logged −4.99999 in both runs. With .5 D, cash fell to 0. Second run instrumented debt: 75 → 79.49999, rows 2 → 3. |
+| ROM, second run, 10 D | Same charge left 5.00001. Positive `0.499999` logged 4.99999 too. This is not a display-only rounding difference. |
+| HUN AI, weight 100, > .24 gate, .245 cash, wrapper −.25 | Both runs on 24 May: cash 0, debt 25 → 25.005, rows 2 → 3. |
+| POL AI, no `ai_will_do`, > .49 gate, .495 cash | No purchase in the pre-close window. Not proof of permanent ineligibility. |
+
+These were isolated calls and probe decisions, not VIE campaign clicks. Application to the two identical literal tokens is inferred; no claim about arbitrary precision parsing. No human preview, Disabled, reload or timed reward tested here. The saved checkpoint is not reload evidence. Existing batch 2a evidence covers the inability to withdraw an activation and the engine's blocked-text lookup.
+
+### Batch 2b approval choices
+
+1. **Prices and gates.** Recommend .5 D for industrialization and black-market guns (advertised price), not the effective 4.99999. Keep all 48 wrapper prices including .025. Strict `currentMoney > price` in each existing custom trigger, including Disabled. Exact, short, zero and negative balances block both humans and AI. Keep AI weights and absent weights unchanged.
+2. **Payment and PP.** Set positive raw D in temp `cwic_elective_cost`, call `cwic_try_elective_spend` once in ROOT, immediately branch on `cwic_elective_paid = 1`. No direct post or legacy debit. Disabled authorizes above price without posting. Recommend retaining PP thresholds and amounts, moving the three native costs (land reform and both cadres) to paid-only deductions like the other 46 PP charges, so failed revalidation cannot lose PP. Michelin remains PP-free. Alternative: retain native costs and accept engine PP consumption on stale activation. Keep all rewards, penalties, rolls, events, cooldowns, cadre consumption and the separate +.3 agreement grant in original relative order after payment. No netting or wrapper change.
+3. **Unpaid lifecycle.** Recommend consumed activation (including one-shot or re-enable), no scripted consequences. For 34 timers set a dedicated paid flag only on success, per decision on ROOT or per decision on FROM for the three targets. Clear it on expiry/cancel; require and consume it before rewards or cleanup. No refund on paid cancellation. Never use shared cooldowns as proof: Phan Rang Fisheries and Baria Port clear but never set the development lock; landlord has cancel cleanup without a timer. Preserve these unrelated quirks and the 7-day war-support reversal only on paid expiry. Guard landlord cancellation separately if retained; do not let an unpaid cancel clear another purchase's lock.
+4. **Text.** Recommend matching the existing PP debits with distinct Huu keys, correcting Hinh and Can Tho, supplying all missing `_blocked`/`_tooltip` variants and showing Finance's normal effect line on industrialization. Keep the decision price in both modes. Leave shared debt localisation outside 2b.
+5. **Separate follow-up.** Fix the three space `_blocked` variants in a separate approved change, or leave reported?
+
+Owners: `common/decisions/VIE.txt`, `localisation/english/VIE_misc_l_english.yml`; no new helper expected. If VIE-specific logic needs extraction, search `common/` first and use `common/scripted_effects/VIE_Effects.txt` and `common/scripted_triggers/VIE_Triggers.txt`. No new Finance API or compatibility code.
+
+**Approved as recommended, 2026-12-17 (1–5).** Space blocked and hover variants shipped separately in `08961a21c4`. The launch costs still read the live variables, including reusable-launch discounts.
+
+### Acceptance for a later implementation
+
+- Extend `--compare` by rebuilding approved fields from the oracle, matching category and decision identity/order, all noncash gates, PP, AI, timers, state targets, branches, reward order, grant and English variants. Reject inclusive or stale gates, six-place prices, duplicate or direct posts, early effects, leaked flags across targets, unpaid expiry/cancel and lost grants. Expect 508 literals and 356 shared wrapper calls if only these debits move. Keep previous comparisons and economy tests green; validate scripts, BOM, line endings and English character policy.
+- Full and Disabled fresh campaigns, mode logged, startup reset, day-one baseline, staged pins before June: negative, zero, price −.00001, exact, +.00001 and changed cash between preview and execution. Exercise real decisions with AI and human clicks; include PP boundaries, price/blocked/hover and helper lines, agreement gross legs, no-PP Michelin, land reform, cadre inventory, black-market roll and reversal, one-shot and overlapping state targets. Force unpaid execution in the isolated fixture. Check cash, debt, arrays, FX, PP, cooldowns, target ownership loss/cancel, repeats, duplicate resolution and delayed events through `HOI4bin` reload and the next CWIC_FT1 close. Fresh campaigns only.
+
+### Batch 2b implementation and runtime evidence
+
+All 50 purchases migrated. Both 500M decisions use `0.5`. Payment precedes PP and the entire paid body, including Huu's unchanged +.3 receipt. No shared helper changed. Dedicated `cwic_paid_<decision>` flags cover 31 country timers and three state targets; expiry and cancellation consume the flag before running the original body. The untimed landlord decision no longer has an orphan cancel effect. The existing development lock quirks remain. **Fresh campaigns only:** previous saves lack the payment flags for running decisions.
+
+`ordinary_finance_census.py --compare` passed against `64710ea523` for batches 1, 2a and 2b, including the entire VIE decision file and approved localisation differences. 83 economy tests passed. 508 literal and 356 wrapper calls remain. Script guard and validation reported 25 existing character scopes, all present in the oracle and character files; validation also left four context-dependent blocks without scope checks. No new command finding. New English lines follow the character policy; unrelated existing non-ASCII text left alone. Preserved CRLF and BOM state.
+
+**Reproduction:** `python _tools/economy_check/vie_finance_runtime.py build DIR [--disabled] [--human-speed]`. Use the 1949 sandbox as above with `-hands_off -start_tag=VIE -start_speed=5` for fresh, no human-speed switch. Keep logs through 2 June. Reload the 31 May binary checkpoint with `-continuelastsave` and the matching human-speed overlay. Dismiss the Indochina and country introductions, ensure enough PP (`pp 200` used on Disabled reload), then inspect Promote Agricultural Mechanization at human tick 4, click again after tick 6 and advance through tick 12. Run `vie_finance_runtime.py check --mode enabled|disabled FRESH.log RELOAD.log`.
+
+Both modes passed, Steam logged on, Gotterdammerung active, private profiles verified on each launch (Full inode 4475037, Disabled 4475045). Both checkpoints had `HOI4bin` headers. The fixture shortens only Michelin's 120-day timer to five days. A development overlay with malformed logging branches was discarded and rebuilt; the final four logs contained no VIE decision, changed localisation or fixture errors.
+
+| Case | Full | Disabled |
+|---|---|---|
+| AI Michelin, fresh | No buy at −1, 0, .02499 or .025. Bought at .02501, leaving .00001. | Same boundaries; .02501 retained. |
+| Michelin on reload | Paid flag active at first tick, cleared by tick 4; development available. | Same. |
+| Human agriculture | Red 100M/15 PP and blocked click at .1. At .10001, preview showed 100M from budget, −15 PP and 120 days. Click left .00001. | Same blocked click. Inactive economy line and −15 PP above price. Click left .10001. |
+| Six extracted purchase bodies | Exact unpaid; funded PP and cash deltas passed. Huu net +.05. Black market rolled 1; war support .78588 → .76588 → .78588. | Same PP and outcomes; no money movement, including Huu. |
+
+Both runs checked gate boundaries, PP, unpaid effects, debt arrays, reserves, cadre consumption, land reform and duplicate removal. Target probes bound FROM to states 286 and 1758, cancelled the first and expired the second independently for each of the three decisions. These are direct effect tests, not map clicks, actual ownership loss or proof of every random/event branch. The human price preview showed duration but not the guarded expiry reward before purchase. Full June `check_snapshots.py` on fresh and reload separately: one first VIE close each, six unavailable ratios, zero failed identities and zero residuals. No continuous-history claim. Steam and Sway stopped; scratch profiles, overlays, saves, logs and launch dumps removed.
+
+## Phase 2B ordinary spending: batch 2c JAP
+
+Pre-migration classification, 2026-12-17. [Inventory, row table and receipts](economy_finance_trade_inventory.md#batch-2c-jap-decision-purchases-39). Oracle `64710ea523`; `--jap` supplements `--rows --batch 2c`. Three patterns: 11 national projects (literal, hidden, ungated, AI base 1), 9 keiretsu (literal, hidden, strict at the price in `available` on `JAP.currentMoney`, AI base 1) and 19 Income Doubling Plan decisions (wrapper, custom cost trigger; 15 at a tenth or hundredth of the price, 4 at the price; no AI weight). No production script changed.
+
+### Runtime evidence: AI exposure
+
+Static analysis settled prices (integers, no six-place literals), gates, previews, lifecycles and receipts. It could not settle whether the AI takes a decision without `ai_will_do` (2b left this open), which decides whether the 19 wrapper rows have an AI borrowing path. One short fresh Full run tested it.
+
+Setup: Steam started as a supervised service, "Logged On" in `connection_log.txt`; scratch root under `/var/tmp`; bubblewrap with read-only root, private `/dev`, `/proc` and `/tmp`, scratch HOME and runtime, `~/.steam` and Steam read-only, `/dev/shm`, `renderD128` and NVIDIA nodes; scratch profile bound over the real profile path, mountinfo entry and inode (4475510) verified before any evidence; nested headless Sway (gles2 on `renderD129`), Xwayland `:1`; 1280×720 in both settings files, `save_as_binary=yes`, `steam_appid.txt` present, `Active DLC: Gotterdammerung` logged, no other `hoi4`. 1949 bookmark, hands-off USA, unbound speed, mode logged `enabled`, JAP AI. Disposable overlay (tests and bookmarks replaced): JAP cash 0 at startup; on day 1 (23 May) `complete_national_focus` for the nine category and decision focuses and PP 500; daily log of cash, debt, debt rows, PP and every active 2c decision (`has_decision`, IBJ by its idea); cash pinned to 1 D on days 1–5 and 200 D on days 6–10. The JAP decision file was the oracle text.
+
+| Observation | Result |
+|---|---|
+| Focus completion on day 1 | Cash 0 → 2 D (the `JAP_The_Income_Doubling_Plan_setup` economic grant the offline model predicts), debt 720, three rows. Not a USA puppet: no puppet line logged, airports available. |
+| National projects at 1 D | All eleven taken by 27 May: IBJ, Kurobe, Hakodate, Chuo, Okadama and Sendai by day 2, EPC, Tohoku and Haneda by day 3, metro day 4, Sanyo day 5. Debt 720 → 824 → 863 → 867 → 871 and rows 3 → 9 → 12 → 13 → 14: each purchase borrowed its price less the 1 D available, one row per purchase. |
+| Income Doubling at 1 D (eight gates pass) and 200 D (all nineteen pass) | None taken through 18 June (26 days); PP 351–481 throughout. |
+| June close | Ran on 1 June; debt rows consolidated to 3, debt 867.27. Not analysed further. |
+
+`error.log` had no overlay entry. Limitations: one Full fresh run; no Disabled run, binary reload, human click or preview screenshot; keiretsu not exercised (category needs `JAP_Reverse_Course`); no expiry or development receipt reached (timers ≥ 30 days); the AI conclusion for missing `ai_will_do` rests on this window and the wiki's statement ([Decision modding § AI](https://hoi4.paradoxwikis.com/Decision_modding)), not on every strategy state. A human click on an income-doubling decision between its gate and its price would borrow the shortfall [INFERENCE: wrapper path and the 2b HUN probe; not clicked here]. Game and services stopped; scratch root, logs and the two Steam files created in `/tmp/dumps` removed; the real profile and `~/b16` untouched.
+
+### Proposed batch 2c semantics
+
+| Item | Proposal |
+|---|---|
+| Purchase | Elective, human and AI, all 39. In `complete_effect` replace the legacy call (and its `custom_effect_tooltip`/`hidden_effect` for the 20 literals) with `set_temp_variable = { cwic_elective_cost = <price> }` and `cwic_try_elective_spend = yes`, then run the existing completion body (IBJ's timed idea; nothing else completes today) only when `cwic_elective_paid = 1`. Prices are the current debits: 5, 10, 25, 30, 50 and 100 D. |
+| Gate | Strict `currentMoney > <price>` on ROOT in `custom_cost_trigger` for all 39, both modes. The 15 below-price triggers rise to the price; the 9 keiretsu `available` lines (`JAP.currentMoney`) move there; the 11 national projects gain one. Non-cash `available` lines stay. |
+| Exact, short, zero, negative | Blocked for humans (red cost) and AI. No legacy financing remains. |
+| Unpaid (stale activation only) | Consumed with no reward and no posting. For the 38 timed decisions set a dedicated `cwic_paid_<decision>` country flag only when paid; `remove_effect` requires and clears it before the original body. IBJ has no timer and only the paid branch adds its idea. Keiretsu: an unpaid activation would also withhold the chain flag, so the next decision in that chain would stay locked for the campaign; unreachable by click or AI because gate and charge run in the same tick. |
+| AI | Weights unchanged. National projects and keiretsu (base 1) then buy whenever cash exceeds the price, without borrowing; the runtime showed the national projects are bought within days of eligibility. Income-doubling decisions stay AI-unused. |
+| PP | None of the 39 charges PP; nothing to move. |
+| Disabled | Authorizes above the price without posting; rewards as today. Development receipts remain inactive, as today. |
+| Text | Six new JAP cost keys in `localisation/english/JAP_misc_l_english.yml`, each with `_blocked` (red) and `_tooltip` variants, for 5, 10, 25, 30, 50 and 100 D, used by all 39. Remove `JAP_N_minus_money_tt` from the 20 literal decisions so Finance's own spend line is the single effect preview. Shared `decision_cost_money*` strings unchanged (Indonesia uses `_5`/`_10`; `money30`'s "300" left reported). |
+| Grants and content | The development receipts, chain flags, buildings, repeat behaviour, airport names and all other content unchanged, in original order after payment. No netting. |
+
+Owner files: `common/decisions/JAP_decisions.txt` and `localisation/english/JAP_misc_l_english.yml`. No helper or category change; `FRA_scripted_effects.txt` and `JAP_scripted_effects.txt` unchanged. No new Finance API, compatibility code or `$PARAM$`.
+
+**Preview tradeoff.** Guarding `remove_effect` with the paid flag hides the expiry reward from the decision tooltip before purchase (seen on VIE agriculture). Here 38 of 39 decisions keep their whole reward in `remove_effect`, including every keiretsu chain flag and all building rewards, so the player would see only the price and duration.
+
+### Batch 2c approval choices
+
+1. **Prices and gates.** Recommended: keep the debited prices, strict `currentMoney > price` on ROOT in `custom_cost_trigger` for all 39, moving the keiretsu `available` lines and raising the 15 low gates. Alternative: read the 15 low gates as intended prices and cut those debits tenfold (contradicts every shown price and the Finance line).
+2. **Cost text.** Recommended: six JAP cost keys with `_blocked`/`_tooltip` variants for every decision, and remove the 20 hidden `JAP_N_minus_money_tt` lines in favour of the Finance spend line. Alternatives: keep the custom effect lines beside the Finance line (shows the price twice), or edit the shared `decision_cost_money*` strings and add the two missing keys (touches Indonesia's 2e preview).
+3. **Unpaid lifecycle.** Recommended: consumed activation, dedicated paid flags for the 38 timers, no reward or chain flag when unpaid. Alternative: no `remove_effect` guard (an unreachable unpaid activation would still deliver the reward and flags).
+4. **Reward preview.** Recommended: accept the hidden expiry preview for consistency with 2b. Alternative: inside the paid flag guard keep the body, and add a display-only `effect_tooltip` copy of each expiry body to the decision's completion preview (38 duplicated renders, shown as completion effects rather than "after N days").
+5. **AI.** Recommended: weights unchanged; gating removes the observed national-project borrowing. Alternative: add an affordability margin to the 20 base-1 decisions so the AI does not spend down to just above the price.
+6. **Development receipts.** Recommended: leave unchanged in this batch and record the net gain (about 9 D back per 5 D purchase once the economic index saturates) as a separate grant or balance question. Alternative: scale or cap the economic grant now (changes a grant, outside the elective-spend contract).
+7. **Content quirks.** Recommended: leave the eight repeat-on-removal decisions, the undated airports, the STEM key slip (resolved by choice 2) and the infrastructure caps unchanged.
+8. **Next.** Recommended: 2d generic and influence, then 2e country decisions, each classified and approved separately.
+
+### Acceptance for a later implementation
+
+- Extend `--compare`: rebuild the approved form of each of the 39 decisions from the oracle (`jap()` keeps the renders) and require every other field, category, decision order and the rest of `JAP_decisions.txt` token-identical. Reject inclusive, below-price, `JAP.`-scoped or `available` cash gates, a legacy or direct post, rewards or chain flags before payment, an unguarded or uncleared `remove_effect`, a lost or moved development call, a changed AI weight, and localisation other than the approved keys. Expect 488 literal `cwic_change_money` and 337 `add_money_with_tooltip_effect` calls. Keep batch 1, 2a and 2b comparisons and all economy tests green; `script_guard`/`script_validate`, BOM, CRLF and the English character policy on changed files.
+- Runtime fixture, Full and Disabled, fresh and binary reload, 1949 sandbox as above: AI national project and keiretsu purchases staged at −1, 0, price − .00001, exact and + .00001 before June; a human click on an income-doubling decision at exact and above (cost strings red/yellow and hover, Finance line), including one decision whose old gate was a tenth of the price; paid flag set, consumed on expiry and absent after an unpaid direct call; a shortened timer in the overlay so the expiry reward and development receipt post after reload; keiretsu chain flag on paid expiry only; IBJ idea only when paid; repeat-on-removal retake; debt and rows unchanged; the next CWIC_FT1 close checked separately for fresh and reload.
+
+**Approved as recommended, 2026-12-17 (1–8).**
+
+### Batch 2c implementation and runtime evidence
+
+All 39 purchases migrated in `common/decisions/JAP_decisions.txt`. Each sets `cwic_elective_cost` to its price (5–100 D) and calls `cwic_try_elective_spend` once; the original completion body runs only when `cwic_elective_paid = 1`. All 39 carry a strict `currentMoney > price` custom cost trigger on ROOT: the 15 low triggers were raised, the nine keiretsu `available` cash lines (`JAP.currentMoney`) moved there (four bank `available` blocks became empty and were removed), and the 11 national projects gained one. The 38 timed decisions set `cwic_paid_<decision>` when paid; `remove_effect` requires and clears it before the unchanged body, including the keiretsu chain flags and the development calls. IBJ adds its idea only when paid. The 20 `JAP_N_minus_money_tt` lines and hidden legacy posts are gone; Finance's spend line is the preview. `JAP_misc_l_english.yml` gained `cwic_jap_cost_{5,10,25,30,50,100}_text` with `_blocked` and `_tooltip` variants and one "Paid: <title>" line per payment flag. AI weights, PP (none), repeat behaviour, rewards, development grants and shared `decision_cost_money*` strings unchanged. **Fresh campaigns only:** older saves lack the payment flags of running decisions.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds every approved decision from the oracle body and requires the rest of `JAP_decisions.txt` token-identical, the English file equal to the oracle plus the approved lines, and no legacy post in the file; batches 1, 2a and 2b unchanged. Tests reject inclusive, old tenth, `JAP.`-scoped and `available` gates, a removed gate, repricing, legacy or duplicate posts, a reward before payment, unpaid rewards, unguarded or uncleared expiry, a lost development call, a changed AI weight, the old cost key, a kept custom price line and wrong or missing cost strings and flag titles. 488 literal `cwic_change_money` and 337 `add_money_with_tooltip_effect` calls remain. `script_guard` clean and `script_validate` `SCRIPT_CHECKED` on the decision file. The decision file keeps LF without BOM; the English file keeps LF and one BOM.
+
+**Runtime.** `python _tools/economy_check/jap_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. Sandbox as in the [2c probe](#runtime-evidence-ai-exposure): Steam logged on (the user's own Steam session, which was already running; not started or stopped by this run), bubblewrap with the scratch profile bound over the real path and mountinfo/inode verified on each launch (Full 4475673, Disabled 4475681), nested headless Sway on `:1`, 1280×720, `save_as_binary=yes`, Gotterdammerung active. Fresh: 1949, hands-off, unbound speed; the Full fresh ran as USA observer and its reload switched to JAP with the console `tag JAP`; the Disabled fresh used `-start_tag=JAP`. Day 1 completes the ten category and decision focuses and runs direct probes on six real decisions (Kurobe, IBJ, Chiyoda, MHI, Fertilizer, Keihin). The overlay shortens only the five 5 D national-project timers (to 6 days) and Fertilizer's (to 5 days). Checkpoint on day 8 (`HOI4bin`), reload with `-continuelastsave` and the human-speed overlay.
+
+| Case | Full | Disabled |
+|---|---|---|
+| Gates (six decisions) | Fail at −1, 0, price − .00001 and exact; pass at + .00001. | Same. |
+| Stale activation at the exact price | No posting, no payment flag, no idea or chain flag; both expiries change nothing. | Same. |
+| Paid at price + 1 | Cash −price, debt and rows unchanged; flag set; first expiry clears it and delivers (chain flags, development +.05/+.1), second changes nothing. Fertilizer expiry posted a +4 D development grant, Keihin's grants too. | Cash unchanged; same flags and outcomes; no development grant posted. |
+| AI, five 5 D national projects | No purchase at −1, 0, 4.99999 or exactly 5 D (one day each); one bought at 5.00001, leaving .00001. Debt 720 and three rows throughout. | Same boundaries; purchase left 5.00001; debt 0. |
+| Reload timer | Paid flag active on the first reload ticks, consumed at expiry (tick 5). | Same. |
+| Human Fertilizer | At exactly 5 D the cost was red and the checkmark did nothing; hover showed "Active for 5 days" and "It costs 5B", no reward line. At 5.00001 hover showed "We will spend 5.000B / 5.000B will come from our budget"; the click left .00001 D, flag set; expiry on tick 12 cleared the flag, agriculture .24 → .29 and posted the +9 D grant. Debt unchanged after the purchase. | Exact red and blocked. Above price the hover read "No effect: the Economy Simulation game rule is Disabled" with the price; the click left 5.00001; same expiry, no grant. |
+| June close (Full) | `check_snapshots.py --country JAP --period 1949-06 --bookmark 1949` on fresh and reload separately: one first close each, 0 failed identities, 0 residuals, the usual six missing resource ratios. | Not applicable. |
+
+`error.log` had no entry for the decision file, the English file or the overlay. Each reload logged the engine's "Invalid level" and "Malformed token" messages against the binary checkpoint itself (12 and 2 lines); the reloaded state (flags, timers, cash, debt) matched the fresh run, and no claim is made about their cause. Limitations: direct effect probes stand in for stale UI activations; keiretsu, IBJ, Kurobe and Keihin were not clicked; no Disabled June snapshot; Kurobe's building reward was not measured (payment flag only). Sway stopped, scratch root, overlays, saves, logs and screenshots removed; the real profile, `~/b16` and `/tmp/dumps` untouched.
+
+## Phase 2B ordinary spending: batch 2d MAL and foreign investment
+
+Classification only, 2026-12-17. [All 32 oracle debits and gates](economy_finance_trade_inventory.md#batch-2d-mal-and-foreign-investment-32). `--influence` supplements `--rows --batch 2d`. No production migration. The generic file contains 20 MAL balance purchases, not world decisions. The other 12 are dormant, not paired transfers. No `FROM` cost scope in either family.
+
+### Runtime evidence: country price versus selected location
+
+One 1949 Full hands-off USA start and its day-eight `TEST_FAIL` HOI4bin reload. Existing logged-on Steam left running, app ID checked, Gotterdammerung active both times. Disposable bubblewrap profile under `/var/tmp`, read-only root and Steam, private HOME, runtime, `/tmp`, `/proc` and devices with graphics/shared-memory binds, headless Sway GLES2 and Xwayland :1. Verified sole game PID, mount and matching profile inode before evidence/input each time. Scratch 1280×720 settings, binary saves; first launch rewrote the scratch `pdx_settings.txt` in an unexpected format, corrected to native resolution blocks before reload. Only tests and bookmarks replaced; unbound speed fresh, normal speed `-continuelastsave`. No category unlocked.
+
+- Startup zeroed USA and MAL cash. `on_daily_USA`, 23 May: USA capital selection logged −10737.40624 and base 0. Direct country arithmetic with base 20 and no target yielded 0. Set state 361 multiplier 1.75 and long duration 111, save as global `Investment_State`, store its ID on USA. `current_investment_state_scope` logged −10737.41463 and failed `> 0`. Original price operations produced 35, duration read 111, visible Finance call reduced 100 to 65 D.
+- ENG replaced the global target with state 360 (2.25, 222). USA still held 361 but recomputing gave 45 and 222. No second debit attempted. Reload on 31 May retained the same negative location, base_cost 45, multiplier 2.25 and copied duration 222. This proves shared-target interference under direct effects, not an observed UI race. The durations were sentinel values, not natural construction times.
+- No MAL completion marker in the fresh log with 500 PP and 100 D pinned on days 1–8. No evidence of active AI spending; no positive-control MAL decision or proof of universal AI inactivity. No investment click, preview, natural mission delivery, Disabled run or affordability sweep. The category and state gate rule out normal access independently of weight.
+- `check_snapshots.py --country USA --period 1949-06 --bookmark 1949` separately on fresh and reload: one first close each, zero failed identities or residuals, six missing resource ratios. Reload logged 14 invalid-level/malformed-token lines against the checkpoint; cause unknown. No overlay script errors found. Scratch data and nested compositor removed; game dumps isolated in private `/tmp`.
+
+### Batch 2d approval choices
+
+1. **Scope.** Migrate the 20 MAL purchases; keep the 12 hidden investments unchanged and explicitly accounted as dormant pending a separate content decision. Alternative: harden their payment path too, without enabling them. Do not treat missing cash gates as twelve live AI loans.
+2. **Cash and PP.** Keep the table prices and PP. Move MAL cash to `custom_cost_trigger` on ROOT (`currentMoney > price`), require PP > cost − 1. Replace native `cost` with 0 and deduct PP manually once inside the paid body, rechecking PP before payment. Retaining native PP would risk a stale unpaid activation consuming PP.
+3. **Unpaid and Disabled.** Same human and AI rules. Exact, insufficient or nonpositive cash fails. At completion set positive raw D in temp `cwic_elective_cost`, call `cwic_try_elective_spend` once and branch immediately on `cwic_elective_paid = 1` (cost cleared). No direct funded post. A stale failure consumes only the engine activation/cooldown: no PP, policy, idea, balance, flag, reward or financing. Disabled requires the same surplus, no money post, normal paid PP and effects. No self-removal or payment flags for immediate MAL bodies.
+4. **Rewards and AI.** Preserve cooldowns, absent weights and all paid branches, including the at-cap +50 PP windfalls. Correcting those rewards or enabling AI would be separate balance changes.
+5. **Text.** Use distinct MAL price/PP combination keys in `localisation/english/MAL_decisions_l_english.yml`, including `_blocked` and `_tooltip`, .2 D as 200M and others in B. Retain the Finance effect line. No shared cost edits.
+6. **Investment contract if hardened.** Keep category hidden, PP zero, weights absent, five-day repeat and mission delivery unchanged. Require a valid ROOT-selected state (not a positive-ID test), selected owner, live eligibility and a free slot. Quote price, target and duration per buyer on selection, derive from that same state, never the global target. Recompute and reject stale/invalid quotes or full slots before paying; clear on reselection. Use investment-specific dynamic text and both variants. Activate exactly one slot only after success; its stored location and duration drive expiry. No reward on the purchase timer, no shared payment flag. Restoring accessibility requires separate approval.
+7. **Order.** After the approved 2d disposition, classify 2e (71) separately. No change to mandatory financing, grants or native trade.
+
+### Acceptance for a later implementation
+
+- Owners: `common/decisions/_generic_decisions.txt` and MAL English above. Only if investment work is approved: `common/decisions/IC_Influence.txt`, `common/scripted_guis/influence_scripted_gui.txt`, `localisation/english/MD_influence_l_english.yml`. Keep both category files and the Finance API unchanged.
+- Extend `--compare` against `64710ea523` to reconstruct approved decisions, preserve all other tokens, categories, mission bodies, PP rewards, AI, timers and target scopes, and verify exact text variants and unchanged shared strings. Reject swapped states, lost branches and duplicate postings. From 488 literals expect 468 for MAL only or 456 for both, wrappers 337. Run economy tests, script guard/validation reconciled with baseline, BOM, line-ending and English ASCII checks.
+- Disposable Full and Disabled fresh 1949 runs and day-eight binary reload: exercise MAL cash −1/0/price ±.00001/exact, PP one short/exact, stale execution, .2 and 3.5 D human previews/clicks, AI observation, policy caps and floors, random slot and timed idea, repeat cooldown. Assert balances, PP, debt rows, effects and persistence. Verify hidden category unchanged. If hardened, use isolated fixture access for two buyers, six tiers, unset/changed target or owner, changed quote, slots 1/10/full, no unpaid mission, five-day expiry distinct from construction, one delivery after reload. Record June snapshots separately and measure off-pulse changes directly. Fresh campaigns only.
