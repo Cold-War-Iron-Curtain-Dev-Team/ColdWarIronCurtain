@@ -373,3 +373,11 @@ session driving it was interrupted, and the other five were clean.
 - **Left as it was found:** the mod list (28 mods) and `settings.txt` were restored and
   compared byte for byte, the autosave was never touched, and nothing was added to the
   saves folder.
+
+## 6 December 2026 expansion
+
+The inventory contains 118 local exhibits and 52 world reports. All 20 museum checks passed, including the date waiters, the host dispatch, the four localisation files and the supplied E1M1 recording.
+
+HOI4 1.19.5 loaded the development mod and a private test overlay. With the USA on 22 December 1997, the fixture invoked the production monthly dispatch. It queued the DOOM waiter. The game recorded delivery on 23 December. The supplied stereo PCM file lasts 22.258 seconds. The isolated game process produced a sustained signal matching the excerpt during delivery, with music, voice and ambience disabled. The 1993 launch page was also opened from the console.
+
+All 14 new exhibits and both world reports were opened individually in a disposable campaign. The three Sadhguru reports displayed under The Hindu masthead. The Dakar local layout was previewed in the US player scope. Its Senegalese masthead and historical date bounds were checked in the script. Console previews exercise the page layout independently of the calendar. Multiplayer audio, French, Japanese and Russian rendering, and a continuous campaign across the full schedule were not tested.

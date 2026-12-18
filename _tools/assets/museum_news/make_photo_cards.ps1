@@ -60,6 +60,8 @@ function Get-Lines($g, [string]$text, $font, [single]$width) {
 }
 
 function Get-Credit([string]$author, [string]$licence) {
+    if ($licence -eq 'CWIC illustration') { return "Illustration: $author" }
+    if ($licence -eq 'CWIC portrait') { return "Portrait: $author" }
     $a = ($author -replace '\s*\(.*$', '' -replace '\s+from\s+.*$', '' -replace ';.*$', '').Trim()
     if ($a.Length -gt 40) { $a = $a.Substring(0, 40).TrimEnd() }
     if ($licence -match 'NONFREE') { if ($a) { return "(c) $a" } else { return '(c) the publisher' } }
