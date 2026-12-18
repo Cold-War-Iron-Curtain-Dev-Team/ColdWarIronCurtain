@@ -1658,3 +1658,28 @@ Not observed: the Disabled rule, news events, an event left pending across a sav
 5. **USA80.5.** The cost sits on the refusal and the text contradicts it. Recommended: migrate it mechanically (the refusal costs 20 D strictly; unpaid means accepting the SDI request) and report the content defect. Alternative: move the cost to the acceptance, which is a content change needing its own approval.
 6. **Text.** Give each migrated option an owner-file English line with its price and the unpaid sentence. Replace the undefined `decision_cost_money20` reference in `USA80.5` with a USA-owned key. Keep the Finance helper line and the PRC "Spend 10B" line. Don't edit shared keys. In `BRU_events_l_english.yml`, replace the em dash in `BRU_Econ.11.a` with ASCII, because that file gets a new key anyway.
 7. **Acceptance.** Extend `--compare` to rebuild each migrated event from the oracle: option order, triggers other than cash, weights, header, the paid body byte-for-byte after one spend, the unpaid branch equal to the free option, exact prices on ROOT, and one debit. Leave the flavour, sell-tech and every other event unchanged. Mutation tests: missing trigger, inclusive gate, missing guard, double debit, reward outside the paid branch, follow-up in the unpaid branch, wrong unpaid body. Expect 421 literals, 302 `add_money_with_tooltip_effect` and 2 `PRC_50s_spend_money_tt` calls. Run the economy suite, script guard and validation against the oracle, BOM, ASCII and line-ending checks. Runtime in Full and Disabled, fresh and after binary reload: AI at −1, 0, exact and one tick above; human stale click; human paid click; timeout with the paying option first; the preview; a linked follow-up (CIA_ETH or the railway) paid once and absent when unpaid; the June close.
+
+**Approved 2026-12-18 as recommended (choices 1–7); implemented below.**
+
+### Batch 3 implementation and runtime evidence
+
+Implemented as recommended, 2026-12-18; summary in the [inventory](economy_finance_trade_inventory.md#phase-2b-batch-3-elective-event-options-20). Owners: the seven event files and their English files (`events`, `BRU_events`, `CWIC_1990s`, `PRC_events`, `USA_events`, `VIE_events`, `WGR_events`); no shared key, wrapper or Finance change.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds each of the 14 options from `64710ea523` (position, name, weight, strict trigger at the posted price, cost line, one spend, `effect_tooltip` and paid branch equal to the original body without the posting, unpaid branch equal to the free option) and requires every other token of the seven files and the exact English additions. `test_ordinary_finance.py` rejects 11 script mutations (missing trigger, inclusive gate, repricing, missing guard, double debit, legacy debit, reward outside the paid branch, follow-up when unpaid, wrong or empty unpaid outcome, migrated flavour option) and a repriced cost line. Census tests: 31 OK. Script Guard: no new names (49 pre-existing character scopes).
+
+**Engine.** `python _tools/economy_check/event_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. Full and Disabled 1949 campaigns, Steam logged on, Gotterdammerung active, profile mount and inode verified on every launch, hands-off USA fresh run to 2 June, day-8 HOI4bin checkpoint, normal-speed `-continuelastsave` as USA with paused clicks. The fixture fires the real migrated events; it does not alter them.
+
+| Case | Full | Disabled |
+|---|---|---|
+| AI FIN90.2 (2 D, paying first, 70/30) at −1, 0 and exactly 2 | Free option b each time; cash, debt and rows unchanged | Same |
+| AI FIN90.2 at 2.00001 (four countries) | All four took a and paid once, .00001 left, no debt row | All four took a; cash kept |
+| AI USA80.5 (20 D, paying second, no weights) at 20 and 20.00001 | All took free option a | Same |
+| Preview at .50001 | Cost line plus "We will spend 500M" | Cost line plus the inactive-rule line |
+| Human stale click: FIN90.60 fired at .50001, cash .5 when b was clicked | Option a's outcome (+25 PP, severity −2, no demoscene flag), no posting | Same |
+| Human paid click at .50001 | Paid once, .00001 left; flag, severity −4, coalition +3 | Same effects, cash kept |
+| CIA_ETH.18 click at 50.00001 | USA paid 50 once; ETH +50 exactly once (4.81 → 54.81) | Cash kept |
+| FIN90.2 fired at 2.00001, left at 2 for the 13-day timeout | Free option b (alignment −8), no posting | Same |
+| Debt and rows after the June close | Unchanged through all human ticks | Unchanged |
+| June close | `check_snapshots.py --country USA --period 1949-06 --bookmark 1949`, fresh and reload separately: one first close each, no failed identities or residuals, six missing ratios | No recorder close |
+
+No event, localisation or fixture entries in any error.log; each reload logged the known 14 invalid-level/malformed-token lines. Not observed: the AI choosing a paying second option with surplus (USA80.5 took a every time), the other twelve events in a campaign, multiplayer. Scratch data and the nested compositor were removed.

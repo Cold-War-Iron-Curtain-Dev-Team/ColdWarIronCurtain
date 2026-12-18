@@ -378,9 +378,9 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 425)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 311)
-        self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 3)
+        self.assertEqual(len(literal), 421)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 302)
+        self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
         work = census.Mod(None)
@@ -573,6 +573,38 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for before in ('§R200M§!', 'cwic_mal_cost_3_30_text_tooltip', '§Y100§!'):
             with self.subTest(before):
                 self.assertTrue(census.compare_mal(self.mod, self.work, self.rows, new_loc=loc.replace(before, '', 1)))
+
+    def test_compare_rejects_unsafe_event_options(self):
+        self.work = census.Mod(None)
+        vie, fin, cia = 'events/VIE_Events.txt', 'events/FIN_1990s.txt', 'events/USA_1980s_CIA.txt'
+        usa, wgr = 'events/America_1980s_Events.txt', 'events/WGR_Events.txt'
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'missing trigger': (wgr, 'trigger = { check_variable = { currentMoney > 30 } }', ''),
+            'inclusive gate': (fin, 'check_variable = { currentMoney > 2 }',
+                               'NOT = { check_variable = { currentMoney < 2 } }'),
+            'repriced': (cia, 'cwic_elective_cost = 50 }', 'cwic_elective_cost = 5 }'),
+            'missing guard': (wgr, 'cwic_try_elective_spend = yes', ''),
+            'double debit': (wgr, 'cwic_try_elective_spend = yes', 'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            'legacy debit kept': (wgr, 'cwic_try_elective_spend = yes',
+                                  'set_temp_variable = { money_to_gain = -30 } add_money_with_tooltip_effect = yes'),
+            'reward outside paid branch': (wgr, f'hidden_effect = {{\n\t\t\tif = {{\n\t\t\t\t{paid}\n\t\t\t\tadd_ideas',
+                                           f'add_ideas = WGR_German_Expedition_Observers hidden_effect = {{\n\t\t\tif = {{\n\t\t\t\t{paid}\n\t\t\t\tadd_ideas'),
+            'follow-up when unpaid': (cia, f'{paid}\n\t\t\t\tETH', 'always = yes }\n\t\t\t\tETH'),
+            'wrong unpaid body': (usa, 'else = {\n\t\t\t\tadd_to_variable', 'else = {\n\t\t\t\tadd_stability = 0.05 add_to_variable'),
+            'unpaid does nothing': (vie, 'else = {\n\t\t\t\tadd_political_power = 5', 'else = {\n\t\t\t\tadd_political_power = 0'),
+            'flavour migrated': ('events/CWIC_Japan_Flavor.txt', 'set_temp_variable = { money_change_temp = -1.5 }',
+                                 'set_temp_variable = { cwic_elective_cost = 1.5 }'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, before, after)))
+        owner = 'localisation/english/WGR_events_l_english.yml'
+        owners = [o for o in census.expected_event_files(self.mod, self.rows)[1] if 'CWIC_1990s' not in o]
+        loc = census.read_many(None, owners)
+        altered = {**loc, owner: loc[owner].replace('Costs §Y30B§!', 'Costs §Y3B§!')}
+        self.assertTrue(census.compare_events(self.mod, self.work, self.rows, new_loc=altered))
+        self.assertEqual(census.compare_events(self.mod, self.work, self.rows), [])
 
     def test_compare_rejects_unsafe_country_decisions(self):
         self.work = census.Mod(None)

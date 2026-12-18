@@ -49,13 +49,32 @@ country_event = {
 
 	option = {
 		name = FIN90.2.a
-		set_temp_variable = { money_change_temp = -2.0 }
-		cwic_change_money = yes
-		add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -8 }
-		add_to_variable = { FIN_90S_COALITION_SUPPORT = 4 }
-		FIN90_clamp_variables = yes
-		FIN90_update_state_ideas = yes
+		trigger = { check_variable = { currentMoney > 2 } }
 		ai_chance = { factor = 70 }
+		custom_effect_tooltip = FIN90.2.a_cost_tt
+		set_temp_variable = { cwic_elective_cost = 2 }
+		cwic_try_elective_spend = yes
+		effect_tooltip = {
+			add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -8 }
+			add_to_variable = { FIN_90S_COALITION_SUPPORT = 4 }
+			FIN90_clamp_variables = yes
+			FIN90_update_state_ideas = yes
+		}
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -8 }
+				add_to_variable = { FIN_90S_COALITION_SUPPORT = 4 }
+				FIN90_clamp_variables = yes
+				FIN90_update_state_ideas = yes
+			}
+			else = {
+				add_to_variable = { FIN_90S_ALIGNMENT = -8 }
+				add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -4 }
+				FIN90_clamp_variables = yes
+				FIN90_update_state_ideas = yes
+			}
+		}
 	}
 	option = {
 		name = FIN90.2.b
@@ -342,14 +361,34 @@ country_event = {
 	}
 	option = {
 		name = FIN90.60.b
-		set_country_flag = FIN90_assembly_92_resolved
-		set_country_flag = FIN90_state_supported_demoscene
-		set_temp_variable = { money_change_temp = -0.5 }
-		cwic_change_money = yes
-		add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -4 }
-		add_to_variable = { FIN_90S_COALITION_SUPPORT = 3 }
-		FIN90_clamp_variables = yes
+		trigger = { check_variable = { currentMoney > 0.5 } }
 		ai_chance = { factor = 60 }
+		custom_effect_tooltip = FIN90.60.b_cost_tt
+		set_temp_variable = { cwic_elective_cost = 0.5 }
+		cwic_try_elective_spend = yes
+		effect_tooltip = {
+			set_country_flag = FIN90_assembly_92_resolved
+			set_country_flag = FIN90_state_supported_demoscene
+			add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -4 }
+			add_to_variable = { FIN_90S_COALITION_SUPPORT = 3 }
+			FIN90_clamp_variables = yes
+		}
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				set_country_flag = FIN90_assembly_92_resolved
+				set_country_flag = FIN90_state_supported_demoscene
+				add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -4 }
+				add_to_variable = { FIN_90S_COALITION_SUPPORT = 3 }
+				FIN90_clamp_variables = yes
+			}
+			else = {
+				set_country_flag = FIN90_assembly_92_resolved
+				add_political_power = 25
+				add_to_variable = { FIN_90S_DEPRESSION_SEVERITY = -2 }
+				FIN90_clamp_variables = yes
+			}
+		}
 	}
 }
 

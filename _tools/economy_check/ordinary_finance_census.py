@@ -19,7 +19,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL) and 2e
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3
 """
 import argparse
 import collections
@@ -675,6 +675,8 @@ def classify(row):
             return 'focus completion cost'
         return 'focus obligation (' + block + ')'
     if kind == 'event':
+        if row['container'] in PAYER_ONLY_NEWS:
+            return 'compulsory event (payer sees only this option)'
         if row['option']:
             info = re.match(r'(\d+) options, paying \[(.*)\]', row['alternatives'])
             count, paying = int(info.group(1)), [p for p in info.group(2).split(', ') if p]
@@ -689,6 +691,8 @@ def classify(row):
 
 SPACE = {'cwic_space_launch_satellite', 'cwic_space_launch_crewed', 'cwic_space_launch_probe',
          'cwic_space_joint.1'}
+# News the payer sends itself; its free options are triggered for other viewers only (batch 3 review, 2026-12-18).
+PAYER_ONLY_NEWS = {'flavor80.8', 'flavorjap.2', 'flavorjap.5', 'flavorjap.11'}
 RELIGION = ('common/national_focus/SWK_RAJ_50s.txt', 'common/national_focus/GPLA_1950s.txt')
 
 
@@ -819,10 +823,11 @@ def english_file(rev):
 def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
-    owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS)
+    owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
+                                           *EVENT_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL) and 2e')
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -843,16 +848,17 @@ def compare(old, new, old_loc=None, new_loc=None):
         if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
-    migrated = {(r['file'], r['container']) for r in old_rows if r['subbatch'] == '2e country decisions'}
+    migrated = {(r['file'], r['container']) for r in old_rows if r['subbatch'] == '2e country decisions'
+                or (r['container'] in EVENT_PURCHASES and r['option'] == EVENT_PURCHASES[r['container']][0])}
 
     def keep(rows):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
                 and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE)]
-        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS else key[4:]), value)
+        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL) and 2e changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -871,6 +877,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_jap(old, new, old_rows)
     failures += compare_mal(old, new, old_rows)
     failures += compare_countries(old, new, old_rows)
+    failures += compare_events(old, new, old_rows)
     return failures
 
 
@@ -1712,7 +1719,7 @@ def events(mod, rows=None, loc=None):
         loc = english(mod.rev)
     if rows is None:
         rows = census(mod.rev, mod, loc)
-    paying = [r for r in rows if r['batch'].startswith('3')]
+    paying = [r for r in rows if r['batch'].startswith('3') or r['container'] in PAYER_ONLY_NEWS]
     defined = {first(body, 'id'): (path, kind, body) for path in mod.paths if path.startswith('events/')
                for kind, _, body, _ in mod.parse(path) if kind in EVENT_TYPES and isinstance(body, list)}
     callers = event_callers(mod)
@@ -1765,6 +1772,117 @@ def events(mod, rows=None, loc=None):
                     'cost_text': [(t, loc.get(t, '')) for t in row['tooltips']],
                     'title': loc.get(first(body, 'title', ''), ''), 'alternative_bodies': alternatives})
     return out
+
+
+# Batch 3: event -> (paying option, English owner of its cost line). Flavour news and sell-tech events stay.
+EVENT_PURCHASES = {
+    'USA80.5': ('USA80.5.b', 'localisation/english/events_l_english.yml'),
+    'BRU_Econ.11': ('BRU_Econ.11.a', 'localisation/english/BRU_events_l_english.yml'),
+    'FIN90.2': ('FIN90.2.a', 'localisation/english/CWIC_1990s_l_english.yml'),
+    'FIN90.60': ('FIN90.60.b', 'localisation/english/CWIC_1990s_l_english.yml'),
+    'PRC_50s_Rework_event.94': ('PRC_50s_Rework_event.94.a', 'localisation/english/PRC_events_l_english.yml'),
+    'CIA_ETH.18': ('CIA_ETH.18.a', 'localisation/english/USA_events_l_english.yml'),
+    'Initial_CuongDe.0': ('Initial_CuongDe.0.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Initial_CuongDe.9': ('Initial_CuongDe.9.b', 'localisation/english/VIE_events_l_english.yml'),
+    'CD_Nhiep.5': ('CD_Nhiep.5.a', 'localisation/english/VIE_events_l_english.yml'),
+    'VIE_JAP.4': ('VIE_JAP.4.a', 'localisation/english/VIE_events_l_english.yml'),
+    'MayDay_Parade.1': ('MayDay_Parade.1.b', 'localisation/english/VIE_events_l_english.yml'),
+    'French_Econ_Aid.1': ('French_Econ_Aid.1.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Central_Highland_Railway.1': ('Central_Highland_Railway.1.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Speidel.24': ('Speidel.24.a', 'localisation/english/WGR_events_l_english.yml'),
+}
+EVENT_FILES = ('events/America_1980s_Events.txt', 'events/Brunei.txt', 'events/FIN_1990s.txt',
+               'events/PRC_50s_Rework_Events.txt', 'events/USA_1980s_CIA.txt', 'events/VIE_Events.txt',
+               'events/WGR_Events.txt')
+EVENT_UNPAID = '. If we cannot pay when we answer, we take the other course.'
+EVENT_TEXT_FIXES = {'localisation/english/BRU_events_l_english.yml': (
+    ' BRU_Econ.11.a: "Oil is the artery of empire\u2014get us in."',
+    ' BRU_Econ.11.a: "Oil is the artery of empire - get us in."')}
+POSTING_TEMPS = ('money_change_temp', 'money_to_gain', 'temp_x')
+
+
+def event_option_price(rows):
+    """Option name -> posted price for the 14 live batch 3 purchases."""
+    prices = {r['option']: -r['amount'] for r in rows if r['container'] in EVENT_PURCHASES
+              and r['option'] == EVENT_PURCHASES[r['container']][0]}
+    if len(prices) != len(EVENT_PURCHASES):
+        raise ValueError('batch 3 oracle must hold 14 live paying options')
+    return prices
+
+
+def event_paid_body(option):
+    """Oracle option body without its name, weight and legacy posting (and the undefined USA80.5 cost text)."""
+    def posting(item):
+        if item[0] in POSTING:
+            return True
+        if item[0] == 'set_temp_variable' and isinstance(item[2], list):
+            return item[2][0][0] in POSTING_TEMPS
+        return item[0] == 'custom_effect_tooltip' and item[2] == 'decision_cost_money20'
+    return [i for i in option if i[0] not in ('name', 'ai_chance') and not posting(i)]
+
+
+def expected_event_option(option, alternative, price):
+    name, p = first(option, 'name'), cell(price)
+    paid = render(event_paid_body(option))
+    alt = render([i for i in alternative if i[0] not in ('name', 'ai_chance', 'trigger')])
+    weight = first(option, 'ai_chance')
+    text = (f'name = {name} trigger = {{ check_variable = {{ currentMoney > {p} }} }} '
+            + (f'ai_chance = {{ {render(weight)} }} ' if weight is not None else '')
+            + f'custom_effect_tooltip = {name}_cost_tt set_temp_variable = {{ cwic_elective_cost = {p} }} '
+            f'cwic_try_elective_spend = yes effect_tooltip = {{ {paid} }} hidden_effect = {{ if = {{ limit = {{ '
+            f'check_variable = {{ cwic_elective_paid = 1 }} }} {paid} }}' + (f' else = {{ {alt} }}' if alt else '') + ' }')
+    return render(parse(text))
+
+
+def money_label(price):
+    return f'{cell(price * 1000)}M' if price < 1 else f'{cell(price)}B'
+
+
+def expected_event_files(old, rows):
+    """{event file: approved render}, {English owner: [added lines]}."""
+    prices = event_option_price(rows)
+    files, added = {}, collections.defaultdict(list)
+    for path in EVENT_FILES:
+        expected = render(old.parse(path))
+        for kind, _, body, offset in old.parse(path):
+            ident = first(body, 'id') if isinstance(body, list) else None
+            if ident not in EVENT_PURCHASES:
+                continue
+            name, owner = EVENT_PURCHASES[ident]
+            options = values(body, 'option')
+            paying = next(o for o in options if first(o, 'name') == name)
+            if len(options) != 2:
+                raise ValueError(f'{ident}: batch 3 events have exactly one alternative')
+            alternative = next(o for o in options if o is not paying)
+            original = render([('option', '=', paying, 0)])
+            approved = 'option = { ' + expected_event_option(paying, alternative, prices[name]) + ' }'
+            if expected.count(original) != 1:
+                raise ValueError(f'{ident}: ambiguous oracle option')
+            expected = expected.replace(original, approved, 1)
+            added[owner].append(f' {name}_cost_tt: "Costs §Y{money_label(prices[name])}§!{EVENT_UNPAID}"')
+        files[path] = expected
+    return files, added
+
+
+def compare_events(old, new, rows, old_loc=None, new_loc=None):
+    files, added = expected_event_files(old, rows)
+    failures = [f'{path} differs from the approved batch 3 options or preserved content'
+                for path, expected in files.items() if render(new.parse(path)) != expected]
+    owners = sorted(o for o in added if not o.endswith('CWIC_1990s_l_english.yml'))
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, owners)
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, owners)
+    for owner in owners:
+        base = old_loc[owner]
+        if owner in EVENT_TEXT_FIXES:
+            before, after = EVENT_TEXT_FIXES[owner]
+            if base.count(before) != 1:
+                raise ValueError(f'{owner}: expected one {before!r}')
+            base = base.replace(before, after)
+        if new_loc[owner] != base + ''.join(line + '\n' for line in added[owner]):
+            failures.append(f'{owner} differs from the oracle plus the approved batch 3 cost lines')
+    if not all(re.sub('§.', '', line).isascii() for lines in added.values() for line in lines):
+        failures.append('batch 3 cost lines are not ASCII')
+    return failures
 
 
 MAL_FILE = 'common/decisions/_generic_decisions.txt'
@@ -2083,9 +2201,11 @@ def compare_countries(old, new, rows, english_table=None, old_loc=None, new_loc=
     owners = sorted({owner for _, owner in COUNTRY_OWNERS.values()})
     old_loc = old_loc if old_loc is not None else read_many(old.rev, owners)
     new_loc = new_loc if new_loc is not None else read_many(new.rev, owners)
+    events_added = expected_event_files(old, rows)[1]
     for owner in owners:
         base = country_localisation(owner, old_loc[owner])
-        expected = base + ('' if base.endswith('\n') else '\n') + ''.join(line + '\n' for line in added[owner])
+        expected = base + ('' if base.endswith('\n') else '\n') + ''.join(
+            line + '\n' for line in added[owner] + events_added.get(owner, []))
         if new_loc[owner] != expected:
             failures.append(f'{owner} differs from the oracle plus the approved cost, flag and modifier strings')
         if not all(re.sub('§.|£', '', line).isascii() for line in added[owner]):
@@ -2130,13 +2250,13 @@ def main():
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL) and 2e')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
         print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
-                                      '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged) '
-                                      'and 2e (70 country decisions) '
+                                      '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
+                                      '2e (70 country decisions) and 3 (14 event options; sell-tech dormant) '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
