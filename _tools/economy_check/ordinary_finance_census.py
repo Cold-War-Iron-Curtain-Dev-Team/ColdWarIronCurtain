@@ -17,6 +17,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
+  python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c and 2d (MAL)
 """
 import argparse
@@ -1585,6 +1586,83 @@ def influence(mod, rows=None, loc=None):
     return out
 
 
+COUNTRY_FIELDS = (*DECISION_FIELDS, 'ai_hint_pp_cost', 'activation', 'modifier', 'state_target', 'targets',
+                  'target_array', 'target_root_trigger', 'target_trigger', 'on_map_mode', 'highlight_states')
+COUNTRY_COLUMNS = ('id', 'file', 'line', 'container', 'conditional', 'class', 'scope', 'payer', 'recipient',
+                   'posting', 'amount', 'formula', 'block', 'cash_relation', 'gate_field', 'preview', 'hidden',
+                   'label', 'blocked', 'tooltip', 'effect_text', 'pp_mode', 'pp_changes', 'ai', 'shortfall', 'repeat',
+                   'flags', 'helpers', 'category', 'category_file', 'category_source', *COUNTRY_FIELDS, 'source')
+
+
+def countries(mod, rows=None, loc=None):
+    """One record per posting, not per decision: the two armor branches share a caller."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    purchases = [r for r in rows if r['subbatch'] == '2e country decisions']
+    categories = {name: (path, body) for path in mod.paths if path.startswith('common/decisions/categories/')
+                  for name, _, body, _ in mod.parse(path) if isinstance(body, list)}
+    decisions = {(path, name): (category, body) for path in {r['file'] for r in purchases}
+                 for category, _, group, _ in mod.parse(path) if isinstance(group, list)
+                 for name, _, body, _ in group if isinstance(body, list)}
+    effects = scripted_effects(mod)
+    out = []
+    for row in purchases:
+        category, body = decisions[row['file'], row['container']]
+        path, group = categories[category]
+        fields = {}
+        for key in COUNTRY_FIELDS:
+            value = first(body, key, '')
+            fields[key] = render(value) if isinstance(value, list) else value
+        key = fields['custom_cost_text']
+        texts = {label: loc.get(key + suffix, '') if key else ''
+                 for label, suffix in (('label', ''), ('blocked', '_blocked'), ('tooltip', '_tooltip'))}
+        flags = list(row['flags'])
+        if key:
+            for label, text in texts.items():
+                if not text:
+                    flags.append('missing-' + label)
+            if re.search(r'§\d', texts['label']):
+                flags.append('malformed-label')
+            for label in ('label', 'blocked'):
+                text = texts[label].split(', ')[-1].replace(' million', 'M')
+                if text and shown_price(text) != -row['amount']:
+                    flags.append(label + '-mismatch')
+        tips, helpers, pp = {}, {}, []
+        for item, _ in walk(body):
+            name, _, value, _ = item
+            if name == 'add_political_power':
+                pp.append(value)
+            if name in effects and name not in POSTING:
+                helpers[name] = render(effects[name][1])
+            if name in ('custom_effect_tooltip', 'tooltip') or name == 'PRC_50s_spend_money_tt':
+                tip = name if name in POSTING else value
+                tips[tip] = loc.get(tip, '')
+        if not all(tips.values()):
+            flags.append('missing-effect-text')
+        pp_mode = 'manual' if any(number(v) < 0 for v in pp) else 'none'
+        if fields['cost'] and fields['cost'] != '0':
+            pp_mode = 'native'
+            if key and fields['custom_cost_trigger']:
+                pp_mode = 'custom overrides native'
+                flags.append('shadowed-pp')
+            if number(fields['cost']) is None:
+                flags.append('variable-pp')
+        relation = row['cash_relation']
+        shortfall = 'blocked'
+        if relation == 'missing' or relation.startswith('strict-near-below'):
+            shortfall = ('AI unspecified' if not fields['ai_will_do'] else
+                         'human only' if fields['ai_will_do'] == 'factor = 0' else 'human and AI')
+        out.append({**row, **fields, **texts, 'category': category, 'category_file': path,
+                    'category_source': render(group), 'flags': flags, 'shortfall': shortfall,
+                    'gate_field': [k for k in ('available', 'custom_cost_trigger') if 'currentMoney' in fields[k]],
+                    'pp_mode': pp_mode, 'pp_changes': pp, 'helpers': list(helpers), 'helper_sources': helpers,
+                    'effect_text': list(tips.items()), 'title': loc.get(row['container'], ''),
+                    'description': loc.get(row['container'] + '_desc', '')})
+    return out
+
+
 MAL_FILE = 'common/decisions/_generic_decisions.txt'
 MAL_LOCALISATION = 'localisation/english/MAL_decisions_l_english.yml'
 MAL_CATEGORY = 'MAL_ethnic_influence_bop_category'
@@ -1667,6 +1745,7 @@ def main():
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
     parser.add_argument('--influence', action='store_true', help='print batch 2d MAL and investments (TSV)')
+    parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--compare', action='store_true',
                         help='check the worktree against the approved batches 1, 2a, 2b, 2c and 2d (MAL)')
     args = parser.parse_args()
@@ -1678,6 +1757,11 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.countries:
+        print('\t'.join(COUNTRY_COLUMNS))
+        for item in countries(mod):
+            print('\t'.join(cell(item[c]) for c in COUNTRY_COLUMNS))
+        return 0
     if args.influence:
         print('\t'.join(INFLUENCE_COLUMNS))
         for item in influence(mod):

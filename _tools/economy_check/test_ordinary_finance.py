@@ -22,6 +22,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         cls.vie = census.vie(cls.mod, cls.rows, loc)
         cls.jap = census.jap(cls.mod, cls.rows, loc)
         cls.influence = census.influence(cls.mod, cls.rows, loc)
+        cls.countries = census.countries(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -250,6 +251,49 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
             self.assertTrue(all(leg.startswith('remove_effect:Add_JAP_') for leg in legs), container)
             self.assertTrue(all('JAP_Economic_Development +1..10' in leg for leg in legs), container)
         self.assertEqual(len(receipts['JAP_Import_US_Extra_Crops']), 2)
+
+    def test_country_branches_and_exposure(self):
+        sites = self.countries
+        self.assertEqual([r['id'] for r in sites], [r['id'] for r in self.rows if r['subbatch'].startswith('2e')])
+        self.assertEqual(len({r['container'] for r in sites}), 70)
+        self.assertEqual({(r['payer'], r['recipient'], r['block']) for r in sites}, {('ROOT', '', 'complete_effect')})
+        self.assertEqual(collections.Counter(r['shortfall'] for r in sites),
+                         {'blocked': 37, 'human and AI': 17, 'human only': 5, 'AI unspecified': 12})
+        armor = [r for r in sites if r['container'] == 'WGR_Request_American_Armor']
+        self.assertEqual([(r['conditional'], r['amount'], r['cost']) for r in armor],
+                         [('if', -10, '150'), ('else_if', -10, '150')])
+        self.assertEqual(armor[0]['source'], armor[1]['source'])
+        self.assertIn('tag = USA', armor[0]['target_trigger'])
+        self.assertIn('has_dlc = "No Step Back"', armor[0]['complete_effect'])
+        self.assertEqual(sum(bool(r['cancel_trigger']) for r in sites), 6)
+        self.assertEqual(sum(r['state_target'] == 'yes' for r in sites), 11)
+        self.assertEqual(sum(r['activation'] == 'always = yes' for r in sites), 10)
+        self.assertEqual(collections.Counter(r['modifier'] for r in sites if r['modifier']),
+                         {'civilian_factory_use = 2': 2, 'consumer_goods_factor = 0.05': 1})
+
+    def test_country_cost_conflicts(self):
+        by_name = {r['container']: r for r in self.countries}
+        ino = by_name['Indonesia_1']
+        self.assertEqual((ino['amount'], ino['cash_relation'], census.shown_price(ino['label'])),
+                         (D('-0.1'), 'inclusive-above:10', 5))
+        self.assertIn('label-mismatch', ino['flags'])
+        self.assertEqual({r['container'] for r in self.countries if 'shadowed-pp' in r['flags']},
+                         {f'Indonesia_{i}' for i in range(1, 7)} |
+                         {'FRE_CEFEO_Land_Settlement', 'SOV_Renounce_claims_on_Turkish_territory'})
+        self.assertIn('Credit_Progress', ino['helper_sources']['increase_credit_rating_progress'])
+        self.assertIn('malformed-label', by_name['VIN_Build_Power_Plant']['flags'])
+        self.assertIn('missing-blocked', by_name['FRE_CEFEO_Land_Settlement']['flags'])
+        self.assertEqual([r['container'] for r in self.countries if 'blocked-mismatch' in r['flags']],
+                         ['Indonesia_1', 'Indonesia_2', 'Indonesia_4', 'SOV_Decentralize_Kolkhoz_and_MTS_planning_of_the_field_sowing',
+                          'WGR_Speidel_Reopen_Hamburg_Stock_Exchange'])
+        self.assertEqual(by_name['cwic80_district_grants']['pp_changes'], ['15'])
+        self.assertEqual(by_name['huks_recruit_government_troops']['pp_changes'], ['-200'])
+        self.assertEqual(by_name['Reconstruction_of_Kiel']['pp_changes'], ['-200'])
+        variable, = [r for r in self.countries if 'variable-pp' in r['flags']]
+        self.assertEqual(variable['amount'], D('-1.5'))
+        self.assertEqual(variable['cost'], 'PRC_50s_socialist_transformation_mao_cost')
+        self.assertIn(('PRC_50s_spend_money_tt', 'Spend [?temp_x|-]B'), variable['effect_text'])
+        self.assertIn('is_ai = yes', variable['visible'])
 
     def test_influence_scope_and_previews(self):
         self.assertEqual([r['id'] for r in self.influence],
