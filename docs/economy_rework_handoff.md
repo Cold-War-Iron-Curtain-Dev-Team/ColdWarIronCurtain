@@ -123,6 +123,8 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 
 ## Later integration gates
 
+**Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. Compare the latest draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
+
 | Trial | Required evidence before cutover |
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
