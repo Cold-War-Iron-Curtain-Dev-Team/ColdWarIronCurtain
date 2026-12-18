@@ -17,7 +17,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b and 2c
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c and 2d (MAL)
 """
 import argparse
 import collections
@@ -815,11 +815,11 @@ def english_file(rev):
 
 
 def compare(old, new, old_loc=None, new_loc=None):
-    """Check the worktree against the approved space, RGO and VIE migrations."""
+    """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     for path in sorted(set(old.paths) | set(new.paths)):
-        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE) and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b and 2c')
+        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c and 2d (MAL)')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -841,9 +841,9 @@ def compare(old, new, old_loc=None, new_loc=None):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
     keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE
-                                    and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE)])
+                                    and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE)])
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b and 2c changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c and 2d (MAL) changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -860,6 +860,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_rgo(old, new)
     failures += compare_vie(old, new, old_rows)
     failures += compare_jap(old, new, old_rows)
+    failures += compare_mal(old, new, old_rows)
     return failures
 
 
@@ -1584,6 +1585,54 @@ def influence(mod, rows=None, loc=None):
     return out
 
 
+MAL_FILE = 'common/decisions/_generic_decisions.txt'
+MAL_LOCALISATION = 'localisation/english/MAL_decisions_l_english.yml'
+MAL_CATEGORY = 'MAL_ethnic_influence_bop_category'
+
+
+def compare_mal(old, new, rows, old_loc=None, new_loc=None):
+    purchases = {r['container']: r for r in rows if r['subbatch'] == '2d generic and influence'
+                 and r['file'] == MAL_FILE}
+    group = first(old.parse(MAL_FILE), MAL_CATEGORY)
+    if len(purchases) != 20 or len(group) != 20 or {item[0] for item in group} != purchases.keys():
+        return ['MAL oracle must contain exactly the 20 balance purchases']
+    failures = []
+    expected = render(old.parse(MAL_FILE))
+    labels = {}
+    for decision in group:
+        name, _, body, _ = decision
+        price = str(-purchases[name]['amount'])
+        pp = int(first(body, 'cost'))
+        key = f'cwic_mal_cost_{price.replace(".", "_")}_{pp}_text'
+        labels[key] = ('200M' if price == '0.2' else price + 'B', pp)
+        gate = f'has_political_power > {pp - 1}'
+        debit, *rewards = first(body, 'complete_effect')
+        if render([debit]) != f'ROOT = {{ set_temp_variable = {{ money_change_temp = -{price} }} cwic_change_money = yes }}':
+            raise ValueError(f'{name}: unexpected oracle debit')
+        keep = render([item for item in body if item[0] not in ('available', 'complete_effect')])
+        keep = keep.replace(f'cost = {pp} ', 'cost = 0 ', 1)
+        approved = (f'{name} = {{ {keep} custom_cost_trigger = {{ {gate} check_variable = {{ currentMoney > {price} }} }} '
+                    f'custom_cost_text = {key} complete_effect = {{ if = {{ limit = {{ {gate} }} '
+                    f'set_temp_variable = {{ cwic_elective_cost = {price} }} cwic_try_elective_spend = yes '
+                    f'if = {{ limit = {{ {PAID} }} add_political_power = -{pp} {render(rewards)} }} }} }} }}')
+        expected = expected.replace(render([decision]), approved, 1)
+    if render(new.parse(MAL_FILE)) != expected:
+        failures.append(f'{MAL_FILE} differs from the approved MAL decisions or preserved content')
+    if old_loc is None:
+        old_loc = read_many(old.rev, [MAL_LOCALISATION])[MAL_LOCALISATION]
+    if new_loc is None:
+        new_loc = read_many(new.rev, [MAL_LOCALISATION])[MAL_LOCALISATION]
+    variants = []
+    for key, (money, pp) in labels.items():
+        text = f'£dollarsmall  §Y{money}§!  £pol_power  §Y{pp}§!'
+        variants.extend((f' {key}: "{text}"', f' {key}_blocked: "{text.replace("§Y", "§R")}"',
+                         f' {key}_tooltip: "It costs {text} to take this decision"'))
+    anchor = old_loc.index(f' {MAL_CATEGORY}:')
+    if new_loc != old_loc[:anchor] + '\n'.join(variants) + '\n\n' + old_loc[anchor:]:
+        failures.append(f'{MAL_LOCALISATION} differs from the approved MAL cash and PP labels')
+    return failures
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1619,12 +1668,13 @@ def main():
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
     parser.add_argument('--influence', action='store_true', help='print batch 2d MAL and investments (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b and 2c')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c and 2d (MAL)')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
-        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions) '
-                                      'and 2c (39 JAP decisions) match the approved migrations')
+        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
+                                      '2c (39 JAP decisions) and 2d (20 MAL decisions; 12 investments unchanged) '
+                                      'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)

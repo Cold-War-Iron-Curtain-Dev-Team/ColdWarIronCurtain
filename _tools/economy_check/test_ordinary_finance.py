@@ -316,7 +316,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 488)
+        self.assertEqual(len(literal), 468)
         self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 337)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
@@ -491,6 +491,30 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertIn(before, new_loc)
                 self.assertTrue(census.compare_jap(self.mod, self.work, self.rows, old_loc,
                                                    new_loc.replace(before, after, 1), loc))
+
+    def test_compare_rejects_unsafe_mal_purchases(self):
+        self.work = census.Mod(None)
+        path = census.MAL_FILE
+        for before, after in (
+                ('check_variable = { currentMoney > 0.2 }', 'check_variable = { currentMoney > 0.19 }'),
+                ('limit = { has_political_power > 29 }', 'limit = { always = yes }'),
+                ('cwic_elective_cost = 3 }', 'cwic_elective_cost = 30 }'),
+                ('cwic_elective_paid = 1', 'cwic_elective_paid = 0'),
+                ('add_political_power = -30', 'add_political_power = -60'),
+                ('cwic_mal_cost_3_30_text', 'cwic_mal_cost_2_20_text'),
+                ('increase_service_policy = yes', 'increase_service_policy = no')):
+            with self.subTest(before):
+                altered = self.mutated(path, before, after)
+                self.assertTrue(census.compare_mal(self.mod, altered, self.rows))
+        loc = census.read_many(None, [census.MAL_LOCALISATION])[census.MAL_LOCALISATION]
+        for before in ('§R200M§!', 'cwic_mal_cost_3_30_text_tooltip', '§Y100§!'):
+            with self.subTest(before):
+                self.assertTrue(census.compare_mal(self.mod, self.work, self.rows, new_loc=loc.replace(before, '', 1)))
+
+    def test_investments_remain_dormant(self):
+        paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',
+                 *census.INFLUENCE_CATEGORIES]
+        self.assertEqual(census.read_many(None, paths), {path: self.mod.texts[path] for path in paths})
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)
