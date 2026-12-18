@@ -354,6 +354,8 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 - **Flags:** 433 debits have no cash gate; 64 rows are conditional (`if`/`random_list` branches); 17 price texts disagree with the debit, all by unit or value: `Beijing_pact_decisions.txt` PRC development debits 200 D but says "200 Million" (×8), `MOR_Enact_the_Reforms` 250 D vs "250 Million", `SAU_desalination_projects` 25 D vs "500 Million", `PDG_Soviet_Aid`/`YUG_American_Financial_Aid` +200 D vs "200 Million", `JOR` grants 50/75/50 D vs "50/75/50 Million", `YUG_70s` loans +4 D vs "35bn". Two hidden debits have no price text (`VIE.txt:3072`, `50s_FIN.txt:2564`). The `PRC_50s_Interim` tree has no assignment.
 - **Out of scope here:** IncomeGenerator operating post, subsidy and service/lender legs, the Finance tab payoff, seeds, reconstruction and freeze, loans, restructuring, intervention, the paired transfers above, the N1 test stand debit and the Sunni grant.
 
+**Batch 3 correction (2026-12-18).** The "21 elective event options" row includes the joint mission (batch 1) and four flavour news options that only the payer can choose; see [batch 3](#phase-2b-batch-3-elective-event-options-20).
+
 **Proposed batches** (classes above; `batch` column):
 
 | Batch | Rows | Scope | Main question |
@@ -563,6 +565,43 @@ All are elective ROOT debits at `complete_effect`. D below is the positive magni
 **Exposure.** 25 ungated sites (24 decisions), nine narrow shortfalls (FIN and FRE), 19 inclusive exact, three above, 15 strict exact. Of 34 shortfall sites, 17 have positive AI paths (six recovery, eight FIN, settlement, two PRC), five zero and twelve absent. An inclusive boundary admits exact cash, not a deficit by itself. Thirty custom labels. Eleven state targets include the six fixed INO states; WGR city highlights are not targets. No conclusively dead caller found: focus IDs resolve, including the Bundeswehr focus in Speidel, but this does not prove natural reachability or usable targets. The 1980 accident calendar needs state 193 on 1986.4.26; no assumption all successor tags exist.
 
 **Preview.** Ordinary visible helper lines depend on balance and rule. FIN's hidden debits have explicit treasury-unit tips. Both Beijing strings (`has_money`, `spend_200_billion_now_TT`) say 200 million (.2 D), not 200 D. Pakistan's `spend_5_billion_now_TT` is undefined. PRC adds `Spend [?temp_x|-]B` to the helper. INO labels and blocked copies show 5/10/5/15/5/5, not the gates or postings for #1/2/4. `decision_cost_money10_blocked` says 200 for SOV and Hamburg. VIN's `§500M` consumes a digit as colour. FRE settlement and Turkey lack blocked text. Missing tooltip variants: FRE, HUK, INO, VIN, SOV .3/10/200 and Hamburg. City labels show money only. FRE descriptions name the correct 50/100/200 million. Preserve shared strings for other callers.
+
+### Phase 2B batch 3: elective event options (20)
+
+Classified at oracle `64710ea523`; none of the ten event files has changed since. Ordinals are the global `--rows` IDs. `ordinary_finance_census.py --rows --batch 3` lists the postings. `--events` adds per option: option index, sibling triggers and AI weights, event header, callers excluding the definition, follow-up events with their delay and their own postings, English option and cost text, and the alternative bodies. [Engine probes and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-3-event-options).
+
+Every row is a ROOT debit at the option click. No option or event has a cash gate or trigger on treasury, no row is hidden or conditional, and none charges a FROM, a state or another tag. AI = `ai_chance` of paying/free option; "absent" means no block on either option. Once = `fire_only_once = yes`; otherwise the sender's own flag or focus limits it. Idx = paying option's position (timeout takes the first option whose trigger holds, see the probes).
+
+| Row | Event (file:line) and payer | D | Idx | AI | Paying option | Free alternative | Sender and timing |
+|---:|---|---:|:-:|---|---|---|---|
+|820|`USA80.5` (America_1980s_Events:236), USA|20|2/2|absent|b "These funds would be better spent elsewhere": −20 D, stability +.05|a: `sdiFunds` +20 (recurring space spending, "+5%"), flag `sdibudget1`→`2`|SDI focus completion, `USA_1980s_MIL.txt:1111`|
+|825|`ADR_sell_tech.0` (Austrian_Democratic_Republic:19)|200|1/2|50/50|a: −200 D, production tech bonus .7 ×2; SOV gets `.1`: **+200 D**|b: −200 PP; SOV gets `.2` (−100 PP)|**No caller**|
+|828|`BRU_Econ.11` (Brunei:915), USA|.5|1/2|15/85|a: −.5 D, state 783 +10 oil, BRU opinion of USA up; BRU gets `.12` in 12 h (deal flag)|b: −10 PP, ENG opinion up; BRU gets `.13` (empty)|`BRU_Econ.10` option (Standard Oil focus); `fire_only_once = no`|
+|832|`flavor80.8` news (CWIC_1980s_Flavor:159), USA|1|1/2|absent|a, `trigger = original_tag = USA`: stability −.02, −1 D|b only for non-USA viewers|USA itself, Oct 1987, once by flag|
+|833|`flavorjap.2` news (CWIC_Japan_Flavor:37), JAP|1|1/3|absent|a, JAP only: stability −.01, −1 D|b USA only, c others|JAP itself, Sep 1985, once by flag|
+|834|`flavorjap.5` news (:106), JAP|1.5|1/2|absent|a, JAP only: stability −.02, −1.5 D|b non-JAP only|JAP itself, Jan 1990|
+|835|`flavorjap.11` news (:235), JAP|1|1/3|absent|a, JAP only: −1 D|b USA, c others|JAP itself, Sep 1989|
+|837|`FIN90.2` (FIN_1990s:53), FIN|2|1/2|70/30|a: −2 D, severity −8, coalition +4, clamp and idea refresh|b: alignment −8, severity −4, same refresh|`CWIC_1990s_effects.txt:687`; resolved flag set in `immediate`|
+|838|`FIN90.60` (FIN_1990s:348), FIN|.5|2/2|40/60|b: resolved and demoscene flags, −.5 D, severity −4, coalition +3|a: resolved flag, +25 PP, severity −2|`CWIC_1990s_effects.txt:735` after 1 Jul 1992|
+|849|`PRC_50s_Rework_event.94` (PRC_50s_Rework_Events:1745), PRC|10|1/2|absent|a: `PRC_50s_spend_money_tt` 10; `.95` after 730 days → `.97` (Chongqing variant and screen-hull tech)|b: `.96` after 2 days, whose option a schedules `.98` after 1045 days|`on_startup.txt:1178`, 881 days after start; once|
+|857|`sov_sell_tech.0` (SovietUnion_Focus_Events:1497)|200|1/2|50/50|a: −200 D, electronics tech bonus .7 ×2; SOV gets `.1`: **+200 D**|b: −200 PP; SOV gets `.2` (−100 PP)|**No caller**|
+|868|`CIA_ETH.18` (USA_1980s_CIA:3604), USA|50|1/2|absent|a: −50 D; ETH gets `.19` at once: **+50 D**, stability +.25, `heavy_foreign_economic_aid` 1825 days; ETH joins the US sphere|b: nothing|CIA focus, `USA_80s_CIA.txt:5261`; once|
+|879|`Initial_CuongDe.0` (VIE_Events:5342), VIE|.05|1/2|absent|a: stability −.05, democratic +.05, Hoang Nam Hung corps commander, template, one division in 286|b: stability +.05, democratic +.01|`Initial_CuongDe.1` immediate, 2 days; once|
+|880|`Initial_CuongDe.9` (VIE_Events:5711), VIE|.1|2/2|absent|b: stability +.05, democratic +.05, offsite civilian factory, mutual JAP opinion; JAP gets `.10` (+15 PP)|a: −15 PP, neutrality +.05|VIE pulse 14 Nov–15 Dec 1949; once|
+|882|`CD_Nhiep.5` (VIE_Events:7550), **JAP**|5|1/2|15/85|a: −5 D; JAP gets `CD_Nhiep.6` after 1 day: **another −5 D** (row 883, batch 5) and `.7` after 730 days|b: mutual VIE opinion down; JAP gets `.8` (−45 PP)|VIE metro focus sends to JAP; once|
+|885|`VIE_JAP.4` (VIE_Events:8212), **JAP**|.1|1/2|10/90|a: −.1 D; VIE gets `.5` after 1 day: offsite civilian factory, mutual opinion up|b: JAP +15 PP; VIE gets `.6` (−15 PP, opinion down)|VIE shared focus; once|
+|887|`MayDay_Parade.1` (VIE_Events:9571), VIE|.15|2/2|absent|b: stability −.10, trotskyism +.05, mutual FRA opinion down, instant civilian factory in capital, −.15 D; `.2` after 60 days: stability +.05, +100 PP, communism +.01|a: stability +.02, `FRA_factory_strikes` 40 days|VIE pulse 19 Feb–20 Mar 1950; once|
+|891|`French_Econ_Aid.1` (VIE_Events:10483), FUL|.25|1/2|80/20|a: −15 PP, −.25 D; FUL gets `.2` in 12 h: **+.25 D back** and an offsite civilian factory|b: +5 PP; FUL gets `.3` (−15 PP, FRA opinion down)|FUL's own focus; once|
+|893|`Central_Highland_Railway.1` (VIE_Events:10564), VIE|.5|1/2|35/65|a: −.5 D; `.4` after 1800 days builds the level-3 railway and notifies FUL; FUL gets `.2` (+75 PP, opinion up)|b: FUL gets `.3` (−75 PP, opinion down)|FUL focus sends to VIE; once|
+|906|`Speidel.24` (WGR_Events:11772), WGR|30|1/2|absent|a: −30 D, `WGR_German_Expedition_Observers`|b: stability +.02, DDR and SOV opinion of WGR down|`WGR_Debate_UN_Intervention` expiry (10 days); once|
+
+**Not all twenty are elective.** The four flavour news events (832–835) are sent by the payer to itself; its only visible option pays, and the free options exist only for other viewers. They are compulsory obligations and belong in batch 5. `ADR_sell_tech.0` and `sov_sell_tech.0` have no caller anywhere in the mod (the census `no-caller` flag counts the definition as a reference and misses them); if revived, each is a deferred paired transfer of 200 D to SOV. That leaves **14 live elective options**: 4 literal (820, 828, 837, 838), 1 PRC wrapper (849) and 9 `add_money_with_tooltip_effect` (868–906 except 883).
+
+**Exposure.** None is gated. Ten of the 14 put the paying option first, so a human who leaves the event open has it applied on timeout and borrows any shortfall; the AI takes the weighted paying option without regard to cash (seven live rows weight it 10–80; the other seven have no weights at all). Payers include JAP answering a VIE focus (882, 885) and VIE answering FUL (893).
+
+**Linked postings.** CIA_ETH (868) pays ETH +50 D in `.19`, sent only from the paying option; French aid (891) refunds the same .25 D to FUL 12 hours later, so its net cost is 15 PP; CD_Nhiep (882) commits JAP to a second, compulsory 5 D. All three follow-ups exist only if the paying option ran.
+
+**Preview and text.** Nine wrapper rows and the four literals show only the Finance helper line (millions below 1 D, debt split on shortfall, inactive line in Disabled). PRC adds "Spend [?temp_x|-]B". `USA80.5` names `decision_cost_money20` and `ADR_sell_tech.0` names `adr_minus_200_bil_tooltip`: neither is defined in any language, so the raw key shows. `sov_minus_200_bil_tooltip` "Spend 200 Billion" matches. The railway tip states the five-year build, not a price. Content defects, not migrated here: `USA80.5` charges the refusal and its text contradicts the spend; `BRU_Econ.11.a` English has a non-ASCII em dash; the ADR description describes consumer goods under a technology title.
 
 ## Minimum API and ownership
 

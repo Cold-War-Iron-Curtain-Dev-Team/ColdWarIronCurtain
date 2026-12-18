@@ -18,6 +18,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
+  python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
   python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL) and 2e
 """
 import argparse
@@ -1671,6 +1672,101 @@ def countries(mod, rows=None, loc=None):
     return out
 
 
+EVENT_COLUMNS = ('id', 'file', 'line', 'container', 'event_type', 'option', 'index', 'options', 'scope', 'payer',
+                 'posting', 'amount', 'cash_relation', 'ai', 'option_ai', 'option_triggers', 'payer_alternative',
+                 'header', 'callers', 'followups', 'followup_money', 'flags', 'option_text', 'cost_text', 'title',
+                 'alternative_bodies', 'source')
+EVENT_REF = re.compile(r'\b(?:country_event|news_event|state_event)\s*=\s*(?:\{[^{}]*?\bid\s*=\s*)?([\w.]+)')
+EVENT_HEADER = ('is_triggered_only', 'fire_only_once', 'major', 'hidden', 'timeout_days', 'mean_time_to_happen',
+                'trigger')
+
+
+def event_callers(mod):
+    """Event ID -> 'file:line' of every reference that is not the top-level definition."""
+    callers = collections.defaultdict(list)
+    for path, text in mod.texts.items():
+        clean = re.sub(r'#[^\n]*', lambda m: ' ' * len(m.group()), text)
+        depth, position = 0, 0
+        for m in EVENT_REF.finditer(clean):
+            depth += clean.count('{', position, m.start()) - clean.count('}', position, m.start())
+            position = m.start()
+            if depth:
+                callers[m.group(1)].append(f'{path}:{mod.line(path, m.start())}')
+    return callers
+
+
+def event_money(node):
+    """Signed literal postings in an event body: cwic_change_money and the pass-through wrappers."""
+    found = []
+    for item, chain in walk(node):
+        if item[0] in POSTING and item[2] == 'yes':
+            variable, sign = POSTING[item[0]]
+            amount, _ = evaluate(amount_ops(list(chain), item, variable)[0], sign)
+            found.append(amount)
+    return found
+
+
+def events(mod, rows=None, loc=None):
+    """Join batch 3 options to their event header, sibling options, callers and follow-up events."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    paying = [r for r in rows if r['batch'].startswith('3')]
+    defined = {first(body, 'id'): (path, kind, body) for path in mod.paths if path.startswith('events/')
+               for kind, _, body, _ in mod.parse(path) if kind in EVENT_TYPES and isinstance(body, list)}
+    callers = event_callers(mod)
+    out = []
+    for row in paying:
+        path, kind, body = defined[row['container']]
+        options = values(body, 'option')
+        index = next(i for i, o in enumerate(options) if first(o, 'name') == row['option'])
+        option = options[index]
+        triggers = [render(first(o, 'trigger', [])) for o in options]
+        weights = [render(first(o, 'ai_chance', [])) or 'none' for o in options]
+        header = {k: render(v) if isinstance(v, list) else v for k in EVENT_HEADER
+                  for v in [first(body, k)] if v is not None}
+        followups, money, receipts = [], [], False
+        for item, chain in walk(option):
+            if item[0] not in ('country_event', 'news_event'):
+                continue
+            target = first(item[2], 'id') if isinstance(item[2], list) else item[2]
+            delay = ' '.join(f'{k} {first(item[2], k)}' for k in ('days', 'hours')
+                             if isinstance(item[2], list) and first(item[2], k))
+            scope = '/'.join(n[0] for n in chain if n[0] not in CONTROL and n[0] != 'option') or 'ROOT'
+            followups.append(f'{scope}:{target}' + (f' ({delay})' if delay else ''))
+            if target in defined:
+                amounts = event_money(defined[target][2])
+                if amounts:
+                    money.append(f'{target}:' + ','.join(cell(a) for a in amounts))
+                    receipts |= any(a is not None and a > 0 for a in amounts)
+        flags = list(row['flags'])
+        others = [t for i, t in enumerate(triggers) if i != index]
+        alternative = 'yes'
+        if triggers[index] and all(others):
+            alternative = 'tag-gated: check'
+            flags.append('alternatives-trigger-gated')
+        if not callers.get(row['container']):
+            flags.append('no-caller')
+        if index == 0:
+            flags.append('paying-first')
+        for tip in row['tooltips']:
+            if tip not in loc:
+                flags.append('undefined-cost-text')
+        if receipts:
+            flags.append('followup-receipt')
+        if header.get('fire_only_once') != 'yes':
+            flags.append('repeatable')
+        alternatives = [render(o) for i, o in enumerate(options) if i != index]
+        out.append({**row, 'event_type': kind, 'index': index, 'options': len(options), 'option_ai': weights,
+                    'option_triggers': triggers, 'payer_alternative': alternative, 'header': list(header.items()),
+                    'callers': callers.get(row['container'], []), 'followups': followups,
+                    'followup_money': money, 'flags': flags, 'option_text': loc.get(row['option'], ''),
+                    'cost_text': [(t, loc.get(t, '')) for t in row['tooltips']],
+                    'title': loc.get(first(body, 'title', ''), ''), 'alternative_bodies': alternatives})
+    return out
+
+
 MAL_FILE = 'common/decisions/_generic_decisions.txt'
 MAL_LOCALISATION = 'localisation/english/MAL_decisions_l_english.yml'
 MAL_CATEGORY = 'MAL_ethnic_influence_bop_category'
@@ -2032,6 +2128,7 @@ def main():
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
     parser.add_argument('--influence', action='store_true', help='print batch 2d MAL and investments (TSV)')
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
+    parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
                         help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL) and 2e')
     args = parser.parse_args()
@@ -2044,6 +2141,11 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.events:
+        print('\t'.join(EVENT_COLUMNS))
+        for item in events(mod):
+            print('\t'.join(cell(item[c]) for c in EVENT_COLUMNS))
+        return 0
     if args.countries:
         print('\t'.join(COUNTRY_COLUMNS))
         for item in countries(mod):

@@ -23,6 +23,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         cls.jap = census.jap(cls.mod, cls.rows, loc)
         cls.influence = census.influence(cls.mod, cls.rows, loc)
         cls.countries = census.countries(cls.mod, cls.rows, loc)
+        cls.events = census.events(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -337,6 +338,23 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertIn('civilian_factory_use = 5', mission)
                 self.assertIn(f'var:{slot}_Location', mission)
                 self.assertIn(f'type = {r["building"][0]} level = 1 instant_build = yes', mission)
+
+    def test_event_options_alternatives_and_links(self):
+        self.assertEqual(len(self.events), 20)
+        by = {e['container']: e for e in self.events}
+        gated = {e['container'] for e in self.events if 'alternatives-trigger-gated' in e['flags']}
+        self.assertEqual(gated, {'flavor80.8', 'flavorjap.2', 'flavorjap.5', 'flavorjap.11'})
+        self.assertEqual({e['container'] for e in self.events if not e['callers']},
+                         {'ADR_sell_tech.0', 'sov_sell_tech.0'})
+        self.assertEqual({e['container'] for e in self.events if 'followup-receipt' in e['flags']},
+                         {'ADR_sell_tech.0', 'sov_sell_tech.0', 'CIA_ETH.18', 'French_Econ_Aid.1'})
+        self.assertEqual(by['CD_Nhiep.5']['followup_money'], ['CD_Nhiep.6:-5'])
+        self.assertEqual({e['container'] for e in self.events if e['index']},
+                         {'USA80.5', 'FIN90.60', 'Initial_CuongDe.9', 'MayDay_Parade.1'})
+        self.assertEqual({e['container'] for e in self.events if 'undefined-cost-text' in e['flags']},
+                         {'USA80.5', 'ADR_sell_tech.0'})
+        self.assertTrue(all(e['cash_relation'] == 'missing' and 'trigger' not in dict(e['header'])
+                            for e in self.events))
 
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')
