@@ -11726,217 +11726,97 @@
 
 ### Peace deal Mission #############################################################################
 	JAP_Peace_Deal_Mission_var_set_up = {
-		set_variable = { JAP_Peace_Deal_Mission_support_USA_var = 0.4 }
-		set_variable = { JAP_Peace_Deal_Mission_support_SOV_var = 0.4 }
-		set_variable = { JAP_Peace_Deal_Mission_support_JAP_var = 0.2 }
+		set_variable = { JAP_SF_points = 0 }
+		set_variable = { JAP_SF_participants = 0 }
 	}
 
-	JAP_Peace_Deal_Mission_var_calculator = {
+	JAP_SF_early_peace = {
+		set_country_flag = JAP_Peace_Deal_Mission_done
+		complete_national_focus = JAP_Early_Peace
+		news_event = { id = jap_yoshida.12 }
+	}
+
+	# The two peace focuses are exclusive. Leave the conference open while
+	# either delegation choice or an eligible bloc invitation is outstanding.
+	JAP_SF_check_result = {
 		if = {
 			limit = {
-				check_variable = {
-					target = 1
+				NOT = { has_country_flag = JAP_Peace_Deal_Mission_done }
+				check_variable = { JAP_SF_participants > 47 }
+				has_country_flag = JAP_SF_china_decided
+				has_country_flag = JAP_SF_korea_decided
+			}
+			if = {
+				limit = { check_variable = { JAP_SF_participants > 58 } }
+				set_country_flag = JAP_Peace_Deal_Mission_done
+				complete_national_focus = JAP_Overall_Peace
+				news_event = { id = jap_yoshida.13 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						NOT = { has_country_flag = JAP_SF_withdrawal }
+						has_country_flag = JAP_SF_soviet
+					}
+					OR = {
+						NOT = { has_country_flag = JAP_SF_PRC }
+						has_country_flag = JAP_SF_east
+					}
 				}
-			}
-			divide_temp_variable = {
-				JAP_Peace_Deal_Mission_support_USA_var_temp = 3
-			}
-			multiply_temp_variable = {
-				JAP_Peace_Deal_Mission_support_USA_var_temp = -1
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_SOV_var = JAP_Peace_Deal_Mission_support_USA_var_temp
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_JAP_var = JAP_Peace_Deal_Mission_support_USA_var_temp
+				JAP_SF_early_peace = yes
 			}
 		}
-		else_if = {
-			limit = {
-				check_variable = {
-					target = 2
-				}
-			}
-			divide_temp_variable = {
-				JAP_Peace_Deal_Mission_support_SOV_var_temp = 3
-			}
-			multiply_temp_variable = {
-				JAP_Peace_Deal_Mission_support_SOV_var_temp = -1
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_USA_var = JAP_Peace_Deal_Mission_support_SOV_var_temp
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_JAP_var = JAP_Peace_Deal_Mission_support_SOV_var_temp
-			}
+	}
+
+	JAP_SF_set_relations = {
+		set_variable = { JAP.trade_embargo_check^$TAG$ = $EMBARGO$ }
+		set_variable = { $TAG$.trade_embargo_check^JAP = $EMBARGO$ }
+	}
+
+	# Apply the delegation choices again when the occupation embargo ends.
+	JAP_SF_apply_relations = {
+		if = {
+			limit = { has_country_flag = JAP_SF_CHI }
+			JAP_SF_set_relations = { TAG = CHI EMBARGO = 0 }
 		}
-		else_if = {
-			limit = {
-				check_variable = {
-					target = 3
-				}
-			}
-			divide_temp_variable = {
-				JAP_Peace_Deal_Mission_support_JAP_var_temp = 3
-			}
-			multiply_temp_variable = {
-				JAP_Peace_Deal_Mission_support_JAP_var_temp = -1
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_SOV_var = JAP_Peace_Deal_Mission_support_JAP_var_temp
-			}
-			add_to_variable = {
-				JAP_Peace_Deal_Mission_support_USA_var = JAP_Peace_Deal_Mission_support_JAP_var_temp
-			}
+		else = { JAP_SF_set_relations = { TAG = CHI EMBARGO = 1 } }
+		if = {
+			limit = { has_country_flag = JAP_SF_PRC }
+			JAP_SF_set_relations = { TAG = PRC EMBARGO = 0 }
 		}
-		set_temp_variable = {
-			JAP_Peace_Deal_Mission_total_var = 0
+		else = { JAP_SF_set_relations = { TAG = PRC EMBARGO = 1 } }
+		if = {
+			limit = { has_country_flag = JAP_SF_KOR }
+			JAP_SF_set_relations = { TAG = KOR EMBARGO = 0 }
 		}
-		clamp_variable = {
-			var = JAP_Peace_Deal_Mission_support_JAP_var
-			min = 0
-			max = 1
+		else = { JAP_SF_set_relations = { TAG = KOR EMBARGO = 1 } }
+		if = {
+			limit = { has_country_flag = JAP_SF_KPA }
+			JAP_SF_set_relations = { TAG = KPA EMBARGO = 0 }
 		}
-		add_to_temp_variable = {
-			JAP_Peace_Deal_Mission_total_var = JAP_Peace_Deal_Mission_support_JAP_var
-		}
-		clamp_variable = {
-			var = JAP_Peace_Deal_Mission_support_USA_var
-			min = 0
-			max = 1
-		}
-		add_to_temp_variable = {
-			JAP_Peace_Deal_Mission_total_var = JAP_Peace_Deal_Mission_support_USA_var
-		}
-		clamp_variable = {
-			var = JAP_Peace_Deal_Mission_support_SOV_var
-			min = 0
-			max = 1
-		}
-		add_to_temp_variable = {
-			JAP_Peace_Deal_Mission_total_var = JAP_Peace_Deal_Mission_support_SOV_var
+		else = { JAP_SF_set_relations = { TAG = KPA EMBARGO = 1 } }
+		if = {
+			limit = { has_country_flag = JAP_SF_soviet }
+			JAP_Japan_Soviet_Joint_Declaration = yes
 		}
 		if = {
-			limit = {
-				check_variable = {
-					JAP_Peace_Deal_Mission_total_var > 1
-				}
-			}
-			subtract_from_temp_variable = {
-				JAP_Peace_Deal_Mission_total_var = 1
-			}
-			hidden_effect = {
-				random_list = {
-					10 = {
-						modifier = {
-							factor = 0
-							check_variable = {
-								JAP_Peace_Deal_Mission_support_USA_var < JAP_Peace_Deal_Mission_total_var
-							}
-						}
-						subtract_from_variable = {
-							JAP_Peace_Deal_Mission_support_USA_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-					10 = {
-						modifier = {
-							factor = 0
-							check_variable = {
-								JAP_Peace_Deal_Mission_support_SOV_var < JAP_Peace_Deal_Mission_total_var
-							}
-						}
-						subtract_from_variable = {
-							JAP_Peace_Deal_Mission_support_SOV_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-					10 = {
-						modifier = {
-							factor = 0
-							check_variable = {
-								JAP_Peace_Deal_Mission_support_JAP_var < JAP_Peace_Deal_Mission_total_var
-							}
-						}
-						subtract_from_variable = {
-							JAP_Peace_Deal_Mission_support_JAP_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-				}
-			}
-		}
-		else_if = {
-			limit = {
-				check_variable = {
-					JAP_Peace_Deal_Mission_total_var < 1
-				}
-			}
-			subtract_from_temp_variable = {
-				JAP_Peace_Deal_Mission_total_var = 1
-			}
-			multiply_temp_variable = {
-				JAP_Peace_Deal_Mission_total_var = -1
-			}
-			hidden_effect = {
-				random_list = {
-					10 = {
-						add_to_variable = {
-							JAP_Peace_Deal_Mission_support_USA_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-					10 = {
-						add_to_variable = {
-							JAP_Peace_Deal_Mission_support_SOV_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-					10 = {
-						add_to_variable = {
-							JAP_Peace_Deal_Mission_support_JAP_var = JAP_Peace_Deal_Mission_total_var
-						}
-					}
-				}
-			}
-		}
-		set_temp_variable = {
-			JAP_Peace_Deal_Mission_support_JAP_var_temp = 0
-		}
-		set_temp_variable = {
-			JAP_Peace_Deal_Mission_support_USA_var_temp = 0
-		}
-		set_temp_variable = {
-			JAP_Peace_Deal_Mission_support_SOV_var_temp = 0
+			limit = { has_country_flag = JAP_SF_east }
+			JAP_Establishment_of_Diplomatic_Relations_with_Eastern_Europe = yes
 		}
 	}
-	Add_JAP_Peace_Deal_Mission_support_USA_var = {
-		custom_effect_tooltip = Add_JAP_Peace_Deal_Mission_support_USA_var_tt
-		set_temp_variable = {
-			target = 1
+
+	JAP_SF_base_focus = {
+		if = {
+			limit = { has_completed_focus = JAP_DeMilitarisation_of_Japan }
+			if = {
+				limit = { has_country_flag = JAP_SF_withdrawal }
+				complete_national_focus = JAP_Reject_US_Military_Base_in_Japan
+			}
+			else_if = {
+				limit = { has_country_flag = JAP_SF_bases }
+				complete_national_focus = JAP_Acknowledge_US_Military_Base_in_Japan
+			}
 		}
-		add_to_variable = {
-			var = JAP_Peace_Deal_Mission_support_USA_var
-			value = JAP_Peace_Deal_Mission_support_USA_var_temp
-		}
-		JAP_Peace_Deal_Mission_var_calculator = yes
-	}
-	Add_JAP_Peace_Deal_Mission_support_SOV_var = {
-		custom_effect_tooltip = Add_JAP_Peace_Deal_Mission_support_SOV_var_tt
-		set_temp_variable = {
-			target = 2
-		}
-		add_to_variable = {
-			var = JAP_Peace_Deal_Mission_support_SOV_var
-			value = JAP_Peace_Deal_Mission_support_SOV_var_temp
-		}
-		JAP_Peace_Deal_Mission_var_calculator = yes
-	}
-	Add_JAP_Peace_Deal_Mission_support_JAP_var = {
-		custom_effect_tooltip = Add_JAP_Peace_Deal_Mission_support_JAP_var_tt
-		set_temp_variable = {
-			target = 3
-		}
-		add_to_variable = {
-			var = JAP_Peace_Deal_Mission_support_JAP_var
-			value = JAP_Peace_Deal_Mission_support_JAP_var_temp
-		}
-		JAP_Peace_Deal_Mission_var_calculator = yes
 	}
 
 ### ReMilitarisation Mission #############################################################################

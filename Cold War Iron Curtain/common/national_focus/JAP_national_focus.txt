@@ -855,8 +855,6 @@ focus_tree = {
 				amount = 1000
 				producer = USA
 			}
-			set_temp_variable = { JAP_Peace_Deal_Mission_support_USA_var_temp = 0.1 }
-			Add_JAP_Peace_Deal_Mission_support_USA_var = yes
 			add_manpower = 1000
 			hidden_effect = {
 				set_country_flag = JAP_ReMilitarisation_Mission_dynamic
@@ -1080,10 +1078,8 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			unlock_decision_category_tooltip = JAP_Anpo_Protests_Category
-			hidden_effect = {
-				JAP_Peace_Deal_Mission_var_set_up = yes
-			}
+			unlock_decision_category_tooltip = JAP_SF_Treaty_Category
+			hidden_effect = { JAP_Peace_Deal_Mission_var_set_up = yes }
 		}
 	}
 	focus = {
@@ -1095,9 +1091,6 @@ focus_tree = {
 		#available = { always = no }
 		completion_reward = {
 			custom_effect_tooltip = JAP_REWORK_Seven_Principles_of_Peace_Treaty_outcome_tt
-			hidden_effect = {
-				country_event = { id = jap_yoshida.4 }
-			}
 		}
 		cost = 4
 	}
@@ -1266,8 +1259,6 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
 			add_political_power = -25
-			set_variable = { JAP_Peace_Deal_Mission_support_USA_var_temp = 0.1 }
-			Add_JAP_Peace_Deal_Mission_support_USA_var = yes
 			hidden_effect = {
 				JAP_cabinet_approval_decrease_1 = yes
 			}
@@ -1300,8 +1291,8 @@ focus_tree = {
 		cost = 11
 		x = -13
 		y = 4
-		#available = { always = no }
-		prerequisite = { focus = JAP_Overall_Peace }
+		available = { custom_trigger_tooltip = { tooltip = JAP_SF_requires_withdrawal has_country_flag = JAP_SF_withdrawal } }
+		prerequisite = { focus = JAP_Overall_Peace focus = JAP_Early_Peace }
 		completion_reward = {
 			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
 			hidden_effect = {
@@ -1460,8 +1451,16 @@ focus_tree = {
 		cost = 1
 		x = -15
 		y = 8
-		available = { has_completed_focus = JAP_Overall_Peace }
-		prerequisite = { focus = JAP_Total_DeMilitarisation }
+		available = {
+			OR = {
+				has_completed_focus = JAP_Overall_Peace
+				AND = { has_completed_focus = JAP_Early_Peace has_completed_focus = JAP_Total_DeMilitarisation }
+			}
+		}
+		prerequisite = {
+			focus = JAP_Total_DeMilitarisation
+			focus = JAP_Limited_ReMilitarisation
+		}
 		completion_reward = {
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
