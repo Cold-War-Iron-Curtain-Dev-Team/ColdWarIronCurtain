@@ -21,6 +21,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         cls.rows = census.census(census.ORACLE, cls.mod, loc)
         cls.vie = census.vie(cls.mod, cls.rows, loc)
         cls.jap = census.jap(cls.mod, cls.rows, loc)
+        cls.influence = census.influence(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -249,6 +250,49 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
             self.assertTrue(all(leg.startswith('remove_effect:Add_JAP_') for leg in legs), container)
             self.assertTrue(all('JAP_Economic_Development +1..10' in leg for leg in legs), container)
         self.assertEqual(len(receipts['JAP_Import_US_Extra_Crops']), 2)
+
+    def test_influence_scope_and_previews(self):
+        self.assertEqual([r['id'] for r in self.influence],
+                         [r['id'] for r in self.rows if r['subbatch'] == '2d generic and influence'])
+        for r in self.influence:
+            self.assertEqual((r['payer'], r['recipient'], r['block'], r['ai'], r['preview']),
+                             ('ROOT', '', 'complete_effect', 'none', 'helper line'))
+            self.assertFalse(any(r[k] for k in ('allowed', 'custom_cost_text', 'custom_cost_trigger', 'label',
+                                                'blocked', 'tooltip', 'fire_only_once', 'cancel_effect',
+                                                'remove_effect', 'timeout_effect', 'category_available')))
+        mal = [r for r in self.influence if r['category'] == 'MAL_ethnic_influence_bop_category']
+        self.assertEqual(len(mal), 20)
+        self.assertEqual(collections.Counter(p for r in mal for p in r['pp_rewards']),
+                         {'increase_education_rate:50': 2, 'increase_service_policy:50': 1})
+        for r in mal:
+            self.assertEqual({r[k] for k in ('visible', 'category_visible', 'category_allowed')}, {'tag = MAL'})
+            self.assertEqual(r['cash_relation'], 'strict-equal')
+            self.assertTrue(D(r['balance']) and int(r['cost']) and int(r['days_re_enable']))
+            self.assertFalse(r['missions'] or r['days_remove'])
+        relief = next(r for r in mal if 'tax_relief' in r['container'])
+        self.assertEqual((relief['amount'], relief['cost'], relief['days_re_enable']), (D('-.2'), '15', '365'))
+
+    def test_hidden_investment_price_and_mission_chain(self):
+        investments = [r for r in self.influence if r['category'] == 'FORIEGN_INVESTMENT']
+        self.assertEqual(collections.Counter(r['base'] for r in investments), {20: 3, 15: 3, 10: 1, 5: 5})
+        self.assertEqual(len({m for r in investments for m in r['missions']}), 120)
+        for r in investments:
+            self.assertTrue({'category-hidden', 'positive-state-id-test', 'global-price-target',
+                             'variable-amount', 'no-cash-gate'} <= set(r['flags']))
+            self.assertEqual((r['cost'], r['days_remove'], r['days_re_enable']), ('0', '5', '0'))
+            self.assertEqual(r['multiplier'], 'Investment_State.development_level_increase')
+            self.assertIn('10', r['slot_text'])
+            self.assertEqual(len(r['building']), 1)
+            self.assertEqual(len(r['duration']), 1)
+            for i, slot in enumerate(r['missions'], 1):
+                self.assertTrue(slot.endswith(f'_Slot_{i}'))
+                self.assertIn(f'{slot}_Location = current_investment_state_scope', r['complete_effect'])
+                self.assertIn(f'{slot}_Duration = {r["duration"][0]}', r['complete_effect'])
+                mission = r['mission_sources'][slot]
+                self.assertIn(f'days_mission_timeout = {slot}_Duration', mission)
+                self.assertIn('civilian_factory_use = 5', mission)
+                self.assertIn(f'var:{slot}_Location', mission)
+                self.assertIn(f'type = {r["building"][0]} level = 1 instant_build = yes', mission)
 
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')

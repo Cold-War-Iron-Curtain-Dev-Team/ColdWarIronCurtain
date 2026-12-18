@@ -16,6 +16,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
+  python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b and 2c
 """
 import argparse
@@ -1265,13 +1266,13 @@ JAP_CATEGORIES = 'common/decisions/categories/JAP_decision_categories.txt'
 JAP_EFFECTS = 'common/scripted_effects/JAP_scripted_effects.txt'
 JAP_GROUPS = {'JAP_National_Projects_Category': 'national projects', 'JAP_Keiretsu_Category': 'keiretsu',
               'JAP_The_Income_Doubling_Plan_Category': 'income doubling'}
-JAP_FIELDS = ('allowed', 'visible', 'available', 'custom_cost_trigger', 'custom_cost_text', 'cost', 'ai_will_do',
-              'fire_only_once', 'days_re_enable', 'days_remove', 'complete_effect', 'remove_effect',
-              'cancel_trigger', 'cancel_effect', 'timeout_effect')
+DECISION_FIELDS = ('allowed', 'visible', 'available', 'custom_cost_trigger', 'custom_cost_text', 'cost', 'ai_will_do',
+                   'fire_only_once', 'days_re_enable', 'days_remove', 'complete_effect', 'remove_effect',
+                   'cancel_trigger', 'cancel_effect', 'timeout_effect')
 JAP_COLUMNS = ('file', 'line', 'container', 'group', 'category', 'class', 'scope', 'payer', 'recipient', 'posting',
                'amount', 'formula', 'engine_price', 'cash_relation', 'gate_field', 'gate_scope', 'price_key',
                'shown_price', 'label', 'blocked', 'tooltip', 'ai', 'ai_shortfall', 'lifecycle', 'development',
-               'flags', 'category_allowed', 'category_visible', 'category_available', *JAP_FIELDS)
+               'flags', 'category_allowed', 'category_visible', 'category_available', *DECISION_FIELDS)
 SHOWN = re.compile(r'(\d+(?:\.\d+)?)\s*(B|M)?\b')
 
 
@@ -1331,7 +1332,7 @@ def jap(mod, rows=None, loc=None):
             continue
         (category, body), *duplicates = decisions[row['container']]
         group = categories[category]
-        fields = {key: field(body, key) for key in JAP_FIELDS}
+        fields = {key: field(body, key) for key in DECISION_FIELDS}
         price = -row['amount']
         flags = list(row['flags']) + (['duplicate-definition'] if duplicates else [])
         gate_fields = [key for key in ('visible', 'available', 'custom_cost_trigger')
@@ -1507,6 +1508,82 @@ def compare_jap(old, new, rows=None, old_loc=None, new_loc=None, english_table=N
     return failures + compare_jap_localisation(old_loc, new_loc, titles)
 
 
+# ---------------------------------------------------------------------------- batch 2d: MAL and foreign investment
+
+INFLUENCE_CATEGORIES = ('common/decisions/categories/00_decision_categories.txt',
+                        'common/decisions/categories/USA_decision_categories.txt')
+INFLUENCE_COLUMNS = ('file', 'line', 'container', 'category', 'class', 'scope', 'payer', 'recipient', 'posting',
+                     'amount', 'formula', 'base', 'multiplier', 'target', 'cash_relation', 'preview', 'label',
+                     'blocked', 'tooltip', 'ai', 'repeat', 'flags', 'category_allowed', 'category_visible',
+                     'category_available', 'balance', 'pp_rewards', 'missions', 'duration', 'building', 'slot_text',
+                     *DECISION_FIELDS)
+
+
+def influence(mod, rows=None, loc=None):
+    """Join 2d debits to their category, price writes and ordered downstream mission definitions."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    purchases = [r for r in rows if r['subbatch'] == '2d generic and influence']
+    effects = scripted_effects(mod)
+    categories = {k: v for path in INFLUENCE_CATEGORIES for k, _, v, _ in mod.parse(path)}
+    decisions = {(path, name): (category, body) for path in {r['file'] for r in purchases}
+                 for category, _, group, _ in mod.parse(path) if isinstance(group, list)
+                 for name, _, body, _ in group if isinstance(body, list)}
+
+    def field(body, key):
+        value = first(body, key, '')
+        return render(value) if isinstance(value, list) else value
+
+    out = []
+    for row in purchases:
+        path, name = row['file'], row['container']
+        category, body = decisions[path, name]
+        group = categories[category]
+        fields = {key: field(body, key) for key in DECISION_FIELDS}
+        gates = {'category_' + k: field(group, k) for k in ('allowed', 'visible', 'available')}
+        key = fields['custom_cost_text']
+        texts = {label: loc.get(key + suffix, '') if key else ''
+                 for label, suffix in (('label', ''), ('blocked', '_blocked'), ('tooltip', '_tooltip'))}
+        complete = first(body, 'complete_effect')
+        writes = {item[0]: assignment(item)[1] for item in complete
+                  if item[0] in OPS and assignment(item)[0] == 'base_cost'}
+        slots = [item[2] for item, _ in walk(complete) if item[0] == 'activate_mission']
+        missions = {slot: decisions[path, slot][1] for slot in slots}
+        buildings = sorted({item[2] for mission in missions.values()
+                            for item, _ in walk(first(mission, 'timeout_effect', [])) if item[0] == 'type'})
+        durations = set()
+        pp_rewards = []
+        for item, _ in walk(complete):
+            if item[0] == 'set_variable':
+                var, value = assignment(item)
+                if var and var.endswith('_Duration'):
+                    durations.add(value)
+            if item[0] in effects and item[0] != LITERAL:
+                pp_rewards.extend(f'{item[0]}:{op[2]}' for op, _ in walk(effects[item[0]][1])
+                                  if op[0] == 'add_political_power')
+        flags = list(row['flags'])
+        if row['ai'] == 'none':
+            flags.append('no-ai-weight')
+        if gates['category_visible'] == 'always = no':
+            flags.append('category-hidden')
+        if 'current_investment_state_scope > 0' in fields['available']:
+            flags.append('positive-state-id-test')
+        if writes.get('multiply_variable', '').startswith('Investment_State.'):
+            flags.append('global-price-target')
+        slot_tip = first(first(first(body, 'available'), 'custom_trigger_tooltip', []), 'tooltip', '')
+        out.append({**row, **fields, **gates, **texts, 'category': category, 'flags': flags,
+                    'base': number(writes.get('set_variable', '')), 'multiplier': writes.get('multiply_variable', ''),
+                    'balance': first(first(complete, 'add_power_balance_value', []), 'value', ''),
+                    'target': 'ROOT.current_investment_state_scope' if slots else 'none',
+                    'pp_rewards': pp_rewards, 'missions': slots, 'duration': sorted(durations),
+                    'building': buildings, 'slot_text': loc.get(slot_tip, ''),
+                    'category_source': render(group), 'decision_source': row['source'],
+                    'mission_sources': {k: render(v) for k, v in missions.items()}})
+    return out
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1540,6 +1617,7 @@ def main():
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
+    parser.add_argument('--influence', action='store_true', help='print batch 2d MAL and investments (TSV)')
     parser.add_argument('--compare', action='store_true',
                         help='check the worktree against the approved batches 1, 2a, 2b and 2c')
     args = parser.parse_args()
@@ -1550,6 +1628,11 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.influence:
+        print('\t'.join(INFLUENCE_COLUMNS))
+        for item in influence(mod):
+            print('\t'.join(cell(item[c]) for c in INFLUENCE_COLUMNS))
+        return 0
     if args.jap:
         print('\t'.join(JAP_COLUMNS))
         for item in jap(mod):
