@@ -43,10 +43,11 @@ cwic_stock_screen_can_sell_opt = {
 	cwic_stock_venue_open = yes
 }
 
-# Which look the stock screen has: the classic ledger, Workbench 1.x or Workbench 2.x (windows cwic_stock_wb1
-# and cwic_stock_wb2, CWIC_Stock_Market_Workbench.txt). The screen's look gadget sets one of the three
-# cwic_stock_ui_force_ flags, and that choice stays. Without one the date decides: the ledger, then
-# Workbench 1.x from 23 September 1974 (flag cwic_stock_teletext_era, which keeps the name of that day's
+# Which look the stock screen has: the classic ledger, the IBM 650 console (windows cwic_stock_mf,
+# CWIC_Stock_Market_Mainframe.txt), Workbench 1.x or Workbench 2.x (windows cwic_stock_wb1 and cwic_stock_wb2,
+# CWIC_Stock_Market_Workbench.txt). The screen's look gadget sets one of the four cwic_stock_ui_force_ flags,
+# and that choice stays. Without one the date decides: the ledger, then the 650 from 8 December 1954 (flag
+# cwic_stock_mainframe_era), then Workbench 1.x from 23 September 1974 (flag cwic_stock_teletext_era, which keeps the name of that day's
 # milestone, the launch of Ceefax), then Workbench 2.x from 24 April 1990 (flag cwic_stock_wb2_era). The
 # dates stand in for the flags before the market's first day has run. Each Workbench window's "visible"
 # asks its own trigger. The Venture view exists only in the two Workbench looks: the ledger has no way
@@ -57,6 +58,7 @@ cwic_stock_look_wb2 = {
 		AND = {
 			NOT = { has_country_flag = cwic_stock_ui_force_classic }
 			NOT = { has_country_flag = cwic_stock_ui_force_wb1 }
+			NOT = { has_country_flag = cwic_stock_ui_force_mf }
 			OR = {
 				has_global_flag = cwic_stock_wb2_era
 				date > 1990.4.23
@@ -71,9 +73,25 @@ cwic_stock_look_wb1 = {
 		has_country_flag = cwic_stock_ui_force_wb1
 		AND = {
 			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			NOT = { has_country_flag = cwic_stock_ui_force_mf }
 			OR = {
 				has_global_flag = cwic_stock_teletext_era
 				date > 1974.9.22
+			}
+		}
+	}
+}
+
+cwic_stock_look_mf = {
+	NOT = { cwic_stock_look_wb2 = yes }
+	NOT = { cwic_stock_look_wb1 = yes }
+	OR = {
+		has_country_flag = cwic_stock_ui_force_mf
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			OR = {
+				has_global_flag = cwic_stock_mainframe_era
+				date > 1954.12.7
 			}
 		}
 	}

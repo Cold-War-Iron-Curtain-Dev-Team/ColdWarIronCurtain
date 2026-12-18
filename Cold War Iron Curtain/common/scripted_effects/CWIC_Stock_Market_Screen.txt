@@ -84,6 +84,10 @@ cwic_stock_screen_build_rows = {
 		limit = { cwic_stock_use_workbench = yes }
 		set_variable = { cwic_stock_screen_page = 6 }
 	}
+	if = {
+		limit = { cwic_stock_look_mf = yes }
+		set_variable = { cwic_stock_screen_page = 18 }
+	}
 	set_temp_variable = { cwic_stock_rows_last = global.cwic_stock_listed_slots^num }
 	subtract_from_temp_variable = { cwic_stock_rows_last = cwic_stock_screen_page }
 	if = {
@@ -112,6 +116,10 @@ cwic_stock_screen_build_rows = {
 	set_variable = { cwic_stock_screen_rows_below = global.cwic_stock_listed_slots^num }
 	subtract_from_variable = { cwic_stock_screen_rows_below = cwic_stock_rows_end }
 	cwic_stock_wb_place_knob = yes
+	if = {
+		limit = { cwic_stock_look_mf = yes }
+		cwic_stock_mf_readout = yes
+	}
 }
 
 cwic_stock_screen_refresh = {
@@ -780,14 +788,15 @@ cwic_stock_click_opt_sell_pos = {
 
 # --- The look gadget and the Venture page's hook ----------------------------
 
-# Ledger, Workbench 1.x, Workbench 2.x, and round again. The choice is kept in one of three country flags
-# (cwic_stock_look_wb1 and cwic_stock_look_wb2 in the screen's triggers read them). The ledger has no
-# Venture view, so going to it from that view lands on the quotes.
+# Ledger, IBM 650, Workbench 1.x, Workbench 2.x, and round again. The choice is kept in one of four country
+# flags (the cwic_stock_look_ triggers of the screen read them). Neither the ledger nor the 650 has a Venture
+# view or an options view, so going to either from one of those lands on the quotes.
 cwic_stock_click_toggle_ui = {
 	if = {
 		limit = { cwic_stock_look_wb2 = yes }
 		clr_country_flag = cwic_stock_ui_force_wb1
 		clr_country_flag = cwic_stock_ui_force_wb2
+		clr_country_flag = cwic_stock_ui_force_mf
 		set_country_flag = cwic_stock_ui_force_classic
 		clr_country_flag = cwic_stock_screen_venture
 	}
@@ -795,12 +804,23 @@ cwic_stock_click_toggle_ui = {
 		limit = { cwic_stock_look_wb1 = yes }
 		clr_country_flag = cwic_stock_ui_force_classic
 		clr_country_flag = cwic_stock_ui_force_wb1
+		clr_country_flag = cwic_stock_ui_force_mf
 		set_country_flag = cwic_stock_ui_force_wb2
+	}
+	else_if = {
+		limit = { cwic_stock_look_mf = yes }
+		clr_country_flag = cwic_stock_ui_force_classic
+		clr_country_flag = cwic_stock_ui_force_wb2
+		clr_country_flag = cwic_stock_ui_force_mf
+		set_country_flag = cwic_stock_ui_force_wb1
 	}
 	else = {
 		clr_country_flag = cwic_stock_ui_force_classic
+		clr_country_flag = cwic_stock_ui_force_wb1
 		clr_country_flag = cwic_stock_ui_force_wb2
-		set_country_flag = cwic_stock_ui_force_wb1
+		set_country_flag = cwic_stock_ui_force_mf
+		clr_country_flag = cwic_stock_screen_venture
+		clr_country_flag = cwic_stock_screen_options
 	}
 	cwic_stock_screen_build_rows = yes
 }

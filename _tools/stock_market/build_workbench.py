@@ -234,9 +234,12 @@ class Workbench1:
     line = accent
     # text pens: the font's own colour, then the letters a text may name
     text = 0xffffffff
+    # the colours of the heading font and of a chosen button's font. Only black and white: the byte order of
+    # a font's colour is not known for certain, and these two read the same in either order.
+    head_text, on_text = 0xff000000, 0xff000000
     pens: ClassVar[dict[str, RGB]] = {
         "W": ink, "L": black, "B": ground, "H": accent, "Y": accent, "G": ink, "R": accent, "C": ink,
-        "M": accent, "T": ink,
+        "M": accent, "T": ink, "g": ink,
     }
     icon_pens: ClassVar[dict[str, RGB | None]] = {".": None, "w": ink, "k": black, "o": accent, "g": ground}
     icon_flip: ClassVar[dict[str, RGB]] = {".": accent, "w": black, "k": ink, "o": ground, "g": accent}
@@ -246,10 +249,15 @@ class Workbench1:
         img.outline(0, 0, w, h, self.ink)
         return img
 
-    def sel(self, w, h):
-        img = Img(w, h, CLEAR)
-        img.outline(0, 0, w, h, self.accent)
+    def btnsel(self, w, h):
+        """A chosen button: filled orange with a white edge, its text black."""
+        img = Img(w, h, self.accent)
+        img.outline(0, 0, w, h, self.ink)
         return img
+
+    def band(self, w, h):
+        """Behind a row of column headings: white, like a 1.x title bar, the headings black."""
+        return Img(w, h, self.ink)
 
     def box(self, w, h):
         return self.btn(w, h)
@@ -341,12 +349,15 @@ class Workbench2:
     key = "wb2"
     ground, ink, shine, accent = (170, 170, 170), (0, 0, 0), (255, 255, 255), (102, 136, 187)
     # an eight-colour screen: white ink is too faint on the grey ground for figures and marks
-    mark, gain, loss = (0, 51, 153), (0, 85, 34), (153, 0, 0)
+    # gain and loss darkened so that each reads at a contrast of at least 4.5 to 1 on the grey ground
+    mark, gain, loss = (0, 51, 153), (0, 68, 17), (128, 0, 0)
     line = ink
     text = 0xff000000
+    head_text, on_text = 0xff000000, 0xffffffff
+    # L is the ink on a selected row, which is filled in the dark blue of the marks
     pens: ClassVar[dict[str, RGB]] = {
-        "W": shine, "L": ink, "B": ink, "H": mark, "Y": mark, "G": gain, "R": loss, "C": ink,
-        "M": loss, "T": ink,
+        "W": shine, "L": shine, "B": ink, "H": mark, "Y": mark, "G": gain, "R": loss, "C": ink,
+        "M": loss, "T": ink, "g": (68, 68, 68),
     }
     icon_pens: ClassVar[dict[str, RGB | None]] = {".": None, "w": shine, "k": ink, "o": accent, "g": ground}
     icon_flip: ClassVar[dict[str, RGB]] = {".": accent, "w": ink, "k": shine, "o": ground, "g": accent}
@@ -364,11 +375,13 @@ class Workbench2:
     def btn(self, w, h):
         return self.raised(w, h)
 
-    def sel(self, w, h):
-        img = Img(w, h, CLEAR)
-        img.bevel(0, 0, w, h, self.ink, self.shine)
-        img.outline(2, 2, w - 4, h - 4, self.accent)
-        return img
+    def btnsel(self, w, h):
+        """A chosen button: pressed in, filled dark blue, its text white."""
+        return self.sunk(w, h, self.mark)
+
+    def band(self, w, h):
+        """Behind a row of column headings: the light blue of a 2.x title bar, the headings black."""
+        return Img(w, h, self.accent)
 
     def box(self, w, h):
         return self.sunk(w, h)
@@ -377,7 +390,7 @@ class Workbench2:
         return Img(w, h, self.ground)
 
     def rowsel(self, w, h):
-        return Img(w, h, self.accent)
+        return Img(w, h, self.mark)
 
     def arrow(self, w, h, up):
         img = self.raised(w, h)
@@ -572,15 +585,16 @@ def icon_picture(painter, name, selected):
 
 
 # ------------------------------------------------------------------------------------------------ layout
-def text(name, x, y, w, key, h=18, fmt="left", tip=None, visible=None):
+def text(name, x, y, w, key, h=18, fmt="left", tip=None, visible=None, font=None):
     return {"kind": "text", "name": name, "x": x, "y": y, "w": w, "h": h, "key": key, "fmt": fmt,
-            "tip": tip, "visible": visible}
+            "tip": tip, "visible": visible, "font": font}
 
 
 def button(name, x, y, w, h, key=None, click=None, shift=None, enabled=None, visible=None, tip=None,
-           sprite="btn", shortcut=None):
+           sprite="btn", shortcut=None, font=None):
     return {"kind": "button", "name": name, "x": x, "y": y, "w": w, "h": h, "key": key, "click": click,
-            "shift": shift, "enabled": enabled, "visible": visible, "tip": tip, "sprite": sprite, "shortcut": shortcut}
+            "shift": shift, "enabled": enabled, "visible": visible, "tip": tip, "sprite": sprite, "shortcut": shortcut,
+            "font": font}
 
 
 def icon(name, x, y, sprite, w=0, h=0, visible=None, prop=None):
@@ -588,9 +602,22 @@ def icon(name, x, y, sprite, w=0, h=0, visible=None, prop=None):
             "visible": visible, "prop": prop}
 
 
-def chosen(name, x, y, w, h, when):
-    """The mark on the button that holds the current choice."""
-    return icon(name + "_sel", x, y, "sel", w, h, visible=when)
+def toggle(name, x, y, w, h, key, click, when, tip=None):
+    """A choice button: plain while another choice holds, filled in the inverse pens while its own does.
+    An outline drawn over the plain button was too faint to tell the choice from the others."""
+    # NOT = { AND = { ... } }: the game reads NOT with several conditions as "none of them", not "not all"
+    return [button(name, x, y, w, h, key, click=click, tip=tip, visible=f"NOT = {{ AND = {{ {when} }} }}"),
+            button(name + "_on", x, y, w, h, key, click=click, tip=tip, visible=when, sprite="btnsel", font="inv")]
+
+
+def heading(name, x, y, w, key, fmt="left"):
+    """A column heading: the heading font, which every look sets apart from the figures below it."""
+    return text(name, x, y, w, key, fmt=fmt, font="hdr")
+
+
+def band(name, y, w=590):
+    """The filled strip behind a row of column headings."""
+    return icon(name + "_band", 0, y, "band", w, 18)
 
 
 def grid(name, x, y, w, h, slot, array, entry, index=None, across=0):
@@ -649,8 +676,8 @@ def root_window():
         button("wb_toggle", w - 30, 0, 28, BAR_H, click="cwic_stock_click_toggle_ui", tip="CWIC_wb_toggle_tip",
                sprite="gad_toggle"),
         text("wb_wire", 8, 23, 604, "CWIC_wb_wire_text"),
-        text("wb_schedule", 8, 41, 396, "CWIC_stock_screen_schedule"),
-        text("wb_conversion", 408, 41, 204, "CWIC_wb_conversion", fmt="right", tip="CWIC_stock_conversion_tip"),
+        # the dollar conversion is in the schedule line's tooltip: one status line less to read
+        text("wb_schedule", 8, 41, 604, "CWIC_stock_screen_schedule", tip="CWIC_wb_schedule_tip"),
         button("wb_close", fx, fy, 24, TITLE_H, click="cwic_stock_click_close", tip="CLOSE", sprite="close",
                shortcut="ESCAPE"),
     ]
@@ -686,7 +713,8 @@ def root_window():
 def quotes_view():
     list_h = ROWS * ROW_H + 4
     gadget_x = LIST_W + 6
-    els = [text("wb_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
+    els = [band("wb_hdr", 0, LIST_W + 4)]
+    els += [heading("wb_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
         ("asset", NAME, "CWIC_wb_col_asset", "left"), ("quote", QUOTE, "CWIC_wb_col_quote", "right"),
         ("change", CHANGE, "CWIC_wb_col_change", "right"), ("lots", HELD, "CWIC_wb_col_held", "right"),
         ("pending", PENDING, "CWIC_wb_col_pending", "right"))]
@@ -704,8 +732,8 @@ def quotes_view():
     for n, (name, key, span) in enumerate((("year", "CWIC_stock_year", 52), ("five", "CWIC_stock_five", 260),
                                            ("all", "CWIC_stock_all", 0))):
         x = 448 + n * 48
-        els += [button("wb_" + name, x, 150, 44, 22, key, click="cwic_stock_click_" + name),
-                chosen("wb_" + name, x, 150, 44, 22, IS % ("cwic_stock_chart_span", span))]
+        els += toggle("wb_" + name, x, 150, 44, 22, key, "cwic_stock_click_" + name,
+                      IS % ("cwic_stock_chart_span", span))
     points = "check_variable = { cwic_stock_chart_points > 0 }"
     els += [
         icon("wb_chart_box", 0, 178, "box", 528, 112),
@@ -722,8 +750,8 @@ def quotes_view():
                shift="cwic_stock_click_plus_shift", tip="CWIC_stock_quantity_tip"),
     ]
     for name, x, w, step in (("step1", 110, 28, 1), ("step10", 140, 36, 10), ("step100", 178, 44, 100)):
-        els += [button("wb_" + name, x, 298, w, 22, "CWIC_stock_" + name, click="cwic_stock_click_" + name),
-                chosen("wb_" + name, x, 298, w, 22, IS % ("cwic_stock_ticket_step", step))]
+        els += toggle("wb_" + name, x, 298, w, 22, "CWIC_stock_" + name, "cwic_stock_click_" + name,
+                      IS % ("cwic_stock_ticket_step", step))
     els += [
         button("wb_buy", 250, 298, 104, 22, "CWIC_stock_screen_buy", click="cwic_stock_click_buy",
                enabled="cwic_stock_screen_can_buy = yes", tip="CWIC_stock_screen_buy_tip"),
@@ -731,9 +759,9 @@ def quotes_view():
                enabled="cwic_stock_screen_can_sell = yes", tip="CWIC_stock_screen_sell_tip"),
         button("wb_cancel", 470, 298, 116, 22, "CWIC_stock_screen_cancel", click="cwic_stock_click_cancel",
                enabled="has_country_flag = cwic_stock_pending_orders", tip="CWIC_stock_screen_cancel_tip"),
-        text("wb_ticket", 4, 328, 582, "CWIC_stock_ticket", h=34),
-        text("wb_room", 4, 366, 582, "CWIC_stock_room", h=34),
-        text("wb_receipt", 4, 404, 582, "CWIC_stock_screen_receipt", h=66),
+        # one line of what the order pays and returns; its fees and the room under the caps are in the tooltip
+        text("wb_ticket", 4, 328, 582, "CWIC_wb_ticket", tip="CWIC_wb_ticket_tip"),
+        text("wb_receipt", 4, 352, 582, "CWIC_stock_screen_receipt", h=66),
     ]
     row = {"suffix": "_quote_row", "w": LIST_W, "h": ROW_H, "elements": [
         button("wb_select", 0, 0, LIST_W, ROW_H, click="cwic_stock_click_select", tip="CWIC_stock_screen_select_tt",
@@ -761,9 +789,9 @@ def options_view():
                tip="CWIC_opt_asset_next_tip"),
     ]
     for name, x, w, weeks in (("4", 4, 40, 4), ("12", 48, 44, 12), ("26", 96, 44, 26)):
-        els += [button("wb_opt_tenor_" + name, x, 28, w, 22, "CWIC_opt_tenor_" + name,
-                       click="cwic_stock_click_opt_tenor_" + name, tip=f"CWIC_opt_tenor_{name}_tip"),
-                chosen("wb_opt_tenor_" + name, x, 28, w, 22, IS % ("cwic_opt_screen_tenor", weeks))]
+        els += toggle("wb_opt_tenor_" + name, x, 28, w, 22, "CWIC_opt_tenor_" + name,
+                      "cwic_stock_click_opt_tenor_" + name, IS % ("cwic_opt_screen_tenor", weeks),
+                      tip=f"CWIC_opt_tenor_{name}_tip")
     els += [
         text("wb_opt_qty_label", 160, 31, 88, "CWIC_wb_opt_contracts", fmt="right"),
         button("wb_opt_qty_minus", 254, 28, 24, 22, "CWIC_wb_minus", click="cwic_stock_click_opt_qty_minus",
@@ -772,17 +800,19 @@ def options_view():
         text("wb_opt_qty", 282, 31, 32, "CWIC_opt_qty_text", fmt="center"),
         button("wb_opt_qty_plus", 318, 28, 24, 22, "CWIC_wb_plus", click="cwic_stock_click_opt_qty_plus",
                tip="CWIC_opt_qty_tip"),
-        text("wb_opt_hdr_strike", 2 + C_STRIKE[0], 58, C_STRIKE[1], "CWIC_opt_col_strike"),
-        text("wb_opt_hdr_spot", 2 + C_SPOT[0], 58, C_SPOT[1], "CWIC_opt_col_moneyness", fmt="center"),
-        text("wb_opt_hdr_call", 2 + C_CALL[0], 58, C_CALL[1], "CWIC_opt_col_call", fmt="right"),
-        text("wb_opt_hdr_put", 2 + C_PUT[0], 58, C_PUT[1], "CWIC_opt_col_put", fmt="right"),
+        band("wb_opt_hdr_row", 58),
+        heading("wb_opt_hdr_strike", 2 + C_STRIKE[0], 58, C_STRIKE[1], "CWIC_opt_col_strike"),
+        heading("wb_opt_hdr_spot", 2 + C_SPOT[0], 58, C_SPOT[1], "CWIC_opt_col_moneyness", fmt="center"),
+        heading("wb_opt_hdr_call", 2 + C_CALL[0], 58, C_CALL[1], "CWIC_opt_col_call", fmt="right"),
+        heading("wb_opt_hdr_put", 2 + C_PUT[0], 58, C_PUT[1], "CWIC_opt_col_put", fmt="right"),
         icon("wb_opt_chain_box", 0, 78, "box", 590, 5 * 26 + 4),
         grid("wb_opt_chain", 2, 80, 586, 5 * 26, (586, 26), "cwic_opt_chain_strikes", "_opt_chain_row"),
-        text("wb_opt_pos_hdr_asset", 2 + NAME[0], 220, NAME[1], "CWIC_opt_pos_hdr_asset"),
-        text("wb_opt_pos_hdr_spec", 2 + O_SPEC[0], 220, O_SPEC[1], "CWIC_wb_opt_pos_hdr_spec"),
-        text("wb_opt_pos_hdr_wks", 2 + O_WKS[0], 220, O_WKS[1], "CWIC_opt_pos_hdr_wks", fmt="right"),
-        text("wb_opt_pos_hdr_qty", 2 + O_QTY[0], 220, O_QTY[1], "CWIC_opt_pos_hdr_qty", fmt="right"),
-        text("wb_opt_pos_hdr_mark", 2 + O_MARK[0], 220, O_MARK[1], "CWIC_wb_opt_pos_hdr_mark", fmt="right"),
+        band("wb_opt_pos_hdr_row", 220),
+        heading("wb_opt_pos_hdr_asset", 2 + NAME[0], 220, NAME[1], "CWIC_opt_pos_hdr_asset"),
+        heading("wb_opt_pos_hdr_spec", 2 + O_SPEC[0], 220, O_SPEC[1], "CWIC_wb_opt_pos_hdr_spec"),
+        heading("wb_opt_pos_hdr_wks", 2 + O_WKS[0], 220, O_WKS[1], "CWIC_opt_pos_hdr_wks", fmt="right"),
+        heading("wb_opt_pos_hdr_qty", 2 + O_QTY[0], 220, O_QTY[1], "CWIC_opt_pos_hdr_qty", fmt="right"),
+        heading("wb_opt_pos_hdr_mark", 2 + O_MARK[0], 220, O_MARK[1], "CWIC_wb_opt_pos_hdr_mark", fmt="right"),
         *scroll("wb_opt_pos", 0, 240, 590, 5 * 26 + 4,
                 grid("wb_opt_pos", 0, 0, 0, 0, (LIST_W, 26), "cwic_opt_asset", "_opt_pos_row")),
         text("wb_opt_pos_empty", 10, 250, 560, "CWIC_opt_pos_empty", h=34,
@@ -817,11 +847,12 @@ def options_view():
 def portfolio_view():
     els = [
         text("wb_summary", 4, 0, 582, "CWIC_stock_summary", h=68),
-        text("wb_pos_hdr_name", 2 + NAME[0], 76, NAME[1], "CWIC_wb_col_holdings"),
-        text("wb_pos_hdr_lots", 2 + P_LOTS[0], 76, P_LOTS[1], "CWIC_wb_col_lots", fmt="right"),
-        text("wb_pos_hdr_cost", 2 + P_COST[0], 76, P_COST[1], "CWIC_wb_col_cost", fmt="right"),
-        text("wb_pos_hdr_value", 2 + P_VALUE[0], 76, P_VALUE[1], "CWIC_wb_col_value", fmt="right"),
-        text("wb_pos_hdr_gain", 2 + P_GAIN[0], 76, P_GAIN[1], "CWIC_wb_col_gain", fmt="right"),
+        band("wb_pos_hdr_row", 76),
+        heading("wb_pos_hdr_name", 2 + NAME[0], 76, NAME[1], "CWIC_wb_col_holdings"),
+        heading("wb_pos_hdr_lots", 2 + P_LOTS[0], 76, P_LOTS[1], "CWIC_wb_col_lots", fmt="right"),
+        heading("wb_pos_hdr_cost", 2 + P_COST[0], 76, P_COST[1], "CWIC_wb_col_cost", fmt="right"),
+        heading("wb_pos_hdr_value", 2 + P_VALUE[0], 76, P_VALUE[1], "CWIC_wb_col_value", fmt="right"),
+        heading("wb_pos_hdr_gain", 2 + P_GAIN[0], 76, P_GAIN[1], "CWIC_wb_col_gain", fmt="right"),
         *scroll("wb_positions", 0, 96, 590, 18 * ROW_H + 4,
                 grid("wb_positions", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_stock_positions", "_position_row")),
         text("wb_positions_note", 4, 468, 582, "CWIC_wb_positions_note"),
@@ -846,9 +877,10 @@ def record_view():
         text("wb_week_date", 4, 0, 582, "CWIC_stock_screen_week_date", visible=some),
         text("wb_empty_history", 4, 0, 582, "CWIC_stock_screen_empty_history",
              visible="check_variable = { global.cwic_stock_history_count = 0 }"),
-        text("wb_week_hdr_asset", 2 + NAME[0], 24, NAME[1], "CWIC_wb_col_asset"),
-        text("wb_week_hdr_close", 2 + W_CLOSE[0], 24, W_CLOSE[1], "CWIC_stock_screen_close_header", fmt="right"),
-        text("wb_week_hdr_return", 2 + W_RETURN[0], 24, W_RETURN[1], "CWIC_stock_screen_return_header", fmt="right"),
+        band("wb_week_hdr_row", 24),
+        heading("wb_week_hdr_asset", 2 + NAME[0], 24, NAME[1], "CWIC_wb_col_asset"),
+        heading("wb_week_hdr_close", 2 + W_CLOSE[0], 24, W_CLOSE[1], "CWIC_stock_screen_close_header", fmt="right"),
+        heading("wb_week_hdr_return", 2 + W_RETURN[0], 24, W_RETURN[1], "CWIC_stock_screen_return_header", fmt="right"),
         *scroll("wb_week", 0, 44, 590, 19 * ROW_H + 4,
                 grid("wb_week_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_stock_screen_closes", "_week_row")),
         button("wb_earlier", 4, 438, 112, 22, "CWIC_stock_history_earlier", click="cwic_stock_click_earlier",
@@ -876,14 +908,14 @@ def venture_view():
     els = []
     for name, x, w, when in (("deals", 0, 64, on_deals), ("port", 68, 88, sub_port), ("hubs", 160, 56, sub_hubs),
                              ("board", 220, 120, sub_board), ("record", 344, 66, sub_record)):
-        els += [button("vc_sub_" + name, x, 0, w, 22, "CWIC_vc_sub_" + name, click="cwic_vc_click_sub_" + name,
-                       tip=f"CWIC_vc_sub_{name}_tip"),
-                chosen("vc_sub_" + name, x, 0, w, 22, when)]
+        els += toggle("vc_sub_" + name, x, 0, w, 22, "CWIC_vc_sub_" + name, "cwic_vc_click_sub_" + name, when,
+                      tip=f"CWIC_vc_sub_{name}_tip")
     els.append(text("vc_hdr_era", 414, 3, 172, "CWIC_vc_hdr_era", fmt="right", tip="CWIC_vc_full_era"))
 
     list_h = VC_DEALS * ROW_H + 4
     gadget_x = LIST_W + 6
-    deals = [text("vc_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
+    deals = [band("vc_hdr", 0, LIST_W + 4)]
+    deals += [heading("vc_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
         ("deal", V_NAME, "CWIC_vc_col_deal", "left"), ("hub", V_HUB, "CWIC_vc_col_hub", "left"),
         ("sec", V_SECTOR, "CWIC_vc_col_sec", "left"), ("stg", V_STAGE, "CWIC_vc_col_stg", "left"),
         ("tag", V_TYPE, "CWIC_vc_col_tag", "left"), ("tkt", V_TICKET, "CWIC_vc_col_tkt", "right"))]
@@ -902,9 +934,8 @@ def venture_view():
         text("vc_tier_label", 4, 247, 64, "CWIC_vc_tier_label"),
     ]
     for name, x, w, tier in (("half", 72, 48, 0), ("one", 124, 40, 1), ("two", 168, 40, 2)):
-        deals += [button("vc_tier_" + name, x, 244, w, 22, "CWIC_vc_tier_" + name, click="cwic_vc_click_tier_" + name,
-                         tip="CWIC_vc_tier_tip"),
-                  chosen("vc_tier_" + name, x, 244, w, 22, IS % ("cwic_vc_ticket_tier", tier))]
+        deals += toggle("vc_tier_" + name, x, 244, w, 22, "CWIC_vc_tier_" + name, "cwic_vc_click_tier_" + name,
+                        IS % ("cwic_vc_ticket_tier", tier), tip="CWIC_vc_tier_tip")
     deals += [
         button("vc_audit", 346, 244, 128, 22, "CWIC_vc_btn_audit", click="cwic_vc_click_audit",
                enabled="cwic_vc_can_audit_selected = yes", tip="CWIC_vc_btn_audit_tip"),
@@ -927,10 +958,11 @@ def venture_view():
 
     port = [
         text("vc_port_summary", 4, 0, 582, "CWIC_vc_port_summary", h=34),
-        text("vc_port_hdr_name", 2 + H_NAME[0], 42, H_NAME[1], "CWIC_vc_col_startup"),
-        text("vc_port_hdr_stage", 2 + H_STAGE[0], 42, H_STAGE[1], "CWIC_vc_col_stg"),
-        text("vc_port_hdr_cost", 2 + H_COST[0], 42, H_COST[1], "CWIC_vc_col_cost", fmt="right"),
-        text("vc_port_hdr_mark", 2 + H_MARK[0], 42, H_MARK[1], "CWIC_vc_col_mark", fmt="right"),
+        band("vc_port_hdr_row", 42),
+        heading("vc_port_hdr_name", 2 + H_NAME[0], 42, H_NAME[1], "CWIC_vc_col_startup"),
+        heading("vc_port_hdr_stage", 2 + H_STAGE[0], 42, H_STAGE[1], "CWIC_vc_col_stg"),
+        heading("vc_port_hdr_cost", 2 + H_COST[0], 42, H_COST[1], "CWIC_vc_col_cost", fmt="right"),
+        heading("vc_port_hdr_mark", 2 + H_MARK[0], 42, H_MARK[1], "CWIC_vc_col_mark", fmt="right"),
         *scroll("vc_port", 0, 62, 590, 12 * 26 + 4,
                 grid("vc_pos_rows", 0, 0, 0, 0, (LIST_W, 26), "cwic_vc_pos_deal_id", "_vc_pos_row")),
         text("vc_port_empty", 10, 72, 560, "CWIC_vc_port_empty", h=34,
@@ -951,10 +983,11 @@ def venture_view():
 
     hubs = [
         text("vc_hubs_hdr", 4, 0, 582, "CWIC_vc_hubs_hdr"),
-        text("vc_hubs_hdr_name", 2 + U_NAME[0], 22, U_NAME[1], "CWIC_vc_col_region"),
-        text("vc_hubs_hdr_host", 2 + U_HOST[0], 22, U_HOST[1], "CWIC_vc_col_host"),
-        text("vc_hubs_hdr_tier", 2 + U_TIER[0], 22, U_TIER[1], "CWIC_vc_col_tier"),
-        text("vc_hubs_hdr_ipos", 2 + U_IPOS[0], 22, U_IPOS[1], "CWIC_vc_col_ipos", fmt="right"),
+        band("vc_hubs_hdr_row", 22),
+        heading("vc_hubs_hdr_name", 2 + U_NAME[0], 22, U_NAME[1], "CWIC_vc_col_region"),
+        heading("vc_hubs_hdr_host", 2 + U_HOST[0], 22, U_HOST[1], "CWIC_vc_col_host"),
+        heading("vc_hubs_hdr_tier", 2 + U_TIER[0], 22, U_TIER[1], "CWIC_vc_col_tier"),
+        heading("vc_hubs_hdr_ipos", 2 + U_IPOS[0], 22, U_IPOS[1], "CWIC_vc_col_ipos", fmt="right"),
         *scroll("vc_hubs", 0, 42, 590, VC_HUBS * ROW_H + 4,
                 grid("vc_hub_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_vc_ui_hubs", "_vc_hub_row")),
         icon("vc_macro_frame", 0, 274, "box", 590, 94),
@@ -1009,7 +1042,8 @@ def venture_view():
         text("vc_board_note", 4, 404, 582, "CWIC_vc_board_note", h=48, visible=valid)]
     record = [
         text("vc_record_summary", 4, 2, 582, "CWIC_vc_record_summary", h=36),
-        text("vc_record_cols", 6, 48, 582, "CWIC_vc_record_cols"),
+        band("vc_record_cols", 48),
+        heading("vc_record_cols", 6, 48, 582, "CWIC_vc_record_cols"),
         *scroll("vc_archive", 0, 72, 590, 340,
                 grid("vc_archive_rows", 0, 0, 0, 0, (LIST_W, 24), "cwic_vc_record_id", "_vc_archive_row")),
         text("vc_record_note", 4, 420, 582, "CWIC_vc_record_note")]
@@ -1096,10 +1130,11 @@ def render_gfx():
            "bitmapfonts = {"]
     for skin in SKINS:
         painter = PAINTERS[skin]
-        out += ["\tbitmapfont = {", f'\t\tname = "cwic_{skin}_16"', f'\t\tpath = "{FONT}"',
-                f"\t\tcolor = 0x{painter.text:08x}", "\t\ttextcolors = {"]
-        out += [f"\t\t\t{letter} = {{ {r} {g} {b} }}" for letter, (r, g, b) in painter.pens.items()]
-        out += ["\t\t}", "\t}"]
+        for variant, colour in FONT_VARIANTS(painter):
+            out += ["\tbitmapfont = {", f'\t\tname = "cwic_{skin}_16{variant}"', f'\t\tpath = "{FONT}"',
+                    f"\t\tcolor = 0x{colour:08x}", "\t\ttextcolors = {"]
+            out += [f"\t\t\t{letter} = {{ {r} {g} {b} }}" for letter, (r, g, b) in painter.pens.items()]
+            out += ["\t\t}", "\t}"]
     out += ["}", "", "spriteTypes = {"]
     for skin in SKINS:
         out += ["\tspriteType = {", f'\t\tname = "GFX_cwic_{skin}_backdrop"',
@@ -1107,7 +1142,7 @@ def render_gfx():
         for name, (kind, _, _) in needed_sprites().items():
             out += ["\tspriteType = {", f'\t\tname = "GFX_cwic_{skin}_{name}"',
                     f'\t\ttextureFile = "{ART}/{skin}_{name}.png"']
-            if kind in ("btn", "row", "close", "gad_back", "gad_toggle", "arrow_up", "arrow_down") \
+            if kind in ("btn", "btnsel", "row", "close", "gad_back", "gad_toggle", "arrow_up", "arrow_down") \
                     or (kind.startswith("ico_") and not kind.endswith("_sel")):
                 out.append('\t\teffectFile = "gfx/FX/buttonstate.lua"')
             out.append("\t}")
@@ -1131,6 +1166,11 @@ def render_gfx():
     return "\n".join([*out, "}", ""])
 
 
+def FONT_VARIANTS(painter):
+    """The fonts of a skin: its plain font, the heading font and the font of a chosen button."""
+    return (("", painter.text), ("_hdr", painter.head_text), ("_inv", painter.on_text))
+
+
 # --------------------------------------------------------------------------------------------------- gui
 def block(kind, lines, depth):
     pad = "\t" * depth
@@ -1139,7 +1179,7 @@ def block(kind, lines, depth):
 
 def element(skin, el, depth):
     at = f"position = {{ x = {el['x']} y = {el['y']} }}"
-    font = f"cwic_{skin}_16"
+    font = f"cwic_{skin}_16" + (f"_{el['font']}" if el.get("font") else "")
     kind = el["kind"]
     if kind == "text":
         lines = [f'name = "{el["name"]}"', at, f'font = "{font}"', f'text = "{el["key"]}"',

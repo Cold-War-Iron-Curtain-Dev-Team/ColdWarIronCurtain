@@ -1,5 +1,5 @@
 """Render the stock-market views with shipped sprites, fonts, layouts and localisation.
-Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY [--bookmark 1949|1980] [--style ledger|wb1|wb2]
+Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY [--bookmark 1949|1980] [--style ledger|wb1|wb2|mf]
 The example uses recorded weekly levels and an illustrative treasury portfolio.
 """
 import os
@@ -230,6 +230,13 @@ STYLES = {
                "history": ("_history", (), LISTED), "options": ("_options", (), LISTED)}),
     "wb1": workbench("wb1"),
     "wb2": workbench("wb2"),
+    # the IBM 650 console: read-only, its paper shows the list, the record or the holdings
+    "mf": dict(
+        gui="CWIC_Stock_Market_Mainframe.gui", sgui="CWIC_Stock_Market_Mainframe.txt", root="cwic_stock_mf",
+        prefix="mf_", rows=18, gflags=(), chart=(None, None, None),
+        views={"list": ("_list", (), "cwic_stock_screen_rows"),
+               "record": ("_record", ("cwic_stock_screen_history",), LISTED),
+               "holdings": ("_holdings", ("cwic_stock_screen_portfolio",), "cwic_stock_positions")}),
 }
 
 
@@ -324,6 +331,10 @@ def main():
     arrays["cwic_stock_screen_rows"] = listed[top:top + page]
     variables.update({"cwic_stock_screen_top": top, "cwic_stock_screen_page": page,
                       "cwic_stock_screen_rows_below": max(0, len(listed) - page - top)})
+    # the 650's lamps: the selected close as ten digits, the slot as four; a frame is the digit plus one
+    word = min(round(quotes[0] * 1000), 899999999)
+    variables.update({f"cwic_stock_mf_d{n}": word // 10 ** n % 10 + 1 for n in range(10)})
+    variables.update({f"cwic_stock_mf_a{n}": 1 for n in range(4)}, cwic_stock_mf_sign=1)
     if "knob" in style:
         base, travel = style["knob"]
         hidden = len(listed) - page

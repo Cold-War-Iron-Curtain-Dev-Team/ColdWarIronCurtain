@@ -219,8 +219,10 @@ class Files(unittest.TestCase):
             self.assertEqual(get(get(categories, category), "scripted_gui"), sgui)
             self.assertEqual(get(get(guis, sgui), "window_name"), name)
             height = int(get(get(window, "size"), "height"))
-            boxes = [value for key, _, value in window if key == "instantTextBoxType"]
+            every = [value for key, _, value in window if key == "instantTextBoxType"]
+            boxes = [box for box in every if not re.search(r"_(mf|wb1|wb2)$", get(box, "name"))]
             self.assertEqual(len(boxes), 1 + lines + len(cr.books(BOOK, tech)))
+            self.assertEqual(len(every), 4 * len(boxes), "the plain look and the stock screen's three")
             rows = {get(box, "text") for box in boxes if get(box, "text").startswith(f"{N.loc}_row_")}
             self.assertEqual(rows, {f"{N.loc}_row_{holding.slot}" for holding in cr.books(BOOK, tech)})
             tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)

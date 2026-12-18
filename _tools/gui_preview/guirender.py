@@ -879,7 +879,12 @@ class Renderer:
             return (w, h)
         frames = max(1, int(num(sp.get('noofframes', 1), 1)))
         fw = tex[0] // frames
-        img = crop(tex, 0, 0, fw, tex[1]) if frames > 1 else tex
+        # a frame set by the scripted GUI's properties (1 is the first), else the first
+        frame = 1
+        prop = get(get(self.ctx_sgui, 'properties', []), elname) if frames > 1 else None
+        if prop and get(prop, 'frame') is not None:
+            frame = min(frames, max(1, int(self.ev.var(get(prop, 'frame'), ctx))))
+        img = crop(tex, (frame - 1) * fw, 0, fw, tex[1]) if frames > 1 else tex
         if w and h and sp['kind'] != 'spritetype':
             img = resize(img, w, h)
         elif scale != 1.0:

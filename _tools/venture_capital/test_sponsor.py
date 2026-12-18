@@ -766,7 +766,14 @@ class Files(unittest.TestCase):
         self.assertEqual(get(category, "scripted_gui"), bs.SCRIPTED_GUI)
         self.assertEqual(get(get(guis, bs.SCRIPTED_GUI), "window_name"), get(window, "name"))
         height = int(get(get(window, "size"), "height"))
-        boxes = [value for key, _, value in window if key == "instantTextBoxType"]
+        every = [value for key, _, value in window if key == "instantTextBoxType"]
+        boxes = [box for box in every if not re.search(r"_(mf|wb1|wb2)$", get(box, "name"))]
+        # the same texts again in each of the stock screen's looks, each shown by its own trigger
+        shown = {name for name, _, _ in get(get(guis, bs.SCRIPTED_GUI), "triggers")}
+        for look in ("mf", "wb1", "wb2"):
+            styled = [box for box in every if get(box, "name").endswith("_" + look)]
+            self.assertEqual(sorted(get(box, "text") for box in styled), sorted(get(box, "text") for box in boxes))
+            self.assertTrue(all(get(box, "name") + "_visible" in shown for box in styled + boxes))
         self.assertEqual(len(boxes), 1 + bs.LINES + len(PACK["measures"]) + 1 + sr.LATEST)
         rows = {get(box, "text") for box in boxes if get(box, "text").startswith("CWIC_sp_row_")}
         self.assertEqual(rows, {f"CWIC_sp_row_{measure.slot}" for measure in sr.measures(PACK)})

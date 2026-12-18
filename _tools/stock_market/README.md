@@ -105,11 +105,26 @@ The screen's Options view sells European calls and puts on any listed asset. Ten
 
 Premiums count toward the 10 percent cap at cost. They pay the venue's commission and settle through the same carry. A country holds at most 24 different contracts and buys at most 100 in one order. Options trade Monday to Friday and are not queued at weekends. On the Saturday of its expiry week a contract is settled at its intrinsic value at the Friday close, without commission, and the player receives a report. `CWIC_Stock_Market_Options.txt` holds the effects. Their twins are `price_option` and the `Portfolio` option methods in `engine_reference.py`.
 
-## The Workbench screen
+## The screen's looks
 
-Until 23 September 1974 the stock screen is the classic ledger. From that day it has the look of Workbench 1.x (blue, white, black and orange), and from 24 April 1990, the day Commodore introduced the Amiga 3000 with AmigaDOS 2.0, the look of Workbench 2.x (grey, with raised and sunk edges). The gadget at the right of the screen's title bar goes round the three looks, and the choice stays. `cwic_stock_look_wb1` and `cwic_stock_look_wb2` in `common/scripted_triggers/CWIC_Stock_Market_Screen.txt` decide which shows.
+Until 7 December 1954 the stock screen is the classic ledger. From 8 December 1954, the day IBM delivered the first 650 (to John Hancock Mutual Life), it is the console and printer of an IBM 650. From 23 September 1974 it has the look of Workbench 1.x (blue, white, black and orange), and from 24 April 1990, the day Commodore introduced the Amiga 3000 with AmigaDOS 2.0, the look of Workbench 2.x (grey, with raised and sunk edges). The gadget at the right of the screen's title bar goes round the four looks (ledger, 650, 1.x, 2.x), and the choice stays. `cwic_stock_look_mf`, `cwic_stock_look_wb1` and `cwic_stock_look_wb2` in `common/scripted_triggers/CWIC_Stock_Market_Screen.txt` decide which shows; the 650's date sets the global flag `cwic_stock_mainframe_era` in `CWIC_Stock_Market_Era.txt`, whose comment gives the sources.
 
-An element's font is fixed in a `.gui` file and the two looks need different text colours, so each has its own windows (`cwic_stock_wb1*`, `cwic_stock_wb2*`). `build_workbench.py` writes both from one layout, with their sprites, their fonts and the art itself (`interface/CWIC_Stock_Market_Workbench.gui` and `.gfx`, `common/scripted_guis/` and `common/scripted_effects/CWIC_Stock_Market_Workbench.txt`, `gfx/interface/stock_market/workbench/`). Change the layout or the drawing there and run the compiler; `--check` compares the pictures pixel by pixel. Both looks bind to the same click effects as the ledger. The width of each window title's plain patch on the 1.x drag bar is read from `CWIC_wb_title_*` in the text template.
+### The IBM 650 look
+
+`build_mainframe.py` writes it (`interface/CWIC_Stock_Market_Mainframe.gui` and `.gfx`, `common/scripted_guis/` and `common/scripted_effects/CWIC_Stock_Market_Mainframe.txt`, `gfx/interface/stock_market/mainframe/`, and the printer face `gfx/fonts/cwic_printer_16`). It reuses the element helpers of `build_workbench.py`. The look only reads: there is no ticket, options or Venture view, and the gadget goes on to the ledger or a Workbench look for trading.
+
+- **Console.** The display lamps show the selected asset's close as a ten-digit word in bi-quinary (two "bi" lamps and five "quinary" lamps a digit) with its sign; the address lamps show its slot. `cwic_stock_mf_readout` splits the close times 1000 into the variables `cwic_stock_mf_d0` to `d9` and `a0` to `a3`, and each lamp column is a frame of one strip. A close above 899,999.999 shows as 899999999, so that the product stays inside the game's arithmetic; `test_mainframe.py` runs the effect through `fixedpoint.py`. The six operating lamps carry the 650's labels and stand for game states: DATA ADDRESS a quote, PROGRAM a weekday, INSTRUCTION ADDRESS a weekend, PUNCH a pending order, ACCUMULATOR lots held, READ the weekly record shown. The mapping is a design choice, not the machine's meaning. The `<` and `>` keys step the selection through the listed assets.
+- **Printer.** LIST, RECORD and HOLDINGS put the quote listing, the weekly record and the holdings on continuous forms. The face is drawn by `printer_font.py`: 5 by 7 dots, capitals only (small letters print as capitals, accented letters as plain ones), 8 pixels a character. Red ink marks headings and losses, blue pencil the selected row.
+
+The console's layout follows IBM's 650 Manual of Operation (Form 22-6060-1); its colours are not sourced.
+
+### Decision headers
+
+The headers of The Covert Book (both services), Technical Programmes and The Sponsor's Ledger follow the screen's look: printer paper in the 650 look, the Workbench pens from 1974, the plain header before 1954. `header_looks.py` draws their strips (`gfx/interface/stock_market/headers/`, `interface/CWIC_Stock_Market_Header_Looks.gfx`) and gives `_tools/venture_capital/build_covert.py` and `build_sponsor.py` one text set and strip set per look, shown by `_visible` triggers. Titles take the look's fixed-width face; lines keep a proportional game face (garamond_14 in dark ink, hoi_16mbs in white), because the longest lines would not fit a fixed-width one.
+
+### The Workbench looks
+
+An element's font is fixed in a `.gui` file and the two looks need different text colours, so each has its own windows (`cwic_stock_wb1*`, `cwic_stock_wb2*`). `build_workbench.py` writes both from one layout, with their sprites, their fonts and the art itself (`interface/CWIC_Stock_Market_Workbench.gui` and `.gfx`, `common/scripted_guis/` and `common/scripted_effects/CWIC_Stock_Market_Workbench.txt`, `gfx/interface/stock_market/workbench/`). Change the layout or the drawing there and run the compiler; `--check` compares the pictures pixel by pixel. Both looks bind to the same click effects as the ledger. Column headings sit on a band in the heading pen (font `cwic_wb*_16_hdr`), and a chosen button is filled and written in the inverse pen (`cwic_wb*_16_inv`), so that headings, figures and choices read apart (team feedback of 2026-12-17). The width of each window title's plain patch on the 1.x drag bar is read from `CWIC_wb_title_*` in the text template.
 
 The typeface is Topaz Unicode KS13 by Screwtape (ISC licence, <https://gitlab.com/Screwtapello/topaz-unicode>), built from the font's bitmap source in `data/fonts/topaz-unicode/` into `gfx/fonts/cwic_topaz_16.fnt` and `.dds`. Its notice ships beside them as `cwic_topaz_LICENSE.txt`. Every character is 8 pixels wide: count characters to size a text box.
 
@@ -137,6 +152,8 @@ A Teletext screen stood between the ledger and the Workbench screen for a few da
 | `data/host_growth.csv` | Real GDP growth of the exchange hosts by year, with its source |
 | `links.py`, `build_links.py` | The economy's side of the market: growth factor, event table, contagion, and the compiler of their game tables |
 | `build_workbench.py`, `data/fonts/` | The Workbench screen: layout, art and font, written by the compiler |
+| `build_mainframe.py`, `printer_font.py` | The IBM 650 look: layout, readout effect, art and printer face |
+| `header_looks.py` | The venture capital decision headers in the screen's looks |
 | `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text) are changed through the pack or a template, never by hand |
 | `fidelity_report.py` | The report described above |
 | `fixture.py` | The in-game test, below |

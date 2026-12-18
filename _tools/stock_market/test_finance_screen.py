@@ -167,7 +167,8 @@ class FinanceScreenTest(unittest.TestCase):
                  for name, _, _ in script(path)}
         gfx = script("interface/CWIC_Stock_Market_Workbench.gfx")
         fonts = {get(font, "name") for font in getall(get(gfx, "bitmapfonts"), "bitmapfont")}
-        self.assertEqual(fonts, {"cwic_wb1_16", "cwic_wb2_16"})
+        variants = ("", "_hdr", "_inv")  # plain, column headings, a chosen button
+        self.assertEqual(fonts, {f"cwic_{skin}_16{v}" for skin in ("wb1", "wb2") for v in variants})
         sprites = {get(body, "name") for _, _, body in get(gfx, "spriteTypes")}
 
         def elements(items):
@@ -209,7 +210,7 @@ class FinanceScreenTest(unittest.TestCase):
                                 self.assertIn(f"_{skin}_", get(body, key), element)
                         for key in ("font", "buttonFont"):
                             if get(body, key):
-                                self.assertEqual(get(body, key), f"cwic_{skin}_16", element)
+                                self.assertIn(get(body, key), [f"cwic_{skin}_16{v}" for v in variants], element)
                         shape.append((name.replace(skin, "*"), kind, element, str(get(body, "position"))))
             shapes[skin] = shape
         self.assertEqual(shapes["wb1"], shapes["wb2"])
@@ -233,8 +234,14 @@ class FinanceScreenTest(unittest.TestCase):
                          "cwic_stock_screen"), "visible")
         open_screen = {"cwic_stock_screen_open"}
         cases = [
-            ((1960, 1, 1), set(), set(), "ledger"),
-            ((1974, 9, 22), set(), set(), "ledger"),
+            ((1954, 12, 7), set(), set(), "ledger"),
+            ((1954, 12, 8), set(), set(), "mf"),
+            ((1950, 1, 1), set(), {"cwic_stock_mainframe_era"}, "mf"),
+            ((1960, 1, 1), set(), set(), "mf"),
+            ((1974, 9, 22), set(), set(), "mf"),
+            ((1960, 1, 1), {"cwic_stock_ui_force_classic"}, {"cwic_stock_mainframe_era"}, "ledger"),
+            ((1991, 1, 1), {"cwic_stock_ui_force_mf"}, {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "mf"),
+            ((1950, 1, 1), {"cwic_stock_ui_force_mf"}, set(), "mf"),
             ((1974, 9, 23), set(), set(), "wb1"),
             ((1960, 1, 1), set(), {"cwic_stock_teletext_era"}, "wb1"),
             ((1990, 4, 23), set(), {"cwic_stock_teletext_era"}, "wb1"),
@@ -253,7 +260,8 @@ class FinanceScreenTest(unittest.TestCase):
             state = State(date=date, flags=flags | open_screen, gflags=gflags | {"cwic_stock_market_open"},
                           vars={"show_finance": 1})
             evaluator = Eval(Triggers(), state)
-            shown = {"wb1": evaluator.one("cwic_stock_look_wb1", "=", "yes", state),
+            shown = {"mf": evaluator.one("cwic_stock_look_mf", "=", "yes", state),
+                     "wb1": evaluator.one("cwic_stock_look_wb1", "=", "yes", state),
                      "wb2": evaluator.one("cwic_stock_look_wb2", "=", "yes", state),
                      "ledger": all(evaluator.one(key, op, value, state) for key, op, value in ledger
                                    if key in ("NOT", "not"))}
@@ -289,7 +297,8 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertIsNotNone(get(effects, "cwic_vc_on_open"))
         direct = get(script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt"), "cwic_vc_open_terminal_direct")
         self.assertEqual([name for name, _, _ in direct],
-                         ["clr_country_flag", "if", "cwic_stock_open_finance_screen", "cwic_stock_click_venture"])
+                         ["clr_country_flag", "clr_country_flag", "if", "cwic_stock_open_finance_screen",
+                          "cwic_stock_click_venture"])
         self.assertEqual(get(get(direct, "if"), "set_country_flag"), "cwic_stock_ui_force_wb1")
         triggers = {name for path in ("common/scripted_triggers/CWIC_Venture_Capital_Stories.txt",
                                       "common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
@@ -315,7 +324,8 @@ class FinanceScreenTest(unittest.TestCase):
                     for trigger, _, _ in body:
                         self.assertIn(trigger, triggers | native, name)
                 clicks.update({name: body[0][0] for name, _, body in get(view, "effects", [])})
-            self.assertEqual(len(clicks), 34)
+            # 34 buttons, and a filled twin for each of the five page tabs and three tranche sizes
+            self.assertEqual(len(clicks), 42)
             self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
 
 

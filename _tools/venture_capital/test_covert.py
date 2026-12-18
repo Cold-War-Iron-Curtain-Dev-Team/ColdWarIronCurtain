@@ -399,7 +399,14 @@ class Files(unittest.TestCase):
             self.assertEqual(get(get(categories, category), "scripted_gui"), sgui)
             self.assertEqual(get(get(guis, sgui), "window_name"), name)
             height = int(get(get(window, "size"), "height"))
-            boxes = [value for key, _, value in window if key == "instantTextBoxType"]
+            every = [value for key, _, value in window if key == "instantTextBoxType"]
+            boxes = [box for box in every if not re.search(r"_(mf|wb1|wb2)$", get(box, "name"))]
+            # the same texts again in each of the stock screen's looks, each shown by its own trigger
+            shown = {name for name, _, _ in get(get(guis, sgui), "triggers")}
+            for look in ("mf", "wb1", "wb2"):
+                styled = [box for box in every if get(box, "name").endswith("_" + look)]
+                self.assertEqual(sorted(get(box, "text") for box in styled), sorted(get(box, "text") for box in boxes))
+                self.assertTrue(all(get(box, "name") + "_visible" in shown for box in styled + boxes))
             self.assertEqual(len(boxes), 1 + lines + len(cr.books(BOOK, tech)))
             rows = {get(box, "text") for box in boxes if get(box, "text").startswith("CWIC_cb_row_")}
             self.assertEqual(rows, {f"CWIC_cb_row_{holding.slot}" for holding in cr.books(BOOK, tech)}, "each ledger shows its own holdings")

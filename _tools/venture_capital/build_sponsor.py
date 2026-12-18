@@ -18,6 +18,9 @@ import argparse
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stock_market"))
+import header_looks as looks  # noqa: E402  the header in the stock screen's looks
+
 import sponsor_reference as sr
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -375,15 +378,34 @@ def build_sloc(pack):
 
 
 def build_sgui(pack):
+    _, shown = header_boxes(header_texts(pack), layout(pack)[3])
     return "\n".join([HEAD, "scripted_gui = {", f"\t{SCRIPTED_GUI} = {{", "\t\tcontext_type = decision_category",
-                      f'\t\twindow_name = "{WINDOW}"', "\t}", "}", ""])
+                      f'\t\twindow_name = "{WINDOW}"', "\t\ttriggers = {",
+                      *[f"\t\t\t{row}" for row in looks.visible_triggers(shown)], "\t\t}", "\t}", "}", ""])
 
 
-def text_box(name, key, y, font="hoi_16mbs", height=18):
+def text_box(name, key, y, font="hoi_16mbs", height=18, left=LEFT):
     # The box is wider than any line it carries: a text exactly as wide as its box wraps.
-    return ["\t\tinstantTextBoxType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {LEFT} y = {y} }}",
-            f'\t\t\tfont = "{font}"', f'\t\t\ttext = "{key}"', f"\t\t\tmaxWidth = {WIDTH - 2 * LEFT}",
+    return ["\t\tinstantTextBoxType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {left} y = {y} }}",
+            f'\t\t\tfont = "{font}"', f'\t\t\ttext = "{key}"', f"\t\t\tmaxWidth = {WIDTH - 2 * left}",
             f"\t\t\tmaxHeight = {height}", "\t\t\tformat = left", "\t\t}"]
+
+
+def header_boxes(boxes, height):
+    """The header's texts in its plain look and in each of the stock screen's looks, and the names of the
+    elements of each look. boxes: (name, key, y, title) in drawing order."""
+    out = []
+    for name, key, y, title in boxes:
+        out += text_box(name, key, y, font="hoi_20b" if title else "hoi_16mbs", height=24 if title else 18)
+    names = {"plain": [name for name, *_ in boxes]}
+    lines = [y for _, _, y, title in boxes if not title]
+    for look, _, font, title_font, left in looks.LOOKS:
+        out += looks.elements(look, lines, height)
+        names[look] = [f"hdr_{look}_{n}" for n in range(len(looks.spans(lines, height)))]
+        for name, key, y, title in boxes:
+            out += text_box(f"{name}_{look}", key, 4 if title else y, font=title_font if title else font, left=left)
+            names[look].append(f"{name}_{look}")
+    return out, names
 
 
 def layout(pack):
@@ -394,19 +416,26 @@ def layout(pack):
     return rows_y, heading_y, reports_y, reports_y + sr.LATEST * LINE_STEP + 8
 
 
+def header_texts(pack):
+    """(name, key, y, title) of the header: title, summary lines, a row per measure, the reports."""
+    rows_y, heading_y, reports_y, _ = layout(pack)
+    boxes = [("sp_title", "CWIC_sp_header_title", TITLE_Y, True)]
+    boxes += [(f"sp_line_{index + 1}", f"CWIC_sp_header_line_{index + 1}", LINE_Y + index * LINE_STEP, False)
+              for index in range(LINES)]
+    boxes += [(f"sp_row_{m.slot}", f"CWIC_sp_row_{m.slot}", rows_y + index * LINE_STEP, False)
+              for index, m in enumerate(sr.measures(pack))]
+    boxes.append(("sp_reports", "CWIC_sp_header_reports", heading_y, False))
+    boxes += [(f"sp_report_{index}", f"CWIC_sp_header_report_{index}", reports_y + index * LINE_STEP, False)
+              for index in range(sr.LATEST)]
+    return boxes
+
+
 def build_gui(pack):
     rows_y, heading_y, reports_y, height = layout(pack)
     out = [HEAD, "guiTypes = {", "\tcontainerWindowType = {", f'\t\tname = "{WINDOW}"',
            "\t\tposition = { x = 0 y = 0 }", f"\t\tsize = {{ width = {WIDTH} height = {height} }}",
            "\t\tmoveable = no", "\t\tclipping = no", ""]
-    out += text_box("sp_title", "CWIC_sp_header_title", TITLE_Y, font="hoi_20b", height=24)
-    for index in range(LINES):
-        out += text_box(f"sp_line_{index + 1}", f"CWIC_sp_header_line_{index + 1}", LINE_Y + index * LINE_STEP)
-    for index, m in enumerate(sr.measures(pack)):
-        out += text_box(f"sp_row_{m.slot}", f"CWIC_sp_row_{m.slot}", rows_y + index * LINE_STEP)
-    out += text_box("sp_reports", "CWIC_sp_header_reports", heading_y)
-    for index in range(sr.LATEST):
-        out += text_box(f"sp_report_{index}", f"CWIC_sp_header_report_{index}", reports_y + index * LINE_STEP)
+    out += header_boxes(header_texts(pack), height)[0]
     out += ["\t}", "}", ""]
     return "\n".join(out)
 
