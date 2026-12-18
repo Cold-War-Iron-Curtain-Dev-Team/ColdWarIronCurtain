@@ -15,7 +15,8 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rows --batch 2a  # one batch 2 sub-batch
   python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1 and 2a
+  python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a and 2b
 """
 import argparse
 import collections
@@ -1256,6 +1257,138 @@ def compare_vie(old, new, rows=None, old_loc=None, new_loc=None):
     return failures + compare_vie_localisation(old_loc, new_loc, paid_flags)
 
 
+# ---------------------------------------------------------------------------- batch 2c: JAP
+
+JAP_FILE = 'common/decisions/JAP_decisions.txt'
+JAP_CATEGORIES = 'common/decisions/categories/JAP_decision_categories.txt'
+JAP_EFFECTS = 'common/scripted_effects/JAP_scripted_effects.txt'
+JAP_GROUPS = {'JAP_National_Projects_Category': 'national projects', 'JAP_Keiretsu_Category': 'keiretsu',
+              'JAP_The_Income_Doubling_Plan_Category': 'income doubling'}
+JAP_FIELDS = ('allowed', 'visible', 'available', 'custom_cost_trigger', 'custom_cost_text', 'cost', 'ai_will_do',
+              'fire_only_once', 'days_re_enable', 'days_remove', 'complete_effect', 'remove_effect',
+              'cancel_trigger', 'cancel_effect', 'timeout_effect')
+JAP_COLUMNS = ('file', 'line', 'container', 'group', 'category', 'class', 'scope', 'payer', 'recipient', 'posting',
+               'amount', 'formula', 'engine_price', 'cash_relation', 'gate_field', 'gate_scope', 'price_key',
+               'shown_price', 'label', 'blocked', 'tooltip', 'ai', 'ai_shortfall', 'lifecycle', 'development',
+               'flags', 'category_allowed', 'category_visible', 'category_available', *JAP_FIELDS)
+SHOWN = re.compile(r'(\d+(?:\.\d+)?)\s*(B|M)?\b')
+
+
+def shown_price(text):
+    """Money in D shown by a cost or effect string; a bare number is read as D (B), M as thousandths."""
+    found = SHOWN.search(re.sub(r'§.|£\w+', '', text))
+    if not found:
+        return None
+    return D(found[1]) / (1000 if found[2] == 'M' else 1)
+
+
+def development_receipts(effects, rows):
+    """Add_JAP_*_Development effect -> receipts (container, D) reachable through the scripted effects it calls."""
+    receipts = collections.defaultdict(list)
+    for r in rows:
+        if r['file'] == JAP_EFFECTS and r['direction'] == 'receipt':
+            receipts[r['container']].append(r['amount'])
+
+    def reached(name, seen):
+        if name in seen or name not in effects:
+            return
+        seen.append(name)
+        for item, _ in walk(effects[name][1]):
+            reached(item[0], seen)
+
+    out = {}
+    for name in effects:
+        if name.startswith('Add_JAP_') and name.endswith('_Development'):
+            seen = []
+            reached(name, seen)
+            out[name] = [(n, min(receipts[n]), max(receipts[n])) for n in seen if receipts[n]]
+    return out
+
+
+def jap(mod, rows=None, loc=None):
+    """Join the 2c debit sites to decision, category, preview, lifecycle and the development receipts they reach."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    triggers, effects = scripted_triggers(mod), scripted_effects(mod)
+    legs = development_receipts(effects, rows)
+    categories = {name: body for name, _, body, _ in mod.parse(JAP_CATEGORIES) if isinstance(body, list)}
+    decisions = {}
+    for category, _, group, _ in mod.parse(JAP_FILE):
+        for name, _, body, _ in group if isinstance(group, list) else ():
+            if isinstance(body, list):
+                decisions.setdefault(name, []).append((category, body))
+
+    def field(body, key):
+        value = first(body, key, '')
+        return render(value) if isinstance(value, list) else value
+
+    out = []
+    for row in rows:
+        if row['subbatch'] != '2c jap':
+            continue
+        (category, body), *duplicates = decisions[row['container']]
+        group = categories[category]
+        fields = {key: field(body, key) for key in JAP_FIELDS}
+        price = -row['amount']
+        flags = list(row['flags']) + (['duplicate-definition'] if duplicates else [])
+        gate_fields = [key for key in ('visible', 'available', 'custom_cost_trigger')
+                       if isinstance(first(body, key), list) and money_relations(first(body, key), triggers)]
+        gate_scope = ','.join(sorted({(m[1] or 'ROOT.')[:-1] for key in gate_fields
+                                      for m in re.finditer(r'(\w+\.)?currentMoney', fields[key])}))
+        if gate_scope not in ('', 'ROOT'):
+            flags.append('gate-scope-' + gate_scope)
+        if 'available' in gate_fields:
+            flags.append('gate-in-available')
+        cash = row['cash_relation']
+        if cash.startswith('strict-below:'):
+            flags.append(f'gate-1/{(price / D(cash.split(":")[1])).normalize():f}-of-price')
+        texts = {'label': '', 'blocked': '', 'tooltip': ''}
+        key = fields['custom_cost_text'].strip()
+        if key:
+            for suffix, label in (('', 'label'), ('_blocked', 'blocked'), ('_tooltip', 'tooltip')):
+                text = texts[label] = loc.get(key + suffix, '')
+                if not text:
+                    flags.append('missing-' + label)
+                elif shown_price(text) != price:
+                    flags.append(label + '-money-mismatch')
+            shown = shown_price(texts['label']) if texts['label'] else None
+        else:
+            key = ','.join(row['tooltips'])
+            shown = row['tooltip_d'][0] if len(row['tooltip_d']) == 1 else None
+            texts['label'] = ' '.join(loc.get(k, '') for k in row['tooltips'])
+            if shown != price:
+                flags.append('effect-text-money-mismatch')
+        ai = row['ai']
+        if ai == 'none':
+            risk = 'no-weight'
+        elif cash == 'strict-equal':
+            risk = 'blocked'
+        else:
+            risk = 'borrows'
+            flags.append('ai-can-borrow')
+        once = fields['fire_only_once'] == 'yes'
+        lifecycle = ('once' if once else f're-enable {fields["days_re_enable"]}' if fields['days_re_enable']
+                     else 'repeat on removal')
+        if lifecycle == 'repeat on removal':
+            flags.append('repeat-no-cooldown')
+        calls = [(block, item[0]) for block in ('complete_effect', 'remove_effect')
+                 for item, _ in walk(first(body, block) or []) if item[0] in legs]
+        development = [f'{block}:{name}(' + ';'.join(f'{n} +{lo:f}' + (f'..{hi:f}' if hi != lo else '')
+                                                    for n, lo, hi in legs[name]) + ')' for block, name in calls]
+        if any(legs[name] for _, name in calls):
+            flags.append('development-receipt')
+        out.append({**row, **fields, **texts, 'group': JAP_GROUPS[category], 'category': category,
+                    'category_source': render(group), 'category_allowed': field(group, 'allowed'),
+                    'category_visible': field(group, 'visible'), 'category_available': field(group, 'available'),
+                    'engine_price': price, 'gate_field': ','.join(gate_fields) or 'none', 'gate_scope': gate_scope,
+                    'price_key': key, 'shown_price': shown, 'ai_shortfall': risk, 'lifecycle': lifecycle,
+                    'development': development, 'decision_source': render([(row['container'], '=', body, 0)]),
+                    'flags': flags})
+    return out
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1288,6 +1421,7 @@ def main():
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
+    parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
     parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1, 2a and 2b')
     args = parser.parse_args()
     if args.compare:
@@ -1297,6 +1431,11 @@ def main():
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.jap:
+        print('\t'.join(JAP_COLUMNS))
+        for item in jap(mod):
+            print('\t'.join(cell(item[c]) for c in JAP_COLUMNS))
+        return 0
     if args.vie:
         print('\t'.join(VIE_COLUMNS))
         for item in vie(mod):

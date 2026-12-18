@@ -20,6 +20,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         loc = census.english(census.ORACLE)
         cls.rows = census.census(census.ORACLE, cls.mod, loc)
         cls.vie = census.vie(cls.mod, cls.rows, loc)
+        cls.jap = census.jap(cls.mod, cls.rows, loc)
         cls.sites = census.sites(cls.mod, cls.rows)
         cls.space = census.space(cls.mod)
 
@@ -187,6 +188,67 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertEqual(d['target_array'], 'VIE.owned_controlled_states')
                 self.assertIn('is_owned_and_controlled_by = VIE', d['cancel_trigger'])
                 self.assertIn('FROM = {', d['remove_effect'])
+
+    def test_jap_rows_are_the_sub_batch(self):
+        rows = [r for r in self.rows if r['subbatch'] == '2c jap']
+        self.assertEqual([d['line'] for d in self.jap], [r['line'] for r in rows])
+        self.assertEqual(collections.Counter((d['group'], d['posting'], d['cash_relation']) for d in self.jap), {
+            ('national projects', census.LITERAL, 'missing'): 11,
+            ('keiretsu', census.LITERAL, 'strict-equal'): 9,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-equal'): 4,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:0.5'): 7,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:0.1'): 1,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:3'): 5,
+            ('income doubling', 'add_money_with_tooltip_effect', 'strict-below:5'): 2})
+        for d in self.jap:
+            self.assertEqual((d['direction'], d['scope'], d['payer'], d['timing']),
+                             ('debit', 'ROOT', 'ROOT', 'decision click or mission completion'), d['container'])
+            self.assertEqual(d['engine_price'], -d['amount'])
+            self.assertNotIn('duplicate-definition', d['flags'])
+            self.assertEqual(d['category_allowed'], 'original_tag = JAP')
+
+    def test_jap_gates_and_price_texts(self):
+        def flagged(flag):
+            return {d['container'] for d in self.jap if flag in d['flags']}
+
+        tenth = {d['container'] for d in self.jap if d['group'] == 'income doubling'} - {
+            'JAP_Medium_Investment_To_Infrastructure', 'JAP_Keihin_Industrial_Park', 'JAP_Chukyo_Industrial_Park',
+            'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park'}
+        self.assertEqual(flagged('gate-1/10-of-price'), tenth)
+        self.assertEqual(flagged('gate-1/100-of-price'), {'JAP_Medium_Investment_To_Infrastructure'})
+        self.assertEqual(flagged('gate-scope-JAP'), flagged('gate-in-available'))
+        self.assertEqual(flagged('gate-scope-JAP'), {d['container'] for d in self.jap if d['group'] == 'keiretsu'})
+        self.assertEqual(flagged('missing-label'), {
+            'JAP_Heavy_Industry_Investment', 'JAP_Keihin_Industrial_Park', 'JAP_Chukyo_Industrial_Park',
+            'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park', 'JAP_Expand_STEM_Students',
+            'JAP_Boost_Nuclear_Technology'})
+        self.assertEqual(flagged('missing-tooltip'), tenth | flagged('missing-label') | {
+            'JAP_Medium_Investment_To_Infrastructure'})
+        self.assertEqual({d['price_key'] for d in self.jap if 'blocked-money-mismatch' in d['flags']},
+                         {'decision_cost_money30'})
+        self.assertEqual(len(flagged('blocked-money-mismatch')), 5)
+        self.assertEqual(next(d for d in self.jap if d['container'] == 'JAP_Expand_STEM_Students')['price_key'],
+                         'decision_cost_money50')
+        self.assertFalse(flagged('effect-text-money-mismatch') | flagged('label-money-mismatch'))
+        self.assertEqual(census.shown_price('£dollar2  §R300§!'), D(300))
+        self.assertEqual(census.shown_price('§R-$25B§!'), D(25))
+        self.assertEqual(census.shown_price('£dollar2 500M'), D('.5'))
+
+    def test_jap_ai_lifecycle_and_development_receipts(self):
+        self.assertEqual(collections.Counter((d['group'], d['ai_shortfall']) for d in self.jap), {
+            ('national projects', 'borrows'): 11, ('keiretsu', 'blocked'): 9, ('income doubling', 'no-weight'): 19})
+        self.assertEqual({d['container'] for d in self.jap if 'repeat-no-cooldown' in d['flags']}, {
+            'JAP_Fund_EPC_Projects_Decision', 'JAP_Helicopter_Industry_Investment', 'JAP_Keihin_Industrial_Park',
+            'JAP_Chukyo_Industrial_Park', 'JAP_Hanshin_Industrial_Park', 'JAP_Kitakyushu_Industrial_Park',
+            'JAP_Build_Technical_College', 'JAP_Boost_Nuclear_Technology'})
+        self.assertEqual(collections.Counter(d['lifecycle'] for d in self.jap),
+                         {'once': 18, 're-enable 100': 12, 'repeat on removal': 8, 're-enable 365': 1})
+        receipts = {d['container']: d['development'] for d in self.jap if 'development-receipt' in d['flags']}
+        self.assertEqual(set(receipts), {d['container'] for d in self.jap if d['group'] == 'income doubling'})
+        for container, legs in receipts.items():
+            self.assertTrue(all(leg.startswith('remove_effect:Add_JAP_') for leg in legs), container)
+            self.assertTrue(all('JAP_Economic_Development +1..10' in leg for leg in legs), container)
+        self.assertEqual(len(receipts['JAP_Import_US_Extra_Crops']), 2)
 
     def test_cash_relations(self):
         self.assertEqual(census.relation([('>', '0.5', False, 'currentMoney')], D('0.5')), 'strict-equal')
