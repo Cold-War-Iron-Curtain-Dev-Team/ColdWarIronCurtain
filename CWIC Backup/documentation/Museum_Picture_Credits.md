@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (115)
+## Freely licensed (126)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -130,8 +130,19 @@ the licence name to travel with the picture.
 | `cwic_news_m222_summit.png` | United Nations headquarters on the East River, where the summit opened. | Neptuul | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_in_New_York_City,_view_from_Roosevelt_Island.jpg |
 | `cwic_news_m229_cern_web_public_domain.png` | The NeXT computer CERN used as the first Web server, shown in 2005. | Coolcaesar at English Wikipedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg |
 | `cwic_news_m230_netscape_ipo.png` | A boxed copy of Netscape Navigator, photographed in 2008. | Marcin Wichary | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:CHM_Artifacts_Boxed_Netscape_Navigator_(2273126105).jpg |
+| `cwic_news_m240_usl_sues_bsdi.png` | Unix System Laboratories headquarters in Summit, New Jersey, 1994 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Unix_System_Laboratories_building_in_Summit.jpg |
+| `cwic_news_m241_novell_buys_usl.png` | A Novell building in Sandy, Utah, home of Univel, in 1994 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Novell_building_in_Sandy_1994.jpg |
+| `cwic_news_m242_bsd_lawsuit_settled.png` | Keith Bostic of Berkeley's research group, photographed in 2015 | Padams | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Keith_Bostic.jpg |
+| `cwic_news_m243_novell_sells_unixware.png` | A Novell clock made from a UnixWare 2 CD of 1995 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Novell_UnixWare_2_clock.jpg |
+| `cwic_news_m244_sco_sues_ibm.png` | The SCO Group offices in Lindon, Utah, in December 2002 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:SCO_Group_offices_in_Linden_Utah_December_2002.jpg |
+| `cwic_news_m234_unix_manual.png` | Ken Thompson (left) and Dennis Ritchie, photographed in about 1973 | Unknown author (from the Jargon File) | Public domain | https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg |
+| `cwic_news_m235_unix_cacm.png` | A DEC PDP-11/40 of 1973, photographed in Vienna in 2009 | Jeff Keyzer | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:DEC_PDP-11-40_Minicomputer,_1973,_Technisches_Museum_Wien_(edited,_white_background).jpg |
+| `cwic_news_m236_first_bsd.png` | Bill Joy, photographed in 2003 | SqueakBox (original uploader at English Wikipedia) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Bill_Joy_at_World_Economic_Forum_(Davos),_2003-01_(cropped).jpg |
+| `cwic_news_m237_unix_system_v.png` | A DEC VAX-11/780 computer, photographed in 2008 | Emiliano Russo, Associazione Culturale VerdeBinario | Public domain | https://commons.wikimedia.org/wiki/File:VAX_11-780_intero.jpg |
+| `cwic_news_m238_gnu_announced.png` | Richard Stallman, photographed in 2008 | NicoBZH from Saint Etienne, France | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:NicoBZH_-_Richard_Stallman_(by-sa)_(10).jpg |
+| `cwic_news_m239_osf_founded.png` | Kenneth Olsen of Digital Equipment, a founder, photographed in 1986 | Rochester Institute of Technology (News and Events newsletter) | Public domain | https://commons.wikimedia.org/wiki/File:Kenneth_Olsen,_RIT_NandE_Vol18Num4_1986_Oct23_Complete_(cropped).jpg |
 
-## Not free (20): covers, posters and screenshots
+## Not free (23): covers, posters and screenshots
 
 These are low-resolution copies of commercial artwork that the English Wikipedia keeps under a
 fair-use rationale. They are copyrighted by the publishers named and are used here only to show
@@ -159,6 +170,9 @@ which work a report is about. **Approved for the mod on 2 December 2026.**
 | `cwic_news_m85_gundam_wing_1995.png` | TV Asahi's poster for the first broadcast of Shin Kido Senki Gundam W | Sunrise (series poster); the file page names SUNRISE as the source | https://en.wikipedia.org/wiki/File:MobileSuitGundamWingPoster.jpg |
 | `cwic_news_m231_winamp_one_twenty.png` | Winamp 1.006, an earlier 1997 version of the player. | Nullsoft (screenshot of Winamp 1.006) | https://en.wikipedia.org/wiki/File:Winamp1.006.PNG |
 | `cwic_news_m232_napster_sued.png` | The download section of the Napster program. | Napster (software by Shawn Fanning and Sean Parker), screenshot | https://en.wikipedia.org/wiki/File:Napster_download_section.webp |
+| `cwic_news_m224_final_fantasy_x.png` | Final Fantasy X cover art, from the later North American edition | Square (cover art) | https://en.wikipedia.org/wiki/File:Ffxboxart.jpg |
+| `cwic_news_m228_neuromancer.png` | The cover of Neuromancer, published by Ace Books | Ace Books (publisher) / cover artist; copyright held by the publisher or the artist | https://en.wikipedia.org/wiki/File:Neuromancer_(Book).jpg |
+| `cwic_news_m233_snow_crash.png` | Snow Crash, US paperback cover | Jean-Francois Podevin (cover artist), Bantam Books | https://en.wikipedia.org/wiki/File:Snowcrash.jpg |
 
 ## Drawn for the mod (3): placeholders
 

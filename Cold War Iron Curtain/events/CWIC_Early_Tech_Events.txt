@@ -1,0 +1,2418 @@
+# Cold War Iron Curtain -- Early Cold War Technological Milestones (1949-1970)
+# Twenty-one dated historical newspaper exhibits across seven host nations (USA, SOV,
+# ENG, JAP, FRA, WGR, ITA), fifteen international world reports, and two 1960s
+# interactive/tech-gated branching chains (Soviet OGAS cybernetics and European/Japanese
+# sovereign mainframe programs).
+#
+# Design invariants mirror CWIC_Museum_events.txt and CWIC_Tech_Alt_History_events.txt:
+# - Every shown event is a news_event with [GetNewspaperHeader] and a 185x460 picture.
+# - Host exhibits are non-major and carry real economic and research gameplay effects;
+#   world reports (ID + 100) are major, never set fire_only_once = yes, sit behind a
+#   global sent flag, and carry no gameplay effects.
+# - Hidden waiters (ID + 1000) hold until the exact historical day (date > D).
+
+add_namespace = cwic_early_tech
+
+###############################################################################
+# A. HISTORICAL TECHNOLOGICAL EXHIBITS (1-21)
+###############################################################################
+
+# 22 June 1949: Maurice Wilkes demonstrates EDSAC at the Cambridge conference (ENG + World)
+country_event = {
+	id = cwic_early_tech.1001
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1949.06.22 }
+			news_event = { id = cwic_early_tech.1 }
+		}
+		else = { country_event = { id = cwic_early_tech.1001 days = 1 } }
+	}
+}
+
+# Sources:
+#   University Mathematical Laboratory, Cambridge, "Report of a Conference on High Speed
+#     Automatic Calculating-Machines, 22-25 June 1949", issued January 1950.
+#     Supports: the conference opened at Cambridge on 22 June 1949; Maurice Wilkes and W. Renwick
+#     demonstrated the EDSAC (Electronic Delay Storage Automatic Calculator) reading punched paper
+#     tape into ultrasonic mercury delay-line storage tanks and printing tables of squares and
+#     prime numbers, following its first successful stored-program run on 6 May 1949.
+#   University of Cambridge Department of Computer Science and Technology, "EDSAC 1 and after --
+#     a compilation of papers". https://www.cl.cam.ac.uk/relics/edsac.html
+#     Supports: built at the University Mathematical Laboratory under Maurice Wilkes as a practical
+#     stored-program computing service for university researchers.
+news_event = {
+	id = cwic_early_tech.1
+	title = cwic_early_tech.1.t
+	desc = cwic_early_tech.1.d
+	picture = GFX_news_event_cwic_et_01_edsac_1949
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_1
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.1.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_edsac_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+		if = {
+			limit = { owns_state = 125 controls_state = 125 }
+			125 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_101_sent } }
+			set_global_flag = cwic_early_tech_news_101_sent
+			news_event = { id = cwic_early_tech.101 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   University Mathematical Laboratory, Cambridge, "Report of a Conference on High Speed
+#     Automatic Calculating-Machines, 22-25 June 1949", issued January 1950.
+#     Supports: public demonstration on 22 June 1949 of Maurice Wilkes's EDSAC stored-program
+#     electronic calculator using mercury delay-line tubes and teleprinter output.
+news_event = {
+	id = cwic_early_tech.101
+	title = cwic_early_tech.101.t
+	desc = cwic_early_tech.101.d
+	picture = GFX_news_event_cwic_et_01_edsac_1949
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_1 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.101.a
+	}
+}
+
+# 27 July 1949: De Havilland DH.106 Comet makes maiden flight at Hatfield (ENG + World)
+country_event = {
+	id = cwic_early_tech.1002
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1949.07.27 }
+			news_event = { id = cwic_early_tech.2 }
+		}
+		else = { country_event = { id = cwic_early_tech.1002 days = 1 } }
+	}
+}
+
+# Sources:
+#   Flight magazine, "The Comet Flies: First Flight of de Havilland's Pure-Jet Airliner",
+#     4 August 1949.
+#     Supports: maiden flight of the DH.106 Comet prototype at Hatfield aerodrome in Hertfordshire
+#     on the evening of 27 July 1949; chief test pilot John Cunningham and crew of four; 31-minute
+#     flight climbing to 10,000 feet; four de Havilland Ghost turbojets buried in the wing roots.
+#   Royal Aeronautical Society / BAE Systems Heritage, "De Havilland DH106 Comet".
+#     Supports: chief designer Ronald Bishop; pressurized cabin designed to cruise near 490 mph
+#     above weather at 35,000 to 40,000 feet, nearly doubling piston-airliner speeds; BOAC orders.
+news_event = {
+	id = cwic_early_tech.2
+	title = cwic_early_tech.2.t
+	desc = cwic_early_tech.2.d
+	picture = GFX_news_event_cwic_et_02_comet_1949
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_2
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.2.a
+		add_political_power = 15
+		air_experience = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_comet_bonus
+			bonus = 0.5
+			uses = 1
+			category = jet_technology
+		}
+		if = {
+			limit = { owns_state = 125 controls_state = 125 }
+			125 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_102_sent } }
+			set_global_flag = cwic_early_tech_news_102_sent
+			news_event = { id = cwic_early_tech.102 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Flight magazine, "The Comet Flies: First Flight of de Havilland's Pure-Jet Airliner",
+#     4 August 1949.
+#     Supports: 31-minute first flight on 27 July 1949 at Hatfield under John Cunningham; four
+#     de Havilland Ghost turbojets; world's first purpose-built turbojet passenger transport.
+news_event = {
+	id = cwic_early_tech.102
+	title = cwic_early_tech.102.t
+	desc = cwic_early_tech.102.d
+	picture = GFX_news_event_cwic_et_02_comet_1949
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_2 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.102.a
+	}
+}
+
+# 14 June 1951: UNIVAC I dedicated for the U.S. Census Bureau in Philadelphia (USA + World)
+country_event = {
+	id = cwic_early_tech.1003
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1951.06.14 }
+			news_event = { id = cwic_early_tech.3 }
+		}
+		else = { country_event = { id = cwic_early_tech.1003 days = 1 } }
+	}
+}
+
+# Sources:
+#   United States Census Bureau, "History: UNIVAC I". https://www.census.gov/history/www/innovations/technology/univac_i.html
+#     Supports: dedicated on 14 June 1951 in Philadelphia by Commerce Secretary Charles Sawyer and
+#     Remington Rand executives; designed by ENIAC creators J. Presper Eckert and John Mauchly;
+#     roughly 5,200 vacuum tubes; metal magnetic tape drives (UNISERVO) replacing punched cards.
+#   Smithsonian National Museum of American History, "UNIVAC Conference Oral History".
+#     Supports: first commercial general-purpose electronic digital computer delivered in the
+#     United States, accepted by Census and National Bureau of Standards engineers after March
+#     1951 endurance tests to tabulate portions of the 1950 population and housing census.
+news_event = {
+	id = cwic_early_tech.3
+	title = cwic_early_tech.3.t
+	desc = cwic_early_tech.3.d
+	picture = GFX_news_event_cwic_et_03_univac_1951
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_3
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.3.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_univac_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+		if = {
+			limit = { owns_state = 1643 controls_state = 1643 }
+			1643 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_103_sent } }
+			set_global_flag = cwic_early_tech_news_103_sent
+			news_event = { id = cwic_early_tech.103 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   United States Census Bureau, "History: UNIVAC I". https://www.census.gov/history/www/innovations/technology/univac_i.html
+#     Supports: 14 June 1951 dedication in Philadelphia; Eckert-Mauchly division of Remington Rand;
+#     5,200 vacuum tubes and high-speed magnetic tape reels for civilian statistical tabulation.
+news_event = {
+	id = cwic_early_tech.103
+	title = cwic_early_tech.103.t
+	desc = cwic_early_tech.103.d
+	picture = GFX_news_event_cwic_et_03_univac_1951
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_3 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.103.a
+	}
+}
+
+# 25 December 1951: Soviet Academy commission approves Lebedev's MESM in Kyiv (SOV + World)
+country_event = {
+	id = cwic_early_tech.1004
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1951.12.25 }
+			news_event = { id = cwic_early_tech.4 }
+		}
+		else = { country_event = { id = cwic_early_tech.1004 days = 1 } }
+	}
+}
+
+# Sources:
+#   IEEE Computer Society, Computer Pioneer Award profile of Sergey Alekseyevich Lebedev.
+#     https://history.computer.org/pioneers/lebedev.html
+#     Supports: Lebedev directed construction of MESM (Small Electronic Calculating Machine) at a
+#     former monastery building in Feofaniya outside Kyiv under the Ukrainian Academy of Sciences;
+#     roughly 6,000 vacuum tubes performing about 3,000 operations per minute; formally accepted
+#     for regular operation on 25 December 1951 by an Academy commission chaired by Mstislav Keldysh.
+#   Boris N. Malinovsky, "History of Computing Technology in Faces" (Kyiv, 1995), chapters on
+#     Lebedev and MESM.
+#     Supports: continental Europe's first operational stored-program electronic computer, put to
+#     work on power-line stability, mechanics, and mathematical tables.
+news_event = {
+	id = cwic_early_tech.4
+	title = cwic_early_tech.4.t
+	desc = cwic_early_tech.4.d
+	picture = GFX_news_event_cwic_et_04_mesm_1951
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_4
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.4.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_mesm_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+		if = {
+			limit = { owns_state = 202 controls_state = 202 }
+			202 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_104_sent } }
+			set_global_flag = cwic_early_tech_news_104_sent
+			news_event = { id = cwic_early_tech.104 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   IEEE Computer Society, Computer Pioneer Award profile of Sergey Alekseyevich Lebedev.
+#     https://history.computer.org/pioneers/lebedev.html
+#     Supports: 25 December 1951 acceptance by Mstislav Keldysh's Academy commission of the MESM
+#     electronic stored-program computer at Feofaniya near Kyiv, running 6,000 vacuum tubes.
+news_event = {
+	id = cwic_early_tech.104
+	title = cwic_early_tech.104.t
+	desc = cwic_early_tech.104.d
+	picture = GFX_news_event_cwic_et_04_mesm_1951
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_4 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.104.a
+	}
+}
+
+# 25 April 1954: Bell Labs demonstrates the silicon solar battery in Murray Hill (USA + World)
+country_event = {
+	id = cwic_early_tech.1005
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1954.04.25 }
+			news_event = { id = cwic_early_tech.5 }
+		}
+		else = { country_event = { id = cwic_early_tech.1005 days = 1 } }
+	}
+}
+
+# Sources:
+#   D. M. Chapin, C. S. Fuller, and G. L. Pearson, "A New Silicon p-n Junction Photocell for
+#     Converting Solar Radiation into Electrical Power", Journal of Applied Physics, vol. 25,
+#     May 1954, pp. 676-677.
+#     Supports: boron-diffused p-n junction strips in high-purity silicon converting sunlight
+#     directly into electricity at roughly 6 percent efficiency, far above earlier selenium cells.
+#   American Physical Society, "April 25, 1954: Bell Labs Demonstrates the First Practical Silicon
+#     Solar Cell", APS News, vol. 18, no. 4, April 2009. https://www.aps.org/apsnews/2009/04/bell-labs-silicon-solar-cell
+#     Supports: public demonstration by Bell Telephone Laboratories executives on 25 April 1954 in
+#     Murray Hill, New Jersey, powering a small toy Ferris wheel and a solar radio transmitter,
+#     aimed initially at remote rural telephone carrier repeaters.
+news_event = {
+	id = cwic_early_tech.5
+	title = cwic_early_tech.5.t
+	desc = cwic_early_tech.5.d
+	picture = GFX_news_event_cwic_et_05_solar_cell_1954
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_5
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.5.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_solar_bonus
+			bonus = 0.5
+			uses = 1
+			category = transistor_tech
+		}
+		if = {
+			limit = { owns_state = 359 controls_state = 359 }
+			359 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_105_sent } }
+			set_global_flag = cwic_early_tech_news_105_sent
+			news_event = { id = cwic_early_tech.105 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   American Physical Society, "April 25, 1954: Bell Labs Demonstrates the First Practical Silicon
+#     Solar Cell", APS News, April 2009. https://www.aps.org/apsnews/2009/04/bell-labs-silicon-solar-cell
+#     Supports: 25 April 1954 Bell Labs demonstration by Daryl Chapin, Calvin Fuller, and Gerald
+#     Pearson of a 6-percent-efficiency silicon p-n junction solar battery driving a small wheel
+#     and radio transmitter.
+news_event = {
+	id = cwic_early_tech.105
+	title = cwic_early_tech.105.t
+	desc = cwic_early_tech.105.d
+	picture = GFX_news_event_cwic_et_05_solar_cell_1954
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_5 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.105.a
+	}
+}
+
+# 30 June 1954: TASS announces Obninsk AM-1 nuclear power station on the grid (SOV + World)
+country_event = {
+	id = cwic_early_tech.1006
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1954.06.30 }
+			news_event = { id = cwic_early_tech.6 }
+		}
+		else = { country_event = { id = cwic_early_tech.1006 days = 1 } }
+	}
+}
+
+# Sources:
+#   Council of Ministers of the USSR communique via TASS, 30 June 1954 (published in Pravda,
+#     1 July 1954), "In the Council of Ministers of the USSR: Opening of the First Industrial
+#     Atomic Electric Power Station".
+#     Supports: public announcement on 30 June 1954 that on 27 June 1954 the USSR put into
+#     operation a 5,000-kilowatt nuclear power plant supplying electricity to industry and
+#     agriculture in neighbouring districts without burning coal.
+#   International Atomic Energy Agency (IAEA) Bulletin, Lev Kotchetkov, "50 Years of Nuclear
+#     Power: The ObninskAPS", 2004.
+#     Supports: AM-1 ("Atom Mirny", Peaceful Atom) water-cooled, graphite-moderated reactor at
+#     Laboratory V in Obninsk, Kaluga Oblast, developed under Igor Kurchatov, Dmitri Blokhintsev,
+#     and chief reactor designer Nikolai Dollezhal, connected to the Mosenergo grid on 27 June 1954.
+news_event = {
+	id = cwic_early_tech.6
+	title = cwic_early_tech.6.t
+	desc = cwic_early_tech.6.d
+	picture = GFX_news_event_cwic_et_06_obninsk_1954
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_6
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.6.a
+		add_timed_idea = {
+			idea = SOV_atomic_grid_pioneers
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_obninsk_bonus
+			bonus = 0.5
+			uses = 1
+			category = nuclear_reactor
+		}
+		if = {
+			limit = { owns_state = 205 controls_state = 205 }
+			205 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_106_sent } }
+			set_global_flag = cwic_early_tech_news_106_sent
+			news_event = { id = cwic_early_tech.106 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Council of Ministers of the USSR communique via TASS, 30 June 1954 (Pravda, 1 July 1954).
+#     Supports: 30 June 1954 Moscow broadcast reporting that a 5,000-kilowatt Soviet atomic power
+#     station began delivering electric current to regional industrial and agricultural lines on
+#     27 June 1954.
+news_event = {
+	id = cwic_early_tech.106
+	title = cwic_early_tech.106.t
+	desc = cwic_early_tech.106.d
+	picture = GFX_news_event_cwic_et_06_obninsk_1954
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_6 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.106.a
+	}
+}
+
+# 7 August 1955: Tokyo Tsushin Kogyo puts the Sony TR-55 transistor radio on sale (JAP + World)
+country_event = {
+	id = cwic_early_tech.1007
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1955.08.07 }
+			news_event = { id = cwic_early_tech.7 }
+		}
+		else = { country_event = { id = cwic_early_tech.1007 days = 1 } }
+	}
+}
+
+# Sources:
+#   Sony Group Corporation, "Sony History, Chapter 4: Establishing the 'Sony' Brand" and product
+#     chronology for the TR-55. https://www.sony.com/en/SonyInfo/CorporateInfo/History/SonyHistory/1-04.html
+#     Supports: Tokyo Tsushin Kogyo (Totsuko), led by Masaru Ibuka and Akio Morita, released
+#     Japan's first commercially produced transistor radio, the five-transistor TR-55, in August
+#     1955 (7 August 1955 retail debut), the first product to carry the newly coined "SONY" mark
+#     derived from Latin "sonus" and "sonny", using grown-junction germanium transistors fabricated
+#     in-house after licensing Western Electric's patent.
+news_event = {
+	id = cwic_early_tech.7
+	title = cwic_early_tech.7.t
+	desc = cwic_early_tech.7.d
+	picture = GFX_news_event_cwic_et_07_sony_tr55_1955
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_7
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.7.a
+		add_timed_idea = {
+			idea = JAP_sony_transistor_boom
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_sony_tr55_bonus
+			bonus = 0.5
+			uses = 1
+			category = consumer_electronics_tech
+		}
+		if = {
+			limit = { owns_state = 282 controls_state = 282 }
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_107_sent } }
+			set_global_flag = cwic_early_tech_news_107_sent
+			news_event = { id = cwic_early_tech.107 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Sony Group Corporation, "Sony History, Chapter 4: Establishing the 'Sony' Brand".
+#     https://www.sony.com/en/SonyInfo/CorporateInfo/History/SonyHistory/1-04.html
+#     Supports: August 1955 launch of the five-transistor battery-powered TR-55 radio by Tokyo
+#     Tsushin Kogyo under Masaru Ibuka and Akio Morita, inaugurating the export brand name Sony.
+news_event = {
+	id = cwic_early_tech.107
+	title = cwic_early_tech.107.t
+	desc = cwic_early_tech.107.d
+	picture = GFX_news_event_cwic_et_07_sony_tr55_1955
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_7 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.107.a
+	}
+}
+
+# 17 October 1956: Queen Elizabeth II opens Calder Hall nuclear power station (ENG + World)
+country_event = {
+	id = cwic_early_tech.1008
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1956.10.17 }
+			news_event = { id = cwic_early_tech.8 }
+		}
+		else = { country_event = { id = cwic_early_tech.1008 days = 1 } }
+	}
+}
+
+# Sources:
+#   United Kingdom Atomic Energy Authority / BBC On This Day, "17 October 1956: Queen switches on
+#     first commercial nuclear power at Calder Hall".
+#     http://news.bbc.co.uk/onthisday/hi/dates/stories/october/17/newsid_3147000/3147145.stm
+#     Supports: Queen Elizabeth II threw the switch at Calder Hall beside Windscale in Cumberland
+#     at 12:16 p.m. on 17 October 1956 before R. A. Butler and foreign delegates, sending power
+#     from the carbon-dioxide-cooled Magnox reactor into the Central Electricity Authority's
+#     National Grid and feeding nearby Workington.
+#   Institution of Civil Engineers / Nuclear Decommissioning Authority, historical dossier on
+#     Calder Hall (PIPREX design under Christopher Hinton).
+#     Supports: first full industrial-scale commercial nuclear power station, rated at up to
+#     92 megawatts across its twin reactor units on the first hall.
+news_event = {
+	id = cwic_early_tech.8
+	title = cwic_early_tech.8.t
+	desc = cwic_early_tech.8.d
+	picture = GFX_news_event_cwic_et_08_calder_hall_1956
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_8
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.8.a
+		add_timed_idea = {
+			idea = ENG_civil_nuclear_pioneers
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_calder_hall_bonus
+			bonus = 0.5
+			uses = 1
+			category = nuclear_reactor
+		}
+		if = {
+			limit = { owns_state = 132 controls_state = 132 }
+			132 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_108_sent } }
+			set_global_flag = cwic_early_tech_news_108_sent
+			news_event = { id = cwic_early_tech.108 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   United Kingdom Atomic Energy Authority / BBC On This Day, "17 October 1956: Queen switches on
+#     first commercial nuclear power at Calder Hall".
+#     http://news.bbc.co.uk/onthisday/hi/dates/stories/october/17/newsid_3147000/3147145.stm
+#     Supports: 17 October 1956 royal opening of Calder Hall in Cumberland, connecting industrial
+#     gas-cooled Magnox nuclear generation to Britain's National Grid.
+news_event = {
+	id = cwic_early_tech.108
+	title = cwic_early_tech.108.t
+	desc = cwic_early_tech.108.d
+	picture = GFX_news_event_cwic_et_08_calder_hall_1956
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_8 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.108.a
+	}
+}
+
+# 20 April 1957: IBM delivers the first FORTRAN optimizing compiler for the 704 (USA)
+country_event = {
+	id = cwic_early_tech.1009
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1957.04.20 }
+			news_event = { id = cwic_early_tech.9 }
+		}
+		else = { country_event = { id = cwic_early_tech.1009 days = 1 } }
+	}
+}
+
+# Sources:
+#   John Backus, "The History of FORTRAN I, II, and III", ACM SIGPLAN History of Programming
+#     Languages (HOPL), 1978 / Annals of the History of Computing, vol. 1, no. 1, July 1979.
+#     Supports: developed in Manhattan by John Backus's IBM Applied Science group for the IBM 704;
+#     about 25,000 lines of machine instructions; first customer magnetic tape delivered in April
+#     1957 to Westinghouse-Bettis Atomic Power Laboratory (20 April 1957 first customer compile run).
+#   IBM Corporate Archives, "The FORTRAN Automatic Coding System".
+#     https://www.ibm.com/history/fortran
+#     Supports: Formula Translating System translating algebraic formulas directly into optimized
+#     704 object code matching hand-coded assembly efficiency while cutting programming effort.
+news_event = {
+	id = cwic_early_tech.9
+	title = cwic_early_tech.9.t
+	desc = cwic_early_tech.9.d
+	picture = GFX_news_event_cwic_et_09_fortran_ibm704_1957
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_9
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.9.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_fortran_bonus
+			bonus = 0.5
+			uses = 1
+			category = software_tech
+		}
+		if = {
+			limit = { owns_state = 1634 controls_state = 1634 }
+			1634 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 19 September 1957: Eight Shockley engineers found Fairchild Semiconductor in Palo Alto (USA)
+country_event = {
+	id = cwic_early_tech.1010
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1957.09.19 }
+			news_event = { id = cwic_early_tech.10 }
+		}
+		else = { country_event = { id = cwic_early_tech.1010 days = 1 } }
+	}
+}
+
+# Sources:
+#   Computer History Museum, Silicon Engine exhibition, "1957: Fairchild Semiconductor Is Founded".
+#     https://www.computerhistory.org/siliconengine/fairchild-semiconductor-is-founded/
+#     Supports: agreement signed on 19 September 1957 by Julius Blank, Victor Grinich, Jean Hoerni,
+#     Eugene Kleiner, Jay Last, Gordon Moore, Robert Noyce, and Sheldon Roberts after resigning
+#     from William Shockley's Shockley Semiconductor Laboratory; backed by 1.38 million dollars
+#     from Sherman Fairchild's Fairchild Camera and Instrument Corp. with Arthur Rock and Hayden
+#     Stone; leased workshop at 844 East Charleston Road in Palo Alto to manufacture diffused
+#     silicon transistors.
+news_event = {
+	id = cwic_early_tech.10
+	title = cwic_early_tech.10.t
+	desc = cwic_early_tech.10.d
+	picture = GFX_news_event_cwic_et_10_fairchild_1957
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_10
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.10.a
+		add_timed_idea = {
+			idea = USA_fairchild_silicon_seedbed
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_fairchild_bonus
+			bonus = 0.5
+			uses = 1
+			category = transistor_tech
+		}
+		if = {
+			limit = { owns_state = 378 controls_state = 378 }
+			378 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 20 February 1959: Brusentsov's Setun ternary computer completes trials in Moscow (SOV)
+country_event = {
+	id = cwic_early_tech.1011
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1959.02.20 }
+			news_event = { id = cwic_early_tech.11 }
+		}
+		else = { country_event = { id = cwic_early_tech.1011 days = 1 } }
+	}
+}
+
+# Sources:
+#   Nikolai P. Brusentsov and Jose Ramil Alvarez, "Ternary Computers: The Setun and the Setun 70",
+#     in Perspectives on Soviet and Russian Computing (IFIP Advances in Information and
+#     Communication Technology, vol. 357, Springer, 2011), pp. 74-80.
+#     Supports: designed under Sergei Sobolev's seminar at Moscow State University's Computing
+#     Centre by Nikolai Brusentsov using fast magnetic ferrite-core and semiconductor-diode
+#     threshold elements operating in balanced base-3 (-1, 0, +1) trits; interdepartmental tests
+#     concluded in February 1959 recommending serial production at the Kazan Mathematical Plant.
+#   Russian Virtual Computer Museum, "Nikolay Petrovich Brusentsov -- Setun".
+#     https://www.computer-museum.ru/english/setun.htm
+#     Supports: high reliability and low power consumption compared with vacuum-tube computers,
+#     natural representation of signed numbers without a separate sign bit.
+news_event = {
+	id = cwic_early_tech.11
+	title = cwic_early_tech.11.t
+	desc = cwic_early_tech.11.d
+	picture = GFX_news_event_cwic_et_11_setun_1959
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_11
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.11.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_setun_bonus
+			bonus = 0.5
+			uses = 1
+			category = hardware_tech
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			219 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 6 March 1959: Texas Instruments unveils Jack Kilby's integrated circuit at IRE (USA + World)
+country_event = {
+	id = cwic_early_tech.1012
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1959.03.06 }
+			news_event = { id = cwic_early_tech.12 }
+		}
+		else = { country_event = { id = cwic_early_tech.1012 days = 1 } }
+	}
+}
+
+# Sources:
+#   Texas Instruments Incorporated, "Solid Circuit Semiconductor Networks", press announcement in
+#     New York ahead of the Institute of Radio Engineers (IRE) Show, 6 March 1959; Texas Instruments
+#     historical archive, "The Chip That Jack Built". https://www.ti.com/about-ti/company/history.html
+#     Supports: public unveiling on 6 March 1959 of match-head-sized "Solid Circuit" semiconductor
+#     networks formed inside a single wafer crystal, following Jack Kilby's 12 September 1958
+#     Dallas laboratory demonstration of a monolithic germanium phase-shift oscillator and his
+#     6 February 1959 patent application ("Miniaturized Electronic Circuits").
+#   Jack S. Kilby, Nobel Lecture, "Turning Potential into Realities: The Invention of the
+#     Integrated Circuit", 8 December 2000. https://www.nobelprize.org/prizes/physics/2000/kilby/lecture/
+#     Supports: solving the "tyranny of numbers" by fabricating transistors, resistors, and
+#     capacitors out of one semiconductor body rather than soldering discrete components by hand.
+news_event = {
+	id = cwic_early_tech.12
+	title = cwic_early_tech.12.t
+	desc = cwic_early_tech.12.d
+	picture = GFX_news_event_cwic_et_12_kilby_ic_1959
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_12
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.12.a
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_kilby_ic_bonus
+			bonus = 0.5
+			uses = 1
+			category = transistor_tech
+		}
+		if = {
+			limit = { owns_state = 1641 controls_state = 1641 }
+			1641 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_112_sent } }
+			set_global_flag = cwic_early_tech_news_112_sent
+			news_event = { id = cwic_early_tech.112 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Texas Instruments Incorporated, "Solid Circuit Semiconductor Networks" press announcement,
+#     6 March 1959; Jack S. Kilby, Nobel Lecture, 8 December 2000.
+#     https://www.nobelprize.org/prizes/physics/2000/kilby/lecture/
+#     Supports: 6 March 1959 New York announcement by Texas Instruments of Jack Kilby's monolithic
+#     integrated circuit combining active and passive circuit elements on one semiconductor sliver.
+news_event = {
+	id = cwic_early_tech.112
+	title = cwic_early_tech.112.t
+	desc = cwic_early_tech.112.d
+	picture = GFX_news_event_cwic_et_12_kilby_ic_1959
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_12 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.112.a
+	}
+}
+
+# 7 July 1960: Hughes Aircraft publicly unveils Theodore Maiman's ruby laser (USA + World)
+country_event = {
+	id = cwic_early_tech.1013
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1960.07.07 }
+			news_event = { id = cwic_early_tech.13 }
+		}
+		else = { country_event = { id = cwic_early_tech.1013 days = 1 } }
+	}
+}
+
+# Sources:
+#   T. H. Maiman, "Stimulated Optical Radiation in Ruby", Nature, vol. 187, 6 August 1960,
+#     pp. 493-494.
+#     Supports: helical xenon flashlamp pumping a silvered synthetic pink-ruby crystal cylinder at
+#     Hughes Research Laboratories in Malibu, California to produce coherent monochromatic deep-red
+#     emission near 6,943 angstroms.
+#   American Physical Society, "May 16, 1960: Maiman Builds First Working Laser", APS News,
+#     May 2010, and New York Times front-page report of 8 July 1960 on Hughes Aircraft's 7 July
+#     1960 Hotel Delmonico press conference in New York.
+#     https://www.aps.org/apsnews/2010/05/maiman-builds-first-working-laser
+#     Supports: Maiman publicly demonstrated the optical maser (laser) to reporters in Manhattan
+#     on 7 July 1960 after first firing it in Malibu on 16 May 1960, proposing uses in space
+#     communications, precision cutting, and spectroscopy.
+news_event = {
+	id = cwic_early_tech.13
+	title = cwic_early_tech.13.t
+	desc = cwic_early_tech.13.d
+	picture = GFX_news_event_cwic_et_13_ruby_laser_1960
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_13
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.13.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_ruby_laser_bonus
+			bonus = 0.5
+			uses = 1
+			category = electronics
+		}
+		if = {
+			limit = { owns_state = 1645 controls_state = 1645 }
+			1645 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_113_sent } }
+			set_global_flag = cwic_early_tech_news_113_sent
+			news_event = { id = cwic_early_tech.113 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   American Physical Society, "May 16, 1960: Maiman Builds First Working Laser", APS News,
+#     May 2010. https://www.aps.org/apsnews/2010/05/maiman-builds-first-working-laser
+#     Supports: 7 July 1960 Manhattan press conference by Hughes Aircraft and physicist Theodore
+#     Maiman unveiling the first working synthetic-ruby optical laser built at Malibu.
+news_event = {
+	id = cwic_early_tech.113
+	title = cwic_early_tech.113.t
+	desc = cwic_early_tech.113.d
+	picture = GFX_news_event_cwic_et_13_ruby_laser_1960
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_13 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.113.a
+	}
+}
+
+# 7 April 1964: IBM unveils the compatible System/360 mainframe family (USA + World)
+country_event = {
+	id = cwic_early_tech.1014
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1964.04.07 }
+			news_event = { id = cwic_early_tech.14 }
+		}
+		else = { country_event = { id = cwic_early_tech.1014 days = 1 } }
+	}
+}
+
+# Sources:
+#   IBM Corporate Archives, "System/360 Announcement", press release and Poughkeepsie briefing by
+#     chairman Thomas J. Watson Jr., 7 April 1964. https://www.ibm.com/history/system-360
+#     Supports: simultaneous announcement on 7 April 1964 before reporters chartered by train to
+#     Poughkeepsie, New York and audiences in 165 American cities and 14 foreign countries; six
+#     initial processor models sharing one instruction set across scientific and commercial work;
+#     8-bit byte addressing, Solid Logic Technology (SLT) hybrid ceramic microcircuit modules, and
+#     over 40 compatible peripherals under architecture lead Gene Amdahl and manager Fred Brooks.
+news_event = {
+	id = cwic_early_tech.14
+	title = cwic_early_tech.14.t
+	desc = cwic_early_tech.14.d
+	picture = GFX_news_event_cwic_et_14_ibm_s360_1964
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_14
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.14.a
+		add_timed_idea = {
+			idea = USA_ibm_system360_standard
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_ibm_s360_bonus
+			bonus = 0.5
+			uses = 1
+			category = supercomputer_tech
+		}
+		if = {
+			limit = { owns_state = 1686 controls_state = 1686 }
+			1686 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_114_sent } }
+			set_global_flag = cwic_early_tech_news_114_sent
+			news_event = { id = cwic_early_tech.114 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   IBM Corporate Archives, "System/360 Announcement", 7 April 1964.
+#     https://www.ibm.com/history/system-360
+#     Supports: 7 April 1964 international launch across 14 countries of IBM's compatible
+#     System/360 mainframe line using Solid Logic Technology ceramic microcircuits and unified
+#     8-bit byte software compatibility.
+news_event = {
+	id = cwic_early_tech.114
+	title = cwic_early_tech.114.t
+	desc = cwic_early_tech.114.d
+	picture = GFX_news_event_cwic_et_14_ibm_s360_1964
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_14 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.114.a
+	}
+}
+
+# 1 May 1964: Dartmouth College launches time-sharing and the BASIC language (USA)
+country_event = {
+	id = cwic_early_tech.1015
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1964.05.01 }
+			news_event = { id = cwic_early_tech.15 }
+		}
+		else = { country_event = { id = cwic_early_tech.1015 days = 1 } }
+	}
+}
+
+# Sources:
+#   Thomas E. Kurtz, "BASIC", ACM SIGPLAN History of Programming Languages (HOPL), 1978, and
+#     Dartmouth College, "BASIC at 50" historical archive. https://www.dartmouth.edu/basicfifty/basic.html
+#     Supports: at 4:00 a.m. on 1 May 1964 in College Hall basement at Dartmouth College in
+#     Hanover, New Hampshire, John G. Kemeny and undergraduate programmers John McGeachie and Mike
+#     Busch typed and ran two simultaneous Beginner's All-purpose Symbolic Instruction Code (BASIC)
+#     programs from Model 33 Teletypes connected to a General Electric GE-225 and Datanet-30 under
+#     the Dartmouth Time-Sharing System, opening interactive computing to non-specialist students.
+news_event = {
+	id = cwic_early_tech.15
+	title = cwic_early_tech.15.t
+	desc = cwic_early_tech.15.d
+	picture = GFX_news_event_cwic_et_15_dartmouth_basic_1964
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_15
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.15.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_basic_bonus
+			bonus = 0.5
+			uses = 1
+			category = software_tech
+		}
+		if = {
+			limit = { owns_state = 862 controls_state = 862 }
+			862 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 1 October 1964: Tokaido Shinkansen opens high-speed rail between Tokyo and Osaka (JAP + World)
+country_event = {
+	id = cwic_early_tech.1016
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1964.10.01 }
+			news_event = { id = cwic_early_tech.16 }
+		}
+		else = { country_event = { id = cwic_early_tech.1016 days = 1 } }
+	}
+}
+
+# Sources:
+#   Central Japan Railway Company (JR Central) and Railway Technical Research Institute, historical
+#     chronology of the Tokaido Shinkansen opening, 1 October 1964.
+#     https://global.jr-central.co.jp/en/company/about_jrc/history.html
+#     Supports: inaugurated at 6:00 a.m. on 1 October 1964 -- nine days before the Tokyo Olympic
+#     Games -- as Hikari 1 departed Tokyo Station and Hikari 2 left Shin-Osaka simultaneously;
+#     515.4 kilometres of dedicated standard-gauge electrified track with zero level crossings and
+#     Automatic Train Control; 0-series blue-and-ivory trainsets covering the corridor in four
+#     hours at up to 210 km/h, engineered under chief engineer Hideo Shima and JNR president
+#     Shinji Sogo.
+news_event = {
+	id = cwic_early_tech.16
+	title = cwic_early_tech.16.t
+	desc = cwic_early_tech.16.d
+	picture = GFX_news_event_cwic_et_16_shinkansen_1964
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_16
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.16.a
+		add_timed_idea = {
+			idea = JAP_shinkansen_high_speed_era
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_shinkansen_bonus
+			bonus = 0.5
+			uses = 1
+			category = infrastructure
+		}
+		if = {
+			limit = { owns_state = 282 controls_state = 282 }
+			282 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { owns_state = 1608 controls_state = 1608 }
+			1608 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_116_sent } }
+			set_global_flag = cwic_early_tech_news_116_sent
+			news_event = { id = cwic_early_tech.116 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Central Japan Railway Company (JR Central), historical chronology of the Tokaido Shinkansen
+#     opening on 1 October 1964. https://global.jr-central.co.jp/en/company/about_jrc/history.html
+#     Supports: 1 October 1964 launch of 210 km/h Hikari service over 515 kilometres of grade-
+#     separated standard-gauge track between Tokyo and Shin-Osaka ahead of the Tokyo Olympics.
+news_event = {
+	id = cwic_early_tech.116
+	title = cwic_early_tech.116.t
+	desc = cwic_early_tech.116.d
+	picture = GFX_news_event_cwic_et_16_shinkansen_1964
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_16 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.116.a
+	}
+}
+
+# 14 October 1965: Olivetti unveils the desktop Programma 101 at BEMA in New York (ITA + World)
+country_event = {
+	id = cwic_early_tech.1017
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1965.10.14 }
+			news_event = { id = cwic_early_tech.17 }
+		}
+		else = { country_event = { id = cwic_early_tech.1017 days = 1 } }
+	}
+}
+
+# Sources:
+#   Associazione Archivio Storico Olivetti, "Programma 101: The First Desktop Personal Computer".
+#     https://www.storiaolivetti.it/articolo/44-programma-101-il-primo-personal-computer-della-storia/
+#     Supports: unveiled in October 1965 (14 October 1965 press and BEMA exhibition debut at the
+#     New York Coliseum); developed in Ivrea by a small team under Pier Giorgio Perotto (with
+#     Giovanni De Sandre and Gastone Garziera) and styled by architect Mario Bellini; transistor
+#     logic with magnetostrictive delay-line memory, built-in paper-tape printer, conditional jumps,
+#     and reusable magnetic program cards, priced at 3,200 dollars.
+news_event = {
+	id = cwic_early_tech.17
+	title = cwic_early_tech.17.t
+	desc = cwic_early_tech.17.d
+	picture = GFX_news_event_cwic_et_17_programma_101_1965
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_17
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.17.a
+		add_timed_idea = {
+			idea = ITA_olivetti_desktop_pioneers
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_p101_bonus
+			bonus = 0.5
+			uses = 1
+			category = hardware_tech
+		}
+		if = {
+			limit = { owns_state = 158 controls_state = 158 }
+			158 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_117_sent } }
+			set_global_flag = cwic_early_tech_news_117_sent
+			news_event = { id = cwic_early_tech.117 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Associazione Archivio Storico Olivetti, "Programma 101: The First Desktop Personal Computer".
+#     https://www.storiaolivetti.it/articolo/44-programma-101-il-primo-personal-computer-della-storia/
+#     Supports: October 1965 debut at the BEMA exhibition in New York of Olivetti's 3,200-dollar
+#     desktop Programma 101 designed by Pier Giorgio Perotto and Mario Bellini with magnetic-card
+#     program storage.
+news_event = {
+	id = cwic_early_tech.117
+	title = cwic_early_tech.117.t
+	desc = cwic_early_tech.117.d
+	picture = GFX_news_event_cwic_et_17_programma_101_1965
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_17 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.117.a
+	}
+}
+
+# 25 August 1967: Willy Brandt launches PAL colour television at West Berlin's IFA (WGR)
+country_event = {
+	id = cwic_early_tech.1018
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1967.08.25 }
+			news_event = { id = cwic_early_tech.18 }
+		}
+		else = { country_event = { id = cwic_early_tech.1018 days = 1 } }
+	}
+}
+
+# Sources:
+#   Bundeszentrale fuer politische Bildung (bpb) / ARD Chronik, "25. August 1967: Start des
+#     Farbfernsehens in der Bundesrepublik Deutschland".
+#     https://www.bpb.de/kurz-knapp/hintergrund-aktuell/254791/vor-50-jahren-start-des-farbfernsehens-in-westdeutschland/
+#     Supports: at 10:57 a.m. on 25 August 1967 during the 25th Great German Radio Exhibition under
+#     West Berlin's Funkturm, Vice-Chancellor and Foreign Minister Willy Brandt pressed a symbolic
+#     red button launching regular ARD and ZDF colour broadcasts (the studio engineer switched to
+#     colour seconds before Brandt's hand touched the dummy button).
+#   Deutsches Patent- und Markenamt, profile of Walter Bruch and the Telefunken PAL patent
+#     (DE 1252731).
+#     Supports: developed by Walter Bruch at Telefunken's Hanover laboratories, reversing the
+#     colour phase on every alternate scan line with a glass ultrasonic delay line to cancel
+#     transmission tint errors that plagued American NTSC sets.
+news_event = {
+	id = cwic_early_tech.18
+	title = cwic_early_tech.18.t
+	desc = cwic_early_tech.18.d
+	picture = GFX_news_event_cwic_et_18_pal_colour_tv_1967
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_18
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.18.a
+		add_timed_idea = {
+			idea = WGR_pal_broadcast_standard
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_pal_bonus
+			bonus = 0.5
+			uses = 1
+			category = consumer_electronics_tech
+		}
+		if = {
+			limit = { owns_state = 56 controls_state = 56 }
+			56 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 2 March 1969: Anglo-French supersonic Concorde 001 makes maiden flight at Toulouse (FRA, ENG + World)
+country_event = {
+	id = cwic_early_tech.1019
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1969.03.02 }
+			news_event = { id = cwic_early_tech.19 }
+		}
+		else = { country_event = { id = cwic_early_tech.1019 days = 1 } }
+	}
+}
+
+# Sources:
+#   Musee Aeroscopia / Airbus Heritage and BBC On This Day, "2 March 1969: Anglo-French Concorde
+#     flies for the first time".
+#     http://news.bbc.co.uk/onthisday/hi/dates/stories/march/2/newsid_2514000/2514535.stm
+#     Supports: prototype Concorde 001 lifted off from Toulouse-Blagnac at 3:38 p.m. on 2 March
+#     1969 under Sud-Aviation chief test pilot Andre Turcat with Jacques Guignard, Michel Retif,
+#     and Henri Perrier; 27-to-29-minute subsonic circuit reaching 10,000 feet with landing gear
+#     extended and droop nose lowered; powered by four Bristol Siddeley / Rolls-Royce-SNECMA
+#     Olympus 593 turbojets under the November 1962 Anglo-French treaty between Sud-Aviation and
+#     British Aircraft Corporation, with British prototype 002 preparing to follow at Filton.
+news_event = {
+	id = cwic_early_tech.19
+	title = cwic_early_tech.19.t
+	desc = cwic_early_tech.19.d
+	picture = GFX_news_event_cwic_et_19_concorde_001_1969
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_19
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.19.a
+		add_timed_idea = {
+			idea = CWIC_concorde_supersonic_consortium
+			days = 365
+		}
+		add_political_power = 20
+		air_experience = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_concorde_bonus
+			bonus = 0.5
+			uses = 1
+			category = jet_technology
+		}
+		if = {
+			limit = { tag = FRA owns_state = 31 controls_state = 31 }
+			31 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = ENG owns_state = 123 controls_state = 123 }
+			123 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_119_sent } }
+			set_global_flag = cwic_early_tech_news_119_sent
+			news_event = { id = cwic_early_tech.119 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   BBC On This Day, "2 March 1969: Anglo-French Concorde flies for the first time".
+#     http://news.bbc.co.uk/onthisday/hi/dates/stories/march/2/newsid_2514000/2514535.stm
+#     Supports: 2 March 1969 maiden flight of Sud-Aviation and BAC's supersonic Concorde 001 at
+#     Toulouse under chief test pilot Andre Turcat powered by four Olympus 593 turbojets.
+news_event = {
+	id = cwic_early_tech.119
+	title = cwic_early_tech.119.t
+	desc = cwic_early_tech.119.d
+	picture = GFX_news_event_cwic_et_19_concorde_001_1969
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_19 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.119.a
+	}
+}
+
+# 29 October 1969: UCLA and SRI exchange the first host-to-host ARPANET packet message (USA + World)
+country_event = {
+	id = cwic_early_tech.1020
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1969.10.29 }
+			news_event = { id = cwic_early_tech.20 }
+		}
+		else = { country_event = { id = cwic_early_tech.1020 days = 1 } }
+	}
+}
+
+# Sources:
+#   UCLA Samueli School of Engineering / Computer History Museum, "October 29, 1969: First Message
+#     on the ARPANET" and Boelter Hall 3420 IMP Log entry by Charley Kline ("Talked to SRI host to
+#     host"). https://www.computerhistory.org/internethistory/1960s/
+#     Supports: at 10:30 p.m. on 29 October 1969 in Room 3420 of Boelter Hall at UCLA, student
+#     programmer Charley Kline under Professor Leonard Kleinrock typed "LOGIN" from an SDS Sigma 7
+#     through Bolt Beranek and Newman's Honeywell DDP-516 Interface Message Processor over a
+#     50-kilobit leased telephone circuit to Bill Duvall on Douglas Engelbart's SDS 940 at Stanford
+#     Research Institute; the remote host crashed after receiving "L" and "O", and a full login
+#     succeeded at 11:30 p.m. under Lawrence Roberts's ARPA packet-switching program.
+news_event = {
+	id = cwic_early_tech.20
+	title = cwic_early_tech.20.t
+	desc = cwic_early_tech.20.d
+	picture = GFX_news_event_cwic_et_20_arpanet_imp_1969
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_20
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.20.a
+		add_timed_idea = {
+			idea = USA_arpanet_packet_pioneers
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_arpanet_bonus
+			bonus = 0.5
+			uses = 1
+			category = interwebs_tech
+		}
+		if = {
+			limit = { owns_state = 1645 controls_state = 1645 }
+			1645 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_120_sent } }
+			set_global_flag = cwic_early_tech_news_120_sent
+			news_event = { id = cwic_early_tech.120 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Computer History Museum, "October 29, 1969: First Message on the ARPANET" and UCLA IMP log.
+#     https://www.computerhistory.org/internethistory/1960s/
+#     Supports: 29 October 1969 packet-switched host-to-host transmission between UCLA and Stanford
+#     Research Institute over Bolt Beranek and Newman's Interface Message Processors, delivering
+#     "LO" on the first attempt and a complete login an hour later.
+news_event = {
+	id = cwic_early_tech.120
+	title = cwic_early_tech.120.t
+	desc = cwic_early_tech.120.d
+	picture = GFX_news_event_cwic_et_20_arpanet_imp_1969
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_20 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.120.a
+	}
+}
+
+# 30 September 1970: Corning Glass reports 20 dB/km low-loss optical waveguide fiber (USA + World)
+country_event = {
+	id = cwic_early_tech.1021
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1970.09.30 }
+			news_event = { id = cwic_early_tech.21 }
+		}
+		else = { country_event = { id = cwic_early_tech.1021 days = 1 } }
+	}
+}
+
+# Sources:
+#   F. P. Kapron, D. B. Keck, and R. D. Maurer, "Radiation Losses in Glass Optical Waveguides",
+#     presented at the IEE Conference on Trunk Telecommunications by Guided Waves, London,
+#     29 September - 2 October 1970, and published in Applied Physics Letters, vol. 17, no. 10,
+#     15 November 1970, pp. 423-425.
+#     Supports: Corning Glass Works physicists Robert Maurer, Donald Keck, and Peter Schultz (with
+#     Felix Kapron) fabricated titanium-doped fused-silica single-mode optical waveguide fibers
+#     lowering attenuation from roughly 1,000 decibels per kilometre to below the 20 dB/km
+#     threshold postulated by Charles Kao for practical long-distance laser telecommunications.
+#   American Chemical Society National Historic Chemical Landmark, "Development of Low-Loss
+#     Optical Fiber at Corning Incorporated".
+#     Supports: breakthrough announced at the end of September 1970 in London after August 1970
+#     measurements in Corning, New York.
+news_event = {
+	id = cwic_early_tech.21
+	title = cwic_early_tech.21.t
+	desc = cwic_early_tech.21.d
+	picture = GFX_news_event_cwic_et_21_corning_fiber_1970
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_21
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.21.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_corning_fiber_bonus
+			bonus = 0.5
+			uses = 1
+			category = electronics
+		}
+		if = {
+			limit = { owns_state = 1737 controls_state = 1737 }
+			1737 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_121_sent } }
+			set_global_flag = cwic_early_tech_news_121_sent
+			news_event = { id = cwic_early_tech.121 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   F. P. Kapron, D. B. Keck, and R. D. Maurer, "Radiation Losses in Glass Optical Waveguides",
+#     IEE Conference on Trunk Telecommunications by Guided Waves, London, 29 September - 2 October
+#     1970; Applied Physics Letters, vol. 17, 15 November 1970.
+#     Supports: Corning Glass Works report of titanium-doped fused-silica optical fibers crossing
+#     the 20-decibel-per-kilometre threshold for long-distance laser telephony and data links.
+news_event = {
+	id = cwic_early_tech.121
+	title = cwic_early_tech.121.t
+	desc = cwic_early_tech.121.d
+	picture = GFX_news_event_cwic_et_21_corning_fiber_1970
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_21 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.121.a
+	}
+}
+
+###############################################################################
+# B. INTERACTIVE & TECH-GATED BRANCHING CHAINS (50-55)
+###############################################################################
+
+# 15 November 1962: Viktor Glushkov proposes the All-State Automated System (OGAS) (SOV)
+country_event = {
+	id = cwic_early_tech.1050
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1962.11.15 }
+			news_event = { id = cwic_early_tech.50 }
+		}
+		else = { country_event = { id = cwic_early_tech.1050 days = 1 } }
+	}
+}
+
+# Sources:
+#   Benjamin Peters, "How Not to Network a Nation: The Uneasy History of the Soviet Internet"
+#     (MIT Press, 2016), chapters 3 and 4 on Viktor Glushkov's 1962-1964 EGSVTs / OGAS proposal.
+#     Supports: in late 1962, Viktor Glushkov, director of the newly reorganized Institute of
+#     Cybernetics in Kyiv, presented to Deputy Premier Alexei Kosygin and Academy president
+#     Mstislav Keldysh a plan for a unified three-tier network of regional and Moscow computing
+#     centres connecting tens of thousands of factories and ministries for real-time economic
+#     accounting without paper bottlenecks, encountering resistance from Gosplan, the Central
+#     Statistical Administration, and the Ministry of Finance.
+#   Slava Gerovitch, "InterNyet: Why the Soviet Union Did Not Build a Nationwide Computer Network",
+#     History and Technology, vol. 24, no. 4, December 2008, pp. 335-350.
+#     Supports: Anatoly Kitov's 1959 Red Book precursor, Glushkov's 1962 civilian network blueprint,
+#     and departmental rivalry over separate ministry computer bureaus.
+news_event = {
+	id = cwic_early_tech.50
+	title = cwic_early_tech.50.t
+	desc = cwic_early_tech.50.d
+	picture = GFX_news_event_cwic_et_50_glushkov_ogas_1962
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_50
+		}
+	}
+
+	# Option A (Historical): Let ministries build separate departmental computer bureaus
+	option = {
+		name = cwic_early_tech.50.a
+		ai_chance = {
+			factor = 80
+		}
+		set_country_flag = cwic_ogas_historical
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_ogas_bureaus_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			219 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	# Option B (Counterfactual): Override ministerial objections and fund Glushkov's Kyiv-Moscow trunk
+	option = {
+		name = cwic_early_tech.50.b
+		trigger = {
+			OR = {
+				is_ai = no
+				AND = {
+					has_tech = supercomputer_II
+					has_tech = software_IV
+				}
+			}
+		}
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = cwic_ogas_funded
+		add_political_power = -40
+		add_timed_idea = {
+			idea = SOV_ogas_ministry_friction
+			days = 365
+		}
+		add_tech_bonus = {
+			name = cwic_early_tech_ogas_trunk_bonus
+			bonus = 0.5
+			uses = 1
+			category = supercomputer_tech
+		}
+		if = {
+			limit = { owns_state = 202 controls_state = 202 }
+			202 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 1 October 1970 (Historical OGAS outcome): Ministries defer OGAS for Unified ES EVM Ryad (SOV)
+country_event = {
+	id = cwic_early_tech.1051
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1970.10.01 }
+			news_event = { id = cwic_early_tech.51 }
+		}
+		else = { country_event = { id = cwic_early_tech.1051 days = 1 } }
+	}
+}
+
+# Sources:
+#   Benjamin Peters, "How Not to Network a Nation: The Uneasy History of the Soviet Internet"
+#     (MIT Press, 2016), chapter 5 on the 1 October 1970 Politburo session.
+#     Supports: on 1 October 1970, facing Finance Minister Vasily Garbuzov's opposition, the
+#     Politburo shelved Glushkov's unified nationwide OGAS network in favour of unlinked local
+#     automated management systems (ASU) while Comecon ministries standardized on the IBM
+#     System/360-compatible Unified System (ES EVM / Ryad) mainframe series.
+news_event = {
+	id = cwic_early_tech.51
+	title = cwic_early_tech.51.t
+	desc = cwic_early_tech.51.d
+	picture = GFX_news_event_cwic_et_51_es_evm_ryad_1970
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_51
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.51.a
+		add_timed_idea = {
+			idea = SOV_ryad_mainframe_standardization
+			days = 365
+		}
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_early_tech_ryad_bonus
+			bonus = 0.5
+			uses = 1
+			category = hardware_tech
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			219 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 14 December 1966 (Counterfactual OGAS branch): Kyiv BESM-6 trunk links regional Gosplan centres (SOV + World)
+country_event = {
+	id = cwic_early_tech.1052
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1966.12.14 }
+			news_event = { id = cwic_early_tech.52 }
+		}
+		else = { country_event = { id = cwic_early_tech.1052 days = 1 } }
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.50, Funded Soviet OGAS Trunk).
+news_event = {
+	id = cwic_early_tech.52
+	title = cwic_early_tech.52.t
+	desc = cwic_early_tech.52.d
+	picture = GFX_news_event_cwic_et_52_besm6_ogas_1966
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_52
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.52.a
+		add_timed_idea = {
+			idea = SOV_ogas_cybernetic_planning
+			days = 730
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_early_tech_ogas_besm6_bonus
+			bonus = 0.5
+			uses = 1
+			category = supercomputer_tech
+		}
+		if = {
+			limit = { owns_state = 202 controls_state = 202 }
+			202 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			219 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_152_sent } }
+			set_global_flag = cwic_early_tech_news_152_sent
+			news_event = { id = cwic_early_tech.152 days = 2 }
+		}
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.50, Funded Soviet OGAS Trunk).
+news_event = {
+	id = cwic_early_tech.152
+	title = cwic_early_tech.152.t
+	desc = cwic_early_tech.152.d
+	picture = GFX_news_event_cwic_et_52_besm6_ogas_1966
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_52 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.152.a
+	}
+}
+
+# 1 October 1970 (Counterfactual OGAS branch): Politburo approves nationwide real-time OGAS grid (SOV + World)
+country_event = {
+	id = cwic_early_tech.1053
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1970.10.01 }
+			news_event = { id = cwic_early_tech.53 }
+		}
+		else = { country_event = { id = cwic_early_tech.1053 days = 1 } }
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.50, Funded Soviet OGAS Trunk).
+news_event = {
+	id = cwic_early_tech.53
+	title = cwic_early_tech.53.t
+	desc = cwic_early_tech.53.d
+	picture = GFX_news_event_cwic_et_53_ogas_grid_1970
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_53
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.53.a
+		add_timed_idea = {
+			idea = SOV_ogas_all_union_grid
+			days = 1095
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_ogas_grid_bonus
+			bonus = 0.75
+			uses = 1
+			category = hardware_tech
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			219 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_153_sent } }
+			set_global_flag = cwic_early_tech_news_153_sent
+			news_event = { id = cwic_early_tech.153 days = 2 }
+		}
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.50, Funded Soviet OGAS Trunk).
+news_event = {
+	id = cwic_early_tech.153
+	title = cwic_early_tech.153.t
+	desc = cwic_early_tech.153.d
+	picture = GFX_news_event_cwic_et_53_ogas_grid_1970
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_53 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.153.a
+	}
+}
+
+# 8 October 1966: National mainframe response to IBM System/360 (FRA, JAP, ENG, WGR)
+country_event = {
+	id = cwic_early_tech.1054
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1966.10.08 }
+			news_event = { id = cwic_early_tech.54 }
+		}
+		else = { country_event = { id = cwic_early_tech.1054 days = 1 } }
+	}
+}
+
+# Sources:
+#   Pierre E. Mounier-Kuhn, "L'informatique en France, de la seconde guerre mondiale au Plan Calcul"
+#     (PUPS, 2010), and French government appointment of Robert Galley as Delegue a l'Informatique,
+#     8 October 1966, launching Plan Calcul and Compagnie Internationale pour l'Informatique (CII).
+#     Supports: France launched Plan Calcul in October 1966 after Washington blocked Control Data
+#     6600 supercomputer exports and General Electric acquired Machines Bull.
+#   Marie Anchordoguy, "Computers Inc.: Japan's Challenge to IBM" (Harvard University Press, 1989),
+#     chapter on MITI's 1966 Super-High-Performance Computer Project, and Martin Campbell-Kelly,
+#     "ICL: A Business and Technical History" (Oxford University Press, 1989).
+#     Supports: in 1966-1967 Tokyo's MITI pooled Fujitsu, Hitachi, and NEC against IBM System/360,
+#     while London's Ministry of Technology backed British mainframe consolidation toward ICL and
+#     Bonn drafted its first federal data-processing subsidy program.
+news_event = {
+	id = cwic_early_tech.54
+	title = cwic_early_tech.54.t
+	desc = cwic_early_tech.54.d
+	picture = GFX_news_event_cwic_et_54_plan_calcul_1966
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_54
+		}
+	}
+
+	# Option A (Historical): Modest state procurement preferences and R&D grants
+	option = {
+		name = cwic_early_tech.54.a
+		ai_chance = {
+			factor = 70
+		}
+		add_timed_idea = {
+			idea = CWIC_national_computer_subsidies
+			days = 365
+		}
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_early_tech_plan_calcul_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+	}
+
+	# Option B (Tech-gated push): Pool domestic IC fabrication and mainframe design labs
+	option = {
+		name = cwic_early_tech.54.b
+		trigger = {
+			has_tech = hardware_V
+			has_tech = transistor_V
+		}
+		ai_chance = {
+			factor = 30
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_country_flag = cwic_mainframe_push_1966
+		add_political_power = -35
+		add_tech_bonus = {
+			name = cwic_early_tech_sovereign_ic_bonus
+			bonus = 0.5
+			uses = 1
+			category = transistor_tech
+		}
+		if = {
+			limit = { tag = FRA owns_state = 16 controls_state = 16 }
+			16 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = JAP owns_state = 282 controls_state = 282 }
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = ENG owns_state = 126 controls_state = 126 }
+			126 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = WGR owns_state = 52 controls_state = 52 }
+			52 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 9 July 1968 (Counterfactual Sovereign Mainframe branch): Domestic mainframes win export orders (FRA, JAP, ENG, WGR + World)
+country_event = {
+	id = cwic_early_tech.1055
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1968.07.09 }
+			news_event = { id = cwic_early_tech.55 }
+		}
+		else = { country_event = { id = cwic_early_tech.1055 days = 1 } }
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.54, Sovereign Mainframe Pool).
+news_event = {
+	id = cwic_early_tech.55
+	title = cwic_early_tech.55.t
+	desc = cwic_early_tech.55.d
+	picture = GFX_news_event_cwic_et_55_sovereign_mainframe_1968
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_early_tech_seen_55
+		}
+	}
+
+	option = {
+		name = cwic_early_tech.55.a
+		add_timed_idea = {
+			idea = CWIC_sovereign_mainframe_boom
+			days = 730
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_early_tech_sovereign_os_bonus
+			bonus = 0.75
+			uses = 1
+			category = software_tech
+		}
+		if = {
+			limit = { tag = FRA owns_state = 16 controls_state = 16 }
+			16 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = JAP owns_state = 282 controls_state = 282 }
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = ENG owns_state = 126 controls_state = 126 }
+			126 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else_if = {
+			limit = { tag = WGR owns_state = 52 controls_state = 52 }
+			52 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_early_tech_news_155_sent } }
+			set_global_flag = cwic_early_tech_news_155_sent
+			news_event = { id = cwic_early_tech.155 days = 2 }
+		}
+	}
+}
+
+# Sources: none (alternate history branch of cwic_early_tech.54, Sovereign Mainframe Pool).
+news_event = {
+	id = cwic_early_tech.155
+	title = cwic_early_tech.155.t
+	desc = cwic_early_tech.155.d
+	picture = GFX_news_event_cwic_et_55_sovereign_mainframe_1968
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_early_tech_seen_55 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_early_tech.155.a
+	}
+}
