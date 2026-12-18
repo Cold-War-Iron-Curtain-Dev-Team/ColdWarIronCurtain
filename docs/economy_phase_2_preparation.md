@@ -1409,7 +1409,7 @@ Owner files: the three `common/decisions/rgo_development_*.txt` (eastern bloc is
 
 ## Phase 2B ordinary spending: batch 2b VIE
 
-Classification only, 2026-12-17. [Inventory and execution groups](economy_finance_trade_inventory.md#batch-2b-vie-decision-purchases-50-classification-only). Oracle `64710ea523`; `--vie` supplements `--rows --batch 2b`, not a new approved `--compare` target. The 48 wrapper calls and 48 near-below gates are different sets.
+Pre-migration classification, 2026-12-17. [Inventory and execution groups](economy_finance_trade_inventory.md#batch-2b-vie-decision-purchases-50). Oracle `64710ea523`; `--vie` supplements `--rows --batch 2b`. The 48 wrapper calls and 48 near-below gates are different sets.
 
 ### Runtime evidence: precision and AI
 
@@ -1424,7 +1424,7 @@ Two short fresh 1949 Full runs, Steam logged on, Gotterdammerung active. Nested 
 
 These were isolated calls and probe decisions, not VIE campaign clicks. Application to the two identical literal tokens is inferred; no claim about arbitrary precision parsing. No human preview, Disabled, reload or timed reward tested here. The saved checkpoint is not reload evidence. Existing batch 2a evidence covers the inability to withdraw an activation and the engine's blocked-text lookup.
 
-### Approval requested, not implemented
+### Batch 2b approval choices
 
 1. **Prices and gates.** Recommend .5 D for industrialization and black-market guns (advertised price), not the effective 4.99999. Keep all 48 wrapper prices including .025. Strict `currentMoney > price` in each existing custom trigger, including Disabled. Exact, short, zero and negative balances block both humans and AI. Keep AI weights and absent weights unchanged.
 2. **Payment and PP.** Set positive raw D in temp `cwic_elective_cost`, call `cwic_try_elective_spend` once in ROOT, immediately branch on `cwic_elective_paid = 1`. No direct post or legacy debit. Disabled authorizes above price without posting. Recommend retaining PP thresholds and amounts, moving the three native costs (land reform and both cadres) to paid-only deductions like the other 46 PP charges, so failed revalidation cannot lose PP. Michelin remains PP-free. Alternative: retain native costs and accept engine PP consumption on stale activation. Keep all rewards, penalties, rolls, events, cooldowns, cadre consumption and the separate +.3 agreement grant in original relative order after payment. No netting or wrapper change.
@@ -1434,7 +1434,28 @@ These were isolated calls and probe decisions, not VIE campaign clicks. Applicat
 
 Owners: `common/decisions/VIE.txt`, `localisation/english/VIE_misc_l_english.yml`; no new helper expected. If VIE-specific logic needs extraction, search `common/` first and use `common/scripted_effects/VIE_Effects.txt` and `common/scripted_triggers/VIE_Triggers.txt`. No new Finance API or compatibility code.
 
+**Approved as recommended, 2026-12-17 (1–5).** Space blocked and hover variants shipped separately in `08961a21c4`. The launch costs still read the live variables, including reusable-launch discounts.
+
 ### Acceptance for a later implementation
 
 - Extend `--compare` by rebuilding approved fields from the oracle, matching category and decision identity/order, all noncash gates, PP, AI, timers, state targets, branches, reward order, grant and English variants. Reject inclusive or stale gates, six-place prices, duplicate or direct posts, early effects, leaked flags across targets, unpaid expiry/cancel and lost grants. Expect 508 literals and 356 shared wrapper calls if only these debits move. Keep previous comparisons and economy tests green; validate scripts, BOM, line endings and English character policy.
 - Full and Disabled fresh campaigns, mode logged, startup reset, day-one baseline, staged pins before June: negative, zero, price −.00001, exact, +.00001 and changed cash between preview and execution. Exercise real decisions with AI and human clicks; include PP boundaries, price/blocked/hover and helper lines, agreement gross legs, no-PP Michelin, land reform, cadre inventory, black-market roll and reversal, one-shot and overlapping state targets. Force unpaid execution in the isolated fixture. Check cash, debt, arrays, FX, PP, cooldowns, target ownership loss/cancel, repeats, duplicate resolution and delayed events through `HOI4bin` reload and the next CWIC_FT1 close. Fresh campaigns only.
+
+### Batch 2b implementation and runtime evidence
+
+All 50 purchases migrated. Both 500M decisions use `0.5`. Payment precedes PP and the entire paid body, including Huu's unchanged +.3 receipt. No shared helper changed. Dedicated `cwic_paid_<decision>` flags cover 31 country timers and three state targets; expiry and cancellation consume the flag before running the original body. The untimed landlord decision no longer has an orphan cancel effect. The existing development lock quirks remain. **Fresh campaigns only:** previous saves lack the payment flags for running decisions.
+
+`ordinary_finance_census.py --compare` passed against `64710ea523` for batches 1, 2a and 2b, including the entire VIE decision file and approved localisation differences. 83 economy tests passed. 508 literal and 356 wrapper calls remain. Script guard and validation reported 25 existing character scopes, all present in the oracle and character files; validation also left four context-dependent blocks without scope checks. No new command finding. New English lines follow the character policy; unrelated existing non-ASCII text left alone. Preserved CRLF and BOM state.
+
+**Reproduction:** `python _tools/economy_check/vie_finance_runtime.py build DIR [--disabled] [--human-speed]`. Use the 1949 sandbox as above with `-hands_off -start_tag=VIE -start_speed=5` for fresh, no human-speed switch. Keep logs through 2 June. Reload the 31 May binary checkpoint with `-continuelastsave` and the matching human-speed overlay. Dismiss the Indochina and country introductions, ensure enough PP (`pp 200` used on Disabled reload), then inspect Promote Agricultural Mechanization at human tick 4, click again after tick 6 and advance through tick 12. Run `vie_finance_runtime.py check --mode enabled|disabled FRESH.log RELOAD.log`.
+
+Both modes passed, Steam logged on, Gotterdammerung active, private profiles verified on each launch (Full inode 4475037, Disabled 4475045). Both checkpoints had `HOI4bin` headers. The fixture shortens only Michelin's 120-day timer to five days. A development overlay with malformed logging branches was discarded and rebuilt; the final four logs contained no VIE decision, changed localisation or fixture errors.
+
+| Case | Full | Disabled |
+|---|---|---|
+| AI Michelin, fresh | No buy at −1, 0, .02499 or .025. Bought at .02501, leaving .00001. | Same boundaries; .02501 retained. |
+| Michelin on reload | Paid flag active at first tick, cleared by tick 4; development available. | Same. |
+| Human agriculture | Red 100M/15 PP and blocked click at .1. At .10001, preview showed 100M from budget, −15 PP and 120 days. Click left .00001. | Same blocked click. Inactive economy line and −15 PP above price. Click left .10001. |
+| Six extracted purchase bodies | Exact unpaid; funded PP and cash deltas passed. Huu net +.05. Black market rolled 1; war support .78588 → .76588 → .78588. | Same PP and outcomes; no money movement, including Huu. |
+
+Both runs checked gate boundaries, PP, unpaid effects, debt arrays, reserves, cadre consumption, land reform and duplicate removal. Target probes bound FROM to states 286 and 1758, cancelled the first and expired the second independently for each of the three decisions. These are direct effect tests, not map clicks, actual ownership loss or proof of every random/event branch. The human price preview showed duration but not the guarded expiry reward before purchase. Full June `check_snapshots.py` on fresh and reload separately: one first VIE close each, six unavailable ratios, zero failed identities and zero residuals. No continuous-history claim. Steam and Sway stopped; scratch profiles, overlays, saves, logs and launch dumps removed.

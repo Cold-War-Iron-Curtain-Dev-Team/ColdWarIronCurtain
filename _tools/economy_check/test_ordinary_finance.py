@@ -210,7 +210,8 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 510)
+        self.assertEqual(len(literal), 508)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 356)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
         work = census.Mod(None)
@@ -250,6 +251,74 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         loc = census.read_many(census.ORACLE, [census.RGO_LOCALISATION])[census.RGO_LOCALISATION]
         self.assertIn('(\u00a7C$240\u00a7!) Mt Lemmon', census.expected_rgo_localisation(loc))
         self.assertEqual(census.expected_rgo_localisation(loc).count('cwic_rgo_cost_'), 12)
+
+    def test_compare_rejects_unsafe_batch_two_b(self):
+        self.work = census.Mod(None)
+        path = census.VIE_FILE
+        text = census.render(self.work.parse(path))
+        old_loc, new_loc = (census.read_many(rev, [census.VIE_LOCALISATION])[census.VIE_LOCALISATION]
+                            for rev in (census.ORACLE, None))
+        decisions = {name: census.render([(name, '=', body, offset)])
+                     for _, _, group, _ in self.work.parse(path) if isinstance(group, list)
+                     for name, _, body, offset in group if isinstance(body, list)}
+        def altered(name, before, after):
+            decision = decisions[name]
+            self.assertIn(before, decision)
+            changed = decision.replace(before, after, 1)
+            self.assertNotEqual(decision, changed)
+            mod = census.Mod.__new__(census.Mod)
+            mod.rev, mod.paths, mod._parsed = None, self.work.paths, {}
+            mod.texts = {**self.work.texts, path: text.replace(decision, changed, 1)}
+            return mod
+
+        paid = 'check_variable = { cwic_elective_paid = 1 }'
+        target = 'cwic_paid_State_Industrialization_Ready'
+        cases = [
+            ('inclusive', 'VIE_Land_Reform_Measures', 'currentMoney > 0.2', 'currentMoney < 0.2'),
+            ('stale gate', 'VIE_Land_Reform_Measures', 'currentMoney > 0.2', 'currentMoney > 0.19'),
+            ('precision', 'Buy_Blackmarket_Guns', 'cwic_elective_cost = 0.5', 'cwic_elective_cost = 0.499999'),
+            ('duplicate payment', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            ('direct post', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'cwic_change_money = yes cwic_try_elective_spend = yes'),
+            ('early effect', 'Buy_Blackmarket_Guns', 'cwic_try_elective_spend = yes',
+             'add_war_support = -0.02 cwic_try_elective_spend = yes'),
+            ('unpaid reward', 'VIE_Cadres_To_Barracks', paid, 'always = yes'),
+            ('native PP', 'VIE_Land_Reform_Measures', 'add_political_power = -20', 'add_political_power = -19'),
+            ('target flag', 'State_Industrialization_Ready', f'set_state_flag = {target}',
+             f'set_country_flag = {target}'),
+            ('unpaid expiry', 'State_Industrialization_Ready', f'has_state_flag = {target}', 'always = yes'),
+            ('unpaid cancel', 'VIE_Expand_ThienLy_Highway',
+             'cancel_effect = { if = { limit = { FROM = { has_state_flag = cwic_paid_VIE_Expand_ThienLy_Highway } }',
+             'cancel_effect = { if = { limit = { always = yes }'),
+            ('lost receipt', 'Huu_USA_Economic_Agreement',
+             'money_to_gain = 0.3', 'money_to_gain = 0.2'),
+            ('changed AI', 'Huu_USA_Economic_Agreement', 'base = 26', 'base = 27'),
+            ('changed target', 'State_Industrialization_Ready', 'has_state_flag = Not_Industrialized',
+             'has_state_flag = Wrong_Target'),
+            ('changed PP gate', 'VIE_Land_Reform_Measures', 'has_political_power > 19', 'has_political_power > 18'),
+            ('changed cooldown', 'VIE_Cadres_To_Barracks', 'days_remove = 60', 'days_remove = 59'),
+            ('wrong label', 'Huu_USA_Economic_Agreement', 'custom_cost_text = VIE_has_250_mil_30pp',
+             'custom_cost_text = VIE_has_250_mil'),
+            ('landlord cleanup', 'VIE_Landlord_Possessions', 'complete_effect = {',
+             'cancel_effect = { clr_country_flag = Development_Scheme_Cooldown } complete_effect = {'),
+        ]
+        for label, name, before, after in cases:
+            with self.subTest(label=label):
+                self.assertTrue(census.compare_vie(self.mod, altered(name, before, after), self.rows,
+                                                   old_loc, new_loc))
+        flags = {'cwic_paid_' + d['container'] for d in self.vie if d['days_remove']}
+        self.assertEqual(len(flags), 34)
+        self.assertEqual(census.compare_vie_localisation(old_loc, new_loc, flags), [])
+        for before, after in [
+            ('VIE_has_400_mil_tooltip:', 'VIE_has_400_mil_missing:'),
+            ('VIE_has_100_mil_25pp_blocked:', 'VIE_has_100_mil_25pp_missing:'),
+            ('VIE_has_250_mil_30pp_blocked:', 'VIE_has_250_mil_30pp_missing:'),
+            ('cwic_paid_State_Industrialization_Ready:', 'cwic_paid_State_Industrialization_missing:'),
+        ]:
+            with self.subTest(localisation=before):
+                self.assertIn(before, new_loc)
+                self.assertTrue(census.compare_vie_localisation(old_loc, new_loc.replace(before, after, 1), flags))
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)

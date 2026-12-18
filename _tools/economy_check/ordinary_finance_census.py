@@ -813,11 +813,11 @@ def english_file(rev):
 
 
 def compare(old, new, old_loc=None, new_loc=None):
-    """Check a worktree Mod against the oracle Mod and the approved batch 1 form."""
+    """Check the worktree against the approved space, RGO and VIE migrations."""
     failures = []
     for path in sorted(set(old.paths) | set(new.paths)):
-        if path not in BATCH_ONE_FILES + RGO_FILES and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1 and 2a')
+        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE,) and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batches 1, 2a and 2b')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -838,9 +838,10 @@ def compare(old, new, old_loc=None, new_loc=None):
         if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
-    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE and r['file'] not in RGO_FILES])
+    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE
+                                    and r['file'] not in RGO_FILES + (VIE_FILE,)])
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1 and 2a changed')
+        failures.append('ordinary rows outside batches 1, 2a and 2b changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -855,6 +856,7 @@ def compare(old, new, old_loc=None, new_loc=None):
         if new_loc != expected_loc[:anchor] + variants + expected_loc[anchor:]:
             failures.append(f'{SPACE_LOCALISATION} differs from the approved launch and joint mission text')
     failures += compare_rgo(old, new)
+    failures += compare_vie(old, new, old_rows)
     return failures
 
 
@@ -1106,6 +1108,154 @@ def vie(mod, rows=None, loc=None):
     return out
 
 
+# ---------------------------------------------------------------------------- batch 2b compare
+
+VIE_LOCALISATION = 'localisation/english/VIE_misc_l_english.yml'
+VIE_COST_KEYS = {
+    'Huu_USA_Diplomatic_Mission': 'VIE_has_200_mil_25pp',
+    'Huu_French_Cultural_Exchange': 'VIE_has_150_mil_20pp',
+    'Huu_USA_Economic_Agreement': 'VIE_has_250_mil_30pp',
+    'Huu_French_Military_Cooperation': 'VIE_has_200_mil_25pp',
+    'VIE_Hinh_Buy_the_Officer_Corps': 'VIE_has_100_mil_25pp',
+}
+VIE_LOC_COSTS = {
+    'VIE_has_200_mil_25pp': (D('0.2'), 25),
+    'VIE_has_150_mil_20pp': (D('0.15'), 20),
+    'VIE_has_250_mil_30pp': (D('0.25'), 30),
+    'VIE_has_100_mil_25pp': (D('0.1'), 25),
+    'VIE_has_400_mil': (D('0.4'), 40),
+}
+
+
+def expected_vie(name, body, row):
+    """Rebuild one approved purchase from its complete oracle decision."""
+    fields = [(key, render(value) if isinstance(value, list) else value) for key, _, value, _ in body]
+    get = dict(fields)
+    price = '0.5' if row['posting'] == LITERAL else str(-row['amount'])
+    target = get.get('state_target') == 'yes'
+    timer = 'days_remove' in get
+    flag = 'cwic_paid_' + name
+    set_flag = f'FROM = {{ set_state_flag = {flag} }}' if target else f'set_country_flag = {flag}'
+    check = f'FROM = {{ has_state_flag = {flag} }}' if target else f'has_country_flag = {flag}'
+    clear = f'FROM = {{ clr_state_flag = {flag} }}' if target else f'clr_country_flag = {flag}'
+
+    legacy = get['complete_effect']
+    if row['posting'] == LITERAL:
+        legacy = legacy.replace('set_temp_variable = { money_change_temp = -0.499999 } cwic_change_money = yes', '', 1)
+        legacy = re.sub(r'\s+', ' ', legacy).strip()
+    else:
+        debit = f'set_temp_variable = {{ money_to_gain = -{price} }} add_money_with_tooltip_effect = yes'
+        if debit not in legacy:
+            raise ValueError(f'{name}: oracle debit not found: {debit}')
+        legacy = legacy.replace(debit + ' ', '', 1).removesuffix(debit).strip()
+    prefix = (set_flag + ' ') if timer else ''
+    if get.get('cost'):
+        prefix += f'add_political_power = -{get["cost"]} '
+    complete = (f'set_temp_variable = {{ cwic_elective_cost = {price} }} cwic_try_elective_spend = yes '
+                f'if = {{ limit = {{ {PAID} }} {prefix}{legacy} }}')
+
+    out = []
+    for key, value in fields:
+        if key == 'cost':
+            continue
+        if key == 'custom_cost_trigger':
+            value, count = re.subn(r'check_variable = \{ currentMoney > [\d.]+ \}',
+                                   f'check_variable = {{ currentMoney > {price} }}', value)
+            if count != 1:
+                raise ValueError(f'{name}: expected one oracle cash gate')
+        elif key == 'custom_cost_text':
+            value = VIE_COST_KEYS.get(name, value)
+        elif key == 'complete_effect':
+            value = complete
+        elif key in ('remove_effect', 'cancel_effect') and timer:
+            value = f'if = {{ limit = {{ {check} }} {clear} {value} }}'
+        elif key == 'cancel_effect' and name == 'VIE_Landlord_Possessions':
+            continue
+        out.append((key, value))
+    if timer and 'cancel_effect' not in get:
+        out.append(('cancel_effect', f'if = {{ limit = {{ {check} }} {clear} }}'))
+    return ' '.join(f'{key} = {{ {value} }}' if isinstance(first(body, key), list) or key == 'cancel_effect'
+                    else f'{key} = {value}' for key, value in out)
+
+
+def compare_vie_localisation(old, new, paid_flags):
+    allowed = {key + suffix for key in VIE_LOC_COSTS for suffix in ('', '_blocked', '_tooltip')}
+    allowed |= paid_flags | {'VIE_Hinh_Buy_the_Officer_Corps_cost'}
+    line = re.compile(r'^\s*([\w.]+):(?:\d+)?\s*"([^"]*)"\s*$')
+    def retained(text):
+        return [s for s in text.splitlines() if not ((m := line.match(s)) and m[1] in allowed)]
+    failures = []
+    if retained(old) != retained(new):
+        failures.append(f'{VIE_LOCALISATION} changed outside approved cost variants')
+    entries = collections.defaultdict(list)
+    for text in new.splitlines():
+        if m := line.match(text):
+            entries[m[1]].append(m[2])
+    if entries['VIE_Hinh_Buy_the_Officer_Corps_cost']:
+        failures.append('obsolete Hinh cost text remains')
+    for flag in paid_flags:
+        texts = entries[flag]
+        if len(texts) != 1 or not texts[0].strip() or not texts[0].isascii():
+            failures.append(f'{flag} must have exactly one nonempty ASCII English title')
+    old_entries = {}
+    for text in old.splitlines():
+        if m := line.match(text):
+            old_entries[m[1]] = m[2]
+    for key in ('VIE_has_100_mil_25pp', 'VIE_has_400_mil', 'VIE_has_400_mil_blocked'):
+        if entries[key] != [old_entries[key]]:
+            failures.append(f'{key} changed from the oracle')
+    for key, (price, pp) in VIE_LOC_COSTS.items():
+        for suffix in ('', '_blocked', '_tooltip'):
+            name = key + suffix
+            texts = entries[name]
+            if len(texts) != 1:
+                failures.append(f'{name} must have exactly one English text')
+                continue
+            plain = re.sub('§.', '', texts[0])
+            shown = re.search(r'£pol_power\s*(\d+)|(\d+)\s+Political Power', plain, re.I)
+            if tooltip_prices([name], {name: plain}) != [price] or not shown or int(shown[1] or shown[2]) != pp:
+                failures.append(f'{name} must show {price} D and {pp} PP')
+            color = '§R' if suffix == '_blocked' else '§Y'
+            if color not in texts[0]:
+                failures.append(f'{name} missing expected cost colour')
+    return failures
+
+
+def compare_vie(old, new, rows=None, old_loc=None, new_loc=None):
+    rows = rows if rows is not None else census(old.rev, old)
+    purchases = {r['container']: r for r in rows if r['subbatch'] == '2b vie'}
+    failures = []
+    if len(purchases) != 50:
+        return [f'VIE oracle contains {len(purchases)} purchases, expected 50']
+    expected = render(old.parse(VIE_FILE))
+    actual = {(category, name): render([(name, '=', body, offset)])
+              for category, _, group, _ in new.parse(VIE_FILE) if isinstance(group, list)
+              for name, _, body, offset in group if isinstance(body, list)}
+    paid_flags = set()
+    for category, _, group, _ in old.parse(VIE_FILE):
+        if not isinstance(group, list):
+            continue
+        for name, _, body, offset in group:
+            if name not in purchases or not isinstance(body, list):
+                continue
+            if first(body, 'days_remove') is not None:
+                paid_flags.add('cwic_paid_' + name)
+            original = render([(name, '=', body, offset)])
+            replacement = f'{name} = {{ {expected_vie(name, body, purchases[name])} }}'
+            if actual.get((category, name)) != replacement:
+                failures.append(f'{category}/{name} differs from the approved purchase')
+            if expected.count(original) != 1:
+                raise ValueError(f'{name}: ambiguous oracle decision')
+            expected = expected.replace(original, replacement, 1)
+    if expected != render(new.parse(VIE_FILE)):
+        failures.append(f'{VIE_FILE} differs from the approved VIE decisions or preserved content')
+    if old_loc is None:
+        old_loc = read_many(old.rev, [VIE_LOCALISATION])[VIE_LOCALISATION]
+    if new_loc is None:
+        new_loc = read_many(new.rev, [VIE_LOCALISATION])[VIE_LOCALISATION]
+    return failures + compare_vie_localisation(old_loc, new_loc, paid_flags)
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1138,12 +1288,12 @@ def main():
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
-    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1 and 2a')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1, 2a and 2b')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
-        print('\n'.join(failures) or 'compare OK: batch 1 (space launches, joint mission) and batch 2a '
-                                      '(74 RGO development decisions) match the approved migrations')
+        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions) and 2b '
+                                      '(50 VIE decisions) match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
