@@ -11,7 +11,7 @@ const source=file=>normalize(read(file));
 // so that a CRLF checkout still produces the same JavaScript string.
 function buildStudy(template=read('ui.html')) {
   const parts={
-    CORE:['language','raster','binary','export'].map(id=>source('../src/'+id+'.js')).join('\n'),
+    CORE:['program','language','raster','binary','export'].map(id=>source('../src/'+id+'.js')).join('\n'),
     MODEL:source('editing.js'),
     SEED:'const example='+JSON.stringify(source('computer_room.ct')).replace(/</g,'\\u003c')+';',
     RUNTIME:source('runtime.js')

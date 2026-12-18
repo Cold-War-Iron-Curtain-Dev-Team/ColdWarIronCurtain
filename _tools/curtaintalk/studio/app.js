@@ -5,6 +5,117 @@
   const ctx=screen.getContext('2d',{alpha:false});
   let stack,path,now=0,state,playing=false,base=0,raf=0,valid=true,issue,dirty=false,debounce,toastTimer;
   const clocks=v=>(v/1000).toFixed(2);
+  let vm,scriptMode=false,selection,lastTick,undo=[],redo=[],eol='\n',bom='';
+  function picks(){
+    selection=null;$('addHandler').disabled=true;
+    $('browse').setAttribute('aria-pressed',String(!scriptMode));
+    $('scriptMode').setAttribute('aria-pressed',String(scriptMode));
+    $('undoEdit').disabled=!valid||!undo.length;
+    $('redoEdit').disabled=!valid||!redo.length;
+    if(!scriptMode||!valid||!state)return;
+    $('actions').replaceChildren();
+    const c=state.card;
+    for(const o of ScriptEdit.objects(c)){
+      const h=ScriptEdit.handler(c,o);
+      hit(o,()=>{
+        if(debounce||!valid)return;
+        selection={source:code.value,card:c.name,line:o.line};
+        $('addHandler').disabled=!!h;
+        goLine(h?.line||o.line);
+        $('cardInfo').textContent=c.name+' · '+(o.name||o.text)+' · line '+(h?.line||o.line);
+      },true);
+    }
+  }
+  function hit(o,handler,pick=false){
+    const el=document.createElement('button');
+    const label=(pick?'Script · ':'')+(o.text||o.name||o.key);
+    el.setAttribute('aria-label',label);el.title=label;
+    if(pick)el.className='pick';
+    Object.assign(el.style,{left:100*o.x/stack.width+'%',top:100*o.y/stack.height+'%',
+      width:100*o.w/stack.width+'%',height:100*o.h/stack.height+'%'});
+    el.onclick=()=>{if(valid&&!debounce)handler();};
+    $('actions').append(el);
+  }
+  function attempt(fn){
+    try{fn();}
+    catch(e){
+      stop();vm?.stop();$('actions').inert=true;
+      issue=e;$('feedback').textContent=e.message;$('feedback').className='error';
+      $('export').disabled=true;
+      if(e.line)goLine(e.line,false);
+      playUI();
+    }
+  }
+  function displayProgram(){
+    const c=vm.view(),info=vm.inspect();
+    state={card:c,done:!vm.busy,ms:info.ms};now=info.time;
+    path={duration:now+(vm.pending?vm.pending.ms-vm.pending.elapsed:0)};
+    draw(screen,vm.picture());
+    $('cardInfo').textContent=c.name+' · '+(vm.busy?'timed':info.action?'end':'interactive');
+    for(const b of $('strip').children)b.setAttribute('aria-pressed',String(b.dataset.name===c.name));
+    $('actions').replaceChildren();
+    if(!vm.busy){
+      stop();
+      if(!info.action)for(const o of c.buttons)hit(o,()=>attempt(()=>{
+        vm.click(o.key);playProgram();
+      }));
+      else if(!scriptMode)navigate(info.action,true);
+    }
+    playUI();picks();
+  }
+  function playProgram(){
+    stop();lastTick=performance.now();playing=vm.busy;
+    displayProgram();
+    function frame(t){
+      if(!playing)return;
+      attempt(()=>{
+        const dt=Math.max(0,Math.floor(t-lastTick));lastTick+=dt;
+        vm.advance(dt);displayProgram();
+        if(playing)raf=requestAnimationFrame(frame);
+      });
+    }
+    if(playing)raf=requestAnimationFrame(frame);
+  }
+  function setMode(value){
+    if(debounce)compile();
+    if(!valid)return;
+    stop();hideExit();scriptMode=value;
+    if(vm)attempt(displayProgram);
+    else{state=null;paint();picks();}
+  }
+  $('browse').onclick=()=>setMode(false);
+  $('scriptMode').onclick=()=>setMode(true);
+  $('stopRun').onclick=()=>{
+    stop();vm?.stop();hideExit();scriptMode=true;
+    if(valid){playUI();picks();}
+  };
+  $('inspect').onclick=()=>{
+    if(playing){stop();playUI();}
+    const {trace,...info}=vm?vm.inspect():{card:state?.card.name,time:now,trace:[]};
+    $('variables').textContent=JSON.stringify(info,null,2);
+    $('events').textContent=trace.map(t=>t.at+' ms   '+t.card+'   L'+t.line+'   '+t.event).join('\n')||'No events yet.';
+    $('debug').showModal();
+  };
+  $('dismissDebug').onclick=()=>$('debug').close();
+  function savePoint(){return {source:code.value,card:state.card.name,line:selection?.line||state.card.line};}
+  function applyPoint(point){
+    code.value=point.source;dirty=true;compile();
+    if(valid&&state.card.name!==point.card)selectCard(point.card);
+    picks();goLine(point.line);
+  }
+  $('addHandler').onclick=()=>{
+    if(!valid||!selection||debounce)return;
+    try{
+      const change=ScriptEdit.add(code.value,selection);
+      undo.push(savePoint());redo=[];applyPoint(change);
+    }catch(e){notify(e.message);}
+  };
+  function restore(from,to){
+    if(!valid||!from.length||debounce)return;
+    to.push(savePoint());applyPoint(from.pop());
+  }
+  $('undoEdit').onclick=()=>restore(undo,redo);
+  $('redoEdit').onclick=()=>restore(redo,undo);
   function notify(s) {
     $('toast').textContent=s;
     $('toast').hidden=false;
@@ -25,13 +136,14 @@
     context.putImageData(new ImageData(data,frame.width,frame.height),0,0);
   }
   function playUI() {
+    if(!path)path={duration:0};
     $('playSymbol').setAttribute('href',playing?'#pauseIcon':'#playIcon');
     $('playText').textContent=playing?'Pause':now<path.duration?'Play':'Run';
     $('play').title=playing?'Pause playback':now<path.duration?'Play current path':'Run stack from first card';
     $('time').max=path.duration||1;
-    $('time').disabled=!path.duration;
+    $('time').disabled=!!vm||!path.duration;
     $('time').value=now;
-    $('clock').textContent=clocks(now)+' / '+clocks(path.duration)+' s';
+    $('clock').textContent=clocks(now)+(vm?'':' / '+clocks(path.duration))+' s';
   }
   function paint() {
     const previous=state;
@@ -43,22 +155,15 @@
     if (previous?.card!==card || previous.done!==done || !previous.transition!==!transition) {
       for (const b of $('strip').children) b.setAttribute('aria-pressed',String(b.dataset.name===card.name));
       $('actions').replaceChildren();
-      if (done && !transition) for (const b of card.buttons) {
-        const el=document.createElement('button');
-        el.setAttribute('aria-label',b.text);
-        el.title=b.text;
-        Object.assign(el.style,{left:100*b.x/stack.width+'%',top:100*b.y/stack.height+'%',
-          width:100*b.w/stack.width+'%',height:100*b.h/stack.height+'%'});
-        el.onclick=()=>navigate(b.action);
-        $('actions').append(el);
-      }
+      if (done && !transition)for(const b of card.buttons)hit(b,()=>navigate(b.action));
+      picks();
     }
     playUI();
   }
   function stop() {cancelAnimationFrame(raf); playing=false;}
   function hideExit() {
     $('handoff').hidden=true;
-    $('actions').inert=false;
+    $('actions').inert=!valid;
   }
   function tick(t) {
     if (!playing) return;
@@ -76,6 +181,14 @@
   }
   function selectCard(name,run=false,lead=null) {
     stop(); hideExit();
+    if(run)scriptMode=false;
+    if(stack.version===2){
+      return attempt(()=>{
+        vm=Runtime.create(stack).start(name);
+        if(run)playProgram();
+        else{vm.finish();displayProgram();}
+      });
+    }
     path=Language.route(stack,name,run?lead:null);
     if (!run) {
       // Inspect a single card, even if it normally advances automatically.
@@ -109,17 +222,19 @@
   }
   function restart() {
     if (debounce) compile();
+    scriptMode=false;
     if (valid) selectCard(stack.cards[0].name,true);
   }
   $('play').onclick=()=>{
     if (debounce) compile();
     if (!valid) return;
     if (playing) {stop();playUI();}
+    else if(vm?.busy){scriptMode=false;attempt(playProgram);}
     else if (now===path.duration) restart();
     else resume();
   };
   $('restart').onclick=restart;
-  $('return').onclick=hideExit;
+  $('return').onclick=()=>{hideExit();if(vm?.inspect().action)selectCard(stack.cards[0].name);};
   $('time').oninput=()=>{stop();hideExit();now=+$('time').value;paint();};
   function goLine(n,focus=true) {
     const idx=code.value.split('\n').slice(0,n-1).reduce((k,v)=>k+v.length+1,0);
@@ -139,8 +254,8 @@
       b.querySelector('em').textContent=String(i+1).padStart(2,'0');
       const canvas=b.querySelector('canvas');
       canvas.width=stack.width; canvas.height=stack.height;
-      draw(canvas,Raster.render(stack,c,c.duration,{noFade:true}));
-      b.onclick=()=>{selectCard(c.name);goLine(c.line,false);};
+      draw(canvas,Raster.render(stack,vm?Runtime.view(c):c,c.duration,{noFade:true}));
+      b.onclick=()=>{if(!valid||debounce)return;selectCard(c.name);goLine(c.line,false);};
       $('strip').append(b);
     });
   }
@@ -157,7 +272,7 @@
     const rows=code.value.split('\n');
     $('numbers').textContent=rows.map((_,i)=>i+1).join('\n');
     $('highlight').innerHTML=rows.map((row,i)=>{
-      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
+      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:background|use|field|hotspot|set|on|start|enter|leave|click|put|into|if|then|else|repeat|times|with|exit|next|command|function|return|call|local|global|cardvar|yes|no|enable|disable|move|not|and|or|mod|stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
         const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^\d/.test(token)?'num':'cmd';
         return '<span class="'+cls+'">'+token+'</span>';
       });
@@ -171,7 +286,9 @@
     stop();hideExit();
     const old=reset?null:state?.card.name;
     try {
-      stack=Language.compile(code.value);
+      const compiled=Language.compile(code.value);
+      if(compiled.version===2)compiled.cards.forEach(Runtime.view);
+      stack=compiled;
       issue=stack.warnings[0];
       valid=true;
     } catch (e) {
@@ -186,20 +303,22 @@
     $('actions').inert=!valid;
     for (const id of ['export','palette','restart','play']) $(id).disabled=!valid;
     highlight();
-    if (!valid) {playUI();return;}
+    if (!valid) {selection=null;$('addHandler').disabled=true;playUI();return;}
     state=null;
     screen.width=stack.width;screen.height=stack.height;
     $('dimensions').textContent=stack.width+' × '+stack.height;
     $('palette').value=stack.palette;
     $('swatches').innerHTML=Language.palettes[stack.palette].map(c=>'<i style="background:'+c+'"></i>').join('');
+    vm=stack.version===2?Runtime.create(stack):null;
     thumbs(); fit();
+    if(vm)return selectCard(stack.cards.find(c=>c.name===old)?.name||stack.cards[0].name);
     path=Language.route(stack);
     if (old && stack.cards.some(c=>c.name===old) && old!==path.cards.at(-1).card.name) selectCard(old);
     else {now=path.duration;paint();}
   }
   $('feedback').onclick=()=>issue?goLine(issue.line):compile();
   code.onscroll=sync;
-  code.oninput=()=>{dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
+  code.oninput=()=>{undo=[];redo=[];selection=null;$('addHandler').disabled=true;dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
   document.addEventListener('selectionchange',cursor);
   code.addEventListener('keydown',e=>{
     if (e.key==='Tab'&&!e.shiftKey) {
@@ -207,6 +326,7 @@
     }
   });
   $('palette').onchange=()=>{
+    undo=[];redo=[];
     const re=/^[ \t]*PALETTE[ \t]+\w+/im;
     const command='PALETTE '+$('palette').value;
     const top=code.scrollTop;
@@ -216,7 +336,8 @@
   };
   function loadSource(s) {
     if (dirty&&!confirm('Replace unsaved source? Save a copy first if you want to keep it.')) return;
-    code.value=s.replace(/^\uFEFF/,''); code.scrollTop=0; code.scrollLeft=0;
+    undo=[];redo=[];scriptMode=false;eol=s.match(/\r\n?|\n/)?.[0]||'\n';bom=s.startsWith('\uFEFF')?'\uFEFF':'';
+    code.value=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'); code.scrollTop=0; code.scrollLeft=0;
     code.setSelectionRange(0,0);
     dirty=false;compile(true);
   }
@@ -228,7 +349,7 @@
   }
   $('save').onclick=()=>{
     if (debounce) compile();
-    download(filename(),code.value,'text/plain;charset=utf-8');
+    download(filename(),bom+code.value.replace(/\n/g,eol),'text/plain;charset=utf-8');
     dirty=false;$('filename').textContent=filename();
   };
   $('open').onclick=()=>$('picker').click();
@@ -237,7 +358,7 @@
     $('picker').value='';
     if (!file) return;
     if (file.size>131072) return notify('Choose a .ct file under 128 KiB.');
-    try {loadSource(await file.text());} catch(e) {notify(e.message);}
+    try {loadSource(new TextDecoder('utf-8',{ignoreBOM:true}).decode(await file.arrayBuffer()));} catch(e) {notify(e.message);}
   };
   function menus() {
     for (const [id,panel] of [['export','choices'],['file','stacks']]) {
@@ -259,7 +380,11 @@
       if (!valid) return;
       try {
         if (kind==='json') download(stack.name+'.json',JSON.stringify(stack,null,2)+'\n','application/json');
-        else download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](stack,code.value)),'application/zip');
+        else {
+          const compiled=Targets.lower(stack,kind);
+          if(stack.version===2&&compiled.warnings.length&&!confirm(compiled.warnings.map(w=>w.message).join('\n')+'\nContinue?'))return;
+          download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](compiled,code.value)),'application/zip');
+        }
       } catch(e) {notify(e.message);}
     }
   });
@@ -274,5 +399,5 @@
     }
   });
   window.addEventListener('beforeunload',e=>{ if(dirty) {e.preventDefault();e.returnValue='';} });
-  loadSource(demos.market);
+  loadSource(demos.encyclopedia);
 })();

@@ -17,6 +17,7 @@
  };
  function commit(text,msg,where={}){
    const next=Language.compile(text);
+  if(next.version!==1)throw Error('Open programmable stacks in HyperCurtain. This study edits 0.1 files only.');
    if(src!==text){undo.push(snap());if(undo.length>60)undo.shift();redo=[];}
    src=text;s=next;
    current=where.card||current; current=card().name;

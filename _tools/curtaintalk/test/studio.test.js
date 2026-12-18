@@ -7,7 +7,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync('HyperCurtain.html','utf8');
 
-function start() {
+function start(example='market') {
   class Element {
     constructor(){
       this.children=[]; this.style={};this.dataset={};this.attrs={};this.listeners={};
@@ -42,6 +42,11 @@ function start() {
     clock+=ms;
     for (const [id,cb] of [...callbacks]) {callbacks.delete(id);cb(clock);}
   }
+  if(example!=='encyclopedia'){
+    elements.file.dataset.example=example;
+    document.listeners.click({target:elements.file});
+    delete elements.file.dataset.example;
+  }
   return {el:elements,advance,document};
 }
 test('bundled studio runs, pauses, resumes, navigates, and previews a handoff',()=>{
@@ -64,6 +69,55 @@ test('bundled studio runs, pauses, resumes, navigates, and previews a handoff',(
   el.return.click();assert.equal(el.handoff.hidden,true);
   el.actions.children[0].click();advance(350);
   assert.equal(el.cardInfo.textContent,'desk · interactive');
+});
+test('first launch opens the encyclopedia, remembers a link and resets on restart',()=>{
+  const {el,advance}=start('encyclopedia');
+  const click=label=>{
+    const b=el.actions.children.find(b=>b.attrs['aria-label']===label);
+    assert.ok(b,label);
+    b.click();
+  };
+  assert.equal(el.filename.textContent,'encyclopedia.ct');
+  assert.equal(el.cardInfo.textContent,'index · interactive');
+  click('Factions');click('See: Treaties');click('< Index');click('Resume: Treaties');
+  assert.equal(el.cardInfo.textContent,'treaties · interactive');
+  el.restart.click();advance(200);el.play.click();advance(1000);
+  assert.equal(el.clock.textContent,'0.20 s');
+  el.play.click();advance(520);
+  assert.equal(el.cardInfo.textContent,'index · interactive');
+  assert.equal(el.actions.children.length,13);
+});
+test('script selection and handler conversion support undo, redo and stale source',()=>{
+  const {el}=start('encyclopedia');
+  const original=el.code.value;
+  el.scriptMode.click();
+  el.actions.children[0].click();
+  assert.equal(el.addHandler.disabled,false);
+  el.addHandler.click();
+  assert.match(el.code.value,/ON CLICK starts/);
+  assert.equal(el.cardInfo.textContent,'index · interactive');
+  const converted=el.code.value;
+  el.undoEdit.click();assert.equal(el.code.value,original);
+  el.redoEdit.click();assert.equal(el.code.value,converted);
+  el.browse.click();el.actions.children[0].click();
+  assert.equal(el.cardInfo.textContent,'starts · interactive');
+  const preview=el.screen.image;
+  el.code.value+='\nON CLICK bad';el.code.oninput();el.restart.click();
+  assert.equal(el.screen.image,preview);
+  assert.equal(el.stale.hidden,false);
+  assert.equal(el.export.disabled,true);
+  assert.equal(el.addHandler.disabled,true);
+});
+test('the studio stop control cancels a pending handler',()=>{
+  const {el,advance}=start('blink');
+  el.actions.children[0].click();advance(100);
+  assert.equal(el.actions.children.length,0);
+  el.stopRun.click();
+  const picture=el.screen.image;
+  advance(3000);
+  assert.equal(el.screen.image,picture);
+  assert.equal(el.scriptMode.attrs['aria-pressed'],'true');
+  el.restart.click();assert.equal(el.actions.children.length,1);
 });
 test('invalid builds retain the previous image, disable export and recover',()=>{
   const {el}=start();

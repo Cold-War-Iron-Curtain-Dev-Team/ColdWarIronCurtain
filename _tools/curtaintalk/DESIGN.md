@@ -1,5 +1,7 @@
 # What is CurtainTalk?
 
+**0.3 preview update.** The [programming reference](LANGUAGE.md) describes the implemented object model, event handlers, shared fields, CLI and finite-state export. The first application is the [CWIC Reference Encyclopedia](ENCYCLOPEDIA.md). The following original design records the 0.1 starting point and other proposals.
+
 CurtainTalk (CT) is a small scripting language for interactive, low-resolution multimedia documents. A document is a **stack**. You read it one **card** at a time, follow buttons to other cards and watch short sequences play. A stack can be a computer museum, a market terminal, an illustrated tutorial or a historical dossier.
 
 **HyperCurtain** is the offline authoring environment and player. The long-term goal is to let a museum writer build an exhibit without hand-drawing interface components or writing HOI4 GUI code. An author who prefers code should be able to edit the same document in a text editor. The compiler can then produce a game-specific package.

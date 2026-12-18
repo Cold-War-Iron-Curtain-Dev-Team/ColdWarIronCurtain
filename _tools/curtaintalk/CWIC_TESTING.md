@@ -1,5 +1,9 @@
 # Testing CurtainTalk in CWIC
 
+The [0.3 encyclopedia](ENCYCLOPEDIA.md) is a separate export. Its generated packages have offline checks only. The older native results below apply to their original fixtures.
+
+Build the timed edition with `node cli.js motion examples/encyclopedia.ct encyclopedia-motion.zip`. Its generated test events are `ctm_encyclopedia_debug.1` and `ctm_encyclopedia_debug.2` for open and close. Check the 720 ms opening, the index, the Factions to Treaties link and Resume. Reopen to check the clean initial state. Static output omits the opening sequence. Only use these test events with the matching isolated package.
+
 Use the [museum example](examples/museum.ct) first to check navigation and graphics independently. Then use the [market example](examples/market.ct) to test the Finance actions. Each package installs its own console events. Checking out the branch alone will not register them.
 
 ## 1. Build the packages

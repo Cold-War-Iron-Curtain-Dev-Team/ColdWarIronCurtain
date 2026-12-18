@@ -1,0 +1,137 @@
+# Integer pocket calculator. Operations are evaluated from left to right.
+STACK calculator
+PALETTE workbench2
+GLOBAL entry = 0
+GLOBAL total = 0
+GLOBAL operation = ""
+GLOBAL fresh = YES
+
+COMMAND digit(n)
+  IF fresh THEN
+    PUT 0 INTO entry
+    PUT NO INTO fresh
+  END IF
+  IF entry < 10000 THEN
+    PUT entry * 10 + n INTO entry
+  END IF
+  PUT entry INTO FIELD display
+END COMMAND
+
+COMMAND clearAll()
+  PUT 0 INTO entry
+  PUT 0 INTO total
+  PUT "" INTO operation
+  PUT YES INTO fresh
+  PUT "0" INTO FIELD display
+  PUT "" INTO FIELD pending
+END COMMAND
+
+COMMAND compute(symbol)
+  LOCAL message = ""
+  IF operation = "+" THEN
+    PUT total + entry INTO entry
+  END IF
+  IF operation = "-" THEN
+    PUT total - entry INTO entry
+  END IF
+  IF operation = "*" THEN
+    IF total > 9999 OR total < -9999 THEN
+      PUT "Range error" INTO message
+    ELSE
+      PUT total * entry INTO entry
+    END IF
+  END IF
+  IF operation = "/" THEN
+    IF entry = 0 THEN
+      PUT "Divide by zero" INTO message
+    ELSE
+      PUT total / entry INTO entry
+    END IF
+  END IF
+  IF entry > 99999 OR entry < -99999 THEN
+    PUT "Range error" INTO message
+  END IF
+  IF message <> "" THEN
+    CALL clearAll()
+    PUT message INTO FIELD display
+  ELSE
+    PUT entry INTO total
+    PUT symbol INTO operation
+    PUT YES INTO fresh
+    PUT entry INTO FIELD display
+    PUT symbol INTO FIELD pending
+  END IF
+END COMMAND
+
+CARD keys
+  CLEAR mid
+  FRAME 8 6 294 198 ink
+  BOX 16 14 278 32 ink
+  FIELD display 26 23 232 16 2 paper
+  FIELD pending 266 23 20 16 2 accent
+  SET display "0"
+  BUTTON n7 16 54 65 30 "7"
+  ON CLICK n7
+    CALL digit(7)
+  END CLICK
+  BUTTON n8 87 54 65 30 "8"
+  ON CLICK n8
+    CALL digit(8)
+  END CLICK
+  BUTTON n9 158 54 65 30 "9"
+  ON CLICK n9
+    CALL digit(9)
+  END CLICK
+  BUTTON divide 229 54 65 30 "/"
+  ON CLICK divide
+    CALL compute("/")
+  END CLICK
+  BUTTON n4 16 90 65 30 "4"
+  ON CLICK n4
+    CALL digit(4)
+  END CLICK
+  BUTTON n5 87 90 65 30 "5"
+  ON CLICK n5
+    CALL digit(5)
+  END CLICK
+  BUTTON n6 158 90 65 30 "6"
+  ON CLICK n6
+    CALL digit(6)
+  END CLICK
+  BUTTON multiply 229 90 65 30 "*"
+  ON CLICK multiply
+    CALL compute("*")
+  END CLICK
+  BUTTON n1 16 126 65 30 "1"
+  ON CLICK n1
+    CALL digit(1)
+  END CLICK
+  BUTTON n2 87 126 65 30 "2"
+  ON CLICK n2
+    CALL digit(2)
+  END CLICK
+  BUTTON n3 158 126 65 30 "3"
+  ON CLICK n3
+    CALL digit(3)
+  END CLICK
+  BUTTON subtract 229 126 65 30 "-"
+  ON CLICK subtract
+    CALL compute("-")
+  END CLICK
+  BUTTON clear 16 162 65 30 "C"
+  ON CLICK clear
+    CALL clearAll()
+  END CLICK
+  BUTTON n0 87 162 65 30 "0"
+  ON CLICK n0
+    CALL digit(0)
+  END CLICK
+  BUTTON equals 158 162 65 30 "="
+  ON CLICK equals
+    CALL compute("")
+  END CLICK
+  BUTTON add 229 162 65 30 "+"
+  ON CLICK add
+    CALL compute("+")
+  END CLICK
+END CARD

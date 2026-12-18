@@ -189,6 +189,7 @@ const Motion = ((L,R,B,E) => {
 
   // Every route of a stack: the start, and what each button of a stopping card leads to.
   function compile(stack) {
+    if(stack.version===2)stack=require('./targets').lower(stack,'motion');
     const routes=[], known=new Map();
     const sign=v=>v.effect.replace(/ /g,'_')+'_'+v.ms+'_'+v.steps;
     function add(key,path) {
@@ -279,6 +280,7 @@ const Motion = ((L,R,B,E) => {
   // first show; `lazy` leaves the textures to the first draw. Measured in HOI4 1.20.1 the
   // two play alike and start-up takes as long (see CWIC_TESTING.md).
   function cwic(stack,source,mount={}) {
+    if(stack.version===2)stack=require('./targets').lower(stack,'motion');
     const {x=5,y=78,parent=null,lazy=false,host=E.profile}=mount, footer=!parent;
     const program=compile(stack), W=stack.width, H=stack.height, palette=L.palettes[stack.palette];
     const id='ctm_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'_motion/';

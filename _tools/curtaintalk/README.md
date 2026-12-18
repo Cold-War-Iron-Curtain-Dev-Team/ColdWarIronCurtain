@@ -1,4 +1,8 @@
-# CurtainTalk 0.1.0
+# CurtainTalk 0.3 preview
+
+**[Open the CWIC Reference Encyclopedia](CWIC-Reference.html)** for the first demonstration. The standalone Mac OS 8–style reader contains twelve linked articles, a timed startup and a session bookmark. [Read the source notes](ENCYCLOPEDIA.md) or [open the editor](HyperCurtain.html) to change the program.
+
+**[Your First CurtainTalk Program and language reference](LANGUAGE.md)** covers events, objects, expressions, variables, loops, functions, commands, timing, execution limits, CLI replay and export compatibility. The original drawing and animation language remains available below.
 
 **CurtainTalk (CT)** is a small, line-oriented language for interactive multimedia documents called stacks. **HyperCurtain** is the offline editor and player. Authors use the same `.ct` file to draw a low-resolution card, time a transition and link a button to another card. CWIC is the first export target.
 
@@ -6,10 +10,15 @@
 
 **Start here** · [Run the editor](#try-it-in-a-minute) · [Language reference](#the-language) · [Build and test](#build-and-test) · [CWIC testing guide](CWIC_TESTING.md)
 
-Everything here lives under `_tools/curtaintalk/`. Checking out this branch leaves the game unchanged. To try a stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
+The authoring tools live under `_tools/curtaintalk/`. The branch also ships the existing Finance startup sequences. To try another stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
 
 | Example | What to try |
 | --- | --- |
+| [encyclopedia.ct](examples/encyclopedia.ct) | Follow an article link and use Resume to reopen the last page. |
+| [computer_museum.ct](examples/computer_museum.ct) | Visit two different exhibits to unlock the special collection. |
+| [calculator.ct](examples/calculator.ct) | Enter an integer calculation with the keypad. |
+| [hello.ct](examples/hello.ct), [counter.ct](examples/counter.ct), [choice.ct](examples/choice.ct) | Practice click handlers, persistent variables and conditions. |
+| [functions.ct](examples/functions.ct), [blink.ct](examples/blink.ct), [background.ct](examples/background.ct) | Try functions, timed loops and shared layouts. |
 | [blank.ct](examples/blank.ct) | Change the greeting on one card and save a new stack. |
 | [museum.ct](examples/museum.ct) | Navigate between cards and compare six dither levels without using the market system. |
 | [market.ct](examples/market.ct) | Run the 2.5-second intro, then preview the Finance actions. |
@@ -23,7 +32,7 @@ Everything here lives under `_tools/curtaintalk/`. Checking out this branch leav
 
 Open [HyperCurtain.html](HyperCurtain.html) from your local checkout in a current desktop browser with JavaScript enabled. On GitHub, download the raw HTML file first. It contains the compiler, raster renderer, player, guide and examples. No installation, server, network connection or HOI4 installation is needed for the editor.
 
-1. Press **Run** to play the market intro. The editor starts on the completed desk so you can also click it immediately.
+1. The editor opens on the encyclopedia index. Choose **Factions**, follow **See: Treaties**, then click **< Index** and **Resume: Treaties**. For the older market tour below, choose **Market Workbench** in the filename menu and press **Run**.
 2. Choose **Archive >**, then **Weekly record**. The player shows the Finance effects this action would invoke. Use **Back to preview** to continue.
 3. Select **boot** in Cards. Change the last `WAIT 460` to `WAIT 960`. Press Ctrl+Enter. The total should change from 2.50 to 3.00 seconds.
 4. Change the palette to Phosphor. This edits the source. Try a typo in a command to see the line diagnostic, then fix it.
@@ -32,6 +41,8 @@ Open [HyperCurtain.html](HyperCurtain.html) from your local checkout in a curren
 The chart uses sample data. Nothing in the browser reads campaign state.
 
 ## The language
+
+This section describes the 0.1 drawing language. See the [programmable language](LANGUAGE.md) for all extensions and the platinum palette.
 
 A stack is a named set of cards. The first card is the entry point. Time advances only on WAIT and FADE. A card either ends with an automatic action, waits for a button, or holds its last frame. Each card begins on an empty ink-colored surface.
 
@@ -225,6 +236,10 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | File | Responsibility |
 | --- | --- |
 | [src/language.js](src/language.js) | Parse commands, check destinations and follow automatic transitions. |
+| [src/program.js](src/program.js) | Tokenize extended source, parse scripts and validate references. |
+| [src/runtime.js](src/runtime.js) | Dispatch events and advance the virtual clock. |
+| [src/targets.js](src/targets.js) | Explore finite interactions and prepare ordinary cards for export. |
+| [src/editing.js](src/editing.js) | Convert inline actions into source-preserving click handlers. |
 | [src/raster.js](src/raster.js) | Draw the bitmap font, layers, buttons and dithered fades at a given millisecond. |
 | [src/export.js](src/export.js) | Translate compiled cards into frame sequences or static CWIC files. This is where the Finance effects and the live values' names are mapped. |
 | [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package. Not part of the editor bundle. |
@@ -242,4 +257,4 @@ The tests cover syntax, errors, timing boundaries, click paths, raster samples, 
 
 ## Next work
 
-The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Visual editing currently lives in the study. The static CWIC export uses still cards with manual advancement. The motion package is produced by the command line only.
+The editor supports direct script selection and handler insertion. Dragging, link picking and linked-card creation remain in the [visual study](study/README.md). Motion packages are generated from the command line. Native verification for new packages is separate from offline [export checks](CWIC_TESTING.md).

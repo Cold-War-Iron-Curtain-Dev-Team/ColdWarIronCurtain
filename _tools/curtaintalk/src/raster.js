@@ -57,6 +57,12 @@ const Raster = (() => {
     }
     function draw(d) {
       const {x,y,w,h,color:c} = d;
+      if (d.op==='picture') pixels.set(d.pixels);
+      if (d.op==='disabled') {
+        box(x,y,w,h,1);
+        frame(x,y,w,h,0);
+        text(x+Math.floor((w-d.text.length*6+1)/2),y+Math.floor((h-7)/2),1,0,d.text);
+      }
       if (d.op==='box') box(x,y,w,h,c,d.density);
       if (d.op==='frame') frame(x,y,w,h,c);
       if (d.op==='text') text(x,y,d.scale,c,d.text);
@@ -105,7 +111,7 @@ const Raster = (() => {
     // Replay into a display list, so HIDE restores all of the underlying artwork.
     let list=[], level=16, activeLine=card.line;
     for (const d of card.ops) {
-      if (d.at>ms) break;
+      if (d.at>ms) continue;
       activeLine=d.line;
       if (d.op==='clear') { list=[]; s.pixels.fill(d.color); }
       else if (d.op==='hide') list=list.filter(i=>i.layer!==d.layer);
@@ -123,7 +129,7 @@ const Raster = (() => {
       else s.draw(d);
     }
     if (!options.backgroundOnly && !options.noLive) for (const v of card.lives||[]) if (ms>=v.at) s.live(v);
-    if (!options.backgroundOnly) for (const b of card.buttons) if (ms>=b.at) s.button(b, b===options.hover);
+    if (!options.backgroundOnly) for (const b of card.buttons) if (!b.invisible && ms>=b.at) s.button(b, b===options.hover);
     if (level<16 && !options.noFade) s.box(0,0,s.width,s.height,0,16-level);
     s.activeLine=activeLine;
     return s;

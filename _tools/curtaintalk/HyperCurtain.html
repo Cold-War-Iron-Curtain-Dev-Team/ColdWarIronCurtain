@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HyperCurtain · CurtainTalk 0.1</title>
 <style>:root{--ink:#212823;--edge:#d3d4cb;--paper:#fffef9;--muted:#646961;--orange:#ea5527;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--lh:23px}
+#stacks{max-height:60vh;overflow:auto}
+.tools{display:flex;flex-wrap:wrap;align-items:center;padding:5px 12px;border-bottom:1px solid var(--edge);gap:3px}
+.tools button{font-size:12px;padding:0 7px;min-height:28px}
+.tools button[aria-pressed=true]{background:#27332f;color:#fff}
+#inspect{margin-left:auto}
+#actions .pick{outline:1px dashed #fc7835;background:#fa592415}
+#actions .pick:hover,#actions .pick:focus-visible{outline:2px solid #fc7835;background:#fa592442}
+#debug pre{white-space:pre-wrap;overflow-wrap:anywhere}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:#efefe8;color:var(--ink);font:14px Arial,Helvetica,sans-serif}
@@ -125,7 +133,7 @@ dd{margin:3px 0;color:#50574f}
 <header>
  <div class="bar">
   <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ea5527" d="M1 9 19 2l16 7-18 8zM1 13l16 8 18-8v6l-18 8L1 19zM1 23l16 8 18-8v5l-18 8L1 28z"/><path fill="#fffbec" d="m13 9 6-2 5 2-6 3z"/></svg>
-  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.1</span></div>
+  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.3 preview</span></div>
   <nav aria-label="File controls">
    <button id="open"><svg><use href="#openIcon"/></svg>Open</button>
    <button id="save"><svg><use href="#saveIcon"/></svg>Save<span class="wide"> .ct</span></button>
@@ -146,6 +154,15 @@ dd{margin:3px 0;color:#50574f}
    <h2><svg><use href="#codeIcon"/></svg>Source</h2>
    <div class="menu"><button id="file" class="flat" aria-label="Examples and new stack" aria-expanded="false"><span id="filename"></span><svg class="tiny"><use href="#downIcon"/></svg></button>
     <div class="popover" id="stacks" hidden>
+     <button data-example="encyclopedia">CWIC Reference Encyclopedia<small>Mac OS 8 · 12 linked articles</small></button>
+     <button data-example="computer_museum">Computer Museum<small>Discover two exhibits to unlock a third</small></button>
+     <button data-example="calculator">Pocket calculator<small>Commands and integer arithmetic</small></button>
+     <button data-example="hello">Hello, world!</button>
+     <button data-example="counter">Counter</button>
+     <button data-example="choice">Conditional navigation</button>
+     <button data-example="functions">Functions</button>
+     <button data-example="blink">Counted animation</button>
+     <button data-example="background">Shared backgrounds</button>
      <button data-example="market">Market Workbench<small>Timed intro and CWIC links</small></button>
      <button data-example="museum">Museum terminal<small>Clickable dither study</small></button>
      <button data-example="effects">Visual effects<small>Seven ways to change a card</small></button>
@@ -166,9 +183,15 @@ dd{margin:3px 0;color:#50574f}
    <h2><svg><use href="#screenIcon"/></svg>Preview</h2>
    <div class="settings"><span id="dimensions"></span><div id="swatches"></div>
     <select id="palette" aria-label="Stack palette" title="Change PALETTE in source">
-     <option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option><option value="workbench2">Workbench 2</option>
+     <option value="platinum">Platinum</option><option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option><option value="workbench2">Workbench 2</option>
     </select>
    </div>
+  </div>
+  <div class="tools">
+    <button id="browse" aria-pressed="true">Browse</button><button id="scriptMode" aria-pressed="false">Script</button>
+    <button id="addHandler" disabled>Add handler</button>
+    <button id="undoEdit" disabled>Undo</button><button id="redoEdit" disabled>Redo</button>
+    <button id="inspect" class="flat">Variables &amp; log</button>
   </div>
   <div class="stage">
    <div id="screenWrap">
@@ -181,6 +204,7 @@ dd{margin:3px 0;color:#50574f}
   <div class="transport">
    <button id="play" class="orange"><svg><use id="playSymbol" href="#playIcon"/></svg><span id="playText">Run</span></button>
    <button id="restart" class="flat" title="Run stack from the first card (Ctrl+Enter)" aria-label="Run stack from the first card"><svg><use href="#restartIcon"/></svg></button>
+   <button id="stopRun" class="flat">Stop</button>
    <input type="range" min="0" max="2500" value="2500" step="1" id="time" aria-label="Playback position">
    <output id="clock"></output>
   </div>
@@ -188,12 +212,32 @@ dd{margin:3px 0;color:#50574f}
   <div id="strip" aria-label="Jump to a card"></div>
  </section>
 </main>
-<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.1.0</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.3 PREVIEW</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<dialog id="debug">
+ <div class="head"><h2>Variables and event log</h2><button class="flat" id="dismissDebug">Done</button></div>
+ <article><pre id="variables"></pre><h3>Recent events</h3><pre id="events"></pre></article>
+</dialog>
 <input id="picker" type="file" accept=".ct,.txt" hidden>
 <dialog id="help">
  <div class="head"><h2>CurtainTalk guide</h2><button class="flat" aria-label="Close guide" id="dismiss"><svg><use href="#closeIcon"/></svg></button></div>
  <article>
  <p>Edit the source, then press <b>Run</b> to start from the first card. Click a thumbnail to inspect a card and find its source. Changes compile locally. Save your .ct file before closing.</p>
+ <h3>Programming a card</h3>
+ <p>Choose Script and select a field or button. Add handler converts an inline link into an editable click script. Undo restores the original source. Browse runs the script. Pause during a wait and open Variables &amp; log to inspect the running stack.</p>
+ <pre>STACK visits
+GLOBAL count = 0
+CARD home
+  FIELD status 18 40 270 22 2 paper
+  BUTTON visit 18 100 110 24 "Visit"
+  ON CLICK visit
+    PUT count + 1 INTO count
+    PUT "Visits: " &amp; count INTO FIELD status
+  END CLICK
+END CARD</pre>
+ <p>GLOBAL lasts for one run, CARDVAR belongs to one card and LOCAL belongs to a script block. Use ON START, ON ENTER, ON CLICK name, ON LEAVE and ON CLOSE. Blocks finish with END followed by the event name.</p>
+ <p>Use IF condition THEN, ELSE, END IF and REPEAT n TIMES, END REPEAT. Define COMMAND or FUNCTION above the cards. CALL a command or use a function result in an expression. Open the calculator and museum examples for working scripts.</p>
+ <p>BACKGROUND defines shared fields and controls. CARD name USE background inherits them. SET initializes text. PUT changes it during playback. SHOW, HIDE, ENABLE, DISABLE and MOVE address a named FIELD, BUTTON or HOTSPOT.</p>
+ <p>Compiled JSON preserves scripts. Export to CWIC or frames explores up to 32 interactive states. Large applications can still run here. See LANGUAGE.md for syntax and limits.</p>
  <h3>First stack</h3>
  <pre>STACK hello
 PALETTE amber
@@ -207,7 +251,7 @@ CARD last
  <h3>Layout</h3>
  <dl>
  <dt>SIZE width height</dt><dd>Optional, before all layers and cards. Default 310 × 210. Valid sizes range from 120 × 64 to 310 × 315.</dd>
- <dt>PALETTE name</dt><dd>Choose workbench, amber, phosphor, mono or workbench2. Colors in order are ink, mid, paper and accent.</dd>
+ <dt>PALETTE name</dt><dd>Choose platinum, workbench, amber, phosphor, mono or workbench2. Colors in order are ink, mid, paper and accent.</dd>
  <dt>LAYER name … END</dt><dd>Group drawing commands before the first CARD. Use SHOW name or HIDE name inside a card. CLEAR color resets the drawing.</dd>
  <dt>TEXT x y size color "label"</dt><dd>Printable ASCII, 6 × 8 cells, sizes 1 through 4.</dd>
  <dt>BOX x y w h color [density]</dt><dd>0–16 lit pixels per 4 × 4 tile. Default 16. FRAME takes the same arguments without density.</dd>
@@ -231,9 +275,359 @@ CARD last
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
+// Extended source shares the original drawing parser. Keep the source lines in
+// place when extracting handlers so legacy diagnostics still point at the author.
+const Program = (() => {
+  const extended = /^[ \t\uFEFF]*(?:(?:background|field|hotspot|set|global|cardvar|command|function|on)\b|button[ \t]+[a-z]|card[ \t]+\w+[ \t]+use\b|end[ \t]+card\b)/im;
+  function tokens(raw, line, L) {
+    const ts=[];
+    const lexer=/\s+|#.*|"(?:\\["\\]|[^"\\])*"|[a-zA-Z][a-zA-Z0-9_]*|\d+|<>|<=|>=|[(),+*/&=<>-]/y;
+    for(let pos=0;pos<raw.length;) {
+      lexer.lastIndex=pos;
+      const m=lexer.exec(raw);
+      if(!m) throw new L.Diagnostic(line,'Invalid character or string at column '+(pos+1)+'.');
+      const s=m[0];
+      if(s[0]==='#') break;
+      if(!/^\s/.test(s)) ts.push({v:s[0]==='"'?s:s.toLowerCase(),start:pos,end:lexer.lastIndex});
+      pos=lexer.lastIndex;
+    }
+    return ts;
+  }
+  const prec={or:1,and:2,'=':3,'<>':3,'<':3,'>':3,'<=':3,'>=':3,'&':4,'+':5,'-':5,'*':6,'/':6,mod:6};
+  const primitives=['text','frame','box','plot','line','clear'];
+  const objectKinds=['field','button','hotspot'];
+  function wrap(o,L){
+    const width=Math.floor((o.w/o.scale+1)/6),out=[];
+    let rest=o.text;
+    while(rest){
+      let end=rest.length<=width?rest.length:rest.lastIndexOf(' ',width);
+      if(end<=0)end=width;
+      out.push(rest.slice(0,end));
+      if((out.length*8-1)*o.scale>o.h)throw new L.Diagnostic(o.valueLine||o.line,'Text overflows field '+o.name+'.');
+      rest=rest.slice(end).replace(/^ +/,'');
+    }
+    const pitch=Math.min(10*o.scale,Math.floor((o.h-7*o.scale)/Math.max(1,out.length-1)));
+    return out.map((text,i)=>({op:'text',at:0,text,line:o.line,x:o.x,y:o.y+i*pitch,scale:o.scale,color:o.color}));
+  }
+  function compile(source,L) {
+    const rows=source.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+    const base=rows.map(()=>''), sourceLines=[];
+    function fail(line,msg){throw new L.Diagnostic(line,msg);}
+    if(new TextEncoder().encode(source).length>131072) fail(1,'The source limit is 128 KiB of text.');
+    rows.forEach((raw,i)=>{
+      const ts=tokens(raw,i+1,L);
+      if(ts.length) sourceLines.push({line:i+1,raw,ts});
+    });
+    if(sourceLines.length>1500) fail(sourceLines[1500].line,'A stack can contain up to 1500 instructions.');
+    if(sourceLines[0]?.ts[0].v!=='stack') fail(1,'Start with STACK followed by a name.');
+    let line, raw, ts, pos, n=0, depth=0, terms=0;
+    const next=()=>{({line,raw,ts}=sourceLines[n++]); pos=terms=0;};
+    const error=msg=>fail(line,msg);
+    const peek=()=>ts[pos]?.v;
+    const take=()=>ts[pos++]?.v??error('Missing argument.');
+    const eat=v=>peek()===v?(pos++,true):false;
+    function need(v){if(!eat(v)) error('Expected '+v.toUpperCase()+'.');}
+    function done(){if(peek())error('Unexpected argument '+peek()+'.');}
+    function id(){
+      const v=take();
+      if(!/^[a-z][a-z0-9_]{0,31}$/.test(v)) error('Expected a name of 1–32 letters, digits or underscores.');
+      return v;
+    }
+    function variable(){
+      const v=id();
+      if(['yes','no','field','not'].includes(v))error('Reserved variable name '+v+'.');
+      return v;
+    }
+    function str(){
+      const s=take();
+      if(!s.startsWith('"')) error('Expected quoted text.');
+      const v=JSON.parse(s);
+      if(/[^\x20-\x7e]/.test(v))error('Use printable ASCII for the bitmap font.');
+      return v;
+    }
+    function num(min=0,max=2147483647){
+      const v=take();
+      if(!/^\d+$/.test(v)||+v<min||+v>max) error('Expected an integer from '+min+' to '+max+'.');
+      return +v;
+    }
+    function args(read){
+      need('(');
+      const list=[];
+      if(!eat(')')){
+        do {list.push(read());} while(eat(','));
+        need(')');
+      }
+      return list;
+    }
+    function expr(min=1){
+      if(++terms>128)error('Split the expression into smaller parts.');
+      let a;
+      if(eat('(')){a=expr(); need(')');}
+      else if(peek()==='-'||peek()==='not') {
+        const op=take();
+        if(op==='-'&&eat('2147483648')) a={value:-2147483648};
+        else a={op,arg:expr(op==='not'?3:7)};
+      }
+      else if(eat('yes')) a={value:true};
+      else if(eat('no')) a={value:false};
+      else if(eat('field')) a={field:id()};
+      else if(peek()?.startsWith('"')) a={value:str()};
+      else if(/^\d/.test(peek())) a={value:num()};
+      else {
+        const name=id();
+        a=peek()==='('?{fn:name,args:args(expr)}:{name};
+      }
+      while(Object.hasOwn(prec,peek())&&prec[peek()]>=min){
+        const op=take();
+        a={op,left:a,right:expr(prec[op]+1)};
+      }
+      return a;
+    }
+    function declaration(){
+      const name=variable();
+      need('=');
+      return {name,expr:expr(),line};
+    }
+    function block(kind,at,loop=0,inElse=false){
+      if(++depth>48)error('Too many nested blocks.');
+      const body=[];
+      while(n<sourceLines.length){
+        next();
+        const op=take(), d={op,line};
+        if(op==='end'){
+          // Bare END also accepts the short form used in the card study.
+          if(peek())need(kind);
+          done(); depth--;return body;
+        }
+        if(op==='else'&&kind==='if'){
+          if(inElse)error('Duplicate ELSE.');
+          done();depth--;
+          body.otherwise=block('if',line,loop,true);
+          return body;
+        }
+        if(op==='if'){
+          d.expr=expr();need('then');done();
+          d.body=block('if',line,loop);d.other=d.body.otherwise||[];
+          delete d.body.otherwise;
+        }else if(op==='repeat'){
+          if(eat('with')){d.index=variable();need('=');d.from=expr();need('to');d.to=expr();}
+          else {d.count=expr();need('times');}
+          done();d.body=block('repeat',line,loop+1);
+        }else if(op==='next'||op==='exit'){
+          need('repeat');if(!loop)error('Use '+op.toUpperCase()+' REPEAT inside a loop.');
+        }else if(op==='local') Object.assign(d,declaration());
+        else if(op==='put'){
+          d.expr=expr();need('into');
+          if(['field','button'].includes(peek()))d.kind=take();
+          d.name=d.kind?id():variable();
+        }else if(op==='call'){d.name=id();d.args=args(expr);}
+        else if(op==='return')d.expr=expr();
+        else if(['hide','show','enable','disable','move'].includes(op)){
+          d.kind=objectKinds.includes(peek())?take():(eat('layer'),'layer');
+          if(d.kind==='layer'&&!['hide','show'].includes(op))error('Specify a FIELD, BUTTON or HOTSPOT.');
+          d.name=id();
+          if(op==='move'){need('to');d.x=expr();eat(',');d.y=expr();}
+        }else if(op==='go'){need('to');d.target=id();}
+        else if(op==='open'){d.target=id();if(!L.destinations.includes(d.target))error('Unknown host action '+d.target+'.');}
+        else if(op==='wait')d.ms=expr();
+        else if(op==='fade'){
+          d.direction=take();if(!['in','out'].includes(d.direction))error('Expected IN or OUT.');
+          d.ms=expr();d.steps=expr();
+        }else if(op==='visual'){
+          try{d.visual=L.legacy('STACK a\nCARD a\n'+raw+'\nCLOSE').cards[0].next.visual;}
+          catch(e){error(e.message.replace(/^Line \d+ · /,''));}
+          d.visual.line=line;pos=ts.length;
+        }else if(primitives.includes(op)){
+          d.coords=Array.from({length:op==='clear'?0:op==='text'?3:4},()=>expr());
+          d.color=take();if(!L.colors.includes(d.color))error('Unknown color '+d.color+'.');
+          d.args=[];while(peek())d.args.push(expr());
+          if(op==='text'?d.args.length!==1:op==='box'?d.args.length>1:op==='plot'?d.args.length<2:d.args.length)error('Wrong number of arguments for '+op+'.');
+        }else if(op!=='close')error('Unknown script instruction '+op+'.');
+        done();body.push(d);
+      }
+      fail(at,'Missing END '+kind.toUpperCase()+'.');
+    }
+
+    const globals=[],routines=[],handlers=[],cards=[],backgrounds=[];
+    let card,bg,layer=false;
+    const keep=()=>{base[line-1]=raw;pos=ts.length;};
+    function unique(list,item,label){
+      if(list.some(d=>d.name===item.name))fail(item.line,'Duplicate '+label+' '+item.name+'.');
+      list.push(item);
+    }
+    while(n<sourceLines.length){
+      next();const op=take(),owner=bg||card;
+      if(layer){keep();if(op==='end')layer=false;}
+      else if(op==='layer'&&!owner){keep();layer=true;}
+      else if(op==='background'&&!owner&&!cards.length){
+        bg={name:id(),line,objects:[]};
+        unique(backgrounds,bg,'background');
+        base[line-1]='LAYER '+bg.name;
+      }else if(op==='card'&&!bg){
+        if(card)card.endLine=line;
+        card={name:id(),line,objects:[],values:[],vars:[],handlers:[],use:eat('use')?id():null};
+        base[line-1]='CARD '+card.name;
+        cards.push(card);
+      }else if(op==='end'&&owner){
+        if(peek())need(bg?'background':'card');
+        if(bg){base[line-1]='END';bg=null;}
+        else{card.endLine=line;card=null;}
+      }else if(op==='global'&&!owner)unique(globals,declaration(),'global');
+      else if(op==='cardvar'&&card)unique(card.vars,declaration(),'card variable');
+      else if(['command','function'].includes(op)&&!owner){
+        const r={name:id(),line,kind:op,params:args(variable)};
+        if(new Set(r.params).size!==r.params.length)error('Duplicate parameter.');
+        done();r.body=block(op,line);unique(routines,r,'routine');
+      }else if(op==='on'&&!bg){
+        const event=take();
+        if(!(card?['enter','leave','click']:['start','close']).includes(event))
+          error('Unknown or misplaced event '+event+'.');
+        const name=event==='click'?id():event;
+        const h={event,name,line};done();
+        h.body=block(event,line);h.endLine=line;
+        const list=card?card.handlers:handlers;
+        if(list.some(x=>x.event===event&&x.name===name))fail(h.line,'Duplicate handler '+event+' '+name+'.');
+        list.push(h);
+      }else if(op==='set'&&card){
+        unique(card.values,{line,name:id(),text:str()},'field value');
+      }else if(owner&&objectKinds.includes(op)){
+        const named=op!=='button'||!/^\d/.test(peek());
+        const obj={kind:op,line,name:named?id():null,x:num(),y:num(),w:num(1),h:num(1)};
+        if(op==='field'){
+          obj.scale=peek()?num(1,4):1;
+          obj.color=peek()?L.colors.indexOf(take()):2;
+          if(obj.color<0||obj.h<7*obj.scale||obj.w<5*obj.scale)error('Invalid field color or size.');
+          obj.text='';
+        }else{
+          if(op==='button'){
+            obj.text=str();
+            if(!obj.text||obj.text.length*6+4>obj.w||obj.h<11||obj.w<10)error('Invalid button size for "'+obj.text+'".');
+          }
+          if(peek()){
+            obj.actionStart=ts[pos].start;
+            const type=take(),a={type,line};
+            if(type==='go'){need('to');a.target=id();}
+            else if(type==='open'){a.target=id();if(!L.destinations.includes(a.target))error('Unknown host action.');}
+            else if(type!=='close')error('Expected GO TO, OPEN or CLOSE.');
+            obj.actionEnd=ts[pos-1].end;obj.action=a;
+          }else if(!named)error('Anonymous buttons need an action.');
+          if(card&&op==='button'){
+            const start=ts[named?2:1].start;
+            base[line-1]='BUTTON '+raw.slice(start,ts[pos-1].end)+(obj.action?'':' CLOSE');
+          }
+        }
+        owner.objects.push(obj);
+      }else if(bg&&!primitives.includes(op))error('Invalid background instruction '+op+'.');
+      else if(!owner&&!['stack','size','palette'].includes(op))error('Expected a stack declaration or CARD.');
+      else keep();
+      done();
+    }
+    if(bg)fail(bg.line,'Missing END BACKGROUND.');
+    if(card)card.endLine=rows.length+1;
+    const s=L.legacy(base.join('\n'));
+    s.version=2;s.warnings=[];
+    Object.assign(s,{globals,routines,handlers,backgrounds});
+    const cardNames=new Set(cards.map(c=>c.name));
+    for(const [i,c] of s.cards.entries()){
+      const meta=cards[i],bg=backgrounds.find(b=>b.name===meta.use);
+      if(meta.use&&!bg)fail(c.line,'Unknown background '+meta.use+'.');
+      if(bg)c.ops.unshift({op:'show',layer:bg.name,line:bg.line,at:0});
+      const objects=[...(bg?.objects||[]),...meta.objects].map(o=>({...o,at:0}));
+      for(const obj of objects){
+        const b=c.buttons.find(b=>b.line===obj.line);
+        if(b){obj.at=b.at;if(obj.action)obj.action=b.action;else if(b.action.visual)fail(b.line,'Put VISUAL in the click handler.');}
+        if(obj.name&&objects.some(o=>o!==obj&&o.name===obj.name))fail(obj.line,'Duplicate object '+obj.name+' on '+c.name+'.');
+        if(obj.x+obj.w>s.width||obj.y+obj.h>s.height)fail(obj.line,'Object exceeds the card bounds.');
+        if(obj.action?.type==='go'&&!cardNames.has(obj.action.target))fail(obj.line,'Unknown card '+obj.action.target+'.');
+      }
+      for(const v of meta.values){
+        const o=objects.find(o=>o.name===v.name&&o.kind==='field');
+        if(!o)fail(v.line,'Unknown field '+v.name+' on '+c.name+'.');
+        o.text=v.text;o.valueLine=v.line;
+        wrap(o,L);
+      }
+      for(const h of meta.handlers.filter(h=>h.event==='click')){
+        const o=objects.find(o=>o.name===h.name);
+        if(!o)fail(h.line,'Unknown click target '+h.name+' on '+c.name+'.');
+        if(o.action)fail(h.line,'Choose an inline action or a click handler for '+o.name+'.');
+      }
+      const controls=objects.filter(o=>o.kind!=='field'||meta.handlers.some(h=>h.event==='click'&&h.name===o.name));
+      if(controls.length>16||objects.length>64)fail(c.line,'Limit each card to 16 controls and 64 objects.');
+      if(controls.length&&c.next)fail(c.line,'Use either controls or an automatic exit.');
+      for(const [j,b] of controls.entries()){
+        if(controls.slice(0,j).some(o=>b.x<o.x+o.w&&o.x<b.x+b.w&&b.y<o.y+o.h&&o.y<b.y+b.h))
+          fail(b.line,'Overlapping controls on '+c.name+'.');
+      }
+      Object.assign(c,meta,{objects});
+      c.buttons=objects.filter(o=>o.kind==='button');
+    }
+    validate(s,L,fail);
+    return s;
+  }
+
+  function validate(s,L,fail){
+    const globals=s.globals.map(d=>d.name);
+    function check(ctx,body,names,kind){
+      const scopes=new Set(names);
+      for(const d of body){
+        const bad=msg=>fail(d.line,(ctx?ctx.name+' · ':'')+msg);
+        function object(name,kind){
+          if(kind==='layer'){
+            if(!s.layers.some(o=>o.name===name))bad('Unknown layer '+name+'.');
+          }else if(!(ctx?[ctx]:s.cards).some(c=>c.objects.some(o=>o.name===name&&o.kind===kind)))bad('Unknown '+kind+' '+name+'.');
+        }
+        function routine(type,name,args){
+          const r=s.routines.find(r=>r.name===name&&r.kind===type);
+          if(!r)bad('Unknown '+type+' '+name+'.');
+          if(r.params.length!==args.length)bad(name+' expects '+r.params.length+' arguments.');
+          args.forEach(expression);
+        }
+        function expression(a){
+          if(!a)return;
+          if(a.name&&!scopes.has(a.name))bad('Unknown variable '+a.name+'.');
+          if(a.field)object(a.field,'field');
+          if(a.fn)routine('function',a.fn,a.args);
+          expression(a.arg);expression(a.left);expression(a.right);
+        }
+        if(kind==='function'&&(!['if','repeat','exit','next','local','return','put'].includes(d.op)||
+          (d.op==='put'&&(d.kind||globals.includes(d.name)))))bad('Functions can only change local values.');
+        if(d.op==='return'&&kind!=='function')bad('RETURN belongs in a function.');
+        if(d.op==='go'&&!s.cards.some(c=>c.name===d.target))bad('Unknown card '+d.target+'.');
+        if(d.op==='call')routine('command',d.name,d.args);
+        if(d.kind)object(d.name,d.kind);
+        if(d.op==='put'&&!d.kind&&!scopes.has(d.name))bad('Unknown variable '+d.name+'.');
+        for(const a of [d.expr,d.x,d.y,d.ms,d.steps,d.count,d.from,d.to,...(d.coords||[]),...(d.args||[])])expression(a);
+        if(d.op==='local'){
+          if(scopes.has(d.name))bad('Duplicate local '+d.name+'.');
+          scopes.add(d.name);
+        }
+        if(d.index&&scopes.has(d.index))bad('Loop variable already declared.');
+        if(d.body)check(ctx,d.body,d.index?[...scopes,d.index]:scopes,kind);
+        if(d.other)check(ctx,d.other,scopes,kind);
+      }
+    }
+    const returns=body=>body.some(d=>d.op==='return'||(d.op==='if'&&returns(d.body)&&returns(d.other)));
+    check(null,s.globals.map(d=>({...d,op:'local'})),[],'init');
+    for(const r of s.routines){
+      if(r.params.some(p=>globals.includes(p)))fail(r.line,'Parameter shadows a global.');
+      if(r.kind==='function'&&!returns(r.body))fail(r.line,'Function '+r.name+' must RETURN on every path.');
+      check(null,r.body,[...globals,...r.params],r.kind);
+    }
+    for(const h of s.handlers)check(null,h.body,globals,h.event);
+    for(const c of s.cards){
+      check(c,c.vars.map(d=>({...d,op:'local'})),globals,'init');
+      for(const h of c.handlers)check(c,h.body,[...globals,...c.vars.map(v=>v.name)],h.event);
+    }
+  }
+  return {extended,compile,tokens,wrap};
+})();
+if(typeof module!=='undefined')module.exports=Program;
+
+'use strict';
 // Shared by the standalone editor and the command line. Input is data only.
 const Language = (() => {
   const palettes = {
+    platinum:['#14151a','#a4a5aa','#fdfdfb','#414e94'],
     workbench: ['#000022','#0055aa','#ffffff','#ff8800'],
     amber:     ['#160e09','#794011','#ffe2a1','#ffa522'],
     phosphor:  ['#001b18','#126654','#c1ffcd','#42ee8b'],
@@ -256,6 +650,10 @@ const Language = (() => {
     }
   }
   function compile(source) {
+    const parser=typeof module==='undefined'?Program:require('./program');
+    return parser.extended.test(source)?parser.compile(source,Language):legacy(source);
+  }
+  function legacy(source) {
     let line = 1;
     function fail(message, at = line) { throw new Diagnostic(at, message); }
     if (new TextEncoder().encode(source).length > 131072) fail('The source limit is 128 KiB of text.');
@@ -544,7 +942,7 @@ const Language = (() => {
     const ms = time-offset;
     return {card,ms,done,action:ms===card.duration ? card.next : null};
   }
-  return {compile, route, exit, locate, palettes, colors, effects, sources, series, Diagnostic};
+  return {compile, legacy, route, exit, locate, palettes, colors, effects, sources, series, destinations, Diagnostic};
 })();
 if (typeof module !== 'undefined') module.exports = Language;
 
@@ -607,6 +1005,12 @@ const Raster = (() => {
     }
     function draw(d) {
       const {x,y,w,h,color:c} = d;
+      if (d.op==='picture') pixels.set(d.pixels);
+      if (d.op==='disabled') {
+        box(x,y,w,h,1);
+        frame(x,y,w,h,0);
+        text(x+Math.floor((w-d.text.length*6+1)/2),y+Math.floor((h-7)/2),1,0,d.text);
+      }
       if (d.op==='box') box(x,y,w,h,c,d.density);
       if (d.op==='frame') frame(x,y,w,h,c);
       if (d.op==='text') text(x,y,d.scale,c,d.text);
@@ -655,7 +1059,7 @@ const Raster = (() => {
     // Replay into a display list, so HIDE restores all of the underlying artwork.
     let list=[], level=16, activeLine=card.line;
     for (const d of card.ops) {
-      if (d.at>ms) break;
+      if (d.at>ms) continue;
       activeLine=d.line;
       if (d.op==='clear') { list=[]; s.pixels.fill(d.color); }
       else if (d.op==='hide') list=list.filter(i=>i.layer!==d.layer);
@@ -673,7 +1077,7 @@ const Raster = (() => {
       else s.draw(d);
     }
     if (!options.backgroundOnly && !options.noLive) for (const v of card.lives||[]) if (ms>=v.at) s.live(v);
-    if (!options.backgroundOnly) for (const b of card.buttons) if (ms>=b.at) s.button(b, b===options.hover);
+    if (!options.backgroundOnly) for (const b of card.buttons) if (!b.invisible && ms>=b.at) s.button(b, b===options.hover);
     if (level<16 && !options.noFade) s.box(0,0,s.width,s.height,0,16-level);
     s.activeLine=activeLine;
     return s;
@@ -751,6 +1155,462 @@ const Raster = (() => {
   return {render,surface,rgba,font,cells,stages,transition,picture,bayer,CLEAR};
 })();
 if (typeof module !== 'undefined') module.exports = Raster;
+
+'use strict';
+// One generator per interaction. Only the driver owns the clock. Neither
+// rendering a frame nor inspecting a variable advances a script.
+const Runtime = ((L,R)=>{
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  const display=v=>typeof v==='boolean'?(v?'YES':'NO'):String(v);
+  const key=o=>o.name||'@'+o.line;
+
+  function lines(o){
+    return (typeof module==='undefined'?Program:require('./program')).wrap(o,L);
+  }
+
+  // Materialize ordinary raster commands, leaving clickable hit areas separate.
+  function view(card){
+    const ops=card.ops.slice(), buttons=[];
+    for(const o of card.objects){
+      if(o.hidden)continue;
+      if(o.kind==='field')ops.push(...lines(o));
+      const clickable=o.action||card.handlers.some(h=>h.event==='click'&&h.name===o.name);
+      if(o.disabled||!clickable){
+        if(o.kind==='button')ops.push({...o,op:'disabled'});
+      }else buttons.push({...o,key:key(o),invisible:o.kind!=='button'});
+    }
+    return {...card,ops,buttons};
+  }
+  function create(stack){
+    if(stack.version===1)stack={...stack,handlers:[],globals:[],routines:[],cards:stack.cards.map(c=>({
+      ...c,handlers:[],vars:[],objects:c.buttons.map(b=>({...b,kind:'button'}))}))};
+    let state,task,pending,sourceLine,frames,budget,steps,trace,queued;
+    const current=()=>state.card;
+    const cardFor=name=>stack.cards.find(c=>c.name===name);
+    const log=(event,line=sourceLine)=>{
+      if(trace.length>=500)trace.shift();
+      trace.push({at:state.time,card:current().name,line,event});
+    };
+    function fail(msg,line=sourceLine){
+      throw new L.Diagnostic(line,[current().name,...frames.slice(-8).map(f=>f.name),msg].join(' · '));
+    }
+    function step(line){
+      sourceLine=line;
+      if(++budget>10000)fail('More than 10000 instructions without a wait.');
+      if(++steps>100000)fail('Interaction exceeds 100000 instructions.');
+    }
+    function integer(v){
+      if(!Number.isInteger(v))fail('Expected an integer.');
+      if(v< -2147483648||v>2147483647)fail('Integer overflow.');
+      return v;
+    }
+    function bool(v){if(typeof v!=='boolean')fail('Expected YES or NO.');return v;}
+    function variable(name,env){
+      const scope=env.find(t=>Object.hasOwn(t,name));
+      if(!scope)fail('Unknown variable '+name+'.');
+      return scope;
+    }
+    function object(name,kind){
+      const o=current().objects.find(o=>o.name===name&&o.kind===kind);
+      if(!o)fail('Unknown '+kind+' '+name+'.');
+      return o;
+    }
+    function value(a,env){
+      const val=b=>value(b,env);
+      if(Object.hasOwn(a,'value'))return a.value;
+      if(a.name)return variable(a.name,env)[a.name];
+      if(a.field)return object(a.field,'field').text;
+      if(a.fn){
+        const r=stack.routines.find(r=>r.name===a.fn);
+        const line=sourceLine;
+        const result=invoke(r,a.args.map(val)).next();
+        sourceLine=line;
+        if(!result.done||result.value?.type!=='return')fail('Missing function result.');
+        return result.value.value;
+      }
+      if(a.arg)return a.op==='not'?!bool(val(a.arg)):integer(-integer(val(a.arg)));
+      const l=val(a.left);
+      if(a.op==='and')return bool(l)&&bool(val(a.right));
+      if(a.op==='or')return bool(l)||bool(val(a.right));
+      const r=val(a.right);
+      if(a.op==='&'){
+        const text=display(l)+display(r);
+        if(text.length>4096)fail('Text exceeds 4096 characters.');
+        return text;
+      }
+      if(typeof l!==typeof r)fail('Incompatible operands.');
+      if(a.op==='=')return l===r;
+      if(a.op==='<>')return l!==r;
+      integer(l);integer(r);
+      switch(a.op){
+        case '<':return l<r;
+        case '>':return l>r;
+        case '<=':return l<=r;
+        case '>=':return l>=r;
+        case '+':return integer(l+r);
+        case '-':return integer(l-r);
+        case '*':return integer(l*r);
+        case '/':case 'mod':
+          if(!r)fail('Division by zero.');
+          return integer(a.op==='mod'?l%r:Math.trunc(l/r));
+      }
+    }
+    function* invoke(r,args=[]){
+      if(!r)return;
+      if(frames.length>=64)fail('Call depth exceeds 64.');
+      const locals=Object.fromEntries((r.params||[]).map((p,i)=>[p,args[i]]));
+      const name=r.event==='click'?'click '+r.name:r.event||r.name;
+      const scope=[locals];
+      if(['enter','leave','click'].includes(r.event))scope.push(state.vars[current().name]);
+      scope.push(state.globals);
+      frames.push({name,locals});
+      log(name,r.line);
+      const result=yield* execute(r.body,scope);
+      frames.pop();
+      return result;
+    }
+    function draw(d,val){
+      const args=d.args.map(val);
+      if(d.op==='text')args[0]=JSON.stringify(display(args[0]));
+      else args.forEach(integer);
+      const command=[d.op,...d.coords.map(c=>integer(val(c))),d.color,...args].join(' ');
+      let op;
+      try{op=L.legacy('STACK sample\nSIZE '+stack.width+' '+stack.height+'\nCARD c\n'+command).cards[0].ops[0];}
+      catch(e){fail(e.message.replace(/^Line \d+ · /,''));}
+      append({...op,line:d.line});
+    }
+    function append(d){
+      const c=current();
+      if(d.op==='clear')c.ops=[];
+      if(d.op==='show'||d.op==='hide')c.ops=c.ops.filter(o=>o.layer!==d.layer);
+      if(c.ops.length>=1500)fail('Too many drawing operations. Use CLEAR.');
+      c.ops.push({...d,at:c.duration});
+    }
+    function* execute(body,env){
+      const val=a=>value(a,env);
+      for(const d of body){
+        step(d.line);
+        const op=d.op;
+        if(op==='local')env[0][d.name]=val(d.expr);
+        else if(op==='put'){
+          const v=val(d.expr);
+          if(!d.kind)variable(d.name,env)[d.name]=v;
+          else{
+            const o=object(d.name,d.kind),text=display(v);
+            if(o.kind==='button'&&(!text||text.length*6+4>o.w))fail('Button label does not fit '+o.name+'.');
+            if(o.kind==='field'){
+              try{lines({...o,text});}catch{fail('Text overflows field '+o.name+'.');}
+            }
+            o.text=text;
+          }
+        }else if(op==='if'){
+          const result=yield* execute(bool(val(d.expr))?d.body:d.other,[{},...env]);
+          if(result)return result;
+        }else if(op==='repeat'){
+          const from=d.index?integer(val(d.from)):1,to=integer(val(d.to||d.count));
+          if(to-from+1>10000||(!d.index&&to<0))fail('REPEAT allows 0–10000 iterations.');
+          for(let i=from;i<=to;i++){
+            step(d.line);
+            const result=yield* execute(d.body,[d.index?{[d.index]:i}:{},...env]);
+            if(result?.type==='exit')break;
+            if(result&&result.type!=='next')return result;
+          }
+        }else if(op==='exit'||op==='next')return {type:op};
+        else if(op==='return')return {type:'return',value:val(d.expr)};
+        else if(op==='call'){
+          const result=yield* invoke(stack.routines.find(r=>r.name===d.name),d.args.map(val));
+          if(result)return result;
+        }else if(['go','open','close'].includes(op)){
+          if(op==='open'&&queued)fail('OPEN cannot use VISUAL.');
+          const action={type:op,target:d.target,line:d.line,visual:queued};
+          queued=null;return action;
+        }else if(op==='visual'){
+          if(queued)fail('A VISUAL is already pending.');
+          queued=d.visual;
+        }else if(op==='wait'||op==='fade'){
+          const ms=integer(val(d.ms)),count=d.steps?integer(val(d.steps)):0;
+          if(ms<1||ms>60000||d.steps&&(count<1||count>Math.min(ms,16)))fail('Invalid duration or fade steps.');
+          const c=current();
+          if(c.duration+ms>120000)fail('Card duration exceeds two minutes.');
+          if(op==='fade')append({op,line:d.line,direction:d.direction,ms,steps:count});
+          const start=c.duration;
+          c.duration+=ms;
+          log(op+' '+ms);
+          yield {ms,start,kind:op};
+          state.ms=c.duration;
+        }else if(d.kind==='layer')append({op,line:d.line,layer:d.name});
+        else if(d.kind){
+          const o=object(d.name,d.kind);
+          if(op==='move'){
+            const x=integer(val(d.x)),y=integer(val(d.y));
+            if(x<0||y<0||x+o.w>stack.width||y+o.h>stack.height)fail('Move exceeds card bounds.');
+            if(o.kind!=='field'&&current().objects.some(b=>b!==o&&b.kind!=='field'&&!b.hidden&&
+              x<b.x+b.w&&b.x<x+o.w&&y<b.y+b.h&&b.y<y+o.h))fail('Move overlaps another control.');
+            o.x=x;o.y=y;
+          }else if(op==='show'||op==='hide')o.hidden=op==='hide';
+          else o.disabled=op==='disable';
+        }else draw(d,val);
+      }
+    }
+    function* event(name){
+      const list=['start','close'].includes(name)?stack.handlers:current().handlers;
+      const result=yield* invoke(list.find(h=>h.event===name));
+      if(queued)fail('VISUAL needs GO TO or CLOSE.',queued.line);
+      return result;
+    }
+    function enter(name){
+      const c=cardFor(name);
+      if(!c)fail('Unknown card '+name+'.');
+      state.card=clone(c);state.ms=0;
+      if(!Object.hasOwn(state.vars,name)){
+        const scope=state.vars[name]={};
+        for(const v of c.vars){step(v.line);scope[v.name]=value(v.expr,[scope,state.globals]);}
+      }
+    }
+    function* interact(click){
+      let action;
+      if(click){
+        log('press '+key(click),click.line);
+        action=click.action|| (yield* invoke(current().handlers.find(h=>h.event==='click'&&h.name===click.name)));
+        if(queued)fail('VISUAL needs GO TO or CLOSE.',queued.line);
+      }else action=yield* event('start');
+      for(let jumps=0;;jumps++){
+        if(jumps>64)fail('Automatic navigation exceeds 64 cards.');
+        if(action){
+          if(yield* event('leave'))fail('Cannot navigate from ON LEAVE.');
+          const from=view(current());
+          log(action.type+(action.target?' '+action.target:''),action.line);
+          if(action.type==='go')enter(action.target);
+          if(action.visual)yield {kind:'visual',ms:action.visual.ms,from,visual:action.visual,to:action.type==='go'?view(current()):null};
+          if(action.type!=='go'){
+            if(yield* event('close'))fail('Cannot navigate from ON CLOSE.');
+            state.action=action;
+            return;
+          }
+        }else if(click)return;
+        if(current().duration>state.ms){
+          yield {kind:'timeline',ms:current().duration-state.ms,start:state.ms};
+          state.ms=current().duration;
+        }
+        action=(yield* event('enter'))||current().next;
+        if(!action)return;
+      }
+    }
+    function advance(ms=0){
+      if(!Number.isSafeInteger(ms)||ms<0)fail('Advance requires nonnegative milliseconds.');
+      try{
+        while(task){
+          if(!pending){
+            const result=task.next();
+            if(result.done){task=null;break;}
+            pending={...result.value,elapsed:0};budget=0;
+          }
+          const delta=Math.min(ms,pending.ms-pending.elapsed);
+          state.time+=delta;ms-=delta;pending.elapsed+=delta;
+          if(pending.kind!=='visual')state.ms=pending.start+pending.elapsed;
+          if(pending.elapsed<pending.ms)break;
+          pending=null;
+        }
+      }catch(e){task=pending=null;throw e;}
+      return api;
+    }
+    function reset(snapshot){
+      state=snapshot?clone(snapshot):{time:0,vars:{},globals:{},action:null};
+      pending=task=queued=null;trace=[];frames=[];budget=steps=0;sourceLine=1;
+    }
+    function start(name=stack.cards[0].name){
+      reset();
+      state.card=clone(cardFor(name)||stack.cards[0]);
+      for(const d of stack.globals){step(d.line);state.globals[d.name]=value(d.expr,[state.globals]);}
+      enter(name);
+      task=interact();
+      return advance();
+    }
+    function click(name){
+      if(task||state.action)fail('Controls are inactive.');
+      const o=view(current()).buttons.find(o=>o.key===name.toLowerCase());
+      if(!o)fail('Unavailable control '+name+'.',current().line);
+      settle(state);
+      budget=steps=0;task=interact(o);return advance();
+    }
+    function finish(){
+      let yields=0;
+      while(pending){
+        if(++yields>10000)fail('Too many timed steps.');
+        advance(pending.ms-pending.elapsed);
+      }
+      return api;
+    }
+    function inspect(){
+      const c=current();
+      return {card:c.name,time:state.time,ms:state.ms,busy:!!task,globals:state.globals,vars:state.vars,
+        locals:frames.map(f=>({...f})),fields:Object.fromEntries(c.objects.filter(o=>o.kind==='field').map(o=>[o.name,o.text])),
+        controls:task||state.action?[]:view(c).buttons.map(key),action:state.action,line:sourceLine,trace};
+    }
+    function picture(){
+      if(pending?.kind==='visual')return R.picture(stack,{transition:{...pending,ms:pending.elapsed}});
+      return R.render(stack,view(current()),state.ms);
+    }
+    const api={start,advance,finish,click,inspect,picture,view:()=>view(current()),snapshot:()=>clone(state),
+      restore:s=>{reset(s);return api;},get busy(){return !!task;},get pending(){return pending;},
+      stop(){task=pending=queued=null;frames=[];}};
+    return api;
+  }
+  // Start each click with the resting picture and a fresh interaction clock.
+  function settle(state){
+    const c=state.card;
+    state.ms=c.duration=0;
+    const last=c.ops.filter(o=>o.op==='fade').at(-1);
+    c.ops=c.ops.filter(d=>!['fade','wait'].includes(d.op)).map(d=>({...d,at:0}));
+    if(last?.direction==='out')c.ops.push({...last,at:-last.ms});
+    for(const o of [...c.objects,...(c.lives||[])])o.at=0;
+  }
+  return {create,view,lines,key,settle};
+})(typeof module==='undefined'?Language:require('./language'),typeof module==='undefined'?Raster:require('./raster'));
+if(typeof module!=='undefined')module.exports=Runtime;
+
+'use strict';
+// Explore one complete click at a time. Only settled states can accept input.
+// Timed edges are ordinary, noninteractive cards for the existing exporters.
+const Targets=((L,VM)=>{
+  function lower(stack,target){
+    if(stack.version===1)return stack;
+    const nodes=[],cards=[],known=new Map(),warnings=[];
+    let sheets=0,edges=0,work=0;
+    const timed=target!=='cwic';
+    const warn=(line,message)=>{
+      if(!warnings.some(w=>w.message===message))warnings.push({line,message});
+    };
+    const fail=(line,msg)=>{throw new L.Diagnostic(line,target+' · '+msg);};
+    function capture(vm){
+      const info=vm.inspect(),c=vm.view(),line=info.line||c.line;
+      if(c.lives?.length)fail(c.lives[0].line,'Use a 0.1 LIVE card. A scripted state cannot freeze host values.');
+      if(!timed)return;
+      if(++sheets>512)fail(line,'More than 512 timed pictures. Shorten this sequence.');
+      return vm.picture().pixels;
+    }
+    function link(vm,line,origin){
+      const shots=[];
+      let duration=0;
+      while(vm.busy){
+        if(++work>8192)fail(line,origin+' exceeds the export timing budget.');
+        const p=vm.pending;
+        if(!timed)warn(line,'Static CWIC uses the final frame. Waits, fades and transitions are omitted.');
+        if(!p.elapsed){
+          p.points=[p.ms];
+          if(p.kind==='visual'||p.kind==='fade'){
+            const count=p.visual?.steps||vm.view().ops.filter(d=>d.op==='fade').at(-1).steps;
+            p.points=Array.from({length:count},(_,i)=>Math.ceil((i+1)*p.ms/count));
+          }else if(p.kind==='timeline'){
+            const c=vm.view(),times=new Set([p.ms]);
+            for(const d of [...c.ops,...c.buttons]){
+              if(d.at>0)times.add(d.at);
+              if(d.op==='fade')for(let i=1;i<=d.steps;i++)times.add(d.at+Math.ceil(i*d.ms/d.steps));
+            }
+            p.points=[...times].sort((a,b)=>a-b);
+          }
+        }
+        if(timed){
+          if(p.kind==='visual'&&!p.to)fail(line,origin+' uses a closing transition with transparent pixels. Use a direct CLOSE.');
+          shots.push({op:'picture',at:duration,pixels:capture(vm),line});
+        }
+        const dt=p.points.shift()-p.elapsed;
+        vm.advance(dt);duration+=dt;
+        if(timed&&duration>120000)fail(line,origin+' exceeds two minutes between stops.');
+      }
+      const info=vm.inspect();
+      if(vm.view().lives?.length)fail(vm.view().lives[0].line,'Scripted LIVE values require host state. Keep this card in a 0.1 stack.');
+      let action=info.action?{type:info.action.type,target:info.action.target,line}:null;
+      if(!action){
+        const snapshot=vm.snapshot(),c=snapshot.card;
+        snapshot.time=0;
+        VM.settle(snapshot);
+        if(c.ops.some(d=>d.op==='fade'))fail(line,origin+' ends on a fade out. Add a fade in or a destination.');
+        for(const k of Object.keys(snapshot.vars))if(!Object.keys(snapshot.vars[k]).length&&k!==c.name)delete snapshot.vars[k];
+        const signature=JSON.stringify(snapshot,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?
+          Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
+        let node=known.get(signature);
+        if(!node){
+          if(nodes.length>=32)fail(line,origin+' reaches more than 32 interactive states. Bound counters or split the stack.');
+          const view=VM.view(c),name='s'+nodes.length+'_'+c.name.slice(0,26);
+          const card={name,line:c.line,duration:0,ops:view.ops,buttons:view.buttons,next:null};
+          for(const b of card.buttons)if(b.invisible)fail(b.line,c.name+' · '+b.name+' needs an invisible hit area. Use a visible button for export.');
+          node={snapshot,card};
+          known.set(signature,node);nodes.push(node);cards.push(card);
+        }
+        action={type:'go',target:node.card.name,line};
+      }
+      if(shots.length||(!cards.length&&action.type!=='go')){
+        const name='cue_'+edges++;
+        if(action.type==='open'&&shots.length)warn(line,'Timed OPEN waits for Continue in CWIC.');
+        cards.push({name,line,duration,ops:shots,buttons:[],next:action});
+        action={type:'go',target:name,line};
+      }
+      return action;
+    }
+    const start=link(VM.create(stack).start(),stack.cards[0].line,'Start');
+    for(const {snapshot,card} of nodes){
+      for(const b of card.buttons){
+        const vm=VM.create(stack).restore(snapshot).click(b.key);
+        b.action=link(vm,b.line,snapshot.card.name+' · '+b.key);
+      }
+    }
+    const entry=cards.findIndex(c=>c.name===start.target);
+    cards.unshift(...cards.splice(entry,1));
+    return {...stack,version:1,cards,warnings,stateCount:nodes.length};
+  }
+  return {lower};
+})(typeof module==='undefined'?Language:require('./language'),
+  typeof module==='undefined'?Runtime:require('./runtime'));
+if(typeof module!=='undefined')module.exports=Targets;
+
+'use strict';
+// Reparse the selected revision so visual gestures never rely on stale line offsets.
+const ScriptEdit=((L,P)=>{
+  function objects(c){return c.objects||c.buttons.map(b=>({...b,kind:'button'}));}
+  const handler=(c,o)=>o.name&&c.handlers?.find(h=>h.event==='click'&&h.name===o.name);
+  function add(source,selection){
+    if(selection.source!==source)throw Error('Source changed. Select the object again.');
+    const s=L.compile(source),c=s.cards.find(c=>c.name===selection.card);
+    const o=c&&objects(c).find(o=>o.line===selection.line);
+    if(!o||handler(c,o))throw Error('Select an object without a handler.');
+    const eol=source.match(/\r\n?|\n/)?.[0]||'\n';
+    const rows=source.split(/\r\n?|\n/);
+    let name=o.name;
+    const line=o.line-1,raw=rows[line],ts=P.tokens(raw,o.line,L);
+    const inherited=s.cards.filter(d=>objects(d).some(x=>x.line===o.line));
+    if(!name){
+      let i=1;
+      while(inherited.some(d=>objects(d).some(b=>b.name==='button_'+i)))i++;
+      name='button_'+i;
+    }
+    let action='';
+    if(o.action){
+      const start=o.actionStart??ts[6].start;
+      action=raw.slice(start,ts.at(-1).end);
+      if(o.action.visual){
+        const v=o.action.visual.line-1;
+        const tokens=P.tokens(rows[v],v+1,L);
+        action=rows[v].slice(tokens[0].start,tokens.at(-1).end)+eol+'    '+action;
+        rows[v]=rows[v].slice(0,tokens[0].start)+rows[v].slice(tokens.at(-1).end);
+      }
+      rows[line]=raw.slice(0,ts[o.name?6:5].end)+raw.slice(ts.at(-1).end);
+    }
+    if(!o.name)rows[line]=rows[line].slice(0,ts[0].end)+' '+name+rows[line].slice(ts[0].end);
+    // An inherited inline action belongs to every card. Expand it on each
+    // before making the selected card's copy editable.
+    for(const d of (action?inherited:[c]).slice().reverse()){
+      let at=(d.endLine||s.cards[s.cards.indexOf(d)+1]?.line||rows.length+1)-1;
+      while(at>d.line&&!rows[at-1].trim())at--;
+      rows.splice(at,0,'  ON CLICK '+name,'    '+(action||'# Write your commands here'),'  END CLICK');
+    }
+    const result=rows.join(eol);
+    const card=L.compile(result).cards.find(d=>d.name===c.name);
+    return {source:result,card:c.name,line:handler(card,{name}).line+1};
+  }
+  return {objects,handler,add};
+})(typeof module==='undefined'?Language:require('./language'),typeof module==='undefined'?Program:require('./program'));
+if(typeof module!=='undefined')module.exports=ScriptEdit;
 
 'use strict';
 // Dependency-free encoders shared by the browser and Node. Indexed PNG keeps a
@@ -876,6 +1736,7 @@ const Exporter = ((L,R,B) => {
     return [...points].sort((a,b)=>a-b);
   }
   function frames(stack,source) {
+    if(stack.version===2)stack=(typeof module==='undefined'?Targets:require('./targets')).lower(stack,'frames');
     const files={[stack.name+'.ct']:source};
     const manifest={version:1,units:'ms',width:stack.width,height:stack.height,entry:stack.cards[0].name,cards:[]};
     const size=stack.cards.reduce((sum,c)=>sum+times(c).length,0);
@@ -895,6 +1756,7 @@ const Exporter = ((L,R,B) => {
   // CWIC consumes static, clickable cards. Millisecond cues are deliberately
   // absent from native scripts and remain available in the independent frame pack.
   function cwic(stack,source) {
+    if(stack.version===2)stack=(typeof module==='undefined'?Targets:require('./targets')).lower(stack,'cwic');
     const id='ct_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'/';
     const files={}, palette=L.palettes[stack.palette], used=new Set();
     const gui=['guiTypes = {'], gfx=['spriteTypes = {'], script=['scripted_gui = {'], effects=[];
@@ -960,7 +1822,8 @@ const Exporter = ((L,R,B) => {
     write('events/'+ns+'.txt',events);
     files[stack.name+'.ct']=source;
     files['README.txt']=[
-      'CurtainTalk 0.1   /   '+stack.name+'   /   CWIC click-through prototype',
+      'CurtainTalk '+(stack.stateCount!==undefined?'0.3':'0.1')+'   /   '+stack.name+'   /   CWIC click-through prototype',
+      ...(stack.stateCount!==undefined?stack.warnings.map(w=>'Line '+w.line+' - '+w.message):[]),
       '',
       'Use an isolated test checkout. No automatic launcher or on-action is installed.',
       'Copy the contents of Cold War Iron Curtain into the mod of the same name on a disposable branch.',
@@ -987,7 +1850,7 @@ if (typeof module !== 'undefined') module.exports = Exporter;
 
 </script>
 <script>
-const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nPALETTE workbench\n\n# Shared title bar and status strip\nLAYER desktop\n  BOX 0 0 310 210 mid\n  BOX 0 0 310 13 paper\n  BOX 3 3 7 7 ink\n  BOX 4 4 5 5 accent\n  TEXT 15 3 1 ink \"CWIC  /  Market Workbench\"\n  TEXT 266 3 1 ink \"DISK 1\"\n  FRAME 6 19 298 171 paper\n  BOX 8 21 294 167 ink\n  TEXT 8 196 1 paper \"FINANCE\"\n  TEXT 236 196 1 paper \"LOCAL DATA\"\nEND\n\nLAYER connecting\n  TEXT 76 135 1 paper \"Reading exchange record...\"\nEND\n\nCARD boot\n  SHOW desktop\n  BOX 18 32 274 86 mid 6\n  TEXT 42 55 3 paper \"MARKET WIRE\"\n  TEXT 44 88 1 accent \"COLD WAR  /  IRON CURTAIN\"\n  SHOW connecting\n  FADE IN 400 8\n  WAIT 300\n  BOX 48 154 214 6 mid\n  BOX 48 154 72 6 accent\n  WAIT 320\n  BOX 48 154 148 6 accent\n  WAIT 320\n  BOX 48 154 214 6 accent\n  HIDE connecting\n  TEXT 115 135 1 paper \"Record online\"\n  WAIT 460\n  FADE OUT 350 7\n  GO TO desk\n\nCARD desk\n  SHOW desktop\n  TEXT 17 29 2 paper \"MARKET WIRE\"\n  TEXT 221 34 1 accent \"OFFLINE DEMO\"\n  LINE 17 51 292 51 mid\n  TEXT 17 60 1 paper \"EXCHANGE INDEX\"\n  TEXT 228 60 1 paper \"26 SESSIONS\"\n  BOX 17 74 276 63 mid 4\n  LINE 17 89 292 89 mid\n  LINE 17 105 292 105 mid\n  LINE 17 121 292 121 mid\n  LINE 85 74 85 136 mid\n  LINE 154 74 154 136 mid\n  LINE 223 74 223 136 mid\n  PLOT 17 74 276 63 paper 15 22 21 28 31 25 26 23 41 35 49 65 50 53 47 32 29 36 38 46 50 55 72 63 66 72\n  PLOT 17 74 276 63 accent 9 14 9 16 27 35 30 42 51 46 66 61 68 75 62 66 51 60 49 52 67 70 92 85 91 97\n  TEXT 17 144 1 accent \"SAMPLE A\"\n  TEXT 79 144 1 paper \"SAMPLE B\"\n  TEXT 209 144 1 paper \"SELECT A VIEW\"\n  BUTTON 16 160 87 20 \"Quotes\" OPEN quotes\n  BUTTON 110 160 89 20 \"Portfolio\" OPEN portfolio\n  BUTTON 206 160 88 20 \"Archive >\" GO TO archive\n  FADE IN 350 7\n\nCARD archive\n  SHOW desktop\n  TEXT 17 30 2 paper \"WEEKLY RECORD\"\n  LINE 17 53 292 53 mid\n  TEXT 17 70 1 accent \"FROM THE ARCHIVE\"\n  TEXT 17 89 1 paper \"Open the latest week in Finance to see\"\n  TEXT 17 101 1 paper \"the closing prices in your campaign.\"\n  BOX 17 123 276 20 mid 8\n  BUTTON 16 160 87 20 \"\u003c Back\" GO TO desk\n  BUTTON 110 160 110 20 \"Weekly record\" OPEN history\n  BUTTON 227 160 67 20 \"Exit\" CLOSE\n  FADE IN 240 6\n","museum":"# Small two-card stack with no market dependencies\nSTACK museum\nSIZE 310 210\nPALETTE amber\n\nCARD index\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              01-02\"\n  BOX 18 38 274 58 mid 7\n  TEXT 30 51 3 paper \"AFTER HOURS\"\n  TEXT 31 80 1 accent \"FROM THE COMPUTER COLLECTION\"\n  TEXT 22 112 1 paper \"A card can be a page, a menu, or a scene.\"\n  TEXT 22 126 1 paper \"This one opens the next exhibit.\"\n  BUTTON 22 162 186 24 \"Enter the reading room >\" GO TO room\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n\nCARD room\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              02-02\"\n  TEXT 23 48 2 paper \"DITHER STUDY\"\n  BOX 24 78 42 49 paper 2\n  BOX 68 78 42 49 paper 4\n  BOX 112 78 42 49 paper 6\n  BOX 156 78 42 49 paper 8\n  BOX 200 78 42 49 paper 12\n  BOX 244 78 42 49 paper 16\n  TEXT 33 137 1 accent \"2/16\"\n  TEXT 77 137 1 accent \"4/16\"\n  TEXT 121 137 1 accent \"6/16\"\n  TEXT 165 137 1 accent \"8/16\"\n  TEXT 206 137 1 accent \"12/16\"\n  TEXT 250 137 1 accent \"16/16\"\n  BUTTON 22 162 186 24 \"\u003c Return to the index\" GO TO index\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n  FADE IN 800 16\n","effects":"# Visual effects. A VISUAL line belongs to the BUTTON or exit that follows it:\n# the old card gives way to the new one in steps, as HyperCard's did.\nSTACK effects\nSIZE 310 210\nPALETTE mono\n\nLAYER sheet\n  BOX 0 0 310 210 paper\n  FRAME 0 0 310 210 ink\n  BOX 1 1 308 15 ink\n  BOX 5 4 9 9 paper\n  BOX 7 6 5 5 ink\n  TEXT 20 5 1 paper \"Visual Effects\"\n  TEXT 254 5 1 paper \"CARD 1\"\nEND\n\nLAYER plate\n  BOX 0 0 310 210 ink\n  FRAME 4 4 302 202 paper\n  BOX 10 10 290 138 mid 5\n  BOX 10 10 290 16 paper\n  TEXT 16 15 1 ink \"Visual Effects\"\nEND\n\nCARD home\n  SHOW sheet\n  TEXT 14 26 2 ink \"VISUAL EFFECT\"\n  TEXT 14 48 1 mid \"Choose how the next card arrives.\"\n  BOX 14 62 282 1 ink\n  VISUAL dissolve 640 8\n  BUTTON 14 74 136 22 \"Dissolve\" GO TO dissolve\n  VISUAL wipe left 400 16\n  BUTTON 160 74 136 22 \"Wipe left\" GO TO wipe\n  VISUAL iris open 480 16\n  BUTTON 14 104 136 22 \"Iris open\" GO TO iris\n  VISUAL checkerboard 640 8\n  BUTTON 160 104 136 22 \"Checkerboard\" GO TO checkerboard\n  VISUAL venetian blinds 480 8\n  BUTTON 14 134 136 22 \"Venetian blinds\" GO TO blinds\n  VISUAL barn door open 480 16\n  BUTTON 160 134 136 22 \"Barn door open\" GO TO barn\n  VISUAL iris close 480 16\n  BUTTON 110 174 90 22 \"Close\" CLOSE\n\nCARD dissolve\n  SHOW plate\n  TEXT 22 50 3 paper \"DISSOLVE\"\n  TEXT 22 84 1 accent \"VISUAL dissolve 640 8\"\n  TEXT 22 104 1 paper \"The new card arrives dot by dot,\"\n  TEXT 22 116 1 paper \"eight patterns in 640 ms.\"\n  VISUAL dissolve 640 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD wipe\n  SHOW plate\n  TEXT 22 50 3 paper \"WIPE LEFT\"\n  TEXT 22 84 1 accent \"VISUAL wipe left 400 16\"\n  TEXT 22 104 1 paper \"An edge crosses the card from the\"\n  TEXT 22 116 1 paper \"right. Back wipes to the right.\"\n  VISUAL wipe right 400 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD iris\n  SHOW plate\n  TEXT 22 50 3 paper \"IRIS OPEN\"\n  TEXT 22 84 1 accent \"VISUAL iris open 480 16\"\n  TEXT 22 104 1 paper \"A window grows from the middle.\"\n  TEXT 22 116 1 paper \"Back closes it again.\"\n  VISUAL iris close 480 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD checkerboard\n  SHOW plate\n  TEXT 22 50 3 paper \"CHECKERBOARD\"\n  TEXT 22 84 1 accent \"VISUAL checkerboard 640 8\"\n  TEXT 22 104 1 paper \"Every other square first,\"\n  TEXT 22 116 1 paper \"then the squares between.\"\n  VISUAL checkerboard 640 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD blinds\n  SHOW plate\n  TEXT 22 50 3 paper \"VENETIAN BLINDS\"\n  TEXT 22 84 1 accent \"VISUAL venetian blinds 480 8\"\n  TEXT 22 104 1 paper \"Sixteen-line slats open together.\"\n  VISUAL venetian blinds 480 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD barn\n  SHOW plate\n  TEXT 22 50 3 paper \"BARN DOOR\"\n  TEXT 22 84 1 accent \"VISUAL barn door open 480 16\"\n  TEXT 22 104 1 paper \"Two doors part at the middle.\"\n  TEXT 22 116 1 paper \"Back shuts them.\"\n  VISUAL barn door close 480 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n","desk":"# A market desk that shows the game's own figures.\n# LIVE TEXT and LIVE PLOT are drawn by the game from the campaign as it stands; the text\n# in quotes and the numbers after the series are only what the editor shows in their place.\nSTACK desk\nSIZE 310 210\nPALETTE amber\n\nLAYER plate\n  BOX 0 0 310 210 ink\n  BOX 0 0 310 13 accent\n  TEXT 6 3 1 ink \"MARKET DESK\"\n  FRAME 8 22 294 150 mid\n  TEXT 16 30 1 mid \"DATE\"\n  TEXT 16 44 1 mid \"TREASURY\"\n  TEXT 16 58 1 mid \"ISSUES LISTED\"\n  TEXT 16 72 1 mid \"WEEKS ON RECORD\"\n  LINE 16 86 293 86 mid\n  FRAME 16 106 262 58 mid\nEND\n\nCARD desk\n  SHOW plate\n  FADE IN 400 8\n  LIVE TEXT 118 30 1 paper date 24 \"12:00, 1 January, 1980\"\n  LIVE TEXT 118 44 1 paper treasury 14 \"1250.0\"\n  LIVE TEXT 118 58 1 paper issues 4 \"12\"\n  LIVE TEXT 118 72 1 paper weeks 6 \"1612\"\n  WAIT 300\n  LIVE TEXT 16 93 1 accent asset 30 \"New York Stock Exchange\"\n  LIVE TEXT 202 93 1 paper quote 12 \"838.740\"\n  LIVE PLOT 17 107 260 56 accent selected 20 22 21 25 28 27 30 34 33 31 36 40 44 41 39 45 50 48 52 55 53 58 62 60 57 61 66 70 68 72 75 71 69 74 78 80 77 82 85 83 81 86 90 88 84 87 92 95 91 89 94 100\n  BUTTON 16 180 96 22 \"Open quotes\" OPEN quotes\n  VISUAL venetian blinds 320 8\n  BUTTON 122 180 60 22 \"About\" GO TO about\n  VISUAL iris close 480 16\n  BUTTON 246 180 48 22 \"Close\" CLOSE\n\nCARD about\n  CLEAR ink\n  BOX 0 0 310 13 accent\n  TEXT 6 3 1 ink \"ABOUT THIS DESK\"\n  TEXT 16 34 1 paper \"The figures on the desk are the game's.\"\n  TEXT 16 48 1 paper \"They change with the campaign.\"\n  TEXT 16 62 1 mid \"The card around them is a drawing.\"\n  VISUAL venetian blinds 320 8\n  BUTTON 16 180 60 22 \"\u003c Back\" GO TO desk\n","blank":"STACK untitled\nSIZE 310 210\nPALETTE workbench\n\nCARD first\n  CLEAR ink\n  TEXT 20 25 2 paper \"Hello, CurtainTalk\"\n  BUTTON 20 60 100 20 \"Exit\" CLOSE\n  FADE IN 400 8\n"};
+const demos={"encyclopedia":"# CWIC REFERENCE ENCYCLOPEDIA | Macintosh edition\n# Original four-colour desktop and book icon drawn with CurtainTalk.\n# See ENCYCLOPEDIA.md for the repository sources behind the entries.\nSTACK encyclopedia\nSIZE 310 238\nPALETTE platinum\nGLOBAL lastPage = \"\"\n\nLAYER desktop\n  BOX 0 0 310 238 accent\n  BOX 0 0 310 14 paper\n  LINE 0 14 309 14 ink\n  BOX 7 3 10 8 ink\n  BOX 8 4 8 6 paper\n  LINE 12 4 12 9 ink\n  TEXT 24 4 1 ink \"CWIC    Reference Library\"\n  TEXT 248 4 1 ink \"Mac OS 8\"\n  BOX 11 24 294 209 ink\n  BOX 7 20 295 210 mid\n  FRAME 7 20 295 210 ink\n  LINE 8 21 300 21 paper\n  LINE 8 21 8 228 paper\n  LINE 9 37 300 37 ink\n  LINE 28 24 281 24 paper\n  LINE 28 25 281 25 ink\n  LINE 28 27 281 27 paper\n  LINE 28 28 281 28 ink\n  LINE 28 30 281 30 paper\n  LINE 28 31 281 31 ink\n  LINE 28 33 281 33 paper\n  LINE 28 34 281 34 ink\n  BOX 90 23 129 13 mid\n  TEXT 95 26 1 ink \"CWIC Encyclopedia\"\n  FRAME 13 24 10 10 ink\n  FRAME 286 24 10 10 ink\n  LINE 287 27 294 27 ink\n  BOX 12 41 285 158 paper\n  FRAME 11 40 287 160 ink\n  LINE 12 199 297 199 paper\n  LINE 297 41 297 199 paper\n  LINE 296 226 299 223 ink\n  LINE 292 226 299 219 ink\nEND\n\nLAYER book\n  BOX 21 53 39 23 ink\n  BOX 22 52 17 21 accent\n  BOX 41 52 17 21 accent\n  BOX 23 50 15 20 ink\n  BOX 42 50 15 20 ink\n  BOX 24 51 13 18 paper\n  BOX 43 51 13 18 paper\n  LINE 38 52 39 53 ink\n  LINE 40 53 41 52 ink\n  LINE 39 53 39 72 ink\n  LINE 41 53 41 72 ink\n  BOX 45 51 3 12 accent\n  LINE 26 55 34 55 mid\n  LINE 49 55 53 55 mid\n  LINE 26 58 34 58 mid\n  LINE 49 58 53 58 mid\n  LINE 26 61 34 61 mid\n  LINE 49 61 53 61 mid\n  LINE 26 64 34 64 mid\n  LINE 49 64 53 64 mid\nEND\n\nBACKGROUND article\n  FIELD heading 22 64 262 17 2 ink\n  FIELD subject 22 45 260 10 1 paper\n  FIELD body 22 94 262 76 1 ink\n  FIELD reference 22 182 270 12 1 accent\n  BUTTON index 17 204 58 20 \"\u003c Index\" GO TO index\nEND BACKGROUND\n\nCARD startup\n  SHOW desktop\n  SHOW book\n  TEXT 72 54 2 ink \"CWIC Reference\"\n  TEXT 72 73 1 accent \"COLD WAR IRON CURTAIN\"\n  TEXT 45 119 1 ink \"Opening the reference library...\"\n  FRAME 45 136 219 12 ink\n  ON ENTER\n    FADE IN 240 6\n    REPEAT WITH i = 1 TO 6\n      BOX 47 138 (i * 35) 8 accent\n      WAIT 80\n    END REPEAT\n    GO TO index\n  END ENTER\nEND CARD\n\nCARD index\n  SHOW desktop\n  SHOW book\n  TEXT 70 50 2 ink \"CWIC Reference\"\n  TEXT 71 68 1 accent \"ENCYCLOPEDIA   /   12 ARTICLES\"\n  BUTTON starts 18 81 134 17 \"Campaign starts\" GO TO starts\n  BUTTON factions 18 100 134 17 \"Factions\" GO TO factions\n  BUTTON treaties 18 119 134 17 \"Treaties\" GO TO treaties\n  BUTTON comecon 18 138 134 17 \"Comecon\" GO TO comecon\n  BUTTON doctrine 18 157 134 17 \"Military doctrine\" GO TO doctrine\n  BUTTON museum 18 176 134 17 \"Museum\" GO TO museum\n  BUTTON budget 158 81 134 17 \"Fiscal overview\" GO TO budget\n  BUTTON taxes 158 100 134 17 \"Taxes and spending\" GO TO taxes\n  BUTTON debt 158 119 134 17 \"Domestic credit\" GO TO debt\n  BUTTON inflation 158 138 134 17 \"Inflation\" GO TO inflation\n  BUTTON crises 158 157 134 17 \"Crisis alerts\" GO TO crises\n  BUTTON markets 158 176 134 17 \"Stock exchanges\" GO TO markets\n  BUTTON resume 17 204 212 20 \"Resume reading\"\n  BUTTON quit 235 204 53 20 \"Quit\" CLOSE\n  ON ENTER\n    IF lastPage = \"\" THEN\n      DISABLE BUTTON resume\n      PUT \"Select an article above\" INTO BUTTON resume\n    ELSE\n      PUT \"Resume: \" & lastPage INTO BUTTON resume\n    END IF\n  END ENTER\n  ON CLICK resume\n    IF lastPage = \"Campaign starts\" THEN\n      GO TO starts\n    END IF\n    IF lastPage = \"Factions\" THEN\n      GO TO factions\n    END IF\n    IF lastPage = \"Treaties\" THEN\n      GO TO treaties\n    END IF\n    IF lastPage = \"Comecon\" THEN\n      GO TO comecon\n    END IF\n    IF lastPage = \"Military doctrine\" THEN\n      GO TO doctrine\n    END IF\n    IF lastPage = \"Museum\" THEN\n      GO TO museum\n    END IF\n    IF lastPage = \"Fiscal overview\" THEN\n      GO TO budget\n    END IF\n    IF lastPage = \"Taxes and spending\" THEN\n      GO TO taxes\n    END IF\n    IF lastPage = \"Domestic credit\" THEN\n      GO TO debt\n    END IF\n    IF lastPage = \"Inflation\" THEN\n      GO TO inflation\n    END IF\n    IF lastPage = \"Crisis alerts\" THEN\n      GO TO crises\n    END IF\n    IF lastPage = \"Stock exchanges\" THEN\n      GO TO markets\n    END IF\n  END CLICK\nEND CARD\n\nCARD starts USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Campaign bookmarks\"\n  SET subject \"CAMPAIGN  /  01 OF 12\"\n  SET body \"CWIC opens on 23 May 1949 by default. The second bookmark begins at noon on 1 January 1980. Both suggest the United States on the selection screen. Choose the later start to explore an established Cold War world without playing through three decades first.\"\n  SET reference \"Source / common/bookmarks\"\n  BUTTON related 81 204 154 20 \"See: Museum\" GO TO museum\n  BUTTON next 241 204 46 20 \"Next >\" GO TO factions\n  ON ENTER\n    PUT \"Campaign starts\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD factions USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Factions and blocs\"\n  SET subject \"DIPLOMACY  /  02 OF 12\"\n  SET body \"A country can occupy one faction slot. NATO and the Warsaw Pact use it. Each faction has its own membership rules, plans and goals. When two commitments overlap, look for the second agreement among national ideas and decisions.\"\n  SET reference \"Source / Faction System / Overview\"\n  BUTTON related 81 204 154 20 \"See: Treaties\" GO TO treaties\n  BUTTON next 241 204 46 20 \"Next >\" GO TO treaties\n  ON ENTER\n    PUT \"Factions\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD treaties USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Treaty commitments\"\n  SET subject \"DIPLOMACY  /  03 OF 12\"\n  SET body \"A NATO member can also take part in a regional security agreement. CWIC tracks SEATO, CENTO and UN Command in Korea through membership ideas, decisions and shared flags. Check those commitments before assuming the faction list tells the whole story.\"\n  SET reference \"Source / Faction System / Treaty packages\"\n  BUTTON related 81 204 154 20 \"See: Comecon\" GO TO comecon\n  BUTTON next 241 204 46 20 \"Next >\" GO TO comecon\n  ON ENTER\n    PUT \"Treaties\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD comecon USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Comecon\"\n  SET subject \"DIPLOMACY  /  04 OF 12\"\n  SET body \"Look for Comecon in its own economic interface. A country can participate in this system while its military commitments remain with the Warsaw Pact. The two institutions answer different questions about economic cooperation and collective defence.\"\n  SET reference \"Source / Faction System / Overview\"\n  BUTTON related 81 204 154 20 \"See: Factions\" GO TO factions\n  BUTTON next 241 204 46 20 \"Next >\" GO TO doctrine\n  ON ENTER\n    PUT \"Comecon\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD doctrine USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Military doctrine\"\n  SET subject \"DEFENCE  /  05 OF 12\"\n  SET body \"Choose a grand doctrine in a service folder and spend experience to fill its tracks. Each track holds one subdoctrine. As its mastery rises, five named rewards unlock. Open the track to check what generates mastery before spending more experience.\"\n  SET reference \"Source / Doctrine System / Framework\"\n  BUTTON related 81 204 154 20 \"See: Campaign starts\" GO TO starts\n  BUTTON next 241 204 46 20 \"Next >\" GO TO museum\n  ON ENTER\n    PUT \"Military doctrine\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD museum USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"The CWIC museum\"\n  SET subject \"CULTURE  /  06 OF 12\"\n  SET body \"A dated newspaper arrives in the host country with a photograph, a report and a small campaign effect. Major stories also have a world edition scheduled two days later. The collection covers computing, games, film, broadcasting and public life. Reading this page cannot trigger an event.\"\n  SET reference \"Source / Museum / Overview\"\n  BUTTON related 81 204 154 20 \"See: Campaign starts\" GO TO starts\n  BUTTON next 241 204 46 20 \"Next >\" GO TO budget\n  ON ENTER\n    PUT \"Museum\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD budget USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Reading the budget\"\n  SET subject \"ECONOMY  /  07 OF 12\"\n  SET body \"Compare monthly income with government spending and debt service. A deficit draws down the treasury. Once the reserve runs out, the government looks for an available lender. Use the Fiscal Overview to compare debt with GDP and check the cost of new borrowing.\"\n  SET reference \"Source / Economy Guide / Fiscal Overview\"\n  BUTTON related 81 204 154 20 \"See: Domestic credit\" GO TO debt\n  BUTTON next 241 204 46 20 \"Next >\" GO TO taxes\n  ON ENTER\n    PUT \"Fiscal overview\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD taxes USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Taxes and spending\"\n  SET subject \"ECONOMY  /  08 OF 12\"\n  SET body \"Open Fiscal Policy to adjust four tax brackets in five-point steps. Each change costs political power. Higher taxes can slow growth. Before changing a rate, compare the revenue shortfall with recurring costs such as education, welfare and military spending.\"\n  SET reference \"Source / Economy Guide / Fiscal Policy\"\n  BUTTON related 81 204 154 20 \"See: Fiscal overview\" GO TO budget\n  BUTTON next 241 204 46 20 \"Next >\" GO TO debt\n  ON ENTER\n    PUT \"Taxes and spending\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD debt USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Domestic credit\"\n  SET subject \"ECONOMY  /  09 OF 12\"\n  SET body \"Office Parks support the domestic lending pool. Each park contributes a base of ten billion, adjusted by office technology. Borrowing reduces the amount available. The pool refills each month. Check Current Debts to see how much of your next budget is already committed.\"\n  SET reference \"Source / Economy Guide / Borrowing\"\n  BUTTON related 81 204 154 20 \"See: Crisis alerts\" GO TO crises\n  BUTTON next 241 204 46 20 \"Next >\" GO TO inflation\n  ON ENTER\n    PUT \"Domestic credit\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD inflation USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Inflation pressure\"\n  SET subject \"ECONOMY  /  10 OF 12\"\n  SET body \"Open Crisis View and compare monthly inflation with black market pressure. The guide flags inflation above 0.75 percent per month or black market pressure above 25 percent. Controls can reduce inflation while driving more trade underground. Watch both readings.\"\n  SET reference \"Source / Economy Guide / Inflation\"\n  BUTTON related 81 204 154 20 \"See: Crisis alerts\" GO TO crises\n  BUTTON next 241 204 46 20 \"Next >\" GO TO crises\n  ON ENTER\n    PUT \"Inflation\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD crises USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Crisis alerts\"\n  SET subject \"ECONOMY  /  11 OF 12\"\n  SET body \"Click the top bar alert to open Crisis View. Active crises apply penalties now. Potential crises show approaching risks. Hover over an active crisis for recommended actions. When several crises combine, resolving one component can also end the compound crisis.\"\n  SET reference \"Source / Economy Guide / Crisis View\"\n  BUTTON related 81 204 154 20 \"See: Inflation\" GO TO inflation\n  BUTTON next 241 204 46 20 \"Next >\" GO TO markets\n  ON ENTER\n    PUT \"Crisis alerts\" INTO lastPage\n  END ENTER\nEND CARD\n\nCARD markets USE article\n  SHOW desktop\n  BOX 12 41 285 16 accent\n  LINE 22 85 284 85 mid\n  LINE 22 174 284 174 mid\n  SET heading \"Stock exchanges\"\n  SET subject \"FINANCE  /  12 OF 12\"\n  SET body \"The market data pack follows six exchange baskets covering New York, Tokyo, London, Bombay, Johannesburg and Sao Paulo. IBM common stock has its own listing. In Finance, compare the selected quote with weekly closing prices before reviewing your portfolio.\"\n  SET reference \"Source / Stock Market / Data pack\"\n  BUTTON related 81 204 154 20 \"See: Fiscal overview\" GO TO budget\n  BUTTON next 241 204 46 20 \"Next >\" GO TO starts\n  ON ENTER\n    PUT \"Stock exchanges\" INTO lastPage\n  END ENTER\nEND CARD\n","market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nPALETTE workbench\n\n# Shared title bar and status strip\nLAYER desktop\n  BOX 0 0 310 210 mid\n  BOX 0 0 310 13 paper\n  BOX 3 3 7 7 ink\n  BOX 4 4 5 5 accent\n  TEXT 15 3 1 ink \"CWIC  /  Market Workbench\"\n  TEXT 266 3 1 ink \"DISK 1\"\n  FRAME 6 19 298 171 paper\n  BOX 8 21 294 167 ink\n  TEXT 8 196 1 paper \"FINANCE\"\n  TEXT 236 196 1 paper \"LOCAL DATA\"\nEND\n\nLAYER connecting\n  TEXT 76 135 1 paper \"Reading exchange record...\"\nEND\n\nCARD boot\n  SHOW desktop\n  BOX 18 32 274 86 mid 6\n  TEXT 42 55 3 paper \"MARKET WIRE\"\n  TEXT 44 88 1 accent \"COLD WAR  /  IRON CURTAIN\"\n  SHOW connecting\n  FADE IN 400 8\n  WAIT 300\n  BOX 48 154 214 6 mid\n  BOX 48 154 72 6 accent\n  WAIT 320\n  BOX 48 154 148 6 accent\n  WAIT 320\n  BOX 48 154 214 6 accent\n  HIDE connecting\n  TEXT 115 135 1 paper \"Record online\"\n  WAIT 460\n  FADE OUT 350 7\n  GO TO desk\n\nCARD desk\n  SHOW desktop\n  TEXT 17 29 2 paper \"MARKET WIRE\"\n  TEXT 221 34 1 accent \"OFFLINE DEMO\"\n  LINE 17 51 292 51 mid\n  TEXT 17 60 1 paper \"EXCHANGE INDEX\"\n  TEXT 228 60 1 paper \"26 SESSIONS\"\n  BOX 17 74 276 63 mid 4\n  LINE 17 89 292 89 mid\n  LINE 17 105 292 105 mid\n  LINE 17 121 292 121 mid\n  LINE 85 74 85 136 mid\n  LINE 154 74 154 136 mid\n  LINE 223 74 223 136 mid\n  PLOT 17 74 276 63 paper 15 22 21 28 31 25 26 23 41 35 49 65 50 53 47 32 29 36 38 46 50 55 72 63 66 72\n  PLOT 17 74 276 63 accent 9 14 9 16 27 35 30 42 51 46 66 61 68 75 62 66 51 60 49 52 67 70 92 85 91 97\n  TEXT 17 144 1 accent \"SAMPLE A\"\n  TEXT 79 144 1 paper \"SAMPLE B\"\n  TEXT 209 144 1 paper \"SELECT A VIEW\"\n  BUTTON 16 160 87 20 \"Quotes\" OPEN quotes\n  BUTTON 110 160 89 20 \"Portfolio\" OPEN portfolio\n  BUTTON 206 160 88 20 \"Archive >\" GO TO archive\n  FADE IN 350 7\n\nCARD archive\n  SHOW desktop\n  TEXT 17 30 2 paper \"WEEKLY RECORD\"\n  LINE 17 53 292 53 mid\n  TEXT 17 70 1 accent \"FROM THE ARCHIVE\"\n  TEXT 17 89 1 paper \"Open the latest week in Finance to see\"\n  TEXT 17 101 1 paper \"the closing prices in your campaign.\"\n  BOX 17 123 276 20 mid 8\n  BUTTON 16 160 87 20 \"\u003c Back\" GO TO desk\n  BUTTON 110 160 110 20 \"Weekly record\" OPEN history\n  BUTTON 227 160 67 20 \"Exit\" CLOSE\n  FADE IN 240 6\n","museum":"# Small two-card stack with no market dependencies\nSTACK museum\nSIZE 310 210\nPALETTE amber\n\nCARD index\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              01-02\"\n  BOX 18 38 274 58 mid 7\n  TEXT 30 51 3 paper \"AFTER HOURS\"\n  TEXT 31 80 1 accent \"FROM THE COMPUTER COLLECTION\"\n  TEXT 22 112 1 paper \"A card can be a page, a menu, or a scene.\"\n  TEXT 22 126 1 paper \"This one opens the next exhibit.\"\n  BUTTON 22 162 186 24 \"Enter the reading room >\" GO TO room\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n\nCARD room\n  CLEAR ink\n  FRAME 5 5 300 200 accent\n  BOX 12 12 286 15 accent\n  TEXT 18 16 1 ink \"CWIC   /   MUSEUM TERMINAL              02-02\"\n  TEXT 23 48 2 paper \"DITHER STUDY\"\n  BOX 24 78 42 49 paper 2\n  BOX 68 78 42 49 paper 4\n  BOX 112 78 42 49 paper 6\n  BOX 156 78 42 49 paper 8\n  BOX 200 78 42 49 paper 12\n  BOX 244 78 42 49 paper 16\n  TEXT 33 137 1 accent \"2/16\"\n  TEXT 77 137 1 accent \"4/16\"\n  TEXT 121 137 1 accent \"6/16\"\n  TEXT 165 137 1 accent \"8/16\"\n  TEXT 206 137 1 accent \"12/16\"\n  TEXT 250 137 1 accent \"16/16\"\n  BUTTON 22 162 186 24 \"\u003c Return to the index\" GO TO index\n  BUTTON 218 162 70 24 \"Exit\" CLOSE\n  FADE IN 800 16\n","effects":"# Visual effects. A VISUAL line belongs to the BUTTON or exit that follows it:\n# the old card gives way to the new one in steps, as HyperCard's did.\nSTACK effects\nSIZE 310 210\nPALETTE mono\n\nLAYER sheet\n  BOX 0 0 310 210 paper\n  FRAME 0 0 310 210 ink\n  BOX 1 1 308 15 ink\n  BOX 5 4 9 9 paper\n  BOX 7 6 5 5 ink\n  TEXT 20 5 1 paper \"Visual Effects\"\n  TEXT 254 5 1 paper \"CARD 1\"\nEND\n\nLAYER plate\n  BOX 0 0 310 210 ink\n  FRAME 4 4 302 202 paper\n  BOX 10 10 290 138 mid 5\n  BOX 10 10 290 16 paper\n  TEXT 16 15 1 ink \"Visual Effects\"\nEND\n\nCARD home\n  SHOW sheet\n  TEXT 14 26 2 ink \"VISUAL EFFECT\"\n  TEXT 14 48 1 mid \"Choose how the next card arrives.\"\n  BOX 14 62 282 1 ink\n  VISUAL dissolve 640 8\n  BUTTON 14 74 136 22 \"Dissolve\" GO TO dissolve\n  VISUAL wipe left 400 16\n  BUTTON 160 74 136 22 \"Wipe left\" GO TO wipe\n  VISUAL iris open 480 16\n  BUTTON 14 104 136 22 \"Iris open\" GO TO iris\n  VISUAL checkerboard 640 8\n  BUTTON 160 104 136 22 \"Checkerboard\" GO TO checkerboard\n  VISUAL venetian blinds 480 8\n  BUTTON 14 134 136 22 \"Venetian blinds\" GO TO blinds\n  VISUAL barn door open 480 16\n  BUTTON 160 134 136 22 \"Barn door open\" GO TO barn\n  VISUAL iris close 480 16\n  BUTTON 110 174 90 22 \"Close\" CLOSE\n\nCARD dissolve\n  SHOW plate\n  TEXT 22 50 3 paper \"DISSOLVE\"\n  TEXT 22 84 1 accent \"VISUAL dissolve 640 8\"\n  TEXT 22 104 1 paper \"The new card arrives dot by dot,\"\n  TEXT 22 116 1 paper \"eight patterns in 640 ms.\"\n  VISUAL dissolve 640 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD wipe\n  SHOW plate\n  TEXT 22 50 3 paper \"WIPE LEFT\"\n  TEXT 22 84 1 accent \"VISUAL wipe left 400 16\"\n  TEXT 22 104 1 paper \"An edge crosses the card from the\"\n  TEXT 22 116 1 paper \"right. Back wipes to the right.\"\n  VISUAL wipe right 400 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD iris\n  SHOW plate\n  TEXT 22 50 3 paper \"IRIS OPEN\"\n  TEXT 22 84 1 accent \"VISUAL iris open 480 16\"\n  TEXT 22 104 1 paper \"A window grows from the middle.\"\n  TEXT 22 116 1 paper \"Back closes it again.\"\n  VISUAL iris close 480 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD checkerboard\n  SHOW plate\n  TEXT 22 50 3 paper \"CHECKERBOARD\"\n  TEXT 22 84 1 accent \"VISUAL checkerboard 640 8\"\n  TEXT 22 104 1 paper \"Every other square first,\"\n  TEXT 22 116 1 paper \"then the squares between.\"\n  VISUAL checkerboard 640 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD blinds\n  SHOW plate\n  TEXT 22 50 3 paper \"VENETIAN BLINDS\"\n  TEXT 22 84 1 accent \"VISUAL venetian blinds 480 8\"\n  TEXT 22 104 1 paper \"Sixteen-line slats open together.\"\n  VISUAL venetian blinds 480 8\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n\nCARD barn\n  SHOW plate\n  TEXT 22 50 3 paper \"BARN DOOR\"\n  TEXT 22 84 1 accent \"VISUAL barn door open 480 16\"\n  TEXT 22 104 1 paper \"Two doors part at the middle.\"\n  TEXT 22 116 1 paper \"Back shuts them.\"\n  VISUAL barn door close 480 16\n  BUTTON 22 164 120 24 \"\u003c Back\" GO TO home\n","desk":"# A market desk that shows the game's own figures.\n# LIVE TEXT and LIVE PLOT are drawn by the game from the campaign as it stands; the text\n# in quotes and the numbers after the series are only what the editor shows in their place.\nSTACK desk\nSIZE 310 210\nPALETTE amber\n\nLAYER plate\n  BOX 0 0 310 210 ink\n  BOX 0 0 310 13 accent\n  TEXT 6 3 1 ink \"MARKET DESK\"\n  FRAME 8 22 294 150 mid\n  TEXT 16 30 1 mid \"DATE\"\n  TEXT 16 44 1 mid \"TREASURY\"\n  TEXT 16 58 1 mid \"ISSUES LISTED\"\n  TEXT 16 72 1 mid \"WEEKS ON RECORD\"\n  LINE 16 86 293 86 mid\n  FRAME 16 106 262 58 mid\nEND\n\nCARD desk\n  SHOW plate\n  FADE IN 400 8\n  LIVE TEXT 118 30 1 paper date 24 \"12:00, 1 January, 1980\"\n  LIVE TEXT 118 44 1 paper treasury 14 \"1250.0\"\n  LIVE TEXT 118 58 1 paper issues 4 \"12\"\n  LIVE TEXT 118 72 1 paper weeks 6 \"1612\"\n  WAIT 300\n  LIVE TEXT 16 93 1 accent asset 30 \"New York Stock Exchange\"\n  LIVE TEXT 202 93 1 paper quote 12 \"838.740\"\n  LIVE PLOT 17 107 260 56 accent selected 20 22 21 25 28 27 30 34 33 31 36 40 44 41 39 45 50 48 52 55 53 58 62 60 57 61 66 70 68 72 75 71 69 74 78 80 77 82 85 83 81 86 90 88 84 87 92 95 91 89 94 100\n  BUTTON 16 180 96 22 \"Open quotes\" OPEN quotes\n  VISUAL venetian blinds 320 8\n  BUTTON 122 180 60 22 \"About\" GO TO about\n  VISUAL iris close 480 16\n  BUTTON 246 180 48 22 \"Close\" CLOSE\n\nCARD about\n  CLEAR ink\n  BOX 0 0 310 13 accent\n  TEXT 6 3 1 ink \"ABOUT THIS DESK\"\n  TEXT 16 34 1 paper \"The figures on the desk are the game's.\"\n  TEXT 16 48 1 paper \"They change with the campaign.\"\n  TEXT 16 62 1 mid \"The card around them is a drawing.\"\n  VISUAL venetian blinds 320 8\n  BUTTON 16 180 60 22 \"\u003c Back\" GO TO desk\n","blank":"STACK untitled\nSIZE 310 210\nPALETTE workbench\n\nCARD first\n  CLEAR ink\n  TEXT 20 25 2 paper \"Hello, CurtainTalk\"\n  BUTTON 20 60 100 20 \"Exit\" CLOSE\n  FADE IN 400 8\n","computer_museum":"# An offline collection. The two receipts last until Restart.\nSTACK computer_museum\nPALETTE amber\nGLOBAL sawQuadra = NO\nGLOBAL sawWindows = NO\nGLOBAL discoveries = 0\n\nCOMMAND updateCatalog()\n  PUT \"Exhibits visited: \" & discoveries & \" / 2\" INTO FIELD progress\n  IF sawQuadra THEN\n    PUT \"Quadra 840AV  [x]\" INTO BUTTON quadra\n  END IF\n  IF sawWindows THEN\n    PUT \"Windows 95  [x]\" INTO BUTTON windows\n  END IF\n  IF sawQuadra AND sawWindows THEN\n    ENABLE BUTTON special\n    PUT \"Special collection unlocked!\" INTO FIELD status\n  ELSE\n    DISABLE BUTTON special\n    PUT \"Visit both exhibits to unlock the collection.\" INTO FIELD status\n  END IF\nEND COMMAND\n\nBACKGROUND exhibit\n  BOX 0 0 310 210 ink\n  FRAME 4 4 302 202 mid\n  BOX 8 8 294 18 paper\n  TEXT 14 13 1 ink \"CWIC  /  COMPUTER ROOM                 FILE\"\n  FIELD headline 14 40 282 20 2 accent\n  FIELD year 14 66 282 12 1 paper\n  LINE 14 82 296 82 mid\n  FIELD report 14 94 282 58 1 paper\n  BUTTON catalog 14 168 104 22 \"\u003c Catalog\" GO TO catalog\nEND BACKGROUND\n\nCARD opening\n  FRAME 8 8 294 194 accent\n  BOX 18 24 274 58 accent 5\n  TEXT 30 104 2 paper \"The computer room\"\n  TEXT 31 127 1 accent \"CWIC  /  DIGITAL COLLECTIONS\"\n  FADE IN 320 8\n  WAIT 480\n  GO TO catalog\nEND CARD\n\nCARD catalog\n  BOX 0 0 310 20 paper\n  TEXT 12 6 1 ink \"CWIC  /  DIGITAL COLLECTIONS            01\"\n  TEXT 14 33 2 accent \"The computer room\"\n  FIELD progress 14 58 282 10 1 paper\n  FIELD status 14 164 282 26 1 paper\n  BUTTON quadra 14 80 134 26 \"Quadra 840AV\"\n  BUTTON windows 160 80 134 26 \"Windows 95\"\n  BUTTON special 14 118 198 26 \"Special collection\"\n  BUTTON quit 226 118 68 26 \"Exit\" CLOSE\n\n  ON ENTER\n    CALL updateCatalog()\n  END ENTER\n\n  ON CLICK quadra\n    IF NOT sawQuadra THEN\n      PUT YES INTO sawQuadra\n      PUT discoveries + 1 INTO discoveries\n    END IF\n    GO TO quadra_exhibit\n  END CLICK\n\n  ON CLICK windows\n    IF NOT sawWindows THEN\n      PUT YES INTO sawWindows\n      PUT discoveries + 1 INTO discoveries\n    END IF\n    GO TO windows_exhibit\n  END CLICK\n\n  ON CLICK special\n    GO TO collection\n  END CLICK\nEND CARD\n\nCARD quadra_exhibit USE exhibit\n  SET headline \"Macintosh Quadra 840AV\"\n  SET year \"1993   /   HARDWARE\"\n  SET report \"A video cable runs from the camera to a socket on the back of the Mac. A moving image appears in a window. The same desk now holds the tools to capture a voice, cut a clip and write the words around it.\"\nEND CARD\n\nCARD windows_exhibit USE exhibit\n  SET headline \"Windows 95\"\n  SET year \"1995   /   SOFTWARE\"\n  SET report \"A narrow strip at the bottom of the desktop gives every open window a place to return to. At its left edge sits a small button with a flag and a single instruction: Start.\"\nEND CARD\n\nCARD collection USE exhibit\n  SET headline \"A card about cards\"\n  SET year \"SPECIAL COLLECTION   /   AUTHORING\"\n  SET report \"Try opening Script and selecting the Catalog button below. Its destination lives in the shared exhibit background. You can give each card its own response while keeping the same layout.\"\nEND CARD\n","calculator":"# Integer pocket calculator. Operations are evaluated from left to right.\nSTACK calculator\nPALETTE workbench2\nGLOBAL entry = 0\nGLOBAL total = 0\nGLOBAL operation = \"\"\nGLOBAL fresh = YES\n\nCOMMAND digit(n)\n  IF fresh THEN\n    PUT 0 INTO entry\n    PUT NO INTO fresh\n  END IF\n  IF entry \u003c 10000 THEN\n    PUT entry * 10 + n INTO entry\n  END IF\n  PUT entry INTO FIELD display\nEND COMMAND\n\nCOMMAND clearAll()\n  PUT 0 INTO entry\n  PUT 0 INTO total\n  PUT \"\" INTO operation\n  PUT YES INTO fresh\n  PUT \"0\" INTO FIELD display\n  PUT \"\" INTO FIELD pending\nEND COMMAND\n\nCOMMAND compute(symbol)\n  LOCAL message = \"\"\n  IF operation = \"+\" THEN\n    PUT total + entry INTO entry\n  END IF\n  IF operation = \"-\" THEN\n    PUT total - entry INTO entry\n  END IF\n  IF operation = \"*\" THEN\n    IF total > 9999 OR total \u003c -9999 THEN\n      PUT \"Range error\" INTO message\n    ELSE\n      PUT total * entry INTO entry\n    END IF\n  END IF\n  IF operation = \"/\" THEN\n    IF entry = 0 THEN\n      PUT \"Divide by zero\" INTO message\n    ELSE\n      PUT total / entry INTO entry\n    END IF\n  END IF\n  IF entry > 99999 OR entry \u003c -99999 THEN\n    PUT \"Range error\" INTO message\n  END IF\n  IF message \u003c> \"\" THEN\n    CALL clearAll()\n    PUT message INTO FIELD display\n  ELSE\n    PUT entry INTO total\n    PUT symbol INTO operation\n    PUT YES INTO fresh\n    PUT entry INTO FIELD display\n    PUT symbol INTO FIELD pending\n  END IF\nEND COMMAND\n\nCARD keys\n  CLEAR mid\n  FRAME 8 6 294 198 ink\n  BOX 16 14 278 32 ink\n  FIELD display 26 23 232 16 2 paper\n  FIELD pending 266 23 20 16 2 accent\n  SET display \"0\"\n  BUTTON n7 16 54 65 30 \"7\"\n  ON CLICK n7\n    CALL digit(7)\n  END CLICK\n  BUTTON n8 87 54 65 30 \"8\"\n  ON CLICK n8\n    CALL digit(8)\n  END CLICK\n  BUTTON n9 158 54 65 30 \"9\"\n  ON CLICK n9\n    CALL digit(9)\n  END CLICK\n  BUTTON divide 229 54 65 30 \"/\"\n  ON CLICK divide\n    CALL compute(\"/\")\n  END CLICK\n  BUTTON n4 16 90 65 30 \"4\"\n  ON CLICK n4\n    CALL digit(4)\n  END CLICK\n  BUTTON n5 87 90 65 30 \"5\"\n  ON CLICK n5\n    CALL digit(5)\n  END CLICK\n  BUTTON n6 158 90 65 30 \"6\"\n  ON CLICK n6\n    CALL digit(6)\n  END CLICK\n  BUTTON multiply 229 90 65 30 \"*\"\n  ON CLICK multiply\n    CALL compute(\"*\")\n  END CLICK\n  BUTTON n1 16 126 65 30 \"1\"\n  ON CLICK n1\n    CALL digit(1)\n  END CLICK\n  BUTTON n2 87 126 65 30 \"2\"\n  ON CLICK n2\n    CALL digit(2)\n  END CLICK\n  BUTTON n3 158 126 65 30 \"3\"\n  ON CLICK n3\n    CALL digit(3)\n  END CLICK\n  BUTTON subtract 229 126 65 30 \"-\"\n  ON CLICK subtract\n    CALL compute(\"-\")\n  END CLICK\n  BUTTON clear 16 162 65 30 \"C\"\n  ON CLICK clear\n    CALL clearAll()\n  END CLICK\n  BUTTON n0 87 162 65 30 \"0\"\n  ON CLICK n0\n    CALL digit(0)\n  END CLICK\n  BUTTON equals 158 162 65 30 \"=\"\n  ON CLICK equals\n    CALL compute(\"\")\n  END CLICK\n  BUTTON add 229 162 65 30 \"+\"\n  ON CLICK add\n    CALL compute(\"+\")\n  END CLICK\nEND CARD\n","hello":"STACK hello\nPALETTE workbench\nCARD home\n  CLEAR paper\n  FIELD greeting 18 38 274 36 2 ink\n  BUTTON welcome 18 112 116 24 \"Say hello\"\n  BUTTON quit 152 112 110 24 \"Exit\" CLOSE\n  ON ENTER\n    PUT \"Hello, world!\" INTO FIELD greeting\n  END ENTER\n  ON CLICK welcome\n    PUT \"Welcome to HyperCurtain!\" INTO FIELD greeting\n  END CLICK\nEND CARD\n","counter":"STACK counter\nGLOBAL visits = 0\nCARD home\n  FIELD counter 20 40 270 24 2 paper\n  SET counter \"Click to count\"\n  BUTTON count 20 100 110 26 \"Add one\"\n  BUTTON reset 146 100 110 26 \"Reset\"\n  ON CLICK count\n    PUT visits + 1 INTO visits\n    PUT \"Count: \" & visits INTO FIELD counter\n  END CLICK\n  ON CLICK reset\n    PUT 0 INTO visits\n    PUT \"Count: 0\" INTO FIELD counter\n  END CLICK\nEND CARD\n","choice":"STACK choices\nGLOBAL ready = NO\nCARD desk\n  BUTTON switch 20 32 120 22 \"Toggle power\"\n  BUTTON check 20 72 120 22 \"Check lamp\"\n  ON CLICK switch\n    PUT NOT ready INTO ready\n  END CLICK\n  ON CLICK check\n    IF ready THEN\n      GO TO light\n    ELSE\n      GO TO dark\n    END IF\n  END CLICK\nEND CARD\nCARD light\n  CLEAR paper\n  BUTTON back 20 72 120 22 \"Back\" GO TO desk\nEND CARD\nCARD dark\n  CLEAR ink\n  BUTTON back 20 72 120 22 \"Back\" GO TO desk\nEND CARD\n","functions":"STACK functions\nFUNCTION percentage(amount, total)\n  IF total = 0 THEN\n    RETURN 0\n  END IF\n  RETURN (amount * 100) / total\nEND FUNCTION\n\nCARD totals\n  FIELD result 16 42 278 24 2 paper\n  BUTTON calculate 16 100 140 24 \"Calculate 3 of 4\"\n  ON CLICK calculate\n    PUT percentage(3, 4) & \"%\" INTO FIELD result\n  END CLICK\nEND CARD\n","blink":"STACK blink\nPALETTE phosphor\nLAYER lamp\n  BOX 100 38 110 60 accent\n  FRAME 96 34 118 68 mid\nEND\nCARD home\n  BUTTON blink 100 146 110 24 \"Flash lamp\"\n  ON CLICK blink\n    REPEAT 5 TIMES\n      SHOW LAYER lamp\n      WAIT 200\n      HIDE LAYER lamp\n      WAIT 200\n    END REPEAT\n  END CLICK\nEND CARD\n","background":"STACK shared\nBACKGROUND sheet\n  BOX 0 0 310 210 paper\n  FRAME 10 10 290 190 ink\n  FIELD headline 24 46 260 26 2 ink\nEND BACKGROUND\nCARD first USE sheet\n  SET headline \"First edition\"\n  BUTTON next 24 136 130 24 \"Next\" GO TO second\nEND CARD\nCARD second USE sheet\n  SET headline \"Evening edition\"\n  BUTTON back 24 136 130 24 \"Back\" GO TO first\nEND CARD\n"};
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
@@ -995,6 +1858,117 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
   const ctx=screen.getContext('2d',{alpha:false});
   let stack,path,now=0,state,playing=false,base=0,raf=0,valid=true,issue,dirty=false,debounce,toastTimer;
   const clocks=v=>(v/1000).toFixed(2);
+  let vm,scriptMode=false,selection,lastTick,undo=[],redo=[],eol='\n',bom='';
+  function picks(){
+    selection=null;$('addHandler').disabled=true;
+    $('browse').setAttribute('aria-pressed',String(!scriptMode));
+    $('scriptMode').setAttribute('aria-pressed',String(scriptMode));
+    $('undoEdit').disabled=!valid||!undo.length;
+    $('redoEdit').disabled=!valid||!redo.length;
+    if(!scriptMode||!valid||!state)return;
+    $('actions').replaceChildren();
+    const c=state.card;
+    for(const o of ScriptEdit.objects(c)){
+      const h=ScriptEdit.handler(c,o);
+      hit(o,()=>{
+        if(debounce||!valid)return;
+        selection={source:code.value,card:c.name,line:o.line};
+        $('addHandler').disabled=!!h;
+        goLine(h?.line||o.line);
+        $('cardInfo').textContent=c.name+' · '+(o.name||o.text)+' · line '+(h?.line||o.line);
+      },true);
+    }
+  }
+  function hit(o,handler,pick=false){
+    const el=document.createElement('button');
+    const label=(pick?'Script · ':'')+(o.text||o.name||o.key);
+    el.setAttribute('aria-label',label);el.title=label;
+    if(pick)el.className='pick';
+    Object.assign(el.style,{left:100*o.x/stack.width+'%',top:100*o.y/stack.height+'%',
+      width:100*o.w/stack.width+'%',height:100*o.h/stack.height+'%'});
+    el.onclick=()=>{if(valid&&!debounce)handler();};
+    $('actions').append(el);
+  }
+  function attempt(fn){
+    try{fn();}
+    catch(e){
+      stop();vm?.stop();$('actions').inert=true;
+      issue=e;$('feedback').textContent=e.message;$('feedback').className='error';
+      $('export').disabled=true;
+      if(e.line)goLine(e.line,false);
+      playUI();
+    }
+  }
+  function displayProgram(){
+    const c=vm.view(),info=vm.inspect();
+    state={card:c,done:!vm.busy,ms:info.ms};now=info.time;
+    path={duration:now+(vm.pending?vm.pending.ms-vm.pending.elapsed:0)};
+    draw(screen,vm.picture());
+    $('cardInfo').textContent=c.name+' · '+(vm.busy?'timed':info.action?'end':'interactive');
+    for(const b of $('strip').children)b.setAttribute('aria-pressed',String(b.dataset.name===c.name));
+    $('actions').replaceChildren();
+    if(!vm.busy){
+      stop();
+      if(!info.action)for(const o of c.buttons)hit(o,()=>attempt(()=>{
+        vm.click(o.key);playProgram();
+      }));
+      else if(!scriptMode)navigate(info.action,true);
+    }
+    playUI();picks();
+  }
+  function playProgram(){
+    stop();lastTick=performance.now();playing=vm.busy;
+    displayProgram();
+    function frame(t){
+      if(!playing)return;
+      attempt(()=>{
+        const dt=Math.max(0,Math.floor(t-lastTick));lastTick+=dt;
+        vm.advance(dt);displayProgram();
+        if(playing)raf=requestAnimationFrame(frame);
+      });
+    }
+    if(playing)raf=requestAnimationFrame(frame);
+  }
+  function setMode(value){
+    if(debounce)compile();
+    if(!valid)return;
+    stop();hideExit();scriptMode=value;
+    if(vm)attempt(displayProgram);
+    else{state=null;paint();picks();}
+  }
+  $('browse').onclick=()=>setMode(false);
+  $('scriptMode').onclick=()=>setMode(true);
+  $('stopRun').onclick=()=>{
+    stop();vm?.stop();hideExit();scriptMode=true;
+    if(valid){playUI();picks();}
+  };
+  $('inspect').onclick=()=>{
+    if(playing){stop();playUI();}
+    const {trace,...info}=vm?vm.inspect():{card:state?.card.name,time:now,trace:[]};
+    $('variables').textContent=JSON.stringify(info,null,2);
+    $('events').textContent=trace.map(t=>t.at+' ms   '+t.card+'   L'+t.line+'   '+t.event).join('\n')||'No events yet.';
+    $('debug').showModal();
+  };
+  $('dismissDebug').onclick=()=>$('debug').close();
+  function savePoint(){return {source:code.value,card:state.card.name,line:selection?.line||state.card.line};}
+  function applyPoint(point){
+    code.value=point.source;dirty=true;compile();
+    if(valid&&state.card.name!==point.card)selectCard(point.card);
+    picks();goLine(point.line);
+  }
+  $('addHandler').onclick=()=>{
+    if(!valid||!selection||debounce)return;
+    try{
+      const change=ScriptEdit.add(code.value,selection);
+      undo.push(savePoint());redo=[];applyPoint(change);
+    }catch(e){notify(e.message);}
+  };
+  function restore(from,to){
+    if(!valid||!from.length||debounce)return;
+    to.push(savePoint());applyPoint(from.pop());
+  }
+  $('undoEdit').onclick=()=>restore(undo,redo);
+  $('redoEdit').onclick=()=>restore(redo,undo);
   function notify(s) {
     $('toast').textContent=s;
     $('toast').hidden=false;
@@ -1015,13 +1989,14 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     context.putImageData(new ImageData(data,frame.width,frame.height),0,0);
   }
   function playUI() {
+    if(!path)path={duration:0};
     $('playSymbol').setAttribute('href',playing?'#pauseIcon':'#playIcon');
     $('playText').textContent=playing?'Pause':now<path.duration?'Play':'Run';
     $('play').title=playing?'Pause playback':now<path.duration?'Play current path':'Run stack from first card';
     $('time').max=path.duration||1;
-    $('time').disabled=!path.duration;
+    $('time').disabled=!!vm||!path.duration;
     $('time').value=now;
-    $('clock').textContent=clocks(now)+' / '+clocks(path.duration)+' s';
+    $('clock').textContent=clocks(now)+(vm?'':' / '+clocks(path.duration))+' s';
   }
   function paint() {
     const previous=state;
@@ -1033,22 +2008,15 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     if (previous?.card!==card || previous.done!==done || !previous.transition!==!transition) {
       for (const b of $('strip').children) b.setAttribute('aria-pressed',String(b.dataset.name===card.name));
       $('actions').replaceChildren();
-      if (done && !transition) for (const b of card.buttons) {
-        const el=document.createElement('button');
-        el.setAttribute('aria-label',b.text);
-        el.title=b.text;
-        Object.assign(el.style,{left:100*b.x/stack.width+'%',top:100*b.y/stack.height+'%',
-          width:100*b.w/stack.width+'%',height:100*b.h/stack.height+'%'});
-        el.onclick=()=>navigate(b.action);
-        $('actions').append(el);
-      }
+      if (done && !transition)for(const b of card.buttons)hit(b,()=>navigate(b.action));
+      picks();
     }
     playUI();
   }
   function stop() {cancelAnimationFrame(raf); playing=false;}
   function hideExit() {
     $('handoff').hidden=true;
-    $('actions').inert=false;
+    $('actions').inert=!valid;
   }
   function tick(t) {
     if (!playing) return;
@@ -1066,6 +2034,14 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
   }
   function selectCard(name,run=false,lead=null) {
     stop(); hideExit();
+    if(run)scriptMode=false;
+    if(stack.version===2){
+      return attempt(()=>{
+        vm=Runtime.create(stack).start(name);
+        if(run)playProgram();
+        else{vm.finish();displayProgram();}
+      });
+    }
     path=Language.route(stack,name,run?lead:null);
     if (!run) {
       // Inspect a single card, even if it normally advances automatically.
@@ -1099,17 +2075,19 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
   }
   function restart() {
     if (debounce) compile();
+    scriptMode=false;
     if (valid) selectCard(stack.cards[0].name,true);
   }
   $('play').onclick=()=>{
     if (debounce) compile();
     if (!valid) return;
     if (playing) {stop();playUI();}
+    else if(vm?.busy){scriptMode=false;attempt(playProgram);}
     else if (now===path.duration) restart();
     else resume();
   };
   $('restart').onclick=restart;
-  $('return').onclick=hideExit;
+  $('return').onclick=()=>{hideExit();if(vm?.inspect().action)selectCard(stack.cards[0].name);};
   $('time').oninput=()=>{stop();hideExit();now=+$('time').value;paint();};
   function goLine(n,focus=true) {
     const idx=code.value.split('\n').slice(0,n-1).reduce((k,v)=>k+v.length+1,0);
@@ -1129,8 +2107,8 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
       b.querySelector('em').textContent=String(i+1).padStart(2,'0');
       const canvas=b.querySelector('canvas');
       canvas.width=stack.width; canvas.height=stack.height;
-      draw(canvas,Raster.render(stack,c,c.duration,{noFade:true}));
-      b.onclick=()=>{selectCard(c.name);goLine(c.line,false);};
+      draw(canvas,Raster.render(stack,vm?Runtime.view(c):c,c.duration,{noFade:true}));
+      b.onclick=()=>{if(!valid||debounce)return;selectCard(c.name);goLine(c.line,false);};
       $('strip').append(b);
     });
   }
@@ -1147,7 +2125,7 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     const rows=code.value.split('\n');
     $('numbers').textContent=rows.map((_,i)=>i+1).join('\n');
     $('highlight').innerHTML=rows.map((row,i)=>{
-      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
+      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:background|use|field|hotspot|set|on|start|enter|leave|click|put|into|if|then|else|repeat|times|with|exit|next|command|function|return|call|local|global|cardvar|yes|no|enable|disable|move|not|and|or|mod|stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
         const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^\d/.test(token)?'num':'cmd';
         return '<span class="'+cls+'">'+token+'</span>';
       });
@@ -1161,7 +2139,9 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     stop();hideExit();
     const old=reset?null:state?.card.name;
     try {
-      stack=Language.compile(code.value);
+      const compiled=Language.compile(code.value);
+      if(compiled.version===2)compiled.cards.forEach(Runtime.view);
+      stack=compiled;
       issue=stack.warnings[0];
       valid=true;
     } catch (e) {
@@ -1176,20 +2156,22 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     $('actions').inert=!valid;
     for (const id of ['export','palette','restart','play']) $(id).disabled=!valid;
     highlight();
-    if (!valid) {playUI();return;}
+    if (!valid) {selection=null;$('addHandler').disabled=true;playUI();return;}
     state=null;
     screen.width=stack.width;screen.height=stack.height;
     $('dimensions').textContent=stack.width+' × '+stack.height;
     $('palette').value=stack.palette;
     $('swatches').innerHTML=Language.palettes[stack.palette].map(c=>'<i style="background:'+c+'"></i>').join('');
+    vm=stack.version===2?Runtime.create(stack):null;
     thumbs(); fit();
+    if(vm)return selectCard(stack.cards.find(c=>c.name===old)?.name||stack.cards[0].name);
     path=Language.route(stack);
     if (old && stack.cards.some(c=>c.name===old) && old!==path.cards.at(-1).card.name) selectCard(old);
     else {now=path.duration;paint();}
   }
   $('feedback').onclick=()=>issue?goLine(issue.line):compile();
   code.onscroll=sync;
-  code.oninput=()=>{dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
+  code.oninput=()=>{undo=[];redo=[];selection=null;$('addHandler').disabled=true;dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
   document.addEventListener('selectionchange',cursor);
   code.addEventListener('keydown',e=>{
     if (e.key==='Tab'&&!e.shiftKey) {
@@ -1197,6 +2179,7 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     }
   });
   $('palette').onchange=()=>{
+    undo=[];redo=[];
     const re=/^[ \t]*PALETTE[ \t]+\w+/im;
     const command='PALETTE '+$('palette').value;
     const top=code.scrollTop;
@@ -1206,7 +2189,8 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
   };
   function loadSource(s) {
     if (dirty&&!confirm('Replace unsaved source? Save a copy first if you want to keep it.')) return;
-    code.value=s.replace(/^\uFEFF/,''); code.scrollTop=0; code.scrollLeft=0;
+    undo=[];redo=[];scriptMode=false;eol=s.match(/\r\n?|\n/)?.[0]||'\n';bom=s.startsWith('\uFEFF')?'\uFEFF':'';
+    code.value=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'); code.scrollTop=0; code.scrollLeft=0;
     code.setSelectionRange(0,0);
     dirty=false;compile(true);
   }
@@ -1218,7 +2202,7 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
   }
   $('save').onclick=()=>{
     if (debounce) compile();
-    download(filename(),code.value,'text/plain;charset=utf-8');
+    download(filename(),bom+code.value.replace(/\n/g,eol),'text/plain;charset=utf-8');
     dirty=false;$('filename').textContent=filename();
   };
   $('open').onclick=()=>$('picker').click();
@@ -1227,7 +2211,7 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     $('picker').value='';
     if (!file) return;
     if (file.size>131072) return notify('Choose a .ct file under 128 KiB.');
-    try {loadSource(await file.text());} catch(e) {notify(e.message);}
+    try {loadSource(new TextDecoder('utf-8',{ignoreBOM:true}).decode(await file.arrayBuffer()));} catch(e) {notify(e.message);}
   };
   function menus() {
     for (const [id,panel] of [['export','choices'],['file','stacks']]) {
@@ -1249,7 +2233,11 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
       if (!valid) return;
       try {
         if (kind==='json') download(stack.name+'.json',JSON.stringify(stack,null,2)+'\n','application/json');
-        else download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](stack,code.value)),'application/zip');
+        else {
+          const compiled=Targets.lower(stack,kind);
+          if(stack.version===2&&compiled.warnings.length&&!confirm(compiled.warnings.map(w=>w.message).join('\n')+'\nContinue?'))return;
+          download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](compiled,code.value)),'application/zip');
+        }
       } catch(e) {notify(e.message);}
     }
   });
@@ -1264,7 +2252,7 @@ const demos={"market":"# CurtainTalk 0.1  /  CWIC\nSTACK market\nSIZE 310 210\nP
     }
   });
   window.addEventListener('beforeunload',e=>{ if(dirty) {e.preventDefault();e.returnValue='';} });
-  loadSource(demos.market);
+  loadSource(demos.encyclopedia);
 })();
 
 </script>

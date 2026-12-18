@@ -30,6 +30,7 @@ const Exporter = ((L,R,B) => {
     return [...points].sort((a,b)=>a-b);
   }
   function frames(stack,source) {
+    if(stack.version===2)stack=(typeof module==='undefined'?Targets:require('./targets')).lower(stack,'frames');
     const files={[stack.name+'.ct']:source};
     const manifest={version:1,units:'ms',width:stack.width,height:stack.height,entry:stack.cards[0].name,cards:[]};
     const size=stack.cards.reduce((sum,c)=>sum+times(c).length,0);
@@ -49,6 +50,7 @@ const Exporter = ((L,R,B) => {
   // CWIC consumes static, clickable cards. Millisecond cues are deliberately
   // absent from native scripts and remain available in the independent frame pack.
   function cwic(stack,source) {
+    if(stack.version===2)stack=(typeof module==='undefined'?Targets:require('./targets')).lower(stack,'cwic');
     const id='ct_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'/';
     const files={}, palette=L.palettes[stack.palette], used=new Set();
     const gui=['guiTypes = {'], gfx=['spriteTypes = {'], script=['scripted_gui = {'], effects=[];
@@ -114,7 +116,8 @@ const Exporter = ((L,R,B) => {
     write('events/'+ns+'.txt',events);
     files[stack.name+'.ct']=source;
     files['README.txt']=[
-      'CurtainTalk 0.1   /   '+stack.name+'   /   CWIC click-through prototype',
+      'CurtainTalk '+(stack.stateCount!==undefined?'0.3':'0.1')+'   /   '+stack.name+'   /   CWIC click-through prototype',
+      ...(stack.stateCount!==undefined?stack.warnings.map(w=>'Line '+w.line+' - '+w.message):[]),
       '',
       'Use an isolated test checkout. No automatic launcher or on-action is installed.',
       'Copy the contents of Cold War Iron Curtain into the mod of the same name on a disposable branch.',

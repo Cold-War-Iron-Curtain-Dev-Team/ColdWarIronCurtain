@@ -25,7 +25,7 @@
 <header>
  <div class="bar">
   <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ea5527" d="M1 9 19 2l16 7-18 8zM1 13l16 8 18-8v6l-18 8L1 19zM1 23l16 8 18-8v5l-18 8L1 28z"/><path fill="#fffbec" d="m13 9 6-2 5 2-6 3z"/></svg>
-  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.1</span></div>
+  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.3 preview</span></div>
   <nav aria-label="File controls">
    <button id="open"><svg><use href="#openIcon"/></svg>Open</button>
    <button id="save"><svg><use href="#saveIcon"/></svg>Save<span class="wide"> .ct</span></button>
@@ -46,6 +46,15 @@
    <h2><svg><use href="#codeIcon"/></svg>Source</h2>
    <div class="menu"><button id="file" class="flat" aria-label="Examples and new stack" aria-expanded="false"><span id="filename"></span><svg class="tiny"><use href="#downIcon"/></svg></button>
     <div class="popover" id="stacks" hidden>
+     <button data-example="encyclopedia">CWIC Reference Encyclopedia<small>Mac OS 8 · 12 linked articles</small></button>
+     <button data-example="computer_museum">Computer Museum<small>Discover two exhibits to unlock a third</small></button>
+     <button data-example="calculator">Pocket calculator<small>Commands and integer arithmetic</small></button>
+     <button data-example="hello">Hello, world!</button>
+     <button data-example="counter">Counter</button>
+     <button data-example="choice">Conditional navigation</button>
+     <button data-example="functions">Functions</button>
+     <button data-example="blink">Counted animation</button>
+     <button data-example="background">Shared backgrounds</button>
      <button data-example="market">Market Workbench<small>Timed intro and CWIC links</small></button>
      <button data-example="museum">Museum terminal<small>Clickable dither study</small></button>
      <button data-example="effects">Visual effects<small>Seven ways to change a card</small></button>
@@ -66,9 +75,15 @@
    <h2><svg><use href="#screenIcon"/></svg>Preview</h2>
    <div class="settings"><span id="dimensions"></span><div id="swatches"></div>
     <select id="palette" aria-label="Stack palette" title="Change PALETTE in source">
-     <option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option><option value="workbench2">Workbench 2</option>
+     <option value="platinum">Platinum</option><option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option><option value="mono">Mono</option><option value="workbench2">Workbench 2</option>
     </select>
    </div>
+  </div>
+  <div class="tools">
+    <button id="browse" aria-pressed="true">Browse</button><button id="scriptMode" aria-pressed="false">Script</button>
+    <button id="addHandler" disabled>Add handler</button>
+    <button id="undoEdit" disabled>Undo</button><button id="redoEdit" disabled>Redo</button>
+    <button id="inspect" class="flat">Variables &amp; log</button>
   </div>
   <div class="stage">
    <div id="screenWrap">
@@ -81,6 +96,7 @@
   <div class="transport">
    <button id="play" class="orange"><svg><use id="playSymbol" href="#playIcon"/></svg><span id="playText">Run</span></button>
    <button id="restart" class="flat" title="Run stack from the first card (Ctrl+Enter)" aria-label="Run stack from the first card"><svg><use href="#restartIcon"/></svg></button>
+   <button id="stopRun" class="flat">Stop</button>
    <input type="range" min="0" max="2500" value="2500" step="1" id="time" aria-label="Playback position">
    <output id="clock"></output>
   </div>
@@ -88,12 +104,32 @@
   <div id="strip" aria-label="Jump to a card"></div>
  </section>
 </main>
-<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.1.0</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.3 PREVIEW</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<dialog id="debug">
+ <div class="head"><h2>Variables and event log</h2><button class="flat" id="dismissDebug">Done</button></div>
+ <article><pre id="variables"></pre><h3>Recent events</h3><pre id="events"></pre></article>
+</dialog>
 <input id="picker" type="file" accept=".ct,.txt" hidden>
 <dialog id="help">
  <div class="head"><h2>CurtainTalk guide</h2><button class="flat" aria-label="Close guide" id="dismiss"><svg><use href="#closeIcon"/></svg></button></div>
  <article>
  <p>Edit the source, then press <b>Run</b> to start from the first card. Click a thumbnail to inspect a card and find its source. Changes compile locally. Save your .ct file before closing.</p>
+ <h3>Programming a card</h3>
+ <p>Choose Script and select a field or button. Add handler converts an inline link into an editable click script. Undo restores the original source. Browse runs the script. Pause during a wait and open Variables &amp; log to inspect the running stack.</p>
+ <pre>STACK visits
+GLOBAL count = 0
+CARD home
+  FIELD status 18 40 270 22 2 paper
+  BUTTON visit 18 100 110 24 "Visit"
+  ON CLICK visit
+    PUT count + 1 INTO count
+    PUT "Visits: " &amp; count INTO FIELD status
+  END CLICK
+END CARD</pre>
+ <p>GLOBAL lasts for one run, CARDVAR belongs to one card and LOCAL belongs to a script block. Use ON START, ON ENTER, ON CLICK name, ON LEAVE and ON CLOSE. Blocks finish with END followed by the event name.</p>
+ <p>Use IF condition THEN, ELSE, END IF and REPEAT n TIMES, END REPEAT. Define COMMAND or FUNCTION above the cards. CALL a command or use a function result in an expression. Open the calculator and museum examples for working scripts.</p>
+ <p>BACKGROUND defines shared fields and controls. CARD name USE background inherits them. SET initializes text. PUT changes it during playback. SHOW, HIDE, ENABLE, DISABLE and MOVE address a named FIELD, BUTTON or HOTSPOT.</p>
+ <p>Compiled JSON preserves scripts. Export to CWIC or frames explores up to 32 interactive states. Large applications can still run here. See LANGUAGE.md for syntax and limits.</p>
  <h3>First stack</h3>
  <pre>STACK hello
 PALETTE amber
@@ -107,7 +143,7 @@ CARD last
  <h3>Layout</h3>
  <dl>
  <dt>SIZE width height</dt><dd>Optional, before all layers and cards. Default 310 × 210. Valid sizes range from 120 × 64 to 310 × 315.</dd>
- <dt>PALETTE name</dt><dd>Choose workbench, amber, phosphor, mono or workbench2. Colors in order are ink, mid, paper and accent.</dd>
+ <dt>PALETTE name</dt><dd>Choose platinum, workbench, amber, phosphor, mono or workbench2. Colors in order are ink, mid, paper and accent.</dd>
  <dt>LAYER name … END</dt><dd>Group drawing commands before the first CARD. Use SHOW name or HIDE name inside a card. CLEAR color resets the drawing.</dd>
  <dt>TEXT x y size color "label"</dt><dd>Printable ASCII, 6 × 8 cells, sizes 1 through 4.</dd>
  <dt>BOX x y w h color [density]</dt><dd>0–16 lit pixels per 4 × 4 tile. Default 16. FRAME takes the same arguments without density.</dd>

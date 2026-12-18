@@ -1,5 +1,9 @@
 # CurtainTalk (CT) · Claude handoff
 
+**0.3 preview handoff.** Read [LANGUAGE.md](LANGUAGE.md) and [ENCYCLOPEDIA.md](ENCYCLOPEDIA.md) for the current implementation. The main editor starts with the CWIC Reference Encyclopedia. Its Script tool adds or selects click handlers. The old 0.1 baseline and proposed editor tasks below are historical. Selection and handler conversion are implemented. General visual retargeting and dragging remain in the study.
+
+`node build.js` regenerates the editor and standalone reader. Rebuild the separate study with `node study/build.js`. Run `node --test`, `node ship.js --check` and `node cli.js check examples/encyclopedia.ct --target motion`. The CLI and browser use the same interpreter. Native validation of this new package remains open.
+
 **CT means CurtainTalk.** It is the language that describes a stack of interactive cards. **HyperCurtain** is the offline application where a writer edits, runs and exports that stack. **CWIC** is Cold War Iron Curtain, the first game that can consume an export. HOI4 reads generated mod files. It does not interpret `.ct` source or run the browser editor.
 
 A writer should be able to follow a button from one historical exhibit to another, decide the link should go somewhere else, change it on the same card and try it immediately. A programmer should be able to make that same edit in an ordinary text file. Both authors work on one document.

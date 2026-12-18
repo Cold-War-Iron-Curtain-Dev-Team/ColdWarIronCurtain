@@ -2,6 +2,7 @@
 // Shared by the standalone editor and the command line. Input is data only.
 const Language = (() => {
   const palettes = {
+    platinum:['#14151a','#a4a5aa','#fdfdfb','#414e94'],
     workbench: ['#000022','#0055aa','#ffffff','#ff8800'],
     amber:     ['#160e09','#794011','#ffe2a1','#ffa522'],
     phosphor:  ['#001b18','#126654','#c1ffcd','#42ee8b'],
@@ -24,6 +25,10 @@ const Language = (() => {
     }
   }
   function compile(source) {
+    const parser=typeof module==='undefined'?Program:require('./program');
+    return parser.extended.test(source)?parser.compile(source,Language):legacy(source);
+  }
+  function legacy(source) {
     let line = 1;
     function fail(message, at = line) { throw new Diagnostic(at, message); }
     if (new TextEncoder().encode(source).length > 131072) fail('The source limit is 128 KiB of text.');
@@ -312,6 +317,6 @@ const Language = (() => {
     const ms = time-offset;
     return {card,ms,done,action:ms===card.duration ? card.next : null};
   }
-  return {compile, route, exit, locate, palettes, colors, effects, sources, series, Diagnostic};
+  return {compile, legacy, route, exit, locate, palettes, colors, effects, sources, series, destinations, Diagnostic};
 })();
 if (typeof module !== 'undefined') module.exports = Language;

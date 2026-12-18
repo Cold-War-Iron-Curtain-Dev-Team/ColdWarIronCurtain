@@ -2,7 +2,9 @@
 
 **Baseline** · [0.1 prototype](https://github.com/Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain/commit/736c76f3efa06962138ff2d51e0dbe713d255223)
 
-**Next proposed deliverable** · Retarget one existing button in the visual editor and prove that it still works in 0.1.
+**Current preview** · The 0.3 programming milestone moved forward. [CurtainTalk](LANGUAGE.md) now runs event handlers, commands, functions and bounded loops in both HyperCurtain and Node. Script selection and handler conversion are available in the main editor. The [encyclopedia](ENCYCLOPEDIA.md) demonstrates the first 25-state export. Native validation of that package remains open.
+
+The historical sequence below still tracks the separate 0.2 visual editing work. Its proposed syntax is superseded by the language reference. Direct link picking, dragging, audio import and the live campaign museum remain separate work.
 
 This plan is a sequence of independently testable changes. The milestone numbers express order, not release dates. Read [the handoff](CLAUDE.md) and [the design](DESIGN.md) before implementing a step.
 
