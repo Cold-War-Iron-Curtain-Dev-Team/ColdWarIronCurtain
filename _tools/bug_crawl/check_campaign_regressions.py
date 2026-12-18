@@ -3,9 +3,35 @@
 Run from the repository root with python _tools/bug_crawl/check_campaign_regressions.py.
 """
 from datetime import date, timedelta
+import re
 import unittest
 
 from xref_check import MOD, parse, read_text
+
+
+SKIP_FOLDERS = {
+    "Need Fix", "FOR HOTFIX", "Trees for 0.35", "Old", "Coded",
+    "NEP To Fix", "Need Finished", "USA 1980s", "New folder", "WIP",
+}
+ACTIVE_SCRIPT_DIRS = (
+    "events",
+    "common/decisions",
+    "common/on_actions",
+    "common/scripted_effects",
+    "common/scripted_triggers",
+    "common/national_focus",
+    "common/characters",
+    "history/countries",
+)
+
+
+def active_scripts():
+    for folder in ACTIVE_SCRIPT_DIRS:
+        for path in sorted((MOD / folder).rglob("*.txt")):
+            if any(part in SKIP_FOLDERS for part in path.parts):
+                continue
+            rel = path.relative_to(MOD).as_posix()
+            yield rel, script(rel)
 
 
 def script(path):
@@ -38,6 +64,7 @@ class CampaignChecks(unittest.TestCase):
         cls.pulse = script("common/scripted_effects/IC_scripted_effects.txt").get("ic_pulse")
         cls.usa = script("events/USA.txt")
         cls.iraq = script("common/scripted_effects/CWIC_1980_calendar_G_L.txt").get("cwic80_calendar_IRQ")
+        cls.scripts = list(active_scripts())
 
     def test_valid_dates_and_nonempty_windows(self):
         for name, root in (("ic_pulse", self.pulse), ("USA", self.usa)):
@@ -203,6 +230,135 @@ class CampaignChecks(unittest.TestCase):
         self.assertEqual(mission.get("cancel_trigger").get("NOT").scalar("has_war_with"), "PER")
         for outcome in ("timeout_effect", "cancel_effect"):
             self.assertEqual(mission.get(outcome).scalar("set_global_flag"), "Iran_Iraq_war_ended")
+
+    def test_all_active_event_dispatches_match_definition(self):
+        kinds = {"country_event", "news_event"}
+        definitions = {}
+        for rel, root in self.scripts:
+            if not rel.startswith("events/"):
+                continue
+            for event in root.children:
+                if event.key in kinds and event.scalar("id"):
+                    definitions.setdefault(event.scalar("id"), set()).add(event.key)
+        mismatches = []
+        for rel, root in self.scripts:
+            if rel.startswith("common/characters/"):
+                continue
+            for node in root.iter():
+                if node.key in kinds and node.parent is not root:
+                    eid = node.value or node.scalar("id")
+                    if eid and eid in definitions and node.key not in definitions[eid]:
+                        mismatches.append((rel, node.line, node.key, eid, sorted(definitions[eid])))
+        self.assertEqual(mismatches, [])
+
+    def test_set_politics_and_leader_ideologies_are_valid(self):
+        ideologies = script("common/ideologies/00_ideologies.txt").get("ideologies")
+        valid_groups = {g.key for g in ideologies.children}
+        valid_subtypes = {
+            t.key
+            for g in ideologies.children
+            if g.get("types")
+            for t in g.get("types").children
+        }
+        dynamic_scopes = {"FROM", "ROOT", "PREV", "THIS"}
+        bad_ruling = []
+        bad_subtypes = []
+        for rel, root in self.scripts:
+            for node in root.iter():
+                if node.key == "set_politics":
+                    rp = node.scalar("ruling_party")
+                    if rp and rp not in valid_groups and not rp.startswith("var:") and rp not in dynamic_scopes:
+                        bad_ruling.append((rel, node.line, rp))
+                elif node.key in ("create_country_leader", "country_leader", "Country_leader"):
+                    sub = node.scalar("ideology")
+                    if sub and sub not in valid_subtypes:
+                        bad_subtypes.append((rel, node.line, sub))
+        self.assertEqual(bad_ruling, [])
+        self.assertEqual(bad_subtypes, [])
+
+    def test_all_active_script_dates_are_valid_calendar_dates(self):
+        bad_dates = []
+        for rel, root in self.scripts:
+            for node in root.iter():
+                for bound in node.getall("date"):
+                    if bound.value and re.match(r"^\d+\.\d+\.\d+$", bound.value):
+                        try:
+                            day(bound.value)
+                        except ValueError as exc:
+                            bad_dates.append((rel, bound.line, bound.value, str(exc)))
+        self.assertEqual(bad_dates, [])
+
+    def test_history_character_ops_have_recruited_characters(self):
+        defined_chars = {
+            ch.key
+            for rel, root in self.scripts
+            if rel.startswith("common/characters/")
+            for blk in root.getall("characters")
+            for ch in blk.children
+        }
+        unrecruited = []
+        for rel, root in self.scripts:
+            if not rel.startswith("history/countries/"):
+                continue
+            available = set()
+            for node in root.iter():
+                if node.key == "recruit_character" and node.value:
+                    available.add(node.value)
+                elif node.key in defined_chars and node.scalar("set_nationality"):
+                    available.add(node.key)
+            for node in root.iter():
+                if node.key in ("set_portraits", "add_country_leader_role"):
+                    cid = node.scalar("character")
+                    if cid in defined_chars and cid not in available:
+                        unrecruited.append((rel, node.line, node.key, cid))
+                elif node.key == "promote_character" and node.value in defined_chars and node.value not in available:
+                    unrecruited.append((rel, node.line, node.key, node.value))
+        self.assertEqual(unrecruited, [])
+
+        les = script("history/countries/LES - Lesotho.txt")
+        les_recruits = [n.value for n in les.getall("recruit_character")]
+        self.assertIn("LES_Letsie_III", les_recruits)
+        self.assertIn("LES_Moshoeshoe_II", les_recruits)
+        self.assertLess(les_recruits.index("LES_Letsie_III"), les_recruits.index("LES_Moshoeshoe_II"))
+
+    def test_saga_policy_stepper_uses_defined_ideas(self):
+        econ = script("common/ideas/_economic.txt").get("ideas")
+        defined_saga = {
+            idea.key
+            for cat in econ.children
+            for idea in cat.children
+            if idea.key.startswith("policy_saga_temp_")
+        }
+        ladder = [f"policy_saga_temp_{s}" for s in ("0", "1", "2", "3", "4", "4a")]
+        self.assertEqual(defined_saga, set(ladder))
+
+        effects = script("common/scripted_effects/policy_focus_effects.txt")
+        inc = effects.get("increase_saga_rights")
+        red = effects.get("reduce_saga_rights")
+        for fn in (inc, red):
+            refs = [
+                n.value
+                for n in fn.iter()
+                if n.key in ("has_idea", "add_ideas", "remove_ideas") and n.value
+            ]
+            self.assertTrue(set(refs) <= defined_saga, refs)
+        inc_checks = [b.get("limit").scalar("has_idea") for b in inc.children if b.key in ("if", "else_if")]
+        red_checks = [b.get("limit").scalar("has_idea") for b in red.children if b.key in ("if", "else_if")]
+        self.assertEqual(inc_checks, ["policy_saga_temp_4", "policy_saga_temp_3", "policy_saga_temp_2", "policy_saga_temp_1", "policy_saga_temp_0"])
+        self.assertEqual(red_checks, ["policy_saga_temp_4a", "policy_saga_temp_4", "policy_saga_temp_3", "policy_saga_temp_2", "policy_saga_temp_1"])
+
+    def test_no_capitalized_leader_role_keys_or_credit_effect_or_uncategorized_alert_sound(self):
+        forbidden_keys = {"Promote_leader", "Country_leader", "Character", "Increase_credit_rating_progress"}
+        found = [
+            (rel, node.line, node.key)
+            for rel, root in self.scripts
+            for node in root.iter()
+            if node.key in forbidden_keys
+        ]
+        self.assertEqual(found, [])
+
+        sounds = read_text(MOD / "sound/cwic_soundeffects.asset")
+        self.assertRegex(sounds, r'category\s*=\s*\{\s*name\s*=\s*"Effects"\s*soundeffects\s*=\s*\{[^}]*\balert_non_payed_license_sound\b')
 
 
 if __name__ == "__main__":
