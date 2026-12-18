@@ -257,6 +257,7 @@ class MuseumVerificationTests(unittest.TestCase):
             'cwic_silent_hill_theme',
             'cwic_baldurs_gate_theme',
             'cwic_ocarina',
+            'cwic_inner_city_life',
         }
         for ikey in self.defined_ideas:
             required_keys.add(ikey)
@@ -401,7 +402,9 @@ class MuseumVerificationTests(unittest.TestCase):
             for key, _op, val in walk_nodes(self.songs_ast)
             if key == 'music' and isinstance(val, list) and find_first(val, 'song')
         }
-        for track in ('cwic_ozar_midrashim', 'cwic_silent_hill_theme', 'cwic_baldurs_gate_theme'):
+        # Goldie's "Inner City Life" joined the station on 18 December 2026 (the lead: "only
+        # inner city life is meant for the station"; the other supplied clips are event cues).
+        for track in ('cwic_ozar_midrashim', 'cwic_silent_hill_theme', 'cwic_baldurs_gate_theme', 'cwic_inner_city_life'):
             self.assertIn(track, music_entries)
             self.assertIn(track, song_entries)
             ogg_path = MOD / 'music' / music_entries[track]
@@ -511,6 +514,21 @@ class MuseumVerificationTests(unittest.TestCase):
         for tid in ('cwic_museum.89', 'cwic_museum.90', 'cwic_museum.190'):
             sfxs = [v.strip('"') for k, _op, v in walk_nodes(self.news_events[tid]) if k == 'scoped_sound_effect']
             self.assertEqual(sfxs, ['cwic_tetris_cue'], f'{tid} must play cwic_tetris_cue once')
+
+        # Console start-up sounds (supplied 5 December 2026, wired 18 December 2026): the exhibit
+        # plays its sound; the world report plays it only to players who have not heard it.
+        for cue, ids in (('cwic_playstation_startup', ('cwic_museum.88', 'cwic_museum.188', 'cwic_museum.32', 'cwic_museum.33')),
+                         ('cwic_playstation_2_startup', ('cwic_museum.74', 'cwic_museum.174')),
+                         ('cwic_dreamcast_startup', ('cwic_museum.87', 'cwic_museum.187'))):
+            self.assertIn(cue, sound_effects, f'{cue} is not defined in a sound asset')
+            for ref in sound_effects[cue]:
+                wav_path = MOD / 'sound' / raw_sounds[ref]
+                with wave.open(str(wav_path), 'rb') as wf:
+                    self.assertEqual((wf.getnchannels(), wf.getsampwidth(), wf.getframerate()), (2, 2, 44100),
+                                     f'{wav_path.name} must be 44.1 kHz 16-bit stereo PCM')
+            for eid in ids:
+                sfxs = [v.strip('"') for k, _op, v in walk_nodes(self.news_events[eid]) if k == 'scoped_sound_effect']
+                self.assertEqual(sfxs, [cue], f'{eid} must play {cue} once')
 
         # George Harrison events (24 & 124) must remain strictly silent
         for hid in ('cwic_museum.24', 'cwic_museum.124'):
