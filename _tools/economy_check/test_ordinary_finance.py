@@ -360,8 +360,9 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 468)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 337)
+        self.assertEqual(len(literal), 425)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 311)
+        self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 3)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
         work = census.Mod(None)
@@ -554,6 +555,60 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for before in ('§R200M§!', 'cwic_mal_cost_3_30_text_tooltip', '§Y100§!'):
             with self.subTest(before):
                 self.assertTrue(census.compare_mal(self.mod, self.work, self.rows, new_loc=loc.replace(before, '', 1)))
+
+    def test_compare_rejects_unsafe_country_decisions(self):
+        self.work = census.Mod(None)
+        beijing, fre, ino = 'common/decisions/Beijing_pact_decisions.txt', 'common/decisions/FRE.txt', 'common/decisions/Indonesia.txt'
+        kmt, prc, sov = 'common/decisions/KMT_China_decisions.txt', 'common/decisions/PRC_50s.txt', 'common/decisions/SOV.txt'
+        wgr, vin, c80 = 'common/decisions/WGR.txt', 'common/decisions/VIN.txt', 'common/decisions/CWIC_1980_recovery.txt'
+        cases = {
+            'inclusive gate': (beijing, 'check_variable = { currentMoney > 200 }',
+                               'NOT = { check_variable = { currentMoney < 200 } }'),
+            'repriced': (ino, 'cwic_elective_cost = 0.15 }', 'cwic_elective_cost = 15 }'),
+            'stale label price kept': (ino, 'check_variable = { currentMoney > 0.1 }', 'check_variable = { currentMoney > 10 }'),
+            'double debit': (c80, 'cwic_try_elective_spend = yes', 'cwic_try_elective_spend = yes\n\t\t\t\tcwic_try_elective_spend = yes'),
+            'legacy debit': (sov, 'set_temp_variable = { cwic_elective_cost = 0.3 }\r\n\t\t\t\tcwic_try_elective_spend = yes',
+                             'set_temp_variable = { money_change_temp = -0.3 } cwic_change_money = yes'),
+            'reward before payment': (c80, 'add_political_power = -20\r\n\t\t\t\t\tset_country_flag = cwic80_district_grants',
+                                      'add_political_power = -20'),
+            'netted grant': (c80, 'add_political_power = -20\r\n\t\t\t\t\tset_country_flag = cwic80_district_grants add_political_power = 15',
+                             'add_political_power = -5\r\n\t\t\t\t\tset_country_flag = cwic80_district_grants'),
+            'shadowed PP introduced': (ino, 'set_country_flag = cwic_paid_Indonesia_1',
+                                       'set_country_flag = cwic_paid_Indonesia_1\n\t\t\t\tadd_political_power = -150'),
+            'settlement charged': (fre, 'add_stability = -0.01', 'add_political_power = -15\r\n\t\t\t\t\tadd_stability = -0.01'),
+            'free expiry': (kmt, 'limit = { has_country_flag = cwic_paid_buy_american_rifles1 }', 'limit = { always = yes }'),
+            'uncleared proof': (kmt, 'clr_country_flag = cwic_paid_buy_american_trucks1', ''),
+            'shared proof': (wgr, 'limit = { has_country_flag = cwic_paid_Reconstruction_of_Kiel }',
+                             'limit = { has_country_flag = WGR_City_Currently_Being_Rebuilt }'),
+            'wrong state proof': (vin, 'FROM = { set_state_flag = cwic_paid_VIN_Deforestation }',
+                                  'set_country_flag = cwic_paid_VIN_Deforestation'),
+            'cancel keeps proof': (ino, 'cancel_effect = {\n        \tclr_country_flag = cwic_paid_Indonesia_3\n        }', ''),
+            'truncated variable PP': (prc, 'value = PRC_50s_socialist_transformation_mao_cost multiply = -1',
+                                      'value = 3 multiply = -1'),
+            'unpaid burden kept': (kmt, 'add_dynamic_modifier = { modifier = CHI_Subsidize_Urban_State_Enterprises_modifier }', ''),
+            'armor delivered before payment': (wgr, 'cwic_try_elective_spend = yes\r\n\t\t\t\t\tif = {\r\n\t\t\t\t\t\tlimit = { check_variable = { cwic_elective_paid = 1 } }\r\n\t\t\t\t\t\tadd_political_power = -150',
+                                               'add_political_power = -150\r\n\t\t\t\t\tcwic_try_elective_spend = yes\r\n\t\t\t\t\tif = {\r\n\t\t\t\t\t\tlimit = { always = yes }'),
+            'unrevalidated target': (fre, 'limit = { has_completed_focus = FRE_ECO_River_Dikes FROM = { is_owned_by = ROOT } }',
+                                     'limit = { has_completed_focus = FRE_ECO_River_Dikes }'),
+            'shared cost key': (sov, 'custom_cost_text = cwic_sov_cost_10B_text', 'custom_cost_text = decision_cost_money10'),
+        }
+        for label, (path, before, after) in cases.items():
+            with self.subTest(label):
+                text = self.work.texts[path]
+                before, after = (before.replace('\r\n', '\n'), after.replace('\r\n', '\n'))
+                self.assertIn(before, text)
+                self.assertTrue(census.compare_countries(self.mod, self.mutated(path, before, after), self.rows))
+        owners = sorted({owner for _, owner in census.COUNTRY_OWNERS.values()})
+        loc = census.read_many(None, owners)
+        for owner, before in (('localisation/english/INO_decisions_l_english.yml', ' cwic_ino_cost_150M_text_tooltip:'),
+                              ('localisation/english/PRC_decisions_l_english.yml', '[?PRC_50s_socialist_transformation_mao_cost|2]'),
+                              ('localisation/english/CWIC_1990s_l_english.yml', 'Depression severity falls by §G12§!'),
+                              ('localisation/english/VIN_misc_l_english.yml', '§R500M§!')):
+            with self.subTest(before):
+                self.assertIn(before, loc[owner])
+                altered = {**loc, owner: loc[owner].replace(before, ' x', 1)}
+                self.assertTrue(census.compare_countries(self.mod, self.work, self.rows, new_loc=altered))
+        self.assertEqual(census.compare_countries(self.mod, self.work, self.rows), [])
 
     def test_investments_remain_dormant(self):
         paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',

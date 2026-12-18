@@ -45,22 +45,29 @@ Kominform_decision_category = {
         }
         icon = GFX_sov_cpsu
         priority = 10
-		cost = 10
+		cost = 0
         fixed_random_seed = no
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 0.3 }
 		}
-		custom_cost_text = decision_cost_money300
+		custom_cost_text = cwic_sov_cost_300M_text
 		ai_will_do = {
 			modifier = { date > 1949.02.14 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			remove_state_core = 793
-			remove_state_core = 1671
-			news_event = SOV_TUR.10
+			if = {
+				limit = { NOT = { TUR = { is_in_faction_with = USA } } has_global_flag = stalin_dead }
+				set_temp_variable = { cwic_elective_cost = 0.3 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					remove_state_core = 793
+					remove_state_core = 1671
+					news_event = SOV_TUR.10
+				}
+			}
 		}
     }
 	SOV_156_projects = {
@@ -883,20 +890,27 @@ sov_generic_decisions = {
 			}
 		}
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_sov_cost_25B_text
 		cost = 0
 		days_re_enable = 60
 		ai_will_do = { factor = 5 }
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
-			random_owned_state = {
-				limit = {
-					is_core_of = ROOT
-					free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes }
+			if = {
+				limit = { any_owned_state = { is_core_of = ROOT free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes } } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					random_owned_state = {
+						limit = {
+							is_core_of = ROOT
+							free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes }
+						}
+						add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+					}
 				}
-				add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 			}
 		}
 	}
@@ -3193,19 +3207,26 @@ Khrushchev_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Virgin_Lands_Development
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = -10000
-				producer = SOV
+			if = {
+				limit = { has_completed_focus = SOV_khrushchev_wins_virgin_lands_campaign_starts_otl has_equipment = { motorized_equipment > 10000 } }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Virgin_Lands_Development
+					add_equipment_to_stockpile = {
+						type = motorized_equipment
+						amount = -10000
+						producer = SOV
+					}
+				}
 			}
 		}
 	}
@@ -3224,17 +3245,24 @@ Khrushchev_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 10 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 10 }
 		}
-		custom_cost_text = decision_cost_money10
+		custom_cost_text = cwic_sov_cost_10B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Decentralize_Kolkhoz_and_MTS_planning_of_the_field_sowing
-			set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.05
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_khrushchev_wins_virgin_lands_campaign_starts_otl }
+				set_temp_variable = { cwic_elective_cost = 10 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Decentralize_Kolkhoz_and_MTS_planning_of_the_field_sowing
+					add_to_variable = {
+						farmBonus = 0.05
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
 			}
 		}
 	}
@@ -3667,22 +3695,35 @@ Malenkov_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
         days_remove = 180
-        modifier = {
-            consumer_goods_factor = 0.05
-        }
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Capital_Investments_Into_Light_Industry
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.05
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry
+					add_dynamic_modifier = { modifier = SOV_Capital_Investments_Into_Light_Industry_modifier }
+					set_country_flag = completed_SOV_Capital_Investments_Into_Light_Industry
+					add_to_variable = {
+						farmBonus = 0.05
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = { has_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry }
+				clr_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry
+				remove_dynamic_modifier = { modifier = SOV_Capital_Investments_Into_Light_Industry_modifier }
 			}
 		}
 	}
@@ -3701,17 +3742,24 @@ Malenkov_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Strengthen_MTS_Workers_Training
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.1
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Strengthen_MTS_Workers_Training
+					add_to_variable = {
+						farmBonus = 0.1
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
 			}
 		}
 	}
@@ -3732,18 +3780,25 @@ Malenkov_Plan_Decisions = {
 		}
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 200 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 200 }
 		}
-		custom_cost_text = decision_cost_money200
+		custom_cost_text = cwic_sov_cost_200B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Non_Black_Soil_Regions_Development
-			set_temp_variable = { money_change_temp = -200 } cwic_change_money = yes
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = -10000
-				producer = SOV
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan has_equipment = { motorized_equipment > 10000 } }
+				set_temp_variable = { cwic_elective_cost = 200 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Non_Black_Soil_Regions_Development
+					add_equipment_to_stockpile = {
+						type = motorized_equipment
+						amount = -10000
+						producer = SOV
+					}
+				}
 			}
 		}
 	}

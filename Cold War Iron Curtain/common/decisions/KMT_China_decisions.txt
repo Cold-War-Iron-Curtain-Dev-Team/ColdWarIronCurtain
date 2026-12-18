@@ -1620,27 +1620,42 @@ KMT_Temporary_Provisions_Mainland_50s_category = {
 				has_completed_focus = KMT_National_Corporations_Department
 			}
 			activation = { always = yes }
-			modifier = {
-				civilian_factory_use = 2
-			}
-			cost = 50
+			cost = 0
 			fire_only_once = no
 			days_re_enable = 250
 			days_remove = 150
 			priority = 30
+			custom_cost_trigger = {
+				has_political_power > 49
+				check_variable = { currentMoney > 30 }
+			}
+			custom_cost_text = cwic_chi_cost_30B_50pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -30 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 49 has_completed_focus = KMT_National_Corporations_Department }
+					set_temp_variable = { cwic_elective_cost = 30 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_Subsidize_Urban_State_Enterprises
+						add_political_power = -50
+						add_dynamic_modifier = { modifier = CHI_Subsidize_Urban_State_Enterprises_modifier }
+					}
+				}
 			}
 			remove_effect = {
 				if = {
-					limit = {
-						has_dynamic_modifier = {modifier = National_Crisis_modifier}
+					limit = { has_country_flag = cwic_paid_Subsidize_Urban_State_Enterprises }
+					clr_country_flag = cwic_paid_Subsidize_Urban_State_Enterprises
+					remove_dynamic_modifier = { modifier = CHI_Subsidize_Urban_State_Enterprises_modifier }
+					if = {
+						limit = {
+							has_dynamic_modifier = {modifier = National_Crisis_modifier}
+						}
+						custom_effect_tooltip = decrease_urban_crisis_penalty_small_TT
 					}
-					custom_effect_tooltip = decrease_urban_crisis_penalty_small_TT
-
+					decrease_urban_crisis_penalty_tiny = yes
 				}
-				decrease_urban_crisis_penalty_tiny = yes
 			}
 		}
 		Enforce_375_Rent_Cap = {
@@ -1651,24 +1666,40 @@ KMT_Temporary_Provisions_Mainland_50s_category = {
 				has_completed_focus = KMT_Chen_Cheng_50s_Rent_cap
 			}
 			activation = { always = yes }
-			cost = 50
+			cost = 0
 			fire_only_once = yes
 			days_remove = 30
 			priority = 29
+			custom_cost_trigger = {
+				has_political_power > 49
+				check_variable = { currentMoney > 10 }
+			}
+			custom_cost_text = cwic_chi_cost_10B_50pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -10 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 49 has_completed_focus = KMT_Chen_Cheng_50s_Rent_cap }
+					set_temp_variable = { cwic_elective_cost = 10 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_Enforce_375_Rent_Cap
+						add_political_power = -50
+					}
+				}
 			}
 			remove_effect = {
 				if = {
-					limit = {
-						has_dynamic_modifier = {modifier = National_Crisis_modifier}
+					limit = { has_country_flag = cwic_paid_Enforce_375_Rent_Cap }
+					clr_country_flag = cwic_paid_Enforce_375_Rent_Cap
+					if = {
+						limit = {
+							has_dynamic_modifier = {modifier = National_Crisis_modifier}
+						}
+						custom_effect_tooltip = decrease_rural_crisis_penalty_big_TT
 					}
-					custom_effect_tooltip = decrease_rural_crisis_penalty_big_TT
-
+					decrease_rural_crisis_penalty_bigger = yes
+					set_country_flag = CHI_Mainland_Rent_Cap_Established
 				}
-				decrease_rural_crisis_penalty_bigger = yes
-				set_country_flag = CHI_Mainland_Rent_Cap_Established
 			}
 		}
 		Compensation_Landlords_with_Japanese_Assets = {
@@ -1682,27 +1713,42 @@ KMT_Temporary_Provisions_Mainland_50s_category = {
 				}
 			}
 			activation = { always = yes }
-			cost = 50
-			modifier = {
-				civilian_factory_use = 2
-			}
+			cost = 0
 			fire_only_once = no
 			days_re_enable = 180
 			days_remove = 90
 			priority = 28
+			custom_cost_trigger = {
+				has_political_power > 49
+				check_variable = { currentMoney > 20 }
+			}
+			custom_cost_text = cwic_chi_cost_20B_50pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -20 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 49 OR = { has_completed_focus = KMT_Compensate_Landowners has_completed_focus = KMT_Reward_Kuomitang_Loyalists } }
+					set_temp_variable = { cwic_elective_cost = 20 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_Compensation_Landlords_with_Japanese_Assets
+						add_political_power = -50
+						add_dynamic_modifier = { modifier = CHI_Compensation_Landlords_with_Japanese_Assets_modifier }
+					}
+				}
 			}
 			remove_effect = {
 				if = {
-					limit = {
-						has_dynamic_modifier = {modifier = National_Crisis_modifier}
+					limit = { has_country_flag = cwic_paid_Compensation_Landlords_with_Japanese_Assets }
+					clr_country_flag = cwic_paid_Compensation_Landlords_with_Japanese_Assets
+					remove_dynamic_modifier = { modifier = CHI_Compensation_Landlords_with_Japanese_Assets_modifier }
+					if = {
+						limit = {
+							has_dynamic_modifier = {modifier = National_Crisis_modifier}
+						}
+						custom_effect_tooltip = decrease_rural_crisis_penalty_small_TT
 					}
-					custom_effect_tooltip = decrease_rural_crisis_penalty_small_TT
-
+					decrease_rural_crisis_penalty_tiny = yes
 				}
-				decrease_rural_crisis_penalty_tiny = yes
 			}
 		}
 		Land_to_The_Tiller = {
@@ -2218,19 +2264,36 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_American_Arms }
 			}
 			activation = { always = yes }
-			cost = 100
+			cost = 0
 			days_remove = 20
 
+			custom_cost_trigger = {
+				has_political_power > 99
+				check_variable = { currentMoney > 1 }
+			}
+			custom_cost_text = cwic_chi_cost_1B_100pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -1 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 99 CHI = { has_completed_focus = CHI_American_Arms } }
+					set_temp_variable = { cwic_elective_cost = 1 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_rifles1
+						add_political_power = -100
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 8000
-				producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_rifles1 }
+					clr_country_flag = cwic_paid_buy_american_rifles1
+					add_equipment_to_stockpile = {
+					type = infantry_equipment_0
+					amount = 8000
+					producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2244,19 +2307,36 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_American_Arms }
 			}
 			activation = { always = yes }
-			cost = 100
+			cost = 0
 			days_remove = 20
 
+			custom_cost_trigger = {
+				has_political_power > 99
+				check_variable = { currentMoney > 2 }
+			}
+			custom_cost_text = cwic_chi_cost_2B_100pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -2 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 99 CHI = { has_completed_focus = CHI_American_Arms } }
+					set_temp_variable = { cwic_elective_cost = 2 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_support_equipment1
+						add_political_power = -100
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				  type = support_equipment
-				  amount = 1000
-				  producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_support_equipment1 }
+					clr_country_flag = cwic_paid_buy_american_support_equipment1
+					add_equipment_to_stockpile = {
+					  type = support_equipment
+					  amount = 1000
+					  producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2270,19 +2350,36 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_American_Arms }
 			}
 			activation = { always = yes }
-			cost = 100
+			cost = 0
 			days_remove = 20
 
+			custom_cost_trigger = {
+				has_political_power > 99
+				check_variable = { currentMoney > 2 }
+			}
+			custom_cost_text = cwic_chi_cost_2B_100pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -2 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 99 CHI = { has_completed_focus = CHI_American_Arms } }
+					set_temp_variable = { cwic_elective_cost = 2 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_trucks1
+						add_political_power = -100
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				  type = motorized_equipment
-				  amount = 300
-				  producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_trucks1 }
+					clr_country_flag = cwic_paid_buy_american_trucks1
+					add_equipment_to_stockpile = {
+					  type = motorized_equipment
+					  amount = 300
+					  producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2296,29 +2393,46 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_American_Arms }
 			}
 			activation = { always = yes }
-			cost = 150
+			cost = 0
 			days_remove = 30
 
+			custom_cost_trigger = {
+				has_political_power > 149
+				check_variable = { currentMoney > 3 }
+			}
+			custom_cost_text = cwic_chi_cost_3B_150pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -3 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 149 CHI = { has_completed_focus = CHI_American_Arms } }
+					set_temp_variable = { cwic_elective_cost = 3 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_artillery1
+						add_political_power = -150
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				  type = artillery_equipment
-				  amount = 600
-				  producer = USA
-				}
-				add_equipment_to_stockpile = {
-				  type = auto_cannon_equipment
-				  amount = 400
-				  producer = USA
-				}
-				add_equipment_to_stockpile = {
-				  type = direct_fire_gun_equipment
-				  amount = 400
-				  producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_artillery1 }
+					clr_country_flag = cwic_paid_buy_american_artillery1
+					add_equipment_to_stockpile = {
+					  type = artillery_equipment
+					  amount = 600
+					  producer = USA
+					}
+					add_equipment_to_stockpile = {
+					  type = auto_cannon_equipment
+					  amount = 400
+					  producer = USA
+					}
+					add_equipment_to_stockpile = {
+					  type = direct_fire_gun_equipment
+					  amount = 400
+					  producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2332,19 +2446,36 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_Surplus_American_Aircraft}
 			}
 			activation = { always = yes }
-			cost = 200
+			cost = 0
 			days_remove = 30
 
+			custom_cost_trigger = {
+				has_political_power > 199
+				check_variable = { currentMoney > 5 }
+			}
+			custom_cost_text = cwic_chi_cost_5B_200pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -5 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 199 CHI = { has_completed_focus = CHI_Surplus_American_Aircraft } }
+					set_temp_variable = { cwic_elective_cost = 5 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_planes1
+						add_political_power = -200
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				  type = fighter_equipment
-				  amount = 400
-				  producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_planes1 }
+					clr_country_flag = cwic_paid_buy_american_planes1
+					add_equipment_to_stockpile = {
+					  type = fighter_equipment
+					  amount = 400
+					  producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2358,19 +2489,36 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_Purchase_American_Destroyers}
 			}
 			activation = { always = yes }
-			cost = 100
+			cost = 0
 			days_remove = 30
 
+			custom_cost_trigger = {
+				has_political_power > 99
+				check_variable = { currentMoney > 2 }
+			}
+			custom_cost_text = cwic_chi_cost_2B_100pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -2 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 99 CHI = { has_completed_focus = CHI_Purchase_American_Destroyers } }
+					set_temp_variable = { cwic_elective_cost = 2 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_buy_american_landing_ships
+						add_political_power = -100
+					}
+				}
 			}
 
 			remove_effect = {
-				add_equipment_to_stockpile = {
-				  type = convoy
-				  amount = 200
-				  producer = USA
+				if = {
+					limit = { has_country_flag = cwic_paid_buy_american_landing_ships }
+					clr_country_flag = cwic_paid_buy_american_landing_ships
+					add_equipment_to_stockpile = {
+					  type = convoy
+					  amount = 200
+					  producer = USA
+					}
 				}
 			}
 			days_re_enable = 180
@@ -2384,16 +2532,33 @@ Sino_American_Relations_Taiwan_50s_category = {
 				CHI = { has_completed_focus = CHI_indoctrinate_officiers}
 			}
 			activation = { always = yes }
-			cost = 150
+			cost = 0
 			days_remove = 10
 
+			custom_cost_trigger = {
+				has_political_power > 149
+				check_variable = { currentMoney > 3 }
+			}
+			custom_cost_text = cwic_chi_cost_3B_150pp_text
 			complete_effect = {
-				set_temp_variable = { money_to_gain = -3 }
-				add_money_with_tooltip_effect = yes
+				if = {
+					limit = { has_political_power > 149 CHI = { has_completed_focus = CHI_indoctrinate_officiers } }
+					set_temp_variable = { cwic_elective_cost = 3 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						set_country_flag = cwic_paid_bribe_american_officials
+						add_political_power = -150
+					}
+				}
 			}
 
 			remove_effect = {
-				USA = { add_opinion_modifier = { target = CHI modifier = small_decrease } }
+				if = {
+					limit = { has_country_flag = cwic_paid_bribe_american_officials }
+					clr_country_flag = cwic_paid_bribe_american_officials
+					USA = { add_opinion_modifier = { target = CHI modifier = small_decrease } }
+				}
 			}
 			days_re_enable = 120
 		}

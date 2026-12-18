@@ -1605,3 +1605,26 @@ Both USA June snapshot checks passed (one first close each, six incomplete ratio
 6. **Text and ownership.** Dedicated English normal/blocked/tooltip combinations with actual D and PP requirements, including variable display. Remove duplicate/misleading purchase tips locally; retain narrative and nonmoney tips. Edit only the twelve decision owners in the table, their English owners and existing country modifier/idea owners if needed. Leave shared keys, wrappers, grants, other transfers and Finance untouched.
 7. **Acceptance.** Extend `--compare` for ordered category, target, AI, PP, exact posted prices, once/timing, guards and whole paid bodies including DLC branches, side-effect order and independent rewards. Reject free expiry, shared proof, double debit, wrong state, price drift and missing variants. Run all economy checks and script validation against oracle. Disposable Full/Disabled fresh and binary reload: negative/zero/one tick below/exact/one tick above, PP boundaries including 3.60/15, stale funds/targets, AI and paused human clicks, actual INO/SOV decimal deltas, concurrent states, cancellation, duplicate expiry, CIC/consumer-goods parity, lock isolation, armor outcomes and June close. No migration until approved.
 
+**Approved 2026-12-17 as recommended (choices 1–7); implemented below.**
+
+### Batch 2e implementation and runtime evidence
+
+Implemented as recommended, 2026-12-17; summary in the [inventory](economy_finance_trade_inventory.md#batch-2e-country-decisions-71-sites-70-decisions). None of the three parity-contingent rows was held back.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds every 2e decision from `64710ea523` (prices, PP gates, available minus cash, target and AI blocks, timers, guarded expiry, paid-body order including WGR branches) and the exact English and modifier additions. `test_ordinary_finance.py` rejects 19 decision mutations (free, repriced, inclusive, double debit, PP before payment, unguarded or shared proof, wrong proof scope, unguarded modifier, dropped revalidation, introduced PP) and 4 text mutations. Full economy suite: 94 tests OK. Script Guard: no new names. Script validation: one new temp-variable scope finding fixed; the rest predate the change.
+
+**Engine.** `python _tools/economy_check/country_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. Full and Disabled 1949 campaigns, Steam logged on, Gotterdammerung active, profile mount and inode verified on every launch. Hands-off fresh run through 2 June, day-8 HOI4bin checkpoint, normal-speed `-continuelastsave` as SOV. The overlay logs real activations, swaps `stalin_dead` and the light-industry focus for fixture flags, shortens light industry to 3 days and reveals the Malenkov category with the same flag. Direct probes stand in for UI on 15 decisions across all twelve files with focus, tag and ownership prerequisites substituted.
+
+| Case | Result |
+|---|---|
+| Cash boundaries (15 probes) | −1, 0, one tick below and exact unpaid: no cash, debt, PP or reward. One tick above paid once; Full left .00001 D, Disabled kept cash. |
+| PP | One below the requirement unpaid with surplus; PRC used live 3.60 (3.59999 failed) and charged 3.6. INO, FRE settlement and Turkey charged none; HUK/WGR 200, district −20/+15. |
+| Delayed and targeted | Paid proof on ROOT or the target state only; second target and unpaid runs had none. Guarded expiry fired once; INO cancellation cleared proof. |
+| Parity | Fixture native `modifier` and the paid dynamic modifier gave CIC +2 and consumer goods +.05 on the same tick, both gone after expiry. |
+| WGR | Armor tank/TD branch paid 10, −150 PP, then 200 equipment; Kiel lock set only when paid. |
+| AI | SOV farm purchase staged at −1, 0, 24.99999 and 25 not taken; taken at 25.00001 on 29 May in both modes (Full .00001 left, no debt). |
+| Human reload | Turkey at .3 red, click ignored; at .30001 green, funded tooltip, paid .3 (Full) and removed the cores, no PP. Light industry at 100 red with no effects listed, ignored; at 100.00001 paid 100 (Full), consumer goods +.05 for 3 days, then removed with proof. Disabled: same gates, cash unchanged. |
+| June close | `check_snapshots.py --country SOV --period 1949-06 --bookmark 1949`: Full fresh and reload one first close each, no failed identities or residuals, six missing ratios; no recorder close in Disabled. |
+
+No decision, modifier, localisation or fixture entries in any error.log; reloads logged the known 14 invalid-level/malformed-token lines. The first Full reload lacked the Malenkov category and was relaunched from the same checkpoint. Not observed: natural UI stale-target clicks, HUK expiry, AI purchases of other 2e decisions, full-campaign equivalence.
+
