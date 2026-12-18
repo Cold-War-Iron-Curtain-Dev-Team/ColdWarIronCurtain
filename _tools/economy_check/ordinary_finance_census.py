@@ -846,8 +846,14 @@ def compare(old, new, old_loc=None, new_loc=None):
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
         expected_loc = (expected_loc[:line_end] + f' {UNFUNDED_JOINT[0]}:0 "{UNFUNDED_JOINT[1]}"\n'
                         + expected_loc[line_end:]).replace('\0', ' cwic_space_unfunded_apollo13_tt:0')
-        if new_loc != expected_loc:
-            failures.append(f'{SPACE_LOCALISATION} differs from the oracle plus the unfunded joint line')
+        variants = ''.join(
+            f' cwic_space_cost_{kind}_text_blocked:0 "£dollarsmall  §R[?cwic_space_cost_{kind}|1]B§!"\n'
+            f' cwic_space_cost_{kind}_text_tooltip:0 "It costs £dollarsmall  §Y[?cwic_space_cost_{kind}|1]B§! '
+            f'to launch a {mission}."\n'
+            for kind, mission in (('sat', 'satellite'), ('crew', 'crewed mission'), ('probe', 'probe')))
+        anchor = expected_loc.index(' cwic_space_goal_satellite:0')
+        if new_loc != expected_loc[:anchor] + variants + expected_loc[anchor:]:
+            failures.append(f'{SPACE_LOCALISATION} differs from the approved launch and joint mission text')
     failures += compare_rgo(old, new)
     return failures
 
