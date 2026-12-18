@@ -58,6 +58,97 @@ def setting(root, key, value):
     return match.parent
 
 
+class SettlementChecks(unittest.TestCase):
+    def test_prc_handover_is_limited_to_korean_states(self):
+        events = script("events/prc.txt")
+        for event_id, recipient, required, optional in (
+            ("prc.2", "KOR", {745, 746, 747, 748}, set()),
+            ("prc.3", "KPA", {750, 751, 752, 753, 754}, {525}),
+        ):
+            with self.subTest(event=event_id):
+                event = setting(events, "id", event_id)
+                trigger = event.get("trigger")
+                self.assertEqual(trigger.scalar("tag"), "PRC")
+                self.assertEqual(trigger.scalar("country_exists"), recipient)
+                for key in ("owns_state", "controls_state"):
+                    self.assertEqual({int(n.value) for n in trigger.getall(key)}, required)
+                give, keep = event.getall("option")
+                transfers = [n for n in give.iter() if n.key == "transfer_state"]
+                self.assertCountEqual([int(n.value) for n in transfers], required | optional)
+                for transfer in transfers:
+                    # Ownership can change while the event window is open.
+                    self.assertEqual(transfer.parent.parent.key, recipient)
+                    state = transfer.parent.get("limit").get(transfer.value)
+                    self.assertEqual(state.scalar("is_owned_by"), "PRC")
+                    self.assertEqual(state.scalar("is_fully_controlled_by"), "PRC")
+                    (path,) = (MOD / "history/states").glob(f"{transfer.value}-*.txt")
+                    history = script(path).get("state").get("history")
+                    self.assertIn(recipient, [n.value for n in history.getall("add_core_of")])
+                self.assertFalse(any(n.key == "transfer_state" for n in keep.iter()))
+                self.assertEqual(keep.get("add_opinion_modifier").scalar("target"), recipient)
+
+    def test_foreign_receipt_uses_the_borrowers_clamped_principal(self):
+        income = script("common/scripted_effects/IncomeGenerator.txt").get("income_effect")
+        payments = setting(income, "array", "debtPaymentArray")
+        (credit,) = [n for n in payments.iter() if n.key == "var:debtOwnerArray^i"]
+        capture = setting(payments, "cwic_principal_receipt", "debtPaymentArray^i")
+        self.assertIs(capture.parent, credit.parent)
+        self.assertLess(capture.line, credit.line)
+        self.assertEqual(credit.get("add_to_variable").scalar("currentMoney"), "cwic_principal_receipt")
+        self.assertFalse(any(n.value == "debtPaymentArray^i" for n in credit.iter()))
+        bilateral = setting(payments, "cwic_credit_bilateral_loan_lender", "yes")
+        self.assertEqual(bilateral.get("limit").get("check_variable").scalar("debtOwnerDomesticStatusArray^i"), "12")
+        self.assertLess(bilateral.line, capture.line)
+        self.assertLess(credit.line, credit.parent.parent.get("loan_payoff_change_to_liquidity").line)
+
+    def test_1980_calendar_appointments_have_portraits(self):
+        appointments = set()
+        for path in (MOD / "common/scripted_effects").glob("CWIC_1980_calendar*.txt"):
+            for event in script(path).iter():
+                if event.key != "create_country_leader":
+                    continue
+                guard = event.parent.get("limit")
+                if not guard or not any(n.key == "date" and n.value.startswith("1980.") for n in guard.iter()):
+                    continue
+                name = event.scalar("name")
+                appointments.add(name)
+                with self.subTest(leader=name):
+                    self.assertTrue(event.scalar("picture"))
+        self.assertTrue({"Ali Nasir Muhammad al-Hasni", "Georgios Rallis", "Arnaldo Forlani"} <= appointments)
+
+    def test_sdi_final_report_is_terminal(self):
+        monthly = script("common/on_actions/SDI_on_actions.txt").get("on_actions").get("on_monthly_USA").get("effect")
+        report = setting(monthly, "set_country_flag", "SDI_final_focus_check")
+        setbacks = next(n for n in monthly.iter() if n.key == "random_list")
+        for node in (report, setbacks):
+            guards = [n.get("limit") for n in [node, *node.ancestors()] if n.key == "if"]
+            self.assertTrue(any(g.get("NOT") and g.get("NOT").scalar("has_country_flag") == "SDI_final_focus_check"
+                                for g in guards))
+        success = setting(monthly, "set_country_flag", "SDI_FINISHED")
+        failure = setting(monthly, "set_country_flag", "SDI_project_failed")
+        self.assertIs(success.parent, report)
+        self.assertIs(failure.parent, report)
+        self.assertEqual(success.scalar("clr_country_flag"), "SDI_project_failed")
+        self.assertEqual(failure.scalar("clr_country_flag"), "SDI_FINISHED")
+        self.assertEqual((success.scalar("country_event"), failure.scalar("country_event")), ("USA80.13", "USA80.14"))
+
+    def test_trade_adjustment_preserves_daily_refresh_order(self):
+        trade = script("common/scripted_effects/IC_Trade_Scripted_Effects.txt").get("cwic_update_trade_civ_neutrality")
+        change = next(n for n in trade.iter() if n.key == "add_offsite_building")
+        ratio = next(n for n in trade.iter() if n.key == "cwic_tn_fac")
+        self.assertLess(change.line, ratio.line)
+        self.assertEqual(ratio.get("divide").scalar("value"), "num_of_civilian_factories")
+        self.assertEqual(ratio.get("divide").scalar("max"), "1")
+        importer = setting(trade, "cwic_tn_cg_add", "0").parent
+        net = importer.get("limit").get("check_variable").get("cwic_tn_net")
+        self.assertEqual((net.op, net.value), (">", "0"))
+        imported = trade.get("set_temp_variable").get("cwic_tn_used")
+        self.assertEqual(imported.children[-1].key, "round")
+        self.assertEqual(sum(n.key == "round" for n in imported.iter()), 1)
+        self.assertTrue(any(n.key == "cwic_tn_civ_use" and n.value == "0" for n in importer.iter()))
+        self.assertLess(ratio.line, setting(trade, "cwic_update_true_factory_display", "yes").line)
+
+
 class CampaignChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
