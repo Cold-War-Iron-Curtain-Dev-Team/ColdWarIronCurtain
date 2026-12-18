@@ -420,36 +420,12 @@ income_effect = {
 			else_if = {
 				limit = {
 					check_variable = { debtOwnerArray^i > 0 }
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = THIS.ID
-						}
-					}
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = GER.ID
-						}
-					}
+					NOT = { check_variable = { debtOwnerArray^i = THIS.ID } }
 				}
+				# The lender's own loan array has no relation to the borrower's installment.
+				set_temp_variable = { cwic_principal_receipt = debtPaymentArray^i }
 				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
-				}
-			}
-			else_if = {
-				limit = {
-					check_variable = {
-						debtOwnerArray^i = GER.ID
-					}
-				}
-				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
-					set_temp_variable = {
-						temp_debt_pay = debtPaymentArray^i
-					}
+					add_to_variable = { currentMoney = cwic_principal_receipt }
 				}
 			}
 			loan_payoff_change_to_liquidity = yes
@@ -479,11 +455,9 @@ income_effect = {
 	cwic_compact_debt_arrays = yes
 	set_variable = { currentDebt = 0 }
 	for_each_loop = {
+		# Compaction has already removed settled and non-positive balances.
 		array = debtTotalsArray
-		if = {
-			limit = { check_variable = { v > 0 } }
-			add_to_variable = { currentDebt = v }
-		}
+		add_to_variable = { currentDebt = v }
 	}
 	set_variable = {
 		display_balance = {
