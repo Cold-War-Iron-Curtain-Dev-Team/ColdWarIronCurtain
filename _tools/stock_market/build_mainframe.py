@@ -19,7 +19,17 @@ What the machine is, and every fact about its console, comes from the research o
 
 from __future__ import annotations
 
-from build_workbench import ORIGIN, SCREEN, Img, block, button, element, grid, icon, text
+from build_workbench import (
+    ORIGIN,
+    SCREEN,
+    Img,
+    block,
+    button,
+    element,
+    grid,
+    icon,
+    text,
+)
 from build_workbench import sprite_name as wb_sprite_name
 from printer_font import GLYPHS, render_printer_font
 
@@ -93,8 +103,8 @@ SELECTED = "check_variable = { v = cwic_stock_screen_slot }"
 
 # print columns: (x from the margin, width)
 NAME, CLOSE, CHANGE, HELD = (0, 304), (304, 88), (400, 72), (480, 56)
-P_LOTS, P_COST, P_VALUE, P_GAIN = (304, 48), (352, 64), (416, 64), (480, 64)
-W_CLOSE, W_RETURN = (280, 112), (400, 144)
+P_NAME, P_LOTS, P_COST, P_VALUE, P_GAIN = (0, 276), (276, 40), (316, 76), (392, 76), (468, 80)
+W_NAME, W_CLOSE, W_RETURN = (0, 280), (280, 112), (400, 144)
 
 
 # ------------------------------------------------------------------------------------------------ drawing
@@ -231,15 +241,15 @@ def tick(w, h):
 
 
 # ------------------------------------------------------------------------------------------------- layout
-def key_button(name, x, w, key_text, click, when=None, tip=None, visible=None):
+def key_button(name, x, w, key_text, click, when=None, tip=None, visible=None, shift=None, enabled=None):
     """A console key, and its lit twin while `when` holds."""
-    els = [button(name, x, KEYS_Y, w, KEY_H, key_text, click=click, tip=tip, sprite="key",
+    els = [button(name, x, KEYS_Y, w, KEY_H, key_text, click=click, shift=shift, enabled=enabled, tip=tip, sprite="key",
                   # NOT = { AND = { ... } }: the game reads NOT with several conditions as "none of them"
                   visible=f"NOT = {{ AND = {{ {when} }} }} {visible or ''}".strip() if when else visible,
                   font="panel")]
     if when:
-        els.append(button(name + "_on", x, KEYS_Y, w, KEY_H, key_text, click=click, tip=tip, sprite="keylit",
-                          visible=f"{when} {visible or ''}".strip(), font="ink"))
+        els.append(button(name + "_on", x, KEYS_Y, w, KEY_H, key_text, click=click, shift=shift, enabled=enabled,
+                          tip=tip, sprite="keylit", visible=f"{when} {visible or ''}".strip(), font="ink"))
     return els
 
 
@@ -265,14 +275,14 @@ def root_window():
     for col in range(CONSOLE["address_digits"]):
         place = CONSOLE["address_digits"] - 1 - col
         els.append(icon(f"mf_addr_{place}", address_x(col), y0, "digits", prop=f"frame = cwic_stock_mf_a{place}"))
-    # one transparent text over the lamps carries the plain figure as a tooltip
-    els.append(text("mf_display_tip", x0 - 4, y0, display_x(CONSOLE["digits"] + 1) - x0, "CWIC_mf_blank", h=96,
-                    tip="CWIC_mf_display_tip"))
+    # one transparent text over the display and address lamps carries the plain figure as a tooltip
+    els.append(text("mf_display_tip", x0 - 4, y0, address_x(CONSOLE["address_digits"]) - (x0 - 4), "CWIC_mf_blank",
+                    h=96, tip="CWIC_mf_display_tip"))
     for n, (name, words, lit, tip) in enumerate(OPERATING):
         x, y = op_at(n)
         els += [icon(f"mf_op_{name}", x - 1, y - 1, "lamplit", LAMP, LAMP, visible=lit),
                 text(f"mf_op_{name}_tip", x - 2, y - 3, LAMP + 10 + 7 * len(words), "CWIC_mf_blank", h=16, tip=tip)]
-    els.append(text("mf_caption", x0 - 16, CAPTION_Y, 560, "CWIC_mf_caption", font="panel"))
+    els.append(text("mf_caption", 20, CAPTION_Y, 584, "CWIC_mf_caption", font="panel"))
     x = x0 - 16
     for name, w, words, click in (("prev", 40, "CWIC_mf_prev", "cwic_stock_mf_click_prev"),
                                   ("next", 40, "CWIC_mf_next", "cwic_stock_mf_click_next")):
@@ -287,14 +297,18 @@ def root_window():
         x += w + 6
     x += 14
     # the paper feed: a page of the list up or down; the record's weeks
-    els += key_button("mf_feed_up", x, 32, "CWIC_mf_feed_up", "cwic_stock_click_rows_up", tip="CWIC_stock_rows_up_tip",
-                      visible=LIST_VIEW)
+    els += key_button("mf_feed_up", x, 32, "CWIC_mf_feed_up", "cwic_stock_click_rows_up",
+                      shift="cwic_stock_click_rows_page_up", tip="CWIC_stock_rows_up_tip", visible=LIST_VIEW)
     els += key_button("mf_feed_down", x + 38, 32, "CWIC_mf_feed_down", "cwic_stock_click_rows_down",
-                      tip="CWIC_stock_rows_down_tip", visible=LIST_VIEW)
-    for name, dx, w, words, click in (("earlier", 0, 32, "CWIC_mf_week_earlier", "cwic_stock_click_earlier"),
-                                      ("later", 38, 32, "CWIC_mf_week_later", "cwic_stock_click_later"),
-                                      ("latest", 76, 32, "CWIC_mf_week_latest", "cwic_stock_click_latest")):
-        els += key_button("mf_" + name, x + dx, w, words, click, tip=f"CWIC_mf_{name}_tip", visible=RECORD_VIEW)
+                      shift="cwic_stock_click_rows_page_down", tip="CWIC_stock_rows_down_tip", visible=LIST_VIEW)
+    for name, dx, w, words, click, enabled in (
+            ("earlier", 0, 32, "CWIC_mf_week_earlier", "cwic_stock_click_earlier",
+             "check_variable = { cwic_stock_screen_week > 0 }"),
+            ("later", 38, 32, "CWIC_mf_week_later", "cwic_stock_click_later",
+             "cwic_stock_screen_has_later_week = yes"),
+            ("latest", 76, 32, "CWIC_mf_week_latest", "cwic_stock_click_latest", None)):
+        els += key_button("mf_" + name, x + dx, w, words, click, tip=f"CWIC_mf_{name}_tip", visible=RECORD_VIEW,
+                          enabled=enabled)
     els.append(icon("mf_paper", PAPER[0], PAPER[1], "paper", PAPER[2], PAPER[3]))
     return {"suffix": "", "elements": els, "entries": [], "root": True}
 
@@ -329,7 +343,7 @@ def record_view():
     els = [
         print_line("mf_week_date", m, paper_at(0), 540, "CWIC_stock_screen_week_date"),
         print_line("mf_week_empty", m, paper_at(0), 540, "CWIC_stock_screen_empty_history"),
-        print_line("mf_week_hdr_asset", m + NAME[0], paper_at(2 * LINE), NAME[1], "CWIC_wb_col_asset"),
+        print_line("mf_week_hdr_asset", m + W_NAME[0], paper_at(2 * LINE), W_NAME[1], "CWIC_wb_col_asset"),
         print_line("mf_week_hdr_close", m + W_CLOSE[0], paper_at(2 * LINE), W_CLOSE[1], "CWIC_stock_screen_close_header",
                    fmt="right"),
         print_line("mf_week_hdr_return", m + W_RETURN[0], paper_at(2 * LINE), W_RETURN[1],
@@ -340,7 +354,7 @@ def record_view():
     els[0]["visible"] = some
     els[1]["visible"] = "check_variable = { global.cwic_stock_history_count = 0 }"
     row = {"suffix": "_mf_week_row", "w": 560, "h": LINE, "elements": [
-        print_line("mf_week_asset", NAME[0], 0, NAME[1], "CWIC_stock_screen_week_name"),
+        print_line("mf_week_asset", W_NAME[0], 0, W_NAME[1], "CWIC_stock_screen_week_name"),
         print_line("mf_week_close", W_CLOSE[0], 0, W_CLOSE[1], "CWIC_stock_screen_week_close", fmt="right"),
         print_line("mf_week_return", W_RETURN[0], 0, W_RETURN[1], "CWIC_stock_screen_week_return", fmt="right"),
     ]}
@@ -352,7 +366,7 @@ def holdings_view():
     els = [
         text("mf_summary", m, paper_at(0), 560, "CWIC_stock_summary", h=4 * LINE, font=""),
         *[print_line("mf_pos_hdr_" + n, m + col[0], paper_at(5 * LINE), col[1], key_text, fmt=fmt)
-          for n, col, key_text, fmt in (("name", NAME, "CWIC_wb_col_holdings", "left"),
+          for n, col, key_text, fmt in (("name", P_NAME, "CWIC_wb_col_holdings", "left"),
                                         ("lots", P_LOTS, "CWIC_wb_col_lots", "right"),
                                         ("cost", P_COST, "CWIC_wb_col_cost", "right"),
                                         ("value", P_VALUE, "CWIC_wb_col_value", "right"),
@@ -363,7 +377,7 @@ def holdings_view():
         button("mf_pos_select", -18, 0, 578, LINE, click="cwic_stock_click_select", tip="CWIC_stock_screen_select_tt",
                sprite="blank"),
         icon("mf_pos_tick", -22, -2, "tick", 18, LINE, visible=SELECTED),
-        print_line("mf_pos_name", NAME[0], 0, NAME[1], "CWIC_wb_row_name"),
+        print_line("mf_pos_name", P_NAME[0], 0, P_NAME[1], "CWIC_wb_row_name"),
         print_line("mf_pos_lots", P_LOTS[0], 0, P_LOTS[1], "CWIC_wb_row_lots", fmt="right"),
         print_line("mf_pos_cost", P_COST[0], 0, P_COST[1], "CWIC_wb_pos_cost", fmt="right"),
         print_line("mf_pos_value", P_VALUE[0], 0, P_VALUE[1], "CWIC_wb_pos_value", fmt="right"),
@@ -529,8 +543,12 @@ def render_scripted_gui():
                     properties.append(f"{el['name']} = {{ {el['prop']} }}")
                 if el.get("visible"):
                     triggers.append(f"{el['name']}_visible = {{ {el['visible']} }}")
+                if el.get("enabled"):
+                    triggers.append(f"{el['name']}_click_enabled = {{ {el['enabled']} }}")
                 if el.get("click"):
                     effects.append(f"{el['name']}_click = {{ {el['click']} = yes }}")
+                if el.get("shift"):
+                    effects.append(f"{el['name']}_shift_click = {{ {el['shift']} = yes }}")
         for title, rows in (("dynamic_lists", lists), ("properties", properties), ("triggers", triggers)):
             if rows:
                 lines += block(title, rows, 0)

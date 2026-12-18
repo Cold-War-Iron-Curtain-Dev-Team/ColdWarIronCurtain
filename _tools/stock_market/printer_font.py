@@ -111,9 +111,9 @@ def render_printer_font(path, face):
     codes = [c for c in [*range(32, 127), *range(192, 256)] if drawn_as(c)]
     pitch = (GLYPH[0] + 2, GLYPH[1] + 2)
     per_row = (ATLAS - 1) // pitch[0]
-    cells, at = {}, 0
+    cells = {}
     atlas = Img(ATLAS, ATLAS, (255, 255, 255, 0))
-    for char in sorted({drawn_as(c) for c in codes}):
+    for at, char in enumerate(sorted({drawn_as(c) for c in codes})):
         x, y = 1 + at % per_row * pitch[0], 1 + at // per_row * pitch[1]
         if y + pitch[1] > ATLAS:
             raise ValueError("The printer font atlas is too small.")
@@ -122,7 +122,6 @@ def render_printer_font(path, face):
                 if dot == "#":
                     atlas.rect(x + c * DOT_W, y + r * DOT_H, DOT_W + 1, DOT_H, (255, 255, 255, 255))
         cells[char] = (x, y)
-        at += 1
     lines = [(f'info face="{face}" size={PRINT_CELL[1]} bold=0 italic=0 charset="" unicode=1 stretchH=100 '
               'smooth=0 aa=1 padding=0,0,0,0 spacing=1,1 outline=0'),
              (f"common lineHeight={PRINT_CELL[1]} base={TOP + GLYPH[1]} scaleW={ATLAS} scaleH={ATLAS} pages=1 "

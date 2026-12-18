@@ -392,8 +392,11 @@ cwic_stock_click_latest = {
 }
 
 cwic_stock_click_earlier = {
-	subtract_from_variable = { cwic_stock_screen_week = 1 }
-	cwic_stock_screen_read_week = yes
+	if = {
+		limit = { check_variable = { cwic_stock_screen_week > 0 } }
+		subtract_from_variable = { cwic_stock_screen_week = 1 }
+		cwic_stock_screen_read_week = yes
+	}
 	if = {
 		limit = { has_global_flag = cwic_stock_log_clicks }
 		log = "CWIC_CLICK;earlier;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5]"
@@ -401,8 +404,11 @@ cwic_stock_click_earlier = {
 }
 
 cwic_stock_click_later = {
-	add_to_variable = { cwic_stock_screen_week = 1 }
-	cwic_stock_screen_read_week = yes
+	if = {
+		limit = { cwic_stock_screen_has_later_week = yes }
+		add_to_variable = { cwic_stock_screen_week = 1 }
+		cwic_stock_screen_read_week = yes
+	}
 	if = {
 		limit = { has_global_flag = cwic_stock_log_clicks }
 		log = "CWIC_CLICK;later;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5]"

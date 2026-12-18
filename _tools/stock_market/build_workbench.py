@@ -40,7 +40,6 @@ ICON_SLOT = 122
 ROWS = 6                        # asset rows on a page (cwic_stock_screen_page in the screen's effects)
 ROW_H = 20
 LIST_W = 568                    # a list row; the scroll gadgets take the rest of the width
-WIDE = CONTENT[2] - 4           # a row's bar in a wheel-scrolled list: the whole inside of its box
 KNOB = (12, 20)
 KNOB_Y = 38                     # the knob at the top of its track, in the quotes view
 GLYPH_W = 8                     # every character of the font is this wide
@@ -857,10 +856,10 @@ def portfolio_view():
                 grid("wb_positions", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_stock_positions", "_position_row")),
         text("wb_positions_note", 4, 468, 582, "CWIC_wb_positions_note"),
     ]
-    row = {"suffix": "_position_row", "w": WIDE, "h": ROW_H, "elements": [
-        button("wb_pos_select", 0, 0, WIDE, ROW_H, click="cwic_stock_click_select",
+    row = {"suffix": "_position_row", "w": LIST_W, "h": ROW_H, "elements": [
+        button("wb_pos_select", 0, 0, LIST_W, ROW_H, click="cwic_stock_click_select",
                tip="CWIC_stock_screen_select_tt", sprite="row"),
-        icon("wb_pos_sel", 0, 0, "rowsel", WIDE, ROW_H, visible=SELECTED_ROW),
+        icon("wb_pos_sel", 0, 0, "rowsel", LIST_W, ROW_H, visible=SELECTED_ROW),
         text("wb_position_name", NAME[0], 2, NAME[1], "CWIC_wb_row_name"),
         text("wb_position_lots", P_LOTS[0], 2, P_LOTS[1], "CWIC_wb_row_lots", fmt="right"),
         text("wb_position_cost", P_COST[0], 2, P_COST[1], "CWIC_wb_pos_cost", fmt="right"),

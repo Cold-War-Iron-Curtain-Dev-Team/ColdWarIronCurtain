@@ -20,10 +20,10 @@ from build_catalog import render_catalog
 from build_links import render_links
 from build_mainframe import ART as MAINFRAME_ART
 from build_mainframe import render_mainframe
-from header_looks import ART as HEADER_ART
-from header_looks import render_header_looks
 from build_workbench import ART as WORKBENCH_ART
 from build_workbench import png_pixels, render_workbench
+from header_looks import ART as HEADER_ART
+from header_looks import render_header_looks
 from history_path import game_day
 from market_data import MarketData, iso_date
 

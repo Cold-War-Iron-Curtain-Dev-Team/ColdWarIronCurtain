@@ -102,17 +102,26 @@ class MainframeTest(unittest.TestCase):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Mainframe.txt"), "scripted_gui")
         buttons = set(re.findall(r'buttonType = \{\s*name = "([^"]+)"', layout))
         clicks = set()
+        shift_clicks = set()
         for name, _, gui in guis:
             for click, _, body in get(gui, "effects", []):
-                clicks.add(click[:-len("_click")])
+                if click.endswith("_shift_click"):
+                    shift_clicks.add(click[:-len("_shift_click")])
+                else:
+                    self.assertTrue(click.endswith("_click"), click)
+                    clicks.add(click[:-len("_click")])
                 for effect, _, value in body:
                     self.assertIn(effect, known, click)
                     self.assertEqual(value, "yes")
         self.assertEqual(buttons, clicks)
+        self.assertEqual(shift_clicks, {"mf_feed_up", "mf_feed_down"})
         # nothing of the ticket, the options or the Venture view
         self.assertIsNone(re.search(r"click_(buy|sell|cancel|plus|minus|step|opt_|venture)", layout + str(guis)))
         root = get(guis, "cwic_stock_mf")
         self.assertEqual(get(get(root, "visible"), "cwic_stock_look_mf"), "yes")
+        root_triggers = {name for name, _, _ in get(root, "triggers", [])}
+        self.assertIn("mf_earlier_click_enabled", root_triggers)
+        self.assertIn("mf_later_click_enabled", root_triggers)
 
     def test_every_text_key_exists(self):
         keys = set()
