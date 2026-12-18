@@ -605,6 +605,30 @@ Every row is a ROOT debit at the option click. No option or event has a cash gat
 
 **Preview and text.** Nine wrapper rows and the four literals show only the Finance helper line (millions below 1 D, debt split on shortfall, inactive line in Disabled). PRC adds "Spend [?temp_x|-]B". `USA80.5` names `decision_cost_money20` and `ADR_sell_tech.0` names `adr_minus_200_bil_tooltip`: neither is defined in any language, so the raw key shows. `sov_minus_200_bil_tooltip` "Spend 200 Billion" matches. The railway tip states the five-year build, not a price. Content defects, not migrated here: `USA80.5` charges the refusal and its text contradicts the spend; `BRU_Econ.11.a` English has a non-ASCII em dash; the ADR description describes consumer goods under a technology title.
 
+### Phase 2B batch 6: decision obligations (9)
+
+Classification only. `python _tools/economy_check/ordinary_finance_census.py --rows --batch 6` gives the global IDs at `64710ea523`. Lines below are in `common/decisions/`; the posting column is the executable `cwic_change_money`, the preview column the non-posting call in `effect_tooltip`. All nine charge ROOT in `remove_effect`, never on activation, cancellation or mission timeout. None declares PP cost, a PP gate, cancellation or a separate cooldown. [Engine evidence and approval choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-6-decision-obligations).
+
+| Row | Decision | Posting | ROOT / D / days | Preview line | Unlock flag or focus; starting support | Reward on resolution (US: passage only) |
+|---:|---|---|---|---:|---|---|
+|9|`CAM_Raise_Indigenous_Units`|CAM.txt:30|CAM / .5 / 30|direct|`CAM_Expand_Indigenous_Units` focus, counter ≤3, cash >.5|One Indigenous Unit in the capital, then debit and increment counter|
+|134|`The_Transportation_Act`|US_HOUSE.txt:1863|USA / 1.5 / 50|1844|`Transportation_Act_vote`; .55 A|`usa_transportation_act`, +30 PP, nine instant random owned controlled state infrastructure draws (third +2, others +1)|
+|136|`The_Airport_Construction_Act`|US_HOUSE.txt:2636|USA / 1.5 / 50|2623|`Airport_Construction_Act_vote`; .55 A|`usa_airport_construction`, +30 PP, three random owned state draws of +2 instant air bases|
+|137|`Food_for_Peace_Act`|US_HOUSE.txt:4144|USA / 1.5 / 50|none|`Food_for_Peace_Act_vote` or `Food_for_Peace_Act_Vote`; .55 A|`usa_food_for_peace`, +75 PP|
+|139|`Disaster_Relieft_Act`|US_HOUSE.txt:6636|USA / 1.5 / 50|6625|`Disaster_Relieft_Act_Vote`; .55 A|`usa_disaster_relief`, +75 PP, +.04 stability|
+|141|`National_Education_Standards_Act_Vote`|US_HOUSE.txt:14705|USA / 1 / 50|14694|same as decision; .60 B|`usa_education_standards`, +30 PP, education step|
+|143|`Education_Excellence_Fund_Creation_Act_Vote`|US_HOUSE.txt:14811|USA / 1 / 50|14800|same as decision; .45 C|`usa_education_excellence_fund`, +30 PP, education step|
+|145|`Medicaid_Eligibility_Expansion_Act_Vote`|US_HOUSE.txt:15021|USA / 2.5 / 50|15010|same as decision; .45 D|`usa_medicaid_expansion`, +30 PP, healthcare step|
+|147|`Healthcare_Cost_Reduction_and_Access_Act_Vote`|US_HOUSE.txt:15077|USA / 2 / 50|15066|same as decision; .45 D|`usa_healthcare_cost_reduction`, +30 PP, healthcare step|
+
+**CAM.** CAM-only category and decision require the focus, which seeds the counter at zero. Repeatable, no `ai_will_do` block. Visibility permits starts 1–4. The strict custom cost matches the debit but reserves nothing. No availability or funding recheck before creating `BCK Khmeres Bataillons` (CAM owner, .3 experience, .6 manpower, .2 equipment). `VIN_has_500_mil` reads `£dollarsmall  §500M` (suspect colour escape), blocked `£dollarsmall  §R500M`; the expiry shows Finance and `CAM_Raise_Indigenous_Units_tt` promising one "Indiegenous Unit" and four uses. No random branch.
+
+**USA.** No click, no treasury threshold. `USA_congress_can_start_bill_manually` is always false and AI factor is 0. The daily USA hook calls `USA_start_next_congress_bill` when `law_passing` is clear. Its first unlocked, unintroduced bill starts by `activate_decision` for human and AI. Visible while queued or active. All eight are once-only: `USA_begin_congress_vote` locks the queue, records the token in `usa_introduced_congress_bills` and sets the deadline. Starting House support adds round(435 × fraction); Senate A = normal Democrats (progressive + moderate), Dixiecrats and all GOP; B = liberal GOP, normal Democrats and moderate GOP; C = normal Democrats; D = progressive and moderate Democrats.
+
+`USA_record_congress_vote` snapshots both chambers and applies the USA90 result hook if initialized. Passage requires both thresholds met: 217 and a live Senate majority, except Food for Peace (218 and 50). Result 1 sends `us_congress.100`, adds the idea, charges once, then awards PP and extras. Education/healthcare steps add one level and refresh below 20, otherwise give another 50 PP. State draws need not be distinct. Result 2 sends `parliament.1` without a charge or rewards. Both notifications have empty replies; `USA_finish_congress_vote` clears support and releases the queue either way.
+
+**English previews.** The queue tooltip explains automatic introduction. `USA_CONGRESS_DECISION_VOTE_TT` shows the timer rule, support, lobbying and "If passed:", not the price. Seven decisions then preview the passage body including the Finance breakdown at current cash. Food for Peace has no such block. All eight `USA_CONGRESS_EFFECTS_<decision>` summaries separately say "Treasury: -X billion." at the table price, including Food for Peace. Neither display reserves cash.
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.
