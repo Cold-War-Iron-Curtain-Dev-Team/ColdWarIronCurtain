@@ -16,7 +16,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --rgo           # batch 2a RGO development detail
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a and 2b
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b and 2c
 """
 import argparse
 import collections
@@ -817,8 +817,8 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved space, RGO and VIE migrations."""
     failures = []
     for path in sorted(set(old.paths) | set(new.paths)):
-        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE,) and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a and 2b')
+        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE) and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batches 1, 2a, 2b and 2c')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -840,9 +840,9 @@ def compare(old, new, old_loc=None, new_loc=None):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
     keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE
-                                    and r['file'] not in RGO_FILES + (VIE_FILE,)])
+                                    and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE)])
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a and 2b changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b and 2c changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -858,6 +858,7 @@ def compare(old, new, old_loc=None, new_loc=None):
             failures.append(f'{SPACE_LOCALISATION} differs from the approved launch and joint mission text')
     failures += compare_rgo(old, new)
     failures += compare_vie(old, new, old_rows)
+    failures += compare_jap(old, new, old_rows)
     return failures
 
 
@@ -1389,6 +1390,123 @@ def jap(mod, rows=None, loc=None):
     return out
 
 
+# ---------------------------------------------------------------------------- batch 2c compare
+
+JAP_LOCALISATION = 'localisation/english/JAP_misc_l_english.yml'
+JAP_PRICES = ('5', '10', '25', '30', '50', '100')
+
+
+def jap_cost_key(price):
+    return f'cwic_jap_cost_{price}_text'
+
+
+def expected_jap(name, body, row):
+    """Approved batch 2c decision (2026-12-17) rebuilt from its oracle body, in normalised render form."""
+    price = f'{-row["amount"]:f}'
+    gate = f'check_variable = {{ currentMoney > {price} }}'
+    flag = 'cwic_paid_' + name
+    timer = first(body, 'days_remove') is not None
+    complete = render(first(body, 'complete_effect'))
+    legacy = (f'custom_effect_tooltip = JAP_{price}_minus_money_tt hidden_effect = {{ set_temp_variable = '
+              f'{{ money_change_temp = -{price} }} cwic_change_money = yes }}' if row['posting'] == LITERAL
+              else f'set_temp_variable = {{ money_to_gain = -{price} }} add_money_with_tooltip_effect = yes')
+    if complete.count(legacy) != 1:
+        raise ValueError(f'{name}: oracle debit not found: {legacy}')
+    paid = ' '.join(p for p in ((f'set_country_flag = {flag}' if timer else ''),
+                                complete.replace(legacy, '', 1).strip()) if p)
+    blocks = {'complete_effect': f'set_temp_variable = {{ cwic_elective_cost = {price} }} '
+                                 f'cwic_try_elective_spend = yes if = {{ limit = {{ {PAID} }} {paid} }}'}
+    out = []
+    for key, op, value, _ in body:
+        text = render(value) if isinstance(value, list) else value
+        if key == 'available' and 'JAP.currentMoney' in text:
+            text, count = re.subn(rf'check_variable = \{{ JAP\.currentMoney > {price} \}} ?', '', text)
+            if count != 1:
+                raise ValueError(f'{name}: expected one JAP cash line at the price')
+            if not text.strip():
+                continue
+        elif key == 'custom_cost_trigger':
+            text, count = re.subn(r'check_variable = \{ currentMoney > [\d.]+ \}', gate, text)
+            if count != 1:
+                raise ValueError(f'{name}: expected one oracle cash gate')
+        elif key == 'custom_cost_text':
+            text = jap_cost_key(price)
+        elif key == 'complete_effect':
+            if first(body, 'custom_cost_trigger') is None:
+                out += [f'custom_cost_trigger = {{ {gate} }}', f'custom_cost_text = {jap_cost_key(price)}']
+            text = blocks[key]
+        elif key == 'remove_effect' and timer:
+            text = f'if = {{ limit = {{ has_country_flag = {flag} }} clr_country_flag = {flag} {text} }}'
+        out.append(f'{key} = {{ {text} }}' if isinstance(value, list) else f'{key} {op} {text}')
+    return render(parse(f'{name} = {{ {" ".join(out)} }}'))
+
+
+def compare_jap_localisation(old, new, titles):
+    """The English JAP file is the oracle plus the cost strings and one title per payment flag."""
+    allowed = {jap_cost_key(p) + s for p in JAP_PRICES for s in ('', '_blocked', '_tooltip')} | set(titles)
+    line = re.compile(r'^\s*([\w.]+):(?:\d+)?\s*"([^"]*)"\s*$')
+    failures = []
+    if [s for s in old.splitlines() if not ((m := line.match(s)) and m[1] in allowed)] != \
+            [s for s in new.splitlines() if not ((m := line.match(s)) and m[1] in allowed)]:
+        failures.append(f'{JAP_LOCALISATION} changed outside the approved cost strings and flag titles')
+    entries = collections.defaultdict(list)
+    for text in new.splitlines():
+        if m := line.match(text):
+            entries[m[1]].append(m[2])
+    for price in JAP_PRICES:
+        for suffix in ('', '_blocked', '_tooltip'):
+            key = jap_cost_key(price) + suffix
+            texts = entries[key]
+            if len(texts) != 1:
+                failures.append(f'{key} must have exactly one English text')
+                continue
+            plain = re.sub('§.', '', texts[0])
+            if shown_price(plain) != D(price) or ('§R' if suffix == '_blocked' else '§Y') not in texts[0]:
+                failures.append(f'{key} must show {price} D in the expected colour')
+    for flag, title in titles.items():
+        if entries[flag] != [f'Paid: {title}']:
+            failures.append(f'{flag} must read "Paid: {title}"')
+    if not all(re.sub('§.|£', '', t).isascii() for k in allowed for t in entries[k]):
+        failures.append('JAP cost strings or flag titles are not ASCII')
+    return failures
+
+
+def compare_jap(old, new, rows=None, old_loc=None, new_loc=None, english_table=None):
+    rows = rows if rows is not None else census(old.rev, old)
+    purchases = {r['container']: r for r in rows if r['subbatch'] == '2c jap'}
+    if len(purchases) != 39:
+        return [f'JAP oracle contains {len(purchases)} purchases, expected 39']
+    failures = []
+    expected = render(old.parse(JAP_FILE))
+    actual = {(category, name): render([(name, '=', body, offset)])
+              for category, _, group, _ in new.parse(JAP_FILE) if isinstance(group, list)
+              for name, _, body, offset in group if isinstance(body, list)}
+    english_table = english_table if english_table is not None else english(old.rev)
+    titles = {}
+    for category, _, group, _ in old.parse(JAP_FILE):
+        for name, _, body, offset in group if isinstance(group, list) else ():
+            if name not in purchases or not isinstance(body, list):
+                continue
+            if first(body, 'days_remove') is not None:
+                titles['cwic_paid_' + name] = re.sub(r'^§Y\$\d+B§!\s*', '', english_table[name])
+            original = render([(name, '=', body, offset)])
+            replacement = expected_jap(name, body, purchases[name])
+            if actual.get((category, name)) != replacement:
+                failures.append(f'{category}/{name} differs from the approved purchase')
+            if expected.count(original) != 1:
+                raise ValueError(f'{name}: ambiguous oracle decision')
+            expected = expected.replace(original, replacement, 1)
+    if expected != render(new.parse(JAP_FILE)):
+        failures.append(f'{JAP_FILE} differs from the approved JAP decisions or preserved content')
+    if LITERAL in new.texts[JAP_FILE] or 'add_money_with_tooltip_effect' in new.texts[JAP_FILE]:
+        failures.append(f'{JAP_FILE} still posts through the legacy path')
+    if old_loc is None:
+        old_loc = read_many(old.rev, [JAP_LOCALISATION])[JAP_LOCALISATION]
+    if new_loc is None:
+        new_loc = read_many(new.rev, [JAP_LOCALISATION])[JAP_LOCALISATION]
+    return failures + compare_jap_localisation(old_loc, new_loc, titles)
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1422,12 +1540,13 @@ def main():
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
-    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved batches 1, 2a and 2b')
+    parser.add_argument('--compare', action='store_true',
+                        help='check the worktree against the approved batches 1, 2a, 2b and 2c')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
-        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions) and 2b '
-                                      '(50 VIE decisions) match the approved migrations')
+        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions) '
+                                      'and 2c (39 JAP decisions) match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)

@@ -473,6 +473,8 @@ All 39 are elective country decisions for `original_tag = JAP` (every category's
 - **Disabled today.** Both posting paths show the inactive line and post nothing; the 1,000,000 D seed passes every gate, so the purchases and their rewards are free. Development receipts do not post either.
 - **Out of scope.** The 14 development receipts, the IBJ idea's content, the Gentan, Shosha, high-school and technology-council PP decisions, the LDP and radicalism categories, the focus costs and grants in the Japanese trees, Indonesia's use of the shared cost strings and every other queue.
 
+**Implemented as approved, 2026-12-17.** The table above records the oracle. All 39 now require a strict `currentMoney > price` cost trigger on ROOT and call `cwic_try_elective_spend` once before the completion body; the keiretsu cash lines left `available`. The 38 timers consume dedicated `cwic_paid_<decision>` flags at expiry before the unchanged reward, chain flag and development call. New `cwic_jap_cost_<N>_text` strings with variants replace the shared and undefined keys and the hidden price lines. AI weights, grants and content unchanged. `ordinary_finance_census.py --compare` covers batch 2c; `jap_finance_runtime.py build|check` passed Full and Disabled, fresh and binary reload. See [verification](economy_phase_2_preparation.md#batch-2c-implementation-and-runtime-evidence).
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.

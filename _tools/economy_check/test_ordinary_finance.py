@@ -272,8 +272,8 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 508)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 356)
+        self.assertEqual(len(literal), 488)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 337)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
         work = census.Mod(None)
@@ -381,6 +381,72 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
             with self.subTest(localisation=before):
                 self.assertIn(before, new_loc)
                 self.assertTrue(census.compare_vie_localisation(old_loc, new_loc.replace(before, after, 1), flags))
+
+    def test_compare_rejects_unsafe_batch_two_c(self):
+        self.work = census.Mod(None)
+        path = census.JAP_FILE
+        text = census.render(self.work.parse(path))
+        old_loc, new_loc = (census.read_many(rev, [census.JAP_LOCALISATION])[census.JAP_LOCALISATION]
+                            for rev in (census.ORACLE, None))
+        loc = census.english(census.ORACLE)
+        decisions = {name: census.render([(name, '=', body, offset)])
+                     for _, _, group, _ in self.work.parse(path) if isinstance(group, list)
+                     for name, _, body, offset in group if isinstance(body, list)}
+
+        def altered(name, before, after):
+            decision = decisions[name]
+            self.assertIn(before, decision)
+            mod = census.Mod.__new__(census.Mod)
+            mod.rev, mod.paths, mod._parsed = None, self.work.paths, {}
+            mod.texts = {**self.work.texts, path: text.replace(decision, decision.replace(before, after, 1), 1)}
+            return mod
+
+        self.assertEqual(census.compare_jap(self.mod, self.work, self.rows, old_loc, new_loc, loc), [])
+        paid = 'check_variable = { cwic_elective_paid = 1 }'
+        mhi = 'cwic_paid_JAP_Reintegrate_MHI_Decision'
+        cases = [
+            ('inclusive', 'JAP_Fertilizer_Aid', 'currentMoney > 5', 'currentMoney < 5'),
+            ('old tenth gate', 'JAP_Fertilizer_Aid', 'currentMoney > 5', 'currentMoney > 0.5'),
+            ('JAP-scoped gate', 'JAP_Subsidise_Chiyoda_Bank_Decision', 'currentMoney > 10', 'JAP.currentMoney > 10'),
+            ('gate in available', 'JAP_Revive_Mitsui_Group_Decision', 'available = {',
+             'available = { check_variable = { currentMoney > 5 }'),
+            ('missing gate', 'JAP_Kurobe_Dam_Decision', 'custom_cost_trigger = { check_variable = { currentMoney > 50 } }',
+             ''),
+            ('repriced', 'JAP_Keihin_Industrial_Park', 'cwic_elective_cost = 100', 'cwic_elective_cost = 10'),
+            ('legacy post', 'JAP_Haneda_1955_Decision', 'cwic_try_elective_spend = yes',
+             'set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes'),
+            ('duplicate payment', 'JAP_Haneda_1955_Decision', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            ('reward before payment', 'JAP_Fund_IBJ_Decision', 'set_temp_variable = { cwic_elective_cost = 25 }',
+             'add_timed_idea = { idea = JAP_Industrial_Funding days = 365 } '
+             'set_temp_variable = { cwic_elective_cost = 25 }'),
+            ('unpaid reward', 'JAP_Fund_IBJ_Decision', paid, 'always = yes'),
+            ('unguarded expiry', 'JAP_Reintegrate_MHI_Decision', f'has_country_flag = {mhi}', 'always = yes'),
+            ('flag not cleared', 'JAP_Reintegrate_MHI_Decision', f'clr_country_flag = {mhi}', ''),
+            ('lost development', 'JAP_Import_US_Extra_Crops', 'Add_JAP_Food_Development = yes', ''),
+            ('changed AI', 'JAP_Kurobe_Dam_Decision', 'ai_will_do = { factor = 1 }', 'ai_will_do = { factor = 2 }'),
+            ('old cost text', 'JAP_Expand_STEM_Students', 'custom_cost_text = cwic_jap_cost_5_text',
+             'custom_cost_text = decision_cost_money50'),
+            ('preview line kept', 'JAP_Tokyo_Metro_Marunouchi_Decision', 'cwic_try_elective_spend = yes',
+             'cwic_try_elective_spend = yes custom_effect_tooltip = JAP_5_minus_money_tt'),
+        ]
+        for label, name, before, after in cases:
+            with self.subTest(label=label):
+                self.assertTrue(census.compare_jap(self.mod, altered(name, before, after), self.rows,
+                                                   old_loc, new_loc, loc))
+        flags = {'cwic_paid_' + d['container']: None for d in self.jap if d['days_remove']}
+        self.assertEqual(len(flags), 38)
+        self.assertEqual(sum(new_loc.count(f' {flag}:') for flag in flags), 38)
+        for before, after in [
+            ('cwic_jap_cost_50_text_blocked: "£dollarsmall  §R50B§!"', 'cwic_jap_cost_50_text_blocked: "£dollarsmall  §R500B§!"'),
+            ('cwic_jap_cost_30_text_tooltip:', 'cwic_jap_cost_30_text_missing:'),
+            (f'{mhi}: "Paid: Reintegrate', f'{mhi}: "Reintegrate'),
+            ('JAP_50_minus_money_tt: "§R-$50B§!"', 'JAP_50_minus_money_tt: "§R-$5B§!"'),
+        ]:
+            with self.subTest(localisation=before):
+                self.assertIn(before, new_loc)
+                self.assertTrue(census.compare_jap(self.mod, self.work, self.rows, old_loc,
+                                                   new_loc.replace(before, after, 1), loc))
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)
