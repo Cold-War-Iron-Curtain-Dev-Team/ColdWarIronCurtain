@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (113)
+## Freely licensed (115)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -128,8 +128,10 @@ the licence name to travel with the picture.
 | `cwic_news_m220_crossing.png` | The Velliangiri hills near Coimbatore. | Silvershocky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Velliangiri_Mountains.jpg |
 | `cwic_news_m221_dome.png` | The brick dome over the Dhyanalinga meditation chamber. | Balajijagadesh | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dhyanalinga_Ellipsoidal_dome.JPG |
 | `cwic_news_m222_summit.png` | United Nations headquarters on the East River, where the summit opened. | Neptuul | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_in_New_York_City,_view_from_Roosevelt_Island.jpg |
+| `cwic_news_m229_cern_web_public_domain.png` | The NeXT computer CERN used as the first Web server, shown in 2005. | Coolcaesar at English Wikipedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg |
+| `cwic_news_m230_netscape_ipo.png` | A boxed copy of Netscape Navigator, photographed in 2008. | Marcin Wichary | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:CHM_Artifacts_Boxed_Netscape_Navigator_(2273126105).jpg |
 
-## Not free (18): covers, posters and screenshots
+## Not free (20): covers, posters and screenshots
 
 These are low-resolution copies of commercial artwork that the English Wikipedia keeps under a
 fair-use rationale. They are copyrighted by the publishers named and are used here only to show
@@ -155,6 +157,8 @@ which work a report is about. **Approved for the mod on 2 December 2026.**
 | `cwic_news_m67_another_world.png` | The cover of Delphine Software's Another World | Delphine Software / U.S. Gold (box art; not named on the file page) | https://en.wikipedia.org/wiki/File:Another_World_Coverart.png |
 | `cwic_news_m80_clock_tower.png` | Clock Tower for the Super Famicom | Human Entertainment (box art); no author field on the file page | https://en.wikipedia.org/wiki/File:Clock_Tower_(video_game_box_art).jpg |
 | `cwic_news_m85_gundam_wing_1995.png` | TV Asahi's poster for the first broadcast of Shin Kido Senki Gundam W | Sunrise (series poster); the file page names SUNRISE as the source | https://en.wikipedia.org/wiki/File:MobileSuitGundamWingPoster.jpg |
+| `cwic_news_m231_winamp_one_twenty.png` | Winamp 1.006, an earlier 1997 version of the player. | Nullsoft (screenshot of Winamp 1.006) | https://en.wikipedia.org/wiki/File:Winamp1.006.PNG |
+| `cwic_news_m232_napster_sued.png` | The download section of the Napster program. | Napster (software by Shawn Fanning and Sean Parker), screenshot | https://en.wikipedia.org/wiki/File:Napster_download_section.webp |
 
 ## Drawn for the mod (3): placeholders
 
