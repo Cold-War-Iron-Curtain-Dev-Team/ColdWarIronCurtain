@@ -162,7 +162,7 @@ jrd_quote = {
 	divide_variable = { jrd_private = 100 }
 	set_variable = { jrd_public = jrd_budget }
 	subtract_from_variable = { jrd_public = jrd_private }
-	# UI uses millions, cwic_change_money uses billions.
+	# UI uses millions, currentMoney uses billions.
 	set_variable = { jrd_loan = jrd_public }
 	divide_variable = { jrd_loan = 1000 }
 	set_variable = { jrd_days = jrd_count }
@@ -179,9 +179,6 @@ jrd_quote = {
 }
 
 jrd_start = {
-	set_temp_variable = { money_change_temp = jrd_loan }
-	multiply_temp_variable = { money_change_temp = -1 }
-	cwic_change_money = yes
 	set_variable = { jrd_odds^jrd_id = jrd_chance }
 	set_variable = { jrd_yield^jrd_id = jrd_output }
 	if = {
@@ -364,10 +361,22 @@ jrd_start = {
 		set_variable = { jrd_days_1728 = jrd_days }
 		activate_mission = JRD_work_1728
 	}
+	# jrd_can_start already verified the treasury can cover the public share.
+	if = {
+		limit = { NOT = { cwic_economy_disabled = yes } }
+		subtract_from_variable = { currentMoney = jrd_loan }
+	}
 	set_variable = { jrd_id = 0 }
 }
 
+# Keep the started flag and the original payment. No supply is awarded.
+jrd_cancel = {
+	set_variable = { jrd_cancelled = 1 }
+	set_variable = { jrd_delivered = 0 }
+}
+
 jrd_resolve = {
+	set_variable = { jrd_cancelled = 0 }
 	set_variable = { jrd_delivered = 0 }
 	set_temp_variable = { jrd_roll = random }
 	multiply_temp_variable = { jrd_roll = 100 }
