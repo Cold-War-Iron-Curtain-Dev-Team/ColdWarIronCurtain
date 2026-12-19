@@ -76,9 +76,9 @@ WGR_Speidel_Stabilization = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 10 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 10 }
 		}
-		custom_cost_text = decision_cost_money10
+		custom_cost_text = cwic_wgr_cost_10B_text
 		ai_hint_pp_cost = 110
 		cost = 0
 
@@ -89,14 +89,25 @@ WGR_Speidel_Stabilization = {
 		}
 		
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -10 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { has_completed_focus = WGR_Junta_Speidel_Present_New_Junta_Economic_Plan }
+				set_temp_variable = { cwic_elective_cost = 10 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_WGR_Speidel_Reopen_Hamburg_Stock_Exchange
+				}
+			}
 		}
 		
 		remove_effect = {
-			WGR_Increase_Wirtschaftswunder = yes
-			news_event = Ollenhauer57.51
-			custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
+			if = {
+				limit = { has_country_flag = cwic_paid_WGR_Speidel_Reopen_Hamburg_Stock_Exchange }
+				clr_country_flag = cwic_paid_WGR_Speidel_Reopen_Hamburg_Stock_Exchange
+				WGR_Increase_Wirtschaftswunder = yes
+				news_event = Ollenhauer57.51
+				custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
+			}
 		}
 	}
 	
@@ -332,120 +343,133 @@ WGR_Bundeswehr_Decisions_1950s = {
 		fire_only_once = no
 		days_remove = 180
 
-		cost = 150
+		cost = 0
 
 
 		visible = {
 		}
 
+		custom_cost_trigger = {
+			has_political_power > 149
+			check_variable = { currentMoney > 10 }
+		}
+		custom_cost_text = cwic_wgr_cost_10B_150pp_text
 		complete_effect = {
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Speidel_Receive_American_Tanks_and_Armored_Vehicles
-				}
-				
+				limit = { has_political_power > 149 OR = { has_completed_focus = WGR_Junta_Speidel_Receive_American_Tanks_and_Armored_Vehicles has_completed_focus = WGR_Junta_Speidel_Receive_American_Anti_Tank_Weapons_and_TDs } FROM = { tag = USA } }
 				if = {
-					limit = {
-						has_dlc = "No Step Back"
-					}
-					USA = {
-						cwic_supply_mechanized_equipment_3 = yes
-					}
-					add_equipment_to_stockpile = {
-						type = light_tank_apc_chassis_2
-						amount = 200
-						producer = USA
-						variant_name = "M3A1 Half-Track"
+					limit = { has_completed_focus = WGR_Junta_Speidel_Receive_American_Tanks_and_Armored_Vehicles }
+					set_temp_variable = { cwic_elective_cost = 10 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						add_political_power = -150
+						if = {
+							limit = {
+								has_dlc = "No Step Back"
+							}
+							USA = {
+								cwic_supply_mechanized_equipment_3 = yes
+							}
+							add_equipment_to_stockpile = {
+								type = light_tank_apc_chassis_2
+								amount = 200
+								producer = USA
+								variant_name = "M3A1 Half-Track"
+							}
+						}
+						else = {
+							add_equipment_to_stockpile = {
+								type = mechanized_equipment_3
+								amount = 200
+								producer = USA
+							}
+						}
+						if = {
+							limit = {
+								has_dlc = "No Step Back"
+							}
+							USA = {
+								cwic_supply_mbt_equipment_2 = yes
+							}
+							add_equipment_to_stockpile = {
+								type = medium_tank_chassis_2
+								amount = 100
+								producer = USA
+								variant_name = "M46 Patton"
+							}
+						}
+						else = {
+							add_equipment_to_stockpile = {
+								type = mbt_equipment_2
+								amount = 100
+								producer = USA
+							}
+						}
+						add_equipment_to_stockpile = {
+							type = motorized_equipment_1
+							amount = 200
+							producer = USA
+						}
 					}
 				}
-				else = {
-					add_equipment_to_stockpile = {
-						type = mechanized_equipment_3
-						amount = 200
-						producer = USA
+				else_if = {
+					limit = { has_completed_focus = WGR_Junta_Speidel_Receive_American_Anti_Tank_Weapons_and_TDs }
+					set_temp_variable = { cwic_elective_cost = 10 }
+					cwic_try_elective_spend = yes
+					if = {
+						limit = { check_variable = { cwic_elective_paid = 1 } }
+						add_political_power = -150
+						if = {
+							limit = {
+								has_dlc = "No Step Back"
+							}
+							USA = {
+								cwic_supply_mechanized_equipment_3 = yes
+							}
+							add_equipment_to_stockpile = {
+			                type = light_tank_apc_chassis_2
+			                amount = 200
+			                producer = USA
+			                variant_name = "M3A1 Half-Track"
+							}
+						}
+						else = {
+							add_equipment_to_stockpile = {
+			                type = mechanized_equipment_3
+			                amount = 200
+			                producer = USA
+							}
+						}
+						if = {
+							limit = {
+								has_dlc = "No Step Back"
+							}
+							USA = {
+								cwic_supply_medium_tank_destroyer_equipment_2 = yes
+							}
+							add_equipment_to_stockpile = {
+								type = medium_tank_destroyer_chassis_2
+								amount = 100
+								producer = USA
+								variant_name = "M56 Scorpion"
+							}
+						}
+						else = {
+							add_equipment_to_stockpile = {
+								type = medium_tank_destroyer_equipment_2
+								amount = 100
+								producer = USA
+							}
+						}
+						add_equipment_to_stockpile = {
+							type = motorized_equipment_1
+							amount = 200
+							producer = USA
+						}
 					}
 				}
-				if = {
-					limit = {
-						has_dlc = "No Step Back"
-					}
-					USA = {
-						cwic_supply_mbt_equipment_2 = yes
-					}
-					add_equipment_to_stockpile = {
-						type = medium_tank_chassis_2
-						amount = 100
-						producer = USA
-						variant_name = "M46 Patton"
-					}
-				}
-				else = {
-					add_equipment_to_stockpile = {
-						type = mbt_equipment_2
-						amount = 100
-						producer = USA
-					}
-				}
-				add_equipment_to_stockpile = {
-					type = motorized_equipment_1
-					amount = 200
-					producer = USA
-				}
-				set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes
 			}
-			else_if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Speidel_Receive_American_Anti_Tank_Weapons_and_TDs
-				}
-				if = {
-					limit = {
-						has_dlc = "No Step Back"
-					}
-					USA = {
-						cwic_supply_mechanized_equipment_3 = yes
-					}
-					add_equipment_to_stockpile = {
-	                type = light_tank_apc_chassis_2
-	                amount = 200
-	                producer = USA
-	                variant_name = "M3A1 Half-Track"
-					}
-				}
-				else = {
-					add_equipment_to_stockpile = {
-	                type = mechanized_equipment_3
-	                amount = 200
-	                producer = USA
-					}
-				}
-				if = {
-					limit = {
-						has_dlc = "No Step Back"
-					}
-					USA = {
-						cwic_supply_medium_tank_destroyer_equipment_2 = yes
-					}
-					add_equipment_to_stockpile = {
-						type = medium_tank_destroyer_chassis_2
-						amount = 100
-						producer = USA
-						variant_name = "M56 Scorpion"
-					}
-				}
-				else = {
-					add_equipment_to_stockpile = {
-						type = medium_tank_destroyer_equipment_2
-						amount = 100
-						producer = USA
-					}
-				}
-				add_equipment_to_stockpile = {
-					type = motorized_equipment_1
-					amount = 200
-					producer = USA
-				}
-				set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes
-			}	
 		}
 		remove_effect = {
 			
@@ -1694,9 +1718,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		allowed = { original_tag = WGR }
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 		highlight_states = {
     		highlight_state_targets = {
         		state = 1630
@@ -1718,29 +1742,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 1630
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-			add_political_power = -200
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 1630 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Frankfurt
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				1630 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Frankfurt }
+				clr_country_flag = cwic_paid_Reconstruction_of_Frankfurt
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					1630 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -1761,9 +1796,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 		ai_hint_pp_cost = 210
 
 		cost = 0
@@ -1778,30 +1813,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 59
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 59 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Hamburg
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				59 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Hamburg }
+				clr_country_flag = cwic_paid_Reconstruction_of_Hamburg
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					59 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -1822,9 +1867,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 
 		ai_hint_pp_cost = 210
 
@@ -1840,31 +1885,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 52
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 52 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Muenchen
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				52 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Muenchen }
+				clr_country_flag = cwic_paid_Reconstruction_of_Muenchen
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					52 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -1885,9 +1939,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 
 		ai_hint_pp_cost = 210
 
@@ -1903,31 +1957,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 959
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 959 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Nuernberg
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				959 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Nuernberg }
+				clr_country_flag = cwic_paid_Reconstruction_of_Nuernberg
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					959 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -1947,9 +2010,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 		ai_hint_pp_cost = 210
 
 		cost = 0
@@ -1964,31 +2027,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 51
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 51 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Ruhrpott
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				51 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Ruhrpott }
+				clr_country_flag = cwic_paid_Reconstruction_of_Ruhrpott
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					51 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -2008,9 +2080,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 
 		ai_hint_pp_cost = 210
 
@@ -2026,31 +2098,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 50
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 50 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Stuttgart
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				50 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Stuttgart }
+				clr_country_flag = cwic_paid_Reconstruction_of_Stuttgart
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					50 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -2071,9 +2152,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 
 		ai_hint_pp_cost = 210
 
@@ -2089,31 +2170,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 56
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 56 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Hanover_Braunschweig
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				56 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Hanover_Braunschweig }
+				clr_country_flag = cwic_paid_Reconstruction_of_Hanover_Braunschweig
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					56 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}
@@ -2134,9 +2224,9 @@ WGR_Reconstruction_of_Germany_Decisions = {
 		}
 
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_wgr_cost_25B_200pp_text
 		cost = 0
 		fire_only_once = yes
 		days_remove = 365
@@ -2149,31 +2239,40 @@ WGR_Reconstruction_of_Germany_Decisions = {
 			owns_state = 1626
 		}
 		complete_effect = {
-			set_country_flag = WGR_City_Currently_Being_Rebuilt
-
-			add_political_power = -200
-
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { AND = { owns_state = 1626 NOT = { has_country_flag = WGR_City_Currently_Being_Rebuilt } has_political_power > 200 } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_Reconstruction_of_Kiel
+					set_country_flag = WGR_City_Currently_Being_Rebuilt
+					add_political_power = -200
+				}
+			}
 		}
 		remove_effect = {
-			WGR_Increase_Reconstruction_Efforts = yes
-			clr_country_flag = WGR_City_Currently_Being_Rebuilt
 			if = {
-				limit = {
-					has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
-				}
-				1626 = {
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+				limit = { has_country_flag = cwic_paid_Reconstruction_of_Kiel }
+				clr_country_flag = cwic_paid_Reconstruction_of_Kiel
+				WGR_Increase_Reconstruction_Efforts = yes
+				clr_country_flag = WGR_City_Currently_Being_Rebuilt
+				if = {
+					limit = {
+						has_completed_focus = WGR_Junta_Gehlen_Speed_Up_Reconstruction
 					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = state_infrastructure
-						level = 1
-						instant_build = yes
+					1626 = {
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = {
+							type = state_infrastructure
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 			}

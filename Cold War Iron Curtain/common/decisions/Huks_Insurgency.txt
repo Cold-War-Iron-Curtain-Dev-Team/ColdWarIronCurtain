@@ -187,11 +187,9 @@ Huks_Insurgency_Decisions = {
 		}
 		custom_cost_trigger = {
 			has_political_power > 199
-			check_variable = {
-				currentMoney > 0.5
-			}
+			check_variable = { currentMoney > 0.5 }
 		}
-		custom_cost_text = decision_cost_huks_recruit_government_troops
+		custom_cost_text = cwic_huk_cost_500M_200pp_text
 		ai_will_do = {
 			factor = 0
 		}
@@ -199,29 +197,41 @@ Huks_Insurgency_Decisions = {
 		
 		fire_only_once = yes
 		complete_effect = {
-			add_political_power = -200
-			set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes
-		}
-		remove_effect = {
-			division_template = {
-				name = "Constabulary District Division"
-				regiments = {
-					militia = { x = 0 y = 0 }
-					militia = { x = 0 y = 1 }
-					militia = { x = 0 y = 2 }
-					artillery = { x = 1 y = 0 }
-				}
-				support = {
-					engineer = { x = 0 y = 0 }
-					signal_company = { x = 0 y = 1 }
-					recon_motorized = { x = 0 y = 2 }
+			if = {
+				limit = { has_political_power > 199 }
+				set_temp_variable = { cwic_elective_cost = 0.5 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_huks_recruit_government_troops
+					add_political_power = -200
 				}
 			}
-			capital_scope = {
-				create_unit = { 
-					division = "name = \"Constabulary Division \"Bulacan\"\" division_template = \"Constabulary District Division\" start_experience_factor = 1 start_equipment_factor = 1"
-					owner = HUK
-					count = 2
+		}
+		remove_effect = {
+			if = {
+				limit = { has_country_flag = cwic_paid_huks_recruit_government_troops }
+				clr_country_flag = cwic_paid_huks_recruit_government_troops
+				division_template = {
+					name = "Constabulary District Division"
+					regiments = {
+						militia = { x = 0 y = 0 }
+						militia = { x = 0 y = 1 }
+						militia = { x = 0 y = 2 }
+						artillery = { x = 1 y = 0 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						signal_company = { x = 0 y = 1 }
+						recon_motorized = { x = 0 y = 2 }
+					}
+				}
+				capital_scope = {
+					create_unit = {
+						division = "name = \"Constabulary Division \"Bulacan\"\" division_template = \"Constabulary District Division\" start_experience_factor = 1 start_equipment_factor = 1"
+						owner = HUK
+						count = 2
+					}
 				}
 			}
 		}

@@ -17,7 +17,9 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --vie           # batch 2b VIE purchase detail
   python _tools/economy_check/ordinary_finance_census.py --jap           # batch 2c JAP purchase detail
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b and 2c
+  python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
+  python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6
 """
 import argparse
 import collections
@@ -673,6 +675,8 @@ def classify(row):
             return 'focus completion cost'
         return 'focus obligation (' + block + ')'
     if kind == 'event':
+        if row['container'] in PAYER_ONLY_NEWS:
+            return 'compulsory event (payer sees only this option)'
         if row['option']:
             info = re.match(r'(\d+) options, paying \[(.*)\]', row['alternatives'])
             count, paying = int(info.group(1)), [p for p in info.group(2).split(', ') if p]
@@ -687,6 +691,8 @@ def classify(row):
 
 SPACE = {'cwic_space_launch_satellite', 'cwic_space_launch_crewed', 'cwic_space_launch_probe',
          'cwic_space_joint.1'}
+# News the payer sends itself; its free options are triggered for other viewers only (batch 3 review, 2026-12-18).
+PAYER_ONLY_NEWS = {'flavor80.8', 'flavorjap.2', 'flavorjap.5', 'flavorjap.11'}
 RELIGION = ('common/national_focus/SWK_RAJ_50s.txt', 'common/national_focus/GPLA_1950s.txt')
 
 
@@ -815,11 +821,13 @@ def english_file(rev):
 
 
 def compare(old, new, old_loc=None, new_loc=None):
-    """Check the worktree against the approved space, RGO and VIE migrations."""
+    """Check the worktree against the approved ordinary spending migrations."""
     failures = []
+    owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
+                                           *EVENT_FILES, *OBLIGATION_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
-        if path not in BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE) and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b and 2c')
+        if path not in owned and old.texts.get(path) != new.texts.get(path):
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -840,10 +848,17 @@ def compare(old, new, old_loc=None, new_loc=None):
         if LITERAL in re.sub(r'#[^\n]*', '', new.texts[path]):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
-    keep = lambda rows: invariants([r for r in rows if r['container'] not in SPACE
-                                    and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE)])
+    migrated = {(r['file'], r['container']) for r in old_rows if r['subbatch'] == '2e country decisions'
+                or (r['container'] in EVENT_PURCHASES and r['option'] == EVENT_PURCHASES[r['container']][0])}
+
+    def keep(rows):
+        # Lines move inside the 2e files; their other rows must keep every other field, in order.
+        kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
+                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES]
+        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES else key[4:]), value)
+                for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b and 2c changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -860,6 +875,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_rgo(old, new)
     failures += compare_vie(old, new, old_rows)
     failures += compare_jap(old, new, old_rows)
+    failures += compare_mal(old, new, old_rows)
+    failures += compare_countries(old, new, old_rows)
+    failures += compare_events(old, new, old_rows)
+    failures += compare_obligations(old, new, old_rows)
     return failures
 
 
@@ -1584,6 +1603,748 @@ def influence(mod, rows=None, loc=None):
     return out
 
 
+COUNTRY_FIELDS = (*DECISION_FIELDS, 'ai_hint_pp_cost', 'activation', 'modifier', 'state_target', 'targets',
+                  'target_array', 'target_root_trigger', 'target_trigger', 'on_map_mode', 'highlight_states')
+COUNTRY_COLUMNS = ('id', 'file', 'line', 'container', 'conditional', 'class', 'scope', 'payer', 'recipient',
+                   'posting', 'amount', 'formula', 'block', 'cash_relation', 'gate_field', 'preview', 'hidden',
+                   'label', 'blocked', 'tooltip', 'effect_text', 'pp_mode', 'pp_changes', 'ai', 'shortfall', 'repeat',
+                   'flags', 'helpers', 'category', 'category_file', 'category_source', *COUNTRY_FIELDS, 'source')
+
+
+def countries(mod, rows=None, loc=None):
+    """One record per posting, not per decision: the two armor branches share a caller."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    purchases = [r for r in rows if r['subbatch'] == '2e country decisions']
+    categories = {name: (path, body) for path in mod.paths if path.startswith('common/decisions/categories/')
+                  for name, _, body, _ in mod.parse(path) if isinstance(body, list)}
+    decisions = {(path, name): (category, body) for path in {r['file'] for r in purchases}
+                 for category, _, group, _ in mod.parse(path) if isinstance(group, list)
+                 for name, _, body, _ in group if isinstance(body, list)}
+    effects = scripted_effects(mod)
+    out = []
+    for row in purchases:
+        category, body = decisions[row['file'], row['container']]
+        path, group = categories[category]
+        fields = {}
+        for key in COUNTRY_FIELDS:
+            value = first(body, key, '')
+            fields[key] = render(value) if isinstance(value, list) else value
+        key = fields['custom_cost_text']
+        texts = {label: loc.get(key + suffix, '') if key else ''
+                 for label, suffix in (('label', ''), ('blocked', '_blocked'), ('tooltip', '_tooltip'))}
+        flags = list(row['flags'])
+        if key:
+            for label, text in texts.items():
+                if not text:
+                    flags.append('missing-' + label)
+            if re.search(r'§\d', texts['label']):
+                flags.append('malformed-label')
+            for label in ('label', 'blocked'):
+                text = texts[label].split(', ')[-1].replace(' million', 'M')
+                if text and shown_price(text) != -row['amount']:
+                    flags.append(label + '-mismatch')
+        tips, helpers, pp = {}, {}, []
+        for item, _ in walk(body):
+            name, _, value, _ = item
+            if name == 'add_political_power':
+                pp.append(value)
+            if name in effects and name not in POSTING:
+                helpers[name] = render(effects[name][1])
+            if name in ('custom_effect_tooltip', 'tooltip') or name == 'PRC_50s_spend_money_tt':
+                tip = name if name in POSTING else value
+                tips[tip] = loc.get(tip, '')
+        if not all(tips.values()):
+            flags.append('missing-effect-text')
+        pp_mode = 'manual' if any(number(v) < 0 for v in pp) else 'none'
+        if fields['cost'] and fields['cost'] != '0':
+            pp_mode = 'native'
+            if key and fields['custom_cost_trigger']:
+                pp_mode = 'custom overrides native'
+                flags.append('shadowed-pp')
+            if number(fields['cost']) is None:
+                flags.append('variable-pp')
+        relation = row['cash_relation']
+        shortfall = 'blocked'
+        if relation == 'missing' or relation.startswith('strict-near-below'):
+            shortfall = ('AI unspecified' if not fields['ai_will_do'] else
+                         'human only' if fields['ai_will_do'] == 'factor = 0' else 'human and AI')
+        out.append({**row, **fields, **texts, 'category': category, 'category_file': path,
+                    'category_source': render(group), 'flags': flags, 'shortfall': shortfall,
+                    'gate_field': [k for k in ('available', 'custom_cost_trigger') if 'currentMoney' in fields[k]],
+                    'pp_mode': pp_mode, 'pp_changes': pp, 'helpers': list(helpers), 'helper_sources': helpers,
+                    'effect_text': list(tips.items()), 'title': loc.get(row['container'], ''),
+                    'description': loc.get(row['container'] + '_desc', '')})
+    return out
+
+
+EVENT_COLUMNS = ('id', 'file', 'line', 'container', 'event_type', 'option', 'index', 'options', 'scope', 'payer',
+                 'posting', 'amount', 'cash_relation', 'ai', 'option_ai', 'option_triggers', 'payer_alternative',
+                 'header', 'callers', 'followups', 'followup_money', 'flags', 'option_text', 'cost_text', 'title',
+                 'alternative_bodies', 'source')
+EVENT_REF = re.compile(r'\b(?:country_event|news_event|state_event)\s*=\s*(?:\{[^{}]*?\bid\s*=\s*)?([\w.]+)')
+EVENT_HEADER = ('is_triggered_only', 'fire_only_once', 'major', 'hidden', 'timeout_days', 'mean_time_to_happen',
+                'trigger')
+
+
+def event_callers(mod):
+    """Event ID -> 'file:line' of every reference that is not the top-level definition."""
+    callers = collections.defaultdict(list)
+    for path, text in mod.texts.items():
+        clean = re.sub(r'#[^\n]*', lambda m: ' ' * len(m.group()), text)
+        depth, position = 0, 0
+        for m in EVENT_REF.finditer(clean):
+            depth += clean.count('{', position, m.start()) - clean.count('}', position, m.start())
+            position = m.start()
+            if depth:
+                callers[m.group(1)].append(f'{path}:{mod.line(path, m.start())}')
+    return callers
+
+
+def event_money(node):
+    """Signed literal postings in an event body: cwic_change_money and the pass-through wrappers."""
+    found = []
+    for item, chain in walk(node):
+        if item[0] in POSTING and item[2] == 'yes':
+            variable, sign = POSTING[item[0]]
+            amount, _ = evaluate(amount_ops(list(chain), item, variable)[0], sign)
+            found.append(amount)
+    return found
+
+
+def events(mod, rows=None, loc=None):
+    """Join batch 3 options to their event header, sibling options, callers and follow-up events."""
+    if loc is None:
+        loc = english(mod.rev)
+    if rows is None:
+        rows = census(mod.rev, mod, loc)
+    paying = [r for r in rows if r['batch'].startswith('3') or r['container'] in PAYER_ONLY_NEWS]
+    defined = {first(body, 'id'): (path, kind, body) for path in mod.paths if path.startswith('events/')
+               for kind, _, body, _ in mod.parse(path) if kind in EVENT_TYPES and isinstance(body, list)}
+    callers = event_callers(mod)
+    out = []
+    for row in paying:
+        path, kind, body = defined[row['container']]
+        options = values(body, 'option')
+        index = next(i for i, o in enumerate(options) if first(o, 'name') == row['option'])
+        option = options[index]
+        triggers = [render(first(o, 'trigger', [])) for o in options]
+        weights = [render(first(o, 'ai_chance', [])) or 'none' for o in options]
+        header = {k: render(v) if isinstance(v, list) else v for k in EVENT_HEADER
+                  for v in [first(body, k)] if v is not None}
+        followups, money, receipts = [], [], False
+        for item, chain in walk(option):
+            if item[0] not in ('country_event', 'news_event'):
+                continue
+            target = first(item[2], 'id') if isinstance(item[2], list) else item[2]
+            delay = ' '.join(f'{k} {first(item[2], k)}' for k in ('days', 'hours')
+                             if isinstance(item[2], list) and first(item[2], k))
+            scope = '/'.join(n[0] for n in chain if n[0] not in CONTROL and n[0] != 'option') or 'ROOT'
+            followups.append(f'{scope}:{target}' + (f' ({delay})' if delay else ''))
+            if target in defined:
+                amounts = event_money(defined[target][2])
+                if amounts:
+                    money.append(f'{target}:' + ','.join(cell(a) for a in amounts))
+                    receipts |= any(a is not None and a > 0 for a in amounts)
+        flags = list(row['flags'])
+        others = [t for i, t in enumerate(triggers) if i != index]
+        alternative = 'yes'
+        if triggers[index] and all(others):
+            alternative = 'tag-gated: check'
+            flags.append('alternatives-trigger-gated')
+        if not callers.get(row['container']):
+            flags.append('no-caller')
+        if index == 0:
+            flags.append('paying-first')
+        for tip in row['tooltips']:
+            if tip not in loc:
+                flags.append('undefined-cost-text')
+        if receipts:
+            flags.append('followup-receipt')
+        if header.get('fire_only_once') != 'yes':
+            flags.append('repeatable')
+        alternatives = [render(o) for i, o in enumerate(options) if i != index]
+        out.append({**row, 'event_type': kind, 'index': index, 'options': len(options), 'option_ai': weights,
+                    'option_triggers': triggers, 'payer_alternative': alternative, 'header': list(header.items()),
+                    'callers': callers.get(row['container'], []), 'followups': followups,
+                    'followup_money': money, 'flags': flags, 'option_text': loc.get(row['option'], ''),
+                    'cost_text': [(t, loc.get(t, '')) for t in row['tooltips']],
+                    'title': loc.get(first(body, 'title', ''), ''), 'alternative_bodies': alternatives})
+    return out
+
+
+# Batch 3: event -> (paying option, English owner of its cost line). Flavour news and sell-tech events stay.
+EVENT_PURCHASES = {
+    'USA80.5': ('USA80.5.b', 'localisation/english/events_l_english.yml'),
+    'BRU_Econ.11': ('BRU_Econ.11.a', 'localisation/english/BRU_events_l_english.yml'),
+    'FIN90.2': ('FIN90.2.a', 'localisation/english/CWIC_1990s_l_english.yml'),
+    'FIN90.60': ('FIN90.60.b', 'localisation/english/CWIC_1990s_l_english.yml'),
+    'PRC_50s_Rework_event.94': ('PRC_50s_Rework_event.94.a', 'localisation/english/PRC_events_l_english.yml'),
+    'CIA_ETH.18': ('CIA_ETH.18.a', 'localisation/english/USA_events_l_english.yml'),
+    'Initial_CuongDe.0': ('Initial_CuongDe.0.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Initial_CuongDe.9': ('Initial_CuongDe.9.b', 'localisation/english/VIE_events_l_english.yml'),
+    'CD_Nhiep.5': ('CD_Nhiep.5.a', 'localisation/english/VIE_events_l_english.yml'),
+    'VIE_JAP.4': ('VIE_JAP.4.a', 'localisation/english/VIE_events_l_english.yml'),
+    'MayDay_Parade.1': ('MayDay_Parade.1.b', 'localisation/english/VIE_events_l_english.yml'),
+    'French_Econ_Aid.1': ('French_Econ_Aid.1.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Central_Highland_Railway.1': ('Central_Highland_Railway.1.a', 'localisation/english/VIE_events_l_english.yml'),
+    'Speidel.24': ('Speidel.24.a', 'localisation/english/WGR_events_l_english.yml'),
+}
+EVENT_FILES = ('events/America_1980s_Events.txt', 'events/Brunei.txt', 'events/FIN_1990s.txt',
+               'events/PRC_50s_Rework_Events.txt', 'events/USA_1980s_CIA.txt', 'events/VIE_Events.txt',
+               'events/WGR_Events.txt')
+EVENT_UNPAID = '. If we cannot pay when we answer, we take the other course.'
+EVENT_TEXT_FIXES = {'localisation/english/BRU_events_l_english.yml': (
+    ' BRU_Econ.11.a: "Oil is the artery of empire\u2014get us in."',
+    ' BRU_Econ.11.a: "Oil is the artery of empire - get us in."')}
+POSTING_TEMPS = ('money_change_temp', 'money_to_gain', 'temp_x')
+
+
+def event_option_price(rows):
+    """Option name -> posted price for the 14 live batch 3 purchases."""
+    prices = {r['option']: -r['amount'] for r in rows if r['container'] in EVENT_PURCHASES
+              and r['option'] == EVENT_PURCHASES[r['container']][0]}
+    if len(prices) != len(EVENT_PURCHASES):
+        raise ValueError('batch 3 oracle must hold 14 live paying options')
+    return prices
+
+
+def event_paid_body(option):
+    """Oracle option body without its name, weight and legacy posting (and the undefined USA80.5 cost text)."""
+    def posting(item):
+        if item[0] in POSTING:
+            return True
+        if item[0] == 'set_temp_variable' and isinstance(item[2], list):
+            return item[2][0][0] in POSTING_TEMPS
+        return item[0] == 'custom_effect_tooltip' and item[2] == 'decision_cost_money20'
+    return [i for i in option if i[0] not in ('name', 'ai_chance') and not posting(i)]
+
+
+def expected_event_option(option, alternative, price):
+    name, p = first(option, 'name'), cell(price)
+    paid = render(event_paid_body(option))
+    alt = render([i for i in alternative if i[0] not in ('name', 'ai_chance', 'trigger')])
+    weight = first(option, 'ai_chance')
+    text = (f'name = {name} trigger = {{ check_variable = {{ currentMoney > {p} }} }} '
+            + (f'ai_chance = {{ {render(weight)} }} ' if weight is not None else '')
+            + f'custom_effect_tooltip = {name}_cost_tt set_temp_variable = {{ cwic_elective_cost = {p} }} '
+            f'cwic_try_elective_spend = yes effect_tooltip = {{ {paid} }} hidden_effect = {{ if = {{ limit = {{ '
+            f'check_variable = {{ cwic_elective_paid = 1 }} }} {paid} }}' + (f' else = {{ {alt} }}' if alt else '') + ' }')
+    return render(parse(text))
+
+
+def money_label(price):
+    return f'{cell(price * 1000)}M' if price < 1 else f'{cell(price)}B'
+
+
+def expected_event_files(old, rows):
+    """{event file: approved render}, {English owner: [added lines]}."""
+    prices = event_option_price(rows)
+    files, added = {}, collections.defaultdict(list)
+    for path in EVENT_FILES:
+        expected = render(old.parse(path))
+        for kind, _, body, offset in old.parse(path):
+            ident = first(body, 'id') if isinstance(body, list) else None
+            if ident not in EVENT_PURCHASES:
+                continue
+            name, owner = EVENT_PURCHASES[ident]
+            options = values(body, 'option')
+            paying = next(o for o in options if first(o, 'name') == name)
+            if len(options) != 2:
+                raise ValueError(f'{ident}: batch 3 events have exactly one alternative')
+            alternative = next(o for o in options if o is not paying)
+            original = render([('option', '=', paying, 0)])
+            approved = 'option = { ' + expected_event_option(paying, alternative, prices[name]) + ' }'
+            if expected.count(original) != 1:
+                raise ValueError(f'{ident}: ambiguous oracle option')
+            expected = expected.replace(original, approved, 1)
+            added[owner].append(f' {name}_cost_tt: "Costs §Y{money_label(prices[name])}§!{EVENT_UNPAID}"')
+        files[path] = expected
+    return files, added
+
+
+def compare_events(old, new, rows, old_loc=None, new_loc=None):
+    files, added = expected_event_files(old, rows)
+    failures = [f'{path} differs from the approved batch 3 options or preserved content'
+                for path, expected in files.items() if render(new.parse(path)) != expected]
+    owners = sorted(o for o in added if not o.endswith('CWIC_1990s_l_english.yml'))
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, owners)
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, owners)
+    for owner in owners:
+        base = old_loc[owner]
+        if owner in EVENT_TEXT_FIXES:
+            before, after = EVENT_TEXT_FIXES[owner]
+            if base.count(before) != 1:
+                raise ValueError(f'{owner}: expected one {before!r}')
+            base = base.replace(before, after)
+        if new_loc[owner] != base + ''.join(line + '\n' for line in added[owner]):
+            failures.append(f'{owner} differs from the oracle plus the approved batch 3 cost lines')
+    if not all(re.sub('§.', '', line).isascii() for lines in added.values() for line in lines):
+        failures.append('batch 3 cost lines are not ASCII')
+    return failures
+
+
+# ---------------------------------------------------------------------------- batch 6: decision obligations
+
+CAM_FILE = 'common/decisions/CAM.txt'
+CAM_DECISION = 'CAM_Raise_Indigenous_Units'
+CAM_FLAG = 'cwic_paid_CAM_Raise_Indigenous_Units'
+CAM_COST = 'cwic_cam_cost_500M_text'
+CAM_LOCALISATION = 'localisation/english/CAM_decisions_l_english.yml'
+CAM_COST_LINES = (
+    f' {CAM_COST}: "£dollarsmall  §Y500M§!"',
+    f' {CAM_COST}_blocked: "£dollarsmall  §R500M§!"',
+    f' {CAM_COST}_tooltip: "It costs £dollarsmall  §Y500M§! now. The unit arrives in the capital after 30 days. '
+    'This decision can be taken 4 times."')
+US_HOUSE = 'common/decisions/US_HOUSE.txt'
+USA_LOCALISATION = 'localisation/english/USA_misc_l_english.yml'
+US_PREVIEW_ADDED = 'Food_for_Peace_Act'
+US_TREASURY = re.compile(r'^( USA_CONGRESS_EFFECTS_\w+:0 ".*Treasury: -[\d.]+ billion)\.', re.M)
+US_TREASURY_NEW = r'\1 if passed; any shortfall is borrowed.'
+OBLIGATION_FILES = (CAM_FILE, US_HOUSE)
+
+
+def obligation_rows(rows):
+    """{decision: price} of the nine batch 6 executable postings at the oracle."""
+    found = {r['container']: -r['amount'] for r in rows if r['batch'].startswith('6') and r['file'] in OBLIGATION_FILES}
+    us = {r['container'] for r in rows if r['file'] == US_HOUSE and r['batch'].startswith('6')}
+    if len(found) != 9 or CAM_DECISION not in found or len(us) != 8:
+        raise ValueError('batch 6 oracle must hold nine executable obligations (eight US bills and CAM)')
+    return found
+
+
+def is_posting(item, temp='money_change_temp'):
+    if item[0] == LITERAL:
+        return True
+    return item[0] == 'set_temp_variable' and isinstance(item[2], list) and item[2][0][0] == temp
+
+
+def expected_cam(old_decision, price):
+    name, _, body, _ = old_decision
+    removal = first(body, 'remove_effect')
+    kept = [i for i in removal if not is_posting(i)]
+    debit = [i for i in removal if is_posting(i)]
+    if render(debit) != f'set_temp_variable = {{ money_change_temp = -{cell(price)} }} cwic_change_money = yes':
+        raise ValueError(f'{name}: unexpected oracle debit')
+    eligibility = render(first(body, 'visible'))
+    head = render([i for i in body if i[0] not in ('custom_cost_text', 'days_remove', 'remove_effect')])
+    return render(parse(
+        f'{name} = {{ {head} custom_cost_text = {CAM_COST} days_remove = {first(body, "days_remove")} '
+        f'complete_effect = {{ if = {{ limit = {{ {eligibility} }} '
+        f'set_temp_variable = {{ cwic_elective_cost = {cell(price)} }} cwic_try_elective_spend = yes '
+        f'if = {{ limit = {{ {PAID} }} set_country_flag = {CAM_FLAG} }} }} }} '
+        f'remove_effect = {{ if = {{ limit = {{ has_country_flag = {CAM_FLAG} }} clr_country_flag = {CAM_FLAG} '
+        f'{render(kept)} }} }} }}'))
+
+
+def passage(decision):
+    """(vote-result branch body, preview body or None) of a US Congress decision's remove_effect."""
+    removal = first(decision[2], 'remove_effect')
+    hidden = first(removal, 'hidden_effect')
+    return first(hidden, 'if'), first(removal, 'effect_tooltip')
+
+
+def expected_us_house(old):
+    expected = render(old.parse(US_HOUSE))
+    decision = first_item(old.parse(US_HOUSE), US_PREVIEW_ADDED)
+    branch, preview = passage(decision)
+    if preview is not None:
+        raise ValueError(f'{US_PREVIEW_ADDED}: oracle already has a preview')
+    body = render([i for i in branch if i[0] not in ('limit', 'country_event')])
+    original = render([('remove_effect', '=', first(decision[2], 'remove_effect'), 0)])
+    approved = original.replace('custom_effect_tooltip = USA_CONGRESS_DECISION_VOTE_TT ',
+                                f'custom_effect_tooltip = USA_CONGRESS_DECISION_VOTE_TT effect_tooltip = {{ {body} }} ', 1)
+    if expected.count(original) != 1:
+        raise ValueError(f'{US_PREVIEW_ADDED}: ambiguous oracle remove_effect')
+    return expected.replace(original, approved, 1)
+
+
+def first_item(items, key):
+    """First block named key at any depth (decisions sit inside their category)."""
+    return next(i for i, _ in walk(items) if i[0] == key and isinstance(i[2], list))
+
+
+def us_obligations(mod, prices):
+    """Per US bill: executable postings in the passed branch, posting prices in the preview, other postings."""
+    detail = {}
+    for name in (n for n in prices if n != CAM_DECISION):
+        decision = first_item(mod.parse(US_HOUSE), name)
+        branch, preview = passage(decision)
+        price = -prices[name]
+
+        def debits(items):
+            return [number(assignment(i)[1]) for i, _ in walk(items) if is_posting(i) and i[0] != LITERAL]
+        executable = sum(1 for i, _ in walk(decision[2]) if i[0] == LITERAL)
+        previewed = sum(1 for i, _ in walk(preview or []) if i[0] == LITERAL)
+        detail[name] = {'branch': debits(branch or []), 'preview': debits(preview or []), 'calls': executable,
+                        'preview_calls': previewed, 'price': price}
+    return detail
+
+
+def compare_obligations(old, new, rows, old_loc=None, new_loc=None):
+    prices = obligation_rows(rows)
+    failures = []
+    expected = render(old.parse(CAM_FILE))
+    decision = first_item(old.parse(CAM_FILE), CAM_DECISION)
+    expected = expected.replace(render([decision]), expected_cam(decision, prices[CAM_DECISION]), 1)
+    if render(new.parse(CAM_FILE)) != expected:
+        failures.append(f'{CAM_FILE} differs from the approved paid-at-activation order or preserved content')
+    if LITERAL in re.sub(r'#[^\n]*', '', new.texts[CAM_FILE]):
+        failures.append(f'{CAM_FILE} still calls {LITERAL}')
+    if render(new.parse(US_HOUSE)) != expected_us_house(old):
+        failures.append(f'{US_HOUSE} differs from the oracle plus the {US_PREVIEW_ADDED} passage preview')
+    for name, item in us_obligations(new, prices).items():
+        # One executable debit on passage at the oracle price; the preview mirrors it and never runs.
+        if item['branch'] != [item['price']] or item['preview'] != [item['price']] or item['calls'] != 2 \
+                or item['preview_calls'] != 1:
+            failures.append(f'{name}: passage must post {item["price"]} once and preview it once: {item}')
+    paths = [CAM_LOCALISATION, USA_LOCALISATION]
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, paths)
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, paths)
+    cam = old_loc[CAM_LOCALISATION]
+    anchor = cam.index(f' {CAM_DECISION}_tt:')
+    if new_loc[CAM_LOCALISATION] != cam[:anchor] + ''.join(line + '\n' for line in CAM_COST_LINES) + cam[anchor:]:
+        failures.append(f'{CAM_LOCALISATION} differs from the oracle plus the approved CAM cost variants')
+    usa, count = US_TREASURY.subn(US_TREASURY_NEW, old_loc[USA_LOCALISATION])
+    if count != 8:
+        raise ValueError(f'{USA_LOCALISATION}: expected eight Congress treasury summaries, found {count}')
+    if new_loc[USA_LOCALISATION] != usa:
+        failures.append(f'{USA_LOCALISATION} differs from the oracle plus the eight passage-only treasury lines')
+    if not all(re.sub('[§£]', '', line).isascii() for line in CAM_COST_LINES):
+        failures.append('batch 6 cost lines are not ASCII')
+    return failures
+
+
+MAL_FILE = 'common/decisions/_generic_decisions.txt'
+MAL_LOCALISATION = 'localisation/english/MAL_decisions_l_english.yml'
+MAL_CATEGORY = 'MAL_ethnic_influence_bop_category'
+
+
+def compare_mal(old, new, rows, old_loc=None, new_loc=None):
+    purchases = {r['container']: r for r in rows if r['subbatch'] == '2d generic and influence'
+                 and r['file'] == MAL_FILE}
+    group = first(old.parse(MAL_FILE), MAL_CATEGORY)
+    if len(purchases) != 20 or len(group) != 20 or {item[0] for item in group} != purchases.keys():
+        return ['MAL oracle must contain exactly the 20 balance purchases']
+    failures = []
+    expected = render(old.parse(MAL_FILE))
+    labels = {}
+    for decision in group:
+        name, _, body, _ = decision
+        price = str(-purchases[name]['amount'])
+        pp = int(first(body, 'cost'))
+        key = f'cwic_mal_cost_{price.replace(".", "_")}_{pp}_text'
+        labels[key] = ('200M' if price == '0.2' else price + 'B', pp)
+        gate = f'has_political_power > {pp - 1}'
+        debit, *rewards = first(body, 'complete_effect')
+        if render([debit]) != f'ROOT = {{ set_temp_variable = {{ money_change_temp = -{price} }} cwic_change_money = yes }}':
+            raise ValueError(f'{name}: unexpected oracle debit')
+        keep = render([item for item in body if item[0] not in ('available', 'complete_effect')])
+        keep = keep.replace(f'cost = {pp} ', 'cost = 0 ', 1)
+        approved = (f'{name} = {{ {keep} custom_cost_trigger = {{ {gate} check_variable = {{ currentMoney > {price} }} }} '
+                    f'custom_cost_text = {key} complete_effect = {{ if = {{ limit = {{ {gate} }} '
+                    f'set_temp_variable = {{ cwic_elective_cost = {price} }} cwic_try_elective_spend = yes '
+                    f'if = {{ limit = {{ {PAID} }} add_political_power = -{pp} {render(rewards)} }} }} }} }}')
+        expected = expected.replace(render([decision]), approved, 1)
+    if render(new.parse(MAL_FILE)) != expected:
+        failures.append(f'{MAL_FILE} differs from the approved MAL decisions or preserved content')
+    if old_loc is None:
+        old_loc = read_many(old.rev, [MAL_LOCALISATION])[MAL_LOCALISATION]
+    if new_loc is None:
+        new_loc = read_many(new.rev, [MAL_LOCALISATION])[MAL_LOCALISATION]
+    variants = []
+    for key, (money, pp) in labels.items():
+        text = f'£dollarsmall  §Y{money}§!  £pol_power  §Y{pp}§!'
+        variants.extend((f' {key}: "{text}"', f' {key}_blocked: "{text.replace("§Y", "§R")}"',
+                         f' {key}_tooltip: "It costs {text} to take this decision"'))
+    anchor = old_loc.index(f' {MAL_CATEGORY}:')
+    if new_loc != old_loc[:anchor] + '\n'.join(variants) + '\n\n' + old_loc[anchor:]:
+        failures.append(f'{MAL_LOCALISATION} differs from the approved MAL cash and PP labels')
+    return failures
+
+
+# ---------------------------------------------------------------------------- batch 2e: country decisions
+
+COUNTRY_OWNERS = {  # decision file: (cost key prefix, English owner of its cost texts, flag titles and modifiers)
+    'common/decisions/Beijing_pact_decisions.txt': ('prc', 'localisation/english/PRC_decisions_l_english.yml'),
+    'common/decisions/CWIC_1980_recovery.txt': ('c80', 'localisation/english/CWIC_1980_campaign_l_english.yml'),
+    'common/decisions/FIN_1990s.txt': ('fin', 'localisation/english/CWIC_1990s_l_english.yml'),
+    'common/decisions/FRE.txt': ('fre', 'localisation/english/FRE_misc_l_english.yml'),
+    'common/decisions/Huks_Insurgency.txt': ('huk', 'localisation/english/HUK_misc_l_english.yml'),
+    'common/decisions/Indonesia.txt': ('ino', 'localisation/english/INO_decisions_l_english.yml'),
+    'common/decisions/KMT_China_decisions.txt': ('chi', 'localisation/english/CHI_decisions_l_english.yml'),
+    'common/decisions/PRC_50s.txt': ('prc', 'localisation/english/PRC_decisions_l_english.yml'),
+    'common/decisions/Pakistan_Elections_GUI_decsions.txt': ('pak', 'localisation/english/PAK_decisions_l_english.yml'),
+    'common/decisions/SOV.txt': ('sov', 'localisation/english/SOV_misc_l_english.yml'),
+    'common/decisions/VIN.txt': ('vin', 'localisation/english/VIN_misc_l_english.yml'),
+    'common/decisions/WGR.txt': ('wgr', 'localisation/english/WGR_decisions_l_english.yml'),
+}
+KMT_MODIFIERS = 'common/dynamic_modifiers/KMT_dynamic_modifiers.txt'
+SOV_MODIFIERS = 'common/dynamic_modifiers/SOV_dynamic_modifiers.txt'
+# Native decision modifiers replaced by a paid-only dynamic modifier held for the decision's timer.
+COUNTRY_MODIFIERS = {
+    'Subsidize_Urban_State_Enterprises': ('CHI_Subsidize_Urban_State_Enterprises_modifier', KMT_MODIFIERS,
+                                          'GFX_modifiers_warlords'),
+    'Compensation_Landlords_with_Japanese_Assets': ('CHI_Compensation_Landlords_with_Japanese_Assets_modifier',
+                                                    KMT_MODIFIERS, 'GFX_modifiers_warlords'),
+    'SOV_Capital_Investments_Into_Light_Industry': ('SOV_Capital_Investments_Into_Light_Industry_modifier',
+                                                    SOV_MODIFIERS, 'GFX_idea_partial_economic_mobilisation'),
+}
+# Native PP declared behind a custom cost: the engine never charged it (approved: do not introduce it).
+SHADOWED_PP = {*(f'Indonesia_{i}' for i in range(1, 7)), 'FRE_CEFEO_Land_Settlement',
+               'SOV_Renounce_claims_on_Turkish_territory'}
+REQUIRED_PP = {'FRE_CEFEO_Land_Settlement': 15}
+PRC_PP = 'PRC_50s_socialist_transformation_mao_cost'
+DEBIT_PAIRS = {'cwic_change_money': 'money_change_temp', 'add_money_with_tooltip_effect': 'money_to_gain',
+               'PRC_50s_spend_money_tt': 'temp_x'}
+DEBIT_TIPS = {'spend_200_billion_now_TT', 'spend_5_billion_now_TT'}
+FIN_SPEND = re.compile(r'Spend §Y[\d.]+§! treasury units?(?: and §Y\d+ Political Power§!)?\. ')
+FIN_TIPS = ('FIN90_recapitalize_the_banks_tt', 'FIN90_guarantee_deposits_tt', 'FIN90_defend_the_markka_tt',
+            'FIN90_municipal_employment_program_tt', 'FIN90_protect_the_welfare_state_tt',
+            'FIN90_industrial_export_credits_tt', 'FIN90_fund_nokia_and_gsm_tt', 'FIN90_rural_relief_tt')
+LOC_LINE = re.compile(r'^\s*([\w.\-]+):\d*\s*"(.*)"\s*$')
+
+
+def money_text(price):
+    return f'{int(price * 1000)}M' if price < 1 else f'{price.normalize():f}B'
+
+
+def country_cost(prefix, price, pp):
+    """(key, label, blocked, tooltip) for a cash price and an int, 'variable' or ('needs', n) PP term."""
+    money = f'£dollarsmall  §Y{money_text(price)}§!'
+    token = money_text(price).replace('.', '_')
+    if isinstance(pp, tuple):
+        key = f'cwic_{prefix}_cost_{token}_needs_{pp[1]}pp_text'
+        need = f'£pol_power  §Y{pp[1]}§!'
+        label, tooltip = f'{money}, needs {need}', f'It costs {money} to take this decision and needs {need}'
+    else:
+        shown = {None: '', 'variable': f'  £pol_power  §Y[?{PRC_PP}|2]§!'}.get(pp, f'  £pol_power  §Y{pp}§!')
+        key = f'cwic_{prefix}_cost_{token}' + {None: '', 'variable': '_mao_pp'}.get(pp, f'_{pp}pp') + '_text'
+        label = money + shown
+        tooltip = f'It costs {label} to take this decision'
+    return key, label, label.replace('§Y', '§R'), tooltip
+
+
+def is_cash(item):
+    text = render([item])
+    return (item[0] == 'check_variable' and 'currentMoney' in text) or text == 'custom_trigger_tooltip = { tooltip = has_money }'
+
+
+def strip_debit(items):
+    """Items without the legacy debit pairs and their purchase tips; returns (items, number of debits)."""
+    out, count, skip = [], 0, False
+    for index, item in enumerate(items):
+        if skip:
+            skip = False
+            continue
+        key, _, value, _ = item
+        following = items[index + 1] if index + 1 < len(items) else None
+        if (key == 'set_temp_variable' and isinstance(value, list) and following and following[0] in DEBIT_PAIRS
+                and following[2] == 'yes' and [k for k, *_ in value] == [DEBIT_PAIRS[following[0]]]):
+            count += 1
+            skip = True
+            continue
+        if key == 'custom_effect_tooltip' and value in DEBIT_TIPS:
+            continue
+        if key == 'hidden_effect' and isinstance(value, list):
+            inner, found = strip_debit(value)
+            count += found
+            item = (key, '=', inner, item[3])
+        out.append(item)
+    return out, count
+
+
+def country_terms(name, body, rows):
+    """Approved price, charged PP and PP gate of one decision (2026-12-17 batch 2e choices 1-4)."""
+    prices = {-r['amount'] for r in rows}
+    if len(prices) != 1:
+        raise ValueError(f'{name}: more than one oracle price')
+    price = prices.pop().normalize()
+    cost = first(body, 'cost')
+    manual = [v for item, _ in walk(first(body, 'complete_effect')) if item[0] == 'add_political_power'
+              and (v := number(item[2])) is not None and v < 0]
+    if name in REQUIRED_PP:
+        return price, None, ('needs', REQUIRED_PP[name]), None
+    if manual:
+        return price, None, int(-manual[0]), None
+    if name in SHADOWED_PP or cost in (None, '0'):
+        return price, None, None, None
+    if cost == PRC_PP:
+        return price, 'variable', 'variable', parse(f'check_variable = {{ {PRC_PP} > 0 }} '
+                                                    f'NOT = {{ check_variable = {{ political_power < {PRC_PP} }} }}')
+    charge = int(cost)
+    return price, charge, charge, parse(f'has_political_power > {charge - 1}')
+
+
+def paid_spend(price, paid):
+    return parse(f'set_temp_variable = {{ cwic_elective_cost = {price:f} }} cwic_try_elective_spend = yes '
+                 f'if = {{ limit = {{ {PAID} }} {render(paid)} }}')
+
+
+def expected_country(name, body, rows, prefix):
+    """Approved batch 2e decision rebuilt from its oracle body; returns (items, cost key, flag, modifier)."""
+    price, charge, shown, gate = country_terms(name, body, rows)
+    cash = parse(f'check_variable = {{ currentMoney > {price:f} }}')
+    key = country_cost(prefix, price, shown)[0]
+    custom = first(body, 'custom_cost_trigger')
+    if custom is not None:
+        if gate or sum(map(is_cash, custom)) != 1:
+            raise ValueError(f'{name}: unexpected oracle custom cost')
+        custom = [cash[0] if is_cash(item) else item for item in custom]
+    else:
+        custom = (gate or []) + cash
+    available = [item for item in first(body, 'available', []) if not is_cash(item)]
+    revalidate = ([item for item in custom if not is_cash(item)] + available
+                  + first(body, 'target_root_trigger', []) + first(body, 'target_trigger', []))
+    modifier = COUNTRY_MODIFIERS.get(name, (None,))[0]
+    remove = first(body, 'remove_effect')
+    flag = 'cwic_paid_' + name if (remove or modifier) else None
+    state = flag and first(body, 'target_array') is not None
+    proof = parse(f'FROM = {{ set_state_flag = {flag} }}' if state else f'set_country_flag = {flag}') if flag else []
+    pay = proof[:]
+    if charge == 'variable':
+        pay += parse(f'set_temp_variable = {{ cwic_prc_pp_payment = {{ value = {PRC_PP} multiply = -1 }} }} '
+                     'add_political_power = cwic_prc_pp_payment')
+    elif charge:
+        pay += parse(f'add_political_power = -{charge}')
+    if modifier:
+        pay += parse(f'add_dynamic_modifier = {{ modifier = {modifier} }}')
+    complete = first(body, 'complete_effect')
+    if name == 'WGR_Request_American_Armor':
+        branches = []
+        for branch_key, _, branch, offset in complete:
+            limit, *rest = branch
+            stripped, count = strip_debit(rest)
+            if limit[0] != 'limit' or count != 1:
+                raise ValueError(f'{name}: unexpected armor branch')
+            branches.append((branch_key, '=', [limit] + paid_spend(price, pay + stripped), offset))
+        inner = branches
+    else:
+        stripped, count = strip_debit(complete)
+        if count != 1:
+            raise ValueError(f'{name}: expected one oracle debit, found {count}')
+        inner = paid_spend(price, pay + stripped)
+    complete = parse(f'if = {{ limit = {{ {render(revalidate)} }} {render(inner)} }}') if revalidate else inner
+    if flag:
+        test = f'FROM = {{ has_state_flag = {flag} }}' if state else f'has_country_flag = {flag}'
+        clear = f'FROM = {{ clr_state_flag = {flag} }}' if state else f'clr_country_flag = {flag}'
+        drop = f' remove_dynamic_modifier = {{ modifier = {modifier} }}' if modifier else ''
+        guarded = parse(f'if = {{ limit = {{ {test} }} {clear}{drop} {render(remove or [])} }}')
+    out = []
+    for item in body:
+        field = item[0]
+        if field == 'available':
+            if available or not any(map(is_cash, item[2])):
+                out.append((field, '=', available, 0))
+            continue
+        if field == 'modifier' and modifier:
+            continue
+        if field == 'cost':
+            out.append((field, '=', '0', 0))
+            continue
+        if field == 'custom_cost_trigger':
+            out.append((field, '=', custom, 0))
+            continue
+        if field == 'custom_cost_text':
+            out.append((field, '=', key, 0))
+            continue
+        if field == 'complete_effect':
+            if first(body, 'custom_cost_trigger') is None:
+                out += [('custom_cost_trigger', '=', custom, 0), ('custom_cost_text', '=', key, 0)]
+            out.append((field, '=', complete, 0))
+            if flag and remove is None:
+                out.append(('remove_effect', '=', guarded, 0))
+            continue
+        if field == 'remove_effect' and flag:
+            out.append((field, '=', guarded, 0))
+            continue
+        out.append(item)
+        if field == 'cancel_trigger' and flag:
+            out += parse(f'cancel_effect = {{ clr_country_flag = {flag} }}')
+    return out, key, flag, modifier
+
+
+def country_title(text):
+    return re.sub(r'£\S+\s*', '', text).strip()
+
+
+def expected_country_files(old, rows, english_table):
+    """{decision file: approved render}, {English owner: [added lines]} and {modifier file: added definitions}."""
+    purchases = collections.defaultdict(list)
+    for r in rows:
+        if r['subbatch'] == '2e country decisions':
+            purchases[r['file'], r['container']].append(r)
+    if len(purchases) != 70 or sum(map(len, purchases.values())) != 71:
+        raise ValueError('batch 2e oracle must hold 71 sites in 70 decisions')
+    files, added, modifiers, seen = {}, collections.defaultdict(list), collections.defaultdict(list), set()
+    for path, (prefix, owner) in COUNTRY_OWNERS.items():
+        expected = render(old.parse(path))
+        for _, _, group, _ in old.parse(path):
+            for name, _, body, offset in group if isinstance(group, list) else ():
+                if (path, name) not in purchases:
+                    continue
+                approved, key, flag, modifier = expected_country(name, body, purchases[path, name], prefix)
+                original = render([(name, '=', body, offset)])
+                if expected.count(original) != 1:
+                    raise ValueError(f'{name}: ambiguous oracle decision')
+                expected = expected.replace(original, render([(name, '=', approved, 0)]), 1)
+                price, _, shown, _ = country_terms(name, body, purchases[path, name])
+                if key not in seen:
+                    seen.add(key)
+                    _, label, blocked, tooltip = country_cost(prefix, price, shown)
+                    added[owner] += [f' {key}: "{label}"', f' {key}_blocked: "{blocked}"',
+                                     f' {key}_tooltip: "{tooltip}"']
+                title = country_title(english_table[name])
+                if flag:
+                    added[owner].append(f' {flag}: "Paid: {title}"')
+                if modifier:
+                    added[owner].append(f' {modifier}: "{title}"')
+                    native = render(first(body, 'modifier'))
+                    target, icon = COUNTRY_MODIFIERS[name][1:]
+                    modifiers[target].append(f'{modifier} = {{ icon = {icon} {native} }}')
+        files[path] = expected
+    return files, added, modifiers
+
+
+def country_localisation(owner, old):
+    if not owner.endswith('CWIC_1990s_l_english.yml'):
+        return old
+    lines = old.split('\n')
+    for index, line in enumerate(lines):
+        if (m := LOC_LINE.match(line)) and m[1] in FIN_TIPS:
+            lines[index], count = FIN_SPEND.subn('', line)
+            if count != 1:
+                raise ValueError(f'{m[1]}: expected one purchase sentence')
+    return '\n'.join(lines)
+
+
+def compare_countries(old, new, rows, english_table=None, old_loc=None, new_loc=None):
+    english_table = english_table if english_table is not None else english(old.rev)
+    files, added, modifiers = expected_country_files(old, rows, english_table)
+    failures = []
+    for path, expected in files.items():
+        if render(new.parse(path)) != expected:
+            failures.append(f'{path} differs from the approved country decisions or preserved content')
+    for path in (KMT_MODIFIERS, SOV_MODIFIERS):
+        if render(new.parse(path)) != ' '.join([render(old.parse(path)), *modifiers[path]]):
+            failures.append(f'{path} differs from the oracle plus the approved paid modifiers')
+    owners = sorted({owner for _, owner in COUNTRY_OWNERS.values()})
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, owners)
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, owners)
+    events_added = expected_event_files(old, rows)[1]
+    for owner in owners:
+        base = country_localisation(owner, old_loc[owner])
+        expected = base + ('' if base.endswith('\n') else '\n') + ''.join(
+            line + '\n' for line in added[owner] + events_added.get(owner, []))
+        if new_loc[owner] != expected:
+            failures.append(f'{owner} differs from the oracle plus the approved cost, flag and modifier strings')
+        if not all(re.sub('§.|£', '', line).isascii() for line in added[owner]):
+            failures.append(f'{owner}: added strings are not ASCII')
+    return failures
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -1618,16 +2379,31 @@ def main():
     parser.add_argument('--vie', action='store_true', help='print batch 2b VIE decision purchases (TSV)')
     parser.add_argument('--jap', action='store_true', help='print batch 2c JAP decision purchases (TSV)')
     parser.add_argument('--influence', action='store_true', help='print batch 2d MAL and investments (TSV)')
+    parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
+    parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b and 2c')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
-        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions) '
-                                      'and 2c (39 JAP decisions) match the approved migrations')
+        print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
+                                      '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
+                                      '2e (70 country decisions), 3 (14 event options; sell-tech dormant) and '
+                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation) '
+                                      'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.events:
+        print('\t'.join(EVENT_COLUMNS))
+        for item in events(mod):
+            print('\t'.join(cell(item[c]) for c in EVENT_COLUMNS))
+        return 0
+    if args.countries:
+        print('\t'.join(COUNTRY_COLUMNS))
+        for item in countries(mod):
+            print('\t'.join(cell(item[c]) for c in COUNTRY_COLUMNS))
+        return 0
     if args.influence:
         print('\t'.join(INFLUENCE_COLUMNS))
         for item in influence(mod):
