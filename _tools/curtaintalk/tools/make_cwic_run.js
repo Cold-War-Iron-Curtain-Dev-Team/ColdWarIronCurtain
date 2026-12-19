@@ -33,7 +33,7 @@ for (const [file,mount] of [['examples/desk.ct',{}]]) {
 
 // The shipped files, as they are in the mod.
 const MOD = path.join(__dirname,'../../../Cold War Iron Curtain');
-const shipped = require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'../ship.js'),'--list'],{encoding:'utf8'}).trim().split('\n');
+const shipped = require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'../ship.js'),'--list','--finance-only'],{encoding:'utf8'}).trim().split('\n');
 for (const file of [...shipped,'common/scripted_effects/CWIC_Stock_Market_Screen.txt']) files[file] = fs.readFileSync(path.join(MOD,file));
 layout.shipped = shipped.length;
 // The 1980 click-run mod opens Finance on the first market day by itself, which would

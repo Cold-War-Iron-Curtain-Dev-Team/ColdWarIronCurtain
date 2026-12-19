@@ -10,7 +10,7 @@
 
 **Start here** · [Run the editor](#try-it-in-a-minute) · [Language reference](#the-language) · [Build and test](#build-and-test) · [CWIC testing guide](CWIC_TESTING.md)
 
-The authoring tools live under `_tools/curtaintalk/`. The branch also ships the existing Finance startup sequences. To try another stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
+The authoring tools live under `_tools/curtaintalk/`. CWIC ships the encyclopedia and both Finance startup sequences. The book by News opens the Macintosh. Cold opens and Restart play the Quadra sound and an 8.42-second boot. Warm opens go straight to the index with the last article saved per country. To try another stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
 
 | Example | What to try |
 | --- | --- |

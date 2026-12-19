@@ -104,6 +104,10 @@ The exporter starts from a fresh run and visits every reachable button. Identica
 
 A changing counter, too many distinct values, invisible click areas, scripted LIVE values or a closing transition requiring transparent frames can prevent export. Read the diagnostic before changing the source. Native game verification remains a separate step. [CWIC testing guide](CWIC_TESTING.md)
 
+### Mounted CWIC applications
+
+The Node motion exporter accepts an optional `readyEntry` mount setting. It adds a direct route to the initial settled card, keeping its links and skipping the timed introduction. The optional `bindRoutes(routes)` callback receives the compiled graph before buttons lose their names and returns extra effect lines by route name. Only trusted build code supplies this callback. A stack cannot insert raw HOI4 script. The [encyclopedia host](src/encyclopedia.js) uses it to remember a stable article ID on entry. The VM's globals still belong to a single execution.
+
 ### Limits and migration
 
 The legacy limits of 128 KiB, 1,500 instructions, 32 source cards and 16 controls per card still apply. Programmable cards allow 64 objects. The runtime caps calls at 64, loops at 10,000 iterations, work at 10,000 instructions between waits and 100,000 per interaction, and automatic navigation at 64 transfers. Use short expressions and split long sequences into interactions. Export permits 32 reachable interactive states and up to 512 timed pictures, with the existing frame and native texture limits applied afterward.

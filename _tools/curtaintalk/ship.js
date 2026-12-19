@@ -6,7 +6,8 @@
 //   node ship.js --check   compare the mod with what would be written; exit 1 on a difference
 //   node ship.js --list    print the shipped paths, relative to the mod folder
 //
-// Shipped today: the Workbench start-up sequences. examples/wbboot1.ct plays over the
+// The Reference Library mounts inside its own monitor. --finance-only omits it
+// for the older isolated Workbench fixture. examples/wbboot1.ct plays over the
 // Finance screen's Workbench 1.x window and examples/wbboot2.ct over the 2.x window, the
 // first time Finance opens in each look. The one line that calls them is in
 // common/scripted_effects/CWIC_Stock_Market_Screen.txt (cwic_stock_open_screen):
@@ -71,6 +72,13 @@ files['common/on_actions/CWIC_Stock_Market_Workbench_boot.txt'] = crlf([NOTE,
     '\t\t\t\tsubtract_from_temp_variable = { ct_wbboot_age = ct_wbboot_day }',
     '\t\t\t\tif = {','\t\t\t\t\tlimit = { check_variable = { ct_wbboot_age > 3 } }','\t\t\t\t\tctm_'+name+'_stop = yes','\t\t\t\t}','\t\t\t}']),
   '\t\t}','\t}','}']);
+
+// Mounted reader and hardware shell. Keep the Finance-only fixture independent.
+if (!process.argv.includes('--finance-only')) {
+  const reader=require('./src/encyclopedia').generate(fs.readFileSync(path.join(__dirname,'examples/encyclopedia.ct'),'utf8'));
+  Object.assign(files,reader.files);
+  folders.push(...reader.folders);
+}
 
 // The pixels of a PNG, whatever its compression.
 function pixels(png) {

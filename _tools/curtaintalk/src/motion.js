@@ -188,7 +188,7 @@ const Motion = ((L,R,B,E) => {
   }
 
   // Every route of a stack: the start, and what each button of a stopping card leads to.
-  function compile(stack) {
+  function compile(stack,{readyEntry=false}={}) {
     if(stack.version===2)stack=require('./targets').lower(stack,'motion');
     const routes=[], known=new Map();
     const sign=v=>v.effect.replace(/ /g,'_')+'_'+v.ms+'_'+v.steps;
@@ -211,6 +211,15 @@ const Motion = ((L,R,B,E) => {
       const route=routes[i];
       Object.assign(route,build(stack,route.path));
       route.links=route.stop?route.stop.buttons.map(b=>enter(b.action,route.stop)?.name??null):[];
+    }
+    // Reopen the first interactive card immediately, with the same links and
+    // controls as the timed route. This adds a route, never a new VM state.
+    if (readyEntry) {
+      const first=routes[0];
+      if (!first.stop) throw Error('A ready entry requires an interactive first stop.');
+      const ready=add('ready',L.route(stack,first.stop.name));
+      Object.assign(ready,build(stack,ready.path));
+      ready.links=first.links.slice();
     }
     return {width:stack.width,height:stack.height,routes};
   }
@@ -282,7 +291,7 @@ const Motion = ((L,R,B,E) => {
   function cwic(stack,source,mount={}) {
     if(stack.version===2)stack=require('./targets').lower(stack,'motion');
     const {x=5,y=78,parent=null,lazy=false,host=E.profile}=mount, footer=!parent;
-    const program=compile(stack), W=stack.width, H=stack.height, palette=L.palettes[stack.palette];
+    const program=compile(stack,mount), W=stack.width, H=stack.height, palette=L.palettes[stack.palette];
     const id='ctm_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'_motion/';
     const files={}, gui=['guiTypes = {'], gfx=['spriteTypes = {'], script=['scripted_gui = {'], choices=[], used=new Set();
     const report={stack:stack.name,width:W,height:H,origin:{x,y},routes:[]};
@@ -342,6 +351,9 @@ const Motion = ((L,R,B,E) => {
       return key;
     }
     const flag=route=>id+'_'+route, show=route=>id+'_show_'+route, stop=id+'_stop', start=id+'_start';
+    // A mounted application may record a durable host bookmark on route entry.
+    // Binding sees named controls before rendering loses their source identities.
+    const enter=mount.bindRoutes?.(program.routes) ?? {};
     const effects=[stop+' = {',...program.routes.map(r=>'  clr_country_flag = '+flag(r.name)),'}','',
       start+' = {','  '+show('r0')+' = yes','}'];
     // Live values. The host draws them: text in the card's own type, cut as a game font,
@@ -503,6 +515,7 @@ const Motion = ((L,R,B,E) => {
       if (images.length) script.push('    properties = {',...images,'    }');
       script.push('  }');
       effects.push('',show(route.name)+' = {','  '+stop+' = yes',...(route.stop?.lives?['  '+refresh(route.stop)+' = yes']:[]),'  set_country_flag = '+name,
+        ...(enter[route.name]||[]),
         '  if = {','    limit = { check_variable = { '+turn+' = 1 } }','    set_variable = { '+turn+' = 0 }','  }',
         '  else = {','    set_variable = { '+turn+' = 1 }','  }','}');
       report.routes.push({name:route.name,key:route.key,duration:route.duration,cues:cues(route.path),stays:!!route.stop,

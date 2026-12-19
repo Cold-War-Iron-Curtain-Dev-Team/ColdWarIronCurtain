@@ -2,9 +2,24 @@
 
 [Open the offline reader](CWIC-Reference.html) · [Open HyperCurtain](HyperCurtain.html) · [Edit the stack](examples/encyclopedia.ct)
 
-The first CurtainTalk demonstration is a player reference for Cold War Iron Curtain. It runs inside an original four-color Mac OS 8–style desktop, with a 310 × 238 display, a striped window title, an open-book icon and a 720 ms startup. All screen graphics come from CurtainTalk commands. The standalone HTML adds a monitor bezel, keyboard controls and a Restart button. It works offline.
+The book next to News opens the CWIC Reference Library during a campaign. The Macintosh is available from both bookmarks, including when Finance is disabled. Read **Factions**, follow **See: Treaties**, then choose **Index** and **Resume: Treaties**. Next advances through all twelve articles and wraps to the first. Reading the encyclopedia has no campaign rewards or costs.
 
-Choose **Factions**, follow **See: Treaties**, return to **Index**, then use **Resume: Treaties**. Every article also links to the next page. One automatic bookmark remembers the last article during the current run. Restart clears it. Reading an entry cannot trigger a campaign event, change an idea or award a bonus.
+## Power and bookmarks
+
+On first use, the Mac plays CWIC's existing Quadra startup sound and runs an 8.42-second sequence. Restart clears the current country's bookmark and plays it again. Quit, Close and the book button close the monitor and preserve the bookmark. Open it again to go directly to the index. Resume stays disabled until you visit an article.
+
+| Elapsed time | What appears |
+| --- | --- |
+| 0.00–1.50 s | Black display, then the smiling Macintosh |
+| 1.50–2.40 s | Welcome to Mac OS |
+| 2.40–5.80 s | Progress bar and twelve extension icons |
+| 5.80–7.70 s | Desktop initialization, Finder, selected Reference volume and opening outlines |
+| 7.70–8.42 s | Library fade and progress bar |
+| From 8.42 s | Interactive index |
+
+The four-color 310 × 238 screen comes from the CurtainTalk stack. The [monitor generator](src/monitor.js) draws the case and controls around a 620 × 476 native display. The artwork is an original interpretation of the startup stages described in [Teach Yourself Macintosh in 24 Hours, 1997, page 5](https://vintageapple.org/macbooks/pdf/Teach_Yourself_Macintosh_in_24_Hours_1997.pdf#page=26). The desktop is part of the opening animation. The book is the interactive application.
+
+The standalone reader uses the same visual sequence, a browser-drawn case, keyboard controls and an in-memory bookmark. The native CWIC host supplies the sound and the saved country state. Browser Restart and reopening a closed offline reader start fresh.
 
 ## Where the entries come from
 
@@ -23,6 +38,22 @@ The first edition covers twelve topics. The scope is a selection of CWIC systems
 
 Open the encyclopedia in HyperCurtain. Each article inherits `BACKGROUND article`. Change a SET line to revise a single page. Edit the shared field geometry to resize the entire collection. The article's ON ENTER handler updates `lastPage`. The index uses that value to label and route Resume.
 
-To add an article, add a named index button, article card and Resume branch. Adjust numbering, related links and the final Next link. Recheck the layout and reachable states. The current 12 articles yield 25 interactive states, one initial index, twelve reading pages and twelve remembered index variants.
+To add an article, add its named index button, article card and Resume branch. Update the article count, page numbers, related links and final Next link. Assign the button key a new permanent integer in the `ids` table in [src/encyclopedia.js](src/encyclopedia.js). Preserve the numbers of existing articles and reserve retired numbers. The exporter follows button keys to find the matching article and bookmarked index. It rejects a missing article or a Resume link that leads elsewhere.
 
-Run `node build.js` after changing the source example or reader template. It regenerates both HTML files. Run `node cli.js check examples/encyclopedia.ct --target motion` to exercise the native package compiler in memory. The [language guide](LANGUAGE.md) lists the export commands. The standalone terminal has no dependency on a running campaign. Generated packages still require separate in-game validation.
+Each new article currently adds two interactive states. Twelve articles use 25 states out of 32, one clean index plus an article and a remembered index for each topic. The shipped build adds an immediate route to the same clean index for warm opens, yielding 26 routes. For a larger second edition, split the catalogue into volumes or decouple bookmarks from rendered index variants before expanding the state budget.
+
+### Rebuild and verify
+
+From `_tools/curtaintalk` with Node.js 18 or later, run the following commands.
+
+```sh
+node cli.js check examples/encyclopedia.ct --target motion
+node build.js
+node ship.js
+node ship.js --check
+node --test
+```
+
+The build refreshes the two HTML readers. Shipping generates CWIC's mounted application, effects, triggers, English tooltips, controls and textures, plus the existing Finance resources. The two hand-authored connections are the book in `CWIC_opening_screen.gui` and its click handler in `CWIC_Opening_Screen_scripted_gui.txt`. Change the generator or the stack before regenerating.
+
+The host writes `cwic_encyclopedia_bookmark` on article entry and tracks first use with `cwic_encyclopedia_seen`. Closing clears only the current route. The monitor's visibility follows the route flags, so a Quit inside the stack also hides the case. There is no calendar hook. Old saves initialize on first use. An unknown bookmark opens the clean index. Saves made during a timed route can replay its visuals on load because the engine shows the window again. See [native checks](CWIC_TESTING.md) for the tests required before claiming in-game acceptance.

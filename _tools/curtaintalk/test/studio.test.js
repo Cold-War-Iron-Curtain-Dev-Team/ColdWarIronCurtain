@@ -83,7 +83,7 @@ test('first launch opens the encyclopedia, remembers a link and resets on restar
   assert.equal(el.cardInfo.textContent,'treaties · interactive');
   el.restart.click();advance(200);el.play.click();advance(1000);
   assert.equal(el.clock.textContent,'0.20 s');
-  el.play.click();advance(520);
+  el.play.click();advance(8220);
   assert.equal(el.cardInfo.textContent,'index · interactive');
   assert.equal(el.actions.children.length,13);
 });

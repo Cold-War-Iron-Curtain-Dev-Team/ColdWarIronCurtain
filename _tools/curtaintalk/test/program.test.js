@@ -125,7 +125,7 @@ test('calculator handles signed results, clear, range and zero division',()=>{
 test('the CLI replays the encyclopedia and emits only JSON on stdout',()=>{
   const json=execFileSync(process.execPath,['cli.js','run','examples/encyclopedia.ct','--json','--trace','--click','factions','--click','related','--click','index','--click','resume']);
   const r=JSON.parse(json);
-  assert.equal(r.card,'treaties');assert.equal(r.time,720);
+  assert.equal(r.card,'treaties');assert.equal(r.time,8420);
   assert.equal(r.trace.filter(t=>t.event==='press resume').length,1);
 });
 test('all article links and automatic bookmarks match the exported finite states',()=>{
@@ -148,7 +148,7 @@ test('all article links and automatic bookmarks match the exported finite states
 });
 test('motion preserves every opening frame and refuses an unbounded counter',()=>{
   const s=parse('encyclopedia'),out=T.lower(s,'motion'),route=M.compile(out).routes[0];
-  for(const t of [0,39,40,200,240,319,320,479,680,720]){
+  for(const t of M.cues(route.path).flatMap(t=>t?[t-1,t]:[0])){
     const v=VM.create(s).start().advance(t);
     assert.deepEqual(M.sample(out,route,t).pixels,v.picture().pixels,'frame '+t);
   }

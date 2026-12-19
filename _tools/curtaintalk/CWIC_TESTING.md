@@ -1,8 +1,18 @@
 # Testing CurtainTalk in CWIC
 
-The [0.3 encyclopedia](ENCYCLOPEDIA.md) is a separate export. Its generated packages have offline checks only. The older native results below apply to their original fixtures.
+## CWIC Reference Encyclopedia
 
-Build the timed edition with `node cli.js motion examples/encyclopedia.ct encyclopedia-motion.zip`. Its generated test events are `ctm_encyclopedia_debug.1` and `ctm_encyclopedia_debug.2` for open and close. Check the 720 ms opening, the index, the Factions to Treaties link and Resume. Reopen to check the clean initial state. Static output omits the opening sequence. Only use these test events with the matching isolated package.
+The [Macintosh edition](ENCYCLOPEDIA.md) ships with this branch. Use a clean test profile with only this worktree's mod enabled. Confirm that fresh logs are under the isolated profile and that the running game has CWIC's bookmarks and the book launcher. Stop on a profile or mod mismatch. Keep the regular launcher files, settings and saves intact. Never install a second exported encyclopedia package over the shipped one.
+
+1. Start the USA in 1980. Click the book by News while paused. Check the existing Quadra sound, Happy Mac, Welcome, twelve extensions and progress, Finder and library sequence. The authored duration is 8.42 seconds. Verify that clicks through the loading image do nothing. Check the same sequence with Restart at speed five.
+2. Capture the index and each of the twelve articles. Check all Related links and a full Next cycle. Try **Factions → See: Treaties → Index → Resume: Treaties**. Move the case and confirm clicks still line up. Click its opaque areas over a province and verify that selection stays put.
+3. Test Quit, Close and the book toggle. Advance the clock, reopen at the remembered index without a second boot and resume. Save with the reader closed, exit, reload and resume. Repeat with an article visible, then Restart. Check a second country and a fresh 1949 campaign for independent state. Log any replay on loading a still-open startup route separately.
+4. Check the full case and book at 1920 × 1080, 1600 × 900 and 1366 × 768 at 1.0, then a larger UI scale. Check the food and budget readouts, expanded music controls, Intro, News, Help and Finance. Check availability with the economic systems disabled.
+5. Save screenshots, exact revision, profile, UI scale and log findings. At 1.0 scale record the 620 × 476 display starting 38 pixels right and 34 down from the case origin. Use `node tools/measure_motion.js examples/encyclopedia.ct r0 recording.mkv --buttons` with the cursor outside the display. Compare the cue order and actual timing to the stack. Report cold and repeat timing separately.
+
+**Evidence boundary.** Automated tests simulate the generated country effects, verify every link and compare the startup pixels at cue boundaries. Native appearance, sound, window stacking, input and saved-country behavior require the game checks above. The older measurements below are for other stacks.
+
+For compiler development only, `node cli.js motion examples/encyclopedia.ct encyclopedia-motion.zip` creates an unmounted sample with debug events. It lacks the hardware, campaign persistence and native chime supplied by the shipped host. Use a test environment without the shipped reader for this sample.
 
 Use the [museum example](examples/museum.ct) first to check navigation and graphics independently. Then use the [market example](examples/market.ct) to test the Finance actions. Each package installs its own console events. Checking out the branch alone will not register them.
 
