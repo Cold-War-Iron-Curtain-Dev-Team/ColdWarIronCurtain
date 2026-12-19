@@ -363,7 +363,7 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | 1 space | 4 | Three launch decisions, the joint-mission event | Classified below |
 | 2 decisions | 266 | Elective decision purchases: VIE 50, RGO development 74, JAP 39, generic 20, IC_Influence investments 12, others | Gate the decision on strict cash at the actual price; split by file group (gated first, 101 ungated next) |
 | 3 event options | 20 | Paying options with a free alternative | Unpaid outcome = the free option's; timeout default |
-| 4 focuses | 245 | Completion costs, selection and bypass charges | Focus cost cannot be refused after 70 days: refuse at selection, fall back at completion, or keep compulsory |
+| 4 focuses | 245 | Completion costs, selection and bypass charges | Implemented: 17 strict funded starts, 195 obligations kept, 33 held ([below](#phase-2b-batch-4-focus-costs-245); 406/284/2) |
 | 5 compulsory events | 26 | One-option or all-paying events | Compulsory obligations: keep legacy financing or a funded fallback |
 | 6 decision obligations | 9 | US House votes, CAM | Charged at expiry |
 | 7 effects | 17 | 16 elective VIE faction rows; 1 compulsory FRA focus completion, not a GUI | [Classification, Full/Disabled probe and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-7-scripted-effects); awaiting approval. Recommend retiring 16 wrappers only (421/286/2). |
@@ -639,7 +639,9 @@ Classification only. `python _tools/economy_check/ordinary_finance_census.py --r
 
 ### Phase 2B batch 4: focus costs (245)
 
-Proposal only, 2026-12-18. [Reachability, exposure, controlled evidence and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-4-focus-costs). `python _tools/economy_check/ordinary_finance_census.py --rows --batch 4` supplies each global ID, path, posting line, focus ID, duration (`pp_cost` is focus cost, not a lump PP debit), helper and source amount at `64710ea523`. The index below joins those IDs to the full lifecycle, including rewards **outside** the posting block. Rows count source sites, including dormant definitions, not reachable purchases.
+**Implemented as approved, 2026-12-18.** The 17 selection orders (PAK 346, PDG 415–418, KMT 430, SWE 582–587, SAU 626, MLA 637–640) are strict funded starts: `currentMoney > price` in both modes, one `cwic_try_elective_spend` at selection, a focus-specific paid flag cleared on delivery and a 7-day refusal lock; PDG, SWE and SAU lost their invalidation overrides, which delivered unpaid starts. The 193 completion and two Soviet bypass obligations stay compulsory and the 33 held sites (six EGY starts, PRC literals) are untouched. Owner-local English states the price and timing; obsolete completion repeats were removed and two hidden FIN charges exposed. 406 literals, 284 `add_money_with_tooltip_effect`, 2 `PRC_50s_spend_money_tt`. [Implementation and runtime evidence](economy_phase_2_preparation.md#batch-4-implementation-and-runtime-evidence).
+
+Classified 2026-12-18. [Reachability, exposure, controlled evidence and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-4-focus-costs). `python _tools/economy_check/ordinary_finance_census.py --rows --batch 4` supplies each global ID, path, posting line, focus ID, duration (`pp_cost` is focus cost, not a lump PP debit), helper and source amount at `64710ea523`. The index below joins those IDs to the full lifecycle, including rewards **outside** the posting block. Rows count source sites, including dormant definitions, not reachable purchases.
 
 | Posting block | Literal | `add_money_with_tooltip_effect` | `PRC_50s_spend_money_tt` | Total |
 |---|---:|---:|---:|---:|

@@ -19,7 +19,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7
 """
 import argparse
 import collections
@@ -824,10 +824,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
-                                           *EVENT_FILES, *OBLIGATION_FILES, *SECT_FILES)
+                                           *EVENT_FILES, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7')
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -855,12 +855,13 @@ def compare(old, new, old_loc=None, new_loc=None):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
                 and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES
-                and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')]
+                and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')
+                and not (r['block'] == 'select_effect' and r['container'] in FOCUS_PAID)]
         return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES
-                                  or key[0] == SECT_EFFECTS else key[4:]), value)
+                                  or key[0] in (SECT_EFFECTS, *FOCUS_FILES) else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7 changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -882,6 +883,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_events(old, new, old_rows)
     failures += compare_obligations(old, new, old_rows)
     failures += compare_sects(old, new, old_rows, new_rows)
+    failures += compare_focuses(old, new, old_rows, new_rows)
     return failures
 
 
@@ -2541,6 +2543,282 @@ def compare_sects(old, new, old_rows, new_rows, old_loc=None, new_loc=None):
     return failures
 
 
+# ---------------------------------------------------------------------------- batch 4: focus costs
+
+# Approved 2026-12-18: the 17 selection orders pay their actual price at selection with strict surplus;
+# {focus: (file, price, English requirement key, English owner)}.
+FOCUS_FILE_PAK = 'common/national_focus/60s_PAK_Ayub_Khan_1965.txt'
+FOCUS_FILE_PDG = 'common/national_focus/GPLA_1950s.txt'
+FOCUS_FILE_SWE = 'common/national_focus/SWE_50s.txt'
+FOCUS_FILE_MLA = 'common/national_focus/Shared_MLA_MQJ.txt'
+FOCUS_LOC = {'PAK': 'localisation/english/PAK_focus_l_english.yml', 'PDG': 'localisation/english/PDG_focus_l_english.yml',
+             'KMT': 'localisation/english/ROC_2_l_english.yml', 'SWE': 'localisation/english/SWE_focus_l_english.yml',
+             'SAU': 'localisation/english/SAU_focus_l_english.yml', 'MLA': 'localisation/english/MLA_focus_l_english.yml'}
+FOCUS_PAID = {
+    'PAK_Reduce_Restrictions_On_Frontier_Tribes': (FOCUS_FILE_PAK, 25, 'PAK'),
+    'PDG_Construct_Hotels_in_Amaliado': (FOCUS_FILE_PDG, 50, 'PDG'),
+    'PDG_Build_Beach_Resorts_on_Crete': (FOCUS_FILE_PDG, 50, 'PDG'),
+    'PDG_Rehabilitate_Ancient_Greek_Architecture': (FOCUS_FILE_PDG, 50, 'PDG'),
+    'PDG_Establish_Greece_as_the_Tourist_Hotspot_of_the_Eastern_Bloc': (FOCUS_FILE_PDG, 200, 'PDG'),
+    'KMT_Crackdown_on_Organized_Crime': ('common/national_focus/KMT_1950s_Victory.txt', 50, 'KMT'),
+    'SWE_Expand_Funding_for_AB_Atomenergi': (FOCUS_FILE_SWE, 50, 'SWE'),
+    'SWE_Produce_Heavy_Water_in_Ljungaverk': (FOCUS_FILE_SWE, 25, 'SWE'),
+    'SWE_Seek_Norwegian_Heavy_Water': (FOCUS_FILE_SWE, 50, 'SWE'),
+    'SWE_Accomdate_the_S_Program': (FOCUS_FILE_SWE, 50, 'SWE'),
+    'SWE_Fund_Atomic_and_Robotic_Research_Grants': (FOCUS_FILE_SWE, 50, 'SWE'),
+    'SWE_Continue_the_Domestic_Program': (FOCUS_FILE_SWE, 50, 'SWE'),
+    'SAU_expansion_of_the_great_mosque_of_mecca': ('common/national_focus/Saudi_60s.txt', 50, 'SAU'),
+    'MLA_The_Laotian_Civil_War': (FOCUS_FILE_MLA, 25, 'MLA'),
+    'MLA_The_Cambodian_Civil_War': (FOCUS_FILE_MLA, 25, 'MLA'),
+    'MLA_The_Burmese_Civil_War': (FOCUS_FILE_MLA, 25, 'MLA'),
+    'MLA_Malaysian_Boots_on_the_Ground': (FOCUS_FILE_MLA, 25, 'MLA'),
+}
+# Batch 4 rows that stay legacy: dormant or uncertain selection orders (approved hold).
+FOCUS_HELD_STARTS = 6
+# Obsolete completion price repeats removed from compulsory focuses (the Finance breakdown stays):
+# {(file, focus): tooltip key}.
+FOCUS_TIP_REMOVALS = {
+    ('common/national_focus/MOR_1950s.txt', 'MOR_Enact_the_Reforms'): 'spend_250_TT',
+    ('common/national_focus/Saudi_60s.txt', 'SAU_desalination_projects'): 'spend_500_billion_now_TT',
+    **{('common/national_focus/MLA_60s.txt', f): 'sov_minus_100_bil_tooltip' for f in (
+        'MLA_Continue_the_Mass_Literacy_Campaign', 'MLA_The_New_Life_Initiative', 'MLA_Provide_For_the_People',
+        'MLA_Establish_the_Malaysian_Mining_Industry')},
+}
+FOCUS_START_TIPS = {'has_money', 'has_25_money', 'has_50_money', 'has_200_money'}
+FOCUS_PRICE_TIPS = {'spend_50_billion_now_TT', 'spend_200_billion_now_TT'}
+FOCUS_OVERRIDES = {'cancel_if_invalid': 'no', 'continue_if_invalid': 'yes'}
+FOCUS_FILES = tuple(sorted({f for f, _, _ in FOCUS_PAID.values()} | {f for f, _ in FOCUS_TIP_REMOVALS}))
+# Completion obligations whose hidden charge gets an owner-local English price: (file, key, old text, new text).
+FOCUS_TEXT_FIXES = (
+    ('localisation/english/FIN_misc_l_english.yml', 'fin_sov_aid_tt',
+     '§YWe will ask the Soviets for some economic aid along with some industrial aid.',
+     '§YWe will ask the Soviets for some economic aid along with some industrial aid.§!\\nCompleting this focus costs '
+     '$§R5B§!; any shortfall is borrowed. With the Economy Simulation rule Disabled, nothing is spent.'),
+    ('localisation/english/FIN_focus_l_english.yml', 'FIN_tyollisyystyot_desc',
+     'Työllistymisohjelma (Employment program) is a proposed idea in which the government offers simple labour jobs '
+     'to reduce unemployment.\\nThis will take 1 Billion from your budget.',
+     'Tyollistymisohjelma (Employment program) is a proposed idea in which the government offers simple labour jobs '
+     'to reduce unemployment.\\nCompleting this focus costs $1B; any shortfall is borrowed. With the Economy '
+     'Simulation rule Disabled, nothing is spent.'),
+)
+
+
+# A refused start blocks its own cash clause until the engine cancels it (round 3 probes: an unpaid start
+# whose cash recovered in the same tick otherwise continued to completion).
+FOCUS_REFUSAL_DAYS = 7
+
+
+def focus_flag(focus):
+    return f'cwic_focus_paid_{focus}'
+
+
+def focus_refused_flag(focus):
+    return f'cwic_focus_refused_{focus}'
+
+
+def focus_start_key(owner, price):
+    return f'{owner}_focus_start_cost_{price}_tt'
+
+
+def focus_start_text(price):
+    return (f'Has more than $§G{price}B§!. Paid in full when the focus is selected, never on credit; if payment fails '
+            f'then, the focus is dropped and can be selected again after {FOCUS_REFUSAL_DAYS} days. Once paid, a '
+            'resumed focus is not charged again and nothing is refunded if it is cancelled. With the Economy '
+            'Simulation rule Disabled, the cash test still applies but nothing is spent.')
+
+
+def focus_start_lines():
+    """Expected new English requirement lines by owner file."""
+    lines = collections.defaultdict(set)
+    for _, price, owner in FOCUS_PAID.values():
+        lines[FOCUS_LOC[owner]].add(f' {focus_start_key(owner, price)}:0 "{focus_start_text(price)}"')
+    return lines
+
+
+def focus_paid_blocks(focus, price, owner):
+    flag, refused = focus_flag(focus), focus_refused_flag(focus)
+    tip = (f'custom_trigger_tooltip = {{ tooltip = {focus_start_key(owner, price)} OR = {{ has_country_flag = {flag} '
+           f'AND = {{ NOT = {{ has_country_flag = {refused} }} check_variable = {{ currentMoney > {price} }} }} }} }}')
+    select = (f'if = {{ limit = {{ NOT = {{ has_country_flag = {flag} }} }} set_temp_variable = {{ cwic_elective_cost = '
+              f'{price} }} cwic_try_elective_spend = yes if = {{ limit = {{ {PAID} }} set_country_flag = {flag} }} '
+              f'else = {{ set_country_flag = {{ flag = {refused} days = {FOCUS_REFUSAL_DAYS} value = 1 }} }} }}')
+    return parse(tip), parse(select)
+
+
+def focus_cash_gate(item, price):
+    """True for an oracle start cash check at the price (plain or inside its tooltip); raises on a different price."""
+    text = render([item])
+    if item[0] == 'custom_trigger_tooltip' and isinstance(item[2], list) \
+            and first(item[2], 'tooltip') in FOCUS_START_TIPS:
+        found = re.findall(r'currentMoney > ([\d.]+)', text)
+    elif item[0] == 'check_variable' and 'currentMoney' in text:
+        found = re.findall(r'currentMoney > ([\d.]+)', text)
+        if not found:
+            raise ValueError(f'unexpected cash check {text}')
+    else:
+        return False
+    if any(Decimal(p) != price for p in found):
+        raise ValueError(f'oracle start gate {text} is not at {price}')
+    return True
+
+
+def strip_tips(items, keys):
+    out = []
+    for item in items:
+        if item[0] == 'custom_effect_tooltip' and item[2] in keys:
+            continue
+        if isinstance(item[2], list) and item[0] not in ('limit', 'available'):
+            item = (item[0], item[1], strip_tips(item[2], keys), item[3])
+        out.append(item)
+    return out
+
+
+def expected_paid_focus(focus, body, price, owner):
+    """The oracle focus with its legacy start replaced by the approved funded start."""
+    tip, select = focus_paid_blocks(focus, price, owner)
+    old_select = render(first(body, 'select_effect'))
+    if old_select not in (f'set_temp_variable = {{ money_change_temp = -{price} }} cwic_change_money = yes',
+                          f'set_temp_variable = {{ money_to_gain = -{price} }} add_money_with_tooltip_effect = yes'):
+        raise ValueError(f'{focus}: oracle select_effect is not a legacy {price} D debit: {old_select}')
+    rewards = [n for n, item in enumerate(body) if item[0] == 'completion_reward']
+    items = []
+    for n, item in enumerate(body):
+        if item[0] in FOCUS_OVERRIDES:
+            if item[2] != FOCUS_OVERRIDES[item[0]]:
+                raise ValueError(f'{focus}: unexpected {item[0]} = {item[2]}')
+            continue
+        if item[0] == 'available':
+            kept = [i for i in item[2] if not focus_cash_gate(i, price)]
+            item = (item[0], item[1], kept + tip, item[3])
+        elif item[0] == 'select_effect':
+            if first(body, 'available') is None:
+                items.append(('available', '=', tip, None))
+            item = (item[0], item[1], select, item[3])
+        elif item[0] == 'completion_reward':
+            inner = strip_tips(item[2], FOCUS_PRICE_TIPS)
+            if n == rewards[-1]:
+                inner = inner + [('clr_country_flag', '=', focus_flag(focus), None)]
+            item = (item[0], item[1], inner, item[3])
+        items.append(item)
+    return items
+
+
+def focus_definitions(items):
+    for item, _ in walk(items):
+        if item[0] in ('focus', 'shared_focus') and isinstance(item[2], list):
+            yield first(item[2], 'id'), item
+
+
+def expected_focus_file(old, path):
+    paid = {f: v for f, v in FOCUS_PAID.items() if v[0] == path}
+    tips = {f: key for (p, f), key in FOCUS_TIP_REMOVALS.items() if p == path}
+    found = set()
+
+    def rebuild(items):
+        out = []
+        for item in items:
+            if item[0] in ('focus', 'shared_focus') and isinstance(item[2], list):
+                focus = first(item[2], 'id')
+                if focus in paid:
+                    item = (item[0], item[1], expected_paid_focus(focus, item[2], paid[focus][1], paid[focus][2]), item[3])
+                    found.add(focus)
+                elif focus in tips:
+                    body, removed = [], 0
+                    for i in item[2]:
+                        if i[0] == 'completion_reward':
+                            stripped = [x for x in i[2] if not (x[0] == 'custom_effect_tooltip' and x[2] == tips[focus])]
+                            removed += len(i[2]) - len(stripped)
+                            i = (i[0], i[1], stripped, i[3])
+                        body.append(i)
+                    if removed != 1:
+                        raise ValueError(f'{focus}: oracle {tips[focus]} not found once')
+                    item = (item[0], item[1], body, item[3])
+                    found.add(focus)
+            elif isinstance(item[2], list) and item[0] == 'focus_tree':
+                item = (item[0], item[1], rebuild(item[2]), item[3])
+            out.append(item)
+        return out
+
+    expected = rebuild(old.parse(path))
+    if found != set(paid) | set(tips):
+        raise ValueError(f'{path}: batch 4 oracle focuses missing: {sorted(set(paid) | set(tips) - found)}')
+    return render(expected)
+
+
+def raw_texts(rev, paths):
+    """{path: text} exactly as stored (BOM and line endings kept)."""
+    if rev is None:
+        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace') for p in paths}
+    return {p: _git('show', f'{rev}:{MOD}/{p}').decode('utf-8', errors='replace') for p in paths}
+
+
+def line_endings(text):
+    crlf = text.count('\r\n')
+    return 'crlf' if crlf and crlf == text.count('\n') else 'lf' if not crlf else 'mixed'
+
+
+def focus_localisation_failures(old_texts, new_texts):
+    failures = []
+    added = focus_start_lines()
+    changed = collections.defaultdict(dict)
+    for path, key, before, after in FOCUS_TEXT_FIXES:
+        changed[path][f' {key}:0 "{before}"'] = f' {key}:0 "{after}"'
+    for path in sorted(set(added) | set(changed)):
+        old_text, new_text = old_texts[path], new_texts[path]
+        if new_text.count('\ufeff') != 1 or not new_text.startswith('\ufeff'):
+            failures.append(f'{path}: not exactly one BOM')
+        if line_endings(new_text) == 'mixed':
+            failures.append(f'{path}: mixed line endings')
+        old_lines = collections.Counter(old_text.replace('\r\n', '\n').split('\n'))
+        new_lines = collections.Counter(new_text.replace('\r\n', '\n').split('\n'))
+        want_removed = collections.Counter(changed[path].keys())
+        want_added = collections.Counter(added.get(path, set())) + collections.Counter(changed[path].values())
+        if old_lines - new_lines != want_removed or new_lines - old_lines != want_added:
+            failures.append(f'{path}: English differs from the approved batch 4 text: '
+                            f'-{sorted(old_lines - new_lines)} +{sorted(new_lines - old_lines)}')
+        for line in (new_lines - old_lines):
+            if re.search(r'[^\x00-\x7f§£]', line):
+                failures.append(f'{path}: non-ASCII batch 4 text: {line[:60]}')
+    return failures
+
+
+def compare_focuses(old, new, old_rows, new_rows, old_loc=None, new_loc=None):
+    failures = []
+    old_raw, new_raw = raw_texts(old.rev, FOCUS_FILES), raw_texts(new.rev, FOCUS_FILES) if new.rev is None else {}
+    for path in FOCUS_FILES:
+        if render(new.parse(path)) != expected_focus_file(old, path):
+            failures.append(f'{path} differs from the oracle plus the approved funded starts and text removals')
+        # Blobs are LF (.gitattributes eol=crlf); a worktree file must not mix endings.
+        if path in new_raw and (line_endings(new_raw[path]) == 'mixed'
+                                or new_raw[path].startswith('\ufeff') != old_raw[path].startswith('\ufeff')):
+            failures.append(f'{path}: mixed line endings or BOM state changed')
+    old_b4 = [r for r in old_rows if r['batch'].startswith('4')]
+    starts = [r for r in old_b4 if r['block'] == 'select_effect' and r['container'] in FOCUS_PAID]
+    if len(old_b4) != 245 or len(starts) != len(FOCUS_PAID) or any(
+            -r['amount'] != FOCUS_PAID[r['container']][1] or r['file'] != FOCUS_PAID[r['container']][0] for r in starts):
+        raise ValueError('batch 4 oracle must hold 245 rows with the 17 approved starts at their prices')
+    held = [r for r in old_b4 if r['block'] == 'select_effect' and r['container'] not in FOCUS_PAID]
+    if len(held) != FOCUS_HELD_STARTS:
+        raise ValueError(f'batch 4 oracle must hold {FOCUS_HELD_STARTS} dormant starts')
+
+    def kept(rows):
+        return [(r['file'], r['container'], r['block'], r['option'],
+                 None if r['file'] in FOCUS_FILES else r['line'], r['posting'], r['amount'], r['direction'],
+                 r['scope'], r['payer'], r['timing'], r['conditional'], tuple(r['rewards']), tuple(r['gates']))
+                for r in rows if r['batch'].startswith('4')]
+    want = kept([r for r in old_b4 if r not in starts])
+    if kept(new_rows) != want:
+        failures.append('batch 4 rows other than the 17 funded starts changed (price, payer, timing, block, '
+                        'rewards, gates or conditions)')
+    if any(r['container'] in FOCUS_PAID for r in new_rows):
+        failures.append('a funded start still posts through a legacy debit')
+    paths = sorted({p for p in FOCUS_LOC.values()} | {p for p, *_ in FOCUS_TEXT_FIXES})
+    old_loc = old_loc if old_loc is not None else raw_texts(old.rev, paths)
+    new_loc = new_loc if new_loc is not None else raw_texts(new.rev, paths)
+    failures += focus_localisation_failures(old_loc, new_loc)
+    return failures
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -2578,13 +2856,14 @@ def main():
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
         print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
                                       '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
                                       '2e (70 country decisions), 3 (14 event options; sell-tech dormant), '
+                                      '4 (17 focus starts funded at selection; 228 focus sites kept), '
                                       '6 (8 Congress bills compulsory on passage, CAM paid at activation) and '
                                       '7 (16 VIE faction purchases funded; FRA office parks compulsory) '
                                       'match the approved migrations')

@@ -361,15 +361,26 @@ focus_tree = {
 				has_country_flag = Hardline_Afghanistan_Stance
 			}
 			custom_trigger_tooltip = {
-				tooltip = has_money
-			}
-			check_variable = {
-				currentMoney > 25
+				tooltip = PAK_focus_start_cost_25_tt
+				OR = {
+					has_country_flag = cwic_focus_paid_PAK_Reduce_Restrictions_On_Frontier_Tribes
+					AND = { NOT = { has_country_flag = cwic_focus_refused_PAK_Reduce_Restrictions_On_Frontier_Tribes } check_variable = { currentMoney > 25 } }
+				}
 			}
 		}
 		select_effect = {
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { NOT = { has_country_flag = cwic_focus_paid_PAK_Reduce_Restrictions_On_Frontier_Tribes } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_focus_paid_PAK_Reduce_Restrictions_On_Frontier_Tribes
+				}
+				else = {
+					set_country_flag = { flag = cwic_focus_refused_PAK_Reduce_Restrictions_On_Frontier_Tribes days = 7 value = 1 }
+				}
+			}
 		}
 			search_filters = { IC_FILTER }
 			completion_reward = {
@@ -380,6 +391,7 @@ focus_tree = {
 					}
 					custom_effect_tooltip = Increase_Tribal_Loyalty_TT 
 				}
+				clr_country_flag = cwic_focus_paid_PAK_Reduce_Restrictions_On_Frontier_Tribes
 }
 
 	}

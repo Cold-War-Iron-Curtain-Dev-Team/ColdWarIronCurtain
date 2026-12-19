@@ -1963,3 +1963,34 @@ Use focus-owned English requirements stating strict surplus and payment **at sel
 1. Rejoin every ID to the oracle, including wrapper, payer, amount, all reward blocks and neighboring grants. Compare untouched, held, conditional and bypass paths exactly. Check counts, AI lists, English keys, BOM and line endings. Test mutations that move a charge, drop a block, allow exact starts or deliver unpaid.
 2. Full and Disabled: each actual start at negative, zero, price minus .00001, exact and plus .00001. Human hover/click and AI including historical lists; deplete cash between preview and selection and after payment. Check no debt at starts, stale rejection without progress, no double debit on rapid input, cancellation, restart or tree change, no repeated delivery. Exercise PAK stance, missing MLA targets, SWE 583/584 and 587 exclusions, MLA 640 exclusion and both PDG rewards.
 3. Check forced 473/567/742, both branches of 520 and 581, no-charge bypasses, each Soviet date before/on/after and completion versus bypass once only. Check early and late rewards, empty and repeated random targets, loan principal and schedule, Disabled inactivity and rendered amounts. Use fresh binary save/reload mid-focus and after delivery, then the next close. Do not infer production campaign coverage from scratch controls.
+
+### Batch 4 implementation and runtime evidence
+
+Implemented as approved, 2026-12-18: all six choices. Counts **406/284/2** (-15/-2/0). No Finance API, shared wrapper, shared key, AI plan or non-English change.
+
+**Funded starts (17).** PAK 346, PDG 415–418, KMT 430, SWE 582–587, SAU 626 and MLA 637–640 share one template. `available` holds one focus-owned requirement: the paid flag `cwic_focus_paid_<focus>`, or no refusal lock and `currentMoney > price`. `select_effect`, when not already paid, sets `cwic_elective_cost`, calls `cwic_try_elective_spend` once and sets the paid flag only on `cwic_elective_paid = 1`; otherwise it sets `cwic_focus_refused_<focus>` for 7 days. The last `completion_reward` clears the paid flag; block order is unchanged (PDG keeps both). KMT and SAU gained the `available` block (50 D). The old cash gates and their tooltips were removed.
+
+**Required beyond the approved text (needs sign-off).** Scratch probes showed that `continue_if_invalid = yes`, alone or with `cancel_if_invalid = no`, completes a refused start, and that `cancel_if_invalid = no` alone pauses it and later completes it unpaid without rerunning `select_effect`. The overrides were removed from PDG, SWE and SAU, whose `available` contains only the cash clause. A refused start whose cash recovered in the same tick also completed unpaid; the 7-day refusal lock makes the engine cancel it within 1–2 days, discarding its progress, and blocks reselection until expiry. Cost: a legitimate retry after refusal waits 7 days.
+
+**Text.** Eight new `<OWNER>_focus_start_cost_<P>_tt` keys state strict surplus, payment at selection, the 7-day retry, no second charge on resume, no refund and Disabled's no-post rule. Removed completion repeats: PDG `spend_50/200_billion_now_TT`, MOR 473 `spend_250_TT`, SAU 635 `spend_500_billion_now_TT`, MLA 469–472 `sov_minus_100_bil_tooltip`. `fin_sov_aid_tt` and `FIN_tyollisyystyot_desc` now show their hidden completion charge and borrowing. Soviet 532/545 text is unchanged (the Finance line shows loans); the undefined DOM 391/395 keys are a content issue, left alone.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds each funded focus from the oracle, checks the 228 kept sites (including the six held EGY starts) byte-for-byte, the text removals and the English multiset diff, one BOM and ASCII; it rejects 20 script mutations (inclusive gate, no lock, double spend, unpaid flag, flag not cleared, reordered blocks, override kept, …), a held-EGY edit and 7 localisation mutations.
+
+**Scratch probes (not production).** Default invalidation cancels a refused start within 1–2 days and the refused-then-paid start completes later than an idle control (no free progress); after an invalidated cancel a legacy restart posts again, while a paid flag makes the restart free and survives cancel and `load_focus_tree`.
+
+**Production runtime.** `focus_finance_runtime.py build|check` (start SWE, 1949, real trees and prerequisite chains, AI plans per host). Full and Disabled fresh to day 62, binary checkpoint on day 6 reloaded as human SWE past the 1 June close (~250 days); `check --mode enabled|disabled` OK on both.
+
+| Case | Full | Disabled |
+|---|---|---|
+| SWE 583 at −1, 0, 24.99999, 25 | never started | never started |
+| SWE 583 at 25.00001 (URG) | paid to .00001, delivered day 51, flag cleared | started, cash 25.00001, delivered |
+| PDG 415 (POR) 50.00001, cash pinned to 0 while running | paid once; both completion blocks fired | started without post; first block |
+| PAK 346 (ECU) stance mid-order | cancelled by day 5; resumed with cash 0, no second charge; delivered day 60 | same, no posts |
+| KMT 430, MLA 639, SAU 626 | paid once, delivered | no posts, delivered |
+| MLA 640 after exclusion, SWE 587 after 584 | never started at 100 D | never started |
+| Reload mid-order | no second charge in the order window; flags consumed | same |
+| Human SWE, paused, console cash | 25: red cross, no Shift+Click start, two Shift+Clicks do nothing; 25.00001: green tick, two Shift+Clicks start once, Budget 0.0B, debt unchanged | 25: refused; 25.00001: one start, Budget 25.0B, debt 0 |
+
+Prerequisite `PAK_Afghan_Relations.1` set `Hardline_Afghanistan_Stance` in an earlier run and correctly made 346 unavailable with cash untouched. Debt movements on hosts at 1 June are the monthly close on pinned cash, not focus posts.
+
+**Not covered.** Stale-refusal is proven only in scratch probes (production cannot be forced into it without editing). MLA target loss, multiplayer, every focus by hand, forced 473/567/742, PDG 416–418, the Soviet date routes and the DOM branches were not run; the compulsory paths are byte-identical to the oracle. Checkpoint loads log binary-parser noise ("Invalid level", "Malformed token") from the test save only; no focus or fixture script errors.
