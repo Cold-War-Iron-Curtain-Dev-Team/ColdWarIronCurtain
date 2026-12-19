@@ -229,6 +229,65 @@ add_namespace = JAP_reconstruction
 
 
 ### jap_treaty ###########################################
+	# Bilateral talks do not change the San Francisco delegation count.
+	country_event = {
+		id = jap_treaty.20
+		title = jap_treaty.20.t
+		desc = jap_treaty.20.d
+		picture = GFX_report_event_generic_diplomacy
+		is_triggered_only = yes
+		fire_only_once = yes
+		trigger = {
+			tag = JAP
+			has_country_flag = JAP_SF_no_china
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		option = {
+			name = jap_treaty.20.a
+			ai_chance = { base = 4 }
+			custom_effect_tooltip = JAP_Taipei_talks_tt
+			hidden_effect = {
+				set_country_flag = JAP_Taipei_talks
+				# The occupation may have ended while the approach was pending.
+				if = {
+					limit = { has_global_flag = San_Francisco_Peace_Treaty }
+					country_event = { id = jap_treaty.21 days = 1 }
+				}
+			}
+		}
+		option = {
+			name = jap_treaty.20.b
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+		}
+	}
+
+	country_event = {
+		id = jap_treaty.21
+		title = jap_treaty.21.t
+		desc = jap_treaty.21.d
+		picture = GFX_report_event_generic_sign_treaty1
+		is_triggered_only = yes
+		fire_only_once = yes
+		trigger = {
+			tag = JAP
+			has_country_flag = JAP_Taipei_talks
+			has_global_flag = San_Francisco_Peace_Treaty
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		option = {
+			name = jap_treaty.21.a
+			custom_effect_tooltip = JAP_Taipei_signed_tt
+			hidden_effect = {
+				clr_country_flag = JAP_Taipei_talks
+				set_country_flag = JAP_Taipei_treaty_signed
+				set_variable = { JAP.trade_embargo_check^CHI = 0 }
+				set_variable = { CHI.trade_embargo_check^JAP = 0 }
+			}
+		}
+	}
+
 	news_event = { # SF Treaty
 	    id = jap_treaty.1
 	    title = jap_treaty.1.t
@@ -256,6 +315,10 @@ add_namespace = JAP_reconstruction
                     if = {
                         limit = { has_country_flag = JAP_Peace_Deal_Mission_done }
                         JAP_SF_apply_relations = yes
+                    }
+                    if = {
+                        limit = { has_country_flag = JAP_Taipei_talks }
+                        country_event = { id = jap_treaty.21 days = 1 }
                     }
                 }
                 if = {
@@ -650,12 +713,11 @@ add_namespace = JAP_reconstruction
 		fire_only_once = yes
 		option = {
 			name = jap_yoshida.4.a
-			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-			trigger = { country_exists = CHI }
-			add_to_variable = { JAP_SF_participants = 1 }
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = CHI } } }
 			custom_effect_tooltip = JAP_SF_CHI_tt
-			PRC = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
 			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				PRC = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
 				set_country_flag = JAP_SF_CHI
 				set_country_flag = JAP_SF_china_decided
 				set_variable = { JAP.trade_embargo_check^CHI = 0 }
@@ -667,14 +729,13 @@ add_namespace = JAP_reconstruction
 		}
 		option = {
 			name = jap_yoshida.4.b
-			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-			trigger = { country_exists = PRC }
-			add_to_variable = { JAP_SF_participants = 1 }
-			add_to_variable = { JAP_SF_points = 8 }
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = PRC } } }
 			custom_effect_tooltip = JAP_SF_PRC_tt
-			CHI = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
-			USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
 			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				add_to_variable = { JAP_SF_points = 8 }
+				CHI = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
 				set_country_flag = JAP_SF_PRC
 				set_country_flag = JAP_SF_china_decided
 				set_variable = { JAP.trade_embargo_check^CHI = 1 }
@@ -689,6 +750,8 @@ add_namespace = JAP_reconstruction
 			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
 			custom_effect_tooltip = JAP_SF_no_china_tt
 			hidden_effect = {
+				set_country_flag = JAP_SF_no_china
+				country_event = { id = jap_treaty.20 days = 14 }
 				set_country_flag = JAP_SF_china_decided
 				set_variable = { JAP.trade_embargo_check^CHI = 1 }
 				set_variable = { CHI.trade_embargo_check^JAP = 1 }
@@ -736,10 +799,10 @@ add_namespace = JAP_reconstruction
 		option = {
 			name = jap_yoshida.11.a
 			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-			add_to_variable = { JAP_SF_points = 4 }
 			custom_effect_tooltip = JAP_SF_withdrawal_tt
-			USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_withdrawal_dispute } }
 			hidden_effect = {
+				add_to_variable = { JAP_SF_points = 4 }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_withdrawal_dispute } }
 				set_country_flag = JAP_SF_withdrawal
 				JAP_SF_base_focus = yes
 			}
@@ -747,9 +810,9 @@ add_namespace = JAP_reconstruction
 		option = {
 			name = jap_yoshida.11.b
 			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
-			add_to_variable = { JAP_SF_points = 3 }
 			custom_effect_tooltip = JAP_SF_bases_tt
 			hidden_effect = {
+				add_to_variable = { JAP_SF_points = 3 }
 				set_country_flag = JAP_SF_bases
 				JAP_SF_base_focus = yes
 			}
@@ -1980,13 +2043,12 @@ add_namespace = JAP_reconstruction
 		fire_only_once = yes
 		option = {
 			name = jap_yoshida.66.a
-			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-			trigger = { country_exists = KOR }
-			add_to_variable = { JAP_SF_participants = 1 }
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = KOR } } }
 			custom_effect_tooltip = JAP_SF_KOR_tt
-			set_country_flag = JAP_SF_rhee_line
-			remove_state_claim = 717
 			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				set_country_flag = JAP_SF_rhee_line
+				remove_state_claim = 717
 				set_country_flag = JAP_SF_KOR
 				set_country_flag = JAP_SF_korea_decided
 				set_variable = { JAP.trade_embargo_check^KOR = 0 }
@@ -1998,12 +2060,11 @@ add_namespace = JAP_reconstruction
 		}
 		option = {
 			name = jap_yoshida.66.b
-			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-			trigger = { country_exists = KPA }
-			add_to_variable = { JAP_SF_participants = 1 }
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = KPA } } }
 			custom_effect_tooltip = JAP_SF_KPA_tt
-			USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_korea_dispute } }
 			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_korea_dispute } }
 				set_country_flag = JAP_SF_KPA
 				set_country_flag = JAP_SF_korea_decided
 				set_variable = { JAP.trade_embargo_check^KOR = 1 }
@@ -2017,8 +2078,8 @@ add_namespace = JAP_reconstruction
 			name = jap_yoshida.66.c
 			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
 			custom_effect_tooltip = JAP_SF_no_korea_tt
-			add_state_claim = 717
 			hidden_effect = {
+				add_state_claim = 717
 				set_country_flag = JAP_SF_korea_decided
 				set_variable = { JAP.trade_embargo_check^KOR = 1 }
 				set_variable = { KOR.trade_embargo_check^JAP = 1 }

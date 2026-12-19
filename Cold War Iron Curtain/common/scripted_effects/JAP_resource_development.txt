@@ -1,0 +1,382 @@
+# Host country scope. Appraise the owner's CWIC economic system when the plan is selected.
+jrd_assess_host = {
+	set_variable = { ROOT.jrd_host = 0 }
+	if = {
+		limit = { NOT = { has_variable = economic_x_axis } }
+		set_variable = { ROOT.jrd_host = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { economic_x_axis = 24 } }
+		set_variable = { ROOT.jrd_host = 5 }
+	}
+	else_if = {
+		limit = { check_variable = { economic_x_axis > 19 } }
+		set_variable = { ROOT.jrd_host = -10 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { economic_x_axis < 7 }
+			check_variable = { economic_y_axis < 7 }
+		}
+		set_variable = { ROOT.jrd_host = -5 }
+	}
+	else_if = {
+		limit = { check_variable = { economic_x_axis > 12 } }
+		set_variable = { ROOT.jrd_host = 5 }
+	}
+}
+
+# Index 0 is reserved for the empty editor. Keep a separate roster and deadline for each site.
+jrd_open = {
+	if = {
+		limit = { NOT = { has_country_flag = jrd_initialized } }
+		resize_array = { array = jrd_ready size = 31 value = 0 }
+		resize_array = { array = jrd_odds size = 31 value = 0 }
+		resize_array = { array = jrd_yield size = 31 value = 0 }
+		resize_array = { array = jrd_firm1 size = 31 value = 0 }
+		resize_array = { array = jrd_bonus1 size = 31 value = 0 }
+		resize_array = { array = jrd_join1 size = 31 value = 0 }
+		resize_array = { array = jrd_firm2 size = 31 value = 0 }
+		resize_array = { array = jrd_bonus2 size = 31 value = 0 }
+		resize_array = { array = jrd_join2 size = 31 value = 0 }
+		resize_array = { array = jrd_firm3 size = 31 value = 0 }
+		resize_array = { array = jrd_bonus3 size = 31 value = 0 }
+		resize_array = { array = jrd_join3 size = 31 value = 0 }
+		resize_array = { array = jrd_firm4 size = 31 value = 0 }
+		resize_array = { array = jrd_bonus4 size = 31 value = 0 }
+		resize_array = { array = jrd_join4 size = 31 value = 0 }
+		set_country_flag = jrd_initialized
+	}
+	if = {
+		limit = { check_variable = { jrd_firm1^jrd_id = 0 } }
+		jrd_draw = yes
+	}
+	jrd_quote = yes
+}
+
+# Disjoint pools prevent duplicate partners. Exclude the incumbent in each draw.
+jrd_draw = {
+	set_variable = { jrd_join1^jrd_id = 0 }
+	random_list = {
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm1^jrd_id = 1 } }
+			set_variable = { jrd_firm1^jrd_id = 1 }
+			set_variable = { jrd_bonus1^jrd_id = 6 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm1^jrd_id = 2 } }
+			set_variable = { jrd_firm1^jrd_id = 2 }
+			set_variable = { jrd_bonus1^jrd_id = 4 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm1^jrd_id = 3 } }
+			set_variable = { jrd_firm1^jrd_id = 3 }
+			set_variable = { jrd_bonus1^jrd_id = 0 }
+		}
+	}
+	set_variable = { jrd_join2^jrd_id = 0 }
+	random_list = {
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm2^jrd_id = 1 } }
+			set_variable = { jrd_firm2^jrd_id = 1 }
+			set_variable = { jrd_bonus2^jrd_id = 6 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm2^jrd_id = 2 } }
+			set_variable = { jrd_firm2^jrd_id = 2 }
+			set_variable = { jrd_bonus2^jrd_id = 4 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm2^jrd_id = 3 } }
+			set_variable = { jrd_firm2^jrd_id = 3 }
+			set_variable = { jrd_bonus2^jrd_id = 2 }
+		}
+	}
+	set_variable = { jrd_join3^jrd_id = 0 }
+	random_list = {
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm3^jrd_id = 1 } }
+			set_variable = { jrd_firm3^jrd_id = 1 }
+			set_variable = { jrd_bonus3^jrd_id = 6 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm3^jrd_id = 2 } }
+			set_variable = { jrd_firm3^jrd_id = 2 }
+			set_variable = { jrd_bonus3^jrd_id = 2 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm3^jrd_id = 3 } }
+			set_variable = { jrd_firm3^jrd_id = 3 }
+			set_variable = { jrd_bonus3^jrd_id = 0 }
+		}
+	}
+	set_variable = { jrd_join4^jrd_id = 0 }
+	random_list = {
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm4^jrd_id = 1 } }
+			set_variable = { jrd_firm4^jrd_id = 1 }
+			set_variable = { jrd_bonus4^jrd_id = 4 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm4^jrd_id = 2 } }
+			set_variable = { jrd_firm4^jrd_id = 2 }
+			set_variable = { jrd_bonus4^jrd_id = 2 }
+		}
+		1 = {
+			modifier = { factor = 0 check_variable = { jrd_firm4^jrd_id = 3 } }
+			set_variable = { jrd_firm4^jrd_id = 3 }
+			set_variable = { jrd_bonus4^jrd_id = 0 }
+		}
+	}
+}
+
+jrd_quote = {
+	set_variable = { jrd_count = 0 }
+	set_variable = { jrd_bonus = 0 }
+	if = {
+		limit = { check_variable = { jrd_join1^jrd_id = 1 } }
+		add_to_variable = { jrd_count = 1 }
+		add_to_variable = { jrd_bonus = jrd_bonus1^jrd_id }
+	}
+	if = {
+		limit = { check_variable = { jrd_join2^jrd_id = 1 } }
+		add_to_variable = { jrd_count = 1 }
+		add_to_variable = { jrd_bonus = jrd_bonus2^jrd_id }
+	}
+	if = {
+		limit = { check_variable = { jrd_join3^jrd_id = 1 } }
+		add_to_variable = { jrd_count = 1 }
+		add_to_variable = { jrd_bonus = jrd_bonus3^jrd_id }
+	}
+	if = {
+		limit = { check_variable = { jrd_join4^jrd_id = 1 } }
+		add_to_variable = { jrd_count = 1 }
+		add_to_variable = { jrd_bonus = jrd_bonus4^jrd_id }
+	}
+	set_variable = { jrd_private_pct = jrd_count }
+	multiply_variable = { jrd_private_pct = 20 }
+	set_variable = { jrd_public_pct = 100 }
+	subtract_from_variable = { jrd_public_pct = jrd_private_pct }
+	set_variable = { jrd_private = jrd_budget }
+	multiply_variable = { jrd_private = jrd_private_pct }
+	divide_variable = { jrd_private = 100 }
+	set_variable = { jrd_public = jrd_budget }
+	subtract_from_variable = { jrd_public = jrd_private }
+	# UI uses millions, cwic_change_money uses billions.
+	set_variable = { jrd_loan = jrd_public }
+	divide_variable = { jrd_loan = 1000 }
+	set_variable = { jrd_days = jrd_count }
+	multiply_variable = { jrd_days = 45 }
+	add_to_variable = { jrd_days = jrd_term }
+	set_variable = { jrd_chance = jrd_count }
+	multiply_variable = { jrd_chance = 8 }
+	add_to_variable = { jrd_chance = 55 }
+	add_to_variable = { jrd_chance = jrd_host }
+	set_variable = { jrd_output = jrd_bonus }
+	add_to_variable = { jrd_output = 100 }
+	multiply_variable = { jrd_output = jrd_base }
+	divide_variable = { jrd_output = 100 }
+}
+
+jrd_start = {
+	set_temp_variable = { money_change_temp = jrd_loan }
+	multiply_temp_variable = { money_change_temp = -1 }
+	cwic_change_money = yes
+	set_variable = { jrd_odds^jrd_id = jrd_chance }
+	set_variable = { jrd_yield^jrd_id = jrd_output }
+	if = {
+		limit = { check_variable = { jrd_id = 1 } }
+		set_country_flag = jrd_started_842
+		set_variable = { jrd_days_842 = jrd_days }
+		activate_mission = JRD_work_842
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 2 } }
+		set_country_flag = jrd_started_832
+		set_variable = { jrd_days_832 = jrd_days }
+		activate_mission = JRD_work_832
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 3 } }
+		set_country_flag = jrd_started_783
+		set_variable = { jrd_days_783 = jrd_days }
+		activate_mission = JRD_work_783
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 4 } }
+		set_country_flag = jrd_started_658
+		set_variable = { jrd_days_658 = jrd_days }
+		activate_mission = JRD_work_658
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 5 } }
+		set_country_flag = jrd_started_1640
+		set_variable = { jrd_days_1640 = jrd_days }
+		activate_mission = JRD_work_1640
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 6 } }
+		set_country_flag = jrd_started_309
+		set_variable = { jrd_days_309 = jrd_days }
+		activate_mission = JRD_work_309
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 7 } }
+		set_country_flag = jrd_started_791
+		set_variable = { jrd_days_791 = jrd_days }
+		activate_mission = JRD_work_791
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 8 } }
+		set_country_flag = jrd_started_952
+		set_variable = { jrd_days_952 = jrd_days }
+		activate_mission = JRD_work_952
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 9 } }
+		set_country_flag = jrd_started_521
+		set_variable = { jrd_days_521 = jrd_days }
+		activate_mission = JRD_work_521
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 10 } }
+		set_country_flag = jrd_started_518
+		set_variable = { jrd_days_518 = jrd_days }
+		activate_mission = JRD_work_518
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 11 } }
+		set_country_flag = jrd_started_837
+		set_variable = { jrd_days_837 = jrd_days }
+		activate_mission = JRD_work_837
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 12 } }
+		set_country_flag = jrd_started_960
+		set_variable = { jrd_days_960 = jrd_days }
+		activate_mission = JRD_work_960
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 13 } }
+		set_country_flag = jrd_started_855
+		set_variable = { jrd_days_855 = jrd_days }
+		activate_mission = JRD_work_855
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 14 } }
+		set_country_flag = jrd_started_600
+		set_variable = { jrd_days_600 = jrd_days }
+		activate_mission = JRD_work_600
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 15 } }
+		set_country_flag = jrd_started_602
+		set_variable = { jrd_days_602 = jrd_days }
+		activate_mission = JRD_work_602
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 16 } }
+		set_country_flag = jrd_started_496
+		set_variable = { jrd_days_496 = jrd_days }
+		activate_mission = JRD_work_496
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 17 } }
+		set_country_flag = jrd_started_522
+		set_variable = { jrd_days_522 = jrd_days }
+		activate_mission = JRD_work_522
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 18 } }
+		set_country_flag = jrd_started_332
+		set_variable = { jrd_days_332 = jrd_days }
+		activate_mission = JRD_work_332
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 19 } }
+		set_country_flag = jrd_started_627
+		set_variable = { jrd_days_627 = jrd_days }
+		activate_mission = JRD_work_627
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 20 } }
+		set_country_flag = jrd_started_285
+		set_variable = { jrd_days_285 = jrd_days }
+		activate_mission = JRD_work_285
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 21 } }
+		set_country_flag = jrd_started_519
+		set_variable = { jrd_days_519 = jrd_days }
+		activate_mission = JRD_work_519
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 22 } }
+		set_country_flag = jrd_started_520
+		set_variable = { jrd_days_520 = jrd_days }
+		activate_mission = JRD_work_520
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 23 } }
+		set_country_flag = jrd_started_376
+		set_variable = { jrd_days_376 = jrd_days }
+		activate_mission = JRD_work_376
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 24 } }
+		set_country_flag = jrd_started_382
+		set_variable = { jrd_days_382 = jrd_days }
+		activate_mission = JRD_work_382
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 25 } }
+		set_country_flag = jrd_started_380
+		set_variable = { jrd_days_380 = jrd_days }
+		activate_mission = JRD_work_380
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 26 } }
+		set_country_flag = jrd_started_381
+		set_variable = { jrd_days_381 = jrd_days }
+		activate_mission = JRD_work_381
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 27 } }
+		set_country_flag = jrd_started_435
+		set_variable = { jrd_days_435 = jrd_days }
+		activate_mission = JRD_work_435
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 28 } }
+		set_country_flag = jrd_started_672
+		set_variable = { jrd_days_672 = jrd_days }
+		activate_mission = JRD_work_672
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 29 } }
+		set_country_flag = jrd_started_719
+		set_variable = { jrd_days_719 = jrd_days }
+		activate_mission = JRD_work_719
+	}
+	else_if = {
+		limit = { check_variable = { jrd_id = 30 } }
+		set_country_flag = jrd_started_1728
+		set_variable = { jrd_days_1728 = jrd_days }
+		activate_mission = JRD_work_1728
+	}
+	set_variable = { jrd_id = 0 }
+}
+
+jrd_resolve = {
+	set_variable = { jrd_delivered = 0 }
+	set_temp_variable = { jrd_roll = random }
+	multiply_temp_variable = { jrd_roll = 100 }
+	if = {
+		limit = { check_variable = { jrd_roll < jrd_odds^jrd_last } }
+		set_variable = { jrd_delivered = jrd_yield^jrd_last }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = JRD_supply } } }
+			add_dynamic_modifier = { modifier = JRD_supply }
+		}
+	}
+}
