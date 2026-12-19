@@ -19,7 +19,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7
 """
 import argparse
 import collections
@@ -824,10 +824,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
-                                           *EVENT_FILES, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES)
+                                           *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7')
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -849,7 +849,8 @@ def compare(old, new, old_loc=None, new_loc=None):
             failures.append(f'{path} still calls {LITERAL}')
     old_rows, new_rows = census(old.rev, old), census(new.rev, new)
     migrated = {(r['file'], r['container']) for r in old_rows if r['subbatch'] == '2e country decisions'
-                or (r['container'] in EVENT_PURCHASES and r['option'] == EVENT_PURCHASES[r['container']][0])}
+                or (r['container'] in EVENT_PURCHASES and r['option'] == EVENT_PURCHASES[r['container']][0])
+                or r['container'] in EVENT_PURCHASES_5}
 
     def keep(rows):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
@@ -857,11 +858,11 @@ def compare(old, new, old_loc=None, new_loc=None):
                 and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES
                 and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')
                 and not (r['block'] == 'select_effect' and r['container'] in FOCUS_PAID)]
-        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES
+        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES + EVENT_FILES_5
                                   or key[0] in (SECT_EFFECTS, *FOCUS_FILES) else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7 changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -1801,9 +1802,25 @@ EVENT_FILES = ('events/America_1980s_Events.txt', 'events/Brunei.txt', 'events/F
                'events/PRC_50s_Rework_Events.txt', 'events/USA_1980s_CIA.txt', 'events/VIE_Events.txt',
                'events/WGR_Events.txt')
 EVENT_UNPAID = '. If we cannot pay when we answer, we take the other course.'
-EVENT_TEXT_FIXES = {'localisation/english/BRU_events_l_english.yml': (
-    ' BRU_Econ.11.a: "Oil is the artery of empire\u2014get us in."',
-    ' BRU_Econ.11.a: "Oil is the artery of empire - get us in."')}
+# Batch 5 (approved 2026-12-18): events the census classes "every option pays" whose other option receives money.
+# event -> (paying options, receiving option taken when unpaid, English owner of the cost lines)
+EVENT_PURCHASES_5 = {
+    'KMT_50s_Mainland.25': (('KMT_50s_Mainland.25.a', 'KMT_50s_Mainland.25.b'), 'KMT_50s_Mainland.25.c',
+                            'localisation/english/CHI_events_l_english.yml'),
+    'sov_jvs.5': (('sov_jvs.5.a', 'sov_jvs.5.c'), 'sov_jvs.5.b', 'localisation/english/SOV_events_l_english.yml'),
+    'Ollenhauer57.4': (('Ollenhauer57.4.b',), 'Ollenhauer57.4.a', 'localisation/english/WGR_events_l_english.yml'),
+}
+EVENT_FILES_5 = ('events/KMT_China_Events.txt', 'events/SOV_Stalin.txt')
+# Batch 5 owner-local text: USA80.16.a loses its undefined cost key; CIA_SYRIA.11 names the amount charged.
+EVENT_REMOVALS_5 = {'events/America_1980s_Events.txt': 'custom_effect_tooltip = minus_50_bil_tt '}
+EVENT_TEXT_FIXES = {
+    'localisation/english/BRU_events_l_english.yml': (
+        (' BRU_Econ.11.a: "Oil is the artery of empire\u2014get us in."',
+         ' BRU_Econ.11.a: "Oil is the artery of empire - get us in."'),),
+    'localisation/english/USA_events_l_english.yml': (
+        (' CIA_SYRIA.11.a2:0 "Lowball it at 3 Million"', ' CIA_SYRIA.11.a2:0 "Lowball it at 3 Billion"'),
+        (' CIA_SYRIA.11.b2:0 "Raise it to 10 Million"', ' CIA_SYRIA.11.b2:0 "Raise it to 10 Billion"')),
+}
 POSTING_TEMPS = ('money_change_temp', 'money_to_gain', 'temp_x')
 
 
@@ -1813,7 +1830,12 @@ def event_option_price(rows):
               and r['option'] == EVENT_PURCHASES[r['container']][0]}
     if len(prices) != len(EVENT_PURCHASES):
         raise ValueError('batch 3 oracle must hold 14 live paying options')
-    return prices
+    paying = {name for names, _, _ in EVENT_PURCHASES_5.values() for name in names}
+    fifth = {r['option']: -r['amount'] for r in rows if r['container'] in EVENT_PURCHASES_5
+             and r['option'] in paying and r['direction'] == 'debit'}
+    if len(fifth) != len(paying):
+        raise ValueError('batch 5 oracle must hold five paying options')
+    return {**prices, **fifth}
 
 
 def event_paid_body(option):
@@ -1848,25 +1870,43 @@ def expected_event_files(old, rows):
     """{event file: approved render}, {English owner: [added lines]}."""
     prices = event_option_price(rows)
     files, added = {}, collections.defaultdict(list)
-    for path in EVENT_FILES:
-        expected = render(old.parse(path))
-        for kind, _, body, offset in old.parse(path):
-            ident = first(body, 'id') if isinstance(body, list) else None
-            if ident not in EVENT_PURCHASES:
-                continue
-            name, owner = EVENT_PURCHASES[ident]
-            options = values(body, 'option')
-            paying = next(o for o in options if first(o, 'name') == name)
-            if len(options) != 2:
-                raise ValueError(f'{ident}: batch 3 events have exactly one alternative')
-            alternative = next(o for o in options if o is not paying)
-            original = render([('option', '=', paying, 0)])
-            approved = 'option = { ' + expected_event_option(paying, alternative, prices[name]) + ' }'
-            if expected.count(original) != 1:
-                raise ValueError(f'{ident}: ambiguous oracle option')
-            expected = expected.replace(original, approved, 1)
-            added[owner].append(f' {name}_cost_tt: "Costs §Y{money_label(prices[name])}§!{EVENT_UNPAID}"')
-        files[path] = expected
+
+    def migrate(expected, ident, paying, alternative, owner):
+        name = first(paying, 'name')
+        original = render([('option', '=', paying, 0)])
+        approved = 'option = { ' + expected_event_option(paying, alternative, prices[name]) + ' }'
+        if expected.count(original) != 1:
+            raise ValueError(f'{ident}: ambiguous oracle option')
+        added[owner].append(f' {name}_cost_tt: "Costs §Y{money_label(prices[name])}§!{EVENT_UNPAID}"')
+        return expected.replace(original, approved, 1)
+
+    for path in EVENT_FILES + EVENT_FILES_5:
+        files[path] = render(old.parse(path))
+    for batch in (EVENT_PURCHASES, EVENT_PURCHASES_5):
+        for path in EVENT_FILES + EVENT_FILES_5:
+            for kind, _, body, offset in old.parse(path):
+                ident = first(body, 'id') if isinstance(body, list) else None
+                if ident not in batch:
+                    continue
+                options = values(body, 'option')
+                if batch is EVENT_PURCHASES:
+                    name, owner = batch[ident]
+                    if len(options) != 2:
+                        raise ValueError(f'{ident}: batch 3 events have exactly one alternative')
+                    paying = next(o for o in options if first(o, 'name') == name)
+                    files[path] = migrate(files[path], ident, paying, next(o for o in options if o is not paying), owner)
+                    continue
+                names, free, owner = batch[ident]
+                if sorted(first(o, 'name') for o in options) != sorted((*names, free)):
+                    raise ValueError(f'{ident}: unexpected batch 5 options')
+                alternative = next(o for o in options if first(o, 'name') == free)
+                for option in options:
+                    if first(option, 'name') in names:
+                        files[path] = migrate(files[path], ident, option, alternative, owner)
+    for path, removed in EVENT_REMOVALS_5.items():
+        if files[path].count(removed) != 1:
+            raise ValueError(f'{path}: expected one {removed!r}')
+        files[path] = files[path].replace(removed, '', 1)
     return files, added
 
 
@@ -1879,15 +1919,14 @@ def compare_events(old, new, rows, old_loc=None, new_loc=None):
     new_loc = new_loc if new_loc is not None else read_many(new.rev, owners)
     for owner in owners:
         base = old_loc[owner]
-        if owner in EVENT_TEXT_FIXES:
-            before, after = EVENT_TEXT_FIXES[owner]
+        for before, after in EVENT_TEXT_FIXES.get(owner, ()):
             if base.count(before) != 1:
                 raise ValueError(f'{owner}: expected one {before!r}')
             base = base.replace(before, after)
         if new_loc[owner] != base + ''.join(line + '\n' for line in added[owner]):
-            failures.append(f'{owner} differs from the oracle plus the approved batch 3 cost lines')
+            failures.append(f'{owner} differs from the oracle plus the approved batch 3 and 5 cost lines')
     if not all(re.sub('§.', '', line).isascii() for lines in added.values() for line in lines):
-        failures.append('batch 3 cost lines are not ASCII')
+        failures.append('batch 3 or 5 cost lines are not ASCII')
     return failures
 
 
@@ -2856,7 +2895,7 @@ def main():
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 6 and 7')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
@@ -2864,6 +2903,7 @@ def main():
                                       '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
                                       '2e (70 country decisions), 3 (14 event options; sell-tech dormant), '
                                       '4 (17 focus starts funded at selection; 228 focus sites kept), '
+                                      '5 (5 options funded in 3 events with a receiving choice; 25 obligations kept), '
                                       '6 (8 Congress bills compulsory on passage, CAM paid at activation) and '
                                       '7 (16 VIE faction purchases funded; FRA office parks compulsory) '
                                       'match the approved migrations')

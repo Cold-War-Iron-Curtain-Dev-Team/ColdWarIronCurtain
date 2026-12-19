@@ -795,6 +795,57 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertTrue(census.compare_sects(self.mod, self.work, self.rows, work_rows, new_loc=altered))
                 self.assertTrue(census.compare_vie(self.mod, self.work, self.rows, new_loc=altered))
 
+    def test_batch_five_oracle_rows(self):
+        rows = [r for r in self.rows if r['batch'].startswith('5')]
+        self.assertEqual(len(rows), 30)
+        prices = census.event_option_price(self.rows)
+        self.assertEqual({n: prices[n] for names, _, _ in census.EVENT_PURCHASES_5.values() for n in names},
+                         {'KMT_50s_Mainland.25.a': 190, 'KMT_50s_Mainland.25.b': 300, 'sov_jvs.5.a': 45,
+                          'sov_jvs.5.c': 10, 'Ollenhauer57.4.b': 5})
+        free = {r['option']: r['amount'] for r in self.rows if r['container'] in census.EVENT_PURCHASES_5
+                and r['direction'] != 'debit'}
+        self.assertEqual(free, {'KMT_50s_Mainland.25.c': 50, 'sov_jvs.5.b': 5, 'Ollenhauer57.4.a': 10})
+        kept = [r for r in rows if r['container'] not in census.EVENT_PURCHASES_5]
+        self.assertEqual(len(kept), 25)
+
+    def test_compare_rejects_unsafe_batch_five(self):
+        self.work = census.Mod(None)
+        kmt, sov, wgr = 'events/KMT_China_Events.txt', 'events/SOV_Stalin.txt', 'events/WGR_Events.txt'
+        cases = {
+            'missing trigger': (sov, 'trigger = { check_variable = { currentMoney > 45 } }', ''),
+            'inclusive gate': (kmt, 'check_variable = { currentMoney > 300 }',
+                               'NOT = { check_variable = { currentMoney < 300 } }'),
+            'repriced': (wgr, 'cwic_elective_cost = 5 }', 'cwic_elective_cost = 0.5 }'),
+            'missing guard': (sov, 'set_temp_variable = { cwic_elective_cost = 10 }', ''),
+            'legacy debit kept': (sov, 'set_temp_variable = { cwic_elective_cost = 10 }',
+                                  'set_temp_variable = { money_to_gain = -10 } add_money_with_tooltip_effect = yes '
+                                  'set_temp_variable = { cwic_elective_cost = 10 }'),
+            'unpaid loses the grant': (kmt, 'set_temp_variable = { money_to_gain = 50 }',
+                                       'set_temp_variable = { money_to_gain = 0 }'),
+            'unpaid keeps Dalian': (sov, 'news_event = sov_jvs.6', 'set_country_flag = SOV_Dalian_Administered'),
+            'undefined key restored': ('events/America_1980s_Events.txt', 'aam_long_range_3 = 1',
+                                       'aam_long_range_3 = 1 } custom_effect_tooltip = minus_50_bil_tt set_technology = {'),
+            'obligation migrated': (wgr, 'set_temp_variable = { money_to_gain = -30 }',
+                                    'set_temp_variable = { money_to_gain = -3 }'),
+            'flavour gated': ('events/CWIC_Japan_Flavor.txt', 'trigger = { original_tag = JAP }',
+                              'trigger = { original_tag = JAP check_variable = { currentMoney > 1 } }'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, before, after)))
+        owners = [o for o in census.expected_event_files(self.mod, self.rows)[1] if 'CWIC_1990s' not in o]
+        loc = census.read_many(None, owners)
+        usa, sov_loc = 'localisation/english/USA_events_l_english.yml', 'localisation/english/SOV_events_l_english.yml'
+        for name, (owner, before, after) in {
+                'Syria label kept': (usa, 'at 3 Billion', 'at 3 Million'),
+                'cost line repriced': (sov_loc, 'Costs §Y45B§!', 'Costs §Y4.5B§!'),
+                'cost line missing': (sov_loc, ' sov_jvs.5.c_cost_tt', ' sov_jvs.5.c_cost'),
+        }.items():
+            with self.subTest(name):
+                self.assertIn(before, loc[owner])
+                altered = {**loc, owner: loc[owner].replace(before, after, 1)}
+                self.assertTrue(census.compare_events(self.mod, self.work, self.rows, new_loc=altered))
+
     def test_batch_four_oracle_rows(self):
         focus = [r for r in self.rows if r['batch'].startswith('4')]
         self.assertEqual(len(focus), 245)

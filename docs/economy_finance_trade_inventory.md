@@ -364,7 +364,7 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | 2 decisions | 266 | Elective decision purchases: VIE 50, RGO development 74, JAP 39, generic 20, IC_Influence investments 12, others | Gate the decision on strict cash at the actual price; split by file group (gated first, 101 ungated next) |
 | 3 event options | 20 | Paying options with a free alternative | Unpaid outcome = the free option's; timeout default |
 | 4 focuses | 245 | Completion costs, selection and bypass charges | Implemented: 17 strict funded starts, 195 obligations kept, 33 held ([below](#phase-2b-batch-4-focus-costs-245); 406/284/2) |
-| 5 compulsory events | 26 | One-option or all-paying events | Compulsory obligations: keep legacy financing or a funded fallback |
+| 5 compulsory events | 30 | One-option or all-paying events | Implemented: 25 obligations kept; 5 options in 3 events with a receiving choice funded as batch 3 ([evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-5-compulsory-events); 406/284/2) |
 | 6 decision obligations | 9 | US House votes, CAM | Charged at expiry |
 | 7 effects | 17 | 16 elective VIE faction rows; 1 compulsory FRA focus completion, not a GUI | [Classification, Full/Disabled probe and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-7-scripted-effects); awaiting approval. Recommend retiring 16 wrappers only (421/286/2). |
 | keep / separate | 321 | Grants, debug, preview lines (265); paired and imposed transfers (56) | Preserve grants; transfers with the paired-transfer queue |

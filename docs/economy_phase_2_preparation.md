@@ -1994,3 +1994,30 @@ Implemented as approved, 2026-12-18: all six choices. Counts **406/284/2** (-15/
 Prerequisite `PAK_Afghan_Relations.1` set `Hardline_Afghanistan_Stance` in an earlier run and correctly made 346 unavailable with cash untouched. Debt movements on hosts at 1 June are the monthly close on pinned cash, not focus posts.
 
 **Not covered.** Stale-refusal is proven only in scratch probes (production cannot be forced into it without editing). MLA target loss, multiplayer, every focus by hand, forced 473/567/742, PDG 416–418, the Soviet date routes and the DOM branches were not run; the compulsory paths are byte-identical to the oracle. Checkpoint loads log binary-parser noise ("Invalid level", "Malformed token") from the test save only; no focus or fixture script errors.
+
+## Phase 2B ordinary spending: batch 5 compulsory events
+
+Approved and implemented 2026-12-19. Thirty event postings the census classes compulsory (`ordinary_finance_census.py --rows --batch 5`).
+
+| Group | Rows | Decision |
+|---|---|---|
+| Single-option events (US 80s MIL focus 15/16, KMT .11, PRC .164, Diem 70/76/79, CD_Nhiep 4/6/9, FUL FireWater and Militarize, SchuDeath.8, four flavour news events) | 19 | Kept compulsory: exact cash pays to zero, a shortfall borrows, Disabled posts nothing. `sov_ibm_purchase.1` (200 D) and `sov_comp_purchase.1` (400 D) are dormant (their `.0` senders have no caller) and untouched, duplicate "Spend" lines included. |
+| Tiered, every option pays (CIA_SYRIA.11 3/10 D, CIA_IRQ80.3 2/20 D, Gehlen.59 30/50 D) | 6 | Kept compulsory; the cheaper option is always offered. |
+| Misclassified: another option receives money (KMT_50s_Mainland.25 a −190 / b −300 / c +50; sov_jvs.5 a −45 / c −10 / b +5; Ollenhauer57.4 b −5 / a +10) | 5 | Batch 3 rule: `trigger = { check_variable = { currentMoney > D } }`, an English cost line, one `cwic_try_elective_spend`, the original effects previewed and run only when paid, otherwise the receiving option's body verbatim. |
+
+**Text.** USA80.16.a no longer calls the undefined `minus_50_bil_tt`; CIA_SYRIA.11 options read "3 Billion" and "10 Billion", the amounts charged.
+
+**Counts 406/284/2, unchanged.** Five wrapper debits are retired, but each unpaid branch repeats its receiving option, adding five wrapper receipts. The census still labels these five rows "every option pays" because its classifier counts receipts as payments.
+
+**Offline.** `--compare` rebuilds the three events and `USA80.16` from the oracle with the batch 3 template, checks the cost lines and Syria labels and keeps every other row; mutation tests cover a missing or inclusive gate, a reprice, a missing or double spend, a lost grant or a paid outcome in the unpaid branch, the restored key, a migrated obligation and a gated flavour event.
+
+**Runtime.** `receiving_event_runtime.py build|check`, start SOV 1949, checkpoint 3 June, Full fresh and human reload `check OK`; Disabled fresh correct.
+
+| Case | Full | Disabled |
+|---|---|---|
+| AI at exactly the cheapest price (SOV 10, CHI 190, WGR 5) | paying options hidden; b/c/a taken: +5/+50/+10, Dalian to PRC, BGS +.015, no debt | same, no posts |
+| Human sov_jvs.5.a at 45.00001 | hover shows the cost line and the 45 D Finance preview; one click: cash .00001, Dalian administered, 610 to MAN, debt 0 | cash 45.00001 unchanged, same outcome |
+| Human KMT_50s_Mainland.25.a clicked after cash fell to exactly 190 | no post, option c: +50, education unchanged | not run |
+| Ollenhauer57.4 at exactly 5, timeout | only option a visible; timeout took a: +10, BGS +.015, no debt | not run |
+
+SOV's unchanged `sov_jvs.4` (scheduled at startup) posted its own 30 D in both modes' windows; it is not a batch 5 row. The Disabled human reload was cut short after the paid Dalian answer by request. Not covered: the paid paths of KMT .25 b, sov_jvs.5.c and Ollenhauer b in game (the compare proves they share the template), multiplayer.
