@@ -8,14 +8,26 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 383. Source entries: 1023. Prose notes: 22. Marked as invention: 62.
+Events with a sources comment: 434. Source entries: 1105. Prose notes: 22. Marked as invention: 62.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 212.
+Events with a sources comment: 243.
 
+- 3Dfx Interactive, "3Dfx Interactive Anticipates Significant Quarterly Growth and Announces New Product Plans and Timetables", press release, San Jose, December 4, 1997 (Wayback copy of .../971204.html). PRIMARY, CONTEMPORARY, used for dating only
+  - cited by: cwic_museum.256, cwic_museum.356
+- 3Dfx Interactive, "3Dfx Interactive Introduces Voodoo Graphics", press release, Mountain View, Calif., November 6, 1995 (Wayback copy of http://www.3dfx.com/press/951106a.html, captured 1996). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.251, cwic_museum.351
+- 3Dfx Interactive, "3Dfx Interactive Joins with Creative Labs to Blast Video Gamers into the Future", press release, COMDEX, Las Vegas, November 17, 1997 (Wayback copy of http://www.3dfx.com/news/press/971117.html, captured 1998). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.256, cwic_museum.356
+- 3Dfx Interactive and Diamond Multimedia, "3Dfx Interactive and Diamond Multimedia Build a Better Monster", press release, San Jose, November 3, 1997 (Wayback copy of http://www.3dfx.com/news/press/971103b.html). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.256, cwic_museum.356
+- 3Dfx Interactive and STB Systems, Joint Proxy Statement/Prospectus, April 1999, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/1010026/0000891618-99-001577.txt PRIMARY, later
+  - cited by: cwic_museum.257, cwic_museum.357
+- 3dfx Interactive, Inc., "3dfx Announces Three Major Initiatives to Protect Creditors and Maximize Shareholder Value", press release, San Jose, Calif., December 15, 2000, filed with the SEC on Form 425. https://www.sec.gov/Archives/edgar/data/0001010026/000095013400010570/f68052ae425.txt PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.260, cwic_museum.360
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
 - Adam Engst, "System 7.0 in 91", TidBITS, 17 September 1990. https://tidbits.com/1990/09/17/system-7-0-in-91/
@@ -24,6 +36,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.55
 - Adok, "Interview with GORE / Future Crew", Hugi diskmag issue 24, dated 13 December 2001 (telephone interview with Samuli Syvahuoko). https://hugi.scene.org/online/hugi24/demoscene%20interviews%20adok%20interview%20with%20gore.htm. PRIMARY (the founder's own account, retrospective, set down by the interviewer)
   - cited by: cwic_museum.208
+- Advanced Micro Devices, 'AMD Introduces Sixth-Generation AMD-K6 MMX Processor: Fastest Processor for Windows Computing Ships in Volume to PC Manufacturers', press release, Sunnyvale, 2 April 1997; archived by CPU Shack. https://cpushack.com/CIC/announce/1997/AMDK6Processor.html PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.254, cwic_museum.354
 - Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
   - cited by: cwic_museum.6
 - Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
@@ -156,6 +170,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.52
 - ATI Technologies Inc., Annual Information Form, Exhibit 99.1 to Form 40-F filed with the US Securities and Exchange Commission, 2005, Item 1 "Corporate Structure". https://www.sec.gov/Archives/edgar/data/0001065331/000119439605000182/atiex1_42503.htm
   - cited by: cwic_museum.1
+- ATI Technologies Inc., "ATI's new RADEON PC boards deliver the fastest high-quality performance for the power gamer", press release, Toronto, Canada, July 17, 2000 (Wayback copy of http://www.ati.com/na/pages/corporate/press/2000/4307.html, captured December 2000). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.259, cwic_museum.359
 - ATI Technologies Inc., Renewal Annual Information Form for the year ended 31 August 2004, dated 14 January 2005, Item 1 (Corporate Structure), exhibit to Form 40-F filed with the US Securities and Exchange Commission. https://sec.gov/Archives/edgar/data/1065331/000119439605000004/ati_ex1.htm
   - cited by: cwic_museum.72, cwic_museum.73
 - Autechre, Anti EP (Warp Records, 1994), sleeve text as transcribed at ludd.ltu.se. https://ludd.ltu.se/~h-son/cd/a/anti_ep.html . PRIMARY text via SECONDARY transcription, CONTEMPORARY
@@ -198,6 +214,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.63
 - BnF authority record ark:/12148/cb169157795. https://catalogue.bnf.fr/ark:/12148/cb169157795
   - cited by: cwic_museum.167
+- Brian Case and Michael Slater, 'Cyrix Joins x86 Fray with 386/486 Hybrid', Microprocessor Report vol. 6 no. 5, 15 April 1992. https://www.cecs.uci.edu/~papers/mpr/MPR/ARTICLES/060501.PDF SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.253, cwic_museum.353
 - Brian Hoops, "Nostalgia Review: Wrestlemania 4", PWTorch.com (Pro Wrestling Torch, trade press), 3 March 2008. https://www.pwtorch.com/artman2/publish/The_Specialists_34/article_24720.shtml
   - cited by: cwic_museum.10
 - Brian Nesbitt, "Coin-Operated Corkers!", The One (EMAP Images, London), No. 29, February 1991, p. 20. https://archive.org/details/theone-magazine-29 (OCR text file TheOne_29_Feb_1991_djvu.txt). CONTEMPORARY (British games press)
@@ -220,6 +238,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.51
 - CBR Staff Writer, "Apple Takes High Risk NeXTSTEP to Securing Its Future", Computer Business Review (Tech Monitor archive), 2 January 1997. https://techmonitor.ai/?p=217287 . Cross-check only: Apple 'gets Jobs as a part-time consultant'; price 'about $400m', with NeXT's '$50m of debt' paid off by Apple
   - cited by: cwic_museum.56
+- CBR Staff Writer, "S3 Launches 86C911 Chip", Computergram International (now Tech Monitor), June 25, 1991. https://techmonitor.ai/?p=257489 PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.248, cwic_museum.348
 - CD Projekt, advertisement, Secret Service, July 1994; archive.org item secretservicemagazine-1994-07, OCR text read. https://archive.org/details/secretservicemagazine-1994-07. CONTEMPORARY, PRIMARY (the firm's own advertisement)
   - cited by: cwic_museum.204
 - CD Projekt, advertisement, Secret Service (monthly, Warsaw), June 1994; archive.org item secretservicemagazine-1994-06, OCR text read. https://archive.org/details/secretservicemagazine-1994-06. CONTEMPORARY, PRIMARY (the firm's own advertisement)
@@ -250,6 +270,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.167
 - CNN Style (Prisco, 2019), as above
   - cited by: cwic_museum.90
+- COMDEX dates table, Talk:COMDEX, English Wikipedia (wikitext read through the API). https://en.wikipedia.org/wiki/Talk:COMDEX SECONDARY
+  - cited by: cwic_museum.246, cwic_museum.346
 - COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
   - cited by: cwic_museum.30
 - Computer Business Review (Tech Monitor archive), "Berkeley Software Design slams Unix Labs BSD/386 lawsuit", 20 July 1992. https://www.techmonitor.ai/?p=251658. SECONDARY for this date (contemporary, later than the event), background only
@@ -286,6 +308,10 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.44
 - "CP shisutemu de gureedo appu / Kakutogi 3-bon shobu / Kapukon 'Sutoriito Faitaa II'" (unsigned report), "Wadai no mashin" (machines in the news) column, Game Machine (Amusement Press, Inc., Osaka), No. 398, 1 March 1991, p. 23. https://onitama.tv/gamemachine/pdf/19910301p.pdf (PDF page 12, left half; page scan read as an image). CONTEMPORARY TRADE PRESS
   - cited by: cwic_museum.96
+- Creative Technology Ltd, 'Creative's Sound Blaster Shipments Exceed 100 Million Unit Milestone: COMDEX Fall 1999 Marks 10th Anniversary', press release, Milpitas, 15 November 1999. https://sg.creative.com/corporate/pressroom?id=6199 PRIMARY (company), not contemporary
+  - cited by: cwic_museum.246, cwic_museum.346
+- Creative Technology Ltd, Form 20-F for fiscal 2004, Item 4, History and Development of Creative, filed with the SEC. https://www.sec.gov/Archives/edgar/data/0000888295/000119312504171917/d20f.htm PRIMARY (company filing), not contemporary
+  - cited by: cwic_museum.246, cwic_museum.346
 - Criminal Justice and Public Order Act 1994, s. 63 as enacted, 'Powers to remove persons attending or preparing for a rave'. https://www.legislation.gov.uk/ukpga/1994/33/section/63/enacted . PRIMARY
   - cited by: cwic_museum.227, cwic_museum.327
 - Criminal Justice and Public Order Act 1994, ss. 64 and 65 as enacted. https://www.legislation.gov.uk/ukpga/1994/33/section/64/enacted and https://www.legislation.gov.uk/ukpga/1994/33/section/65/enacted . PRIMARY
@@ -300,6 +326,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.15
 - Cynthia Morgan, "What's really behind the Windows 95 curtain?", GCN (Government Computer News), 28 August 1995 (contemporary trade press; copy at Route Fifty). https://www.route-fifty.com/digital-government/1995/08/whats-really-behind-the-windows-95-curtain/307795/
   - cited by: cwic_museum.52
+- Cyrix Corporation, 'Cyrix 6x86 Processors Set New Desktop PC Performance Standards: "Best-In-Class" Benchmarks Leapfrog Pentium Processor Numbers', press release, Richardson, Texas, 5 February 1996; archived by CPU Shack. https://www.cpushack.com/CIC/announce/1996/Cyrix6x86P133Processor.html PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.253, cwic_museum.353
 - D. M. Ritchie and K. Thompson, "The UNIX Time-Sharing System", Communications of the ACM 17 no. 7, July 1974 (for the laboratory's address). https://dsf.berkeley.edu/cs262/unix.pdf PRIMARY
   - cited by: cwic_museum.234, cwic_museum.334
 - D. M. Ritchie and K. Thompson, "The UNIX Time-Sharing System", Communications of the ACM, vol. 17 no. 7, July 1974, pp. 365-375 (electronic recreation by Eric A. Brewer, UC Berkeley). https://dsf.berkeley.edu/cs262/unix.pdf PRIMARY, CONTEMPORARY
@@ -312,6 +340,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.186
 - Dan Alaimo, "Sony and Sega Surprises Light Up Games Market", Supermarket News, 29 May 1995 (contemporary). https://www.supermarketnews.com/grocery-operations/sony-and-sega-surprises-light-up-games-market
   - cited by: cwic_museum.32
+- Dave Fishman, 'Uplink: exploring the internet's dark side', Johns Hopkins News-Letter, 8 November 2001. https://www.jhunewsletter.com/article/2001/11/uplink-exploring-the-internets-dark-side-pop-tech-82379. SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.245
 - David L. Craddock, "Pause Screen: Gold Standard - How Half-Life's Tech Evolved Shooters", Rocket Jump, serialized by Shacknews, 2017, page 19. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
   - cited by: cwic_museum.41
 - David L. Craddock, Rocket Jump, page 19, Shacknews, 2017. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
@@ -342,6 +372,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.334
 - Dennis M. Ritchie, "Unix Programmer's Manual, First Edition (1971)", Ritchie's Bell Labs home pages (retrospective note, about 1990s). https://www.nokia.com/bell-labs/about/dennis-m-ritchie/1stEdman.html PRIMARY (participant), retrospective
   - cited by: cwic_museum.234, cwic_museum.334
+- Department of Computing, Imperial College London, 'Introversion' (2005). https://www.doc.ic.ac.uk/game/2005/introversion. SECONDARY
+  - cited by: cwic_museum.245
 - Die Zeit no. 49, 30 November 1984, GHI translation. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
   - cited by: cwic_museum.166
 - DIME editorial team, "36 nen mae ni Dorakue III ga okoshita shakai gensho wo furikaeru", DIME, 14 November 2024 (secondary, retrospective). https://dime.jp/genre/1882287/
@@ -620,6 +652,10 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.81
 - Information Processing Society of Japan, Computer Museum, history page for personal computers, https://museum.ipsj.or.jp/computer/personal/history.html , and "HIT BIT HB-55", https://museum.ipsj.or.jp/computer/personal/0100.html . SECONDARY (learned society). Supports "1983-nen ni Asuki oyobi Maikurosofuto-sha ni yotte kateiyo 8-bitto pasokon no kyotsu kikaku MSX ga teian sare" (in 1983 ASCII and Microsoft proposed MSX, a common standard for 8-bit home computers). Also the Sony HB-55: "1983-nen 11-gatsu kara hatsubai" (on sale from November 1983), "Kakaku wa 54,800-en" (the price is 54,800 yen), CPU "Z-80A soto" (Z80A equivalent)
   - cited by: cwic_museum.93
+- Intel Corporation, 'Intel Adopts Upon-Request Replacement Policy on Pentium(TM) Processors with Floating Point Flaw; Will Take Q4 Charge Against Earnings', press release, Santa Clara, 20 December 1994, filed with the SEC as Exhibit 99.1 (accession 0000050863-94-000018). https://www.intc.com/filings-reports/all-sec-filings/content/0000050863-94-000018/EX-99.txt PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.250, cwic_museum.350
+- Intel Corporation, 'Intel Announces Production Shipment of Fifth-Generation, Compatible, Pentium(TM) Processor', press release, Santa Clara, 22 March 1993 (Intel FaxBack #3007), file PENTNEWS.TXT. https://discmaster.textfiles.com/view/18224/World_Of_Computer_Software-02-387-Vol-3of3.iso/p/pentnews.zip/PENTNEWS.TXT PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.249, cwic_museum.349
 - International Directory of Company Histories, entry "ATI Technologies Inc." (Gale), via Encyclopedia.com (undated online copy). https://www.encyclopedia.com/books/politics-and-business-magazines/ati-technologies-inc
   - cited by: cwic_museum.72
 - INTERNET Watch (Impress), "Pureisuteshon dotto komu de kokyaku joho ryushutsu" (Customer data leaked at PlayStation.com), reported by okiyama@impress.co.jp, 2 March 2000. https://internet.watch.impress.co.jp/www/article/2000/0302/ps2.htm . CONTEMPORARY. Supports the design fault: the cause was "'gaibu kara no shinnyu' de wa naku, shisutemu sekkei-jo no mondai ni yoru mono" (not an intrusion from outside but a problem in the system design); by guessing the number at the end of an order page's address a customer could see another customer's name, address and order; card numbers were kept in a separate database; SCEI learned of it on the evening of 1 March and had identified those affected by 15.00 on 2 March (a Thursday)
@@ -800,6 +836,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.179
 - Laurence Boisson de Chazournes (University of Geneva), introductory note and procedural history, "Kyoto Protocol to the United Nations Framework Convention on Climate Change", United Nations Audiovisual Library of International Law, read 2026-12-02. https://legal.un.org/avl/ha/kpccc/kpccc.html . SECONDARY (UN legal library, scholarly note on a primary instrument). Supports the conference in session on 10 December: the third session of the Conference of the Parties "was held in Kyoto from 1 to 11 December 1997"
   - cited by: cwic_museum.79
+- Laurent Belsie, 'AMD and Intel in Fight For Computer Chip Sales', The Christian Science Monitor, 12 February 1991. https://csmonitor.com/1991/0212/fchip.html SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.247, cwic_museum.347
 - Lev Grossman (interviewer), "Tetris at 30: Alexey Pajitnov", Time, 2014. https://time.com/2837390/tetris-at-30-pajitnov-interview/
   - cited by: cwic_museum.89
 - Level (Romania), no. 33, June 2000, news section (about p. 10), "Airfix Dogfighter - Paradox/Octagon". https://archive.org/details/Level33iun-2000. CONTEMPORARY
@@ -810,6 +848,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.52
 - Lily Rothman, "The Small-Scale Story Behind eBay's Big Bucks", TIME, 3 September 2015 (secondary). https://time.com/4013672/ebay-founded-story/
   - cited by: cwic_museum.18
+- Linley Gwennap, 'Pentium Approaches RISC Performance', Microprocessor Report vol. 7 no. 4, 29 March 1993. https://www.cecs.uci.edu/~papers/mpr/MPR/ARTICLES/070401.pdf SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.249, cwic_museum.349
 - Linus Benedict Torvalds, "What would you like to see most in minix?", Usenet comp.os.minix, header date "25 Aug 91 20:57:08 GMT", from torvalds@klaava.Helsinki.FI; text as reproduced by LWN.net, 2001. https://lwn.net/2001/0823/a/lt-announcement.php3
   - cited by: cwic_museum.64
 - LOGiN (ASCII), August 1987 issue, price list. https://archive.org/details/login-august-1987 (OCR text). CONTEMPORARY. Supports the cartridge and price: "Metaru Gia R5,800 en MSX2" (R: ROM)
@@ -820,6 +860,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.193
 - Luc Sala, report from Data Show '83, InfoWorld, 21 November 1983. https://archive.org/details/bub_gb_uy8EAAAAMBAJ (OCR text). CONTEMPORARY. Supports Microsoft as American: "the U.S. microcomputer firms Microsoft and Spectavideo"
   - cited by: cwic_museum.93
+- LWN.net, 'LWN.net Weekly Edition for October 4, 2001', On the Desktop, 4 October 2001. https://lwn.net/2001/1004/bigpage.php3. PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.245
 - Maarten Goldstein, "Half-Life: Counter-Strike Announced", Shacknews, 31 August 2000. https://www.shacknews.com/article/8883/half-life-counter-strike-announced
   - cited by: cwic_museum.45
 - MacRumors, "36 Years Ago Today, Steve Jobs Unveiled the First Macintosh", 24 January 2020 (secondary). https://www.macrumors.com/2020/01/24/macintosh-36th-anniversary/
@@ -996,6 +1038,10 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.80
 - Not opened: Toei Animation's own series page, https://lineup.toei-anim.co.jp/ja/tv/sailor_moon/ , refused the fetch (HTTP 403; not worked around). A search-engine excerpt of it read "1992-nen (Heisei 4-nen) 3-gatsu 7-ka - 1993-nen 2-gatsu 27-nichi; hoei jikan: maishu doyobi 19:00 - 19:30; hoei washu: zen 46-wa; hoeikyoku: Terebi Asahi-kei" (7 March 1992 (Heisei 4) to 27 February 1993; broadcast time: every Saturday 19:00 to 19:30; episodes broadcast: 46 in all; broadcaster: TV Asahi network). Corroboration only; no statement rests on it alone
   - cited by: cwic_museum.97
+- Note on the date: the exhibit is dated 25 June 1991, the day of the Computergram report below; S3's own later milestones page gives 10 June 1991 for the launch
+  - cited by: cwic_museum.248, cwic_museum.348
+- Note on the date: the exhibit is dated Thursday 4 October 2001, the first day a page I opened shows the game on sale (LWN, below); game databases give 1 October, 30 September or 9 October, none from a contemporary source
+  - cited by: cwic_museum.245
 - Note: some accounts (and Wikipedia) date the finished Electronika 60 version to 1985; 6 June 1984 is the date given by Reuters, CNN and Russian sources for the first playable build
   - cited by: cwic_museum.89
 - Novell, AT&T and USL, "Novell signs Letter of Intent with AT&T to Acquire Unix System Laboratories", joint press release, Summit, N.J., December 21, 1992. https://www.krsaborio.net/unix/research/1992/1221.htm. PRIMARY, CONTEMPORARY
@@ -1010,12 +1056,22 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.68
 - Nullsoft, About-box text inside WINAMP.EXE version 1.20 (same archive; strings read from the file, the program was not run). https://archive.org/details/winamp.zip PRIMARY, CONTEMPORARY
   - cited by: cwic_museum.231, cwic_museum.331
+- "Nvidia agrees to buy ailing 3dfx" (headline from URL), The Register, Friday 15th December 2000 23:32 GMT (Wayback copy of http://www.theregister.co.uk/2000/12/15/nvidia_agrees_to_buy_ailing/). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.260, cwic_museum.360
 - NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
   - cited by: cwic_museum.5
 - NVIDIA Corporation, Annual Report on Form 10-K405 for the fiscal year ended 30 January 2000, filed with the US Securities and Exchange Commission 13 March 2000. https://www.sec.gov/Archives/edgar/data/1045810/000101287000001346/0001012870-00-001346.txt
   - cited by: cwic_museum.5
+- NVIDIA Corporation, Form 8-K exhibit 99.1, April 19, 2001, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0001045810/000101287001500581/dex991.txt PRIMARY, later; used only to confirm the agreement date
+  - cited by: cwic_museum.260, cwic_museum.360
+- NVIDIA Corporation, "NVIDIA and SGS-Thomson Deliver Key 3D Graphics Component to Intel's Visual Computing Initiative", news release, Sunnyvale, Calif., April 8, 1997 (Wayback copy of http://www.nvidia.com/corporate/riva040897.html, captured 1997; listed on NVIDIA's 1997 press index as '4/8/97'). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.255, cwic_museum.355
+- NVIDIA Corporation, Prospectus (Form 424B4), 3,500,000 Shares Common Stock, dated January 21, 1999, filed January 22, 1999, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/1045810/0001012870-99-000192.txt PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.258, cwic_museum.358
 - NVIDIA Corporation, Quarterly Report on Form 10-Q for the quarter ended 31 October 1999, filed 10 December 1999. https://www.sec.gov/Archives/edgar/data/1045810/0001012870-99-004592.txt
   - cited by: cwic_museum.5
+- NVIDIA Investor Relations, "FAQs", investor.nvidia.com. https://investor.nvidia.com/investor-resources/faqs/default.aspx PRIMARY (company), not contemporary
+  - cited by: cwic_museum.258, cwic_museum.358
 - "OFFICIAL ASSEMBLY'93 COMPETITION RESULTS", scene.org party archive, https://ftp.scene.org/pub/parties/1993/assembly93/info/results1.1.txt. PRIMARY (undated; it says to 'Ignore all the anonymous 'result' files circulating lately around BBS'es')
   - cited by: cwic_museum.207
 - Official Charts Company, "LFO - LFO" chart history, officialcharts.com, accessed 2026-12-18. https://www.officialcharts.com/songs/lfo-lfo/ . PRIMARY (chart register)
@@ -1050,6 +1106,10 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.94
 - Otakuma Keizai Shimbun, "Bishojo Senshi Sailor Moon no nempyo | Anokoro Zukan" (Sailor Moon timeline | picture book of those days), undated timeline, read 2026-12-02. https://otakuma.net/anokoro/sailor-moon . SECONDARY (news site; timeline data credited to jinseilog.jp)
   - cited by: cwic_museum.97
+- Owen Hill, 'Reinstall: Uplink', PC Gamer, 23 December 2012. https://www.pcgamer.com/reinstall-uplink. SECONDARY
+  - cited by: cwic_museum.245
+- 'P5 Christened "Pentium"', Most Significant Bits, Microprocessor Report vol. 6 no. 14, 28 October 1992. https://www.cecs.uci.edu/~papers/mpr/MPR/MSB/0614msb.pdf SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.249, cwic_museum.349
 - Paavo Ihalainen, "How did the 30-year-old Linux conquer the world?", University of Helsinki news, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
   - cited by: cwic_museum.64
 - Paradox Entertainment AB (publ), "Arsredovisning 2005" (annual report for the financial year 2005), pp. 3, 9, 27 and 28. https://mb.cision.com/Public/15269/2149348/b7c061e72d748ba5.pdf. PRIMARY
@@ -1072,6 +1132,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.205
 - PC Watch, "Gemu sofuto inpuresshon: Pureisuteshon 2 hatsubai kinen sofutouea rebyu", by Yamashiro Hiroshi, March 2000 (URL dated 10 March 2000; no date printed on the page). https://pc.watch.impress.co.jp/docs/article/20000310/game.htm . CONTEMPORARY
   - cited by: cwic_museum.74
+- PC Watch (Impress), "3Dfx, STB Systems wo baishu" [3Dfx to acquire STB Systems], December 15, 1998. https://pc.watch.impress.co.jp/docs/article/981215/3dfx.htm PRIMARY, CONTEMPORARY (Japanese; read in translation)
+  - cited by: cwic_museum.257, cwic_museum.357
 - PC Watch (Impress), back-number index for June 1999. https://pc.watch.impress.co.jp/docs/article/backno/9906.htm . CONTEMPORARY. Supports the weekday: the AIBO item is listed under "6-gatsu 1-nichi (ka)" (1 June, Tuesday)
   - cited by: cwic_museum.69
 - PC Watch (Impress Corporation, Tokyo), ATI shin-sedai bideo chippu RAGE 128 famiri happyo (transliterated; in English, ATI announces new-generation video chip RAGE 128 family; Japanese), dated 28 August 1998, credited to DOS/V POWER REPORT. https://pc.watch.impress.co.jp/docs/article/980828/ati.htm
@@ -1174,6 +1236,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.225, cwic_museum.325
 - Ric Ford, "Special Report: The 840AV and 660AV: Giant steps", and Neil McManus, "MessagePad, AV Macs grab expo center stage", MacWEEK, issue of 2 August 1993 (text file dated 30 July 1993). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
   - cited by: cwic_museum.51
+- Richard C. Leinecker, 'Blast the PC Sound Barrier with This Creative Card', COMPUTE! issue 115, December 1989, p. 88. https://www.atarimagazines.com/compute/issue115/396_1_ENTERTAINMENT_BLAST_THE_PC_SOUND_BARRIER_WITH_THIS_CREATIVE_CARD.php SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.246, cwic_museum.346
 - Richard Stallman, "Initial Announcement" of the GNU Project, 27 September 1983. https://www.gnu.org/gnu/initial-announcement.html
   - cited by: cwic_museum.64
 - Richard Stallman, "new Unix implementation" ("Free Unix!"), Usenet net.unix-wizards and net.usoft, 27 September 1983, reproduced by the GNU Project. https://www.gnu.org/gnu/initial-announcement.html PRIMARY, CONTEMPORARY
@@ -1196,6 +1260,14 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.21
 - RTE News, "Man charged with attempted murder of George Harrison", 31 December 1999. https://www.rte.ie/news/1999/1231/4923-harrison/
   - cited by: cwic_museum.24, cwic_museum.124
+- S3 Incorporated, "Leaders in PC, Add-in-Card and Software Markets Endorse S3 Incorporated's S3D Solution", press release, Las Vegas, NV, November 13, 1995 (Wayback copy of http://www.s3.com/corporate/news/wins/111395.html). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.252, cwic_museum.352
+- S3 Incorporated, "S3 Milestones" (as above). PRIMARY
+  - cited by: cwic_museum.252, cwic_museum.352
+- S3 Incorporated, "S3 Milestones", s3.com corporate pages, captured 1996-1997 (Wayback copy of http://www.s3.com/corporate/milestones.html). PRIMARY (the company's own list), not contemporary with 1991
+  - cited by: cwic_museum.248, cwic_museum.348
+- S3 Incorporated, "S3d Advanced Graphics Technology First to Enable 3D in Mainstream PCs", press release, Las Vegas, NV, November 13, 1995 (Wayback copy of http://www.s3.com/corporate/news/new_products/111395.html, captured 1997). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.252, cwic_museum.352
 - Sakifumi Denko, "Sega Saturn 30th anniversary! ...", GAME Watch (Impress), 22 November 2024. https://game.watch.impress.co.jp/docs/kikaku/1641452.html
   - cited by: cwic_museum.84
 - Same interview, part 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
@@ -1276,6 +1348,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.34
 - Silent Hill Memories, "Silent Hill: versions" (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/versions_en.htm
   - cited by: cwic_museum.34, cwic_museum.35
+- Sim Wong Hoo, interviewed in 'The Sound Blaster Story', Custom PC (custompc.raspberrypi.org). https://custompc.raspberrypi.org/articles/the-sound-blaster-story SECONDARY (later interview)
+  - cited by: cwic_museum.246, cwic_museum.346
 - Simon Beesley, "Review: Amstrad", Your Computer, Vol. 4 No. 6, June 1984, pp. 70-72 (Internet Archive scan, OCR text). https://archive.org/details/your-computer-magazine-1984-06
   - cited by: cwic_museum.20
 - Softimage (Microsoft Corp.), "Softimage Announces Additional Hardware-Vendor Support for Digital Studio", press release, New Orleans, 5 August 1996. https://news.microsoft.com/1996/08/05/softimage-announces-additional-hardware-vendor-support-for-digital-studio/
@@ -1324,6 +1398,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.52
 - Staff of the Ontario Securities Commission, Statement of Allegations, In the Matter of ATI Technologies Inc. et al., 16 January 2003, paragraph 1, as published by the Capital Markets Tribunal. https://www.capitalmarketstribunal.ca/fr/instances/ati-technologies-inc-re/statement-allegations-matter-ati-technologies-inc-et-al
   - cited by: cwic_museum.72
+- STB Systems, Inc., Form 10-K for the fiscal year ended October 31, 1998, filed January 28, 1999, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/934596/0001047469-99-002547.txt PRIMARY (filed six weeks after the day; used for facts true on the day)
+  - cited by: cwic_museum.257, cwic_museum.357
 - Steam store page, Fallout: A Post Nuclear Role Playing Game. https://store.steampowered.com/app/38400/. Gives release date '30 Sep, 1997' (see notes)
   - cited by: cwic_museum.13
 - Stephen Clark, "Japan launches asteroid sample return mission", Spaceflight Now, 9 May 2003. https://spaceflightnow.com/news/n0305/09musesc/ . CONTEMPORARY. "After its arrival in June 2005, the satellite will orbit some 12 miles above the surface"; "before making a parachuted touchdown in Australia in June 2007". Supports June 2005 and Australia in June 2007
@@ -1432,6 +1508,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.3
 - Tony Durham, "Cyber seers", Times Higher Education Supplement, 16 June 1995 (report from Virtual Futures '95). https://www.timeshighereducation.com/features/cyber-seers/98703.article
   - cited by: cwic_museum.22
+- Tony Smith, "ATI launches Radeon", The Register, Tuesday 25 April 2000 (Wayback copy of http://www.theregister.co.uk/2000/04/25/ati_launches_radeon/). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.259, cwic_museum.359
 - Tony Smith, "Music biz sues Napster", The Register, Thursday 9 December 1999. https://www.theregister.com/1999/12/09/music_biz_sues_napster/ PRIMARY, CONTEMPORARY
   - cited by: cwic_museum.232, cwic_museum.332
 - Tonya Engst, TidBITS, 23 August 1993, and Computergram International, 28 July 1993 (URLs as in cwic_museum.51.d). Support: recognition of North American (US) English only
@@ -1470,6 +1548,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.228, cwic_museum.328
 - United States Copyright Office, registration TX0003315996, 'Snow crash / Neal Stephenson', claimant Neal Stephenson, registered 13 May 1992. https://publicrecords.copyright.gov/detailed-record/voyager_14702233 . PRIMARY, CONTEMPORARY
   - cited by: cwic_museum.233, cwic_museum.333
+- United States District Court for the Northern District of California, Intel Corp. v. Advanced Micro Devices, Inc., No. C-90-20571-WAI, Memorandum of Intended Decision, Ingram, J., 756 F. Supp. 1292, decided 28 February 1991; text at hallapproved.com. https://hallapproved.com/ca/cases/federal/district/1991/2291857 PRIMARY, CONTEMPORARY (court record)
+  - cited by: cwic_museum.247, cwic_museum.347
 - University of California, Berkeley and Unix System Laboratories, "UCB/USL lawsuit settled", press release marked FOR IMMEDIATE RELEASE, posted to Usenet by Keith Bostic, 6 Feb 1994 19:35:05 -0800. https://minnie.tuhs.org/Mirrors/USLvsUCB/940206.settlement. PRIMARY, CONTEMPORARY
   - cited by: cwic_museum.242, cwic_museum.342
 - University of Helsinki, Ihalainen, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
@@ -1530,6 +1610,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.22
 - visitBerlin / berlin.de, "Loveparade: 25 Jahre dancing on the street" (interview with Dr. Motte), 2014. https://www.berlin.de/tourismus/insidertipps/3536967-2339440-loveparade-25-jahre-dancing-on-the-stree.html
   - cited by: cwic_museum.91
+- Walter Mossberg, 'Intel Isn't Serving Millions Who Bought Its Pentium Campaign', Personal Technology, The Wall Street Journal, 15 December 1994, p. B1 (copy on sites.pitt.edu). https://sites.pitt.edu/~mitnick/EBEweb/IntelPentMossbeWSJ12_15_94.html SECONDARY, CONTEMPORARY
+  - cited by: cwic_museum.250, cwic_museum.350
 - Wau Holland Stiftung, "Btx-Hack" (countdown to the 30th anniversary, documents with transcriptions), 2014. https://www.wauland.de/de/btx-hack-30-jahrestag/
   - cited by: cwic_museum.66
 - Wau Holland Stiftung, Btx-Hack documents. https://www.wauland.de/de/btx-hack-30-jahrestag/
@@ -1596,6 +1678,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.34
 - Wikipedia, 'Snow Crash', read 2026-12-18. https://en.wikipedia.org/wiki/Snow_Crash . SECONDARY
   - cited by: cwic_museum.233, cwic_museum.333
+- Wikipedia, 'Uplink (video game)'. https://en.wikipedia.org/wiki/Uplink_(video_game). SECONDARY
+  - cited by: cwic_museum.245
 - Wikipedia, 'William Gibson', read 2026-12-18. https://en.wikipedia.org/wiki/William_Gibson . SECONDARY
   - cited by: cwic_museum.228, cwic_museum.328
 - Wikipedia, "Winamp". https://en.wikipedia.org/wiki/Winamp SECONDARY. Used only to find versions: 'The minimalist WinAMP 0.20a was released as freeware on April 21, 1997' (cited there to the 0.20a binary and a 2000 book); 'Version 1.006 was released June 7, 1997' (cited to the program's help screen). Not used in the text
@@ -1614,6 +1698,8 @@ Events with a sources comment: 212.
   - cited by: cwic_museum.10
 - "Yajiuma PC Watch", PC Watch (Impress), item of 22 September 1998. https://pc.watch.impress.co.jp/docs/article/yajiuma/9809_10.htm
   - cited by: cwic_museum.87
+- Yi-Hsin Chang, "Fool on the Hill", The Motley Fool, Monday, December 14, 1998. https://g.foolcdn.com/EveningNews/foth/1998/foth981214.htm PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.257, cwic_museum.357
 - Yohei Tanaami (Tanaami Yohei), 'PS2 game review: Final Fantasy X', GAME Watch (Impress), 25 July 2001. https://game.watch.impress.co.jp/docs/20010725/ffx.htm . PRIMARY, CONTEMPORARY
   - cited by: cwic_museum.224, cwic_museum.324
 - Yoshikawa Makoto, JAXA, about 2004 (see cwic_museum.76.d). Supports "Hayabusa ... means 'falcon' in English"
@@ -1716,6 +1802,53 @@ Events with a sources comment: 3.
   - cited by: flavor90.10
 - US Department of Justice, "Report on Internal Review Regarding the Ruby Ridge Hostage Situation and Shootings by Law Enforcement Personnel" (1994), I. Executive Summary, as reproduced at https://famous-trials.com/rubyridge/1141-executivesummary. PRIMARY. Used only to confirm dates, not as content: "Harris and Weaver surrendered on August 30 and August 31 respectively"; the gun battle of 21 August at the "Y" in which "Deputy Marshal Degan and Sammy Weaver were killed"; Vicki Weaver killed on 22 August; "In October 1989, Randy Weaver sold illegal weapons to a BATF informant"; "After Weaver failed to appear for trial on February 20, the court issued a bench warrant for his arrest."
   - cited by: flavor90.9
+
+### `CWIC_Chernobyl_World_Flavor.txt`
+
+Events with a sources comment: 10.
+
+- Alexander Shlyakhter and Richard Wilson, "Chernobyl and Glasnost: The Effects of Secrecy on Health and Safety", Environment 34(5), June 1992, https://people.csail.mit.edu/ilya_shl/alex/92d_chernobyl_glasnost_secrecy_health_safety.txt
+  - cited by: cwic_chernobyl_news.9
+- Barbara Goss Levi, "Soviets assess cause of Chernobyl accident", Physics Today, December 1986, https://physicstoday.aip.org/news/soviets-assess-cause-of-chernobyl-accident
+  - cited by: cwic_chernobyl_news.5
+- Bundesumweltministerium, "Gruendung des Bundesministeriums fuer Umwelt, Naturschutz und Reaktorsicherheit", https://www.bundesumweltministerium.de/meldung/gruendung-des-bundesministeriums-fuer-umwelt-naturschutz-und-reaktorsicherheit
+  - cited by: cwic_chernobyl_news.3
+- Bundeszentrale fuer politische Bildung, Deutschland-Chronik, "5. Juni 1986", https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132127/5-juni-1986/
+  - cited by: cwic_chernobyl_news.3
+- Convention on Early Notification of a Nuclear Accident, text (JAXA space law library), https://www.jaxa.jp/library/space_law/chapter_3/3-2-2-4_e.html
+  - cited by: cwic_chernobyl_news.6
+- Council Regulation (EEC) No 1388/86 of 12 May 1986, Official Journal L 127, 13 May 1986 (text at lagen.nu), https://lagen.nu/celex/31986R1388
+  - cited by: cwic_chernobyl_news.1
+- Hansard, House of Commons, "Foreign Affairs Council", 14 May 1986, https://api.parliament.uk/historic-hansard/commons/1986/may/14/foreign-affairs-council
+  - cited by: cwic_chernobyl_news.1
+- Hansard, House of Commons, "Sheepmeat (Caesium Levels)", 20 June 1986, vol 99 cc1333-8, https://api.parliament.uk/historic-hansard/commons/1986/jun/20/sheepmeat-caesium-levels
+  - cited by: cwic_chernobyl_news.4
+- IAEA Imagebank photograph and caption, children going abroad for treatment, 1990, https://commons.wikimedia.org/wiki/File:IAEA_02790020_(5612542129).jpg
+  - cited by: cwic_chernobyl_news.8
+- Jewish Telegraphic Agency, "Israeli scientist returns from USSR with dire prognosis", 20 May 1986, https://www.jta.org/archive/israeli-scientist-returns-from-ussr-with-dire-prognosis-for-those-who-suffered-from-nuclear-plant-di
+  - cited by: cwic_chernobyl_news.2
+- K. Becker, "Ten years after Chernobyl", Transactions of the American Nuclear Society 75, December 1996 (OSTI record), https://www.osti.gov/scitech/biblio/426572
+  - cited by: cwic_chernobyl_news.10
+- Los Angeles Times photograph and caption (UCLA Library), "Armand Hammer and Robert Gale", 21 May 1986, https://commons.wikimedia.org/wiki/File:Armand_Hammer_and_Robert_Gale.jpg
+  - cited by: cwic_chernobyl_news.2
+- Michael S. Serrill, "Anatomy of a Catastrophe", TIME, 1 September 1986, https://content.time.com/time/subscriber/article/0,33009,962199,00.html
+  - cited by: cwic_chernobyl_news.5
+- Radio Rebelde, on the arrival of the first Chernobyl children on 29 March 1990, published 29 March 2023, https://www.radiorebelde.cu/english/?p=1464
+  - cited by: cwic_chernobyl_news.8
+- Soviet Atomic Energy 61(5), 1987, on the IAEA experts meeting of 25-29 August 1986 (OSTI record), https://www.osti.gov/biblio/5359833
+  - cited by: cwic_chernobyl_news.5
+- taz, on the ministry founded after Chernobyl, 6 June 2006, https://taz.de/!423176
+  - cited by: cwic_chernobyl_news.3
+- TIME, "Grim Lessons at Hospital No. 6", issue of 26 May 1986, https://time.com/archive/6706280/grim-lessons-at-hospital-no-6/
+  - cited by: cwic_chernobyl_news.2
+- TRANSCEND Media Service, on Cuba's Chernobyl children programme at Tarara, https://transcend.org/tms/?p=136850
+  - cited by: cwic_chernobyl_news.8
+- United Press International, "Bone marrow transplant specialist to help Chernobyl victims", Los Angeles, 1 May 1986, https://www.upi.com/Archives/1986/05/01/Bone-marrow-transplant-specialist-to-help-Chernobyl-victims/1122413978801/
+  - cited by: cwic_chernobyl_news.2
+- Wikipedia, "Convention on Early Notification of a Nuclear Accident", https://en.wikipedia.org/wiki/Convention_on_Early_Notification_of_a_Nuclear_Accident
+  - cited by: cwic_chernobyl_news.6
+- Wilko Graf von Hardenberg, "Nuclear Power? No, Thanks!", Arcadia (Rachel Carson Center), 2011 no. 3, https://www.environmentandsociety.org/arcadia/nuclear-power-no-thanks-aftermath-chernobyl-italy-and-nuclear-power-referendum-1987
+  - cited by: cwic_chernobyl_news.7
 
 ### `CWIC_Early_Tech_Events.txt`
 
@@ -2070,6 +2203,47 @@ Events with a sources comment: 56.
 
 
 Marked as invention (no real person, body or date attached): `cwic_tech_alt.10`, `cwic_tech_alt.11`, `cwic_tech_alt.12`, `cwic_tech_alt.13`, `cwic_tech_alt.14`, `cwic_tech_alt.15`, `cwic_tech_alt.16`, `cwic_tech_alt.17`, `cwic_tech_alt.18`, `cwic_tech_alt.19`, `cwic_tech_alt.20`, `cwic_tech_alt.21`, `cwic_tech_alt.22`, `cwic_tech_alt.23`, `cwic_tech_alt.24`, `cwic_tech_alt.25`, `cwic_tech_alt.26`, `cwic_tech_alt.27`, `cwic_tech_alt.28`, `cwic_tech_alt.29`, `cwic_tech_alt.30`, `cwic_tech_alt.31`, `cwic_tech_alt.32`, `cwic_tech_alt.33`, `cwic_tech_alt.34`, `cwic_tech_alt.35`, `cwic_tech_alt.36`, `cwic_tech_alt.37`, `cwic_tech_alt.38`, `cwic_tech_alt.39`, `cwic_tech_alt.40`, `cwic_tech_alt.41`, `cwic_tech_alt.42`, `cwic_tech_alt.43`, `cwic_tech_alt.44`, `cwic_tech_alt.45`, `cwic_tech_alt.110`, `cwic_tech_alt.111`, `cwic_tech_alt.113`, `cwic_tech_alt.114`, `cwic_tech_alt.115`, `cwic_tech_alt.119`, `cwic_tech_alt.120`, `cwic_tech_alt.122`, `cwic_tech_alt.124`, `cwic_tech_alt.125`, `cwic_tech_alt.129`, `cwic_tech_alt.130`, `cwic_tech_alt.131`, `cwic_tech_alt.133`, `cwic_tech_alt.134`, `cwic_tech_alt.135`, `cwic_tech_alt.139`, `cwic_tech_alt.140`, `cwic_tech_alt.142`, `cwic_tech_alt.144`.
+
+### `CWIC_chernobyl_aftermath.txt`
+
+Events with a sources comment: 10.
+
+- Charter97, history of the Chernobyl Way march of 30 September 1989, 26 April 2025, in Belarusian, https://charter97.org/be/news/2025/4/26/638450/
+  - cited by: cwic_chernobyl.12
+- Gorbachev Foundation, text of M. S. Gorbachev's television address of 14 May 1986 (from Pravda, 15 May 1986), in Russian, https://www.gorby.ru/userfiles/file/chernobyl_pril_6.pdf
+  - cited by: cwic_chernobyl.10
+- IAEA, INFCIRC/383, information from the USSR, Byelorussian SSR and Ukrainian SSR on the consequences of the Chernobyl accident, July 1990, https://www.iaea.org/sites/default/files/infcirc383.pdf
+  - cited by: cwic_chernobyl.12, cwic_chernobyl.13
+- Jamestown Foundation Monitor, "G-7 pressure ends in deal to close Chernobyl", 21 December 1995, https://jamestown.org/program/g-7-pressure-ends-in-deal-to-close-chernobyl
+  - cited by: cwic_chernobyl.18
+- Law of the USSR No. 2146-I of 12 May 1991 on the social protection of citizens affected by the Chernobyl catastrophe, text on Russian Wikisource, https://ru.wikisource.org/wiki/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%BE%D1%82_12.05.1991_%E2%84%96_2146-1
+  - cited by: cwic_chernobyl.15
+- Mediazona, history of the Chernobyl trial of July 1987, 26 April 2016, in Russian, https://zona.media/article/2016/04/26/chernobyl
+  - cited by: cwic_chernobyl.11
+- Memorandum of Understanding between the G-7 countries, the Commission of the European Communities and Ukraine on the closure of the Chornobyl station, Ottawa, 20 December 1995 (text on a University of Southern California page), https://sites.usc.edu/meshkati/?p=2417
+  - cited by: cwic_chernobyl.18, cwic_chernobyl.19
+- Nuclear Engineering International, "Requiem to Chornobyl", https://www.neimagazine.com/chornobyl/requiem-to-chornobyl/
+  - cited by: cwic_chernobyl.16, cwic_chernobyl.19
+- NucNet, "Chernobyl reactor shut down after fire", 12 October 1991, https://www.nucnet.org/news/chernobyl-reactor-shut-down-after-fire
+  - cited by: cwic_chernobyl.16
+- SSE Chornobyl NPP, "ChNPP shutdown", station history, https://chnpp.gov.ua/en/about/history-of-the-chnpp/chnpp-shutdown
+  - cited by: cwic_chernobyl.16, cwic_chernobyl.17, cwic_chernobyl.18, cwic_chernobyl.19
+- Time, report on the Chernobyl trial, 20 July 1987, https://content.time.com/time/subscriber/article/0,33009,965020-2,00.html
+  - cited by: cwic_chernobyl.11
+- University of Alberta Folio, interview with David Marples on the legacy of Chernobyl, May 2020, https://www.ualberta.ca/en/folio/2020/05/chernobyls-legacy-led-to-fall-of-soviet-union-improved-safety.html
+  - cited by: cwic_chernobyl.12
+- Verkhovna Rada of Ukraine, Law 796-XII of 28 February 1991 on the status and social protection of citizens affected by the Chernobyl catastrophe, original text, https://zakon.rada.gov.ua/laws/show/796-12/ed19910228/print
+  - cited by: cwic_chernobyl.14
+- Verkhovna Rada of Ukraine, Law 796-XII, register entry, https://zakon.rada.gov.ua/laws/show/796-12
+  - cited by: cwic_chernobyl.14
+- Verkhovna Rada of Ukraine, Resolution 1726-XII of 29 October 1991 on the Chernobyl station, https://zakon.rada.gov.ua/laws/show/1726-12/print
+  - cited by: cwic_chernobyl.16
+- Verkhovna Rada of Ukraine, Resolution 3538-XII of 21 October 1993 on certain measures to ensure the national economy with electricity, https://zakon.rada.gov.ua/laws/show/3538-12
+  - cited by: cwic_chernobyl.17
+- Wikipedia, "Chernobyl Way" (crowd size and route only), https://en.wikipedia.org/wiki/Chernobyl_Way
+  - cited by: cwic_chernobyl.12
+- World Nuclear Association, reactor database, Chornobyl-1, https://world-nuclear.org/nuclear-reactor-database/details/CHORNOBYL-1
+  - cited by: cwic_chernobyl.19
 
 ### `JAP_1980_events.txt`
 

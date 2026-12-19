@@ -1,7 +1,7 @@
 # Picture credits: the Museum and the newspaper events
 
 Every picture below is shown in the tall slot of the news window (185 x 460) or, for the five files
-named `cwic_report_...` and the nine named `cwic80_chernobyl_...` (the Chornobyl chain), in the
+named `cwic_report_...` and the nineteen named `cwic80_chernobyl_...` (the Chornobyl chain), in the
 210 x 176 frame of the telegram window. Each was made by
 `_tools/assets/museum_news/make_photo_cards.ps1` or `_tools/assets/event_pictures/eventpic.ps1` from one
 photograph or image taken from Wikimedia Commons or the English Wikipedia in December 2026. A tall
@@ -9,7 +9,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (135)
+## Freely licensed (169)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -136,6 +136,21 @@ the licence name to travel with the picture.
 | `cwic_news_m242_bsd_lawsuit_settled.png` | Keith Bostic of Berkeley's research group, photographed in 2015 | Padams | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Keith_Bostic.jpg |
 | `cwic_news_m243_novell_sells_unixware.png` | A Novell clock made from a UnixWare 2 CD of 1995 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Novell_UnixWare_2_clock.jpg |
 | `cwic_news_m244_sco_sues_ibm.png` | The SCO Group offices in Lindon, Utah, in December 2002 | Jonathan Schilling | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:SCO_Group_offices_in_Linden_Utah_December_2002.jpg |
+| `cwic_news_m246_sound_blaster.png` | A Sound Blaster 1.0 card (CT1320B) from 1989 or 1990. | Wdwd | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Soundblaster-1.0-ct1320.jpg |
+| `cwic_news_m247_am386_ruling.png` | An AMD Am386DX processor, photographed in 2008. | Konstantin Lanzet (with permission) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:KL_AMD_386DX.jpg |
+| `cwic_news_m248_s3_86c911.png` | The S3 company logo used from 1989 into the mid-1990s. | S3 (logo); SVG extracted from a 1996 S3 PDF | Public domain (PD-textlogo), trademarked | https://commons.wikimedia.org/wiki/File:S3_Graphics_logo_old.svg |
+| `cwic_news_m249_intel_pentium.png` | A 66 MHz Intel Pentium of the first series, photographed in 2008. | Konstantin Lanzet | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:KL_Intel_Pentium_A80501.jpg |
+| `cwic_news_m250_pentium_fdiv_replacement.png` | An early Intel Pentium chip without its cap, photographed in 2008. | Konstantin Lanzet | GFDL | https://commons.wikimedia.org/wiki/File:KL_Intel_Pentium_P5.jpg |
+| `cwic_news_m251_voodoo_graphics.png` | A Voodoo Graphics card, photographed in later years. | Dennis Lamczak (via 500px) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:3dfx_Voodoo_Graphics_Card_(230080711).jpeg |
+| `cwic_news_m252_s3_virge.png` | A graphics board with an S3 ViRGE chip, photographed in later years. | A758 (Japanese Wikipedia user) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:ViRGE.jpg |
+| `cwic_news_m253_cyrix_6x86_prating.png` | A Cyrix 6x86 P150+ processor, photographed in 2008. | Komar77 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cyrix_6x86_P150%2B_CPU.jpg |
+| `cwic_news_m254_amd_k6.png` | An AMD K6 processor at 166 MHz, one of the first three models. | Dirk Oppelt (cpu-collection.de) | CC BY-SA 3.0 (GFDL, relicensed) | https://commons.wikimedia.org/wiki/File:AMD_K6-166ALR.jpg |
+| `cwic_news_m255_riva_128.png` | STB's Velocity 128 board, built around the RIVA 128. | Swaaye at English Wikipedia (scan) | CC BY-SA 3.0 / GFDL 1.2+ | https://commons.wikimedia.org/wiki/File:Stbriva128.jpg |
+| `cwic_news_m256_voodoo2_comdex.png` | A Voodoo2 graphics board, photographed in 2006. | Stonda (Commons) | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Voodoo2_board.jpg |
+| `cwic_news_m257_threedfx_stb.png` | Two STB Blackmagic 3D boards with 3Dfx Voodoo2 chips, linked together. | Swaaye at English Wikipedia (scan) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:STBVoodoo2SLIcards.jpg |
+| `cwic_news_m258_nvidia_ipo.png` | Creative's Graphics Blaster board with NVIDIA's RIVA TNT chip. | Tors (Commons) | Public domain (released by the author) | https://commons.wikimedia.org/wiki/File:Creative_Labs_Graphics_Blaster_Riva_TNT.jpg |
+| `cwic_news_m259_ati_radeon.png` | An ATI RADEON graphics chip, photographed in 2017. | Fritzchens Fritz (via Flickr) | CC0 1.0 | https://commons.wikimedia.org/wiki/File:ATI@180nm@Fixed-pipeline@R100@Radeon_7200@215R6WBGA13_G03124.1_0048AA_Taiwan_DSC04809_(32033702061).jpg |
+| `cwic_news_m260_nvidia_buys_3dfx.png` | A 3dfx Voodoo5 5500 board, photographed in 2009. | Konstantin Lanzet | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:KL_3DFX_Voodoo5_5500.jpg |
 | `cwic_news_m234_unix_manual.png` | Ken Thompson (left) and Dennis Ritchie, photographed in about 1973 | Unknown author (from the Jargon File) | Public domain | https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg |
 | `cwic_news_m235_unix_cacm.png` | A DEC PDP-11/40 of 1973, photographed in Vienna in 2009 | Jeff Keyzer | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:DEC_PDP-11-40_Minicomputer,_1973,_Technisches_Museum_Wien_(edited,_white_background).jpg |
 | `cwic_news_m236_first_bsd.png` | Bill Joy, photographed in 2003 | SqueakBox (original uploader at English Wikipedia) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Bill_Joy_at_World_Economic_Forum_(Davos),_2003-01_(cropped).jpg |
@@ -151,8 +166,27 @@ the licence name to travel with the picture.
 | `cwic80_chernobyl_7.png` | A medical examination after a shift, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790011_%285613120994%29.jpg |
 | `cwic80_chernobyl_8.png` | The Chernobyl station and the shelter over unit 4 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AChernobyl_04710017_%288134337381%29.jpg |
 | `cwic80_chernobyl_9.png` | Slavutych, the town built for the station's workers | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3ASlavutych_%2802710036%29.jpg |
+| `cwic80_chernobyl_10.png` | Mikhail Gorbachev speaking, 1986 | Yuryi Abramochkin / Юрий Абрамочкин | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:RIAN_archive_770913_The_final_speech_of_the_General_Secretary_of_the_CPSU_Central_Committee_M._Gorbachev.jpg |
+| `cwic80_chernobyl_11.png` | Chernobyl station staff at work, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790035_(5612540377).jpg |
+| `cwic80_chernobyl_13.png` | A radio-controlled bulldozer in the clean-up, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790048_(5612550447).jpg |
+| `cwic80_chernobyl_14.png` | Children from contaminated areas leave for treatment abroad, 1990 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790021_(5612542527).jpg |
+| `cwic80_chernobyl_15.png` | Clean-up workers receive their rations, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790037_(5612537827).jpg |
+| `cwic80_chernobyl_16.png` | The Chernobyl station among the pines | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790022_(5612542985).jpg |
+| `cwic80_chernobyl_17.png` | The sign at the entrance to the Chernobyl station | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790023_(5613122572).jpg |
+| `cwic80_chernobyl_18.png` | Leonid Kuchma at the European Commission, June 1995 | European Commission | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Kuchma_in_European_Commission_(1995-06-01)_01.jpg |
+| `cwic80_chernobyl_19.png` | The Chernobyl station from orbit, April 1997 | NASA Goddard Space Flight Center | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chernobyl_Nuclear_Power_Plant,_April_1997.jpg |
+| `cwic_news_chern_eec_food_ban.png` | Dutch ministers in the Chernobyl debate at The Hague, 7 May 1986 | Rob Bogaerts for Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Tweede_Kamer_debat_kernongeval_Tsjernobyl_vlnr_ministers_Winsemius,_Braks_en,_Bestanddeelnr_933-6496.jpg |
+| `cwic_news_chern_gale_moscow.png` | Armand Hammer and Robert Gale in Los Angeles, 21 May 1986 | Monica Almeida, Los Angeles Times | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Armand_Hammer_and_Robert_Gale.jpg |
+| `cwic_news_chern_bonn_environment_ministry.png` | Walter Wallmann, photographed in October 1986 | Lothar Schaack | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F073618-0032,_Mainz,_CDU-Bundesparteitag,_Wallmann.jpg |
+| `cwic_news_chern_cumbria_sheep.png` | Herdwick sheep in Eskdale, Cumbria, photographed in 2007 | Philip Halling | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Herdwick_sheep_crossing_Lingcove_Bridge_-_geograph.org.uk_-_493838.jpg |
+| `cwic_news_chern_iaea_review_meeting.png` | The press conference at the IAEA review meeting, August 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790056_(5612555893).jpg |
+| `cwic_news_chern_notification_conventions.png` | The IAEA boardroom in Vienna, August 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790057_(5612555629).jpg |
+| `cwic_news_chern_italy_referendum.png` | The Caorso nuclear power station, photographed in 2005 | Simone Ramella from Rome, Italy | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Caorso_Nuclear_Power_Plant_-_Italy_-_3_Feb._2005.jpg |
+| `cwic_news_chern_cuba_tarara.png` | Buildings at Tarara, east of Havana, photographed in 2012 | Alexander Berezhnoy | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Cuba._Tarara_-_panoramio.jpg |
+| `cwic_news_chern_chernobyl_project_findings.png` | Hans Blix of the IAEA at Chernobyl, May 1988 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:IAEA_02790055_(5612554241).jpg |
+| `cwic_news_chern_decade_after_conference.png` | Angela Merkel (centre), the Federal Environment Minister, in 1996 | Marlis Decker | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Freiburg_im_Breisgau-_Bundesumweltministerin_Angela_Merkel_bei_der_Er%C3%B6ffnung_der_EuroSun_%2796_(mit_Rolf_B%C3%B6hme)_-_LABW_-_Staatsarchiv_Freiburg_W_140_Nr._12447.jpeg |
 
-## Not free (23): covers, posters and screenshots
+## Not free (25): covers, posters and screenshots
 
 These are low-resolution copies of commercial artwork that the English Wikipedia keeps under a
 fair-use rationale. They are copyrighted by the publishers named and are used here only to show
@@ -183,6 +217,8 @@ which work a report is about. **Approved for the mod on 2 December 2026.**
 | `cwic_news_m224_final_fantasy_x.png` | Final Fantasy X cover art, from the later North American edition | Square (cover art) | https://en.wikipedia.org/wiki/File:Ffxboxart.jpg |
 | `cwic_news_m228_neuromancer.png` | The cover of Neuromancer, published by Ace Books | Ace Books (publisher) / cover artist; copyright held by the publisher or the artist | https://en.wikipedia.org/wiki/File:Neuromancer_(Book).jpg |
 | `cwic_news_m233_snow_crash.png` | Snow Crash, US paperback cover | Jean-Francois Podevin (cover artist), Bantam Books | https://en.wikipedia.org/wiki/File:Snowcrash.jpg |
+| `cwic_news_m245_uplink.png` | The Uplink box, for Windows and Linux | Introversion Software (box art; not named on the file page) | https://en.wikipedia.org/wiki/File:Uplink_box_art.jpg |
+| `cwic80_chernobyl_12.png` | The Chernobyl Way march in Minsk, 1989 | Unknown photographer; reproduced in Zianon Pazniak's book (knihi.com). Tagged CC0 on Commons, provenance doubtful, so listed here | https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B0%D1%80%D0%BD%D0%BE%D0%B1%D1%8B%D0%BB%D1%8C%D1%81%D0%BA%D1%96_%D1%88%D0%BB%D1%8F%D1%85%C2%BB_1989_%D0%B3.png |
 
 ## Drawn for the mod (3): placeholders
 
