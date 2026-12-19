@@ -498,6 +498,101 @@ class CampaignChecks(unittest.TestCase):
                         lambda match: "" if match.group().startswith("#") else match.group(), sounds)
         self.assertRegex(sounds, r'category\s*=\s*\{\s*name\s*=\s*"Effects"\s*soundeffects\s*=\s*\{[^}]*\balert_non_payed_license_sound\b')
 
+    def test_chernobyl_calendar_windows_and_non1980_plant_holder_and_historical_ai(self):
+        on_actions = script("common/on_actions/CWIC_chernobyl_calendar.txt").get("on_actions")
+        effects_root = script("common/scripted_effects/CWIC_chernobyl_calendar.txt")
+
+        def bounds_of(limit_node):
+            lo, hi = None, None
+            for ch in limit_node.children:
+                if ch.key == "NOT":
+                    for sub in ch.children:
+                        if sub.key == "date" and sub.op == "<":
+                            lo = day(sub.value)
+                elif ch.key == "date" and ch.op == "<":
+                    hi = day(ch.value)
+            return lo, hi
+
+        # Every outer on_daily_* date window must enclose every inner scripted-effect window it calls.
+        called = {}
+        for hook in on_actions.children:
+            eff = hook.get("effect")
+            if not eff:
+                continue
+            for blk in eff.getall("if"):
+                lim = blk.get("limit")
+                outer = bounds_of(lim)
+                self.assertIsNotNone(outer[0], hook.key)
+                self.assertIsNotNone(outer[1], hook.key)
+                for ch in blk.children:
+                    if ch.key != "limit" and ch.value == "yes":
+                        called[ch.key] = outer
+        self.assertTrue(called)
+        for se_name, (outer_lo, outer_hi) in called.items():
+            se = effects_root.get(se_name)
+            self.assertIsNotNone(se, se_name)
+            for blk in se.getall("if"):
+                inner_lo, inner_hi = bounds_of(blk.get("limit"))
+                self.assertGreaterEqual(inner_lo, outer_lo, f"{se_name} starts before outer hook")
+                self.assertLessEqual(inner_hi, outer_hi, f"{se_name} ends after outer hook")
+
+        # In non-1980 starts UKR is not released until 25 Dec 1991 (Soviet_End.1), so both SOV and UKR
+        # aftermath calendars must dispatch cwic_chernobyl.14 (Feb 1991) and .16 (Oct 1991) to whoever
+        # owns state 193 behind shared global replay flags, and .16 must propagate closure/repair flags
+        # globally so UKR inherits them in .17 (1993) and .19 (1996).
+        for se_name in ("cwic_chernobyl_aftermath_SOV", "cwic_chernobyl_aftermath_UKR"):
+            se = effects_root.get(se_name)
+            dispatched = {}
+            for blk in se.getall("if"):
+                eid = blk.scalar("country_event")
+                if eid in ("cwic_chernobyl.14", "cwic_chernobyl.16"):
+                    dispatched[eid] = blk
+            self.assertEqual(set(dispatched), {"cwic_chernobyl.14", "cwic_chernobyl.16"}, se_name)
+            for eid, blk in dispatched.items():
+                suffix = eid.split(".")[1]
+                flag = f"cwic80_seen_aftermath_{suffix}"
+                lim = blk.get("limit")
+                self.assertEqual(lim.scalar("owns_state"), "193", (se_name, eid))
+                not_global = [
+                    n.scalar("has_global_flag")
+                    for n in lim.getall("NOT")
+                    if n.scalar("has_global_flag")
+                ]
+                self.assertIn(flag, not_global, (se_name, eid))
+                self.assertIn(flag, [n.value for n in blk.getall("set_global_flag")], (se_name, eid))
+
+        aftermath_events = {
+            ev.scalar("id"): ev
+            for ev in script("events/CWIC_chernobyl_aftermath.txt").getall("country_event")
+        }
+        ev16_opts = aftermath_events["cwic_chernobyl.16"].getall("option")
+        self.assertIn("cwic80_closure_vote", [n.value for n in ev16_opts[0].getall("set_global_flag")])
+        self.assertIn("cwic80_unit2_repair", [n.value for n in ev16_opts[1].getall("set_global_flag")])
+        ev17_text = read_text(MOD / "events/CWIC_chernobyl_aftermath.txt")
+        self.assertIn("has_global_flag = cwic80_unit2_repair", ev17_text)
+        self.assertIn("has_global_flag = cwic80_closure_vote", ev17_text)
+
+        # Every multi-option event in cwic80_chernobyl.txt and CWIC_chernobyl_aftermath.txt must block
+        # ahistorical options under non-1980 Historical AI Focuses as well as 1980 cwic80_historical_ai.
+        base_events = {
+            ev.scalar("id"): ev
+            for ev in script("events/cwic80_chernobyl.txt").getall("country_event")
+        }
+        for eid, ev in sorted({**base_events, **aftermath_events}.items()):
+            opts = ev.getall("option")
+            if len(opts) <= 1:
+                continue
+            for opt in opts[1:]:
+                chance = opt.get("ai_chance")
+                self.assertIsNotNone(chance, (eid, opt.scalar("name")))
+                has_non1980_guard = False
+                for mod in chance.getall("modifier"):
+                    if mod.scalar("factor") == "0" and mod.scalar("is_historical_focus_on") == "yes":
+                        nots = [n.scalar("cwic_started_from_1980_bookmark") for n in mod.getall("NOT")]
+                        if "yes" in nots:
+                            has_non1980_guard = True
+                self.assertTrue(has_non1980_guard, f"{eid} {opt.scalar('name')} missing non-1980 historical AI guard")
+
 
 if __name__ == "__main__":
     unittest.main()
