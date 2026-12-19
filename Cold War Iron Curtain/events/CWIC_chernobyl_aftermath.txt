@@ -1,0 +1,422 @@
+add_namespace = cwic_chernobyl
+
+# Chornobyl aftermath, 1986-1996: decisions for the government that holds the plant, in every start.
+# Follows the chain in events/cwic80_chernobyl.txt and reads its flags. Dispatched from
+# common/scripted_effects/CWIC_chernobyl_calendar.txt; text in CWIC_chernobyl_aftermath_l_english.yml.
+
+# 1986-05-14: The General Secretary on air (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Gorbachev Foundation, text of M. S. Gorbachev's television address of 14 May 1986 (from Pravda,
+#     15 May 1986), in Russian,
+#     https://www.gorby.ru/userfiles/file/chernobyl_pril_6.pdf.
+#     Supports: Full Russian text of the 14 May 1986 television address (cited from Pravda no. 135, 15
+#     May 1986): Shashenok and Khodemchuk killed at the moment of the accident; 299 hospitalised,
+#     seven dead; thanks to receiving districts; NATO/US media 'thousands of victims', 'dead Kiev';
+#     IAEA regime, Vienna conference; test moratorium extended to 6 August; offer to meet Reagan.
+country_event = {
+	id = cwic_chernobyl.10
+	title = cwic_chernobyl.10.t
+	desc = { text = cwic_chernobyl.10.d_late trigger = { has_global_flag = cwic80_delayed_bulletin } }
+	desc = { text = cwic_chernobyl.10.d trigger = { NOT = { has_global_flag = cwic80_delayed_bulletin } } }
+	picture = GFX_report_event_cwic80_chernobyl_10
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.10.a
+		add_political_power = -10
+		add_stability = 0.01
+		set_global_flag = cwic80_iaea_regime
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.10.b
+		if = { limit = { has_global_flag = cwic80_delayed_bulletin } add_political_power = -35 }
+		else_if = { limit = { has_global_flag = cwic80_public_warning } add_political_power = -15 add_stability = 0.01 }
+		else = { add_political_power = -25 }
+		add_stability = 0.02
+		add_to_variable = { cwic80_republic_grievances = -1 }
+		set_global_flag = cwic80_candid_address
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+	option = {
+		name = cwic_chernobyl.10.c
+		add_stability = -0.01
+		add_to_variable = { cwic80_republic_grievances = 1 }
+		if = { limit = { has_global_flag = cwic80_delayed_bulletin } add_to_variable = { cwic80_republic_grievances = 1 } }
+		set_global_flag = cwic80_defensive_address
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1987-07-07: A courtroom inside the zone (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Mediazona, history of the Chernobyl trial of July 1987, 26 April 2016, in Russian,
+#     https://zona.media/article/2016/04/26/chernobyl.
+#     Supports: Mediazona history (Russian): trial opened 7 July 1987, 13:00, in the House of Culture
+#     of Chernobyl inside the 30-km zone; verdict 29 July 1987 (TASS reported it 1 August); judge
+#     Raimond Brize of the USSR Supreme Court; prosecutor Yuri Shadrin and his phrase 'zarvavshiesya
+#     eksperimentatory'; six defendants with posts and sentences (10, 10, 10, 5, 3, 2 years); 23
+#     Soviet and 15 foreign journalists, admitted only for the indictment and the verdict; shoe-
+#     washing trays at the entrances.
+#   Time, report on the Chernobyl trial, 20 July 1987,
+#     https://content.time.com/time/subscriber/article/0,33009,965020-2,00.html.
+#     Supports: Time, 20 July 1987: names, ages and posts of the six defendants; charges read for
+#     three hours; Dyatlov's statement on partial guilt.
+country_event = {
+	id = cwic_chernobyl.11
+	title = cwic_chernobyl.11.t
+	desc = cwic_chernobyl.11.d
+	picture = GFX_report_event_cwic80_chernobyl_11
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.11.a
+		set_global_flag = cwic80_closed_trial
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.11.b
+		if = { limit = { has_global_flag = cwic80_defensive_address } add_political_power = -40 }
+		else_if = { limit = { OR = { has_global_flag = cwic80_candid_address has_global_flag = cwic80_public_warning } } add_political_power = -15 }
+		else = { add_political_power = -30 }
+		add_stability = -0.01
+		set_global_flag = cwic80_open_trial
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1989-09-30: The Chernobyl Way (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Charter97, history of the Chernobyl Way march of 30 September 1989, 26 April 2025, in
+#     Belarusian,
+#     https://charter97.org/be/news/2025/4/26/638450/.
+#     Supports: Belarusian: march of 30 September 1989 'Charnobylski shlyakh', organised by the
+#     Popular Front at the request of residents of the 'zone of special attention'; about 30,000; from
+#     the watch factory along Lenin Avenue to Lenin Square; Pazniak, Adamovich, Shushkevich, Piatraeu
+#     and Velikhov spoke; posters with the radiation sign and town names; authorities held a
+#     nationwide subbotnik the same day.
+#   Wikipedia, "Chernobyl Way" (crowd size and route only),
+#     https://en.wikipedia.org/wiki/Chernobyl_Way.
+#     Supports: About 30,000 marched from the Minsk Watch Plant through downtown to (now) Independence
+#     Square, first held 1989 (corroboration only).
+#   University of Alberta Folio, interview with David Marples on the legacy of Chernobyl, May 2020,
+#     https://www.ualberta.ca/en/folio/2020/05/chernobyls-legacy-led-to-fall-of-soviet-union-improved-safety.html.
+#     Supports: Soviet newspapers printed maps of the contaminated territory (1989), leading to anger
+#     and protest movements (David Marples interview).
+#   IAEA, INFCIRC/383, information from the USSR, Byelorussian SSR and Ukrainian SSR on the
+#     consequences of the Chernobyl accident, July 1990,
+#     https://www.iaea.org/sites/default/files/infcirc383.pdf.
+#     Supports: INFCIRC/383 (July 1990, Soviet, Byelorussian and Ukrainian information): 35 rem
+#     lifetime limit and scientific disagreement over it; 1989 decision to evacuate many residents;
+#     resettlement in Bryansk, Kiev, Zhitomir, Mogilev and Gomel provinces.
+country_event = {
+	id = cwic_chernobyl.12
+	title = cwic_chernobyl.12.t
+	desc = cwic_chernobyl.12.d
+	picture = GFX_report_event_cwic80_chernobyl_12
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.12.a
+		if = { limit = { OR = { has_global_flag = cwic80_housing_guarantee has_global_flag = cwic80_recovery_funded } } set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes }
+		else = { set_temp_variable = { money_change_temp = -1 } cwic_change_money = yes }
+		add_political_power = -20
+		add_to_variable = { cwic80_republic_grievances = -2 }
+		if = { limit = { OR = { has_global_flag = cwic80_delayed_bulletin has_global_flag = cwic80_closed_trial has_global_flag = cwic80_defensive_address has_global_flag = cwic80_recovery_arrears } } add_to_variable = { cwic80_republic_grievances = 1 } }
+		set_global_flag = cwic80_resettlement_promised
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.12.b
+		add_stability = 0.005
+		add_to_variable = { cwic80_republic_grievances = 2 }
+		if = { limit = { OR = { has_global_flag = cwic80_delayed_bulletin has_global_flag = cwic80_closed_trial has_global_flag = cwic80_defensive_address has_global_flag = cwic80_recovery_arrears } } add_to_variable = { cwic80_republic_grievances = 1 } }
+		set_global_flag = cwic80_marchers_fined
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1990-04-25: A programme for three republics (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   IAEA, INFCIRC/383, information from the USSR, Byelorussian SSR and Ukrainian SSR on the
+#     consequences of the Chernobyl accident, July 1990,
+#     https://www.iaea.org/sites/default/files/infcirc383.pdf.
+#     Supports: INFCIRC/383: programme of urgent measures for 1990-1992 approved by the USSR Supreme
+#     Soviet on 25 April 1990; Byelorussian programme approved 26 October 1989; priority to families
+#     with children up to 14 and pregnant women; health care in contaminated areas; 9.2 billion
+#     roubles of losses and expenditure 1986-1989, mainly from the state budget; 532 million roubles
+#     in voluntary contributions to the assistance fund.
+country_event = {
+	id = cwic_chernobyl.13
+	title = cwic_chernobyl.13.t
+	desc = cwic_chernobyl.13.d
+	picture = GFX_report_event_cwic80_chernobyl_13
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.13.a
+		if = { limit = { has_global_flag = cwic80_recovery_funded } set_temp_variable = { money_change_temp = -1.5 } cwic_change_money = yes }
+		else_if = { limit = { has_global_flag = cwic80_recovery_arrears } set_temp_variable = { money_change_temp = -2.5 } cwic_change_money = yes }
+		else = { set_temp_variable = { money_change_temp = -2 } cwic_change_money = yes }
+		add_to_variable = { cwic80_republic_grievances = -2 }
+		if = { limit = { has_global_flag = cwic80_marchers_fined } add_to_variable = { cwic80_republic_grievances = -1 } }
+		if = { limit = { OR = { has_global_flag = cwic80_iaea_regime has_global_flag = cwic80_open_trial } } add_political_power = 10 }
+		set_global_flag = cwic80_union_programme
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.13.b
+		add_to_variable = { cwic80_republic_grievances = 2 }
+		if = { limit = { has_global_flag = cwic80_resettlement_promised } add_to_variable = { cwic80_republic_grievances = 2 } }
+		if = { limit = { has_global_flag = cwic80_recovery_arrears } add_to_variable = { cwic80_republic_grievances = 1 } }
+		set_global_flag = cwic80_programme_devolved
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1991-02-28: A status for Chernobyl families (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Verkhovna Rada of Ukraine, Law 796-XII of 28 February 1991 on the status and social protection
+#     of citizens affected by the Chernobyl catastrophe, original text,
+#     https://zakon.rada.gov.ua/laws/show/796-12/ed19910228/print.
+#     Supports: Original text of Law 796-XII of 28 February 1991, signed by L. Kravchuk in Kyiv: four
+#     zones (Art. 2), ban on moving into exclusion and unconditional resettlement zones (Art. 3), four
+#     categories (Art. 14), free medicines, housing, pensions, utilities discounts, monthly payments
+#     30-50 per cent of minimum wage (Art. 34), funding from money allocated to liquidating the
+#     consequences (Art. 62).
+#   Verkhovna Rada of Ukraine, Law 796-XII, register entry,
+#     https://zakon.rada.gov.ua/laws/show/796-12.
+#     Supports: Title, number 796-XII and adoption date 28.02.1991.
+country_event = {
+	id = cwic_chernobyl.14
+	title = cwic_chernobyl.14.t
+	desc = cwic_chernobyl.14.d
+	picture = GFX_report_event_cwic80_chernobyl_14
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.14.a
+		if = { limit = { has_global_flag = cwic80_union_programme } set_temp_variable = { money_change_temp = -0.3 } cwic_change_money = yes }
+		else_if = { limit = { OR = { has_global_flag = cwic80_programme_devolved has_global_flag = cwic80_recovery_arrears } } set_temp_variable = { money_change_temp = -0.7 } cwic_change_money = yes }
+		else = { set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes }
+		add_stability = 0.02
+		set_country_flag = cwic80_status_law_funded
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.14.b
+		set_temp_variable = { money_change_temp = -0.2 } cwic_change_money = yes
+		add_stability = -0.01
+		set_country_flag = cwic80_status_law_phased
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1991-05-12: A law for the zones (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Law of the USSR No. 2146-I of 12 May 1991 on the social protection of citizens affected by the
+#     Chernobyl catastrophe, text on Russian Wikisource,
+#     https://ru.wikisource.org/wiki/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%BE%D1%82_12.05.1991_%E2%84%96_2146-1.
+#     Supports: USSR Law No. 2146-I of 12 May 1991 'On social protection of citizens affected by the
+#     Chernobyl catastrophe': zones (Arts. 6-10), 1 mSv threshold and 5 mSv average limit for 1991
+#     (Art. 5), categories (Art. 12), free medicines, housing, pensions, leave, monthly payments
+#     30/40/60 roubles by zone, Union-budget funding for several items, republics may add benefits
+#     (Art. 4).
+country_event = {
+	id = cwic_chernobyl.15
+	title = cwic_chernobyl.15.t
+	desc = cwic_chernobyl.15.d
+	picture = GFX_report_event_cwic80_chernobyl_15
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.15.a
+		if = { limit = { has_global_flag = cwic80_union_programme } set_temp_variable = { money_change_temp = -0.7 } cwic_change_money = yes }
+		else_if = { limit = { has_global_flag = cwic80_recovery_arrears } set_temp_variable = { money_change_temp = -1.3 } cwic_change_money = yes }
+		else = { set_temp_variable = { money_change_temp = -1 } cwic_change_money = yes }
+		add_stability = 0.01
+		add_to_variable = { cwic80_republic_grievances = -1 }
+		set_global_flag = cwic80_union_benefits
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.15.b
+		add_to_variable = { cwic80_republic_grievances = 2 }
+		if = { limit = { has_global_flag = cwic80_programme_devolved } add_to_variable = { cwic80_republic_grievances = 1 } }
+		set_global_flag = cwic80_benefits_devolved
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1991-10-29: Fire in the turbine hall (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   NucNet, "Chernobyl reactor shut down after fire", 12 October 1991,
+#     https://www.nucnet.org/news/chernobyl-reactor-shut-down-after-fire.
+#     Supports: NucNet, 12 October 1991: unit 2 shut down after a turbine-hall fire 'yesterday
+#     (Friday)'; roof of the hall damaged; no release, no injuries; provisional INES level 1.
+#   Nuclear Engineering International, "Requiem to Chornobyl",
+#     https://www.neimagazine.com/chornobyl/requiem-to-chornobyl/.
+#     Supports: October 1991 fire in the unit 2 turbine hall burned turbine oil and hydrogen; unit 2
+#     subsequently decommissioned.
+#   Verkhovna Rada of Ukraine, Resolution 1726-XII of 29 October 1991 on the Chernobyl station,
+#     https://zakon.rada.gov.ua/laws/show/1726-12/print.
+#     Supports: Verkhovna Rada resolution 1726-XII of 29 October 1991: takes note of the commission's
+#     report on the 11 October 1991 fire; station long an object of heightened danger; financing of
+#     shutdown work from 15 November 1991; social protection of staff by 1 December; energy programme;
+#     appeal to the UN and governments; appeal says parliament decided to decommission the station by
+#     1995.
+#   SSE Chornobyl NPP, "ChNPP shutdown", station history,
+#     https://chnpp.gov.ua/en/about/history-of-the-chnpp/chnpp-shutdown.
+#     Supports: Units 1 and 3 back in service after 1986 (1 October 1986, 4 December 1987), so running
+#     in 1991.
+country_event = {
+	id = cwic_chernobyl.16
+	title = cwic_chernobyl.16.t
+	desc = cwic_chernobyl.16.d
+	picture = GFX_report_event_cwic80_chernobyl_16
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.16.a
+		add_timed_idea = { idea = cwic80_power_shortfall days = 365 }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_goodwill } }
+		set_country_flag = cwic80_closure_vote
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.16.b
+		set_temp_variable = { money_change_temp = -0.3 } cwic_change_money = yes
+		if = { limit = { has_global_flag = cwic80_delayed_bulletin } add_stability = -0.04 }
+		else_if = { limit = { OR = { has_global_flag = cwic80_public_warning has_global_flag = cwic80_candid_address } } add_stability = -0.03 }
+		else = { add_stability = -0.02 }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_doubts } }
+		set_country_flag = cwic80_unit2_repair
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1993-10-21: Power before the moratorium (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Verkhovna Rada of Ukraine, Resolution 3538-XII of 21 October 1993 on certain measures to ensure
+#     the national economy with electricity,
+#     https://zakon.rada.gov.ua/laws/show/3538-12.
+#     Supports: Rada resolution 3538-XII of 21 October 1993, 'On certain measures to ensure the
+#     national economy with electricity', signed by I. Pliushch: ends the 2 August 1990 moratorium on
+#     new nuclear construction; agrees to the Cabinet's proposal to continue operating Chornobyl NPP
+#     for a term set by its technical condition under supervision of the nuclear regulator,
+#     environment ministry and Academy of Sciences; repeals the first and second paragraphs of point 2
+#     of the 29 October 1991 resolution.
+#   SSE Chornobyl NPP, "ChNPP shutdown", station history,
+#     https://chnpp.gov.ua/en/about/history-of-the-chnpp/chnpp-shutdown.
+#     Supports: Unit 2 final shutdown decision only on 15 March 1999 (never restarted after 1991);
+#     units 1 and 3 operating.
+country_event = {
+	id = cwic_chernobyl.17
+	title = cwic_chernobyl.17.t
+	desc = { text = cwic_chernobyl.17.d_repaired trigger = { has_country_flag = cwic80_unit2_repair } }
+	desc = { text = cwic_chernobyl.17.d trigger = { NOT = { has_country_flag = cwic80_unit2_repair } } }
+	picture = GFX_report_event_cwic80_chernobyl_17
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.17.a
+		if = { limit = { has_idea = cwic80_power_shortfall } remove_ideas = cwic80_power_shortfall }
+		if = { limit = { has_country_flag = cwic80_closure_vote } add_stability = -0.02 }
+		else = { add_stability = -0.01 }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_doubts } }
+		set_country_flag = cwic80_chnpp_extended
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.17.b
+		add_timed_idea = { idea = cwic80_power_imports days = 730 }
+		if = { limit = { has_country_flag = cwic80_relief_waitlist } add_stability = 0.01 }
+		else = { add_stability = 0.02 }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_goodwill } }
+		set_country_flag = cwic80_closure_kept
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1995-12-20: The Ottawa memorandum (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   Memorandum of Understanding between the G-7 countries, the Commission of the European
+#     Communities and Ukraine on the closure of the Chornobyl station, Ottawa, 20 December 1995
+#     (text on a University of Southern California page),
+#     https://sites.usc.edu/meshkati/?p=2417.
+#     Supports: Text of the MOU, done at Ottawa 20 December 1995: parties (G-7 governments, Commission
+#     of the European Communities, Government of Ukraine); closure by 2000 per President Kuchma's 1995
+#     statement and letter; Attachment 1 grants 498 and IFI/EURATOM loans 1,809 million US dollars,
+#     some pending feasibility studies; completion of Khmelnitsky II and Rovno IV; unit 3 short-term
+#     safety; shelter approach; EC and US help with a social Action Plan.
+#   Jamestown Foundation Monitor, "G-7 pressure ends in deal to close Chernobyl", 21 December 1995,
+#     https://jamestown.org/program/g-7-pressure-ends-in-deal-to-close-chernobyl.
+#     Supports: Jamestown Monitor, 21 December 1995: signed in Ottawa 'yesterday'; Canada signed for
+#     the G-7; Environment Minister Yuri Kostenko said Ukraine was made to understand credits would
+#     stop if it did not sign.
+#   SSE Chornobyl NPP, "ChNPP shutdown", station history,
+#     https://chnpp.gov.ua/en/about/history-of-the-chnpp/chnpp-shutdown.
+#     Supports: Plant history lists the MOU (gives 25 December 1995, which conflicts with the MOU's
+#     own 20 December; the MOU text wins).
+country_event = {
+	id = cwic_chernobyl.18
+	title = cwic_chernobyl.18.t
+	desc = cwic_chernobyl.18.d
+	picture = GFX_report_event_cwic80_chernobyl_18
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.18.a
+		if = { limit = { has_country_flag = cwic80_relief_funded } set_temp_variable = { money_change_temp = 1.3 } cwic_change_money = yes }
+		else = { set_temp_variable = { money_change_temp = 1 } cwic_change_money = yes }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_goodwill } }
+		if = { limit = { has_country_flag = cwic80_chnpp_extended } add_stability = -0.02 }
+		else_if = { limit = { NOT = { has_country_flag = cwic80_closure_kept } } add_stability = -0.01 }
+		set_country_flag = cwic80_ottawa_memorandum
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.18.b
+		if = { limit = { OR = { has_country_flag = cwic80_chnpp_extended has_country_flag = cwic80_relief_waitlist has_global_flag = cwic80_recovery_arrears } } add_stability = 0.03 }
+		else = { add_stability = 0.02 }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_doubts } }
+		add_timed_idea = { idea = cwic80_credits_withheld days = 365 }
+		set_country_flag = cwic80_ottawa_refused
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}
+
+# 1996-11-30: Unit 1 falls silent (aftermath; dispatched from common/scripted_effects/CWIC_chernobyl_calendar.txt)
+# Sources:
+#   SSE Chornobyl NPP, "ChNPP shutdown", station history,
+#     https://chnpp.gov.ua/en/about/history-of-the-chnpp/chnpp-shutdown.
+#     Supports: Decision on shutdown of unit 1 dated 30 November 1996; unit 2 decision 15 March 1999;
+#     unit 3 still running until 15 December 2000.
+#   World Nuclear Association, reactor database, Chornobyl-1,
+#     https://world-nuclear.org/nuclear-reactor-database/details/CHORNOBYL-1.
+#     Supports: Chornobyl-1: permanent shutdown 30 November 1996; first grid connection 26 September
+#     1977; 740 MWe net; RBMK (LWGR).
+#   Nuclear Engineering International, "Requiem to Chornobyl",
+#     https://www.neimagazine.com/chornobyl/requiem-to-chornobyl/.
+#     Supports: Slavutych built from autumn 1986 as the new town for plant workers.
+#   Memorandum of Understanding between the G-7 countries, the Commission of the European
+#     Communities and Ukraine on the closure of the Chornobyl station, Ottawa, 20 December 1995
+#     (text on a University of Southern California page),
+#     https://sites.usc.edu/meshkati/?p=2417.
+#     Supports: MOU: closure by 2000; grants for shutdown/safety; some loans pending feasibility
+#     studies.
+country_event = {
+	id = cwic_chernobyl.19
+	title = cwic_chernobyl.19.t
+	desc = { text = cwic_chernobyl.19.d_refused_repaired trigger = { has_country_flag = cwic80_ottawa_refused has_country_flag = cwic80_unit2_repair } }
+	desc = { text = cwic_chernobyl.19.d_refused trigger = { has_country_flag = cwic80_ottawa_refused NOT = { has_country_flag = cwic80_unit2_repair } } }
+	desc = { text = cwic_chernobyl.19.d_repaired trigger = { has_country_flag = cwic80_unit2_repair NOT = { has_country_flag = cwic80_ottawa_refused } } }
+	desc = { text = cwic_chernobyl.19.d trigger = { NOT = { has_country_flag = cwic80_ottawa_refused } NOT = { has_country_flag = cwic80_unit2_repair } } }
+	picture = GFX_report_event_cwic80_chernobyl_19
+	is_triggered_only = yes
+	option = {
+		name = cwic_chernobyl.19.a
+		if = { limit = { NOT = { has_country_flag = cwic80_closure_kept } } add_timed_idea = { idea = cwic80_power_shortfall days = 180 } }
+		if = { limit = { NOT = { has_country_flag = cwic80_ottawa_refused } } every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_goodwill } } }
+		set_country_flag = cwic80_unit1_closed
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_chernobyl.19.b
+		if = { limit = { has_country_flag = cwic80_ottawa_memorandum } add_timed_idea = { idea = cwic80_credits_withheld days = 180 } }
+		every_country = { limit = { OR = { tag = USA tag = ENG tag = FRA tag = WGR tag = ITA tag = JAP tag = CAN } } add_opinion_modifier = { target = ROOT modifier = cwic80_closure_doubts } }
+		set_country_flag = cwic80_unit1_delayed
+		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+	}
+}

@@ -59,8 +59,15 @@ EXPECTED_EXHIBITS = [
     90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
     200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
     210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+    229, 230, 231, 232,
+    224, 228, 233,
+    225, 226, 227,
+    240, 241, 242, 243, 244,
+    234, 235, 236, 237, 238, 239,
+    245,
+    246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260,
 ]
-EXPECTED_NEWS = [103, 104, 107, 109, 111, 114, 115, 117, 118, 119, 124, 125, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 154, 156, 160, 161, 162, 163, 164, 165, 166, 167, 169, 174, 175, 176, 179, 183, 184, 186, 187, 188, 190, 193, 196, 199, 300, 303, 309, 314, 322]
+EXPECTED_NEWS = [103, 104, 107, 109, 111, 114, 115, 117, 118, 119, 124, 125, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 154, 156, 160, 161, 162, 163, 164, 165, 166, 167, 169, 174, 175, 176, 179, 183, 184, 186, 187, 188, 190, 193, 196, 199, 300, 303, 309, 314, 322, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
@@ -257,6 +264,8 @@ class MuseumVerificationTests(unittest.TestCase):
             'cwic_silent_hill_theme',
             'cwic_baldurs_gate_theme',
             'cwic_ocarina',
+            'cwic_inner_city_life',
+            'cwic_diesel_power',
         }
         for ikey in self.defined_ideas:
             required_keys.add(ikey)
@@ -401,7 +410,11 @@ class MuseumVerificationTests(unittest.TestCase):
             for key, _op, val in walk_nodes(self.songs_ast)
             if key == 'music' and isinstance(val, list) and find_first(val, 'song')
         }
-        for track in ('cwic_ozar_midrashim', 'cwic_silent_hill_theme', 'cwic_baldurs_gate_theme'):
+        # Goldie's "Inner City Life" joined the station on 18 December 2026 (the lead: "only
+        # inner city life is meant for the station"; the other supplied clips are event cues).
+        # The Prodigy's "Diesel Power" followed the same day ("diesel power is also there to be
+        # added to the station").
+        for track in ('cwic_ozar_midrashim', 'cwic_silent_hill_theme', 'cwic_baldurs_gate_theme', 'cwic_inner_city_life', 'cwic_diesel_power'):
             self.assertIn(track, music_entries)
             self.assertIn(track, song_entries)
             ogg_path = MOD / 'music' / music_entries[track]
@@ -511,6 +524,22 @@ class MuseumVerificationTests(unittest.TestCase):
         for tid in ('cwic_museum.89', 'cwic_museum.90', 'cwic_museum.190'):
             sfxs = [v.strip('"') for k, _op, v in walk_nodes(self.news_events[tid]) if k == 'scoped_sound_effect']
             self.assertEqual(sfxs, ['cwic_tetris_cue'], f'{tid} must play cwic_tetris_cue once')
+
+        # Console start-up sounds (supplied 5 December 2026, wired 18 December 2026): the exhibit
+        # plays its sound; the world report plays it only to players who have not heard it.
+        for cue, ids in (('cwic_playstation_startup', ('cwic_museum.88', 'cwic_museum.188', 'cwic_museum.32', 'cwic_museum.33')),
+                         ('cwic_playstation_2_startup', ('cwic_museum.74', 'cwic_museum.174')),
+                         ('cwic_dreamcast_startup', ('cwic_museum.87', 'cwic_museum.187')),
+                         ('cwic_ffx_cue', ('cwic_museum.224', 'cwic_museum.324'))):
+            self.assertIn(cue, sound_effects, f'{cue} is not defined in a sound asset')
+            for ref in sound_effects[cue]:
+                wav_path = MOD / 'sound' / raw_sounds[ref]
+                with wave.open(str(wav_path), 'rb') as wf:
+                    self.assertEqual((wf.getnchannels(), wf.getsampwidth(), wf.getframerate()), (2, 2, 44100),
+                                     f'{wav_path.name} must be 44.1 kHz 16-bit stereo PCM')
+            for eid in ids:
+                sfxs = [v.strip('"') for k, _op, v in walk_nodes(self.news_events[eid]) if k == 'scoped_sound_effect']
+                self.assertEqual(sfxs, [cue], f'{eid} must play {cue} once')
 
         # George Harrison events (24 & 124) must remain strictly silent
         for hid in ('cwic_museum.24', 'cwic_museum.124'):
@@ -871,6 +900,18 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertIn('cwic_heard_doom_1993', [find_first(v, 'has_country_flag') for v in exclusions])
         self.assertEqual(find_first(broadcast, 'set_country_flag'), 'cwic_heard_doom_1993')
 
+    def test_21_batch_224_translations(self):
+        # Exhibits 224 to 244 and their reports 324 to 344: every title, text and option the
+        # English file defines appears exactly once in each of the four museum files.
+        pat = r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+"[^"\n]+"'
+        english = re.findall(pat, (MOD / 'localisation/english/CWIC_Museum_l_english.yml').read_text(encoding='utf-8-sig'))
+        fields = sorted({f'cwic_museum.{n}.{suffix}' for n in (*range(224, 245), *range(324, 345))
+                         for suffix in ('t', 'd', 'a')} & set(english))
+        self.assertTrue(fields)
+        for lang in ('english', 'french', 'japanese', 'russian'):
+            path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
+            keys = re.findall(pat, path.read_text(encoding='utf-8-sig'))
+            self.assertEqual([k for k in fields if keys.count(k) != 1], [], lang)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
