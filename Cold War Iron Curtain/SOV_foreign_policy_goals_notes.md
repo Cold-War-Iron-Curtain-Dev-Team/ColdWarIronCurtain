@@ -28,7 +28,7 @@ goal.
 | **Albanian subversion** `albania.5` (`IC_scripted_effects` ~9087) | Aug–Nov 1951 | If the Western operation succeeds, Free Albania (KOA) is created and **Albania is removed from the faction** → fail | None directly. The chance comes from `USA.Albanian_Subversion_Chance` (US CIA tree and a game rule). |
 | **Albanian counter-revolution** (`WAR_on_actions_scripted_effects`, Greek Civil War peace) | During the Greek Civil War | Can remove Albania | Keep Albania out of the Greek war, or win it |
 | **Hungarian Revolution** `HUNGARIAN_REV.1` (`IC_scripted_effects` ~5819) | **Mar–May 1956** | `HUNGARIAN_REV.20` "End to one-party rule" → **Hungary leaves the faction** | Hold the 20th Congress before March 1956, or crush it: `HUNGARIAN_REV.22` "Launch the Invasion" re-adds Hungary |
-| **Greek communists (PDG) exist at start** | 1949– | Must be in the faction, or be destroyed | **Percentage-agreement opportunity** (diplomatic button `RCO_sov_greece`, when PDG is more than 40% capitulated): option **b** brings PDG into the faction and declares war on Greece. Option **a** leaves them out. |
+| **Greek communists (PDG) exist at start** | 1949– | Must be in the faction, or be destroyed | **Percentage Agreement** (focus `SOV_Stalin_The_Percentage_Agreement`): option **b** brings PDG into the faction and declares war on Greece. Option **a** leaves them out. |
 | `PDG.35` "Titoism Rises in Greece" | PDG event | Option b2 "Who Needs Them" → **PDG leaves** | Option a2 (compromise) or c2 (tanks) keeps them |
 | `PDG.51` "A Letter From Greece" | PDG event | Option a2 → PDG joins | Accept |
 | Third Balkan War `THIRD_BALKAN_WAR.93` option c | Later | NATO expels PDG | |
@@ -55,8 +55,8 @@ Germany only applies to the 1980 bookmark.) **The real goal is keeping West Germ
 
 | Route | How | Notes |
 |---|---|---|
-| **Stalin Note** (diplomatic button `RCO_sov_stalin_note`, 1952+, Stalin ruling) → `StalinNotes.1` "Send the Note to Washington" | Leads through the `Stalin_Notes.txt` chain to a **neutral reunified Germany** (`Germany_Unified_Neutral`, `annex_country` in `StalinNotes.11/.18/.33/.35`) | Strongest Soviet lever. West Germany is either annexed or neutral → never joins NATO. |
-| **1949 West German election** (button `RCO_sov_wgr49`, before 1951) → `SOV_WGR.1` "Interfere" | Raises KPD support. If the KPD wins (`WGRElection.1` option c) → `sov_german_question.2` "A Red Bonn" | The election win is a long shot. `SOV_WGR.2` can expose the network. Game rule `SOV_1949_german_election` controls the AI. |
+| **Stalin Note** (focus `SOV_sn_pursue_the_note`) → `StalinNotes.1` "Send the Note to Washington" | Leads through the `Stalin_Notes.txt` chain to a **neutral reunified Germany** (`Germany_Unified_Neutral`, `annex_country` in `StalinNotes.11/.18/.33/.35`) | Strongest Soviet lever. West Germany is either annexed or neutral → never joins NATO. |
+| **1949 West German election** (focus `SOV_Stalin_Interfere_in_the_1949_West_German_Election`) → `SOV_WGR.1` "Interfere" | Raises KPD support. If the KPD wins (`WGRElection.1` option c) → `sov_german_question.2` "A Red Bonn" | The election win is a long shot. `SOV_WGR.2` can expose the network. Game rule `SOV_1949_german_election` controls the AI. |
 | **East German unification** `ddr.12` / `ddr.17` "Unification?" option Accept | The USA removes West Germany from NATO | East German chain, mostly later |
 | West German `nato_expansion.9` option b2 "Decline the Offer" | West Germany never joins | AI/West German choice |
 | France / Italy / Britain leaving NATO | No reachable 1949–56 content. The Italian civil war chain `itacw.*` (Italy joins the Soviet faction) is **never fired**. French Communism `French_Communism.11` re-adds France. | |
@@ -82,7 +82,7 @@ Indochina War.
 
 | Front | Soviet levers | Ways to fail |
 |---|---|---|
-| **China (Chongqing)** | `SOV_Treaty_of_Friendship_with_China` (after 14 Feb 1950, needs `PRC_Victory`); `SOV_156_projects` | **Manchurian intervention** (button `RCO_sov_china`, when the PRC is more than 79% capitulated) runs `PRC_Lose_CCW` = **Nationalist victory**. The PRC survives in Manchuria but never holds Chongqing → fail. The PRC must win outright. |
+| **China (Chongqing)** | `SOV_Treaty_of_Friendship_with_China` (after 14 Feb 1950, needs `PRC_Victory`); `SOV_156_projects` | **Manchurian intervention** (decision `SOV_Manchurian_Intervention`, when the PRC is more than 79% capitulated) runs `PRC_Lose_CCW` = **Nationalist victory**. The PRC survives in Manchuria but never holds Chongqing → fail. The PRC must win outright. |
 | **Korea (Seoul)** | `SOV_Arms_the_Korean_Army` (1950+), `SOV_consolidate_Korea` (1955+) | A UN ceasefire on the old line (`Korean_War_Ceasefire_show`, 1095-day mission) leaves Seoul with South Korea → fail. Direct Soviet entry `korea.33` is **commented out** (`_generic_decisions.txt:1985`). Win: `annexation_of_south_korea`, when South Korea's backers answer `korea.24` with "No, let it rest" (→ `korea.26`). |
 | **Vietnam (Hanoi)** | `SOV_Arrange_Meeting_with_Ho` (`SOV_VIN.1`), `SOV_Recognize_Vietnam` (after 30 Jan 1950: equipment, money, recognition) | Driven by the **Indochina Struggle** system (`CWIC_Struggle_Effects.txt`). Hanoi goes to North Vietnam in the communist-victory, Geneva and failed-state endings. Southern, Federal, Kuomintang and Đạn Quốc endings give it away. |
 | **Mongolia** | Nothing to do | **Annexing Mongolia** would fail it (it no longer "owns" its capital) |
@@ -102,7 +102,7 @@ ideology), **and** the PRC is not `trotskyism`.
 
 | Route | Result for the goal |
 |---|---|
-| **Yugoslav ultimatum** (button `RCO_sov_yug`, before 1953, needs PDG to own state 47) → `TUR_SOV.11` option a2 "Accept Soviet Troops" | Yugoslavia **joins the faction but is deliberately kept `trotskyism`**: "Tito gets to stay in power". → **Never satisfies the goal.** |
+| **Yugoslav ultimatum** (focus `SOV_demand_tito_obediance`) → `TUR_SOV.11` option a2 "Accept Soviet Troops" | Yugoslavia **joins the faction but is deliberately kept `trotskyism`**: "Tito gets to stay in power". → **Never satisfies the goal.** |
 | Same ultimatum, option b2 "Reject" → Soviet–Yugoslav war → peace in `wars_on_actions` (~245) | Yugoslavia becomes an Eastern-bloc puppet (in the faction) but is **again forced to `trotskyism`** → **never satisfies the goal**. |
 | **Cominformist plot** in Yugoslavia's own tree (`YUG_50sR.txt`: `YUG_scale_back_udba_operations` → `YUG_brand_rankovic_a_traitor` → `YUG_assasinate_tito`) → `cominplot.2` → **`cominplot.5`** | Yugoslavia becomes a **Soviet puppet ruled by `communism`** → **satisfies the goal.** This is Yugoslavia's choice; the USSR has no lever. |
 | `yug.30` "Transformation To Communism" | `communism`, but not fired by Soviet content |
