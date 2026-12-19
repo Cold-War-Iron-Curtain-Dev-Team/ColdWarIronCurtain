@@ -16,10 +16,27 @@ CAM_Military_Decision_tab = {
 				currentMoney > 0.5
 			}
 		}
-		custom_cost_text = VIN_has_500_mil
+		custom_cost_text = cwic_cam_cost_500M_text
 		days_remove = 30
+		complete_effect = {
+			if = {
+				limit = {
+					has_completed_focus = CAM_Expand_Indigenous_Units
+					NOT = { check_variable = { CAM_Raise_Indigenous_Units_Decision_var > 3 } }
+				}
+				set_temp_variable = { cwic_elective_cost = 0.5 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_CAM_Raise_Indigenous_Units
+				}
+			}
+		}
 		remove_effect = {
-			hidden_effect = {
+			if = {
+				limit = { has_country_flag = cwic_paid_CAM_Raise_Indigenous_Units }
+				clr_country_flag = cwic_paid_CAM_Raise_Indigenous_Units
+				hidden_effect = {
 					capital_scope = {
 						create_unit = {
 							division = "name = \"Indigenous Unit\" division_template = \"BCK Khmeres Bataillons\" start_experience_factor = 0.3 start_manpower_factor = 0.6 start_equipment_factor = 0.2"
@@ -27,12 +44,12 @@ CAM_Military_Decision_tab = {
 						}
 					}
 				}
-			set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes
-			add_to_variable = {
-				var = CAM_Raise_Indigenous_Units_Decision_var
-				value = 1
+				add_to_variable = {
+					var = CAM_Raise_Indigenous_Units_Decision_var
+					value = 1
+				}
+				custom_effect_tooltip = CAM_Raise_Indigenous_Units_tt
 			}
-			custom_effect_tooltip = CAM_Raise_Indigenous_Units_tt
 		}
 	}
 	CAM_Decision_Recruit_CAM_kong_sileah = {

@@ -19,7 +19,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6
 """
 import argparse
 import collections
@@ -824,10 +824,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
-                                           *EVENT_FILES)
+                                           *EVENT_FILES, *OBLIGATION_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3')
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -854,11 +854,11 @@ def compare(old, new, old_loc=None, new_loc=None):
     def keep(rows):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
-                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE)]
+                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES]
         return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3 changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -878,6 +878,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_mal(old, new, old_rows)
     failures += compare_countries(old, new, old_rows)
     failures += compare_events(old, new, old_rows)
+    failures += compare_obligations(old, new, old_rows)
     return failures
 
 
@@ -1885,6 +1886,137 @@ def compare_events(old, new, rows, old_loc=None, new_loc=None):
     return failures
 
 
+# ---------------------------------------------------------------------------- batch 6: decision obligations
+
+CAM_FILE = 'common/decisions/CAM.txt'
+CAM_DECISION = 'CAM_Raise_Indigenous_Units'
+CAM_FLAG = 'cwic_paid_CAM_Raise_Indigenous_Units'
+CAM_COST = 'cwic_cam_cost_500M_text'
+CAM_LOCALISATION = 'localisation/english/CAM_decisions_l_english.yml'
+CAM_COST_LINES = (
+    f' {CAM_COST}: "£dollarsmall  §Y500M§!"',
+    f' {CAM_COST}_blocked: "£dollarsmall  §R500M§!"',
+    f' {CAM_COST}_tooltip: "It costs £dollarsmall  §Y500M§! now. The unit arrives in the capital after 30 days. '
+    'This decision can be taken 4 times."')
+US_HOUSE = 'common/decisions/US_HOUSE.txt'
+USA_LOCALISATION = 'localisation/english/USA_misc_l_english.yml'
+US_PREVIEW_ADDED = 'Food_for_Peace_Act'
+US_TREASURY = re.compile(r'^( USA_CONGRESS_EFFECTS_\w+:0 ".*Treasury: -[\d.]+ billion)\.', re.M)
+US_TREASURY_NEW = r'\1 if passed; any shortfall is borrowed.'
+OBLIGATION_FILES = (CAM_FILE, US_HOUSE)
+
+
+def obligation_rows(rows):
+    """{decision: price} of the nine batch 6 executable postings at the oracle."""
+    found = {r['container']: -r['amount'] for r in rows if r['batch'].startswith('6') and r['file'] in OBLIGATION_FILES}
+    us = {r['container'] for r in rows if r['file'] == US_HOUSE and r['batch'].startswith('6')}
+    if len(found) != 9 or CAM_DECISION not in found or len(us) != 8:
+        raise ValueError('batch 6 oracle must hold nine executable obligations (eight US bills and CAM)')
+    return found
+
+
+def is_posting(item, temp='money_change_temp'):
+    if item[0] == LITERAL:
+        return True
+    return item[0] == 'set_temp_variable' and isinstance(item[2], list) and item[2][0][0] == temp
+
+
+def expected_cam(old_decision, price):
+    name, _, body, _ = old_decision
+    removal = first(body, 'remove_effect')
+    kept = [i for i in removal if not is_posting(i)]
+    debit = [i for i in removal if is_posting(i)]
+    if render(debit) != f'set_temp_variable = {{ money_change_temp = -{cell(price)} }} cwic_change_money = yes':
+        raise ValueError(f'{name}: unexpected oracle debit')
+    eligibility = render(first(body, 'visible'))
+    head = render([i for i in body if i[0] not in ('custom_cost_text', 'days_remove', 'remove_effect')])
+    return render(parse(
+        f'{name} = {{ {head} custom_cost_text = {CAM_COST} days_remove = {first(body, "days_remove")} '
+        f'complete_effect = {{ if = {{ limit = {{ {eligibility} }} '
+        f'set_temp_variable = {{ cwic_elective_cost = {cell(price)} }} cwic_try_elective_spend = yes '
+        f'if = {{ limit = {{ {PAID} }} set_country_flag = {CAM_FLAG} }} }} }} '
+        f'remove_effect = {{ if = {{ limit = {{ has_country_flag = {CAM_FLAG} }} clr_country_flag = {CAM_FLAG} '
+        f'{render(kept)} }} }} }}'))
+
+
+def passage(decision):
+    """(vote-result branch body, preview body or None) of a US Congress decision's remove_effect."""
+    removal = first(decision[2], 'remove_effect')
+    hidden = first(removal, 'hidden_effect')
+    return first(hidden, 'if'), first(removal, 'effect_tooltip')
+
+
+def expected_us_house(old):
+    expected = render(old.parse(US_HOUSE))
+    decision = first_item(old.parse(US_HOUSE), US_PREVIEW_ADDED)
+    branch, preview = passage(decision)
+    if preview is not None:
+        raise ValueError(f'{US_PREVIEW_ADDED}: oracle already has a preview')
+    body = render([i for i in branch if i[0] not in ('limit', 'country_event')])
+    original = render([('remove_effect', '=', first(decision[2], 'remove_effect'), 0)])
+    approved = original.replace('custom_effect_tooltip = USA_CONGRESS_DECISION_VOTE_TT ',
+                                f'custom_effect_tooltip = USA_CONGRESS_DECISION_VOTE_TT effect_tooltip = {{ {body} }} ', 1)
+    if expected.count(original) != 1:
+        raise ValueError(f'{US_PREVIEW_ADDED}: ambiguous oracle remove_effect')
+    return expected.replace(original, approved, 1)
+
+
+def first_item(items, key):
+    """First block named key at any depth (decisions sit inside their category)."""
+    return next(i for i, _ in walk(items) if i[0] == key and isinstance(i[2], list))
+
+
+def us_obligations(mod, prices):
+    """Per US bill: executable postings in the passed branch, posting prices in the preview, other postings."""
+    detail = {}
+    for name in (n for n in prices if n != CAM_DECISION):
+        decision = first_item(mod.parse(US_HOUSE), name)
+        branch, preview = passage(decision)
+        price = -prices[name]
+
+        def debits(items):
+            return [number(assignment(i)[1]) for i, _ in walk(items) if is_posting(i) and i[0] != LITERAL]
+        executable = sum(1 for i, _ in walk(decision[2]) if i[0] == LITERAL)
+        previewed = sum(1 for i, _ in walk(preview or []) if i[0] == LITERAL)
+        detail[name] = {'branch': debits(branch or []), 'preview': debits(preview or []), 'calls': executable,
+                        'preview_calls': previewed, 'price': price}
+    return detail
+
+
+def compare_obligations(old, new, rows, old_loc=None, new_loc=None):
+    prices = obligation_rows(rows)
+    failures = []
+    expected = render(old.parse(CAM_FILE))
+    decision = first_item(old.parse(CAM_FILE), CAM_DECISION)
+    expected = expected.replace(render([decision]), expected_cam(decision, prices[CAM_DECISION]), 1)
+    if render(new.parse(CAM_FILE)) != expected:
+        failures.append(f'{CAM_FILE} differs from the approved paid-at-activation order or preserved content')
+    if LITERAL in re.sub(r'#[^\n]*', '', new.texts[CAM_FILE]):
+        failures.append(f'{CAM_FILE} still calls {LITERAL}')
+    if render(new.parse(US_HOUSE)) != expected_us_house(old):
+        failures.append(f'{US_HOUSE} differs from the oracle plus the {US_PREVIEW_ADDED} passage preview')
+    for name, item in us_obligations(new, prices).items():
+        # One executable debit on passage at the oracle price; the preview mirrors it and never runs.
+        if item['branch'] != [item['price']] or item['preview'] != [item['price']] or item['calls'] != 2 \
+                or item['preview_calls'] != 1:
+            failures.append(f'{name}: passage must post {item["price"]} once and preview it once: {item}')
+    paths = [CAM_LOCALISATION, USA_LOCALISATION]
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, paths)
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, paths)
+    cam = old_loc[CAM_LOCALISATION]
+    anchor = cam.index(f' {CAM_DECISION}_tt:')
+    if new_loc[CAM_LOCALISATION] != cam[:anchor] + ''.join(line + '\n' for line in CAM_COST_LINES) + cam[anchor:]:
+        failures.append(f'{CAM_LOCALISATION} differs from the oracle plus the approved CAM cost variants')
+    usa, count = US_TREASURY.subn(US_TREASURY_NEW, old_loc[USA_LOCALISATION])
+    if count != 8:
+        raise ValueError(f'{USA_LOCALISATION}: expected eight Congress treasury summaries, found {count}')
+    if new_loc[USA_LOCALISATION] != usa:
+        failures.append(f'{USA_LOCALISATION} differs from the oracle plus the eight passage-only treasury lines')
+    if not all(re.sub('[§£]', '', line).isascii() for line in CAM_COST_LINES):
+        failures.append('batch 6 cost lines are not ASCII')
+    return failures
+
+
 MAL_FILE = 'common/decisions/_generic_decisions.txt'
 MAL_LOCALISATION = 'localisation/english/MAL_decisions_l_english.yml'
 MAL_CATEGORY = 'MAL_ethnic_influence_bop_category'
@@ -2250,13 +2382,14 @@ def main():
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e and 3')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
         print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
                                       '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
-                                      '2e (70 country decisions) and 3 (14 event options; sell-tech dormant) '
+                                      '2e (70 country decisions), 3 (14 event options; sell-tech dormant) and '
+                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation) '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev

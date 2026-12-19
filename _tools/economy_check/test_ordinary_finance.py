@@ -660,6 +660,53 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertTrue(census.compare_countries(self.mod, self.work, self.rows, new_loc=altered))
         self.assertEqual(census.compare_countries(self.mod, self.work, self.rows), [])
 
+    def test_compare_rejects_unsafe_obligations(self):
+        self.work = census.Mod(None)
+        cam, us = census.CAM_FILE, census.US_HOUSE
+        flag = census.CAM_FLAG
+        cases = {
+            'CAM repriced': (cam, 'cwic_elective_cost = 0.5', 'cwic_elective_cost = 0.4'),
+            'CAM inclusive gate': (cam, 'currentMoney > 0.5', 'currentMoney > 0.49'),
+            'CAM free order': (cam, 'cwic_try_elective_spend = yes', ''),
+            'CAM double debit': (cam, 'cwic_try_elective_spend = yes',
+                                 'cwic_try_elective_spend = yes cwic_try_elective_spend = yes'),
+            'CAM legacy expiry debit': (cam, f'clr_country_flag = {flag}',
+                                        f'clr_country_flag = {flag} set_temp_variable = {{ money_change_temp = -0.5 }} '
+                                        'cwic_change_money = yes'),
+            'CAM flag when unpaid': (cam, 'limit = { check_variable = { cwic_elective_paid = 1 } }', 'limit = { always = yes }'),
+            'CAM unpaid delivery': (cam, f'limit = {{ has_country_flag = {flag} }}', 'limit = { always = yes }'),
+            'CAM flag not consumed': (cam, f'clr_country_flag = {flag}', ''),
+            'CAM eligibility not rechecked': (cam, 'has_completed_focus = CAM_Expand_Indigenous_Units\n\t\t\t\t\tNOT', 'NOT'),
+            'CAM counter dropped': (cam, 'value = 1', 'value = 0'),
+            'CAM AI weight': (cam, 'days_remove = 30', 'days_remove = 30 ai_will_do = { factor = 1 }'),
+            'CAM shared key': (cam, 'custom_cost_text = cwic_cam_cost_500M_text', 'custom_cost_text = VIN_has_500_mil'),
+            'US preview executes': (us, 'effect_tooltip = {\n\t\t\t\tadd_ideas = usa_food_for_peace',
+                                    'hidden_effect = {\n\t\t\t\tadd_ideas = usa_food_for_peace'),
+            'US preview repriced': (us, 'add_ideas = usa_food_for_peace\n\t\t\t\tset_temp_variable = { money_change_temp = -1.5 }',
+                                    'add_ideas = usa_food_for_peace\n\t\t\t\tset_temp_variable = { money_change_temp = -1 }'),
+            'US repriced': (us, 'money_change_temp = -2.5 }', 'money_change_temp = -2 }'),
+            'US funded passage': (us, 'limit = { check_variable = { usa_last_bill_result = 1 } }\n\t\t\t\t\tcountry_event = { id = us_congress.100 }\n\t\t\t\t\tadd_ideas = usa_disaster_relief',
+                                  'limit = { check_variable = { usa_last_bill_result = 1 } check_variable = { currentMoney > 1.5 } }\n\t\t\t\t\tcountry_event = { id = us_congress.100 }\n\t\t\t\t\tadd_ideas = usa_disaster_relief'),
+            'US failed vote charged': (us, 'country_event = { id = parliament.1 }\n\t\t\t\t}\n\t\t\t\tUSA_finish_congress_vote = yes\n\t\t\t}\n\t\t}\n\t}\n\tEndangered_Species_Act',
+                                       'country_event = { id = parliament.1 } set_temp_variable = { money_change_temp = -1.5 } cwic_change_money = yes\n\t\t\t\t}\n\t\t\t\tUSA_finish_congress_vote = yes\n\t\t\t}\n\t\t}\n\t}\n\tEndangered_Species_Act'),
+            'US threshold changed': (us, 'usa_vote_house_required = 218', 'usa_vote_house_required = 217'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, before, after)))
+        paths = [census.CAM_LOCALISATION, census.USA_LOCALISATION]
+        loc = census.read_many(None, paths)
+        for name, (path, before, after) in {
+                'CAM 00M badge': (census.CAM_LOCALISATION, '§Y500M§!"', '§500M"'),
+                'CAM delivery text': (census.CAM_LOCALISATION, 'after 30 days', 'at once'),
+                'US passage text': (census.USA_LOCALISATION, '-2.5 billion if passed; any shortfall is borrowed.',
+                                    '-2.5 billion.')}.items():
+            with self.subTest(name):
+                self.assertIn(before, loc[path])
+                altered = {**loc, path: loc[path].replace(before, after, 1)}
+                self.assertTrue(census.compare_obligations(self.mod, self.work, self.rows, new_loc=altered))
+        self.assertEqual(census.compare_obligations(self.mod, self.work, self.rows), [])
+
     def test_investments_remain_dormant(self):
         paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',
                  *census.INFLUENCE_CATEGORIES]
