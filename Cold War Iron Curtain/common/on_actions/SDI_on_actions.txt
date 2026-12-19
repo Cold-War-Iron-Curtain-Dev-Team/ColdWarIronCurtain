@@ -3,12 +3,22 @@ on_actions = {
 	# random events ~200x a month and adding sdiProgress to whoever ticked first.
 	on_monthly_USA = {
 		effect = {
+			# Old saves could gain SDI_FINISHED on a later tick after a failed report.
+			if = {
+				limit = {
+					has_country_flag = SDI_final_focus_check
+					has_country_flag = SDI_project_failed
+					has_country_flag = SDI_FINISHED
+				}
+				clr_country_flag = SDI_FINISHED
+			}
 			if = {
 				limit = {
 					date > 1985.11.25
+					has_completed_focus = USA80MIL_The_Strategic_Defense_Initiative
 				}
 				USA = {
-					country_event = USA80.7
+					news_event = USA80.7
 				}
 			} # LUCASFILM sues
 			if = {
@@ -22,14 +32,13 @@ on_actions = {
 					sdiProgress = 2
 				}
 				USA = {
-					news_event = USA80.12
+					country_event = USA80.12
 				}
 			}
 			if = {
 				limit = {
-					USA = {
-						has_completed_focus = USA80MIL_finish_final_report
-					}
+					has_completed_focus = USA80MIL_finish_final_report
+					NOT = { has_country_flag = SDI_final_focus_check }
 				}
 				USA = {
 					random_list = {
@@ -65,14 +74,6 @@ on_actions = {
 				}
 				add_to_variable = {
 					sdiProgress = 2
-				}
-			}
-			if = {
-				limit = {
-					check_variable = { var = sdiProgress value = 99 compare = greater_than }
-				}
-				USA = {
-					set_country_flag = SDI_FINISHED
 				}
 			}
 			if = {
@@ -235,6 +236,7 @@ on_actions = {
 					country_event = USA80.13
 				}
 				else = {
+					clr_country_flag = SDI_FINISHED
 					set_country_flag = SDI_project_failed
 					country_event = USA80.14
 				}

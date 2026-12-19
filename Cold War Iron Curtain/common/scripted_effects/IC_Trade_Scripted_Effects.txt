@@ -964,26 +964,29 @@ cwic_trade_startup_resync = {
 }
 
 cwic_update_trade_civ_neutrality = {
-	set_temp_variable = { cwic_tn_units = 0 }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@oil }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@steel }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@aluminium }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@tungsten }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@chromium }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@rubber }
-	add_to_temp_variable = { cwic_tn_units = resource_imported@coal }
-	multiply_temp_variable = { cwic_tn_units = 0.125 }
-	set_temp_variable = { cwic_tn_cg = resource_imported@cg_durable }
-	add_to_temp_variable = { cwic_tn_cg = resource_imported@cg_vehicles }
-	add_to_temp_variable = { cwic_tn_cg = resource_imported@cg_electronics }
-	multiply_temp_variable = { cwic_tn_cg = 0.25 }
-	add_to_temp_variable = { cwic_tn_units = cwic_tn_cg }
-	set_temp_variable = { cwic_tn_cg = resource_imported@cg_basic }
-	multiply_temp_variable = { cwic_tn_cg = 0.2 }
-	add_to_temp_variable = { cwic_tn_units = cwic_tn_cg }
-	set_temp_variable = { cwic_tn_used = cwic_tn_units }
-	round_temp_variable = cwic_tn_used
-	set_variable = { cwic_tn_buffer = 0 }
+	# One daily calculation per participating country. Round only after combining
+	# all three import rates. Keep the shortage buffer outside the rounding.
+	set_temp_variable = {
+		cwic_tn_used = {
+			value = resource_imported@oil
+			add = resource_imported@steel
+			add = resource_imported@aluminium
+			add = resource_imported@tungsten
+			add = resource_imported@chromium
+			add = resource_imported@rubber
+			add = resource_imported@coal
+			multiply = 0.125
+			add = {
+				value = resource_imported@cg_durable
+				add = resource_imported@cg_vehicles
+				add = resource_imported@cg_electronics
+				multiply = 0.25
+			}
+			add = { value = resource_imported@cg_basic multiply = 0.2 }
+			round = yes
+		}
+	}
+	set_temp_variable = { cwic_tn_cgf = { value = modifier@consumer_goods_factor add = 1 } }
 	if = {
 		limit = {
 			OR = {
@@ -1000,87 +1003,89 @@ cwic_update_trade_civ_neutrality = {
 				check_variable = { cg_consumer_electronics_monthly_balance < 0 }
 			}
 		}
-		set_variable = { cwic_tn_buffer = 1 }
 		if = {
-			limit = { check_variable = { modifier@consumer_goods_factor > 0 } }
+			limit = { check_variable = { cwic_tn_cgf > 1 } }
 			set_variable = { cwic_tn_buffer = 2 }
 		}
+		else = { set_variable = { cwic_tn_buffer = 1 } }
 	}
-	add_to_temp_variable = { cwic_tn_used = cwic_tn_buffer }
+	else = { set_variable = { cwic_tn_buffer = 0 } }
 
-	set_variable = { cwic_tn_export_civs = num_of_civilian_factories }
-	add_to_variable = { cwic_tn_export_civs = num_of_military_factories }
-	add_to_variable = { cwic_tn_export_civs = num_of_naval_factories }
-	subtract_from_variable = { cwic_tn_export_civs = num_of_controlled_factories }
-	clamp_variable = { var = cwic_tn_export_civs min = 0 }
+	set_temp_variable = { cwic_tn_base = { value = num_of_civilian_factories add = num_of_military_factories } }
+	set_variable = {
+		cwic_tn_export_civs = {
+			value = cwic_tn_base
+			add = num_of_naval_factories
+			subtract = num_of_controlled_factories
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		cwic_tn_keep = {
+			value = modifier@consumer_goods_expected_value
+			subtract = cwic_tn_cg_add
+			multiply = cwic_tn_cgf
+			max = 0
+			min = 0.9
+			multiply = -1
+			add = 1
+		}
+	}
+	set_temp_variable = {
+		cwic_tn_net = {
+			value = cwic_tn_export_civs
+			multiply = cwic_tn_keep
+			multiply = -1
+			add = cwic_tn_used
+			add = cwic_tn_buffer
+		}
+	}
 
-	set_temp_variable = { cwic_tn_cgf = modifier@consumer_goods_factor }
-	add_to_temp_variable = { cwic_tn_cgf = 1 }
-	set_temp_variable = { cwic_tn_keep = modifier@consumer_goods_expected_value }
-	subtract_from_temp_variable = { cwic_tn_keep = cwic_tn_cg_add }
-	multiply_temp_variable = { cwic_tn_keep = cwic_tn_cgf }
-	clamp_temp_variable = { var = cwic_tn_keep min = 0 max = 0.9 }
-	multiply_temp_variable = { cwic_tn_keep = -1 }
-	add_to_temp_variable = { cwic_tn_keep = 1 }
-
-	set_temp_variable = { cwic_tn_net = cwic_tn_export_civs }
-	multiply_temp_variable = { cwic_tn_net = cwic_tn_keep }
-	multiply_temp_variable = { cwic_tn_net = -1 }
-	add_to_temp_variable = { cwic_tn_net = cwic_tn_used }
-
-	set_temp_variable = { cwic_tn_target = 0 }
-	set_variable = { cwic_tn_civ_use = 0 }
+	# Importers get offsite factories. Only net exporters need the
+	# compensating consumer goods calculation. Clear it when trade flips.
 	if = {
 		limit = { check_variable = { cwic_tn_net > 0 } }
-		set_temp_variable = { cwic_tn_target = cwic_tn_net }
-		divide_temp_variable = { cwic_tn_target = cwic_tn_keep }
-		round_temp_variable = cwic_tn_target
+		set_temp_variable = { cwic_tn_target = { value = cwic_tn_net divide = cwic_tn_keep round = yes } }
+		set_variable = { cwic_tn_civ_use = 0 }
+		set_variable = { cwic_tn_cg_add = 0 }
 	}
 	else = {
-		set_variable = { cwic_tn_civ_use = cwic_tn_net }
-		multiply_variable = { cwic_tn_civ_use = -1 }
-		round_variable = cwic_tn_civ_use
+		set_temp_variable = { cwic_tn_target = 0 }
+		set_variable = { cwic_tn_civ_use = { value = cwic_tn_net multiply = -1 round = yes } }
+		set_variable = {
+			cwic_tn_cg_add = {
+				value = cwic_tn_civ_use
+				divide = { value = cwic_tn_base multiply = cwic_tn_cgf max = 1 }
+			}
+		}
 	}
-	set_temp_variable = { cwic_tn_cg_base = num_of_civilian_factories }
-	add_to_temp_variable = { cwic_tn_cg_base = num_of_military_factories }
-	multiply_temp_variable = { cwic_tn_cg_base = cwic_tn_cgf }
-	clamp_temp_variable = { var = cwic_tn_cg_base min = 1 }
-	set_variable = { cwic_tn_cg_add = cwic_tn_civ_use }
-	divide_variable = { cwic_tn_cg_add = cwic_tn_cg_base }
 
-	set_temp_variable = { cwic_tn_delta = cwic_tn_target }
-	subtract_from_temp_variable = { cwic_tn_delta = cwic_tn_offsite }
+	set_temp_variable = { cwic_tn_delta = { value = cwic_tn_target subtract = cwic_tn_offsite } }
 	if = {
 		limit = { NOT = { check_variable = { cwic_tn_delta = 0 } } }
 		add_offsite_building = { type = industrial_complex level = cwic_tn_delta }
 		set_variable = { cwic_tn_offsite = cwic_tn_target }
 	}
 
-	set_variable = { cwic_tn_fac = cwic_tn_offsite }
-	add_to_variable = { cwic_tn_fac = cwic_tn_export_civs }
-	set_temp_variable = { cwic_tn_all = num_of_civilian_factories }
-	add_to_temp_variable = { cwic_tn_all = num_of_military_factories }
-	add_to_temp_variable = { cwic_tn_all = num_of_naval_factories }
-	clamp_temp_variable = { var = cwic_tn_all min = 1 }
-	divide_variable = { cwic_tn_fac = cwic_tn_all }
-	set_variable = { cwic_tn_res_oil = modifier@country_resource_cost_oil }
-	multiply_variable = { cwic_tn_res_oil = cwic_tn_fac }
-	round_variable = cwic_tn_res_oil
-	set_variable = { cwic_tn_res_steel = modifier@country_resource_cost_steel }
-	multiply_variable = { cwic_tn_res_steel = cwic_tn_fac }
-	round_variable = cwic_tn_res_steel
-	set_variable = { cwic_tn_res_aluminium = modifier@country_resource_cost_aluminium }
-	multiply_variable = { cwic_tn_res_aluminium = cwic_tn_fac }
-	round_variable = cwic_tn_res_aluminium
-	set_variable = { cwic_tn_res_tungsten = modifier@country_resource_cost_tungsten }
-	multiply_variable = { cwic_tn_res_tungsten = cwic_tn_fac }
-	round_variable = cwic_tn_res_tungsten
-	set_variable = { cwic_tn_res_chromium = modifier@country_resource_cost_chromium }
-	multiply_variable = { cwic_tn_res_chromium = cwic_tn_fac }
-	round_variable = cwic_tn_res_chromium
-	set_variable = { cwic_tn_res_coal = modifier@country_resource_cost_coal }
-	multiply_variable = { cwic_tn_res_coal = cwic_tn_fac }
-	round_variable = cwic_tn_res_coal
+	# Read the live factory count again after applying the offsite delta.
+	set_variable = {
+		cwic_tn_fac = {
+			value = cwic_tn_offsite
+			add = cwic_tn_export_civs
+			divide = {
+				value = num_of_civilian_factories
+				add = num_of_military_factories
+				add = num_of_naval_factories
+				max = 1
+			}
+		}
+	}
+	set_variable = { cwic_tn_res_oil = { value = modifier@country_resource_cost_oil multiply = cwic_tn_fac round = yes } }
+	set_variable = { cwic_tn_res_steel = { value = modifier@country_resource_cost_steel multiply = cwic_tn_fac round = yes } }
+	set_variable = { cwic_tn_res_aluminium = { value = modifier@country_resource_cost_aluminium multiply = cwic_tn_fac round = yes } }
+	set_variable = { cwic_tn_res_tungsten = { value = modifier@country_resource_cost_tungsten multiply = cwic_tn_fac round = yes } }
+	set_variable = { cwic_tn_res_chromium = { value = modifier@country_resource_cost_chromium multiply = cwic_tn_fac round = yes } }
+	set_variable = { cwic_tn_res_coal = { value = modifier@country_resource_cost_coal multiply = cwic_tn_fac round = yes } }
 	if = {
 		limit = {
 			OR = {
