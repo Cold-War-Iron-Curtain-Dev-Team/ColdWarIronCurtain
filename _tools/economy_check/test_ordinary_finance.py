@@ -379,7 +379,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
         self.assertEqual(len(literal), 421)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 302)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 286)
         self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
@@ -706,6 +706,94 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 altered = {**loc, path: loc[path].replace(before, after, 1)}
                 self.assertTrue(census.compare_obligations(self.mod, self.work, self.rows, new_loc=altered))
         self.assertEqual(census.compare_obligations(self.mod, self.work, self.rows), [])
+
+    def test_batch_seven_oracle_rows(self):
+        sect = [r for r in self.rows if r['batch'].startswith('7')]
+        self.assertEqual(len(sect), 17)
+        vie = sorted((r['line'], -r['amount']) for r in sect if r['file'] == census.SECT_EFFECTS)
+        self.assertEqual([price for _, price in vie],
+                         [census.SECT_PAID[row][1] for row in (102, 202, 203, 602, 603, 614, 303, 402, 403, 502, 503,
+                                                               114, 214, 314, 414, 514)])
+        fra = [r for r in sect if (r['file'], r['container']) == census.FRA_SITE]
+        self.assertEqual([(r['posting'], r['amount']) for r in fra], [(census.LITERAL, -100)])
+        receipts = [r for r in self.rows if r['file'] == census.SECT_EFFECTS and r['direction'] != 'debit']
+        self.assertEqual([r['amount'] for r in receipts], [5, 5, 5, 6, 6, 5, 5])
+
+    def test_worktree_batch_seven(self):
+        self.work = census.Mod(None)
+        work_rows = census.census(None, self.work)
+        self.assertEqual(census.compare_sects(self.mod, self.work, self.rows, work_rows), [])
+        sect = [r for r in work_rows if r['batch'].startswith('7')]
+        self.assertEqual([(r['file'], r['container']) for r in sect], [census.FRA_SITE])
+        effects = self.work.texts[census.SECT_EFFECTS]
+        self.assertNotRegex(effects, r'money_to_gain = -\d')
+        self.assertEqual(effects.count('cwic_try_elective_spend = yes'),
+                         self.mod.texts[census.SECT_EFFECTS].count('cwic_try_elective_spend = yes') + 1)
+        self.assertNotIn('Money_Requirement_NOT_MET', self.work.texts[census.SECT_TRIGGERS])
+        self.assertIn('set_country_flag = Five_Money_Requirement_NOT_MET', effects)
+
+    def test_compare_rejects_unsafe_batch_seven(self):
+        self.work = census.Mod(None)
+        work_rows = census.census(None, self.work)
+        e, t, g = census.SECT_EFFECTS, census.SECT_TRIGGERS, census.SECT_GUI
+        click = 'limit = { vietnam_sect_paid_decision_eligible = yes }\n\t\tcwic_try_elective_spend = yes'
+        paid = 'cwic_try_elective_spend = yes\n\t\tif = {\n\t\t\tlimit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'free purchase': (e, click, 'limit = { vietnam_sect_paid_decision_eligible = yes }'),
+            'unpaid delivery': (e, paid, 'cwic_try_elective_spend = yes\n\t\tif = {\n\t\t\tlimit = { always = yes }'),
+            'double posting': (e, click, click + '\n\t\tcwic_try_elective_spend = yes'),
+            'legacy debit kept': (e, '\t\tset_temp_variable = { cao_dai_loyalty_change = -20 }',
+                                  '\t\tset_temp_variable = { money_to_gain = -7 }\n\t\tadd_money_with_tooltip_effect = yes\n'
+                                  '\t\tset_temp_variable = { cao_dai_loyalty_change = -20 }'),
+            'preview executes': (e, 'effect_tooltip = { vietnam_faction_ui_decision_click = yes }',
+                                 'vietnam_faction_ui_decision_click = yes'),
+            'premature cooldown': (g, '\t\t\t\t\tvietnam_sect_paid_decision_click = yes',
+                                   '\t\t\t\t\tset_country_flag = Recent_VIE_Sect_Decision\n'
+                                   '\t\t\t\t\tvietnam_sect_paid_decision_click = yes'),
+            'receipt changed': (e, 'set_temp_variable = { money_to_gain = 5 }', 'set_temp_variable = { money_to_gain = 6 }'),
+            'nonpaid row changed': (e, 'add_political_power = -45', 'add_political_power = -44'),
+            'inclusive cash': (t, '\tcwic_can_afford_elective = yes\n',
+                               '\tNOT = { check_variable = { currentMoney < cwic_elective_cost } }\n'),
+            'strict PP': (t, 'NOT = { has_political_power < 45 }', 'has_political_power > 45'),
+            'repriced 203/603': (t, 'set_temp_variable = { cwic_elective_cost = 7 }',
+                                 'set_temp_variable = { cwic_elective_cost = 10 }'),
+            'stale cooldown accepted': (t, 'vietnam_sect_paid_row = yes\n\tNOT = { has_country_flag = Recent_VIE_Sect_Decision }',
+                                        'vietnam_sect_paid_row = yes'),
+            'unbounded index': (t, 'check_variable = { i < vietnam_factionalism_decisions_list^num }', ''),
+            'wrong warlord alias': (t, 'check_variable = { FACTION_OVERVIEW_DISPLAY = 13 }',
+                                    'check_variable = { FACTION_OVERVIEW_DISPLAY = 12 }'),
+            'AI exception lost': (t, '\t\tis_ai = yes\n\t\tcheck_variable = { show_vie_sect_gui = 1 }',
+                                  '\t\tcheck_variable = { show_vie_sect_gui = 1 }'),
+            'money flag kept': (t, 'NOT = { has_country_flag = Decision_203_Completed }',
+                                'NOT = { has_country_flag = Decision_203_Completed }\n\t\t\t'
+                                'NOT = { has_country_flag = Ten_Money_Requirement_NOT_MET }'),
+            'paid row unchecked': (t, '\t\tcheck_variable = { vietnam_factionalism_decisions_list^i = 102 }\n', ''),
+            'enabled bypass': (g, 'limit = { vietnam_sect_paid_row = yes }\n\t\t\t\t\tvietnam_sect_paid_decision_eligible = yes',
+                               'limit = { vietnam_sect_paid_row = yes }\n\t\t\t\t\tvietnam_sect_pseudo_decision_enabled = yes'),
+            'AI zero dropped': (g, 'NOT = { vietnam_sect_paid_decision_eligible = yes }', ''),
+            'AI interval changed': (g, 'ai_test_interval = 15', 'ai_test_interval = 16'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare_sects(self.mod, self.mutated(path, before, after), self.rows, work_rows))
+        fra = census.FRA_SITE[0]
+        migrated = self.mutated(fra, 'set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes',
+                                'set_temp_variable = { cwic_elective_cost = 100 } cwic_try_elective_spend = yes')
+        self.assertTrue(census.compare_sects(self.mod, migrated, self.rows, census.census(None, migrated)))
+        loc = census.read_many(None, [census.VIE_LOCALISATION])[census.VIE_LOCALISATION]
+        for name, (before, after) in {
+                '203 inclusive text': ('Has more than $§G7B§!\\nHas §RNot§! §Y\\"Subsidized the Cao-Dai',
+                                       'Has at least $§G7B§!\\nHas §RNot§! §Y\\"Subsidized the Cao-Dai'),
+                '603 old threshold': ('Has more than $§G7B§!\\nHas §RNot§! §Y\\"Subsidized the Black',
+                                      'Has more than $§G10B§!\\nHas §RNot§! §Y\\"Subsidized the Black'),
+                '102 cash missing': ('Has more than $§G5B§!\\nHas §RNot§! §Y\\"Permitted the Binh', 'Has §RNot§! §Y\\"Permitted the Binh'),
+                '614 strict PP': ('§Y25 Political Power§!\\nHas more than $§G2B§!\\nHas §RNot§! §CCourted§! the §YLien',
+                                  '§Y26 Political Power§!\\nHas more than $§G2B§!\\nHas §RNot§! §CCourted§! the §YLien')}.items():
+            with self.subTest(name):
+                self.assertIn(before, loc)
+                altered = loc.replace(before, after, 1)
+                self.assertTrue(census.compare_sects(self.mod, self.work, self.rows, work_rows, new_loc=altered))
+                self.assertTrue(census.compare_vie(self.mod, self.work, self.rows, new_loc=altered))
 
     def test_investments_remain_dormant(self):
         paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',

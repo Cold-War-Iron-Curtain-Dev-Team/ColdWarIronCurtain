@@ -1749,7 +1749,7 @@ The reload runs reproduced the fresh vote days (Food for Peace 206, Medicaid 256
 
 ## Phase 2B ordinary spending: batch 7 scripted effects
 
-Prepared at `ab9071e1f0`, 2026-12-18. **Awaiting approval; no gameplay changes.** `python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs below. These are 17 executable debits, not 17 buttons: 16 elective purchases behind one VIE button and one compulsory FRA completion payment. No grant, paired transfer, preview-only or dormant site among the 17. The seven positive VIE calls at E:1749,2109,2469,2660,2721,3126,3487 are receipts outside this batch.
+Prepared at `ab9071e1f0`, 2026-12-18. **Approved 2026-12-18 as recommended (choices 1–6); [implemented below](#batch-7-implementation-and-runtime-evidence).** The classification describes the oracle. `python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs below. These are 17 executable debits, not 17 buttons: 16 elective purchases behind one VIE button and one compulsory FRA completion payment. No grant, paired transfer, preview-only or dormant site among the 17. The seven positive VIE calls at E:1749,2109,2469,2660,2721,3126,3487 are receipts outside this batch.
 
 ### Live paths and prices
 
@@ -1810,3 +1810,48 @@ Counts in order: literal `cwic_change_money`, `add_money_with_tooltip_effect`, `
 6. **Recommend retaining FRA as compulsory**, exact allowed, shortfalls financed, Disabled no posting. Alternative: a funded selection/completion policy needs a separate decision about an unfunded noncancelable focus. Do not change focus behavior here.
 
 If approved, reconcile all 17 and seven neighboring receipts against the oracle. Exercise short/exact/surplus PP and D, stale funds and flags, wrong/changed list, inactive factions, replay and expiry of both cooldowns, human hover/click and AI in both rules, reward order, binary reload and next close. Check rendered Disabled text and whether queued input retains the original row identity; a valid current index alone cannot prove that.
+
+**Approved 2026-12-18 as recommended (choices 1–6); implemented below.**
+
+### Batch 7 implementation and runtime evidence
+
+Implemented as approved, 2026-12-18; summary in the [inventory](economy_finance_trade_inventory.md#phase-2b-batch-7-vie-faction-purchases-and-fra-17). Owners: T, E, G and L as above. No Finance API, wrapper, shared cost key, scripted localisation or interface change. Counts 421/286/2.
+
+**Eligibility (T).** `vietnam_sect_paid_row` bounds `i` (0 to list length − 1) before matching the 16 rows. `vietnam_sect_paid_decision_eligible`, used for both preview and execution, clears `cwic_elective_cost`, then requires VIE, `activate_sect_menu`, AI or `show_vie_sect_gui = 1`, a paid row, no `Recent_VIE_Sect_Decision`, the unchanged `vietnam_sect_pseudo_decision_enabled` (activation, crushed/integrated, completion and court flags, court loyalty, Harmonism and Lien-Minh), the selected faction (`FACTION_OVERVIEW_DISPLAY` 1/7, 2/6/13, 3, 4/9–12, 5/8, 14), `NOT has_political_power < debit`, the actual price (2, 5, 7, 10 or 15) and `cwic_can_afford_elective`. The nine project rows lost their `currentMoney > 5/10/15` and `*_Money_Requirement_NOT_MET` lines; `vietnam_sect_conditions_met_check` still maintains those flags, which nothing now reads.
+
+**Execution (E).** `vietnam_sect_paid_decision_click` reruns eligibility, calls `cwic_try_elective_spend` once and, only when paid, sets the three-day cooldown and runs the dispatcher, whose PP debits, completion and court flags, rewards, timers and refresh keep their order. An ineligible call only previews the dispatcher in `effect_tooltip`. The cost is cleared on every exit. The 16 debit pairs are removed; the seven receipts stay.
+
+**GUI (G).** Paid rows use the funded click and the shared eligibility for `_enabled`; all other rows keep the legacy body (cooldown first, >15 PP, pseudo trigger). AI access, intervals and weights are unchanged apart from one factor-0 modifier for an ineligible paid row. That modifier replaces the zero that the removed cash gates gave through the pseudo trigger.
+
+**English (L).** The 16 requirements now state "Has more than $XB" at the actual price: 7 for 203/603, and a new line for 102 and the six courts. The existing "at least N Political Power" lines already matched the inclusive PP rule.
+
+**FRA.** `building_scripted_effects.txt` and the focus are identical to the oracle; census row 817 remains a literal compulsory 100 D.
+
+**Offline.** `--compare` rebuilds E from the oracle (minus the 16 debits at their oracle prices and PP, plus the click) and T (minus the nine cash gates, plus both triggers generated from the price, PP and faction-display tables). G must equal the oracle plus three exact edits, and the 16 English lines must match. It also requires the FRA row unchanged and the seven receipts unchanged. `test_ordinary_finance.py` rejects 20 script mutations: free purchase, unpaid delivery, double posting, kept legacy debit, executable preview, premature cooldown, receipt change, nonpaid row change, inclusive cash, strict PP, 203/603 at 10, cooldown dropped, unbounded index, wrong alias, lost AI exception, kept money flag, unchecked paid row, enabled bypass, AI zero dropped and AI interval. It also rejects an FRA migration and four text mutations: inclusive or old 203/603 cash, missing 102 cash and a wrong court PP.
+
+**Engine.** `python _tools/economy_check/sect_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. The existing logged-on Steam client was left running; this session did not start or stop it. Each game ran in a bwrap profile under `/var/tmp`. The bound profile inode was checked before every launch, and the game's mountinfo entry and inode were checked after start and before any input or evidence (Full 4624048, Disabled 4624049). Display: nested headless Sway GLES2 on `renderD129`, Xwayland :1, 1280×720 in both settings files. Every launch used `save_as_binary=yes` and logged Gotterdammerung active. Disabled used the rule-default swap. Fresh runs started hands-off with `-start_tag=VIE` in 1949 at unbound speed and ran to day 61. The day-8 (31 May) HOI4bin checkpoint was reloaded with `-continuelastsave` as human VIE. The first Full fresh run was killed by a tool deadline on day 19; a second was replaced after the AI windows changed. Only the final runs below count. The direct matrix calls the production click and eligibility, the bodies G runs. G's routing is emulated by copying its effect.
+
+| Case | Full | Disabled |
+|---|---|---|
+| Direct matrix (day 1): each row at cash −1, 0, price − .00001, exact and + .00001 (PP surplus); PP one short, exact and surplus (cash price + 1); 203/603 at 9.99999 and 10 | 65 passes, exactly when cash > price and PP ≥ debit: one charge, one PP debit, flag, cooldown and the row's own loyalty change. 95 refusals left cash, debt, rows, PP, flags, cooldown and loyalty unchanged; cost cleared every time. | Same passes and refusals; cash never moved |
+| Refused at 100 D/100 PP: completed, courted, cooldown, wrong faction display, `i` 15 and −1, no Harmonism or Lien-Minh, crushed, integrated (court and project), court loyalty 0, menu flag cleared, Hoa-Hao list shown under Cao-Dai, cash removed after money flags cleared | No mutation | Same |
+| Accepted: warlord displays 6, 13, 7, 8, 12, 9; stale `Ten_Money_Requirement_NOT_MET`; Hoa-Hao list with its display (403 charged 10) | Paid once | Authorized, no posting |
+| Same-tick replay of 203 and 214 | One charge, one PP debit | No posting, one PP debit |
+| Emulated GUI route: 203, 514; receipts 104, 504 | Paid; receipts +5 D and cooldown | Paid without posting; receipts no posting, cooldown |
+| Cooldown: 502 after the day-1 court; after the day-7 purchase | Refused days 2–3, accepted day 4; refused 8–9, accepted 10 | Same |
+| Court timer from day 1 | Present through day 30, absent day 31, fresh and reload | Same |
+| AI, no human window, list pinned to 202/203/214, 1000 D re-pinned daily, 300 PP | 202 bought day 12, 5 D. Other VIE PP spending brought PP below 40 by day 15; no other paid row | 202 bought, cash unchanged |
+| AI at 1 D, 300 PP (≥40 PP through day 52) | No paid row; debt and rows unchanged | Same |
+| Reload (31 May) | Cooldown and court timer restored, cooldown cleared day 10 | Same |
+| Human 203 during cooldown, at exactly 7 D | "Has at least 40 Political Power / Has more than $7B", cooldown line; effects without a cost line. Clicks posted nothing. | Same |
+| Human 203 at 7.00001 | Hover: "We will spend 7.000B / 7.000B will come from our budget" once, PP −40, loyalty, VP, fort, tourism and factory; no posting from hover. Rapid double click: one charge (.00001 left), PP 99.96 → 59.96, three-day cooldown. | Hover "No effect: the Economy Simulation game rule is Disabled." once in place of the spend line; double click left 7.00001, PP −40, cooldown |
+| Human court 214 (console list 214, 102) | Exactly 2: "Has more than $2B", no cost line, click posted nothing. 2.00001: spend 2.000B once; double click charged 2 once, PP −25. | Not repeated |
+| Human 102 shown in the Cao-Dai view at 100 D | Disabled, no charge | Not repeated |
+| Human window closed (`show_vie_sect_gui = 0`), funded console call | Refused, no mutation | Not repeated |
+| Next close | `check_snapshots.py --country VIE --bookmark 1949`: fresh 1949-06 (first) and 1949-07, reload 1949-06 and 1949-07: one close each, 0 failed identities, 0 residuals; six incomplete quote ratios at the first close | No recorder close |
+
+No fixture or batch 7 entry appeared in any error.log except one `VIE_Triggers.txt:45` invalid-scope line. It came from a mistyped console command run while a state was selected, not from game script. Rows 201, 401 and 601 log `add_corps_commander_role: Character does not exist` hourly while listed, most in the human reloads. Those are untouched nonpaid rows. [INFERENCE] The log rate suggests the entries are regenerated tooltips. Steam IPC assertion dumps appeared at startup; every game reached the fixture.
+
+**Not covered.** The window is taller than 720 px, so rows 11–14 cannot be reached by scrolling. The human court and 102 clicks therefore used a two-row list built from the console; no other row was clicked by a human. All 16 rows were covered by direct dispatch. Natural AI selection bought only 202 per mode. The fixture re-pinned the AI list to paid rows. Rapid clicks were two clicks about .2 s apart while paused. Multiplayer was not tested. [INFERENCE] Because `i` does not carry row identity, a queued click whose list changed to a nonpaid row runs that row through the legacy path. An out-of-range `i` reaches the legacy branch, which sets only the cooldown. Both behaviours existed before this change. A wrong-faction refusal shows no failed requirement line; the normal UI does not produce that state. The human Full reload lost about 100 PP twice to non-sect VIE content.
+
+Scratch profiles, saves, logs, overlays and the nested compositor were removed. The real profile was not touched.

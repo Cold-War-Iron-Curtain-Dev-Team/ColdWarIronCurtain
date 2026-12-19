@@ -19,7 +19,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
   python _tools/economy_check/ordinary_finance_census.py --influence     # batch 2d MAL and investment detail
   python _tools/economy_check/ordinary_finance_census.py --countries     # batch 2e country decision detail
   python _tools/economy_check/ordinary_finance_census.py --events        # batch 3 event options and alternatives
-  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6
+  python _tools/economy_check/ordinary_finance_census.py --compare       # worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7
 """
 import argparse
 import collections
@@ -824,10 +824,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
-                                           *EVENT_FILES, *OBLIGATION_FILES)
+                                           *EVENT_FILES, *OBLIGATION_FILES, *SECT_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
+            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -854,11 +854,13 @@ def compare(old, new, old_loc=None, new_loc=None):
     def keep(rows):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
-                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES]
-        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES else key[4:]), value)
+                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES
+                and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')]
+        return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES
+                                  or key[0] == SECT_EFFECTS else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6 changed')
+        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7 changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -879,6 +881,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_countries(old, new, old_rows)
     failures += compare_events(old, new, old_rows)
     failures += compare_obligations(old, new, old_rows)
+    failures += compare_sects(old, new, old_rows, new_rows)
     return failures
 
 
@@ -1207,7 +1210,7 @@ def compare_vie_localisation(old, new, paid_flags):
     def retained(text):
         return [s for s in text.splitlines() if not ((m := line.match(s)) and m[1] in allowed)]
     failures = []
-    if retained(old) != retained(new):
+    if retained(expected_sect_localisation(old)) != retained(new):
         failures.append(f'{VIE_LOCALISATION} changed outside approved cost variants')
     entries = collections.defaultdict(list)
     for text in new.splitlines():
@@ -2345,6 +2348,199 @@ def compare_countries(old, new, rows, english_table=None, old_loc=None, new_loc=
     return failures
 
 
+# ---------------------------------------------------------------------------- batch 7: VIE faction GUI and FRA
+
+SECT_EFFECTS = 'common/scripted_effects/VIE_Effects.txt'
+SECT_TRIGGERS = 'common/scripted_triggers/VIE_Triggers.txt'
+SECT_GUI = 'common/scripted_guis/South_Vietnam_gui.txt'
+SECT_FILES = (SECT_EFFECTS, SECT_TRIGGERS, SECT_GUI)
+SECT_DISPATCH = 'vietnam_faction_ui_decision_click'
+SECT_ROW = 'vietnam_factionalism_decisions_list^i'
+# Approved 2026-12-18: {row: (political power charged, actual cash price)}.
+SECT_PAID = {102: (40, 5), 114: (25, 2), 202: (40, 5), 203: (40, 7), 214: (25, 2), 303: (40, 10), 314: (25, 2),
+             402: (35, 5), 403: (40, 10), 414: (25, 2), 502: (40, 5), 503: (45, 15), 514: (25, 2), 602: (40, 5),
+             603: (40, 7), 614: (25, 2)}
+SECT_DEFAULT = (40, 5)
+# FACTION_OVERVIEW_DISPLAY values that list each faction's rows: sect slot first, then warlord aliases.
+SECT_DISPLAYS = {1: (1, 7), 2: (2, 6, 13), 3: (3,), 4: (4, 9, 10, 11, 12), 5: (5, 8), 6: (14,)}
+SECT_RECEIPTS = 7
+FRA_SITE = ('common/scripted_effects/building_scripted_effects.txt', 'add_three_owned_controlled_office_parks')
+
+
+def sect_any(ids):
+    checks = ' '.join(f'check_variable = {{ {SECT_ROW} = {i} }}' for i in ids)
+    return checks if len(ids) == 1 else f'OR = {{ {checks} }}'
+
+
+def sect_displays(displays):
+    checks = ' '.join(f'check_variable = {{ FACTION_OVERVIEW_DISPLAY = {d} }}' for d in displays)
+    return checks if len(displays) == 1 else f'OR = {{ {checks} }}'
+
+
+def expected_sect_triggers():
+    """The approved shared preview and execution eligibility, generated from the price table."""
+    factions = ' '.join(
+        f'{"if" if f == 1 else "else_if"} = {{ limit = {{ check_variable = {{ {SECT_ROW} < {(f + 1) * 100} }} }} '
+        f'{sect_displays(d)} }}' for f, d in SECT_DISPLAYS.items() if f < 6)
+    factions += f' else = {{ {sect_displays(SECT_DISPLAYS[6])} }}'
+    groups = collections.defaultdict(list)
+    for row, cost in SECT_PAID.items():
+        groups[cost].append(row)
+    priced = ' '.join(
+        f'{"if" if n == 0 else "else_if"} = {{ limit = {{ {sect_any(groups[cost])} }} '
+        f'NOT = {{ has_political_power < {cost[0]} }} set_temp_variable = {{ cwic_elective_cost = {cost[1]} }} }}'
+        for n, cost in enumerate(sorted(c for c in groups if c != SECT_DEFAULT)))
+    priced += (f' else = {{ NOT = {{ has_political_power < {SECT_DEFAULT[0]} }} '
+               f'set_temp_variable = {{ cwic_elective_cost = {SECT_DEFAULT[1]} }} }}')
+    return parse(
+        f'vietnam_sect_paid_row = {{ check_variable = {{ i > -1 }} '
+        f'check_variable = {{ i < vietnam_factionalism_decisions_list^num }} {sect_any(sorted(SECT_PAID))} }} '
+        f'vietnam_sect_paid_decision_eligible = {{ set_temp_variable = {{ cwic_elective_cost = 0 }} tag = VIE '
+        f'has_country_flag = activate_sect_menu OR = {{ is_ai = yes check_variable = {{ show_vie_sect_gui = 1 }} }} '
+        f'vietnam_sect_paid_row = yes NOT = {{ has_country_flag = Recent_VIE_Sect_Decision }} '
+        f'vietnam_sect_pseudo_decision_enabled = yes {factions} {priced} cwic_can_afford_elective = yes }}')
+
+
+SECT_CLICK = (
+    'vietnam_sect_paid_decision_click = { if = { limit = { vietnam_sect_paid_decision_eligible = yes } '
+    f'cwic_try_elective_spend = yes if = {{ limit = {{ {PAID} }} '
+    'set_country_flag = { flag = Recent_VIE_Sect_Decision days = 3 value = 1 } '
+    f'{SECT_DISPATCH} = yes }} }} else = {{ effect_tooltip = {{ {SECT_DISPATCH} = yes }} }} '
+    'set_temp_variable = { cwic_elective_cost = 0 } }')
+SECT_GUI_EDITS = (
+    ('decision_item_bg_click = { set_country_flag = { flag = Recent_VIE_Sect_Decision days = 3 value = 1 } '
+     f'{SECT_DISPATCH} = yes }}',
+     'decision_item_bg_click = { if = { limit = { vietnam_sect_paid_row = yes } vietnam_sect_paid_decision_click = yes } '
+     'else = { set_country_flag = { flag = Recent_VIE_Sect_Decision days = 3 value = 1 } '
+     f'{SECT_DISPATCH} = yes }} }}'),
+    ('decision_item_bg_click_enabled = { NOT = { has_country_flag = Recent_VIE_Sect_Decision } '
+     'has_political_power > 15 vietnam_sect_pseudo_decision_enabled = yes }',
+     'decision_item_bg_click_enabled = { if = { limit = { vietnam_sect_paid_row = yes } '
+     'vietnam_sect_paid_decision_eligible = yes } else = { NOT = { has_country_flag = Recent_VIE_Sect_Decision } '
+     'has_political_power > 15 vietnam_sect_pseudo_decision_enabled = yes } }'),
+    ('modifier = { factor = 0 NOT = { vietnam_sect_pseudo_decision_enabled = yes } }',
+     'modifier = { factor = 0 NOT = { vietnam_sect_pseudo_decision_enabled = yes } } '
+     'modifier = { factor = 0 vietnam_sect_paid_row = yes NOT = { vietnam_sect_paid_decision_eligible = yes } }'))
+SECT_MONEY_GATE = re.compile(r'^(currentMoney > \d+|(Five|Ten|Fifteen)_Money_Requirement_NOT_MET)$')
+
+
+def sect_branch_row(body):
+    """Row ID selected by a dispatcher or pseudo-trigger branch, or None."""
+    limit = first(body, 'limit') if first(body, 'limit') is not None else body
+    for item in limit:
+        if item[0] == 'check_variable' and isinstance(item[2], list) and item[2][0][0] == SECT_ROW:
+            return int(item[2][0][2])
+    return None
+
+
+def expected_sect_effects(old):
+    """Oracle VIE effects minus the 16 debits, plus the funded click ahead of the dispatcher."""
+    items, found = [], set()
+    for item in old.parse(SECT_EFFECTS):
+        if item[0] != SECT_DISPATCH:
+            items.append(item)
+            continue
+        body = []
+        for branch in item[2]:
+            row = sect_branch_row(branch[2]) if isinstance(branch[2], list) and branch[0] in ('if', 'else_if') else None
+            if row in SECT_PAID:
+                pp, price = SECT_PAID[row]
+                inner = branch[2]
+                debit = [n for n, i in enumerate(inner) if i[0] == 'set_temp_variable'
+                         and render([i]) == f'set_temp_variable = {{ money_to_gain = -{price} }}']
+                charges = [i for i in inner if i[0] == 'add_political_power']
+                if len(debit) != 1 or inner[debit[0] + 1][0] != 'add_money_with_tooltip_effect' \
+                        or [render([c]) for c in charges] != [f'add_political_power = -{pp}']:
+                    raise ValueError(f'row {row}: oracle charge differs from {pp} PP / {price} D')
+                branch = (branch[0], branch[1], inner[:debit[0]] + inner[debit[0] + 2:], branch[3])
+                found.add(row)
+            body.append(branch)
+        items += parse(SECT_CLICK) + [(item[0], item[1], body, item[3])]
+    if found != set(SECT_PAID):
+        raise ValueError(f'batch 7 oracle rows missing: {sorted(set(SECT_PAID) - found)}')
+    return render(items)
+
+
+def expected_sect_trigger_file(old):
+    items = []
+    for item in old.parse(SECT_TRIGGERS):
+        if item[0] == 'vietnam_sect_pseudo_decision_enabled':
+            items += expected_sect_triggers()
+            groups = []
+            for group in item[2]:
+                if group[0] != 'OR':
+                    groups.append(group)
+                    continue
+                branches = []
+                for branch in group[2]:
+                    row = sect_branch_row(branch[2]) if branch[0] == 'AND' else None
+                    if row in SECT_PAID:
+                        kept = [i for i in branch[2] if not SECT_MONEY_GATE.match(
+                            re.sub(r'^(check_variable|NOT) = \{ (has_country_flag = )?(.*) \}$', r'\3', render([i])))]
+                        if len(branch[2]) - len(kept) not in (0, 2):
+                            raise ValueError(f'row {row}: unexpected oracle money gate')
+                        branch = (branch[0], branch[1], kept, branch[3])
+                    branches.append(branch)
+                groups.append((group[0], group[1], branches, group[3]))
+            item = (item[0], item[1], groups, item[3])
+        items.append(item)
+    return render(items)
+
+
+def expected_sect_gui(old):
+    text = render(old.parse(SECT_GUI))
+    for before, after in SECT_GUI_EDITS:
+        if text.count(before) != 1:
+            raise ValueError(f'{SECT_GUI}: oracle anchor not unique: {before[:60]}')
+        text = text.replace(before, after, 1)
+    return text
+
+
+def expected_sect_localisation(loc):
+    """VIE requirement text: strict cash above the actual price, inclusive PP at the actual debit."""
+    for row, (pp, price) in SECT_PAID.items():
+        line = re.search(rf'^ VIE_SECT_DECISION_REQ_{row}: "(.*)"\r?$', loc, re.M)
+        old_text = line[1]
+        power = f'Has at least §Y{pp} Political Power§!\\n'
+        if not old_text.startswith(power):
+            raise ValueError(f'row {row}: oracle requirement does not start with {pp} PP')
+        rest = re.sub(r'^Has at least \$§G\d+B§!\\n', '', old_text[len(power):])
+        new_text = f'{power}Has more than $§G{price}B§!\\n{rest}'
+        loc = loc[:line.start(1)] + new_text + loc[line.end(1):]
+    return loc
+
+
+def compare_sects(old, new, old_rows, new_rows, old_loc=None, new_loc=None):
+    failures = []
+    if render(new.parse(SECT_EFFECTS)) != expected_sect_effects(old):
+        failures.append(f'{SECT_EFFECTS} differs from the oracle minus 16 debits plus the funded faction click')
+    if render(new.parse(SECT_TRIGGERS)) != expected_sect_trigger_file(old):
+        failures.append(f'{SECT_TRIGGERS} differs from the approved shared eligibility or cash-gate removal')
+    if render(new.parse(SECT_GUI)) != expected_sect_gui(old):
+        failures.append(f'{SECT_GUI} differs from the approved paid-row routing, enabled trigger or AI zero')
+    old_sect = [r for r in old_rows if r['batch'].startswith('7')]
+    new_sect = [r for r in new_rows if r['batch'].startswith('7')]
+    if len(old_sect) != 17 or sorted(-r['amount'] for r in old_sect if r['file'] == SECT_EFFECTS) != \
+            sorted(price for _, price in SECT_PAID.values()):
+        raise ValueError('batch 7 oracle must hold the 16 VIE faction debits and FRA')
+    fra = [(r['file'], r['container'], r['posting'], r['amount'], r['class']) for r in old_sect
+           if (r['file'], r['container']) == FRA_SITE]
+    if [(r['file'], r['container'], r['posting'], r['amount'], r['class']) for r in new_sect] != fra or len(fra) != 1:
+        failures.append(f'batch 7 must leave only the compulsory FRA payment: {[r["container"] for r in new_sect]}')
+    receipts = [(r['amount'], r['class']) for r in new_rows if r['file'] == SECT_EFFECTS]
+    if receipts != [(r['amount'], r['class']) for r in old_rows if r['file'] == SECT_EFFECTS
+                    and r['direction'] != 'debit'] or len(receipts) != SECT_RECEIPTS:
+        failures.append(f'VIE faction receipts changed: {receipts}')
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, [VIE_LOCALISATION])[VIE_LOCALISATION]
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, [VIE_LOCALISATION])[VIE_LOCALISATION]
+    expected = expected_sect_localisation(old_loc)
+    for row in SECT_PAID:
+        key = re.compile(rf'^ VIE_SECT_DECISION_REQ_{row}: .*$', re.M)
+        if key.findall(new_loc) != key.findall(expected):
+            failures.append(f'VIE_SECT_DECISION_REQ_{row} differs from the approved requirement text')
+    return failures
+
+
 # ---------------------------------------------------------------------------- compare support
 
 def sources(rev, mod=None):
@@ -2382,14 +2578,15 @@ def main():
     parser.add_argument('--countries', action='store_true', help='print batch 2e country decision sites (TSV)')
     parser.add_argument('--events', action='store_true', help='print batch 3 event options with their alternatives (TSV)')
     parser.add_argument('--compare', action='store_true',
-                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3 and 6')
+                        help='check the worktree against the approved batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 6 and 7')
     args = parser.parse_args()
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
         print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
                                       '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
-                                      '2e (70 country decisions), 3 (14 event options; sell-tech dormant) and '
-                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation) '
+                                      '2e (70 country decisions), 3 (14 event options; sell-tech dormant), '
+                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation) and '
+                                      '7 (16 VIE faction purchases funded; FRA office parks compulsory) '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
