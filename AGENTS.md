@@ -1,0 +1,1 @@
+- Use Conventional Commits (`type(scope): concise summary`) followed by a blank line and a concise, plain-English bullet point for each individual change, explaining what changed and why.
