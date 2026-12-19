@@ -677,11 +677,15 @@ cwic_vc_fill_procedural_deals = {
 			if = { limit = { check_variable = { cwic_vc_new_signal < 3 } check_variable = { cwic_vc_roll < 500 } } add_to_temp_variable = { cwic_vc_new_signal = 1 } }
 		}
 
-		# Scale USD ticket by era valuation multiplier
+		# Generated cheque: base x era valuation x design scale, in thousandths of a million.
+		# The 1995 scale is 1, so that mania keeps its authored size. Earlier scales are design.
 		set_temp_variable = { cwic_vc_new_usd_m = cwic_vc_m_usd_m }
 		multiply_temp_variable = { cwic_vc_new_usd_m = cwic_vc_era_val_mult }
+		multiply_temp_variable = { cwic_vc_new_usd_m = cwic_vc_era_cheque_scale }
+		multiply_temp_variable = { cwic_vc_new_usd_m = 1000 }
 		round_temp_variable = cwic_vc_new_usd_m
-		clamp_temp_variable = { var = cwic_vc_new_usd_m min = 6 max = 350 }
+		divide_temp_variable = { cwic_vc_new_usd_m = 1000 }
+		clamp_temp_variable = { var = cwic_vc_new_usd_m min = cwic_vc_era_ticket_min max = 350 }
 
 		cwic_vc_push_deal = yes
 	}

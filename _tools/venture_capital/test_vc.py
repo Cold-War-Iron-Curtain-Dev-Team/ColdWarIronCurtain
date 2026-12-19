@@ -320,6 +320,30 @@ class VentureCapitalTest(unittest.TestCase):
             for btn in ("vc_list_sec_click", "vc_credit_draw_click", "vc_credit_repay_click", "vc_sec_buy_click"):
                 self.assertIn(btn, effects, f"Missing Phase 3 button {btn} in {skin}")
 
+    def test_cheque_scale_and_opened_early_deals(self):
+        cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
+        by_id = {d["id"]: d for d in cfg["historical_deals"]}
+        self.assertEqual(by_id[1]["usd_m"], 0.2)
+        self.assertEqual(by_id[8]["usd_m"], 0.07)
+        self.assertEqual(by_id[9]["usd_m"], 1.5)
+        early = cfg["eras"][0]
+        self.assertEqual(early["instrument"], "equity")
+        self.assertLess(early["start"], cfg["eras"][1]["start"])
+        for archetype in cfg["procedural_archetypes"]:
+            if archetype.get("unlock", "1949-01-01") > "1949-01-01":
+                continue
+            if archetype["sector"] == 4:
+                continue
+            ticket = vcr.generated_ticket(archetype["base_usd_m"], early)
+            self.assertGreaterEqual(ticket, early["ticket_min"])
+            self.assertLess(ticket, 1.0, archetype["name"])
+        for era in cfg["eras"]:
+            for label in era["stages"]:
+                self.assertLessEqual(len(label), 8)
+        self.assertEqual(cfg["eras"][5]["tail"], 3)
+        self.assertEqual(cfg["eras"][0]["tail"], 1)
+        self.assertEqual(cfg["eras"][6]["tail"], 1)
+
     def test_monte_carlo_1949_2004_balance(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
         results = [vcr.simulate_campaign(s, cfg) for s in range(1, 201)]

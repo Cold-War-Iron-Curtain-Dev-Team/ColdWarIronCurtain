@@ -26,6 +26,20 @@ def step_lehmer(rng: int) -> int:
     return nxt
 
 
+def generated_ticket(base_usd_m: float, era: dict) -> float:
+    """Million-dollar cheque for a generated offer.
+
+    cheque_scale and ticket_min are design knobs. They put an early generated
+    cheque near the opened order of magnitude (tens to a few hundreds of
+    thousands of dollars before 1958) and leave the 1995 mania scale alone.
+    They are not a measured median round.
+    """
+    raw = base_usd_m * float(era["val_mult"]) * float(era["cheque_scale"])
+    thousandths = int(raw * 1000 + (0.5 if raw >= 0 else -0.5))
+    ticket = thousandths / 1000
+    return min(350.0, max(float(era["ticket_min"]), ticket))
+
+
 def resolve_quarter_step(
     roll: int,
     stage: int,
@@ -41,6 +55,7 @@ def resolve_quarter_step(
     mark: float,
     in_crash: bool,
     vote: int = 0,
+    tail: float = 1.85,
 ):
     """Mirror cwic_vc_company_quarter and cwic_vc_apply_company.
 
@@ -134,7 +149,9 @@ def resolve_quarter_step(
         # Power-law IPO exit multiplier applied to current mark (compounded with earlier up-rounds)
         base_mult = 0.85 + quality * 0.25
         if quality == 4 and (roll % 6 == 0):
-            base_mult *= 1.85  # Generational home-run unicorn tail
+            # Design tail, not a historical multiple. Early eras use 1 so one
+            # named holding, not every quality-4 listing, carries the profit.
+            base_mult *= tail
         payout = round(mark * base_mult * ipo_heat, 3)
         return ("ipo", 4, mark, 0, payout)
     if forced == "ma" or (forced is None and roll < c_ma):
@@ -235,7 +252,8 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
             level = 1 if era["id"] == 1 else min(3, 1 + (w-unlocks[d["hub"]])//520)
             outcome, pos["stage"], pos["mark"], _, cash = resolve_quarter_step(
                 draw(), pos["stage"], d["quality"], d["tag"], d["bubble"], era["id"],
-                climate, heat, level, pos["age"], pos["cost"], pos["mark"], crash, vote)
+                climate, heat, level, pos["age"], pos["cost"], pos["mark"], crash, vote,
+                tail=era["tail"])
             if outcome in ("wo", "ipo", "ma"):
                 counts[outcome] += 1
                 counts["crash"] += int(crash and outcome == "wo")
@@ -259,7 +277,7 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
             q = 1 + sum(r > threshold for threshold in (320, 660, 880))
             random_offers.append(dict(hub=0 if p["tag"] == 2 else hub, tag=p["tag"], stage=stage, quality=q,
                                       bubble=int(era["id"] == 6 and p["sector"] == 4),
-                                      usd_m=max(6, round(p["base_usd_m"] * era["val_mult"]))))
+                                      usd_m=generated_ticket(p["base_usd_m"], era)))
         if strategy == "domestic":
             random_offers = [d for d in random_offers if d["hub"] == 0]
         for d in new + random_offers[:1]:
