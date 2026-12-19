@@ -137,6 +137,25 @@ def k_of(year):
     return fp.raw("24.61357") - (year - 1950) * fp.raw("0.31729")
 
 
+def icon_frame(twin, holding, struck):
+    """The frame of a row's status icon (header_looks.ICON_STATES, from 1): none, active, building, unpaid,
+    silenced, ended; the later ones in that list win."""
+    s = holding.slot
+    state = twin.state[s] // ONE
+    if state == 2:
+        return 6
+    if state != 1:
+        return 1
+    frame = 2
+    if holding.stages and twin.built[s] < len(holding.stages) * ONE:
+        frame = 3
+    if twin.unpaid[s] == ONE:
+        frame = 4
+    if s in struck and twin.dark[s] > 0:
+        frame = 5
+    return frame
+
+
 class Pair:
     """The script and the twin, taken through the same steps."""
 
@@ -207,6 +226,11 @@ class Pair:
             copied = ("state", "since", "unpaid") + (("built", "served") if holding.stages else ())
             for name in copied + (("dark",) if holding.slot in self.struck else ()):
                 case.assertEqual(saved[f"cwic_cb_ui_{name}_{holding.slot}"], getattr(twin, name)[holding.slot], f"{where}: ledger copy")
+            case.assertEqual(saved[f"cwic_cb_ui_icon_{holding.slot}"], icon_frame(twin, holding, self.struck) * ONE, f"{where}: status icon")
+            if holding.stages:
+                case.assertEqual(saved[f"cwic_cb_ui_pips_{holding.slot}"], twin.built[holding.slot] + ONE, f"{where}: pips")
+        case.assertEqual(saved["cwic_cb_ui_meter"], (fp.clamp(twin.exposure, 0, 100 * ONE) // (5 * ONE) + 1) * ONE, f"{where}: meter frame")
+        case.assertEqual(saved["cwic_cb_ui_next"], saved.get("global.year", 0) + ONE, f"{where}: next settlement")
         # Every line the script logs beside those of the book has its like in the twin, in order.
         logged = [line.split(";")[1:-1] for line in country.logs if line.split(";")[1] in ("deliver", "yield", "strike")]
         case.assertEqual(logged, [[str(field) for field in event] for event in twin.events], f"{where}: deliveries, results and exposures")
@@ -407,12 +431,39 @@ class Files(unittest.TestCase):
                 styled = [box for box in every if get(box, "name").endswith("_" + look)]
                 self.assertEqual(sorted(get(box, "text") for box in styled), sorted(get(box, "text") for box in boxes))
                 self.assertTrue(all(get(box, "name") + "_visible" in shown for box in styled + boxes))
-            self.assertEqual(len(boxes), 1 + lines + len(cr.books(BOOK, tech)))
-            rows = {get(box, "text") for box in boxes if get(box, "text").startswith("CWIC_cb_row_")}
-            self.assertEqual(rows, {f"CWIC_cb_row_{holding.slot}" for holding in cr.books(BOOK, tech)}, "each ledger shows its own holdings")
-            tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)
-            self.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
-            self.assertLessEqual(tops[-1] + 18, height)
+            check_table(self, window, get(guis, sgui), boxes, height, "CWIC_cb", cr.books(BOOK, tech), lines, meter=not tech)
+
+
+def check_table(case, window, sgui, boxes, height, loc, holdings, lines, meter):
+    """A ledger header as a table: the title, its summary lines, then a row a holding with a name cell and a
+    status cell side by side, a status icon at the row's left and pips for a holding paid in stages. Every
+    picture takes its frame from a property of the scripted GUI, and nothing overlaps."""
+    case.assertEqual(len(boxes), 1 + lines + 2 * len(holdings))
+    texts = {get(box, "text"): box for box in boxes}
+    for h in holdings:
+        name, status = texts[f"{loc}_name_{h.slot}"], texts[f"{loc}_row_{h.slot}"]
+        case.assertEqual(get(get(name, "position"), "y"), get(get(status, "position"), "y"), "a row's cells share a line")
+        right = int(get(get(name, "position"), "x")) + int(get(name, "maxWidth"))
+        case.assertLessEqual(right, int(get(get(status, "position"), "x")), "the name cell ends before the status cell")
+    tops = sorted({int(get(get(box, "position"), "y")) for box in boxes})
+    case.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
+    case.assertLessEqual(tops[-1] + 18, height)
+    icons = {get(icon, "name"): icon for key, _, icon in window
+             if key == "iconType" and not get(icon, "name").startswith("hdr_")}   # not the looks' strips
+    frames = {key: get(value, "frame") for key, _, value in get(sgui, "properties")}
+    case.assertEqual(set(frames), set(icons), "every picture has its frame property and no property is idle")
+    case.assertEqual(len(icons), 2 * len(holdings) - sum(1 for h in holdings if not h.stages) + (1 if meter else 0))
+    for h in holdings:
+        case.assertEqual(frames[f"cb_icon_{h.slot}"], f"cwic_cb_ui_icon_{h.slot}")
+        if h.stages:
+            case.assertEqual(get(icons[f"cb_pips_{h.slot}"], "spriteType"), f"GFX_cwic_hdr_pips_{len(h.stages)}")
+            status = texts[f"{loc}_row_{h.slot}"]
+            right = int(get(get(status, "position"), "x")) + int(get(status, "maxWidth"))
+            case.assertLessEqual(right, int(get(get(icons[f"cb_pips_{h.slot}"], "position"), "x")), "the pips stand after the status")
+    case.assertEqual(meter, "cb_meter" in icons)
+    gfx = (bc.MOD / "interface" / "CWIC_Stock_Market_Header_Looks.gfx").read_text(encoding="utf-8")
+    for icon in icons.values():
+        case.assertIn(f'name = "{get(icon, "spriteType")}"', gfx)
 
 
 class Steps(unittest.TestCase):

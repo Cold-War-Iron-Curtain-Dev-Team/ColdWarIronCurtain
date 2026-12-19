@@ -85,6 +85,93 @@ def visible_triggers(names_by_look):
     return rows
 
 
+# --------------------------------------------------------------------------------------------- the table
+# A ledger row is a table row: a status icon, the holding's name, its status, and for a holding paid in
+# stages one pip a stage (filled when paid). The icon and the pips are pictures with one frame per state,
+# chosen by a variable through the scripted GUI's properties, so they need no copy per look.
+LEFT = 14
+ICON_STATES = ("none", "active", "building", "unpaid", "silenced", "ended")   # frame = index + 1
+ICON = 14
+COL_ICON = 0                     # x of each column from the left margin; the text columns as (x, width)
+COL_NAME = (20, 204)
+COL_STATUS = (228, 210)
+COL_PIPS = 442
+PIP, PIP_STEP, MAX_STAGES = 8, 10, 5
+METER_W, METER_H, METER_FRAMES = 84, 10, 21   # frame = exposure // 5 + 1, 0 to 100
+TEXT_FIELDS = ("name", "key", "y", "title", "x", "w")
+
+
+def text_box(name, key, x, y, w, font, height=18):
+    # The box is wider than any line it carries: a text exactly as wide as its box wraps.
+    return ["\t\tinstantTextBoxType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {x} y = {y} }}",
+            f'\t\t\tfont = "{font}"', f'\t\t\ttext = "{key}"', f"\t\t\tmaxWidth = {w}",
+            f"\t\t\tmaxHeight = {height}", "\t\t\tformat = left", "\t\t}"]
+
+
+def header_boxes(boxes, height):
+    """The header's texts in its plain look and in each of the stock screen's looks, and the names of the
+    elements of each look. boxes: (name, key, y, title) or (name, key, y, title, x, w) in drawing order, x from
+    the left margin and w the box's width (the whole line when left out)."""
+    full = (0, WIDTH - 2 * LEFT)
+    rows = [box if len(box) == 6 else (*box, *full) for box in boxes]
+    out = []
+    for name, key, y, title, x, w in rows:
+        out += text_box(name, key, LEFT + x, y, w, "hoi_20b" if title else "hoi_16mbs", 24 if title else 18)
+    names = {"plain": [row[0] for row in rows]}
+    lines = sorted({y for _, _, y, title, _, _ in rows if not title})
+    for look, _, font, title_font, left in LOOKS:
+        out += elements(look, lines, height)
+        names[look] = [f"hdr_{look}_{n}" for n in range(len(spans(lines, height)))]
+        for name, key, y, title, x, w in rows:
+            out += text_box(f"{name}_{look}", key, left + x, 4 if title else y, w, title_font if title else font,
+                            24 if title else 18)
+            names[look].append(f"{name}_{look}")
+    return out, names
+
+
+def icon_sprite(kind, stages=0):
+    return {"icon": "GFX_cwic_hdr_icon", "meter": "GFX_cwic_hdr_meter"}.get(kind) or f"GFX_cwic_hdr_pips_{stages}"
+
+
+def icon_boxes(icons):
+    """Picture elements (name, sprite, x, y, variable), x from the left margin; drawn after every look's strips,
+    so they go last in the window."""
+    out = []
+    for name, sprite_name, x, y, _ in icons:
+        out += ["\t\ticonType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {LEFT + x} y = {y} }}",
+                f'\t\t\tspriteType = "{sprite_name}"', "\t\t\talwaystransparent = yes", "\t\t}"]
+    return out
+
+
+def icon_properties(icons):
+    """The scripted GUI's properties lines: each picture shows the frame its variable names."""
+    return [f"{name} = {{ frame = {variable} }}" for name, _, _, _, variable in icons]
+
+
+def row_icons(prefix, slot, y, variable_prefix, stages):
+    """The status icon and, for a holding paid in stages, the pips of one row at y."""
+    out = [(f"{prefix}_icon_{slot}", icon_sprite("icon"), COL_ICON, y + 2, f"{variable_prefix}icon_{slot}")]
+    if stages:
+        out.append((f"{prefix}_pips_{slot}", icon_sprite("pips", stages), COL_PIPS, y + 5, f"{variable_prefix}pips_{slot}"))
+    return out
+
+
+def icon_lines(prefix, slot, staged=0, struck=False):
+    """Script lines that set a ledger row's status icon (ICON_STATES, frame = index + 1) from the ledger's
+    arrays {prefix}_state, _built, _unpaid and _dark: none, active, building (paid in stages, not all paid),
+    unpaid, silenced, ended; the later ones win."""
+    icon = f"{prefix}_ui_icon_{slot}"
+    held = [f"\t\tset_variable = {{ {icon} = 2 }}"]
+    if staged:
+        held.append(f"\t\tif = {{ limit = {{ check_variable = {{ {prefix}_built^{slot} < {staged} }} }} set_variable = {{ {icon} = 3 }} }}")
+    held.append(f"\t\tif = {{ limit = {{ check_variable = {{ {prefix}_unpaid^{slot} = 1 }} }} set_variable = {{ {icon} = 4 }} }}")
+    if struck:
+        held.append(f"\t\tif = {{ limit = {{ check_variable = {{ {prefix}_dark^{slot} > 0 }} }} set_variable = {{ {icon} = 5 }} }}")
+    return [f"\tset_variable = {{ {icon} = 1 }}",
+            f"\tif = {{ limit = {{ check_variable = {{ {prefix}_state^{slot} = 1 }} }}", *held, "\t}",
+            f"\telse_if = {{ limit = {{ check_variable = {{ {prefix}_state^{slot} = 2 }} }} set_variable = {{ {icon} = 6 }} }}"]
+
+
 # --------------------------------------------------------------------------------------------- pictures
 def paper_strip(kind, h):
     green = kind == "line_b"
@@ -127,6 +214,75 @@ def workbench_strip(skin, kind, h):
 
 
 KINDS = (("title", TITLE_H), ("line_a", LINE), ("line_b", LINE), ("gap", 6), ("foot", 8))
+OUTLINE = (24, 24, 28)
+
+
+def ring(img, x, y, d, colour):
+    disc(img, x, y, d, OUTLINE)
+    disc(img, x + 1, y + 1, d - 2, colour)
+
+
+def icon_strip():
+    """One 14 px frame per state in ICON_STATES. Each has a dark rim, so it reads on the dark plain header,
+    the paper, the 1.x blue and the 2.x grey alike."""
+    img = Img(ICON * len(ICON_STATES), ICON)
+    for n, state in enumerate(ICON_STATES):
+        x = n * ICON
+        if state == "none":
+            ring(img, x + 2, 2, 10, (150, 150, 150))
+            disc(img, x + 4, 4, 6, (92, 92, 96))
+        elif state == "active":
+            ring(img, x, 0, ICON, (46, 170, 72))
+            disc(img, x + 4, 3, 4, (170, 235, 180))
+        elif state == "building":
+            ring(img, x, 0, ICON, (238, 176, 40))
+            img.rect(x + 7, 2, 1, 6, OUTLINE)
+            img.rect(x + 7, 7, 4, 1, OUTLINE)
+        elif state == "unpaid":
+            ring(img, x, 0, ICON, (205, 40, 36))
+            img.rect(x + 6, 3, 2, 5, (255, 255, 255))
+            img.rect(x + 6, 9, 2, 2, (255, 255, 255))
+        elif state == "silenced":
+            ring(img, x, 0, ICON, (70, 78, 96))
+            img.rect(x + 3, 6, 8, 2, (235, 235, 235))
+        else:   # ended
+            ring(img, x + 1, 1, 12, (128, 128, 128))
+            for k in range(6):
+                img.rect(x + 4 + k, 4 + k, 1, 1, OUTLINE)
+                img.rect(x + 9 - k, 4 + k, 1, 1, OUTLINE)
+    return img
+
+
+def pips_strip(stages):
+    """Frame k + 1 shows k of the stages paid: filled pips, then hollow ones."""
+    w = (stages - 1) * PIP_STEP + PIP
+    img = Img(w * (stages + 1), PIP)
+    for k in range(stages + 1):
+        for s in range(stages):
+            ring(img, k * w + s * PIP_STEP, 0, PIP, (46, 170, 72) if s < k else (200, 200, 200))
+    return img
+
+
+def meter_strip():
+    """Frame n + 1 fills n of the 20 steps of the exposure meter (5 points a step)."""
+    img = Img(METER_W * METER_FRAMES, METER_H)
+    inner = METER_W - 4
+    for n in range(METER_FRAMES):
+        x = n * METER_W
+        img.rect(x, 0, METER_W, METER_H, OUTLINE)
+        img.rect(x + 2, 2, inner, METER_H - 4, (205, 205, 205))
+        fill = inner * n // (METER_FRAMES - 1)
+        colour = (46, 170, 72) if n <= 7 else (238, 176, 40) if n <= 13 else (205, 40, 36)
+        img.rect(x + 2, 2, fill, METER_H - 4, colour)
+    return img
+
+
+def table_art():
+    """(file name, picture, frames, sprite) of the table's pictures."""
+    out = [("icon.png", icon_strip(), len(ICON_STATES), icon_sprite("icon")),
+           ("meter.png", meter_strip(), METER_FRAMES, icon_sprite("meter"))]
+    out += [(f"pips_{n}.png", pips_strip(n), n + 1, icon_sprite("pips", n)) for n in range(1, MAX_STAGES + 1)]
+    return out
 
 
 def render_header_looks(mod):
@@ -145,5 +301,10 @@ def render_header_looks(mod):
             path = f"{ART}/{look}_{kind}.png"
             files.append((mod / path, img.png()))
             gfx += ["\tspriteType = {", f'\t\tname = "{sprite(look, kind)}"', f'\t\ttextureFile = "{path}"', "\t}"]
+    for file_name, img, frames, sprite_name in table_art():
+        path = f"{ART}/{file_name}"
+        files.append((mod / path, img.png()))
+        gfx += ["\tspriteType = {", f'\t\tname = "{sprite_name}"', f'\t\ttextureFile = "{path}"',
+                f"\t\tnoOfFrames = {frames}", "\t}"]
     files.append((mod / GFX, "\n".join([*gfx, "}", ""]).encode("ascii")))
     return files

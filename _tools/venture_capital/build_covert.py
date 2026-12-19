@@ -102,7 +102,8 @@ class Names:
         self.tech_category = f"CWIC_covert_tech{mid}_decisions"
         self.modifier = f"cwic_cb_book{mid}"
         self.loc = f"CWIC_cb{mid}"                    # the head of every text key
-        self.row = f"GetCWICCB{title}Row"             # the ledger rows' scripted text
+        self.row = f"GetCWICCB{title}Row"             # the ledger rows' scripted text: the status cell
+        self.name_row = f"GetCWICCB{title}Name"       # and the name cell
         self.struck = f"GetCWICCB{title}Strike"       # the line of the last exposure
         self.effect = f"cwic_cb_{key}_"               # the head of the tables' effects
         # (decision category, scripted GUI, window, text keys) for the book proper and for the second ledger.
@@ -117,7 +118,7 @@ def names(book):
 def ledger(book, tech):
     """(decision category, scripted GUI, window, text keys, lines of sums) of one of a book's two ledgers.
     The book proper has one line more when the pack has exposures: the last that struck."""
-    lines = 2 if tech else 4 + (1 if book.get("exposures") else 0)
+    lines = 2 if tech else 3 + (1 if book.get("exposures") else 0)
     return (*names(book).ledgers[tech], lines)
 
 
@@ -127,7 +128,7 @@ HEAD = USA.head
 TABLES, DECISIONS, CATEGORIES, MODIFIERS = USA.tables, USA.decisions, USA.categories, USA.modifiers
 SLOC, SGUI, GUI, YML = USA.sloc, USA.sgui, USA.gui, USA.yml
 CATEGORY, TECH_CATEGORY, MODIFIER = USA.category, USA.tech_category, USA.modifier
-LEDGERS = {False: (*USA.ledgers[False], 4), True: (*USA.ledgers[True], 2)}
+LEDGERS = {False: (*USA.ledgers[False], 3), True: (*USA.ledgers[True], 2)}
 
 
 def words(book):
@@ -309,7 +310,16 @@ def build_tables(book):
             "\tset_variable = { cwic_cb_held_book = 0 }",
             "\tset_variable = { cwic_cb_serving = 0 }",
             "\tset_variable = { cwic_cb_building = 0 }",
-            "\tset_variable = { cwic_cb_ui_paid_book = { value = cwic_cb_paid subtract = cwic_cb_paid_tech } }"]
+            "\tset_variable = { cwic_cb_ui_paid_book = { value = cwic_cb_paid subtract = cwic_cb_paid_tech } }",
+            "\t# The ledger's next settlement (each January) and the frame of its meter bar (5 points a step).",
+            "\tset_variable = { cwic_cb_ui_next = global.year }",
+            "\tadd_to_variable = { cwic_cb_ui_next = 1 }",
+            "\tset_temp_variable = { cwic_cb_meter = cwic_vc_covert_exposure }",
+            "\tclamp_temp_variable = { var = cwic_cb_meter min = 0 max = 100 }",
+            "\tdivide_temp_variable = { cwic_cb_meter = 5 }",
+            "\tset_temp_variable = { cwic_cb_meter_part = { value = cwic_cb_meter mod = 1 } }",
+            "\tsubtract_from_temp_variable = { cwic_cb_meter = cwic_cb_meter_part }",
+            "\tset_variable = { cwic_cb_ui_meter = { value = cwic_cb_meter add = 1 } }"]
     out += [f"\tset_variable = {{ cwic_cb_mod_{token} = 0 }}" for token in cr.MODIFIERS]
     for h in holdings:
         served = f"check_variable = {{ cwic_cb_built^{h.slot} > {len(h.stages) - 1} }}"
@@ -318,9 +328,11 @@ def build_tables(book):
                 f"\tset_variable = {{ cwic_cb_ui_unpaid_{h.slot} = cwic_cb_unpaid^{h.slot} }}"]
         if h.stages:
             out += [f"\tset_variable = {{ cwic_cb_ui_built_{h.slot} = cwic_cb_built^{h.slot} }}",
-                    f"\tset_variable = {{ cwic_cb_ui_served_{h.slot} = cwic_cb_served^{h.slot} }}"]
+                    f"\tset_variable = {{ cwic_cb_ui_served_{h.slot} = cwic_cb_served^{h.slot} }}",
+                    f"\tset_variable = {{ cwic_cb_ui_pips_{h.slot} = {{ value = cwic_cb_built^{h.slot} add = 1 }} }}"]
         if h.slot in struck:
             out.append(f"\tset_variable = {{ cwic_cb_ui_dark_{h.slot} = cwic_cb_dark^{h.slot} }}")
+        out += looks.icon_lines("cwic_cb", h.slot, staged=len(h.stages), struck=h.slot in struck)
         out += [f"\tif = {{ # {h.name}",
                 f"\t\tlimit = {{ check_variable = {{ cwic_cb_state^{h.slot} = 1 }} }}",
                 "\t\tadd_to_variable = { cwic_cb_held = 1 }"]
@@ -497,30 +509,39 @@ def build_modifiers(book):
 
 
 def row_texts(book, h):
-    """The texts one row of a ledger may show, as (suffix, script condition, words), first match first."""
-    s, name = h.slot, h.name
+    """The status cell of one row of a ledger, as (suffix, script condition, words), first match first. The
+    holding's name stands in its own cell (name_texts); a held programme's payments show as pips."""
+    s = h.slot
 
     def var(what):
         return f"cwic_cb_ui_{what}_{s}"
 
     def check(what, value, sign="="):
         return f"check_variable = {{ {var(what)} {sign} {value} }}"
-    rows = [("ended", check("state", 2), f"§g{ended_name(h)}: {ENDED[h.entry['end']['label']]}§!")]
+    rows = [("ended", check("state", 2), f"§g{ENDED[h.entry['end']['label']]}§!")]
     if s in struck_slots(book):
         rows.append(("dark", f"{check('state', 1)} {check('dark', 0, '>')}",
-                     f"{name}: §R{words(book)['silenced']}§!, [?{var('dark')}|0] more yearly settlement(s)"))
+                     f"§R{words(book)['silenced']}§!, [?{var('dark')}|0] more year(s)"))
     if h.stages:
-        made = f"[?{var('built')}|0] of {len(h.stages)} payment{'s' if len(h.stages) > 1 else ''} made"
-        rows += [("serving", f"{check('state', 1)} {check('served', 0, '>')}", f"{name}: in service since [?{var('served')}|0]"),
-                 ("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"{name}: §R{UNPAID[h.kind]}§! ({made})"),
-                 ("held", check("state", 1), f"{name}: under contract, {made}")]
+        rows += [("serving", f"{check('state', 1)} {check('served', 0, '>')}", f"in service since [?{var('served')}|0]"),
+                 ("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"§R{UNPAID[h.kind]}§!"),
+                 ("held", check("state", 1), "under contract")]
     else:
-        rows.append(("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"{name}: §R{UNPAID[h.kind]}§!"))
-        if h.later:
-            rows.append(("later", f"{check('state', 1)} check_variable = {{ global.year > {h.later['from_year'] - 1} }}",
-                         f"{h.later['name']}: {HELD[h.kind]} [?{var('since')}|0]"))
-        rows.append(("held", check("state", 1), f"{name}: {HELD[h.kind]} [?{var('since')}|0]"))
-    rows.append(("none", None, f"§g{name}: {words(book)['none'][h.kind]}§!"))
+        rows += [("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"§R{UNPAID[h.kind]}§!"),
+                 ("held", check("state", 1), f"{HELD[h.kind]} [?{var('since')}|0]")]
+    rows.append(("none", None, f"§g{words(book)['none'][h.kind]}§!"))
+    return rows
+
+
+def name_texts(h):
+    """The name cell of one row: plain while held (under its later name from that year), grey otherwise."""
+    def check(what, value):
+        return f"check_variable = {{ cwic_cb_ui_{what}_{h.slot} = {value} }}"
+    rows = [("n_ended", check("state", 2), f"§g{ended_name(h)}§!")]
+    if h.later:
+        rows.append(("n_later", f"{check('state', 1)} check_variable = {{ global.year > {h.later['from_year'] - 1} }}",
+                     h.later["name"]))
+    rows += [("n_held", check("state", 1), h.name), ("n_none", None, f"§g{h.name}§!")]
     return rows
 
 
@@ -530,6 +551,10 @@ def build_sloc(book):
     for h in cr.holdings(book):
         out += ["defined_text = {", f"\tname = {n.row}{h.slot}"]
         for suffix, condition, _ in row_texts(book, h):
+            trigger = f"trigger = {{ {condition} }} " if condition else ""
+            out.append(f"\ttext = {{ {trigger}localization_key = {n.loc}_row_{h.slot}_{suffix} }}")
+        out += ["}", "", "defined_text = {", f"\tname = {n.name_row}{h.slot}"]
+        for suffix, condition, _ in name_texts(h):
             trigger = f"trigger = {{ {condition} }} " if condition else ""
             out.append(f"\ttext = {{ {trigger}localization_key = {n.loc}_row_{h.slot}_{suffix} }}")
         out += ["}", ""]
@@ -547,52 +572,48 @@ def build_sgui(book):
     out = [n.head, "scripted_gui = {"]
     for tech in (False, True):
         _, sgui, window, _ = n.ledgers[tech]
-        _, shown = header_boxes(header_texts(book, tech), header_height(book, tech))
+        _, shown = looks.header_boxes(header_texts(book, tech), header_height(book, tech))
         out += [f"\t{sgui} = {{", "\t\tcontext_type = decision_category", f'\t\twindow_name = "{window}"',
+                "\t\tproperties = {", *[f"\t\t\t{row}" for row in looks.icon_properties(header_icons(book, tech))], "\t\t}",
                 "\t\ttriggers = {", *[f"\t\t\t{row}" for row in looks.visible_triggers(shown)], "\t\t}", "\t}"]
     out += ["}", ""]
     return "\n".join(out)
-
-
-def text_box(name, key, y, font="hoi_16mbs", height=18, left=LEFT):
-    # The box is wider than any line it carries: a text exactly as wide as its box wraps.
-    return ["\t\tinstantTextBoxType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {left} y = {y} }}",
-            f'\t\t\tfont = "{font}"', f'\t\t\ttext = "{key}"', f"\t\t\tmaxWidth = {WIDTH - 2 * left}",
-            f"\t\t\tmaxHeight = {height}", "\t\t\tformat = left", "\t\t}"]
-
-
-def header_boxes(boxes, height):
-    """The header's texts in its plain look and in each of the stock screen's looks, and the names of the
-    elements of each look. boxes: (name, key, y, title) in drawing order."""
-    out = []
-    for name, key, y, title in boxes:
-        out += text_box(name, key, y, font="hoi_20b" if title else "hoi_16mbs", height=24 if title else 18)
-    names = {"plain": [name for name, *_ in boxes]}
-    lines = [y for _, _, y, title in boxes if not title]
-    for look, _, font, title_font, left in looks.LOOKS:
-        out += looks.elements(look, lines, height)
-        names[look] = [f"hdr_{look}_{n}" for n in range(len(looks.spans(lines, height)))]
-        for name, key, y, title in boxes:
-            out += text_box(f"{name}_{look}", key, 4 if title else y, font=title_font if title else font, left=left)
-            names[look].append(f"{name}_{look}")
-    return out, names
 
 
 def header_height(book, tech):
     return LINE_Y + ledger(book, tech)[4] * LINE_STEP + ROW_GAP + len(cr.books(book, tech)) * LINE_STEP + 8
 
 
+def rows_top(book, tech):
+    return LINE_Y + ledger(book, tech)[4] * LINE_STEP + ROW_GAP
+
+
 def header_texts(book, tech):
-    """(name, key, y, title) of a ledger's header: the title, the summary lines, a row per holding."""
+    """(name, key, y, title[, x, w]) of a ledger's header: the title, the summary lines, and a row per holding
+    in two cells, its name and its status (header_looks.COL_NAME, COL_STATUS)."""
     n = names(book)
     _, _, _, keys, lines = ledger(book, tech)
     boxes = [("cb_title", f"{keys}_title", TITLE_Y, True)]
     boxes += [(f"cb_line_{index + 1}", f"{keys}_line_{index + 1}", LINE_Y + index * LINE_STEP, False)
               for index in range(lines)]
-    rows_y = LINE_Y + lines * LINE_STEP + ROW_GAP
-    boxes += [(f"cb_row_{h.slot}", f"{n.loc}_row_{h.slot}", rows_y + index * LINE_STEP, False)
-              for index, h in enumerate(cr.books(book, tech))]
+    for index, h in enumerate(cr.books(book, tech)):
+        y = rows_top(book, tech) + index * LINE_STEP
+        boxes += [(f"cb_name_{h.slot}", f"{n.loc}_name_{h.slot}", y, False, *looks.COL_NAME),
+                  (f"cb_row_{h.slot}", f"{n.loc}_row_{h.slot}", y, False, *looks.COL_STATUS)]
     return boxes
+
+
+def header_icons(book, tech):
+    """The pictures of a ledger: a status icon a row, pips for a programme, and the book's meter bar."""
+    out = []
+    for index, h in enumerate(cr.books(book, tech)):
+        out += looks.row_icons("cb", h.slot, rows_top(book, tech) + index * LINE_STEP, "cwic_cb_ui_", len(h.stages))
+    if not tech:
+        out.append(("cb_meter", looks.icon_sprite("meter"), METER_X, LINE_Y + 4, "cwic_cb_ui_meter"))
+    return out
+
+
+METER_X = 300   # the book's meter bar, after the words of its first line
 
 
 def build_gui(book):
@@ -603,7 +624,8 @@ def build_gui(book):
         out += ["\tcontainerWindowType = {", f'\t\tname = "{window}"',
                 "\t\tposition = { x = 0 y = 0 }", f"\t\tsize = {{ width = {WIDTH} height = {header_height(book, tech)} }}",
                 "\t\tmoveable = no", "\t\tclipping = no", ""]
-        out += header_boxes(header_texts(book, tech), header_height(book, tech))[0]
+        out += looks.header_boxes(header_texts(book, tech), header_height(book, tech))[0]
+        out += looks.icon_boxes(header_icons(book, tech))
         out += ["\t}", ""]
     out += ["}", ""]
     return "\n".join(out)
@@ -741,20 +763,21 @@ def build_yml(book):
         (n.tech_category + "_desc", said["tech_category_desc"]),
         (n.modifier, said["modifier"]),
         (f"{book_keys}_title", said["title"]),
-        (f"{book_keys}_line_1", f"Held: §Y[?cwic_cb_held_book|0]§! of {len(cr.books(book, False))}        Exposure: §Y[?cwic_vc_covert_exposure|0]§! of 100"),
-        (f"{book_keys}_line_2", "Kept in the book: §Y[?cwic_cb_retained|2]§! million dollars"),
-        (f"{book_keys}_line_3", f"Paid by {treasury} to date: §Y[?cwic_cb_ui_paid_book|2]§! million dollars"),
-        (f"{book_keys}_line_4", f"Returned to {treasury} to date: §Y[?cwic_cb_returned|2]§! million dollars"),
+        (f"{book_keys}_line_1", f"Held: §Y[?cwic_cb_held_book|0]§! of {len(cr.books(book, False))}        Exposure: §Y[?cwic_vc_covert_exposure|0]§!"),
+        (f"{book_keys}_line_2", (f"{cap(treasury)}: paid §Y[?cwic_cb_ui_paid_book|2]§!, returned §Y[?cwic_cb_returned|2]§!, "
+                                 "kept in the book §Y[?cwic_cb_retained|2]§! (million dollars)")),
+        (f"{book_keys}_line_3", "Settled each January. Next settlement: §YJanuary [?cwic_cb_ui_next|0]§!"),
     ]
     listed = cr.exposures(book)
     if listed:
-        rows.append((f"{book_keys}_line_5", f"[{n.struck}]"))
+        rows.append((f"{book_keys}_line_4", f"[{n.struck}]"))
         rows.append((f"{n.loc}_strike_0", "§g" + said["no_strike"] + "§!"))
         rows += [(f"{n.loc}_strike_{e.number}", f"Last exposure: §R{e.entry['text']}§!") for e in listed]
     rows += [
         (f"{tech_keys}_title", said["tech_title"]),
         (f"{tech_keys}_line_1", f"In service: §Y[?cwic_cb_serving|0]§! of {len(cr.books(book, True))}        Under contract: §Y[?cwic_cb_building|0]§!"),
-        (f"{tech_keys}_line_2", f"Paid by {treasury} to date: §Y[?cwic_cb_paid_tech|2]§! million dollars"),
+        (f"{tech_keys}_line_2", (f"Paid by {treasury} to date: §Y[?cwic_cb_paid_tech|2]§! million dollars. "
+                                 "Next settlement: §YJanuary [?cwic_cb_ui_next|0]§!")),
         # The line that leave was given, only where a holding asks for leave.
         *([(f"{n.loc}_tt_authorised", said["authorised"])] if any(h.needs_authority for h in holdings) else []),
         (f"{n.loc}_tt_can_pay", f"{cap(treasury)} can pay the sum"),
@@ -762,7 +785,8 @@ def build_yml(book):
     for h in holdings:
         text = h.text
         rows.append((f"{n.loc}_row_{h.slot}", f"[{n.row}{h.slot}]"))
-        rows += [(f"{n.loc}_row_{h.slot}_{suffix}", line) for suffix, _, line in row_texts(book, h)]
+        rows.append((f"{n.loc}_name_{h.slot}", f"[{n.name_row}{h.slot}]"))
+        rows += [(f"{n.loc}_row_{h.slot}_{suffix}", line) for suffix, _, line in row_texts(book, h) + name_texts(h)]
         if h.handover:
             rows.append((f"{n.loc}_handover_{h.key}", h.name))
         rows += [(f"{n.loc}_yield_{h.key}_{row['year']}", row["text"]) for row in h.entry.get("yields", [])]

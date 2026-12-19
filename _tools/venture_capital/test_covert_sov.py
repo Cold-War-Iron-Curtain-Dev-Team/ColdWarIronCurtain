@@ -214,20 +214,15 @@ class Files(unittest.TestCase):
         categories = parse(N.categories.read_text(encoding="utf-8"))
         for tech, window in zip((False, True), windows):
             category, sgui, name, _, lines = bc.ledger(BOOK, tech)
-            self.assertEqual(lines, 2 if tech else 5, "the book proper has a line for the last exposure")
+            self.assertEqual(lines, 2 if tech else 4, "the book proper has a line for the last exposure")
             self.assertEqual(get(window, "name"), name)
             self.assertEqual(get(get(categories, category), "scripted_gui"), sgui)
             self.assertEqual(get(get(guis, sgui), "window_name"), name)
             height = int(get(get(window, "size"), "height"))
             every = [value for key, _, value in window if key == "instantTextBoxType"]
             boxes = [box for box in every if not re.search(r"_(mf|wb1|wb2)$", get(box, "name"))]
-            self.assertEqual(len(boxes), 1 + lines + len(cr.books(BOOK, tech)))
             self.assertEqual(len(every), 4 * len(boxes), "the plain look and the stock screen's three")
-            rows = {get(box, "text") for box in boxes if get(box, "text").startswith(f"{N.loc}_row_")}
-            self.assertEqual(rows, {f"{N.loc}_row_{holding.slot}" for holding in cr.books(BOOK, tech)})
-            tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)
-            self.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
-            self.assertLessEqual(tops[-1] + 18, height)
+            tc.check_table(self, window, get(guis, sgui), boxes, height, N.loc, cr.books(BOOK, tech), lines, meter=not tech)
 
     def test_the_tables_strike_and_hand_on_what_the_pack_says(self):
         tables = tc.blocks(N.tables)
