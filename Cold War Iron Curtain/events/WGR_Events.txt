@@ -6465,20 +6465,52 @@ country_event = {
     }
     option = {
         name = Ollenhauer57.4.b
-        set_temp_variable = { money_to_gain = -5 }
-		add_money_with_tooltip_effect = yes
-        add_equipment_to_stockpile = {
-			type = infantry_equipment_1
-			amount = 250
-			producer = WGR
+		trigger = { check_variable = { currentMoney > 5 } }
+		custom_effect_tooltip = Ollenhauer57.4.b_cost_tt
+		set_temp_variable = { cwic_elective_cost = 5 }
+		cwic_try_elective_spend = yes
+		effect_tooltip = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_1
+				amount = 250
+				producer = WGR
+			}
+			USA = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = small_decrease
+				}
+			}
+			add_political_power = 25
 		}
-        USA = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = small_decrease
-            }
-        }
-        add_political_power = 25
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 250
+					producer = WGR
+				}
+				USA = {
+					add_opinion_modifier = {
+						target = WGR
+						modifier = small_decrease
+					}
+				}
+				add_political_power = 25
+			}
+			else = {
+				set_temp_variable = { money_to_gain = 10 }
+				add_money_with_tooltip_effect = yes
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 500
+					producer = USA
+				}
+				WGR_Increase_BGS_Performance = yes
+				custom_effect_tooltip = WGR_Increase_BGS_Performance_tt
+			}
+		}
     }
 }
 

@@ -338,8 +338,8 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | Class | Rows | Notes |
 |---|---:|---|
 | Elective decision purchase (`complete_effect`) | 269 | 101 without a cash gate; 50 strict at the price; 57 strict a cent or less below it (e.g. `> 0.24` for .25); 15 strict further below; 19 inclusive at the price; 3 inclusive above; 24 against a variable (RGO tiers 120/240/360 D; space launches) |
-| Focus completion cost | 220 | All without a cash gate; charged when the focus completes, 70+ days after selection |
-| Focus obligation at selection/bypass | 25 | 23 `select_effect` (15 strict at the price, e.g. `GPLA_1950s.txt:3780` 5 D), 2 `bypass_effect` |
+| Focus completion cost | 220 | No cash gate; charged on the applicable completion path, including one zero-cost focus |
+| Focus obligation at selection/bypass | 25 | 23 `select_effect` (15 strict at the price, e.g. `GPLA_1950s.txt:3780` 50 D), 2 `bypass_effect` |
 | Grant or receipt | 253 | Focus 187, event 33, decision 11, effects 22 (JAP development 14, VIE faction GUI 7, Malayan uprising 1); preserve |
 | Paired transfer | 55 | Debit and receipt in the same block paid by different countries (SOV aid to PRC/KPA/PDG, Saudi aid and arms purchases, WGR reparations, `WGR_Franke_57.txt:779/786` USA pays 3 and WGR gets 2, Arab League vote); legs are not always equal |
 | Imposed debit (another country pays) | 1 | `TIB_SIK_MEN_Events.txt:238` CHI pays 10 in a Tibet event |
@@ -363,8 +363,8 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | 1 space | 4 | Three launch decisions, the joint-mission event | Classified below |
 | 2 decisions | 266 | Elective decision purchases: VIE 50, RGO development 74, JAP 39, generic 20, IC_Influence investments 12, others | Gate the decision on strict cash at the actual price; split by file group (gated first, 101 ungated next) |
 | 3 event options | 20 | Paying options with a free alternative | Unpaid outcome = the free option's; timeout default |
-| 4 focuses | 245 | Completion costs, selection and bypass charges | Focus cost cannot be refused after 70 days: refuse at selection, fall back at completion, or keep compulsory |
-| 5 compulsory events | 26 | One-option or all-paying events | Compulsory obligations: keep legacy financing or a funded fallback |
+| 4 focuses | 245 | Completion costs, selection and bypass charges | Implemented: 17 strict funded starts, 195 obligations kept, 33 held ([below](#phase-2b-batch-4-focus-costs-245); 406/284/2) |
+| 5 compulsory events | 30 | One-option or all-paying events | Implemented: 25 obligations kept; 5 options in 3 events with a receiving choice funded as batch 3 ([evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-5-compulsory-events); 406/284/2) |
 | 6 decision obligations | 9 | US House votes, CAM | Charged at expiry |
 | 7 effects | 17 | 16 elective VIE faction rows; 1 compulsory FRA focus completion, not a GUI | [Classification, Full/Disabled probe and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-7-scripted-effects); awaiting approval. Recommend retiring 16 wrappers only (421/286/2). |
 | keep / separate | 321 | Grants, debug, preview lines (265); paired and imposed transfers (56) | Preserve grants; transfers with the paired-transfer queue |
@@ -630,6 +630,80 @@ Classification only. `python _tools/economy_check/ordinary_finance_census.py --r
 **English previews.** The queue tooltip explains automatic introduction. `USA_CONGRESS_DECISION_VOTE_TT` shows the timer rule, support, lobbying and "If passed:", not the price. Seven decisions then preview the passage body including the Finance breakdown at current cash. Food for Peace has no such block. All eight `USA_CONGRESS_EFFECTS_<decision>` summaries separately say "Treasury: -X billion." at the table price, including Food for Peace. Neither display reserves cash.
 
 **Implemented as approved, 2026-12-18 (choices 1–6).** The eight US bills stay compulsory obligations: automatic introduction, votes, rewards, random draws and cleanup are unchanged, and passage alone posts the table price (exact funds pay to zero, shortfalls borrow; failure costs nothing). Food for Peace gained the missing passage preview (display only), and the eight summaries now say the cost applies if passed and a shortfall is borrowed. CAM pays .5 D at activation through `cwic_try_elective_spend` after rechecking focus and counter, under its unchanged strict `> 0.5` gate; only a paid activation sets `cwic_paid_CAM_Raise_Indigenous_Units`, which expiry consumes before the unit and counter. Unfunded stale starts leave an empty timer. CAM uses its own `cwic_cam_cost_500M_text` variants. One executable literal retired, one preview added: 421 literals, 302 `add_money_with_tooltip_effect`, 2 `PRC_50s_spend_money_tt`. [Implementation and runtime evidence](economy_phase_2_preparation.md#batch-6-implementation-and-runtime-evidence).
+
+### Phase 2B batch 7: VIE faction purchases and FRA (17)
+
+`python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs (794–816 VIE, 817 FRA) at `64710ea523`. [Classification, approval choices and runtime evidence](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-7-scripted-effects).
+
+**Implemented as approved, 2026-12-18 (choices 1–6).** The 16 elective debits behind the VIE faction GUI button use `cwic_try_elective_spend` at the actual legacy price: 5 D for 102, 202, 402, 502 and 602; 7 D for 203 and 603; 10 D for 303 and 403; 15 D for 503; 2 D for the six courts. Each requires a strict cash surplus and PP at least the actual debit: 25 PP for the courts, 35 for 402, 45 for 503 and 40 for the rest. `T/VIE_Triggers.txt` `vietnam_sect_paid_decision_eligible` is the shared preview and execution check. It validates the window or AI, bounded index, paid row, selected faction including warlord aliases, activation, crushed or integrated status, completion or court flag, cooldown, PP and cash, and sets `cwic_elective_cost`. `E/VIE_Effects.txt` `vietnam_sect_paid_decision_click` spends once and applies the cooldown and the unchanged dispatcher only when paid. Disabled authorizes without posting. Stale money flags no longer gate the nine projects. The other rows, including the seven receipts, keep the legacy path. The 16 English requirements state the actual price. FRA `add_three_owned_controlled_office_parks` is unchanged: a compulsory 100 D on focus completion; exact funds pay to zero, shortfalls borrow and Disabled does not post. Sixteen wrapper calls retired: 421 literals, 286 `add_money_with_tooltip_effect`, 2 `PRC_50s_spend_money_tt`. `--compare` covers all 17 sites; `sect_finance_runtime.py build|check` exercises the rows in Full and Disabled.
+
+### Phase 2B batch 4: focus costs (245)
+
+**Implemented as approved, 2026-12-18.** The 17 selection orders (PAK 346, PDG 415–418, KMT 430, SWE 582–587, SAU 626, MLA 637–640) are strict funded starts: `currentMoney > price` in both modes, one `cwic_try_elective_spend` at selection, a focus-specific paid flag cleared on delivery and a 7-day refusal lock; PDG, SWE and SAU lost their invalidation overrides, which delivered unpaid starts. The 193 completion and two Soviet bypass obligations stay compulsory and the 33 held sites (six EGY starts, PRC literals) are untouched. Owner-local English states the price and timing; obsolete completion repeats were removed and two hidden FIN charges exposed. 406 literals, 284 `add_money_with_tooltip_effect`, 2 `PRC_50s_spend_money_tt`. [Implementation and runtime evidence](economy_phase_2_preparation.md#batch-4-implementation-and-runtime-evidence).
+
+Classified 2026-12-18. [Reachability, exposure, controlled evidence and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-4-focus-costs). `python _tools/economy_check/ordinary_finance_census.py --rows --batch 4` supplies each global ID, path, posting line, focus ID, duration (`pp_cost` is focus cost, not a lump PP debit), helper and source amount at `64710ea523`. The index below joins those IDs to the full lifecycle, including rewards **outside** the posting block. Rows count source sites, including dormant definitions, not reachable purchases.
+
+| Posting block | Literal | `add_money_with_tooltip_effect` | `PRC_50s_spend_money_tt` | Total |
+|---|---:|---:|---:|---:|
+| Completion | 102 | 117 | 1 | 220 |
+| Selection, strict cash | 14 | 1 | 0 | 15 |
+| Selection, no cash test | 1 | 7 | 0 | 8 |
+| Bypass | 2 | 0 | 0 | 2 |
+| Total | 119 | 125 | 1 | 245 |
+
+**Reading the index.** Each number after `:` is the positive source price in domestic D, at its position in the effect sequence. Example: `350 employment idea :2.5 depression/support` grants the idea, charges 2.5, then changes the meters. Semicolons separate rows. Lists before a shared outcome use the same order. `R` = random owned state, `RC` = random owned controlled state, not a random price. Repeated draws need not be distinct; no refund for an empty pool. Benefits are summarized at the direct call, not a prediction of later event choices, DLC variants, target eligibility or helper internals. ROOT pays unless explicitly marked. Selection costs and bypass pairs are indexed separately below.
+
+#### Selection: debit only now, benefits on completion
+
+| ROOT / rows and D | Completion in source order |
+|---|---|
+| PAK 346:25 | State 445 tribal resistance variable +.25 |
+| PDG 415:50; 416:50; 417:50; 418:200 | First block: slots and office parks (3 in 186, 2 in 182, 2 in 47, one per owned state respectively). Second: tourism in the same scope, with cost text, not another payment |
+| CHI/KMT 430:50 | Crisis preview, tiny urban relief, remove organized crime if present |
+| EGY 490:10; 491:10; 492:10; 493:10 | Landowners then discontent relief; inflation relief then two farms in 447; last two discontent then inflation relief |
+| EGY 494:5; 495:10 | Stability then Wafd_Farouk.2; stability, 75 PP then Wafd_Farouk.3 |
+| SWE 582:50; 583:25; 584:50 | Reactor research; 25 chromium in 38; offsite reactor then mutual NOR opinion |
+| SWE 585:50; 586:50; 587:50 | Fission/missile bonus; fission/hardware bonus; nuclear weapons bonus then stability -.03 |
+| SAU 626:50 | CG efficiency variable +.01 then tourism in 1124 |
+| MLA shared 637:25; 638:25; 639:25; 640:25 | MLA.42/.44/.41 respectively then 25 PP; last grants American War Involvement, 100 PP then NLF manpower |
+
+#### Bypass or completion: same outcome on alternate routes
+
+| SOV rows | Order |
+|---|---|
+| 532 bypass from 1973.3.20; 533 completion | Mutual USA opinion if present, ensure SOTU, research +.01, refresh :10 |
+| 545 bypass from 1980.1.4; 546 completion | Agriculture consumption -.03 :25 mutual ARG opinion if present |
+
+#### Completion only
+
+| Family | Rows, D and ordered effects |
+|---|---|
+| FIN | 322 aid shipment, RC slot/civilian factory :5; 323 all owned slots :7.5; 324 employment idea and dates :1; 343 school reform :10 |
+| NIC, PAR | 329 loyalty :5; 330 Swiss text :1 RC slot/civilian factory; 332:3 WGR opinion; 333 school reform :5; 335:1 organized crime; 341 military policy :1; 344 courts idea, CPI policy :2; 345:1 truck tech and equipment |
+| FIN90 | 347:2 depression/support; 348 air XP and war support :2.5; 349:2.5 depression/support; 350 employment idea :2.5 depression/support; 351 air XP :1.5. Meter changes followed by clamp and idea update |
+| ADR, BEL | 352:100 remove reparations; 354 -100 PP :10 infrastructure; 355 stability :5; 356:15 tank tech and supply; 357 naval XP :5 frigate tech and ships; 358:5 infantry, tanks, aircraft, opinion; 360:0.5 BEL54.5; 361:5 stability and PP; 362 stability :3; 363 stability and popularity :5; 364:5 slots and state infrastructure; 365:2 coal then BEL58.1 |
+| BRU, CAM, Russia | 370:0.6 infrastructure then rebuilding; 371:0.3 stability then water; 377:0.2 owned slots then -1 in 741; 378:0.5 three slots; 379 FRA opinion :0.5 three RC civilian removals then offsite builds; 380:0.5 air base; 381 stability :2 |
+| DOM, ENG | 390/392:20 political subsidies; 391/395:20 tourism in three states; 394:20 PP; 398 empty first block, second carrier bonus :25 |
+| FRE, FUL | 402 union policy :0.1 local stability and refresh; 403 factories and infrastructure :0.2; 404 office, industry bonus and education :0.3; 405/406 capital, development, VP, slots and infrastructure :0.3; 408:0.25 trains then infrastructure; 409 stability :0.25 RC slot/farm; 410 stability and infrastructure :0.2; 411 stability, power and research :0.35; 412 research slot and office :0.1; 414 template and unit :0.05 |
+| HUK, HUM, INO | 420:0.55 slots; 423:0.15 slots and civilian factory; 424 credit :5 slots, research and approval; 425:1 credit and vehicles; 426:5 credit and farms; 428:7 industrial builds |
+| CHI/KMT | 433 restoration idea :20; 437 anti-air :30; 438 air XP :10; 439 KMT_MIL.15 :40; 440 arms and infantry bonus :5; 441 arms and artillery bonus :5 conditional loyalty; 442:10 arms and vehicles bonus; 443 dockyards and naval bonus :30; 444 rural relief and idea swap :40 opposition flag; 445 swap :40 rural relief then flag; 446 nuclear plant :50 |
+| MEO, MLA, MOR | 463:0.2 bunker; 464:0.2 farms then MEO.6; 469 MLA.35 :100; 470 MLA.36 :100 healthcare and idea changes; 471 MLA.38 :100 welfare; 472 MLA.39 :100 extraction; 473 first block event text, second :250 stability, farms, industry and agriculture bonus |
+| NBO, NUN | 475:0.1 factories; 476:0.2 infrastructure and slots; 477:0.3 slots; 479:0.1 forts; 480:0.25 research slot then R offices; 481:0.25 slots, infrastructure and office; 482:0.1 manpower and industry; 483:0.05 R farm and rubber; 484:0.25 R industry; 485:0.3 R farm and rubber; 486:0.25 R farms, water and rubber |
+| TUR, ICE, ISR, PER | 488:0.1 arms; 489:0.4 election idea; 500:0.02 farm; 501:15 jet tech; 502:15 artillery then armor bonus; 503:15 tank tech and equipment; 509:2 bank idea |
+| PRC interim, SMK | 512:5 TIB stability then event .66 in ten days; 519 idea, XP, manpower :5 welfare; 520 semi-recognition then only above two divisions infantry equipment :5 (else service and unit path, no charge); 521:10 slots and factories |
+| SOV leadership | 522 political spirit replacement :1 -50 PP; 523 SOTU consumer goods and refresh :20; 537 agriculture consumption :30; 540 office and infrastructure :30; 552 SOTU office income and refresh :10; 567 computerization, cybernetics, PCC and recurring expenses :20; 568/569 cybernetics and computerization :50 then PCC / logistics idea respectively; 570:50 missile bonus; 571:50 SOV_UST.12 |
+| SOV war | 573 FPP :5 equipment requests; 574 exhaustion and manpower :5; 576:5 alone; 577 bunkers and exhaustion :20 extend idea; 579 PP, HOL/FRA politics and exhaustion :3.5; 580 exhaustion :3; 581 only if PRC has PRC_JOIN_WAR :50 exhaustion, guarantee, sphere and faction path |
+| SWK civil | 588:0.547 slots; 589/590:1 refinery and oil; 591:0.15 railway; 592:0.1 infrastructure; 593:0.1 slots/farm; 598 petrol unlock :0.25 RC refinery; 599:0.45 RC farms; 601 slots/offices :0.5; 602 R slots :0.6; 603 slots, office and dockyard :0.5; 604 R power :0.6; 608:0.25 three R farm draws |
+| SWK military | 609:0.15 militia template, units and arms factories; 610:0.2 ships; 611:0.2 popularity then agency; 612:0.05 bunkers; 613:0.05 template and manpower; 614:0.05 template and trackers; 615:0.1 air base |
+| SAU, COS, JAP | 635:25 water; 636:50 efficiency then tourism; 642:1 power; 643:1 air base; 644:2 stability; 645 NIC war support and stability :1; 646:2 rifles; 647:1 war support; 649 education reform :40; 650 investments :10 |
+| PRC explicit payer | Each increments PRC plan progress first. 652:0.500001 tungsten plants; 653:0.900001 five RC rubber draws; 656:0.900001 renewable power; 657:0.08 infrastructure. Source tokens, not rounded engine prices |
+| UK shared | 659:25 SAM tech; 660 forts and radar :5; 661 armor idea :15; 662 global force :15; 664 interceptor tech and planes :25; 665 air bonus :15; 666 air force idea :15 |
+| VIE court | 674 PP, XP, command power :0.5 loyalty and integration; 675 slots and power :5; 676 factories :0.1 arsenal unlock; 677:5 industry, infrastructure and compliance; 678:0.2 infrastructure, 203 completion flag and Holy See builds; 679:0.25 infrastructure; 680:0.15 office; 681:5 command power and PP debits, militia and equipment; 682:0.25 refinery and slot; 683:0.25 doctrine, XP, naval base and CD_Hung.3; 684:0.2 manpower, popularity, cores and CD_Hung.4; 686:0.05 war support and unit path |
+| VIE reforms and shared | 687 DiemLR.2 :0.5 development and factories; 688 DiemLR.0, trait branch and penalty :1 slots and opinion; 689:1 water, industrialization, power and event; 690 electronics :5 popularity, radar and capital effects; 692 research slot and unlock :0.5; 694 management, offices, capital industry and computing :1; 696:0.2 event then office; 697:15 militia path |
+| WGR CDU, Franke | 700 ISR opinion :1; 708/744 equipment :10 BGS; 709:5 stability, welfare, tax and cooperation; 710:10 welfare, tax, recovery and cooperation; 711:2 railway; 713 factories :20; 714 manpower and stability :3 XP, command power and BGS; 715 refineries :10; 716 power :5 |
+| WGR military | 720/740 jet tech :20 aircraft; 725 infrastructure :100; 729:15 decision text only; 730 RC farm :20; 732 ISR opinion :10 influence and NATO trust; 733 war support, approval and infrastructure :5; 735/736/738 equipment :10 BGS; 739 OOB :5; 741 bases, radar and BGS :10 |
+| WGR other, YEM | 742 BGS and factories :10; 745 forts :5; 749 factories, recovery and cooperation :35; 750 air bases :10; 751 refineries :15; 753 PP and stability :1 nuclear progress; 754:7 dockyards; 757:20 influence then stability; 760:5 stability |
+| YUG | 763 hydro, opinion and crisis :15; 764 aluminium, steel, opinion and crisis :10; 765 crisis, urban builds and development :50; 769 opinion :25; 770 industry :25; 771 farms :20; 772 power :12; 773 dockyards :15 (770–773 include opinion/crisis changes before payment); 777 factories :30; 778 infrastructure, crisis and opinion :3 |
 
 ## Minimum API and ownership
 

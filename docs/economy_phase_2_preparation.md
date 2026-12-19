@@ -1749,7 +1749,7 @@ The reload runs reproduced the fresh vote days (Food for Peace 206, Medicaid 256
 
 ## Phase 2B ordinary spending: batch 7 scripted effects
 
-Prepared at `ab9071e1f0`, 2026-12-18. **Awaiting approval; no gameplay changes.** `python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs below. These are 17 executable debits, not 17 buttons: 16 elective purchases behind one VIE button and one compulsory FRA completion payment. No grant, paired transfer, preview-only or dormant site among the 17. The seven positive VIE calls at E:1749,2109,2469,2660,2721,3126,3487 are receipts outside this batch.
+Prepared at `ab9071e1f0`, 2026-12-18. **Approved 2026-12-18 as recommended (choices 1–6); [implemented below](#batch-7-implementation-and-runtime-evidence).** The classification describes the oracle. `python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs below. These are 17 executable debits, not 17 buttons: 16 elective purchases behind one VIE button and one compulsory FRA completion payment. No grant, paired transfer, preview-only or dormant site among the 17. The seven positive VIE calls at E:1749,2109,2469,2660,2721,3126,3487 are receipts outside this batch.
 
 ### Live paths and prices
 
@@ -1810,3 +1810,214 @@ Counts in order: literal `cwic_change_money`, `add_money_with_tooltip_effect`, `
 6. **Recommend retaining FRA as compulsory**, exact allowed, shortfalls financed, Disabled no posting. Alternative: a funded selection/completion policy needs a separate decision about an unfunded noncancelable focus. Do not change focus behavior here.
 
 If approved, reconcile all 17 and seven neighboring receipts against the oracle. Exercise short/exact/surplus PP and D, stale funds and flags, wrong/changed list, inactive factions, replay and expiry of both cooldowns, human hover/click and AI in both rules, reward order, binary reload and next close. Check rendered Disabled text and whether queued input retains the original row identity; a valid current index alone cannot prove that.
+
+**Approved 2026-12-18 as recommended (choices 1–6); implemented below.**
+
+### Batch 7 implementation and runtime evidence
+
+Implemented as approved, 2026-12-18; summary in the [inventory](economy_finance_trade_inventory.md#phase-2b-batch-7-vie-faction-purchases-and-fra-17). Owners: T, E, G and L as above. No Finance API, wrapper, shared cost key, scripted localisation or interface change. Counts 421/286/2.
+
+**Eligibility (T).** `vietnam_sect_paid_row` bounds `i` (0 to list length − 1) before matching the 16 rows. `vietnam_sect_paid_decision_eligible`, used for both preview and execution, clears `cwic_elective_cost`, then requires VIE, `activate_sect_menu`, AI or `show_vie_sect_gui = 1`, a paid row, no `Recent_VIE_Sect_Decision`, the unchanged `vietnam_sect_pseudo_decision_enabled` (activation, crushed/integrated, completion and court flags, court loyalty, Harmonism and Lien-Minh), the selected faction (`FACTION_OVERVIEW_DISPLAY` 1/7, 2/6/13, 3, 4/9–12, 5/8, 14), `NOT has_political_power < debit`, the actual price (2, 5, 7, 10 or 15) and `cwic_can_afford_elective`. The nine project rows lost their `currentMoney > 5/10/15` and `*_Money_Requirement_NOT_MET` lines; `vietnam_sect_conditions_met_check` still maintains those flags, which nothing now reads.
+
+**Execution (E).** `vietnam_sect_paid_decision_click` reruns eligibility, calls `cwic_try_elective_spend` once and, only when paid, sets the three-day cooldown and runs the dispatcher, whose PP debits, completion and court flags, rewards, timers and refresh keep their order. An ineligible call only previews the dispatcher in `effect_tooltip`. The cost is cleared on every exit. The 16 debit pairs are removed; the seven receipts stay.
+
+**GUI (G).** Paid rows use the funded click and the shared eligibility for `_enabled`; all other rows keep the legacy body (cooldown first, >15 PP, pseudo trigger). AI access, intervals and weights are unchanged apart from one factor-0 modifier for an ineligible paid row. That modifier replaces the zero that the removed cash gates gave through the pseudo trigger.
+
+**English (L).** The 16 requirements now state "Has more than $XB" at the actual price: 7 for 203/603, and a new line for 102 and the six courts. The existing "at least N Political Power" lines already matched the inclusive PP rule.
+
+**FRA.** `building_scripted_effects.txt` and the focus are identical to the oracle; census row 817 remains a literal compulsory 100 D.
+
+**Offline.** `--compare` rebuilds E from the oracle (minus the 16 debits at their oracle prices and PP, plus the click) and T (minus the nine cash gates, plus both triggers generated from the price, PP and faction-display tables). G must equal the oracle plus three exact edits, and the 16 English lines must match. It also requires the FRA row unchanged and the seven receipts unchanged. `test_ordinary_finance.py` rejects 20 script mutations: free purchase, unpaid delivery, double posting, kept legacy debit, executable preview, premature cooldown, receipt change, nonpaid row change, inclusive cash, strict PP, 203/603 at 10, cooldown dropped, unbounded index, wrong alias, lost AI exception, kept money flag, unchecked paid row, enabled bypass, AI zero dropped and AI interval. It also rejects an FRA migration and four text mutations: inclusive or old 203/603 cash, missing 102 cash and a wrong court PP.
+
+**Engine.** `python _tools/economy_check/sect_finance_runtime.py build DIR [--disabled] [--human-speed]` and `check --mode enabled|disabled FRESH.log RELOAD.log`. The existing logged-on Steam client was left running; this session did not start or stop it. Each game ran in a bwrap profile under `/var/tmp`. The bound profile inode was checked before every launch, and the game's mountinfo entry and inode were checked after start and before any input or evidence (Full 4624048, Disabled 4624049). Display: nested headless Sway GLES2 on `renderD129`, Xwayland :1, 1280×720 in both settings files. Every launch used `save_as_binary=yes` and logged Gotterdammerung active. Disabled used the rule-default swap. Fresh runs started hands-off with `-start_tag=VIE` in 1949 at unbound speed and ran to day 61. The day-8 (31 May) HOI4bin checkpoint was reloaded with `-continuelastsave` as human VIE. The first Full fresh run was killed by a tool deadline on day 19; a second was replaced after the AI windows changed. Only the final runs below count. The direct matrix calls the production click and eligibility, the bodies G runs. G's routing is emulated by copying its effect.
+
+| Case | Full | Disabled |
+|---|---|---|
+| Direct matrix (day 1): each row at cash −1, 0, price − .00001, exact and + .00001 (PP surplus); PP one short, exact and surplus (cash price + 1); 203/603 at 9.99999 and 10 | 65 passes, exactly when cash > price and PP ≥ debit: one charge, one PP debit, flag, cooldown and the row's own loyalty change. 95 refusals left cash, debt, rows, PP, flags, cooldown and loyalty unchanged; cost cleared every time. | Same passes and refusals; cash never moved |
+| Refused at 100 D/100 PP: completed, courted, cooldown, wrong faction display, `i` 15 and −1, no Harmonism or Lien-Minh, crushed, integrated (court and project), court loyalty 0, menu flag cleared, Hoa-Hao list shown under Cao-Dai, cash removed after money flags cleared | No mutation | Same |
+| Accepted: warlord displays 6, 13, 7, 8, 12, 9; stale `Ten_Money_Requirement_NOT_MET`; Hoa-Hao list with its display (403 charged 10) | Paid once | Authorized, no posting |
+| Same-tick replay of 203 and 214 | One charge, one PP debit | No posting, one PP debit |
+| Emulated GUI route: 203, 514; receipts 104, 504 | Paid; receipts +5 D and cooldown | Paid without posting; receipts no posting, cooldown |
+| Cooldown: 502 after the day-1 court; after the day-7 purchase | Refused days 2–3, accepted day 4; refused 8–9, accepted 10 | Same |
+| Court timer from day 1 | Present through day 30, absent day 31, fresh and reload | Same |
+| AI, no human window, list pinned to 202/203/214, 1000 D re-pinned daily, 300 PP | 202 bought day 12, 5 D. Other VIE PP spending brought PP below 40 by day 15; no other paid row | 202 bought, cash unchanged |
+| AI at 1 D, 300 PP (≥40 PP through day 52) | No paid row; debt and rows unchanged | Same |
+| Reload (31 May) | Cooldown and court timer restored, cooldown cleared day 10 | Same |
+| Human 203 during cooldown, at exactly 7 D | "Has at least 40 Political Power / Has more than $7B", cooldown line; effects without a cost line. Clicks posted nothing. | Same |
+| Human 203 at 7.00001 | Hover: "We will spend 7.000B / 7.000B will come from our budget" once, PP −40, loyalty, VP, fort, tourism and factory; no posting from hover. Rapid double click: one charge (.00001 left), PP 99.96 → 59.96, three-day cooldown. | Hover "No effect: the Economy Simulation game rule is Disabled." once in place of the spend line; double click left 7.00001, PP −40, cooldown |
+| Human court 214 (console list 214, 102) | Exactly 2: "Has more than $2B", no cost line, click posted nothing. 2.00001: spend 2.000B once; double click charged 2 once, PP −25. | Not repeated |
+| Human 102 shown in the Cao-Dai view at 100 D | Disabled, no charge | Not repeated |
+| Human window closed (`show_vie_sect_gui = 0`), funded console call | Refused, no mutation | Not repeated |
+| Next close | `check_snapshots.py --country VIE --bookmark 1949`: fresh 1949-06 (first) and 1949-07, reload 1949-06 and 1949-07: one close each, 0 failed identities, 0 residuals; six incomplete quote ratios at the first close | No recorder close |
+
+No fixture or batch 7 entry appeared in any error.log except one `VIE_Triggers.txt:45` invalid-scope line. It came from a mistyped console command run while a state was selected, not from game script. Rows 201, 401 and 601 log `add_corps_commander_role: Character does not exist` hourly while listed, most in the human reloads. Those are untouched nonpaid rows. [INFERENCE] The log rate suggests the entries are regenerated tooltips. Steam IPC assertion dumps appeared at startup; every game reached the fixture.
+
+**Not covered.** The window is taller than 720 px, so rows 11–14 cannot be reached by scrolling. The human court and 102 clicks therefore used a two-row list built from the console; no other row was clicked by a human. All 16 rows were covered by direct dispatch. Natural AI selection bought only 202 per mode. The fixture re-pinned the AI list to paid rows. Rapid clicks were two clicks about .2 s apart while paused. Multiplayer was not tested. [INFERENCE] Because `i` does not carry row identity, a queued click whose list changed to a nonpaid row runs that row through the legacy path. An out-of-range `i` reaches the legacy branch, which sets only the cooldown. Both behaviours existed before this change. A wrong-faction refusal shows no failed requirement line; the normal UI does not produce that state. The human Full reload lost about 100 PP twice to non-sect VIE content.
+
+Scratch profiles, saves, logs, overlays and the nested compositor were removed. The real profile was not touched.
+
+## Phase 2B ordinary spending: batch 4 focus costs
+
+**Proposal only, 2026-12-18.** [Row index with prices and ordered rewards](economy_finance_trade_inventory.md#phase-2b-batch-4-focus-costs-245). The oracle IDs join `ordinary_finance_census.py --rows --batch 4` to the source at `0001e4118e`. All 245 posting lines matched in 62 files. There are 243 distinct focus IDs: two have separate completion and bypass sites. Do not multiply the two prices by two.
+
+### Classification and exposure (static)
+
+| Treatment if reachable | All sites | Assignment candidates | Hold for reachability |
+|---|---:|---:|---:|
+| Compulsory on the applicable completion path | 220 | 193 | 27 |
+| Elective order on selection, strict cash already required | 15 | 15 | 0 |
+| Elective order on selection, currently on credit | 8 | 2 | 6 |
+| Other: compulsory on dated bypass | 2 | 2 | 0 |
+| Total | 245 | 212 | 33 |
+
+**Posting.** All 245 are executable debits in focus definitions, not 245 proofs of live play. 241 charge the country doing the focus; 652, 653, 656 and 657 explicitly enter PRC after increasing PRC plan progress. `FRA_scripted_effects.txt:3-16` forwards signed `money_to_gain` once on either branch; `PRC_49_66_scripted_effects.txt:2-5` negates `temp_x` and adds a custom tooltip. No additional batch 4 site in a scripted effect. The separate FRA office-park helper is batch 7 row 817, not another debit here. No `effect_tooltip`-only site, grant or matching cash leg here. Aid labels (322, 512), equipment, foreign opinion and construction are not reciprocal Finance postings. Keep adjacent receipts, previews and paired legs in their existing queues.
+
+Full spends through `cwic_change_money`: exact pays to zero; below the price it books price minus cash as debt and zeros cash, even if cash was negative. Disabled posts nothing; script rewards still run. Neither rule waives `available`. No reservation, later cash recheck, refund or paid marker. Frozen cash can block a Disabled start indefinitely or fund successive starts without depletion.
+
+**Completion.** No cash check in `available`, `allow_branch` or `bypass`. No selection payment on these 220. A player or AI can commit time, lose funds, then still receive all applicable effects and finance the gap. 218 sites have no enclosing payment condition; 520 and 581 branch as indexed. 581 has cost zero, requires ROOT's PRC_JOIN_WAR, checks the flag separately in PRC for payment and bypasses on ROOT's PRC_REFUSED. 653/656/657 bypass on PRC_1_FYP_complete. These four have no bypass payment. Only 512 has a local `allow_branch` (PRC foundation focus); its availability needs the Kashgar focus and puppet Tibet. No cash condition there either.
+
+Ordinary one-shot focuses, not recurring decisions. No random payment draw. The 16 rows marked R/RC in the index contain 24 direct state draws. Some benefits precede the debit; moving or guarding just the remaining tail would split delivery. All six double `completion_reward` definitions run in order: 398 empty then populated, 473 event text then populated, 415–418 construction then tourism. Neither 576 nor 729 has a direct mechanical reward other than the debit; do not invent one. External `complete_national_focus` calls exist for 473 (`events/Morocco.txt:188`), 567 (`events/SovietUnion_Historical_Events.txt:456-457`, after loading Ustinov) and 742 (`events/WGR_Events.txt:5909`). 742 is explicitly unavailable to either controller (`always = no`); 473's text is not such a gate. A selection-only payment would miss external paths.
+
+**Selection.** Each of the 23 `select_effect` blocks contains just the price setup and post. The other effects wait for completion. Cash conditions are strict `currentMoney > price` on ROOT in `available`, never in `bypass` or `allow_branch`. No deposit on top of the indexed price.
+
+| IDs | Focus cost units | Availability beyond tree, prerequisites and exclusions | Invalidation settings |
+|---|---:|---|---|
+| 346 | 10 | >25 and no Hardline_Afghanistan_Stance | defaults |
+| 415–418 | 5 | >50/50/50/200 respectively | continue yes only |
+| 430 | 5.2 | No cash gate; excludes using organized crime connections | defaults |
+| 490–495 | 10 | No cash gate | defaults |
+| 582–587 | 10 | >50 except 583 >25 | cancel no, continue yes |
+| 626 | 10 | No cash gate | cancel no, continue yes |
+| 637–640 | 5 | >25, plus existence of LAO/KMP/none/NLF respectively | defaults |
+
+**Cancellation.** No row explicitly sets `cancelable` or a `cancel` trigger. [Focus modding reference](https://github.com/kkkunny/hoi4-mod-skills/blob/master/skills/hoi4-mod/references/National%20focus%20modding.md) distinguishes manual cancellation (normally allowed, locked by `select_effect`) from invalidation (normally cancel yes, continue no). Thus ordinary completion-only starts can normally be abandoned before payment. 522, 523, 532/533, 537, 540, 545/546 and 567–571 set `cancel_if_invalid = no` only; loss of availability can pause rather than cancel. This does not promise a manual cancel after a bypass or scripted completion. For 346 and 637–640, a funded debit from at most twice the price makes the cash condition false itself. A cancelled and restarted focus could charge again; there is no cancellation repayment. Do not assume the single PDG override behaves like both SWE overrides without engine evidence.
+
+### Assignment and AI (static)
+
+An assignment candidate has a positive country score, a load route or a shared import. It need not win a tree tie, survive a transition, have an existing country or satisfy every prerequisite in one bookmark. Except for 742, no local human-only, AI-only or unconditional refusal was found among the candidates. Both controllers are exposed when eligible. An event-only ancestor can still control the branch (e.g. VIE cabinet, BEL/FIN elections, SWE 1958 and WGR 744/745). Historical AI additionally waits until 1964.11.2 at the Saudi fatwa ancestor of 626/635.
+
+- Positive scores: FIN 50s/90s, NIC 50s, PAR, ADR, BEL, BRU, CAM, ENG 398, FRE, FUL, PDG, HUM, INO, MEO, MOR, NBO, NUN, SMK, SOV war, SWE, SWK, YEM and YUG. FIN90 also has an explicit initialization load. Competing scores are not guarantees.
+- Transitions: 343–345, 390, 626/635/636 via `CWIC_focus_tree_transitions.txt` (communist/Maoist route for NIC); 391/392/394/395 via Balaguer in `IC_scripted_effects.txt:1318-1333`; 346 via `PAK_1965_Election.11` (the similarly named hotfix notes duplicate the focus ID, not the charged source); 381 via Russian succession scripts; 420 via HUK phase one; KMT via `PRC_Lose_CCW` completing CHI_CIVILWAR_Sweet_Victory, not normal selection of that parent.
+- MLA 469–472 via `MLA_50s.txt:3420`; shared 637–640 via MLA_Establish_MGQ in both 60s and 70s trees. VIE 674–689 via `VIE_Events.txt:5637,12054`, importing economy and military 690/692/694/696/697. WGR 700–757 via `WGR_Events.txt` provisional, election or junta loads. SOV leadership via `SovietUnion_Historical_Events.txt:144,264,456,1281` including multiline tree loads; Brezhnev also in 1964 history.
+- **Hold 33, do not activate.** No ordinary entry found for 21: zero-score PRC interim 512 and new 652/653/656/657, COS 642–647, ICE 500, old ISR 501–503 and EGY 494/495 (which would load the election tree for 490–493). PER 509 has a debug load only. The remaining 11 are uncertain, not proven dead: unfinished TUR 488/489 duplicates the root tree ID; nested JAP 649/650 has a positive score competing with the root tree; UK shared 659–662/664–666 has nested Macmillan and 1964 election importers. Do not infer subdirectory loading from a filename. These 33 contain 24 literals, eight ordinary wrappers and one PRC wrapper.
+
+**Weights.** Of the 245 rows, 235 omit `ai_will_do` (including every selection); this is not a zero. 381 and 512 have factor 1, 402 factor 10, 523/532/533/537/540/545/546 base 1 (paired rows share the focus weight). No local weight modifiers. Strategy `focus_factors` can zero 430, 523 and 587 under their CHI, Soviet and SWE plans. `common/ai_strategy_plans/` lists include FIN90 347–351, BEL 354–357/360/364/365, PDG 415–418 and MLA 469–472/638/639. `ai_national_focuses` ignores `ai_will_do`; enforce a genuine restriction in `available`, not just a factor. No odds inferred from partial lists.
+
+### English cost surface (static)
+
+- Selection effects do not supply a normal completion preview. `has_money` says 200 Million for 346 and 637–640 (25 D); 346's tooltip block is empty apart from its key, with the actual check alongside. `has_25_money`, `has_50_money`, `has_200_money` say 25/50/200 **million**, not billion, and do not express strict surplus. PDG repeats “Immediately spend” in millions at completion, inside the state loop on 418. EGY `Spend_10_TT`/`Spend_5_TT` have no matching English definition found. No explicit price on 430 or 626.
+- Expect the legacy Finance breakdown or Disabled line where visible, not a reservation. 322 and 324 hide the post. 322's custom text asks for Soviet aid without mentioning 5 D; 324's description says 1 billion. 323's description distinguishes proposed 5 from voted 7.5. MLA 469–472 add “Spend 100 Billion”; 512 adds `Spend [?temp_x|-]B`. These can duplicate the generated cost.
+- 473 says 250 million for 250 D; 635 says immediately spend 500 million for 25 D; 649 says 50 billion for 40 D. No matching English definitions found for the cost-like tourism keys on 391/395, ISR's 15 billion and collaboration keys 501–503, PER's 2B key 509 or COS `Spend_1_Currency_TT`/`Spend_2_Currency_TT` 642–647. 330 uses literal Swiss banking text without a number. Key lookup is not a rendered hover.
+
+### Batch 4 controlled evidence, 2026-12-18
+
+Two fresh 1949 hands-off USA launches per rule (matrix, then timing). Disposable `/var/tmp` bwrap overlays and profiles; mountinfo and matching bound profile inode checked for each launch and before evidence or input (Full 4624490, Disabled 4624511). Nested headless Sway GLES2, Xwayland :1, 1280x720, `save_as_binary=yes`, Gotterdammerung logged active. Existing logged-on Steam client left running. Scratch profiles, saves, overlays, logs and nested compositor removed. No real profile used.
+
+**Direct Finance control, not focus eligibility.** `on_daily_USA` entered NIC, reset cash and debt for each case, checked `cwic_can_afford_elective` with positive cost 5 and independently executed a legacy debit even if the trigger failed. Adjacent readings in D; debt reset does not reset the loan schedule.
+
+| Starting cash | Strict trigger, both rules | Full cash / debt after 5 | Disabled cash / debt |
+|---:|---|---|---|
+| 4.99999 | Fail | 0 / .00001 | 4.99999 / 0 |
+| 5 | Fail | 0 / 0 | 5 / 0 |
+| 5.00001 | Pass | .00001 / 0 | 5.00001 / 0 |
+| 0 | Fail | 0 / 5 | 0 / 0 |
+| -1 | Fail | 0 / 6 | -1 / 0 |
+
+**PRC precision trap.** Using the exact negative `money_change_temp` tokens from `PRC_50s_New.txt:944,1158,1507` at 20 D in NIC, Full left 14.99999 for `-0.500001` and 10.99999 for `-0.900001`, no debt. Thus 652 would charge 5.00001 and 653/656 would charge 9.00001 under that interpretation, not the TSV decimals. Disabled left 20 and no debt. This tests literal parsing and posting, not PRC tree reachability or intended pricing.
+
+**AI focus controls.** The second overlay gave NIC and SWE one focus each, country score 10000, `ai_will_do` factor 100, cost 2 (ten days displayed), ready flag and raw `currentMoney > 5`. Both had two deliberately different `add_money_with_tooltip_effect` debits: 5 at selection, 1 at completion, with adjacent logs. No production selection row has this extra completion debit. NIC used defaults like 346/637–640; SWE used both overrides like 582–587/626.
+
+| Observation | Full | Disabled |
+|---|---|---|
+| AI selection 24 May, SWE then NIC | Each 20 to 15 immediately, debt 0 | Each stayed at 20, debt 0 |
+| Fixture set both to zero that evening; SWE completion 1 June | Cash 0, debt 0 to 1 only at completion | Cash and debt stayed 0 |
+| NIC through day 35 | No completion | No completion |
+| NIC restored to 20 on 11 July with scoped console input | Not repeated | `select_effect` fired again 12 July 10:00, completion 13 July 01:00, neither posted |
+| Rendered NIC hover | At zero, “This Focus will cancel if the requirements are not met” and “We will spend 1.000B. 1.000B will come from loans.” Ready flag but no raw cash condition or 5 D selection price. Detail also showed completion | After completion, “No effect: the Economy Simulation game rule is Disabled.” No selection price |
+
+The Disabled retry establishes repeated selection execution, not a second Full debit. The short interval does not prove how progress was retained. The zero pin prevents a refund inference. Different hover states are not a matched UI comparison. No real campaign choice distribution, production focus clicks, single-override PDG, Soviet bypass, scripted completion, reload, next close or multiplayer test here.
+
+### Batch 4 approval choices
+
+Counts are literal `cwic_change_money` / `add_money_with_tooltip_effect` / `PRC_50s_spend_money_tt` call sites, not wrapper definitions or payments per game. Baseline **421/286/2**. Independent deltas below assume replacement of that family's posting calls only. No change to Finance, shared wrappers, AI plans or unrelated content.
+
+| Decision | Recommended | Delta | Alternative |
+|---|---|---|---|
+| 1. Completion | Keep 193 candidate costs compulsory where written, including external completions, conditional branches and the two Soviet completion routes. Follow FRA 817. | 0/0/0 | Require cash at start but still finance a later shortfall (same counts, changes access). Converting every candidate completion to a purchase would remove 78/115/0 but needs individual fallbacks for forced completion, time invested and benefits already delivered. Not recommended. |
+| 2. Dated bypass | Keep 532 and 545 compulsory at bypass, with the corresponding benefits, not an extra charge on completion. | 0/0/0 | Waive only the bypass payments (-2/0/0); changes the cost of waiting out the date. |
+| 3. Already gated starts | Convert 346, 415–418, 582–587 and 637–640 at their actual prices. Strict surplus in both modes. | -14/-1/0 | Keep legacy posts behind current checks (0/0/0); stale or forced starts can still borrow. |
+| 4. Ungated starts | Give 430 and 626 the same rule at 50 D each. KMT excludes the organized crime alternative; the new gate can change the chosen branch. | -1/-1/0 | Keep credit on either (430 alone converts 0/-1/0, 626 alone -1/0/0). With only choice 3 converted: 407/285/2. |
+| 5. Dormant and uncertain | Leave all 33 held sites untouched, including six EGY starts. Keep PRC source values pending an actual activation and separate price decision. | 0/0/0 | If EGY is proven live and separately approved, apply the start rule (0/-6/0, yielding 406/278/2 with 3 and 4). Repricing a PRC literal would not retire a call. |
+| 6. Lifecycle and display | Use the paid-start contract below and correct owner-local English price/timing text for candidates. | 0/0/0 | Retain current cancellation and text behavior: risk a lost payment or repeated charge and a misleading price. |
+
+**Recommended total after approval: 406/284/2** (-15/-2/0). A strict start at exact cash fails. An obligation at exact cash still pays to zero. Do not reduce a debit to match a “Million” label.
+
+**Paid-start contract to approve.** Keep prerequisites, exclusions, flags, country existence and AI behavior. Put a live surplus test in `available` for a new order. At selection set fresh positive `cwic_elective_cost`, call `cwic_try_elective_spend` once in ROOT and read `cwic_elective_paid` immediately. Only success (including Disabled authorization without a post) records a focus-specific paid start. While paid, satisfy only the cash clause, not unrelated conditions. Never bill that same outstanding order again on restart. Consume the marker once on delivery, preserving both PDG blocks and all original effect order. Preserve foreign-existence and political invalidation rather than globally forcing continuation. No refunds or cross-focus credit. Alternative: make starts irrevocable even if nonfinancial prerequisites lapse; that can send effects to a missing target.
+
+A refused stale selection must not grant rewards or free prerequisite progress. An effect guard alone cannot veto an engine focus completion. Require engine proof of cancellation before progress or of rejection before selection, including the existing continuation overrides. If that cannot be established, keep the affected family legacy and return for approval, not an empty completed focus. Likewise check marker lifetime on tree replacement and re-entry before adopting this design.
+
+Use focus-owned English requirements stating strict surplus and payment **at selection**, including Disabled's no-post rule. Remove obsolete completion price repeats, not real benefits. Expose hidden completion charges and show conditional or bypass timing and shortfall borrowing where applicable. Prefer one generated breakdown on normal completion; do not edit global keys or add a second executable charge as a preview. Alternative: split informational fixes from the start migration (no count difference).
+
+### Verification required after approval
+
+1. Rejoin every ID to the oracle, including wrapper, payer, amount, all reward blocks and neighboring grants. Compare untouched, held, conditional and bypass paths exactly. Check counts, AI lists, English keys, BOM and line endings. Test mutations that move a charge, drop a block, allow exact starts or deliver unpaid.
+2. Full and Disabled: each actual start at negative, zero, price minus .00001, exact and plus .00001. Human hover/click and AI including historical lists; deplete cash between preview and selection and after payment. Check no debt at starts, stale rejection without progress, no double debit on rapid input, cancellation, restart or tree change, no repeated delivery. Exercise PAK stance, missing MLA targets, SWE 583/584 and 587 exclusions, MLA 640 exclusion and both PDG rewards.
+3. Check forced 473/567/742, both branches of 520 and 581, no-charge bypasses, each Soviet date before/on/after and completion versus bypass once only. Check early and late rewards, empty and repeated random targets, loan principal and schedule, Disabled inactivity and rendered amounts. Use fresh binary save/reload mid-focus and after delivery, then the next close. Do not infer production campaign coverage from scratch controls.
+
+### Batch 4 implementation and runtime evidence
+
+Implemented as approved, 2026-12-18: all six choices. Counts **406/284/2** (-15/-2/0). No Finance API, shared wrapper, shared key, AI plan or non-English change.
+
+**Funded starts (17).** PAK 346, PDG 415–418, KMT 430, SWE 582–587, SAU 626 and MLA 637–640 share one template. `available` holds one focus-owned requirement: the paid flag `cwic_focus_paid_<focus>`, or no refusal lock and `currentMoney > price`. `select_effect`, when not already paid, sets `cwic_elective_cost`, calls `cwic_try_elective_spend` once and sets the paid flag only on `cwic_elective_paid = 1`; otherwise it sets `cwic_focus_refused_<focus>` for 7 days. The last `completion_reward` clears the paid flag; block order is unchanged (PDG keeps both). KMT and SAU gained the `available` block (50 D). The old cash gates and their tooltips were removed.
+
+**Required beyond the approved text (needs sign-off).** Scratch probes showed that `continue_if_invalid = yes`, alone or with `cancel_if_invalid = no`, completes a refused start, and that `cancel_if_invalid = no` alone pauses it and later completes it unpaid without rerunning `select_effect`. The overrides were removed from PDG, SWE and SAU, whose `available` contains only the cash clause. A refused start whose cash recovered in the same tick also completed unpaid; the 7-day refusal lock makes the engine cancel it within 1–2 days, discarding its progress, and blocks reselection until expiry. Cost: a legitimate retry after refusal waits 7 days.
+
+**Text.** Eight new `<OWNER>_focus_start_cost_<P>_tt` keys state strict surplus, payment at selection, the 7-day retry, no second charge on resume, no refund and Disabled's no-post rule. Removed completion repeats: PDG `spend_50/200_billion_now_TT`, MOR 473 `spend_250_TT`, SAU 635 `spend_500_billion_now_TT`, MLA 469–472 `sov_minus_100_bil_tooltip`. `fin_sov_aid_tt` and `FIN_tyollisyystyot_desc` now show their hidden completion charge and borrowing. Soviet 532/545 text is unchanged (the Finance line shows loans); the undefined DOM 391/395 keys are a content issue, left alone.
+
+**Offline.** `ordinary_finance_census.py --compare` rebuilds each funded focus from the oracle, checks the 228 kept sites (including the six held EGY starts) byte-for-byte, the text removals and the English multiset diff, one BOM and ASCII; it rejects 20 script mutations (inclusive gate, no lock, double spend, unpaid flag, flag not cleared, reordered blocks, override kept, …), a held-EGY edit and 7 localisation mutations.
+
+**Scratch probes (not production).** Default invalidation cancels a refused start within 1–2 days and the refused-then-paid start completes later than an idle control (no free progress); after an invalidated cancel a legacy restart posts again, while a paid flag makes the restart free and survives cancel and `load_focus_tree`.
+
+**Production runtime.** `focus_finance_runtime.py build|check` (start SWE, 1949, real trees and prerequisite chains, AI plans per host). Full and Disabled fresh to day 62, binary checkpoint on day 6 reloaded as human SWE past the 1 June close (~250 days); `check --mode enabled|disabled` OK on both.
+
+| Case | Full | Disabled |
+|---|---|---|
+| SWE 583 at −1, 0, 24.99999, 25 | never started | never started |
+| SWE 583 at 25.00001 (URG) | paid to .00001, delivered day 51, flag cleared | started, cash 25.00001, delivered |
+| PDG 415 (POR) 50.00001, cash pinned to 0 while running | paid once; both completion blocks fired | started without post; first block |
+| PAK 346 (ECU) stance mid-order | cancelled by day 5; resumed with cash 0, no second charge; delivered day 60 | same, no posts |
+| KMT 430, MLA 639, SAU 626 | paid once, delivered | no posts, delivered |
+| MLA 640 after exclusion, SWE 587 after 584 | never started at 100 D | never started |
+| Reload mid-order | no second charge in the order window; flags consumed | same |
+| Human SWE, paused, console cash | 25: red cross, no Shift+Click start, two Shift+Clicks do nothing; 25.00001: green tick, two Shift+Clicks start once, Budget 0.0B, debt unchanged | 25: refused; 25.00001: one start, Budget 25.0B, debt 0 |
+
+Prerequisite `PAK_Afghan_Relations.1` set `Hardline_Afghanistan_Stance` in an earlier run and correctly made 346 unavailable with cash untouched. Debt movements on hosts at 1 June are the monthly close on pinned cash, not focus posts.
+
+**Not covered.** Stale-refusal is proven only in scratch probes (production cannot be forced into it without editing). MLA target loss, multiplayer, every focus by hand, forced 473/567/742, PDG 416–418, the Soviet date routes and the DOM branches were not run; the compulsory paths are byte-identical to the oracle. Checkpoint loads log binary-parser noise ("Invalid level", "Malformed token") from the test save only; no focus or fixture script errors.
+
+## Phase 2B ordinary spending: batch 5 compulsory events
+
+Approved and implemented 2026-12-19. Thirty event postings the census classes compulsory (`ordinary_finance_census.py --rows --batch 5`).
+
+| Group | Rows | Decision |
+|---|---|---|
+| Single-option events (US 80s MIL focus 15/16, KMT .11, PRC .164, Diem 70/76/79, CD_Nhiep 4/6/9, FUL FireWater and Militarize, SchuDeath.8, four flavour news events) | 19 | Kept compulsory: exact cash pays to zero, a shortfall borrows, Disabled posts nothing. `sov_ibm_purchase.1` (200 D) and `sov_comp_purchase.1` (400 D) are dormant (their `.0` senders have no caller) and untouched, duplicate "Spend" lines included. |
+| Tiered, every option pays (CIA_SYRIA.11 3/10 D, CIA_IRQ80.3 2/20 D, Gehlen.59 30/50 D) | 6 | Kept compulsory; the cheaper option is always offered. |
+| Misclassified: another option receives money (KMT_50s_Mainland.25 a −190 / b −300 / c +50; sov_jvs.5 a −45 / c −10 / b +5; Ollenhauer57.4 b −5 / a +10) | 5 | Batch 3 rule: `trigger = { check_variable = { currentMoney > D } }`, an English cost line, one `cwic_try_elective_spend`, the original effects previewed and run only when paid, otherwise the receiving option's body verbatim. |
+
+**Text.** USA80.16.a no longer calls the undefined `minus_50_bil_tt`; CIA_SYRIA.11 options read "3 Billion" and "10 Billion", the amounts charged.
+
+**Counts 406/284/2, unchanged.** Five wrapper debits are retired, but each unpaid branch repeats its receiving option, adding five wrapper receipts. The census still labels these five rows "every option pays" because its classifier counts receipts as payments.
+
+**Offline.** `--compare` rebuilds the three events and `USA80.16` from the oracle with the batch 3 template, checks the cost lines and Syria labels and keeps every other row; mutation tests cover a missing or inclusive gate, a reprice, a missing or double spend, a lost grant or a paid outcome in the unpaid branch, the restored key, a migrated obligation and a gated flavour event.
+
+**Runtime.** `receiving_event_runtime.py build|check`, start SOV 1949, checkpoint 3 June, Full fresh and human reload `check OK`; Disabled fresh correct.
+
+| Case | Full | Disabled |
+|---|---|---|
+| AI at exactly the cheapest price (SOV 10, CHI 190, WGR 5) | paying options hidden; b/c/a taken: +5/+50/+10, Dalian to PRC, BGS +.015, no debt | same, no posts |
+| Human sov_jvs.5.a at 45.00001 | hover shows the cost line and the 45 D Finance preview; one click: cash .00001, Dalian administered, 610 to MAN, debt 0 | cash 45.00001 unchanged, same outcome |
+| Human KMT_50s_Mainland.25.a clicked after cash fell to exactly 190 | no post, option c: +50, education unchanged | not run |
+| Ollenhauer57.4 at exactly 5, timeout | only option a visible; timeout took a: +10, BGS +.015, no debt | not run |
+
+SOV's unchanged `sov_jvs.4` (scheduled at startup) posted its own 30 D in both modes' windows; it is not a batch 5 row. The Disabled human reload was cut short after the paid Dalian answer by request. Not covered: the paid paths of KMT .25 b, sov_jvs.5.c and Ollenhauer b in game (the compare proves they share the template), multiplayer.

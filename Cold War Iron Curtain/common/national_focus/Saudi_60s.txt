@@ -1034,10 +1034,28 @@ focus_tree = {
 		x = 17
 		y = 11
 		cost = 10
-		cancel_if_invalid = no
-		continue_if_invalid = yes
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SAU_focus_start_cost_50_tt
+				OR = {
+					has_country_flag = cwic_focus_paid_SAU_expansion_of_the_great_mosque_of_mecca
+					AND = { NOT = { has_country_flag = cwic_focus_refused_SAU_expansion_of_the_great_mosque_of_mecca } check_variable = { currentMoney > 50 } }
+				}
+			}
+		}
 		select_effect = {
-			set_temp_variable = { money_change_temp = -50 } cwic_change_money = yes
+			if = {
+				limit = { NOT = { has_country_flag = cwic_focus_paid_SAU_expansion_of_the_great_mosque_of_mecca } }
+				set_temp_variable = { cwic_elective_cost = 50 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_focus_paid_SAU_expansion_of_the_great_mosque_of_mecca
+				}
+				else = {
+					set_country_flag = { flag = cwic_focus_refused_SAU_expansion_of_the_great_mosque_of_mecca days = 7 value = 1 }
+				}
+			}
 		}
 		completion_reward = {
 			custom_effect_tooltip = Mecca_tooltip
@@ -1050,6 +1068,7 @@ focus_tree = {
 				set_temp_variable = { tourism_infrastructure_change = global.TIHistoricalSiteReligious }
 				cwic_add_tourism_infrastructure = yes
 			}
+			clr_country_flag = cwic_focus_paid_SAU_expansion_of_the_great_mosque_of_mecca
 		}
 		search_filters = {
 			IC_FILTER
@@ -2104,7 +2123,6 @@ focus_tree = {
 		cost = 10
 		completion_reward = {
 			set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
-			custom_effect_tooltip = spend_500_billion_now_TT
 			1124 = {
 				add_extra_state_shared_building_slots = 3
 				add_building_construction = {

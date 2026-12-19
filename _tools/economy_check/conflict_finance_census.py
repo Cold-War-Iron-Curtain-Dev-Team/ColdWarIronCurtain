@@ -346,7 +346,11 @@ def compare(old, new):
     new_vie = new[VIE]
     check(render(definition(old_vie, 'TRP_pay_commissariat_remittance')) ==
           render(definition(new_vie, 'TRP_pay_commissariat_remittance')), 'TRP remittance changed')
-    check(render(definition(old[VIE_TRIGGERS], 'vietnam_sect_pseudo_decision_enabled')) ==
+    # Batch 7 (approved 2026-12-18) removed the nine sect cash gates and their money flags; nothing else may change.
+    cash_gate = re.compile(r' check_variable = \{ currentMoney > \d+ \} NOT = \{ has_country_flag = '
+                           r'(Five|Ten|Fifteen)_Money_Requirement_NOT_MET \}')
+    old_sect = render(definition(old[VIE_TRIGGERS], 'vietnam_sect_pseudo_decision_enabled'))
+    check(len(cash_gate.findall(old_sect)) == 9 and cash_gate.sub('', old_sect) ==
           render(definition(new[VIE_TRIGGERS], 'vietnam_sect_pseudo_decision_enabled')), 'sect wealth gates changed')
     for effect, trigger, is_open in (
             ('VIE_OpenDiplomacy_effect', 'VIE_Can_Open_Diplomacy_trigger', True),
