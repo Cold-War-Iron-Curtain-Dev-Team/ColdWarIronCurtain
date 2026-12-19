@@ -70,8 +70,9 @@ class SettlementChecks(unittest.TestCase):
                 trigger = event.get("trigger")
                 self.assertEqual(trigger.scalar("tag"), "PRC")
                 self.assertEqual(trigger.scalar("country_exists"), recipient)
-                for key in ("owns_state", "controls_state"):
-                    self.assertEqual({int(n.value) for n in trigger.getall(key)}, required)
+                self.assertEqual({int(n.value) for n in trigger.getall("owns_state")}, required)
+                for state in required:
+                    self.assertEqual(trigger.get(str(state)).scalar("is_fully_controlled_by"), "PRC")
                 give, keep = event.getall("option")
                 transfers = [n for n in give.iter() if n.key == "transfer_state"]
                 self.assertCountEqual([int(n.value) for n in transfers], required | optional)
@@ -100,6 +101,24 @@ class SettlementChecks(unittest.TestCase):
         self.assertEqual(bilateral.get("limit").get("check_variable").scalar("debtOwnerDomesticStatusArray^i"), "12")
         self.assertLess(bilateral.line, capture.line)
         self.assertLess(credit.line, credit.parent.parent.get("loan_payoff_change_to_liquidity").line)
+        variables = {"debtPaymentArray^i": 100, "debtTotalsArray^i": 30, "currentMoney": 0}
+        payment = credit.parent.parent
+        for node in payment.children:
+            if node.key == "if" and node.get("limit").get("check_variable"):
+                check = node.get("limit").get("check_variable").children[0]
+                if check.key == "debtPaymentArray^i" and check.op == ">" and variables[check.key] > variables[check.value]:
+                    assignment = node.get("set_variable").children[0]
+                    variables[assignment.key] = variables[assignment.value]
+            elif node.key == "subtract_from_variable" and node.scalar("currentMoney"):
+                debit = node.scalar("currentMoney")
+                variables["currentMoney"] -= variables[debit]
+                break
+        borrower_debit = -variables["currentMoney"]
+        receipt = capture.children[0]
+        variables[receipt.key] = variables[receipt.value]
+        lender_credit = variables[credit.get("add_to_variable").scalar("currentMoney")]
+        self.assertEqual(borrower_debit, 30)
+        self.assertEqual(lender_credit, 30)
 
     def test_1980_calendar_appointments_have_portraits(self):
         appointments = set()
@@ -329,7 +348,8 @@ class CampaignChecks(unittest.TestCase):
             if not rel.startswith("events/"):
                 continue
             for event in root.children:
-                if event.key in kinds and event.scalar("id"):
+                if event.key and event.key.endswith("_event") and event.scalar("id"):
+                    kinds.add(event.key)
                     definitions.setdefault(event.scalar("id"), set()).add(event.key)
         mismatches = []
         for rel, root in self.scripts:
@@ -371,12 +391,17 @@ class CampaignChecks(unittest.TestCase):
         bad_dates = []
         for rel, root in self.scripts:
             for node in root.iter():
-                for bound in node.getall("date"):
-                    if bound.value and re.match(r"^\d+\.\d+\.\d+$", bound.value):
+                values = []
+                if node.key == "date" and node.value:
+                    values.append(node.value)
+                if rel.startswith("history/") and node.children is not None and node.key:
+                    values.append(node.key)
+                for value in values:
+                    if re.fullmatch(r"\d+\.\d+\.\d+", value):
                         try:
-                            day(bound.value)
+                            day(value)
                         except ValueError as exc:
-                            bad_dates.append((rel, bound.line, bound.value, str(exc)))
+                            bad_dates.append((rel, node.line, value, str(exc)))
         self.assertEqual(bad_dates, [])
 
     def test_history_character_ops_have_recruited_characters(self):
@@ -387,23 +412,36 @@ class CampaignChecks(unittest.TestCase):
             for blk in root.getall("characters")
             for ch in blk.children
         }
+        ideologies = script("common/ideologies/00_ideologies.txt").get("ideologies")
+        subtypes = {t.key for group in ideologies.children if group.get("types")
+                    for t in group.get("types").children}
         unrecruited = []
         for rel, root in self.scripts:
             if not rel.startswith("history/countries/"):
                 continue
-            available = set()
+            def effective_date(node):
+                dates = [day(a.key) for a in node.ancestors()
+                         if a.key and re.fullmatch(r"\d+\.\d+\.\d+", a.key)]
+                return max(dates, default=date.min)
+
+            available = {}
             for node in root.iter():
                 if node.key == "recruit_character" and node.value:
-                    available.add(node.value)
+                    cid = node.value
                 elif node.key in defined_chars and node.scalar("set_nationality"):
-                    available.add(node.key)
+                    cid = node.key
+                else:
+                    continue
+                available[cid] = min(available.get(cid, date.max), effective_date(node))
             for node in root.iter():
                 if node.key in ("set_portraits", "add_country_leader_role"):
                     cid = node.scalar("character")
-                    if cid in defined_chars and cid not in available:
-                        unrecruited.append((rel, node.line, node.key, cid))
-                elif node.key == "promote_character" and node.value in defined_chars and node.value not in available:
-                    unrecruited.append((rel, node.line, node.key, node.value))
+                elif node.key == "promote_character":
+                    cid = node.parent.key if node.value in subtypes else node.value
+                else:
+                    continue
+                if cid and (cid not in defined_chars or available.get(cid, date.max) > effective_date(node)):
+                    unrecruited.append((rel, node.line, node.key, cid))
         self.assertEqual(unrecruited, [])
 
         les = script("history/countries/LES - Lesotho.txt")
@@ -437,6 +475,13 @@ class CampaignChecks(unittest.TestCase):
         red_checks = [b.get("limit").scalar("has_idea") for b in red.children if b.key in ("if", "else_if")]
         self.assertEqual(inc_checks, ["policy_saga_temp_4", "policy_saga_temp_3", "policy_saga_temp_2", "policy_saga_temp_1", "policy_saga_temp_0"])
         self.assertEqual(red_checks, ["policy_saga_temp_4a", "policy_saga_temp_4", "policy_saga_temp_3", "policy_saga_temp_2", "policy_saga_temp_1"])
+        for fn, step in ((inc, 1), (red, -1)):
+            for branch in fn.children:
+                if branch.key not in ("if", "else_if"):
+                    continue
+                source = branch.get("limit").scalar("has_idea")
+                self.assertEqual(branch.scalar("remove_ideas"), source)
+                self.assertEqual(branch.scalar("add_ideas"), ladder[ladder.index(source) + step])
 
     def test_no_capitalized_leader_role_keys_or_credit_effect_or_uncategorized_alert_sound(self):
         forbidden_keys = {"Promote_leader", "Country_leader", "Character", "Increase_credit_rating_progress"}
@@ -449,6 +494,8 @@ class CampaignChecks(unittest.TestCase):
         self.assertEqual(found, [])
 
         sounds = read_text(MOD / "sound/cwic_soundeffects.asset")
+        sounds = re.sub(r'"(?:[^"\\]|\\.)*"|#[^\n]*',
+                        lambda match: "" if match.group().startswith("#") else match.group(), sounds)
         self.assertRegex(sounds, r'category\s*=\s*\{\s*name\s*=\s*"Effects"\s*soundeffects\s*=\s*\{[^}]*\balert_non_payed_license_sound\b')
 
 
