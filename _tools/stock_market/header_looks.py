@@ -96,6 +96,11 @@ COL_ICON = 0                     # x of each column from the left margin; the te
 COL_NAME = (20, 204)
 COL_STATUS = (228, 210)
 COL_PIPS = 442
+COL_STATUS_WIDE = (228, WIDTH - 2 * LEFT - 228)   # a row without pips: its status runs to the margin
+
+
+def status_cell(stages):
+    return COL_STATUS if stages else COL_STATUS_WIDE
 PIP, PIP_STEP, MAX_STAGES = 8, 10, 5
 METER_W, METER_H, METER_FRAMES = 84, 10, 21   # frame = exposure // 5 + 1, 0 to 100
 TEXT_FIELDS = ("name", "key", "y", "title", "x", "w")

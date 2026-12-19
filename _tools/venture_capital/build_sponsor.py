@@ -44,7 +44,7 @@ ARRAYS = ("state", "since", "unpaid", "mode", "out", "built", "served")
 ICONS = {"lending": "generic_industry", "orders": "generic_research", "grants": "generic_research",
          "rule": "generic_political_discourse"}
 # The ledger: a title, lines of sums, one row a measure, a heading and the newest reports.
-WIDTH, LEFT, TITLE_Y, LINE_Y, LINE_STEP, ROW_GAP, LINES = 520, 14, 6, 32, 18, 6, 5
+WIDTH, LEFT, TITLE_Y, LINE_Y, LINE_STEP, ROW_GAP, LINES = 520, 14, 6, 32, 18, 6, 4
 
 
 def num(value):
@@ -204,11 +204,17 @@ def build_tables(pack):
             "cwic_sp_sum_effects = {",
             "\tset_variable = { cwic_sp_in_force = 0 }",
             "\tset_variable = { cwic_sp_out_total = 0 }",
-            "\tset_variable = { cwic_sp_ui_granted = { value = cwic_sp_paid subtract = cwic_sp_lent } }"]
+            "\tset_variable = { cwic_sp_ui_granted = { value = cwic_sp_paid subtract = cwic_sp_lent } }",
+            "\t# The ledger's next settlement, each January.",
+            "\tset_variable = { cwic_sp_ui_next = global.year }",
+            "\tadd_to_variable = { cwic_sp_ui_next = 1 }"]
     out += [f"\tset_variable = {{ cwic_sp_mod_{token} = 0 }}" for token in sr.MODIFIERS]
     for m in listed:
         delivered = f" check_variable = {{ cwic_sp_built^{m.slot} > {len(m.stages) - 1} }}" if m.stages else ""
         out += [f"\tset_variable = {{ cwic_sp_ui_{name}_{m.slot} = cwic_sp_{name}^{m.slot} }}" for name in ui_names(m)]
+        if m.stages:
+            out.append(f"\tset_variable = {{ cwic_sp_ui_pips_{m.slot} = {{ value = cwic_sp_built^{m.slot} add = 1 }} }}")
+        out += looks.icon_lines("cwic_sp", m.slot, staged=len(m.stages))
         if m.kind == "lending":
             out.append(f"\tadd_to_variable = {{ cwic_sp_out_total = cwic_sp_out^{m.slot} }}")
         out += [f"\tif = {{ # {m.name}",
@@ -328,8 +334,9 @@ def build_modifiers(pack):
 
 
 def row_texts(m):
-    """The texts one row of the ledger may show, as (suffix, script condition, words), first match first."""
-    s, name = m.slot, m.name
+    """The status cell of one row of the ledger, as (suffix, script condition, words), first match first. The
+    measure's name stands in its own cell (name_texts); an order's payments show as pips."""
+    s = m.slot
 
     def var(what):
         return f"cwic_sp_ui_{what}_{s}"
@@ -338,33 +345,39 @@ def row_texts(m):
         return f"check_variable = {{ {var(what)} {sign} {value} }}"
     held = check("state", 1)
     if m.kind == "lending":
-        rows = [("ended_out", f"{check('state', 2)} {check('out', 0, '>')}", f"§g{name}: wound up, [?{var('out')}|2] million dollars still out§!"),
-                ("ended", check("state", 2), f"§g{name}: wound up§!"),
-                ("unpaid", f"{held} {check('unpaid', 1)}", f"{name}: §Rno money to lend this year§!")]
-        rows += [(f"mode_{mode.key}", f"{held} {check('mode', mode.index)}", f"{name}: since [?{var('since')}|0], {mode.name}") for mode in m.modes]
+        rows = [("ended_out", f"{check('state', 2)} {check('out', 0, '>')}", f"§gwound up, [?{var('out')}|2] million still out§!"),
+                ("ended", check("state", 2), "§gwound up§!"),
+                ("unpaid", f"{held} {check('unpaid', 1)}", "§Rno money to lend this year§!")]
+        rows += [(f"mode_{mode.key}", f"{held} {check('mode', mode.index)}",
+                  f"{mode.name} in [?{var('since')}|0]" if mode.index == 0 else mode.name) for mode in m.modes]
     elif m.kind == "orders":
-        made = f"[?{var('built')}|0] of {len(m.stages)} payment{'s' if len(m.stages) > 1 else ''} made"
-        rows = [("served", f"{held} {check('served', 0, '>')}", f"{name}: delivered in [?{var('served')}|0]"),
-                ("unpaid", f"{held} {check('unpaid', 1)}", f"{name}: §Rpayment missed, a year lost§! ({made})"),
-                ("held", held, f"{name}: on order, {made}")]
+        rows = [("served", f"{held} {check('served', 0, '>')}", f"delivered in [?{var('served')}|0]"),
+                ("unpaid", f"{held} {check('unpaid', 1)}", "§Rpayment missed, a year lost§!"),
+                ("held", held, "on order")]
     elif m.kind == "grants":
-        rows = [("ended", check("state", 2), f"§g{name}: wound up§!"),
-                ("unpaid", f"{held} {check('unpaid', 1)}", f"{name}: §Rgrants unpaid, no effect§!"),
-                ("held", held, f"{name}: grants paid since [?{var('since')}|0]")]
+        rows = [("ended", check("state", 2), "§gwound up§!"),
+                ("unpaid", f"{held} {check('unpaid', 1)}", "§Rgrants unpaid, no effect§!"),
+                ("held", held, f"grants paid since [?{var('since')}|0]")]
     else:
-        rows = [("held", held, f"{name}: in force since [?{var('since')}|0]")]
-    rows.append(("none", None, f"§g{name}: not enacted§!"))
+        rows = [("held", held, f"in force since [?{var('since')}|0]")]
+    rows.append(("none", None, "§gnot enacted§!"))
     return rows
 
 
+def name_texts(m):
+    """The name cell of one row: plain while in force, grey otherwise."""
+    return [("n_held", f"check_variable = {{ cwic_sp_ui_state_{m.slot} = 1 }}", m.name), ("n_none", None, f"§g{m.name}§!")]
+
+
 def build_sloc(pack):
-    out = [HEAD, "# One row of the ledger for each measure."]
+    out = [HEAD, "# One row of the ledger for each measure: its status cell and its name cell."]
     for m in sr.measures(pack):
-        out += ["defined_text = {", f"\tname = GetCWICSPRow{m.slot}"]
-        for suffix, condition, _ in row_texts(m):
-            trigger = f"trigger = {{ {condition} }} " if condition else ""
-            out.append(f"\ttext = {{ {trigger}localization_key = CWIC_sp_row_{m.slot}_{suffix} }}")
-        out += ["}", ""]
+        for scripted, texts in ((f"GetCWICSPRow{m.slot}", row_texts(m)), (f"GetCWICSPName{m.slot}", name_texts(m))):
+            out += ["defined_text = {", f"\tname = {scripted}"]
+            for suffix, condition, _ in texts:
+                trigger = f"trigger = {{ {condition} }} " if condition else ""
+                out.append(f"\ttext = {{ {trigger}localization_key = CWIC_sp_row_{m.slot}_{suffix} }}")
+            out += ["}", ""]
     out += ["# The figures of the year last settled.", "defined_text = {", "\tname = GetCWICSPYear",
             "\ttext = { trigger = { check_variable = { cwic_sp_y_year > 0 } } localization_key = CWIC_sp_year_line }",
             "\ttext = { localization_key = CWIC_sp_year_none }", "}", ""]
@@ -378,34 +391,20 @@ def build_sloc(pack):
 
 
 def build_sgui(pack):
-    _, shown = header_boxes(header_texts(pack), layout(pack)[3])
+    _, shown = looks.header_boxes(header_texts(pack), layout(pack)[3])
     return "\n".join([HEAD, "scripted_gui = {", f"\t{SCRIPTED_GUI} = {{", "\t\tcontext_type = decision_category",
-                      f'\t\twindow_name = "{WINDOW}"', "\t\ttriggers = {",
+                      f'\t\twindow_name = "{WINDOW}"', "\t\tproperties = {",
+                      *[f"\t\t\t{row}" for row in looks.icon_properties(header_icons(pack))], "\t\t}", "\t\ttriggers = {",
                       *[f"\t\t\t{row}" for row in looks.visible_triggers(shown)], "\t\t}", "\t}", "}", ""])
 
 
-def text_box(name, key, y, font="hoi_16mbs", height=18, left=LEFT):
-    # The box is wider than any line it carries: a text exactly as wide as its box wraps.
-    return ["\t\tinstantTextBoxType = {", f'\t\t\tname = "{name}"', f"\t\t\tposition = {{ x = {left} y = {y} }}",
-            f'\t\t\tfont = "{font}"', f'\t\t\ttext = "{key}"', f"\t\t\tmaxWidth = {WIDTH - 2 * left}",
-            f"\t\t\tmaxHeight = {height}", "\t\t\tformat = left", "\t\t}"]
-
-
-def header_boxes(boxes, height):
-    """The header's texts in its plain look and in each of the stock screen's looks, and the names of the
-    elements of each look. boxes: (name, key, y, title) in drawing order."""
+def header_icons(pack):
+    """The pictures of the ledger: a status icon a row, and pips for an order paid in stages."""
+    rows_y = layout(pack)[0]
     out = []
-    for name, key, y, title in boxes:
-        out += text_box(name, key, y, font="hoi_20b" if title else "hoi_16mbs", height=24 if title else 18)
-    names = {"plain": [name for name, *_ in boxes]}
-    lines = [y for _, _, y, title in boxes if not title]
-    for look, _, font, title_font, left in looks.LOOKS:
-        out += looks.elements(look, lines, height)
-        names[look] = [f"hdr_{look}_{n}" for n in range(len(looks.spans(lines, height)))]
-        for name, key, y, title in boxes:
-            out += text_box(f"{name}_{look}", key, 4 if title else y, font=title_font if title else font, left=left)
-            names[look].append(f"{name}_{look}")
-    return out, names
+    for index, m in enumerate(sr.measures(pack)):
+        out += looks.row_icons("sp", m.slot, rows_y + index * LINE_STEP, "cwic_sp_ui_", len(m.stages))
+    return out
 
 
 def layout(pack):
@@ -417,13 +416,16 @@ def layout(pack):
 
 
 def header_texts(pack):
-    """(name, key, y, title) of the header: title, summary lines, a row per measure, the reports."""
+    """(name, key, y, title[, x, w]) of the header: title, summary lines, a row per measure in two cells (its
+    name and its status, header_looks.COL_NAME and COL_STATUS), the reports."""
     rows_y, heading_y, reports_y, _ = layout(pack)
     boxes = [("sp_title", "CWIC_sp_header_title", TITLE_Y, True)]
     boxes += [(f"sp_line_{index + 1}", f"CWIC_sp_header_line_{index + 1}", LINE_Y + index * LINE_STEP, False)
               for index in range(LINES)]
-    boxes += [(f"sp_row_{m.slot}", f"CWIC_sp_row_{m.slot}", rows_y + index * LINE_STEP, False)
-              for index, m in enumerate(sr.measures(pack))]
+    for index, m in enumerate(sr.measures(pack)):
+        y = rows_y + index * LINE_STEP
+        boxes += [(f"sp_name_{m.slot}", f"CWIC_sp_name_{m.slot}", y, False, *looks.COL_NAME),
+                  (f"sp_row_{m.slot}", f"CWIC_sp_row_{m.slot}", y, False, *looks.status_cell(m.stages))]
     boxes.append(("sp_reports", "CWIC_sp_header_reports", heading_y, False))
     boxes += [(f"sp_report_{index}", f"CWIC_sp_header_report_{index}", reports_y + index * LINE_STEP, False)
               for index in range(sr.LATEST)]
@@ -435,7 +437,8 @@ def build_gui(pack):
     out = [HEAD, "guiTypes = {", "\tcontainerWindowType = {", f'\t\tname = "{WINDOW}"',
            "\t\tposition = { x = 0 y = 0 }", f"\t\tsize = {{ width = {WIDTH} height = {height} }}",
            "\t\tmoveable = no", "\t\tclipping = no", ""]
-    out += header_boxes(header_texts(pack), height)[0]
+    out += looks.header_boxes(header_texts(pack), height)[0]
+    out += looks.icon_boxes(header_icons(pack))
     out += ["\t}", "}", ""]
     return "\n".join(out)
 
@@ -532,10 +535,11 @@ def build_yml(pack):
         (MODIFIER, words["modifier"]),
         ("CWIC_sp_header_title", words["title"]),
         ("CWIC_sp_header_line_1", f"In force: §Y[?cwic_sp_in_force|0]§! of {len(listed)}        Research bonuses handed on: §Y[?cwic_sp_bonuses|0]§!"),
-        ("CWIC_sp_header_line_2", "Out on loan: §Y[?cwic_sp_out_total|2]§! million dollars        Written off: §Y[?cwic_sp_lost|2]§!"),
-        ("CWIC_sp_header_line_3", "Lent to date: §Y[?cwic_sp_lent|2]§!        Repaid with interest: §Y[?cwic_sp_returned|2]§!"),
-        ("CWIC_sp_header_line_4", "Paid for orders and grants to date: §Y[?cwic_sp_ui_granted|2]§! million dollars"),
-        ("CWIC_sp_header_line_5", "[GetCWICSPYear]"),
+        ("CWIC_sp_header_line_2", ("Loans: lent §Y[?cwic_sp_lent|2]§!, out §Y[?cwic_sp_out_total|2]§!, repaid §Y[?cwic_sp_returned|2]§!, "
+                                   "written off §Y[?cwic_sp_lost|2]§! (million dollars)")),
+        ("CWIC_sp_header_line_3", ("Orders and grants paid: §Y[?cwic_sp_ui_granted|2]§! million. "
+                                   "Next settlement: §YJanuary [?cwic_sp_ui_next|0]§!")),
+        ("CWIC_sp_header_line_4", "[GetCWICSPYear]"),
         ("CWIC_sp_year_line", ("In [?cwic_sp_y_year|0]: lent §Y[?cwic_sp_y_lent|2]§!, repaid §Y[?cwic_sp_y_back|2]§!, written off §Y[?cwic_sp_y_lost|2]§!, "
                                "orders and grants §Y[?cwic_sp_y_paid|2]§!")),
         ("CWIC_sp_year_none", "§gNo year has been settled yet.§!"),
@@ -547,7 +551,8 @@ def build_yml(pack):
     rows += [(f"CWIC_sp_header_report_{index}", f"[GetCWICSPReport{index}]") for index in range(sr.LATEST)]
     for m in listed:
         rows.append((f"CWIC_sp_row_{m.slot}", f"[GetCWICSPRow{m.slot}]"))
-        rows += [(f"CWIC_sp_row_{m.slot}_{suffix}", text) for suffix, _, text in row_texts(m)]
+        rows.append((f"CWIC_sp_name_{m.slot}", f"[GetCWICSPName{m.slot}]"))
+        rows += [(f"CWIC_sp_row_{m.slot}_{suffix}", text) for suffix, _, text in row_texts(m) + name_texts(m)]
         if m.handover:
             rows.append((f"CWIC_sp_handover_{m.key}", m.name))
         rows += [(f"CWIC_sp_enact_{m.key}", m.text["title"]),

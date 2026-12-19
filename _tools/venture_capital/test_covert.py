@@ -434,11 +434,12 @@ class Files(unittest.TestCase):
             check_table(self, window, get(guis, sgui), boxes, height, "CWIC_cb", cr.books(BOOK, tech), lines, meter=not tech)
 
 
-def check_table(case, window, sgui, boxes, height, loc, holdings, lines, meter):
+def check_table(case, window, sgui, boxes, height, loc, holdings, lines, meter, short="cb", extra=0):
     """A ledger header as a table: the title, its summary lines, then a row a holding with a name cell and a
     status cell side by side, a status icon at the row's left and pips for a holding paid in stages. Every
-    picture takes its frame from a property of the scripted GUI, and nothing overlaps."""
-    case.assertEqual(len(boxes), 1 + lines + 2 * len(holdings))
+    picture takes its frame from a property of the scripted GUI, and nothing overlaps. extra: other lines below
+    the rows (the sponsor's reports); short: the ledger's short name in element and variable names."""
+    case.assertEqual(len(boxes), 1 + lines + 2 * len(holdings) + extra)
     texts = {get(box, "text"): box for box in boxes}
     for h in holdings:
         name, status = texts[f"{loc}_name_{h.slot}"], texts[f"{loc}_row_{h.slot}"]
@@ -454,13 +455,13 @@ def check_table(case, window, sgui, boxes, height, loc, holdings, lines, meter):
     case.assertEqual(set(frames), set(icons), "every picture has its frame property and no property is idle")
     case.assertEqual(len(icons), 2 * len(holdings) - sum(1 for h in holdings if not h.stages) + (1 if meter else 0))
     for h in holdings:
-        case.assertEqual(frames[f"cb_icon_{h.slot}"], f"cwic_cb_ui_icon_{h.slot}")
+        case.assertEqual(frames[f"{short}_icon_{h.slot}"], f"cwic_{short}_ui_icon_{h.slot}")
         if h.stages:
-            case.assertEqual(get(icons[f"cb_pips_{h.slot}"], "spriteType"), f"GFX_cwic_hdr_pips_{len(h.stages)}")
+            case.assertEqual(get(icons[f"{short}_pips_{h.slot}"], "spriteType"), f"GFX_cwic_hdr_pips_{len(h.stages)}")
             status = texts[f"{loc}_row_{h.slot}"]
             right = int(get(get(status, "position"), "x")) + int(get(status, "maxWidth"))
-            case.assertLessEqual(right, int(get(get(icons[f"cb_pips_{h.slot}"], "position"), "x")), "the pips stand after the status")
-    case.assertEqual(meter, "cb_meter" in icons)
+            case.assertLessEqual(right, int(get(get(icons[f"{short}_pips_{h.slot}"], "position"), "x")), "the pips stand after the status")
+    case.assertEqual(meter, f"{short}_meter" in icons)
     gfx = (bc.MOD / "interface" / "CWIC_Stock_Market_Header_Looks.gfx").read_text(encoding="utf-8")
     for icon in icons.values():
         case.assertIn(f'name = "{get(icon, "spriteType")}"', gfx)

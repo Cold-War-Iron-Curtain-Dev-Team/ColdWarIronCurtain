@@ -23,6 +23,7 @@ import content_harness as ch  # noqa: E402
 import fixedpoint as fp  # noqa: E402
 import sponsor_fixture as fixture  # noqa: E402
 import sponsor_reference as sr  # noqa: E402
+import test_covert as tc  # noqa: E402  the ledger-table check and the icon rule
 from guirender import get, parse  # noqa: E402
 
 ONE = fp.SCALE
@@ -271,6 +272,10 @@ class Pair:
         for measure in twin.measures:
             for name in bs.ui_names(measure):
                 case.assertEqual(saved[f"cwic_sp_ui_{name}_{measure.slot}"], getattr(twin, name)[measure.slot], f"{where}: ledger copy")
+            case.assertEqual(saved[f"cwic_sp_ui_icon_{measure.slot}"], tc.icon_frame(twin, measure, ()) * ONE, f"{where}: status icon")
+            if measure.stages:
+                case.assertEqual(saved[f"cwic_sp_ui_pips_{measure.slot}"], twin.built[measure.slot] + ONE, f"{where}: pips")
+        case.assertEqual(saved["cwic_sp_ui_next"], saved.get("global.year", 0) + ONE, f"{where}: next settlement")
 
     def course(self, scale=k_of):
         """The record's course, step by step, with a scale of its own for every year."""
@@ -774,12 +779,8 @@ class Files(unittest.TestCase):
             styled = [box for box in every if get(box, "name").endswith("_" + look)]
             self.assertEqual(sorted(get(box, "text") for box in styled), sorted(get(box, "text") for box in boxes))
             self.assertTrue(all(get(box, "name") + "_visible" in shown for box in styled + boxes))
-        self.assertEqual(len(boxes), 1 + bs.LINES + len(PACK["measures"]) + 1 + sr.LATEST)
-        rows = {get(box, "text") for box in boxes if get(box, "text").startswith("CWIC_sp_row_")}
-        self.assertEqual(rows, {f"CWIC_sp_row_{measure.slot}" for measure in sr.measures(PACK)})
-        tops = sorted(int(get(get(box, "position"), "y")) for box in boxes)
-        self.assertTrue(all(b - a >= 18 for a, b in zip(tops[1:], tops[2:])), "lines of 16-point text stand 18 apart")
-        self.assertLessEqual(tops[-1] + 18, height)
+        tc.check_table(self, window, get(guis, bs.SCRIPTED_GUI), boxes, height, "CWIC_sp", sr.measures(PACK), bs.LINES,
+                       meter=False, short="sp", extra=1 + sr.LATEST)
 
     def test_every_report_has_its_line_in_each_of_the_newest_rows(self):
         sloc = bs.SLOC.read_text(encoding="utf-8")

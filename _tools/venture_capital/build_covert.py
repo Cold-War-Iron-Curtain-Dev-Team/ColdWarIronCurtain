@@ -599,7 +599,7 @@ def header_texts(book, tech):
     for index, h in enumerate(cr.books(book, tech)):
         y = rows_top(book, tech) + index * LINE_STEP
         boxes += [(f"cb_name_{h.slot}", f"{n.loc}_name_{h.slot}", y, False, *looks.COL_NAME),
-                  (f"cb_row_{h.slot}", f"{n.loc}_row_{h.slot}", y, False, *looks.COL_STATUS)]
+                  (f"cb_row_{h.slot}", f"{n.loc}_row_{h.slot}", y, False, *looks.status_cell(h.stages))]
     return boxes
 
 
