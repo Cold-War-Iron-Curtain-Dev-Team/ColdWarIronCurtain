@@ -1746,3 +1746,67 @@ Implemented as recommended, 2026-12-18; summary in the [inventory](economy_finan
 | Next close | `check_snapshots.py --period 1949-06` on the Full fresh log and `--period 1949-09` (first close after the checkpoint) on fresh and reload, CAM and USA: one close each, 0 failed identities, 0 residuals | No recorder close |
 
 The reload runs reproduced the fresh vote days (Food for Peace 206, Medicaid 256); AI-unlocked bills went first, so the vote order differed from the fixture's unlock order. No fixture, decision or localisation entries in the retained error.logs; each reload logged the known 14 invalid-level/malformed-token lines. The first Full reload was killed by a tool deadline on day 171 and repeated from the same checkpoint; the human CAM delivery in that repeat fell on the 1 October close, so its debt change is the close's (the fresh day-94 delivery isolates the no-posting case). Not observed: natural UI stale clicks (direct `activate_decision` stands in), the other five bills, the Full fresh error.log (overwritten by the repeat; the Disabled fresh error.log had no related entries), multiplayer. Scratch data, saves and the nested compositor were removed.
+
+## Phase 2B ordinary spending: batch 7 scripted effects
+
+Prepared at `ab9071e1f0`, 2026-12-18. **Awaiting approval; no gameplay changes.** `python _tools/economy_check/ordinary_finance_census.py --rows --batch 7` gives the oracle IDs below. These are 17 executable debits, not 17 buttons: 16 elective purchases behind one VIE button and one compulsory FRA completion payment. No grant, paired transfer, preview-only or dormant site among the 17. The seven positive VIE calls at E:1749,2109,2469,2660,2721,3126,3487 are receipts outside this batch.
+
+### Live paths and prices
+
+Paths under `common/`: E = `scripted_effects/VIE_Effects.txt`, T = `scripted_triggers/VIE_Triggers.txt`, G = `scripted_guis/South_Vietnam_gui.txt`. L = `localisation/english/VIE_misc_l_english.yml`. Lines are posting, row trigger and English requirement respectively.
+
+- `national_focus/VIE_50s_Initial.txt:177` calls `Etat_du_Vietnam.1`; `events/VIE_Events.txt:5642` schedules `Initial_CuongDe.7`. Both activate the menu (1205,5696; E:524 adds politics entry 26 and flag). `scripted_guis/Parliament.txt:57-65` opens it. G:369-388 requires VIE, `activate_sect_menu` and either AI or `show_vie_sect_gui = 1`. G:999-1058 selects sects or warlords. E:10749 seeds Binh-Xuyen; E:11911,11930,11951,11970,11989,12008 rebuild the six lists. Commented initial rows are not dead actions. Harmonism and Lien-Minh unlock via `events/VIE_Events.txt:7875,12434` and E:12027.
+- All rows: human or scripted AI, payer VIE (`player_context`, parent above, `change_scope = no`, G:1094-1115). `interface/South_Vietnam_GUI.gui:1337-1401` binds the grid, entry and `decision_item_bg`. No row `_visible` filter: listed does not mean clickable. G:1410-1427 requires no `Recent_VIE_Sect_Decision`, PP >15 and T:20 `vietnam_sect_pseudo_decision_enabled`. T checks activation and faction range with crushed/integrated exclusions. Projects require no corresponding `Decision_ID_Completed` and no crushed flag; courts require loyalty variable >0, neither crushed nor integrated and no corresponding 30-day `VIE_Courted_*`. All 3xx also require `activate_harmonism`, 6xx `activate_lien_minh`.
+- PP below is both the stated minimum and actual debit, not the >15 click test. Gate is strict D plus absence of the corresponding Five/Ten/Fifteen money failure flag; dash means no D test. Text is the "at least" amount in billions, dash means omitted. `Vietnam_scripted_localisation.txt:125,218` under `scripted_localisation/` selects requirements and titles. L:760 uses `[!decision_item_bg_click]` for the effects below requirements; no separate price badge. Expected effects text is the actual debit in Full or inactive line in Disabled, not a second charge. Loyalty numbers are scripted deltas (lower is more loyal).
+
+| Census / row | E:T:L | PP / D charged | Gate / text | Purchase and effects |
+|---|---|---:|---|---|
+| 794 / 102 | 1702:89:871 | 40 / 5 | - / - | Binh-Xuyen opium trade: loyalty -10, stability -10 points, two random owned controlled slot + agricultural complex draws |
+| 796 / 202 | 2056:176:887 | 40 / 5 | >5 / 5 | Cao-Dai guns: -15, one offsite arms factory, two slots and two arms factories in 1755 |
+| 797 / 203 | 2079:183:888 | 40 / 7 | >10 / 10 | Holy See: Cao-Dai -20, 1755 VP, bunker, tourism and civilian factory |
+| 799 / 602 | 2426:275:831 | 40 / 5 | >5 / 5 | Gunrunners: Lien-Minh -15, 2000 infantry and 200 support equipment |
+| 800 / 603 | 2445:283:832 | 40 / 7 | >10 / 10 | Black Virgin Mountain: Lien-Minh -20, bunker and civilian factory in 1755 |
+| 802 / 614 | 2622:364:843 | 25 / 2 | - / - | Court Lien-Minh -5, Cao-Dai +3 |
+| 804 / 303 | 2696:391:904 | 40 / 10 | >10 / 10 | Floating Pagoda: Harmonism -20, agricultural complex, civilian factory and tourism in 1285 |
+| 806 / 402 | 3041:491:919 | 35 / 5 | >5 / 5 | Officer academy: Hoa-Hao -8, 100 XP for each HoaHao_Member leader |
+| 807 / 403 | 3059:498:920 | 40 / 10 | >10 / 10 | Village projects: Hoa-Hao -25, slots, civilian factory, tourism, VP and bunkers in 1285 |
+| 809 / 502 | 3424:589:935 | 40 / 5 | >5 / 5 | Churches: UMDC -15, stability +10 points, 50000 Catholics and infrastructure in 1285, religious drift |
+| 810 / 503 | 3450:596:936 | 45 / 15 | >15 / 15 | Resettlement: UMDC -20, 15000 manpower from 1760 to 1285, 25000 Catholics, slots, two agricultural and one civilian complex, religious drift |
+| 812 / 114 | 3720:672:883 | 25 / 2 | - / - | Court Binh-Xuyen -5, UMDC +3 |
+| 813 / 214 | 3733:681:899 | 25 / 2 | - / - | Court Cao-Dai -5, Hoa-Hao +3 |
+| 814 / 314 | 3746:690:915 | 25 / 2 | - / - | Court Harmonism -5, Cao-Dai +3 |
+| 815 / 414 | 3759:700:931 | 25 / 2 | - / - | Court Hoa-Hao -5, Cao-Dai +3 |
+| 816 / 514 | 3772:709:947 | 25 / 2 | - / - | Court UMDC -5, Binh-Xuyen +3 |
+
+**817 / FRA.** `scripted_effects/building_scripted_effects.txt:1-49`, direct `cwic_change_money` at 3. Only caller: `national_focus/FRA_1950s.txt:3469`, live FRA tree (1-9), human or AI `FRA_Strategic_Nationalization_1953` after `FRA_Form_EDC`, cost 10 focus units, noncancelable, no cash test or GUI click. Completion grants the 3650-day nationalizations idea and state-directed economy step, then charges FRA 100 D before three random owned controlled home-state draws. Each requires an office park and >1 free slot including locked; adds a slot and instant park. No guaranteed distinct targets or refund for missing targets. `SOV_misc_l_english.yml` shared `sov_minus_100_bil_tooltip` says "Spend 100 Billion" alongside the Finance effect (possible duplicate wording or misleading Disabled cost, one posting). Keep this helper counted here only.
+
+### Execution risks and controlled evidence
+
+E:1646 dispatches on the live array index alone. G sets the three-day flag **before** dispatch; PP, completion and some rewards precede the negative `money_to_gain`. `scripted_effects/FRA_scripted_effects.txt:3-16` forwards it once through mutually exclusive branches to `cwic_change_money`. Full pays exact to zero or borrows shortfall; Disabled does neither. No mode branch in click eligibility. Frozen Disabled cash can block purchases indefinitely or allow repeated funded orders without depletion. E:697-732 refreshes redundant failure flags on menu open, close and dispatch; the 5/10 `else` blocks are nested unlike 15. Do not rely on cached flags after cash changes.
+
+AI is not excluded: original VIE plus activation, parent interval 24/max 3, child 15 variance 5/max 1. G:1114-1407 base 1, x10 above 50 PP, zero below 40, during cooldown or failed T. Thus a 40 PP AI can still overspend PP on 503. Opposition zeros 102/114; without `VIE_Main_Cuong_De` 602/603 get zero. Other loyalty modifiers vary by faction; 303 needs no explicit bonus to have base weight. Preserve AI access without requiring the human open variable. A list switch can reuse `i`; visibility and AI weights cannot authorize payment.
+
+**Probe, 23 May 1949 at 22:00.** Two fresh hands-off USA launches, existing Steam client, Gotterdammerung logged active both times. Private `/var/tmp` bwrap profiles, mountinfo and matching inode checked before each exec (Full 4623895, Disabled 4623967), nested headless Sway GLES2 1280x720, Xwayland :1, `save_as_binary=yes`. Scratch `on_daily_USA` entered VIE once, set activation, added 100 PP, built Cao-Dai index 3, refreshed conditions at each balance, then used the real T and E directly. Disabled used the existing rule-default swap. Adjacent cash/debt readings:
+
+| Step | Full | Disabled |
+|---|---|---|
+| 203 at 10 then 10.00001 | Block then pass | Block then pass |
+| `effect_tooltip` around dispatcher | 10.00001 / 0 unchanged | 10.00001 / 0 unchanged |
+| First execution | 3.00001 / 0 | 10.00001 / 0 |
+| T refused replay; bypass T and dispatch again same tick | 0 / 3.99999 | 10.00001 / 0 |
+| Rebuild Binh-Xuyen index 2, pin cash 0; T passes 102, execute | 0 / 8.99999 | 0 / 0 |
+
+This establishes a non-idempotent effect, not a reproduced human double-click. Direct calls bypass G and its cooldown. `effect_tooltip` is a control, not the rendered `[!]` hover. Natural AI selection, UI text/rapid clicks, FRA, reload and multiplayer were not measured. Steam client IPC assertions appeared during Full startup; the game reached the probe. Only verified sandbox games and nested compositor stopped; scratch removed.
+
+### Batch 7 approval choices
+
+Counts in order: literal `cwic_change_money`, `add_money_with_tooltip_effect`, `PRC_50s_spend_money_tt`. Baseline 421/302/2. Cumulative after each recommendation below: **421/286/2**. Only choice 1 changes counts; choices 2-6 independently have zero delta.
+
+1. **Recommend elective payment for all 16.** Retire ten project and six court wrappers, not their shared definition. Use fresh positive actual prices, strict surplus in both rules, one `cwic_try_elective_spend` and immediate paid check; Disabled authorizes without posting. Alternative: retain legacy credit on the seven ungated rows (421/293/2 if only nine converted).
+2. **Recommend 7 D for 203/603**, not 10. Remove the extra liquidity barrier, using live cash for all 16 instead of stale money flags. Alternative: preserve >10 as a separate reserve condition and explicitly show charge 7. Do not reprice silently.
+3. **Recommend PP at least the stated debit**, including exact PP, for these rows only. Alternative: strict surplus as on DDR cards, with matching text. Preserve AI factors and all nonfinancial prerequisites.
+4. **Recommend one shared eligibility check at preview and execution** in VIE owners. Validate parent including AI exception, bounded index, selected faction/list and row (including warlord aliases), activation, cooldown, completion/court flags, PP and D before mutating. Move the paid rows' three-day flag, PP, rewards, timers and refresh behind success; reject stale calls without side effects. Preserve other rows. Alternative of relying on click-enabled alone leaves the demonstrated replay risk.
+5. **Recommend VIE-owned English requirements** stating cash above the actual price and PP at least the debit, including 102 and courts; keep one generated effects preview with no extra posting. Alternative: separate owner-only price display if live hover fails. Leave shared keys untouched.
+6. **Recommend retaining FRA as compulsory**, exact allowed, shortfalls financed, Disabled no posting. Alternative: a funded selection/completion policy needs a separate decision about an unfunded noncancelable focus. Do not change focus behavior here.
+
+If approved, reconcile all 17 and seven neighboring receipts against the oracle. Exercise short/exact/surplus PP and D, stale funds and flags, wrong/changed list, inactive factions, replay and expiry of both cooldowns, human hover/click and AI in both rules, reward order, binary reload and next close. Check rendered Disabled text and whether queued input retains the original row identity; a valid current index alone cannot prove that.

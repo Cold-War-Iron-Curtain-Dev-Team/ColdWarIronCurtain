@@ -346,7 +346,7 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | Elective event option with a free alternative | 21 | Includes the joint mission; no option has a trigger or a cash gate |
 | Compulsory event (one option, or every option pays) | 26 | Up to 400 D (`SovietUnion_Focus_Events.txt:1717`, one option) |
 | Decision obligation (`remove_effect`) | 9 | `US_HOUSE.txt` 8 (charged when the vote timer ends), `CAM.txt` 1 |
-| GUI effect debit | 17 | `vietnam_faction_ui_decision_click` (VIE faction GUI) 16, office parks 1 |
+| Scripted effect debit | 17 | `vietnam_faction_ui_decision_click` (VIE faction GUI) 16, FRA focus completion (office parks) 1 |
 | Preview only (`effect_tooltip`) | 9 | `US_HOUSE.txt` 7 price lines, `Brunei.txt` 2 receipt lines; not executed there |
 | Debug grant | 3 | AI weight 0 |
 
@@ -366,7 +366,7 @@ Classified at `64710ea523`; nothing migrated. Reproduce: `python _tools/economy_
 | 4 focuses | 245 | Completion costs, selection and bypass charges | Focus cost cannot be refused after 70 days: refuse at selection, fall back at completion, or keep compulsory |
 | 5 compulsory events | 26 | One-option or all-paying events | Compulsory obligations: keep legacy financing or a funded fallback |
 | 6 decision obligations | 9 | US House votes, CAM | Charged at expiry |
-| 7 effects | 17 | VIE faction GUI, office parks | GUI preview path |
+| 7 effects | 17 | 16 elective VIE faction rows; 1 compulsory FRA focus completion, not a GUI | [Classification, Full/Disabled probe and choices](economy_phase_2_preparation.md#phase-2b-ordinary-spending-batch-7-scripted-effects); awaiting approval. Recommend retiring 16 wrappers only (421/286/2). |
 | keep / separate | 321 | Grants, debug, preview lines (265); paired and imposed transfers (56) | Preserve grants; transfers with the paired-transfer queue |
 
 ### Phase 2B batch 1: space launches and the joint mission
