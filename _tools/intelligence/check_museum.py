@@ -898,6 +898,18 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertIn('cwic_heard_doom_1993', [find_first(v, 'has_country_flag') for v in exclusions])
         self.assertEqual(find_first(broadcast, 'set_country_flag'), 'cwic_heard_doom_1993')
 
+    def test_21_batch_224_translations(self):
+        # Exhibits 224 to 244 and their reports 324 to 344: every title, text and option the
+        # English file defines appears exactly once in each of the four museum files.
+        pat = r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+"[^"\n]+"'
+        english = re.findall(pat, (MOD / 'localisation/english/CWIC_Museum_l_english.yml').read_text(encoding='utf-8-sig'))
+        fields = sorted({f'cwic_museum.{n}.{suffix}' for n in (*range(224, 245), *range(324, 345))
+                         for suffix in ('t', 'd', 'a')} & set(english))
+        self.assertTrue(fields)
+        for lang in ('english', 'french', 'japanese', 'russian'):
+            path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
+            keys = re.findall(pat, path.read_text(encoding='utf-8-sig'))
+            self.assertEqual([k for k in fields if keys.count(k) != 1], [], lang)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

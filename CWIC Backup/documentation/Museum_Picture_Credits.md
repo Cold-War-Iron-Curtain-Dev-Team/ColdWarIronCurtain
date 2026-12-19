@@ -1,14 +1,15 @@
 # Picture credits: the Museum and the newspaper events
 
 Every picture below is shown in the tall slot of the news window (185 x 460) or, for the five files
-named `cwic_report_...`, in the 210 x 176 frame of the telegram window. Each was made by
+named `cwic_report_...` and the nine named `cwic80_chernobyl_...` (the Chornobyl chain), in the
+210 x 176 frame of the telegram window. Each was made by
 `_tools/assets/museum_news/make_photo_cards.ps1` or `_tools/assets/event_pictures/eventpic.ps1` from one
 photograph or image taken from Wikimedia Commons or the English Wikipedia in December 2026. A tall
 picture prints a short credit under the photograph; a framed one has no room for it, so this list is
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (126)
+## Freely licensed (135)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -141,6 +142,15 @@ the licence name to travel with the picture.
 | `cwic_news_m237_unix_system_v.png` | A DEC VAX-11/780 computer, photographed in 2008 | Emiliano Russo, Associazione Culturale VerdeBinario | Public domain | https://commons.wikimedia.org/wiki/File:VAX_11-780_intero.jpg |
 | `cwic_news_m238_gnu_announced.png` | Richard Stallman, photographed in 2008 | NicoBZH from Saint Etienne, France | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:NicoBZH_-_Richard_Stallman_(by-sa)_(10).jpg |
 | `cwic_news_m239_osf_founded.png` | Kenneth Olsen of Digital Equipment, a founder, photographed in 1986 | Rochester Institute of Technology (News and Events newsletter) | Public domain | https://commons.wikimedia.org/wiki/File:Kenneth_Olsen,_RIT_NandE_Vol18Num4_1986_Oct23_Complete_(cropped).jpg |
+| `cwic80_chernobyl_1.png` | Pripyat before the accident | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790026_%285613123694%29.jpg |
+| `cwic80_chernobyl_2.png` | A first-aid post near Chernobyl, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790017_%285613117462%29.jpg |
+| `cwic80_chernobyl_3.png` | The Forsmark nuclear power station in Sweden | Anders Sandberg | CC BY 2.0 | https://commons.wikimedia.org/wiki/File%3AForsmark_aerial.jpg |
+| `cwic80_chernobyl_4.png` | Preparing to mount the shelter over unit 4, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790050_%285612554065%29.jpg |
+| `cwic80_chernobyl_5.png` | Ternopilske, a village built for evacuees | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790016_%285612536305%29.jpg |
+| `cwic80_chernobyl_6.png` | Children from contaminated areas leave for treatment abroad, 1990 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790020_%285612542129%29.jpg |
+| `cwic80_chernobyl_7.png` | A medical examination after a shift, 1986 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AIAEA_02790011_%285613120994%29.jpg |
+| `cwic80_chernobyl_8.png` | The Chernobyl station and the shelter over unit 4 | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3AChernobyl_04710017_%288134337381%29.jpg |
+| `cwic80_chernobyl_9.png` | Slavutych, the town built for the station's workers | IAEA Imagebank | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File%3ASlavutych_%2802710036%29.jpg |
 
 ## Not free (23): covers, posters and screenshots
 
