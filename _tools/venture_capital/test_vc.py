@@ -155,10 +155,12 @@ class VentureCapitalTest(unittest.TestCase):
 
     def test_scripted_gui_bindings_and_widgets(self):
         sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
-        screen_effects = parse_script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
+        screen_effects = (parse_script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
+                          + parse_script("common/scripted_effects/CWIC_Venture_Capital_Vehicles.txt"))
         gui_tree = get(parse_script("interface/CWIC_Stock_Market_Workbench.gui"), "guiTypes")
         windows = {get(w, "name"): w for w in getall(gui_tree, "containerWindowType")}
-        yml_keys = load_yml_keys("localisation/english/CWIC_Venture_Capital_l_english.yml")
+        yml_keys = (load_yml_keys("localisation/english/CWIC_Venture_Capital_l_english.yml")
+                    | load_yml_keys("localisation/english/CWIC_Venture_Capital_Vehicles_l_english.yml"))
 
         for skin in self.SKINS:
             root = f"cwic_stock_{skin}"
@@ -208,7 +210,7 @@ class VentureCapitalTest(unittest.TestCase):
                 for btn, _, _ in get(panel, "effects", []):
                     widget = btn.replace("_click", "")
                     self.assertIn(widget, widgets, f"Button widget {widget} missing in {name}")
-            self.assertEqual(all_rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row",
+            self.assertEqual(all_rows, [root + "_vc_fv_row", root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row",
                                         root + "_vc_archive_row"])
 
             for tk in gui_texts:
@@ -288,7 +290,9 @@ class VentureCapitalTest(unittest.TestCase):
         for skin in self.SKINS:
             _, panels = self.venture_panels(sgui_root, skin)
             effects = {k for panel in panels for k, _, _ in get(panel, "effects", [])}
-            self.assertIn("vc_audit_click", effects)
+            # the sponsor model of 2026-12-18: the player no longer audits, invests or votes; the vehicles' managers do
+            for gone in ("vc_audit_click", "vc_invest_click", "vc_manage_click", "vc_hearing_click"):
+                self.assertNotIn(gone, effects)
 
     def test_phase3_soviet_bureaus_linex_credit_and_secondary_ui(self):
         events = parse_script("events/CWIC_Venture_Capital_Events.txt")
@@ -317,8 +321,9 @@ class VentureCapitalTest(unittest.TestCase):
         for skin in self.SKINS:
             _, panels = self.venture_panels(sgui_root, skin)
             effects = {k for panel in panels for k, _, _ in get(panel, "effects", [])}
+            # the credit facility and the secondary auctions left the screen with the sponsor model (2026-12-18)
             for btn in ("vc_list_sec_click", "vc_credit_draw_click", "vc_credit_repay_click", "vc_sec_buy_click"):
-                self.assertIn(btn, effects, f"Missing Phase 3 button {btn} in {skin}")
+                self.assertNotIn(btn, effects, f"Phase 3 button {btn} still in {skin}")
 
     def test_cheque_scale_and_opened_early_deals(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))

@@ -669,13 +669,15 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(len(CFG["procedural_archetypes"]), 24)
         self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,249)))
 
-    def test_phase3_schema2_to_schema3_migration(self):
+    def test_phase3_schema2_to_schema4_migration(self):
         f, a = self.fx, self.a
         f.offer()
         f.buy(a)
         f.st.gvars["cwic_vc_schema"] = 2
+        a.arrays.pop("cwic_vc_pos_fund")        # a save from before the sponsored vehicles
         f.run("migrate")
-        self.assertEqual(f.st.gvars["cwic_vc_schema"], 3)
+        self.assertEqual(f.st.gvars["cwic_vc_schema"], 4)
+        self.assertEqual(a.arrays["cwic_vc_pos_fund"], [0])   # the country's own stake: the legacy book
         self.assertEqual(len(f.st.arrays["cwic_vc_bureau_level"]), 5)
         self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 0)
         self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [])

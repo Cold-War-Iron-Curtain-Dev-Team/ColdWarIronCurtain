@@ -2,17 +2,32 @@
 
 Open **Finance → Venture** in either Workbench style. The **Venture Capital** decision opens the same terminal from the ledger. Both entry points share a portfolio.
 
-## Running a fund
+## The government as sponsor (sample: United States and United Kingdom)
 
-- **Deals** shows the current offers. Audit an issue for 15 political power or 5 with a qualifying network. An audit covers just that issue. Choose half, one or two times the displayed ticket. The treasury pays a 1.5% domestic or 2.5% foreign fee. The ceiling is 16 stakes and 3% of GDP at cost.
-- **Holdings** shows the cost and current mark. Select the company name to visit its board. An up-round opens a one-quarter window to add half the current cost. A secondary sale returns 70% of the mark for Series B or later. Divesting a proprietary follows its own rules.
-- **Hubs** shows the host's development and IPO count. A hub needs an eligible economy, the relevant territory and the opening date. The fund can invest abroad even if it has no home hub.
-- **Boardroom** allows up to three managed stakes. Choose a company policy directly or call a hearing. The first opportunity arrives on taking a seat. A new opportunity can appear every four quarters. An unanswered vote expires next quarter. The number on the tab counts meetings and open exit offers.
-- **Record** keeps the last 64 completed stakes, oldest first. Net gain includes the original fee. The total realised result continues beyond the visible history.
+Since 2026-12-18 a government does not buy shares in companies. It sponsors **vehicles**, funds whose managers pick the companies. This follows the record that batch k collected: governments licensed and lent, co-invested as a minority partner, guaranteed losses or set up a state body. Those that picked companies themselves did worse than those behind a private lead. [vehicles.json](data/vehicles.json) holds the vehicles, with sources. [build_vehicles.py](build_vehicles.py) compiles them. The hand-written steps live in `common/scripted_effects/CWIC_Venture_Capital_Vehicles.txt`. [vehicle_reference.py](vehicle_reference.py) is its twin in exact fixed point, and [test_vehicles.py](test_vehicles.py) compares the two.
 
-Each quarter starts at most two named offers. They last up to four quarters and close earlier at their historical deadline, host closure or company exit. The board reserves space for at least two short-lived generated offers when hosts are available. Multiple countries can subscribe to the same issue. Each country can sell its own stake independently.
+| Vehicle | Host | Kind | From | The state's money |
+| --- | --- | --- | --- | --- |
+| Small business investment companies | USA | licensed | the lending law (Sponsor's Ledger) | what the law lends each year |
+| National Enterprise Board | UK | state body | 12 November 1975, to 19 July 1979 | £50 million a year (design: no series of its spending was found), at the year's average rate |
+| UK High Technology Fund | UK | partner | 10 November 1999 | a 15.86 per cent share |
 
-A company has one quarterly outcome. A patient majority lowers failure and growth chances. A growth majority raises both. Voting weight comes from invested principal. Abstentions and ties leave the baseline unchanged. The six original interventions are for sole investors under automatic management. The first option leaves the matter to the directors without a treasury commitment.
+- **Money.** The Treasury pays the yearly sum at the January settlement. Exits flow back into the vehicle. The state's share of what comes back returns to the Treasury. Private managers take a 2 per cent fee and a 20 per cent carry (sourced). A state body takes a 1 per cent fee (design).
+- **Picking.** Each quarter a vehicle's managers make up to two picks from the open board, inside its mandate. They rank offers by home and the visible signal, never the hidden quality, and pick only above their bar. Private managers count home 1 and signal 1, above 2. A board the government appoints counts home 3 and signal 0.5, above 1, so it takes weak home companies that private managers pass over (design).
+- **Mandate.** Set on the Funds page, at most once a year. It covers the stage (any, first rounds or second rounds), up to two sectors, and home only or abroad allowed.
+- **Questions.** A human player is asked about a vehicle's stake at three points. A foreign buyer may bid (consent, or keep it home for less money and a research bonus). A state body's company may be ready to float (float now, or wait a quarter). A state body's company may fail (take it over at half its cost, or let it fail). An unanswered question takes the first answer when the next quarter begins.
+- **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates.
+
+The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. Stakes held before the change stay in the country's own book until they exit. Nothing new enters it. The other 13 hosts wait for the user's verdict on this sample.
+
+## The Venture view
+
+- **Funds** lists the country's vehicles: kind, year set up, paid in and cash to invest. The chosen vehicle shows three lines and its mandate as toggle buttons. Below is the open board its managers pick from, read only.
+- **Companies** lists every stake with who holds it (a vehicle, or the state's own book), its stage, cost and mark. A small mark shows how it stands: rising, near cost, falling, an exit offered, or a question waiting.
+- **Decisions** shows the open question with its two answers, one consequence line each, and what happens if it is not answered.
+- **Hubs** and **Record** are as before.
+
+The engine below still runs every company: one outcome a quarter, IPO windows, exits and the research bonuses of domestic exits. The text in the rest of this section describes the engine and the legacy book.
 
 ### Exit choices
 
@@ -210,7 +225,20 @@ py -3.9 -B _tools/gui_preview/render_stock_screen.py _local/vc2/offer --venture-
 
 Omit `--check` to regenerate after changing an input. Preview scenarios are `empty`, `managed`, `offer` and `full`, with either `wb1` or `wb2`. They use synthetic portfolios.
 
-### Reference runs
+### Reference runs: the vehicles
+
+`py -3.9 -B _tools/venture_capital/vehicle_runs.py` runs 500 seeds for each row. It compares who picks (private managers or a state body) and the mandate (stage, home or abroad) on the same deal flow, with cash not limited. MOIC is proceeds plus carrying value over cost. Quality is the mean hidden quality of the companies picked, from 1 to 4. The table shows the "any stage" rows (2026-12-19).
+
+| Start, host | Private, home | State body, home | Private, abroad | State body, abroad |
+| --- | ---: | ---: | ---: | ---: |
+| 1949, USA | 2.680x (quality 3.02) | 2.671x (2.68) | 2.590x (3.22) | 2.524x (2.99) |
+| 1949, UK | 1.989x (2.73) | 1.709x (2.24) | 2.507x (3.23) | 2.397x (2.97) |
+| 1980, USA | 2.995x (3.13) | 2.766x (2.79) | 2.675x (3.31) | 2.592x (3.15) |
+| 1980, UK | 2.273x (2.81) | 1.775x (2.32) | 2.609x (3.28) | 2.525x (3.10) |
+
+A state body picks worse companies in every row. It returns less in most rows. In three US home-only rows it returns about as much: 1949 first rounds (3.046x against 3.015x), 1949 second rounds (1.470x against 1.471x) and 1980 second rounds (1.308x against 1.274x). There, the historical US winners carry both. Second-round mandates return much less than first rounds (1.27x to 2.06x against 1.81x to 3.50x). The UK does better abroad than at home, and the USA better at home.
+
+### Reference runs: the old fund
 
 Mean gross proceeds plus remaining marks divided by invested cost, with 500 seeds for each strategy and start. The automatic and managed strategies buy new named offers and up to one generated offer per quarter, subject to available seats. Management chooses patient or growth policies using market climate. Domestic restricts the model fund to the US. Diversified limits exposure to four concurrent stakes per hub.
 

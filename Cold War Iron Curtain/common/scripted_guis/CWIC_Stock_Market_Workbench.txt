@@ -180,10 +180,10 @@ scripted_gui = {
 			vc_sub_deals_on_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 			vc_sub_port_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_port } } }
 			vc_sub_port_on_visible = { has_country_flag = cwic_vc_sub_port }
-			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
-			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_board_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_board } } }
 			vc_sub_board_on_visible = { has_country_flag = cwic_vc_sub_board }
+			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
+			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_record_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_record } } }
 			vc_sub_record_on_visible = { has_country_flag = cwic_vc_sub_record }
 		}
@@ -192,10 +192,10 @@ scripted_gui = {
 			vc_sub_deals_on_click = { cwic_vc_click_sub_deals = yes }
 			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
 			vc_sub_port_on_click = { cwic_vc_click_sub_port = yes }
-			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
-			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
 			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
 			vc_sub_board_on_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
 			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
 			vc_sub_record_on_click = { cwic_vc_click_sub_record = yes }
 		}
@@ -207,33 +207,73 @@ scripted_gui = {
 		window_name = "cwic_stock_wb1_venture_deals"
 		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 		dynamic_lists = {
+			vc_fv_rows = { array = cwic_fv_ui_list change_scope = no entry_container = cwic_stock_wb1_vc_fv_row }
 			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb1_vc_deal_row }
 		}
 		triggers = {
+			vc_fv_none_visible = { NOT = { check_variable = { cwic_fv_ui_list^num > 0 } } }
+			vc_fv_sel_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_where_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sector_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_any_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 0 } } } }
+			vc_fv_stage_any_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 0 } }
+			vc_fv_stage_early_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 1 } } } }
+			vc_fv_stage_early_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 1 } }
+			vc_fv_stage_later_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 2 } } } }
+			vc_fv_stage_later_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 2 } }
+			vc_fv_where_home_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 0 } } } }
+			vc_fv_where_home_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 0 } }
+			vc_fv_where_abroad_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 1 } } } }
+			vc_fv_where_abroad_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 1 } }
+			vc_fv_sector_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } } } }
+			vc_fv_sector_1_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } }
+			vc_fv_sector_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } } } }
+			vc_fv_sector_2_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } }
+			vc_fv_sector_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } } } }
+			vc_fv_sector_3_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } }
+			vc_fv_sector_4_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } } } }
+			vc_fv_sector_4_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } }
+			vc_fv_sector_5_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } } } }
+			vc_fv_sector_5_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } }
+			vc_fv_sector_6_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } } } }
+			vc_fv_sector_6_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } }
+			vc_fv_apply_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_apply_click_enabled = { cwic_fv_can_apply = yes }
+			vc_fv_mandate_note_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
 			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
 			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
-			vc_tier_half_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 0 } } } }
-			vc_tier_half_on_visible = { check_variable = { cwic_vc_ticket_tier = 0 } }
-			vc_tier_one_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 1 } } } }
-			vc_tier_one_on_visible = { check_variable = { cwic_vc_ticket_tier = 1 } }
-			vc_tier_two_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 2 } } } }
-			vc_tier_two_on_visible = { check_variable = { cwic_vc_ticket_tier = 2 } }
-			vc_audit_click_enabled = { cwic_vc_can_audit_selected = yes }
-			vc_invest_click_enabled = { cwic_vc_can_invest_selected = yes }
-			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
+			vc_fv_row_sel_visible = { check_variable = { v = cwic_fv_sel } }
 		}
 		effects = {
+			vc_fv_stage_any_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_any_on_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_early_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_early_on_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_later_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_stage_later_on_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_where_home_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_home_on_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_abroad_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_where_abroad_on_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_sector_1_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_1_on_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_2_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_2_on_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_3_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_3_on_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_4_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_4_on_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_5_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_5_on_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_6_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_sector_6_on_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_apply_click = { cwic_fv_click_apply = yes }
 			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
 			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
-			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_half_on_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_one_on_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
-			vc_tier_two_on_click = { cwic_vc_click_tier_two = yes }
-			vc_audit_click = { cwic_vc_click_audit = yes }
-			vc_invest_click = { cwic_vc_click_invest = yes }
-			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
+			vc_fv_select_click = { cwic_fv_click_select = yes }
 		}
 	}
 	cwic_stock_wb1_venture_port = {
@@ -245,15 +285,13 @@ scripted_gui = {
 		dynamic_lists = {
 			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb1_vc_pos_row }
 		}
+		properties = {
+			vc_pos_status = { frame = cwic_fv_ui_status^i }
+		}
 		triggers = {
 			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
-			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
-			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
 		}
 		effects = {
-			vc_pos_name_click = { cwic_vc_click_inspect = yes }
-			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
-			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
 		}
 	}
 	cwic_stock_wb1_venture_hubs = {
@@ -265,15 +303,7 @@ scripted_gui = {
 		dynamic_lists = {
 			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb1_vc_hub_row }
 		}
-		triggers = {
-			vc_credit_draw_click_enabled = { cwic_vc_can_draw_credit = yes }
-			vc_credit_repay_click_enabled = { cwic_vc_can_repay_credit = yes }
-			vc_sec_buy_click_enabled = { cwic_vc_can_buy_sec = yes }
-		}
 		effects = {
-			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
-			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
-			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
 		}
 	}
 	cwic_stock_wb1_venture_board = {
@@ -283,60 +313,20 @@ scripted_gui = {
 		window_name = "cwic_stock_wb1_venture_board"
 		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
 		triggers = {
-			vc_board_empty_visible = { NOT = { cwic_vc_board_valid = yes } }
-			vc_board_name_visible = { cwic_vc_board_valid = yes }
-			vc_next_visible = { cwic_vc_board_valid = yes }
-			vc_manage_visible = { cwic_vc_board_valid = yes }
-			vc_manage_click_enabled = { cwic_vc_can_manage = yes }
-			vc_board_state_visible = { cwic_vc_board_valid = yes }
-			vc_board_case_visible = { cwic_vc_board_valid = yes }
-			vc_board_issue_visible = { cwic_vc_board_valid = yes }
-			vc_hearing_visible = { cwic_vc_board_valid = yes }
-			vc_hearing_click_enabled = { cwic_vc_can_direct = yes NOT = { has_country_flag = cwic_vc_hearing_open } }
-			vc_founders_visible = { cwic_vc_board_valid = yes }
-			vc_founders_click_enabled = { cwic_vc_can_direct = yes }
-			vc_ceo_visible = { cwic_vc_board_valid = yes }
-			vc_ceo_click_enabled = { cwic_vc_can_direct = yes has_political_power > 14.9 }
-			vc_research_visible = { cwic_vc_board_valid = yes }
-			vc_research_click_enabled = { cwic_vc_can_direct = yes cwic_vc_license_available = yes }
-			vc_expand_visible = { cwic_vc_board_valid = yes }
-			vc_expand_click_enabled = { cwic_vc_can_direct = yes }
-			vc_partner_visible = { cwic_vc_board_valid = yes }
-			vc_partner_click_enabled = { cwic_vc_can_direct = yes }
-			vc_export_visible = { cwic_vc_board_valid = yes }
-			vc_export_click_enabled = { cwic_vc_can_direct = yes has_political_power > 9.9 }
-			vc_lead_visible = { cwic_vc_board_valid = yes }
-			vc_lead_click_enabled = { cwic_vc_board_round_open = yes cwic_vc_can_invest = yes }
-			vc_dilute_visible = { cwic_vc_board_valid = yes }
-			vc_dilute_click_enabled = { cwic_vc_board_round_open = yes }
-			vc_list_sec_visible = { cwic_vc_board_valid = yes }
-			vc_list_sec_click_enabled = { cwic_vc_can_list_sec = yes }
-			vc_cash_visible = { cwic_vc_board_valid = yes }
-			vc_cash_click_enabled = { cwic_vc_can_cash = yes }
-			vc_license_visible = { cwic_vc_board_valid = yes }
-			vc_license_click_enabled = { cwic_vc_can_license = yes }
-			vc_wait_visible = { cwic_vc_board_valid = yes }
-			vc_wait_click_enabled = { cwic_vc_can_wait = yes }
-			vc_round_visible = { cwic_vc_board_valid = yes }
-			vc_settlement_visible = { cwic_vc_board_valid = yes }
-			vc_board_note_visible = { cwic_vc_board_valid = yes }
+			vc_dec_none_visible = { NOT = { AND = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } } } }
+			vc_dec_title_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_box_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_body_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_click_enabled = { cwic_fv_can_answer_a = yes }
+			vc_dec_a_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_default_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
 		}
 		effects = {
-			vc_next_click = { cwic_vc_click_next = yes }
-			vc_manage_click = { cwic_vc_click_manage = yes }
-			vc_hearing_click = { cwic_vc_click_hearing = yes }
-			vc_founders_click = { cwic_vc_click_founders = yes }
-			vc_ceo_click = { cwic_vc_click_ceo = yes }
-			vc_research_click = { cwic_vc_click_research = yes }
-			vc_expand_click = { cwic_vc_click_expand = yes }
-			vc_partner_click = { cwic_vc_click_partner = yes }
-			vc_export_click = { cwic_vc_click_export = yes }
-			vc_lead_click = { cwic_vc_click_lead = yes }
-			vc_dilute_click = { cwic_vc_click_dilute = yes }
-			vc_list_sec_click = { cwic_vc_click_list_sec = yes }
-			vc_cash_click = { cwic_vc_click_cash = yes }
-			vc_license_click = { cwic_vc_click_license = yes }
-			vc_wait_click = { cwic_vc_click_wait = yes }
+			vc_dec_a_click = { cwic_fv_click_answer_a = yes }
+			vc_dec_b_click = { cwic_fv_click_answer_b = yes }
 		}
 	}
 	cwic_stock_wb1_venture_record = {
@@ -530,10 +520,10 @@ scripted_gui = {
 			vc_sub_deals_on_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 			vc_sub_port_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_port } } }
 			vc_sub_port_on_visible = { has_country_flag = cwic_vc_sub_port }
-			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
-			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_board_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_board } } }
 			vc_sub_board_on_visible = { has_country_flag = cwic_vc_sub_board }
+			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
+			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
 			vc_sub_record_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_record } } }
 			vc_sub_record_on_visible = { has_country_flag = cwic_vc_sub_record }
 		}
@@ -542,10 +532,10 @@ scripted_gui = {
 			vc_sub_deals_on_click = { cwic_vc_click_sub_deals = yes }
 			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
 			vc_sub_port_on_click = { cwic_vc_click_sub_port = yes }
-			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
-			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
 			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
 			vc_sub_board_on_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
 			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
 			vc_sub_record_on_click = { cwic_vc_click_sub_record = yes }
 		}
@@ -557,33 +547,73 @@ scripted_gui = {
 		window_name = "cwic_stock_wb2_venture_deals"
 		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
 		dynamic_lists = {
+			vc_fv_rows = { array = cwic_fv_ui_list change_scope = no entry_container = cwic_stock_wb2_vc_fv_row }
 			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb2_vc_deal_row }
 		}
 		triggers = {
+			vc_fv_none_visible = { NOT = { check_variable = { cwic_fv_ui_list^num > 0 } } }
+			vc_fv_sel_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_where_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sector_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_any_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 0 } } } }
+			vc_fv_stage_any_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 0 } }
+			vc_fv_stage_early_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 1 } } } }
+			vc_fv_stage_early_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 1 } }
+			vc_fv_stage_later_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 2 } } } }
+			vc_fv_stage_later_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 2 } }
+			vc_fv_where_home_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 0 } } } }
+			vc_fv_where_home_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 0 } }
+			vc_fv_where_abroad_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 1 } } } }
+			vc_fv_where_abroad_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 1 } }
+			vc_fv_sector_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } } } }
+			vc_fv_sector_1_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } }
+			vc_fv_sector_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } } } }
+			vc_fv_sector_2_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } }
+			vc_fv_sector_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } } } }
+			vc_fv_sector_3_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } }
+			vc_fv_sector_4_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } } } }
+			vc_fv_sector_4_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } }
+			vc_fv_sector_5_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } } } }
+			vc_fv_sector_5_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } }
+			vc_fv_sector_6_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } } } }
+			vc_fv_sector_6_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } }
+			vc_fv_apply_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_apply_click_enabled = { cwic_fv_can_apply = yes }
+			vc_fv_mandate_note_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
 			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
 			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
-			vc_tier_half_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 0 } } } }
-			vc_tier_half_on_visible = { check_variable = { cwic_vc_ticket_tier = 0 } }
-			vc_tier_one_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 1 } } } }
-			vc_tier_one_on_visible = { check_variable = { cwic_vc_ticket_tier = 1 } }
-			vc_tier_two_visible = { NOT = { AND = { check_variable = { cwic_vc_ticket_tier = 2 } } } }
-			vc_tier_two_on_visible = { check_variable = { cwic_vc_ticket_tier = 2 } }
-			vc_audit_click_enabled = { cwic_vc_can_audit_selected = yes }
-			vc_invest_click_enabled = { cwic_vc_can_invest_selected = yes }
-			vc_deal_sel_visible = { check_variable = { v = cwic_vc_screen_slot } }
+			vc_fv_row_sel_visible = { check_variable = { v = cwic_fv_sel } }
 		}
 		effects = {
+			vc_fv_stage_any_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_any_on_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_early_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_early_on_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_later_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_stage_later_on_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_where_home_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_home_on_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_abroad_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_where_abroad_on_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_sector_1_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_1_on_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_2_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_2_on_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_3_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_3_on_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_4_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_4_on_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_5_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_5_on_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_6_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_sector_6_on_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_apply_click = { cwic_fv_click_apply = yes }
 			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
 			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
-			vc_tier_half_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_half_on_click = { cwic_vc_click_tier_half = yes }
-			vc_tier_one_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_one_on_click = { cwic_vc_click_tier_one = yes }
-			vc_tier_two_click = { cwic_vc_click_tier_two = yes }
-			vc_tier_two_on_click = { cwic_vc_click_tier_two = yes }
-			vc_audit_click = { cwic_vc_click_audit = yes }
-			vc_invest_click = { cwic_vc_click_invest = yes }
-			vc_deal_select_click = { cwic_vc_click_select_deal = yes }
+			vc_fv_select_click = { cwic_fv_click_select = yes }
 		}
 	}
 	cwic_stock_wb2_venture_port = {
@@ -595,15 +625,13 @@ scripted_gui = {
 		dynamic_lists = {
 			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb2_vc_pos_row }
 		}
+		properties = {
+			vc_pos_status = { frame = cwic_fv_ui_status^i }
+		}
 		triggers = {
 			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
-			vc_pos_add_click_enabled = { cwic_vc_can_follow_on_row = yes }
-			vc_pos_exit_click_enabled = { cwic_vc_can_exit_row = yes }
 		}
 		effects = {
-			vc_pos_name_click = { cwic_vc_click_inspect = yes }
-			vc_pos_add_click = { cwic_vc_click_follow_on = yes }
-			vc_pos_exit_click = { cwic_vc_click_exit_pos = yes }
 		}
 	}
 	cwic_stock_wb2_venture_hubs = {
@@ -615,15 +643,7 @@ scripted_gui = {
 		dynamic_lists = {
 			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb2_vc_hub_row }
 		}
-		triggers = {
-			vc_credit_draw_click_enabled = { cwic_vc_can_draw_credit = yes }
-			vc_credit_repay_click_enabled = { cwic_vc_can_repay_credit = yes }
-			vc_sec_buy_click_enabled = { cwic_vc_can_buy_sec = yes }
-		}
 		effects = {
-			vc_credit_draw_click = { cwic_vc_click_credit_draw = yes }
-			vc_credit_repay_click = { cwic_vc_click_credit_repay = yes }
-			vc_sec_buy_click = { cwic_vc_click_buy_sec = yes }
 		}
 	}
 	cwic_stock_wb2_venture_board = {
@@ -633,60 +653,20 @@ scripted_gui = {
 		window_name = "cwic_stock_wb2_venture_board"
 		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
 		triggers = {
-			vc_board_empty_visible = { NOT = { cwic_vc_board_valid = yes } }
-			vc_board_name_visible = { cwic_vc_board_valid = yes }
-			vc_next_visible = { cwic_vc_board_valid = yes }
-			vc_manage_visible = { cwic_vc_board_valid = yes }
-			vc_manage_click_enabled = { cwic_vc_can_manage = yes }
-			vc_board_state_visible = { cwic_vc_board_valid = yes }
-			vc_board_case_visible = { cwic_vc_board_valid = yes }
-			vc_board_issue_visible = { cwic_vc_board_valid = yes }
-			vc_hearing_visible = { cwic_vc_board_valid = yes }
-			vc_hearing_click_enabled = { cwic_vc_can_direct = yes NOT = { has_country_flag = cwic_vc_hearing_open } }
-			vc_founders_visible = { cwic_vc_board_valid = yes }
-			vc_founders_click_enabled = { cwic_vc_can_direct = yes }
-			vc_ceo_visible = { cwic_vc_board_valid = yes }
-			vc_ceo_click_enabled = { cwic_vc_can_direct = yes has_political_power > 14.9 }
-			vc_research_visible = { cwic_vc_board_valid = yes }
-			vc_research_click_enabled = { cwic_vc_can_direct = yes cwic_vc_license_available = yes }
-			vc_expand_visible = { cwic_vc_board_valid = yes }
-			vc_expand_click_enabled = { cwic_vc_can_direct = yes }
-			vc_partner_visible = { cwic_vc_board_valid = yes }
-			vc_partner_click_enabled = { cwic_vc_can_direct = yes }
-			vc_export_visible = { cwic_vc_board_valid = yes }
-			vc_export_click_enabled = { cwic_vc_can_direct = yes has_political_power > 9.9 }
-			vc_lead_visible = { cwic_vc_board_valid = yes }
-			vc_lead_click_enabled = { cwic_vc_board_round_open = yes cwic_vc_can_invest = yes }
-			vc_dilute_visible = { cwic_vc_board_valid = yes }
-			vc_dilute_click_enabled = { cwic_vc_board_round_open = yes }
-			vc_list_sec_visible = { cwic_vc_board_valid = yes }
-			vc_list_sec_click_enabled = { cwic_vc_can_list_sec = yes }
-			vc_cash_visible = { cwic_vc_board_valid = yes }
-			vc_cash_click_enabled = { cwic_vc_can_cash = yes }
-			vc_license_visible = { cwic_vc_board_valid = yes }
-			vc_license_click_enabled = { cwic_vc_can_license = yes }
-			vc_wait_visible = { cwic_vc_board_valid = yes }
-			vc_wait_click_enabled = { cwic_vc_can_wait = yes }
-			vc_round_visible = { cwic_vc_board_valid = yes }
-			vc_settlement_visible = { cwic_vc_board_valid = yes }
-			vc_board_note_visible = { cwic_vc_board_valid = yes }
+			vc_dec_none_visible = { NOT = { AND = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } } } }
+			vc_dec_title_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_box_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_body_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_click_enabled = { cwic_fv_can_answer_a = yes }
+			vc_dec_a_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_default_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
 		}
 		effects = {
-			vc_next_click = { cwic_vc_click_next = yes }
-			vc_manage_click = { cwic_vc_click_manage = yes }
-			vc_hearing_click = { cwic_vc_click_hearing = yes }
-			vc_founders_click = { cwic_vc_click_founders = yes }
-			vc_ceo_click = { cwic_vc_click_ceo = yes }
-			vc_research_click = { cwic_vc_click_research = yes }
-			vc_expand_click = { cwic_vc_click_expand = yes }
-			vc_partner_click = { cwic_vc_click_partner = yes }
-			vc_export_click = { cwic_vc_click_export = yes }
-			vc_lead_click = { cwic_vc_click_lead = yes }
-			vc_dilute_click = { cwic_vc_click_dilute = yes }
-			vc_list_sec_click = { cwic_vc_click_list_sec = yes }
-			vc_cash_click = { cwic_vc_click_cash = yes }
-			vc_license_click = { cwic_vc_click_license = yes }
-			vc_wait_click = { cwic_vc_click_wait = yes }
+			vc_dec_a_click = { cwic_fv_click_answer_a = yes }
+			vc_dec_b_click = { cwic_fv_click_answer_b = yes }
 		}
 	}
 	cwic_stock_wb2_venture_record = {

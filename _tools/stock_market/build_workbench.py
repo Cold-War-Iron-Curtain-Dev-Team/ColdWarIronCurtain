@@ -568,6 +568,28 @@ ICON_ART = {
     ],
 }
 VIEWS = ("quotes", "options", "portfolio", "record", "venture")
+# The Companies page's status marks, one frame each (cwic_fv_ui_status): up, flat, down, an exit offered,
+# a question waiting for the government.
+STATUS_ART = (
+    ("...k...", "..kok..", ".koook.", "koooook", "...o...", "...o...", "...o..."),
+    (".......", ".......", "kkkkkkk", "koooook", "kkkkkkk", ".......", "......."),
+    ("...o...", "...o...", "...o...", "koooook", ".koook.", "..kok..", "...k..."),
+    ("kkkkkkk", "kwwwwwk", "kwooowk", "kwooowk", "kwooowk", "kwwwwwk", "kkkkkkk"),
+    ("..kkk..", ".k...k.", ".....k.", "...kk..", "...k...", ".......", "...k..."),
+)
+STATUS_FRAME = 14
+
+
+def status_strip(painter):
+    img = Img(STATUS_FRAME * len(STATUS_ART), STATUS_FRAME, CLEAR)
+    for frame, art in enumerate(STATUS_ART):
+        if len(art) != 7 or any(len(row) != 7 for row in art):
+            raise ValueError(f"status mark {frame} is not 7 x 7")
+        for y, row in enumerate(art):
+            for x, letter in enumerate(row):
+                if painter.icon_pens[letter] is not None:
+                    img.rect(frame * STATUS_FRAME + 2 * x, 2 * y, 2, 2, painter.icon_pens[letter])
+    return img
 
 
 def icon_picture(painter, name, selected):
@@ -648,9 +670,13 @@ O_SPEC, O_WKS, O_QTY, O_MARK, O_SELL = (284, 88), (374, 32), (408, 32), (442, 72
 C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 104), (116, 80), (200, 96), (304, 64), (376, 96), (480, 64)
 # the Venture view: open deals, the stakes held, the hubs
 V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 56), (306, 72), (382, 90), (474, 88)
-H_NAME, H_STAGE, H_COST, H_MARK, H_ADD, H_EXIT = (6, 184), (194, 72), (270, 80), (354, 80), (444, 48), (496, 68)
+# the vehicles (Funds) and the companies they hold (Companies; x 4 is the status mark)
+F_NAME, F_KIND, F_SINCE, F_PAID, F_CASH = (6, 248), (258, 88), (350, 44), (398, 80), (482, 80)
+C_NAME, C_HELD, C_STAGE, C_COST, C_MARK = (24, 176), (204, 112), (320, 72), (396, 80), (480, 84)
 U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (474, 88)
 VC_DEALS = 5                    # deal rows on a page (cwic_vc_page in cwic_vc_build_deal_rows)
+VC_FUNDS = 4                    # vehicle rows: the most a host sponsors
+VC_COMPANIES = 18               # visible company rows, scroll for the rest
 VC_HUBS = 11                    # visible rows, scroll for the remaining regions
 TITLE_KEY = re.compile(r'^\s*CWIC_wb_title_(\w+):\d*\s*"(.*)"\s*$', re.MULTILINE)
 
@@ -898,87 +924,134 @@ def record_view():
 
 
 def venture_view():
-    """The venture capital desk. Its lists, clicks and gates are those of the venture capital module
-    (common/scripted_effects/CWIC_Venture_Capital_Screen.txt and scripted_triggers/CWIC_Venture_Capital_Triggers.txt);
-    its text keys are written by _tools/venture_capital/build_vc.py."""
+    """The venture capital desk: the vehicles the government sponsors, the companies they hold, the questions
+    put to the government, the hubs and the record. A government does not deal in shares (the user's ruling
+    of 2026-12-16): no page buys, sells or votes. Its clicks and lists are those of the venture module and of
+    the vehicles (common/scripted_effects/CWIC_Venture_Capital_Screen.txt, CWIC_Venture_Capital_Vehicles.txt);
+    its text keys are written by _tools/venture_capital/build_vc.py and build_vehicles.py."""
     sub_port, sub_hubs = "has_country_flag = cwic_vc_sub_port", "has_country_flag = cwic_vc_sub_hubs"
     sub_board, sub_record = "has_country_flag = cwic_vc_sub_board", "has_country_flag = cwic_vc_sub_record"
     on_deals = " ".join(f"NOT = {{ {test} }}" for test in (sub_port, sub_hubs, sub_board, sub_record))
     els = []
-    for name, x, w, when in (("deals", 0, 64, on_deals), ("port", 68, 88, sub_port), ("hubs", 160, 56, sub_hubs),
-                             ("board", 220, 120, sub_board), ("record", 344, 66, sub_record)):
-        els += toggle("vc_sub_" + name, x, 0, w, 22, "CWIC_vc_sub_" + name, "cwic_vc_click_sub_" + name, when,
-                      tip=f"CWIC_vc_sub_{name}_tip")
-    els.append(text("vc_hdr_era", 414, 3, 172, "CWIC_vc_hdr_era", fmt="right", tip="CWIC_vc_full_era"))
+    for name, x, w, when in (("deals", 0, 60, on_deals), ("port", 64, 96, sub_port), ("board", 164, 96, sub_board),
+                             ("hubs", 264, 48, sub_hubs), ("record", 316, 64, sub_record)):
+        els += toggle("vc_sub_" + name, x, 0, w, 22, "CWIC_fv_sub_" + name, "cwic_vc_click_sub_" + name, when,
+                      tip=f"CWIC_fv_sub_{name}_tip")
+    els.append(text("vc_hdr_era", 384, 3, 202, "CWIC_vc_hdr_era", fmt="right", tip="CWIC_vc_full_era"))
 
-    list_h = VC_DEALS * ROW_H + 4
+    # Funds: the vehicles, the chosen one's sums and mandate, the open offers its managers pick from.
     gadget_x = LIST_W + 6
-    deals = [band("vc_hdr", 0, LIST_W + 4)]
-    deals += [heading("vc_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
-        ("deal", V_NAME, "CWIC_vc_col_deal", "left"), ("hub", V_HUB, "CWIC_vc_col_hub", "left"),
+    funds = [band("vc_fv_hdr", 0, LIST_W + 4)]
+    funds += [heading("vc_fv_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
+        ("name", F_NAME, "CWIC_fv_col_vehicle", "left"), ("kind", F_KIND, "CWIC_fv_col_kind", "left"),
+        ("since", F_SINCE, "CWIC_fv_col_since", "left"), ("paid", F_PAID, "CWIC_fv_col_paid", "right"),
+        ("cash", F_CASH, "CWIC_fv_col_cash", "right"))]
+    some = "check_variable = { cwic_fv_ui_list^num > 0 }"
+    chosen = f"{some} NOT = {{ check_variable = {{ cwic_fv_sel < 0 }} }}"
+    funds += [
+        icon("vc_fv_box", 0, 20, "box", LIST_W + 4, VC_FUNDS * ROW_H + 4),
+        grid("vc_fv_rows", 2, 22, LIST_W, VC_FUNDS * ROW_H, (LIST_W, ROW_H), "cwic_fv_ui_list", "_vc_fv_row"),
+        text("vc_fv_none", 8, 26, 556, "CWIC_fv_none", h=50, visible=f"NOT = {{ {some} }}"),
+        icon("vc_fv_detail_box", 0, 110, "box", 590, 64),
+        text("vc_fv_sel_1", 8, 114, 574, "CWIC_fv_sel_line_1", visible=chosen),
+        text("vc_fv_sel_2", 8, 132, 574, "CWIC_fv_sel_line_2", visible=chosen, tip="CWIC_fv_sel_line_2_tip"),
+        text("vc_fv_sel_3", 8, 150, 574, "CWIC_fv_sel_line_3", visible=chosen),
+        text("vc_fv_stage_label", 4, 185, 64, "CWIC_fv_stage_label", visible=chosen),
+        text("vc_fv_where_label", 300, 185, 56, "CWIC_fv_where_label", visible=chosen),
+        text("vc_fv_sector_label", 4, 211, 64, "CWIC_fv_sector_label", visible=chosen),
+    ]
+    for name, x, w, stage in (("any", 72, 40, 0), ("early", 116, 56, 1), ("later", 176, 96, 2)):
+        funds += [dict(b, visible=f"{chosen} {b['visible']}") for b in toggle(
+            "vc_fv_stage_" + name, x, 182, w, 22, "CWIC_fv_stage_" + name, f"cwic_fv_click_stage_{stage}",
+            IS % ("cwic_fv_draft_stage", stage), tip=f"CWIC_fv_stage_{name}_tip")]
+    for name, x, w, where in (("home", 360, 56, 0), ("abroad", 420, 72, 1)):
+        funds += [dict(b, visible=f"{chosen} {b['visible']}") for b in toggle(
+            "vc_fv_where_" + name, x, 182, w, 22, "CWIC_fv_where_" + name, f"cwic_fv_click_where_{where}",
+            IS % ("cwic_fv_draft_abroad", where), tip=f"CWIC_fv_where_{name}_tip")]
+    for sector in range(1, 7):
+        held = f"OR = {{ {IS % ('cwic_fv_draft_sec_a', sector)} {IS % ('cwic_fv_draft_sec_b', sector)} }}"
+        funds += [dict(b, visible=f"{chosen} {b['visible']}") for b in toggle(
+            f"vc_fv_sector_{sector}", 72 + (sector - 1) * 84, 208, 80, 22, f"CWIC_fv_sector_{sector}",
+            f"cwic_fv_click_sector_{sector}", held, tip=f"CWIC_fv_sector_{sector}_tip")]
+    funds += [
+        button("vc_fv_apply", 4, 236, 180, 22, "CWIC_fv_apply", click="cwic_fv_click_apply",
+               enabled="cwic_fv_can_apply = yes", visible=chosen, tip="CWIC_fv_apply_tip"),
+        text("vc_fv_mandate_note", 192, 239, 394, "CWIC_fv_mandate_note", visible=chosen),
+        text("vc_fv_next", 4, 266, 582, "CWIC_fv_next_step", h=34),
+        band("vc_hdr", 304, LIST_W + 4),
+    ]
+    funds += [heading("vc_hdr_" + n, 2 + col[0], 304, col[1], key, fmt=fmt) for n, col, key, fmt in (
+        ("deal", V_NAME, "CWIC_fv_col_offer", "left"), ("hub", V_HUB, "CWIC_vc_col_hub", "left"),
         ("sec", V_SECTOR, "CWIC_vc_col_sec", "left"), ("stg", V_STAGE, "CWIC_vc_col_stg", "left"),
-        ("tag", V_TYPE, "CWIC_vc_col_tag", "left"), ("tkt", V_TICKET, "CWIC_vc_col_tkt", "right"))]
-    deals += [
-        icon("vc_deals_box", 0, 20, "box", LIST_W + 4, list_h),
-        grid("vc_deal_rows", 2, 22, LIST_W, VC_DEALS * ROW_H, (LIST_W, ROW_H), "cwic_vc_ui_deal_slots", "_vc_deal_row"),
+        ("tkt", V_TICKET, "CWIC_fv_col_price", "right"))]
+    list_h = VC_DEALS * ROW_H + 4
+    funds += [
+        icon("vc_deals_box", 0, 324, "box", LIST_W + 4, list_h),
+        grid("vc_deal_rows", 2, 326, LIST_W, VC_DEALS * ROW_H, (LIST_W, ROW_H), "cwic_vc_ui_deal_slots", "_vc_deal_row"),
         # no track between the arrows: the module keeps no knob position, and each arrow shows only when it can move
-        button("vc_rows_up", gadget_x, 20, 16, 16, click="cwic_vc_click_rows_up", sprite="arrow_up",
+        button("vc_rows_up", gadget_x, 324, 16, 16, click="cwic_vc_click_rows_up", sprite="arrow_up",
                visible="check_variable = { cwic_vc_screen_top > 0 }"),
-        button("vc_rows_down", gadget_x, 20 + list_h - 16, 16, 16, click="cwic_vc_click_rows_down",
+        button("vc_rows_down", gadget_x, 324 + list_h - 16, 16, 16, click="cwic_vc_click_rows_down",
                sprite="arrow_down", visible="check_variable = { cwic_vc_rows_below > 0 }"),
-        icon("vc_detail_box", 0, 130, "box", 590, 106),
-        text("vc_sel_hdr", 8, 136, 574, "CWIC_vc_sel_hdr"),
-        text("vc_sel_meta", 8, 156, 574, "CWIC_vc_sel_meta"),
-        text("vc_sel_blurb", 8, 178, 574, "CWIC_vc_sel_blurb", h=50),
-        text("vc_tier_label", 4, 247, 64, "CWIC_vc_tier_label"),
+        text("vc_fv_offers_note", 4, 436, 582, "CWIC_fv_offers_note"),
     ]
-    for name, x, w, tier in (("half", 72, 48, 0), ("one", 124, 40, 1), ("two", 168, 40, 2)):
-        deals += toggle("vc_tier_" + name, x, 244, w, 22, "CWIC_vc_tier_" + name, "cwic_vc_click_tier_" + name,
-                        IS % ("cwic_vc_ticket_tier", tier), tip="CWIC_vc_tier_tip")
-    deals += [
-        button("vc_audit", 346, 244, 128, 22, "CWIC_vc_btn_audit", click="cwic_vc_click_audit",
-               enabled="cwic_vc_can_audit_selected = yes", tip="CWIC_vc_btn_audit_tip"),
-        button("vc_invest", 482, 244, 104, 22, "CWIC_vc_btn_invest", click="cwic_vc_click_invest",
-               enabled="cwic_vc_can_invest_selected = yes", tip="CWIC_vc_btn_invest_tip"),
-        text("vc_ticket_line", 4, 276, 582, "CWIC_vc_ticket_line", h=34),
-        text("vc_room_line", 4, 314, 582, "CWIC_vc_room_line", h=34),
-        text("vc_receipt_line", 4, 352, 582, "CWIC_vc_receipt_line", h=50),
-    ]
+    vehicle = {"suffix": "_vc_fv_row", "w": LIST_W, "h": ROW_H, "elements": [
+        button("vc_fv_select", 0, 0, LIST_W, ROW_H, click="cwic_fv_click_select", sprite="row", tip="CWIC_fv_select_tip"),
+        icon("vc_fv_row_sel", 0, 0, "rowsel", LIST_W, ROW_H, visible=IS % ("v", "cwic_fv_sel")),
+        text("vc_fv_row_name", F_NAME[0], 2, F_NAME[1], "CWIC_fv_row_name"),
+        text("vc_fv_row_kind", F_KIND[0], 2, F_KIND[1], "CWIC_fv_row_kind"),
+        text("vc_fv_row_since", F_SINCE[0], 2, F_SINCE[1], "CWIC_fv_row_since"),
+        text("vc_fv_row_paid", F_PAID[0], 2, F_PAID[1], "CWIC_fv_row_paid", fmt="right"),
+        text("vc_fv_row_cash", F_CASH[0], 2, F_CASH[1], "CWIC_fv_row_cash", fmt="right"),
+    ]}
     deal = {"suffix": "_vc_deal_row", "w": LIST_W, "h": ROW_H, "elements": [
-        button("vc_deal_select", 0, 0, LIST_W, ROW_H, click="cwic_vc_click_select_deal", sprite="row"),
-        icon("vc_deal_sel", 0, 0, "rowsel", LIST_W, ROW_H, visible=IS % ("v", "cwic_vc_screen_slot")),
-        text("vc_row_name", V_NAME[0], 2, V_NAME[1], "CWIC_vc_row_name"),
-        text("vc_row_hub", V_HUB[0], 2, V_HUB[1], "CWIC_vc_row_hub"),
-        text("vc_row_sec", V_SECTOR[0], 2, V_SECTOR[1], "CWIC_vc_row_sec"),
-        text("vc_row_stg", V_STAGE[0], 2, V_STAGE[1], "CWIC_vc_row_stg"),
-        text("vc_row_tag", V_TYPE[0], 2, V_TYPE[1], "CWIC_vc_row_tag"),
-        text("vc_row_usd", V_TICKET[0], 2, V_TICKET[1], "CWIC_vc_row_usd", fmt="right"),
+        # read only: no row is chosen here, so the name is always plain
+        text("vc_row_name", V_NAME[0], 2, V_NAME[1], "CWIC_vc_row_regular"),
+        text("vc_row_hub", V_HUB[0], 2, V_HUB[1], "CWIC_vc_row_hub_plain"),
+        text("vc_row_sec", V_SECTOR[0], 2, V_SECTOR[1], "CWIC_vc_row_sec_plain"),
+        text("vc_row_stg", V_STAGE[0], 2, V_STAGE[1], "CWIC_vc_row_stg_plain"),
+        text("vc_row_usd", V_TICKET[0], 2, V_TICKET[1], "CWIC_vc_row_usd_plain", fmt="right"),
     ]}
 
+    # Companies: every stake, with who holds it and a mark for how it stands.
     port = [
-        text("vc_port_summary", 4, 0, 582, "CWIC_vc_port_summary", h=34),
+        text("vc_port_summary", 4, 0, 582, "CWIC_fv_co_summary", h=34),
         band("vc_port_hdr_row", 42),
-        heading("vc_port_hdr_name", 2 + H_NAME[0], 42, H_NAME[1], "CWIC_vc_col_startup"),
-        heading("vc_port_hdr_stage", 2 + H_STAGE[0], 42, H_STAGE[1], "CWIC_vc_col_stg"),
-        heading("vc_port_hdr_cost", 2 + H_COST[0], 42, H_COST[1], "CWIC_vc_col_cost", fmt="right"),
-        heading("vc_port_hdr_mark", 2 + H_MARK[0], 42, H_MARK[1], "CWIC_vc_col_mark", fmt="right"),
-        *scroll("vc_port", 0, 62, 590, 12 * 26 + 4,
-                grid("vc_pos_rows", 0, 0, 0, 0, (LIST_W, 26), "cwic_vc_pos_deal_id", "_vc_pos_row")),
-        text("vc_port_empty", 10, 72, 560, "CWIC_vc_port_empty", h=34,
+        heading("vc_port_hdr_name", 2 + C_NAME[0], 42, C_NAME[1], "CWIC_vc_col_startup"),
+        heading("vc_port_hdr_held", 2 + C_HELD[0], 42, C_HELD[1], "CWIC_fv_col_held"),
+        heading("vc_port_hdr_stage", 2 + C_STAGE[0], 42, C_STAGE[1], "CWIC_vc_col_stg"),
+        heading("vc_port_hdr_cost", 2 + C_COST[0], 42, C_COST[1], "CWIC_vc_col_cost", fmt="right"),
+        heading("vc_port_hdr_mark", 2 + C_MARK[0], 42, C_MARK[1], "CWIC_vc_col_mark", fmt="right"),
+        *scroll("vc_port", 0, 62, 590, VC_COMPANIES * ROW_H + 4,
+                grid("vc_pos_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_vc_pos_deal_id", "_vc_pos_row")),
+        text("vc_port_empty", 10, 72, 560, "CWIC_fv_co_empty", h=50,
              visible="NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } }"),
-        text("vc_port_note", 4, 384, 582, "CWIC_vc_port_note"),
-        text("vc_port_receipt", 4, 406, 582, "CWIC_vc_receipt_line", h=50),
+        text("vc_port_legend", 4, 436, 582, "CWIC_fv_co_legend", tip="CWIC_fv_co_legend_tip"),
     ]
-    held = {"suffix": "_vc_pos_row", "w": LIST_W, "h": 26, "elements": [
-        button("vc_pos_name", H_NAME[0], 2, H_NAME[1], 22, "CWIC_vc_pos_name", click="cwic_vc_click_inspect", tip="CWIC_vc_held_tip"),
-        text("vc_pos_stage", H_STAGE[0], 5, H_STAGE[1], "CWIC_vc_pos_stage"),
-        text("vc_pos_cost", H_COST[0], 5, H_COST[1], "CWIC_vc_pos_cost", fmt="right"),
-        text("vc_pos_mark", H_MARK[0], 5, H_MARK[1], "CWIC_vc_pos_mark", fmt="right"),
-        button("vc_pos_add", H_ADD[0], 2, H_ADD[1], 22, "CWIC_vc_btn_add", click="cwic_vc_click_follow_on",
-               enabled="cwic_vc_can_follow_on_row = yes", tip="CWIC_vc_btn_add_tip"),
-        button("vc_pos_exit", H_EXIT[0], 2, H_EXIT[1], 22, "CWIC_vc_pos_exit_btn", click="cwic_vc_click_exit_pos",
-               enabled="cwic_vc_can_exit_row = yes", tip="CWIC_vc_btn_exit_tip"),
+    held = {"suffix": "_vc_pos_row", "w": LIST_W, "h": ROW_H, "elements": [
+        icon("vc_pos_status", 4, 3, "status", prop="frame = cwic_fv_ui_status^i"),
+        text("vc_pos_name", C_NAME[0], 2, C_NAME[1], "CWIC_vc_pos_name"),
+        text("vc_pos_held", C_HELD[0], 2, C_HELD[1], "CWIC_fv_pos_held"),
+        text("vc_pos_stage", C_STAGE[0], 2, C_STAGE[1], "CWIC_vc_pos_stage"),
+        text("vc_pos_cost", C_COST[0], 2, C_COST[1], "CWIC_vc_pos_cost", fmt="right"),
+        text("vc_pos_mark", C_MARK[0], 2, C_MARK[1], "CWIC_vc_pos_mark", fmt="right"),
     ]}
+
+    # Decisions: the one question the government is asked, with its two answers and what each does.
+    asked = "has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 }"
+    board = [
+        text("vc_dec_none", 4, 4, 582, "CWIC_fv_dec_none", h=86, visible=f"NOT = {{ AND = {{ {asked} }} }}"),
+        text("vc_dec_title", 4, 4, 582, "CWIC_fv_dec_title", visible=asked),
+        icon("vc_dec_box", 0, 28, "box", 590, 150, visible=asked),
+        text("vc_dec_body", 8, 34, 574, "CWIC_fv_dec_body", h=138, visible=asked),
+        button("vc_dec_a", 4, 190, 280, 24, "CWIC_fv_dec_a", click="cwic_fv_click_answer_a", visible=asked,
+               enabled="cwic_fv_can_answer_a = yes"),
+        text("vc_dec_a_tt", 4, 218, 582, "CWIC_fv_dec_a_tt", h=34, visible=asked),
+        button("vc_dec_b", 4, 258, 280, 24, "CWIC_fv_dec_b", click="cwic_fv_click_answer_b", visible=asked),
+        text("vc_dec_b_tt", 4, 286, 582, "CWIC_fv_dec_b_tt", h=34, visible=asked),
+        text("vc_dec_default", 4, 330, 582, "CWIC_fv_dec_default", h=34, visible=asked),
+        text("vc_dec_more", 4, 420, 582, "CWIC_fv_dec_more", h=34),
+    ]
 
     hubs = [
         text("vc_hubs_hdr", 4, 0, 582, "CWIC_vc_hubs_hdr"),
@@ -991,14 +1064,6 @@ def venture_view():
                 grid("vc_hub_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_vc_ui_hubs", "_vc_hub_row")),
         icon("vc_macro_frame", 0, 274, "box", 590, 94),
         text("vc_macro_box", 8, 280, 574, "CWIC_vc_macro_box", h=82),
-        icon("vc_credit_frame", 0, 374, "box", 590, 82),
-        text("vc_credit_line", 8, 380, 574, "CWIC_vc_credit_line", h=38),
-        button("vc_credit_draw", 8, 424, 184, 24, "CWIC_vc_credit_draw", click="cwic_vc_click_credit_draw",
-               enabled="cwic_vc_can_draw_credit = yes", tip="CWIC_vc_credit_draw_tip"),
-        button("vc_credit_repay", 203, 424, 184, 24, "CWIC_vc_credit_repay", click="cwic_vc_click_credit_repay",
-               enabled="cwic_vc_can_repay_credit = yes", tip="CWIC_vc_credit_repay_tip"),
-        button("vc_sec_buy", 398, 424, 184, 24, "CWIC_vc_sec_buy", click="cwic_vc_click_buy_sec",
-               enabled="cwic_vc_can_buy_sec = yes", tip="CWIC_vc_sec_buy_tip"),
     ]
     hub = {"suffix": "_vc_hub_row", "w": LIST_W, "h": ROW_H, "elements": [
         text("vc_hub_name", U_NAME[0], 2, U_NAME[1], "CWIC_vc_hub_row_name"),
@@ -1007,38 +1072,6 @@ def venture_view():
         text("vc_hub_ipos", U_IPOS[0], 2, U_IPOS[1], "CWIC_vc_hub_row_ipos", fmt="right"),
     ]}
 
-    valid = "cwic_vc_board_valid = yes"
-    board = [
-        text("vc_board_empty", 6, 12, 568, "CWIC_vc_port_empty", h=50,
-             visible="NOT = { cwic_vc_board_valid = yes }"),
-        text("vc_board_name", 4, 4, 340, "CWIC_vc_board_name", visible=valid),
-        button("vc_next", 346, 0, 96, 22, "CWIC_vc_next", click="cwic_vc_click_next", visible=valid),
-        button("vc_manage", 450, 0, 136, 22, "CWIC_vc_manage_button", click="cwic_vc_click_manage",
-               tip="CWIC_vc_manage_tip", enabled="cwic_vc_can_manage = yes", visible=valid),
-        text("vc_board_state", 4, 32, 582, "CWIC_vc_board_state", visible=valid),
-        text("vc_board_case", 4, 60, 582, "CWIC_vc_board_case", h=68, visible=valid),
-        text("vc_board_issue", 4, 132, 426, "CWIC_vc_board_issue", visible=valid),
-        button("vc_hearing", 434, 128, 152, 22, "CWIC_vc_hearing", click="cwic_vc_click_hearing",
-               enabled="cwic_vc_can_direct = yes NOT = { has_country_flag = cwic_vc_hearing_open }", visible=valid),
-    ]
-    for n, (action, condition) in enumerate((
-            ("founders", ""), ("ceo", " has_political_power > 14.9"),
-            ("research", " cwic_vc_license_available = yes"), ("expand", ""),
-            ("partner", ""), ("export", " has_political_power > 9.9"),
-            ("lead", "cwic_vc_board_round_open = yes cwic_vc_can_invest = yes"),
-            ("dilute", "cwic_vc_board_round_open = yes"),
-            ("list_sec", "cwic_vc_can_list_sec = yes"),
-            ("cash", "cwic_vc_can_cash = yes"), ("license", "cwic_vc_can_license = yes"),
-            ("wait", "cwic_vc_can_wait = yes"))):
-        x = 4 + n % 3 * 196
-        y = 164 + n // 3 * 30 if n < 6 else 264 if n < 9 else 362
-        board.append(button("vc_" + action, x, y, 190, 24, "CWIC_vc_" + action,
-                            click="cwic_vc_click_" + action, tip="CWIC_vc_" + action + "_tip",
-                            enabled="cwic_vc_can_direct = yes" + condition if n < 6 else condition, visible=valid))
-    board += [
-        text("vc_round", 4, 236, 582, "CWIC_vc_round", visible=valid),
-        text("vc_settlement", 4, 310, 582, "CWIC_vc_settlement", h=40, visible=valid),
-        text("vc_board_note", 4, 404, 582, "CWIC_vc_board_note", h=48, visible=valid)]
     record = [
         text("vc_record_summary", 4, 2, 582, "CWIC_vc_record_summary", h=36),
         band("vc_record_cols", 48),
@@ -1056,7 +1089,7 @@ def venture_view():
     # are windows of their own, like the other views.
     x, y, w, h = CONTENT
     strip = {"suffix": "_venture", "visible": VENTURE, "at": (x, y, w, VC_STRIP_H), "elements": els, "entries": []}
-    pages = (("deals", on_deals, deals, [deal]), ("port", sub_port, port, [held]), ("hubs", sub_hubs, hubs, [hub]),
+    pages = (("deals", on_deals, funds, [vehicle, deal]), ("port", sub_port, port, [held]), ("hubs", sub_hubs, hubs, [hub]),
              ("board", sub_board, board, []), ("record", sub_record, record, [archive]))
     return [strip, *({"suffix": "_venture_" + name, "visible": f"{VENTURE} {when}",
                       "at": (x, y + VC_STRIP_H, w, h - VC_STRIP_H), "elements": elements, "entries": entries}
@@ -1076,7 +1109,7 @@ def walk(elements):
 
 # ----------------------------------------------------------------------------------------------- sprites
 FIXED = {"close": (24, TITLE_H), "gad_back": (28, BAR_H), "gad_toggle": (28, BAR_H), "arrow_up": (16, 16),
-         "arrow_down": (16, 16), "knob": KNOB}
+         "arrow_down": (16, 16), "knob": KNOB, "status": (STATUS_FRAME * len(STATUS_ART), STATUS_FRAME)}
 SCROLLBAR = {"sb_bg": (18, 156), "sb_slider": (16, 16), "sb_track": (12, 12), "sb_up": (16, 16),
              "sb_down": (16, 16)}
 
@@ -1107,6 +1140,8 @@ def draw(painter, kind, w, h):
         return icon_picture(painter, name[:-4], True) if name.endswith("_sel") else icon_picture(painter, name, False)
     if kind in ("arrow_up", "arrow_down"):
         return painter.arrow(w, h, kind == "arrow_up")
+    if kind == "status":
+        return status_strip(painter)
     return getattr(painter, kind)(w, h)
 
 
@@ -1144,6 +1179,8 @@ def render_gfx():
             if kind in ("btn", "btnsel", "row", "close", "gad_back", "gad_toggle", "arrow_up", "arrow_down") \
                     or (kind.startswith("ico_") and not kind.endswith("_sel")):
                 out.append('\t\teffectFile = "gfx/FX/buttonstate.lua"')
+            if kind == "status":
+                out.append(f"\t\tnoOfFrames = {len(STATUS_ART)}")
             out.append("\t}")
         for kind, (w, h) in SCROLLBAR.items():
             if kind in ("sb_bg", "sb_track"):

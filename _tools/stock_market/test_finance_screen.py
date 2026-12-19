@@ -163,7 +163,8 @@ class FinanceScreenTest(unittest.TestCase):
         windows = {get(w, "name"): w for w in getall(layout, "containerWindowType")}
         known = {name for path in ("common/scripted_effects/CWIC_Stock_Market_Screen.txt",
                                    "common/scripted_effects/CWIC_Stock_Market_Workbench.txt",
-                                   "common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
+                                   "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
+                                   "common/scripted_effects/CWIC_Venture_Capital_Vehicles.txt")
                  for name, _, _ in script(path)}
         gfx = script("interface/CWIC_Stock_Market_Workbench.gfx")
         fonts = {get(font, "name") for font in getall(get(gfx, "bitmapfonts"), "bitmapfont")}
@@ -302,11 +303,13 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertEqual(get(get(direct, "if"), "set_country_flag"), "cwic_stock_ui_force_wb1")
         triggers = {name for path in ("common/scripted_triggers/CWIC_Venture_Capital_Stories.txt",
                                       "common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
+                                      "common/scripted_triggers/CWIC_Venture_Capital_Vehicle_Triggers.txt",
                                       "common/scripted_triggers/CWIC_Stock_Market_Screen.txt")
                     for name, _, _ in script(path)}
-        native = {"check_variable", "has_country_flag", "has_global_flag", "has_political_power", "NOT"}
+        native = {"check_variable", "has_country_flag", "has_global_flag", "has_political_power", "NOT", "OR"}
         keys = set()
-        for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_Venture_Capital_l_english.yml"):
+        for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_Venture_Capital_l_english.yml",
+                     "CWIC_Venture_Capital_Vehicles_l_english.yml"):
             text = (MOD / "localisation/english" / name).read_text(encoding="utf-8-sig")
             keys |= set(re.findall(r'^ ([\w.]+):\d* "', text, re.MULTILINE))
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
@@ -316,7 +319,7 @@ class FinanceScreenTest(unittest.TestCase):
         for skin in ("wb1", "wb2"):
             views = [get(guis, f"cwic_stock_{skin}{suffix}") for suffix in ("_venture", *VENTURE_PAGES)]
             self.assertEqual([[get(entry, "array") for _, _, entry in get(view, "dynamic_lists", [])] for view in views],
-                             [[], ["cwic_vc_ui_deal_slots"], ["cwic_vc_pos_deal_id"], ["cwic_vc_ui_hubs"], [],
+                             [[], ["cwic_fv_ui_list", "cwic_vc_ui_deal_slots"], ["cwic_vc_pos_deal_id"], ["cwic_vc_ui_hubs"], [],
                               ["cwic_vc_record_id"]])
             clicks = {}
             for view in views:
@@ -324,9 +327,13 @@ class FinanceScreenTest(unittest.TestCase):
                     for trigger, _, _ in body:
                         self.assertIn(trigger, triggers | native, name)
                 clicks.update({name: body[0][0] for name, _, body in get(view, "effects", [])})
-            # 34 buttons, and a filled twin for each of the five page tabs and three tranche sizes
-            self.assertEqual(len(clicks), 42)
-            self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
+            # No page buys, sells or votes (the sponsor model of 2026-12-18): the five page tabs, the vehicle rows,
+            # the mandate's eleven choices, each of these with its filled twin but the rows, apply, the offer
+            # list's two arrows, and the open question's two answers.
+            self.assertEqual(len(clicks), 38)
+            self.assertTrue(all(effect.startswith(("cwic_vc_click_", "cwic_fv_click_")) for effect in clicks.values()))
+            for gone in ("invest", "audit", "tier_", "manage", "hearing", "follow_on", "exit_pos", "credit_", "buy_sec", "list_sec"):
+                self.assertFalse(any(gone in effect for effect in clicks.values()), gone)
 
 
 if __name__ == "__main__":

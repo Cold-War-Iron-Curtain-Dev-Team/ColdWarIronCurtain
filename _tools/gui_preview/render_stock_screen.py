@@ -135,7 +135,7 @@ def draw_chart(cv, child, ys, ox, oy, window='cwic_stock_screen_trading', chart=
 LISTED = "global.cwic_stock_listed_slots"
 
 
-def venture_state(year, scenario="managed"):
+def venture_state(year, scenario="managed", host="USA"):
     """An illustrative venture capital desk: the deals of the year from the module's data, three stakes."""
     import json
     here = os.path.join(HERE, '..', 'venture_capital', 'data', 'deals.json')
@@ -195,7 +195,49 @@ def venture_state(year, scenario="managed"):
     arrays["cwic_vc_hub_ipos"] += [1, 0, 0, 0]
     era = next(e for e in reversed(cfg["eras"]) if e["start"] <= day)
     gvars.update(cwic_vc_era=era["id"], cwic_vc_ipo_heat=era["base_ipo_heat"])
+    fv_state(year, host, scenario, variables, arrays, gvars)
     return variables, arrays, gvars
+
+
+VC_FLAGS = []
+
+
+def fv_state(year, host, scenario, variables, arrays, gvars):
+    """The sponsor's vehicles (illustrative sums, not a run): USA has the SBICs (slot 0), the UK the NEB (1) and
+    the UKHTF (2). The stakes on the Companies page are split between the vehicles and the state's own."""
+    listed = [0] if host == "USA" else [1, 2]
+    state = [1 if year >= 1958 else 0, 0, 0]
+    if host != "USA":
+        state[1] = 2 if year >= 1980 else 1 if year >= 1976 else 0
+        state[2] = 1 if year >= 2000 else 0
+    count = len(arrays["cwic_vc_pos_deal_id"])
+    fund = ([listed[0] + 1, listed[0] + 1, 0] * 6)[:count]
+    marks = list(zip(arrays["cwic_vc_ui_pos_cost"], arrays["cwic_vc_ui_pos_mark"]))
+    status = [1 if m > 1.1 * c else 3 if m < 0.7 * c else 2 for c, m in marks]
+    if scenario == "offer" and count:
+        status[0] = 5
+    VC_FLAGS[:] = ["cwic_fv_has_book"] + (["cwic_fv_ask_open"] if scenario == "offer" else [])
+    sel = listed[0]
+    arrays.update(cwic_fv_ui_list=listed, cwic_fv_state=state, cwic_fv_since=[1958, 1976, 2000],
+                  cwic_vc_pos_fund=fund, cwic_fv_ui_status=status,
+                  cwic_fv_ui_m_paid=[412.3, 186.4, 0], cwic_fv_ui_m_cash=[23.5, 4.1, 0])
+    variables.update(cwic_fv_sel=sel, cwic_fv_sel_state=state[sel], cwic_fv_sel_since=[1958, 1976, 2000][sel],
+                     cwic_fv_sel_count=fund.count(sel + 1), cwic_fv_sel_paid=[412.3, 186.4, 0][sel],
+                     cwic_fv_sel_raised=[227.9, 0, 0][sel], cwic_fv_sel_back=[268.9, 41.2, 0][sel],
+                     cwic_fv_sel_share=[64.4, 100, 15.9][sel], cwic_fv_sel_work=[361.2, 151.0, 0][sel],
+                     cwic_fv_sel_cash=[23.5, 4.1, 0][sel], cwic_fv_sel_fees=[61.0, 9.3, 0][sel],
+                     cwic_fv_sel_level=1, cwic_fv_sel_set_year=0, cwic_fv_sel_next_set=year + 1,
+                     cwic_fv_sel_unpaid=0, cwic_fv_draft_stage=1, cwic_fv_draft_abroad=0,
+                     cwic_fv_draft_sec_a=1, cwic_fv_draft_sec_b=2,
+                     cwic_fv_in_force=sum(1 for s in state if s == 1), cwic_fv_ui_next=year + 1,
+                     cwic_fv_ui_n_fund=sum(1 for f in fund if f), cwic_fv_ui_n_own=fund.count(0),
+                     cwic_fv_ask=1 if scenario == "offer" else 0, cwic_fv_ask_vehicle=sel,
+                     cwic_fv_ask_offer_usd=3.42, cwic_fv_ask_price_usd=1.71,
+                     cwic_vc_report_id=arrays["cwic_vc_pos_deal_id"][0] if count else 0)
+    for n in range(3):
+        variables.update({f"cwic_fv_ui_state_{n}": state[n], f"cwic_fv_ui_count_{n}": fund.count(n + 1),
+                          f"cwic_fv_ui_cash_{n}": [23.5, 4.1, 0][n], f"cwic_fv_ui_unpaid_{n}": 0})
+    gvars.setdefault("year", year)
 
 
 def workbench(skin):
@@ -210,11 +252,12 @@ def workbench(skin):
                "record": ("_record", ("cwic_stock_screen_history",), LISTED),
                # the Venture view: its strip of tabs and one of its five pages, each a scripted window of its own
                # (the game does not hide a window nested in a scripted window); each of its lists gives v itself
-               "venture": (("_venture", "_venture_deals"), ("cwic_stock_screen_venture",), None),
-               "venture_holdings": (("_venture", "_venture_port"),
-                                    ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
-               "venture_board": (("_venture", "_venture_board"),
-                                 ("cwic_stock_screen_venture", "cwic_vc_sub_board"), None),
+               # since 2026-12-18 the pages are Funds, Companies, Decisions, Hubs and Record (old suffixes kept)
+               "venture_funds": (("_venture", "_venture_deals"), ("cwic_stock_screen_venture",), None),
+               "venture_companies": (("_venture", "_venture_port"),
+                                     ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
+               "venture_decisions": (("_venture", "_venture_board"),
+                                     ("cwic_stock_screen_venture", "cwic_vc_sub_board"), None),
                "venture_record": (("_venture", "_venture_record"),
                                   ("cwic_stock_screen_venture", "cwic_vc_sub_record"), None),
                "venture_hubs": (("_venture", "_venture_hubs"),
@@ -257,6 +300,7 @@ def main():
     parser.add_argument("--venture-only", action="store_true", help="Render just the venture pages")
     parser.add_argument("--vc-scenario", choices=("empty", "full", "managed", "offer"), default="managed")
     parser.add_argument("--vc-year", type=int, help="Override the illustrative venture year only")
+    parser.add_argument("--vc-host", choices=("USA", "ENG"), default="USA", help="Whose vehicles the Funds page shows")
     args = parser.parse_args()
     style = STYLES[args.style]
     output = args.output
@@ -320,7 +364,7 @@ def main():
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
-    vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, args.vc_scenario)
+    vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, args.vc_scenario, args.vc_host)
     variables.update(vc_variables)
     arrays.update(vc_arrays)
     gvars.update(vc_gvars)
@@ -342,6 +386,8 @@ def main():
     for view, (suffix, flags, row_array) in style["views"].items():
         if args.venture_only and not view.startswith("venture"):
             continue
+        if view.startswith("venture"):
+            flags = (*flags, *VC_FLAGS)
         state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays, flags=flags, gflags=style["gflags"])
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
         renderer = R(data, state, style["gui"], style["sgui"])

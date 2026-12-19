@@ -9,6 +9,8 @@ cwic_vc_extend_stake = {
 	add_to_array = { cwic_vc_pos_pending = 0 }
 	add_to_array = { cwic_vc_pos_issue = 0 }
 	add_to_array = { cwic_vc_pos_reg = 0 }
+	# 0: the country's own stake (the legacy book); n: held by its sponsored vehicle n - 1 (CWIC_Venture_Capital_Vehicles.txt).
+	add_to_array = { cwic_vc_pos_fund = cwic_vc_via }
 }
 
 cwic_vc_migrate = {
@@ -64,6 +66,19 @@ cwic_vc_migrate = {
 		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 3 } }
 		cwic_vc_phase3_init = yes
 		set_variable = { global.cwic_vc_schema = 3 }
+	}
+	# Schema 4: every stake names who holds it. Stakes kept before the vehicles are the country's own.
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 4 } }
+		every_country = {
+			limit = { has_country_flag = cwic_vc_has_positions }
+			for_loop_effect = {
+				end = cwic_vc_pos_deal_id^num
+				value = i
+				if = { limit = { NOT = { check_variable = { i < cwic_vc_pos_fund^num } } } add_to_array = { cwic_vc_pos_fund = 0 } }
+			}
+		}
+		set_variable = { global.cwic_vc_schema = 4 }
 	}
 }
 
@@ -407,8 +422,12 @@ cwic_vc_offer_exit = {
 	set_variable = { cwic_vc_pos_offer^cwic_vc_pi = cwic_vc_payout_th }
 	set_variable = { cwic_vc_pos_pending^cwic_vc_pi = cwic_vc_out }
 	set_variable = { cwic_vc_pos_issue^cwic_vc_pi = 0 }
+	# A vehicle's stake: a human sponsor may be asked first (CWIC_Venture_Capital_Vehicles.txt).
+	set_temp_variable = { cwic_fv_asked = 0 }
+	if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi > 0 } } cwic_fv_maybe_ask = yes }
 	if = {
 		limit = {
+			check_variable = { cwic_fv_asked = 0 }
 			OR = { is_ai = yes check_variable = { cwic_vc_pos_managed^cwic_vc_pi = 0 } check_variable = { cwic_vc_p_tag = 2 } check_variable = { cwic_vc_p_age > 23 } }
 		}
 		set_temp_variable = { cwic_vc_choice = 0 }
@@ -439,7 +458,8 @@ cwic_vc_settle = {
 	set_temp_variable = { cwic_vc_multiple = { value = cwic_vc_payout_th divide = cwic_vc_p_cost } }
 	if = { limit = { NOT = { check_variable = { cwic_vc_multiple < 5 } } } set_temp_variable = { cwic_vc_spill_unicorn = 1 } }
 	if = { limit = { check_variable = { cwic_vc_choice = 1 } } multiply_temp_variable = { cwic_vc_payout_th = 0.80 } }
-	cwic_vc_credit_payout = yes
+	set_temp_variable = { cwic_vc_p_fund = cwic_vc_pos_fund^cwic_vc_pi }
+	if = { limit = { check_variable = { cwic_vc_p_fund = 0 } } cwic_vc_credit_payout = yes }
 	set_variable = { cwic_vc_last_result = 16 }
 	if = { limit = { check_variable = { cwic_vc_choice = 1 } } set_variable = { cwic_vc_last_result = 17 } }
 	else_if = { limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi > 10 } } set_variable = { cwic_vc_last_result = 19 } }
@@ -449,7 +469,7 @@ cwic_vc_settle = {
 		limit = { check_variable = { cwic_vc_out = 2 } }
 		add_to_variable = { cwic_vc_cnt_ipo = 1 }
 		if = {
-			limit = { is_ai = no NOT = { check_variable = { cwic_vc_last_exit_mult < 5 } } NOT = { has_country_flag = cwic_vc_ipo_popup_cd } }
+			limit = { is_ai = no check_variable = { cwic_vc_p_fund = 0 } NOT = { check_variable = { cwic_vc_last_exit_mult < 5 } } NOT = { has_country_flag = cwic_vc_ipo_popup_cd } }
 			set_country_flag = { flag = cwic_vc_ipo_popup_cd days = 90 value = 1 }
 			set_variable = { cwic_vc_report_id = cwic_vc_last_exit_id }
 			set_variable = { cwic_vc_report_multiple = cwic_vc_last_exit_mult }
@@ -487,7 +507,7 @@ cwic_vc_settle = {
 		}
 	}
 	set_temp_variable = { cwic_vc_pnl = { value = cwic_vc_payout_th subtract = cwic_vc_p_cost } }
-	add_to_variable = { cwic_vc_realised_total = cwic_vc_pnl }
+	if = { limit = { check_variable = { cwic_vc_p_fund = 0 } } add_to_variable = { cwic_vc_realised_total = cwic_vc_pnl } }
 	set_temp_variable = { cwic_vc_rem_idx = cwic_vc_pi }
 	set_temp_variable = { cwic_vc_reason = cwic_vc_out }
 	cwic_vc_remove_position = yes
@@ -522,6 +542,14 @@ cwic_vc_archive = {
 	add_to_array = { cwic_vc_record_reason = cwic_vc_reason }
 	add_to_array = { cwic_vc_record_year = cwic_vc_rec_year }
 	add_to_variable = { cwic_vc_closed_count = 1 }
+	if = {
+		limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_rem_idx > 0 } }
+		set_temp_variable = { cwic_fv_s = cwic_vc_pos_fund^cwic_vc_rem_idx }
+		subtract_from_temp_variable = { cwic_fv_s = 1 }
+		set_temp_variable = { cwic_fv_cost = cwic_vc_rec_cost }
+		cwic_fv_close_stake = yes
+		cwic_fv_sync = yes
+	}
 	set_temp_variable = { cwic_vc_reason = 0 }
 }
 
@@ -545,15 +573,23 @@ cwic_vc_apply_company = {
 	# Apply outcome
 	if = {
 		limit = { check_variable = { cwic_vc_out = 1 } }
-		# Write-Off (Bankruptcy)
-		set_variable = { cwic_vc_last_result = 20 }
-		set_temp_variable = { cwic_vc_payout_th = 0 }
-		set_temp_variable = { cwic_vc_reason = 1 }
-		subtract_from_variable = { cwic_vc_realised_total = cwic_vc_p_cost }
-		add_to_variable = { cwic_vc_cnt_wo = 1 }
-		if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } add_to_temp_variable = { cwic_vc_crash_wo_now = 1 } }
-		set_temp_variable = { cwic_vc_rem_idx = cwic_vc_pi }
-		cwic_vc_remove_position = yes
+		# Write-Off (Bankruptcy). A state body's home company: its sponsor may be asked to take it over first.
+		set_temp_variable = { cwic_fv_asked = 0 }
+		if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi > 0 } } cwic_fv_maybe_ask = yes }
+		if = {
+			limit = { check_variable = { cwic_fv_asked = 1 } }
+			set_variable = { cwic_vc_pos_pending^cwic_vc_pi = 14 }
+		}
+		else = {
+			set_variable = { cwic_vc_last_result = 20 }
+			set_temp_variable = { cwic_vc_payout_th = 0 }
+			set_temp_variable = { cwic_vc_reason = 1 }
+			if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi = 0 } } subtract_from_variable = { cwic_vc_realised_total = cwic_vc_p_cost } }
+			add_to_variable = { cwic_vc_cnt_wo = 1 }
+			if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } add_to_temp_variable = { cwic_vc_crash_wo_now = 1 } }
+			set_temp_variable = { cwic_vc_rem_idx = cwic_vc_pi }
+			cwic_vc_remove_position = yes
+		}
 	}
 	else_if = {
 		limit = { check_variable = { cwic_vc_out = 2 } }
@@ -583,7 +619,7 @@ cwic_vc_apply_company = {
 		if = { limit = { check_variable = { global.cwic_vc_era = 6 } } add_to_temp_variable = { cwic_vc_mk = 0.15 } }
 		multiply_variable = { cwic_vc_pos_mark^cwic_vc_pi = cwic_vc_mk }
 		if = { limit = { check_variable = { cwic_vc_pos_stage^cwic_vc_pi < 4 } } add_to_variable = { cwic_vc_pos_stage^cwic_vc_pi = 1 } }
-		set_variable = { cwic_vc_pos_followon^cwic_vc_pi = 1 }
+		if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi = 0 } } set_variable = { cwic_vc_pos_followon^cwic_vc_pi = 1 } }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_vc_out = 5 } }

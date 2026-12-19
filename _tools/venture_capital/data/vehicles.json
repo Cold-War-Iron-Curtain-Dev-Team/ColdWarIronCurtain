@@ -1,0 +1,78 @@
+{
+  "note": "Sponsored venture vehicles (vehicle_reference.py). Sample of 2026-12-19: the United States and the United Kingdom only, for the user's judgement before the other thirteen hosts. Research: _local/venture-capital-research/vehicles_o1.csv and decisions_o2.csv; the American terms are those of data/sponsor.json.",
+  "sources": {
+    "pl85-699": {"title": "Public Law 85-699, Small Business Investment Act of 1958, 72 Stat. 689", "url": "https://www.govinfo.gov/content/pkg/STATUTE-72/pdf/STATUTE-72-Pg689.pdf"},
+    "foley-1965": {"title": "Increase SBA Authorization, hearing before a subcommittee of the Senate Committee on Banking and Currency on H.R. 7847, 89th Cong. 1st sess., June 18, 1965", "url": "https://www.govinfo.gov/content/pkg/CHRG-89shrg49456/pdf/CHRG-89shrg49456.pdf"},
+    "fed-ss168": {"title": "Fenn, Liang and Prowse (1995), The Economics of the Private Equity Market, Federal Reserve Board Staff Study 168", "url": "https://www.federalreserve.gov/pubs/staffstudies/1990-99/ss168.pdf"},
+    "industry-act-1975": {"title": "Industry Act 1975 (c. 68), as enacted", "url": "https://www.legislation.gov.uk/ukpga/1975/68/enacted", "terms": "Crown copyright, Open Government Licence"},
+    "hansard-1979-07-19": {"title": "HC Deb 19 July 1979 vol 970 cc2005-16, National Enterprise Board", "url": "https://api.parliament.uk/historic-hansard/commons/1979/jul/19/national-enterprise-board", "terms": "UK Parliament copyright: facts only"},
+    "hansard-2000-03-02": {"title": "HC Deb 02 March 2000 vol 345 cc339-40W, Technology-based Companies", "url": "https://api.parliament.uk/historic-hansard/written-answers/2000/mar/02/technology-based-companies", "terms": "UK Parliament copyright: facts only"},
+    "bis-2011": {"title": "Department for Business, Innovation and Skills (2011), BIS Equity Finance Programmes: Qualitative Reviews of UKHTF and Bridges", "url": "https://assets.publishing.service.gov.uk/media/5a79c2c8e5274a18ba50ea53/11-1009-bis-equity-finance-qualitative-reviews-ukhtf-and-bridges.pdf", "terms": "Crown copyright, Open Government Licence"},
+    "fred-oecd-fx-gbp": {"title": "OECD, US dollar exchange rate, average of daily rates, United Kingdom, through FRED (CCUSMA02GBM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02GBM618N", "terms": "FRED marks the series: citation required. The market's catalogue holds the monthly values to 1992 (_tools/stock_market/data/observations.csv)."},
+    "fed-h10-gbp": {"title": "Board of Governors of the Federal Reserve System, Foreign Exchange Rates H.10, historical rates for the United Kingdom, 2000", "url": "https://www.federalreserve.gov/releases/h10/hist/dat00_uk.htm"}
+  },
+  "design": {
+    "note": "Game values that no source gives, and sourced values the game uses as rules. They are proposals: change them here, rebuild, and the script, the text and the reference follow.",
+    "fee": {"value": 0.02, "state_body": 0.01, "basis": "sourced", "source": "fed-ss168", "quote": "the majority of venture funds charge 2 percent to 2.5 percent", "place": "p. 38", "note": "The lower end, charged each January on what the vehicle holds (cash and the cost of its stakes) rather than on committed capital. A state body's 1 per cent is design: its running cost, not a manager's fee."},
+    "carry": {"value": 0.2, "basis": "sourced", "source": "fed-ss168", "quote": "is most often set at 20 percent of the partnership's net return", "place": "p. 39", "note": "Taken from each stake's gain as it closes, not from the vehicle's whole return. A state body pays none."},
+    "picks_per_quarter": {"value": 2, "basis": "design", "note": "At most this many new stakes a vehicle enters a quarter."},
+    "score": {"private": {"home": 1, "signal": 1, "bar": 2}, "state_body": {"home": 3, "signal": 0.5, "bar": 1}, "basis": "design", "note": "The managers rank the open offers by what they can see, and pick only above their bar. Private managers count home 1 and the visible signal 1, above 2: they pass over the weakest signal at home and take only the strongest abroad. A board the government appoints counts home 3 and the signal 0.5, above 1: it takes every home company and only the strongest abroad, so it picks worse. Batch k records that state bodies which picked for themselves did worse than funds behind a private lead. Until 2026-12-19 private managers used the AI's old rule (home 2, signal 1, above 1); vehicle_runs.py showed that with it a home-only state body picked exactly as a private lead did."},
+    "top_up": {"step": 0.5, "max": 2, "basis": "design", "note": "A top-up raises the yearly sum by half the record's, to at most twice it."},
+    "buyout": {"interest": 0.05, "basis": "design", "note": "For a partner vehicle whose managers hold an option on the state's share (Yozma, not yet in the sample). Batch o2 records both 'at cost' and 'at cost plus 5 to 7 per cent' from the same authors."},
+    "effects": {"sbic": {}, "neb": {"research_speed_factor": 0.01}, "ukhtf": {"research_speed_factor": 0.01}},
+    "effects_note": "The licensed companies of 1958 give nothing of their own: the sponsor's lending measure already carries their effects.",
+    "political_power": {"neb": 50, "ukhtf": 25, "neb_end": 0},
+    "top_up_power": {"value": 25, "basis": "design", "note": "Political power for each top-up decision."},
+    "rescue": {"share_of_cost": 0.5, "basis": "design", "note": "When a state body's home company fails, its sponsor may take it over for this share of what the body paid for its stake. The body writes its stake off; the company goes on as the state's own holding, at the price paid. Inmos (batch o2) is the case in mind; the share is not from it."}
+  },
+  "vehicles": [
+    {
+      "key": "sbic",
+      "slot": 0,
+      "tag": "USA",
+      "kind": "licensed",
+      "name": "Small business investment cos.",
+      "short": "SBICs",
+      "sponsor_measure": "sbic",
+      "enacted": {"date": "1958-08-21", "source": "pl85-699", "quote": "Approved August 21, 1958.", "note": "In force with the sponsor's lending measure of the same Act: it opens and winds up with it, and its state money is what that measure lends each year."},
+      "match": {"value": 1.81375, "basis": "derived", "source": "foley-1965", "quote": "Of this amount $487,095,869 is private funds and $143,441,195 represents debenture purchases. In addition, SBA has granted operating loans totaling $125,115,310.", "note": "Private money per dollar the Administration put in to June 1965: 487.096 / (143.441 + 125.115)."}
+    },
+    {
+      "key": "neb",
+      "slot": 1,
+      "tag": "ENG",
+      "kind": "state_body",
+      "name": "National Enterprise Board",
+      "short": "NEB",
+      "enacted": {"date": "1975-11-12", "source": "industry-act-1975", "quote": "The chairman and other members of the Board shall be appointed by the Secretary of State.", "place": "s.1(3)", "note": "Royal Assent 12 November 1975. A board the minister appoints picks and holds the stakes."},
+      "record": "1975-11-12",
+      "state_share": {"value": 1, "basis": "sourced", "source": "industry-act-1975", "quote": "The chairman and other members of the Board shall be appointed by the Secretary of State.", "place": "s.1(3)", "note": "A public corporation: what comes back is the state's."},
+      "limit_gbp_m": {"value": 700, "basis": "sourced", "source": "industry-act-1975", "quote": "The said limit shall be £700 million, but the Secretary of State may by order made with the consent of the Treasury raise the limit to not more than £1,000 million.", "place": "s.8(2)", "note": "A ceiling on the Board's finance, not money spent. Not used by the game; it bounds the design sums below."},
+      "yearly_usd_m": [
+        {"from_year": 1976, "value": 89.82, "basis": "design", "note": "50 million pounds a year is design: no series of the Board's yearly spending was found (batch o1). Turned into dollars at the year's average rate, 1.7964 dollars per pound (OECD through FRED, monthly averages of 1976 in the market's catalogue)."},
+        {"from_year": 1977, "value": 87.22, "basis": "design", "note": "50 million pounds at 1.7443 dollars per pound, the average of 1977."},
+        {"from_year": 1978, "value": 95.9, "basis": "design", "note": "50 million pounds at 1.9179 dollars per pound, the average of 1978."},
+        {"from_year": 1979, "value": 105.91, "basis": "design", "note": "50 million pounds at 2.1182 dollars per pound, the average of 1979."}
+      ],
+      "end": {"from": "1979-07-19", "record": "1979-07-19", "source": "hansard-1979-07-19", "quote": "The NEB will be able to reinvest some of its receipts from disposals of these companies in new high technology ventures, but only in partnership with private capital.", "place": "c2006", "text": {"title": "Wind down the Enterprise Board", "desc": "The Secretary of State for Industry has told the Commons that the Board must sell holdings worth 100 million pounds this financial year. It keeps its stakes in about a dozen new technology firms, and may put money into new ventures only beside private capital. No more money goes in; its stakes run off."}},
+      "text": {"title": "Set up the Enterprise Board", "desc": "The Industry Act sets up a National Enterprise Board, its chairman and members appointed by the Secretary of State, with a limit of 700 million pounds. It buys and holds stakes itself. A board the government appoints weighs home firms more and market signals less than private managers do, so its picks are weaker."}
+    },
+    {
+      "key": "ukhtf",
+      "slot": 2,
+      "tag": "ENG",
+      "kind": "partner",
+      "name": "UK High Technology Fund",
+      "short": "UKHTF",
+      "enacted": {"date": "1999-11-10", "source": "hansard-2000-03-02", "quote": "announced on 10 November last year that Westport Private Equity Ltd. had been appointed to manage the UK High Technology Fund.", "place": "c340W"},
+      "record": "1999-11-10",
+      "state_share": {"value": 0.1586, "basis": "derived", "source": "bis-2011", "quote": "The Government's £20 million commitment enabled a further £106m to be raised from 23 institutional investors, increasing the total size of the Fund to £126.1 million.", "place": "pdf p.30, para 4.3", "note": "20 / 126.1. The government's money ranked behind the private money (para 1.8); the game does not model that order."},
+      "match": {"value": 5.3, "basis": "derived", "source": "bis-2011", "quote": "The Government's £20 million commitment enabled a further £106m to be raised from 23 institutional investors, increasing the total size of the Fund to £126.1 million.", "place": "pdf p.30, para 4.3", "note": "106 / 20."},
+      "yearly_usd_m": [
+        {"from_year": 2000, "value": 30.31, "basis": "derived", "source": "hansard-2000-03-02", "quote": "The Fund will raise some £105 million from the private sector alongside some £20 million of Government money", "place": "c340W", "note": "One commitment of 20 million pounds, entered for 2000, at 1.5156 dollars per pound: the average of the 252 noon rates of 2000 in the Federal Reserve's H.10 table (fed-h10-gbp, 'Rates in U.S. dollars per Great British Pound')."},
+        {"from_year": 2001, "value": 0, "basis": "derived", "source": "bis-2011", "quote": "The Government's £20 million commitment enabled a further £106m to be raised from 23 institutional investors, increasing the total size of the Fund to £126.1 million.", "place": "pdf p.30, para 4.3", "note": "The commitment was made once."}
+      ],
+      "text": {"title": "Back the High Technology Fund", "desc": "The government puts 20 million pounds into a fund of funds managed by Westport Private Equity, beside more than 100 million from institutions. It helps define the investment terms but, as the manager reports, does not influence the investment decisions."}
+    }
+  ]
+}
