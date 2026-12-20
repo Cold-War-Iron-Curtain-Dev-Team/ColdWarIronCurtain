@@ -108,6 +108,44 @@ A changing counter, too many distinct values, invisible click areas, scripted LI
 
 The Node motion exporter accepts an optional `readyEntry` mount setting. It adds a direct route to the initial settled card, keeping its links and skipping the timed introduction. The optional `bindRoutes(routes)` callback receives the compiled graph before buttons lose their names and returns extra effect lines by route name. Only trusted build code supplies this callback. A stack cannot insert raw HOI4 script. The [encyclopedia host](src/encyclopedia.js) uses it to remember a stable article ID on entry. The VM's globals still belong to a single execution.
 
+## Reference publications
+
+A reference publication is a library of dated articles read through period machines. It is a separate document type: its main file starts with `PUBLICATION`, not `STACK`, and uses the extension `.ctp`. Stacks still draw each machine's start-up and chrome. [src/reference.js](src/reference.js) reads the publication, and [test/reference.test.js](test/reference.test.js) shows every rule below.
+
+```text
+PUBLICATION reference
+EDITION print1949 FROM 1949-01-01 UNTIL 1973-01-31 ON bound_set
+SOURCE treaty "The North Atlantic Treaty" | https://www.nato.int/... | Article 5
+ARTICLE 17 history.nato "A treaty across the Atlantic"
+  SECTION History
+  TAG USA
+  REVISION 1949-04-04
+    TEXT Twelve governments signed the treaty in Washington. ^treaty
+    SEE country.usa
+END ARTICLE
+TOUR main history.nato history.korea
+```
+
+| Form | Meaning |
+| --- | --- |
+| `PUBLICATION name` | The first command of the main file. |
+| `INCLUDE file.ctp` | Reads another file beside or below this one, between articles. A file is read once. |
+| `EDITION key FROM date UNTIL date ON machine [BLOC west\|east]` | The machine a reader uses between two dates. Editions of one bloc follow each other with no gap and no overlap. The bloc defaults to west. |
+| `SOURCE key "Title" \| where \| detail` | A citation: a URL, an archive reference or a repository path, with a page or detail. |
+| `RETIRED n n …` | Article numbers no longer in use. They can never be given out again. |
+| `ARTICLE n name "Title"` … `END ARTICLE` | One article. The number is permanent: saves keep it, so never renumber or reuse it. Names are lower case, for example `history.nato`. |
+| `SECTION words`, `TAG XXX` | The article's section and its country tag. They go before the first revision. |
+| `REVISION date` | What the article says from that date on. Revisions come in date order. A reader sees the latest revision on or before the game date. An article with no revision yet is absent. |
+| `TEXT words ^key …` | A paragraph. It ends with one or more citations. `[[name]]` or `[[name\|words]]` links to another article. |
+| `SEE name …` | Related articles, listed beside the text. |
+| `TOUR key name name …` | A guided tour through articles, in order. |
+
+Dates are written `YYYY-MM-DD` and must exist. Text and titles are printable ASCII, as in the rest of the mod.
+
+A revision may link to, or list under SEE, only an article that already has a revision on or before its own date. A 1962 revision cannot point to an article first written in 1964. The check fails the build when one does, naming the file, the line and both dates.
+
+Every diagnostic names the file and line, including inside included files.
+
 ### Limits and migration
 
 The legacy limits of 128 KiB, 1,500 instructions, 32 source cards and 16 controls per card still apply. Programmable cards allow 64 objects. The runtime caps calls at 64, loops at 10,000 iterations, work at 10,000 instructions between waits and 100,000 per interaction, and automatic navigation at 64 transfers. Use short expressions and split long sequences into interactions. Export permits 32 reachable interactive states and up to 512 timed pictures, with the existing frame and native texture limits applied afterward.
