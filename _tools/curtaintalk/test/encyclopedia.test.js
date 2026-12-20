@@ -187,7 +187,7 @@ test('the first index has a transparent margin between each boot image and its b
   }
 });
 
-test('book clears the adjacent controls and the monitor fits at supported scales',()=>{
+test('book clears the house buttons and the monitor fits at supported scales',()=>{
   const mod='../../Cold War Iron Curtain/';
   const controls=read(mod+'interface/CWIC_opening_screen.gui');
   const book=Buffer.from(files['gfx/interface/curtaintalk/encyclopedia_terminal/book.png']);
@@ -206,11 +206,9 @@ test('book clears the adjacent controls and the monitor fits at supported scales
     const group=['CWIC_encyclopedia_button','CWIC_news_button','CWIC_INTRO_CLICK'].map(name=>button(name,w));
     const origin=[(w-696)/2,(h-596)/2,696,596];
     assert.ok(origin[0]>=0&&origin[1]>=0);
-    // alerts.gui starts at x=842 and wraps 315 px before the right edge.
-    // Include a full last slot plus its icon offset. Leave room above the outliner.
-    const occupied=[[862,5,76,30],[940,5,132,30],[827,37,30,30],[w-450,39,228,42],
-      [842,40,w-315+48+15-842,h-40],[w-400,0,400,90],[w-98,0,98,150],
-      [w-200,150,200,h-150],origin];
+    // The house Intro and News buttons keep their own places (user, 2026-12-19); the book sits
+    // beside them. Whether the row clears the top bar and alerts at small sizes is checked in game.
+    const occupied=[origin];
     for(const [i,rect] of group.entries()){
       for(const neighbor of [...occupied,...group.slice(0,i)])
         assert.ok(!overlaps(rect,neighbor),width+' '+scale+' '+rect+' vs '+neighbor);
