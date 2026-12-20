@@ -363,15 +363,20 @@ income_effect = {
 			}
 			set_variable = { subsidy_payer = SOV.id }
 		}
-		subtract_from_variable = {
-			var:subsidy_payer.currentMoney = subsidiy_base
-		}
-		add_to_variable = {
-			IncomeTotal = subsidiy_base
-		}
 		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base }
+			limit = {
+				country_exists = var:subsidy_payer
+				NOT = { check_variable = { subsidy_payer = THIS.id } }
+			}
+			set_temp_variable = { cwic_subsidy_due = subsidiy_base }
+			var:subsidy_payer = {
+				subtract_from_variable = { currentMoney = cwic_subsidy_due }
+			}
+			add_to_variable = { IncomeTotal = subsidiy_base }
+			if = {
+				limit = { check_variable = { cwic_ft_obs_active = 1 } }
+				set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base }
+			}
 		}
 	}
 	add_to_variable = {
@@ -427,44 +432,16 @@ income_effect = {
 			add_to_variable = { currentDebtPayments = cwic_loan_interest }
 			add_to_variable = { cwic_interest_payments = cwic_loan_interest }
 			if = {
-				limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
-				set_temp_variable = { cwic_bilateral_payment_temp = { value = debtPaymentArray^i add = cwic_loan_interest } }
-				cwic_credit_bilateral_loan_lender = yes
-			}
-			else_if = {
 				limit = {
 					check_variable = { debtOwnerArray^i > 0 }
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = THIS.ID
-						}
-					}
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = GER.ID
-						}
-					}
+					NOT = { check_variable = { debtOwnerArray^i = THIS.id } }
 				}
-				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
+				set_temp_variable = { cwic_bilateral_payment_temp = debtPaymentArray^i }
+				if = {
+					limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
+					add_to_temp_variable = { cwic_bilateral_payment_temp = cwic_loan_interest }
 				}
-			}
-			else_if = {
-				limit = {
-					check_variable = {
-						debtOwnerArray^i = GER.ID
-					}
-				}
-				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
-					set_temp_variable = {
-						temp_debt_pay = debtPaymentArray^i
-					}
-				}
+				cwic_credit_bilateral_loan_lender = yes
 			}
 			loan_payoff_change_to_liquidity = yes
 		}
@@ -495,6 +472,7 @@ income_effect = {
 		set_temp_variable = { cwic_ft_obs_service = currentDebtPayments }
 		set_temp_variable = { cwic_ft_obs_interest = cwic_interest_payments }
 	}
+	set_variable = { cwic_service_paid = currentDebtPayments }
 	cwic_compact_debt_arrays = yes
 	set_variable = { currentDebt = 0 }
 	for_each_loop = {

@@ -970,6 +970,47 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         altered = self.mutated(path, 'country_exists = KUW', 'always = yes')
         self.assertTrue(census.compare_focuses(self.mod, altered, self.rows, census.census(None, altered)))
 
+    def test_credit_caller_classes(self):
+        callers = list(census.loans.callers(self.mod, census.walk, census.render))
+        self.assertEqual(collections.Counter(role for _, _, name, role, _ in callers if name == 'cwic_take_loan'),
+                         {'standard payout': 18, 'standard book only': 30, 'bilateral payout': 28,
+                          'conditional book only': 1})
+        self.assertEqual(collections.Counter(role for _, _, name, role, _ in callers if name == 'cwic_forgive_debt'),
+                         {'cashless relief': 6, 'sponsored': 1})
+
+    def test_reject_unsafe_credit_and_intervention(self):
+        loans = census.loans
+        work = census.Mod(None)
+        self.assertEqual(loans.compare(self.mod, work, census.read_many), [])
+        effects = 'common/scripted_effects/'
+        for path, before, after in (
+            (loans.TAB, 'money_change_temp = cwic_quote_amount', 'money_change_temp = purchase_amount'),
+            (loans.TAB, 'debtOwnerArray = cwic_quote_owner', 'debtOwnerArray = event_target:this_loan_country'),
+            (loans.TAB, 'cwic_quote_limit = available_liquidity', 'cwic_quote_limit = CurrentIMFMaxBorrowable'),
+            (loans.TAB, 'limit = { cwic_loan_can_draw = yes }', 'limit = { always = yes }'),
+            (loans.TAB, 'limit = { cwic_loan_can_payoff = yes }', 'limit = { always = yes }'),
+            ('common/scripted_triggers/IC_Economic_System_Triggers.txt',
+             'debtPaymentArray^i = cwic_listed_instalment^i', 'debtPaymentArray^i > 0'),
+            ('common/scripted_triggers/IC_Economic_System_Triggers.txt',
+             'debtOwnerDomesticStatusArray^i = cwic_listed_status^i', 'debtOwnerDomesticStatusArray^i > 0'),
+            (effects + 'IncomeGenerator.txt', 'cwic_bilateral_payment_temp = debtPaymentArray^i',
+             'cwic_bilateral_payment_temp = debtTotalsArray^i'),
+            (effects + 'IncomeGenerator.txt', 'country_exists = var:subsidy_payer', 'always = yes'),
+            (effects + 'IncomeGenerator.txt', 'currentMoney = cwic_subsidy_due', 'currentMoney = subsidiy_base'),
+            (effects + 'IC_Loans_and_Interest_Rate_Effects.txt',
+             'currentDebtPayments = cwic_bilateral_payment_temp', 'currentDebtPayments = cwic_loan_payment_monthly'),
+            ('common/scripted_diplomatic_actions/influence_scripted_diplomatic_actions.txt',
+             'ROOT.currentMoney > tempDebt', 'ROOT.currentMoney > 0'),
+            ('events/Economic_Penalties.txt', 'debtPaymentArray^i = 0.5', 'debtPaymentArray^i = 1'),
+            (effects + 'IC_Economic_Scripted_Effects.txt',
+             'min = CWIC_fx_reserves max = 0', 'max = CWIC_fx_reserves'),
+            (effects + 'IC_Inflation_Effect.txt', 'CWIC_fx_reserves = 2', 'CWIC_fx_reserves = 4'),
+        ):
+            with self.subTest(path=path, before=before):
+                self.assertIn(before, work.texts[path])
+                altered = work.texts[path].replace(before, after, 1)
+                self.assertTrue(loans.compare_file(path, self.mod.texts[path], altered))
+
     def test_compare_rejects_unsafe_investments(self):
         self.work = census.Mod(None)
         self.assertEqual(census.compare_investments(self.mod, self.work), [])

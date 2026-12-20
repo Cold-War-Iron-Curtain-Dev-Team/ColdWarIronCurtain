@@ -1507,6 +1507,48 @@ set_reserve_rate = {
 	}
 }
 
+cwic_debt_rebuild_projection = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_variable = { currentDebt = 0 }
+		set_variable = { domesticTotalDebt = 0 }
+		set_variable = { currentDebtPayments = 0 }
+		for_each_loop = {
+			array = debtTotalsArray
+			index = cwic_row
+			if = {
+				limit = { check_variable = { debtTotalsArray^cwic_row > 0 } }
+				add_to_variable = { currentDebt = debtTotalsArray^cwic_row }
+				if = {
+					limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row = 2 } }
+					add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_row }
+				}
+				set_temp_variable = { purchase_amount_temp = debtTotalsArray^cwic_row }
+				set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^cwic_row }
+				set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^cwic_row }
+				cwic_next_bilateral_payment = yes
+				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
+			}
+		}
+		set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
+		set_variable = { cwic_monthly_balance = display_balance }
+	}
+}
+
+cwic_loan_refresh_draft = {
+	clamp_variable = { var = cwic_quote_limit min = 0 }
+	set_variable = { cwic_quote_last = { value = cwic_quote_terms^num subtract = 1 } }
+	set_variable = { cwic_quote_years = cwic_quote_terms^cwic_quote_index }
+	set_variable = { cwic_quote_apr = cwic_quote_rates^cwic_quote_index }
+	set_variable = { cwic_quote_interest = { value = cwic_quote_apr divide = 100 } }
+	set_temp_variable = { cwic_quote_months = { value = cwic_quote_years multiply = 12 } }
+	set_variable = { cwic_quote_payment = { value = cwic_quote_amount divide = cwic_quote_months } }
+	set_variable = { cwic_quote_due = {
+		value = cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest
+		divide = 12 add = cwic_quote_payment
+	} }
+}
+
 calculate_loan_details = {
 	set_variable = { potential_loan_total = purchase_amount }
 	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 1 } }
@@ -2196,8 +2238,6 @@ cwic_transfer_state_debt = {
 				multiply_temp_variable = { cwic_dt_payment = cwic_dt_share }
 				subtract_from_variable = { debtTotalsArray^i = cwic_dt_total }
 				subtract_from_variable = { debtPaymentArray^i = cwic_dt_payment }
-				subtract_from_variable = { currentDebt = cwic_dt_total }
-				subtract_from_variable = { currentDebtPayments = cwic_dt_payment }
 				if = {
 					limit = {
 						check_variable = { cwic_dt_repudiate = 0 }
@@ -2212,20 +2252,18 @@ cwic_transfer_state_debt = {
 						add_to_array = { debtOwnerArray = cwic_dt_owner }
 						add_to_array = { debtOwnerDomesticStatusArray = cwic_dt_status }
 						add_to_array = { debtInterestArray = cwic_dt_interest }
-						add_to_variable = { currentDebt = cwic_dt_total }
 						if = {
 							limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } }
 							add_to_temp_variable = { cwic_ft_obs_inherited = cwic_dt_total }
 						}
-						add_to_variable = { currentDebtPayments = cwic_dt_payment }
 					}
 				}
 			}
-			set_temp_variable = { cwic_dt_domestic = domesticTotalDebt }
-			multiply_temp_variable = { cwic_dt_domestic = cwic_dt_share }
-			subtract_from_variable = { domesticTotalDebt = cwic_dt_domestic }
-			clamp_variable = { var = currentDebt min = 0 }
-			clamp_variable = { var = currentDebtPayments min = 0 }
+			cwic_debt_rebuild_projection = yes
+			if = {
+				limit = { check_variable = { cwic_dt_repudiate = 0 } }
+				event_target:cwic_dt_receiver = { cwic_debt_rebuild_projection = yes }
+			}
 			set_variable = { CWIC_gdp_current = cwic_dt_base }
 			subtract_from_variable = { CWIC_gdp_current = cwic_dt_state_gdp }
 			clamp_variable = { var = CWIC_gdp_current min = 0 }
@@ -2316,6 +2354,8 @@ cwic_compact_debt_arrays = {
 cwic_clear_dead_country_arrays = {
 	cwic_ft_obs_rebase = yes
 	clear_array = currentDebtTotalsArray
+	clear_array = cwic_listed_instalment
+	clear_array = cwic_listed_status
 	clear_array = currentDebtPaymentArray
 	clear_array = currentDebtOwnerArray
 	clear_array = currentDebtInterestArray

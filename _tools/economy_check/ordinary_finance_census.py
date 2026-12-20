@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from special_project_census import MOD, first, parse, render, values  # noqa: E402
+import loan_finance_census as loans  # noqa: E402
 
 ORACLE = '64710ea523'
 REPO = Path(__file__).resolve().parents[2]
@@ -825,7 +826,8 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
                                            *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES,
-                                           INVEST_FILE, INVEST_GUI, *TRANSFER_FILES)
+                                           INVEST_FILE, INVEST_GUI, *TRANSFER_FILES, *loans.FILES)
+    failures += loans.compare(old, new, read_many)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
             failures.append(f'{path} changed outside ordinary spending, investments and transfers')
@@ -3144,6 +3146,7 @@ def main():
     parser.add_argument('--rev', default=ORACLE, help=f'git revision (default {ORACLE}); "worktree" for files on disk')
     parser.add_argument('--rows', action='store_true', help='print one TSV row per ordinary posting site')
     parser.add_argument('--sites', action='store_true', help='print every literal call and its queue')
+    parser.add_argument('--loans', action='store_true', help='print loan, relief and currency intervention callers (TSV)')
     parser.add_argument('--batch', help='restrict --rows to one batch prefix (e.g. 1, space, keep)')
     parser.add_argument('--space', action='store_true', help='print batch 1 launch and joint-mission detail')
     parser.add_argument('--rgo', action='store_true', help='print batch 2a RGO development decisions (TSV)')
@@ -3164,11 +3167,16 @@ def main():
                                       '5 (5 options funded in 3 events with a receiving choice; 25 obligations kept), '
                                       '6 (8 Congress bills compulsory on passage, CAM paid at activation), '
                                       '7 (16 VIE faction purchases funded; FRA office parks compulsory) and '
-                                      'the 12 investments (still hidden) and 56 paired/imposed legs '
+                                      'the 12 investments (still hidden), 56 paired/imposed legs, loans, relief and FX '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
     mod = Mod(rev)
+    if args.loans:
+        print('file\tline\tcall\tclass\tterms')
+        for site in loans.callers(mod, walk, render):
+            print(*site, sep='\t')
+        return 0
     if args.events:
         print('\t'.join(EVENT_COLUMNS))
         for item in events(mod):
