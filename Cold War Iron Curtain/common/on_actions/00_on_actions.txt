@@ -2,10 +2,6 @@ on_actions = {
 	on_daily = {
 		effect = {
 			if = {
-				limit = { has_dynamic_modifier = { modifier = cwic_trade_civ_neutrality } }
-				cwic_update_trade_civ_neutrality = yes
-			}
-			if = {
 				limit = {
 					is_ai = no
 					cwic_economy_enabled = yes # CWIC_economy game rule
@@ -44,18 +40,6 @@ on_actions = {
 	}
 	on_monthly = {
 		effect = {
-			# Publish a single set of quotes before any national accounts close.
-			# Waiting for a specific tag mixes months and leaves early exporters
-			# without sold ratios on the first pulse.
-			if = {
-				limit = {
-					NOT = { check_variable = { global.cwic_market_quote_date = global.date } }
-					cwic_economy_enabled = yes
-				}
-				set_variable = { global.cwic_market_quote_date = global.date }
-				cwic_update_world_resource_market = yes
-				cwic_update_world_cg_market = yes
-			}
 			# Continue the world tick when the Vatican has been annexed.
 			if = {
 				limit = { NOT = { country_exists = VTC } NOT = { has_global_flag = cwic_global_monthly_tick_done } }
@@ -88,9 +72,13 @@ on_actions = {
 			if = {
 				limit = { tag = UNS }
 				treaty_lifecycle_monthly = yes
+				cwic_sync_trade_embargoes = yes	# vanilla embargoes, kept with the economy disabled
 				if = {
 					limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
 					credit_calculation_work = yes
+					cwic_trade_deliver_world = yes
+					cwic_update_world_resource_market = yes
+					cwic_update_world_cg_market = yes
 				}
 			}
 			#gdp_calculation_effect = yes

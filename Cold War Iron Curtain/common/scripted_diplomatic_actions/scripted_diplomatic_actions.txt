@@ -4,13 +4,13 @@ scripted_diplomatic_actions = {
 			ROOT = { is_ai = no } # AI never sends this (ai_desire 0); skip per-pair evaluation
 		}
 		visible = { 
-			NOT = { ROOT = { is_embargoing = PREV } }
+			NOT = { is_in_array = { array = ROOT.cwic_embargoes value = THIS.id } }
 		}
 		selectable = {
 			NOT = { has_war_with = ROOT }
 			custom_trigger_tooltip = {
 				tooltip = Embargo_Action_1_TT
-				NOT = { ROOT = { is_embargoing = PREV } }
+				NOT = { is_in_array = { array = ROOT.cwic_embargoes value = THIS.id } }
 			}
 		}
 		requires_acceptance = no
@@ -21,7 +21,12 @@ scripted_diplomatic_actions = {
 		on_sent_effect = {}
 		# runs when the action is properly sent and accepted
 		complete_effect = {
-			ROOT = { cwic_embargo = yes }
+			set_temp_variable = { cwic_emb_t = THIS.id } ROOT = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
+			ROOT = { cwic_sync_native_embargo = yes }
+			if = {
+				limit = { NOT = { is_in_array = { array = ROOT.cwic_emb_block value = THIS.id } } }
+				ROOT = { cwic_apply_embargo_block = yes }
+			}
 		}
 		reject_effect = {} # runs when the action is properly sent and rejected
 		can_be_sent = {} # send button will be disabled if no
@@ -39,13 +44,13 @@ scripted_diplomatic_actions = {
 			ROOT = { is_ai = no } # AI never sends this (ai_desire 0); skip per-pair evaluation
 		}
 		visible = { 
-			ROOT = { is_embargoing = PREV }
+			is_in_array = { array = ROOT.cwic_embargoes value = THIS.id }
 		}
 		selectable = {
 			NOT = { has_war_with = ROOT }
 			custom_trigger_tooltip = {
 				tooltip = Embargo_Action_2_TT
-				ROOT = { is_embargoing = PREV }
+				is_in_array = { array = ROOT.cwic_embargoes value = THIS.id }
 			}
 		}
 		requires_acceptance = no
@@ -56,7 +61,15 @@ scripted_diplomatic_actions = {
 		on_sent_effect = {}
 		# runs when the action is properly sent and accepted
 		complete_effect = {
-			ROOT = { cwic_lift_embargo = yes }
+			set_temp_variable = { cwic_emb_t = THIS.id } ROOT = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+			ROOT = { cwic_sync_native_embargo = yes }
+			if = {
+				limit = {
+					NOT = { is_in_array = { array = cwic_embargoes value = ROOT.id } }
+					is_in_array = { array = ROOT.cwic_emb_block value = THIS.id }
+				}
+				ROOT = { cwic_lift_embargo_block = yes }
+			}
 		}
 		reject_effect = {} # runs when the action is properly sent and rejected
 		can_be_sent = {} # send button will be disabled if no

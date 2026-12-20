@@ -265,12 +265,7 @@ income_effect = {
 	add_to_variable = {
 		IncomeTotal = custom_income
 	}
-	add_to_variable = {
-		IncomeTotal = resource_income
-	}
-	add_to_variable = {
-		IncomeTotal = consumer_goods_export_income
-	}
+	add_to_variable = { IncomeTotal = cwic_trade_settled_income }
 	set_variable = {
 		display_income = IncomeTotal
 	}
@@ -363,15 +358,20 @@ income_effect = {
 			}
 			set_variable = { subsidy_payer = SOV.id }
 		}
-		subtract_from_variable = {
-			var:subsidy_payer.currentMoney = subsidiy_base
-		}
-		add_to_variable = {
-			IncomeTotal = subsidiy_base
-		}
 		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base }
+			limit = {
+				country_exists = var:subsidy_payer
+				NOT = { check_variable = { subsidy_payer = THIS.id } }
+			}
+			set_temp_variable = { cwic_subsidy_due = subsidiy_base }
+			var:subsidy_payer = {
+				subtract_from_variable = { currentMoney = cwic_subsidy_due }
+			}
+			add_to_variable = { IncomeTotal = subsidiy_base }
+			if = {
+				limit = { check_variable = { cwic_ft_obs_active = 1 } }
+				set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base }
+			}
 		}
 	}
 	add_to_variable = {
@@ -381,14 +381,6 @@ income_effect = {
 		limit = { check_variable = { cwic_ft_obs_active = 1 } }
 		set_temp_variable = { cwic_ft_obs_op = IncomeTotal }
 		set_temp_variable = { cwic_ft_obs_expense = { value = resource_cost add = custom_expenses add = total_insurgency_funding add = total_expenses } }
-	}
-	if = {
-		limit = {
-			is_ai = yes
-			check_variable = { IncomeTotal < 0 }
-			NOT = { has_dynamic_modifier = { modifier = cwic_ai_trade_austerity } }
-		}
-		add_dynamic_modifier = { modifier = cwic_ai_trade_austerity }
 	}
 	set_variable = {
 		IncomeCheck = IncomeTotal
@@ -407,8 +399,10 @@ income_effect = {
 					debtTotalsArray^i > 0
 				}
 			}
-			# Repair sub-tick schedules in older saves, including split and restructured loans.
-			clamp_variable = { var = debtPaymentArray^i min = 0.00001 max = debtTotalsArray^i }
+			if = {
+				limit = { check_variable = { debtPaymentArray^i > debtTotalsArray^i } }
+				set_variable = { debtPaymentArray^i = debtTotalsArray^i }
+			}
 			subtract_from_variable = {
 				debtTotalsArray^i = debtPaymentArray^i
 			}
@@ -425,19 +419,16 @@ income_effect = {
 			add_to_variable = { currentDebtPayments = cwic_loan_interest }
 			add_to_variable = { cwic_interest_payments = cwic_loan_interest }
 			if = {
-				limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
-				set_temp_variable = { cwic_bilateral_payment_temp = { value = debtPaymentArray^i add = cwic_loan_interest } }
-				cwic_credit_bilateral_loan_lender = yes
-			}
-			else_if = {
 				limit = {
 					check_variable = { debtOwnerArray^i > 0 }
-					NOT = { check_variable = { debtOwnerArray^i = THIS.ID } }
+					NOT = { check_variable = { debtOwnerArray^i = THIS.id } }
 				}
-				set_temp_variable = { cwic_principal_receipt = debtPaymentArray^i }
-				var:debtOwnerArray^i = {
-					add_to_variable = { currentMoney = cwic_principal_receipt }
+				set_temp_variable = { cwic_bilateral_payment_temp = debtPaymentArray^i }
+				if = {
+					limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
+					add_to_temp_variable = { cwic_bilateral_payment_temp = cwic_loan_interest }
 				}
+				cwic_credit_bilateral_loan_lender = yes
 			}
 			loan_payoff_change_to_liquidity = yes
 		}
@@ -468,10 +459,26 @@ income_effect = {
 		set_temp_variable = { cwic_ft_obs_service = currentDebtPayments }
 		set_temp_variable = { cwic_ft_obs_interest = cwic_interest_payments }
 	}
-	# Freeze the result before issuing financing. Only the next close replaces it.
-	set_variable = { cwic_settled_operating = IncomeCheck }
-	set_variable = { cwic_monthly_balance = { value = IncomeCheck subtract = currentDebtPayments } }
-	cwic_finish_monthly_debt = yes
+	set_variable = { cwic_service_paid = currentDebtPayments }
+	cwic_compact_debt_arrays = yes
+	set_variable = { currentDebt = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		if = {
+			limit = { check_variable = { v > 0 } }
+			add_to_variable = { currentDebt = v }
+		}
+	}
+	set_variable = {
+		display_balance = {
+			value = IncomeCheck subtract = currentDebtPayments
+		}
+	}
+	set_variable = {
+		cwic_monthly_balance = {
+			value = IncomeCheck subtract = currentDebtPayments
+		}
+	}
 	set_variable = {
 		gdpDomesticDebtLimit = 0.4
 	}
@@ -596,8 +603,135 @@ income_effect = {
 			}
 		}
 
-		set_temp_variable = { cwic_loan_need = pulse_deficit }
-		cwic_choose_loan_source = yes
+		# Pick the lender: first source that can cover the deficit. Each branch sets the lender
+		# (bank_name_prompt + this_loan_country) and the loan terms on offer (purchase_length years,
+		# currentInterestRateCalc, max_index); automatic_loan_setting takes the term at current_index.
+		set_temp_variable = { cwic_single_term_bank = 0 }
+		if = {	# Reserve currency issuer
+			limit = { check_variable = { CurrentReserveMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 1 }
+			save_global_event_target_as = this_loan_country
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 7 }
+			add_to_array = { purchase_length = 10 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			set_variable = { max_index = 2 }
+			set_variable = { current_index = 0 }
+		}
+		else_if = {	# Domestic lenders
+			limit = { check_variable = { available_liquidity > pulse_deficit } }
+			set_variable = { bank_name_prompt = 2 }
+			save_global_event_target_as = this_loan_country
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			set_variable = { Interest_Rate_Adjusted = Interest_Rate }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 0 }
+		}
+		else_if = {	# World Bank
+			limit = { check_variable = { CurrentWorldMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 10 }
+			WBK = { save_global_event_target_as = this_loan_country }
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
+			add_to_array = { purchase_length = 25 }
+			add_to_array = { purchase_length = 30 }
+			add_to_array = { purchase_length = 35 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.62 }
+			add_to_array = { currentInterestRateCalc = 1.95 }
+			add_to_array = { currentInterestRateCalc = 2.34 }
+			add_to_array = { currentInterestRateCalc = 2.81 }
+			add_to_array = { currentInterestRateCalc = 3.37 }
+			set_variable = { max_index = 6 }
+			set_variable = { current_index = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentMorganMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 8 }
+			JPM = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MorganCurrentInterestRate }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentParisMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 3 }
+			BNP = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = ParisCurrentInterestRate }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentBarclaysMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 4 }
+			BRC = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = BarclaysCurrentInterestRate }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentMitsubishiMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 5 }
+			CHY = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MitsubishiCurrentInterestRate }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentDeutscheMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 7 }
+			DBA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = DeutscheCurrentInterestRate }
+		}
+		else_if = {
+			limit = { check_variable = { CurrentSuisseMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 6 }
+			SKA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = SuisseCurrentInterestRate }
+		}
+		else = {	# Lender of last resort
+			GER = { save_global_event_target_as = this_loan_country }
+			set_variable = { bank_name_prompt = 9 }
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 1 }
+			add_to_array = { purchase_length = 2 }
+			add_to_array = { purchase_length = 3 }
+			add_to_array = { purchase_length = 4 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = 7 }
+			add_to_array = { currentInterestRateCalc = 9 }
+			add_to_array = { currentInterestRateCalc = 12 }
+			add_to_array = { currentInterestRateCalc = 15 }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 1 }
+		}
+		if = {	# Commercial banks offer one 5-year term at their own rate
+			limit = { check_variable = { cwic_single_term_bank = 1 } }
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = cwic_single_term_rate }
+			set_variable = { max_index = 0 }
+			set_variable = { current_index = 0 }
+		}
 		if = {
 			limit = { check_variable = { cwic_ft_obs_active = 1 } }
 			set_temp_variable = { cwic_ft_obs_draw = currentMoney }
@@ -1108,7 +1242,6 @@ ic_calc_trade_exports = {
 	set_variable = {
 		consumer_goods_export_income = 0
 	}
-	cwic_update_market_refunds = yes
 	if = {
 		limit = {
 			is_ai = no
@@ -1116,47 +1249,39 @@ ic_calc_trade_exports = {
 		}
 		cwic_auto_import_native = yes
 	}
-	set_variable = { cwic_nt_oil_imported = resource_imported@oil }
-	set_variable = { cwic_nt_oil_exported = resource_exported@oil }
-	set_variable = { cwic_nt_steel_imported = resource_imported@steel }
-	set_variable = { cwic_nt_steel_exported = resource_exported@steel }
-	set_variable = { cwic_nt_aluminium_imported = resource_imported@aluminium }
-	set_variable = { cwic_nt_aluminium_exported = resource_exported@aluminium }
-	set_variable = { cwic_nt_tungsten_imported = resource_imported@tungsten }
-	set_variable = { cwic_nt_tungsten_exported = resource_exported@tungsten }
-	set_variable = { cwic_nt_chromium_imported = resource_imported@chromium }
-	set_variable = { cwic_nt_chromium_exported = resource_exported@chromium }
-	set_variable = { cwic_nt_rubber_imported = resource_imported@rubber }
-	set_variable = { cwic_nt_rubber_exported = resource_exported@rubber }
-	set_variable = { cwic_nt_coal_imported = resource_imported@coal }
-	set_variable = { cwic_nt_coal_exported = resource_exported@coal }
-	set_variable = { oil_exports = { value = cwic_nt_oil_exported multiply = global.oilSoldRatio multiply = global.oilBasePrice divide = 1000 } }
-	set_variable = { oil_imports = { value = cwic_nt_oil_imported multiply = global.oilBasePrice divide = 1000 } }
-	set_variable = { steel_exports = { value = cwic_nt_steel_exported multiply = global.steelSoldRatio multiply = global.steelBasePrice divide = 1000 } }
-	set_variable = { steel_imports = { value = cwic_nt_steel_imported multiply = global.steelBasePrice divide = 1000 } }
-	set_variable = { aluminium_exports = { value = cwic_nt_aluminium_exported multiply = global.aluminiumSoldRatio multiply = global.aluminiumBasePrice divide = 1000 } }
-	set_variable = { aluminium_imports = { value = cwic_nt_aluminium_imported multiply = global.aluminiumBasePrice divide = 1000 } }
-	set_variable = { tungsten_exports = { value = cwic_nt_tungsten_exported multiply = global.rareEarthSoldRatio multiply = global.rareEarthBasePrice divide = 1000 } }
-	set_variable = { tungsten_imports = { value = cwic_nt_tungsten_imported multiply = global.rareEarthBasePrice divide = 1000 } }
-	set_variable = { chromium_exports = { value = cwic_nt_chromium_exported multiply = global.chromiumSoldRatio multiply = global.chromiumBasePrice divide = 1000 } }
-	set_variable = { chromium_imports = { value = cwic_nt_chromium_imported multiply = global.chromiumBasePrice divide = 1000 } }
-	set_variable = { rubber_exports = { value = cwic_nt_rubber_exported multiply = global.foodSoldRatio multiply = global.foodBasePrice divide = 1000 } }
-	set_variable = { rubber_imports = { value = cwic_nt_rubber_imported multiply = global.foodBasePrice divide = 1000 } }
-	set_variable = { coal_exports = { value = cwic_nt_coal_exported multiply = global.coalSoldRatio multiply = global.coalBasePrice divide = 1000 } }
-	set_variable = { coal_imports = { value = cwic_nt_coal_imported multiply = global.coalBasePrice divide = 1000 } }
-	set_variable = { resource_import_bill = { value = oil_imports add = steel_imports add = aluminium_imports add = tungsten_imports add = chromium_imports add = rubber_imports add = coal_imports } }
+	set_variable = { cwic_trade_settled_cost = 0 }
+	set_variable = { cwic_trade_settled_income = 0 }
+	set_variable = { cwic_trade_settled_income_raw = 0 }
+	cwic_trade_reset_item_legs = yes
+	if = {
+		limit = { check_variable = { cwic_trade_settle_armed = 1 } }
+		cwic_trade_settle_buyer = yes
+		cwic_trade_collect_receipts = yes
+	}
+	set_variable = { oil_exports = cwic_trs_oil_inc }
+	set_variable = { oil_imports = cwic_trs_oil_cost }
+	set_variable = { steel_exports = cwic_trs_steel_inc }
+	set_variable = { steel_imports = cwic_trs_steel_cost }
+	set_variable = { aluminium_exports = cwic_trs_aluminium_inc }
+	set_variable = { aluminium_imports = cwic_trs_aluminium_cost }
+	set_variable = { tungsten_exports = cwic_trs_tungsten_inc }
+	set_variable = { tungsten_imports = cwic_trs_tungsten_cost }
+	set_variable = { chromium_exports = cwic_trs_chromium_inc }
+	set_variable = { chromium_imports = cwic_trs_chromium_cost }
+	set_variable = { rubber_exports = cwic_trs_rubber_inc }
+	set_variable = { rubber_imports = cwic_trs_rubber_cost }
+	set_variable = { resource_import_bill = { value = oil_imports add = steel_imports add = aluminium_imports add = tungsten_imports add = chromium_imports add = rubber_imports } }
 	set_variable = { oil_trade_net = { value = oil_exports subtract = oil_imports } }
 	set_variable = { steel_trade_net = { value = steel_exports subtract = steel_imports } }
 	set_variable = { aluminium_trade_net = { value = aluminium_exports subtract = aluminium_imports } }
 	set_variable = { tungsten_trade_net = { value = tungsten_exports subtract = tungsten_imports } }
 	set_variable = { chromium_trade_net = { value = chromium_exports subtract = chromium_imports } }
 	set_variable = { rubber_trade_net = { value = rubber_exports subtract = rubber_imports } }
-	set_variable = { coal_trade_net = { value = coal_exports subtract = coal_imports } }
-	set_variable = { resource_trade_net = { value = oil_trade_net add = steel_trade_net add = aluminium_trade_net add = tungsten_trade_net add = chromium_trade_net add = rubber_trade_net add = coal_trade_net } }
-	set_variable = { cg_basic_export_income = { value = resource_exported@cg_basic multiply = global.cgBasicSoldRatio multiply = global.cgBasicBasePrice divide = 1000 } }
-	set_variable = { cg_durable_export_income = { value = resource_exported@cg_durable multiply = global.cgDurableSoldRatio multiply = global.cgDurableBasePrice divide = 1000 } }
-	set_variable = { cg_vehicles_export_income = { value = resource_exported@cg_vehicles multiply = global.cgVehiclesSoldRatio multiply = global.cgVehiclesBasePrice divide = 1000 } }
-	set_variable = { cg_electronics_export_income = { value = resource_exported@cg_electronics multiply = global.cgElectronicsSoldRatio multiply = global.cgElectronicsBasePrice divide = 1000 } }
+	set_variable = { resource_trade_net = { value = oil_trade_net add = steel_trade_net add = aluminium_trade_net add = tungsten_trade_net add = chromium_trade_net add = rubber_trade_net } }
+	set_variable = { cg_basic_export_income = cwic_trs_cg_basic_inc }
+	set_variable = { cg_durable_export_income = cwic_trs_cg_durable_inc }
+	set_variable = { cg_vehicles_export_income = cwic_trs_cg_vehicles_inc }
+	set_variable = { cg_electronics_export_income = cwic_trs_cg_electronics_inc }
 	set_variable = {
 		consumer_goods_export_income = {
 			value = cg_basic_export_income
@@ -1165,32 +1290,8 @@ ic_calc_trade_exports = {
 			add = cg_electronics_export_income
 		}
 	}
-	set_variable = {
-		trade_income = {
-			value = consumer_goods_export_income
-			add = aluminium_exports
-			add = rubber_exports
-			add = tungsten_exports
-			add = steel_exports
-			add = chromium_exports
-			add = oil_exports
-			add = coal_exports
-		}
-	}
-
-	#End trade_income calc
-
-	set_variable = {
-		resource_income = {
-			value = oil_exports
-			add = aluminium_exports
-			add = rubber_exports
-			add = tungsten_exports
-			add = steel_exports
-			add = chromium_exports
-			add = coal_exports
-		}
-	}
+	set_variable = { trade_income = cwic_trade_settled_income }
+	set_variable = { resource_income = cwic_trade_settled_income_raw }
 }
 
 ic_calc_trade_imports = {
@@ -1200,10 +1301,10 @@ ic_calc_trade_imports = {
 	set_variable = {
 		consumer_goods_import_cost = 0
 	}
-	set_variable = { cg_basic_import_cost = { value = resource_imported@cg_basic multiply = global.cgBasicBasePrice divide = 1000 } }
-	set_variable = { cg_durable_import_cost = { value = resource_imported@cg_durable multiply = global.cgDurableBasePrice divide = 1000 } }
-	set_variable = { cg_vehicles_import_cost = { value = resource_imported@cg_vehicles multiply = global.cgVehiclesBasePrice divide = 1000 } }
-	set_variable = { cg_electronics_import_cost = { value = resource_imported@cg_electronics multiply = global.cgElectronicsBasePrice divide = 1000 } }
+	set_variable = { cg_basic_import_cost = cwic_trs_cg_basic_cost }
+	set_variable = { cg_durable_import_cost = cwic_trs_cg_durable_cost }
+	set_variable = { cg_vehicles_import_cost = cwic_trs_cg_vehicles_cost }
+	set_variable = { cg_electronics_import_cost = cwic_trs_cg_electronics_cost }
 	set_variable = {
 		consumer_goods_import_cost = {
 			value = cg_basic_import_cost
@@ -1212,87 +1313,60 @@ ic_calc_trade_imports = {
 			add = cg_electronics_import_cost
 		}
 	}
-	set_variable = {
-		resource_cost = {
-			value = consumer_goods_import_cost
-			add = oil_imports
-			add = steel_imports
-			add = aluminium_imports
-			add = tungsten_imports
-			add = chromium_imports
-			add = rubber_imports
-			add = coal_imports
-		}
-	}
-	set_variable = { cwic_import_bill_raw = resource_cost }
-	set_temp_variable = { cwic_import_cap = cwic_gdp_monthly }
-	multiply_temp_variable = { cwic_import_cap = 0.3 }
-	if = {
-		limit = { check_variable = { resource_cost > cwic_import_cap } }
-		set_variable = { resource_cost = cwic_import_cap }
-	}
+	set_variable = { resource_cost = cwic_trade_settled_cost }
 	if = {
 		limit = { check_variable = { cwic_ft_obs_active = 1 } }
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.oilBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.oilSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];oil;[?cwic_nt_oil_imported|.5];[?cwic_nt_oil_exported|.5];[?global.oilBasePrice|.5];[?global.oilSoldRatio|.5];[?oil_imports|.5];[?oil_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_oil } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];oil;[?cwic_trs_oil_cost|.5];[?cwic_trs_oil_inc|.5];[?global.oilBasePrice|.5];[?global.cwic_tdw_oil|.5];[?oil_imports|.5];[?oil_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.steelBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.steelSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];steel;[?cwic_nt_steel_imported|.5];[?cwic_nt_steel_exported|.5];[?global.steelBasePrice|.5];[?global.steelSoldRatio|.5];[?steel_imports|.5];[?steel_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_steel } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];steel;[?cwic_trs_steel_cost|.5];[?cwic_trs_steel_inc|.5];[?global.steelBasePrice|.5];[?global.cwic_tdw_steel|.5];[?steel_imports|.5];[?steel_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.aluminiumBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.aluminiumSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];aluminium;[?cwic_nt_aluminium_imported|.5];[?cwic_nt_aluminium_exported|.5];[?global.aluminiumBasePrice|.5];[?global.aluminiumSoldRatio|.5];[?aluminium_imports|.5];[?aluminium_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_aluminium } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];aluminium;[?cwic_trs_aluminium_cost|.5];[?cwic_trs_aluminium_inc|.5];[?global.aluminiumBasePrice|.5];[?global.cwic_tdw_aluminium|.5];[?aluminium_imports|.5];[?aluminium_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.rareEarthBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.rareEarthSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];tungsten;[?cwic_nt_tungsten_imported|.5];[?cwic_nt_tungsten_exported|.5];[?global.rareEarthBasePrice|.5];[?global.rareEarthSoldRatio|.5];[?tungsten_imports|.5];[?tungsten_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_tungsten } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];tungsten;[?cwic_trs_tungsten_cost|.5];[?cwic_trs_tungsten_inc|.5];[?global.rareEarthBasePrice|.5];[?global.cwic_tdw_tungsten|.5];[?tungsten_imports|.5];[?tungsten_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.chromiumBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.chromiumSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];chromium;[?cwic_nt_chromium_imported|.5];[?cwic_nt_chromium_exported|.5];[?global.chromiumBasePrice|.5];[?global.chromiumSoldRatio|.5];[?chromium_imports|.5];[?chromium_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_chromium } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];chromium;[?cwic_trs_chromium_cost|.5];[?cwic_trs_chromium_inc|.5];[?global.chromiumBasePrice|.5];[?global.cwic_tdw_chromium|.5];[?chromium_imports|.5];[?chromium_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.foodBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.foodSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];rubber;[?cwic_nt_rubber_imported|.5];[?cwic_nt_rubber_exported|.5];[?global.foodBasePrice|.5];[?global.foodSoldRatio|.5];[?rubber_imports|.5];[?rubber_exports|.5];[?cwic_ft_obs_quote|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_rubber } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];rubber;[?cwic_trs_rubber_cost|.5];[?cwic_trs_rubber_inc|.5];[?global.foodBasePrice|.5];[?global.cwic_tdw_rubber|.5];[?rubber_imports|.5];[?rubber_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.cgBasicBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.cgBasicSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_basic;[?resource_imported@cg_basic|.5];[?resource_exported@cg_basic|.5];[?global.cgBasicBasePrice|.5];[?global.cgBasicSoldRatio|.5];[?cg_basic_import_cost|.5];[?cg_basic_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_basic_coverage_now|.5];[?cg_basic_coverage|.5];[?cg_basic_produced_this_month|.5];[?cg_basic_demand|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_cg_basic } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_basic;[?cwic_trs_cg_basic_cost|.5];[?cwic_trs_cg_basic_inc|.5];[?global.cgBasicBasePrice|.5];[?global.cwic_tdw_cg_basic|.5];[?cg_basic_import_cost|.5];[?cg_basic_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_basic_coverage_now|.5];[?cg_basic_coverage|.5];[?cg_basic_produced_this_month|.5];[?cg_basic_demand|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.cgDurableBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.cgDurableSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_durable;[?resource_imported@cg_durable|.5];[?resource_exported@cg_durable|.5];[?global.cgDurableBasePrice|.5];[?global.cgDurableSoldRatio|.5];[?cg_durable_import_cost|.5];[?cg_durable_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_durable_coverage_now|.5];[?cg_durable_coverage|.5];[?cg_durable_produced_this_month|.5];[?cg_durable_demand|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_cg_durable } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_durable;[?cwic_trs_cg_durable_cost|.5];[?cwic_trs_cg_durable_inc|.5];[?global.cgDurableBasePrice|.5];[?global.cwic_tdw_cg_durable|.5];[?cg_durable_import_cost|.5];[?cg_durable_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_durable_coverage_now|.5];[?cg_durable_coverage|.5];[?cg_durable_produced_this_month|.5];[?cg_durable_demand|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.cgVehiclesBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.cgVehiclesSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_vehicles;[?resource_imported@cg_vehicles|.5];[?resource_exported@cg_vehicles|.5];[?global.cgVehiclesBasePrice|.5];[?global.cgVehiclesSoldRatio|.5];[?cg_vehicles_import_cost|.5];[?cg_vehicles_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_vehicles_coverage_now|.5];[?cg_vehicles_coverage|.5];[?cg_vehicles_produced_this_month|.5];[?cg_vehicles_demand|.5]"
+		if = { limit = { has_variable = global.cwic_tdw_cg_vehicles } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_vehicles;[?cwic_trs_cg_vehicles_cost|.5];[?cwic_trs_cg_vehicles_inc|.5];[?global.cgVehiclesBasePrice|.5];[?global.cwic_tdw_cg_vehicles|.5];[?cg_vehicles_import_cost|.5];[?cg_vehicles_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_vehicles_coverage_now|.5];[?cg_vehicles_coverage|.5];[?cg_vehicles_produced_this_month|.5];[?cg_vehicles_demand|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.cgElectronicsBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.cgElectronicsSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_electronics;[?resource_imported@cg_electronics|.5];[?resource_exported@cg_electronics|.5];[?global.cgElectronicsBasePrice|.5];[?global.cgElectronicsSoldRatio|.5];[?cg_electronics_import_cost|.5];[?cg_electronics_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_consumer_electronics_coverage_now|.5];[?cg_consumer_electronics_coverage|.5];[?cg_consumer_electronics_produced_this_month|.5];[?cg_consumer_electronics_demand|.5]"
-		set_temp_variable = { cwic_ft_obs_quote = 0 }
-		if = { limit = { has_variable = global.coalBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
-		if = { limit = { has_variable = global.coalSoldRatio } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];coal;[?cwic_nt_coal_imported|.5];[?cwic_nt_coal_exported|.5];[?global.coalBasePrice|.5];[?global.coalSoldRatio|.5];[?coal_imports|.5];[?coal_exports|.5];[?cwic_ft_obs_quote|.5]"
-		set_temp_variable = { cwic_ft_obs_relief = { value = cwic_import_bill_raw subtract = resource_cost } }
+		if = { limit = { has_variable = global.cwic_tdw_cg_electronics } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_electronics;[?cwic_trs_cg_electronics_cost|.5];[?cwic_trs_cg_electronics_inc|.5];[?global.cgElectronicsBasePrice|.5];[?global.cwic_tdw_cg_electronics|.5];[?cg_electronics_import_cost|.5];[?cg_electronics_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_consumer_electronics_coverage_now|.5];[?cg_consumer_electronics_coverage|.5];[?cg_consumer_electronics_produced_this_month|.5];[?cg_consumer_electronics_demand|.5]"
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];coal;[?resource_imported@coal|.5];[?resource_exported@coal|.5]"
 		set_temp_variable = { cwic_ft_obs_net = { value = trade_income subtract = resource_cost } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];trade;[?resource_import_bill|.5];[?consumer_goods_import_cost|.5];[?cwic_import_bill_raw|.5];[?cwic_import_cap|.5];[?resource_cost|.5];[?cwic_ft_obs_relief|.5];[?resource_income|.5];[?consumer_goods_export_income|.5];[?trade_income|.5];[?cwic_ft_obs_net|.5]"
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];trade;[?resource_import_bill|.5];[?consumer_goods_import_cost|.5];[?resource_cost|.5];[?resource_income|.5];[?consumer_goods_export_income|.5];[?trade_income|.5];[?cwic_ft_obs_net|.5]"
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];settle;[?cwic_trade_settled_cost|.5];[?cwic_trade_settled_income|.5];[?cwic_trq_id^num|.0]"
 	}
-	set_variable = { cwic_tb_imp = cwic_import_bill_raw }
+	set_variable = { cwic_tb_imp = resource_cost }
 	multiply_variable = { cwic_tb_imp = 1000 }
 	set_variable = { cwic_tb_exp = trade_income }
 	multiply_variable = { cwic_tb_exp = 1000 }
 	set_variable = { cwic_tb_net = cwic_tb_exp }
 	subtract_from_variable = { cwic_tb_net = cwic_tb_imp }
-	set_variable = { cwic_tb_cap_used = 0 }
-	if = {
-		limit = { check_variable = { cwic_import_cap > 0 } }
-		set_variable = { cwic_tb_cap_used = cwic_import_bill_raw }
-		divide_variable = { cwic_tb_cap_used = cwic_import_cap }
-	}
 }
 
 cwic_budget_tax_revenue = {
@@ -1587,22 +1661,12 @@ cwic_refresh_finance_display = {
 	set_temp_variable = { cwic_fd_bal_d = cwic_fd_tax_d }
 	subtract_from_temp_variable = { cwic_fd_bal_d = cwic_fd_exp_d }
 	add_to_variable = { IncomeCheck = cwic_fd_bal_d }
-	cwic_refresh_projected_balance = yes
-	if = { limit = { is_ai = no } create_pie_chart = yes }
+	cwic_update_display_millions = yes
+	add_to_variable = { display_balance = cwic_fd_bal_d }
+	add_to_variable = { cwic_monthly_balance = cwic_fd_bal_d }
 
 	set_variable = { tax_revenue_total = ui_income_tax }
 	add_to_variable = { tax_revenue_total = total_corporate_tax }
-}
-
-# Live slider preview. Until an old save has closed once use its last recorded service.
-cwic_refresh_projected_balance = {
-	set_temp_variable = { cwic_preview_due = currentDebtPayments }
-	if = {
-		limit = { has_variable = cwic_next_debt_service }
-		set_temp_variable = { cwic_preview_due = cwic_next_debt_service }
-	}
-	set_variable = { display_balance = { value = IncomeCheck subtract = cwic_preview_due } }
-	cwic_update_display_millions = yes
 }
 
 # Millions copies of display_income / IncomeCheck for the dynamic M/B display (GetIncomeDisplay / GetBalanceDisplay)

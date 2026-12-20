@@ -2021,3 +2021,150 @@ Approved and implemented 2026-12-19. Thirty event postings the census classes co
 | Ollenhauer57.4 at exactly 5, timeout | only option a visible; timeout took a: +10, BGS +.015, no debt | not run |
 
 SOV's unchanged `sov_jvs.4` (scheduled at startup) posted its own 30 D in both modes' windows; it is not a batch 5 row. The Disabled human reload was cut short after the paid Dalian answer by request. Not covered: the paid paths of KMT .25 b, sov_jvs.5.c and Ollenhauer b in game (the compare proves they share the template), multiplayer.
+
+## Phase 2B: IC_Influence investments hardened (still hidden)
+
+Approved 2026-12-19: keep `FORIEGN_INVESTMENT` hidden (`visible = { always = no }` unchanged), fix the payment path, foreign targets only, cancel delivery if the target changes owner, human only (GUI `ai_enabled = no`, no weights), prices unchanged (base 5/10/15/20 × development multiplier 1–2.25).
+
+- **Quote per buyer.** The state click in `influence_scripted_gui.txt` no longer saves the global `Investment_State`. It copies the target's development, multiplier, the three durations and the four prices (`cwic_inv_price_5/10/15/20`) onto ROOT; a country click clears `cwic_inv_mult`.
+- **Gate.** Each `Invest_in_*` `available` replaces the always-false `current_investment_state_scope > 0` (stored state IDs are negative) with a nonzero test, a set quote, a foreign-owner test, a stale-quote test (target `state_development` equal to the quoted level) and `currentMoney > cwic_inv_price_<base>`; slot, development and building-slot checks are unchanged.
+- **Payment.** `complete_effect` stores the target's owner, sets `cwic_elective_cost` to the quoted price, calls `cwic_try_elective_spend` once and fills the first free slot only when paid, with the quoted duration and owner. No `cwic_change_money`; Disabled authorises without posting.
+- **Delivery.** Each of the 120 slot missions adds its building only if the target's owner still equals the stored owner; otherwise the order lapses with no building and no refund.
+- **Text.** `MD_influence_l_english.yml` gains the foreign, stale-quote and four cost requirements (strict surplus, paid on order, no credit, no refund, no delivery after an owner change, Disabled rule).
+- **Counts.** 12 literal calls retired: 394 literal `cwic_change_money` / 284 `add_money_with_tooltip_effect` / 2 `PRC_50s_spend_money_tt`.
+- **Offline.** `ordinary_finance_census.py --compare` rebuilds both files and the English from the `64710ea523` oracle and requires both category files unchanged; `test_compare_rejects_unsafe_investments` rejects a positive-ID gate, own targets, a wrong or inclusive price, a global-target price, slots outside the paid branch, a kept legacy debit, an unchecked owner, the global target restored, an uncleared quote, a shown category and a wrong cost text.
+- **Engine probe, 2026-12-19.** Scratch overlay, 1949 hands-off USA, Full and Disabled, disposable bwrap profile (inode checked, Gotterdammerung active). The production state-click, `Invest_in_Factory` `available`/`complete_effect` and `FACTORY_Investment_Slot_1` timeout blocks were extracted verbatim and run on FRA state 16 (development set to 2, three extra slots). Quote: multiplier 2.25, price 22.5 D, long duration 312 (ROOT-prefixed writes work). Exactly 22.5: unavailable; 22.50001: available. Full purchase left .00001 with debt unchanged; Disabled kept 22.50001; both activated slot 1 with duration 312 and the stored owner. USA's own capital: unavailable. Development raised after quoting: unavailable; restored: available. Delivery with the owner unchanged added one civilian factory (8 to 9); after transferring the state to ITA the delivery added nothing (Full). No overlay or production script errors. Not covered: a real GUI click and a natural mission timeout (the timeout body was called directly), binary reload, the other eleven types (same generated template, `--compare` checks them). Un-hiding still needs separate approval.
+
+## Phase 2B paired transfers
+
+[Oracle inventory](economy_finance_trade_inventory.md#phase-2b-paired-and-imposed-transfers), fresh campaigns only. The 56 legs were 43 literals and 13 wrappers. Eight literal and two wrapper debits now use `cwic_try_elective_spend`. The remaining 35 literals and 11 wrappers include the receipts. Mod totals: 386 / 282 / 2 (literal / tooltip / PRC). `ordinary_finance_census.py --compare` composes the transfer changes with earlier whole-file comparisons against `64710ea523`. Mutations cover prices, PP, fallback, imbalance, missing parties and changes to preserved postings.
+
+### Engine evidence, 2026-12-19
+
+Disposable 1949 USA hands-off overlay. The probe extracted production effect bodies, not copies of the expected oracle transformations. On day two it seeded cash, PP and membership, ran both sides in the same tick, then checkpointed to a binary save. The League fixture made USA the member target and ENG the host. Each launch used a private HOME, verified profile mount and inode, read-only Steam and active Gotterdammerung.
+
+- Full: `SOV_156_projects` at .3 D and 10 PP, then .31 and 9 PP, moved nothing. At .31 and 10 PP it left .01 and 0 PP, PRC 1 → 1.3. The compulsory China focus at .3 left zero; at .1 it added .2 debt and one schedule row. PRC ended at 1.9.
+- Full: `CCC_Unification_Choices.1.a` at .1 D and 75 PP took the Low fallback (100 PP, CCC unchanged); .11 and 75 PP left .01 and zero PP, CCC 1 → 1.1.
+- Full: with no other member, action 14 and .92.b left 1,001 untouched. With ENG, FRA and CAN at 500 each, the vote raised USA to 1,501 and left 333.33334, 333.33334 and 333.33332. The gift at exactly 1,000 took the refusal (+5 badboy). At 1,001 it left 1 and raised the three balances to 666.66667, 666.66667 and 666.66666 (−5 badboy). Both splits left zero residue.
+- Disabled: PP and badboy followed the same branches. Both Soviet payments, the compulsory shortfall, VIE and the League left seeded cash unchanged on both sides and added no debt or schedule rows.
+- The 25 May binary save in each mode reloaded with identical next-day probe values, including all five recipient balances and USA cash, debt and schedule count. No second transfer fired. Both continued past the June close. These were hands-off starts and human USA reloads, not deterministic replays: Full USA cash on 3 June was 7.54549 fresh and 7.55840 reloaded. Disabled kept 1,001 in both. The probe did not exercise natural decision clicks, option selection or every focus reward. The script guard flagged 34 pre-existing character references in WGR and VIE, not new transfer commands.
+
+## Phase 2B loans, restructuring and intervention
+
+[Site inventory and policy](economy_finance_trade_inventory.md#phase-2b-loans-restructuring-and-intervention). Fresh campaigns only. `ordinary_finance_census.py --loans` reports content, automatic, opening, relief and intervention callers. `--compare` checks the new clauses against the ordinary oracle, including the Finance window and English readers. The two Finance Tab posting calls remain: 386 literals, 282 tooltip wrappers and 2 PRC wrappers. No new public Finance entry point. No content lending or trade policy change.
+
+### Credit probes, 2026-12-19
+
+A disposable overlay extracted production GUI and diplomatic effects and the relevant IncomeGenerator clauses. The fixtures used 1949 USA, seeded rows and rates, accelerated hands-off starts, binary saves, private bwrap profiles and headless Sway. Mount and inode checks preceded launch and evidence; Gotterdammerung was active.
+
+- All ten bank quotes passed eligibility in Full. For a 1 D domestic quote, lowering live capacity to .9 or changing the base rate from 6 to 7 blocked confirmation. After restoring capacity to 1 and the rate to 6, unrelated Trade principal 300, cached loan total 200 and a different global lender did not affect the draw: 5 → 6 cash, 0 → 1 debt, 1 → 0 liquidity, one row and .02157 next payment. Replaying confirmation changed none of these.
+- In a separate human reload, brought the restored domestic quote to the front, increased principal from 1 to 2 and clicked Take Loan. The screen showed 10 years, 6%, first payment .02 and capacity 12. Cash rose 1 → 3, debt 32 → 34, domestic debt 8 → 10, rows 4 → 5 and liquidity 12 → 10. This was a UI check, not the unchanged-checkpoint control.
+- With 10 cash, changing only the listed loan's raw instalment or status blocked a stale payoff. The refreshed 10 D payoff left zero cash, credited ENG 10, and left one domestic row with 20 principal and 1.19 next service. A second, unfunded attempt did nothing.
+- Four 10 D rows each paid 2 principal and .08 interest. Borrower cash fell 20 → 11.68. ENG (12) received 2.08, FRA and GER received 2 each, and the self-owned row did not refund the borrower. An initial subsidy probe found the direct qualified write left the payer unchanged even as income rose. The corrected path captures the amount before entering payer scope.
+- Sponsored relief used 10 outstanding even with a stale 1 D headline. At exactly 10 the sponsor retained cash and the target retained its row. At 11 the sponsor kept 1 and the row fell to zero.
+- Peg adoption failed at 5 X and the GUI refused exactly 60 PP. The decision at 6 X and 60 PP left 4 X and zero PP even when invoked twice. With .3 X, .011 inflation and .1 black-market pressure, intervention requested 1.2, paid .3, left .9 unmet and broke the peg. The next floating tick cleared all three counters.
+- On the corrected Full run, the 1 D subsidy raised income by 1 and lowered ENG cash from 3.08 to 2.08. Self-sponsorship moved nothing. Soviet relief reduced domestic principal from 8 to 7.2; the resulting four rows totaled 31.2 with 8.034 next service. A separate default halved 100 to 50 with 5.45 next service. Transferring 10% left 45 principal and 4.905 service in CAN and added 5 and .545 in FRA, including the domestic subtotals.
+- Disabled rejected all ten quotes, draw, payoff, sponsored relief and peg adoption. The fixture deliberately seeded debt to test refusal; those rows were not created by a Disabled draw.
+- Fresh and binary reload probes matched on the first day after the save in both modes. After the June close both Full runs had 23.4 outstanding, 5.4 domestic, four rows and 8.034 service; cash differed (18.78509 hands-off, 18.82407 human reload). Disabled kept the seeded 30 outstanding and 11 cash. This checks continuity, not deterministic replay. The fixture did not play every content loan, wartime repudiation or every GUI button. All overlays and saves were removed.
+
+## Phase 2 Trade T1–T3: requests, inferred receipts and exclusive settlement
+
+[Contract and sites](economy_finance_trade_inventory.md#phase-2-trade-t1t3-requests-inferred-receipts-and-exclusive-settlement). Oracle `5b0869521d`. Fresh campaigns only.
+
+### Approval, 2026-12-19
+
+The investigation found no route-level reader: the engine exposes national `resource_imported@X` and offered `resource_exported@X` only. A receipt for a scripted request under native delivery can therefore only be inferred from the buyer's national import. Closing native access (11 ordinary, 16 subject and 474 targeted quantity terms) or retiring compensation while native routes still lend CIC would remove treaty benefits or factories, so that work stays in T4. CG `*_promised` counters never fell, permanently shrinking sellers for the automatic buyer. The raw buyer and the PRC→KPA focus ignored the seller-side embargo flag.
+
+Approved (all recommended defaults): T1–T3 on the 12 scripted sites only, legacy valuation for the unattributed native remainder; one access gate; CG promises released at the second close or on closing; attribution in request order with close after one empty close, lost access or 12 closes; public incidence; D only at e = 1 with `BasePrice / 1000` locked at submission; five-place billing with a per-request carry; targeted and subject cost terms stay native; arrival terms with seller transit risk; KPA pays; Disabled records and gates only.
+
+### Engine evidence, 2026-12-19
+
+HOI4 1.20, 1949, hands-off USA, Full and Disabled, each a fresh run to day 75 and a binary `-continuelastsave` reload of the day-20 checkpoint. Bubblewrap profiles with mount and inode verified before every launch and before taking evidence; `Active DLC: Gotterdammerung` logged; nested headless Sway (GLES2, renderD129), Xwayland :1, 1280×720, unbound game speed. `trade_runtime.py build|check` and `trade_settlement.py check` reproduce the checks.
+
+| Case | Full result |
+|---|---|
+| Rounding and carry | SGP steel from USA attributed 1.33328, 2.66664 and 3 at the June, July and August closes: .00133, .00266 and .00300 D, carry .00328 then .00992. Matches the offline model. |
+| Interrupted delivery | ENG's request closed unbilled at the first close after USA set the CWIC embargo flag. JAP's request (competing buyer, same seller) and KUW's in an earlier run received no steel and closed unbilled; neither was charged for SGP's deliveries. |
+| Duplicate settlement | Day-12 unarmed and armed calls for three buyers posted nothing; no request settled twice in any period. |
+| Insufficient funds | SGP at 0 D before the July close paid .00266 inside an operating net of −.01846; the existing deficit path drew and booked .02606 and left cash at 0. Settlement stays compulsory, like the legacy import bill. |
+| Conservation | Fresh: 132 requests, 151 legs, .15980 D buyer debits = .12640 seller receipts + .03340 pending. Reload lineage (fresh prefix + reload): .15919 = .12579 + .03340. Each RCV equalled the queued receivable. Sellers that close before their buyers receive a month later. |
+| Reload | Fixture-request legs after the checkpoint identical in the reload; AI CG requests diverged in quantity, as AI play did in earlier reloads. |
+| FT1 | 556 June–August closes with the new `settle` row: zero failed identities and residuals. |
+| Errors | No `error.log` line named the changed files, trade symbols or the fixture. |
+
+Disabled recorded the five fixture requests and settled none in either run; no LEG or RCV rows and no FT1 closes.
+
+**Finding, not changed:** at day 3 CAN's `trade_embargo_check` marked SGP, so the gate closed SGP's Canadian request as access lost. No script writing that entry was found; the old raw buyer would have ignored it. Investigate before T4.
+
+**Limits.** Inferred attribution cannot say which seller delivered when a buyer has several routes for one item. The fixture called the request helper directly with real `create_import`; the content sites themselves are covered statically by the census. No human click, no 1980 run and no performance measurement. Disposable profiles, overlays, saves, logs and the compositor were removed.
+
+### Embargo index defect and T4 approval, 2026-12-19
+
+**Root cause of CAN → SGP.** A 1949 day-1 Full probe (verified sandbox, Gotterdammerung active) logged `trade_embargo_check^num = 0` on every sampled country. Flagged entries collapse onto the nearest integer of each country's numeric id. Two history writes cover all countries: JAP 1941 (`every_country … ^JAP = 1`) and RYU 1945. Through those two slots they flag 17 tags: JAP, SGP, NEP, BCP, TWP and MNP (slot 10790), and RYU, AST, BOT, QAT, BUT, BHU, ECU, PRU, SAU, BRU and SLU (slot 10793). CAN, ENG and FRA each flagged exactly those 17; USA flagged none because its history clears both slots. By source, the monthly UNS `cwic_sync_trade_embargoes` turns every flagged pair into a native embargo and relation block (not observed in this probe). This predates the Trade work: the old raw buyer already excluded these sellers through the buyer-side flag. 107 literal writes, 16 trigger reads in 5 files.
+
+**T4 approved, all recommended defaults:**
+
+1. Fix the embargo storage first, in a separate breaking commit. Use exact country-id arrays like `cwic_emb_block`, after a probe confirms that `is_in_array` on `THIS.id` is exact. Migrate all writes and reads, the sync, both diplomatic actions and the Trade gate.
+2. Run an engine gate before cutting over: with native offers zeroed at source, does `create_import` still form and deliver a route, at zero free civs, with seller depletion and cancellation? If it passes, cut over atomically. If it fails, stop and return with the B12/B20 signed-modifier delivery option.
+3. Positive quantity terms become named entitlements that give priority only (subject, then targeted, then ordinary). Cost terms do not change the cash price.
+4. Retire compensation together with the access closure. Keep the food and nuclear refunds.
+5. Pre-order affordability with a strict cash surplus for automatic and human orders replaces the 30% cap. Content imports stay compulsory.
+6. Drop the SoldRatio seller credit. UNS price feedback uses settled quantities.
+7. Seed a provisional coal price of 0.5, equal to food.
+8. Add Trade tab request rows for the 6 raw resources and 4 consumer-goods categories through the request helper. The automation toggle becomes the optional Automated preset.
+9. D only.
+
+### T4 embargo storage fix and native-offer gate, 2026-12-20
+
+**Embargo storage (commit `d712991171`, breaking, fresh campaigns only).** All 123 `trade_embargo_check^TAG` reads and writes in 19 files now use `cwic_embargoes`: `A.cwic_embargoes` holds `B.id` exactly when A embargoes B. Writes from another scope set `cwic_emb_t = B.id` first, then add or remove it inside `A = { }`. Old saves keep stale `trade_embargo_check` values. Engine probe (1949, hands-off USA, Full, verified sandbox, Gotterdammerung active): CAN, ENG, FRA and SGP each hold 2 entries (JAP, RYU), USA 0, SOV 3, YUG 10, JAP and RYU 184. Every pair outside JAP and RYU is a YUG/Eastern Bloc startup entry (YUG to SOV, BUL, ROM, HUN, ALB, CZE, POL and DDR, and SOV, CZE, POL, ROM, ALB, BUL, HUN and DDR to YUG). None of the 15 collided tags appears except through the JAP and RYU history writes, and USA has neither. On day 2, a CAN write of SGP through the temp-variable form raised CAN from 2 to 3 entries, SGP only. `error.log` named none of the changed files or symbols.
+
+**Gate: does `create_import` deliver with native offers zeroed?** Same sandbox, 1949, hands-off USA, Full. On day 1 every country received the dynamic modifier `cwic_gate_no_offers = { min_export = -1 }`. On day 2, SGP ordered 3 steel and KUW 2 steel from USA by `create_import`. On day 21, USA added SGP to `cwic_embargoes` and ran `cwic_sync_native_embargo`. A control run repeated everything without the modifier. Values are `resource_exported@steel`, `resource@steel`, `resource_imported@steel` and `num_of_available_civilian_factories`.
+
+| Day | Gate: USA export / stock | Gate: SGP import | Gate: KUW import | Control: USA export / stock | Control: SGP import | Control: KUW import |
+|---|---|---|---|---|---|---|
+| 1 | 6992 / 2897 | 0 | 0 | 6992 / 2897 | 0 | 0 |
+| 2 | 0 / 9913 | 0 | 0 | 6992 / 2913 | 0 | 0 |
+| 3 | 0 / 9913 | 0 | 0 | 6992 / 2913 | 1.333 | 0 |
+| 5 | 0 / 9846 | 0 | 0 | 6996 / 2850 | 1.333 | 0 |
+| 10 | 0 / 9875 | 0 | 0 | 6996 / 2883 | 2 | 0 |
+| 20 | 0 / 9875 | 0 | 0 | 7030 / 2908 | 2 | 0 |
+| 25 | 0 / 9881 | 0 | 0 | 7031 / 2908 | 2 | 0 |
+| 31 | 0 / 9853 | 0 | 0 | 7030 / 2908 | 2.667 | 0 |
+| 35 | 0 / 9841 | 0 | 0 | 7030 / 2908 | 2.667 | 0 |
+| 40 | 0 / 9829 | 0 | 0 | 7030 / 2896 | 0 | 0 |
+
+SGP and KUW logged 0 free civilian factories throughout both runs. USA logged 137 (gate) and 147 (control) on day 1 and 0 from day 2 in both runs. The day-1 value was logged in the same tick as the modifier.
+
+**Verdict: FAIL.** USA offered 0 steel from day 2, and neither buyer received any through day 40. With native offers, SGP received steel from day 3 at zero free civs. That delivery stopped between days 35 and 40 after the day-21 embargo. KUW received nothing even in the control, so it does not exercise the gate. Zeroing `min_export` returned about 7,000 offered steel to USA's domestic pool. `create_import` therefore cannot replace native offers as the delivery path. The extra target and overlord factor variant was not needed, because USA's export was already 0. Disposable profiles, overlays, saves, logs and the compositor were removed.
+
+Next: plan B12/B20 signed-modifier delivery; the atomic cutover does not proceed on `create_import`.
+
+### T4 signed-delivery gate, 2026-12-20
+
+**Method.** Fresh verified sandbox, 1949, hands-off USA, Full, Gotterdammerung active. A disposable overlay defined `cwic_sd_closed = { min_export = -1 extra_trade_to_target_factor = -1 extra_trade_to_overlord_factor = -1 }` and `cwic_trade_delivery` (`country_resource_cost_<item> = cwic_td_<item>` for the 10 traded items) and gave both to every country on day 1. Day 2: USA `cwic_td_steel` +5, SGP −3, KUW −2. Day 11: USA `cwic_td_cg_basic` +4, SGP −4. Day 21: SGP's steel pair cancelled (USA −3, SGP +3). Each write was followed by `force_update_dynamic_modifier` in its scope. A failing test at day 15 left a save; the reload leg continued it to day 40. Values are `resource@`, `resource_produced@`, `cwic_td_` and free civilian factories; `resource_imported@` and `resource_exported@` were 0 for USA, SGP, KUW and JAP from day 2 to day 40.
+
+| Day | USA steel stock / produced | SGP steel stock / produced | KUW steel stock / produced | USA cg_basic stock | SGP cg_basic stock |
+|---|---|---|---|---|---|
+| 1 | 2897 / 9988 | −4 / −4 | 0 / 0 | 332 | 1 |
+| 2 | 9913 / 9988 | −8 / −4 | −1 / −1 | 1107 | 5 |
+| 3 | 9908 / 9983 | −4 / 0 | 1 / 1 | 1107 | 5 |
+| 5 | 9841 / 9983 | −6 / −1 | 1 / 1 | 1107 | 5 |
+| 11 | 9870 / 9983 | −6 / −1 | 1 / 1 | 52 | 18 |
+| 12 | 9870 / 9983 | −6 / −1 | 1 / 1 | 48 | 22 |
+| 21 | 9870 / 9983 | −6 / −1 | 1 / 1 | 48 | 22 |
+| 22 | 9873 / 9986 | −9 / −4 | 1 / 1 | 48 | 22 |
+| 40 | 9827 / 9986 | −8 / −3 | 1 / 1 | −37 | 23 |
+
+| Criterion | Result |
+|---|---|
+| 1. Exact delivery | Pass. The pair shows up one day after the write, in `resource_produced@`: KUW +2 and SGP +4 on day 3 (SGP's own steel moves by 1 on days 3 to 5); the day-22 cancellation is exactly −3 for SGP. Imports and exports stay 0. |
+| 2. Seller depletion | Pass. USA steel −5 on day 3 (9913 → 9908, produced 9988 → 9983) and +3 on day 22. |
+| 3. Zero free civs | Exercised: SGP and KUW logged 0 free civilian factories throughout while receiving. |
+| 4. Cancellation | Pass. Day 22: SGP `cwic_td_steel` 0, KUW −2, USA +2. |
+| 5. CG | Pass. Day 12: SGP `cg_basic` +4 (18 → 22), USA −4 (52 → 48). SGP `cg_basic_produced_this_month` stayed 27 across the 1 July recompute; `resource_produced@cg_basic` includes the delivery. |
+| 6. Reload | Pass. Days 16, 20 and 22 match the fresh run in all 24 logged rows (0 differences above 0.001). |
+| 7. error.log | Pass. No line names `cwic_trade_delivery`, `cwic_sd_closed`, `cwic_td_` or `zz_sd`. |
+
+**Verdict: PASS.** The refresh lag is one day, so the monthly allocation needs no extra record-time update. `cg_basic_produced_this_month` did not rise, so this is not CG-DOMESTIC; delivered CG still appears in `resource_produced@`, and stage 2 subtracts it from output readers. A reload into a human-controlled save opens paused behind the country intro; the leg was resumed with an XTEST click and Space.
+
+Next: the atomic T4 cutover on signed delivery.

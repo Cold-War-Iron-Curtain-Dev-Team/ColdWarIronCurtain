@@ -1,0 +1,337 @@
+"""Loan, restructuring and intervention contracts, relative to ordinary oracle 64710ea523."""
+import re
+
+from special_project_census import TOKEN
+
+TAB = 'common/scripted_guis/Finance_Tab.txt'
+GUI = 'interface/Finance_Tab.gui'
+PROMPT = 'localisation/english/custom_trade_stuff_l_english.yml'
+TITLE = 'common/scripted_localisation/IC_localisation.txt'
+CORE = 'localisation/english/CWIC_core_l_english.yml'
+READERS = (GUI, PROMPT, CORE)
+
+# Opening order is the bank status persisted on each debt row.
+BANKS = (
+    ('Reserve_Bank', 'THIS', 'CurrentReserveMaxBorrowable', (5, 7, 10), ('ReserveCurrentInterestRate', 'ReserveCurrentInterestRate', 'ReserveCurrentInterestRate')),
+    ('Domestic_Bank', 'THIS', 'available_liquidity', (5, 10, 15, 20), ('Interest_Rate', 'Interest_Rate', 'Interest_Rate_Adjusted', 'Interest_Rate_Adjusted')),
+    ('Banque_Paris', 'BNP', 'CurrentParisMaxBorrowable', (5,), ('ParisCurrentInterestRate',)),
+    ('Barclays', 'BRC', 'CurrentBarclaysMaxBorrowable', (5,), ('BarclaysCurrentInterestRate',)),
+    ('Chiyoda', 'CHY', 'CurrentMitsubishiMaxBorrowable', (5,), ('MitsubishiCurrentInterestRate',)),
+    ('Suisse', 'SKA', 'CurrentSuisseMaxBorrowable', (5,), ('SuisseCurrentInterestRate',)),
+    ('Deustche', 'DBA', 'CurrentDeutscheMaxBorrowable', (5,), ('DeutscheCurrentInterestRate',)),
+    ('Morgan', 'JPM', 'CurrentMorganMaxBorrowable', (5,), ('MorganCurrentInterestRate',)),
+    ('IMF', 'GER', 'CurrentIMFMaxBorrowable', (1, 2, 3, 4), ('7', '9', '12', '15')),
+    ('World_Bank', 'WBK', 'CurrentWorldMaxBorrowable', (5, 10, 15, 20, 25, 30, 35), ('1.35', '1.35', '1.62', '1.95', '2.34', '2.81', '3.37')),
+)
+
+
+def openers():
+    for code, (name, owner, ceiling, terms, rates) in enumerate(BANKS, 1):
+        yield f'Open_{name}_click = {{ set_variable = {{ cwic_quote_bank = {code} }}'
+        yield f'set_variable = {{ cwic_quote_owner = {owner}.id }} set_variable = {{ cwic_quote_limit = {ceiling} }}'
+        yield 'clear_array = cwic_quote_terms clear_array = cwic_quote_rates'
+        for years, rate in zip(terms, rates, strict=True):
+            yield f'add_to_array = {{ cwic_quote_terms = {years} }}'
+            if rate == 'Interest_Rate_Adjusted':
+                base = 'Interest_Rate' if years == 15 else 'cwic_quote_adjusted'
+                yield f'set_temp_variable = {{ cwic_quote_adjusted = {{ value = {base} multiply = 1.2 }} }}'
+                rate = 'cwic_quote_adjusted'
+            yield f'add_to_array = {{ cwic_quote_rates = {rate} }}'
+        yield 'set_variable = { cwic_quote_index = 0 } set_variable = { cwic_quote_amount = 0 }'
+        yield 'cwic_loan_refresh_draft = yes set_variable = { show_loan_screen = 1 } }'
+
+
+def banks_allowed():
+    for code, (_, owner, ceiling, _, rates) in enumerate(BANKS, 1):
+        yield f'AND = {{ check_variable = {{ cwic_quote_bank = {code} }} check_variable = {{ cwic_quote_owner = {owner}.id }}'
+        yield f'NOT = {{ check_variable = {{ {ceiling} < cwic_quote_amount }} }}'
+        if code <= 8:
+            yield f'check_variable = {{ cwic_quote_rates^0 = {rates[0]} }}'
+        yield '}'
+
+
+# Inclusive ranges refer only to the immutable oracle, never to worktree line numbers.
+# A reversed range inserts before its first line. Everything else must retain its tokens and order.
+CONTRACTS = {
+    TAB: (
+        (9, 9, 'lender flag', 'image = "[?cwic_quote_owner.GetFlag]"'),
+        (12, 12, 'borrower flag', 'image = "[THIS.GetFlag]"'),
+        (16, 15, 'screen', 'cwic_economy_enabled = yes check_variable = { show_finance = 1 }'),
+        (19, 43, 'preview gates',
+            'increase_loan_term_click_enabled = { check_variable = { cwic_quote_index < cwic_quote_last } } '
+            'decrease_loan_term_click_enabled = { check_variable = { cwic_quote_index > 0 } } '
+            'increase_loan_principal_click_enabled = { check_variable = { cwic_quote_amount < '
+            'cwic_quote_limit } } decrease_loan_principal_click_enabled = { check_variable = { '
+            'cwic_quote_amount > 0 } } confirm_loan_purchase_click_enabled = { cwic_loan_can_draw = yes }'),
+        (47, 75, 'draw and book',
+            'if = { limit = { cwic_loan_can_draw = yes } set_variable = { show_loan_screen = 0 } '
+            'cwic_loan_refresh_draft = yes set_temp_variable = { money_change_temp = cwic_quote_amount } '
+            'cwic_change_money = yes add_to_array = { debtTotalsArray = cwic_quote_amount } add_to_array = '
+            '{ debtOwnerArray = cwic_quote_owner } add_to_array = { debtOwnerDomesticStatusArray = '
+            'cwic_quote_bank } add_to_array = { debtInterestArray = cwic_quote_interest } add_to_array = { '
+            'debtPaymentArray = cwic_quote_payment } add_to_variable = { currentDebt = cwic_quote_amount } '
+            'add_to_variable = { currentDebtPayments = cwic_quote_due } set_variable = { bank_name_prompt = '
+            'cwic_quote_bank } set_variable = { loan_amount = cwic_quote_amount } '
+            'loan_set_assigning_borrowable = yes set_variable = { cwic_quote_amount = 0 }'),
+        (78, 144, 'term and amount clicks',
+            'cancel_button_click = { set_variable = { show_loan_screen = 0 } } increase_loan_term_click = { '
+            'add_to_variable = { cwic_quote_index = 1 } clamp_variable = { var = cwic_quote_index min = 0 '
+            'max = cwic_quote_last } cwic_loan_refresh_draft = yes } decrease_loan_term_click = { '
+            'add_to_variable = { cwic_quote_index = -1 } clamp_variable = { var = cwic_quote_index min = 0 '
+            'max = cwic_quote_last } cwic_loan_refresh_draft = yes } increase_loan_principal_click = { '
+            'add_to_variable = { cwic_quote_amount = 1 } clamp_variable = { var = cwic_quote_amount min = 0 '
+            'max = cwic_quote_limit } cwic_loan_refresh_draft = yes } decrease_loan_principal_click = { '
+            'add_to_variable = { cwic_quote_amount = -1 } clamp_variable = { var = cwic_quote_amount min = '
+            '0 max = cwic_quote_limit } cwic_loan_refresh_draft = yes } increase_loan_principal_shift_click '
+            '= { add_to_variable = { cwic_quote_amount = 10 } clamp_variable = { var = cwic_quote_amount '
+            'min = 0 max = cwic_quote_limit } cwic_loan_refresh_draft = yes } '
+            'decrease_loan_principal_shift_click = { add_to_variable = { cwic_quote_amount = -10 } '
+            'clamp_variable = { var = cwic_quote_amount min = 0 max = cwic_quote_limit } '
+            'cwic_loan_refresh_draft = yes }'),
+        (2303, 2303, 'GUI peg preview', 'adopt_currency_peg_click_enabled = { has_political_power > 60 cwic_peg_can_adopt = yes }'),
+        (2545, 2769, 'bank terms and capacities', ' '.join(openers())),
+        (2856, 2856, 'GUI peg execution',
+            'adopt_currency_peg_click = { if = { limit = { has_political_power > 60 cwic_peg_can_adopt = '
+            'yes } cwic_action_adopt_currency_peg = yes } }'),
+        (2892, 2898, 'payoff preview', 'pay_off_loan_click_enabled = { cwic_loan_can_payoff = yes }'),
+        (2904, 2943, 'settle principal',
+            'limit = { cwic_loan_can_payoff = yes } set_temp_variable = { money_change_temp = { value = '
+            'debtTotalsArray^i multiply = -1 } } cwic_change_money = yes if = { limit = { check_variable = '
+            '{ debtOwnerArray^i > 0 } NOT = { check_variable = { debtOwnerArray^i = THIS.id } } } '
+            'set_temp_variable = { cwic_bilateral_payment_temp = debtTotalsArray^i } '
+            'cwic_credit_bilateral_loan_lender = yes } cwic_restore_loan_liquidity_on_payoff = yes'),
+        (2949, 2950, 'refresh and project',
+            'Generate_Current_Creditor_List = yes cwic_debt_rebuild_projection = yes } else_if = { limit = '
+            '{ cwic_economy_enabled = yes check_variable = { show_finance = 1 } check_variable = { '
+            'show_current_loans = 1 } } Generate_Current_Creditor_List = yes }'),
+    ),
+    'common/scripted_triggers/IC_Economic_System_Triggers.txt': (
+        (84, 83, 'credit and peg gates',
+            'cwic_loan_can_draw = { cwic_economy_enabled = yes check_variable = { show_finance = 1 } '
+            'check_variable = { show_loan_screen = 1 } check_variable = { cwic_quote_amount > 0 } NOT = { '
+            'check_variable = { cwic_quote_amount > cwic_quote_limit } } check_variable = { '
+            'cwic_quote_index > -1 } check_variable = { cwic_quote_index < cwic_quote_terms^num } '
+            'check_variable = { cwic_quote_index < cwic_quote_rates^num } check_variable = { '
+            'cwic_quote_years = cwic_quote_terms^cwic_quote_index } check_variable = { cwic_quote_apr = '
+            'cwic_quote_rates^cwic_quote_index } check_variable = { cwic_quote_years > 0 } check_variable = '
+            '{ cwic_quote_owner > 0 } OR = { BANKS } } cwic_loan_can_payoff = { cwic_economy_enabled = yes '
+            'check_variable = { show_finance = 1 } check_variable = { show_current_loans = 1 } '
+            'check_variable = { i > -1 } check_variable = { i < debtTotalsArray^num } check_variable = { i '
+            '< currentDebtTotalsArray^num } check_variable = { i < debtPaymentArray^num } check_variable = '
+            '{ i < debtOwnerArray^num } check_variable = { i < debtOwnerDomesticStatusArray^num } '
+            'check_variable = { i < debtInterestArray^num } check_variable = { i < '
+            'currentDebtOwnerArray^num } check_variable = { i < currentDebtInterestArray^num } '
+            'check_variable = { i < cwic_listed_status^num } check_variable = { i < '
+            'cwic_listed_instalment^num } check_variable = { debtTotalsArray^i > 0 } check_variable = { '
+            'debtTotalsArray^i = currentDebtTotalsArray^i } check_variable = { debtOwnerArray^i = '
+            'currentDebtOwnerArray^i } check_variable = { debtInterestArray^i = currentDebtInterestArray^i '
+            '} check_variable = { debtPaymentArray^i = cwic_listed_instalment^i } check_variable = { '
+            'debtOwnerDomesticStatusArray^i = cwic_listed_status^i } check_variable = { var = currentMoney '
+            'value = debtTotalsArray^i compare = greater_than_or_equals } } cwic_peg_can_adopt = { '
+            'cwic_economy_enabled = yes check_variable = { CWIC_fx_regime = 0 } check_variable = { '
+            'CWIC_fx_reserves > 5 } NOT = { has_political_power < 60 } }'.replace('BANKS', ' '.join(banks_allowed()))),
+    ),
+    'common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt': (
+        (1510, 1509, 'draft pricing and remaining service',
+            'cwic_debt_rebuild_projection = { if = { limit = { cwic_economy_enabled = yes } set_variable = '
+            '{ currentDebt = 0 } set_variable = { domesticTotalDebt = 0 } set_variable = { '
+            'currentDebtPayments = 0 } for_each_loop = { array = debtTotalsArray index = cwic_row if = { '
+            'limit = { check_variable = { debtTotalsArray^cwic_row > 0 } } add_to_variable = { currentDebt '
+            '= debtTotalsArray^cwic_row } if = { limit = { check_variable = { '
+            'debtOwnerDomesticStatusArray^cwic_row = 2 } } add_to_variable = { domesticTotalDebt = '
+            'debtTotalsArray^cwic_row } } set_temp_variable = { purchase_amount_temp = '
+            'debtTotalsArray^cwic_row } set_temp_variable = { cwic_loan_payment_monthly = '
+            'debtPaymentArray^cwic_row } set_temp_variable = { cwic_loan_interest_frac = '
+            'debtInterestArray^cwic_row } cwic_next_bilateral_payment = yes add_to_variable = { '
+            'currentDebtPayments = cwic_bilateral_payment_temp } } } set_variable = { display_balance = { '
+            'value = IncomeCheck subtract = currentDebtPayments } } set_variable = { cwic_monthly_balance = '
+            'display_balance } } } cwic_loan_refresh_draft = { clamp_variable = { var = cwic_quote_limit '
+            'min = 0 } set_variable = { cwic_quote_last = { value = cwic_quote_terms^num subtract = 1 } } '
+            'set_variable = { cwic_quote_years = cwic_quote_terms^cwic_quote_index } set_variable = { '
+            'cwic_quote_apr = cwic_quote_rates^cwic_quote_index } set_variable = { cwic_quote_interest = { '
+            'value = cwic_quote_apr divide = 100 } } set_temp_variable = { cwic_quote_months = { value = '
+            'cwic_quote_years multiply = 12 } } set_variable = { cwic_quote_payment = { value = '
+            'cwic_quote_amount divide = cwic_quote_months } } set_variable = { cwic_quote_due = { value = '
+            'cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest divide = 12 add '
+            '= cwic_quote_payment } } }'),
+        (2199, 2200, 'remove principal-only forecast', ''),
+        (2215, 2215, 'inherit from rows', ''),
+        (2220, 2220, 'remove stale service', ''),
+        (2224, 2228, 'both ledgers',
+            'cwic_debt_rebuild_projection = yes if = { limit = { check_variable = { cwic_dt_repudiate = 0 } '
+            '} event_target:cwic_dt_receiver = { cwic_debt_rebuild_projection = yes } }'),
+        (2319, 2318, 'snapshot cleanup', 'clear_array = cwic_listed_instalment clear_array = cwic_listed_status'),
+    ),
+    'common/scripted_effects/IncomeGenerator.txt': (
+        (366, 375, 'subsidy pair',
+            'if = { limit = { country_exists = var:subsidy_payer NOT = { check_variable = { subsidy_payer = '
+            'THIS.id } } } set_temp_variable = { cwic_subsidy_due = subsidiy_base } '
+            'var:subsidy_payer = { subtract_from_variable = { currentMoney = cwic_subsidy_due } } '
+            'add_to_variable = { IncomeTotal = subsidiy_base } if = { limit = { check_variable = { '
+            'cwic_ft_obs_active = 1 } } set_temp_variable = { cwic_ft_obs_subsidy = subsidiy_base } } }'),
+        (429, 468, 'credit servicing',
+            'if = { limit = { check_variable = { debtOwnerArray^i > 0 } NOT = { check_variable = { '
+            'debtOwnerArray^i = THIS.id } } } set_temp_variable = { cwic_bilateral_payment_temp = '
+            'debtPaymentArray^i } if = { limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } '
+            '} add_to_temp_variable = { cwic_bilateral_payment_temp = cwic_loan_interest } } '
+            'cwic_credit_bilateral_loan_lender = yes }'),
+        (498, 497, 'realized service', 'set_variable = { cwic_service_paid = currentDebtPayments }'),
+    ),
+    'common/scripted_effects/IC_Economy_Effects.txt': (
+        (4, 3, 'clear snapshot', 'clear_array = cwic_listed_instalment clear_array = cwic_listed_status'),
+        (17, 16, 'raw instalment and status',
+            'add_to_array = { cwic_listed_instalment = debtPaymentArray^i } add_to_array = { '
+            'cwic_listed_status = debtOwnerDomesticStatusArray^i }'),
+    ),
+    'common/decisions/CWIC_Capital_Controls.txt': (
+        (428, 437, 'decision adoption',
+            'cost = 0 custom_cost_trigger = { NOT = { has_political_power < 60 } } custom_cost_text = '
+            'cwic_peg_adoption_cost available = { cwic_peg_can_adopt = yes } complete_effect = { '
+            'cwic_action_adopt_currency_peg = yes }'),
+    ),
+    'common/scripted_effects/IC_Inflation_Effect.txt': (
+        (762, 764, 'charge once',
+            'if = { limit = { cwic_peg_can_adopt = yes } add_political_power = -60 set_variable = { '
+            'CWIC_fx_regime = 1 } subtract_from_variable = { CWIC_fx_reserves = 2 } }'),
+        (768, 767, 'float reset',
+            'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
+            'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
+    ),
+    'common/scripted_effects/IC_Economic_Scripted_Effects.txt': (
+        (1011, 1024, 'capped intervention',
+            'set_variable = { cwic_fx_intervention_requested = { value = peg_drain max = 0 } } set_variable '
+            '= { cwic_fx_intervention_paid = { value = cwic_fx_intervention_requested min = '
+            'CWIC_fx_reserves max = 0 } } set_variable = { cwic_fx_intervention_unmet = { value = '
+            'cwic_fx_intervention_requested subtract = cwic_fx_intervention_paid } } subtract_from_variable '
+            '= { CWIC_fx_reserves = cwic_fx_intervention_paid } if = { limit = { check_variable = { '
+            'cwic_ft_obs_active = 1 } } set_temp_variable = { cwic_ft_obs_request = '
+            'cwic_fx_intervention_requested } set_temp_variable = { cwic_ft_obs_peg = '
+            'cwic_fx_intervention_paid } }'),
+        (1044, 1043, 'float reset',
+            'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
+            'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
+    ),
+    'common/scripted_effects/SOV_scripted_effects.txt': (
+        (243, 245, 'row reduction', ''),
+        (248, 250, 'remaining service', 'cwic_debt_rebuild_projection = yes'),
+    ),
+    'events/Economic_Penalties.txt': (
+        (69, 71, 'default projection', 'cwic_debt_rebuild_projection = yes'),
+    ),
+    'common/scripted_diplomatic_actions/influence_scripted_diplomatic_actions.txt': (
+        (137, 136, 'sponsor eligibility', 'cwic_economy_enabled = yes NOT = { tag = ROOT }'),
+        (159, 185, 'sponsor execution',
+            'set_temp_variable = { tempDebt = 0 } for_each_loop = { array = debtTotalsArray '
+            'add_to_temp_variable = { tempDebt = v } } if = { limit = { cwic_economy_enabled = yes NOT = { '
+            'tag = ROOT } NOT = { has_war_with = ROOT } ROOT = { NOT = { has_country_flag = '
+            'diplomatic_action_cooldown } } check_variable = { tempDebt > 0 } check_variable = { '
+            'ROOT.currentMoney > tempDebt } } RELIEF'),
+    ),
+    'common/national_focus/COG_70s_Communism.txt': (
+        (3073, 3072, 'Soviet relief', 'cwic_debt_rebuild_projection = yes'),
+    ),
+    'common/national_focus/USA_1990s_Shared.txt': (
+        (914, 914, 'Russian relief', 'hidden_effect = { cwic_forgive_debt = yes cwic_debt_rebuild_projection = yes }'),
+    ),
+    'common/national_focus/WGR_Adenauer_49.txt': (
+        (811, 810, 'London relief', 'cwic_debt_rebuild_projection = yes'),
+    ),
+    CORE: (
+        (221, 220, 'decision cost strings',
+            'cwic_peg_adoption_cost:0 "£pol_power  §Y60§!" cwic_peg_adoption_cost_blocked:0 "£pol_power  §R60§!" '
+            'cwic_peg_adoption_cost_tooltip:0 "Adopting a peg costs §Y60§! political power and '
+            '§Y2B§! in foreign reserves."'),
+    ),
+}
+
+FILES = (set(CONTRACTS) | {TITLE}) - set(READERS)
+# Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
+T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_automation_label):')
+
+
+def tokens(text):
+    return TOKEN.findall(re.sub(r'#[^\n]*', '', text))
+
+
+def compare_file(path, original, actual):
+    if path in (TITLE, GUI, PROMPT):
+        expected = original
+        for before, after in (
+            ('bank_name_prompt =', 'cwic_quote_bank ='), ('currentInterestRateCalc^current_index', 'cwic_quote_apr'),
+            ('purchase_length^current_index', 'cwic_quote_years'), ('potential_loan_monthly_cost', 'cwic_quote_due'),
+            ('CurrentMaxBorrowable', 'cwic_quote_limit'), ('[?.purchase_amount|Y0]', '[?.cwic_quote_amount|Y2]'),
+            ('[?.purchase_amount]', '[?.cwic_quote_amount|2]'),
+        ):
+            expected = expected.replace(before, after)
+        if path == PROMPT:
+            expected, actual = (''.join(l for l in t.splitlines(True) if not T4_TRADE_KEYS.match(l)) for t in (expected, actual))
+        return [] if expected == actual else [f'{path}: quote reader or preserved content changed']
+    lines = original.splitlines()
+    remaining = tokens(actual)
+    cursor = offset = 0
+    for start, end, role, spec in CONTRACTS[path]:
+        before = tokens('\n'.join(lines[cursor:start - 1]))
+        if remaining[offset:offset + len(before)] != before:
+            return [f'{path}: unexpected changes before {role}']
+        offset += len(before)
+        if role == 'sponsor execution':
+            # Keep the original payer, cooldown, forgiveness terms and all opinion thresholds.
+            outcome = [lines[158], *lines[161:167], 'cwic_debt_rebuild_projection = yes', *lines[167:185], '}']
+            spec = spec.replace('RELIEF', '\n'.join(outcome))
+        expected = tokens(spec)
+        if remaining[offset:offset + len(expected)] != expected:
+            return [f'{path}: {role} differs from the approved contract (oracle {start})']
+        cursor, offset = end, offset + len(expected)
+    return [] if remaining[offset:] == tokens('\n'.join(lines[cursor:])) else [f'{path}: unexpected trailing changes']
+
+
+def compare(old, new, read_many):
+    failures = []
+    for path in sorted(FILES):
+        failures.extend(compare_file(path, old.texts[path], new.texts.get(path, '')))
+    before, after = read_many(old.rev, READERS), read_many(new.rev, READERS)
+    for path in READERS:
+        failures.extend(compare_file(path, before[path], after[path]))
+    return failures
+
+
+CALLS = {
+    'add_loans_effect': 'opening book', 'automatic_loan_setting': 'deficit draw',
+    'automatic_loan_setting_spending': 'compulsory shortfall', 'cwic_transfer_state_debt': 'inherit or repudiate',
+    'cwic_compact_debt_arrays': 'compact', 'SOV_KAG_reduce_domestic_bonds': 'domestic relief 10%',
+    'cwic_action_adopt_currency_peg': 'adoption', 'cwic_action_float_currency': 'float',
+    'cwic_fx_regime_monthly': 'monthly intervention', 'cwic_take_loan': 'content', 'cwic_forgive_debt': 'relief',
+}
+CALL = re.compile(r'\b(' + '|'.join(CALLS) + r')\s*=\s*yes\b')
+
+
+def callers(mod, walk, render):
+    """Report each call with the terms supplied in its own enclosing block, including conditional terms."""
+    for path in mod.paths:
+        if not CALL.search(mod.texts[path]):
+            continue
+        for item, parents in walk(mod.parse(path)):
+            name, _, value, pos = item
+            if name not in CALLS or value != 'yes':
+                continue
+            role, terms = CALLS[name], ''
+            if name in ('cwic_take_loan', 'cwic_forgive_debt'):
+                block = parents[-1][2]
+                start = 0
+                for index, sibling in enumerate(block):
+                    if sibling is item:
+                        break
+                    if sibling[0] == name:
+                        start = index + 1
+                terms = render([x for x in block[start:index] if x[0] in ('set_temp_variable', 'if', 'else')])
+                if name == 'cwic_forgive_debt':
+                    role = 'sponsored' if 'debt_forgive_payer_temp = 1' in terms else 'cashless relief'
+                elif 'loan_no_payout_temp = 1' in terms:
+                    role = 'conditional book only' if 'lender_temp = 11' in terms else 'standard book only'
+                elif 'lender_temp = 11' in terms:
+                    role = 'bilateral payout'
+                else:
+                    role = 'standard payout'
+            elif name == 'add_loans_effect' and not path.endswith('/StartupMoney.txt'):
+                role = 'standard content dispatch'
+            yield path, mod.line(path, pos), name, role, terms

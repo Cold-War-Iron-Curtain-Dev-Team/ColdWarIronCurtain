@@ -81,6 +81,112 @@ has_socialist_free_market_bonus = { #Minor Boost
     has_market_socialist_economy = yes
 }
 
+cwic_loan_can_draw = {
+	cwic_economy_enabled = yes
+	check_variable = { show_finance = 1 }
+	check_variable = { show_loan_screen = 1 }
+	check_variable = { cwic_quote_amount > 0 }
+	NOT = { check_variable = { cwic_quote_amount > cwic_quote_limit } }
+	check_variable = { cwic_quote_index > -1 }
+	check_variable = { cwic_quote_index < cwic_quote_terms^num }
+	check_variable = { cwic_quote_index < cwic_quote_rates^num }
+	check_variable = { cwic_quote_years = cwic_quote_terms^cwic_quote_index }
+	check_variable = { cwic_quote_apr = cwic_quote_rates^cwic_quote_index }
+	check_variable = { cwic_quote_years > 0 }
+	check_variable = { cwic_quote_owner > 0 }
+	OR = {
+		AND = {
+			check_variable = { cwic_quote_bank = 1 }
+			check_variable = { cwic_quote_owner = THIS.id }
+			NOT = { check_variable = { CurrentReserveMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = ReserveCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 2 }
+			check_variable = { cwic_quote_owner = THIS.id }
+			NOT = { check_variable = { available_liquidity < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = Interest_Rate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 3 }
+			check_variable = { cwic_quote_owner = BNP.id }
+			NOT = { check_variable = { CurrentParisMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = ParisCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 4 }
+			check_variable = { cwic_quote_owner = BRC.id }
+			NOT = { check_variable = { CurrentBarclaysMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = BarclaysCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 5 }
+			check_variable = { cwic_quote_owner = CHY.id }
+			NOT = { check_variable = { CurrentMitsubishiMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = MitsubishiCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 6 }
+			check_variable = { cwic_quote_owner = SKA.id }
+			NOT = { check_variable = { CurrentSuisseMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = SuisseCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 7 }
+			check_variable = { cwic_quote_owner = DBA.id }
+			NOT = { check_variable = { CurrentDeutscheMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = DeutscheCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 8 }
+			check_variable = { cwic_quote_owner = JPM.id }
+			NOT = { check_variable = { CurrentMorganMaxBorrowable < cwic_quote_amount } }
+			check_variable = { cwic_quote_rates^0 = MorganCurrentInterestRate }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 9 }
+			check_variable = { cwic_quote_owner = GER.id }
+			NOT = { check_variable = { CurrentIMFMaxBorrowable < cwic_quote_amount } }
+		}
+		AND = {
+			check_variable = { cwic_quote_bank = 10 }
+			check_variable = { cwic_quote_owner = WBK.id }
+			NOT = { check_variable = { CurrentWorldMaxBorrowable < cwic_quote_amount } }
+		}
+	}
+}
+
+cwic_loan_can_payoff = {
+	cwic_economy_enabled = yes
+	check_variable = { show_finance = 1 }
+	check_variable = { show_current_loans = 1 }
+	check_variable = { i > -1 }
+	check_variable = { i < debtTotalsArray^num }
+	check_variable = { i < currentDebtTotalsArray^num }
+	check_variable = { i < debtPaymentArray^num }
+	check_variable = { i < debtOwnerArray^num }
+	check_variable = { i < debtOwnerDomesticStatusArray^num }
+	check_variable = { i < debtInterestArray^num }
+	check_variable = { i < currentDebtOwnerArray^num }
+	check_variable = { i < currentDebtInterestArray^num }
+	check_variable = { i < cwic_listed_status^num }
+	check_variable = { i < cwic_listed_instalment^num }
+	check_variable = { debtTotalsArray^i > 0 }
+	check_variable = { debtTotalsArray^i = currentDebtTotalsArray^i }
+	check_variable = { debtOwnerArray^i = currentDebtOwnerArray^i }
+	check_variable = { debtInterestArray^i = currentDebtInterestArray^i }
+	check_variable = { debtPaymentArray^i = cwic_listed_instalment^i }
+	check_variable = { debtOwnerDomesticStatusArray^i = cwic_listed_status^i }
+	check_variable = { var = currentMoney value = debtTotalsArray^i compare = greater_than_or_equals }
+}
+
+cwic_peg_can_adopt = {
+	cwic_economy_enabled = yes
+	check_variable = { CWIC_fx_regime = 0 }
+	check_variable = { CWIC_fx_reserves > 5 }
+	NOT = { has_political_power < 60 }
+}
+
 cwic_can_afford_elective = {
 	check_variable = { cwic_elective_cost > 0 }
 	check_variable = { currentMoney > cwic_elective_cost }
@@ -97,4 +203,12 @@ cwic_can_afford_upkeep = {
 	else = {
 		NOT = { has_political_power < 0 }
 	}
+}
+
+# Seller scope, PREV = buyer. Shared access gate for every scripted import request.
+cwic_trade_route_allowed = {
+	exists = yes
+	NOT = { has_war_with = PREV }
+	NOT = { is_in_array = { array = PREV.cwic_embargoes value = THIS.id } }
+	NOT = { is_in_array = { array = cwic_embargoes value = PREV.id } }
 }

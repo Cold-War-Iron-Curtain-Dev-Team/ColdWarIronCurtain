@@ -213,8 +213,7 @@ domestic_bond_calc = {
 		}		#Liquidity less than limit
 		add_to_variable = {
 			available_liquidity = outcrowding_temp_var
-		}
-		clamp_variable = { var = available_liquidity max = outcrowding_limit }
+		}		#Replenish available liquidity
 	}
 }
 
@@ -1405,15 +1404,6 @@ set_international_commercial_rates = {
 	multiply_variable = {
 		WorldMaxBorrowable = 0.33
 	}
-	# Only a freshly recomputed limit changes availability. Cached months leave it alone.
-	add_to_variable = { CurrentWorldMaxBorrowable = { value = WorldMaxBorrowable subtract = OldWorldMaxBorrowable } }
-	add_to_variable = { CurrentMorganMaxBorrowable = { value = MorganMaxBorrowable subtract = OldMorganMaxBorrowable } }
-	add_to_variable = { CurrentParisMaxBorrowable = { value = ParisMaxBorrowable subtract = OldParisMaxBorrowable } }
-	add_to_variable = { CurrentBarclaysMaxBorrowable = { value = BarclaysMaxBorrowable subtract = OldBarclaysMaxBorrowable } }
-	add_to_variable = { CurrentMitsubishiMaxBorrowable = { value = MitsubishiMaxBorrowable subtract = OldMitsubishiMaxBorrowable } }
-	add_to_variable = { CurrentDeutscheMaxBorrowable = { value = DeutscheMaxBorrowable subtract = OldDeutscheMaxBorrowable } }
-	add_to_variable = { CurrentSuisseMaxBorrowable = { value = SuisseMaxBorrowable subtract = OldSuisseMaxBorrowable } }
-	add_to_variable = { CurrentIMFMaxBorrowable = { value = IMFMaxBorrowable subtract = OldIMFMaxBorrowable } }
 }
 
 set_reserve_rate = {
@@ -1435,224 +1425,128 @@ set_reserve_rate = {
 	subtract_from_variable = {
 		OldReserveMaxBorrowable = ReserveMaxBorrowable
 	}
+	subtract_from_variable = {
+		OldWorldMaxBorrowable = WorldMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldMorganMaxBorrowable = MorganMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldParisMaxBorrowable = ParisMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldBarclaysMaxBorrowable = BarclaysMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldMitsubishiMaxBorrowable = MitsubishiMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldDeutscheMaxBorrowable = DeutscheMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldSuisseMaxBorrowable = SuisseMaxBorrowable
+	}
+	subtract_from_variable = {
+		OldIMFMaxBorrowable = IMFMaxBorrowable
+	}
+	#New
 	multiply_variable = {
 		OldReserveMaxBorrowable = -1
 	}
+	multiply_variable = {
+		OldWorldMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldMorganMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldParisMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldBarclaysMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldMitsubishiMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldDeutscheMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldSuisseMaxBorrowable = -1
+	}
+	multiply_variable = {
+		OldIMFMaxBorrowable = -1
+	}
+	#
 	add_to_variable = {
 		CurrentReserveMaxBorrowable = OldReserveMaxBorrowable
 	}
+	add_to_variable = {
+		CurrentWorldMaxBorrowable = OldWorldMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentMorganMaxBorrowable = OldMorganMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentParisMaxBorrowable = OldParisMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentBarclaysMaxBorrowable = OldBarclaysMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentMitsubishiMaxBorrowable = OldMitsubishiMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentDeutscheMaxBorrowable = OldDeutscheMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentSuisseMaxBorrowable = OldSuisseMaxBorrowable
+	}
+	add_to_variable = {
+		CurrentIMFMaxBorrowable = OldIMFMaxBorrowable
+	}
 }
 
-# Country scope. Load the current schedule and remaining room for bank_name_prompt.
-# Do not share the player draft or a global lender target with other countries.
-cwic_load_loan_offer = {
-	clear_array = purchase_length
-	clear_array = currentInterestRateCalc
-	set_variable = { current_index = 0 }
+cwic_debt_rebuild_projection = {
 	if = {
-		limit = { check_variable = { bank_name_prompt = 1 } }
-		set_variable = { cwic_loan_owner = THIS.id }
-		set_variable = { cwic_loan_room = { value = CurrentReserveMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { purchase_length = 7 }
-		add_to_array = { purchase_length = 10 }
-		add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-		add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-		add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 2 } }
-		set_variable = { cwic_loan_owner = THIS.id }
-		set_variable = { cwic_loan_room = { value = available_liquidity max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { purchase_length = 10 }
-		add_to_array = { purchase_length = 15 }
-		add_to_array = { purchase_length = 20 }
-		add_to_array = { currentInterestRateCalc = Interest_Rate }
-		add_to_array = { currentInterestRateCalc = Interest_Rate }
-		set_temp_variable = { cwic_long_rate = Interest_Rate }
-		multiply_temp_variable = { cwic_long_rate = 1.2 }
-		add_to_array = { currentInterestRateCalc = cwic_long_rate }
-		multiply_temp_variable = { cwic_long_rate = 1.2 }
-		add_to_array = { currentInterestRateCalc = cwic_long_rate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 3 } }
-		set_variable = { cwic_loan_owner = BNP.id }
-		set_variable = { cwic_loan_room = { value = CurrentParisMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = ParisCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 4 } }
-		set_variable = { cwic_loan_owner = BRC.id }
-		set_variable = { cwic_loan_room = { value = CurrentBarclaysMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = BarclaysCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 5 } }
-		set_variable = { cwic_loan_owner = CHY.id }
-		set_variable = { cwic_loan_room = { value = CurrentMitsubishiMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = MitsubishiCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 6 } }
-		set_variable = { cwic_loan_owner = SKA.id }
-		set_variable = { cwic_loan_room = { value = CurrentSuisseMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = SuisseCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 7 } }
-		set_variable = { cwic_loan_owner = DBA.id }
-		set_variable = { cwic_loan_room = { value = CurrentDeutscheMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = DeutscheCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 8 } }
-		set_variable = { cwic_loan_owner = JPM.id }
-		set_variable = { cwic_loan_room = { value = CurrentMorganMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { currentInterestRateCalc = MorganCurrentInterestRate }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 9 } }
-		set_variable = { cwic_loan_owner = GER.id }
-		set_variable = { cwic_loan_room = { value = CurrentIMFMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 1 }
-		add_to_array = { purchase_length = 2 }
-		add_to_array = { purchase_length = 3 }
-		add_to_array = { purchase_length = 4 }
-		add_to_array = { currentInterestRateCalc = 7 }
-		add_to_array = { currentInterestRateCalc = 9 }
-		add_to_array = { currentInterestRateCalc = 12 }
-		add_to_array = { currentInterestRateCalc = 15 }
-	}
-	else_if = {
-		limit = { check_variable = { bank_name_prompt = 10 } }
-		set_variable = { cwic_loan_owner = WBK.id }
-		set_variable = { cwic_loan_room = { value = CurrentWorldMaxBorrowable max = 0 } }
-		add_to_array = { purchase_length = 5 }
-		add_to_array = { purchase_length = 10 }
-		add_to_array = { purchase_length = 15 }
-		add_to_array = { purchase_length = 20 }
-		add_to_array = { purchase_length = 25 }
-		add_to_array = { purchase_length = 30 }
-		add_to_array = { purchase_length = 35 }
-		add_to_array = { currentInterestRateCalc = 1.35 }
-		add_to_array = { currentInterestRateCalc = 1.35 }
-		add_to_array = { currentInterestRateCalc = 1.62 }
-		add_to_array = { currentInterestRateCalc = 1.95 }
-		add_to_array = { currentInterestRateCalc = 2.34 }
-		add_to_array = { currentInterestRateCalc = 2.81 }
-		add_to_array = { currentInterestRateCalc = 3.37 }
-	}
-	set_variable = { max_index = { value = purchase_length^num subtract = 1 } }
-}
-
-# The last resort keeps the existing emergency schedule even when ordinary room is exhausted.
-cwic_choose_loan_source = {
-	if = {
-		limit = { NOT = { check_variable = { CurrentReserveMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 1 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { available_liquidity < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 2 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentWorldMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 10 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentMorganMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 8 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentParisMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 3 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentBarclaysMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 4 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentMitsubishiMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 5 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentDeutscheMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 7 }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { CurrentSuisseMaxBorrowable < cwic_loan_need } } }
-		set_variable = { bank_name_prompt = 6 }
-	}
-	else = { set_variable = { bank_name_prompt = 9 } }
-	cwic_load_loan_offer = yes
-	if = {
-		limit = { check_variable = { bank_name_prompt = 9 } }
-		set_variable = { current_index = 1 }
-	}
-}
-
-cwic_open_loan_draft = {
-	set_variable = { show_loan_screen = 1 }
-	set_variable = { cwic_draft_amount = 0 }
-	set_variable = { cwic_draft_index = 0 }
-	cwic_quote_loan_draft = yes
-	var:cwic_draft_owner = { save_global_event_target_as = this_loan_country }
-}
-
-cwic_quote_loan_draft = {
-	set_variable = { bank_name_prompt = cwic_draft_bank }
-	cwic_load_loan_offer = yes
-	set_variable = { cwic_draft_owner = cwic_loan_owner }
-	set_variable = { cwic_draft_limit = cwic_loan_room }
-	set_variable = { cwic_draft_last = max_index }
-	clamp_variable = { var = cwic_draft_index min = 0 max = max_index }
-	clamp_variable = { var = cwic_draft_amount min = 0 max = cwic_loan_room }
-	set_variable = { current_index = cwic_draft_index }
-	set_variable = { cwic_draft_years = purchase_length^current_index }
-	set_variable = { cwic_draft_rate = currentInterestRateCalc^current_index }
-	set_variable = { potential_loan_total = cwic_draft_amount }
-	set_temp_variable = { cwic_loan_term_years = cwic_draft_years }
-	cwic_price_standard_loan = yes
-	set_variable = { cwic_draft_cost = potential_loan_monthly_cost }
-}
-
-# A stale quote is refreshed for review. Never silently change the loan on confirmation.
-cwic_confirm_loan_draft = {
-	if = {
-		limit = {
-			cwic_economy_enabled = yes
-			check_variable = { show_loan_screen = 1 }
-			check_variable = { cwic_draft_bank > 0 }
-			check_variable = { cwic_draft_bank < 11 }
-			check_variable = { cwic_draft_amount > 0 }
-		}
-		set_temp_variable = { cwic_quoted_amount = cwic_draft_amount }
-		set_temp_variable = { cwic_quoted_owner = cwic_draft_owner }
-		set_temp_variable = { cwic_quoted_years = cwic_draft_years }
-		set_temp_variable = { cwic_quoted_rate = cwic_draft_rate }
-		cwic_quote_loan_draft = yes
-		if = {
-			limit = {
-				check_variable = { cwic_draft_amount = cwic_quoted_amount }
-				check_variable = { cwic_draft_owner = cwic_quoted_owner }
-				check_variable = { cwic_draft_years = cwic_quoted_years }
-				check_variable = { cwic_draft_rate = cwic_quoted_rate }
+		limit = { cwic_economy_enabled = yes }
+		set_variable = { currentDebt = 0 }
+		set_variable = { domesticTotalDebt = 0 }
+		set_variable = { currentDebtPayments = 0 }
+		for_each_loop = {
+			array = debtTotalsArray
+			index = cwic_row
+			if = {
+				limit = { check_variable = { debtTotalsArray^cwic_row > 0 } }
+				add_to_variable = { currentDebt = debtTotalsArray^cwic_row }
+				if = {
+					limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row = 2 } }
+					add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_row }
+				}
+				set_temp_variable = { purchase_amount_temp = debtTotalsArray^cwic_row }
+				set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^cwic_row }
+				set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^cwic_row }
+				cwic_next_bilateral_payment = yes
+				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
 			}
-			set_temp_variable = { money_change_temp = cwic_draft_amount }
-			cwic_change_money = yes
-			cwic_book_standard_loan = yes
-			set_variable = { show_loan_screen = 0 }
-			set_variable = { cwic_draft_amount = 0 }
 		}
+		set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
+		set_variable = { cwic_monthly_balance = display_balance }
 	}
+}
+
+cwic_loan_refresh_draft = {
+	clamp_variable = { var = cwic_quote_limit min = 0 }
+	set_variable = { cwic_quote_last = { value = cwic_quote_terms^num subtract = 1 } }
+	set_variable = { cwic_quote_years = cwic_quote_terms^cwic_quote_index }
+	set_variable = { cwic_quote_apr = cwic_quote_rates^cwic_quote_index }
+	set_variable = { cwic_quote_interest = { value = cwic_quote_apr divide = 100 } }
+	set_temp_variable = { cwic_quote_months = { value = cwic_quote_years multiply = 12 } }
+	set_variable = { cwic_quote_payment = { value = cwic_quote_amount divide = cwic_quote_months } }
+	set_variable = { cwic_quote_due = {
+		value = cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest
+		divide = 12 add = cwic_quote_payment
+	} }
 }
 
 calculate_loan_details = {
@@ -1665,7 +1559,7 @@ calculate_loan_details = {
 cwic_price_standard_loan = {
 	set_variable = { potential_loan_interest = { value = currentInterestRateCalc^current_index divide = 100 } }
 	set_variable = { potential_loan_monthly_length = { value = cwic_loan_term_years multiply = 12 } }
-	set_variable = { potential_loan_installment = { value = potential_loan_total divide = potential_loan_monthly_length max = 0.00001 min = potential_loan_total } }
+	set_variable = { potential_loan_installment = { value = potential_loan_total divide = potential_loan_monthly_length } }
 	# The monthly service loop applies the principal installment before charging interest.
 	set_variable = {
 		potential_loan_monthly_cost = {
@@ -1686,20 +1580,35 @@ automatic_loan_setting = {
 	set_variable = { potential_loan_total = pulse_deficit }
 	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 10 } }
 	cwic_price_standard_loan = yes
-	cwic_book_standard_loan = yes
-}
-
-# Booking alone never posts cash or alters service already paid.
-cwic_book_standard_loan = {
-	set_variable = { loan_amount = potential_loan_total }
-	set_variable = { debtPayment = potential_loan_installment }
-	add_to_array = { debtTotalsArray = loan_amount }
-	add_to_array = { debtPaymentArray = debtPayment }
-	add_to_array = { debtOwnerArray = cwic_loan_owner }
-	add_to_array = { debtOwnerDomesticStatusArray = bank_name_prompt }
-	add_to_array = { debtInterestArray = potential_loan_interest }
+	#Actual Setting
+	set_variable = {
+		loan_amount = potential_loan_total
+	}
+	add_to_variable = {
+		currentDebt = loan_amount
+	}
+	add_to_array = {
+		debtTotalsArray = loan_amount
+	}
+	add_to_array = {
+		debtOwnerArray = event_target:this_loan_country
+	}
+	add_to_array = {
+		debtOwnerDomesticStatusArray = bank_name_prompt
+	}
+	add_to_array = {
+		debtInterestArray = potential_loan_interest
+	}
+	set_variable = {
+		debtPayment = potential_loan_installment
+	}
+	add_to_array = {
+		debtPaymentArray = debtPayment
+	}
+	add_to_variable = {
+		currentDebtPayments = debtPayment
+	}
 	loan_set_assigning_borrowable = yes
-	cwic_refresh_debt_summary = yes
 }
 
 loan_set_assigning_borrowable = {
@@ -1829,56 +1738,156 @@ monthly_borrowing_and_interest_pulse = {
 	#}
 }
 
-# Restore principal only. Domestic liquidity replenishes separately through
-# domestic_bond_calc and bilateral loans have no commercial credit line.
 loan_payoff_change_to_liquidity = {
-	set_temp_variable = { cwic_released = debtPaymentArray^i }
-	set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
-	cwic_release_loan_capacity = yes
-}
-
-cwic_restore_loan_liquidity_on_payoff = {
-	set_temp_variable = { cwic_released = debtTotalsArray^i }
-	set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
-	cwic_release_loan_capacity = yes
-}
-
-cwic_release_loan_capacity = {
 	if = {
-		limit = { check_variable = { cwic_released_bank = 1 } }
-		add_to_variable = { CurrentReserveMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 1
+			}
+		}
+		add_to_variable = {
+			CurrentReserveMaxBorrowable = debtPaymentArray^i
+		}			#1
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 10 } }
-		add_to_variable = { CurrentWorldMaxBorrowable = cwic_released }
+		#Uses Older System as Base
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 2
+			}
+		}
+		subtract_from_variable = {
+			domesticTotalDebt = debtPaymentArray^i
+		}
+		clamp_variable = {
+			var = domesticTotalDebt
+			min = 0
+		}
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 8 } }
-		add_to_variable = { CurrentMorganMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 10
+			}
+		}
+		add_to_variable = {
+			CurrentWorldMaxBorrowable = debtPaymentArray^i
+		}			#10
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 3 } }
-		add_to_variable = { CurrentParisMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 8
+			}
+		}
+		add_to_variable = {
+			CurrentMorganMaxBorrowable = debtPaymentArray^i
+		}			#8
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 4 } }
-		add_to_variable = { CurrentBarclaysMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 3
+			}
+		}
+		add_to_variable = {
+			CurrentParisMaxBorrowable = debtPaymentArray^i
+		}			#3
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 5 } }
-		add_to_variable = { CurrentMitsubishiMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 4
+			}
+		}
+		add_to_variable = {
+			CurrentBarclaysMaxBorrowable = debtPaymentArray^i
+		}			#4
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 7 } }
-		add_to_variable = { CurrentDeutscheMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 5
+			}
+		}
+		add_to_variable = {
+			CurrentMitsubishiMaxBorrowable = debtPaymentArray^i
+		}			#5
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 6 } }
-		add_to_variable = { CurrentSuisseMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 7
+			}
+		}
+		add_to_variable = {
+			CurrentDeutscheMaxBorrowable = debtPaymentArray^i
+		}			#7
 	}
 	else_if = {
-		limit = { check_variable = { cwic_released_bank = 9 } }
-		add_to_variable = { CurrentIMFMaxBorrowable = cwic_released }
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 6
+			}
+		}
+		add_to_variable = {
+			CurrentSuisseMaxBorrowable = debtPaymentArray^i
+		}			#6
+	}
+	else_if = {
+		limit = {
+			check_variable = {
+				debtOwnerDomesticStatusArray^i = 9
+			}
+		}
+		add_to_variable = {
+			CurrentIMFMaxBorrowable = debtPaymentArray^i
+		}			#9
+	}
+}
+
+# Restores borrowable capacity / domestic debt ledger on early lump-sum payoff (index i still live).
+cwic_restore_loan_liquidity_on_payoff = {
+	if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 1 } }
+		add_to_variable = { CurrentReserveMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
+		subtract_from_variable = { domesticTotalDebt = debtTotalsArray^i }
+		clamp_variable = { var = domesticTotalDebt min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 10 } }
+		add_to_variable = { CurrentWorldMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 8 } }
+		add_to_variable = { CurrentMorganMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 3 } }
+		add_to_variable = { CurrentParisMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 4 } }
+		add_to_variable = { CurrentBarclaysMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 5 } }
+		add_to_variable = { CurrentMitsubishiMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 7 } }
+		add_to_variable = { CurrentDeutscheMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 6 } }
+		add_to_variable = { CurrentSuisseMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 9 } }
+		add_to_variable = { CurrentIMFMaxBorrowable = debtTotalsArray^i }
 	}
 }
 
@@ -2229,10 +2238,6 @@ cwic_transfer_state_debt = {
 				multiply_temp_variable = { cwic_dt_payment = cwic_dt_share }
 				subtract_from_variable = { debtTotalsArray^i = cwic_dt_total }
 				subtract_from_variable = { debtPaymentArray^i = cwic_dt_payment }
-				subtract_from_variable = { currentDebt = cwic_dt_total }
-				set_temp_variable = { cwic_released = cwic_dt_total }
-				set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
-				cwic_release_loan_capacity = yes
 				if = {
 					limit = {
 						check_variable = { cwic_dt_repudiate = 0 }
@@ -2247,10 +2252,6 @@ cwic_transfer_state_debt = {
 						add_to_array = { debtOwnerArray = cwic_dt_owner }
 						add_to_array = { debtOwnerDomesticStatusArray = cwic_dt_status }
 						add_to_array = { debtInterestArray = cwic_dt_interest }
-						add_to_variable = { currentDebt = cwic_dt_total }
-						# Move the outstanding draw along with the obligation.
-						set_temp_variable = { cwic_released = { value = cwic_dt_total multiply = -1 } }
-						cwic_release_loan_capacity = yes
 						if = {
 							limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } }
 							add_to_temp_variable = { cwic_ft_obs_inherited = cwic_dt_total }
@@ -2258,8 +2259,11 @@ cwic_transfer_state_debt = {
 					}
 				}
 			}
-			cwic_refresh_debt_summary = yes
-			# The receiver rebuilds totals in its own income_effect after this state pass.
+			cwic_debt_rebuild_projection = yes
+			if = {
+				limit = { check_variable = { cwic_dt_repudiate = 0 } }
+				event_target:cwic_dt_receiver = { cwic_debt_rebuild_projection = yes }
+			}
 			set_variable = { CWIC_gdp_current = cwic_dt_base }
 			subtract_from_variable = { CWIC_gdp_current = cwic_dt_state_gdp }
 			clamp_variable = { var = CWIC_gdp_current min = 0 }
@@ -2273,85 +2277,75 @@ cwic_transfer_state_debt = {
 	}
 }
 
-# The monthly payment loop has already set exhausted and negative balances to
-# zero. Only that caller can skip the reverse cleanup when all rows survived.
-# Legacy arrays of unequal lengths still go through full validation.
-cwic_finish_monthly_debt = {
-	if = {
-		limit = {
-			check_variable = { debtTotalsArray^num = debtPaymentArray^num }
-			check_variable = { debtTotalsArray^num = debtOwnerArray^num }
-			NOT = { is_in_array = { array = debtTotalsArray value = 0 } }
-			NOT = { is_in_array = { array = debtOwnerArray value = 0 } }
-		}
-		cwic_refresh_debt_summary = yes
-	}
-	else = { cwic_compact_debt_arrays = yes }
-}
-
-# Never pool live contracts. Even equal rates can have different maturities and
-# rounding. The reverse pass is linear and removes only invalid or exhausted rows.
+# Keeps the five parallel debt arrays from growing without bound. COUNTRY scope.
+# Walks the loans from last to first (so a removal never shifts an index still to be visited) and
+#  - drops settled loans: nothing left to repay (incl. sub-0.001 rounding residue) or lender cleared to 0
+#  - folds a loan into an earlier one with the same lender, lender type and interest rate
+# The same index is removed from all five arrays so they stay aligned.
 cwic_compact_debt_arrays = {
+	# Rebuild the domestic subtotal from surviving loans, including old Finance Hub loans.
+	set_variable = { domesticTotalDebt = 0 }
 	set_temp_variable = { cwic_debt_n = debtTotalsArray^num }
 	for_loop_effect = {
 		end = cwic_debt_n
 		value = cwic_debt_step
-		set_temp_variable = { cwic_debt_i = { value = cwic_debt_n subtract = cwic_debt_step subtract = 1 } }
+		set_temp_variable = { cwic_debt_i = cwic_debt_n }
+		subtract_from_temp_variable = { cwic_debt_i = cwic_debt_step }
+		subtract_from_temp_variable = { cwic_debt_i = 1 }
+		set_temp_variable = { cwic_debt_drop = 0 }
 		if = {
 			limit = {
 				OR = {
-					NOT = { check_variable = { debtTotalsArray^cwic_debt_i > 0 } }
+					check_variable = {
+						var = debtTotalsArray^cwic_debt_i
+						value = 0
+						compare = less_than_or_equals
+					}
 					check_variable = { debtOwnerArray^cwic_debt_i = 0 }
+					AND = {
+						NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } }
+						check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					}
 				}
 			}
+			set_temp_variable = { cwic_debt_drop = 1 }
 			if = {
-				limit = { check_variable = { debtTotalsArray^cwic_debt_i > 0 } }
-				add_to_variable = { cwic_invalid_debt_removed = debtTotalsArray^cwic_debt_i }
+				limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } check_variable = { debtTotalsArray^cwic_debt_i > 0 } }
+				add_to_temp_variable = { cwic_ft_obs_discarded = debtTotalsArray^cwic_debt_i }
+			}
+		}
+		else_if = {
+			# Keep new bilateral contracts distinct so each keeps its own installment schedule.
+			limit = { NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } } }
+			for_loop_effect = {
+				end = cwic_debt_i
+				value = cwic_debt_j
+				break = cwic_debt_drop
 				if = {
-					limit = { check_variable = { cwic_ft_obs_active = 1 } check_variable = { cwic_ft_obs_owner = THIS.id } }
-					add_to_temp_variable = { cwic_ft_obs_discarded = debtTotalsArray^cwic_debt_i }
+					limit = {
+						check_variable = { debtOwnerArray^cwic_debt_j = debtOwnerArray^cwic_debt_i }
+						check_variable = { debtOwnerDomesticStatusArray^cwic_debt_j = debtOwnerDomesticStatusArray^cwic_debt_i }
+						check_variable = { debtInterestArray^cwic_debt_j = debtInterestArray^cwic_debt_i }
+					}
+					add_to_variable = { debtTotalsArray^cwic_debt_j = debtTotalsArray^cwic_debt_i }
+					add_to_variable = { debtPaymentArray^cwic_debt_j = debtPaymentArray^cwic_debt_i }
+					set_temp_variable = { cwic_debt_drop = 1 }
 				}
 			}
+		}
+		if = {
+			limit = { check_variable = { cwic_debt_drop = 1 } }
 			remove_from_array = { array = debtTotalsArray index = cwic_debt_i }
 			remove_from_array = { array = debtPaymentArray index = cwic_debt_i }
 			remove_from_array = { array = debtOwnerArray index = cwic_debt_i }
 			remove_from_array = { array = debtOwnerDomesticStatusArray index = cwic_debt_i }
 			remove_from_array = { array = debtInterestArray index = cwic_debt_i }
 		}
-	}
-	cwic_refresh_debt_summary = yes
-}
-
-# Rebuild the stocks and next scheduled payment from the same surviving contracts.
-# Separate loop variables keep callers' draft and transfer state intact.
-cwic_refresh_debt_summary = {
-	set_variable = { currentDebt = 0 }
-	set_variable = { domesticTotalDebt = 0 }
-	set_variable = { cwic_next_debt_service = 0 }
-	for_each_loop = {
-		array = debtTotalsArray
-		index = cwic_summary_i
-		value = cwic_summary_balance
-		if = {
-			limit = { check_variable = { cwic_summary_balance > 0 } }
-			add_to_variable = { currentDebt = cwic_summary_balance }
-			if = {
-				limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_summary_i = 2 } }
-				add_to_variable = { domesticTotalDebt = cwic_summary_balance }
-			}
-			set_temp_variable = { cwic_next_principal = { value = debtPaymentArray^cwic_summary_i max = 0.00001 min = cwic_summary_balance } }
-			add_to_variable = {
-				cwic_next_debt_service = {
-					value = cwic_summary_balance
-					subtract = cwic_next_principal
-					multiply = debtInterestArray^cwic_summary_i
-					divide = 12
-					add = cwic_next_principal
-				}
-			}
+		else_if = {
+			limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } }
+			add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_debt_i }
 		}
 	}
-	cwic_refresh_projected_balance = yes
 }
 
 # COUNTRY scope, called from on_annexed. The debt arrays are deliberately left alone here: the
@@ -2360,11 +2354,10 @@ cwic_refresh_debt_summary = {
 cwic_clear_dead_country_arrays = {
 	cwic_ft_obs_rebase = yes
 	clear_array = currentDebtTotalsArray
+	clear_array = cwic_listed_instalment
+	clear_array = cwic_listed_status
 	clear_array = currentDebtPaymentArray
 	clear_array = currentDebtOwnerArray
-	clear_array = currentDebtStatusArray
-	clear_array = cwic_loan_rows
-	clear_array = cwic_loan_row_installments
 	clear_array = currentDebtInterestArray
 	clear_array = cwic_emb_block
 }

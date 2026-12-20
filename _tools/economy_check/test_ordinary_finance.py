@@ -378,8 +378,8 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 406)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 284)
+        self.assertEqual(len(literal), 386)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 282)
         self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
 
     def test_worktree_rgo_is_gated_and_priced_as_approved(self):
@@ -860,13 +860,15 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         self.assertEqual(sorted(-r['amount'] for r in bypass), [10, 25])
 
     def test_worktree_batch_four(self):
+        import trade_finance_census as trade
         self.work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(self.work), [])
         work_rows = census.census(None, self.work)
         self.assertEqual(census.compare_focuses(self.mod, self.work, self.rows, work_rows), [])
         self.assertEqual(len([r for r in work_rows if r['batch'].startswith('4')]), 228)
         literal = [s for s in census.sites(self.work, work_rows) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 406)
-        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 284)
+        self.assertEqual(len(literal), 386)
+        self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 282)
         self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
         for name, (path, price, _) in census.FOCUS_PAID.items():
             body = dict(census.focus_definitions(self.work.parse(path)))[name][2]
@@ -941,10 +943,109 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 altered = {**loc, path: loc[path].replace(before, after, 1)}
                 self.assertTrue(census.compare_focuses(self.mod, self.work, self.rows, work_rows, new_loc=altered))
 
-    def test_investments_remain_dormant(self):
-        paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',
-                 *census.INFLUENCE_CATEGORIES]
-        self.assertEqual(census.read_many(None, paths), {path: self.mod.texts[path] for path in paths})
+    def test_compare_rejects_unfunded_or_unbalanced_transfers(self):
+        import trade_finance_census as trade
+        self.work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(self.work), [])
+        paired = [r for r in self.rows if r['batch'] == 'separate transfers']
+        self.assertEqual(len(paired), 56)
+        self.assertEqual(census.compare_transfers(self.mod, self.work, paired), [])
+        for path, before, after in (
+            (census.LEAGUE_VOTE, 'cwic_split_left = 500', 'cwic_split_left = 501'),
+            (census.LEAGUE_VOTE, 'cwic_split_share = cwic_split_count', 'cwic_split_share = UNS.member_count'),
+            ('events/Arab_League.txt', 'cwic_split_count = 0 }', 'cwic_split_count = 1 }'),
+            ('events/Arab_League.txt', 'currentMoney > 1000', 'currentMoney > 999'),
+            ('events/Sweden_Events.txt', 'country_exists = SWE', 'always = yes'),
+            ('common/national_focus/WGR_Franke_57.txt', 'money_to_gain = -3 }', 'money_to_gain = -2 }'),
+            ('events/TIB_SIK_MEN_Events.txt', 'money_change_temp = -10 }', 'money_change_temp = 10 }'),
+        ):
+            with self.subTest(path=path, before=before):
+                altered = self.mutated(path, before, after)
+                self.assertTrue(census.compare_transfers(self.mod, altered, paired))
+        for path, before, after, compare in (
+            (census.SOV_AID, 'cwic_elective_cost = 0.300', 'cwic_elective_cost = 0.150', census.compare_countries),
+            (census.SOV_AID, 'has_political_power < 10', 'has_political_power < 9', census.compare_countries),
+            ('events/VIE_Events.txt', 'has_political_power < 75', 'has_political_power < 25', census.compare_events),
+            ('events/VIE_Events.txt', 'CCC_VIE_Unification_Low', 'CCC_VIE_Unification_High', census.compare_events),
+        ):
+            with self.subTest(path=path, before=before):
+                self.assertTrue(compare(self.mod, self.mutated(path, before, after), self.rows))
+        path = 'common/national_focus/Saudi_60s.txt'
+        altered = self.mutated(path, 'country_exists = KUW', 'always = yes')
+        self.assertTrue(census.compare_focuses(self.mod, altered, self.rows, census.census(None, altered)))
+
+    def test_credit_caller_classes(self):
+        callers = list(census.loans.callers(self.mod, census.walk, census.render))
+        self.assertEqual(collections.Counter(role for _, _, name, role, _ in callers if name == 'cwic_take_loan'),
+                         {'standard payout': 18, 'standard book only': 30, 'bilateral payout': 28,
+                          'conditional book only': 1})
+        self.assertEqual(collections.Counter(role for _, _, name, role, _ in callers if name == 'cwic_forgive_debt'),
+                         {'cashless relief': 6, 'sponsored': 1})
+
+    def test_reject_unsafe_credit_and_intervention(self):
+        import trade_finance_census as trade
+        loans = census.loans
+        work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(work), [])
+        self.assertEqual(loans.compare(self.mod, work, census.read_many), [])
+        effects = 'common/scripted_effects/'
+        for path, before, after in (
+            (loans.TAB, 'money_change_temp = cwic_quote_amount', 'money_change_temp = purchase_amount'),
+            (loans.TAB, 'debtOwnerArray = cwic_quote_owner', 'debtOwnerArray = event_target:this_loan_country'),
+            (loans.TAB, 'cwic_quote_limit = available_liquidity', 'cwic_quote_limit = CurrentIMFMaxBorrowable'),
+            (loans.TAB, 'limit = { cwic_loan_can_draw = yes }', 'limit = { always = yes }'),
+            (loans.TAB, 'limit = { cwic_loan_can_payoff = yes }', 'limit = { always = yes }'),
+            ('common/scripted_triggers/IC_Economic_System_Triggers.txt',
+             'debtPaymentArray^i = cwic_listed_instalment^i', 'debtPaymentArray^i > 0'),
+            ('common/scripted_triggers/IC_Economic_System_Triggers.txt',
+             'debtOwnerDomesticStatusArray^i = cwic_listed_status^i', 'debtOwnerDomesticStatusArray^i > 0'),
+            (effects + 'IncomeGenerator.txt', 'cwic_bilateral_payment_temp = debtPaymentArray^i',
+             'cwic_bilateral_payment_temp = debtTotalsArray^i'),
+            (effects + 'IncomeGenerator.txt', 'country_exists = var:subsidy_payer', 'always = yes'),
+            (effects + 'IncomeGenerator.txt', 'currentMoney = cwic_subsidy_due', 'currentMoney = subsidiy_base'),
+            (effects + 'IC_Loans_and_Interest_Rate_Effects.txt',
+             'currentDebtPayments = cwic_bilateral_payment_temp', 'currentDebtPayments = cwic_loan_payment_monthly'),
+            ('common/scripted_diplomatic_actions/influence_scripted_diplomatic_actions.txt',
+             'ROOT.currentMoney > tempDebt', 'ROOT.currentMoney > 0'),
+            ('events/Economic_Penalties.txt', 'debtPaymentArray^i = 0.5', 'debtPaymentArray^i = 1'),
+            (effects + 'IC_Economic_Scripted_Effects.txt',
+             'min = CWIC_fx_reserves max = 0', 'max = CWIC_fx_reserves'),
+            (effects + 'IC_Inflation_Effect.txt', 'CWIC_fx_reserves = 2', 'CWIC_fx_reserves = 4'),
+        ):
+            with self.subTest(path=path, before=before):
+                self.assertIn(before, work.texts[path])
+                altered = work.texts[path].replace(before, after, 1)
+                self.assertTrue(loans.compare_file(path, self.mod.texts[path], altered))
+
+    def test_compare_rejects_unsafe_investments(self):
+        self.work = census.Mod(None)
+        self.assertEqual(census.compare_investments(self.mod, self.work), [])
+        inv, gui = census.INVEST_FILE, census.INVEST_GUI
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'positive id gate': (inv, 'NOT = { check_variable = { current_investment_state_scope = 0 } }',
+                                 'check_variable = { current_investment_state_scope > 0 }'),
+            'own states allowed': (inv, 'NOT = { is_owned_by = ROOT }', 'is_owned_by = ROOT'),
+            'inclusive gate': (inv, 'currentMoney > cwic_inv_price_15', 'currentMoney > cwic_inv_price_5'),
+            'global target price': (inv, 'cwic_elective_cost = cwic_inv_price_20 }',
+                                    'cwic_elective_cost = Investment_State.base_cost }'),
+            'slot outside paid branch': (inv, paid, 'limit = { always = yes }'),
+            'legacy debit kept': (inv, 'cwic_try_elective_spend = yes',
+                                  'set_temp_variable = { money_change_temp = -15 } cwic_change_money = yes'),
+            'owner not checked': (inv, 'check_variable = { cwic_inv_delivery_owner = FACTORY_Investment_Slot_3_Owner }',
+                                  'always = yes'),
+            'global target kept': (gui, 'set_variable = { ROOT.cwic_inv_dev = state_development }',
+                                   'save_global_event_target_as = Investment_State'),
+            'quote not cleared': (gui, 'set_variable = { root.cwic_inv_mult = 0 }', ''),
+            'category shown': ('common/decisions/categories/USA_decision_categories.txt', 'always = no', 'always = yes'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, before, after)))
+        loc = census.read_many(None, [census.INVEST_LOC])[census.INVEST_LOC]
+        altered = loc.replace('[?cwic_inv_price_10|.2]', '[?cwic_inv_price_5|.2]', 1)
+        self.assertNotEqual(altered, loc)
+        self.assertTrue(census.compare_investments(self.mod, self.work, new_loc=altered))
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)
