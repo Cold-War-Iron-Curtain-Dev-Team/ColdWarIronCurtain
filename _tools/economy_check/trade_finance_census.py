@@ -1,14 +1,14 @@
-"""Phase 2 Trade census: scripted import requests, access gate, inferred receipts and exclusive settlement.
+"""Phase 2 Trade census: signed deliveries, closed native access and allocated-quantity settlement.
 
-Oracle 5b0869521d (loans, restructuring and intervention). The approved T1-T3 change (2026-12-19) records every
-scripted `create_import` as a buyer-owned request behind one shared access gate, attributes the buyer's national
-import to its open requests at each Full close, bills the attributed unit-months once at the locked price and
-queues the identical amount for the seller's next close. Legacy valuation keeps the unattributed remainder.
+The approved T4 cutover allocates seller surplus to gated requests, delivers with signed resource
+modifiers and bills the allocated quantity once at close. Approved T4 file fingerprints are checked
+before restoring the T1-T3 and embargo baseline 2001cf47ce for the earlier oracle comparisons.
 
-  python _tools/economy_check/trade_finance_census.py             # create_import sites, readers and compensation
-  python _tools/economy_check/trade_finance_census.py --compare   # worktree against the approved T1-T3 contract
+  python _tools/economy_check/trade_finance_census.py             # request sites and readers
+  python _tools/economy_check/trade_finance_census.py --compare   # check the approved T4 contract
 """
 import argparse
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ordinary_finance_census as ordinary  # noqa: E402
 
 ORACLE = '5b0869521d'
+T4_ORACLE = '2001cf47ce'
 TRADE = 'common/scripted_effects/IC_Trade_Scripted_Effects.txt'
 BUDGET = 'common/scripted_effects/IncomeGenerator.txt'
 GOODS = 'common/scripted_effects/IC_Consumer_Goods.txt'
@@ -32,15 +33,78 @@ BUILDER = {'rubber': 'food', 'tungsten': 'rareEarth'}
 RAW_BUDGET = ('oil', 'steel', 'aluminium', 'tungsten', 'chromium', 'rubber')
 CG = ITEMS[6:]
 SOURCES = {1: 'raw auto-buyer', 2: 'CG auto-buyer', 3: 'content vehicles', 4: 'PRC aid focus'}
-MARKER = '# Trade requests (Phase 2 T1-T3).'
+MARKER = '# Trade requests (Phase 2 T1-T4).'
+OLD_MARKER = '# Trade requests (Phase 2 T1-T3).'
 TRIGGER_MARKER = '# Seller scope, PREV = buyer. Shared access gate for every scripted import request.'
 GATE = 'cwic_trade_route_allowed = yes'
 RECORD = 'cwic_trade_record_request = yes'
-EFFECTS = ('cwic_trade_record_request', 'cwic_trade_item_price', 'cwic_trade_item_read_import',
-           'cwic_trade_item_write_import', 'cwic_trade_item_add_sold', 'cwic_trade_item_release_promise',
-           'cwic_trade_open_legacy_bases', 'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer')
-FORBIDDEN = ('cwic_change_money', 'currentMoney', 'CWIC_fx_reserves', 'create_import', 'add_offsite_building',
-             'add_money_with_tooltip_effect', 'IncomeTotal')
+EFFECTS = ('cwic_trade_record_request', 'cwic_trade_item_price', 'cwic_trade_item_td_add',
+           'cwic_trade_item_free_read', 'cwic_trade_item_free_take', 'cwic_trade_item_trm_add',
+           'cwic_trade_item_post_cost', 'cwic_trade_item_post_income', 'cwic_trade_item_release_promise',
+           'cwic_trade_open_allocation', 'cwic_trade_reset_item_legs', 'cwic_trade_deliver_world',
+           'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
+           'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer')
+FORBIDDEN = ('cwic_change_money', 'CWIC_fx_reserves', 'create_import', 'resource_imported@', 'cwic_tn_',
+             'add_offsite_building', 'add_money_with_tooltip_effect', 'IncomeTotal')
+T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf533898723792f7d95b20b8873a45cd258da1ce782f913d2',
+ 'common/autonomous_states/Crown_Domain.txt': '06004f7f9a3f0439997325b4ff6afa18f3421ae18fff6bd3f85c1e00ea27b39d',
+ 'common/autonomous_states/Expeditionary_Force.txt': 'f92d84cb207c2984e0fd3d56288691de1f1daec5d8924eea158a8b684f5d15e0',
+ 'common/autonomous_states/Indon_Union.txt': '110ae084e4c8b3b9a4c33e5577dea59f5d65e18fd02f4c4a081157c29889c340',
+ 'common/autonomous_states/Protectorate.txt': '8c83a074ebd2dc4ca6ac9cf37aafacf4d5f5cd32377cbb4739555e6673628694',
+ 'common/autonomous_states/UN_Trust_Territory.txt': 'a36eb00dfee56cf8c23238ea706055e591c7310e875c767cd6148060e31571ae',
+ 'common/autonomous_states/associated_state.txt': '661ce236d2d719d2b08d45f756de4512990218cfb76901366dd073046c29671b',
+ 'common/autonomous_states/colony.txt': '9198b9df81f4152eb2e3b8fa16092fbd6dd1455ee193d7ca1d5ed308b99acc8d',
+ 'common/autonomous_states/dominion.txt': '4a042e5b98e480b98b211ead1e47821d01c8f9e423deab57657c44e63913b982',
+ 'common/autonomous_states/indonesia_autonomy.txt': 'b47bf15bf7cf410225b9f4ddc0b07ba4ae5dff1dff71f61e5bb9250ddbeb2213',
+ 'common/autonomous_states/integrated_puppet.txt': 'be327123e4a9557075cc2ceca03f9b400a99ec823970ee3c2218af21de2c612b',
+ 'common/autonomous_states/lar_collaboration_government.txt': 'd7ba6ba6fe62894eb66fc68e1b15b28875af9f2a647e0a1091b785cc1d94e8de',
+ 'common/autonomous_states/nsb_personal_union.txt': 'b26dd10c861954eebfd6b31ef1df3fd1dcb0ddb73d39106f03ccb091b731f83c',
+ 'common/autonomous_states/puppet.txt': '4713ad76b737b951c6676d31f8b30625bc16c8bc7e164be92a342af1809caf87',
+ 'common/autonomous_states/supervised_state.txt': '016c3845f64b2e388d192a3755c7ec4899d52e2991ea2db7c607b1ab4bf54217',
+ 'common/autonomous_states/usa_major_non_nato_ally.txt': '1cac73729b2765bef483a35ec289abc75fe239f1f3d5ea1801494cfdb15fc6da',
+ 'common/country_leader/cold_war_traits.txt': '7b511aa0187058a9d7fff3492e925e09a68477dd2fd54922080f9dcc037d12b0',
+ 'common/decisions/IC_Financial_Decisions.txt': '9e0f8bc30411b946e10cd0c0f4675d4beaa3c0cbcee2d657902c16375361901f',
+ 'common/decisions/KOR_National_Assembly.txt': '0ddc7b5f42668a0032e63eef887f1c5707410a94c15f6b520ec440cac8d56724',
+ 'common/dynamic_modifiers/0_dynamic_modifiers.txt': 'ba08367853631669e0fbbb6206fe6b94cfd5a7090edc8dbd28a48f2d66d876a6',
+ 'common/dynamic_modifiers/CWIC_PRC_Generic_dynamic_modifiers.txt': '7f673a1fbbfe37b47770bd0e4aacab9c3c209c710cbf4fddb320cf7a1b7905d3',
+ 'common/dynamic_modifiers/FRE_special_dynamic_modifiers.txt': '3ab4ea6ede5188b8bd68f357bad59539ec25cceda34d25f73d7e15763c92f096',
+ 'common/dynamic_modifiers/IC_dynamic_modifiers.txt': '57eb7d6e3a8631a65c6bab2defa58499d21877b84c169980c977e52a663af500',
+ 'common/ideas/BRU.txt': '16b7885d2eb734a6c01049628c88669c31d401f8eba6747b0f10819dff97f1d6',
+ 'common/ideas/French_Colonial_Ideas.txt': '1eaecf09f40995703ca6156b242b52039aedc23c90a601d581be0677bf4f53a0',
+ 'common/ideas/KOR_bills.txt': 'b9782a640ba2b142311da0a185b872c366c8f465bc96f3709f9fd0798e52c78a',
+ 'common/ideas/MAL_ideas.txt': '30b70c670522a9c8385662a0c787af76e19e14e20b55e9531839449b7d6fedd7',
+ 'common/ideas/New_Ideologies_Ideas.txt': '380362f2cc52b661e12e7347e4bc683571c908f8586b99e656cfdcbe93284676',
+ 'common/ideas/VIE_ideas.txt': '75fafc6147a04f9357a18dc30ef752a605bd970bcd623ac0f4c8cf43cf5cc8bb',
+ 'common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt': '6478bdcd34e111e934591047f86e2fa0a499da4e7a3180333236f682b8f87028',
+ 'common/ideas/_economic.txt': 'fd5ae7da527d8ab43dd46e2a1b5b541585c11dcd4a54277f47778f5c6d5cd63d',
+ 'common/ideas/brazil.txt': 'e2a7a9dccaded0c94af116c0f9b5fc81cdee531c69f2406beb25c3163b6680f5',
+ 'common/ideas/nicaragua.txt': '60b527d13e83d9e025dafe22df330a25717945984931e18ab5b38a4c291a15cf',
+ 'common/ideas/thephilippines.txt': 'c584b6c8e7270d6bbe0d796c965b3f04e3f75a404c6fbad434f76cff0019ec6e',
+ 'common/national_focus/50s_NIC.txt': '0cb4c29d91999b7f01292146fc6e9c85cb83a3ae4a39abfcc1732eb7b87978b7',
+ 'common/national_focus/60s_NIC_COM.txt': '3264e7bc47d71b211e6387544d8d24f9005f4ccf63ceb2d6d794e927543c65da',
+ 'common/national_focus/PHI_1950s.txt': 'e5d841aeb0715bbb2e686b724dc23e0892e69d5fc2eba2beba1d4ed98e0257e9',
+ 'common/national_focus/SOV_Stalin_tree.txt': 'b56c7100ee8ef15ca3ee1921037272c8276760080747e8ee328610f3599f07a7',
+ 'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
+ 'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
+ 'common/national_focus/VIE_50s_Diplo.txt': '638609e36776638d4234dc4475662c83af7956e224809f12adaff3c7f81527d2',
+ 'common/on_actions/00_on_actions.txt': '7e7c8f3555b10be58e4a668d00ca3e6590bb58e87bf77a603adcdbff839e019b',
+ 'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
+ 'common/scripted_effects/CWIC_game_rule_effects.txt': '6451b17f8dd8b8d042e4b3133fcb26097e4c35345542e62498bfe4a378e498f2',
+ 'common/scripted_effects/Colonial_Meta_Effect.txt': '33a09fbe47bf2ffd483ac06359cc93610317df6a99eacde4a1a8431e61c64f94',
+ 'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'eaa399d3c82ecedf7e98567574c239b6bdd5163c034fe4bb59b2304d4f1567e4',
+ 'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
+ 'common/scripted_effects/IncomeGenerator.txt': '88f2a3e7603579a51fdf7b632229c05d9f759cb2fca0c172bf189ab04ad28f98',
+ 'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
+ 'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
+ 'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
+ 'events/IC_Influence_events.txt': 'acadab619da323790a47b315f79874323d05172e0d684d5ebc089a90b6d429be',
+ 'events/_Decolonization.txt': 'bdc4c88e716e4157b5f8fe27140737fddc8a5ddccd2c8689201d4c25e7094276',
+ 'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
+ 'localisation/english/CWIC_modifiers_l_english.yml': '85d08807fdbd92a020960b3f05861e736edb2ac78e405ae9437fa94e908d5e61',
+ 'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
+ 'localisation/english/custom_trade_stuff_l_english.yml': '3f3f1fac0bfb7f8e0b107fb560acb1dfc1a37f00d6900bf8b36f5fd0fca62016'}
+
 TRIGGER = '''
 cwic_trade_route_allowed = {
 	exists = yes
@@ -184,7 +248,7 @@ def strip(texts):
     out[TRIGGERS], tail = appended(out.get(TRIGGERS, ''), TRIGGER_MARKER)
     if tail is None or tail.split('\n', 1)[1] != TRIGGER.lstrip('\n'):
         failures.append(f'{TRIGGERS}: shared access gate is missing or differs from the approved trigger')
-    out[TRADE], settle = appended(out.get(TRADE, ''), MARKER)
+    out[TRADE], settle = appended(out.get(TRADE, ''), OLD_MARKER)
     if settle is None:
         failures.append(f'{TRADE}: request and settlement block is missing')
     for path, old, new, count in reversed(substitutions()):
@@ -203,8 +267,11 @@ def check_settlement(settle):
         failures.append(f'settlement block defines {found}, expected {list(EFFECTS)}')
     code = re.sub(r'#[^\n]*', '', settle)
     for token in FORBIDDEN:
-        if re.search(rf'\b{token}\b', code):
+        if token in code:
             failures.append(f'settlement block must not touch {token}')
+    if (re.search(r'\bcurrentMoney\s*=', code)
+            or re.search(r'(?:set|add_to|subtract_from|multiply|divide|clamp|round)_(?:temp_)?variable\s*=\s*\{\s*var\s*=\s*currentMoney\b', code)):
+        failures.append('settlement block must not write currentMoney')
     buyer = block(code, 'cwic_trade_settle_buyer') or ''
     legs = (('buyer debit', r'add_to_variable = \{ cwic_trade_settled_cost = cwic_trq_post \}'),
             ('seller receivable', r'add_to_variable = \{ cwic_trade_receivable = cwic_trq_post \}'))
@@ -216,10 +283,12 @@ def check_settlement(settle):
                         ('NOT = { has_country_flag = { flag = cwic_trade_settled days < 20 } }', 'per-close duplicate')):
         if guard not in buyer or buyer.find(guard) > loop:
             failures.append(f'cwic_trade_settle_buyer lacks the {role} guard before its loop')
-    if buyer.find(GATE) < 0 or buyer.find(GATE) > buyer.find('cwic_trade_item_read_import = yes'):
-        failures.append('settlement must recheck the access gate before attributing receipts')
-    if 'clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_avail }' not in buyer:
-        failures.append('attributed quantity must be capped by the remaining national import')
+    quantity = 'set_temp_variable = { cwic_trq_got = cwic_trq_dlv^cwic_trq_i }'
+    if not 0 <= buyer.find(GATE) < buyer.find(quantity):
+        failures.append('settlement must recheck the access gate before billing delivered quantity')
+    deliver = block(code, 'cwic_trade_deliver_world') or ''
+    if 'clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }' not in deliver:
+        failures.append('delivery must be capped by seller free surplus')
     collect = block(code, 'cwic_trade_collect_receipts') or ''
     first, second = (collect.find('set_variable = { cwic_trade_settled_income = cwic_trade_receivable }'),
                      collect.find('set_variable = { cwic_trade_receivable = 0 }'))
@@ -228,58 +297,88 @@ def check_settlement(settle):
     record = block(code, 'cwic_trade_record_request') or ''
     if 'add_to_array = { cwic_trq_age = -1 }' not in record or 'cwic_trade_settle_armed = 1' not in record:
         failures.append('requests submitted inside a close must wait for the next close')
+    if 'add_to_array = { cwic_trq_dlv = -1 }' not in record:
+        failures.append('requests must start with unallocated delivery')
     return failures
 
 
 def sites(texts):
-    """Every create_import with its recorded item, source and gate."""
+    """Request sites outside the ledger, with their item, source and seller gate."""
     rows = []
-    for path in sorted(texts):
-        text = re.sub(r'#[^\n]*', '', texts[path])
-        for match in re.finditer(r'\bcreate_import\s*=\s*\{', text):
-            line = text.count('\n', 0, match.start()) + 1
-            body = text[match.end():text.index('}', match.end())]
-            resource = re.search(r'resource\s*=\s*(\w+)', body).group(1)
-            before = text[max(0, match.start() - 1500):match.start()]
-            records = list(re.finditer(r'cwic_trq_in_item = (\d+) \}\n\s*set_temp_variable = \{ cwic_trq_in_qty = '
-                                       r'(\S+) \}\n\s*set_temp_variable = \{ cwic_trq_in_src = (\d+) \}', before))
-            last = records[-1] if records else None
-            recorded = bool(last and RECORD in before[last.end():])
-            builder = block(text, f'cwic_build_native_seller_list_{BUILDER.get(resource, resource)}')
-            gated = GATE in (builder if builder is not None else text[max(0, match.start() - 3000):match.start()])
-            rows.append(dict(file=path, line=line, resource=resource,
-                             item=int(last.group(1)) if last else None, qty=last.group(2) if last else None,
-                             source=SOURCES.get(int(last.group(3))) if last else None,
-                             recorded=recorded, gated=gated))
+    for path in (TRADE, GOODS, PRC):
+        text = texts.get(path, '')
+        if path == TRADE:
+            text = appended(text, MARKER)[0]
+        text = re.sub(r'#[^\n]*', '', text)
+        for match in re.finditer(r'\bcwic_trade_record_request\s*=\s*yes', text):
+            before = text[max(0, match.start() - 6000):match.start()]
+            items = list(re.finditer(r'cwic_trq_in_item = (\d+)', before))
+            sources = list(re.finditer(r'cwic_trq_in_src = (\d+)', before))
+            quantities = list(re.finditer(r'cwic_trq_in_qty = (\S+)', before))
+            item = int(items[-1].group(1)) if items else None
+            source = int(sources[-1].group(1)) if sources else None
+            resource = ITEMS[item - 1] if item and 1 <= item <= len(ITEMS) else None
+            if path == TRADE and source == 1 and resource:
+                scope = block(text, f'cwic_build_native_seller_list_{BUILDER.get(resource, resource)}') or ''
+            elif path == TRADE and source == 2:
+                scope = before[before.rfind('clear_array = cg_seller_list'):]
+            else:
+                scope = before[-1500:]
+            rows.append(dict(file=path, line=text.count('\n', 0, match.start()) + 1,
+                             resource=resource, item=item, qty=quantities[-1].group(1) if quantities else None,
+                             source=SOURCES.get(source), recorded=True, gated=GATE in scope))
     return rows
 
 
 def check_sites(texts):
     failures, rows = [], sites(texts)
-    if len(rows) != 12:
-        failures.append(f'expected 12 create_import sites, found {len(rows)}')
+    expected = [(i, SOURCES[1 if i <= 6 else 2]) for i in range(1, 11)]
+    expected += [(9, SOURCES[3]), (3, SOURCES[4])]
+    actual = [(r['item'], r['source']) for r in rows]
+    if sorted(actual, key=str) != sorted(expected, key=str):
+        failures.append(f'expected 12 recorded requests with their item and source, found {actual}')
+    for path, text in texts.items():
+        if re.search(r'\bcreate_import\s*=', re.sub(r'#[^\n]*', '', text)):
+            failures.append(f'{path}: native create_import remains')
     for row in rows:
-        where = f'{row["file"]}:{row["line"]}'
-        if not row['recorded'] or row['item'] != CODE.get(row['resource']):
-            failures.append(f'{where}: {row["resource"]} import is not recorded as item {CODE.get(row["resource"])}')
         if not row['gated']:
-            failures.append(f'{where}: import is not behind {GATE}')
+            failures.append(f'{row["file"]}:{row["line"]}: request is not behind {GATE}')
     return failures, rows
 
 
+def reverse_t4(texts):
+    """Validate approved T4 file contents, then restore the pre-T4 texts."""
+    out, failures = dict(texts), []
+    paths = sorted(out.keys() & T4_SHA256.keys())
+    for path in paths:
+        digest = hashlib.sha256(out[path].encode('utf-8')).hexdigest()
+        if digest != T4_SHA256[path]:
+            failures.append(f'{path}: differs from approved T4 contents')
+    out.update(ordinary.read_many(T4_ORACLE, paths))
+    return out, failures
+
+
 def compare(oracle, worktree):
-    stripped, failures, settle = strip(worktree)
+    _, settle = appended(worktree.get(TRADE, ''), MARKER)
+    before_t4, failures = reverse_t4(worktree)
+    stripped, earlier_failures, _ = strip(before_t4)
+    failures += earlier_failures
     for path in FILES:
         if stripped.get(path) != oracle.get(path):
             failures.append(f'{path}: changes outside the approved Trade contract')
-    failures += check_settlement(settle)
+    failures += check_settlement(settle or '')
     failures += check_sites(worktree)[0]
     return failures
 
 
 def strip_mod(mod):
     """Replace a worktree Mod's trade files with their oracle shape for the ordinary --compare."""
-    stripped, failures, _ = strip({p: mod.texts.get(p, '') for p in FILES})
+    restored, failures = reverse_t4(mod.texts)
+    mod.texts.update(restored)
+    for path in T4_SHA256.keys() & mod.texts.keys():
+        mod._parsed.pop(path, None)
+    stripped, earlier_failures, _ = strip({p: mod.texts.get(p, '') for p in FILES})
+    failures += earlier_failures
     for path in FILES:
         mod.texts[path] = stripped[path]
         mod._parsed.pop(path, None)
@@ -331,25 +430,23 @@ def embargo_hunks(text):
 
 
 READERS = {
-    'resource_imported@': 'national import (seller unknown)', 'resource_exported@': 'national offers, not sales',
-    'SoldRatio': 'legacy imputed sales', 'trade_income': 'legacy seller credit and pie', 'resource_cost': 'buyer debit',
-    'cwic_tn_': 'compensation', 'cwic_true_': 'Trade tab factory display', 'cwic_tb_': 'Trade tab balance',
-    '_promised': 'CG promises', 'trade_automation': 'human automation toggle', 'cwic_trq_': 'request ledger',
-    'cwic_trade_settled_': 'settled legs', 'cwic_lb_': 'legacy valuation base',
+    'cwic_td_': 'signed delivery', 'cwic_tfree_': 'seller free surplus', 'cwic_trq_dlv': 'allocated requests',
+    'cwic_trs_': 'per-item settled legs', 'cwic_trade_settled_': 'settled income and cost',
+    'cwic_trade_targeted': 'priority entitlements', 'trade_automation': 'human automation toggle',
+    'cwic_true_': 'Trade tab factory display', 'cwic_tb_': 'Trade tab balance', '_promised': 'CG promises',
 }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved T1-T3 contract')
+    parser.add_argument('--compare', action='store_true', help='check the worktree against the approved T4 contract')
     args = parser.parse_args()
     if args.compare:
         oracle = ordinary.read_many(ORACLE, FILES)
         worktree = ordinary.read_many(None, FILES)
         failures = compare(oracle, worktree)
-        print('\n'.join(failures) or 'compare OK: 12 create_import sites recorded and gated (6 raw, 4 CG, '
-                                      'vehicles, PRC aid); one buyer debit and one seller receivable per attributed '
-                                      'leg; legacy valuation on the unattributed remainder; compensation unchanged')
+        print('\n'.join(failures) or 'compare OK: 12 gated request sites, signed delivery capped by seller surplus, '
+                                      'and one buyer debit and seller receivable per allocated leg; native calls removed')
         return bool(failures)
     mod = ordinary.Mod(None)
     print('file\tline\tresource\titem\tqty\tsource\trecorded\tgated')

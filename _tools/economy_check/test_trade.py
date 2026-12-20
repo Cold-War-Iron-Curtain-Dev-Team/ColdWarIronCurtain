@@ -31,17 +31,6 @@ class Model(unittest.TestCase):
         self.assertEqual(ts.bill('2.66664', '1.5', 0), (D('.00399'), D('.00996')))
         self.assertEqual(ts.bill(3, '1.5', '.00996'), (D('.00450'), D('.00996')))
 
-    def test_inferred_receipt_in_request_order_and_remainder_to_legacy(self):
-        w = ts.World()
-        first = w.submit('SGP', 'USA', 5, 4, 1)
-        second = w.submit('SGP', 'JAP', 5, 4, 1)
-        cost, legs, bases = w.settle('SGP', '06', {5: D(5)})
-        self.assertEqual([(l['id'], l['got']) for l in legs], [(first, 4), (second, 1)])
-        self.assertEqual(bases[5], 0)
-        cost, legs, bases = w.settle('SGP', '07', {5: D(10)})
-        self.assertEqual(bases[5], D(2))              # unattributed native imports stay legacy-billed
-        self.assertEqual(cost, D('.008'))
-
     def test_competing_buyers_bill_only_their_own_imports(self):
         w = ts.World()
         w.submit('SGP', 'USA', 5, 4, 1)
@@ -122,8 +111,8 @@ class Census(unittest.TestCase):
             census.PRC: ('limit = { PRC = { cwic_trade_route_allowed = yes } }', 'limit = { always = yes }'),
             census.TRADE: ('days < 20', 'days < 0'),
             census.PULSE: ('set_temp_variable = { cwic_trade_settle_armed = 1 }', ''),
-            census.BUDGET: ('\tsubtract_from_variable = { IncomeTotal = cwic_trade_settled_cost }\n',
-                            '\tsubtract_from_variable = { IncomeTotal = cwic_trade_settled_cost }\n' * 2),
+            census.BUDGET: ('\tadd_to_variable = { totalexp = resource_cost }\n',
+                            '\tadd_to_variable = { totalexp = resource_cost }\n' * 2),
         }
         texts = dict(self.worktree)
         texts[census.TRADE] = texts[census.TRADE].replace('\t\t\tcheck_variable = { cwic_trade_settle_armed = 1 }\n', '', 1)

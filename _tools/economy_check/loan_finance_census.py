@@ -245,6 +245,8 @@ CONTRACTS = {
 }
 
 FILES = (set(CONTRACTS) | {TITLE}) - set(READERS)
+# Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
+T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_automation_label):')
 
 
 def tokens(text):
@@ -261,6 +263,8 @@ def compare_file(path, original, actual):
             ('[?.purchase_amount]', '[?.cwic_quote_amount|2]'),
         ):
             expected = expected.replace(before, after)
+        if path == PROMPT:
+            expected, actual = (''.join(l for l in t.splitlines(True) if not T4_TRADE_KEYS.match(l)) for t in (expected, actual))
         return [] if expected == actual else [f'{path}: quote reader or preserved content changed']
     lines = original.splitlines()
     remaining = tokens(actual)

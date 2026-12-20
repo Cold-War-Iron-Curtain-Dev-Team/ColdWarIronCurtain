@@ -828,7 +828,14 @@ def compare(old, new, old_loc=None, new_loc=None):
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
                                            *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES,
                                            INVEST_FILE, INVEST_GUI, *TRANSFER_FILES, *loans.FILES)
-    failures += loans.compare(old, new, read_many)
+    def trade_read_many(rev, paths):
+        texts = read_many(rev, paths)
+        if rev is None:
+            texts, errors = trade.reverse_t4(texts)
+            failures.extend(errors)
+        return texts
+
+    failures += loans.compare(old, new, trade_read_many)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
             failures.append(f'{path} changed outside ordinary spending, investments and transfers')
