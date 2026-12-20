@@ -13,9 +13,10 @@ function canvas(w,h,bg=0){
 const receipt=/^cwic_museum_seen_(macintosh_1984|quadra_1993|windows_95_1995|windows_98_1998)$/;
 function preflight(doc){
   const warnings=[],errors=[],numbers=new Map(),used=new Set();
-  for(const p of doc.articles){
-    const code=parseInt(M.hash(p.id).slice(0,7),16)%1900000+1;
-    if(used.has(code))errors.push('Line '+p.line+' · native ID collision. Rename '+p.id);
+  // Resolve collisions in lexical order so sorting the publication never renumbers a save.
+  for(const p of [...doc.articles].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
+    let code=parseInt(M.hash(p.id).slice(0,7),16)%1900000+1;
+    while(used.has(code))code=code%1900000+1;
     used.add(code);numbers.set(p.id,code);
     if(p.receipt&&!receipt.test(p.receipt))errors.push('Line '+p.line+' · unsupported receipt '+p.receipt);
     if(p.visual.effect!=='cut')warnings.push('Line '+p.line+' · '+p.visual.effect+' becomes a cut in the native reader.');
@@ -90,7 +91,7 @@ function build(doc,base,debug=false){
       if(show)triggers.push(key+'_visible = { '+show+' }');
     }
     function end(){
-      gui.push('  containerWindowType = {','    name = "'+name+'"',top?'    '+pos(-348,43)+' Orientation = "UPPER_RIGHT" size = { width = 40 height = 28 }':
+      gui.push('  containerWindowType = {','    name = "'+name+'"',top?'    '+pos(956,44)+' size = { width = 54 height = 28 }':
         '    '+pos(132,104)+' size = { width = 800 height = 476 } moveable = yes',...body,'  }');
       script.push('  '+name+' = {','    context_type = player_context','    window_name = "'+name+'"',
         ...(top?['    parent_window_token = top_bar']:[]),'    ai_enabled = { always = no }','    visible = { is_ai = no '+visible+' }');
@@ -101,7 +102,7 @@ function build(doc,base,debug=false){
     return {icon,button,props,end};
   }
   const launcher=window(id+'_launcher','',true);
-  launcher.button(0,0,40,28,'Museum',open(home));launcher.end();
+  launcher.button(0,0,54,28,'Museum',open(home));launcher.end();
   // Restore saved IDs through the current index. Reordered pages keep the same code.
   for(const kind of ['back','mark']){
     fx.push(id+'_restore_'+kind+' = {');
@@ -169,7 +170,7 @@ function build(doc,base,debug=false){
   write('interface/'+id+'.gui',[...gui,'}']);write('interface/'+id+'.gfx',[...gfx,'}']);
   write('common/scripted_guis/'+id+'.txt',[...script,'}']);write('common/scripted_effects/'+id+'.txt',fx);
   if(choices.length)write('common/scripted_localisation/'+id+'.txt',choices);
-  if(sounds.length)write('sound/'+id+'.asset',sounds);
+  if(sounds.length)write('sound/'+id+'.asset',['category = { name = "Effects" soundeffects = { '+[...audio.values()].join(' ')+' } }',...sounds]);
   if(debug)write('events/'+id+'_debug.txt',['add_namespace = '+id+'_debug',...[open(home),close].map((action,i)=>
     'country_event = { id = '+id+'_debug.'+(i+1)+' hidden = yes is_triggered_only = yes immediate = { '+action+' log = "'+id+' test '+(i+1)+'" } }')]);
   report.bytes=Object.values(files).reduce((sum,b)=>sum+Buffer.byteLength(b),0);
