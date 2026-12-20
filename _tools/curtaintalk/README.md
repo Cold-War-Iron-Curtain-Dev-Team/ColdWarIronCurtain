@@ -1,4 +1,6 @@
-# CurtainTalk 0.3 preview
+# CurtainTalk 0.4 preview
+
+**[Open the CWIC World Factbook](World-Factbook.html)** for the Windows 98, Mac OS 8 and Mac OS 9 editions. [Reading, sources, media and publication builds](FACTBOOK.md) · [Publication Studio](World-Factbook.html?studio=1).
 
 **[Open the CWIC Reference Encyclopedia](CWIC-Reference.html)** for the first demonstration. The standalone Mac OS 8–style reader contains twelve linked articles, a timed startup and a session bookmark. [Read the source notes](ENCYCLOPEDIA.md) or [open the editor](HyperCurtain.html) to change the program.
 

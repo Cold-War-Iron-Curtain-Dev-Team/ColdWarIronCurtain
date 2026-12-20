@@ -14,6 +14,7 @@ function run(args) {
   const usage=()=>{throw Error('Usage: node cli.js check input.ct [--target cwic|motion|frames] | run input.ct [--click name]... [--trace] [--json] | json|frames|cwic|motion input.ct output');};
   if(!input)usage();
   const raw=fs.readFileSync(input,'utf8');
+  if(/^\s*PUBLICATION\s+/m.test(raw))return require('./factbook/cli')(command,raw,flags);
   let stack=L.compile(raw);
   if(command==='run'){
     const vm=VM.create(stack).start().finish();

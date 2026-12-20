@@ -81,7 +81,7 @@ function generate(source){
     'cwic_encyclopedia_toggle = {','  if = {','    limit = { cwic_encyclopedia_active = yes }',
     '    cwic_encyclopedia_close = yes','  }','  else = { cwic_encyclopedia_open = yes }','}']);
   files['localisation/english/CWIC_Encyclopedia_l_english.yml']=lines(['\uFEFFl_english:',
-    ' CWIC_encyclopedia_tt:0 "§YCWIC Reference Encyclopedia§!\\nOpen or close the Macintosh. The library remembers the last article you read in this campaign."',
+    ' CWIC_encyclopedia_tt:0 "§YCWIC Reference Encyclopedia§!\\nOpen or close the World Factbook. Use Settings to switch computers."',
     ' CWIC_encyclopedia_restart_tt:0 "Restart the Macintosh and clear your reading bookmark."',
     ' CWIC_encyclopedia_close_tt:0 "Close the Macintosh and keep your reading bookmark."']);
   return {files,folders:[art,'gfx/interface/curtaintalk/encyclopedia_motion'],binding,report:JSON.parse(exported['motion.json'])};

@@ -149,7 +149,7 @@ test('mounted exports share a settled screen and every route fits the aperture',
   for(const f of Object.keys(files).filter(f=>f.endsWith('.gfx')))
     for(const [,name] of files[f].matchAll(/texturefile\s*=\s*"([^"]+)"/ig))assert.ok(files[name],name);
   const mod='../../Cold War Iron Curtain/';
-  assert.match(read(mod+'common/scripted_guis/CWIC_Opening_Screen_scripted_gui.txt'),/CWIC_encyclopedia_button_click = \{ cwic_encyclopedia_toggle = yes \}/);
+  assert.match(read(mod+'common/scripted_guis/CWIC_Opening_Screen_scripted_gui.txt'),/CWIC_encyclopedia_button_click = \{ cwic_fb_toggle = yes \}/);
   assert.match(read(mod+'interface/CWIC_opening_screen.gui'),/name = "CWIC_encyclopedia_button"/);
   assert.match(read(mod+'sound/cwic_startup_sounds.asset'),/name = cwic_macintosh_quadra_startup/);
   assert.ok(read(mod+'sound/events/cwic_macintosh_quadra_startup.wav').startsWith('RIFF'));

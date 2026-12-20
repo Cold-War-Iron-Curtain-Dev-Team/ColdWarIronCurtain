@@ -103,6 +103,7 @@ const stale = folders.flatMap(folder=>fs.existsSync(path.join(MOD,folder))
 
 if (process.argv.includes('--list')) console.log(Object.keys(files).join('\n'));
 else if (process.argv.includes('--check')) {
+  if(!process.argv.includes('--finance-only'))require('./factbook/verify').check();
   const wrong = Object.keys(files).filter(f=>!same(f,files[f]));
   for (const f of wrong) console.log('differs or missing: '+f);
   for (const f of stale) console.log('not written by ship.js: '+f);
