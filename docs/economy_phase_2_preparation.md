@@ -2138,3 +2138,33 @@ SGP and KUW logged 0 free civilian factories throughout both runs. USA logged 13
 **Verdict: FAIL.** USA offered 0 steel from day 2, and neither buyer received any through day 40. With native offers, SGP received steel from day 3 at zero free civs. That delivery stopped between days 35 and 40 after the day-21 embargo. KUW received nothing even in the control, so it does not exercise the gate. Zeroing `min_export` returned about 7,000 offered steel to USA's domestic pool. `create_import` therefore cannot replace native offers as the delivery path. The extra target and overlord factor variant was not needed, because USA's export was already 0. Disposable profiles, overlays, saves, logs and the compositor were removed.
 
 Next: plan B12/B20 signed-modifier delivery; the atomic cutover does not proceed on `create_import`.
+
+### T4 signed-delivery gate, 2026-12-20
+
+**Method.** Fresh verified sandbox, 1949, hands-off USA, Full, Gotterdammerung active. A disposable overlay defined `cwic_sd_closed = { min_export = -1 extra_trade_to_target_factor = -1 extra_trade_to_overlord_factor = -1 }` and `cwic_trade_delivery` (`country_resource_cost_<item> = cwic_td_<item>` for the 10 traded items) and gave both to every country on day 1. Day 2: USA `cwic_td_steel` +5, SGP −3, KUW −2. Day 11: USA `cwic_td_cg_basic` +4, SGP −4. Day 21: SGP's steel pair cancelled (USA −3, SGP +3). Each write was followed by `force_update_dynamic_modifier` in its scope. A failing test at day 15 left a save; the reload leg continued it to day 40. Values are `resource@`, `resource_produced@`, `cwic_td_` and free civilian factories; `resource_imported@` and `resource_exported@` were 0 for USA, SGP, KUW and JAP from day 2 to day 40.
+
+| Day | USA steel stock / produced | SGP steel stock / produced | KUW steel stock / produced | USA cg_basic stock | SGP cg_basic stock |
+|---|---|---|---|---|---|
+| 1 | 2897 / 9988 | −4 / −4 | 0 / 0 | 332 | 1 |
+| 2 | 9913 / 9988 | −8 / −4 | −1 / −1 | 1107 | 5 |
+| 3 | 9908 / 9983 | −4 / 0 | 1 / 1 | 1107 | 5 |
+| 5 | 9841 / 9983 | −6 / −1 | 1 / 1 | 1107 | 5 |
+| 11 | 9870 / 9983 | −6 / −1 | 1 / 1 | 52 | 18 |
+| 12 | 9870 / 9983 | −6 / −1 | 1 / 1 | 48 | 22 |
+| 21 | 9870 / 9983 | −6 / −1 | 1 / 1 | 48 | 22 |
+| 22 | 9873 / 9986 | −9 / −4 | 1 / 1 | 48 | 22 |
+| 40 | 9827 / 9986 | −8 / −3 | 1 / 1 | −37 | 23 |
+
+| Criterion | Result |
+|---|---|
+| 1. Exact delivery | Pass. The pair shows up one day after the write, in `resource_produced@`: KUW +2 and SGP +4 on day 3 (SGP's own steel moves by 1 on days 3 to 5); the day-22 cancellation is exactly −3 for SGP. Imports and exports stay 0. |
+| 2. Seller depletion | Pass. USA steel −5 on day 3 (9913 → 9908, produced 9988 → 9983) and +3 on day 22. |
+| 3. Zero free civs | Exercised: SGP and KUW logged 0 free civilian factories throughout while receiving. |
+| 4. Cancellation | Pass. Day 22: SGP `cwic_td_steel` 0, KUW −2, USA +2. |
+| 5. CG | Pass. Day 12: SGP `cg_basic` +4 (18 → 22), USA −4 (52 → 48). SGP `cg_basic_produced_this_month` stayed 27 across the 1 July recompute; `resource_produced@cg_basic` includes the delivery. |
+| 6. Reload | Pass. Days 16, 20 and 22 match the fresh run in all 24 logged rows (0 differences above 0.001). |
+| 7. error.log | Pass. No line names `cwic_trade_delivery`, `cwic_sd_closed`, `cwic_td_` or `zz_sd`. |
+
+**Verdict: PASS.** The refresh lag is one day, so the monthly allocation needs no extra record-time update. `cg_basic_produced_this_month` did not rise, so this is not CG-DOMESTIC; delivered CG still appears in `resource_produced@`, and stage 2 subtracts it from output readers. A reload into a human-controlled save opens paused behind the country intro; the leg was resumed with an XTEST click and Space.
+
+Next: the atomic T4 cutover on signed delivery.
