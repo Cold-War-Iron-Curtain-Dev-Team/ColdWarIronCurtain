@@ -2113,3 +2113,28 @@ Disabled recorded the five fixture requests and settled none in either run; no L
 7. Seed a provisional coal price of 0.5, equal to food.
 8. Add Trade tab request rows for the 6 raw resources and 4 consumer-goods categories through the request helper. The automation toggle becomes the optional Automated preset.
 9. D only.
+
+### T4 embargo storage fix and native-offer gate, 2026-12-20
+
+**Embargo storage (commit `d712991171`, breaking, fresh campaigns only).** All 123 `trade_embargo_check^TAG` reads and writes in 19 files now use `cwic_embargoes`: `A.cwic_embargoes` holds `B.id` exactly when A embargoes B. Writes from another scope set `cwic_emb_t = B.id` first, then add or remove it inside `A = { }`. Old saves keep stale `trade_embargo_check` values. Engine probe (1949, hands-off USA, Full, verified sandbox, Gotterdammerung active): CAN, ENG, FRA and SGP each hold 2 entries (JAP, RYU), USA 0, SOV 3, YUG 10, JAP and RYU 184. Every pair outside JAP and RYU is a YUG/Eastern Bloc startup entry (YUG to SOV, BUL, ROM, HUN, ALB, CZE, POL and DDR, and SOV, CZE, POL, ROM, ALB, BUL, HUN and DDR to YUG). None of the 15 collided tags appears except through the JAP and RYU history writes, and USA has neither. On day 2, a CAN write of SGP through the temp-variable form raised CAN from 2 to 3 entries, SGP only. `error.log` named none of the changed files or symbols.
+
+**Gate: does `create_import` deliver with native offers zeroed?** Same sandbox, 1949, hands-off USA, Full. On day 1 every country received the dynamic modifier `cwic_gate_no_offers = { min_export = -1 }`. On day 2, SGP ordered 3 steel and KUW 2 steel from USA by `create_import`. On day 21, USA added SGP to `cwic_embargoes` and ran `cwic_sync_native_embargo`. A control run repeated everything without the modifier. Values are `resource_exported@steel`, `resource@steel`, `resource_imported@steel` and `num_of_available_civilian_factories`.
+
+| Day | Gate: USA export / stock | Gate: SGP import | Gate: KUW import | Control: USA export / stock | Control: SGP import | Control: KUW import |
+|---|---|---|---|---|---|---|
+| 1 | 6992 / 2897 | 0 | 0 | 6992 / 2897 | 0 | 0 |
+| 2 | 0 / 9913 | 0 | 0 | 6992 / 2913 | 0 | 0 |
+| 3 | 0 / 9913 | 0 | 0 | 6992 / 2913 | 1.333 | 0 |
+| 5 | 0 / 9846 | 0 | 0 | 6996 / 2850 | 1.333 | 0 |
+| 10 | 0 / 9875 | 0 | 0 | 6996 / 2883 | 2 | 0 |
+| 20 | 0 / 9875 | 0 | 0 | 7030 / 2908 | 2 | 0 |
+| 25 | 0 / 9881 | 0 | 0 | 7031 / 2908 | 2 | 0 |
+| 31 | 0 / 9853 | 0 | 0 | 7030 / 2908 | 2.667 | 0 |
+| 35 | 0 / 9841 | 0 | 0 | 7030 / 2908 | 2.667 | 0 |
+| 40 | 0 / 9829 | 0 | 0 | 7030 / 2896 | 0 | 0 |
+
+SGP and KUW logged 0 free civilian factories throughout both runs. USA logged 137 (gate) and 147 (control) on day 1 and 0 from day 2 in both runs. The day-1 value was logged in the same tick as the modifier.
+
+**Verdict: FAIL.** USA offered 0 steel from day 2, and neither buyer received any through day 40. With native offers, SGP received steel from day 3 at zero free civs. That delivery stopped between days 35 and 40 after the day-21 embargo. KUW received nothing even in the control, so it does not exercise the gate. Zeroing `min_export` returned about 7,000 offered steel to USA's domestic pool. `create_import` therefore cannot replace native offers as the delivery path. The extra target and overlord factor variant was not needed, because USA's export was already 0. Disposable profiles, overlays, saves, logs and the compositor were removed.
+
+Next: plan B12/B20 signed-modifier delivery; the atomic cutover does not proceed on `create_import`.
