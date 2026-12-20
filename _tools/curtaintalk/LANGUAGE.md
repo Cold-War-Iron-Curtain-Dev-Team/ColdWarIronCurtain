@@ -134,7 +134,7 @@ TOUR main history.nato history.korea
 | `SOURCE key "Title" \| where \| detail` | A citation: a URL, an archive reference or a repository path, with a page or detail. |
 | `RETIRED n n …` | Article numbers no longer in use. They can never be given out again. |
 | `ARTICLE n name "Title"` … `END ARTICLE` | One article. The number is permanent: saves keep it, so never renumber or reuse it. Names are lower case, for example `history.nato`. |
-| `SECTION words`, `TAG XXX` | The article's section and its country tag. They go before the first revision. |
+| `SECTION words`, `TAG XXX` | The article's section and its country tag. They go before the first revision. With two or more sections the reader's index opens on a contents card of sections, ordered by each section's lowest article number; a section opens its own list in title order. A card holds as many sections as the machine has index rows. |
 | `REVISION date` | What the article says from that date on. Revisions come in date order. A reader sees the latest revision on or before the game date. An article with no revision yet is absent. |
 | `TEXT words ^key …` | A paragraph. It ends with one or more citations. `[[name]]` or `[[name\|words]]` links to another article. |
 | `SEE name …` | Related articles, listed beside the text. |

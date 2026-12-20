@@ -6,7 +6,8 @@
 //   node ship.js --check   compare the mod with what would be written; exit 1 on a difference
 //   node ship.js --list    print the shipped paths, relative to the mod folder
 //
-// The Reference Library mounts inside its own monitor. --finance-only omits it
+// The Reference Library mounts inside its own monitor; the reference publication
+// (publications/library.ctp) is written beside it. --finance-only omits it
 // for the older isolated Workbench fixture. examples/wbboot1.ct plays over the
 // Finance screen's Workbench 1.x window and examples/wbboot2.ct over the 2.x window, the
 // first time Finance opens in each look. The one line that calls them is in
@@ -78,6 +79,20 @@ if (!process.argv.includes('--finance-only')) {
   const reader=require('./src/encyclopedia').generate(fs.readFileSync(path.join(__dirname,'examples/encyclopedia.ct'),'utf8'));
   Object.assign(files,reader.files);
   folders.push(...reader.folders);
+}
+
+// The reference library (publications/library.ctp), read through its period machines:
+// src/reference.js reads it, src/reference_cwic.js lays it out and src/mac1987.js draws the
+// 1987 Macintosh. The book button opens it while one of its editions is in service (see
+// cwic_ref_in_service in CWIC_Opening_Screen_scripted_gui.txt).
+if (!process.argv.includes('--finance-only')) {
+  const P = require('./src/reference'), X = require('./src/reference_cwic'), Mac = require('./src/mac1987');
+  const dir = path.join(__dirname,'publications');
+  const pub = P.compile(fs.readFileSync(path.join(dir,'library.ctp'),'utf8'),
+    {file:'publications/library.ctp', read:f=>fs.readFileSync(path.join(dir,'..',f),'utf8')});
+  const fonts = Mac.faces();
+  Object.assign(files, X.build(pub,{machines:{mac1987:Mac.profile(fonts)}}).files, Mac.files(fonts));
+  folders.push('gfx/interface/cwic_ref');
 }
 
 // The pixels of a PNG, whatever its compression.
