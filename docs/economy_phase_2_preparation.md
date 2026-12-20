@@ -2097,3 +2097,19 @@ Disabled recorded the five fixture requests and settled none in either run; no L
 **Finding, not changed:** at day 3 CAN's `trade_embargo_check` marked SGP, so the gate closed SGP's Canadian request as access lost. No script writing that entry was found; the old raw buyer would have ignored it. Investigate before T4.
 
 **Limits.** Inferred attribution cannot say which seller delivered when a buyer has several routes for one item. The fixture called the request helper directly with real `create_import`; the content sites themselves are covered statically by the census. No human click, no 1980 run and no performance measurement. Disposable profiles, overlays, saves, logs and the compositor were removed.
+
+### Embargo index defect and T4 approval, 2026-12-19
+
+**Root cause of CAN → SGP.** A 1949 day-1 Full probe (verified sandbox, Gotterdammerung active) logged `trade_embargo_check^num = 0` on every sampled country. Flagged entries collapse onto the nearest integer of each country's numeric id. Two history writes cover all countries: JAP 1941 (`every_country … ^JAP = 1`) and RYU 1945. Through those two slots they flag 17 tags: JAP, SGP, NEP, BCP, TWP and MNP (slot 10790), and RYU, AST, BOT, QAT, BUT, BHU, ECU, PRU, SAU, BRU and SLU (slot 10793). CAN, ENG and FRA each flagged exactly those 17; USA flagged none because its history clears both slots. By source, the monthly UNS `cwic_sync_trade_embargoes` turns every flagged pair into a native embargo and relation block (not observed in this probe). This predates the Trade work: the old raw buyer already excluded these sellers through the buyer-side flag. 107 literal writes, 16 trigger reads in 5 files.
+
+**T4 approved, all recommended defaults:**
+
+1. Fix the embargo storage first, in a separate breaking commit. Use exact country-id arrays like `cwic_emb_block`, after a probe confirms that `is_in_array` on `THIS.id` is exact. Migrate all writes and reads, the sync, both diplomatic actions and the Trade gate.
+2. Run an engine gate before cutting over: with native offers zeroed at source, does `create_import` still form and deliver a route, at zero free civs, with seller depletion and cancellation? If it passes, cut over atomically. If it fails, stop and return with the B12/B20 signed-modifier delivery option.
+3. Positive quantity terms become named entitlements that give priority only (subject, then targeted, then ordinary). Cost terms do not change the cash price.
+4. Retire compensation together with the access closure. Keep the food and nuclear refunds.
+5. Pre-order affordability with a strict cash surplus for automatic and human orders replaces the 30% cap. Content imports stay compulsory.
+6. Drop the SoldRatio seller credit. UNS price feedback uses settled quantities.
+7. Seed a provisional coal price of 0.5, equal to food.
+8. Add Trade tab request rows for the 6 raw resources and 4 consumer-goods categories through the request helper. The automation toggle becomes the optional Automated preset.
+9. D only.

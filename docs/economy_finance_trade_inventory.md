@@ -231,7 +231,7 @@ Approved 2026-12-19 for fresh campaigns. Oracle `5b0869521d`. `python _tools/eco
 
 Unchanged: native delivery and routes, compensation (`cwic_update_trade_civ_neutrality`, 136 `cwic_tn_` references), access modifiers, resource rights, prices, the 30% cap on the legacy remainder and all display readers (`trade_income`, `resource_cost`, `cwic_tb_*`, `cwic_true_*`, pie and localisation). The Trade tab and pie therefore omit settled legs. Literal `cwic_change_money` 386, `add_money_with_tooltip_effect` 282 and `PRC_50s_spend_money_tt` 2 are unchanged.
 
-Known limits: a receivable queued to a seller that ceases to exist before its next close is not collected; a buyer annexed with open requests leaves its CG promises held. T4 (native access closure, compensation retirement and reader cutover) needs separate approval.
+Known limits: a receivable queued to a seller that ceases to exist before its next close is not collected; a buyer annexed with open requests leaves its CG promises held. T4 inventory (e8fda3e9fa): min_export 62 refs/26 files, overlord quantity 19/17, targeted quantity 481/8, targeted and overlord cost 738/15, resource rights 99 give/49 remove; compensation 102 `cwic_tn_`, 4 modifier/hook refs, 16 `resource.1250` callers; SoldRatio 92; `resource_cost` 14 outside special projects; `cwic_true_*` 46; English trade loc 38 in 6 files; `trade_automation` 13; embargo flags 107 writes and 16 reads. [Approved T4 choices](economy_phase_2_preparation.md#embargo-index-defect-and-t4-approval-2026-12-19).
 
 ## Household loop and rules
 
