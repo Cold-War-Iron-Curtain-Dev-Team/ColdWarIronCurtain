@@ -25,6 +25,7 @@ TYPES = """<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-
 <Default Extension="css" ContentType="text/css"/>
 <Default Extension="txt" ContentType="text/plain"/>
 <Default Extension="ct" ContentType="text/plain"/>
+<Default Extension="ctp" ContentType="text/plain"/>
 <Default Extension="ogg" ContentType="audio/ogg"/>
 <Default Extension="webp" ContentType="image/webp"/>
 <Default Extension="webm" ContentType="video/webm"/>
@@ -65,9 +66,9 @@ def package(platform):
         zipout.writestr("extension.vsixmanifest", xml)
         for file in ["extension.js", "syntax.json", "worker.js", "package.json"]:
             zipout.write(HERE / file, "extension/" + file)
-        for mask in ["src/*.js", "studio/player.*", "studio/workbench.*", "examples/room/**/*"]:
+        for mask in ["src/*.js", "studio/player.*", "studio/workbench.*", "examples/room/**/*", "examples/reference.ctp"]:
             for file in sorted(CT.glob(mask)):
-                if file.is_file() and file.suffix in {".ct",".js",".css",".ogg",".webp",".webm"}:
+                if file.is_file() and file.suffix in {".ct",".ctp",".js",".css",".ogg",".webp",".webm"}:
                     zipout.write(file, "extension/" + file.relative_to(CT).as_posix())
         notices = ("FFmpeg and FFprobe / GNU LGPL version 3 or later\n"
                    "Source https://github.com/FFmpeg/FFmpeg/tree/0fdbea2f63\n"

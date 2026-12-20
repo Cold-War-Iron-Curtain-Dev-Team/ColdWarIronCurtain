@@ -1,8 +1,8 @@
 # CurtainTalk (CT) · Claude handoff
 
-**0.3 preview handoff.** Read [LANGUAGE.md](LANGUAGE.md) and [ENCYCLOPEDIA.md](ENCYCLOPEDIA.md) for the current implementation. The main editor starts with the CWIC Reference Encyclopedia. Its Script tool adds or selects click handlers. The old 0.1 baseline and proposed editor tasks below are historical. Selection and handler conversion are implemented. General visual retargeting and dragging remain in the study.
+**0.6 preview handoff.** Read [LANGUAGE.md](LANGUAGE.md), [README.md](README.md), and [ENCYCLOPEDIA.md](ENCYCLOPEDIA.md) for the current implementation. CurtainTalk now supports three mutually exclusive document types in one toolchain: **Stacks** (`STACK name`, `.ct`), **Multimedia Publications** (`PUBLICATION id "Title"`, `.ct`), and **Dated Reference Publications** (`PUBLICATION name`, `.ctp`). All three work in [HyperCurtain.html](HyperCurtain.html), the Antigravity **HyperCurtain Studio** extension ([antigravity/](antigravity/)), and [cli.js](cli.js).
 
-`node build.js` regenerates the editor and standalone reader. Rebuild the separate study with `node study/build.js`. Run `node --test`, `node ship.js --check` and `node cli.js check examples/encyclopedia.ct --target motion`. The CLI and browser use the same interpreter. Native validation of this new package remains open.
+`node build.js` regenerates `HyperCurtain.html` and `CWIC-Reference.html`. Rebuild the separate study with `node study/build.js`. Run `node --test`, `node ship.js --check`, `node tools/ship-room.js --check`, `node cli.js check examples/encyclopedia.ct --target motion`, `node cli.js check examples/room/computer_room.ct`, and `node cli.js check examples/reference.ctp` from `_tools/curtaintalk/`. Preserve sibling worktrees (such as `encyclopedia-dev` in `CWIC Dev-SEA`) and avoid touching files outside `_tools/curtaintalk/` unless requested.
 
 **CT means CurtainTalk.** It is the language that describes a stack of interactive cards. **HyperCurtain** is the offline application where a writer edits, runs and exports that stack. **CWIC** is Cold War Iron Curtain, the first game that can consume an export. HOI4 reads generated mod files. It does not interpret `.ct` source or run the browser editor.
 
@@ -21,32 +21,40 @@ A writer should be able to follow a button from one historical exhibit to anothe
 cd _tools/curtaintalk
 node build.js
 node study/build.js --check
+node ship.js --check
+node tools/ship-room.js --check
 node --test
 node cli.js check study/computer_room.ct
 node cli.js check examples/blank.ct
 node cli.js check examples/museum.ct
 node cli.js check examples/market.ct
+node cli.js check examples/encyclopedia.ct --target motion
+node cli.js check examples/room/computer_room.ct
+node cli.js check examples/reference.ctp
 ```
 
-The study adds 10 tests to the original 33. Its Computer room stack has four cards and a 240 ms opening fade. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
+The suite currently runs **136 tests** in Node (run from `_tools/curtaintalk/` because test fixtures resolve relative to that directory). Its Computer room study stack has four cards and a 240 ms opening fade. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
 
 ## What exists
 
 | State | Contents |
 | --- | --- |
-| **In this branch at 0.1** | Source editing, compiler, raster preview, palette selector, card thumbnails, timing controls, command-line checks, JSON, timed PNG frames and an experimental static CWIC exporter. |
-| **Working reference in [study/](study/)** | Visual selection, dragging, link editing, shared layer text, linked-card creation, undo and redo. The main 0.1 editor still uses source editing. |
-| **Proposed** | True shared fields, named object handlers, image import, audio cues, a visual timeline, a card map, game-aware museum receipts and other game adapters. |
+| **Stacks (0.1–0.3) & Motion** | v1/v2 compilers, interpreter, raster preview, `HyperCurtain.html` script selection/handler conversion, static & motion exports (`readyEntry`, `padFilms`, `bindRoutes`), and Finance start-up sequences shipped via [ship.js](ship.js). |
+| **Multimedia Publications (`hcp_*`)** | 800 × 476 `PUBLICATION id "Title"` format (`src/publication.js`), FFmpeg/FFprobe media pipeline (`src/media.js`), native read-only receipt exporter (`src/native.js`), portable/offline publisher (`src/publisher.js`), and the **Computer Room** museum shipped via [tools/ship-room.js](tools/ship-room.js) (pixel-based PNG verification). |
+| **Dated Reference Publications (`.ctp`)** | `PUBLICATION name` grammar (`src/reference.js`) with `INCLUDE`, West/East `EDITION` spans, chronological `REVISION`s, anti-anachronism link checks, `^source` citations, `RETIRED` permanent IDs, optional `PHOTO`/`AUDIO`/`MOVIE`/`CHAPTER`/`MEDIA`, `src/reference_reader.js`, `src/reference_cwic.js` (flat per-edition GUIs, index/section/source localisation, 6-slot back history, tours, `TAG` quick-open, optional media/fonts), `src/font.js` (BDF-to-DDS + `parseFnt`), and `src/reference_cli.js` (`check`, `run`, `json`, `publish`, `font`). |
+| **Authoring Surfaces** | Standalone `HyperCurtain.html` (all 3 document types + offline HTML/JSON export) and Antigravity **HyperCurtain Studio** extension `0.6.0` (`antigravity/` + `studio/workbench.js`, `.ct`/`.ctp` custom editor, Templates, `THEME`/`RECEIPT`/`REQUIRE`, keyboard nudging, Score playhead/timeline, Message Box, worker `publishRef`). |
+| **Working reference in [study/](study/)** | Visual selection, dragging, link editing, shared layer text, linked-card creation, undo and redo for v1 stacks. |
 | **Measured in game** | Motion packages: native timing, visual effects, live values, save and reload, and the Finance start-up sequence that [ship.js](ship.js) puts in the mod. See [the testing guide](CWIC_TESTING.md#what-was-measured). |
-| **Unverified in game** | The static CWIC package, which uses still cards and manual advancement. |
+| **Unverified in game / live UI** | Static CWIC stack packages, `hcp_computer_room` museum, exported `.ctp` CWIC packages, `reference_cwic.build(..., {mediaBase})` FFmpeg path, interactive browser layout, and running the packaged VSIX inside Antigravity/VS Code. |
 
 ## Follow an edit through the code
 
-- [studio/app.js](studio/app.js) owns source text, selection, compilation, playback, click overlays and downloads. Look at `compile`, `paint`, `navigate` and `selectCard`. A source edit can be waiting on a debounce timer.
-- [src/language.js](src/language.js) turns source into serializable cards, operations, buttons and destinations. `route` follows automatic exits. `locate` resolves an elapsed time. A line number identifies a location in one parse only.
-- [src/raster.js](src/raster.js) samples a card at a requested millisecond. [src/export.js](src/export.js) creates frame packs or CWIC files. [src/binary.js](src/binary.js) encodes PNGs and ZIPs. The CLI and studio share these modules.
-- [build.js](build.js) assembles [HyperCurtain.html](HyperCurtain.html). Edit the source modules, templates or examples, rebuild, and include the regenerated HTML when its inputs change. Register a new browser module in the build before using it.
-- [test/core.test.js](test/core.test.js) covers language, pixels and exports. [test/studio.test.js](test/studio.test.js) runs the embedded scripts with simulated controls. A passing DOM simulation does not establish browser layout, actual downloads or HOI4 behavior.
+- [studio/app.js](studio/app.js) owns standalone `HyperCurtain.html` source text, document-kind dispatch (`stack` / `reference` / `publication`), compilation, playback, click overlays, `#pubStage` switching, and downloads. [studio/workbench.js](studio/workbench.js) implements the docked Antigravity Studio UI backed by [antigravity/extension.js](antigravity/extension.js) and [antigravity/worker.js](antigravity/worker.js).
+- [src/language.js](src/language.js), [src/program.js](src/program.js), [src/runtime.js](src/runtime.js), [src/targets.js](src/targets.js), [src/editing.js](src/editing.js), [src/raster.js](src/raster.js), [src/export.js](src/export.js), [src/motion.js](src/motion.js), and [src/binary.js](src/binary.js) handle v1/v2 stacks and motion packages.
+- [src/publication.js](src/publication.js), [src/media.js](src/media.js), [src/native.js](src/native.js), [src/publisher.js](src/publisher.js), and [src/publication-cli.js](src/publication-cli.js) handle multimedia publications (`PUBLICATION id "Title"`) and the `hcp_*` exporter.
+- [src/reference.js](src/reference.js), [src/reference_reader.js](src/reference_reader.js), [src/reference_cwic.js](src/reference_cwic.js), [src/reference_cli.js](src/reference_cli.js), and [src/font.js](src/font.js) handle dated `.ctp` publications, offline HTML readers, flat per-edition HOI4 exports, and BDF-to-DDS bitmap fonts.
+- [build.js](build.js) assembles [HyperCurtain.html](HyperCurtain.html) (embedding `Publication`, `Reference`, `ReferenceReader`, `Reader`, and `OFFLINE_CORE`) and [CWIC-Reference.html](CWIC-Reference.html).
+- [test/core.test.js](test/core.test.js), [test/program.test.js](test/program.test.js), [test/motion.test.js](test/motion.test.js), [test/publication.test.js](test/publication.test.js), [test/font.test.js](test/font.test.js), [test/reference.test.js](test/reference.test.js), [test/reference_cwic.test.js](test/reference_cwic.test.js), [test/cli_reference.test.js](test/cli_reference.test.js), and [test/studio.test.js](test/studio.test.js) cover compilers, exports, CLI, fonts, and DOM-simulated studio behavior. A passing DOM simulation does not establish browser layout, live IDE webview UX, actual downloads, or HOI4 behavior.
 
 The study has its own [interface](study/ui.html), [interaction logic](study/runtime.js), [source edits](study/editing.js) and [tests](study/card-study.test.js). Both editors bundle the same four `src/` modules. After changing shared code, run `node build.js` and `node study/build.js` and review both outputs.
 

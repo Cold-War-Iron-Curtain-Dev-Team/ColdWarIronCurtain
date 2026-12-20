@@ -61,3 +61,8 @@ test('permanent museum output cannot redispatch news or grant rewards',()=>{
   assert.doesNotMatch(data,/news_event\s*=|country_event\s*=|add_political_power|add_tech_bonus|add_building_construction|add_ideas|set_country_flag\s*=\s*cwic_museum/);
   for(const p of P.compile(room).articles)if(p.receipt)assert.ok(data.includes('has_country_flag = '+p.receipt));
 });
+test('ship-room --check verifies shipped museum assets by decoded pixels and text bytes',()=>{
+  const {execFileSync}=require('node:child_process');
+  const out=execFileSync(process.execPath,['tools/ship-room.js','--check'],{encoding:'utf8'});
+  assert.match(out,/^Verified \d+ files/);
+});

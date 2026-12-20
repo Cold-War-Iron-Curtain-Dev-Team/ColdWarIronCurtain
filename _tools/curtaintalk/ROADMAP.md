@@ -2,7 +2,7 @@
 
 **Baseline** · [0.1 prototype](https://github.com/Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain/commit/736c76f3efa06962138ff2d51e0dbe713d255223)
 
-**Current preview** · The 0.3 programming milestone moved forward. [CurtainTalk](LANGUAGE.md) now runs event handlers, commands, functions and bounded loops in both HyperCurtain and Node. Script selection and handler conversion are available in the main editor. The [encyclopedia](ENCYCLOPEDIA.md) demonstrates the first 25-state export. Native validation of that package remains open.
+**Current preview** · At **0.6**, [CurtainTalk](LANGUAGE.md) supports three document types in one toolchain: **Stacks** (`STACK name`, `.ct`, with v1/v2 event handlers, commands, functions, bounded loops, and `motion.js` `readyEntry`/`padFilms`/`bindRoutes`), **Multimedia Publications** (`PUBLICATION id "Title"`, `.ct`, with shared templates, FFmpeg media, `hcp_*` native export, and the shipped **Computer Room** museum), and **Dated Reference Publications** (`PUBLICATION name`, `.ctp`, with West/East editions, revisions, citations, tours, optional media, `src/font.js` BDF-to-DDS fonts, and `src/reference_cwic.js`). All three open in [HyperCurtain.html](HyperCurtain.html), the Antigravity **HyperCurtain Studio** extension (`0.6.0`), and [cli.js](cli.js). Remaining live checks include desktop browser layout, running the packaged VSIX inside Antigravity/VS Code, `mediaBase` FFmpeg exports for `.ctp`, and in-game HOI4 verification of exported `.ctp` / `hcp_*` packages.
 
 The historical sequence below still tracks the separate 0.2 visual editing work. Its proposed syntax is superseded by the language reference. Direct link picking, dragging, audio import and the live campaign museum remain separate work.
 
@@ -57,13 +57,13 @@ All 0.2 output should remain valid 0.1 source. The visual study informs these ta
 
 | Milestone | Scope and dependencies | Evidence needed |
 | --- | --- | --- |
-| 0.3 · Document model | Add background layout, local field values, named objects and entry/click handlers. Keep simple one-line buttons. Specify grammar, scope and compatibility before implementation. | Move a headline field on twelve cards and change only one value. Old stacks still load. Invalid references report the responsible card and line. |
-| 0.4 · Multimedia | Import existing art and audio. Keep originals separate from palette conversion, nearest-neighbor resizing, ordered dithering, trim points and fades. Use a relative-path manifest. | Rebuild deterministic frames across platforms. A missing file names the affected object. Leaving a card stops its cue. |
-| 0.5 · Timeline and map | Add a cue timeline, silent scrubbing, deliberate audio audition, card links, incoming references and unreachable-card diagnostics. | Script edits and timeline changes agree on time. A skipped sequence performs at most one handoff. Back links stay legal. |
-| 0.6 · CWIC museum pilot | Connect a small read-only archive to confirmed deliveries of two existing exhibits. Keep the original event logic responsible for campaign effects. | Revisit each exhibit ten times. Verify no extra reward, report, construction or automatic cue. Check host and foreign-reader saves separately. |
-| 0.7 · Native timing experiment | Evaluate one short dither sequence in an isolated game build. Retain an explicit static fallback if timing is unavailable. | Check pause, game speed, skip, close and reopen. Document observed behavior. Never infer engine timing from the browser preview. **Brought forward on the user's decision of 2026-12-16 and done, with visual effects and live values added:** the motion package plays in HOI4 as the offline player predicts, paused and at speed 5, closed mid-play and reopened, and after a save is loaded. Static packages stay as they were. On the user's word of 2026-12-17 the two Workbench start-up sequences ship in the mod through [ship.js](ship.js) and play the first time Finance opens in each look, checked in CWIC. Evidence and open points in [the testing guide](CWIC_TESTING.md#motion-packages). |
-| 0.8 · Portable projects | Package source, media references and original assets for offline exchange. Isolate each host’s actions and capabilities. | Open a moved project without absolute paths. Unknown host actions produce a clear export diagnostic. |
-| 1.0 · Stable authoring suite | Publish versioned syntax and project formats, migration notes, a compatibility corpus, tutorials and tested export profiles. | A new contributor can author, share, reopen and export a complete exhibit using the documentation. |
+| 0.3 · Document model | Add background layout, local field values, named objects and entry/click handlers. Keep simple one-line buttons. Specify grammar, scope and compatibility before implementation. | **Implemented** (`src/program.js`, `src/runtime.js`, `LANGUAGE.md`). Old v1 stacks remain compatible. |
+| 0.4 · Multimedia | Import existing art and audio. Keep originals separate from palette conversion, nearest-neighbor resizing, ordered dithering, trim points and fades. Use a relative-path manifest. | **Implemented for publications** (`src/media.js`, `src/publication.js`, optional media slots in `src/reference.js`). FFmpeg transcodes WebP/Opus/VP9 proxies, ADPCM WAVs, and PNG filmstrips; v1/v2 raster stacks stay primitive-based. |
+| 0.5 · Timeline and map | Add a cue timeline, silent scrubbing, deliberate audio audition, card links, incoming references and unreachable-card diagnostics. | **Implemented in Antigravity Studio** (`studio/workbench.js` Score playhead/timeline, Card Map, revision timeline, Cast waveforms) and `.ctp` date/bloc scrubbing (`src/reference_reader.js`). |
+| 0.6 · CWIC museum pilot | Connect a small read-only archive to confirmed deliveries of two existing exhibits. Keep the original event logic responsible for campaign effects. | **Shipped & Node-verified** (`examples/room/computer_room.ct` via `tools/ship-room.js`, `RECEIPT` gates for `cwic_museum_seen_*`, zero event dispatch). In-game HOI4 verification remains open. |
+| 0.7 · Native timing experiment | Evaluate one short dither sequence in an isolated game build. Retain an explicit static fallback if timing is unavailable. | Check pause, game speed, skip, close and reopen. Document observed behavior. Never infer engine timing from the browser preview. **Brought forward on the user's decision of 2026-12-16 and done, with visual effects and live values added:** the motion package plays in HOI4 as the offline player predicts, paused and at speed 5, closed mid-play and reopened, and after a save is loaded. Static packages stay as they were. On the user's word of 2026-12-17 the two Workbench start-up sequences ship in the mod through [ship.js](ship.js) and play the first time Finance opens in each look, checked in CWIC. `readyEntry`, `padFilms` and `bindRoutes` added in 0.6. Evidence and open points in [the testing guide](CWIC_TESTING.md#motion-packages). |
+| 0.8 · Portable projects | Package source, media references and original assets for offline exchange. Isolate each host’s actions and capabilities. | **Implemented** (`publisher.js` `project`/`offline` for multimedia `.ct`, `reference_reader.js` `offlineHtml` with embedded `INCLUDE`s for `.ctp`, and `HyperCurtain.html` offline exports). |
+| 1.0 · Stable authoring suite | Publish versioned syntax and project formats, migration notes, a compatibility corpus, tutorials and tested export profiles. | Open: consolidate live browser, IDE VSIX, and HOI4 verification across all three document formats. |
 
 The 0.3+ syntax and implementation choices remain open. Candidate value types are integer, text and yes/no. Treat proposed commands such as FIELD, PLAY and ON CLICK as design ideas until the compiler, tests and help all support them.
 
@@ -74,11 +74,16 @@ From the tool directory, rebuild before testing the embedded editor. Run these e
 ```sh
 node build.js
 node study/build.js --check
+node ship.js --check
+node tools/ship-room.js --check
 node --test
 node cli.js check study/computer_room.ct
 node cli.js check examples/blank.ct
 node cli.js check examples/museum.ct
 node cli.js check examples/market.ct
+node cli.js check examples/encyclopedia.ct --target motion
+node cli.js check examples/room/computer_room.ct
+node cli.js check examples/reference.ctp
 node cli.js json examples/market.ct ct-check.json
 node cli.js frames examples/market.ct ct-frames.zip
 node cli.js cwic examples/museum.ct ct-museum.zip

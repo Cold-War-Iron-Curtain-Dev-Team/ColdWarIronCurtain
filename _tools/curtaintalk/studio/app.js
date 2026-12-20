@@ -4,6 +4,7 @@
   const code=$('code'), screen=$('screen'), stage=document.querySelector('.stage');
   const ctx=screen.getContext('2d',{alpha:false});
   let stack,path,now=0,state,playing=false,base=0,raf=0,valid=true,issue,dirty=false,debounce,toastTimer;
+  let docKind='stack',refDoc=null,pubDoc=null,pubMount=null,refState={date:null,bloc:'west'};
   const clocks=v=>(v/1000).toFixed(2);
   let vm,scriptMode=false,selection,lastTick,undo=[],redo=[],eol='\n',bom='';
   function picks(){
@@ -77,6 +78,7 @@
     if(playing)raf=requestAnimationFrame(frame);
   }
   function setMode(value){
+    if(docKind!=='stack')return;
     if(debounce)compile();
     if(!valid)return;
     stop();hideExit();scriptMode=value;
@@ -222,12 +224,13 @@
   }
   function restart() {
     if (debounce) compile();
+    if (docKind!=='stack') { if (valid && pubMount) pubMount.render(); return; }
     scriptMode=false;
     if (valid) selectCard(stack.cards[0].name,true);
   }
   $('play').onclick=()=>{
     if (debounce) compile();
-    if (!valid) return;
+    if (!valid || docKind!=='stack') return;
     if (playing) {stop();playUI();}
     else if(vm?.busy){scriptMode=false;attempt(playProgram);}
     else if (now===path.duration) restart();
@@ -272,27 +275,72 @@
     const rows=code.value.split('\n');
     $('numbers').textContent=rows.map((_,i)=>i+1).join('\n');
     $('highlight').innerHTML=rows.map((row,i)=>{
-      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\b\d+\b|\b(?:background|use|field|hotspot|set|on|start|enter|leave|click|put|into|if|then|else|repeat|times|with|exit|next|command|function|return|call|local|global|cardvar|yes|no|enable|disable|move|not|and|or|mod|stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
-        const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^\d/.test(token)?'num':'cmd';
+      const result=esc(row).replace(/"(?:\\.|[^"\\])*"?|#.*|\^[a-z][a-z0-9_]*|\b\d{4}-\d{2}-\d{2}\b|\b\d+\b|\b(?:publication|edition|from|until|bloc|source|retired|article|section|tag|revision|include|see|tour|template|photo|audio|movie|chapter|place|heading|caption|require|receipt|theme|at|play|media|background|use|field|hotspot|set|on|start|enter|leave|click|put|into|if|then|else|repeat|times|with|exit|next|command|function|return|call|local|global|cardvar|yes|no|enable|disable|move|not|and|or|mod|stack|size|palette|layer|end|card|text|line|box|frame|plot|show|hide|wait|clear|fade|in|out|button|go|to|open|close|live|visual|dissolve|checkerboard|venetian|blinds|wipe|iris|barn|door|left|right|up|down)\b/gi, token=>{
+        const cls=token[0]==='#'?'comment':token[0]==='"'?'lit':/^[\^\d]/.test(token)?'num':'cmd';
         return '<span class="'+cls+'">'+token+'</span>';
       });
       return !valid&&issue?.line===i+1?'<span class="err">'+(result||' ')+'</span>':result;
     }).join('\n')+'\n';
     sync();cursor();
   }
-  function filename() {return (stack?.name||'draft')+'.ct';}
+  function filename() {
+    if (docKind==='reference') return (refDoc?.name||'reference')+'.ctp';
+    if (docKind==='publication') return (pubDoc?.id||'publication')+'.ct';
+    return (stack?.name||'draft')+'.ct';
+  }
+  function clearPubStage() {
+    pubMount?.destroy?.();
+    pubMount=null;
+    $('pubStage').replaceChildren();
+    $('pubStage').hidden=true;
+    $('screenWrap').hidden=false;
+  }
+  function pubThumbs(items,onPick) {
+    $('strip').replaceChildren();
+    $('count').textContent=items.length;
+    items.forEach((item,i)=>{
+      const b=document.createElement('button');
+      b.className='card'; b.dataset.name=item.id;
+      b.title=item.title;
+      const mini=document.createElement('div');mini.className='pub-mini';
+      const head=document.createElement('div');head.textContent=item.badge;
+      const sub=document.createElement('small');sub.textContent=item.sub;
+      mini.append(head);mini.append(sub);
+      const span=document.createElement('span');
+      const em=document.createElement('em');em.textContent=String(i+1).padStart(2,'0');
+      const label=document.createElement('b');label.textContent=item.title;
+      span.append(em);span.append(label);
+      b.append(mini);b.append(span);
+      b.onclick=()=>{if(!valid||debounce)return;onPick(item);};
+      $('strip').append(b);
+    });
+  }
   function compile(reset=false) {
     clearTimeout(debounce); debounce=0;
     stop();hideExit();
     const old=reset?null:state?.card.name;
+    const isRef=typeof Reference!=='undefined'&&Reference.is(code.value);
+    const isPub=!isRef&&typeof Publication!=='undefined'&&Publication.is(code.value);
     try {
-      const compiled=Language.compile(code.value);
-      if(compiled.version===2)compiled.cards.forEach(Runtime.view);
-      stack=compiled;
-      issue=stack.warnings[0];
-      valid=true;
+      if (isRef) {
+        const compiled=Reference.compile(code.value,{file:'studio.ctp'});
+        docKind='reference';refDoc=compiled;pubDoc=null;stack=null;vm=null;
+        issue=compiled.unusedSources.length?{line:1,message:'Unused sources: '+compiled.unusedSources.join(', ')}:null;
+        valid=true;
+      } else if (isPub) {
+        const compiled=Publication.compile(code.value);
+        docKind='publication';pubDoc=compiled;refDoc=null;stack=null;vm=null;
+        issue=null;valid=true;
+      } else {
+        const compiled=Language.compile(code.value);
+        if(compiled.version===2)compiled.cards.forEach(Runtime.view);
+        docKind='stack';stack=compiled;refDoc=null;pubDoc=null;
+        issue=stack.warnings[0];
+        valid=true;
+      }
     } catch (e) {
-      if (!(e instanceof Language.Diagnostic)) throw e;
+      const isDiag=e instanceof Language.Diagnostic||(typeof Reference!=='undefined'&&e instanceof Reference.Diagnostic)||(isPub&&e instanceof Error);
+      if (!isDiag) throw e;
       issue=e; valid=false;
     }
     $('feedback').textContent=issue?(valid?'Line '+issue.line+' · '+issue.message:issue.message):'Compiled';
@@ -301,9 +349,63 @@
     $('filename').textContent=filename()+(dirty?' *':'');
     $('stale').hidden=valid;
     $('actions').inert=!valid;
-    for (const id of ['export','palette','restart','play']) $(id).disabled=!valid;
+    $('export').disabled=!valid;
+    $('exportCwic').hidden=docKind!=='stack';
+    $('exportFrames').hidden=docKind!=='stack';
+    $('exportOffline').hidden=docKind==='stack';
+    for (const id of ['palette','restart','play','browse','scriptMode','inspect']) $(id).disabled=!valid||docKind!=='stack';
+    $('time').disabled=true;
     highlight();
-    if (!valid) {selection=null;$('addHandler').disabled=true;playUI();return;}
+    if (!valid) {selection=null;$('addHandler').disabled=true;if(docKind==='stack')playUI();return;}
+
+    if (docKind==='reference') {
+      clearPubStage();
+      $('screenWrap').hidden=true;
+      $('pubStage').hidden=false;
+      $('dimensions').textContent=refDoc.editions.length+' ed · '+refDoc.articles.length+' art';
+      $('cardInfo').textContent=refDoc.name+' · reference';
+      $('swatches').innerHTML='';
+      $('clock').textContent=refState.date||Reference.dateText(Reference.dates(refDoc,refState.bloc)[0]||0);
+      pubMount=ReferenceReader.mount($('pubStage'),refDoc,{
+        date:refState.date,bloc:refState.bloc,
+        onState:s=>{refState={date:s.dateText,bloc:s.bloc};$('clock').textContent=s.dateText;},
+        onSelectArticle:a=>{goLine(a.line,false);},
+        onJumpLine:ln=>{goLine(ln,true);},
+      });
+      pubThumbs(refDoc.articles.map(a=>({
+        id:a.name,title:a.title,line:a.line,
+        badge:'#'+a.id+(a.tag?' · '+a.tag:''),
+        sub:a.revisions.length+' rev'+(a.section?' · '+a.section:''),
+      })),item=>{
+        goLine(item.line,false);
+        pubMount?.open(item.id);
+      });
+      return;
+    }
+
+    if (docKind==='publication') {
+      clearPubStage();
+      $('screenWrap').hidden=true;
+      $('pubStage').hidden=false;
+      $('dimensions').textContent='800 × 476';
+      $('cardInfo').textContent=pubDoc.id+' · publication';
+      $('swatches').innerHTML='';
+      $('clock').textContent=pubDoc.articles.length+' articles';
+      pubMount=Reader.mount($('pubStage'),pubDoc,{},{
+        page:p=>{$('cardInfo').textContent=p.id+' · '+p.section;},
+      });
+      pubThumbs(pubDoc.articles.map(a=>({
+        id:a.id,title:a.title,line:a.line,
+        badge:a.id,sub:a.section||'Article',
+      })),item=>{
+        goLine(item.line,false);
+        pubMount?.session?.go(item.id);
+        pubMount?.render?.();
+      });
+      return;
+    }
+
+    clearPubStage();
     state=null;
     screen.width=stack.width;screen.height=stack.height;
     $('dimensions').textContent=stack.width+' × '+stack.height;
@@ -357,7 +459,7 @@
     const file=$('picker').files[0];
     $('picker').value='';
     if (!file) return;
-    if (file.size>131072) return notify('Choose a .ct file under 128 KiB.');
+    if (file.size>524288) return notify('Choose a .ct or .ctp file under 512 KiB.');
     try {loadSource(new TextDecoder('utf-8',{ignoreBOM:true}).decode(await file.arrayBuffer()));} catch(e) {notify(e.message);}
   };
   function menus() {
@@ -379,8 +481,24 @@
       if (debounce) compile();
       if (!valid) return;
       try {
-        if (kind==='json') download(stack.name+'.json',JSON.stringify(stack,null,2)+'\n','application/json');
-        else {
+        if (kind==='json') {
+          if (docKind==='reference') {
+            download(refDoc.name+'.json',JSON.stringify({...refDoc,retired:[...refDoc.retired].sort((a,b)=>a-b)},null,2)+'\n','application/json');
+          } else if (docKind==='publication') {
+            download(pubDoc.id+'.json',JSON.stringify({...pubDoc,index:Object.fromEntries(pubDoc.index),cast:Object.fromEntries(pubDoc.cast),templates:Object.fromEntries(pubDoc.templates)},null,2)+'\n','application/json');
+          } else {
+            download(stack.name+'.json',JSON.stringify(stack,null,2)+'\n','application/json');
+          }
+        } else if (kind==='offline') {
+          if (docKind==='reference') {
+            const html=ReferenceReader.offlineHtml(code.value,{file:filename(),referenceJs:OFFLINE_CORE.ref,readerJs:OFFLINE_CORE.refReader});
+            download(refDoc.name+'-reader.html',html,'text/html;charset=utf-8');
+          } else if (docKind==='publication') {
+            const safe=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+            const html='<!doctype html><html><meta charset="utf-8"><title>'+pubDoc.title.replace(/</g,'&lt;')+'</title><style>'+OFFLINE_CORE.playerCss+'body{margin:0;display:grid;place-content:center;min-height:100vh;background:#091221}</style><main></main><script>'+OFFLINE_CORE.pub+'\n'+OFFLINE_CORE.player+'\nconst doc=Publication.compile('+safe(code.value)+');Reader.mount(document.querySelector("main"),doc,{});<'+'/script></html>';
+            download(pubDoc.id+'-reader.html',html,'text/html;charset=utf-8');
+          }
+        } else {
           const compiled=Targets.lower(stack,kind);
           if(stack.version===2&&compiled.warnings.length&&!confirm(compiled.warnings.map(w=>w.message).join('\n')+'\nContinue?'))return;
           download(stack.name+'-'+kind+'.zip',Binary.zip(Exporter[kind](compiled,code.value)),'application/zip');

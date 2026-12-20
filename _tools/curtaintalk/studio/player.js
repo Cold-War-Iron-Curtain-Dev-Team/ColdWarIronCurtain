@@ -16,7 +16,7 @@ const Reader=(()=>{
     function reset(){
       epoch++;
       timers.forEach(clearTimeout);timers=[];clearTimeout(slide);
-      for(const m of stage.querySelectorAll('audio,video')){m.pause();m.removeAttribute('src');m.load();}
+      for(const m of stage.querySelectorAll?.('audio,video')||[]){m.pause();m.removeAttribute('src');m.load();}
       parts.clear();stage.replaceChildren();
     }
     function info(msg){options.status?.(msg);let n=stage.querySelector('.notice')||el('div',stage);n.className='notice';n.textContent=msg;timers.push(setTimeout(()=>n.remove(),3200));}
@@ -114,7 +114,7 @@ const Reader=(()=>{
           const b=btn(box,o.kind==='HOTSPOT'?'':o.value,()=>{fire('LINK');if(epoch===token)follow(o.to);});
           b.className='target';b.disabled=!session.unlocked(o.to);
         }else if(o.kind==='PLACE'){parts.set('@'+o.value,box);picture(o,box,media[o.value]);}
-        if(edit){box.classList.add('editable');options.edit?.(box,o);}
+        if(edit){box.className+=' editable';options.edit?.(box,o);}
       }
       const bottom=el('div',sheet);bottom.className='navigation';
       function nav(name,fn){const b=btn(bottom,name,()=>{if(fn()===false){info('Visit all four exhibits first.');playing=false;return;}render();});b.disabled=!!edit;}
@@ -123,10 +123,11 @@ const Reader=(()=>{
       nav(playing?'Pause slides':'Slide show',()=>{playing=!playing;});
       const mark=btn(bottom,session.bookmarks.has(p.id)?'Unmark':'Mark',()=>{session.mark();save();render();});mark.disabled=!!edit;
       const menu=el('select',bottom);menu.disabled=!!edit;menu.title='Contents, tours, bookmarks and credits';
-      menu.add(new Option('Contents…',''));
-      for(const t of doc.tours)menu.add(new Option('Tour / '+t.title,'@'+t.id));
-      for(const a of doc.articles)menu.add(new Option((session.bookmarks.has(a.id)?'★ ':'')+a.title,a.id));
-      menu.add(new Option('Sources and credits','#'));
+      const addOpt=(label,val)=>{const opt=el('option',menu,label);opt.value=val;};
+      addOpt('Contents…','');
+      for(const t of doc.tours)addOpt('Tour / '+t.title,'@'+t.id);
+      for(const a of doc.articles)addOpt((session.bookmarks.has(a.id)?'★ ':'')+a.title,a.id);
+      addOpt('Sources and credits','#');
       menu.onchange=()=>{
         const v=menu.value;menu.value='';
         if(v==='#'){
@@ -139,7 +140,7 @@ const Reader=(()=>{
       if(edit){for(const cue of p.cues)if(cue.event==='time'&&cue.at<=at)execute(cue,true);return;}
       const states={wipe:{clipPath:'inset(0 100% 0 0)'},iris:{clipPath:'circle(0%)'},barn:{clipPath:'inset(0 50%)'},
         push:{transform:'translateX(100%)'},slide:{transform:'translateY(-100%)'},zoom:{transform:'scale(.15)'},page:{transform:'perspective(900px) rotateY(-88deg)'},filmstrip:{transform:'translateY(100%)',filter:'blur(4px)'}};
-      if(!reduced&&p.visual.effect!=='cut'){
+      if(!reduced&&p.visual.effect!=='cut'&&typeof sheet.animate==='function'){
         const {effect,ms}=p.visual;
         if(['blinds','dissolve','checkerboard'].includes(effect)){
           const count=effect==='blinds'?12:80;

@@ -187,6 +187,6 @@ const Publication=(()=>{
       home:()=>go(home),mark(){if(!bookmarks.delete(current))bookmarks.add(current);},
       save:()=>({current,visited:[...visited],bookmarks:[...bookmarks],tour:tour?.id})};
   }
-  return {compile,session,patch,tokens,links,wrap,effects,is:s=>/^\s*PUBLICATION\s/m.test(s)};
+  return {compile,session,patch,tokens,links,wrap,effects,kinds,is:s=>/^\uFEFF?(?:\s*(?:#[^\n]*)?\r?\n)*\s*PUBLICATION\s+[a-z][a-z0-9_]{0,47}\s+"/.test(s)};
 })();
 if(typeof module!=='undefined')module.exports=Publication;

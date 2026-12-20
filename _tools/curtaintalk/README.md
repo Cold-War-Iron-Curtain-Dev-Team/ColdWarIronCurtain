@@ -1,6 +1,8 @@
-# CurtainTalk 0.3 preview
+# CurtainTalk 0.6 preview
 
-**[Open the CWIC Reference Encyclopedia](CWIC-Reference.html)** for the first demonstration. The standalone Mac OS 8–style reader contains twelve linked articles, a timed startup and a session bookmark. [Read the source notes](ENCYCLOPEDIA.md) or [open the editor](HyperCurtain.html) to change the program.
+**Three document types** share one toolchain: **Stacks** (`STACK name`, `.ct`), **Multimedia Publications** (`PUBLICATION id "Title"`, `.ct`), and **Dated Reference Publications** (`PUBLICATION name`, `.ctp`). All three open in [HyperCurtain](HyperCurtain.html), the Antigravity **HyperCurtain Studio** extension (`antigravity/`), and the unified command line (`cli.js`).
+
+**[Open the CWIC Reference Encyclopedia](CWIC-Reference.html)** for the standalone Mac OS 8–style reader. [Read the source notes](ENCYCLOPEDIA.md) or [open HyperCurtain](HyperCurtain.html) to try stacks, **The Computer Room** multimedia publication, and the **Cold War Reference Library** dated `.ctp` publication.
 
 **[Your First CurtainTalk Program and language reference](LANGUAGE.md)** covers events, objects, expressions, variables, loops, functions, commands, timing, execution limits, CLI replay and export compatibility. The original drawing and animation language remains available below.
 
@@ -15,6 +17,8 @@ The authoring tools live under `_tools/curtaintalk/`. The branch also ships the 
 | Example | What to try |
 | --- | --- |
 | [encyclopedia.ct](examples/encyclopedia.ct) | Follow an article link and use Resume to reopen the last page. |
+| [reference.ctp](examples/reference.ctp) | Dated reference publication with West/East editions, chronological revisions, citations, `RETIRED` IDs, and a guided tour. |
+| [room/computer_room.ct](examples/room/computer_room.ct) | Multimedia publication with templates, cast photos/audio/movie chapters, receipts, and unlockable rooms. |
 | [computer_museum.ct](examples/computer_museum.ct) | Visit two different exhibits to unlock the special collection. |
 | [calculator.ct](examples/calculator.ct) | Enter an integer calculation with the keypad. |
 | [hello.ct](examples/hello.ct), [counter.ct](examples/counter.ct), [choice.ct](examples/choice.ct) | Practice click handlers, persistent variables and conditions. |
@@ -36,9 +40,26 @@ Open [HyperCurtain.html](HyperCurtain.html) from your local checkout in a curren
 2. Choose **Archive >**, then **Weekly record**. The player shows the Finance effects this action would invoke. Use **Back to preview** to continue.
 3. Select **boot** in Cards. Change the last `WAIT 460` to `WAIT 960`. Press Ctrl+Enter. The total should change from 2.50 to 3.00 seconds.
 4. Change the palette to Phosphor. This edits the source. Try a typo in a command to see the line diagnostic, then fix it.
-5. **Save .ct** downloads your source. Use the filename menu to load **Museum terminal** or **New stack**. **Open** reads a saved file. Keep the source file for future edits. The editor has no autosave.
+5. **Save .ct** downloads your source. Use the filename menu to load **Museum terminal**, **New stack**, **The Computer Room** (multimedia `.ct` with templates, tours and offline HTML export), or **Cold War Reference Library** (dated `.ctp` with Date and West/East bloc controls and offline HTML export). **Open** reads a saved `.ct` or `.ctp` file (up to 512 KiB). Keep the source file for future edits. The editor has no autosave.
 
 The chart uses sample data. Nothing in the browser reads campaign state.
+
+## HyperCurtain Studio (Antigravity extension)
+
+The desktop extension in [antigravity/](antigravity/) (`0.6.0`) registers the `curtaintalk` language for `.ct` and `.ctp`, syntax highlighting ([syntax.json](antigravity/syntax.json), including `[[links]]`, `^citations` and `YYYY-MM-DD` dates), keyword completions, diagnostics, and the `cwic.hypercurtain` custom editor with four commands: **Open Studio**, **New Publication**, **Open Computer Room Sample**, and **New Reference Publication (.ctp)**.
+
+Inside the docked workbench ([studio/workbench.js](studio/workbench.js)):
+- **Project, Cast, Stage, Score, Inspector, Script, Card Map, Message Box, Player and Publisher** panes share one VS Code `WorkspaceEdit` undo/redo history.
+- **Multimedia publications (`.ct`)**: manage shared `TEMPLATE` layouts (`+ Template`), edit `THEME`, `RECEIPT` and `REQUIRE` in the Inspector, nudge selected objects with arrow keys (`Shift` = 8 px) and delete with `Delete`/`Backspace`, inspect the Score playhead and delete cues, and view Cast kind tags, usage counts and movie chapters.
+- **Dated reference publications (`.ctp`)**: scrub dates and West/East blocs on the Stage (`ReferenceReader`), see articles dimmed before their first revision, add entries via `+ Article` (auto-allocating `nextArticleId`), `+ Revision`, `+ Source` and `+ Edition`, jump revisions from the timeline Score, issue `DATE`/`BLOC`/`OPEN`/`INDEX`/`BACK`/`NEXT`/`PREV`/`TOUR` commands in the Message Box, and export self-contained Offline HTML or JSON from Publisher via the worker thread ([antigravity/worker.js](antigravity/worker.js)).
+
+Package offline VSIXs with Python 3.12+:
+
+```sh
+python antigravity/package.py win32-x64   # or linux-x64
+```
+
+`extension.js` and `worker.js` resolve `./src/*` assuming the packaged layout produced by `package.py` (which bundles `src/*.js`, `studio/player.*`, `studio/workbench.*`, `examples/room/**/*`, `examples/reference.ctp`, and LGPL FFmpeg/FFprobe binaries).
 
 ## The language
 
@@ -163,6 +184,9 @@ Version 0.1 limits each stack to 128 KiB, 1,500 instructions, 32 cards, 16 butto
 | Animation frames | Indexed PNGs at logical resolution, original source and timeline.json | Hold each frame until the next cue. For an automatic exit, transition at the card duration. Otherwise hold the last frame until input. |
 | CWIC package | Doubled RGBA PNG textures, interface files, scripted GUIs, scripted effects, test events, source and instructions | Static final composition with **Continue** for a timed GO TO or OPEN. The footer always has **Close**. |
 | CWIC motion package | The same kinds of file, with the stack's timing as frame strips, a font and a text file for live values, and motion.json | `WAIT`, `FADE` and `VISUAL` play in the game in real time. A timed OPEN still waits for **Continue**. Command line only. |
+| Multimedia publication (`publish`) | `project` (source + media ZIP), `offline` (self-contained HTML reader with proxies), `cwic` (native `hcp_*` mod files), or `test` (adds debug events) | Cut transitions and immediate entry `AUDIO` in native export; full transitions and VP9/Opus playback in offline HTML |
+| Dated reference publication (`.ctp`) | `json`, `offline` (self-contained HTML reader with `INCLUDE`s embedded), or `cwic` (flat per-edition GUIs, index/section/source localisation, 6-slot back history, tours, optional media/fonts) | Edition and revision selected dynamically from the game date and bloc |
+| Bitmap font (`cli.js font`) | AngelCode `.fnt` and uncompressed A8R8G8B8 `.dds` atlas built from a BDF source (`--proportional` optional) | Used by `reference_cwic.js` for build-time text measurement and optional mod emission |
 
 ### The motion package
 
@@ -207,13 +231,22 @@ The one line written by hand is `ct_wbboot_on_open = yes` in `cwic_stock_open_sc
 | A daily tick puts a sequence away once it is more than three game days old. | The game has no on-action for loading a save (`on_startup` runs for new games only). A finished sequence left in a shown window would play again when a save made with Finance open is loaded. A game day can pass in 1.3 s at top speed, less than the 2.5 s sequence, so clearing it on the next day would cut it short. |
 | A save made with Finance open within three game days of the sequence plays it once more when loaded. | The gap left by the rule above. |
 
+### The Computer Room museum
+
+[examples/room/computer_room.ct](examples/room/computer_room.ct) ships as the `hcp_computer_room` native multimedia museum via [tools/ship-room.js](tools/ship-room.js). Text and binary assets are compared byte-for-byte; PNG textures are compared by decoded pixels (`IHDR`, `PLTE`, `tRNS`, and inflated `IDAT`) so FFmpeg deflate differences across builds do not cause false positives.
+
+```sh
+node tools/ship-room.js --check   # verify shipped hcp_computer_room files in the mod
+node tools/ship-room.js           # regenerate shipped files and local test archives in _local/hypercurtain/
+```
+
 ## Testing in CWIC
 
 The static package uses clickable stills. The motion package plays the stack's timing and visual effects in the game and shows live values. The [CWIC testing guide](CWIC_TESTING.md) covers the example packages, installation, console events, the Finance effects, cleanup, and what has been measured in the game.
 
 ## Build and test
 
-Use Node.js 18 or newer for development. There are no npm dependencies. Start at the repository root and change into the tool directory as shown below. The CLI refuses to overwrite an existing output.
+Use Node.js 18 or newer for development. There are no npm dependencies for stacks or `.ctp` publications; FFmpeg/FFprobe are only needed when transcoding multimedia assets (`src/media.js`). Start at the repository root and change into `_tools/curtaintalk` before running commands (including `node --test`, because test fixtures use paths relative to that directory). The CLI refuses to overwrite an existing output.
 
 ```sh
 cd _tools/curtaintalk
@@ -222,11 +255,15 @@ node study/build.js --check
 node --test
 node cli.js check study/computer_room.ct
 node cli.js check examples/market.ct
+node cli.js check examples/reference.ctp
+node cli.js check examples/room/computer_room.ct
 node cli.js json examples/market.ct market.json
 node cli.js frames examples/market.ct market-frames.zip
 node cli.js cwic examples/market.ct market-cwic.zip
 node cli.js motion examples/effects.ct effects-motion.zip
+node cli.js font ../stock_market/data/fonts/topaz-unicode/regular-glyphs.bdf out-fonts --face "Topaz Unicode KS13" --file cwic_topaz_16 --cell 8x16 --ascent 14
 node ship.js --check
+node tools/ship-room.js --check
 ```
 
 The compiler accepts a stack when `check` exits with code 0. The market example reports three cards and 2500 ms to the first stop. If you get a line diagnostic, fix the indicated command and run the check again. Pick a fresh output filename for each export.
@@ -242,10 +279,22 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | [src/editing.js](src/editing.js) | Convert inline actions into source-preserving click handlers. |
 | [src/raster.js](src/raster.js) | Draw the bitmap font, layers, buttons and dithered fades at a given millisecond. |
 | [src/export.js](src/export.js) | Translate compiled cards into frame sequences or static CWIC files. This is where the Finance effects and the live values' names are mapped. |
-| [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package. Not part of the editor bundle. |
+| [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package (`readyEntry`, `padFilms`, `bindRoutes`). Not part of the editor bundle. |
+| [src/font.js](src/font.js) | Convert BDF fonts to AngelCode `.fnt` and uncompressed A8R8G8B8 `.dds` atlases; `parseFnt` and `measure` power build-time pagination. |
+| [src/publication.js](src/publication.js) | Parse, validate, patch and run 800 × 476 multimedia publications (`PUBLICATION id "Title"`). |
+| [src/media.js](src/media.js) | Probe and transcode `PHOTO`/`AUDIO`/`MOVIE` assets via FFmpeg/FFprobe (WebP/Opus/VP9 proxies, ADPCM WAVs, PNG filmstrips). |
+| [src/native.js](src/native.js) | Preflight and export multimedia publications to native `hcp_*` HOI4 files with stable lexical numeric IDs and read-only receipt gates. |
+| [src/publisher.js](src/publisher.js) | Assemble portable project ZIPs, self-contained offline HTML readers, and native CWIC/test archives for multimedia publications. |
+| [src/publication-cli.js](src/publication-cli.js) | CLI handler for multimedia publications (`check`, `run`, `publish`). |
+| [src/reference.js](src/reference.js) | Parse, validate, patch and run dated reference publications (`.ctp`, `PUBLICATION name`) with editions, revisions, citations, tours, and optional media. |
+| [src/reference_cwic.js](src/reference_cwic.js) | Export `.ctp` publications to flat per-edition HOI4 GUIs, scripted localisation, 6-slot back history, tours, sections, citations, optional media, and fonts. |
+| [src/reference_reader.js](src/reference_reader.js) | Shared browser reader and self-contained offline HTML exporter for `.ctp` publications. |
+| [src/reference_cli.js](src/reference_cli.js) | CLI handlers for `.ctp` (`check`, `run`, `json`, `publish`) and BDF-to-DDS font builds (`font`). |
 | [src/binary.js](src/binary.js) | Encode PNG and ZIP files locally. |
 | [ship.js](ship.js) | Write the Finance start-up sequences into the mod, and check that the mod still matches the stacks. |
-| [studio](studio) | Edit the interface, playback controls and in-editor guide. |
+| [tools/ship-room.js](tools/ship-room.js) | Write and verify the `hcp_computer_room` multimedia museum files in the mod (pixel-based PNG checks). |
+| [studio](studio) | Standalone browser editor (`index.html`, `app.js`, `style.css`), shared publication player (`player.js`, `player.css`), and Antigravity workbench UI (`workbench.js`, `workbench.css`). |
+| [antigravity](antigravity) | Antigravity/VS Code extension (`0.6.0`), TextMate grammar, worker thread, and offline VSIX packager (`package.py`). |
 | [build.js](build.js) | Bundle the source and examples into a single HTML file. |
 | [study](study/) | Run or rebuild the separate visual authoring reference from the same core modules. |
 | [test](test) | Check the language, rendering, exports and editor controls. [trial.ct](test/trial.ct) holds every kind of route for the motion tests. |
@@ -257,4 +306,4 @@ The tests cover syntax, errors, timing boundaries, click paths, raster samples, 
 
 ## Next work
 
-The editor supports direct script selection and handler insertion. Dragging, link picking and linked-card creation remain in the [visual study](study/README.md). Motion packages are generated from the command line. Native verification for new packages is separate from offline [export checks](CWIC_TESTING.md).
+Stack editing in `HyperCurtain.html` supports script selection and handler insertion; dragging, link picking and linked-card creation for v1 stacks remain in the [visual study](study/README.md). Multimedia publications and `.ctp` reference publications are verified in Node (including CLI, worker and DOM-simulated studio tests). Remaining live checks include interactive desktop browser rendering, running the packaged VSIX inside Antigravity/VS Code, running `package.py` end-to-end, testing `reference_cwic.build(..., {mediaBase})` against real media files, and loading exported `.ctp` / `hcp_*` packages in HOI4 ([CWIC_TESTING.md](CWIC_TESTING.md)).

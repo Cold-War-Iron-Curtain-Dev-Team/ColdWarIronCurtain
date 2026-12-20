@@ -116,6 +116,35 @@ node tools/measure_motion.js examples/effects.ct r3 <recording.mkv> --sheet <she
 
 `record_window.ps1` records the card area while it sends clicks to the game. `measure_motion.js` takes `--live source=text` and `--series name=v1,v2,...` to say what the live values should show.
 
+## Multimedia publications (`hcp_*`)
+
+Multimedia publications (`PUBLICATION id "Title"`) export read-only `hcp_<id>` interfaces with stable lexical numeric article IDs, optional photo/audio/movie-chapter assets, and verified `RECEIPT` flags (`cwic_museum_seen_*`). [examples/room/computer_room.ct](examples/room/computer_room.ct) is already shipped in the mod via [tools/ship-room.js](tools/ship-room.js).
+
+```sh
+node tools/ship-room.js --check
+node cli.js check examples/room/computer_room.ct --target cwic
+node cli.js publish examples/room/computer_room.ct room-cwic.zip --target cwic
+node cli.js publish examples/room/computer_room.ct room-test.zip --target test
+```
+
+- `ship-room.js --check` compares text/binary files byte-for-byte and PNGs by decoded pixels (`IHDR`, `PLTE`, `tRNS`, inflated `IDAT`).
+- `--target test` adds `events/hcp_<id>_debug.txt` with `hcp_<id>_debug.1` (open home) and `hcp_<id>_debug.2` (close). Keep debug event files out of shipped mod builds.
+- Generated paths (relative to `Cold War Iron Curtain/`): `interface/hcp_<id>.gui`, `interface/hcp_<id>.gfx`, `common/scripted_guis/hcp_<id>.txt`, `common/scripted_effects/hcp_<id>.txt`, optional `common/scripted_localisation/hcp_<id>.txt`, optional `sound/hcp_<id>.asset` & `sound/events/hcp_<id>_a*.wav`, and `gfx/interface/hcp_<id>/s*.png`.
+- Confirm in-game that revisiting articles never dispatches `cwic_museum.*` events or grants rewards, and that `RECEIPT` badges match each country's `cwic_museum_seen_*` flags.
+
+## Dated reference publications (`.ctp`)
+
+Dated reference publications export flat, un-nested per-edition windows driven by the game date, active bloc trigger, permanent numeric article IDs, and a 6-slot `back0..back5` history stack. Build fonts with `cli.js font` or automatically via `font.bdf` in `machines.json`.
+
+```sh
+node cli.js check examples/reference.ctp --target cwic --machines machines.json
+node cli.js publish examples/reference.ctp ref-cwic.zip --target cwic --machines machines.json --include-fonts
+node cli.js font ../stock_market/data/fonts/topaz-unicode/regular-glyphs.bdf out-fonts --face "Topaz Unicode KS13" --file cwic_topaz_16 --cell 8x16 --ascent 14
+```
+
+- Generated paths (relative to `Cold War Iron Curtain/`, with default `--prefix cwic_ref`): `interface/<prefix>.gui`, `common/scripted_guis/<prefix>.txt`, `common/scripted_effects/<prefix>.txt`, `common/scripted_localisation/<prefix>.txt`, `localisation/english/<prefix>_l_english.yml` (UTF-8 BOM), plus optional `interface/<prefix>_fonts.gfx` and `gfx/fonts/<font>.{fnt,dds}` (`--include-fonts`), and optional `interface/<prefix>.gfx` / `gfx/interface/<prefix>/` / `sound/<prefix>.asset` (`--media`).
+- Offline Node verification covers syntax, balanced braces, CRLF endings, zero `$parameters$`, flat `containerWindowType`s, font metrics, and date-gated index/link/tour/back tables. **In-game HOI4 verification** of exported `.ctp` packages and the optional `mediaBase` FFmpeg transcoding path remains open.
+
 ## Troubleshooting and cleanup
 
 | Symptom | Check |

@@ -11,9 +11,11 @@ const Targets = require('./src/targets');
 
 function run(args) {
   const [command,input,...flags] = args;
-  const usage=()=>{throw Error('Usage: node cli.js check input.ct [--target cwic|motion|frames] | run input.ct [--click name]... [--trace] [--json] | json|frames|cwic|motion input.ct output');};
+  const usage=()=>{throw Error('Usage: node cli.js check input.ct|input.ctp [--target cwic|motion|frames|offline] [--machines m.json] | run input.ct|input.ctp [--date YYYY-MM-DD] [--bloc west|east] [--click name]... [--trace] [--json] | json|frames|cwic|motion input output | publish input.ct|input.ctp output --target ... | font input.bdf outDir --face "Name" --file name --cell WxH --ascent A');};
   if(!input)usage();
+  if(command==='font')return require('./src/reference_cli').fontCli([input,...flags]);
   const raw=fs.readFileSync(input,'utf8');
+  if(input.toLowerCase().endsWith('.ctp')||require('./src/reference').is(raw))return require('./src/reference_cli').run(raw,command,input,flags);
   if(require('./src/publication').is(raw))return require('./src/publication-cli')(raw,command,input,flags);
   let stack=L.compile(raw);
   if(command==='run'){

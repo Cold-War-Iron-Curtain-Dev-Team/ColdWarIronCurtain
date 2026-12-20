@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HyperCurtain · CurtainTalk 0.1</title>
+<title>HyperCurtain · CurtainTalk 0.6</title>
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -25,15 +25,16 @@
 <header>
  <div class="bar">
   <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ea5527" d="M1 9 19 2l16 7-18 8zM1 13l16 8 18-8v6l-18 8L1 19zM1 23l16 8 18-8v5l-18 8L1 28z"/><path fill="#fffbec" d="m13 9 6-2 5 2-6 3z"/></svg>
-  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.3 preview</span></div>
+  <h1>HyperCurtain</h1><span class="version">CurtainTalk 0.6 preview</span></div>
   <nav aria-label="File controls">
    <button id="open"><svg><use href="#openIcon"/></svg>Open</button>
    <button id="save"><svg><use href="#saveIcon"/></svg>Save<span class="wide"> .ct</span></button>
    <div class="menu"><button id="export" class="dark" aria-expanded="false"><svg><use href="#arrowIcon"/></svg>Export<svg class="tiny"><use href="#downIcon"/></svg></button>
     <div class="popover" id="choices" hidden>
-     <button data-kind="cwic">CWIC package <small>Clickable cards · manual timing</small></button>
-     <button data-kind="frames">Animation frames <small>Timed PNGs and cue sheet</small></button>
-     <button data-kind="json">Compiled stack <small>Instructions and links as JSON</small></button>
+     <button data-kind="cwic" id="exportCwic">CWIC package <small>Clickable cards · manual timing</small></button>
+     <button data-kind="frames" id="exportFrames">Animation frames <small>Timed PNGs and cue sheet</small></button>
+     <button data-kind="offline" id="exportOffline" hidden>Offline HTML reader <small>Self-contained browser edition</small></button>
+     <button data-kind="json" id="exportJson">Compiled JSON <small>Instructions, articles and links as JSON</small></button>
     </div>
    </div>
    <button id="guide" title="Language guide" aria-label="Language guide"><svg><use href="#bookIcon"/></svg><span class="wide">Guide</span></button>
@@ -47,6 +48,8 @@
    <div class="menu"><button id="file" class="flat" aria-label="Examples and new stack" aria-expanded="false"><span id="filename"></span><svg class="tiny"><use href="#downIcon"/></svg></button>
     <div class="popover" id="stacks" hidden>
      <button data-example="encyclopedia">CWIC Reference Encyclopedia<small>Mac OS 8 · 12 linked articles</small></button>
+     <button data-example="reference">Cold War Reference Library<small>Dated .ctp · West/East editions &amp; revisions</small></button>
+     <button data-example="computer_room">The Computer Room<small>Multimedia .ct · templates &amp; tours</small></button>
      <button data-example="computer_museum">Computer Museum<small>Discover two exhibits to unlock a third</small></button>
      <button data-example="calculator">Pocket calculator<small>Commands and integer arithmetic</small></button>
      <button data-example="hello">Hello, world!</button>
@@ -90,6 +93,7 @@
     <canvas id="screen" width="310" height="210" aria-label="Interactive card preview"></canvas>
     <div id="actions"></div>
    </div>
+   <div id="pubStage" hidden></div>
    <div id="handoff" hidden><h3 id="target"></h3><p id="explain"></p><pre id="effect"></pre><button id="return">Back to preview</button></div>
    <span id="stale" hidden>Showing last valid build</span>
   </div>
@@ -104,12 +108,12 @@
   <div id="strip" aria-label="Jump to a card"></div>
  </section>
 </main>
-<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.3 PREVIEW</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; 0.6 PREVIEW</span><span id="tip">Ctrl + Enter &nbsp; Run stack &nbsp; &nbsp; Ctrl + S &nbsp; Save source</span><span>OFFLINE</span></footer>
 <dialog id="debug">
  <div class="head"><h2>Variables and event log</h2><button class="flat" id="dismissDebug">Done</button></div>
  <article><pre id="variables"></pre><h3>Recent events</h3><pre id="events"></pre></article>
 </dialog>
-<input id="picker" type="file" accept=".ct,.txt" hidden>
+<input id="picker" type="file" accept=".ct,.ctp,.txt" hidden>
 <dialog id="help">
  <div class="head"><h2>CurtainTalk guide</h2><button class="flat" aria-label="Close guide" id="dismiss"><svg><use href="#closeIcon"/></svg></button></div>
  <article>
@@ -162,6 +166,10 @@ CARD last
  </dl>
  <h3>Exports</h3>
  <p>The CWIC package contains static, clickable cards. Continue advances timed exits. No automatic launcher is installed. OPEN requires the CWIC stock-market-dev branch. See the included test instructions. For exact fade steps and wait times choose Animation frames. A package that plays WAIT, FADE and VISUAL in the game, and shows LIVE values, comes from the command line: node cli.js motion stack.ct package.zip. The static package leaves live values out.</p>
+ <h3>Dated Reference Publications (.ctp)</h3>
+ <p>A file starting with <code>PUBLICATION name</code> (no quoted title) is a dated reference library. Declare gapless <code>EDITION</code> spans for <code>BLOC west</code> or <code>east</code>, cite every paragraph with <code>^source</code>, and version each <code>ARTICLE n name "Title"</code> with chronological <code>REVISION YYYY-MM-DD</code> blocks. No revision may link to an article from its future. Use the Date and West/East controls in Preview to scrub across historical editions, or export an Offline HTML reader.</p>
+ <h3>Multimedia Publications (.ct)</h3>
+ <p>A file starting with <code>PUBLICATION id "Title"</code> defines an 800 &times; 476 multimedia collection with <code>TEMPLATE</code> layouts, <code>PHOTO</code>/<code>AUDIO</code>/<code>MOVIE</code>/<code>CHAPTER</code> cast assets, inline <code>[[target|label]]</code> links, <code>TOUR</code> routes, <code>REQUIRE</code> prerequisites and <code>RECEIPT</code> checks. Export an Offline HTML reader here, or open in the Antigravity HyperCurtain Studio extension for full media transcoding and CWIC publishing.</p>
  </article>
 </dialog>
 <div id="toast" role="status" hidden></div>

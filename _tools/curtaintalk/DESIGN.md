@@ -1,6 +1,6 @@
 # What is CurtainTalk?
 
-**0.3 preview update.** The [programming reference](LANGUAGE.md) describes the implemented object model, event handlers, shared fields, CLI and finite-state export. The first application is the [CWIC Reference Encyclopedia](ENCYCLOPEDIA.md). The following original design records the 0.1 starting point and other proposals.
+**0.6 preview update.** CurtainTalk now covers three formats in one toolchain — **Stacks** (`STACK name`, `.ct`), **Multimedia Publications** (`PUBLICATION id "Title"`, `.ct`, with FFmpeg media/native `hcp_*` export), and **Dated Reference Publications** (`PUBLICATION name`, `.ctp`, with West/East editions, revisions, citations, tours, and BDF-to-DDS fonts via `src/font.js`). See [LANGUAGE.md](LANGUAGE.md) and [README.md](README.md) for the current commands, [antigravity/](antigravity/) for the `0.6.0` HyperCurtain Studio extension, and [ENCYCLOPEDIA.md](ENCYCLOPEDIA.md) for the reference stack. The original design below records the 0.1 starting point and authoring goals.
 
 CurtainTalk (CT) is a small scripting language for interactive, low-resolution multimedia documents. A document is a **stack**. You read it one **card** at a time, follow buttons to other cards and watch short sequences play. A stack can be a computer museum, a market terminal, an illustrated tutorial or a historical dossier.
 

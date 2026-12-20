@@ -181,3 +181,35 @@ test('a visual effect plays between cards and a closing one ends on the host',()
   // The host shows through: the checked ground, not a card colour.
   assert.deepEqual([...el.screen.image.data.slice(0,4)],[62,66,63,255]);
 });
+test('studio loads dated reference (.ctp) and multimedia publication (.ct), then returns to stack',()=>{
+  const {el,document}=start('encyclopedia');
+  // Load .ctp reference publication
+  el.file.dataset.example='reference';
+  document.listeners.click({target:el.file});
+  assert.equal(el.filename.textContent,'cold_war_reference.ctp');
+  assert.equal(el.feedback.textContent,'Compiled');
+  assert.equal(el.pubStage.hidden,false);
+  assert.equal(el.screenWrap.hidden,true);
+  assert.equal(el.exportOffline.hidden,false);
+  assert.equal(el.exportCwic.hidden,true);
+  assert.equal(el.strip.children.length,5);
+
+  // Load .ct multimedia publication
+  el.file.dataset.example='computer_room';
+  document.listeners.click({target:el.file});
+  assert.equal(el.filename.textContent,'computer_room.ct');
+  assert.equal(el.feedback.textContent,'Compiled');
+  assert.equal(el.pubStage.hidden,false);
+  assert.equal(el.screenWrap.hidden,true);
+  assert.equal(el.strip.children.length,8);
+
+  // Return to stack
+  el.file.dataset.example='market';
+  document.listeners.click({target:el.file});
+  assert.equal(el.filename.textContent,'market.ct');
+  assert.equal(el.pubStage.hidden,true);
+  assert.equal(el.screenWrap.hidden,false);
+  assert.equal(el.exportOffline.hidden,true);
+  assert.equal(el.exportCwic.hidden,false);
+  assert.equal(el.strip.children.length,3);
+});
