@@ -2,7 +2,7 @@
 
 [Open the offline reader](CWIC-Reference.html) · [Open HyperCurtain](HyperCurtain.html) · [Edit the stack](examples/encyclopedia.ct)
 
-The book next to News opens the CWIC Reference Library during a campaign. The Macintosh is available from both bookmarks, including when Finance is disabled. Read **Factions**, follow **See: Treaties**, then choose **Index** and **Resume: Treaties**. Next advances through all twelve articles and wraps to the first. Reading the encyclopedia has no campaign rewards or costs.
+The book beside News and Intro under the clock opens the CWIC Reference Library during a campaign. The Macintosh is available from both bookmarks, including when Finance is disabled. Read **Factions**, follow **See: Treaties**, then choose **Index** and **Resume: Treaties**. Next advances through all twelve articles and wraps to the first. Reading the encyclopedia has no campaign rewards or costs.
 
 ## Power and bookmarks
 
@@ -56,4 +56,4 @@ node --test
 
 The build refreshes the two HTML readers. Shipping generates CWIC's mounted application, effects, triggers, English tooltips, controls and textures, plus the existing Finance resources. The two hand-authored connections are the book in `CWIC_opening_screen.gui` and its click handler in `CWIC_Opening_Screen_scripted_gui.txt`. Change the generator or the stack before regenerating.
 
-The host writes `cwic_encyclopedia_bookmark` on article entry and tracks first use with `cwic_encyclopedia_seen`. Closing clears only the current route. The monitor's visibility follows the route flags, so a Quit inside the stack also hides the case. There is no calendar hook. Old saves initialize on first use. An unknown bookmark opens the clean index. Saves made during a timed route can replay its visuals on load because the engine shows the window again. See [native checks](CWIC_TESTING.md) for the tests required before claiming in-game acceptance.
+The host writes `cwic_encyclopedia_bookmark` on article entry and tracks first use with `cwic_encyclopedia_seen`. Closing clears only the current route. The monitor's visibility follows the route flags, so a Quit inside the stack also hides the case. There is no calendar hook. Old saves initialize on first use. An unknown bookmark opens the clean index. Saves made during a timed route can replay its visuals on load because the engine shows the window again. See [native checks and measurements](CWIC_TESTING.md#cwic-reference-encyclopedia) for the tested campaigns, timings and known limitations.

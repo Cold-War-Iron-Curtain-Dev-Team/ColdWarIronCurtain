@@ -34,7 +34,7 @@ function generate(source){
   const stack=L.compile(source);
   if(stack.name!=='encyclopedia')throw Error('Expected STACK encyclopedia.');
   let binding,flags;
-  const exported=M.cwic(stack,source,{parent:panel,x:38,y:34,readyEntry:true,bindRoutes(routes){
+  const exported=M.cwic(stack,source,{parent:panel,x:38,y:34,readyEntry:true,padFilms:true,bindRoutes(routes){
     binding=bind(routes);
     flags=routes.map(r=>'has_country_flag = ctm_encyclopedia_'+r.name);
     return binding.enter;

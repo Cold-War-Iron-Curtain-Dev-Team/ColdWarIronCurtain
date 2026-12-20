@@ -12,6 +12,33 @@ The [Macintosh edition](ENCYCLOPEDIA.md) ships with this branch. Use a clean tes
 
 **Evidence boundary.** Automated tests simulate the generated country effects, verify every link and compare the startup pixels at cue boundaries. Native appearance, sound, window stacking, input and saved-country behavior require the game checks above. The older measurements below are for other stacks.
 
+### Native run on 19 December 2026
+
+HOI4 1.20.2.1 (bf84), DirectX 11, CWIC only, local non-Ironman saves. The first 1600 × 900 run used the original placement from e31c6a708a. It exposed a conflict with the wrapping alert icons. The remaining runs used the corrected launcher group under the clock. The first three recordings precede the fractional-scale texture fix. The final row uses the corrected textures.
+
+| USA or UK in 1980, UI scale 1.0 | Black screen to index | Largest cue offset | Distinct pictures |
+| --- | ---: | ---: | ---: |
+| UK first open, paused, 1366 × 768 | 8.367 s | 30 ms | 34 / 34 |
+| USA restart, paused, 1600 × 900 | 8.383 s | 30 ms | 34 / 34 |
+| USA restart, speed five, 1920 × 1080 | 8.384 s | 50 ms | 34 / 34 |
+| USA restart after fixes, paused, 1600 × 900 | 8.400 s | 26 ms | 34 / 34 |
+
+The table covers unobstructed 60 fps captures. The elapsed interval includes the black screen. The motion tool measures the subsequent cues relative to the first change. The authored route lasts 8.42 seconds. The game's audio level envelope tracked the existing Quadra cue on two starts. A click on a future article during startup left the index and map selection unchanged.
+
+A tooltip covered the first US recording. The first restart recording included a return to the map and missed a short picture. Two centered speed-five runs had campaign events over the display. Dragging the case right kept the screen readable through an event. Events can still cover the reader.
+
+Across the runs 53 still captures matched the expected article and index renders within eight levels per RGB channel. All twelve Next links, the wrap to page one, all twelve Related links and the moved window worked. Close, Quit and the book preserved the bookmark. The closed US save reopened at **Resume: Treaties**. The open save restored the article directly. Switching to the UK in the same campaign gave a clean first boot and **Resume: Museum** after reading. The USA still resumed Treaties on return. Restart cleared Resume.
+
+Finance and the reader opened side by side. News and Intro opened, music expanded, and Food, Budget and Help showed their tooltips. At 1920 × 1080 with UI scale 1.25, a fresh USA game on 23 May 1949 with Economy Simulation and Stock Market both disabled played the opening and started without a bookmark. Campaign starts opened, closed and resumed.
+
+At 125% the initial index showed lines where an animated sprite sampled a neighbouring frame. The exporter now adds a transparent margin with the edge colour, and includes a shared column at moving edges. The corrected opening and reopened indexes matched pixel for pixel. The lines between the progress bar and extension icons disappeared. At 100%, compositing the 33 rebuilt strips over the index using the exported GUI coordinates reproduced all 34 original images exactly.
+
+On the corrected build three GDI recordings failed the ordering check. They included partial draws or black frames, some of which also obscured the case and map. A Windows Desktop Duplication recording of the same region in the same game session passed. If this occurs, check the surrounding map and repeat with FFmpeg’s `ddagrab` input before attributing blank frames to the stack.
+
+The isolated runs logged shader, icon and setup UI errors. The logs contained no entries matching the encyclopedia's scripts, sprites or sound. Loading a save made midway through startup and multiplayer were outside these checks.
+
+### Standalone test packages
+
 For compiler development only, `node cli.js motion examples/encyclopedia.ct encyclopedia-motion.zip` creates an unmounted sample with debug events. It lacks the hardware, campaign persistence and native chime supplied by the shipped host. Use a test environment without the shipped reader for this sample.
 
 Use the [museum example](examples/museum.ct) first to check navigation and graphics independently. Then use the [market example](examples/market.ct) to test the Finance actions. Each package installs its own console events. Checking out the branch alone will not register them.

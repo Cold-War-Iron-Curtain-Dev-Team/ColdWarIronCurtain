@@ -156,6 +156,37 @@ test('mounted exports share a settled screen and every route fits the aperture',
   assert.deepEqual(app.generate(source).files,files);
 });
 
+test('the first index has a transparent margin between each boot image and its blank frame',()=>{
+  const {inflateSync}=require('node:zlib');
+  const padded=M.compile(stack,{padFilms:true}).routes[0];
+  for(const layer of padded.layers.filter(l=>l.kind==='film')){
+    assert.equal(layer.x%2,0);
+    assert.equal(layer.w%2,0);
+    for(const time of [layer.unit-1,layer.unit])
+      assert.deepEqual(M.sample(stack,padded,time).pixels,M.sample(stack,routes[0],time).pixels);
+  }
+  const strips=Object.keys(files).filter(f=>/ctm_encyclopedia_f\d+\.png$/.test(f));
+  assert.ok(strips.length>0);
+  for(const f of strips){
+    // binary.png emits unfiltered RGBA rows in one IDAT chunk.
+    const png=Buffer.from(files[f]),width=png.readUInt32BE(16),height=png.readUInt32BE(20);
+    const id=png.indexOf('IDAT'),rows=inflateSync(png.subarray(id+4,id+4+png.readUInt32BE(id-4)));
+    const stride=width*4+1;
+    let visible=false;
+    for(let y=0;y<height;y++){
+      assert.equal(rows[y*stride],0);
+      const edge=y*stride+1+(width/2-4)*4;
+      assert.ok(rows.subarray(edge,edge+3).equals(rows.subarray(edge-4,edge-1)),f+' dark fringe');
+      for(let x=0;x<width;x++){
+        if(!rows[y*stride+4*x+4])continue;
+        assert.ok(x<width/2-4,f+' leaks into the transparent frame');
+        visible=true;
+      }
+    }
+    assert.ok(visible,f+' lost its startup picture');
+  }
+});
+
 test('book clears the adjacent controls and the monitor fits at supported scales',()=>{
   const mod='../../Cold War Iron Curtain/';
   const controls=read(mod+'interface/CWIC_opening_screen.gui');
@@ -171,13 +202,18 @@ test('book clears the adjacent controls and the monitor fits at supported scales
   };
   const overlaps=([x,y,w,h],[a,b,p,q])=>x<a+p&&a<x+w&&y<b+q&&b<y+h;
   for(const [width,height,scale] of [[1366,768,1],[1600,900,1],[1920,1080,1],[1920,1080,1.25],[3440,1440,1]]){
-    const w=width/scale,h=height/scale,rect=button('CWIC_encyclopedia_button',w);
+    const w=width/scale,h=height/scale;
+    const group=['CWIC_encyclopedia_button','CWIC_news_button','CWIC_INTRO_CLICK'].map(name=>button(name,w));
     const origin=[(w-696)/2,(h-596)/2,696,596];
     assert.ok(origin[0]>=0&&origin[1]>=0);
-    // Stock layout extents in GUI pixels. A centered monitor can cover the
-    // map, but must leave its launcher accessible at the smallest resolution.
-    for(const neighbor of [button('CWIC_news_button',w),button('CWIC_INTRO_CLICK',w),
-      [862,5,76,30],[940,5,132,30],[827,37,30,30],[w-450,39,228,42],origin])
-      assert.ok(!overlaps(rect,neighbor),width+' '+scale+' '+neighbor);
+    // alerts.gui starts at x=842 and wraps 315 px before the right edge.
+    // Include a full last slot plus its icon offset. Leave room above the outliner.
+    const occupied=[[862,5,76,30],[940,5,132,30],[827,37,30,30],[w-450,39,228,42],
+      [842,40,w-315+48+15-842,h-40],[w-400,0,400,90],[w-98,0,98,150],
+      [w-200,150,200,h-150],origin];
+    for(const [i,rect] of group.entries()){
+      for(const neighbor of [...occupied,...group.slice(0,i)])
+        assert.ok(!overlaps(rect,neighbor),width+' '+scale+' '+rect+' vs '+neighbor);
+    }
   }
 });

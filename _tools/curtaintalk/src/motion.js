@@ -144,7 +144,7 @@ const Motion = ((L,R,B,E) => {
     return parts;
   }
   // One route's pile, bottom first.
-  function build(stack,path) {
+  function build(stack,path,padFilms) {
     const top=[], last=path.cards.at(-1);
     let stop=null;
     for (const entry of path.then?[]:path.cards) {
@@ -166,6 +166,13 @@ const Motion = ((L,R,B,E) => {
         let r=differing(s,next.s);
         const lives=card.lives||[];
         for (const b of [...card.buttons,...lives]) if (b.at===next.at) r=around(r,b);
+        if (padFilms) {
+          // Keep a column shared with the next image at a moving edge.
+          // Even card coordinates also land on whole pixels at 125% scale.
+          const x=Math.max(0,Math.floor((r.x-1)/2)*2);
+          const right=Math.min(s.width,Math.ceil((r.x+r.w+1)/2)*2);
+          r={...r,x,w:right-x};
+        }
         const block=take(whole(s),r);
         // A button already in the picture is the real one underneath: leave it in sight.
         // So is a live value, and the card beneath it must already be as it will stay.
@@ -188,7 +195,7 @@ const Motion = ((L,R,B,E) => {
   }
 
   // Every route of a stack: the start, and what each button of a stopping card leads to.
-  function compile(stack,{readyEntry=false}={}) {
+  function compile(stack,{readyEntry=false,padFilms=false}={}) {
     if(stack.version===2)stack=require('./targets').lower(stack,'motion');
     const routes=[], known=new Map();
     const sign=v=>v.effect.replace(/ /g,'_')+'_'+v.ms+'_'+v.steps;
@@ -209,7 +216,7 @@ const Motion = ((L,R,B,E) => {
     add('go '+stack.cards[0].name,L.route(stack));
     for (let i=0;i<routes.length;i++) {           // the list grows as buttons are followed
       const route=routes[i];
-      Object.assign(route,build(stack,route.path));
+      Object.assign(route,build(stack,route.path,padFilms));
       route.links=route.stop?route.stop.buttons.map(b=>enter(b.action,route.stop)?.name??null):[];
     }
     // Reopen the first interactive card immediately, with the same links and
@@ -218,7 +225,7 @@ const Motion = ((L,R,B,E) => {
       const first=routes[0];
       if (!first.stop) throw Error('A ready entry requires an interactive first stop.');
       const ready=add('ready',L.route(stack,first.stop.name));
-      Object.assign(ready,build(stack,ready.path));
+      Object.assign(ready,build(stack,ready.path,padFilms));
       ready.links=first.links.slice();
     }
     return {width:stack.width,height:stack.height,routes};
@@ -299,11 +306,24 @@ const Motion = ((L,R,B,E) => {
     let megapixels=0, sprites=0, serial=0;
     // Frames side by side, doubled: one card pixel is two screen pixels.
     function texture(name,w,h,frames) {
-      const s=R.surface(w*frames.length,h);
+      // At fractional UI scales the left edge of a transparent final frame
+      // can sample the preceding frame. Leave a clear column on the right
+      // of each frame without moving the artwork or changing its timing.
+      const stride=w+(mount.padFilms && frames.at(-1)===null ? 2 : 0);
+      const s=R.surface(stride*frames.length,h);
       s.pixels.fill(CLEAR);
-      frames.forEach((pixels,n)=>{ if (pixels) for (let row=0;row<h;row++) s.pixels.set(pixels.subarray(row*w,row*w+w),row*s.width+n*w); });
+      frames.forEach((pixels,n)=>{ if (pixels) for (let row=0;row<h;row++) s.pixels.set(pixels.subarray(row*w,row*w+w),row*s.width+n*stride); });
       if (s.width*2>WIDEST) throw new Error('A strip of '+frames.length+' frames is '+s.width*2+' pixels wide. The game takes '+WIDEST+'.');
-      files[root+art+name+'.png']=B.png(s,palette,2,R.rgba(s,palette,2),true);
+      const rgba=R.rgba(s,palette,2);
+      if (stride>w) {
+        // Linear filtering blends RGB before alpha. Extend the edge colour
+        // one texel into the gutter, keeping its alpha zero.
+        for (let row=0;row<h*2;row++) for (let i=0;i<frames.length;i++) {
+          const at=(row*s.width*2+(i*stride+w)*2)*4;
+          rgba.copyWithin(at,at-4,at-1);
+        }
+      }
+      files[root+art+name+'.png']=B.png(s,palette,2,rgba,true);
       megapixels+=s.width*s.height*4/1e6;
       return art+name+'.png';
     }
