@@ -860,7 +860,9 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         self.assertEqual(sorted(-r['amount'] for r in bypass), [10, 25])
 
     def test_worktree_batch_four(self):
+        import trade_finance_census as trade
         self.work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(self.work), [])
         work_rows = census.census(None, self.work)
         self.assertEqual(census.compare_focuses(self.mod, self.work, self.rows, work_rows), [])
         self.assertEqual(len([r for r in work_rows if r['batch'].startswith('4')]), 228)
@@ -942,7 +944,9 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 self.assertTrue(census.compare_focuses(self.mod, self.work, self.rows, work_rows, new_loc=altered))
 
     def test_compare_rejects_unfunded_or_unbalanced_transfers(self):
+        import trade_finance_census as trade
         self.work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(self.work), [])
         paired = [r for r in self.rows if r['batch'] == 'separate transfers']
         self.assertEqual(len(paired), 56)
         self.assertEqual(census.compare_transfers(self.mod, self.work, paired), [])

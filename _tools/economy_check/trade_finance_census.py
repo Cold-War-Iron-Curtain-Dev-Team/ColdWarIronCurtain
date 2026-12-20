@@ -45,8 +45,8 @@ TRIGGER = '''
 cwic_trade_route_allowed = {
 	exists = yes
 	NOT = { has_war_with = PREV }
-	NOT = { check_variable = { PREV.trade_embargo_check^THIS = 1 } }
-	NOT = { check_variable = { trade_embargo_check^PREV = 1 } }
+	NOT = { is_in_array = { array = PREV.cwic_embargoes value = THIS.id } }
+	NOT = { is_in_array = { array = cwic_embargoes value = PREV.id } }
 }
 '''
 
@@ -160,6 +160,10 @@ def substitutions():
     subs.append((BUDGET, trade_row, trade_row + '\t\tlog = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];'
                  '[?cwic_ft_obs_epoch|.0];settle;[?cwic_trade_settled_cost|.5];[?cwic_trade_settled_income|.5];'
                  '[?cwic_trq_id^num|.0]"\n', 1))
+    subs += [(TRADE, 'check_variable = { PREV.trade_embargo_check^THIS = 1 }',
+              'is_in_array = { array = PREV.cwic_embargoes value = THIS.id }', 2),
+             (TRADE, 'check_variable = { trade_embargo_check^PREV = 1 }',
+              'is_in_array = { array = cwic_embargoes value = PREV.id }', 4)]
     return subs
 
 
@@ -279,7 +283,51 @@ def strip_mod(mod):
     for path in FILES:
         mod.texts[path] = stripped[path]
         mod._parsed.pop(path, None)
+    others = [p for p, t in mod.texts.items() if p not in FILES and 'cwic_embargoes' in t]
+    for path, text in ordinary.read_many(ORACLE, others).items():
+        for old, new in embargo_hunks(text):
+            if new not in mod.texts[path]:
+                failures.append(f'{path}: embargo migration {new.strip()[:70]!r} missing')
+                continue
+            mod.texts[path] = mod.texts[path].replace(new, old, 1)
+        mod._parsed.pop(path, None)
     return failures
+
+
+EMB_SET = re.compile(r'set_variable\s*=\s*\{\s*(?:(\w+)\.)?trade_embargo_check\^(\w+)\s*=\s*([01])'
+                     r'(?:\s*tooltip\s*=\s*(\w+))?\s*\}')
+EMB_CHECK = re.compile(r'(NOT = \{ )?check_variable\s*=\s*\{\s*(?:(\w+)\.)?trade_embargo_check\^(\w+)\s*([=>])\s*([01])\s*\}( \})?')
+
+
+def _emb_set(owner, target, value, tooltip):
+    pre = f'custom_effect_tooltip = {tooltip} ' if tooltip else ''
+    if owner in (None, 'THIS'):
+        val, guard = f'{target}.id', ''
+    else:
+        val, guard = 'cwic_emb_t', f'set_temp_variable = {{ cwic_emb_t = {target}.id }} '
+    effect = (f'if = {{ limit = {{ NOT = {{ is_in_array = {{ array = cwic_embargoes value = {val} }} }} }} '
+              f'add_to_array = {{ cwic_embargoes = {val} }} }}' if value == '1'
+              else f'remove_from_array = {{ cwic_embargoes = {val} }}')
+    return pre + guard + (effect if owner in (None, 'THIS') else f'{owner} = {{ {effect} }}')
+
+
+def _emb_check(m):
+    negated, owner, target, op, value, close = m.groups()
+    test = f'is_in_array = {{ array = {owner + "." if owner else ""}cwic_embargoes value = {target}.id }}'
+    positive = value == '1' or op == '>'
+    if negated and close:
+        positive = not positive
+    out = test if positive else f'NOT = {{ {test} }}'
+    if bool(negated) != bool(close):
+        out = (negated or '') + out + (close or '')
+    return out
+
+
+def embargo_hunks(text):
+    """(oracle, migrated) pairs for each trade_embargo_check read or write in an oracle text."""
+    hunks = [(m.start(), m.group(0), _emb_set(*m.groups())) for m in EMB_SET.finditer(text)]
+    hunks += [(m.start(), m.group(0), _emb_check(m)) for m in EMB_CHECK.finditer(text)]
+    return [(old, new) for _, old, new in sorted(hunks)]
 
 
 READERS = {

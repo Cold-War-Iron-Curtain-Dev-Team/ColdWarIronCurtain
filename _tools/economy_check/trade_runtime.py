@@ -52,8 +52,8 @@ def build(directory, disabled):
   add_to_variable = {{ global.trr_day = 1 }}
   {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}')}
   {at(2, ' '.join(request(*r) for r in REQUESTS))}
-  {at(5, 'set_variable = { trade_embargo_check^ENG = 1 }')}
-  {at(3, ' '.join(f'SGP = {{ {s} = {{ log = "{MARK}access;[PREV.GetTag];[THIS.GetTag]" ' + ' '.join(f'if = {{ limit = {{ {c} }} log = "{MARK}{n};[PREV.GetTag];[THIS.GetTag]" }}' for n, c in (('war', 'has_war_with = PREV'), ('buyer_flag', 'check_variable = { PREV.trade_embargo_check^THIS = 1 }'), ('seller_flag', 'check_variable = { trade_embargo_check^PREV = 1 }'), ('allowed', 'cwic_trade_route_allowed = yes'))) + ' } }' for s in ('USA', 'CAN')))}
+  {at(5, 'if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = ENG.id } } } add_to_array = { cwic_embargoes = ENG.id } }')}
+  {at(3, ' '.join(f'SGP = {{ {s} = {{ log = "{MARK}access;[PREV.GetTag];[THIS.GetTag]" ' + ' '.join(f'if = {{ limit = {{ {c} }} log = "{MARK}{n};[PREV.GetTag];[THIS.GetTag]" }}' for n, c in (('war', 'has_war_with = PREV'), ('buyer_flag', 'is_in_array = { array = PREV.cwic_embargoes value = THIS.id }'), ('seller_flag', 'is_in_array = { array = cwic_embargoes value = PREV.id }'), ('allowed', 'cwic_trade_route_allowed = yes'))) + ' } }' for s in ('USA', 'CAN')))}
   {at(12, ' '.join(f'{t} = {{ cwic_trade_settle_buyer = yes if = {{ limit = {{ cwic_economy_enabled = yes }} set_temp_variable = {{ cwic_trade_settle_armed = 1 }} cwic_trade_settle_buyer = yes }} }}' for t in ('SGP', 'JAP', 'ENG')))}
   {at(38, 'SGP = { set_variable = { currentMoney = 0 } }')}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}

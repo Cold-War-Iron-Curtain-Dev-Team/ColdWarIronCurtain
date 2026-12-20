@@ -197,23 +197,23 @@ startup_economics = yes
 	}
 	every_country = {
 		limit = { NOT = { original_tag = RYU } }
-		set_variable = { THIS.trade_embargo_check^RYU = 1 }
+		if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = RYU.id } } } add_to_array = { cwic_embargoes = RYU.id } }
 	}
 	every_country = {
 		limit = { NOT = { original_tag = RYU } }
-		set_variable = { RYU.trade_embargo_check^THIS = 1 }
+		set_temp_variable = { cwic_emb_t = THIS.id } RYU = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
 	}
 	USA = {
-		set_variable = { trade_embargo_check^RYU = 0 }
+		remove_from_array = { cwic_embargoes = RYU.id }
 	}
 	RYU = {
-		set_variable = { trade_embargo_check^USA = 0 }
+		remove_from_array = { cwic_embargoes = USA.id }
 	}
 	JAP = {
-		set_variable = { trade_embargo_check^RYU = 0 }
+		remove_from_array = { cwic_embargoes = RYU.id }
 	}
 	RYU = {
-		set_variable = { trade_embargo_check^JAP = 0 }
+		remove_from_array = { cwic_embargoes = JAP.id }
 	}
 	add_ai_strategy = {
 		type = alliance

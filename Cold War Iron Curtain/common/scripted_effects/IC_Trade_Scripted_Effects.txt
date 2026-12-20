@@ -5,8 +5,8 @@ cwic_sync_trade_embargoes = {
 			if = {
 				limit = {
 					OR = {
-						check_variable = { PREV.trade_embargo_check^THIS = 1 }
-						check_variable = { trade_embargo_check^PREV = 1 }
+						is_in_array = { array = PREV.cwic_embargoes value = THIS.id }
+						is_in_array = { array = cwic_embargoes value = PREV.id }
 					}
 					NOT = { is_in_array = { array = PREV.cwic_emb_block value = THIS.id } }
 				}
@@ -14,8 +14,8 @@ cwic_sync_trade_embargoes = {
 			}
 			else_if = {
 				limit = {
-					NOT = { check_variable = { PREV.trade_embargo_check^THIS = 1 } }
-					NOT = { check_variable = { trade_embargo_check^PREV = 1 } }
+					NOT = { is_in_array = { array = PREV.cwic_embargoes value = THIS.id } }
+					NOT = { is_in_array = { array = cwic_embargoes value = PREV.id } }
 					is_in_array = { array = PREV.cwic_emb_block value = THIS.id }
 				}
 				cwic_lift_embargo_block = yes
@@ -836,7 +836,7 @@ cwic_trade_startup_resync = {
 cwic_sync_native_embargo = {
 	if = {
 		limit = {
-			check_variable = { trade_embargo_check^PREV = 1 }
+			is_in_array = { array = cwic_embargoes value = PREV.id }
 			NOT = { is_embargoing = PREV }
 		}
 		set_global_flag = cwic_native_embargo_ok
@@ -845,7 +845,7 @@ cwic_sync_native_embargo = {
 	}
 	else_if = {
 		limit = {
-			NOT = { check_variable = { trade_embargo_check^PREV = 1 } }
+			NOT = { is_in_array = { array = cwic_embargoes value = PREV.id } }
 			is_embargoing = PREV
 		}
 		set_global_flag = cwic_native_embargo_ok
