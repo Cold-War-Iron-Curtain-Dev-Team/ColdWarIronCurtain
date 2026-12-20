@@ -1,69 +1,7 @@
 
-cwic_ft_obs_begin = {
-	if = {
-		limit = { NOT = { has_variable = cwic_ft_obs_epoch } }
-		set_variable = { cwic_ft_obs_epoch = 1 }
-	}
-	set_temp_variable = { cwic_ft_obs_active = 1 }
-	set_temp_variable = { cwic_ft_obs_owner = THIS.id }
-	set_temp_variable = { cwic_ft_obs_inherited = 0 }
-	set_temp_variable = { cwic_ft_obs_status = 0 }
-	if = {
-		limit = { has_country_flag = cwic_ft_obs_complete }
-		set_temp_variable = { cwic_ft_obs_status = 2 }
-	}
-	else_if = {
-		limit = { check_variable = { cwic_ft_obs_epoch > 1 } }
-		set_temp_variable = { cwic_ft_obs_status = 3 }
-	}
-	set_temp_variable = { cwic_ft_obs_open_d = currentMoney }
-	set_temp_variable = { cwic_ft_obs_open_debt_d = currentDebt }
-	set_temp_variable = { cwic_ft_obs_open_x = CWIC_fx_reserves }
-	if = {
-		limit = {
-			has_country_flag = cwic_ft_obs_complete
-			NOT = { has_country_flag = { flag = cwic_ft_obs_complete days > 31 } }
-		}
-		set_temp_variable = { cwic_ft_obs_status = 1 }
-		set_temp_variable = { cwic_ft_obs_gap_d = { value = currentMoney subtract = cwic_ft_obs_end_d } }
-		set_temp_variable = { cwic_ft_obs_gap_debt_d = { value = currentDebt subtract = cwic_ft_obs_end_debt_d } }
-		set_temp_variable = { cwic_ft_obs_gap_x = { value = CWIC_fx_reserves subtract = cwic_ft_obs_end_x } }
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];gap;[?cwic_ft_obs_end_d|.5];[?cwic_ft_obs_end_debt_d|.5];[?cwic_ft_obs_end_x|.5];[?cwic_ft_obs_gap_d|.5];[?cwic_ft_obs_gap_debt_d|.5];[?cwic_ft_obs_gap_x|.5]"
-	}
-	set_temp_variable = { cwic_ft_obs_draw = 0 }
-	set_temp_variable = { cwic_ft_obs_booked = 0 }
-	set_temp_variable = { cwic_ft_obs_discarded = 0 }
-	set_temp_variable = { cwic_ft_obs_request = 0 }
-	set_temp_variable = { cwic_ft_obs_peg = 0 }
-	set_temp_variable = { cwic_ft_obs_subsidy = 0 }
-}
-
-cwic_ft_obs_finish = {
-	set_temp_variable = { cwic_ft_obs_principal = { value = cwic_ft_obs_service subtract = cwic_ft_obs_interest } }
-	set_temp_variable = { cwic_ft_obs_unfunded = { value = cwic_ft_obs_request subtract = cwic_ft_obs_peg } }
-	set_temp_variable = { cwic_ft_obs_cash_error = { value = currentMoney subtract = cwic_ft_obs_open_d subtract = cwic_ft_obs_op add = cwic_ft_obs_service subtract = cwic_ft_obs_draw subtract = cwic_ft_obs_tranche } }
-	set_temp_variable = { cwic_ft_obs_debt_error = { value = currentDebt subtract = cwic_ft_obs_open_debt_d add = cwic_ft_obs_principal subtract = cwic_ft_obs_booked subtract = cwic_ft_obs_inherited add = cwic_ft_obs_discarded } }
-	set_temp_variable = { cwic_ft_obs_fx_error = { value = CWIC_fx_reserves subtract = cwic_ft_obs_open_x add = cwic_ft_obs_peg } }
-	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];flows;[?cwic_ft_obs_gross|.5];[?cwic_ft_obs_expense|.5];[?cwic_ft_obs_reparations|.5];[?cwic_ft_obs_subsidy|.5];[?cwic_ft_obs_op|.5];[?cwic_ft_obs_principal|.5];[?cwic_ft_obs_interest|.5];[?cwic_ft_obs_service|.5];[?cwic_ft_obs_draw|.5];[?cwic_ft_obs_booked|.5];[?cwic_ft_obs_tranche|.5];[?cwic_ft_obs_discarded|.5];[?cwic_ft_obs_inherited|.5]"
-	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];reserves;[?cwic_ft_obs_request|.5];[?cwic_ft_obs_peg|.5];[?cwic_ft_obs_unfunded|.5];[?cwic_ft_obs_cash_error|.5];[?cwic_ft_obs_debt_error|.5];[?cwic_ft_obs_fx_error|.5]"
-	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];capacity;[?cwic_econ_skip|.5]"
-	log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];close;[?cwic_ft_obs_status|.5];[?cwic_ft_obs_open_d|.5];[?cwic_ft_obs_open_debt_d|.5];[?cwic_ft_obs_open_x|.5];[?currentMoney|.5];[?currentDebt|.5];[?CWIC_fx_reserves|.5]"
-	set_variable = { cwic_ft_obs_end_d = currentMoney }
-	set_variable = { cwic_ft_obs_end_debt_d = currentDebt }
-	set_variable = { cwic_ft_obs_end_x = CWIC_fx_reserves }
-	set_temp_variable = { cwic_ft_obs_active = 0 }
-	clr_country_flag = cwic_ft_obs_complete
-	set_country_flag = cwic_ft_obs_complete
-}
-
 ic_financial_monthly_pulse = {
 	if = {
 		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		if = {
-			limit = { has_global_flag = cwic_ft_obs_enabled NOT = { has_country_flag = { flag = cwic_ft_obs_complete days < 28 } } }
-			cwic_ft_obs_begin = yes
-		}
-		set_temp_variable = { cwic_trade_settle_armed = 1 }
 		income_effect = yes
 		if = {	# AI countries refresh resources and food every third month (cwic_econ_skip, see gdp_calculation_effect)
 			limit = { check_variable = { cwic_econ_skip = 0 } }
@@ -72,16 +10,7 @@ ic_financial_monthly_pulse = {
 
 		monthly_borrowing_and_interest_pulse = yes
 		cwic_imf_eligibility_update = yes
-		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_before_imf = currentMoney }
-		}
 		cwic_imf_tranche_payout = yes
-		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_tranche = { value = currentMoney subtract = cwic_ft_obs_before_imf } }
-			cwic_ft_obs_finish = yes
-		}
 	}
 	else = {
 		cwic_insurgency_funding_political_power_upkeep = yes
@@ -873,10 +802,6 @@ ic_pulse = {
 		limit = { original_tag = FRA }
 
 		if = {
-			limit = { tag = FRA }
-			fra_update_parliamentary_support = yes
-		}
-		if = {
 			limit = {
 				tag = FRA
 				check_variable = { parliamentary_support < 50 } #If parliamentary support is under 50
@@ -986,6 +911,37 @@ ic_pulse = {
 			}
 			activate_mission = Indochina_Wrapup_Timer
 			set_global_flag = Indochina_War_Timer_Active
+		}
+	}
+	else_if = {
+		limit = { original_tag = USA }
+		if = {
+			limit = {
+				tag = USA
+				date > 1953.4.1
+				date < 1954.4.1
+				has_global_flag = korean_war
+				OR = {
+					KPA = {
+						controls_province = 7125
+					}
+					KOR = {
+						controls_province = 4052
+					}
+				}
+				NOT = {
+					has_country_flag = timer_delay
+				}
+			}
+			add_days_mission_timeout = {
+				mission = Korean_War_Ceasefire
+				days = 150
+			}
+			set_country_flag = {
+				flag = timer_delay
+				days = 150
+				value = 1
+			}
 		}
 	}
 	else_if = {
@@ -1291,7 +1247,7 @@ ic_pulse = {
 
 			}
 			set_country_flag = Yahya_Coup
-			news_event = Yahya_Khan.1
+			country_event = Yahya_Khan.1
 		}
 
 		if = {
@@ -1418,6 +1374,19 @@ ic_pulse = {
 			}
 			retire_character = NZL_Charles_Madden
 			set_global_flag = Charles_Madden_Transfer
+		}
+	}
+	else_if = {
+		limit = { original_tag = PER }
+		if = {
+			limit = {
+				tag = PER
+				date > 1972.12.31
+				date < 1973.01.31
+				NOT = { has_country_flag = focus_tree_73_reset }
+			}
+			load_focus_tree = PER_1973
+			set_country_flag = focus_tree_73_reset
 		}
 	}
 	else_if = {
@@ -2150,7 +2119,7 @@ ic_pulse = {
 			limit = {
 				tag = MOR
 				date > 1963.09.01
-				date < 1963.10.02
+				date < 1963.010.02
 			}
 			country_event = Sand_War.1
 		}
@@ -2522,8 +2491,17 @@ ic_pulse = {
 			complete_national_focus = DDR_60s_Ulbrichts_Falling_out_from_Moscow
 		}
 	}
-	# Chornobyl (chernobyl.1) retired: the cwic80_chernobyl chain runs in every
-	# start (common/on_actions/CWIC_chernobyl_calendar.txt).
+	else_if = {
+		limit = { original_tag = SOV }
+		if = {
+			limit = {
+				tag = SOV
+				date > 1986.04.01
+				date < 1986.07.01
+			}
+			country_event = chernobyl.1
+		}
+	}
 	else_if = {
 		limit = { original_tag = ENG }
 		if = {
@@ -3224,7 +3202,6 @@ ic_pulse = {
 			province = 14001
 			value = 5
 		}
-		set_global_flag = Kashgar_Pass_VPs_Reset
 	}
 	if = {
 		limit = { original_tag = USA }
@@ -3252,7 +3229,7 @@ ic_pulse = {
 			limit = {
 				tag = USA
 				date > 1960.07.15
-				date < 1960.10.01
+				date < 1960.09.31
 			}
 			country_event = usa.19601
 			country_event = usa.19602
@@ -3261,7 +3238,7 @@ ic_pulse = {
 			limit = {
 				tag = USA
 				date > 1964.07.15
-				date < 1964.10.01
+				date < 1964.09.31
 			}
 			country_event = usa.19641
 			country_event = usa.19642
@@ -3279,7 +3256,7 @@ ic_pulse = {
 			limit = {
 				tag = USA
 				date > 1968.07.15
-				date < 1968.10.01
+				date < 1968.09.31
 			}
 			country_event = usa.19681
 			country_event = usa.19682
@@ -3288,7 +3265,7 @@ ic_pulse = {
 			limit = {
 				tag = USA
 				date > 1972.07.15
-				date < 1972.10.01
+				date < 1972.09.31
 			}
 			country_event = usa.19721
 			country_event = usa.19722
@@ -4966,7 +4943,7 @@ ic_pulse = {
 			limit = {
 				tag = DEN
 				date > 1955.01.29
-				date < 1955.03.01
+				date < 1955.02.29
 			}
 			country_event = den.3
 		}
@@ -5096,7 +5073,7 @@ ic_pulse = {
 		if = {
 			limit = {
 				date > 1984.12.8
-				date < 1985.1.8
+				date < 1984.13.8
 			}
 			country_event = aus.5
 		}
@@ -5139,7 +5116,16 @@ ic_pulse = {
 				NOT = { has_global_flag = Mozambiquan_War }
 				tag = POR
 			}
-			country_event = MZB.1 # The outbreak event also sends MZB.2.
+			country_event = MZB.1
+		}
+		if = {
+			limit = {
+				date > 1964.09.01
+				date < 1975.01.01
+				NOT = { has_global_flag = Mozambiquan_War }
+				tag = POR
+			}
+			country_event = MZB.2
 		}
 	}
 	else_if = {
@@ -5300,7 +5286,7 @@ ic_pulse = {
 			limit = {
 				original_tag = ZIM
 				date > 1967.09.01
-				date < 1967.10.01
+				date < 1967.09.31
 			}
 			country_event = rho.129
 		}
@@ -5707,7 +5693,7 @@ ic_pulse = {
 
 				tag = DDR
 				date > 1960.09.01
-				date < 1960.10.01
+				date < 1960.09.31
 			}
 			news_event = ddr.43
 		}
@@ -6125,6 +6111,26 @@ ic_pulse = {
 		}
 	}
 	else_if = {
+		limit = { original_tag = BFR }
+		if = {
+			limit = {
+				tag = BFR
+				NGA = {
+					has_country_flag = biafra_war
+				}
+				check_variable = {
+					global.province_controllers^2050 = BFR.id
+				}
+			}
+			white_peace = NGA
+			if = { limit = { country_exists = BNN } BNN = { white_peace = NGA } }
+			news_event = BFR.104
+			NGA = {
+				clr_country_flag = biafra_war
+			}
+		}
+	}
+	else_if = {
 		limit = { original_tag = WGR }
 		if = {
 			limit = {
@@ -6437,7 +6443,7 @@ ic_pulse = {
 			limit = {
 				original_tag = POR
 				date > 1966.11.1
-				date < 1966.12.01
+				date < 1966.11.31
 			}
 			country_event = { id = macau.1 days = 0 }
 		}
@@ -6445,7 +6451,7 @@ ic_pulse = {
 			limit = {
 				original_tag = POR
 				date > 1951.4.1
-				date < 1951.5.1
+				date < 1951.4.31
 			}
 			country_event = { id = por.4 days = 0 }
 		}
@@ -6590,26 +6596,6 @@ ic_pulse = {
 					}
 				}
 				country_event = liberia.1
-			}
-
-			#Samuel Doe's coup (12 April 1980). The event had no caller in either bookmark.
-			if = {
-				limit = {
-					date > 1980.04.11
-					date < 1980.06.01
-					tag = LIB
-					OR = {
-						has_country_leader = {
-							name = "William R. Tolbert Jr."
-							ruling_only = yes
-						}
-						has_country_leader = {
-							name = "William Tolbert"
-							ruling_only = yes
-						}
-					}
-				}
-				country_event = LIB_Samuel_Coup.1
 			}
 
 			#Samuel Doe's murder
@@ -7127,7 +7113,7 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = SIA
-				date > 1957.11.30
+				date > 1957.11.31
 				date < 1958.1.30
 				NOT = { has_country_flag = SIA19572 }
 			}
@@ -7301,55 +7287,15 @@ ic_pulse = {
 		}
 		if = {
 			limit = {
-				tag = VIE is_ai = yes is_historical_focus_on = yes
-				OR = { has_global_flag = vietnam_war_start has_global_flag = Vietnam_War }
-				date > 1965.3.8 date < 1975.4.30
-				NOT = { country_exists = NLF }
-				NOT = { has_global_flag = indochina_vietnam_reunified }
-				NOT = { has_country_flag = VIE_NLF_resurgence_cd }
-				NOT = { has_war_with = VIN }
-			}
-			set_country_flag = { flag = VIE_NLF_resurgence_cd days = 120 value = 1 }
-			log = "[GetDateText]: Historical Vietnam War - NLF resurgence after annexation"
-			indochina_nlf_insurgency_start_war = yes
-			if = {
-				limit = {
-					country_exists = NLF
-					country_exists = USA
-					USA = {
-						is_ai = yes
-						has_completed_focus = USA_60s_Begin_The_Vietnam_War
-						NOT = { has_completed_focus = USA_60s_Withdraw_From_Vietnam }
-						NOT = { has_global_flag = vietnam_war_usa_out }
-						NOT = { has_war_with = NLF }
-					}
-				}
-				USA = { declare_war_on = { target = NLF type = annex_everything } }
-			}
-		}
-		if = {
-			limit = {
 				tag = VIE is_ai = yes is_historical_focus_on = yes date > 1975.4.29
-				OR = { has_war_with = NLF has_war_with = VIN has_global_flag = vietnam_war_start has_global_flag = Vietnam_War }
-				NOT = { has_global_flag = indochina_vietnam_reunified }
+				OR = { has_war_with = NLF has_war_with = VIN }
 				country_exists = VIN
-				VIN = { is_ai = yes }
 				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = NLF } } }
 			}
 			VIN = {
-				ROOT = { indochina_vietnam_war_core_held_states = yes }
 				annex_country = { target = ROOT transfer_troops = no }
-				if = {
-					limit = { country_exists = NLF }
-					nlf_evacuate_le_duan_north = yes
-					NLF = { indochina_vietnam_war_core_held_states = yes }
-					annex_country = { target = NLF transfer_troops = yes }
-				}
-				if = { limit = { NOT = { 1760 = { is_capital = yes } } } set_capital = { state = 1760 } }
-				if = { limit = { has_idea = The_Vietnam_War_VIN } remove_ideas = The_Vietnam_War_VIN }
+				if = { limit = { country_exists = NLF } annex_country = { target = NLF transfer_troops = yes } }
 			}
-			set_global_flag = indochina_vietnam_reunified
-			clr_global_flag = Vietnam_War
 		}
 	}
 	else_if = {
@@ -7357,47 +7303,6 @@ ic_pulse = {
 		if = {	# Nguyen Binh's 1951 recall, the Stung Treng ambush and the southern command succession
 			limit = { tag = VIN }
 			vin_binh_course_pulse = yes
-		}
-		if = {	# Historical sync only: Vietnamese invasion of Cambodia, Dec 1978
-			limit = {
-				tag = VIN is_ai = yes is_historical_focus_on = yes
-				date > 1978.12.24
-				has_global_flag = indochina_vietnam_reunified
-				NOT = { has_global_flag = VIN_kampuchea_invaded }
-				country_exists = KMP
-				KMP = { is_ai = yes }
-				NOT = { has_war_with = KMP }
-			}
-			set_global_flag = VIN_kampuchea_invaded
-			declare_war_on = { target = KMP type = annex_everything }
-		}
-		if = {	# Historical sync only: fall of Phnom Penh, Jan 1979; CAM stands in for the PRK
-			limit = {
-				tag = VIN is_ai = yes is_historical_focus_on = yes
-				date > 1979.1.6
-				has_global_flag = VIN_kampuchea_invaded
-				NOT = { has_global_flag = VIN_kampuchea_installed }
-				country_exists = KMP
-				KMP = { is_ai = yes }
-				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = KMP } } }
-			}
-			set_global_flag = VIN_kampuchea_installed
-			KMP = { every_owned_state = { CAM = { transfer_state = PREV } } }
-			if = {
-				limit = { country_exists = CAM }
-				CAM = { set_politics = { ruling_party = communism elections_allowed = no } }
-				puppet = CAM
-			}
-		}
-		if = {	# Historical sync only: PRC withdraws from Vietnam, Mar 1979
-			limit = {
-				tag = VIN is_ai = yes is_historical_focus_on = yes
-				date > 1979.3.15
-				has_war_with = PRC
-				PRC = { is_ai = yes }
-				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = PRC } } }
-			}
-			white_peace = PRC
 		}
 		if = {
 			limit = { tag = VIN has_global_flag = Indochina_War_Over }
@@ -8665,7 +8570,6 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1985.3.10 }
-				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_leader = { name = "Konstantin Chernenko" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.7
@@ -8674,7 +8578,6 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1984.2.9 }
-				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.6
@@ -8683,7 +8586,6 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1982.11.10 }
-				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_flag = SOV_brezhnev_death_pending
 				has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
 			}
@@ -8729,7 +8631,7 @@ ic_pulse = {
 					TIB = {
 						OR = {
 							is_subject_of = PRC
-							has_country_flag = TIB_Lost_Chamdo
+							has_cosmetic_tag = TIB_China
 						}
 					}
 				}
@@ -8752,15 +8654,6 @@ ic_pulse = {
 				set_politics = {
 					ruling_party = monarchism
 					elections_allowed = no
-				}
-				if = {
-					limit = {
-						OR = {
-							is_historical_focus_on = yes
-							has_game_rule = { rule = PRC_Tibetan_Uprising option = SUPPRESS_TIBET }
-						}
-					}
-					add_timed_idea = { idea = TIB_Uprising_Disarray days = 180 }
 				}
 			}
 			country_event = { id = PRC_Tibet.7 days = 1 }
@@ -9771,7 +9664,6 @@ ic_pulse = {
 				date > 1990.10.01
 				date < 1990.11.01
 				NOT = { has_country_flag = flavor90_reunification }
-				NOT = { cwic_started_from_1980_bookmark = yes }
 			}
 			news_event = flavor90.1
 			set_country_flag = flavor90_reunification
@@ -10267,7 +10159,7 @@ ic_pulse = {
 				date > 1955.04.01
 				date < 1955.06.01
 			}
-			news_event = fin.18
+			country_event = fin.18
 		}
 	}
 	else_if = {
@@ -10992,7 +10884,7 @@ ic_pulse = {
 			limit = {
 				tag = ZAM
 				date > 1991.10.31
-				date < 1991.12.01
+				date < 1991.11.31
 			}
 			country_event = zam.5
 		}
@@ -11245,7 +11137,7 @@ ic_pulse = {
 			limit = {
 					tag = LES
 					date > 1970.01.30
-					date < 1970.03.01
+					date < 1970.02.30
 			}
 			country_event = les.1
 		}
@@ -11387,7 +11279,7 @@ ic_pulse = {
 			limit = {
 					tag = BOT
 					date > 1998.03.31
-					date < 1998.05.01
+					date < 1998.04.31
 			}
 			country_event = botswana.8
 		}
@@ -11731,7 +11623,7 @@ ic_pulse = {
 			limit = {
 				tag = DJI
 				date > 1991.10.31
-				date < 1991.12.01
+				date < 1991.11.31
 			}
 			country_event = dji.3
 		}
@@ -12341,7 +12233,7 @@ ic_pulse = {
 			limit = {
 				original_tag = GAM
 				date > 1996.11.1
-				date < 1996.12.2
+				date < 1996.11.2
 			}
 			country_event = gam.5
 		}
@@ -12951,7 +12843,7 @@ ic_pulse = {
 			limit = {
 				original_tag = CMR
 				date > 1958.01.29
-				date < 1958.03.01
+				date < 1958.02.29
 			}
 			country_event = cmr.5
 		}
@@ -13142,7 +13034,7 @@ ic_pulse = {
 			limit = {
 				original_tag = RCG
 				date > 1958.01.29
-				date < 1958.03.01
+				date < 1958.02.29
 			}
 			country_event = rcg.2
 		}
@@ -13206,7 +13098,7 @@ ic_pulse = {
 			limit = {
 				original_tag = RCG
 				date > 1992.08.31
-				date < 1992.10.01
+				date < 1992.09.31
 			}
 			country_event = rcg.10
 		}
@@ -13406,7 +13298,7 @@ ic_pulse = {
 				date > 1965.12.01
 				date < 1966.01.01
 			}
-			news_event = PM_Shastri.1
+			country_event = PM_Shastri.1
 			set_country_flag = Shastri_Tashkent
 		}
 		if = {
@@ -13828,7 +13720,7 @@ ic_pulse = {
 				NOT = { has_country_flag = REPRESSION_ROUTE }
 			}
 			set_country_flag = IRAN_REV_15
-			country_event = Iranian_Revolution.15
+			news_event = Iranian_Revolution.15
 		}
 	 	if = {
 			limit = {
@@ -13921,19 +13813,8 @@ ic_pulse = {
 				tag = IRQ
 				date > 1980.09.01
 				date < 1980.11.01
+				NOT = { has_country_flag = IRAN_IRAQ_1 }
 				has_country_flag = IRAN_IRAQ_WAR_PREP
-				country_exists = PER
-				NOT = {
-					OR = {
-						has_country_flag = IRAN_IRAQ_1
-						has_global_flag = Iran_Iraq_war_ended
-						has_war_with = PER
-						has_war_together_with = PER
-						is_in_faction_with = PER
-						has_truce_with = PER
-						has_non_aggression_pact_with = PER
-					}
-				}
 			}
 			set_country_flag = IRAN_IRAQ_1
 			news_event = Iranian_Iraq_War.4
@@ -14657,39 +14538,43 @@ ic_pulse = {
 	}
 	if = {
 		limit = {
-			original_tag = BFR
-			tag = BFR
-			has_war_with = NGA
-			NGA = { has_country_flag = biafran_war }
+			date > 1962.1.1
+			1014 = {
+				is_fully_controlled_by = BFR
+			}
+			BFR = {
+				has_war_with = NGA
+			}
 		}
-		# BFR.105 establishes Benin in the Delta. State 1014 also has a separate decision.
+		BNN = {
+			transfer_state = 1014
+		}
+	}
+	if = {
+		limit = { original_tag = BFR }
 		if = {
 			limit = {
-				NOT = { country_exists = BNN }
-				1403 = { is_owned_by = NGA is_fully_controlled_by = BFR }
+				tag = BFR
+				has_war_with = NGA
+				1011 = {
+					is_fully_controlled_by = BFR
+				}
 			}
 			country_event = BFR.105
 		}
 		if = {
 			limit = {
-				BNN = { is_subject_of = BFR }
-				1014 = { is_owned_by = NGA is_fully_controlled_by = BFR }
-			}
-			BNN = { transfer_state = 1014 }
-		}
-		# Capture of Lagos ends the war. Only the joint settlement frees Benin.
-		if = {
-			limit = { controls_province = 2050 }
-			if = {
-				limit = {
-					1011 = { is_owned_by = NGA is_fully_controlled_by = BFR }
-					BNN = { is_subject_of = BFR owns_state = 1014 }
+				tag = BFR
+				has_war_with = NGA
+				date > 1962.1.1
+				NGA = {
+					has_country_flag = biafra_war
 				}
-				country_event = BFR.103
+				1403 = {
+					is_fully_controlled_by = BFR
+				}
 			}
-			else = {
-				cwic_biafra_secure_independence = yes
-			}
+			country_event = BFR.103
 		}
 	}
 	else_if = {
@@ -14702,7 +14587,7 @@ ic_pulse = {
 				date < 1968.2.1
 
 			}
-			news_event = nga60.45
+			country_event = nga60.45
 		}
 		if = {
 			limit = {
@@ -14903,11 +14788,9 @@ ic_pulse = {
 			limit = {
 				tag = NGA
 				date > 1969.11.15
-				date < 1969.12.17
-				NOT = { has_country_flag = NGA_nga60_76_sent }
+				date < 1969.11.17
 			}
-			set_country_flag = NGA_nga60_76_sent
-			news_event = nga60.76
+			country_event = nga60.76
 		}
 	}
 	else_if = {
@@ -15331,7 +15214,6 @@ ic_pulse = {
 			}
 			clear_variable = GRE_1974_Elections_Pending
 			set_politics = {
-				ruling_party = Christian_Democratic
 				last_election = "1974.11.17"
 				election_frequency = 48
 				elections_allowed = yes
@@ -15712,7 +15594,7 @@ ic_pulse = {
 			limit = {
 				tag = PAK
 				date > 1977.03.01
-				date < 1977.04.30
+				date < 1977.1040.30
 				NOT = { has_country_flag = Bhutto_1970s_Loaded_1977_Election }
 				has_country_flag = Bhutto_1970s_Loaded
 			}
@@ -16093,7 +15975,7 @@ ic_pulse = {
 			limit = {
 				tag = NEP
 				date > 1972.01.31
-				date < 1972.03.01
+				date < 1972.02.31
 			}
 			country_event = nep.8
 		}
@@ -16117,7 +15999,7 @@ ic_pulse = {
 			limit = {
 				tag = NEP
 				date > 1999.05.31
-				date < 1999.07.01
+				date < 1999.06.31
 			}
 			country_event = nep.11
 		}
@@ -16743,7 +16625,7 @@ ic_pulse = {
 				date > 1949.11.1
 				date < 1949.12.1
 			}
-			news_event = ita_benevento_flood.1
+			country_event = ita_benevento_flood.1
 		}
 		if = {
 			limit = {
@@ -16759,7 +16641,7 @@ ic_pulse = {
 				date > 1953.12.1
 				date < 1954.1.1
 			}
-			news_event = ita_graziani.1
+			country_event = ita_graziani.1
 		}
 	}
 	else_if = {
@@ -16832,7 +16714,7 @@ ic_pulse = {
 				date > 1952.6.20
 				date < 1952.7.20
 			}
-			country_event = KOR_52conflict.1
+			news_event = KOR_52conflict.1
 		}
 		if = {
 			limit = {
@@ -17202,7 +17084,7 @@ ic_pulse = {
 			limit = {
 				tag = KOR
 				date > 1955.1.29
-				date < 1955.3.1
+				date < 1955.2.29
 			}
 			news_event = KOR_50s_flavor.42
 		}
@@ -17276,7 +17158,16 @@ ic_pulse = {
 				news_event = flavorsov.2
 				set_country_flag = flavorsov_gagarin
 			}
-			# flavorsov.3 (Chornobyl) is sent by the cwic80_chernobyl chain in every start.
+			if = {
+				limit = {
+					tag = SOV
+					date > 1986.04.01
+					date < 1986.05.01
+					NOT = { has_country_flag = flavorsov_chernobyl }
+				}
+				news_event = flavorsov.3
+				set_country_flag = flavorsov_chernobyl
+			}
 			if = {
 				limit = {
 					tag = SOV
@@ -17437,49 +17328,6 @@ ic_pulse = {
 				country_event = { id = jap_yoshida.10 }
 				set_country_flag = JAP_Yoshida_10_Done
 			}
-			# The three proposals share one pool. Resolve the mission only once.
-			if = {
-				limit = {
-					tag = JAP
-					has_country_flag = JAP_Peace_Deal_Mission_done
-					NOT = {
-						OR = {
-							has_completed_focus = JAP_Early_Peace
-							has_completed_focus = JAP_Overall_Peace
-							has_completed_focus = JAP_Peace_Deal_Break_Down
-						}
-					}
-				}
-				if = { # Early peace
-					limit = {
-						check_variable = { JAP_Peace_Deal_Mission_support_USA_var > 0.49 }
-						check_variable = { JAP_Peace_Deal_Mission_support_JAP_var > 0.09 }
-						OR = {
-							has_completed_focus = JAP_Limited_ReMilitarisation
-							has_completed_focus = JAP_Pacific_Treaty
-							has_completed_focus = JAP_Total_DeMilitarisation
-						}
-					}
-					clr_country_flag = JAP_Peace_Deal_Mission_done
-					news_event = { id = jap_yoshida.12 }
-				}
-				else_if = { # Overall peace
-					limit = {
-						has_completed_focus = JAP_Reject_US_Military_Base_in_Japan
-						check_variable = { JAP_Peace_Deal_Mission_support_USA_var > 0.39 }
-						check_variable = { JAP_Peace_Deal_Mission_support_SOV_var > 0.39 }
-					}
-					clr_country_flag = JAP_Peace_Deal_Mission_done
-					news_event = { id = jap_yoshida.13 }
-				}
-				else_if = { # Negotiations break down
-					limit = {
-						check_variable = { JAP_Peace_Deal_Mission_support_JAP_var > 0.5 }
-					}
-					clr_country_flag = JAP_Peace_Deal_Mission_done
-					country_event = { id = jap_yoshida.15 }
-				}
-			}
 			if = {	# SF Treaty 1952.4.28
 				limit = {
 					tag = JAP
@@ -17505,7 +17353,7 @@ ic_pulse = {
 					date > 1952.5.1
 					date < 1952.5.31
 				}
-				news_event = { id = jap_yoshida.50 }
+				country_event = { id = jap_yoshida.50 }
 			}
 			if = { #Bakayro Kaisan
 				limit = {
@@ -17513,7 +17361,7 @@ ic_pulse = {
 					has_completed_focus = JAP_US_Japan_Defence_Treaty
 					has_completed_focus = JAP_US_Japan_Administrative_Agreement
 					date > 1953.1.1
-					date < 1953.3.1
+					date < 1953.2.30
 				}
 				country_event = { id = jap_yoshida.19 }
 			}
@@ -17579,7 +17427,7 @@ ic_pulse = {
 					tag = JAP
 					JAP = { is_ai = yes }
 					date > 1957.2.1
-					date < 1957.3.1
+					date < 1957.2.30
 				}
 				country_event = { id = JAP_Leader_Change.3 }
 			}
@@ -18085,8 +17933,8 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = AST
-				date > 1968.1.1
-				date < 1968.2.1
+				date > 1966.12.1
+				date < 1967.1.1
 			}
 			country_event = SkeletonAST.9
 		}
@@ -18291,60 +18139,6 @@ ic_pulse = {
 				has_country_flag = joh_for_pm
 			}
 			country_event = ASTElection.20
-		}
-	}
-	else_if = {
-		limit = { original_tag = NZL }
-		### --- New Zealand --- ###
-
-		# NZL - New Zealand Skeleton Historical Events
-		if = {
-			limit = {
-				tag = NZL
-				date > 1949.11.1
-				date < 1949.12.1
-			}
-			country_event = NZLElection.1
-		}
-		if = {
-			limit = {
-				tag = NZL
-				date > 1950.12.1
-				date < 1951.1.1
-			}
-			country_event = PartyLeader_NZL.1
-		}
-		if = {
-			limit = {
-				tag = NZL
-				date > 1951.1.1
-				date < 1951.2.1
-			}
-			country_event = PartyLeader_NZL.2
-		}
-		if = {
-			limit = {
-				tag = NZL
-				date > 1951.9.1
-				date < 1951.10.1
-			}
-			country_event = NZLElection.2
-		}
-		if = {
-			limit = {
-				tag = NZL
-				date > 1957.8.1
-				date < 1957.9.1
-			}
-			country_event = PartyLeader_NZL.3
-		}
-		if = {
-			limit = {
-				tag = NZL
-				date > 1957.11.1
-				date < 1957.12.1
-			}
-			country_event = NZLElection.4
 		}
 	}
 	else_if = {
@@ -18940,7 +18734,6 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = BCP
-				has_character = BCP_Thakin_Than_Tun
 				NOT = { has_country_flag = BCP_Than_Tun_Portrait_60s }
 				date > 1960.1.1
 			}
@@ -19821,91 +19614,6 @@ ic_pulse = {
 		}
 	}
 	else_if = {
-		limit = { original_tag = NZL }
-
-		# Portrait Changes - New Zealand
-		if = {
-			limit = {
-				original_tag = NZL
-				has_country_leader = {
-					name = "Walter Nash"
-					ruling_only = yes
-				}
-				NOT = { has_country_flag = NZL_Nash_60s_Change }
-				date > 1960.1.1
-				}
-			set_country_flag = NZL_Nash_60s_Change
-			set_country_leader_portrait = {
-				ideology = socialist
-				portrait = "gfx/leaders/NZL/Walter_Nash_60s.dds"
-			}
-		}
-		if = {
-			limit = {
-				original_tag = NZL
-				has_country_leader = {
-					name = "Keith Holyoake"
-					ruling_only = yes
-				}
-				NOT = { has_country_flag = NZL_Holyoake_60s_Change }
-				date > 1960.1.1
-				}
-			set_country_flag = NZL_Holyoake_60s_Change
-			set_country_leader_portrait = {
-				ideology = Liberal_Conservatism
-				portrait = "gfx/leaders/NZL/Keith_Holyoake_60s.dds"
-			}
-		}
-		if = {
-			limit = {
-				original_tag = NZL
-				has_country_leader = {
-					name = "Keith Holyoake"
-					ruling_only = yes
-				}
-				NOT = { has_country_flag = NZL_Holyoake_70s_Change }
-				date > 1970.1.1
-				}
-			set_country_flag = NZL_Holyoake_70s_Change
-			set_country_leader_portrait = {
-				ideology = Liberal_Conservatism
-				portrait = "gfx/leaders/NZL/Keith_Holyoake_70s.dds"
-			}
-		}
-		if = {
-			limit = {
-				original_tag = NZL
-				has_country_leader = {
-					name = "Bill Rowling"
-					ruling_only = yes
-				}
-				NOT = { has_country_flag = NZL_Rowling_80s_Change }
-				date > 1980.1.1
-				}
-			set_country_flag = NZL_Rowling_80s_Change
-			set_country_leader_portrait = {
-				ideology = Social_Democratic
-				portrait = "gfx/leaders/NZL/Bill_Rowling_80s.dds"
-			}
-		}
-		if = {
-			limit = {
-				original_tag = NZL
-				has_country_leader = {
-					name = "Robert Muldoon"
-					ruling_only = yes
-				}
-				NOT = { has_country_flag = NZL_Muldoon_80s_Change }
-				date > 1980.1.1
-				}
-			set_country_flag = NZL_Muldoon_80s_Change
-			set_country_leader_portrait = {
-				ideology = neutrality
-				portrait = "gfx/leaders/NZL/Robert_Muldoon_80s.dds"
-			}
-		}
-	}
-	else_if = {
 		limit = { original_tag = OMA }
 
 		# Portrait Changes - Oman
@@ -19916,12 +19624,9 @@ ic_pulse = {
 				date > 1960.1.1
 			}
 			set_country_flag = OMA_Said_Portrait_60s
-			if = {
-				limit = { has_character = OMA_Said_bin_Taimur }
-				set_portraits = {
-					character = OMA_Said_bin_Taimur
-					civilian = { large = "gfx/leaders/OMA/Said_bin_Taimur_60s.dds" }
-				}
+			set_portraits = {
+				character = OMA_Said_bin_Taimur
+				civilian = { large = "gfx/leaders/OMA/Said_bin_Taimur_60s.dds" }
 			}
 		}
 	}
@@ -20024,7 +19729,7 @@ ic_pulse = {
 			set_country_flag = PRU_Bermudez_80s_Change
 			set_country_leader_portrait = {
 				ideology = neutrality
-				portrait = "gfx/leaders/PRU/Francisco_Morales_Bermudez_80s.dds"
+				portrait = "gfx/leaders/PRU/Francisco_Moralez_Bermudez_80s.dds"
 			}
 		}
 		if = {
@@ -20415,7 +20120,6 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = SAF
-				has_character = SAF_De_Villiers_Graaff_Con
 				NOT = { has_country_flag = SAF_Graaff_Portrait_70s }
 				date > 1970.1.1
 			}
@@ -20651,7 +20355,7 @@ ic_pulse = {
 			set_portraits = {
 				character = SOV_Georgy_Zhukov
 				civilian = { large = "gfx/leaders/SOV/Georgy_Zhukov_60s.dds" }
-				army = { large = "gfx/leaders/SOV/FIELD_MARSHALS/Georgy_Zhukov_FM_65.dds" }
+				army = { large = "gfx/leaders/SOV/Field_Marshals/Georgy_Zhukov_FM_65.dds" }
 			}
 		}
 		if = {
@@ -20721,7 +20425,7 @@ ic_pulse = {
 				date > 1969.1.01
 				date < 1969.2.01
 			}
-			country_event = ARM_SOV.1
+			news_event = ARM_SOV.1
 		}
 	}
 	else_if = {
@@ -20796,7 +20500,6 @@ ic_pulse = {
 		if = {
 			limit = {
 				original_tag = VIN
-				has_character = VIN_Ho_Chi_Minh
 				NOT = { has_country_flag = vin_leader_change_1956 }
 				date > 1956.1.1
 			}
@@ -20937,30 +20640,6 @@ ic_pulse = {
 			}
 		}
 	}
-}
-
-# Biafra can secure independence while other Nigerian conflicts are still active.
-cwic_biafra_end_war = {
-	white_peace = NGA
-	if = {
-		limit = { country_exists = BNN BNN = { is_subject_of = BFR has_war_with = NGA } }
-		BNN = { white_peace = NGA }
-	}
-	NGA = {
-		clr_country_flag = biafran_war
-		if = {
-			limit = {
-				NOT = { has_country_flag = hausaland_war }
-				NOT = { has_country_flag = DLT_rebellion }
-			}
-			clr_global_flag = nigerian_civil_war
-		}
-	}
-}
-
-cwic_biafra_secure_independence = {
-	cwic_biafra_end_war = yes
-	news_event = BFR.104
 }
 
 # Global (world-wide) monthly tick. Hosted by on_monthly_VTC, with a fallback in on_monthly
