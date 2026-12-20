@@ -2,9 +2,9 @@
 
 [Specification](economy_industrial_capacity_spec.md) · [Phase 1 evidence](economy_phase_1_audit.md) · [Interface contracts](economy_phase_1_5_handoff.md)
 
-Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
+**Current at `70e4507202`:** [signed trade contract](economy_finance_trade_inventory.md#current-trade-contract), [runtime results](#t4-runtime-and-trade-tab-verification) and [Phase 2 exit assessment](#phase-2-exit-assessment). A and D are proposals. B-series experiments and T1–T3 describe their own revisions; instructions to retain native delivery or compensation are historical. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Status:** B1–B20 and Phase 2A are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. [Phase 2B](economy_rework_handoff.md) starts with DDR African education. No settlement switch or further campaign sweep.
+**Status:** B1–B20, Phase 2A and the T4 cutover are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. See the [handoff](economy_rework_handoff.md) for the Finance migrations and outstanding decisions.
 
 ## A. Accounting standard
 
@@ -2167,4 +2167,43 @@ Next: plan B12/B20 signed-modifier delivery; the atomic cutover does not proceed
 
 **Verdict: PASS.** The refresh lag is one day, so the monthly allocation needs no extra record-time update. `cg_basic_produced_this_month` did not rise, so this is not CG-DOMESTIC; delivered CG still appears in `resource_produced@`, and stage 2 subtracts it from output readers. A reload into a human-controlled save opens paused behind the country intro; the leg was resumed with an XTEST click and Space.
 
-Next: the atomic T4 cutover on signed delivery.
+The signed gate led to the atomic cutover in `5e178f944d`. `d7b729970b` rearranged manual orders and the native list. `70e4507202` replaced market refunds with surplus caps and reclassified open requests from current entitlements.
+
+## T4 runtime and Trade tab verification
+
+2026-12-20, `70e4507202`. Fresh 1949 USA, hands-off, Gotterdammerung active, separate disposable profiles under bwrap and headless Sway. The 117-test economy suite passed. `trade_runtime.py check` passed in Full and Disabled through day 75, both uninterrupted and reloaded from the day-20 binary checkpoint (12 June). The [handoff](economy_rework_handoff.md#rebuilding-the-test-environment) distinguishes binary replay from the early plaintext probes.
+
+Full fresh buyer debits of 4.80728 D equal 2.49714 collected plus 2.31014 pending. Reload replay including the pre-checkpoint portion reconciled 4.80654 D to 2.49578 collected plus 2.31076 pending. Controlled post-checkpoint legs matched; world totals were not identical. Singapore's steel balance moved from -6 to -1 with five delivered units. The US embargo ended the affected orders without a further charge. Disabled showed no delivery or settlement and no reopened native market.
+
+**Additional disposable probes, not part of the checked-in fixture.** Set Kuwait's pre-contract surplus to 200 each for food and nuclear materials. Singapore requested 100,000 of each. Force the normal UNS allocation on the listed days without replacing the requests. Read signed costs immediately, then stock and production the following day.
+
+| Day | Law | Food delivered | Nuclear delivered |
+|---|---|---:|---:|
+| 12 | Free trade | 90 | 50 |
+| 14 | Export focus | 60 | 40 |
+| 16 | Limited exports | 30 | 20 |
+| 18 | Closed economy | 10 | 0 |
+| 22 | Free trade restored | 90 | 50 |
+| 27 | Free trade, underlying supply 0 and -10 | 0 | 0 |
+| 30 | Both supplies restored to 200 | 90 | 50 |
+
+On day 14 Kuwait had 110 food and 150 nuclear materials left. Adding back 90 and 50 before applying the new rates gave 60 and 40. On day 15 Kuwait held 140 and 160; Singapore held 57 and 40 against domestic balances of -3 and 0. July billed 0.04500 and 0.50000 D; Kuwait collected 0.54500 in August.
+
+Japan's initial challenge for French steel closed for access loss, so it could not demonstrate competition. Repeat with Britain requesting 100,000 and Vietnam requesting two against ten available. Vietnam retained class 2 as the protectorate, bilateral target entry and associated-state grants were removed in stages. On day 18 only Bao Dai's ruling trait remained: Vietnam received two, Britain eight. Changing the ruling party on day 22 removed the trait's priority: the same Vietnamese request (80) fell to class 3 and received zero; Britain's later request (81) took ten. Restoring associated-state status on day 24 restored the 2/8 split. Binary replay matched the controlled requests and July/August legs. This demonstrates country order within a class, not oldest-first. The probe manipulated the target entry directly; it did not exercise every colonial event.
+
+**Human Trade tab, 1280×720.** A separate copy of the Full checkpoint kept clicks out of the baseline. Both views opened; both columns and bottom buttons were accessible. Wheel scrolling and scrollbar paging moved the country list. Add and remove tooltips rendered. All ten goods logged one-unit source-5 requests. After two cancellations the other eight survived a local binary save and reload. Removing them returned all counters to zero; another minus click did not go negative. A new steel order delivered one and billed 0.00100 D in August. A basic-goods order from France got zero and closed short (2) without charge. Acceptance is not guaranteed supply. No matching trade or probe errors were found in the inspected logs. No other resolution, long-run balance or 1980 result is implied.
+
+## Phase 2 exit assessment
+
+**Open as of 2026-12-20.** Compare [spec §10](economy_industrial_capacity_spec.md#10-implementation-sequence-and-file-scope) with §§2–3 and §9. T4 supersedes the spec's description of native settlement, not its outstanding acceptance requirements. Do not start Phase 3 on the strength of the delivery test alone.
+
+| Requirement | Evidence and work still needed |
+|---|---|
+| Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. |
+| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights. Resolve residuals, lost ownership and outstanding claims when either party disappears. |
+| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
+| Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
+| Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
+
+Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
