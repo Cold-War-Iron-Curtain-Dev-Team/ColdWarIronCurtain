@@ -2066,3 +2066,34 @@ A disposable overlay extracted production GUI and diplomatic effects and the rel
 - On the corrected Full run, the 1 D subsidy raised income by 1 and lowered ENG cash from 3.08 to 2.08. Self-sponsorship moved nothing. Soviet relief reduced domestic principal from 8 to 7.2; the resulting four rows totaled 31.2 with 8.034 next service. A separate default halved 100 to 50 with 5.45 next service. Transferring 10% left 45 principal and 4.905 service in CAN and added 5 and .545 in FRA, including the domestic subtotals.
 - Disabled rejected all ten quotes, draw, payoff, sponsored relief and peg adoption. The fixture deliberately seeded debt to test refusal; those rows were not created by a Disabled draw.
 - Fresh and binary reload probes matched on the first day after the save in both modes. After the June close both Full runs had 23.4 outstanding, 5.4 domestic, four rows and 8.034 service; cash differed (18.78509 hands-off, 18.82407 human reload). Disabled kept the seeded 30 outstanding and 11 cash. This checks continuity, not deterministic replay. The fixture did not play every content loan, wartime repudiation or every GUI button. All overlays and saves were removed.
+
+## Phase 2 Trade T1–T3: requests, inferred receipts and exclusive settlement
+
+[Contract and sites](economy_finance_trade_inventory.md#phase-2-trade-t1t3-requests-inferred-receipts-and-exclusive-settlement). Oracle `5b0869521d`. Fresh campaigns only.
+
+### Approval, 2026-12-19
+
+The investigation found no route-level reader: the engine exposes national `resource_imported@X` and offered `resource_exported@X` only. A receipt for a scripted request under native delivery can therefore only be inferred from the buyer's national import. Closing native access (11 ordinary, 16 subject and 474 targeted quantity terms) or retiring compensation while native routes still lend CIC would remove treaty benefits or factories, so that work stays in T4. CG `*_promised` counters never fell, permanently shrinking sellers for the automatic buyer. The raw buyer and the PRC→KPA focus ignored the seller-side embargo flag.
+
+Approved (all recommended defaults): T1–T3 on the 12 scripted sites only, legacy valuation for the unattributed native remainder; one access gate; CG promises released at the second close or on closing; attribution in request order with close after one empty close, lost access or 12 closes; public incidence; D only at e = 1 with `BasePrice / 1000` locked at submission; five-place billing with a per-request carry; targeted and subject cost terms stay native; arrival terms with seller transit risk; KPA pays; Disabled records and gates only.
+
+### Engine evidence, 2026-12-19
+
+HOI4 1.20, 1949, hands-off USA, Full and Disabled, each a fresh run to day 75 and a binary `-continuelastsave` reload of the day-20 checkpoint. Bubblewrap profiles with mount and inode verified before every launch and before taking evidence; `Active DLC: Gotterdammerung` logged; nested headless Sway (GLES2, renderD129), Xwayland :1, 1280×720, unbound game speed. `trade_runtime.py build|check` and `trade_settlement.py check` reproduce the checks.
+
+| Case | Full result |
+|---|---|
+| Rounding and carry | SGP steel from USA attributed 1.33328, 2.66664 and 3 at the June, July and August closes: .00133, .00266 and .00300 D, carry .00328 then .00992. Matches the offline model. |
+| Interrupted delivery | ENG's request closed unbilled at the first close after USA set the CWIC embargo flag. JAP's request (competing buyer, same seller) and KUW's in an earlier run received no steel and closed unbilled; neither was charged for SGP's deliveries. |
+| Duplicate settlement | Day-12 unarmed and armed calls for three buyers posted nothing; no request settled twice in any period. |
+| Insufficient funds | SGP at 0 D before the July close paid .00266 inside an operating net of −.01846; the existing deficit path drew and booked .02606 and left cash at 0. Settlement stays compulsory, like the legacy import bill. |
+| Conservation | Fresh: 132 requests, 151 legs, .15980 D buyer debits = .12640 seller receipts + .03340 pending. Reload lineage (fresh prefix + reload): .15919 = .12579 + .03340. Each RCV equalled the queued receivable. Sellers that close before their buyers receive a month later. |
+| Reload | Fixture-request legs after the checkpoint identical in the reload; AI CG requests diverged in quantity, as AI play did in earlier reloads. |
+| FT1 | 556 June–August closes with the new `settle` row: zero failed identities and residuals. |
+| Errors | No `error.log` line named the changed files, trade symbols or the fixture. |
+
+Disabled recorded the five fixture requests and settled none in either run; no LEG or RCV rows and no FT1 closes.
+
+**Finding, not changed:** at day 3 CAN's `trade_embargo_check` marked SGP, so the gate closed SGP's Canadian request as access lost. No script writing that entry was found; the old raw buyer would have ignored it. Investigate before T4.
+
+**Limits.** Inferred attribution cannot say which seller delivered when a buyer has several routes for one item. The fixture called the request helper directly with real `create_import`; the content sites themselves are covered statically by the census. No human click, no 1980 run and no performance measurement. Disposable profiles, overlays, saves, logs and the compositor were removed.

@@ -26,7 +26,7 @@ def log(month='June', tag='USA', year=1949, epoch=1, **changes):
         'cg_electronics': '2;4;.75;.5;.0015;.0015;3;1;1;10;5',
         'coal': '12;9', 'trade': '.802;.00403;.80603;.6;.6;.20603;.401;.00403;.40503;-.19497',
         'flows': '109.12398;83.15237;0;0;25.97161;13.07833;6.16443;19.24276;0;0;0;0;0',
-        'reserves': '0;0;0;0;0;0', 'capacity': '1;0;1;0;0;.8;0', 'gap': None, 'close': JUNE,
+        'settle': '0;0;0', 'reserves': '0;0;0;0;0;0', 'capacity': '1;0;1;0;0;.8;0', 'gap': None, 'close': JUNE,
     }
     rows.update(changes)
     return ''.join(f'[game] CWIC_FT1;{tag};{year};{month};{epoch};{kind};{row}\n'

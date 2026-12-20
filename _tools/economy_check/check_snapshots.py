@@ -15,6 +15,7 @@ FIELDS = {
     **dict.fromkeys(CG, ITEM + ' coverage_now coverage produced demand'),
     'coal': 'imports offers',
     'trade': 'raw cg bill cap charged relief raw_sales cg_sales sales net',
+    'settle': 'cost income open',
     'flows': 'gross expense reparations subsidy operating principal interest service draw booked tranche discarded inherited',
     'reserves': 'requested funded unfunded cash_error debt_error fx_error',
     'capacity': 'held export buffer cg_add civ_use share cached',
@@ -75,7 +76,7 @@ def parse_row(payload, months):
         if name in row and row[name] not in range(limit):
             raise ValueError(f'invalid {name}: {row[name]}')
     for name in ('imports', 'offers', 'cap', 'requested', 'funded', 'unfunded',
-                 'discarded', 'inherited', 'draw', 'booked', 'tranche'):
+                 'discarded', 'inherited', 'draw', 'booked', 'tranche', 'cost', 'income', 'open'):
         if name in row and row[name] < 0:
             raise ValueError(f'negative {name}')
     if 'mask' in row:

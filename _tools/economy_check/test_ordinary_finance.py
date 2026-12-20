@@ -979,8 +979,10 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                          {'cashless relief': 6, 'sponsored': 1})
 
     def test_reject_unsafe_credit_and_intervention(self):
+        import trade_finance_census as trade
         loans = census.loans
         work = census.Mod(None)
+        self.assertEqual(trade.strip_mod(work), [])
         self.assertEqual(loans.compare(self.mod, work, census.read_many), [])
         effects = 'common/scripted_effects/'
         for path, before, after in (

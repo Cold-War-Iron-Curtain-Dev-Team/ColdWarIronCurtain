@@ -1986,23 +1986,23 @@ cwic_import_consumer_vehicles = {
 	else = {
 		custom_effect_tooltip = CWIC_CI_VEHICLE_IMPORT_TT
 		hidden_effect = {
-			var:ci_import_from = {
-				if = {
-					limit = {
-						check_variable = { cg_vehicles_offered > 3 }
-						NOT = { check_variable = { ROOT.trade_embargo_check^THIS = 1 } }
-						NOT = { check_variable = { trade_embargo_check^ROOT = 1 } }
-					}
-					save_event_target_as = ci_vehicle_exporter
-				}
-			}
 			if = {
-				limit = { has_event_target = ci_vehicle_exporter }
+				limit = {
+					var:ci_import_from = {
+						check_variable = { cg_vehicles_offered > 3 }
+						cwic_trade_route_allowed = yes
+					}
+				}
+				set_temp_variable = { cwic_trq_in_seller = ci_import_from }
+				set_temp_variable = { cwic_trq_in_item = 9 }
+				set_temp_variable = { cwic_trq_in_qty = 4 }
+				set_temp_variable = { cwic_trq_in_src = 3 }
+				cwic_trade_record_request = yes
 				meta_effect = {
 					text = {
 						create_import = { resource = cg_vehicles amount = 4 exporter = [TAG] }
 					}
-					TAG = "[?event_target:ci_vehicle_exporter.GetTag]"
+					TAG = "[?var:ci_import_from.GetTag]"
 				}
 			}
 		}

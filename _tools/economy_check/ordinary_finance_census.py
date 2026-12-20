@@ -823,7 +823,8 @@ def english_file(rev):
 
 def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
-    failures = []
+    import trade_finance_census as trade
+    failures = trade.strip_mod(new)
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
                                            *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES,
                                            INVEST_FILE, INVEST_GUI, *TRANSFER_FILES, *loans.FILES)

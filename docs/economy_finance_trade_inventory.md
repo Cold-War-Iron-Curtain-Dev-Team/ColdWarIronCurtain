@@ -215,6 +215,24 @@ Each `create_import` asks the **importer** to contract with the exporter. Engine
 | `common/scripted_diplomatic_actions/scripted_diplomatic_actions.txt:2–91`, `T/00_diplo_action_valid_triggers.txt:15–16`, `Market:1–71,812–831`, `common/modifiers/00_static_modifiers.txt:603` | Immediate set/lift and UNS pair sweep: directional `trade_embargo_check^partner` → guarded native send/break; either direction → bilateral relation block, `cwic_emb_block` and human `trade.51/52`. Keep diplomacy; Trade rechecks both flags, native restrictions and war at quote, acceptance, dispatch and settlement. Mirror may lag. |
 | `O/on_startup.txt:585–820`, `history/countries/JAP - Japan.txt:275`, `history/countries/RYU - Ryukyu Islands.txt:200`, `events/JAP_Event.txt:258`, `events/Yugoslavia.txt:3261`, `events/_UN.txt:525`, `F/USA_FP_50s.txt:7024` | Preserve scripted sanctions and lifting. Separate native market access: `F/60s_KEN.txt:4172`, `F/SIA_50s.txt:1679,2346–2347,2422,2702–2705,3186,3417`, `events/Indonesia.txt:1733–1734` (nine grants). Keep procurement eligibility for Phase 3; no evidence of a commodity receipt. |
 
+### Phase 2 Trade T1–T3: requests, inferred receipts and exclusive settlement
+
+Approved 2026-12-19 for fresh campaigns. Oracle `5b0869521d`. `python _tools/economy_check/trade_finance_census.py` lists every `create_import` site with its recorded item, source and gate, plus reader counts; `--compare` checks the worktree against the contract. `ordinary_finance_census.py --compare` strips these changes before its own checks.
+
+| Sites | Approved treatment |
+|---|---|
+| 12 `create_import` sites | Six raw automatic buyers, four CG automatic buyers, the vehicles helper (five content callers) and the PRC→KPA rubber focus. Each records one buyer-owned request immediately before its native order: ID, seller, item (1–6 raw, 7–10 CG), quantity, `BasePrice` locked at submission, CG promise, source and age. Quantities, priorities, cooldowns and rewards are unchanged. KPA still pays; the ten offsite factories and collaboration stay outside the gate. |
+| Access | One trigger, `cwic_trade_route_allowed` (seller scope, `PREV` buyer): seller exists, no war, neither direction of `trade_embargo_check`. Applied to the six raw seller lists, four CG seller lists, the vehicles exporter and the PRC focus. New for the raw buyer and PRC focus: the seller-side flag and existence. Settlement rechecks it every close. |
+| Receipts (inferred) | At each Full close the buyer's national import of the item, after the native snapshot, is assigned to its open requests in request order and capped at each quantity. The engine has no route-level reader. This is an attribution, not a proof of which seller delivered. The remainder stays in the legacy base. |
+| Settlement | One debit leg, `cwic_trade_settled_cost`, and one identical seller receivable per attributed request. Amount = `trunc((qty × price + carry) / 1000)` at five places. The carry is kept in D × 1000 per request and dropped, logged, at close. Uncapped (no 30% write-down). D only, public incidence, no `CWIC_fx_reserves`. The buyer posts through `IncomeTotal`; the seller books `cwic_trade_settled_income` at its next armed close and removes the sold quantity from its legacy offer base once. |
+| Exclusivity | Legacy valuation uses `cwic_lb_*` bases: national import less settled quantity, and national offers less queued sold quantity. `cwic_nt_*` snapshots, the petrostate gate and every other reader are unchanged. |
+| Lifecycle | Requests submitted during a close wait for the next one. Close on lost access (1), zero attributed receipt (2) or after 12 closes (3). CG promises are released at the second close (≥ 45 days) or on closing. `cwic_trade_settle_buyer` runs only when `ic_financial_monthly_pulse` arms it, once per country in 20 days. Seed, resync, Disabled and debug-skip never settle. Disabled records and gates requests only. |
+| Diagnostics | With `cwic_ft_obs_enabled`, `CWIC_TR1` REQ, LEG and RCV rows; `trade_settlement.py check LOG...` replays them in order. CWIC_FT1 adds a mandatory `settle` row (cost, income, open requests), and its raw/CG quantity columns are now the legacy bases. |
+
+Unchanged: native delivery and routes, compensation (`cwic_update_trade_civ_neutrality`, 136 `cwic_tn_` references), access modifiers, resource rights, prices, the 30% cap on the legacy remainder and all display readers (`trade_income`, `resource_cost`, `cwic_tb_*`, `cwic_true_*`, pie and localisation). The Trade tab and pie therefore omit settled legs. Literal `cwic_change_money` 386, `add_money_with_tooltip_effect` 282 and `PRC_50s_spend_money_tt` 2 are unchanged.
+
+Known limits: a receivable queued to a seller that ceases to exist before its next close is not collected; a buyer annexed with open requests leaves its CG promises held. T4 (native access closure, compensation retirement and reader cutover) needs separate approval.
+
 ## Household loop and rules
 
 | Source | Movement and dependencies | Disposition |
@@ -819,6 +837,7 @@ Each row starts `CWIC_FT1;tag;year;month;epoch;kind;` after the engine prefix. M
 | `cg_basic`, `cg_durable`, `cg_vehicles`, `cg_electronics` | Same seven, then coverage now, smoothed coverage, produced units, demand. Electronics uses `cg_consumer_electronics_*` for household fields. |
 | `coal` | imports, offers only. No price, seller or consumer receipt inferred. |
 | `trade` | raw six D, CG D, uncapped ten D, cap D, charged D, relief D, raw seller D, CG seller D, combined seller D, legacy net D. |
+| `settle` | Settled buyer cost D, settled seller income D, open requests after this close. Cost is inside `flows` expenses and income inside gross. Raw and CG item rows report the legacy bases (`cwic_lb_*`), not national totals. |
 | `flows` | gross, expenses (including charged imports), signed reparations, subsidy received, operating net, principal paid, interest paid, service, automatic cash draw, booked principal, IMF tranche, discarded positive principal, state debt received within this pulse (all D). |
 | `reserves` | requested X, funded X, unfunded X, cash residual D, principal residual D, reserve residual X. |
 | `capacity` | held offsite CIC, inferred export CIC, buffer CIC, CG adjustment, `cwic_tn_civ_use`, `cwic_tn_fac` (share), cached state pass (1 cached, 0 full). Last existing compensation values, not measured lent CIC. |
