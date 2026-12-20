@@ -304,29 +304,73 @@ country_event = {
 	
 	option = {
 		name = ARAB_LEAGUE_RESOLUTION.92.b
-		
-		set_temp_variable = { money_change_temp = -1000 }
-		cwic_change_money = yes
-		
-		every_country = {
-						
-			limit = {
+		ai_chance = { factor = 50 }
+		trigger = {
+			check_variable = { currentMoney > 1000 }
+			any_country = {
 				has_country_flag = arab_league_member
+				NOT = { tag = ROOT }
 			}
-			
-			set_temp_variable = { money_change_temp = 300 } cwic_change_money = yes
-			
-			news_event = ARAB_LEAGUE_RESOLUTION.91
 		}
-		
-		ai_chance = {
-			factor = 50
+		set_temp_variable = { cwic_elective_paid = 0 }
+		if = {
+			limit = {
+				any_country = {
+					has_country_flag = arab_league_member
+					NOT = { tag = ROOT }
+				}
+			}
+			set_temp_variable = { cwic_elective_cost = 1000 }
+			cwic_try_elective_spend = yes
 		}
-        
-        add_to_variable = {
-            badboy = -5
-        }
-		
+		if = {
+			limit = {
+				check_variable = { cwic_elective_paid = 1 }
+			}
+			set_temp_variable = { cwic_split_count = 0 }
+			every_country = {
+				limit = {
+					has_country_flag = arab_league_member
+					NOT = { tag = ROOT }
+				}
+				add_to_temp_variable = { cwic_split_count = 1 }
+			}
+			set_temp_variable = { cwic_split_left = 1000 }
+			set_temp_variable = { cwic_split_share = 1000 }
+			divide_temp_variable = { cwic_split_share = cwic_split_count }
+			every_country = {
+				limit = {
+					has_country_flag = arab_league_member
+					NOT = { tag = ROOT }
+				}
+				subtract_from_temp_variable = { cwic_split_count = 1 }
+				set_temp_variable = { money_change_temp = cwic_split_share }
+				if = {
+					limit = {
+						check_variable = { cwic_split_count = 0 }
+					}
+					set_temp_variable = { money_change_temp = cwic_split_left }
+				}
+				subtract_from_temp_variable = { cwic_split_left = money_change_temp }
+				cwic_change_money = yes
+				news_event = ARAB_LEAGUE_RESOLUTION.91
+			}
+			add_to_variable = { badboy = -5 }
+		}
+		else = {
+			news_event = ARAB_LEAGUE_RESOLUTION.9
+			every_country = {
+				limit = { has_country_flag = arab_league_member }
+				news_event = ARAB_LEAGUE_RESOLUTION.9
+				meta_effect = {
+					text = {
+						add_opinion_modifier = { target = [TARGET_TAG] modifier = oil_embargo }
+					}
+					TARGET_TAG = "[?var:UNS.arab_league_nation_target.GetTag]"
+				}
+			}
+			add_to_variable = { badboy = 5 }
+		}
 	}
 }
 ######################################

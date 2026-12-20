@@ -707,6 +707,31 @@ Classified 2026-12-18. [Reachability, exposure, controlled evidence and choices]
 | WGR other, YEM | 742 BGS and factories :10; 745 forts :5; 749 factories, recovery and cooperation :35; 750 air bases :10; 751 refineries :15; 753 PP and stability :1 nuclear progress; 754:7 dockyards; 757:20 influence then stability; 760:5 stability |
 | YUG | 763 hydro, opinion and crisis :15; 764 aluminium, steel, opinion and crisis :10; 765 crisis, urban builds and development :50; 769 opinion :25; 770 industry :25; 771 farms :20; 772 power :12; 773 dockyards :15 (770–773 include opinion/crisis changes before payment); 777 factories :30; 778 infrastructure, crisis and opinion :3 |
 
+### Phase 2B paired and imposed transfers
+
+`ordinary_finance_census.py --rows --batch "separate transfers"` at `64710ea523` identifies 55 paired legs and one imposed debit. The grouping is syntactic: a posting inside `every_country` can run many times, and a fixed tag can be the event recipient itself. The 56 rows below cover 27 outcomes. Amounts in D.
+
+| Oracle rows | Payer, recipient and approved treatment |
+|---|---|
+| 109–110, 112–113 | SOV treaty and 156 projects to PRC, .3 each plus 10 PP. Both require victory, date and live PRC. Treaty news or project equipment and random construction only on payment. |
+| 114–117 | SOV to KPA: arms .15 before the war-preparation focus, consolidation .3 after it at peace. Retain dates, arming flag, equipment and random builds. |
+| 118–119 | SOV to SIK .15 after ROC victory, date and faction check. Equipment and random builds follow payment. |
+| 120–123 | SOV to PDG .15 at war with GRE or .3 at peace after the reconstruction date. Retain equipment, access, conditional rights and random builds on the respective paths. |
+| 236–237 | League vote action 14, compulsory. Divide 500 among actual member payers excluding the target, not all votes. Require a live target and at least one payer before news, postings or opinions. |
+| 450–451 | Preserve unequal YAN −15, SIA +25 on completion with experience, manpower and Thai equipment. |
+| 563–566 | Compulsory Soviet focus completions: .3 to PRC (no loan schedule created here), 100 to KPA with two random factory draws. Keep the independent projection loss and bypass. |
+| 616–625, 627–628 | SAU to ENG 9, EGY/JOR/SYR 4 each, USA 9, KOR 14. Completion cash and linked aircraft, construction and other delivery effects require both parties. |
+| 630–634 | Khartoum: KUW, IRQ, ALG and SAU each pay 2.5 to fund EGY's 10. Require all five cash parties for the package, including funding, XP and equipment. |
+| 705–706, 746–747 | WGR to ISR 10 on each of two alternative focus paths. Guard bilateral opinion and cash together; domestic cooperation still runs. |
+| 717–718 | Preserve unequal Atoms for Peace USA −3, WGR +2, opinion and research bonuses. |
+| 823–824 | League .92.b: resolution target elects to pay 1,000 total, divided among other members instead of 300 per member. At least one other member required. Paid news and −5 badboy; stale answer takes a, including refusal news, opinion and +5 badboy. |
+| 852–853 | `sov_jvs.4.a`: compulsory 30 to KPA, including focus discount, access, opinion, construction and equipment. Keep startup scheduling and repeatability. |
+| 863–864 | `SWE_USA_NUK.1.a2`: USA accepts, SWE pays 1. Require SWE for payment, threat, reactor, technology and follow-ups. This is not a spending choice by SWE. |
+| 865 | The Tibetan focus sends `Tibet_Kuomintang.2` to CHI. CHI pays 10 on its only option. No second posting. |
+| 870–873 | VIE to CCC: .1 and 75 PP for High or .05 and 25 PP for Mid. Require live CCC and sufficient PP. Stale answer takes c (Low, +25 PP, worse relations). All paths schedule the same follow-up in six days. |
+
+Seven one-shot decisions and three paying event options require strict cash surplus. The decisions recheck visibility and availability at execution; neither PP nor the package moves on failure. A stale decision can still consume the native one-shot. Existing AI weights stand. Compulsory pairs retain exact-funds payment and shortfall borrowing; missing cash parties skip the linked package, not focus selection. Both League splits give the final participant the unallocated balance. Disabled tests eligibility and runs noncash outcomes without posting either leg. No new Finance API or change to grants, loans or the hidden investment category.
+
 ## Minimum API and ownership
 
 Proposal, not new script symbols. Use existing owner files and named temps/event targets, not parameter syntax or an adapter per controller. Helpers that mutate state cannot implement a preview. No generic money wrapper around `cwic_change_money`.

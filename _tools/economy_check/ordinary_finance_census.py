@@ -825,10 +825,10 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
                                            *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES,
-                                           INVEST_FILE, INVEST_GUI)
+                                           INVEST_FILE, INVEST_GUI, *TRANSFER_FILES)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
-            failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7')
+            failures.append(f'{path} changed outside ordinary spending, investments and transfers')
     before, after = space(old), space(new)
     for key in ('prices', 'halving', 'reusable_callers'):
         if before[key] != after[key]:
@@ -853,17 +853,22 @@ def compare(old, new, old_loc=None, new_loc=None):
                 or (r['container'] in EVENT_PURCHASES and r['option'] == EVENT_PURCHASES[r['container']][0])
                 or r['container'] in EVENT_PURCHASES_5}
 
+    paired = [r for r in old_rows if r['batch'] == 'separate transfers']
+    if len(paired) != 56:
+        raise ValueError('expected 56 paired or imposed oracle legs')
+    migrated.update((r['file'], r['container']) for r in paired)
+    failures += compare_transfers(old, new, paired)
+
     def keep(rows):
-        # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
                 and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, INVEST_FILE) + OBLIGATION_FILES
                 and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')
                 and not (r['block'] == 'select_effect' and r['container'] in FOCUS_PAID)]
         return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES + EVENT_FILES_5
-                                  or key[0] in (SECT_EFFECTS, *FOCUS_FILES) else key[4:]), value)
+                                  or key[0] in (SECT_EFFECTS, *FOCUS_FILES, *TRANSFER_FILES) else key[4:]), value)
                 for r in kept for key, value in invariants([r]).items()]
     if keep(old_rows) != keep(new_rows):
-        failures.append('ordinary rows outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7 changed')
+        failures.append('ordinary rows outside approved spending, investments and transfers changed')
     if old_loc is not None:
         expected_loc = old_loc.replace(' cwic_space_unfunded_apollo13_tt:0', '\0', 1)
         line_end = expected_loc.index('\n', expected_loc.index('\0')) + 1
@@ -2000,6 +2005,8 @@ def expected_event_files(old, rows):
         if files[path].count(removed) != 1:
             raise ValueError(f'{path}: expected one {removed!r}')
         files[path] = files[path].replace(removed, '', 1)
+    for path in files.keys() & TRANSFER_FILES:
+        files[path] = with_transfers(old, path, files[path])
     return files, added
 
 
@@ -2441,7 +2448,11 @@ def expected_country_files(old, rows, english_table):
                     native = render(first(body, 'modifier'))
                     target, icon = COUNTRY_MODIFIERS[name][1:]
                     modifiers[target].append(f'{modifier} = {{ icon = {icon} {native} }}')
-        files[path] = expected
+        files[path] = with_transfers(old, path, expected)
+    for price, pp in (('0.3', 10), ('0.15', None)):
+        key, label, blocked, tooltip = country_cost('sov', Decimal(price), pp)
+        added[COUNTRY_OWNERS[SOV_AID][1]] += [
+            f' {key}: "{label}"', f' {key}_blocked: "{blocked}"', f' {key}_tooltip: "{tooltip}"']
     return files, added, modifiers
 
 
@@ -2874,7 +2885,7 @@ def expected_focus_file(old, path):
     expected = rebuild(old.parse(path))
     if found != set(paid) | set(tips):
         raise ValueError(f'{path}: batch 4 oracle focuses missing: {sorted(set(paid) | set(tips) - found)}')
-    return render(expected)
+    return with_transfers(old, path, render(expected))
 
 
 def raw_texts(rev, paths):
@@ -2935,7 +2946,7 @@ def compare_focuses(old, new, old_rows, new_rows, old_loc=None, new_loc=None):
 
     def kept(rows):
         return [(r['file'], r['container'], r['block'], r['option'],
-                 None if r['file'] in FOCUS_FILES else r['line'], r['posting'], r['amount'], r['direction'],
+                 None if r['file'] in (*FOCUS_FILES, *TRANSFER_FILES) else r['line'], r['posting'], r['amount'], r['direction'],
                  r['scope'], r['payer'], r['timing'], r['conditional'], tuple(r['rewards']), tuple(r['gates']))
                 for r in rows if r['batch'].startswith('4')]
     want = kept([r for r in old_b4 if r not in starts])
@@ -2952,6 +2963,160 @@ def compare_focuses(old, new, old_rows, new_rows, old_loc=None, new_loc=None):
 
 
 # ---------------------------------------------------------------------------- compare support
+
+SOV_AID = 'common/decisions/SOV.txt'
+LEAGUE_VOTE = 'common/decisions/arab_league_decisions.txt'
+TRANSFER_FILES = {
+    SOV_AID, LEAGUE_VOTE, 'events/Arab_League.txt', 'events/VIE_Events.txt', 'events/SOV_Stalin.txt',
+    'events/Sweden_Events.txt', 'common/national_focus/SOV_Stalin_tree.txt', 'common/national_focus/Saudi_60s.txt',
+    'common/national_focus/WGR_Franke_53.txt', 'common/national_focus/WGR_Ollenhauer_53.txt',
+}
+AID_TARGETS = {
+    'SOV_Treaty_of_Friendship_with_China': 'PRC', 'SOV_156_projects': 'PRC',
+    'SOV_Arms_the_Korean_Army': 'KPA', 'SOV_consolidate_Korea': 'KPA', 'SOV_consolidate_turkestan': 'SIK',
+    'SOV_Arms_the_Greek_Army': 'PDG', 'SOV_Assist_Greek_Reconstruction': 'PDG',
+}
+FOCUS_PARTIES = {
+    'SOV_Stalin_Soviet_Loan_to_China': 'SOV PRC', 'SOV_Stalin_Prepare_For_the_Korean_War': 'KPA',
+    'SAU_buy_british_aircraft': 'SAU ENG', 'SAU_american_aircraft_deal': 'SAU USA',
+    'SAU_cooperation_with_eastern_companies': 'SAU KOR', 'SAU_military_aid_to_egypt': 'SAU EGY',
+    'SAU_military_aid_to_jordan': 'SAU JOR', 'SAU_military_aid_to_syria': 'SAU SYR',
+    'SAU_khartoum_conference': 'KUW IRQ ALG SAU EGY',
+    'WGR_Franke_53_Agree_on_Reparation_Payments_to_Jewish_Refugees': 'ISR',
+    'WGR_Ollenhauer_53_Begin_Diplomatic_Relations_with_Israel': 'ISR',
+}
+MEMBER = 'has_country_flag = arab_league_member'
+OTHER_MEMBER = MEMBER + ' NOT = { tag = ROOT }'
+CONTRIBUTOR = MEMBER + ' NOT = { check_variable = { THIS.id = UNS.arab_league_nation_target } }'
+
+
+def league_split(total, members, after=''):
+    """One pass counts eligible parties; the last posting absorbs fixed-point division residue."""
+    sign = 'multiply_temp_variable = { money_change_temp = -1 }' if total == 500 else ''
+    return f'''
+        set_temp_variable = {{ cwic_split_count = 0 }}
+        every_country = {{ limit = {{ {members} }} add_to_temp_variable = {{ cwic_split_count = 1 }} }}
+        set_temp_variable = {{ cwic_split_left = {total} }}
+        set_temp_variable = {{ cwic_split_share = {total} }}
+        divide_temp_variable = {{ cwic_split_share = cwic_split_count }}
+        every_country = {{
+            limit = {{ {members} }}
+            subtract_from_temp_variable = {{ cwic_split_count = 1 }}
+            set_temp_variable = {{ money_change_temp = cwic_split_share }}
+            if = {{ limit = {{ check_variable = {{ cwic_split_count = 0 }} }}
+                set_temp_variable = {{ money_change_temp = cwic_split_left }} }}
+            subtract_from_temp_variable = {{ cwic_split_left = money_change_temp }}
+            {sign} cwic_change_money = yes {after}
+        }}'''
+
+
+def aid_decision(name, body):
+    target = AID_TARGETS[name]
+    effects = first(body, 'complete_effect')
+    price = -Decimal(first(effects[0][2], 'money_change_temp'))
+    pp = int(first(body, 'cost', '0')) or None
+    label = country_cost('sov', price, pp)[0]
+    needs = f'NOT = {{ has_political_power < {pp} }}' if pp else ''
+    visible = render(first(body, 'visible'))
+    available = render(first(body, 'available'))
+    if f'country_exists = {target}' not in available:
+        available += f' country_exists = {target}'
+    pay = parse(f'add_political_power = -{pp}') if pp else []
+    paid = paid_spend(price, pay + effects[2:])
+    replacements = {
+        'available': parse(available), 'cost': '0', 'custom_cost_text': label,
+        'custom_cost_trigger': parse(f'check_variable = {{ currentMoney > {price} }} {needs}'),
+        'complete_effect': parse(f'if = {{ limit = {{ {visible} {available} {needs} }} {render(paid)} }}'),
+    }
+    return [(k, op, replacements.get(k, v), pos) for k, op, v, pos in body]
+
+
+def transfer_option(option, fallback, price, parties, paid):
+    alt = [i for i in fallback if i[0] not in ('name', 'ai_chance')]
+    header = [i for i in option if i[0] in ('name', 'ai_chance')]
+    return header + parse(f'''
+        trigger = {{ check_variable = {{ currentMoney > {price} }} {parties} }}
+        set_temp_variable = {{ cwic_elective_paid = 0 }}
+        if = {{ limit = {{ {parties} }}
+            set_temp_variable = {{ cwic_elective_cost = {price} }}
+            cwic_try_elective_spend = yes }}
+        if = {{ limit = {{ {PAID} }} {paid} }}
+        else = {{ {render(alt)} }}''')
+
+
+def transfer_changes(items, path):
+    """Yield oracle subtrees and their approved replacements, leaving sibling effects intact."""
+    if path == SOV_AID:
+        for item, _ in walk(items):
+            if item[0] in AID_TARGETS:
+                yield item, aid_decision(item[0], item[2])
+    elif path == LEAGUE_VOTE:
+        for item, _ in walk(items):
+            if item[0] != 'if' or render(first(item[2], 'limit', [])) != 'check_variable = { UNS.arab_league_action_set = 14 }':
+                continue
+            body = item[2]
+            target, host = body[-2:]
+            guard = f'country_exists = var:UNS.arab_league_nation_target any_country = {{ {CONTRIBUTOR} }}'
+            yield item, parse(f'''limit = {{ {render(body[0][2])} {guard} }}
+                {render([body[1]])} {league_split(500, CONTRIBUTOR)} {render([body[-3]])}
+                {target[0]} = {{ set_temp_variable = {{ money_change_temp = 500 }} {render(target[2][1:])} }}
+                {render([host])}''')
+    elif path.startswith('common/national_focus/'):
+        for name, focus in focus_definitions(items):
+            if name not in FOCUS_PARTIES:
+                continue
+            guard = ' '.join(f'country_exists = {tag}' for tag in FOCUS_PARTIES[name].split())
+            for item in focus[2]:
+                if item[0] != 'completion_reward' or not item[2]:
+                    continue
+                body = item[2]
+                start = int(body[0][0] == 'add_faction_power_projection')
+                end = 4 if name.startswith('WGR_') else len(body)
+                yield item, body[:start] + parse(f'if = {{ limit = {{ {guard} }} {render(body[start:end])} }}') + body[end:]
+    else:
+        for _, _, body, _ in items:
+            if not isinstance(body, list):
+                continue
+            options = [i for i in body if i[0] == 'option']
+            for item in options:
+                option = item[2]
+                name = first(option, 'name')
+                if name in ('sov_jvs.4.a', 'SWE_USA_NUK.1.a2'):
+                    tag = 'KPA' if name == 'sov_jvs.4.a' else 'SWE'
+                    start = 1 if tag == 'KPA' else 2
+                    yield item, option[:start] + parse(
+                        f'if = {{ limit = {{ country_exists = {tag} }} {render(option[start:])} }}')
+                elif name in ('CCC_Unification_Choices.1.a', 'CCC_Unification_Choices.1.b'):
+                    price, pp = ('0.1', 75) if name.endswith('.a') else ('0.05', 25)
+                    parties = f'country_exists = CCC NOT = {{ has_political_power < {pp} }}'
+                    paid = render(strip_debit(option[1:-1])[0])
+                    yield item, transfer_option(option, options[2][2], price, parties, paid)
+                elif name == 'ARAB_LEAGUE_RESOLUTION.92.b':
+                    split = league_split(1000, OTHER_MEMBER, 'news_event = ARAB_LEAGUE_RESOLUTION.91')
+                    yield item, transfer_option(option, options[0][2], 1000, f'any_country = {{ {OTHER_MEMBER} }}',
+                                                split + ' ' + render([option[-1]]))
+
+
+def with_transfers(old, path, expected):
+    if path in TRANSFER_FILES:
+        for item, body in transfer_changes(old.parse(path), path):
+            original = render([item])
+            if expected.count(original) != 1:
+                raise ValueError(f'{path}: ambiguous transfer block at {item[3]}')
+            expected = expected.replace(original, render([(item[0], '=', body, 0)]), 1)
+    return expected
+
+
+def compare_transfers(old, new, paired):
+    failures = []
+    for path in {r['file'] for r in paired}:
+        if path in COUNTRY_OWNERS or path in EVENT_FILES + EVENT_FILES_5 + FOCUS_FILES:
+            continue  # Existing whole-file oracle comparisons compose these changes.
+        expected = with_transfers(old, path, render(old.parse(path)))
+        if render(new.parse(path)) != expected:
+            failures.append(f'{path}: paired transfer or preserved content differs from oracle')
+    return failures
+
 
 def sources(rev, mod=None):
     """Container renders a later --compare needs, keyed by (file, container, block, option)."""
@@ -2999,7 +3164,7 @@ def main():
                                       '5 (5 options funded in 3 events with a receiving choice; 25 obligations kept), '
                                       '6 (8 Congress bills compulsory on passage, CAM paid at activation), '
                                       '7 (16 VIE faction purchases funded; FRA office parks compulsory) and '
-                                      'the 12 investments (hardened, foreign targets, category still hidden) '
+                                      'the 12 investments (still hidden) and 56 paired/imposed legs '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
