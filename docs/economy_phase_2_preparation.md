@@ -2021,3 +2021,16 @@ Approved and implemented 2026-12-19. Thirty event postings the census classes co
 | Ollenhauer57.4 at exactly 5, timeout | only option a visible; timeout took a: +10, BGS +.015, no debt | not run |
 
 SOV's unchanged `sov_jvs.4` (scheduled at startup) posted its own 30 D in both modes' windows; it is not a batch 5 row. The Disabled human reload was cut short after the paid Dalian answer by request. Not covered: the paid paths of KMT .25 b, sov_jvs.5.c and Ollenhauer b in game (the compare proves they share the template), multiplayer.
+
+## Phase 2B: IC_Influence investments hardened (still hidden)
+
+Approved 2026-12-19: keep `FORIEGN_INVESTMENT` hidden (`visible = { always = no }` unchanged), fix the payment path, foreign targets only, cancel delivery if the target changes owner, human only (GUI `ai_enabled = no`, no weights), prices unchanged (base 5/10/15/20 × development multiplier 1–2.25).
+
+- **Quote per buyer.** The state click in `influence_scripted_gui.txt` no longer saves the global `Investment_State`. It copies the target's development, multiplier, the three durations and the four prices (`cwic_inv_price_5/10/15/20`) onto ROOT; a country click clears `cwic_inv_mult`.
+- **Gate.** Each `Invest_in_*` `available` replaces the always-false `current_investment_state_scope > 0` (stored state IDs are negative) with a nonzero test, a set quote, a foreign-owner test, a stale-quote test (target `state_development` equal to the quoted level) and `currentMoney > cwic_inv_price_<base>`; slot, development and building-slot checks are unchanged.
+- **Payment.** `complete_effect` stores the target's owner, sets `cwic_elective_cost` to the quoted price, calls `cwic_try_elective_spend` once and fills the first free slot only when paid, with the quoted duration and owner. No `cwic_change_money`; Disabled authorises without posting.
+- **Delivery.** Each of the 120 slot missions adds its building only if the target's owner still equals the stored owner; otherwise the order lapses with no building and no refund.
+- **Text.** `MD_influence_l_english.yml` gains the foreign, stale-quote and four cost requirements (strict surplus, paid on order, no credit, no refund, no delivery after an owner change, Disabled rule).
+- **Counts.** 12 literal calls retired: 394 literal `cwic_change_money` / 284 `add_money_with_tooltip_effect` / 2 `PRC_50s_spend_money_tt`.
+- **Offline.** `ordinary_finance_census.py --compare` rebuilds both files and the English from the `64710ea523` oracle and requires both category files unchanged; `test_compare_rejects_unsafe_investments` rejects a positive-ID gate, own targets, a wrong or inclusive price, a global-target price, slots outside the paid branch, a kept legacy debit, an unchecked owner, the global target restored, an uncleared quote, a shown category and a wrong cost text.
+- **Not verified in engine.** Steam was not running and is not started by agents, so no runtime probe ran. Unproven engine points: `ROOT.`-prefixed writes from state and `OWNER` scopes, `check_variable = { state_development = ROOT.cwic_inv_dev }`, owner equality through stored country IDs, and `days_mission_timeout` from the quoted duration. A scratch probe builder exists only in the session; run one before un-hiding the category. Un-hiding still needs separate approval.

@@ -378,7 +378,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         for path in census.BATCH_ONE_FILES:
             self.assertNotRegex(self.work.texts[path], r'\bcwic_change_money\s*=\s*yes')
         literal = [s for s in census.sites(self.work, census.census(None, self.work)) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 406)
+        self.assertEqual(len(literal), 394)
         self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 284)
         self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
 
@@ -865,7 +865,7 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         self.assertEqual(census.compare_focuses(self.mod, self.work, self.rows, work_rows), [])
         self.assertEqual(len([r for r in work_rows if r['batch'].startswith('4')]), 228)
         literal = [s for s in census.sites(self.work, work_rows) if s['posting'] == census.LITERAL]
-        self.assertEqual(len(literal), 406)
+        self.assertEqual(len(literal), 394)
         self.assertEqual(literal_count(self.work, 'add_money_with_tooltip_effect'), 284)
         self.assertEqual(literal_count(self.work, 'PRC_50s_spend_money_tt'), 2)
         for name, (path, price, _) in census.FOCUS_PAID.items():
@@ -941,10 +941,35 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
                 altered = {**loc, path: loc[path].replace(before, after, 1)}
                 self.assertTrue(census.compare_focuses(self.mod, self.work, self.rows, work_rows, new_loc=altered))
 
-    def test_investments_remain_dormant(self):
-        paths = ['common/decisions/IC_Influence.txt', 'common/scripted_guis/influence_scripted_gui.txt',
-                 *census.INFLUENCE_CATEGORIES]
-        self.assertEqual(census.read_many(None, paths), {path: self.mod.texts[path] for path in paths})
+    def test_compare_rejects_unsafe_investments(self):
+        self.work = census.Mod(None)
+        self.assertEqual(census.compare_investments(self.mod, self.work), [])
+        inv, gui = census.INVEST_FILE, census.INVEST_GUI
+        paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
+        cases = {
+            'positive id gate': (inv, 'NOT = { check_variable = { current_investment_state_scope = 0 } }',
+                                 'check_variable = { current_investment_state_scope > 0 }'),
+            'own states allowed': (inv, 'NOT = { is_owned_by = ROOT }', 'is_owned_by = ROOT'),
+            'inclusive gate': (inv, 'currentMoney > cwic_inv_price_15', 'currentMoney > cwic_inv_price_5'),
+            'global target price': (inv, 'cwic_elective_cost = cwic_inv_price_20 }',
+                                    'cwic_elective_cost = Investment_State.base_cost }'),
+            'slot outside paid branch': (inv, paid, 'limit = { always = yes }'),
+            'legacy debit kept': (inv, 'cwic_try_elective_spend = yes',
+                                  'set_temp_variable = { money_change_temp = -15 } cwic_change_money = yes'),
+            'owner not checked': (inv, 'check_variable = { cwic_inv_delivery_owner = FACTORY_Investment_Slot_3_Owner }',
+                                  'always = yes'),
+            'global target kept': (gui, 'set_variable = { ROOT.cwic_inv_dev = state_development }',
+                                   'save_global_event_target_as = Investment_State'),
+            'quote not cleared': (gui, 'set_variable = { root.cwic_inv_mult = 0 }', ''),
+            'category shown': ('common/decisions/categories/USA_decision_categories.txt', 'always = no', 'always = yes'),
+        }
+        for name, (path, before, after) in cases.items():
+            with self.subTest(name):
+                self.assertTrue(census.compare(self.mod, self.mutated(path, before, after)))
+        loc = census.read_many(None, [census.INVEST_LOC])[census.INVEST_LOC]
+        altered = loc.replace('[?cwic_inv_price_10|.2]', '[?cwic_inv_price_5|.2]', 1)
+        self.assertNotEqual(altered, loc)
+        self.assertTrue(census.compare_investments(self.mod, self.work, new_loc=altered))
 
     def test_compare_rejects_unsafe_batch_one(self):
         self.work = census.Mod(None)

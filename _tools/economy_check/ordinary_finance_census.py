@@ -824,7 +824,8 @@ def compare(old, new, old_loc=None, new_loc=None):
     """Check the worktree against the approved ordinary spending migrations."""
     failures = []
     owned = BATCH_ONE_FILES + RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, *COUNTRY_OWNERS, KMT_MODIFIERS, SOV_MODIFIERS,
-                                           *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES)
+                                           *EVENT_FILES, *EVENT_FILES_5, *OBLIGATION_FILES, *SECT_FILES, *FOCUS_FILES,
+                                           INVEST_FILE, INVEST_GUI)
     for path in sorted(set(old.paths) | set(new.paths)):
         if path not in owned and old.texts.get(path) != new.texts.get(path):
             failures.append(f'{path} changed outside batches 1, 2a, 2b, 2c, 2d (MAL), 2e, 3, 4, 5, 6 and 7')
@@ -855,7 +856,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     def keep(rows):
         # Lines move inside the 2e files; their other rows must keep every other field, in order.
         kept = [r for r in rows if r['container'] not in SPACE and (r['file'], r['container']) not in migrated
-                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE) + OBLIGATION_FILES
+                and r['file'] not in RGO_FILES + (VIE_FILE, JAP_FILE, MAL_FILE, INVEST_FILE) + OBLIGATION_FILES
                 and not (r['file'] == SECT_EFFECTS and r['direction'] == 'debit')
                 and not (r['block'] == 'select_effect' and r['container'] in FOCUS_PAID)]
         return [(key[:4] + ((None,) if key[0] in COUNTRY_OWNERS or key[0] in EVENT_FILES + EVENT_FILES_5
@@ -885,6 +886,7 @@ def compare(old, new, old_loc=None, new_loc=None):
     failures += compare_obligations(old, new, old_rows)
     failures += compare_sects(old, new, old_rows, new_rows)
     failures += compare_focuses(old, new, old_rows, new_rows)
+    failures += compare_investments(old, new)
     return failures
 
 
@@ -1822,6 +1824,97 @@ EVENT_TEXT_FIXES = {
         (' CIA_SYRIA.11.b2:0 "Raise it to 10 Million"', ' CIA_SYRIA.11.b2:0 "Raise it to 10 Billion"')),
 }
 POSTING_TEMPS = ('money_change_temp', 'money_to_gain', 'temp_x')
+
+# The 12 IC_Influence investments (approved 2026-12-19): category stays hidden; payment path hardened, foreign
+# targets only, per-buyer quote at state selection, delivery cancelled if the target changed owner.
+INVEST_FILE = 'common/decisions/IC_Influence.txt'
+INVEST_GUI = 'common/scripted_guis/influence_scripted_gui.txt'
+INVEST_LOC = 'localisation/english/MD_influence_l_english.yml'
+INVEST_LENGTHS = {'short_length_construction': 'cwic_inv_short', 'medium_length_construction': 'cwic_inv_medium',
+                  'long_length_construction': 'cwic_inv_long'}
+INVEST_COST_TEXT = ('Paid in full when ordered, never on credit; nothing is refunded, and the building is not '
+                    'delivered if the state changes owner first. With the Economy Simulation rule Disabled, the cash '
+                    'test still applies but nothing is spent.')
+INVEST_LOC_ANCHOR = ' Available_Renewable_Investment_TT:0 "Has Available Mission Slots for Renewable Investments (Max 10 Concurrently)"\n'
+INVEST_LOC_LINES = (
+    ' cwic_investment_foreign_tt:0 "The selected state belongs to another country"',
+    ' cwic_investment_quote_tt:0 "The selected state\'s development has not changed since it was selected"',
+    *(f' cwic_investment_cost_{b}_tt:0 "Has more than $§Y[?cwic_inv_price_{b}|.2]B§!. {INVEST_COST_TEXT}"'
+      for b in (5, 10, 15, 20)))
+
+
+def expected_investment(decision):
+    """Approved render of one Invest_in_ decision from its oracle render."""
+    base = re.search(r'set_variable = \{ base_cost = (\d+) \}', decision).group(1)
+    gate = ('NOT = { check_variable = { current_investment_state_scope = 0 } } check_variable = { cwic_inv_mult > 0 } '
+            'custom_trigger_tooltip = { tooltip = cwic_investment_foreign_tt var:current_investment_state_scope = { '
+            'NOT = { is_owned_by = ROOT } } } custom_trigger_tooltip = { tooltip = cwic_investment_quote_tt '
+            'var:current_investment_state_scope = { check_variable = { state_development = ROOT.cwic_inv_dev } } } '
+            f'custom_trigger_tooltip = {{ tooltip = cwic_investment_cost_{base}_tt check_variable = {{ '
+            f'currentMoney > cwic_inv_price_{base} }} }}')
+    old_gate = 'check_variable = { current_investment_state_scope > 0 }'
+    legacy = (f'complete_effect = {{ set_variable = {{ base_cost = {base} }} multiply_variable = {{ base_cost = '
+              'Investment_State.development_level_increase } set_temp_variable = { money_change_temp = base_cost } '
+              'multiply_temp_variable = { money_change_temp = -1 } cwic_change_money = yes ')
+    if decision.count(old_gate) != 1 or decision.count(legacy) != 1 or not decision.endswith(' } }'):
+        raise ValueError('unexpected oracle investment decision')
+    head, chain = decision.split(legacy)
+    chain = chain[:-len(' } }')]
+    chain = re.sub(r'Investment_State\.(\w+)', lambda m: INVEST_LENGTHS[m.group(1)], chain)
+    chain = re.sub(r'set_variable = \{ (\w+_Investment_Slot_\d+)_Location = current_investment_state_scope \}',
+                   r'\g<0> set_variable = { \1_Owner = cwic_inv_owner }', chain)
+    return (head.replace(old_gate, gate) + 'complete_effect = { var:current_investment_state_scope = { OWNER = { '
+            'set_variable = { ROOT.cwic_inv_owner = THIS } } } '
+            f'set_temp_variable = {{ cwic_elective_cost = cwic_inv_price_{base} }} cwic_try_elective_spend = yes '
+            f'effect_tooltip = {{ {chain} }} hidden_effect = {{ if = {{ limit = {{ check_variable = {{ '
+            f'cwic_elective_paid = 1 }} }} {chain} }} }} }} }}')
+
+
+def expected_investment_files(old):
+    text = render(old.parse(INVEST_FILE))
+    text, missions = re.subn(
+        r'timeout_effect = \{ var:(\w+)_Location = \{ (add_building_construction = \{ [^{}]* \}) \} \}',
+        r'timeout_effect = { var:\1_Location = { OWNER = { set_variable = { ROOT.cwic_inv_delivery_owner = THIS } } } '
+        r'if = { limit = { check_variable = { cwic_inv_delivery_owner = \1_Owner } } var:\1_Location = { \2 } } }', text)
+    decisions = [d for _, _, cat, _ in old.parse(INVEST_FILE) if isinstance(cat, list)
+                 for d in cat if d[0].startswith('Invest_in_')]
+    if missions != 120 or len(decisions) != 12:
+        raise ValueError('investment oracle must hold 12 decisions and 120 slot missions')
+    for decision in decisions:
+        original = render([decision])
+        if text.count(original) != 1:
+            raise ValueError(f'{decision[0]}: ambiguous oracle decision')
+        text = text.replace(original, expected_investment(original), 1)
+    gui = render(old.parse(INVEST_GUI))
+    quote = ' '.join(['set_variable = { ROOT.cwic_inv_dev = state_development }',
+                      'set_variable = { ROOT.cwic_inv_mult = development_level_increase }',
+                      *(f'set_variable = {{ ROOT.cwic_inv_{k} = {k}_length_construction }}'
+                        for k in ('short', 'medium', 'long')),
+                      *(f'set_variable = {{ ROOT.cwic_inv_price_{b} = development_level_increase }} '
+                        f'multiply_variable = {{ ROOT.cwic_inv_price_{b} = {b} }}' for b in (5, 10, 15, 20))])
+    last = 'if = { limit = { development_level_five_check = yes } set_variable = { development_level_increase = 2.25 } }'
+    reset = 'set_variable = { root.current_investment_state_scope = 0 }'
+    for before, after in ((' save_global_event_target_as = Investment_State', ''), (last, f'{last} {quote}'),
+                          (reset, f'{reset} set_variable = {{ root.cwic_inv_mult = 0 }}')):
+        if gui.count(before) != 1:
+            raise ValueError(f'{INVEST_GUI}: expected one {before!r}')
+        gui = gui.replace(before, after)
+    return {INVEST_FILE: text, INVEST_GUI: gui}
+
+
+def compare_investments(old, new, old_loc=None, new_loc=None):
+    failures = [f'{path} differs from the approved investment hardening'
+                for path, expected in expected_investment_files(old).items() if render(new.parse(path)) != expected]
+    for path in INFLUENCE_CATEGORIES:
+        if old.texts[path] != new.texts[path]:
+            failures.append(f'{path}: the investment category must stay hidden and unchanged')
+    old_loc = old_loc if old_loc is not None else read_many(old.rev, [INVEST_LOC])[INVEST_LOC]
+    new_loc = new_loc if new_loc is not None else read_many(new.rev, [INVEST_LOC])[INVEST_LOC]
+    if old_loc.count(INVEST_LOC_ANCHOR) != 1:
+        raise ValueError(f'{INVEST_LOC}: expected one renewable slot line')
+    if new_loc != old_loc.replace(INVEST_LOC_ANCHOR, INVEST_LOC_ANCHOR + ''.join(l + '\n' for l in INVEST_LOC_LINES)):
+        failures.append(f'{INVEST_LOC} differs from the oracle plus the approved investment lines')
+    return failures
 
 
 def event_option_price(rows):
@@ -2900,12 +2993,13 @@ def main():
     if args.compare:
         failures = compare(Mod(ORACLE), Mod(None), english_file(ORACLE), english_file(None))
         print('\n'.join(failures) or 'compare OK: batches 1, 2a (74 RGO decisions), 2b (50 VIE decisions), '
-                                      '2c (39 JAP decisions), 2d (20 MAL decisions; 12 investments unchanged), '
+                                      '2c (39 JAP decisions), 2d (20 MAL decisions), '
                                       '2e (70 country decisions), 3 (14 event options; sell-tech dormant), '
                                       '4 (17 focus starts funded at selection; 228 focus sites kept), '
                                       '5 (5 options funded in 3 events with a receiving choice; 25 obligations kept), '
-                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation) and '
-                                      '7 (16 VIE faction purchases funded; FRA office parks compulsory) '
+                                      '6 (8 Congress bills compulsory on passage, CAM paid at activation), '
+                                      '7 (16 VIE faction purchases funded; FRA office parks compulsory) and '
+                                      'the 12 investments (hardened, foreign targets, category still hidden) '
                                       'match the approved migrations')
         return bool(failures)
     rev = None if args.rev == 'worktree' else args.rev
