@@ -2201,7 +2201,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. |
-| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights. Resolve residuals, lost ownership and outstanding claims when either party disappears. |
+| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
@@ -2289,3 +2289,54 @@ No seller delivered above its law share of the allocation basis, no seller went 
 The nuclear fixture with top-up gave six buyers 53–54 in June and August and 36 each in July; SWE took the top-up (79–82), JAP received 27–28 outside July: the 1949 history embargo (`JAP - Japan.txt`, lifted only by the USA and Ryukyu) left the USA as its only seller, and unrestricted buyers earlier in country order had already drawn US capacity. Canada's closed law, caps and seller balances behaved as before, and fresh and reload matched. The Full fixture passed fresh and reload; all natural lineages reconciled with no unbilled first months. Re-matching raises source-1 request churn (about 1,780 requests and 926 zero-quantity closures in four 1980 closes).
 
 **Restricted access first.** The rationed pass now runs twice: first for buyer-items whose allowed sellers hold less than half of world uncommitted capacity, then for the rest, before the top-up. In the nuclear fixture JAP received 53, 36, 54 and 52 like the other buyers, fresh and reload. Natural 1980 (food shortfall 439–446, 95 food sellers, 9 countries short at every close) and 1949 stayed within run-to-run spread of the previous version; close-day wall time 1.76 s (1980) and 1.71 s (1949). Full and Disabled fixtures passed fresh and reload.
+
+## Re-matching cost, shadow ledger and trade succession, 2026-12-21
+
+**Re-matching cost.** Production files plus logging, hands-off USA, 368 days from each bookmark. Wall time is the median close with the recorder off.
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Median close-day wall time | 1.690 s | 1.763 s |
+| Source-1 requests per year | 3,233 | 5,151 |
+| Zero-quantity closures per year | 2,721 | 4,385 |
+| Peak open request rows | 638 | 1,002 |
+| Requests repeating a buyer-seller-item | 95.3% | 81.5% |
+| of which same quantity and price | 4.4% | 8.0% |
+| Request arrays in the save, day 45 -> 368 (bytes) | 262,666 -> 254,912 | 249,123 -> 349,720 |
+| CWIC_TR1 log per year | 1.05 MB | 1.62 MB |
+
+Rows are closed, not accumulated, so the save does not grow with churn. Keeping a standing order would not save much: few repeated requests keep the same quantity and price.
+
+**Shadow ledger (`660458d31a`).** With the finance recorder on, allocations (`CWIC_M1;ALLOC`) and manual reductions (`CWIC_M1;SUB`) are logged, and `trade_settlement.py ledger` replays locked-price D and commercial X positions per close across binary reloads. It reports interrupted allocations and outstanding ones (`overdue` once a later close has passed) separately from balanced legs. It charges no reserves. In 1980 all 32,401 allocated units were billed. In 1949 the only unbilled allocations belonged to annexed buyers.
+
+**Annexation defect.** PDG (annexed by GRE, 9 June) and SIK (PRC, 20 November) left 0.01100 D and 0.01257 D allocated but unbilled: 19 units, 0.02357 D in the fresh run, and 16 units, 0.01980 D in the reload lineage. The vanished tags kept their rows (PDG 2, SIK 4), and a release would have resumed them. Billing used `cwic_trq_dlv`, which the next allocation overwrites, so the unbilled quantity of a row nobody closes is lost. The `on_annexed` cleanup in `CWIC_save_cleanup_on_actions.txt` is not a vanilla on_action and never fires. It is left unchanged because it belongs to debt and spheres.
+
+**Approved policy (trade only).** The annexer inherits delivered but unbilled goods. Undelivered orders are cancelled free and standing orders are not transferred. A billed delivery is never charged again. Uncollected seller receivables pass to the successor. An obligation whose buyer and seller become the same country is extinguished. Without a successor the loss is written off explicitly. A released country starts with no stale orders or claims. Request ID, locked price, carry and the single posting path are kept, with no compensation, second charge or manufactured FX. Debt, spheres, annexation content and AI are unchanged. An inherited or repointed obligation whose route is closed at billing follows the access rule: it closes unbilled with reason 1 and the ledger reports it as interrupted.
+
+**Implementation.**
+- `cwic_trq_due` holds each row's allocated but unbilled quantity. Every allocation adds to it, and the close bills and clears it.
+- `cwic_trade_succession` runs on the vanished country from `on_annex` (ROOT = annexer, Full only). A monthly UNS sweep before purchasing catches countries that vanished without the hook, and resolves them with no successor.
+- Each row bought or sold by the vanished country is then resolved once. A row with nothing unbilled is cancelled. An unbilled purchase is inherited as a terminal row (quantity 0, no flow, same ID, price, carry and promise released). An unbilled sale is owed to the successor (repointed). Rows the successor would owe to itself are extinguished, and without a successor they are written off.
+- Terminal rows are billed at the payer's next close and close with reason 4. A row whose seller no longer exists closes with reason 5, unbilled.
+- Receivables (`cwic_trade_receivable`, `cwic_trade_rcv_raw`, `cwic_trv_<item>`) move to the successor or are written off. The vanished country's signed deliveries are zeroed. The manual minus skips terminal rows.
+- `CWIC_TR1;SUC` BEGIN/ROW/REC/END records the actions. `trade_settlement.py` checks each one against the request and the queued receivable, and includes written-off amounts in both identities.
+
+**Overlay evidence.** Disposable overlay, 1949 and 1980, hands-off USA, fresh runs and binary reloads before and after the successions. No script errors.
+
+| Case | Result |
+|---|---|
+| PAN annexed by MEX between allocation and billing | Steel 3 and a partial aluminium order (1,816 of 1,000,000) inherited and billed by MEX in July, reason 4; zero-delivery chromium cancelled |
+| RYU (closes after UNS, already billed) annexed by PHI | Cancelled, no second charge |
+| KUW annexed by SAU | SGP's unbilled oil billed to SAU in August; KUW's 0.00300 receivable moved and collected once |
+| BOL and NIC to PAR, JOR and LIB to ISR (same day) | Repointed or inherited, then extinguished; no charge |
+| HON -> GUA -> ELS; LEB -> SYR -> TUR (last-state transfers); AFG -> RAJ, then PER -> TUR | Same request ID through two successions, billed once by the final payer; an inherited row repointed to the seller's heir |
+| COS annexed by DOM, then USA embargoes DOM | Closed unbilled, reason 1, reported as interrupted |
+| ECU annexed by COL on the 1st, after that day's allocation | Inherited, billed in September |
+| IRQ vanishes with on_annex suppressed | YEM's IRQ oil closed with reason 5; the August sweep wrote off four unbilled rows and 0.00300 receivable, cancelled five and released 19 CG promise units |
+| Repeated succession calls; PAN and IRQ released | No effect; released countries exist with no rows, receivable or delivery |
+
+`on_annex` fired for `annex_country`, for `transfer_state_to` of the last state (ROOT = receiver) and for a natural 1980 peace-conference annexation (YEM-NDF). Forced DOM-HAI and ECU-HAI conferences ended without annexation, and civil-war end was not exercised. Natural 1949: PDG's 6 oil and 2 aluminium were billed to GRE in July (0.01100 D). SIK's 9 units passed to PRC on 9 December, too late to be billed inside the window. In the reload lineage VIE annexed NLF in August, the previously unconfirmed disappearance, and was billed for its 12 units in September; PRC was billed for SIK's 12 units in December. 1980 had no trade succession. Every lineage had no overdue unbilled allocation and reconciled debits to receipts plus pending and written-off receivables. Close-day time with the recorder on was 1.57 s (1949) and 1.74 s (1980), and annexation and sweep days showed no spike.
+
+**Unrelated finding.** In one reload lineage released PAN's first close showed a 0.00001 D debt residual in CWIC_FT1, from the debt handling on release; the shadow ledger rejects that close. Not changed.
+
+**Production verification.** `trade_runtime.py build DIR --succession` and `check --mode succession FRESH.log RELOAD.log` replay the controlled cases with on_annex suppressed for IRQ, a day-30 checkpoint and the releases on day 104, after the September close. On the production files the check passed fresh and after binary reload. The two lineages logged 40 inherited, 4 repointed, 2 extinguished, 4 written-off and 30 cancelled rows, with no overdue allocations. The Full and Disabled trade fixtures passed fresh and after reload, and Disabled logged no allocation or succession. Both censuses and the 122-test economy suite passed.

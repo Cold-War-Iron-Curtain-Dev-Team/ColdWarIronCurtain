@@ -192,7 +192,7 @@ Fresh campaigns only. `5e178f944d` replaced the twelve `create_import` calls, na
 | `interface/Trade_Tab.gui`, `interface/countrytradeview.gui`, `G/Trade_Tab.txt` | Two columns above the country list. `cwic_trade_manual_add` seeks a seller for one unit; `cwic_trade_manual_sub` reduces the newest manual order for that good. `cwic_trm_<item>` counts manual units, not deliveries. |
 | `T/IC_Economic_System_Triggers.txt`, `E/Colonial_Meta_Effect.txt` | `cwic_trade_route_allowed` checks existence, war and bilateral `cwic_embargoes`. `cwic_trade_classify` in the trade effects reads subject ties, `cwic_trade_targeted`, Vietnamese protectorate/associated-state ideas and the ruling `french_collaborator` trait in either direction with France. Overlapping grants do not stack. |
 | `O/00_on_actions.txt`, `M/0_dynamic_modifiers.txt` | UNS's own monthly action synchronises embargoes. In Full it calls `cwic_trade_deliver_world` before both market updates. All open rows are reclassified and allocated in subject, targeted, ordinary order, then country order within class. `cwic_trade_delivery` uses `country_resource_cost_<item> = cwic_td_<item>`: positive seller cost, negative buyer cost, netted per country. Allow one day for physical refresh. |
-| `E/IncomeGenerator.txt`, trade effects | The armed close bills `cwic_trq_dlv` at the locked price divided by 1,000, with five-place D precision and per-request carry. Unallocated (-1) is not a short delivery. Seller receivables collect at the seller's next close. `cwic_trs_<item>_cost` and `_inc` feed `resource_cost`, `trade_income` and raw-only `resource_income`. Reasons: 1 access lost, 2 zero delivery, 3 aged out. Replay `CWIC_TR1` REQ/LEG/RCV with `trade_settlement.py check`. |
+| `E/IncomeGenerator.txt`, trade effects | Each allocation adds to `cwic_trq_due`. The armed close bills it at the locked price divided by 1,000, with five-place D precision and per-request carry, and clears it. Unallocated (-1) is not a short delivery. Seller receivables collect at the seller's next close. `cwic_trs_<item>_cost` and `_inc` feed `resource_cost`, `trade_income` and raw-only `resource_income`. Reasons: 1 access lost, 2 zero delivery, 3 aged out, 4 terminal row billed after succession, 5 seller no longer exists (unbilled). Replay `CWIC_TR1` REQ/LEG/RCV/SUC with `trade_settlement.py check`. |
 
 **Supply since `70e4507202`.** Restore the prior signed cost to the resource balance before flooring at zero. Apply the following shares to that positive free surplus in both seller selection and allocation. Each allocation consumes remaining capacity. Price feedback compares world delivery (`global.cwic_tdw_<item>`) with free supply (`global.cwic_tdo_<item>`), not native imports and offers.
 
@@ -202,6 +202,18 @@ Fresh campaigns only. `5e178f944d` replaced the twelve `create_import` calls, na
 | Export focus | 30% | 20% |
 | Limited exports | 15% | 10% |
 | Closed economy | 5% | 0% |
+
+**Succession since 2026-12-21.** `on_annex` (Full) calls `cwic_trade_succession` on the vanished country with the annexer as heir. UNS's monthly sweep, before purchasing, resolves any vanished country still holding rows, receivables or deliveries without a successor. Each row it bought or sold is resolved once, and the action is logged as `CWIC_TR1;SUC` ROW 1–5:
+
+| Action | When | Effect |
+|---|---|---|
+| 1 cancelled | Nothing unbilled | The row closes; no transfer or charge |
+| 2 inherited | It is the buyer | The heir gets a terminal row: same ID, seller, item, price and carry, quantity 0, no flow, the unbilled quantity due |
+| 3 repointed | It is the seller | The row becomes terminal and is owed to the heir |
+| 4 extinguished | The heir is the other party | Closed unbilled |
+| 5 written off | There is no successor | Closed unbilled |
+
+Terminal rows bill at the payer's next close (reason 4) or close unbilled under the access rule (reason 1). CG promises are released. `cwic_trade_receivable`, `cwic_trade_rcv_raw` and `cwic_trv_<item>` move to the heir or are written off (`SUC;REC`), and `cwic_td_<item>` is zeroed. A released country therefore starts with no rows or claims. `trade_runtime.py --succession` exercises the cases ([evidence](economy_phase_2_preparation.md#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)).
 
 **Raw purchasing since 2026-12-20.** `cwic_trade_purchase_world` runs once a month in UNS's block before the world allocation. It re-matches every automatic raw order of AI countries and humans with `trade_automation = 2` against a shared ledger of uncommitted seller surplus, rationing each need to the world capacity share and then topping up from unclaimed capacity, up to ten allowed sellers per item, largest first. `trade_finance_census.py --compare` checks the placement, gate and ledger ([evidence](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)).
 
