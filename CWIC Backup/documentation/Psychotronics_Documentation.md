@@ -198,6 +198,23 @@ read after the parent's, and files in `common/scripted_guis` are read in name or
 why the WMD tabs live in `WMD_Tab_case_files.txt`, which sorts after `WMD_Tab.txt`. The record
 sheet's parent is defined above it in the same file.
 
+**The sheet is a printed form.** Its texture (`sov_archive_sheet.png`, drawn by `New-FormSheet 'archive'` in
+`_tools/assets/case_files/make_case_file_art.ps1`) carries the boxes, the rules and their
+captions; the window types the values into them, so the positions in the `.gui` file and in
+`New-FormSheet` have to move together. The particulars are three boxes (file number, stage, owner) with Russian captions; the first two sections run beside the photograph and the four lower ones each stand under a printed hairline. Check a change with
+`python -I -B _tools/gui_preview/lint_fit.py WP_Psychotronics_gui.gui`.
+
+**Photographs.** Every sheet has a place for a photograph clipped beside its first text. A file
+with a line in `_tools/assets/case_files/photos.tsv` shows its photograph, with a two-line
+caption under it and the credit (what it shows, author, licence) when the pointer rests on it;
+any other file shows an empty mount. To add or change one: put the picture in a folder, add or
+edit its line in `photos.tsv` (sheet, source file, the row its print starts at, caption, author,
+licence, source), then run `make_case_file_art.ps1 -Out <folder> -Photos <folder>`, copy the card
+into `gfx/GUI/case_files/`, and run `python -I -B _tools/assets/case_files/apply_photos.py`, which
+writes the sprite, the icon, its trigger, the caption and
+`CWIC Backup/documentation/Case_File_Picture_Credits.md`. Use only public-domain or CC BY / CC
+BY-SA pictures, and none that shows an identifiable patient, inmate or test subject.
+
 Cards (`WP_psych_gui_reconcile`): 1 Soviet Central Appraisal and 8 Western Threat Assessment
 always; 2 Czechoslovak, 3 Bulgarian, 4 Polish, 5 Hungarian, 6 Romanian, 7 East German while
 the WP rule is on; 9 Project X with its rule. Text comes from the 13 `GetWPPsych*` selectors in

@@ -1,0 +1,123 @@
+# Black Operations case files (CWIC_Espionage_case_files_effects.txt).
+
+# Who may open the folder: a player with a service, the rule on.
+CWIC_esp_cf_access_trigger = {
+	is_ai = no
+	CWIC_espionage_enabled_trigger = yes
+	CWIC_espionage_has_service_trigger = yes
+}
+
+# The grey Eastern papers; every other service gets the manila ones.
+CWIC_esp_cf_pact_palette_trigger = {
+	OR = {
+		tag = SOV
+		tag = PRC
+		tag = DDR
+		tag = POL
+		tag = CZE
+		tag = HUN
+		tag = ROM
+		tag = BUL
+		tag = ALB
+	}
+}
+
+# A project's sheet is filed once the project has been opened in the Black
+# Operations window (its builder sets the setup flag) or has been run.
+CWIC_esp_cf_cuba_filed_trigger = {
+	OR = {
+		has_country_flag = Bay_of_Pigs_Project_Setup
+		has_country_flag = Bay_of_Pigs_Start_Token
+	}
+}
+
+CWIC_esp_cf_selected_valid_trigger = {
+	OR = {
+		check_variable = { CWIC_esp_cf_selected = 1 }
+		AND = {
+			check_variable = { CWIC_esp_cf_selected = 2 }
+			CWIC_esp_cf_cuba_filed_trigger = yes
+		}
+	}
+}
+
+# The sheets that carry a photograph (the brief runs beside it).
+CWIC_esp_cf_has_photo_trigger = {
+	check_variable = { CWIC_esp_cf_selected = 2 }
+}
+
+# The STEPS column of a record line (row ids as in CWIC_esp_cf_reconcile). A
+# row shows a box for each of its steps; the ledger's rows (11-15) have none.
+#   21 groundwork: infiltration, contacts, leaflets over Havana
+#   22 air arm: aircraft, pilots recruited, pilots trained, the Liberation Air Force
+#   23 landing force: the brigade, Rayo Base, trained recruits, ships
+#   24 strikes: Operation Puma, the diversionary raids
+#   25 the landing
+CWIC_esp_cf_row_step_1_trigger = {
+	OR = {
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 }
+	}
+}
+CWIC_esp_cf_row_step_2_trigger = {
+	OR = {
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 }
+	}
+}
+CWIC_esp_cf_row_step_3_trigger = {
+	OR = {
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 }
+	}
+}
+CWIC_esp_cf_row_step_4_trigger = {
+	OR = {
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 }
+		check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 }
+	}
+}
+
+# The tick in each box: the step's own flag or variable, in the order above.
+CWIC_esp_cf_row_step_1_done_trigger = {
+	OR = {
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } has_country_flag = Infilitrated_Cuba_Cuba_Project_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } has_country_flag = Acquired_Aircraft_for_Cuban_Project_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } has_country_flag = Brigade_2506_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } has_country_flag = Operation_Puma_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 } check_variable = { CWIC_esp_bop_outcome = 2 } }
+	}
+}
+CWIC_esp_cf_row_step_2_done_trigger = {
+	OR = {
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } has_country_flag = Contacted_Insurgents_Cuba_Project_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } has_country_flag = Recruited_Cuban_Pilots_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } has_country_flag = Rayo_Base_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } has_country_flag = Diversionary_Strikes_Cuba_Project_Token }
+	}
+}
+CWIC_esp_cf_row_step_3_done_trigger = {
+	OR = {
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } has_country_flag = Psychological_Warfare_Havana_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } has_country_flag = Pilots_Trained_Cuba_Project_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } check_variable = { Bay_of_Pigs_Trained_Recruits > 0 } }
+	}
+}
+CWIC_esp_cf_row_step_4_done_trigger = {
+	OR = {
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } has_country_flag = Cuban_Liberation_Air_Force_Token }
+		AND = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } check_variable = { Bay_of_Pigs_Ships > 0 } }
+	}
+}
+
+# The red cross: the one step that can fail outright.
+CWIC_esp_cf_row_step_1_failed_trigger = {
+	check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 }
+	check_variable = { CWIC_esp_bop_outcome = 1 }
+}

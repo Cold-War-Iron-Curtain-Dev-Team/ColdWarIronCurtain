@@ -379,6 +379,21 @@ class MergeContracts(unittest.TestCase):
         self.assertEqual(s.value('current_operations'), 0)
         self.assertEqual(s.value('paramilitary_squad_id_status^0'), 1)
 
+    def test_service_ledger_counts_each_closed_operation_once(self):
+        for roll, succeeded in ((0.0, 1), (0.999, 0)):
+            s = self.state()
+            s.run('launch_operation_effect')
+            s.stubs.update(('CWIC_espionage_dispatch_operation_outcome', 'CWIC_espionage_resolve_casualties'))
+            s.random = roll
+            s.run('operation_closeout_effect')
+            s.run('operation_closeout_effect')
+            self.assertEqual(s.value('CWIC_esp_ledger_completed'), 1)
+            self.assertEqual(s.value('CWIC_esp_ledger_succeeded'), s.value('slot_one_successful'))
+            self.assertEqual(s.value('CWIC_esp_ledger_detected'), s.value('slot_one_detected'))
+            self.assertEqual(s.value('CWIC_esp_ledger_failed'), 1 - s.value('slot_one_successful'))
+            self.assertEqual(s.value('CWIC_esp_ledger_unseen'), 1 - s.value('slot_one_detected'))
+            self.assertLessEqual(s.value('CWIC_esp_ledger_succeeded'), 1)
+
     def test_unready_operations_do_not_charge_or_launch(self):
         cases = [dict(selected_operation_index_id_token=token) for token in (0, 9999, 20055)]
         cases += [dict(currentMoney=0), dict(selected_squad_origin=3),

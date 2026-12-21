@@ -30,6 +30,7 @@ add_namespace = cwic_esp_debug
 #     event cwic_esp_debug.61    Baltics: all but the Latvian and Estonian cells (515) done; 515 ends it
 #   As either:
 #     event cwic_esp_debug.90    reset this country's projects to their first step
+#     event cwic_esp_debug.95    open the case files: ledger counters and Cuba half done (sample state)
 #
 # .1 to .4 run the slot mission's own timeout (common/decisions/Espionage_System.txt)
 # and then remove the mission. A launch always takes slot one while it is free.
@@ -730,5 +731,35 @@ country_event = {
 		}
 		CWIC_espionage_refresh_operation_status = yes
 		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.95
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		set_variable = { CWIC_esp_ledger_completed = 12 }
+		set_variable = { CWIC_esp_ledger_succeeded = 8 }
+		set_variable = { CWIC_esp_ledger_detected = 3 }
+		set_variable = { CWIC_esp_ledger_failed = 4 }
+		set_variable = { CWIC_esp_ledger_unseen = 9 }
+		if = {
+			limit = { tag = USA }
+			set_country_flag = Bay_of_Pigs_Project_Setup
+			set_country_flag = Infilitrated_Cuba_Cuba_Project_Token
+			set_country_flag = Contacted_Insurgents_Cuba_Project_Token
+			set_country_flag = Psychological_Warfare_Havana_Token
+			set_country_flag = Recruited_Cuban_Pilots_Token
+			set_country_flag = Acquired_Aircraft_for_Cuban_Project_Token
+			set_country_flag = Brigade_2506_Token
+		}
+		set_variable = { CWIC_esp_cf_selected = 2 }
+		if = {
+			limit = { NOT = { tag = USA } }
+			set_variable = { CWIC_esp_cf_selected = 1 }
+		}
+		set_variable = { CWIC_esp_cf_sheet_open = 1 }
+		CWIC_esp_cf_open_effect = yes
 	}
 }

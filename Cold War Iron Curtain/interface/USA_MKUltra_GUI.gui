@@ -111,7 +111,8 @@ guiTypes = {
 		}
 	}
 
-	# One line of the register. The whole line is the button.
+	# One line of the register: the file's name, its number, where it stands.
+	# The whole line is the button.
 	containerWindowType = {
 		name = "USA_mkultra_dossier_card"
 		position = { x = 0 y = 0 }
@@ -130,9 +131,19 @@ guiTypes = {
 			position = { x = 8 y = 3 }
 			font = "cwic_case_file_16"
 			text = "[GetUSA_MKUltraDossierCardTitle]"
-			maxWidth = 300
+			maxWidth = 244
 			maxHeight = 34
 			format = left
+			alwaystransparent = yes
+		}
+		instantTextBoxType = {
+			name = "USA_mkultra_dossier_card_number"
+			position = { x = 254 y = 3 }
+			font = "cwic_case_file_16"
+			text = "USA_mkultra_gui_register_no"
+			maxWidth = 54
+			maxHeight = 16
+			format = right
 			alwaystransparent = yes
 		}
 		instantTextBoxType = {
@@ -149,6 +160,12 @@ guiTypes = {
 
 	# The sheet of the file that has been taken out. A child of the folder, laid
 	# over its right half. Only the close button does anything.
+	#
+	# The sheet is a printed form (usa_research_sheet.png, drawn by New-FormSheet
+	# 'research' in _tools/assets/case_files/make_case_file_art.ps1): the boxes,
+	# the table and their captions are in the texture, the values are typed in
+	# here, so the two have to move together. Box sizes are checked by
+	# _tools/gui_preview/lint_fit.py against every text a selector can return.
 	containerWindowType = {
 		name = "USA_MKUltra_record_file_window"
 		position = { x = 402 y = 60 }
@@ -158,7 +175,7 @@ guiTypes = {
 
 		background = {
 			name = "Background"
-			spriteType = "GFX_USA_case_sheet"
+			spriteType = "GFX_USA_research_sheet"
 		}
 		buttonType = {
 			name = "USA_mkultra_close_record"
@@ -170,7 +187,7 @@ guiTypes = {
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_classification"
-			position = { x = 28 y = 34 }
+			position = { x = 28 y = 30 }
 			font = "cwic_case_file_16"
 			text = "USA_mkultra_gui_classification"
 			maxWidth = 604
@@ -179,7 +196,7 @@ guiTypes = {
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_title"
-			position = { x = 28 y = 56 }
+			position = { x = 28 y = 50 }
 			font = "cwic_case_file_22"
 			text = "[GetUSA_MKUltraSelectedFileHeading]"
 			maxWidth = 604
@@ -187,85 +204,323 @@ guiTypes = {
 			format = center
 		}
 
+		# The particulars, typed into the printed boxes: file number, status and
+		# stage on the first line, then owner, commitment and recorded harm.
 		instantTextBoxType = {
-			name = "USA_mkultra_file_stamp"
-			position = { x = 28 y = 98 }
+			name = "USA_mkultra_file_number"
+			position = { x = 34 y = 104 }
 			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_status_line"
-			maxWidth = 604
+			text = "USA_mkultra_gui_file_no"
+			maxWidth = 82
 			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
-			name = "USA_mkultra_file_owner"
-			position = { x = 28 y = 114 }
+			name = "USA_mkultra_file_stamp"
+			position = { x = 126 y = 104 }
 			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_owner_line"
-			maxWidth = 604
+			text = "[GetUSA_MKUltraSelectedDispositionStamp]"
+			maxWidth = 160
 			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_stage"
-			position = { x = 28 y = 130 }
+			position = { x = 296 y = 104 }
 			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_selected_stage_line"
-			maxWidth = 604
+			text = "[GetUSA_MKUltraSelectedStage]"
+			maxWidth = 332
+			maxHeight = 16
+			format = left
+		}
+		instantTextBoxType = {
+			name = "USA_mkultra_file_owner"
+			position = { x = 34 y = 132 }
+			font = "cwic_case_file_16"
+			text = "[GetUSA_MKUltraSelectedOwner]"
+			maxWidth = 594
 			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_commitment"
-			position = { x = 28 y = 146 }
+			position = { x = 34 y = 160 }
 			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_commitment_line"
-			maxWidth = 604
-			maxHeight = 32
-			fixedsize = yes
+			text = "[GetUSA_MKUltraSelectedCommitment]"
+			maxWidth = 594
+			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_harm"
-			position = { x = 28 y = 178 }
+			position = { x = 34 y = 188 }
 			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_selected_harm_line"
-			maxWidth = 604
+			text = "[GetUSA_MKUltraSelectedHarm]"
+			maxWidth = 594
+			maxHeight = 16
+			format = left
+		}
+
+		# The claim runs beside the photograph clipped to the sheet.
+		instantTextBoxType = {
+			name = "USA_mkultra_file_claim_header"
+			position = { x = 28 y = 210 }
+			font = "cwic_case_file_16"
+			text = "USA_mkultra_gui_claim_header"
+			maxWidth = 380
+			maxHeight = 18
+			format = left
+		}
+		instantTextBoxType = {
+			name = "USA_mkultra_file_claim"
+			position = { x = 28 y = 228 }
+			font = "cwic_case_file_16"
+			text = "[GetUSA_MKUltraSelectedClaim]"
+			maxWidth = 380
+			maxHeight = 96
+			fixedsize = yes
+			format = left
+		}
+
+		# The photograph: the empty mount for a file that has none, and one icon
+		# for each file that has one (the scripted GUI's triggers show the file's
+		# own). The block between the markers is written by
+		# _tools/assets/case_files/apply_photos.py from photos.tsv.
+		iconType = {
+			name = "USA_mkultra_photo_none"
+			spriteType = "GFX_USA_photo_none"
+			position = { x = 420 y = 208 }
+			alwaystransparent = yes
+		}
+		# BEGIN generated photographs
+		iconType = {
+			name = "USA_mkultra_photo_01"
+			spriteType = "GFX_mkultra_photo_01"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_01_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_02"
+			spriteType = "GFX_mkultra_photo_02"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_02_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_03"
+			spriteType = "GFX_mkultra_photo_03"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_03_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_04"
+			spriteType = "GFX_mkultra_photo_04"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_04_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_05"
+			spriteType = "GFX_mkultra_photo_05"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_05_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_06"
+			spriteType = "GFX_mkultra_photo_06"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_06_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_07"
+			spriteType = "GFX_mkultra_photo_07"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_07_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_08"
+			spriteType = "GFX_mkultra_photo_08"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_08_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_09"
+			spriteType = "GFX_mkultra_photo_09"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_09_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_10"
+			spriteType = "GFX_mkultra_photo_10"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_10_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_11"
+			spriteType = "GFX_mkultra_photo_11"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_11_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_12"
+			spriteType = "GFX_mkultra_photo_12"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_12_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_14"
+			spriteType = "GFX_mkultra_photo_14"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_14_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_15"
+			spriteType = "GFX_mkultra_photo_15"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_15_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_16"
+			spriteType = "GFX_mkultra_photo_16"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_16_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_17"
+			spriteType = "GFX_mkultra_photo_17"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_17_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_18"
+			spriteType = "GFX_mkultra_photo_18"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_18_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_19"
+			spriteType = "GFX_mkultra_photo_19"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_19_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_20"
+			spriteType = "GFX_mkultra_photo_20"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_20_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_21"
+			spriteType = "GFX_mkultra_photo_21"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_21_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_22"
+			spriteType = "GFX_mkultra_photo_22"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_22_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_23"
+			spriteType = "GFX_mkultra_photo_23"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_23_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_24"
+			spriteType = "GFX_mkultra_photo_24"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_24_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_25"
+			spriteType = "GFX_mkultra_photo_25"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_25_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_27"
+			spriteType = "GFX_mkultra_photo_27"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_27_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_28"
+			spriteType = "GFX_mkultra_photo_28"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_28_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_29"
+			spriteType = "GFX_mkultra_photo_29"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_29_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_30"
+			spriteType = "GFX_mkultra_photo_30"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_30_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_31"
+			spriteType = "GFX_mkultra_photo_31"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_31_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_33"
+			spriteType = "GFX_mkultra_photo_33"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_33_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_34"
+			spriteType = "GFX_mkultra_photo_34"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_34_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_35"
+			spriteType = "GFX_mkultra_photo_35"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_35_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_36"
+			spriteType = "GFX_mkultra_photo_36"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_36_tt"
+		}
+		iconType = {
+			name = "USA_mkultra_photo_37"
+			spriteType = "GFX_mkultra_photo_37"
+			position = { x = 420 y = 208 }
+			pdx_tooltip = "CWIC_mk_photo_37_tt"
+		}
+		# END generated photographs
+		instantTextBoxType = {
+			name = "USA_mkultra_photo_caption"
+			position = { x = 422 y = 340 }
+			font = "cwic_case_file_16"
+			text = "[GetUSA_MKUltraPhotoCaption]"
+			maxWidth = 210
 			maxHeight = 32
 			fixedsize = yes
 			format = left
 		}
 
 		instantTextBoxType = {
-			name = "USA_mkultra_file_claim_header"
-			position = { x = 28 y = 218 }
-			font = "cwic_case_file_16"
-			text = "USA_mkultra_gui_claim_header"
-			maxWidth = 604
-			maxHeight = 18
-			format = left
-		}
-		instantTextBoxType = {
-			name = "USA_mkultra_file_claim"
-			position = { x = 28 y = 238 }
-			font = "cwic_case_file_16"
-			text = "[GetUSA_MKUltraSelectedClaim]"
-			maxWidth = 604
-			maxHeight = 64
-			fixedsize = yes
-			format = left
-		}
-		instantTextBoxType = {
 			name = "USA_mkultra_file_appraisal_header"
-			position = { x = 28 y = 310 }
+			position = { x = 28 y = 354 }
 			font = "cwic_case_file_16"
 			text = "USA_mkultra_gui_appraisal_header"
-			maxWidth = 604
+			maxWidth = 380
 			maxHeight = 18
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_file_appraisal"
-			position = { x = 28 y = 330 }
+			position = { x = 28 y = 372 }
 			font = "cwic_case_file_16"
 			text = "[GetUSA_MKUltraSelectedAppraisal]"
 			maxWidth = 604
@@ -274,9 +529,10 @@ guiTypes = {
 			format = left
 		}
 
+		# The record: the four numbered lines of the printed table.
 		instantTextBoxType = {
 			name = "USA_mkultra_evidence_header"
-			position = { x = 28 y = 402 }
+			position = { x = 28 y = 440 }
 			font = "cwic_case_file_16"
 			text = "USA_mkultra_gui_evidence_header"
 			maxWidth = 604
@@ -285,26 +541,26 @@ guiTypes = {
 		}
 		gridboxtype = {
 			name = "USA_mkultra_evidence_grid"
-			position = { x = 28 y = 422 }
-			size = { width = 604 height = 136 }
-			slotsize = { width = 604 height = 34 }
+			position = { x = 28 y = 472 }
+			size = { width = 604 height = 96 }
+			slotsize = { width = 604 height = 24 }
 			max_slots_horizontal = 1
 			add_horizontal = yes
 		}
 
 		instantTextBoxType = {
 			name = "USA_mkultra_application_line"
-			position = { x = 28 y = 562 }
+			position = { x = 28 y = 572 }
 			font = "cwic_case_file_16"
 			text = "USA_mkultra_gui_application_line"
 			maxWidth = 604
-			maxHeight = 48
+			maxHeight = 32
 			fixedsize = yes
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_awards_line"
-			position = { x = 28 y = 612 }
+			position = { x = 28 y = 606 }
 			font = "cwic_case_file_16"
 			text = "USA_mkultra_gui_awards_line"
 			maxWidth = 604
@@ -314,29 +570,31 @@ guiTypes = {
 		}
 	}
 
-	# One of the four lines "on the record": what was looked at, and what it showed.
+	# One of the four lines "on the record": what was looked at, and what it
+	# showed. The columns are the printed table's (NO. to x 20, ITEM to x 286,
+	# FINDING to x 604).
 	containerWindowType = {
 		name = "USA_mkultra_evidence_row"
 		position = { x = 0 y = 0 }
-		size = { width = 604 height = 34 }
+		size = { width = 604 height = 24 }
 		clipping = no
 
 		instantTextBoxType = {
 			name = "USA_mkultra_evidence_dimension_label"
-			position = { x = 0 y = 0 }
+			position = { x = 24 y = 4 }
 			font = "cwic_case_file_16"
 			text = "[GetUSA_MKUltraEvidenceDimensionLabel]"
-			maxWidth = 306
+			maxWidth = 260
 			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
 			name = "USA_mkultra_evidence_dimension_state"
-			position = { x = 312 y = 0 }
+			position = { x = 291 y = 4 }
 			font = "cwic_case_file_16"
 			text = "[GetUSA_MKUltraEvidenceDimensionState]"
-			maxWidth = 292
-			maxHeight = 32
+			maxWidth = 311
+			maxHeight = 16
 			format = left
 		}
 	}

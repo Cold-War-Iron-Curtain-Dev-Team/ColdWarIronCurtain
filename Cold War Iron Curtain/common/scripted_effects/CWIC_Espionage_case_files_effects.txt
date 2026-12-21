@@ -1,0 +1,66 @@
+# Black Operations case files: a read-only folder opened from the tab on the
+# Black Operations window. Sheet 1 is the Service Ledger, sheet 2 the Cuban
+# project. The folder only reads state; nothing here changes an operation.
+
+CWIC_esp_cf_reconcile = {
+	clear_array = CWIC_esp_cf_index_array
+	add_to_array = { CWIC_esp_cf_index_array = 1 }
+	if = { limit = { CWIC_esp_cf_cuba_filed_trigger = yes } add_to_array = { CWIC_esp_cf_index_array = 2 } }
+	if = { limit = { NOT = { has_variable = CWIC_esp_cf_open } } set_variable = { CWIC_esp_cf_open = 0 } }
+	if = { limit = { NOT = { has_variable = CWIC_esp_cf_selected } } set_variable = { CWIC_esp_cf_selected = 0 } }
+	if = { limit = { NOT = { has_variable = CWIC_esp_cf_sheet_open } } set_variable = { CWIC_esp_cf_sheet_open = 0 } }
+	clamp_variable = { var = CWIC_esp_cf_selected min = 0 max = 7 }
+	if = {
+		limit = {
+			check_variable = { CWIC_esp_cf_selected > 0 }
+			NOT = { CWIC_esp_cf_selected_valid_trigger = yes }
+		}
+		set_variable = { CWIC_esp_cf_selected = 0 }
+	}
+	if = {
+		limit = { OR = { check_variable = { CWIC_esp_cf_open = 0 } check_variable = { CWIC_esp_cf_selected = 0 } } }
+		set_variable = { CWIC_esp_cf_sheet_open = 0 }
+	}
+	# the lines "on the record" of the sheet taken out
+	clear_array = CWIC_esp_cf_row_array
+	if = {
+		limit = { check_variable = { CWIC_esp_cf_selected = 1 } }
+		add_to_array = { CWIC_esp_cf_row_array = 11 }
+		add_to_array = { CWIC_esp_cf_row_array = 12 }
+		add_to_array = { CWIC_esp_cf_row_array = 13 }
+		add_to_array = { CWIC_esp_cf_row_array = 14 }
+		add_to_array = { CWIC_esp_cf_row_array = 15 }
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_cf_selected = 2 } }
+		add_to_array = { CWIC_esp_cf_row_array = 21 }
+		add_to_array = { CWIC_esp_cf_row_array = 22 }
+		add_to_array = { CWIC_esp_cf_row_array = 23 }
+		add_to_array = { CWIC_esp_cf_row_array = 24 }
+		add_to_array = { CWIC_esp_cf_row_array = 25 }
+	}
+}
+
+CWIC_esp_cf_open_effect = {
+	set_variable = { CWIC_esp_cf_open = 1 }
+	CWIC_esp_cf_reconcile = yes
+	CWIC_espionage_mark_gui_dirty = yes
+}
+
+CWIC_esp_cf_close_effect = {
+	set_variable = { CWIC_esp_cf_open = 0 }
+	set_variable = { CWIC_esp_cf_selected = 0 }
+	set_variable = { CWIC_esp_cf_sheet_open = 0 }
+	CWIC_esp_cf_reconcile = yes
+	CWIC_espionage_mark_gui_dirty = yes
+}
+
+CWIC_esp_cf_toggle_effect = {
+	if = {
+		limit = { check_variable = { CWIC_esp_cf_open = 1 } }
+		CWIC_esp_cf_close_effect = yes
+	}
+	else = {
+		CWIC_esp_cf_open_effect = yes
+	}
+}
