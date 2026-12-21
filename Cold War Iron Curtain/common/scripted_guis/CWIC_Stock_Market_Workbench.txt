@@ -1,0 +1,684 @@
+# The Workbench stock screen's two skins. Written by _tools/stock_market/build_workbench.py.
+# Read after CWIC_Stock_Market_Screen.txt; each skin's window comes before its views.
+scripted_gui = {
+	cwic_stock_wb1 = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		window_name = "cwic_stock_wb1"
+		visible = { check_variable = { show_finance = 1 } has_country_flag = cwic_stock_screen_open cwic_stock_enabled = yes cwic_stock_look_wb1 = yes }
+		triggers = {
+			wb_title_patch_quotes_visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+			wb_title_patch_options_visible = { has_country_flag = cwic_stock_screen_options }
+			wb_title_patch_portfolio_visible = { has_country_flag = cwic_stock_screen_portfolio }
+			wb_title_patch_record_visible = { has_country_flag = cwic_stock_screen_history }
+			wb_title_patch_venture_visible = { has_country_flag = cwic_stock_screen_venture }
+			wb_ico_quotes_sel_visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+			wb_ico_options_sel_visible = { has_country_flag = cwic_stock_screen_options }
+			wb_ico_portfolio_sel_visible = { has_country_flag = cwic_stock_screen_portfolio }
+			wb_ico_record_sel_visible = { has_country_flag = cwic_stock_screen_history }
+			wb_ico_venture_visible = { has_global_flag = cwic_vc_ui_mounted }
+			wb_ico_venture_sel_visible = { has_global_flag = cwic_vc_ui_mounted has_country_flag = cwic_stock_screen_venture }
+			wb_ico_venture_label_visible = { has_global_flag = cwic_vc_ui_mounted }
+		}
+		effects = {
+			wb_back_click = { cwic_stock_click_back = yes }
+			wb_toggle_click = { cwic_stock_click_toggle_ui = yes }
+			wb_close_click = { cwic_stock_click_close = yes }
+			wb_ico_quotes_click = { cwic_stock_click_trading = yes }
+			wb_ico_options_click = { cwic_stock_click_options = yes }
+			wb_ico_portfolio_click = { cwic_stock_click_portfolio = yes }
+			wb_ico_record_click = { cwic_stock_click_history = yes }
+			wb_ico_venture_click = { cwic_stock_click_venture = yes }
+		}
+	}
+	cwic_stock_wb1_quotes = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_quotes"
+		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+		dynamic_lists = {
+			wb_rows = { array = cwic_stock_screen_rows change_scope = no entry_container = cwic_stock_wb1_quote_row }
+			wb_chart = { array = cwic_stock_chart_offsets change_scope = no index = cwic_stock_seg entry_container = cwic_stock_wb1_chart_segment }
+		}
+		properties = {
+			wb_knob = { y = cwic_stock_wb_knob_y }
+			stock_segment = { y = cwic_stock_chart_offsets^cwic_stock_seg frame = cwic_stock_chart_slopes^cwic_stock_seg }
+		}
+		triggers = {
+			wb_year_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 52 } } } }
+			wb_year_on_visible = { check_variable = { cwic_stock_chart_span = 52 } }
+			wb_five_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 260 } } } }
+			wb_five_on_visible = { check_variable = { cwic_stock_chart_span = 260 } }
+			wb_all_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 0 } } } }
+			wb_all_on_visible = { check_variable = { cwic_stock_chart_span = 0 } }
+			wb_axis_top_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			wb_axis_bottom_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			wb_chart_empty_visible = { NOT = { check_variable = { cwic_stock_chart_points > 0 } } }
+			wb_step1_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 1 } } } }
+			wb_step1_on_visible = { check_variable = { cwic_stock_ticket_step = 1 } }
+			wb_step10_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 10 } } } }
+			wb_step10_on_visible = { check_variable = { cwic_stock_ticket_step = 10 } }
+			wb_step100_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 100 } } } }
+			wb_step100_on_visible = { check_variable = { cwic_stock_ticket_step = 100 } }
+			wb_buy_click_enabled = { cwic_stock_screen_can_buy = yes }
+			wb_sell_click_enabled = { cwic_stock_screen_can_sell = yes }
+			wb_cancel_click_enabled = { has_country_flag = cwic_stock_pending_orders }
+			wb_row_sel_visible = { check_variable = { v = cwic_stock_screen_slot } }
+			stock_segment_visible = { check_variable = { cwic_stock_chart_samples^cwic_stock_seg > 0 } }
+		}
+		effects = {
+			wb_rows_up_click = { cwic_stock_click_rows_up = yes }
+			wb_rows_up_shift_click = { cwic_stock_click_rows_page_up = yes }
+			wb_rows_down_click = { cwic_stock_click_rows_down = yes }
+			wb_rows_down_shift_click = { cwic_stock_click_rows_page_down = yes }
+			wb_year_click = { cwic_stock_click_year = yes }
+			wb_year_on_click = { cwic_stock_click_year = yes }
+			wb_five_click = { cwic_stock_click_five = yes }
+			wb_five_on_click = { cwic_stock_click_five = yes }
+			wb_all_click = { cwic_stock_click_all = yes }
+			wb_all_on_click = { cwic_stock_click_all = yes }
+			wb_minus_click = { cwic_stock_click_minus = yes }
+			wb_minus_shift_click = { cwic_stock_click_minus_shift = yes }
+			wb_plus_click = { cwic_stock_click_plus = yes }
+			wb_plus_shift_click = { cwic_stock_click_plus_shift = yes }
+			wb_step1_click = { cwic_stock_click_step1 = yes }
+			wb_step1_on_click = { cwic_stock_click_step1 = yes }
+			wb_step10_click = { cwic_stock_click_step10 = yes }
+			wb_step10_on_click = { cwic_stock_click_step10 = yes }
+			wb_step100_click = { cwic_stock_click_step100 = yes }
+			wb_step100_on_click = { cwic_stock_click_step100 = yes }
+			wb_buy_click = { cwic_stock_click_buy = yes }
+			wb_sell_click = { cwic_stock_click_sell = yes }
+			wb_cancel_click = { cwic_stock_click_cancel = yes }
+			wb_select_click = { cwic_stock_click_select = yes }
+		}
+	}
+	cwic_stock_wb1_options = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_options"
+		visible = { has_country_flag = cwic_stock_screen_options }
+		dynamic_lists = {
+			wb_opt_chain = { array = cwic_opt_chain_strikes change_scope = no entry_container = cwic_stock_wb1_opt_chain_row }
+			wb_opt_pos = { array = cwic_opt_asset change_scope = no entry_container = cwic_stock_wb1_opt_pos_row }
+		}
+		triggers = {
+			wb_opt_tenor_4_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 4 } } } }
+			wb_opt_tenor_4_on_visible = { check_variable = { cwic_opt_screen_tenor = 4 } }
+			wb_opt_tenor_12_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 12 } } } }
+			wb_opt_tenor_12_on_visible = { check_variable = { cwic_opt_screen_tenor = 12 } }
+			wb_opt_tenor_26_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 26 } } } }
+			wb_opt_tenor_26_on_visible = { check_variable = { cwic_opt_screen_tenor = 26 } }
+			wb_opt_pos_empty_visible = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+			wb_buy_call_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			wb_buy_put_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			wb_sell_pos_click_enabled = { cwic_stock_screen_can_sell_opt = yes }
+		}
+		effects = {
+			wb_opt_prev_click = { cwic_stock_click_opt_prev = yes }
+			wb_opt_next_click = { cwic_stock_click_opt_next = yes }
+			wb_opt_tenor_4_click = { cwic_stock_click_opt_tenor_4 = yes }
+			wb_opt_tenor_4_on_click = { cwic_stock_click_opt_tenor_4 = yes }
+			wb_opt_tenor_12_click = { cwic_stock_click_opt_tenor_12 = yes }
+			wb_opt_tenor_12_on_click = { cwic_stock_click_opt_tenor_12 = yes }
+			wb_opt_tenor_26_click = { cwic_stock_click_opt_tenor_26 = yes }
+			wb_opt_tenor_26_on_click = { cwic_stock_click_opt_tenor_26 = yes }
+			wb_opt_qty_minus_click = { cwic_stock_click_opt_qty_minus = yes }
+			wb_opt_qty_plus_click = { cwic_stock_click_opt_qty_plus = yes }
+			wb_buy_call_click = { cwic_stock_click_opt_buy_call = yes }
+			wb_buy_put_click = { cwic_stock_click_opt_buy_put = yes }
+			wb_sell_pos_click = { cwic_stock_click_opt_sell_pos = yes }
+		}
+	}
+	cwic_stock_wb1_portfolio = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_portfolio"
+		visible = { has_country_flag = cwic_stock_screen_portfolio }
+		dynamic_lists = {
+			wb_positions = { array = cwic_stock_positions change_scope = no entry_container = cwic_stock_wb1_position_row }
+		}
+		triggers = {
+			wb_pos_sel_visible = { check_variable = { v = cwic_stock_screen_slot } }
+		}
+		effects = {
+			wb_pos_select_click = { cwic_stock_click_select = yes }
+		}
+	}
+	cwic_stock_wb1_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_record"
+		visible = { has_country_flag = cwic_stock_screen_history }
+		dynamic_lists = {
+			wb_week_rows = { array = cwic_stock_screen_closes change_scope = no entry_container = cwic_stock_wb1_week_row }
+		}
+		triggers = {
+			wb_week_date_visible = { check_variable = { global.cwic_stock_history_count > 0 } }
+			wb_empty_history_visible = { check_variable = { global.cwic_stock_history_count = 0 } }
+			wb_earlier_click_enabled = { check_variable = { cwic_stock_screen_week > 0 } }
+			wb_later_click_enabled = { cwic_stock_screen_has_later_week = yes }
+		}
+		effects = {
+			wb_earlier_click = { cwic_stock_click_earlier = yes }
+			wb_later_click = { cwic_stock_click_later = yes }
+			wb_latest_click = { cwic_stock_click_latest = yes }
+		}
+	}
+	cwic_stock_wb1_venture = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture"
+		visible = { has_country_flag = cwic_stock_screen_venture }
+		triggers = {
+			vc_sub_deals_visible = { NOT = { AND = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } } } }
+			vc_sub_deals_on_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+			vc_sub_port_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_port } } }
+			vc_sub_port_on_visible = { has_country_flag = cwic_vc_sub_port }
+			vc_sub_board_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_board } } }
+			vc_sub_board_on_visible = { has_country_flag = cwic_vc_sub_board }
+			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
+			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
+			vc_sub_record_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_record } } }
+			vc_sub_record_on_visible = { has_country_flag = cwic_vc_sub_record }
+		}
+		effects = {
+			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_deals_on_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_port_on_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_board_on_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
+			vc_sub_record_on_click = { cwic_vc_click_sub_record = yes }
+		}
+	}
+	cwic_stock_wb1_venture_deals = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_deals"
+		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		dynamic_lists = {
+			vc_fv_rows = { array = cwic_fv_ui_list change_scope = no entry_container = cwic_stock_wb1_vc_fv_row }
+			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb1_vc_deal_row }
+		}
+		triggers = {
+			vc_fv_none_visible = { NOT = { check_variable = { cwic_fv_ui_list^num > 0 } } }
+			vc_fv_sel_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_where_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sector_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_any_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 0 } } } }
+			vc_fv_stage_any_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 0 } }
+			vc_fv_stage_early_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 1 } } } }
+			vc_fv_stage_early_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 1 } }
+			vc_fv_stage_later_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 2 } } } }
+			vc_fv_stage_later_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 2 } }
+			vc_fv_where_home_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 0 } } } }
+			vc_fv_where_home_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 0 } }
+			vc_fv_where_abroad_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 1 } } } }
+			vc_fv_where_abroad_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 1 } }
+			vc_fv_sector_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } } } }
+			vc_fv_sector_1_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } }
+			vc_fv_sector_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } } } }
+			vc_fv_sector_2_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } }
+			vc_fv_sector_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } } } }
+			vc_fv_sector_3_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } }
+			vc_fv_sector_4_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } } } }
+			vc_fv_sector_4_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } }
+			vc_fv_sector_5_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } } } }
+			vc_fv_sector_5_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } }
+			vc_fv_sector_6_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } } } }
+			vc_fv_sector_6_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } }
+			vc_fv_apply_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_apply_click_enabled = { cwic_fv_can_apply = yes }
+			vc_fv_mandate_note_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
+			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
+			vc_fv_row_sel_visible = { check_variable = { v = cwic_fv_sel } }
+		}
+		effects = {
+			vc_fv_stage_any_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_any_on_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_early_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_early_on_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_later_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_stage_later_on_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_where_home_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_home_on_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_abroad_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_where_abroad_on_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_sector_1_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_1_on_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_2_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_2_on_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_3_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_3_on_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_4_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_4_on_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_5_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_5_on_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_6_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_sector_6_on_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_apply_click = { cwic_fv_click_apply = yes }
+			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
+			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
+			vc_fv_select_click = { cwic_fv_click_select = yes }
+		}
+	}
+	cwic_stock_wb1_venture_port = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_port"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_port }
+		dynamic_lists = {
+			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb1_vc_pos_row }
+		}
+		properties = {
+			vc_pos_status = { frame = cwic_fv_ui_status^i }
+		}
+		triggers = {
+			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
+		}
+		effects = {
+		}
+	}
+	cwic_stock_wb1_venture_hubs = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_hubs"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_hubs }
+		dynamic_lists = {
+			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb1_vc_hub_row }
+		}
+		effects = {
+		}
+	}
+	cwic_stock_wb1_venture_board = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_board"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
+		triggers = {
+			vc_dec_none_visible = { NOT = { AND = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } } } }
+			vc_dec_title_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_box_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_body_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_click_enabled = { cwic_fv_can_answer_a = yes }
+			vc_dec_a_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_default_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+		}
+		effects = {
+			vc_dec_a_click = { cwic_fv_click_answer_a = yes }
+			vc_dec_b_click = { cwic_fv_click_answer_b = yes }
+		}
+	}
+	cwic_stock_wb1_venture_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb1"
+		window_name = "cwic_stock_wb1_venture_record"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_record }
+		dynamic_lists = {
+			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb1_vc_archive_row }
+		}
+		effects = {
+		}
+	}
+	cwic_stock_wb2 = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		window_name = "cwic_stock_wb2"
+		visible = { check_variable = { show_finance = 1 } has_country_flag = cwic_stock_screen_open cwic_stock_enabled = yes cwic_stock_look_wb2 = yes }
+		triggers = {
+			wb_title_patch_quotes_visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+			wb_title_patch_options_visible = { has_country_flag = cwic_stock_screen_options }
+			wb_title_patch_portfolio_visible = { has_country_flag = cwic_stock_screen_portfolio }
+			wb_title_patch_record_visible = { has_country_flag = cwic_stock_screen_history }
+			wb_title_patch_venture_visible = { has_country_flag = cwic_stock_screen_venture }
+			wb_ico_quotes_sel_visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+			wb_ico_options_sel_visible = { has_country_flag = cwic_stock_screen_options }
+			wb_ico_portfolio_sel_visible = { has_country_flag = cwic_stock_screen_portfolio }
+			wb_ico_record_sel_visible = { has_country_flag = cwic_stock_screen_history }
+			wb_ico_venture_visible = { has_global_flag = cwic_vc_ui_mounted }
+			wb_ico_venture_sel_visible = { has_global_flag = cwic_vc_ui_mounted has_country_flag = cwic_stock_screen_venture }
+			wb_ico_venture_label_visible = { has_global_flag = cwic_vc_ui_mounted }
+		}
+		effects = {
+			wb_back_click = { cwic_stock_click_back = yes }
+			wb_toggle_click = { cwic_stock_click_toggle_ui = yes }
+			wb_close_click = { cwic_stock_click_close = yes }
+			wb_ico_quotes_click = { cwic_stock_click_trading = yes }
+			wb_ico_options_click = { cwic_stock_click_options = yes }
+			wb_ico_portfolio_click = { cwic_stock_click_portfolio = yes }
+			wb_ico_record_click = { cwic_stock_click_history = yes }
+			wb_ico_venture_click = { cwic_stock_click_venture = yes }
+		}
+	}
+	cwic_stock_wb2_quotes = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_quotes"
+		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+		dynamic_lists = {
+			wb_rows = { array = cwic_stock_screen_rows change_scope = no entry_container = cwic_stock_wb2_quote_row }
+			wb_chart = { array = cwic_stock_chart_offsets change_scope = no index = cwic_stock_seg entry_container = cwic_stock_wb2_chart_segment }
+		}
+		properties = {
+			wb_knob = { y = cwic_stock_wb_knob_y }
+			stock_segment = { y = cwic_stock_chart_offsets^cwic_stock_seg frame = cwic_stock_chart_slopes^cwic_stock_seg }
+		}
+		triggers = {
+			wb_year_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 52 } } } }
+			wb_year_on_visible = { check_variable = { cwic_stock_chart_span = 52 } }
+			wb_five_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 260 } } } }
+			wb_five_on_visible = { check_variable = { cwic_stock_chart_span = 260 } }
+			wb_all_visible = { NOT = { AND = { check_variable = { cwic_stock_chart_span = 0 } } } }
+			wb_all_on_visible = { check_variable = { cwic_stock_chart_span = 0 } }
+			wb_axis_top_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			wb_axis_bottom_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			wb_chart_empty_visible = { NOT = { check_variable = { cwic_stock_chart_points > 0 } } }
+			wb_step1_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 1 } } } }
+			wb_step1_on_visible = { check_variable = { cwic_stock_ticket_step = 1 } }
+			wb_step10_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 10 } } } }
+			wb_step10_on_visible = { check_variable = { cwic_stock_ticket_step = 10 } }
+			wb_step100_visible = { NOT = { AND = { check_variable = { cwic_stock_ticket_step = 100 } } } }
+			wb_step100_on_visible = { check_variable = { cwic_stock_ticket_step = 100 } }
+			wb_buy_click_enabled = { cwic_stock_screen_can_buy = yes }
+			wb_sell_click_enabled = { cwic_stock_screen_can_sell = yes }
+			wb_cancel_click_enabled = { has_country_flag = cwic_stock_pending_orders }
+			wb_row_sel_visible = { check_variable = { v = cwic_stock_screen_slot } }
+			stock_segment_visible = { check_variable = { cwic_stock_chart_samples^cwic_stock_seg > 0 } }
+		}
+		effects = {
+			wb_rows_up_click = { cwic_stock_click_rows_up = yes }
+			wb_rows_up_shift_click = { cwic_stock_click_rows_page_up = yes }
+			wb_rows_down_click = { cwic_stock_click_rows_down = yes }
+			wb_rows_down_shift_click = { cwic_stock_click_rows_page_down = yes }
+			wb_year_click = { cwic_stock_click_year = yes }
+			wb_year_on_click = { cwic_stock_click_year = yes }
+			wb_five_click = { cwic_stock_click_five = yes }
+			wb_five_on_click = { cwic_stock_click_five = yes }
+			wb_all_click = { cwic_stock_click_all = yes }
+			wb_all_on_click = { cwic_stock_click_all = yes }
+			wb_minus_click = { cwic_stock_click_minus = yes }
+			wb_minus_shift_click = { cwic_stock_click_minus_shift = yes }
+			wb_plus_click = { cwic_stock_click_plus = yes }
+			wb_plus_shift_click = { cwic_stock_click_plus_shift = yes }
+			wb_step1_click = { cwic_stock_click_step1 = yes }
+			wb_step1_on_click = { cwic_stock_click_step1 = yes }
+			wb_step10_click = { cwic_stock_click_step10 = yes }
+			wb_step10_on_click = { cwic_stock_click_step10 = yes }
+			wb_step100_click = { cwic_stock_click_step100 = yes }
+			wb_step100_on_click = { cwic_stock_click_step100 = yes }
+			wb_buy_click = { cwic_stock_click_buy = yes }
+			wb_sell_click = { cwic_stock_click_sell = yes }
+			wb_cancel_click = { cwic_stock_click_cancel = yes }
+			wb_select_click = { cwic_stock_click_select = yes }
+		}
+	}
+	cwic_stock_wb2_options = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_options"
+		visible = { has_country_flag = cwic_stock_screen_options }
+		dynamic_lists = {
+			wb_opt_chain = { array = cwic_opt_chain_strikes change_scope = no entry_container = cwic_stock_wb2_opt_chain_row }
+			wb_opt_pos = { array = cwic_opt_asset change_scope = no entry_container = cwic_stock_wb2_opt_pos_row }
+		}
+		triggers = {
+			wb_opt_tenor_4_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 4 } } } }
+			wb_opt_tenor_4_on_visible = { check_variable = { cwic_opt_screen_tenor = 4 } }
+			wb_opt_tenor_12_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 12 } } } }
+			wb_opt_tenor_12_on_visible = { check_variable = { cwic_opt_screen_tenor = 12 } }
+			wb_opt_tenor_26_visible = { NOT = { AND = { check_variable = { cwic_opt_screen_tenor = 26 } } } }
+			wb_opt_tenor_26_on_visible = { check_variable = { cwic_opt_screen_tenor = 26 } }
+			wb_opt_pos_empty_visible = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+			wb_buy_call_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			wb_buy_put_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			wb_sell_pos_click_enabled = { cwic_stock_screen_can_sell_opt = yes }
+		}
+		effects = {
+			wb_opt_prev_click = { cwic_stock_click_opt_prev = yes }
+			wb_opt_next_click = { cwic_stock_click_opt_next = yes }
+			wb_opt_tenor_4_click = { cwic_stock_click_opt_tenor_4 = yes }
+			wb_opt_tenor_4_on_click = { cwic_stock_click_opt_tenor_4 = yes }
+			wb_opt_tenor_12_click = { cwic_stock_click_opt_tenor_12 = yes }
+			wb_opt_tenor_12_on_click = { cwic_stock_click_opt_tenor_12 = yes }
+			wb_opt_tenor_26_click = { cwic_stock_click_opt_tenor_26 = yes }
+			wb_opt_tenor_26_on_click = { cwic_stock_click_opt_tenor_26 = yes }
+			wb_opt_qty_minus_click = { cwic_stock_click_opt_qty_minus = yes }
+			wb_opt_qty_plus_click = { cwic_stock_click_opt_qty_plus = yes }
+			wb_buy_call_click = { cwic_stock_click_opt_buy_call = yes }
+			wb_buy_put_click = { cwic_stock_click_opt_buy_put = yes }
+			wb_sell_pos_click = { cwic_stock_click_opt_sell_pos = yes }
+		}
+	}
+	cwic_stock_wb2_portfolio = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_portfolio"
+		visible = { has_country_flag = cwic_stock_screen_portfolio }
+		dynamic_lists = {
+			wb_positions = { array = cwic_stock_positions change_scope = no entry_container = cwic_stock_wb2_position_row }
+		}
+		triggers = {
+			wb_pos_sel_visible = { check_variable = { v = cwic_stock_screen_slot } }
+		}
+		effects = {
+			wb_pos_select_click = { cwic_stock_click_select = yes }
+		}
+	}
+	cwic_stock_wb2_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_record"
+		visible = { has_country_flag = cwic_stock_screen_history }
+		dynamic_lists = {
+			wb_week_rows = { array = cwic_stock_screen_closes change_scope = no entry_container = cwic_stock_wb2_week_row }
+		}
+		triggers = {
+			wb_week_date_visible = { check_variable = { global.cwic_stock_history_count > 0 } }
+			wb_empty_history_visible = { check_variable = { global.cwic_stock_history_count = 0 } }
+			wb_earlier_click_enabled = { check_variable = { cwic_stock_screen_week > 0 } }
+			wb_later_click_enabled = { cwic_stock_screen_has_later_week = yes }
+		}
+		effects = {
+			wb_earlier_click = { cwic_stock_click_earlier = yes }
+			wb_later_click = { cwic_stock_click_later = yes }
+			wb_latest_click = { cwic_stock_click_latest = yes }
+		}
+	}
+	cwic_stock_wb2_venture = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture"
+		visible = { has_country_flag = cwic_stock_screen_venture }
+		triggers = {
+			vc_sub_deals_visible = { NOT = { AND = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } } } }
+			vc_sub_deals_on_visible = { NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+			vc_sub_port_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_port } } }
+			vc_sub_port_on_visible = { has_country_flag = cwic_vc_sub_port }
+			vc_sub_board_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_board } } }
+			vc_sub_board_on_visible = { has_country_flag = cwic_vc_sub_board }
+			vc_sub_hubs_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_hubs } } }
+			vc_sub_hubs_on_visible = { has_country_flag = cwic_vc_sub_hubs }
+			vc_sub_record_visible = { NOT = { AND = { has_country_flag = cwic_vc_sub_record } } }
+			vc_sub_record_on_visible = { has_country_flag = cwic_vc_sub_record }
+		}
+		effects = {
+			vc_sub_deals_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_deals_on_click = { cwic_vc_click_sub_deals = yes }
+			vc_sub_port_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_port_on_click = { cwic_vc_click_sub_port = yes }
+			vc_sub_board_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_board_on_click = { cwic_vc_click_sub_board = yes }
+			vc_sub_hubs_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_hubs_on_click = { cwic_vc_click_sub_hubs = yes }
+			vc_sub_record_click = { cwic_vc_click_sub_record = yes }
+			vc_sub_record_on_click = { cwic_vc_click_sub_record = yes }
+		}
+	}
+	cwic_stock_wb2_venture_deals = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_deals"
+		visible = { has_country_flag = cwic_stock_screen_venture NOT = { has_country_flag = cwic_vc_sub_port } NOT = { has_country_flag = cwic_vc_sub_hubs } NOT = { has_country_flag = cwic_vc_sub_board } NOT = { has_country_flag = cwic_vc_sub_record } }
+		dynamic_lists = {
+			vc_fv_rows = { array = cwic_fv_ui_list change_scope = no entry_container = cwic_stock_wb2_vc_fv_row }
+			vc_deal_rows = { array = cwic_vc_ui_deal_slots change_scope = no entry_container = cwic_stock_wb2_vc_deal_row }
+		}
+		triggers = {
+			vc_fv_none_visible = { NOT = { check_variable = { cwic_fv_ui_list^num > 0 } } }
+			vc_fv_sel_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sel_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_where_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_sector_label_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_stage_any_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 0 } } } }
+			vc_fv_stage_any_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 0 } }
+			vc_fv_stage_early_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 1 } } } }
+			vc_fv_stage_early_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 1 } }
+			vc_fv_stage_later_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_stage = 2 } } } }
+			vc_fv_stage_later_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_stage = 2 } }
+			vc_fv_where_home_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 0 } } } }
+			vc_fv_where_home_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 0 } }
+			vc_fv_where_abroad_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { check_variable = { cwic_fv_draft_abroad = 1 } } } }
+			vc_fv_where_abroad_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } check_variable = { cwic_fv_draft_abroad = 1 } }
+			vc_fv_sector_1_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } } } }
+			vc_fv_sector_1_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 1 } check_variable = { cwic_fv_draft_sec_b = 1 } } }
+			vc_fv_sector_2_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } } } }
+			vc_fv_sector_2_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 2 } check_variable = { cwic_fv_draft_sec_b = 2 } } }
+			vc_fv_sector_3_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } } } }
+			vc_fv_sector_3_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 3 } check_variable = { cwic_fv_draft_sec_b = 3 } } }
+			vc_fv_sector_4_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } } } }
+			vc_fv_sector_4_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 4 } check_variable = { cwic_fv_draft_sec_b = 4 } } }
+			vc_fv_sector_5_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } } } }
+			vc_fv_sector_5_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 5 } check_variable = { cwic_fv_draft_sec_b = 5 } } }
+			vc_fv_sector_6_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } NOT = { AND = { OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } } } }
+			vc_fv_sector_6_on_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } OR = { check_variable = { cwic_fv_draft_sec_a = 6 } check_variable = { cwic_fv_draft_sec_b = 6 } } }
+			vc_fv_apply_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_fv_apply_click_enabled = { cwic_fv_can_apply = yes }
+			vc_fv_mandate_note_visible = { check_variable = { cwic_fv_ui_list^num > 0 } NOT = { check_variable = { cwic_fv_sel < 0 } } }
+			vc_rows_up_visible = { check_variable = { cwic_vc_screen_top > 0 } }
+			vc_rows_down_visible = { check_variable = { cwic_vc_rows_below > 0 } }
+			vc_fv_row_sel_visible = { check_variable = { v = cwic_fv_sel } }
+		}
+		effects = {
+			vc_fv_stage_any_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_any_on_click = { cwic_fv_click_stage_0 = yes }
+			vc_fv_stage_early_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_early_on_click = { cwic_fv_click_stage_1 = yes }
+			vc_fv_stage_later_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_stage_later_on_click = { cwic_fv_click_stage_2 = yes }
+			vc_fv_where_home_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_home_on_click = { cwic_fv_click_where_0 = yes }
+			vc_fv_where_abroad_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_where_abroad_on_click = { cwic_fv_click_where_1 = yes }
+			vc_fv_sector_1_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_1_on_click = { cwic_fv_click_sector_1 = yes }
+			vc_fv_sector_2_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_2_on_click = { cwic_fv_click_sector_2 = yes }
+			vc_fv_sector_3_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_3_on_click = { cwic_fv_click_sector_3 = yes }
+			vc_fv_sector_4_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_4_on_click = { cwic_fv_click_sector_4 = yes }
+			vc_fv_sector_5_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_5_on_click = { cwic_fv_click_sector_5 = yes }
+			vc_fv_sector_6_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_sector_6_on_click = { cwic_fv_click_sector_6 = yes }
+			vc_fv_apply_click = { cwic_fv_click_apply = yes }
+			vc_rows_up_click = { cwic_vc_click_rows_up = yes }
+			vc_rows_down_click = { cwic_vc_click_rows_down = yes }
+			vc_fv_select_click = { cwic_fv_click_select = yes }
+		}
+	}
+	cwic_stock_wb2_venture_port = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_port"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_port }
+		dynamic_lists = {
+			vc_pos_rows = { array = cwic_vc_pos_deal_id change_scope = no entry_container = cwic_stock_wb2_vc_pos_row }
+		}
+		properties = {
+			vc_pos_status = { frame = cwic_fv_ui_status^i }
+		}
+		triggers = {
+			vc_port_empty_visible = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
+		}
+		effects = {
+		}
+	}
+	cwic_stock_wb2_venture_hubs = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_hubs"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_hubs }
+		dynamic_lists = {
+			vc_hub_rows = { array = cwic_vc_ui_hubs change_scope = no entry_container = cwic_stock_wb2_vc_hub_row }
+		}
+		effects = {
+		}
+	}
+	cwic_stock_wb2_venture_board = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_board"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_board }
+		triggers = {
+			vc_dec_none_visible = { NOT = { AND = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } } } }
+			vc_dec_title_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_box_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_body_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_a_click_enabled = { cwic_fv_can_answer_a = yes }
+			vc_dec_a_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_b_tt_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+			vc_dec_default_visible = { has_country_flag = cwic_fv_ask_open check_variable = { cwic_fv_ask > 0 } }
+		}
+		effects = {
+			vc_dec_a_click = { cwic_fv_click_answer_a = yes }
+			vc_dec_b_click = { cwic_fv_click_answer_b = yes }
+		}
+	}
+	cwic_stock_wb2_venture_record = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_wb2"
+		window_name = "cwic_stock_wb2_venture_record"
+		visible = { has_country_flag = cwic_stock_screen_venture has_country_flag = cwic_vc_sub_record }
+		dynamic_lists = {
+			vc_archive_rows = { array = cwic_vc_record_id change_scope = no entry_container = cwic_stock_wb2_vc_archive_row }
+		}
+		effects = {
+		}
+	}
+}

@@ -1,0 +1,530 @@
+# Stock market content API v1. Country scope. See _tools/stock_market/CONTENT_API.md.
+# Public arguments and outputs are temporary. cwic_sc_* and cwic_stock_content_*
+# are private. Only submit and shock calls change the campaign.
+
+cwic_stock_content_begin = {
+	set_temp_variable = { cwic_stock_api_ok = 0 }
+	set_temp_variable = { cwic_stock_api_result = 0 }
+	set_temp_variable = { cwic_stock_api_executed = 0 }
+	set_temp_variable = { cwic_stock_api_pending = 0 }
+	if = {
+		limit = { NOT = { cwic_stock_enabled = yes } }
+		set_temp_variable = { cwic_stock_api_result = 13 }
+	}
+	else_if = {
+		limit = { NOT = { cwic_stock_api_ready = yes } }
+		set_temp_variable = { cwic_stock_api_result = 14 }
+	}
+	else = { set_temp_variable = { cwic_stock_api_ok = 1 } }
+}
+
+cwic_stock_content_select = {
+	cwic_stock_content_begin = yes
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		if = {
+			limit = { cwic_stock_content_valid_id = yes }
+			set_temp_variable = { cwic_stock_asset = { value = cwic_stock_api_asset subtract = 1 } }
+			if = {
+				limit = { NOT = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } } }
+				set_temp_variable = { cwic_stock_api_ok = 0 }
+				set_temp_variable = { cwic_stock_api_result = 16 }
+			}
+		}
+		else = {
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 15 }
+		}
+	}
+}
+
+# Input: asset. Return only prices visible to the campaign today.
+cwic_stock_api_read_asset = {
+	cwic_stock_content_select = yes
+	set_temp_variable = { cwic_stock_api_listed = 0 }
+	set_temp_variable = { cwic_stock_api_host = 0 }
+	set_temp_variable = { cwic_stock_api_open = 0 }
+	set_temp_variable = { cwic_stock_api_price = 0 }
+	set_temp_variable = { cwic_stock_api_prior_close = 0 }
+	set_temp_variable = { cwic_stock_api_week_change_pct = 0 }
+	set_temp_variable = { cwic_stock_api_volatility_pct = 0 }
+	set_temp_variable = { cwic_stock_api_buy_fee_pct = 0 }
+	set_temp_variable = { cwic_stock_api_sell_fee_pct = 0 }
+	set_temp_variable = { cwic_stock_api_float_limit = 0 }
+	set_temp_variable = { cwic_stock_api_float_room = 0 }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		set_temp_variable = { cwic_stock_api_listed = 1 }
+		set_temp_variable = { cwic_stock_api_host = global.cwic_stock_host^cwic_stock_asset }
+		set_temp_variable = { cwic_stock_api_price = global.cwic_stock_quote^cwic_stock_asset }
+		set_temp_variable = { cwic_stock_api_prior_close = global.cwic_stock_prior_close^cwic_stock_asset }
+		set_temp_variable = { cwic_stock_api_volatility_pct = { value = global.cwic_stock_seg_sigma^cwic_stock_asset multiply = 100 } }
+		if = {
+			limit = { cwic_stock_venue_open = yes }
+			set_temp_variable = { cwic_stock_api_open = 1 }
+		}
+		if = {
+			limit = { check_variable = { cwic_stock_api_prior_close > 0 } }
+			set_temp_variable = {
+				cwic_stock_api_week_change_pct = {
+					value = cwic_stock_api_price
+					subtract = cwic_stock_api_prior_close
+					multiply = 100
+					divide = cwic_stock_api_prior_close
+				}
+			}
+		}
+		set_temp_variable = { cwic_stock_order = 1 }
+		cwic_stock_read_fee = yes
+		set_temp_variable = { cwic_stock_api_buy_fee_pct = { value = cwic_stock_fee_rate multiply = 100 } }
+		set_temp_variable = { cwic_stock_order = -1 }
+		cwic_stock_read_fee = yes
+		set_temp_variable = { cwic_stock_api_sell_fee_pct = { value = cwic_stock_fee_rate multiply = 100 } }
+		cwic_stock_read_float = yes
+		set_temp_variable = { cwic_stock_api_float_limit = cwic_stock_float_lots }
+		set_temp_variable = { cwic_stock_api_float_room = -1 }
+		if = {
+			limit = { NOT = { check_variable = { cwic_stock_float_lots < 0 } } }
+			set_temp_variable = { cwic_stock_api_float_room = { value = cwic_stock_float_lots subtract = global.cwic_stock_lots_out^cwic_stock_asset max = 0 } }
+		}
+	}
+}
+
+# Inputs: asset, weeks_ago (0 is the newest completed week).
+cwic_stock_api_read_history = {
+	cwic_stock_content_select = yes
+	set_temp_variable = { cwic_stock_api_observed = 0 }
+	set_temp_variable = { cwic_stock_api_date = 0 }
+	set_temp_variable = { cwic_stock_api_close = 0 }
+	set_temp_variable = { cwic_stock_api_return_pct = 0 }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		set_temp_variable = { cwic_sc_part = { value = cwic_stock_api_weeks_ago mod = 1 } }
+		set_temp_variable = { cwic_stock_record_close = 0 }
+		if = {
+			limit = {
+				check_variable = { cwic_sc_part = 0 }
+				NOT = { check_variable = { cwic_stock_api_weeks_ago < 0 } }
+				check_variable = { cwic_stock_api_weeks_ago < global.cwic_stock_history_count }
+			}
+			set_temp_variable = { cwic_stock_requested_week = { value = global.cwic_stock_history_count subtract = 1 subtract = cwic_stock_api_weeks_ago } }
+			cwic_stock_read_asset_at_week = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_stock_record_close > 0 } }
+			set_temp_variable = { cwic_stock_history_index = cwic_stock_requested_week }
+			cwic_stock_read_week_date = yes
+			set_temp_variable = { cwic_stock_api_date = cwic_stock_record_date }
+			set_temp_variable = { cwic_stock_api_observed = 1 }
+			set_temp_variable = { cwic_stock_api_close = cwic_stock_record_close }
+			set_temp_variable = { cwic_stock_api_return_pct = cwic_stock_record_return }
+		}
+		else = {
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 20 }
+		}
+	}
+}
+
+# Input: asset. Never initialize missing holdings on a read.
+cwic_stock_api_read_position = {
+	cwic_stock_content_select = yes
+	set_temp_variable = { cwic_stock_api_held = 0 }
+	set_temp_variable = { cwic_stock_api_position_cost = 0 }
+	set_temp_variable = { cwic_stock_api_position_value = 0 }
+	set_temp_variable = { cwic_stock_api_position_gain = 0 }
+	set_temp_variable = { cwic_stock_api_pending_lots = 0 }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		if = {
+			limit = { check_variable = { cwic_stock_lots^num > cwic_stock_asset } }
+			set_temp_variable = { cwic_stock_api_held = cwic_stock_lots^cwic_stock_asset }
+			set_temp_variable = { cwic_sc_value = { value = global.cwic_stock_quote^cwic_stock_asset divide = 100 multiply = global.cwic_stock_k multiply = cwic_stock_api_held } }
+			set_temp_variable = { cwic_stock_api_position_value = { value = cwic_sc_value divide = 1000 } }
+			set_temp_variable = { cwic_stock_api_position_cost = { value = cwic_stock_cost^cwic_stock_asset divide = 1000 } }
+			set_temp_variable = { cwic_stock_api_position_gain = { value = cwic_sc_value subtract = cwic_stock_cost^cwic_stock_asset divide = 1000 } }
+		}
+		if = {
+			limit = { cwic_stock_api_has_pending_order = yes }
+			set_temp_variable = { cwic_stock_api_pending_lots = cwic_stock_pending^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_pending = 1 }
+		}
+	}
+}
+
+# No inputs. Combine holdings in thousandths before any public conversions.
+cwic_stock_api_read_portfolio = {
+	cwic_stock_content_begin = yes
+	set_temp_variable = { cwic_stock_api_stock_value = 0 }
+	set_temp_variable = { cwic_stock_api_stock_cost = 0 }
+	set_temp_variable = { cwic_stock_api_stock_lots = 0 }
+	set_temp_variable = { cwic_stock_api_option_value = 0 }
+	set_temp_variable = { cwic_stock_api_option_cost = 0 }
+	set_temp_variable = { cwic_stock_api_option_contracts = 0 }
+	set_temp_variable = { cwic_stock_api_total_value = 0 }
+	set_temp_variable = { cwic_stock_api_total_cost = 0 }
+	set_temp_variable = { cwic_stock_api_unrealised = 0 }
+	set_temp_variable = { cwic_stock_api_realised = 0 }
+	set_temp_variable = { cwic_stock_api_fees = 0 }
+	set_temp_variable = { cwic_stock_api_gdp_limit = 0 }
+	set_temp_variable = { cwic_stock_api_gdp_room = 0 }
+	set_temp_variable = { cwic_stock_api_gdp_used_pct = 0 }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		cwic_stock_measure_holdings = yes
+		set_temp_variable = { cwic_opt_cache_marks = 0 }
+		cwic_opt_measure_holdings = yes
+		set_temp_variable = { cwic_sc_value = { value = cwic_stock_mark_total add = cwic_opt_mark_total } }
+		set_temp_variable = { cwic_sc_cost = { value = cwic_stock_cost_total add = cwic_opt_cost_total } }
+		set_temp_variable = { cwic_stock_api_stock_lots = cwic_stock_mark_lots }
+		set_temp_variable = { cwic_stock_api_option_contracts = cwic_opt_mark_contracts }
+		set_temp_variable = { cwic_stock_api_stock_value = { value = cwic_stock_mark_total divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_stock_cost = { value = cwic_stock_cost_total divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_option_value = { value = cwic_opt_mark_total divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_option_cost = { value = cwic_opt_cost_total divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_total_value = { value = cwic_sc_value divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_total_cost = { value = cwic_sc_cost divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_unrealised = { value = cwic_sc_value subtract = cwic_sc_cost divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_realised = { value = cwic_stock_realised add = cwic_opt_realised divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_fees = { value = cwic_stock_fees_paid add = cwic_opt_fees_paid divide = 1000 } }
+		cwic_stock_read_gdp_limit = yes
+		if = {
+			limit = { check_variable = { cwic_stock_gdp_limit > 0 } }
+			set_temp_variable = { cwic_stock_api_gdp_limit = { value = cwic_stock_gdp_limit divide = 1000 } }
+			set_temp_variable = { cwic_stock_api_gdp_room = { value = cwic_stock_gdp_limit subtract = cwic_sc_cost max = 0 divide = 1000 } }
+			set_temp_variable = { cwic_stock_api_gdp_used_pct = { value = cwic_sc_cost divide = cwic_stock_gdp_limit multiply = 100 } }
+		}
+	}
+}
+
+# Inputs: asset, signed lots. A preview is indicative at weekends.
+cwic_stock_content_order_begin = {
+	cwic_stock_content_select = yes
+	set_temp_variable = { cwic_stock_api_quantity = 0 }
+	set_temp_variable = { cwic_stock_api_order_lots = 0 }
+	set_temp_variable = { cwic_stock_api_order_price = 0 }
+	set_temp_variable = { cwic_stock_api_order_date = 0 }
+	set_temp_variable = { cwic_stock_api_commission = 0 }
+	set_temp_variable = { cwic_stock_api_cash_change = 0 }
+	set_temp_variable = { cwic_stock_api_will_queue = 0 }
+	set_temp_variable = { cwic_stock_api_quote_result = 0 }
+}
+
+# Both entry points run the same eligibility check as the ticket. Return a reason
+# even when the engine would silently skip the order. Never read a stale receipt.
+cwic_stock_content_check_order = {
+	cwic_stock_content_order_begin = yes
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		set_temp_variable = { cwic_stock_api_ok = 0 }
+		if = {
+			limit = { NOT = { cwic_stock_content_valid_lots = yes } }
+			set_temp_variable = { cwic_stock_api_result = 9 }
+		}
+		else_if = {
+			limit = { NOT = { cwic_stock_content_trader_allowed = yes } }
+			set_temp_variable = { cwic_stock_api_result = 18 }
+		}
+		else_if = {
+			limit = { cwic_stock_api_has_pending_order = yes }
+			set_temp_variable = { cwic_stock_api_result = 17 }
+		}
+		else_if = {
+			limit = { cwic_stock_api_can_submit_order = yes }
+			set_temp_variable = { cwic_stock_order = cwic_stock_api_lots }
+			set_temp_variable = { cwic_stock_api_ok = 1 }
+			if = {
+				limit = { check_variable = { global.cwic_stock_weekday > 4 } }
+				set_temp_variable = { cwic_stock_api_will_queue = 1 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { global.cwic_stock_weekday < 5 } NOT = { cwic_stock_venue_open = yes } }
+			set_temp_variable = { cwic_stock_api_result = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_stock_api_lots > 0 } has_country_flag = CWIC_DEFAULTED }
+			set_temp_variable = { cwic_stock_api_result = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_stock_api_lots > 0 } NOT = { check_variable = { grossdomesticproduct > 0 } } }
+			set_temp_variable = { cwic_stock_api_result = 7 }
+		}
+		else = { set_temp_variable = { cwic_stock_api_result = 5 } }
+	}
+}
+
+cwic_stock_api_preview_order = {
+	cwic_stock_content_check_order = yes
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		cwic_stock_price_order = yes
+		set_temp_variable = { cwic_stock_api_quote_result = cwic_stock_result }
+		set_temp_variable = { cwic_stock_api_result = cwic_stock_result }
+		set_temp_variable = { cwic_stock_api_order_lots = cwic_stock_order }
+		set_temp_variable = { cwic_stock_api_quantity = cwic_stock_count }
+		set_temp_variable = { cwic_stock_api_order_price = cwic_stock_price }
+		set_temp_variable = { cwic_stock_api_commission = { value = cwic_stock_fee divide = 1000 } }
+		set_temp_variable = { cwic_stock_api_cash_change = { value = cwic_stock_whole divide = 1000 } }
+		if = {
+			limit = { check_variable = { cwic_stock_order > 0 } }
+			multiply_temp_variable = { cwic_stock_api_cash_change = -1 }
+		}
+		if = {
+			limit = { check_variable = { cwic_stock_api_will_queue = 1 } }
+			set_temp_variable = { cwic_stock_api_result = 19 }
+		}
+		else_if = {
+			limit = { NOT = { OR = { check_variable = { cwic_stock_result = 1 } check_variable = { cwic_stock_result = 6 } } } }
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+		}
+	}
+}
+
+# A receipt is allocated only on API submission. It is never an execution source.
+cwic_stock_content_init_receipts = {
+	set_temp_variable = { cwic_sc_missing = { value = global.cwic_stock_quote^num subtract = cwic_sc_receipt^num } }
+	for_loop_effect = {
+		end = cwic_sc_missing
+		value = cwic_sc_r
+		add_to_array = { cwic_sc_receipt = 0 }
+		add_to_array = { cwic_sc_date = 0 }
+		add_to_array = { cwic_sc_lots = 0 }
+		add_to_array = { cwic_sc_price = 0 }
+		add_to_array = { cwic_sc_cash = 0 }
+		add_to_array = { cwic_sc_fee = 0 }
+	}
+}
+
+# Called immediately after the engine has recorded an execution attempt, before
+# a screen refresh, later AI trade or manual transaction can reuse that receipt.
+cwic_stock_content_capture_fill = {
+	set_variable = { cwic_sc_receipt^cwic_stock_asset = cwic_stock_order_result^cwic_stock_asset }
+	set_variable = { cwic_sc_date^cwic_stock_asset = cwic_stock_order_date^cwic_stock_asset }
+	if = {
+		limit = { OR = { check_variable = { cwic_sc_receipt^cwic_stock_asset = 1 } check_variable = { cwic_sc_receipt^cwic_stock_asset = 6 } } }
+		set_variable = { cwic_sc_price^cwic_stock_asset = cwic_stock_order_amount^cwic_stock_asset }
+		set_variable = { cwic_sc_fee^cwic_stock_asset = { value = cwic_stock_order_fee^cwic_stock_asset divide = 1000 } }
+		set_variable = { cwic_sc_cash^cwic_stock_asset = cwic_stock_order_cash^cwic_stock_asset }
+		if = {
+			limit = { check_variable = { cwic_sc_receipt^cwic_stock_asset = 1 } }
+			multiply_variable = { cwic_sc_cash^cwic_stock_asset = -1 }
+		}
+	}
+}
+
+# Input: asset. A successful read can describe a refused or withdrawn order.
+cwic_stock_api_read_order = {
+	cwic_stock_content_order_begin = yes
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		set_temp_variable = { cwic_stock_api_result = 0 }
+		if = {
+			limit = { check_variable = { cwic_sc_receipt^num > cwic_stock_asset } }
+			set_temp_variable = { cwic_stock_api_result = cwic_sc_receipt^cwic_stock_asset }
+		}
+		if = {
+			limit = { check_variable = { cwic_stock_api_result = 0 } }
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 21 }
+		}
+		else = {
+			set_temp_variable = { cwic_stock_api_order_lots = cwic_sc_lots^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_quantity = cwic_stock_api_order_lots }
+			if = {
+				limit = { check_variable = { cwic_stock_api_quantity < 0 } }
+				multiply_temp_variable = { cwic_stock_api_quantity = -1 }
+			}
+			set_temp_variable = { cwic_stock_api_order_date = cwic_sc_date^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_order_price = cwic_sc_price^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_commission = cwic_sc_fee^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_cash_change = cwic_sc_cash^cwic_stock_asset }
+			if = {
+				limit = { check_variable = { cwic_stock_api_result = 19 } }
+				set_temp_variable = { cwic_stock_api_pending = 1 }
+			}
+			if = {
+				limit = { OR = { check_variable = { cwic_stock_api_result = 1 } check_variable = { cwic_stock_api_result = 6 } } }
+				set_temp_variable = { cwic_stock_api_executed = 1 }
+			}
+		}
+	}
+}
+
+cwic_stock_content_refusal_tip = {
+	if = {
+		limit = { check_variable = { cwic_stock_api_result = 13 } }
+		custom_effect_tooltip = CWIC_stock_api_disabled_tt
+	}
+	else = { custom_effect_tooltip = CWIC_stock_api_unavailable_tt }
+}
+
+cwic_stock_api_submit_order = {
+	hidden_effect = {
+		cwic_stock_content_check_order = yes
+		if = {
+			limit = { check_variable = { cwic_stock_api_ok = 1 } }
+			cwic_stock_submit_order = yes
+			cwic_stock_content_init_receipts = yes
+			set_variable = { cwic_sc_lots^cwic_stock_asset = cwic_stock_api_lots }
+			set_variable = { cwic_sc_price^cwic_stock_asset = 0 }
+			set_variable = { cwic_sc_fee^cwic_stock_asset = 0 }
+			set_variable = { cwic_sc_cash^cwic_stock_asset = 0 }
+			if = {
+				limit = { check_variable = { cwic_stock_api_will_queue = 1 } }
+				set_variable = { cwic_sc_receipt^cwic_stock_asset = 19 }
+				set_variable = { cwic_sc_date^cwic_stock_asset = global.date }
+			}
+			else = { cwic_stock_content_capture_fill = yes }
+			cwic_stock_api_read_order = yes
+			if = {
+				limit = { check_variable = { cwic_stock_api_pending = 0 } check_variable = { cwic_stock_api_executed = 0 } }
+				set_temp_variable = { cwic_stock_api_ok = 0 }
+			}
+			if = {
+				limit = { is_ai = no has_country_flag = cwic_stock_screen_open }
+				cwic_stock_screen_refresh = yes
+				if = { limit = { has_country_flag = cwic_stock_screen_options } cwic_stock_screen_refresh_options = yes }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		if = {
+			limit = { check_variable = { cwic_stock_api_lots > 0 } }
+			custom_effect_tooltip = CWIC_stock_api_buy_tt
+		}
+		else = { custom_effect_tooltip = CWIC_stock_api_sell_tt }
+		if = {
+			limit = { check_variable = { cwic_stock_api_pending = 1 } }
+			custom_effect_tooltip = CWIC_stock_api_weekend_tt
+		}
+	}
+	else = { cwic_stock_content_refusal_tip = yes }
+}
+
+# Signed fractions. A temporary move adds to the passing factor. Lasting
+# changes compound. Resolve the set of quoted assets when the event fires.
+cwic_stock_content_queue_shock = {
+	add_to_variable = { global.cwic_stock_next_add^cwic_sc_slot = cwic_stock_api_temporary_change }
+	set_temp_variable = { cwic_sc_mult = { value = global.cwic_stock_next_mult^cwic_sc_slot multiply = cwic_sc_factor } }
+	# Bound an extreme stack before the next fixed-point product. Even the
+	# smallest existing factor reaches the engine ceiling at 400 times.
+	clamp_temp_variable = { var = cwic_sc_mult min = 0.0025 max = 400 }
+	set_variable = { global.cwic_stock_next_mult^cwic_sc_slot = cwic_sc_mult }
+	add_to_temp_variable = { cwic_stock_api_affected = 1 }
+}
+
+cwic_stock_content_shock = {
+	set_temp_variable = { cwic_stock_api_affected = 0 }
+	if = {
+		limit = { check_variable = { cwic_sc_target = 1 } }
+		cwic_stock_content_select = yes
+	}
+	else = { cwic_stock_content_begin = yes }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		if = {
+			limit = { check_variable = { global.cwic_stock_next_add^num < global.cwic_stock_quote^num } }
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 14 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_stock_api_temporary_change < -0.9 }
+					check_variable = { cwic_stock_api_temporary_change > 9 }
+					check_variable = { cwic_stock_api_lasting_change < -0.95 }
+					check_variable = { cwic_stock_api_lasting_change > 19 }
+					AND = {
+						check_variable = { cwic_stock_api_temporary_change = 0 }
+						check_variable = { cwic_stock_api_lasting_change = 0 }
+					}
+				}
+			}
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 22 }
+		}
+		else = {
+			set_temp_variable = { cwic_sc_factor = { value = cwic_stock_api_lasting_change add = 1 } }
+			if = {
+				limit = { check_variable = { cwic_sc_target = 1 } }
+				set_temp_variable = { cwic_sc_slot = cwic_stock_asset }
+				cwic_stock_content_queue_shock = yes
+			}
+			else = {
+				for_loop_effect = {
+					end = global.cwic_stock_quote^num
+					value = cwic_sc_slot
+					if = {
+						limit = {
+							check_variable = { global.cwic_stock_quote^cwic_sc_slot > 0 }
+							OR = {
+								check_variable = { cwic_sc_target = 3 }
+								check_variable = { global.cwic_stock_host^cwic_sc_slot = THIS.id }
+							}
+						}
+						cwic_stock_content_queue_shock = yes
+					}
+				}
+			}
+			if = {
+				limit = { check_variable = { cwic_stock_api_affected = 0 } }
+				set_temp_variable = { cwic_stock_api_ok = 0 }
+				set_temp_variable = { cwic_stock_api_result = 23 }
+			}
+		}
+	}
+}
+
+cwic_stock_api_shock_asset = {
+	hidden_effect = {
+		set_temp_variable = { cwic_sc_target = 1 }
+		cwic_stock_content_shock = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		custom_effect_tooltip = CWIC_stock_api_shock_asset_tt
+	}
+	else = { cwic_stock_content_refusal_tip = yes }
+}
+
+cwic_stock_api_shock_host = {
+	hidden_effect = {
+		set_temp_variable = { cwic_sc_target = 2 }
+		cwic_stock_content_shock = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		custom_effect_tooltip = CWIC_stock_api_shock_host_tt
+	}
+	else = { cwic_stock_content_refusal_tip = yes }
+}
+
+cwic_stock_api_shock_global = {
+	hidden_effect = {
+		set_temp_variable = { cwic_sc_target = 3 }
+		cwic_stock_content_shock = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		custom_effect_tooltip = CWIC_stock_api_shock_global_tt
+	}
+	else = { cwic_stock_content_refusal_tip = yes }
+}
+
+# Inside the first session's weekly step, after decay and built-in shocks.
+cwic_stock_content_apply_shocks = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { check_variable = { global.cwic_stock_next_add^cwic_stock_asset = 0 } }
+				NOT = { check_variable = { global.cwic_stock_next_mult^cwic_stock_asset = 1 } }
+			}
+		}
+		add_to_variable = { global.cwic_stock_alt_t^cwic_stock_asset = global.cwic_stock_next_add^cwic_stock_asset }
+		multiply_variable = { global.cwic_stock_alt_p^cwic_stock_asset = global.cwic_stock_next_mult^cwic_stock_asset }
+		set_variable = { global.cwic_stock_next_add^cwic_stock_asset = 0 }
+		set_variable = { global.cwic_stock_next_mult^cwic_stock_asset = 1 }
+	}
+}

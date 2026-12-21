@@ -1,0 +1,118 @@
+# History is append-only in the save, with 512 weeks per array. The week is
+# dated by its last actual session. When the calendar skips a Friday (29 February),
+# the quote is still brought to the week's close before it is recorded.
+# Each asset's week also goes to game.log:
+#   CWIC_MKT;week;day;slot;close;level;deviation;passing factor;lasting factor;weekly random states
+# With the CWIC_MKT_SEED lines this is enough to replay the campaign's prices outside the game.
+cwic_stock_archive_week = {
+	log = "CWIC_MKT_K;[?global.cwic_stock_week|0];[?global.cwic_stock_k|5]"
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_asset
+		if = {
+			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
+			set_variable = { global.cwic_stock_quote^cwic_stock_asset = global.cwic_stock_target_close^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_slot = cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_close = global.cwic_stock_quote^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_level = global.cwic_stock_level^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_dev = global.cwic_stock_dev^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_alt_t = global.cwic_stock_alt_t^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_alt_p = global.cwic_stock_alt_p^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_a = global.cwic_stock_rng_a^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_b = global.cwic_stock_rng_b^cwic_stock_asset }
+			log = "CWIC_MKT;[?global.cwic_stock_week|0];[?global.cwic_stock_last_session_day|0];[?global.cwic_stock_log_slot|0];[?global.cwic_stock_log_close|3];[?global.cwic_stock_log_level|5];[?global.cwic_stock_log_dev|5];[?global.cwic_stock_log_alt_t|5];[?global.cwic_stock_log_alt_p|5];[?global.cwic_stock_log_a|0];[?global.cwic_stock_log_b|0]"
+		}
+	}
+	set_temp_variable = { cwic_stock_history_index = global.cwic_stock_history_count }
+	cwic_stock_history_address = yes
+	meta_effect = {
+		text = {
+			add_to_array = { global.cwic_stock_archive_date_[CHUNK] = global.cwic_stock_last_session }
+			add_to_array = { global.cwic_stock_archive_day_[CHUNK] = global.cwic_stock_last_session_day }
+		}
+		CHUNK = "[?cwic_stock_history_chunk|0]"
+	}
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_asset
+		set_temp_variable = { cwic_stock_record_close = 0 }
+		set_temp_variable = { cwic_stock_record_return = 0 }
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+				check_variable = { global.cwic_stock_prior_close^cwic_stock_asset > 0 }
+				OR = {
+					check_variable = { global.cwic_stock_basket^cwic_stock_asset = 1 }
+					check_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
+				}
+			}
+			set_temp_variable = { cwic_stock_record_close = global.cwic_stock_quote^cwic_stock_asset }
+			set_temp_variable = {
+				cwic_stock_record_return = {
+					value = cwic_stock_record_close
+					subtract = global.cwic_stock_prior_close^cwic_stock_asset
+					multiply = 100
+					divide = global.cwic_stock_prior_close^cwic_stock_asset
+				}
+			}
+		}
+		# Each asset's first stored week is its own offset zero on upgraded saves.
+		set_temp_variable = { cwic_stock_history_index = { value = global.cwic_stock_history_count subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
+		cwic_stock_history_address = yes
+		meta_effect = {
+			text = {
+				add_to_array = { global.cwic_stock_archive_close_[ASSET]_[CHUNK] = cwic_stock_record_close }
+				add_to_array = { global.cwic_stock_archive_return_[ASSET]_[CHUNK] = cwic_stock_record_return }
+			}
+			ASSET = "[?cwic_stock_asset|0]"
+			CHUNK = "[?cwic_stock_history_chunk|0]"
+		}
+	}
+	add_to_variable = { global.cwic_stock_history_count = 1 }
+	if = {
+		limit = { check_variable = { global.cwic_stock_history_count = 1 } }
+		every_country = {
+			limit = { has_country_flag = cwic_stock_screen_open has_country_flag = cwic_stock_screen_history }
+			cwic_stock_screen_latest_week = yes
+		}
+	}
+}
+
+cwic_stock_history_address = {
+	set_temp_variable = { cwic_stock_history_offset = { value = cwic_stock_history_index mod = 512 } }
+	set_temp_variable = { cwic_stock_history_chunk = { value = cwic_stock_history_index subtract = cwic_stock_history_offset divide = 512 } }
+}
+
+cwic_stock_read_week_date = {
+	cwic_stock_history_address = yes
+	meta_effect = {
+		text = {
+			set_temp_variable = { cwic_stock_record_date = global.cwic_stock_archive_date_[CHUNK]^cwic_stock_history_offset }
+		}
+		CHUNK = "[?cwic_stock_history_chunk|0]"
+	}
+}
+
+cwic_stock_read_asset_week = {
+	set_temp_variable = { cwic_stock_requested_week = cwic_stock_history_selection }
+	cwic_stock_read_asset_at_week = yes
+}
+
+# Both interfaces read the same saved cell. Only their callers own a week selection.
+cwic_stock_read_asset_at_week = {
+	set_temp_variable = { cwic_stock_record_close = 0 }
+	set_temp_variable = { cwic_stock_record_return = 0 }
+	set_temp_variable = { cwic_stock_history_index = { value = cwic_stock_requested_week subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_stock_history_index < 0 } } }
+		cwic_stock_history_address = yes
+		meta_effect = {
+			text = {
+				set_temp_variable = { cwic_stock_record_close = global.cwic_stock_archive_close_[ASSET]_[CHUNK]^cwic_stock_history_offset }
+				set_temp_variable = { cwic_stock_record_return = global.cwic_stock_archive_return_[ASSET]_[CHUNK]^cwic_stock_history_offset }
+			}
+			ASSET = "[?cwic_stock_asset|0]"
+			CHUNK = "[?cwic_stock_history_chunk|0]"
+		}
+	}
+}

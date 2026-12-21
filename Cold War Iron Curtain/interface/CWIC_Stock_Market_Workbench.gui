@@ -1,0 +1,5273 @@
+# The Workbench stock screen, in two skins: cwic_stock_wb1 (Workbench 1.x) and cwic_stock_wb2
+# (Workbench 2.x). Written by _tools/stock_market/build_workbench.py from one layout; the two differ
+# only in fonts and sprites. Every view sits at x = 16, y = 88, 590 x 492 inside its skin's window.
+# The Venture view (elements vc_*) shows on country flag cwic_stock_screen_venture; its icon stays
+# hidden until the venture capital module sets global flag cwic_vc_ui_mounted. It is a row of page
+# buttons (28 high) and one window for each page below it, because a window nested in a
+# scripted window cannot be shown or hidden on its own.
+guiTypes = {
+	extendedScrollbarType = {
+		name = "cwic_wb1_vertical_slider"
+		position = { x = -5 y = 0 }
+		size = { width = 18 height = 18 }
+		startValue = 0
+		orientation = upper_right
+		origo = upper_right
+		smooth_scrolling = 0.25
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_wb1_sb_bg"
+		}
+		slider = {
+			name = "Slider"
+			quadTextureSprite = "GFX_cwic_wb1_sb_slider"
+			position = { x = -2 y = -2 }
+		}
+		track = {
+			name = "Track"
+			quadTextureSprite = "GFX_cwic_wb1_sb_track"
+			position = { x = 3 y = 0 }
+			alwaystransparent = yes
+		}
+		decreaseButton = {
+			name = "Decrease"
+			quadTextureSprite = "GFX_cwic_wb1_sb_up"
+			position = { x = 2 y = 3 }
+		}
+		increaseButton = {
+			name = "Increase"
+			quadTextureSprite = "GFX_cwic_wb1_sb_down"
+			position = { x = -17 y = -19 }
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1"
+		position = { x = 5 y = 78 }
+		size = { width = 620 height = 630 }
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_wb1_backdrop"
+		}
+		instantTextboxType = {
+			name = "wb_title"
+			position = { x = 8 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_screen_title"
+			maxWidth = 520
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_back"
+			position = { x = 562 y = 0 }
+			spriteType = "GFX_cwic_wb1_gad_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_back_tip"
+		}
+		buttonType = {
+			name = "wb_toggle"
+			position = { x = 590 y = 0 }
+			spriteType = "GFX_cwic_wb1_gad_toggle"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_wb_toggle_tip"
+		}
+		instantTextboxType = {
+			name = "wb_wire"
+			position = { x = 8 y = 23 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_wire_text"
+			maxWidth = 604
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_schedule"
+			position = { x = 8 y = 41 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_schedule"
+			maxWidth = 604
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_wb_schedule_tip"
+		}
+		buttonType = {
+			name = "wb_close"
+			position = { x = 6 y = 60 }
+			spriteType = "GFX_cwic_wb1_close"
+			clicksound = click_default
+			shortcut = "ESCAPE"
+			pdx_tooltip = "CLOSE"
+		}
+		iconType = {
+			name = "wb_title_patch_quotes"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb1_patch_60x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_options"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb1_patch_68x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_portfolio"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb1_patch_84x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_record"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb1_patch_116x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_venture"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb1_patch_132x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_window_title"
+			position = { x = 38 y = 63 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_window_title"
+			maxWidth = 128
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_quotes"
+			position = { x = 5 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_quotes"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_trading"
+		}
+		iconType = {
+			name = "wb_ico_quotes_sel"
+			position = { x = 5 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_quotes_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_quotes_label"
+			position = { x = 53 y = 601 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ico_quotes"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_options"
+			position = { x = 127 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_options"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_options_tip"
+		}
+		iconType = {
+			name = "wb_ico_options_sel"
+			position = { x = 127 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_options_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_options_label"
+			position = { x = 175 y = 601 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ico_options"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_portfolio"
+			position = { x = 249 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_portfolio"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_portfolio"
+		}
+		iconType = {
+			name = "wb_ico_portfolio_sel"
+			position = { x = 249 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_portfolio_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_portfolio_label"
+			position = { x = 297 y = 601 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ico_portfolio"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_record"
+			position = { x = 371 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_history"
+		}
+		iconType = {
+			name = "wb_ico_record_sel"
+			position = { x = 371 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_record_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_record_label"
+			position = { x = 419 y = 601 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ico_record"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_venture"
+			position = { x = 493 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_venture"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_wb_ico_venture_tip"
+		}
+		iconType = {
+			name = "wb_ico_venture_sel"
+			position = { x = 493 y = 593 }
+			spriteType = "GFX_cwic_wb1_ico_venture_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_venture_label"
+			position = { x = 541 y = 601 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ico_venture"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_quotes"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		iconType = {
+			name = "wb_hdr_band"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_asset"
+			position = { x = 8 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_quote"
+			position = { x = 286 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_quote"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_change"
+			position = { x = 368 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_change"
+			maxWidth = 64
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_lots"
+			position = { x = 434 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_held"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_pending"
+			position = { x = 476 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_pending"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_rows_box"
+			position = { x = 0 y = 20 }
+			spriteType = "GFX_cwic_wb1_box_572x124"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_rows"
+			position = { x = 2 y = 22 }
+			size = { width = 568 height = 120 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		buttonType = {
+			name = "wb_rows_up"
+			position = { x = 574 y = 20 }
+			spriteType = "GFX_cwic_wb1_arrow_up"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_up_tip"
+		}
+		iconType = {
+			name = "wb_rows_track"
+			position = { x = 574 y = 36 }
+			spriteType = "GFX_cwic_wb1_track_16x92"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_knob"
+			position = { x = 576 y = 38 }
+			spriteType = "GFX_cwic_wb1_knob"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_rows_down"
+			position = { x = 574 y = 128 }
+			spriteType = "GFX_cwic_wb1_arrow_down"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_down_tip"
+		}
+		instantTextboxType = {
+			name = "wb_selected"
+			position = { x = 4 y = 152 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_selected"
+			maxWidth = 436
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_year"
+			position = { x = 448 y = 150 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_year"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_year_on"
+			position = { x = 448 y = 150 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_year"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_five"
+			position = { x = 496 y = 150 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_five"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_five_on"
+			position = { x = 496 y = 150 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_five"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_all"
+			position = { x = 544 y = 150 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_all"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_all_on"
+			position = { x = 544 y = 150 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_all"
+			clicksound = click_default
+		}
+		iconType = {
+			name = "wb_chart_box"
+			position = { x = 0 y = 178 }
+			spriteType = "GFX_cwic_wb1_box_528x112"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_axis_top"
+			position = { x = 532 y = 180 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_axis_top"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_axis_bottom"
+			position = { x = 532 y = 270 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_axis_bottom"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chart_empty"
+			position = { x = 120 y = 226 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_chart_empty"
+			maxWidth = 320
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_chart"
+			position = { x = 4 y = 180 }
+			size = { width = 520 height = 108 }
+			slotsize = { width = 10 height = 108 }
+			max_slots_horizontal = 52
+			add_horizontal = yes
+		}
+		buttonType = {
+			name = "wb_minus"
+			position = { x = 4 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		iconType = {
+			name = "wb_quantity_box"
+			position = { x = 30 y = 298 }
+			spriteType = "GFX_cwic_wb1_box_44x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_quantity"
+			position = { x = 32 y = 301 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_quantity"
+			maxWidth = 40
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_plus"
+			position = { x = 76 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		buttonType = {
+			name = "wb_step1"
+			position = { x = 110 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_28x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_step1"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step1_on"
+			position = { x = 110 y = 298 }
+			spriteType = "GFX_cwic_wb1_btnsel_28x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_step1"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step10"
+			position = { x = 140 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_36x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_step10"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step10_on"
+			position = { x = 140 y = 298 }
+			spriteType = "GFX_cwic_wb1_btnsel_36x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_step10"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step100"
+			position = { x = 178 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_step100"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step100_on"
+			position = { x = 178 y = 298 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_stock_step100"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_buy"
+			position = { x = 250 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_104x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_screen_buy"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_buy_tip"
+		}
+		buttonType = {
+			name = "wb_sell"
+			position = { x = 360 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_104x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_screen_sell"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_sell_tip"
+		}
+		buttonType = {
+			name = "wb_cancel"
+			position = { x = 470 y = 298 }
+			spriteType = "GFX_cwic_wb1_btn_116x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_screen_cancel"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_cancel_tip"
+		}
+		instantTextboxType = {
+			name = "wb_ticket"
+			position = { x = 4 y = 328 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_ticket"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_wb_ticket_tip"
+		}
+		instantTextboxType = {
+			name = "wb_receipt"
+			position = { x = 4 y = 352 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_receipt"
+			maxWidth = 582
+			maxHeight = 66
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_quote_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "wb_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		iconType = {
+			name = "wb_row_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_quote"
+			position = { x = 284 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_quote"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_change"
+			position = { x = 366 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_change"
+			maxWidth = 64
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_lots"
+			position = { x = 432 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_pending"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_pending"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_chart_segment"
+		position = { x = 0 y = 0 }
+		size = { width = 10 height = 200 }
+		iconType = {
+			name = "stock_segment"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_line"
+			frame = 57
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_options"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		buttonType = {
+			name = "wb_opt_prev"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_prev_tip"
+		}
+		instantTextboxType = {
+			name = "wb_opt_asset"
+			position = { x = 32 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_asset_label"
+			maxWidth = 372
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_next"
+			position = { x = 408 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_fwd"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_next_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_4"
+			position = { x = 4 y = 28 }
+			spriteType = "GFX_cwic_wb1_btn_40x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_tenor_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_4_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_4_on"
+			position = { x = 4 y = 28 }
+			spriteType = "GFX_cwic_wb1_btnsel_40x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_opt_tenor_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_4_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_12"
+			position = { x = 48 y = 28 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_tenor_12"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_12_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_12_on"
+			position = { x = 48 y = 28 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_opt_tenor_12"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_12_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_26"
+			position = { x = 96 y = 28 }
+			spriteType = "GFX_cwic_wb1_btn_44x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_tenor_26"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_26_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_26_on"
+			position = { x = 96 y = 28 }
+			spriteType = "GFX_cwic_wb1_btnsel_44x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_opt_tenor_26"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_26_tip"
+		}
+		instantTextboxType = {
+			name = "wb_opt_qty_label"
+			position = { x = 160 y = 31 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_opt_contracts"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_qty_minus"
+			position = { x = 254 y = 28 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+		iconType = {
+			name = "wb_opt_qty_box"
+			position = { x = 280 y = 28 }
+			spriteType = "GFX_cwic_wb1_box_36x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_qty"
+			position = { x = 282 y = 31 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_qty_text"
+			maxWidth = 32
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_qty_plus"
+			position = { x = 318 y = 28 }
+			spriteType = "GFX_cwic_wb1_btn_24x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_wb_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+		iconType = {
+			name = "wb_opt_hdr_row_band"
+			position = { x = 0 y = 58 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_strike"
+			position = { x = 8 y = 58 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_col_strike"
+			maxWidth = 104
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_spot"
+			position = { x = 118 y = 58 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_col_moneyness"
+			maxWidth = 80
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_call"
+			position = { x = 202 y = 58 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_col_call"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_put"
+			position = { x = 378 y = 58 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_col_put"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_opt_chain_box"
+			position = { x = 0 y = 78 }
+			spriteType = "GFX_cwic_wb1_box_590x134"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_opt_chain"
+			position = { x = 2 y = 80 }
+			size = { width = 586 height = 130 }
+			slotsize = { width = 586 height = 26 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		iconType = {
+			name = "wb_opt_pos_hdr_row_band"
+			position = { x = 0 y = 220 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_asset"
+			position = { x = 8 y = 220 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_pos_hdr_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_spec"
+			position = { x = 286 y = 220 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_opt_pos_hdr_spec"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_wks"
+			position = { x = 376 y = 220 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_pos_hdr_wks"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_qty"
+			position = { x = 410 y = 220 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_opt_pos_hdr_qty"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_mark"
+			position = { x = 444 y = 220 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_opt_pos_hdr_mark"
+			maxWidth = 72
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_opt_pos_box"
+			position = { x = 0 y = 240 }
+			spriteType = "GFX_cwic_wb1_box_590x134"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_opt_pos_scroll"
+			position = { x = 2 y = 242 }
+			size = { width = 586 height = 130 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 26
+			gridboxtype = {
+				name = "wb_opt_pos"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 26 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_empty"
+			position = { x = 10 y = 250 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_empty"
+			maxWidth = 560
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_summary"
+			position = { x = 4 y = 382 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_summary"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_receipt"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_receipt"
+			maxWidth = 582
+			maxHeight = 66
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_opt_chain_row"
+		position = { x = 0 y = 0 }
+		size = { width = 586 height = 26 }
+		instantTextboxType = {
+			name = "wb_chain_strike"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_chain_strike"
+			maxWidth = 104
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chain_spot"
+			position = { x = 116 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_chain_moneyness"
+			maxWidth = 80
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chain_call"
+			position = { x = 200 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_chain_call"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_buy_call"
+			position = { x = 304 y = 2 }
+			spriteType = "GFX_cwic_wb1_btn_64x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_buy_call"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_call_tip"
+		}
+		instantTextboxType = {
+			name = "wb_chain_put"
+			position = { x = 376 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_chain_put"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_buy_put"
+			position = { x = 480 y = 2 }
+			spriteType = "GFX_cwic_wb1_btn_64x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_buy_put"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_put_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_opt_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 26 }
+		instantTextboxType = {
+			name = "wb_pos_asset"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_spec"
+			position = { x = 284 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_spec"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_wks"
+			position = { x = 374 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_wks"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_qty"
+			position = { x = 408 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_qty"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_mark"
+			position = { x = 442 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_opt_pos_mark"
+			maxWidth = 72
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_sell_pos"
+			position = { x = 518 y = 2 }
+			spriteType = "GFX_cwic_wb1_btn_48x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_opt_sell_pos"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_sell_pos_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_portfolio"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		instantTextboxType = {
+			name = "wb_summary"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_summary"
+			maxWidth = 582
+			maxHeight = 68
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_pos_hdr_row_band"
+			position = { x = 0 y = 76 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_name"
+			position = { x = 8 y = 76 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_holdings"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_lots"
+			position = { x = 286 y = 76 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_cost"
+			position = { x = 328 y = 76 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_cost"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_value"
+			position = { x = 408 y = 76 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_value"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_gain"
+			position = { x = 488 y = 76 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_gain"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_positions_box"
+			position = { x = 0 y = 96 }
+			spriteType = "GFX_cwic_wb1_box_590x364"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_positions_scroll"
+			position = { x = 2 y = 98 }
+			size = { width = 586 height = 360 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "wb_positions"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "wb_positions_note"
+			position = { x = 4 y = 468 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_positions_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_position_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "wb_pos_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		iconType = {
+			name = "wb_pos_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_lots"
+			position = { x = 284 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_row_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_cost"
+			position = { x = 326 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_pos_cost"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_value"
+			position = { x = 406 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_pos_value"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_gain"
+			position = { x = 486 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_wb_pos_gain"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_record"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		instantTextboxType = {
+			name = "wb_week_date"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_week_date"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_empty_history"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_empty_history"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_week_hdr_row_band"
+			position = { x = 0 y = 24 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_asset"
+			position = { x = 8 y = 24 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_wb_col_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_close"
+			position = { x = 292 y = 24 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_stock_screen_close_header"
+			maxWidth = 100
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_return"
+			position = { x = 402 y = 24 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_stock_screen_return_header"
+			maxWidth = 112
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_week_box"
+			position = { x = 0 y = 44 }
+			spriteType = "GFX_cwic_wb1_box_590x384"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_week_scroll"
+			position = { x = 2 y = 46 }
+			size = { width = 586 height = 380 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "wb_week_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		buttonType = {
+			name = "wb_earlier"
+			position = { x = 4 y = 438 }
+			spriteType = "GFX_cwic_wb1_btn_112x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_history_earlier"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_later"
+			position = { x = 122 y = 438 }
+			spriteType = "GFX_cwic_wb1_btn_104x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_history_later"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_latest"
+			position = { x = 232 y = 438 }
+			spriteType = "GFX_cwic_wb1_btn_112x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_stock_latest"
+			clicksound = click_default
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_week_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "wb_week_asset"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_week_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_close"
+			position = { x = 290 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_week_close"
+			maxWidth = 100
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_return"
+			position = { x = 400 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_stock_screen_week_return"
+			maxWidth = 112
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 28 }
+		buttonType = {
+			name = "vc_sub_deals"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_60x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_deals_tip"
+		}
+		buttonType = {
+			name = "vc_sub_deals_on"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_btnsel_60x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_deals_tip"
+		}
+		buttonType = {
+			name = "vc_sub_port"
+			position = { x = 64 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_96x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_port_tip"
+		}
+		buttonType = {
+			name = "vc_sub_port_on"
+			position = { x = 64 y = 0 }
+			spriteType = "GFX_cwic_wb1_btnsel_96x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_port_tip"
+		}
+		buttonType = {
+			name = "vc_sub_board"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_96x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sub_board"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_board_tip"
+		}
+		buttonType = {
+			name = "vc_sub_board_on"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb1_btnsel_96x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sub_board"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_board_tip"
+		}
+		buttonType = {
+			name = "vc_sub_hubs"
+			position = { x = 264 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_48x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_hubs_tip"
+		}
+		buttonType = {
+			name = "vc_sub_hubs_on"
+			position = { x = 264 y = 0 }
+			spriteType = "GFX_cwic_wb1_btnsel_48x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_hubs_tip"
+		}
+		buttonType = {
+			name = "vc_sub_record"
+			position = { x = 316 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_64x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sub_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_record_tip"
+		}
+		buttonType = {
+			name = "vc_sub_record_on"
+			position = { x = 316 y = 0 }
+			spriteType = "GFX_cwic_wb1_btnsel_64x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sub_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_record_tip"
+		}
+		instantTextboxType = {
+			name = "vc_hdr_era"
+			position = { x = 384 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hdr_era"
+			maxWidth = 202
+			maxHeight = 18
+			format = right
+			pdx_tooltip = "CWIC_vc_full_era"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture_deals"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		iconType = {
+			name = "vc_fv_hdr_band"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_name"
+			position = { x = 8 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_vehicle"
+			maxWidth = 248
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_kind"
+			position = { x = 260 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_kind"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_since"
+			position = { x = 352 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_since"
+			maxWidth = 44
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_paid"
+			position = { x = 400 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_paid"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_cash"
+			position = { x = 484 y = 0 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_cash"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_fv_box"
+			position = { x = 0 y = 20 }
+			spriteType = "GFX_cwic_wb1_box_572x84"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "vc_fv_rows"
+			position = { x = 2 y = 22 }
+			size = { width = 568 height = 80 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		instantTextboxType = {
+			name = "vc_fv_none"
+			position = { x = 8 y = 26 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_none"
+			maxWidth = 556
+			maxHeight = 50
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_fv_detail_box"
+			position = { x = 0 y = 110 }
+			spriteType = "GFX_cwic_wb1_box_590x64"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_1"
+			position = { x = 8 y = 114 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_sel_line_1"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_2"
+			position = { x = 8 y = 132 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_sel_line_2"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_fv_sel_line_2_tip"
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_3"
+			position = { x = 8 y = 150 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_sel_line_3"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_stage_label"
+			position = { x = 4 y = 185 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_stage_label"
+			maxWidth = 64
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_where_label"
+			position = { x = 300 y = 185 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_where_label"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sector_label"
+			position = { x = 4 y = 211 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_sector_label"
+			maxWidth = 64
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_fv_stage_any"
+			position = { x = 72 y = 182 }
+			spriteType = "GFX_cwic_wb1_btn_40x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_stage_any"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_any_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_any_on"
+			position = { x = 72 y = 182 }
+			spriteType = "GFX_cwic_wb1_btnsel_40x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_stage_any"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_any_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_early"
+			position = { x = 116 y = 182 }
+			spriteType = "GFX_cwic_wb1_btn_56x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_stage_early"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_early_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_early_on"
+			position = { x = 116 y = 182 }
+			spriteType = "GFX_cwic_wb1_btnsel_56x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_stage_early"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_early_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_later"
+			position = { x = 176 y = 182 }
+			spriteType = "GFX_cwic_wb1_btn_96x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_stage_later"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_later_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_later_on"
+			position = { x = 176 y = 182 }
+			spriteType = "GFX_cwic_wb1_btnsel_96x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_stage_later"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_later_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_home"
+			position = { x = 360 y = 182 }
+			spriteType = "GFX_cwic_wb1_btn_56x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_where_home"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_home_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_home_on"
+			position = { x = 360 y = 182 }
+			spriteType = "GFX_cwic_wb1_btnsel_56x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_where_home"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_home_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_abroad"
+			position = { x = 420 y = 182 }
+			spriteType = "GFX_cwic_wb1_btn_72x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_where_abroad"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_abroad_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_abroad_on"
+			position = { x = 420 y = 182 }
+			spriteType = "GFX_cwic_wb1_btnsel_72x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_where_abroad"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_abroad_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_1"
+			position = { x = 72 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_1"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_1_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_1_on"
+			position = { x = 72 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_1"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_1_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_2"
+			position = { x = 156 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_2"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_2_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_2_on"
+			position = { x = 156 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_2"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_2_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_3"
+			position = { x = 240 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_3"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_3_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_3_on"
+			position = { x = 240 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_3"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_3_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_4"
+			position = { x = 324 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_4_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_4_on"
+			position = { x = 324 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_4_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_5"
+			position = { x = 408 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_5"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_5_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_5_on"
+			position = { x = 408 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_5"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_5_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_6"
+			position = { x = 492 y = 208 }
+			spriteType = "GFX_cwic_wb1_btn_80x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_sector_6"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_6_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_6_on"
+			position = { x = 492 y = 208 }
+			spriteType = "GFX_cwic_wb1_btnsel_80x22"
+			buttonFont = "cwic_wb1_16_inv"
+			buttonText = "CWIC_fv_sector_6"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_6_tip"
+		}
+		buttonType = {
+			name = "vc_fv_apply"
+			position = { x = 4 y = 236 }
+			spriteType = "GFX_cwic_wb1_btn_180x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_apply"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_apply_tip"
+		}
+		instantTextboxType = {
+			name = "vc_fv_mandate_note"
+			position = { x = 192 y = 239 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_mandate_note"
+			maxWidth = 394
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_next"
+			position = { x = 4 y = 266 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_next_step"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hdr_band"
+			position = { x = 0 y = 304 }
+			spriteType = "GFX_cwic_wb1_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_deal"
+			position = { x = 8 y = 304 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_offer"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_hub"
+			position = { x = 196 y = 304 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_hub"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_sec"
+			position = { x = 248 y = 304 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_sec"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_stg"
+			position = { x = 308 y = 304 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_tkt"
+			position = { x = 476 y = 304 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_price"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_deals_box"
+			position = { x = 0 y = 324 }
+			spriteType = "GFX_cwic_wb1_box_572x104"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "vc_deal_rows"
+			position = { x = 2 y = 326 }
+			size = { width = 568 height = 100 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		buttonType = {
+			name = "vc_rows_up"
+			position = { x = 574 y = 324 }
+			spriteType = "GFX_cwic_wb1_arrow_up"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "vc_rows_down"
+			position = { x = 574 y = 412 }
+			spriteType = "GFX_cwic_wb1_arrow_down"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_fv_offers_note"
+			position = { x = 4 y = 436 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_offers_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_fv_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "vc_fv_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_select_tip"
+		}
+		iconType = {
+			name = "vc_fv_row_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_row_name"
+			maxWidth = 248
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_kind"
+			position = { x = 258 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_row_kind"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_since"
+			position = { x = 350 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_row_since"
+			maxWidth = 44
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_paid"
+			position = { x = 398 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_row_paid"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_cash"
+			position = { x = 482 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_row_cash"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_deal_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_regular"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_hub"
+			position = { x = 194 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_hub_plain"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_sec"
+			position = { x = 246 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_sec_plain"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_stg"
+			position = { x = 306 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_stg_plain"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_usd"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_usd_plain"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture_port"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_port_summary"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_co_summary"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_port_hdr_row_band"
+			position = { x = 0 y = 42 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_name"
+			position = { x = 26 y = 42 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_startup"
+			maxWidth = 176
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_held"
+			position = { x = 206 y = 42 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_fv_col_held"
+			maxWidth = 112
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_stage"
+			position = { x = 322 y = 42 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_cost"
+			position = { x = 398 y = 42 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_mark"
+			position = { x = 482 y = 42 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_mark"
+			maxWidth = 84
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_port_box"
+			position = { x = 0 y = 62 }
+			spriteType = "GFX_cwic_wb1_box_590x364"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_port_scroll"
+			position = { x = 2 y = 64 }
+			size = { width = 586 height = 360 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "vc_pos_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "vc_port_empty"
+			position = { x = 10 y = 72 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_co_empty"
+			maxWidth = 560
+			maxHeight = 50
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_legend"
+			position = { x = 4 y = 436 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_co_legend"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_fv_co_legend_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		iconType = {
+			name = "vc_pos_status"
+			position = { x = 4 y = 3 }
+			spriteType = "GFX_cwic_wb1_status"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_name"
+			position = { x = 24 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_name"
+			maxWidth = 176
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_held"
+			position = { x = 204 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_pos_held"
+			maxWidth = 112
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_stage"
+			position = { x = 320 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_stage"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_cost"
+			position = { x = 396 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_mark"
+			position = { x = 480 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_mark"
+			maxWidth = 84
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture_hubs"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_hubs_hdr"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hubs_hdr"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hubs_hdr_row_band"
+			position = { x = 0 y = 22 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_name"
+			position = { x = 8 y = 22 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_region"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_host"
+			position = { x = 216 y = 22 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_host"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_tier"
+			position = { x = 272 y = 22 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_ipos"
+			position = { x = 476 y = 22 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_col_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hubs_box"
+			position = { x = 0 y = 42 }
+			spriteType = "GFX_cwic_wb1_box_590x224"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_hubs_scroll"
+			position = { x = 2 y = 44 }
+			size = { width = 586 height = 220 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "vc_hub_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		iconType = {
+			name = "vc_macro_frame"
+			position = { x = 0 y = 274 }
+			spriteType = "GFX_cwic_wb1_box_590x94"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_macro_box"
+			position = { x = 8 y = 280 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_macro_box"
+			maxWidth = 574
+			maxHeight = 82
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_hub_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_hub_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_name"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_code"
+			position = { x = 214 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_code"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_tier"
+			position = { x = 270 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_ipos"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture_board"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_dec_none"
+			position = { x = 4 y = 4 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_none"
+			maxWidth = 582
+			maxHeight = 86
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_title"
+			position = { x = 4 y = 4 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_title"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_dec_box"
+			position = { x = 0 y = 28 }
+			spriteType = "GFX_cwic_wb1_box_590x150"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_body"
+			position = { x = 8 y = 34 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_body"
+			maxWidth = 574
+			maxHeight = 138
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_dec_a"
+			position = { x = 4 y = 190 }
+			spriteType = "GFX_cwic_wb1_btn_280x24"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_dec_a"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_dec_a_tt"
+			position = { x = 4 y = 218 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_a_tt"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_dec_b"
+			position = { x = 4 y = 258 }
+			spriteType = "GFX_cwic_wb1_btn_280x24"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_fv_dec_b"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_dec_b_tt"
+			position = { x = 4 y = 286 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_b_tt"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_default"
+			position = { x = 4 y = 330 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_default"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_more"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb1_16"
+			text = "CWIC_fv_dec_more"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_venture_record"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_record_summary"
+			position = { x = 4 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_record_summary"
+			maxWidth = 582
+			maxHeight = 36
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_record_cols_band"
+			position = { x = 0 y = 48 }
+			spriteType = "GFX_cwic_wb1_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_record_cols"
+			position = { x = 6 y = 48 }
+			font = "cwic_wb1_16_hdr"
+			text = "CWIC_vc_record_cols"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_archive_box"
+			position = { x = 0 y = 72 }
+			spriteType = "GFX_cwic_wb1_box_590x340"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_archive_scroll"
+			position = { x = 2 y = 74 }
+			size = { width = 586 height = 336 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb1_vertical_slider"
+			scroll_wheel_factor = 24
+			gridboxtype = {
+				name = "vc_archive_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 24 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "vc_record_note"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_record_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_archive_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 24 }
+		instantTextboxType = {
+			name = "vc_hist_year"
+			position = { x = 4 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hist_year"
+			maxWidth = 46
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_name"
+			position = { x = 52 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hist_name"
+			maxWidth = 190
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_type"
+			position = { x = 252 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hist_type"
+			maxWidth = 110
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_mult"
+			position = { x = 364 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hist_mult"
+			maxWidth = 76
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_gain"
+			position = { x = 442 y = 3 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hist_gain"
+			maxWidth = 122
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	extendedScrollbarType = {
+		name = "cwic_wb2_vertical_slider"
+		position = { x = -5 y = 0 }
+		size = { width = 18 height = 18 }
+		startValue = 0
+		orientation = upper_right
+		origo = upper_right
+		smooth_scrolling = 0.25
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_wb2_sb_bg"
+		}
+		slider = {
+			name = "Slider"
+			quadTextureSprite = "GFX_cwic_wb2_sb_slider"
+			position = { x = -2 y = -2 }
+		}
+		track = {
+			name = "Track"
+			quadTextureSprite = "GFX_cwic_wb2_sb_track"
+			position = { x = 3 y = 0 }
+			alwaystransparent = yes
+		}
+		decreaseButton = {
+			name = "Decrease"
+			quadTextureSprite = "GFX_cwic_wb2_sb_up"
+			position = { x = 2 y = 3 }
+		}
+		increaseButton = {
+			name = "Increase"
+			quadTextureSprite = "GFX_cwic_wb2_sb_down"
+			position = { x = -17 y = -19 }
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2"
+		position = { x = 5 y = 78 }
+		size = { width = 620 height = 630 }
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_wb2_backdrop"
+		}
+		instantTextboxType = {
+			name = "wb_title"
+			position = { x = 8 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_screen_title"
+			maxWidth = 520
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_back"
+			position = { x = 562 y = 0 }
+			spriteType = "GFX_cwic_wb2_gad_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_back_tip"
+		}
+		buttonType = {
+			name = "wb_toggle"
+			position = { x = 590 y = 0 }
+			spriteType = "GFX_cwic_wb2_gad_toggle"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_wb_toggle_tip"
+		}
+		instantTextboxType = {
+			name = "wb_wire"
+			position = { x = 8 y = 23 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_wire_text"
+			maxWidth = 604
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_schedule"
+			position = { x = 8 y = 41 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_schedule"
+			maxWidth = 604
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_wb_schedule_tip"
+		}
+		buttonType = {
+			name = "wb_close"
+			position = { x = 6 y = 60 }
+			spriteType = "GFX_cwic_wb2_close"
+			clicksound = click_default
+			shortcut = "ESCAPE"
+			pdx_tooltip = "CLOSE"
+		}
+		iconType = {
+			name = "wb_title_patch_quotes"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb2_patch_60x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_options"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb2_patch_68x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_portfolio"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb2_patch_84x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_record"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb2_patch_116x22"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_title_patch_venture"
+			position = { x = 32 y = 60 }
+			spriteType = "GFX_cwic_wb2_patch_132x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_window_title"
+			position = { x = 38 y = 63 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_window_title"
+			maxWidth = 128
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_quotes"
+			position = { x = 5 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_quotes"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_trading"
+		}
+		iconType = {
+			name = "wb_ico_quotes_sel"
+			position = { x = 5 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_quotes_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_quotes_label"
+			position = { x = 53 y = 601 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ico_quotes"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_options"
+			position = { x = 127 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_options"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_options_tip"
+		}
+		iconType = {
+			name = "wb_ico_options_sel"
+			position = { x = 127 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_options_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_options_label"
+			position = { x = 175 y = 601 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ico_options"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_portfolio"
+			position = { x = 249 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_portfolio"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_portfolio"
+		}
+		iconType = {
+			name = "wb_ico_portfolio_sel"
+			position = { x = 249 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_portfolio_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_portfolio_label"
+			position = { x = 297 y = 601 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ico_portfolio"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_record"
+			position = { x = 371 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_history"
+		}
+		iconType = {
+			name = "wb_ico_record_sel"
+			position = { x = 371 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_record_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_record_label"
+			position = { x = 419 y = 601 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ico_record"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_ico_venture"
+			position = { x = 493 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_venture"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_wb_ico_venture_tip"
+		}
+		iconType = {
+			name = "wb_ico_venture_sel"
+			position = { x = 493 y = 593 }
+			spriteType = "GFX_cwic_wb2_ico_venture_sel"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_ico_venture_label"
+			position = { x = 541 y = 601 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ico_venture"
+			maxWidth = 74
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_quotes"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		iconType = {
+			name = "wb_hdr_band"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_asset"
+			position = { x = 8 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_quote"
+			position = { x = 286 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_quote"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_change"
+			position = { x = 368 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_change"
+			maxWidth = 64
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_lots"
+			position = { x = 434 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_held"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_hdr_pending"
+			position = { x = 476 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_pending"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_rows_box"
+			position = { x = 0 y = 20 }
+			spriteType = "GFX_cwic_wb2_box_572x124"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_rows"
+			position = { x = 2 y = 22 }
+			size = { width = 568 height = 120 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		buttonType = {
+			name = "wb_rows_up"
+			position = { x = 574 y = 20 }
+			spriteType = "GFX_cwic_wb2_arrow_up"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_up_tip"
+		}
+		iconType = {
+			name = "wb_rows_track"
+			position = { x = 574 y = 36 }
+			spriteType = "GFX_cwic_wb2_track_16x92"
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_knob"
+			position = { x = 576 y = 38 }
+			spriteType = "GFX_cwic_wb2_knob"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_rows_down"
+			position = { x = 574 y = 128 }
+			spriteType = "GFX_cwic_wb2_arrow_down"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_down_tip"
+		}
+		instantTextboxType = {
+			name = "wb_selected"
+			position = { x = 4 y = 152 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_selected"
+			maxWidth = 436
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_year"
+			position = { x = 448 y = 150 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_year"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_year_on"
+			position = { x = 448 y = 150 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_year"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_five"
+			position = { x = 496 y = 150 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_five"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_five_on"
+			position = { x = 496 y = 150 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_five"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_all"
+			position = { x = 544 y = 150 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_all"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_all_on"
+			position = { x = 544 y = 150 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_all"
+			clicksound = click_default
+		}
+		iconType = {
+			name = "wb_chart_box"
+			position = { x = 0 y = 178 }
+			spriteType = "GFX_cwic_wb2_box_528x112"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_axis_top"
+			position = { x = 532 y = 180 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_axis_top"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_axis_bottom"
+			position = { x = 532 y = 270 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_axis_bottom"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chart_empty"
+			position = { x = 120 y = 226 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_chart_empty"
+			maxWidth = 320
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_chart"
+			position = { x = 4 y = 180 }
+			size = { width = 520 height = 108 }
+			slotsize = { width = 10 height = 108 }
+			max_slots_horizontal = 52
+			add_horizontal = yes
+		}
+		buttonType = {
+			name = "wb_minus"
+			position = { x = 4 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		iconType = {
+			name = "wb_quantity_box"
+			position = { x = 30 y = 298 }
+			spriteType = "GFX_cwic_wb2_box_44x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_quantity"
+			position = { x = 32 y = 301 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_quantity"
+			maxWidth = 40
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_plus"
+			position = { x = 76 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		buttonType = {
+			name = "wb_step1"
+			position = { x = 110 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_28x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_step1"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step1_on"
+			position = { x = 110 y = 298 }
+			spriteType = "GFX_cwic_wb2_btnsel_28x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_step1"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step10"
+			position = { x = 140 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_36x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_step10"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step10_on"
+			position = { x = 140 y = 298 }
+			spriteType = "GFX_cwic_wb2_btnsel_36x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_step10"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step100"
+			position = { x = 178 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_step100"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_step100_on"
+			position = { x = 178 y = 298 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_stock_step100"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_buy"
+			position = { x = 250 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_104x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_screen_buy"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_buy_tip"
+		}
+		buttonType = {
+			name = "wb_sell"
+			position = { x = 360 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_104x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_screen_sell"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_sell_tip"
+		}
+		buttonType = {
+			name = "wb_cancel"
+			position = { x = 470 y = 298 }
+			spriteType = "GFX_cwic_wb2_btn_116x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_screen_cancel"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_cancel_tip"
+		}
+		instantTextboxType = {
+			name = "wb_ticket"
+			position = { x = 4 y = 328 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_ticket"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_wb_ticket_tip"
+		}
+		instantTextboxType = {
+			name = "wb_receipt"
+			position = { x = 4 y = 352 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_receipt"
+			maxWidth = 582
+			maxHeight = 66
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_quote_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "wb_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		iconType = {
+			name = "wb_row_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_quote"
+			position = { x = 284 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_quote"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_change"
+			position = { x = 366 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_change"
+			maxWidth = 64
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_lots"
+			position = { x = 432 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_row_pending"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_pending"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_chart_segment"
+		position = { x = 0 y = 0 }
+		size = { width = 10 height = 200 }
+		iconType = {
+			name = "stock_segment"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_line"
+			frame = 57
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_options"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		buttonType = {
+			name = "wb_opt_prev"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_prev_tip"
+		}
+		instantTextboxType = {
+			name = "wb_opt_asset"
+			position = { x = 32 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_asset_label"
+			maxWidth = 372
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_next"
+			position = { x = 408 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_fwd"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_next_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_4"
+			position = { x = 4 y = 28 }
+			spriteType = "GFX_cwic_wb2_btn_40x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_tenor_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_4_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_4_on"
+			position = { x = 4 y = 28 }
+			spriteType = "GFX_cwic_wb2_btnsel_40x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_opt_tenor_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_4_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_12"
+			position = { x = 48 y = 28 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_tenor_12"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_12_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_12_on"
+			position = { x = 48 y = 28 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_opt_tenor_12"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_12_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_26"
+			position = { x = 96 y = 28 }
+			spriteType = "GFX_cwic_wb2_btn_44x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_tenor_26"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_26_tip"
+		}
+		buttonType = {
+			name = "wb_opt_tenor_26_on"
+			position = { x = 96 y = 28 }
+			spriteType = "GFX_cwic_wb2_btnsel_44x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_opt_tenor_26"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_26_tip"
+		}
+		instantTextboxType = {
+			name = "wb_opt_qty_label"
+			position = { x = 160 y = 31 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_opt_contracts"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_qty_minus"
+			position = { x = 254 y = 28 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+		iconType = {
+			name = "wb_opt_qty_box"
+			position = { x = 280 y = 28 }
+			spriteType = "GFX_cwic_wb2_box_36x22"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_qty"
+			position = { x = 282 y = 31 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_qty_text"
+			maxWidth = 32
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_opt_qty_plus"
+			position = { x = 318 y = 28 }
+			spriteType = "GFX_cwic_wb2_btn_24x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_wb_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+		iconType = {
+			name = "wb_opt_hdr_row_band"
+			position = { x = 0 y = 58 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_strike"
+			position = { x = 8 y = 58 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_col_strike"
+			maxWidth = 104
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_spot"
+			position = { x = 118 y = 58 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_col_moneyness"
+			maxWidth = 80
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_call"
+			position = { x = 202 y = 58 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_col_call"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_hdr_put"
+			position = { x = 378 y = 58 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_col_put"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_opt_chain_box"
+			position = { x = 0 y = 78 }
+			spriteType = "GFX_cwic_wb2_box_590x134"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "wb_opt_chain"
+			position = { x = 2 y = 80 }
+			size = { width = 586 height = 130 }
+			slotsize = { width = 586 height = 26 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		iconType = {
+			name = "wb_opt_pos_hdr_row_band"
+			position = { x = 0 y = 220 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_asset"
+			position = { x = 8 y = 220 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_pos_hdr_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_spec"
+			position = { x = 286 y = 220 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_opt_pos_hdr_spec"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_wks"
+			position = { x = 376 y = 220 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_pos_hdr_wks"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_qty"
+			position = { x = 410 y = 220 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_opt_pos_hdr_qty"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_hdr_mark"
+			position = { x = 444 y = 220 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_opt_pos_hdr_mark"
+			maxWidth = 72
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_opt_pos_box"
+			position = { x = 0 y = 240 }
+			spriteType = "GFX_cwic_wb2_box_590x134"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_opt_pos_scroll"
+			position = { x = 2 y = 242 }
+			size = { width = 586 height = 130 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 26
+			gridboxtype = {
+				name = "wb_opt_pos"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 26 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "wb_opt_pos_empty"
+			position = { x = 10 y = 250 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_empty"
+			maxWidth = 560
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_summary"
+			position = { x = 4 y = 382 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_summary"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_opt_receipt"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_receipt"
+			maxWidth = 582
+			maxHeight = 66
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_opt_chain_row"
+		position = { x = 0 y = 0 }
+		size = { width = 586 height = 26 }
+		instantTextboxType = {
+			name = "wb_chain_strike"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_chain_strike"
+			maxWidth = 104
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chain_spot"
+			position = { x = 116 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_chain_moneyness"
+			maxWidth = 80
+			maxHeight = 18
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_chain_call"
+			position = { x = 200 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_chain_call"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_buy_call"
+			position = { x = 304 y = 2 }
+			spriteType = "GFX_cwic_wb2_btn_64x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_buy_call"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_call_tip"
+		}
+		instantTextboxType = {
+			name = "wb_chain_put"
+			position = { x = 376 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_chain_put"
+			maxWidth = 96
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_buy_put"
+			position = { x = 480 y = 2 }
+			spriteType = "GFX_cwic_wb2_btn_64x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_buy_put"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_put_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_opt_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 26 }
+		instantTextboxType = {
+			name = "wb_pos_asset"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_spec"
+			position = { x = 284 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_spec"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_wks"
+			position = { x = 374 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_wks"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_qty"
+			position = { x = 408 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_qty"
+			maxWidth = 32
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_mark"
+			position = { x = 442 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_opt_pos_mark"
+			maxWidth = 72
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "wb_sell_pos"
+			position = { x = 518 y = 2 }
+			spriteType = "GFX_cwic_wb2_btn_48x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_opt_sell_pos"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_sell_pos_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_portfolio"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		instantTextboxType = {
+			name = "wb_summary"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_summary"
+			maxWidth = 582
+			maxHeight = 68
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_pos_hdr_row_band"
+			position = { x = 0 y = 76 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_name"
+			position = { x = 8 y = 76 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_holdings"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_lots"
+			position = { x = 286 y = 76 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_cost"
+			position = { x = 328 y = 76 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_cost"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_value"
+			position = { x = 408 y = 76 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_value"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_pos_hdr_gain"
+			position = { x = 488 y = 76 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_gain"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_positions_box"
+			position = { x = 0 y = 96 }
+			spriteType = "GFX_cwic_wb2_box_590x364"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_positions_scroll"
+			position = { x = 2 y = 98 }
+			size = { width = 586 height = 360 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "wb_positions"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "wb_positions_note"
+			position = { x = 4 y = 468 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_positions_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_position_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "wb_pos_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		iconType = {
+			name = "wb_pos_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_lots"
+			position = { x = 284 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_row_lots"
+			maxWidth = 40
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_cost"
+			position = { x = 326 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_pos_cost"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_value"
+			position = { x = 406 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_pos_value"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_position_gain"
+			position = { x = 486 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_wb_pos_gain"
+			maxWidth = 78
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_record"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		instantTextboxType = {
+			name = "wb_week_date"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_week_date"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_empty_history"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_empty_history"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_week_hdr_row_band"
+			position = { x = 0 y = 24 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_asset"
+			position = { x = 8 y = 24 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_wb_col_asset"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_close"
+			position = { x = 292 y = 24 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_stock_screen_close_header"
+			maxWidth = 100
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_hdr_return"
+			position = { x = 402 y = 24 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_stock_screen_return_header"
+			maxWidth = 112
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "wb_week_box"
+			position = { x = 0 y = 44 }
+			spriteType = "GFX_cwic_wb2_box_590x384"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "wb_week_scroll"
+			position = { x = 2 y = 46 }
+			size = { width = 586 height = 380 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "wb_week_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		buttonType = {
+			name = "wb_earlier"
+			position = { x = 4 y = 438 }
+			spriteType = "GFX_cwic_wb2_btn_112x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_history_earlier"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_later"
+			position = { x = 122 y = 438 }
+			spriteType = "GFX_cwic_wb2_btn_104x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_history_later"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "wb_latest"
+			position = { x = 232 y = 438 }
+			spriteType = "GFX_cwic_wb2_btn_112x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_stock_latest"
+			clicksound = click_default
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_week_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "wb_week_asset"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_week_name"
+			maxWidth = 276
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_close"
+			position = { x = 290 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_week_close"
+			maxWidth = 100
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "wb_week_return"
+			position = { x = 400 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_stock_screen_week_return"
+			maxWidth = 112
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 28 }
+		buttonType = {
+			name = "vc_sub_deals"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_60x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_deals_tip"
+		}
+		buttonType = {
+			name = "vc_sub_deals_on"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_btnsel_60x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_deals_tip"
+		}
+		buttonType = {
+			name = "vc_sub_port"
+			position = { x = 64 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_96x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_port_tip"
+		}
+		buttonType = {
+			name = "vc_sub_port_on"
+			position = { x = 64 y = 0 }
+			spriteType = "GFX_cwic_wb2_btnsel_96x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_port_tip"
+		}
+		buttonType = {
+			name = "vc_sub_board"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_96x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sub_board"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_board_tip"
+		}
+		buttonType = {
+			name = "vc_sub_board_on"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb2_btnsel_96x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sub_board"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_board_tip"
+		}
+		buttonType = {
+			name = "vc_sub_hubs"
+			position = { x = 264 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_48x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_hubs_tip"
+		}
+		buttonType = {
+			name = "vc_sub_hubs_on"
+			position = { x = 264 y = 0 }
+			spriteType = "GFX_cwic_wb2_btnsel_48x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_hubs_tip"
+		}
+		buttonType = {
+			name = "vc_sub_record"
+			position = { x = 316 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_64x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sub_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_record_tip"
+		}
+		buttonType = {
+			name = "vc_sub_record_on"
+			position = { x = 316 y = 0 }
+			spriteType = "GFX_cwic_wb2_btnsel_64x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sub_record"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sub_record_tip"
+		}
+		instantTextboxType = {
+			name = "vc_hdr_era"
+			position = { x = 384 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hdr_era"
+			maxWidth = 202
+			maxHeight = 18
+			format = right
+			pdx_tooltip = "CWIC_vc_full_era"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture_deals"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		iconType = {
+			name = "vc_fv_hdr_band"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_name"
+			position = { x = 8 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_vehicle"
+			maxWidth = 248
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_kind"
+			position = { x = 260 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_kind"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_since"
+			position = { x = 352 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_since"
+			maxWidth = 44
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_paid"
+			position = { x = 400 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_paid"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_hdr_cash"
+			position = { x = 484 y = 0 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_cash"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_fv_box"
+			position = { x = 0 y = 20 }
+			spriteType = "GFX_cwic_wb2_box_572x84"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "vc_fv_rows"
+			position = { x = 2 y = 22 }
+			size = { width = 568 height = 80 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		instantTextboxType = {
+			name = "vc_fv_none"
+			position = { x = 8 y = 26 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_none"
+			maxWidth = 556
+			maxHeight = 50
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_fv_detail_box"
+			position = { x = 0 y = 110 }
+			spriteType = "GFX_cwic_wb2_box_590x64"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_1"
+			position = { x = 8 y = 114 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_sel_line_1"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_2"
+			position = { x = 8 y = 132 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_sel_line_2"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_fv_sel_line_2_tip"
+		}
+		instantTextboxType = {
+			name = "vc_fv_sel_3"
+			position = { x = 8 y = 150 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_sel_line_3"
+			maxWidth = 574
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_stage_label"
+			position = { x = 4 y = 185 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_stage_label"
+			maxWidth = 64
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_where_label"
+			position = { x = 300 y = 185 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_where_label"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_sector_label"
+			position = { x = 4 y = 211 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_sector_label"
+			maxWidth = 64
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_fv_stage_any"
+			position = { x = 72 y = 182 }
+			spriteType = "GFX_cwic_wb2_btn_40x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_stage_any"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_any_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_any_on"
+			position = { x = 72 y = 182 }
+			spriteType = "GFX_cwic_wb2_btnsel_40x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_stage_any"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_any_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_early"
+			position = { x = 116 y = 182 }
+			spriteType = "GFX_cwic_wb2_btn_56x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_stage_early"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_early_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_early_on"
+			position = { x = 116 y = 182 }
+			spriteType = "GFX_cwic_wb2_btnsel_56x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_stage_early"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_early_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_later"
+			position = { x = 176 y = 182 }
+			spriteType = "GFX_cwic_wb2_btn_96x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_stage_later"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_later_tip"
+		}
+		buttonType = {
+			name = "vc_fv_stage_later_on"
+			position = { x = 176 y = 182 }
+			spriteType = "GFX_cwic_wb2_btnsel_96x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_stage_later"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_stage_later_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_home"
+			position = { x = 360 y = 182 }
+			spriteType = "GFX_cwic_wb2_btn_56x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_where_home"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_home_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_home_on"
+			position = { x = 360 y = 182 }
+			spriteType = "GFX_cwic_wb2_btnsel_56x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_where_home"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_home_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_abroad"
+			position = { x = 420 y = 182 }
+			spriteType = "GFX_cwic_wb2_btn_72x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_where_abroad"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_abroad_tip"
+		}
+		buttonType = {
+			name = "vc_fv_where_abroad_on"
+			position = { x = 420 y = 182 }
+			spriteType = "GFX_cwic_wb2_btnsel_72x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_where_abroad"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_where_abroad_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_1"
+			position = { x = 72 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_1"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_1_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_1_on"
+			position = { x = 72 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_1"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_1_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_2"
+			position = { x = 156 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_2"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_2_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_2_on"
+			position = { x = 156 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_2"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_2_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_3"
+			position = { x = 240 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_3"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_3_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_3_on"
+			position = { x = 240 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_3"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_3_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_4"
+			position = { x = 324 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_4_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_4_on"
+			position = { x = 324 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_4_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_5"
+			position = { x = 408 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_5"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_5_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_5_on"
+			position = { x = 408 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_5"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_5_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_6"
+			position = { x = 492 y = 208 }
+			spriteType = "GFX_cwic_wb2_btn_80x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_sector_6"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_6_tip"
+		}
+		buttonType = {
+			name = "vc_fv_sector_6_on"
+			position = { x = 492 y = 208 }
+			spriteType = "GFX_cwic_wb2_btnsel_80x22"
+			buttonFont = "cwic_wb2_16_inv"
+			buttonText = "CWIC_fv_sector_6"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_sector_6_tip"
+		}
+		buttonType = {
+			name = "vc_fv_apply"
+			position = { x = 4 y = 236 }
+			spriteType = "GFX_cwic_wb2_btn_180x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_apply"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_apply_tip"
+		}
+		instantTextboxType = {
+			name = "vc_fv_mandate_note"
+			position = { x = 192 y = 239 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_mandate_note"
+			maxWidth = 394
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_next"
+			position = { x = 4 y = 266 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_next_step"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hdr_band"
+			position = { x = 0 y = 304 }
+			spriteType = "GFX_cwic_wb2_band_572x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_deal"
+			position = { x = 8 y = 304 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_offer"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_hub"
+			position = { x = 196 y = 304 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_hub"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_sec"
+			position = { x = 248 y = 304 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_sec"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_stg"
+			position = { x = 308 y = 304 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hdr_tkt"
+			position = { x = 476 y = 304 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_price"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_deals_box"
+			position = { x = 0 y = 324 }
+			spriteType = "GFX_cwic_wb2_box_572x104"
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "vc_deal_rows"
+			position = { x = 2 y = 326 }
+			size = { width = 568 height = 100 }
+			slotsize = { width = 568 height = 20 }
+			max_slots_horizontal = 1
+			format = "UPPER_LEFT"
+		}
+		buttonType = {
+			name = "vc_rows_up"
+			position = { x = 574 y = 324 }
+			spriteType = "GFX_cwic_wb2_arrow_up"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "vc_rows_down"
+			position = { x = 574 y = 412 }
+			spriteType = "GFX_cwic_wb2_arrow_down"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_fv_offers_note"
+			position = { x = 4 y = 436 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_offers_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_fv_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "vc_fv_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_row_568x20"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_fv_select_tip"
+		}
+		iconType = {
+			name = "vc_fv_row_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_row_name"
+			maxWidth = 248
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_kind"
+			position = { x = 258 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_row_kind"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_since"
+			position = { x = 350 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_row_since"
+			maxWidth = 44
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_paid"
+			position = { x = 398 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_row_paid"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_fv_row_cash"
+			position = { x = 482 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_row_cash"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_deal_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_regular"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_hub"
+			position = { x = 194 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_hub_plain"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_sec"
+			position = { x = 246 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_sec_plain"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_stg"
+			position = { x = 306 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_stg_plain"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_usd"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_usd_plain"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture_port"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_port_summary"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_co_summary"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_port_hdr_row_band"
+			position = { x = 0 y = 42 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_name"
+			position = { x = 26 y = 42 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_startup"
+			maxWidth = 176
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_held"
+			position = { x = 206 y = 42 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_fv_col_held"
+			maxWidth = 112
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_stage"
+			position = { x = 322 y = 42 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_cost"
+			position = { x = 398 y = 42 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_hdr_mark"
+			position = { x = 482 y = 42 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_mark"
+			maxWidth = 84
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_port_box"
+			position = { x = 0 y = 62 }
+			spriteType = "GFX_cwic_wb2_box_590x364"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_port_scroll"
+			position = { x = 2 y = 64 }
+			size = { width = 586 height = 360 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "vc_pos_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "vc_port_empty"
+			position = { x = 10 y = 72 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_co_empty"
+			maxWidth = 560
+			maxHeight = 50
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_port_legend"
+			position = { x = 4 y = 436 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_co_legend"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			pdx_tooltip = "CWIC_fv_co_legend_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		iconType = {
+			name = "vc_pos_status"
+			position = { x = 4 y = 3 }
+			spriteType = "GFX_cwic_wb2_status"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_name"
+			position = { x = 24 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_name"
+			maxWidth = 176
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_held"
+			position = { x = 204 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_pos_held"
+			maxWidth = 112
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_stage"
+			position = { x = 320 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_stage"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_cost"
+			position = { x = 396 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_mark"
+			position = { x = 480 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_mark"
+			maxWidth = 84
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture_hubs"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_hubs_hdr"
+			position = { x = 4 y = 0 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hubs_hdr"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hubs_hdr_row_band"
+			position = { x = 0 y = 22 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_name"
+			position = { x = 8 y = 22 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_region"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_host"
+			position = { x = 216 y = 22 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_host"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_tier"
+			position = { x = 272 y = 22 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hubs_hdr_ipos"
+			position = { x = 476 y = 22 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_col_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_hubs_box"
+			position = { x = 0 y = 42 }
+			spriteType = "GFX_cwic_wb2_box_590x224"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_hubs_scroll"
+			position = { x = 2 y = 44 }
+			size = { width = 586 height = 220 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 20
+			gridboxtype = {
+				name = "vc_hub_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		iconType = {
+			name = "vc_macro_frame"
+			position = { x = 0 y = 274 }
+			spriteType = "GFX_cwic_wb2_box_590x94"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_macro_box"
+			position = { x = 8 y = 280 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_macro_box"
+			maxWidth = 574
+			maxHeight = 82
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_hub_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_hub_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_name"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_code"
+			position = { x = 214 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_code"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_tier"
+			position = { x = 270 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_ipos"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture_board"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_dec_none"
+			position = { x = 4 y = 4 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_none"
+			maxWidth = 582
+			maxHeight = 86
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_title"
+			position = { x = 4 y = 4 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_title"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_dec_box"
+			position = { x = 0 y = 28 }
+			spriteType = "GFX_cwic_wb2_box_590x150"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_body"
+			position = { x = 8 y = 34 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_body"
+			maxWidth = 574
+			maxHeight = 138
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_dec_a"
+			position = { x = 4 y = 190 }
+			spriteType = "GFX_cwic_wb2_btn_280x24"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_dec_a"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_dec_a_tt"
+			position = { x = 4 y = 218 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_a_tt"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_dec_b"
+			position = { x = 4 y = 258 }
+			spriteType = "GFX_cwic_wb2_btn_280x24"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_fv_dec_b"
+			clicksound = click_default
+		}
+		instantTextboxType = {
+			name = "vc_dec_b_tt"
+			position = { x = 4 y = 286 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_b_tt"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_default"
+			position = { x = 4 y = 330 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_default"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_dec_more"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb2_16"
+			text = "CWIC_fv_dec_more"
+			maxWidth = 582
+			maxHeight = 34
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_venture_record"
+		position = { x = 16 y = 116 }
+		size = { width = 590 height = 464 }
+		instantTextboxType = {
+			name = "vc_record_summary"
+			position = { x = 4 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_record_summary"
+			maxWidth = 582
+			maxHeight = 36
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_record_cols_band"
+			position = { x = 0 y = 48 }
+			spriteType = "GFX_cwic_wb2_band_590x18"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_record_cols"
+			position = { x = 6 y = 48 }
+			font = "cwic_wb2_16_hdr"
+			text = "CWIC_vc_record_cols"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "vc_archive_box"
+			position = { x = 0 y = 72 }
+			spriteType = "GFX_cwic_wb2_box_590x340"
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_archive_scroll"
+			position = { x = 2 y = 74 }
+			size = { width = 586 height = 336 }
+			clipping = yes
+			verticalScrollbar = "cwic_wb2_vertical_slider"
+			scroll_wheel_factor = 24
+			gridboxtype = {
+				name = "vc_archive_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 568 height = 100%% }
+				slotsize = { width = 568 height = 24 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "vc_record_note"
+			position = { x = 4 y = 420 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_record_note"
+			maxWidth = 582
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_archive_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 24 }
+		instantTextboxType = {
+			name = "vc_hist_year"
+			position = { x = 4 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hist_year"
+			maxWidth = 46
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_name"
+			position = { x = 52 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hist_name"
+			maxWidth = 190
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_type"
+			position = { x = 252 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hist_type"
+			maxWidth = 110
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_mult"
+			position = { x = 364 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hist_mult"
+			maxWidth = 76
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hist_gain"
+			position = { x = 442 y = 3 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hist_gain"
+			maxWidth = 122
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+}

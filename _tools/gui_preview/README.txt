@@ -29,6 +29,11 @@ What is drawn
       header to PNG from the real .gui layout, sprites, fonts, text and
       selectors, for the sample game state written in the script.
 
+  python -I -B _tools/gui_preview/render_finance_markets.py [<output folder>] [--stress]
+      The Finance window with the Markets tab (preview) open: parent and child windows
+      together, for sample data from the stock market's reference engine. --stress fills
+      every field with extreme values and reports what does not fit.
+
 These are previews, not screenshots: effect files, tooltips, hover states and the
 engine's exact text metrics are not reproduced, and "orientation" is ignored (a
 window is drawn alone, at its own origin). Triggers the evaluator does not know

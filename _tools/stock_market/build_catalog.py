@@ -1,0 +1,83 @@
+"""Render the HOI4 market entries from the same catalogue served over HTTP."""
+
+import re
+import unicodedata
+from pathlib import Path
+
+from engine_reference import generator
+from history_path import game_day
+from market_data import iso_date
+
+TEMPLATES = Path(__file__).parent / "templates"
+FILES = {
+    "constants.txt.in": "common/script_constants/CWIC_Stock_Market_API.txt",
+    "catalog_effects.txt.in": "common/scripted_effects/CWIC_Stock_Market_Catalog.txt",
+    "random.txt.in": "common/scripted_effects/CWIC_Stock_Market_Random.txt",
+    "decisions.txt.in": "common/decisions/CWIC_Stock_Market_Decisions.txt",
+    "scripted_loc.txt.in": "common/scripted_localisation/CWIC_Stock_Market_Loc.txt",
+    "english.yml.in": "localisation/english/CWIC_Stock_Market_l_english.yml",
+}
+
+
+def game_name(text):
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
+def game_entries(market):
+    entries = []
+    ui_keys = set()
+    for key, asset in sorted(market.assets.items(), key=lambda pair: pair[1]["slot"]):
+        listings = [row for row in market.catalog["listings"] if row["asset"] == key]
+        if len(listings) != 1 or "until" in listings[0]:
+            raise ValueError(f"The game needs a venue lifecycle for {key}.")
+        listing = listings[0]
+        if asset["slot"] != len(entries):
+            raise ValueError(f"Game slots must be consecutive at {key}.")
+        ui = asset["ui_key"]
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", ui) or ui.lower() in ui_keys:
+            raise ValueError(f"Invalid or duplicate game UI key for {key}: {ui}")
+        ui_keys.add(ui.lower())
+        if asset["kind"] not in {"basket", "common_stock"}:
+            raise ValueError(f"Unknown game asset kind for {key}.")
+        if type(asset["initial_points"]) is not int or asset["initial_points"] <= 0:
+            raise ValueError(f"Missing positive opening quote for {key}.")
+
+        entries.append({
+            "public_id": str(asset["slot"] + 1),
+            "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": game_name(asset["name"]),
+            "host": market.catalog["venues"][listing["venue"]]["host"],
+            "venue_name": game_name(market.catalog["venues"][listing["venue"]]["name"]),
+            "basket": str(int(asset["kind"] == "basket")),
+            "from": listing["from"],
+            "before_listing": str(game_day(iso_date(listing["from"])) - 1),
+        })
+    return entries
+
+
+def scalars(market, entries):
+    """Single values the templates may name as @key@."""
+    engine = market.catalog["engine"]
+    values = {"count": str(len(entries)), "normal_size": str(engine["normal_table_size"])}
+    for letter, name in (("a", "weekly_a"), ("b", "weekly_b"), ("d", "daily")):
+        modulus, multiplier, quotient, remainder = generator(engine["generators"][name])
+        values.update({f"{letter}_modulus": str(modulus), f"{letter}_multiplier": str(multiplier),
+                       f"{letter}_quotient": str(quotient), f"{letter}_remainder": str(remainder),
+                       f"{letter}_last": str(modulus - 1)})
+    values["orders"] = "".join(f"[GetCWICStock{e['ui']}Report]" for e in entries)
+    values["history"] = r"\n".join(f"[GetCWICStock{e['ui']}History]" for e in entries)
+    return values
+
+
+def render_catalog(market, mod):
+    entries = game_entries(market)
+    values = scalars(market, entries)
+
+    def expand(match):
+        return "".join(re.sub(r"@(\w+)@", lambda token, entry=entry: entry[token[1]], match[1]) for entry in entries)
+
+    for template, destination in FILES.items():
+        source = (TEMPLATES / template).read_text(encoding="utf-8")
+        result = re.sub(r"@each_asset@\n(.*?)@end_asset@\n", expand, source, flags=re.DOTALL)
+        result = re.sub(r"@(\w+)@", lambda token: values[token[1]], result)
+        encoding = "utf-8-sig" if destination.endswith(".yml") else "utf-8"
+        yield mod / destination, result.encode(encoding)

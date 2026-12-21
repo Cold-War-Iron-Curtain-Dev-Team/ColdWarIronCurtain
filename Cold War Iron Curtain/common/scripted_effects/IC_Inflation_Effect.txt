@@ -74,7 +74,6 @@ cwic_inflation_monthly_pulse = {
 	set_temp_variable = { k_sp = 0.006 }   # shortage pressure weight
 	set_temp_variable = { k_fp = 0.030 }   # deficit pressure weight
 	set_temp_variable = { k_dp = 0.020 }   # debt-service pressure weight
-	set_temp_variable = { k_td = 0.000833 } # interest tightening drag per point of Interest_Rate above neutral (1 point -> ~1%/yr)
 	set_temp_variable = { k_exp = 0.75 }   # expectation multiplier strength
 
 	set_temp_variable = { base_infl = 0.001 }   # baseline inflation (0.1% per month)
@@ -124,8 +123,7 @@ cwic_inflation_monthly_pulse = {
 		}
 		set_temp_variable = {
 			dp = {
-				value = IncomeCheck
-				subtract = cwic_monthly_balance
+				value = currentDebtPayments
 				max = 0
 				multiply = 12
 				divide = grossdomesticproduct
@@ -146,7 +144,7 @@ cwic_inflation_monthly_pulse = {
 	if = { limit = { check_variable = { tight > t_cap } } set_temp_variable = { tight = t_cap } }
 
 	set_temp_variable = { td = tight }
-	multiply_temp_variable = { td = k_td }
+	divide_temp_variable = { td = 1200 } # one annual percentage point per point above neutral, in monthly fractions
 
 	# ============================================================
 	# 8) Expectations multiplier from Credit_Rating

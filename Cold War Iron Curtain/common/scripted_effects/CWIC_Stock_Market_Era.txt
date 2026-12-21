@@ -1,0 +1,193 @@
+# Market milestones of the 1970s and 1980s: the screen's wire line, the newspaper pages
+# (events cwic_stock_market.10 to .17) and the stock screen's changes of look: the IBM 650 console from
+# 8 December 1954, Workbench 1.x from 23 September 1974, Workbench 2.x from 24 April 1990.
+# Each date's sources are listed above its block; the research notes are in the stock market's
+# working folder (market-milestones.md).
+# Called from cwic_stock_run_day. On the first pulse (including 1974/1980 bookmarks), past
+# milestones are synced silently without spamming popups; milestones crossed live notify players.
+
+cwic_stock_check_era_milestones = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_stock_era_checked_day = global.cwic_stock_day } } }
+		set_variable = { global.cwic_stock_era_checked_day = global.cwic_stock_day }
+		set_temp_variable = { cwic_era_notify = 0 }
+		if = {
+			limit = { has_global_flag = cwic_stock_era_booted }
+			set_temp_variable = { cwic_era_notify = 1 }
+		}
+
+		# 1954-12-08 (day 713659): IBM delivers the first 650, to the controller's department of John Hancock
+		# Mutual Life in Boston. The stock screen takes the 650 console's look from this day. The first 650
+		# known in a brokerage house came later: Francis I. duPont & Company, 22 November 1955 (IBM's
+		# customer list); in October 1957 six card 650s and one tape 650 were at work in brokerage firms.
+		# No wire line and no newspaper page.
+		# Sources: IBM Archives, "650 Chronology" and "650 Customers",
+		# http://www-03.ibm.com/ibm/history/exhibits/650/650_ch1.html and .../650_cu1.html; Paul W. Pinkerton (Haskins & Sells),
+		# address to the New York Association of Stock Exchange Firms, October 1957, Selected Papers 1957,
+		# p. 285, https://egrove.olemiss.edu/dl_hs/310
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 713658 }
+				NOT = { has_global_flag = cwic_stock_mainframe_era }
+			}
+			set_global_flag = cwic_stock_mainframe_era
+		}
+
+		# 1971-02-08 (day 719565): NASDAQ, the dealers' automated quotation system, goes live (it shows
+		# quotes; it does not execute trades).
+		# Sources: SEC Historical Society, https://sechistorical.org/?p=80799
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 719564 }
+				NOT = { has_global_flag = cwic_stock_era_nasdaq }
+			}
+			set_global_flag = cwic_stock_era_nasdaq
+			set_variable = { global.cwic_stock_wire_id = 1 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = USA } USA = { news_event = { id = cwic_stock_market.10 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.10 } } }
+			}
+		}
+
+		# 1973-04-26 (day 720373): the Chicago Board Options Exchange opens: listed, standardized options
+		# with their own clearing corporation; 911 contracts on 16 listings on the first day.
+		# Sources: Cboe, 40th anniversary release (19 April 2013),
+		# https://ir.cboe.com/news/news-details/2013/CBOE-Releases-40th-Anniversary-Video-04-19-2013/default.aspx
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720372 }
+				NOT = { has_global_flag = cwic_stock_era_cboe }
+			}
+			set_global_flag = cwic_stock_era_cboe
+			set_variable = { global.cwic_stock_wire_id = 2 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = USA } USA = { news_event = { id = cwic_stock_market.11 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.11 } } }
+			}
+		}
+
+		# 1973-10-17 (day 720547): the Arab oil producers (OAPEC) announce a 5 percent production cut, with
+		# more to follow; Libya and Saudi Arabia stop exports to the United States on 19 and 20 October.
+		# Sources: FRUS 1969-76 vol. XXV doc. 200, https://history.state.gov/historicaldocuments/frus1969-76v25/d200;
+		# Federal Reserve History, https://www.federalreservehistory.org/essays/oil-shock-of-1973-74
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720546 }
+				NOT = { has_global_flag = cwic_stock_era_opec }
+			}
+			set_global_flag = cwic_stock_era_opec
+			set_variable = { global.cwic_stock_wire_id = 3 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = KUW } KUW = { news_event = { id = cwic_stock_market.12 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.12 } } }
+			}
+		}
+
+		# 1974-09-23 (day 720888): the BBC launches Ceefax, broadcast teletext (the Stock Exchange's
+		# TOPIC came later, in 1979-80, as a viewdata service, and is not part of this date).
+		# The stock screen takes its Workbench 1.x look from this day: the mod's choice of date, earlier
+		# than the machine the look is drawn from.
+		# Sources: Science Museum Group, https://collection.sciencemuseumgroup.org.uk/objects/co8068339/gec-prototype-teletext-television-receiver-1974
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720887 }
+				NOT = { has_global_flag = cwic_stock_teletext_era }
+			}
+			set_global_flag = cwic_stock_teletext_era
+			set_variable = { global.cwic_stock_wire_id = 4 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = ENG } ENG = { news_event = { id = cwic_stock_market.13 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.13 } } }
+			}
+		}
+
+		# 1975-05-01 (day 721108): SEC Rule 19b-3 ends fixed commission rates for public customers on the
+		# exchanges (floor brokerage rates follow in 1976).
+		# Sources: Federal Register, 20 February 1975, https://archives.federalregister.gov/issue_slice/1975/2/20/7391-7407.pdf
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 721107 }
+				NOT = { has_global_flag = cwic_stock_era_mayday }
+			}
+			set_global_flag = cwic_stock_era_mayday
+			set_variable = { global.cwic_stock_wire_id = 5 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = USA } USA = { news_event = { id = cwic_stock_market.14 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.14 } } }
+			}
+		}
+
+		# 1986-10-27 (day 725305): London's Big Bang: negotiable commissions, dual capacity, SEAQ screen
+		# quotations; stamp duty on share purchases cut from 1 to 0.5 percent the same day.
+		# Sources: Bank of England Quarterly Bulletin, February 1987,
+		# https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1987/change-in-the-stock-exchange-and-regulation-of-the-city.pdf;
+		# Hansard, 18 March 1986, https://api.parliament.uk/historic-hansard/commons/1986/mar/18/savings-and-investment
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 725304 }
+				NOT = { has_global_flag = cwic_stock_era_bigbang }
+			}
+			set_global_flag = cwic_stock_era_bigbang
+			set_variable = { global.cwic_stock_wire_id = 6 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = ENG } ENG = { news_event = { id = cwic_stock_market.15 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.15 } } }
+			}
+		}
+
+		# 1987-10-19 (day 725662): Black Monday: the Dow Jones Industrial Average falls 508 points, 22.6 percent.
+		# Sources: Federal Reserve History, https://www.federalreservehistory.org/essays/stock-market-crash-of-1987
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 725661 }
+				NOT = { has_global_flag = cwic_stock_era_blackmonday }
+			}
+			set_global_flag = cwic_stock_era_blackmonday
+			set_variable = { global.cwic_stock_wire_id = 7 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = USA } USA = { news_event = { id = cwic_stock_market.16 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.16 } } }
+			}
+		}
+
+		# 1989-12-29 (day 726464): the Nikkei 225 closes the year at a record 38,915.87.
+		# Sources: Nippon.com, https://www.nippon.com/en/japan-data/h01927/nikkei-index-sets-first-record-high-since-1989.html
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 726463 }
+				NOT = { has_global_flag = cwic_stock_era_tokyobubble }
+			}
+			set_global_flag = cwic_stock_era_tokyobubble
+			set_variable = { global.cwic_stock_wire_id = 8 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				if = { limit = { country_exists = JAP } JAP = { news_event = { id = cwic_stock_market.17 } } }
+				else = { random_country = { limit = { is_ai = no } news_event = { id = cwic_stock_market.17 } } }
+			}
+		}
+
+		# 1990-04-24 (day 726580): Commodore introduces the Amiga 3000 at the Palladium in New York, with a
+		# new operating system, AmigaDOS 2.0, and its new look. The stock screen takes its Workbench 2.x look
+		# from this day. No wire line and no newspaper page.
+		# Sources: Commodore press release, New York, 24 April 1990, as posted to comp.sys.amiga that day by
+		# Ken Farinsky of Commodore, https://groups.google.com/group/comp.sys.amiga/msg/7818bf001b9879fa;
+		# Jimmy Maher, "The 68000 Wars, Part 5: The Age of Multimedia", The Digital Antiquarian,
+		# 13 October 2017, https://www.filfre.net/?p=3070
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 726579 }
+				NOT = { has_global_flag = cwic_stock_wb2_era }
+			}
+			set_global_flag = cwic_stock_wb2_era
+		}
+
+		set_global_flag = cwic_stock_era_booted
+	}
+}

@@ -65,6 +65,9 @@ def variants(text, seen, depth=0):
 
 
 def wrap(font, text, mw):
+    """Lines and widest line of a text in a box mw wide. A line must be narrower than the box:
+    in the game a text exactly as wide as its box wraps (seen 2026-12-15, 1.20.1: "Portfolio",
+    72 pixels in a 72 pixel box, lost its last letter to a second line)."""
     lines, cur = 0, 0
     widest = 0
     for para in text.split('\n'):
@@ -72,7 +75,7 @@ def wrap(font, text, mw):
         cur = 0
         for word in para.split(' '):
             w = font.width(word)
-            if cur and cur + font.width(' ') + w > mw:
+            if cur and cur + font.width(' ') + w >= mw:
                 widest = max(widest, cur)
                 lines += 1
                 cur = w
@@ -112,7 +115,7 @@ for name, fontname, text, mw, mh in bx:
         if gone:
             bad += 1
             print('GLYPH %-30s %s has no glyph for %s | %s | %s' % (name, fontname, ' '.join('U+%04X' % ord(c) for c in gone), trail or text, plain[:70]))
-        if lines > allowed or widest > mw:
+        if lines > allowed or widest >= mw:
             bad += 1
             print('%-36s %s %dx%d: %d lines (room for %d), widest %d | %s | %s' % (name, fontname, mw, mh, lines, allowed, widest, trail or text, plain.replace('\n', ' / ')[:90]))
     if WIDTHS:

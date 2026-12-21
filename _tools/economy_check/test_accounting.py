@@ -1,142 +1,351 @@
-"""Offline A1-A3 accounting examples; these do not prove engine precision."""
-
+"""Run the shipped loan, display and investment effects with the stock fixed-point fixture."""
+import io
+import sys
 import unittest
-from decimal import Decimal, ROUND_HALF_UP
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
+from pathlib import Path
+
+import check_snapshots as snapshots
+
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS / "stock_market"))
+import fixedpoint as fp
+from content_harness import COMMON, ONE, Country, get, parse
+from market_data import MarketData
+
+MARKET = MarketData()
+NYSE = "constant:cwic_stock_id.nyse"
+DEBT = ("debtTotalsArray", "debtPaymentArray", "debtOwnerArray",
+        "debtOwnerDomesticStatusArray", "debtInterestArray")
 
 
-D = Decimal
-TICK = D('0.001')
+class Treasury(Country):
+    def __init__(self):
+        super().__init__(MARKET)
+        for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
+                     "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
+                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects"):
+            path = COMMON / "scripted_effects" / (name + ".txt")
+            self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
+        self.saved.update(grossdomesticproduct=100*ONE, Interest_Rate=6*ONE,
+                          max_borrowable_modifier=fp.raw("0.1"))
+
+    def condition(self, key, op, arg):
+        if key == "is_in_array":
+            return self.value(get(arg, "value")) in self.arrays.get(get(arg, "array"), [])
+        if key == "cwic_economy_disabled":
+            return (not self.economy) == (arg == "yes")
+        return super().condition(key, op, arg)
+
+    def execute(self, block):
+        # Let the parent handle entire conditional chains. Extend only the array
+        # and rounding commands needed by the economy effects.
+        i = 0
+        while i < len(block):
+            key, _, arg = block[i]
+            i += 1
+            if key == "for_each_loop":
+                for index, amount in enumerate(self.arrays.get(get(arg, "array"), [])):
+                    self.temp[get(arg, "index", "index")] = index * ONE
+                    self.temp[get(arg, "value", "value")] = amount
+                    self.execute([row for row in arg if row[0] not in ("array", "index", "value")])
+            elif key == "remove_from_array":
+                self.arrays[get(arg, "array")].pop(self.value(get(arg, "index")) // ONE)
+            elif key == "resize_array":
+                self.arrays[get(arg, "array")] = [self.value(get(arg, "value"))] * (self.value(get(arg, "size")) // ONE)
+            elif key in ("round_variable", "round_temp_variable"):
+                target = self.temp if key == "round_temp_variable" else self.saved
+                target[arg] = fp.round_whole(self.value(arg))
+            elif key == "add_offsite_building":
+                assert get(arg, "type") == "industrial_complex"
+                self.saved["num_of_civilian_factories"] += self.value(get(arg, "level"))
+            elif key == "force_update_dynamic_modifier":
+                self.refresh.append(key)
+            else:
+                start = i - 1
+                if key == "if":
+                    while i < len(block) and block[i][0] in ("else", "else_if"):
+                        i += 1
+                super().execute(block[start:i])
 
 
-def settlement(amount, residual=D('0')):
-    """One proposed payable leg, retaining its signed sub-tick difference."""
-    exact = amount + residual
-    posted = exact.quantize(TICK, rounding=ROUND_HALF_UP)
-    return posted, exact - posted
+class Accounts(unittest.TestCase):
+    def setUp(self):
+        self.c = Treasury()
+
+    def test_trade_neutrality_switches_from_export_to_import_and_back(self):
+        c = self.c
+        c.ai = True
+        c.saved.update(num_of_civilian_factories=20*ONE, num_of_military_factories=4*ONE,
+                       num_of_naval_factories=ONE, num_of_controlled_factories=21*ONE)
+        c.saved["modifier@consumer_goods_expected_value"] = fp.raw("0.25")
+        c.saved["modifier@country_resource_cost_oil"] = 20*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_civ_use"), 3*ONE)
+        self.assertEqual(c.value("cwic_tn_cg_add"), fp.raw("0.125"))
+        self.assertEqual(c.value("cwic_tn_res_oil"), 3*ONE)
+        # Native expected value includes the last dynamic adjustment.
+        c.saved["modifier@consumer_goods_expected_value"] += c.value("cwic_tn_cg_add")
+        c.saved["resource_imported@oil"] = 32*ONE
+        c.saved["resource_imported@cg_durable"] = 2*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_cg_add"), 0)
+        self.assertEqual(c.value("cwic_tn_civ_use"), 0)
+        self.assertEqual(c.value("cwic_tn_offsite"), 3*ONE)
+        self.assertEqual(c.value("cwic_tn_fac"), fp.divide(7*ONE, 28*ONE))
+        self.assertEqual(c.value("cwic_tn_res_oil"), 5*ONE)
+        c.saved["num_of_controlled_factories"] += 3*ONE
+        c.saved["modifier@consumer_goods_expected_value"] = fp.raw("0.25")
+        c.saved["resource_imported@oil"] = c.saved["resource_imported@cg_durable"] = 0
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_offsite"), 0)
+        self.assertEqual(c.value("cwic_tn_civ_use"), 3*ONE)
+        self.assertEqual(len(c.refresh), 3)
+
+    def test_trade_neutrality_rounds_once_and_skips_redundant_refresh(self):
+        c = self.c
+        c.ai = True
+        c.saved["num_of_civilian_factories"] = c.saved["num_of_controlled_factories"] = 0
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_fac"), 0)
+        self.assertEqual(c.refresh, [])
+        c.saved.update({"resource_imported@coal": ONE, "resource_imported@cg_vehicles": ONE,
+                        "resource_imported@cg_basic": ONE, "resource@steel": -ONE,
+                        "modifier@consumer_goods_factor": fp.raw("0.01")})
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(c.value("cwic_tn_buffer"), 2*ONE)
+        self.assertEqual(c.value("cwic_tn_offsite"), 3*ONE)
+        c.saved["num_of_controlled_factories"] = 3*ONE
+        c.run("cwic_update_trade_civ_neutrality")
+        self.assertEqual(len(c.refresh), 1)
+
+    def test_monthly_debt_skips_cleanup_only_for_intact_books(self):
+        c = self.c
+        for size, gap in ((0, None), (1, None), (24, None), (24, "paid"), (24, "owner"), (24, "length")):
+            with self.subTest(size=size, gap=gap):
+                rows = [(str(i + 1), "0.33333", 3, 1+i % 3, "0.05789") for i in range(size)]
+                for idx, name in enumerate(DEBT):
+                    c.arrays[name] = [fp.raw(row[idx]) for row in rows]
+                if gap == "paid":
+                    c.arrays["debtTotalsArray"][1] = 0
+                elif gap == "owner":
+                    c.arrays["debtOwnerArray"][1] = 0
+                elif gap == "length":
+                    c.arrays["debtOwnerArray"].append(0)
+                with patch.object(c, "run", wraps=c.run) as run:
+                    c.run("cwic_finish_monthly_debt")
+                    calls = [call.args[0] for call in run.call_args_list]
+                    self.assertEqual("cwic_compact_debt_arrays" in calls, gap is not None)
+                self.assertEqual(c.value("currentDebt"), (sum(range(1, size+1)) -
+                                 (2 if gap in ("paid", "owner") else 0)) * ONE)
+                totals = ("currentDebt", "domesticTotalDebt", "cwic_next_debt_service", "display_balance")
+                monthly = [c.value(k) for k in totals]
+                c.run("cwic_compact_debt_arrays")
+                self.assertEqual(monthly, [c.value(k) for k in totals])
+
+    def test_capacity_is_a_delta_even_with_cached_ai_months(self):
+        c = self.c
+        for skip in (False, True, True, False):
+            c.temp["cwic_econ_skip"] = ONE if skip else 0
+            if not skip:
+                c.run("set_international_commercial_rates")
+            c.run("set_reserve_rate")
+            c.run("monthly_borrowing_and_interest_pulse")
+            self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 50*ONE)
+            for bank in ("Paris", "Morgan", "World", "IMF", "Barclays", "Deutsche", "Suisse", "Mitsubishi"):
+                self.assertEqual(c.value("Current"+bank+"MaxBorrowable"), c.value(bank+"MaxBorrowable"))
+        c.saved["CurrentWorldMaxBorrowable"] -= ONE
+        c.run("set_international_commercial_rates")
+        self.assertEqual(c.value("CurrentWorldMaxBorrowable"), c.value("WorldMaxBorrowable") - ONE)
+
+    def test_different_schedules_survive_compaction_and_paid_history_is_frozen(self):
+        c = self.c
+        c.saved.update(IncomeCheck=10*ONE, currentDebtPayments=7*ONE, cwic_monthly_balance=3*ONE)
+        rows = [(11, 1, 8, 2, "0.12"), (0, 0, 0, 0, 0), (3, 5, 8, 2, "0.03"),
+                (4, 1, 0, 1, 0), ("0.00001", 0, 3, 12, 0)]
+        for name, column in zip(DEBT, zip(*rows)):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.run("cwic_compact_debt_arrays")
+        self.assertEqual(list(zip(*(c.arrays[k] for k in DEBT))),
+                         [tuple(map(fp.raw, rows[i])) for i in (0, 2, 4)])
+        self.assertEqual(c.value("cwic_invalid_debt_removed"), 4*ONE)
+        self.assertEqual(c.value("currentDebt"), 14*ONE+1)
+        self.assertEqual(c.value("domesticTotalDebt"), 14*ONE)
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("4.10001"))
+        self.assertEqual(c.value("display_balance"), fp.raw("5.89999"))
+        self.assertEqual(c.value("currentDebtPayments"), 7*ONE)
+        self.assertEqual(c.value("cwic_monthly_balance"), 3*ONE)
+
+    def test_stale_quote_requires_review_and_cannot_be_booked_twice(self):
+        c = self.c
+        c.saved.update(show_loan_screen=ONE, cwic_draft_amount=60*ONE, cwic_draft_bank=2*ONE,
+                       available_liquidity=60*ONE, IncomeCheck=3*ONE)
+        c.run("cwic_quote_loan_draft")
+        self.assertEqual(c.value("cwic_draft_cost"), fp.raw("1.295"))
+        for field, new in (("Interest_Rate", 5), ("available_liquidity", 30)):
+            c.saved[field] = new*ONE
+            c.run("cwic_confirm_loan_draft")
+            self.assertEqual(c.value("currentMoney"), 100*ONE)
+            self.assertEqual(c.value("debtTotalsArray^num"), 0)
+        c.run("cwic_confirm_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("currentMoney"), 130*ONE)
+        self.assertEqual(c.value("currentDebt"), 30*ONE)
+        self.assertEqual(c.value("available_liquidity"), 0)
+        self.assertEqual(c.value("cwic_next_debt_service"), c.value("cwic_draft_cost"))
+        self.assertEqual(c.value("currentDebtPayments"), 0)
+
+    def test_emergency_borrowing_uses_remaining_room_and_ten_year_floor(self):
+        c = self.c
+        c.saved.update(CurrentReserveMaxBorrowable=ONE, available_liquidity=2*ONE,
+                       pulse_deficit=2*ONE, currentMoney=-2*ONE)
+        c.temp["cwic_loan_need"] = 2*ONE
+        c.run("cwic_choose_loan_source")
+        self.assertEqual(c.value("bank_name_prompt"), 2*ONE)
+        c.run("automatic_loan_setting")
+        self.assertEqual(c.value("potential_loan_monthly_length"), 120*ONE)
+        self.assertEqual(c.value("currentMoney"), 0)
+        self.assertEqual(c.value("currentDebt"), 2*ONE)
+        self.assertEqual(c.value("available_liquidity"), 0)
+
+    def test_creditor_specific_relief_releases_only_forgiven_principal(self):
+        c = self.c
+        c.saved.update(CurrentReserveMaxBorrowable=20*ONE, currentDebtPayments=ONE)
+        for name, column in zip(DEBT, zip((10, 1, 8, 1, "0.06"), (3, 1, 4, 12, 0))):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.temp.update(debt_forgive_share_temp=fp.raw("0.4"), debt_forgive_lender_temp=8*ONE)
+        c.run("cwic_forgive_debt")
+        self.assertEqual(c.value("currentDebt"), 9*ONE)
+        self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 24*ONE)
+        self.assertEqual(c.value("currentDebtPayments"), ONE)
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("1.627"))
+        c.temp["debt_forgive_share_temp"] = ONE
+        c.run("cwic_forgive_debt")
+        self.assertEqual(c.arrays["debtTotalsArray"], [3*ONE])
+        self.assertEqual(c.value("CurrentReserveMaxBorrowable"), 30*ONE)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
+
+    def test_growth_flows_to_stocks_in_hundredths_of_a_percent(self):
+        c = self.c
+        for old, now, monthly, yearly in ((0, 20, 0, 0), (100, 101, 1200, 100), (100, 98, -2400, -200)):
+            c.saved.update(cwic_gdp_kept_last_month=old*ONE, cwic_gdp_kept_now=now*ONE,
+                           cwic_gdp_kept_last_year=old*ONE, cwic_gdp_kept_now_year=now*ONE)
+            c.run("cwic_store_gdp_and_monthly_growth")
+            c.run("cwic_update_yearly_gdp_growth")
+            self.assertEqual(c.value("CWIC_gdp_growth_mom_annualized"), monthly*ONE)
+            self.assertEqual(c.value("CWIC_real_gdp_growth_yoy"), yearly*ONE)
+
+    def test_monthly_tightening_uses_percentage_points(self):
+        c = self.c
+        pulse = c.effects["cwic_inflation_monthly_pulse"]
+        def start(name):
+            return next(i for i, (_, _, arg) in enumerate(pulse) if isinstance(arg, list) and arg[0][0] == name)
+        for rate, expected in ((0, 0), (1, 0), (4, 250), (13, 833)):
+            c.saved["Interest_Rate"] = rate*ONE
+            c.temp["t_cap"] = 10*ONE
+            c.execute(pulse[start("tight"):start("cred")])
+            self.assertEqual(c.temp["td"], expected)
+
+    def test_chart_uses_cumulative_rounding_and_all_expenses(self):
+        c = self.c
+        c.run("create_pie_chart")
+        self.assertEqual(c.value("cwic_chart_expenses"), 0)
+        c.saved.update(military_total_exp=ONE, education_expenditure=ONE, policing_expenditure=ONE,
+                       public_expenditure_total=ONE, domestic_cost=ONE, development_expenditure=ONE,
+                       custom_income=ONE, tourism_infrastructure_total=ONE, trade_income=2*ONE)
+        c.run("create_pie_chart")
+        self.assertEqual(c.value("cwic_chart_expenses"), 6*ONE)
+        self.assertEqual(c.arrays["pie_chart_3"], [ONE]*17 + [2*ONE]*16 + [3*ONE]*17 + [4*ONE]*50)
+        self.assertEqual(c.arrays["pie_chart_4"], [3*ONE]*50 + [4*ONE]*50)
+
+    def test_no_output_blocks_new_risk_but_allows_sales(self):
+        c = self.c
+        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 1)
+        c.saved.pop("grossdomesticproduct")
+        for gdp in (None, 0, -ONE):
+            if gdp is not None:
+                c.saved["grossdomesticproduct"] = gdp
+            c.call("read_portfolio")
+            self.assertEqual((c.out("gdp_limit"), c.out("gdp_room")), (0, 0))
+            self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 7)
+        self.assertEqual(c.call("submit_order", lots=-1), 6)
+
+    def test_option_premiums_share_the_equity_limit_and_can_be_sold_at_zero_gdp(self):
+        c = self.c
+        c.run("cwic_stock_fill_tables")
+        c.temp.update(cwic_stock_asset=0, cwic_opt_type_in=ONE, cwic_opt_strike_in=92*ONE,
+                      cwic_opt_expiry_in=226*ONE, cwic_opt_qty=ONE)
+        c.saved["grossdomesticproduct"] = 0
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
+        premium = c.value("cwic_opt_cost_now")
+        self.assertGreater(premium, 0)
+        # 1B GDP allows 100 thousandths at cost, including commissions.
+        c.saved.update(grossdomesticproduct=ONE, cwic_stock_cost_total=100*ONE-premium+1)
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
+        c.saved["cwic_stock_cost_total"] -= 1
+        c.run("cwic_opt_buy_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), ONE)
+        self.assertEqual(c.value("cwic_opt_cost_total") + c.value("cwic_stock_cost_total"), 100*ONE)
+        c.saved["grossdomesticproduct"] = 0
+        c.temp["cwic_opt_index"] = 0
+        c.run("cwic_opt_sell_contract")
+        self.assertEqual(c.value("cwic_opt_last_result"), 6*ONE)
+        self.assertEqual(c.value("cwic_opt_cost_total"), 0)
+
+    def test_queued_purchase_rechecks_gdp(self):
+        c = self.c
+        c.market(weekday=6)
+        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 19)
+        c.temp.clear()
+        c.saved["grossdomesticproduct"] = 0
+        c.market(weekday=0)
+        c.run("cwic_stock_settle_weekend_orders")
+        self.assertEqual(c.call("read_order", asset=NYSE), 7)
+        self.assertEqual(c.value("currentMoney"), 100*ONE)
 
 
-def quote(quantity, price_x, rate_d_per_x):
-    if price_x is None or price_x <= 0 or rate_d_per_x is None or rate_d_per_x <= 0:
-        raise ValueError('commercial quote requires positive price and exchange rate')
-    invoice, _ = settlement(quantity * price_x)
-    domestic, _ = settlement(invoice * rate_d_per_x)
-    if invoice <= 0 or domestic <= 0:
-        raise ValueError('commercial legs must each reach a settlement tick')
-    return invoice, domestic
+class SnapshotTests(unittest.TestCase):
+    key = ("USA", "1949", "June", "1")
+
+    def setUp(self):
+        self.rows = {kind: [0]*width for kind, width in snapshots.WIDTH.items()}
+        for good in snapshots.RAW + snapshots.CG:
+            self.rows[good][6] = 3
+        self.rows["coal"][:6] = [8, 0, 1, 1, 8, 0]
+        self.rows["trade"] = [8, 0, 8, 5, 5, 3, 0, 0, 0, -5]
+        # A loss of two consumes one of cash and requires one new loan.
+        self.rows["flows"] = [8, 8, 0, 0, 0, 1, 1, 2, 1, 1, 0, 0, 0]
+        self.rows["close"] = [1, 1, 20, 3, 0, 20, 3]
+        self.rows["gap"] = [5, 20, 3, -4, 0, 0]
+
+    def test_coal_is_counted_and_between_month_cash_changes_are_separate(self):
+        self.assertEqual(snapshots.check(self.key, self.rows, (5, 20, 3)), (0, 0, 0))
+        self.rows["coal"][4] = 0
+        with self.assertRaisesRegex(ValueError, "group cost"):
+            snapshots.check(self.key, self.rows, None)
+
+    def run_checker(self, pairs):
+        args = ["check_snapshots", "--strict", "--check-quotes", "game.log"]
+        with patch.object(snapshots, "records", return_value=pairs), patch.object(sys, "argv", args):
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                snapshots.main()
+
+    def test_strict_rejects_even_an_accurately_reported_residual(self):
+        self.rows["close"][4] = 1
+        self.rows["reserves"][3] = 1
+        with self.assertRaises(SystemExit) as caught:
+            self.run_checker([(self.key, self.rows)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_quote_comparison_checks_countries_in_the_same_month(self):
+        other = {**self.rows, "coal": [8, 0, 1, 0, 8, 0, 3]}
+        with self.assertRaisesRegex(ValueError, "coal quote"):
+            self.run_checker([(self.key, self.rows), (("ENG", *self.key[1:]), other)])
 
 
-def funded_payment(requested, available):
-    funded = min(requested, max(D('0'), available))
-    return funded, requested - funded
-
-
-class AccountingStandardTests(unittest.TestCase):
-    def test_annual_output_monthly_base_and_independent_currencies(self):
-        annual_real = D('19823.89566')  # observed 1980 USA, not a cash stock
-        self.assertEqual(annual_real / 12, D('1651.991305'))
-        self.assertEqual(annual_real / 12 * D('1.2') * D('1.5'), D('2973.5843490'))
-        invoice_x, buyer_d = quote(D('8'), D('0.1'), D('2'))
-        seller_d = settlement(invoice_x * D('3'))[0]
-        self.assertEqual((invoice_x, buyer_d, seller_d), (D('.800'), D('1.600'), D('2.400')))
-        self.assertEqual(buyer_d / D('2'), invoice_x)
-        self.assertEqual(seller_d / D('3'), invoice_x)
-
-    def test_small_and_large_signed_round_trips(self):
-        for magnitude in ('.00001', '.0005', '.001', '.3334', '.16799', '19823.89566', '50000'):
-            for sign in (1, -1):
-                amount = D(magnitude) * sign
-                posted, residual = settlement(amount)
-                reverse, remainder = settlement(-amount, residual)
-                self.assertEqual((posted + reverse, remainder), (0, 0))
-
-    def test_holds_do_not_post_and_shocks_can_make_free_negative(self):
-        cash, cash_hold = D('10'), D('4')
-        fx, fx_hold = D('5'), D('2')
-        self.assertEqual((cash - cash_hold, fx - fx_hold), (D('6'), D('3')))
-        cash -= D('8')  # mandatory shock; the hold remains open
-        self.assertEqual((cash, cash - cash_hold), (D('2'), D('-2')))
-        self.assertEqual(funded_payment(D('1'), cash - cash_hold), (D('0'), D('1')))
-        self.assertEqual(funded_payment(D('4'), fx - fx_hold), (D('3'), D('1')))
-
-    def test_closing_stocks_cash_interest_and_principal(self):
-        opening_cash, opening_debt, opening_fx = D('100'), D('80'), D('10')
-        operating_receipts, operating_outlays = D('20'), D('12')
-        draw, principal_repaid, interest, writeoff = D('5'), D('8'), D('2'), D('3')
-        closing_cash = opening_cash + operating_receipts - operating_outlays + draw - principal_repaid - interest
-        closing_debt = opening_debt + draw - principal_repaid - writeoff
-        closing_fx = opening_fx + D('1') - D('4')
-        self.assertEqual((closing_cash, closing_debt, closing_fx), (D('103'), D('74'), D('7')))
-        self.assertEqual((operating_receipts - operating_outlays) - principal_repaid - interest, D('-2'))
-        # Write-off is not a cash payment; interest is not principal repayment.
-        self.assertEqual(opening_cash + D('8') + draw - principal_repaid - interest, closing_cash)
-
-    def test_printing_does_not_fund_external_payment(self):
-        cash, reserves = D('5'), D('0')
-        cash += D('15')  # documented large domestic issue
-        funded, unpaid = funded_payment(D('1'), reserves)
-        self.assertEqual((cash, reserves - funded, unpaid), (D('20'), D('0'), D('1')))
-        self.assertEqual(funded_payment(D('3'), D('2')), (D('2'), D('1')))
-
-    def test_peg_drain_phase_one_examples(self):
-        request = D('40') * max(D('.011') - D('.001'), D('0')) + D('8') * D('.10')
-        self.assertEqual(request, D('1.2'))
-        for opening, closing, unfunded in [(D('10'), D('8.8'), D('0')),
-                                          (D('.5'), D('0'), D('.7'))]:
-            with self.subTest(opening=opening):
-                paid, gap = funded_payment(request, opening)
-                self.assertEqual((opening - paid, gap), (closing, unfunded))
-                self.assertEqual(paid + gap, request)
-
-    def test_legacy_import_cap_example_is_not_bilateral_settlement(self):
-        # Phase 1 legacy valuation, not proposed tick settlement.
-        quantity, base_price, sold_ratio, monthly_gdp = D('8'), D('100'), D('.5'), D('2')
-        buyer_bill = quantity * base_price / 1000
-        seller_imputed = quantity * sold_ratio * base_price / 1000
-        cap = monthly_gdp * D('.30')
-        charged = min(buyer_bill, cap)
-        self.assertEqual((buyer_bill, charged, buyer_bill - charged, seller_imputed),
-                         (D('.8'), D('.6'), D('.2'), D('.4')))
-
-    def test_missing_or_incomplete_quote_and_subtick_paid_legs(self):
-        for price, rate in [(None, D('1')), (D('0'), D('1')), (D('1'), None),
-                            (D('1'), D('0')), (D('1'), D('-1'))]:
-            with self.subTest(price=price, rate=rate), self.assertRaises(ValueError):
-                quote(D('1'), price, rate)
-        with self.assertRaises(ValueError):
-            quote(D('1'), D('.0004'), D('1'))
-        with self.assertRaises(ValueError):
-            quote(D('1'), D('.001'), D('.1'))
-        self.assertEqual(quote(D('3'), D('.0004'), D('1')), (D('.001'), D('.001')))
-
-    def test_signed_residual_carry_and_reversal_by_posted_reference(self):
-        residual = D('0')
-        results = []
-        for _ in range(3):
-            paid, residual = settlement(D('.3334'), residual)
-            results.append((paid, residual))
-        self.assertEqual(results, [(D('.333'), D('.0004')), (D('.334'), D('-.0002')),
-                                   (D('.333'), D('.0002'))])
-        self.assertEqual(sum(p for p, _ in results) + residual, D('.3334') * 3)
-        # Reverse the actual booked D amount, not a revaluation at a new rate.
-        invoice_x, original_d = quote(D('1'), D('.3334'), D('2'))
-        reversed_d = -original_d
-        self.assertEqual(original_d + reversed_d, D('0'))
-        self.assertNotEqual(reversed_d, -settlement(invoice_x * D('3'))[0])
-        self.assertEqual(settlement(D('-.0005')), (D('-.001'), D('.0005')))
-        self.assertEqual(settlement(D('.0005')), (D('.001'), D('-.0005')))
-
-    def test_repeated_small_flows_against_large_balance(self):
-        balance = D('10000000')
-        residual = D('0')
-        total_posted = D('0')
-        for _ in range(1000):
-            posted, residual = settlement(D('.00001'), residual)
-            balance -= posted
-            total_posted += posted
-        self.assertEqual(balance, D('9999999.990'))
-        self.assertEqual(total_posted + residual, D('.01000'))
-        self.assertEqual(residual, D('0'))
-
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

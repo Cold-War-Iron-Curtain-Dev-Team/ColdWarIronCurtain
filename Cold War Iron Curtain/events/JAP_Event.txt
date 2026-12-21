@@ -229,6 +229,65 @@ add_namespace = JAP_reconstruction
 
 
 ### jap_treaty ###########################################
+	# Bilateral talks do not change the San Francisco delegation count.
+	country_event = {
+		id = jap_treaty.20
+		title = jap_treaty.20.t
+		desc = jap_treaty.20.d
+		picture = GFX_report_event_generic_diplomacy
+		is_triggered_only = yes
+		fire_only_once = yes
+		trigger = {
+			tag = JAP
+			has_country_flag = JAP_SF_no_china
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		option = {
+			name = jap_treaty.20.a
+			ai_chance = { base = 4 }
+			custom_effect_tooltip = JAP_Taipei_talks_tt
+			hidden_effect = {
+				set_country_flag = JAP_Taipei_talks
+				# The occupation may have ended while the approach was pending.
+				if = {
+					limit = { has_global_flag = San_Francisco_Peace_Treaty }
+					country_event = { id = jap_treaty.21 days = 1 }
+				}
+			}
+		}
+		option = {
+			name = jap_treaty.20.b
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+		}
+	}
+
+	country_event = {
+		id = jap_treaty.21
+		title = jap_treaty.21.t
+		desc = jap_treaty.21.d
+		picture = GFX_report_event_generic_sign_treaty1
+		is_triggered_only = yes
+		fire_only_once = yes
+		trigger = {
+			tag = JAP
+			has_country_flag = JAP_Taipei_talks
+			has_global_flag = San_Francisco_Peace_Treaty
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		option = {
+			name = jap_treaty.21.a
+			custom_effect_tooltip = JAP_Taipei_signed_tt
+			hidden_effect = {
+				clr_country_flag = JAP_Taipei_talks
+				set_country_flag = JAP_Taipei_treaty_signed
+				set_variable = { JAP.trade_embargo_check^CHI = 0 }
+				set_variable = { CHI.trade_embargo_check^JAP = 0 }
+			}
+		}
+	}
+
 	news_event = { # SF Treaty
 	    id = jap_treaty.1
 	    title = jap_treaty.1.t
@@ -251,61 +310,15 @@ add_namespace = JAP_reconstruction
                         autonomy_state = autonomy_free
                     }
                 }
-                every_country = {
-                    limit = {
-                    NOT = { original_tag = JAP }
+                JAP = {
+                    JAP_Treaty_of_San_Francisco = yes
+                    if = {
+                        limit = { has_country_flag = JAP_Peace_Deal_Mission_done }
+                        JAP_SF_apply_relations = yes
                     }
-                    remove_from_array = { cwic_embargoes = JAP.id }
-                }
-                if = {
-                    limit = { NOT = { has_completed_focus = JAP_Overall_Peace } }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } KOR = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } KPA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } INO = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } SOV = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } CZE = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } POL = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } HUN = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
-                    }
-                    every_country = {
-                        limit = {
-                        NOT = { original_tag = JAP }
-                        }
-                        set_temp_variable = { cwic_emb_t = JAP.id } BUL = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = cwic_emb_t } } } add_to_array = { cwic_embargoes = cwic_emb_t } } }
+                    if = {
+                        limit = { has_country_flag = JAP_Taipei_talks }
+                        country_event = { id = jap_treaty.21 days = 1 }
                     }
                 }
                 if = {
@@ -447,25 +460,25 @@ add_namespace = JAP_reconstruction
                     limit = {
                     NOT = { original_tag = JAP }
                     }
-                    set_temp_variable = { cwic_emb_t = JAP.id } CZE = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+                    set_variable = { CZE.trade_embargo_check^JAP = 0 }
                 }
                 every_country = {
                     limit = {
                     NOT = { original_tag = JAP }
                     }
-                    set_temp_variable = { cwic_emb_t = JAP.id } POL = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+                    set_variable = { POL.trade_embargo_check^JAP = 0 }
                 }
                 every_country = {
                     limit = {
                     NOT = { original_tag = JAP }
                     }
-                    set_temp_variable = { cwic_emb_t = JAP.id } HUN = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+                    set_variable = { HUN.trade_embargo_check^JAP = 0 }
                 }
                 every_country = {
                     limit = {
                     NOT = { original_tag = JAP }
                     }
-                    set_temp_variable = { cwic_emb_t = JAP.id } BUL = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+                    set_variable = { BUL.trade_embargo_check^JAP = 0 }
                 }
             }
         }
@@ -566,7 +579,7 @@ add_namespace = JAP_reconstruction
                     limit = {
                     NOT = { original_tag = JAP }
                     }
-                    set_temp_variable = { cwic_emb_t = JAP.id } KOR = { remove_from_array = { cwic_embargoes = cwic_emb_t } }
+                    set_variable = { KOR.trade_embargo_check^JAP = 0 }
                 }
             }
         }
@@ -684,7 +697,6 @@ add_namespace = JAP_reconstruction
         }
         option = {
             name = jap_yoshida.3.a
-            custom_effect_tooltip = JAP_Dulles_visits_Japan_tt
             complete_national_focus = JAP_Dulles_visits_Japan
             hidden_effect = {
                 set_country_flag = JAP_Dulles_visits_Japan
@@ -692,196 +704,62 @@ add_namespace = JAP_reconstruction
             }
         }
 	}
-	country_event = { # Okinawa
-	    id = jap_yoshida.4
-	    title = jap_yoshida.4.t
-	    desc = jap_yoshida.4.d
-	    picture = GFX_jap_yoshida4
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.4.a
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_increase_1 = yes
-                    country_event = { id = jap_yoshida.5 days = 55 }
-                }
-        }
-        option = {
-            name = jap_yoshida.4.b
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-                add_political_power = -25
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_USA_var_temp = 0.1 }
-                Add_JAP_Peace_Deal_Mission_support_USA_var = yes
-                hidden_effect = {
-                    country_event = { id = jap_yoshida.5 days = 55 }
-                    JAP_cabinet_approval_decrease_1 = yes
-                }
-        }
-	}
-	country_event = { # Kuril Islands
-	    id = jap_yoshida.5
-	    title = jap_yoshida.5.t
-	    desc = jap_yoshida.5.d
-	    picture = GFX_jap_yoshida5
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.5.a
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.05 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_increase_1 = yes
-                    country_event = { id = jap_yoshida.6 days = 55 }
-                }
-        }
-        option = {
-            name = jap_yoshida.5.b
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-                add_political_power = -25
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_SOV_var_temp = 0.05 }
-                Add_JAP_Peace_Deal_Mission_support_SOV_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_decrease_1 = yes
-                    country_event = { id = jap_yoshida.6 days = 55 }
-                }
-        }
-	}
-	country_event = { # Iwo Jima
-	    id = jap_yoshida.6
-	    title = jap_yoshida.6.t
-	    desc = jap_yoshida.6.d
-	    picture = GFX_jap_yoshida6
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.6.a
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.05 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_increase_1 = yes
-                    country_event = { id = jap_yoshida.7 days = 55 }
-                }
-        }
-        option = {
-            name = jap_yoshida.6.b
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-                add_political_power = -25
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_USA_var_temp = 0.05 }
-                Add_JAP_Peace_Deal_Mission_support_USA_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_decrease_1 = yes
-                    country_event = { id = jap_yoshida.7 days = 55 }
-                }
-        }
-	}
-	country_event = { # Ogasawara Islands
-	    id = jap_yoshida.7
-	    title = jap_yoshida.7.t
-	    desc = jap_yoshida.7.d
-	    picture = GFX_jap_yoshida7
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.7.a
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_increase_1 = yes
-                    country_event = { id = jap_yoshida.8 days = 55 }
-                }
-        }
-        option = {
-            name = jap_yoshida.7.b
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-                add_political_power = -25
-                set_temp_variable = { JAP_Peace_Deal_Mission_support_USA_var_temp = 0.05 }
-                Add_JAP_Peace_Deal_Mission_support_USA_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_decrease_1 = yes
-                    country_event = { id = jap_yoshida.8 days = 55 }
-                }
-        }
-	}
-	country_event = { # Taiwan and Penghu Islands
-	    id = jap_yoshida.8
-	    title = jap_yoshida.8.t
-	    desc = jap_yoshida.8.d
-	    picture = GFX_jap_yoshida8
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.8.a
-			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-			set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
-			Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-            hidden_effect = {
-                JAP_cabinet_approval_increase_1 = yes
-                country_event = { id = jap_yoshida.9 days = 55 }
-            }
-        }
-        option = {
-            name = jap_yoshida.8.b
-			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-			set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = -0.1 }
-			Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-            hidden_effect = {
-                JAP_cabinet_approval_decrease_1 = yes
-                country_event = { id = jap_yoshida.9 days = 55 }
-            }
-        }
-	}
-	country_event = { # South Karafuto
-	    id = jap_yoshida.9
-	    title = jap_yoshida.9.t
-	    desc = jap_yoshida.9.d
-	    picture = GFX_jap_yoshida9
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {
-        }
-        option = {
-            name = jap_yoshida.9.a
-			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-			set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
-			Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
+	country_event = {
+		id = jap_yoshida.4
+		title = jap_yoshida.4.t
+		desc = jap_yoshida.4.d
+		picture = GFX_jap_yoshida4
+		is_triggered_only = yes
+		fire_only_once = yes
+		option = {
+			name = jap_yoshida.4.a
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = CHI } } }
+			custom_effect_tooltip = JAP_SF_CHI_tt
 			hidden_effect = {
-				JAP_cabinet_approval_increase_1 = yes
-                country_event = { id = jap_yoshida.66 days = 55 }
+				add_to_variable = { JAP_SF_participants = 1 }
+				PRC = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
+				set_country_flag = JAP_SF_CHI
+				set_country_flag = JAP_SF_china_decided
+				set_variable = { JAP.trade_embargo_check^CHI = 0 }
+				set_variable = { CHI.trade_embargo_check^JAP = 0 }
+				set_variable = { JAP.trade_embargo_check^PRC = 1 }
+				set_variable = { PRC.trade_embargo_check^JAP = 1 }
+				JAP_SF_check_result = yes
 			}
-        }
-        option = {
-            name = jap_yoshida.9.b
-			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-			add_political_power = -25
-			set_temp_variable = { JAP_Peace_Deal_Mission_support_SOV_var_temp = 0.1 }
-			Add_JAP_Peace_Deal_Mission_support_SOV_var = yes
+		}
+		option = {
+			name = jap_yoshida.4.b
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = PRC } } }
+			custom_effect_tooltip = JAP_SF_PRC_tt
 			hidden_effect = {
-				JAP_cabinet_approval_decrease_1 = yes
-                country_event = { id = jap_yoshida.66 days = 55 }
+				add_to_variable = { JAP_SF_participants = 1 }
+				add_to_variable = { JAP_SF_points = 8 }
+				CHI = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_china_dispute } }
+				set_country_flag = JAP_SF_PRC
+				set_country_flag = JAP_SF_china_decided
+				set_variable = { JAP.trade_embargo_check^CHI = 1 }
+				set_variable = { CHI.trade_embargo_check^JAP = 1 }
+				set_variable = { JAP.trade_embargo_check^PRC = 0 }
+				set_variable = { PRC.trade_embargo_check^JAP = 0 }
+				JAP_SF_check_result = yes
 			}
-        }
+		}
+		option = {
+			name = jap_yoshida.4.c
+			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
+			custom_effect_tooltip = JAP_SF_no_china_tt
+			hidden_effect = {
+				set_country_flag = JAP_SF_no_china
+				country_event = { id = jap_treaty.20 days = 14 }
+				set_country_flag = JAP_SF_china_decided
+				set_variable = { JAP.trade_embargo_check^CHI = 1 }
+				set_variable = { CHI.trade_embargo_check^JAP = 1 }
+				set_variable = { JAP.trade_embargo_check^PRC = 1 }
+				set_variable = { PRC.trade_embargo_check^JAP = 1 }
+				JAP_SF_check_result = yes
+			}
+		}
 	}
 	country_event = { # Dulles's Request
 	    id = jap_yoshida.10
@@ -907,33 +785,38 @@ add_namespace = JAP_reconstruction
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_Dulless_Request
                 complete_national_focus = JAP_DeMilitarisation_of_Japan
-                country_event = { id = jap_yoshida.11 days = 14 }
+                JAP_SF_base_focus = yes
             }
         }
 	}
-	country_event = { # Plan C or Plan D?
-	    id = jap_yoshida.11
-	    title = jap_yoshida.11.t
-	    desc = jap_yoshida.11.d
-	    picture = GFX_jap_yoshida11
-        is_triggered_only = yes
-	    fire_only_once = yes
-        trigger = {}
-        immediate = {}
-        option = { #Plan C
-            name = jap_yoshida.11.a
-            ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
-            complete_national_focus = JAP_Reject_US_Military_Base_in_Japan
-            hidden_effect = {
-            }
-        }
-        option = { #Plan D
-            name = jap_yoshida.11.b
-            ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
-            complete_national_focus = JAP_Acknowledge_US_Military_Base_in_Japan
-            hidden_effect = {
-            }
-        }
+	country_event = {
+		id = jap_yoshida.11
+		title = jap_yoshida.11.t
+		desc = jap_yoshida.11.d
+		picture = GFX_jap_yoshida11
+		is_triggered_only = yes
+		fire_only_once = yes
+		option = {
+			name = jap_yoshida.11.a
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+			custom_effect_tooltip = JAP_SF_withdrawal_tt
+			hidden_effect = {
+				add_to_variable = { JAP_SF_points = 4 }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_withdrawal_dispute } }
+				set_country_flag = JAP_SF_withdrawal
+				JAP_SF_base_focus = yes
+			}
+		}
+		option = {
+			name = jap_yoshida.11.b
+			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
+			custom_effect_tooltip = JAP_SF_bases_tt
+			hidden_effect = {
+				add_to_variable = { JAP_SF_points = 3 }
+				set_country_flag = JAP_SF_bases
+				JAP_SF_base_focus = yes
+			}
+		}
 	}
 	news_event = { # Early Peace
 	    id = jap_yoshida.12
@@ -944,16 +827,12 @@ add_namespace = JAP_reconstruction
 	    fire_only_once = yes
         immediate = {
             hidden_effect = {
-                country_event = { id = jap_yoshida.30 days = 14 } # Fix this
+                country_event = { id = jap_yoshida.30 days = 14 }
                 country_event = { id = jap_yoshida.21 days = 30 }
             }
         }
         option = {
             name = jap_yoshida.12.a
-            complete_national_focus = JAP_Early_Peace
-            hidden_effect = {
-
-            }
         }
 	}
 	news_event = { #Overall Peace
@@ -970,9 +849,6 @@ add_namespace = JAP_reconstruction
         }
         option = {
             name = jap_yoshida.13.a
-            hidden_effect = {
-                complete_national_focus = JAP_Overall_Peace
-            }
         }
 	}
 	country_event = { # JAP_Japan_Joins_United_Nations
@@ -2158,37 +2034,61 @@ add_namespace = JAP_reconstruction
             name = jap_yoshida.65.a
         }
     }
-    country_event = { #Korea
-        id = jap_yoshida.66
-        title = jap_yoshida.66.t
-        desc = jap_yoshida.66.d
-        picture = GFX_JAP_Yoshida_Event_1
-
-        is_triggered_only = yes
-        fire_only_once = yes
-        major = no
-        option = {
-            name = jap_yoshida.66.a
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
-                set_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = -0.1 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_increase_1 = yes
-                    set_country_flag = JAP_Peace_Deal_Mission_done
-                }
-        }
-        option = {
-            name = jap_yoshida.66.b
-                custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
-                add_political_power = -25
-                set_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
-                Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
-                hidden_effect = {
-                    JAP_cabinet_approval_decrease_1 = yes
-                    set_country_flag = JAP_Peace_Deal_Mission_done
-                }
-        }
-    }
+	country_event = {
+		id = jap_yoshida.66
+		title = jap_yoshida.66.t
+		desc = jap_yoshida.66.d
+		picture = GFX_JAP_Yoshida_Event_1
+		is_triggered_only = yes
+		fire_only_once = yes
+		option = {
+			name = jap_yoshida.66.a
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = KOR } } }
+			custom_effect_tooltip = JAP_SF_KOR_tt
+			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				set_country_flag = JAP_SF_rhee_line
+				remove_state_claim = 717
+				set_country_flag = JAP_SF_KOR
+				set_country_flag = JAP_SF_korea_decided
+				set_variable = { JAP.trade_embargo_check^KOR = 0 }
+				set_variable = { KOR.trade_embargo_check^JAP = 0 }
+				set_variable = { JAP.trade_embargo_check^KPA = 1 }
+				set_variable = { KPA.trade_embargo_check^JAP = 1 }
+				JAP_SF_check_result = yes
+			}
+		}
+		option = {
+			name = jap_yoshida.66.b
+			ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } modifier = { factor = 0 NOT = { country_exists = KPA } } }
+			custom_effect_tooltip = JAP_SF_KPA_tt
+			hidden_effect = {
+				add_to_variable = { JAP_SF_participants = 1 }
+				USA = { add_opinion_modifier = { target = JAP modifier = JAP_SF_korea_dispute } }
+				set_country_flag = JAP_SF_KPA
+				set_country_flag = JAP_SF_korea_decided
+				set_variable = { JAP.trade_embargo_check^KOR = 1 }
+				set_variable = { KOR.trade_embargo_check^JAP = 1 }
+				set_variable = { JAP.trade_embargo_check^KPA = 0 }
+				set_variable = { KPA.trade_embargo_check^JAP = 0 }
+				JAP_SF_check_result = yes
+			}
+		}
+		option = {
+			name = jap_yoshida.66.c
+			ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
+			custom_effect_tooltip = JAP_SF_no_korea_tt
+			hidden_effect = {
+				add_state_claim = 717
+				set_country_flag = JAP_SF_korea_decided
+				set_variable = { JAP.trade_embargo_check^KOR = 1 }
+				set_variable = { KOR.trade_embargo_check^JAP = 1 }
+				set_variable = { JAP.trade_embargo_check^KPA = 1 }
+				set_variable = { KPA.trade_embargo_check^JAP = 1 }
+				JAP_SF_check_result = yes
+			}
+		}
+	}
     country_event = { #Enactment of the Subversive Activities Prevention Act
         id = jap_yoshida.67
         title = jap_yoshida.67.t

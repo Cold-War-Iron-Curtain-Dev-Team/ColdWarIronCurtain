@@ -1,0 +1,23 @@
+# Triggers of the market's weekly look at the economy (scripted_effects/CWIC_Stock_Market_Links.txt).
+
+# Country scope: whether the host is a market economy, as the corporations judge it, the special systems
+# at the far end of the scale left out. The global flag is a switch for the test fixture, which cannot
+# change a country's economic system.
+cwic_stock_links_market_economy = {
+	if = {
+		limit = { has_global_flag = cwic_stock_links_fixture }
+		NOT = { has_country_flag = cwic_stock_links_fixture_planned }
+	}
+	else = {
+		cwic_mnc_host_open_market = yes
+		check_variable = { economic_x_axis < 19 }
+	}
+}
+
+# Scope: the seller; cwic_stock_asset is the listing. Its host is another country and holds heavy capital
+# controls, so the sale pays the extra charge (cwic_stock_read_fee). Twin: engine_reference.fee_rate.
+cwic_stock_links_controlled_sale = {
+	NOT = { check_variable = { global.cwic_stock_host^cwic_stock_asset = THIS.id } }
+	set_temp_variable = { cwic_sl_sale_host = global.cwic_stock_host^cwic_stock_asset }
+	var:cwic_sl_sale_host = { has_country_flag = CWIC_capital_controls_heavy }
+}

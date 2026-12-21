@@ -1,0 +1,645 @@
+# A named issue uses its catalogue ID. A generated issue is assigned a serial once.
+cwic_vc_extend_stake = {
+	add_to_array = { cwic_vc_pos_principal = cwic_vc_principal }
+	add_to_array = { cwic_vc_pos_uid = cwic_vc_d_id }
+	add_to_array = { cwic_vc_pos_managed = 0 }
+	add_to_array = { cwic_vc_pos_vote = 0 }
+	add_to_array = { cwic_vc_pos_cooldown = 0 }
+	add_to_array = { cwic_vc_pos_offer = 0 }
+	add_to_array = { cwic_vc_pos_pending = 0 }
+	add_to_array = { cwic_vc_pos_issue = 0 }
+	add_to_array = { cwic_vc_pos_reg = 0 }
+	# 0: the country's own stake (the legacy book); n: held by its sponsored vehicle n - 1 (CWIC_Venture_Capital_Vehicles.txt).
+	add_to_array = { cwic_vc_pos_fund = cwic_vc_via }
+}
+
+cwic_vc_migrate = {
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 2 } }
+		set_variable = { global.cwic_vc_serial = 1000 }
+		cwic_vc_sync_hubs = yes
+		cwic_vc_skip_old_stories = yes
+		for_loop_effect = {
+			end = global.cwic_vc_deal_id^num
+			value = cwic_vc_m
+			set_temp_variable = { cwic_vc_lookup_id = global.cwic_vc_deal_id^cwic_vc_m }
+			cwic_vc_read_window = yes
+			if = {
+				limit = { check_variable = { cwic_vc_named = 0 } }
+				add_to_variable = { global.cwic_vc_serial = 1 }
+				set_temp_variable = { cwic_vc_lookup_id = global.cwic_vc_serial }
+				set_temp_variable = { cwic_vc_until = -1 }
+			}
+			else = {
+				set_temp_variable = { cwic_vc_cutoff = { value = global.cwic_stock_week add = 51 } }
+				clamp_temp_variable = { var = cwic_vc_until max = cwic_vc_cutoff }
+			}
+			add_to_array = { global.cwic_vc_deal_uid = cwic_vc_lookup_id }
+			add_to_array = { global.cwic_vc_deal_until = cwic_vc_until }
+		}
+		cwic_vc_expire_board = yes
+		cwic_vc_fill_procedural_deals = yes
+		every_country = {
+			limit = { has_country_flag = cwic_vc_has_positions }
+			for_loop_effect = {
+				end = cwic_vc_pos_deal_id^num
+				value = cwic_vc_m
+				set_temp_variable = { cwic_vc_lookup_id = cwic_vc_pos_deal_id^cwic_vc_m }
+				cwic_vc_read_window = yes
+				set_temp_variable = { cwic_vc_d_id = cwic_vc_lookup_id }
+				if = {
+					limit = { check_variable = { cwic_vc_named = 0 } }
+					add_to_variable = { global.cwic_vc_serial = 1 }
+					set_temp_variable = { cwic_vc_d_id = global.cwic_vc_serial }
+				}
+				# Legacy portfolios only recorded the fee-inclusive basis.
+				set_temp_variable = { cwic_vc_principal = cwic_vc_pos_cost^cwic_vc_m }
+				cwic_vc_extend_stake = yes
+				set_temp_variable = { cwic_vc_a_id = cwic_vc_lookup_id }
+				cwic_vc_note_backing = yes
+			}
+			if = { limit = { has_global_flag = cwic_vc_church_committee_ban } cwic_vc_force_church_divestiture = yes }
+		}
+		set_variable = { global.cwic_vc_schema = 2 }
+	}
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 3 } }
+		cwic_vc_phase3_init = yes
+		set_variable = { global.cwic_vc_schema = 3 }
+	}
+	# Schema 4: every stake names who holds it. Stakes kept before the vehicles are the country's own.
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 4 } }
+		every_country = {
+			limit = { has_country_flag = cwic_vc_has_positions }
+			for_loop_effect = {
+				end = cwic_vc_pos_deal_id^num
+				value = i
+				if = { limit = { NOT = { check_variable = { i < cwic_vc_pos_fund^num } } } add_to_array = { cwic_vc_pos_fund = 0 } }
+			}
+		}
+		set_variable = { global.cwic_vc_schema = 4 }
+	}
+}
+
+# Group open positions by issue for just this pulse. Snapshot all votes before any
+# settlement. No country can see the next country's result or draw a second roll.
+cwic_vc_resolve_syndicates = {
+	clear_array = global.cwic_vc_reg_investors
+	clear_array = global.cwic_vc_reg_uid
+	clear_array = global.cwic_vc_reg_age
+	clear_array = global.cwic_vc_reg_stage
+	clear_array = global.cwic_vc_reg_quality
+	clear_array = global.cwic_vc_reg_tag
+	clear_array = global.cwic_vc_reg_bubble
+	clear_array = global.cwic_vc_reg_hub
+	clear_array = global.cwic_vc_reg_vote
+	clear_array = global.cwic_vc_reg_out
+	clear_array = global.cwic_vc_reg_roll
+	every_country = {
+		limit = { has_country_flag = cwic_vc_has_positions }
+		for_loop_effect = {
+			end = cwic_vc_pos_uid^num
+			value = cwic_vc_p
+			if = {
+				limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_p = 0 } }
+				cwic_vc_register_stake = yes
+			}
+		}
+	}
+	for_loop_effect = {
+		end = global.cwic_vc_reg_uid^num
+		value = cwic_vc_ridx
+		cwic_vc_company_quarter = yes
+	}
+	every_country = {
+		limit = { has_country_flag = cwic_vc_has_positions }
+		cwic_vc_resolve_country_quarter = yes
+	}
+}
+
+cwic_vc_register_stake = {
+	# Registration order can change after exits or a pending vote. Reuse the
+	# previous slot only if this quarter already has the same issue there.
+	set_temp_variable = { cwic_vc_field = cwic_vc_pos_uid^cwic_vc_p }
+	set_temp_variable = { cwic_vc_ridx = cwic_vc_pos_reg^cwic_vc_p }
+	if = {
+		limit = {
+			NOT = { check_variable = { cwic_vc_ridx < 0 } }
+			check_variable = { cwic_vc_ridx < global.cwic_vc_reg_uid^num }
+		}
+		if = {
+			limit = { NOT = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_ridx = cwic_vc_field } } }
+			set_temp_variable = { cwic_vc_ridx = -1 }
+		}
+	}
+	else = { set_temp_variable = { cwic_vc_ridx = -1 } }
+	# New issues need no scripted search. Only locate a co-investor's
+	# existing row when the hint missed, and stop at the unique match.
+	if = {
+		limit = {
+			check_variable = { cwic_vc_ridx < 0 }
+			is_in_array = { array = global.cwic_vc_reg_uid value = cwic_vc_field }
+		}
+		set_temp_variable = { cwic_vc_found_issue = 0 }
+		for_loop_effect = {
+			end = global.cwic_vc_reg_uid^num
+			value = cwic_vc_j
+			break = cwic_vc_found_issue
+			if = {
+				limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_j = cwic_vc_field } }
+				set_temp_variable = { cwic_vc_ridx = cwic_vc_j }
+				set_temp_variable = { cwic_vc_found_issue = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_vc_ridx < 0 } }
+		set_temp_variable = { cwic_vc_ridx = global.cwic_vc_reg_uid^num }
+		add_to_array = { global.cwic_vc_reg_uid = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_age^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_age = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_stage^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_stage = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_quality^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_quality = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_tag^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_tag = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_bubble^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_bubble = cwic_vc_field }
+		set_temp_variable = { cwic_vc_field = cwic_vc_pos_hub^cwic_vc_p }
+		add_to_array = { global.cwic_vc_reg_hub = cwic_vc_field }
+		add_to_array = { global.cwic_vc_reg_vote = 0 }
+		add_to_array = { global.cwic_vc_reg_investors = 0 }
+		add_to_array = { global.cwic_vc_reg_out = 0 }
+		add_to_array = { global.cwic_vc_reg_roll = 0 }
+	}
+	# Old saves can contain different operating histories. Keep the oldest.
+	else_if = {
+		limit = { check_variable = { cwic_vc_pos_age^cwic_vc_p > global.cwic_vc_reg_age^cwic_vc_ridx } }
+		set_variable = { global.cwic_vc_reg_age^cwic_vc_ridx = cwic_vc_pos_age^cwic_vc_p }
+		set_variable = { global.cwic_vc_reg_stage^cwic_vc_ridx = cwic_vc_pos_stage^cwic_vc_p }
+		set_variable = { global.cwic_vc_reg_quality^cwic_vc_ridx = cwic_vc_pos_quality^cwic_vc_p }
+		set_variable = { global.cwic_vc_reg_tag^cwic_vc_ridx = cwic_vc_pos_tag^cwic_vc_p }
+		set_variable = { global.cwic_vc_reg_bubble^cwic_vc_ridx = cwic_vc_pos_bubble^cwic_vc_p }
+		set_variable = { global.cwic_vc_reg_hub^cwic_vc_ridx = cwic_vc_pos_hub^cwic_vc_p }
+	}
+	add_to_variable = { global.cwic_vc_reg_investors^cwic_vc_ridx = 1 }
+	set_variable = { cwic_vc_pos_reg^cwic_vc_p = cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_ballot = cwic_vc_pos_principal^cwic_vc_p }
+	if = {
+		limit = { check_variable = { cwic_vc_pos_vote^cwic_vc_p > 0 } }
+		add_to_variable = { global.cwic_vc_reg_vote^cwic_vc_ridx = cwic_vc_ballot }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_pos_vote^cwic_vc_p < 0 } }
+		subtract_from_variable = { global.cwic_vc_reg_vote^cwic_vc_ridx = cwic_vc_ballot }
+	}
+	set_variable = { cwic_vc_pos_vote^cwic_vc_p = 0 }
+}
+
+cwic_vc_company_quarter = {
+	add_to_variable = { global.cwic_vc_reg_age^cwic_vc_ridx = 1 }
+	set_temp_variable = { cwic_vc_p_age = global.cwic_vc_reg_age^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_p_q = global.cwic_vc_reg_quality^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_p_stg = global.cwic_vc_reg_stage^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_p_tag = global.cwic_vc_reg_tag^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_p_bub = global.cwic_vc_reg_bubble^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_p_hub = global.cwic_vc_reg_hub^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_h_lvl = global.cwic_vc_hub_level^cwic_vc_p_hub }
+	set_temp_variable = { cwic_vc_in_crash = 0 }
+	if = { limit = { has_global_flag = cwic_vc_dotcom_crash_active } set_temp_variable = { cwic_vc_in_crash = 1 } }
+	# Compute outcome probabilities (exact twin of vc_reference.py)
+	if = {
+		limit = { check_variable = { cwic_vc_p_stg = 1 } }
+		set_temp_variable = { cwic_vc_wo_p = 205 }
+		set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 24 } }
+		set_temp_variable = { cwic_vc_t2 = { value = cwic_vc_h_lvl multiply = 6 } }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t1 }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t2 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_p_stg = 2 } }
+		set_temp_variable = { cwic_vc_wo_p = 155 }
+		set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 18 } }
+		set_temp_variable = { cwic_vc_t2 = { value = cwic_vc_h_lvl multiply = 4 } }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t1 }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t2 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_p_stg = 3 } }
+		set_temp_variable = { cwic_vc_wo_p = 100 }
+		set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 12 } }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t1 }
+	}
+	else = {
+		set_temp_variable = { cwic_vc_wo_p = 55 }
+		set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 6 } }
+		subtract_from_temp_variable = { cwic_vc_wo_p = cwic_vc_t1 }
+	}
+
+	if = { limit = { check_variable = { cwic_vc_p_tag = 1 } } subtract_from_temp_variable = { cwic_vc_wo_p = 25 } }
+	else_if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } subtract_from_temp_variable = { cwic_vc_wo_p = 55 } }
+
+	if = { limit = { check_variable = { cwic_vc_in_crash = 1 } check_variable = { cwic_vc_p_bub = 1 } } add_to_temp_variable = { cwic_vc_wo_p = 290 } }
+	else_if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } add_to_temp_variable = { cwic_vc_wo_p = 65 } }
+	else_if = { limit = { check_variable = { global.cwic_vc_climate < 45 } } add_to_temp_variable = { cwic_vc_wo_p = 30 } }
+	clamp_temp_variable = { var = cwic_vc_wo_p min = 15 max = 700 }
+
+	set_temp_variable = { cwic_vc_ipo_p = 0 }
+	if = {
+		limit = { check_variable = { cwic_vc_p_stg = 4 } }
+		set_temp_variable = { cwic_vc_ipo_p = { value = cwic_vc_p_q multiply = 30 add = 140 } }
+		if = { limit = { check_variable = { global.cwic_vc_era = 6 } } add_to_temp_variable = { cwic_vc_ipo_p = 85 } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_p_stg = 3 } }
+		set_temp_variable = { cwic_vc_ipo_p = { value = cwic_vc_p_q multiply = 18 add = 45 } }
+		if = { limit = { check_variable = { global.cwic_vc_era = 6 } } add_to_temp_variable = { cwic_vc_ipo_p = 65 } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_p_stg = 2 } check_variable = { global.cwic_vc_era = 6 } NOT = { check_variable = { cwic_vc_p_age < 3 } } }
+		set_temp_variable = { cwic_vc_ipo_p = { value = cwic_vc_p_q multiply = 12 add = 45 } }
+	}
+	if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } multiply_temp_variable = { cwic_vc_ipo_p = 0.20 } }
+	if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_ipo_p = 0 } }
+
+	set_temp_variable = { cwic_vc_ma_p = 0 }
+	if = {
+		limit = { check_variable = { cwic_vc_p_stg > 1 } }
+		set_temp_variable = { cwic_vc_ma_p = { value = cwic_vc_p_q multiply = 12 add = 75 } }
+		if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } add_to_temp_variable = { cwic_vc_ma_p = 45 } }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { cwic_vc_p_age < 4 } } }
+		set_temp_variable = { cwic_vc_ma_p = { value = cwic_vc_p_q multiply = 8 add = 45 } }
+	}
+	if = { limit = { check_variable = { cwic_vc_in_crash = 1 } check_variable = { cwic_vc_p_bub = 1 } } multiply_temp_variable = { cwic_vc_ma_p = 0.35 } }
+
+	set_temp_variable = { cwic_vc_up_p = 0 }
+	if = {
+		limit = { check_variable = { cwic_vc_p_stg < 4 } }
+		set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 30 } }
+		set_temp_variable = { cwic_vc_t2 = { value = cwic_vc_h_lvl multiply = 10 } }
+		set_temp_variable = { cwic_vc_up_p = { value = 125 add = cwic_vc_t1 add = cwic_vc_t2 } }
+		if = { limit = { check_variable = { global.cwic_vc_climate > 65 } } add_to_temp_variable = { cwic_vc_up_p = 35 } }
+		if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } multiply_temp_variable = { cwic_vc_up_p = 0.40 } }
+	}
+
+	set_temp_variable = { cwic_vc_t1 = { value = cwic_vc_p_q multiply = 10 } }
+	set_temp_variable = { cwic_vc_dn_p = { value = 85 subtract = cwic_vc_t1 } }
+	if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } add_to_temp_variable = { cwic_vc_dn_p = 130 } }
+	if = { limit = { check_variable = { global.cwic_vc_climate < 45 } } add_to_temp_variable = { cwic_vc_dn_p = 45 } }
+	clamp_temp_variable = { var = cwic_vc_dn_p min = 25 max = 400 }
+
+	# Patient capital reduces failure and slows growth. Expansion raises both.
+	if = {
+		limit = { check_variable = { global.cwic_vc_reg_vote^cwic_vc_ridx > 0 } }
+		subtract_from_temp_variable = { cwic_vc_wo_p = 30 }
+		clamp_temp_variable = { var = cwic_vc_wo_p min = 10 }
+		multiply_temp_variable = { cwic_vc_up_p = 0.75 }
+	}
+	else_if = {
+		limit = { check_variable = { global.cwic_vc_reg_vote^cwic_vc_ridx < 0 } }
+		add_to_temp_variable = { cwic_vc_wo_p = 28 }
+		multiply_temp_variable = { cwic_vc_up_p = 1.40 }
+	}
+	# Use the same integer probability thresholds as the reference model.
+	set_temp_variable = { cwic_vc_fraction = { value = cwic_vc_up_p mod = 1 } }
+	subtract_from_temp_variable = { cwic_vc_up_p = cwic_vc_fraction }
+	set_temp_variable = { cwic_vc_fraction = { value = cwic_vc_ipo_p mod = 1 } }
+	subtract_from_temp_variable = { cwic_vc_ipo_p = cwic_vc_fraction }
+	set_temp_variable = { cwic_vc_fraction = { value = cwic_vc_ma_p mod = 1 } }
+	subtract_from_temp_variable = { cwic_vc_ma_p = cwic_vc_fraction }
+	# Draw outcome roll 0..999
+	cwic_vc_step_rng = yes
+	set_temp_variable = { cwic_vc_out = 0 } # 0=flat, 1=wo, 2=ipo, 3=ma, 4=up, 5=down
+
+	if = {
+		limit = { NOT = { check_variable = { cwic_vc_p_age < 24 } } }
+		if = {
+			limit = { NOT = { check_variable = { cwic_vc_p_q < 3 } } NOT = { AND = { check_variable = { cwic_vc_in_crash = 1 } check_variable = { cwic_vc_p_bub = 1 } } } }
+			if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_out = 3 } }
+			else = { set_temp_variable = { cwic_vc_out = 2 } }
+		}
+		else_if = { limit = { check_variable = { cwic_vc_p_q = 2 } } set_temp_variable = { cwic_vc_out = 3 } }
+		else = { set_temp_variable = { cwic_vc_out = 1 } }
+	}
+	else = {
+		set_temp_variable = { cwic_vc_c1 = cwic_vc_wo_p }
+		set_temp_variable = { cwic_vc_c2 = { value = cwic_vc_c1 add = cwic_vc_ipo_p } }
+		set_temp_variable = { cwic_vc_c3 = { value = cwic_vc_c2 add = cwic_vc_ma_p } }
+		set_temp_variable = { cwic_vc_c4 = { value = cwic_vc_c3 add = cwic_vc_up_p } }
+		set_temp_variable = { cwic_vc_c5 = { value = cwic_vc_c4 add = cwic_vc_dn_p } }
+		if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_c1 } } set_temp_variable = { cwic_vc_out = 1 } }
+		else_if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_c2 } } set_temp_variable = { cwic_vc_out = 2 } }
+		else_if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_c3 } } set_temp_variable = { cwic_vc_out = 3 } }
+		else_if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_c4 } } set_temp_variable = { cwic_vc_out = 4 } }
+		else_if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_c5 } } set_temp_variable = { cwic_vc_out = 5 } }
+	}
+	set_variable = { global.cwic_vc_reg_out^cwic_vc_ridx = cwic_vc_out }
+	set_variable = { global.cwic_vc_reg_roll^cwic_vc_ridx = cwic_vc_roll }
+	if = {
+		limit = { check_variable = { cwic_vc_out = 2 } }
+		add_to_variable = { global.cwic_vc_hub_ipos^cwic_vc_p_hub = 1 }
+	}
+	# Only exits and a stage increase can change a live offer. Older issues
+	# often no longer have an offer on the board.
+	if = {
+		limit = {
+			OR = {
+				AND = { check_variable = { cwic_vc_out > 0 } check_variable = { cwic_vc_out < 4 } }
+				AND = { check_variable = { cwic_vc_out = 4 } check_variable = { cwic_vc_p_stg < 4 } }
+			}
+			is_in_array = { array = global.cwic_vc_deal_uid value = global.cwic_vc_reg_uid^cwic_vc_ridx }
+		}
+		for_loop_effect = {
+			end = global.cwic_vc_deal_uid^num
+			value = cwic_vc_slot
+			if = {
+				limit = { check_variable = { global.cwic_vc_reg_uid^cwic_vc_ridx = global.cwic_vc_deal_uid^cwic_vc_slot } }
+				if = {
+					limit = { check_variable = { cwic_vc_out > 0 } check_variable = { cwic_vc_out < 4 } }
+					set_variable = { global.cwic_vc_deal_until^cwic_vc_slot = -1 }
+				}
+				else_if = {
+					limit = { check_variable = { cwic_vc_out = 4 } check_variable = { cwic_vc_p_stg < 4 } }
+					set_variable = { global.cwic_vc_deal_stage^cwic_vc_slot = { value = cwic_vc_p_stg add = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# One deliberate, small commitment. Rank only visible signals and home advantage.
+cwic_vc_ai_invest = {
+	if = {
+		limit = {
+			is_ai = yes
+			cwic_stock_ai_trading = yes
+			cwic_vc_can_invest = yes
+			NOT = { check_variable = { cwic_vc_ai_last_buy = global.cwic_vc_last_quarter } }
+			check_variable = { currentMoney > 0 }
+			check_variable = { grossdomesticproduct > 0 }
+			NOT = { check_variable = { cwic_monthly_balance < 0 } }
+			check_variable = { cwic_vc_pos_uid^num < 2 }
+		}
+		set_temp_variable = { cwic_vc_budget = { value = currentMoney multiply = 0.10 } }
+		set_temp_variable = { cwic_vc_ceiling = { value = grossdomesticproduct multiply = 5 } }
+		set_temp_variable = { cwic_vc_best = 1 }
+		set_temp_variable = { cwic_vc_pick = -1 }
+		set_temp_variable = { cwic_vc_tier = 0 }
+		for_loop_effect = {
+			end = global.cwic_vc_deal_id^num
+			value = cwic_vc_slot
+			if = {
+				limit = { check_variable = { global.cwic_vc_deal_tag^cwic_vc_slot < 2 } }
+				cwic_vc_price_investment = yes
+				set_temp_variable = { cwic_vc_score = { value = cwic_vc_hub_is_mine multiply = 2 add = global.cwic_vc_deal_signal^cwic_vc_slot } }
+				if = {
+					limit = {
+						check_variable = { cwic_vc_p_result = 1 }
+						check_variable = { cwic_vc_score > cwic_vc_best }
+						NOT = { check_variable = { cwic_vc_p_cash > cwic_vc_budget } }
+						NOT = { check_variable = { cwic_vc_cost_after > cwic_vc_ceiling } }
+					}
+					set_temp_variable = { cwic_vc_best = cwic_vc_score }
+					set_temp_variable = { cwic_vc_pick = cwic_vc_slot }
+				}
+			}
+		}
+		if = {
+			limit = { cwic_stock_ai_trading = yes check_variable = { cwic_vc_pick > -1 } }
+			set_temp_variable = { cwic_vc_slot = cwic_vc_pick }
+			cwic_vc_subscribe = yes
+			if = { limit = { check_variable = { cwic_vc_last_result = 1 } } set_variable = { cwic_vc_ai_last_buy = global.cwic_vc_last_quarter } }
+		}
+	}
+}
+
+# Pending codes 2/3 are IPO and acquisition. 12/13 are single deferred settlements.
+cwic_vc_offer_exit = {
+	set_variable = { cwic_vc_pos_offer^cwic_vc_pi = cwic_vc_payout_th }
+	set_variable = { cwic_vc_pos_pending^cwic_vc_pi = cwic_vc_out }
+	set_variable = { cwic_vc_pos_issue^cwic_vc_pi = 0 }
+	# A vehicle's stake: a human sponsor may be asked first (CWIC_Venture_Capital_Vehicles.txt).
+	set_temp_variable = { cwic_fv_asked = 0 }
+	if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi > 0 } } cwic_fv_maybe_ask = yes }
+	if = {
+		limit = {
+			check_variable = { cwic_fv_asked = 0 }
+			OR = { is_ai = yes check_variable = { cwic_vc_pos_managed^cwic_vc_pi = 0 } check_variable = { cwic_vc_p_tag = 2 } check_variable = { cwic_vc_p_age > 23 } }
+		}
+		set_temp_variable = { cwic_vc_choice = 0 }
+		cwic_vc_settle = yes
+	}
+}
+
+cwic_vc_settle = {
+	set_temp_variable = { cwic_vc_out = cwic_vc_pos_pending^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_payout_th = cwic_vc_pos_offer^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_cost = cwic_vc_pos_cost^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_tag = cwic_vc_pos_tag^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_hub_idx = cwic_vc_pos_hub^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_spill_hub = cwic_vc_hub_idx }
+	set_temp_variable = { cwic_vc_spill_sector = cwic_vc_pos_sector^cwic_vc_pi }
+	cwic_vc_check_hub_owner = yes
+	if = {
+		limit = { check_variable = { cwic_vc_out > 10 } }
+		subtract_from_temp_variable = { cwic_vc_out = 10 }
+		cwic_vc_step_rng = yes
+		set_temp_variable = { cwic_vc_threshold = { value = cwic_vc_pos_quality^cwic_vc_pi multiply = 65 add = 60 } }
+		set_temp_variable = { cwic_vc_bonus = { value = global.cwic_vc_climate multiply = 4 } }
+		add_to_temp_variable = { cwic_vc_threshold = cwic_vc_bonus }
+		if = { limit = { check_variable = { cwic_vc_roll < cwic_vc_threshold } } multiply_temp_variable = { cwic_vc_payout_th = 1.30 } }
+		else = { multiply_temp_variable = { cwic_vc_payout_th = 0.70 } }
+	}
+	set_temp_variable = { cwic_vc_spill_unicorn = 0 }
+	set_temp_variable = { cwic_vc_multiple = { value = cwic_vc_payout_th divide = cwic_vc_p_cost } }
+	if = { limit = { NOT = { check_variable = { cwic_vc_multiple < 5 } } } set_temp_variable = { cwic_vc_spill_unicorn = 1 } }
+	if = { limit = { check_variable = { cwic_vc_choice = 1 } } multiply_temp_variable = { cwic_vc_payout_th = 0.80 } }
+	set_temp_variable = { cwic_vc_p_fund = cwic_vc_pos_fund^cwic_vc_pi }
+	if = { limit = { check_variable = { cwic_vc_p_fund = 0 } } cwic_vc_credit_payout = yes }
+	set_variable = { cwic_vc_last_result = 16 }
+	if = { limit = { check_variable = { cwic_vc_choice = 1 } } set_variable = { cwic_vc_last_result = 17 } }
+	else_if = { limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi > 10 } } set_variable = { cwic_vc_last_result = 19 } }
+	set_variable = { cwic_vc_last_exit_id = cwic_vc_pos_deal_id^cwic_vc_pi }
+	set_variable = { cwic_vc_last_exit_mult = { value = cwic_vc_payout_th divide = cwic_vc_p_cost } }
+	if = {
+		limit = { check_variable = { cwic_vc_out = 2 } }
+		add_to_variable = { cwic_vc_cnt_ipo = 1 }
+		if = {
+			limit = { is_ai = no check_variable = { cwic_vc_p_fund = 0 } NOT = { check_variable = { cwic_vc_last_exit_mult < 5 } } NOT = { has_country_flag = cwic_vc_ipo_popup_cd } }
+			set_country_flag = { flag = cwic_vc_ipo_popup_cd days = 90 value = 1 }
+			set_variable = { cwic_vc_report_id = cwic_vc_last_exit_id }
+			set_variable = { cwic_vc_report_multiple = cwic_vc_last_exit_mult }
+			set_variable = { cwic_vc_report_cash = cwic_vc_last_cash }
+			country_event = { id = cwic_vc.50 }
+		}
+		if = {
+			limit = {
+				check_variable = { cwic_vc_hub_is_mine = 1 }
+				NOT = { check_variable = { cwic_vc_p_tag = 2 } }
+				NOT = { check_variable = { cwic_vc_last_exit_mult < 8 } }
+			}
+			cwic_vc_check_champion_spinoff = yes
+		}
+	}
+	else = { add_to_variable = { cwic_vc_cnt_ma = 1 } }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_vc_choice = 1 }
+				check_variable = { cwic_vc_p_tag = 2 }
+				AND = {
+					check_variable = { cwic_vc_choice = 0 }
+					check_variable = { cwic_vc_out = 2 }
+					check_variable = { cwic_vc_pos_managed^cwic_vc_pi = 0 }
+					OR = { check_variable = { cwic_vc_hub_is_mine = 1 } check_variable = { cwic_vc_p_tag = 1 } }
+				}
+			}
+		}
+		if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } add_political_power = 15 }
+		cwic_vc_grant_sector_tech_bonus = yes
+		if = {
+			limit = { check_variable = { cwic_vc_hub_is_mine = 1 } check_variable = { cwic_vc_spill_unicorn = 1 } check_variable = { global.cwic_vc_hub_open^cwic_vc_spill_hub = 1 } }
+			cwic_vc_build_hub_office_park = yes
+		}
+	}
+	set_temp_variable = { cwic_vc_pnl = { value = cwic_vc_payout_th subtract = cwic_vc_p_cost } }
+	if = { limit = { check_variable = { cwic_vc_p_fund = 0 } } add_to_variable = { cwic_vc_realised_total = cwic_vc_pnl } }
+	set_temp_variable = { cwic_vc_rem_idx = cwic_vc_pi }
+	set_temp_variable = { cwic_vc_reason = cwic_vc_out }
+	cwic_vc_remove_position = yes
+}
+
+# All removals use this path, including secondary sales, failures and forced divestment.
+cwic_vc_archive = {
+	if = {
+		limit = { check_variable = { cwic_vc_pos_managed^cwic_vc_rem_idx = 1 } }
+		subtract_from_variable = { cwic_vc_managed_count = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_vc_record_id^num > 63 } }
+		remove_from_array = { array = cwic_vc_record_uid index = 0 }
+		remove_from_array = { array = cwic_vc_record_id index = 0 }
+		remove_from_array = { array = cwic_vc_record_gain index = 0 }
+		remove_from_array = { array = cwic_vc_record_mult index = 0 }
+		remove_from_array = { array = cwic_vc_record_reason index = 0 }
+		remove_from_array = { array = cwic_vc_record_year index = 0 }
+	}
+	if = { limit = { check_variable = { cwic_vc_reason = 0 } } set_temp_variable = { cwic_vc_reason = 4 } }
+	set_temp_variable = { cwic_vc_rec_cost = cwic_vc_pos_cost^cwic_vc_rem_idx }
+	set_temp_variable = { cwic_vc_rec_id = cwic_vc_pos_deal_id^cwic_vc_rem_idx }
+	set_temp_variable = { cwic_vc_rec_mult = { value = cwic_vc_payout_th divide = cwic_vc_rec_cost } }
+	set_temp_variable = { cwic_vc_rec_gain = { value = cwic_vc_payout_th subtract = cwic_vc_rec_cost divide = 1000 } }
+	set_temp_variable = { cwic_vc_rec_year = global.year }
+	set_temp_variable = { cwic_vc_rec_uid = cwic_vc_pos_uid^cwic_vc_rem_idx }
+	add_to_array = { cwic_vc_record_uid = cwic_vc_rec_uid }
+	add_to_array = { cwic_vc_record_id = cwic_vc_rec_id }
+	add_to_array = { cwic_vc_record_mult = cwic_vc_rec_mult }
+	add_to_array = { cwic_vc_record_gain = cwic_vc_rec_gain }
+	add_to_array = { cwic_vc_record_reason = cwic_vc_reason }
+	add_to_array = { cwic_vc_record_year = cwic_vc_rec_year }
+	add_to_variable = { cwic_vc_closed_count = 1 }
+	if = {
+		limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_rem_idx > 0 } }
+		set_temp_variable = { cwic_fv_s = cwic_vc_pos_fund^cwic_vc_rem_idx }
+		subtract_from_temp_variable = { cwic_fv_s = 1 }
+		set_temp_variable = { cwic_fv_cost = cwic_vc_rec_cost }
+		cwic_fv_close_stake = yes
+		cwic_fv_sync = yes
+	}
+	set_temp_variable = { cwic_vc_reason = 0 }
+}
+
+cwic_vc_apply_company = {
+	set_temp_variable = { cwic_vc_ridx = cwic_vc_pos_reg^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_out = global.cwic_vc_reg_out^cwic_vc_ridx }
+	set_temp_variable = { cwic_vc_roll = global.cwic_vc_reg_roll^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_age^cwic_vc_pi = global.cwic_vc_reg_age^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_stage^cwic_vc_pi = global.cwic_vc_reg_stage^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_quality^cwic_vc_pi = global.cwic_vc_reg_quality^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_tag^cwic_vc_pi = global.cwic_vc_reg_tag^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_bubble^cwic_vc_pi = global.cwic_vc_reg_bubble^cwic_vc_ridx }
+	set_variable = { cwic_vc_pos_followon^cwic_vc_pi = 0 }
+	set_variable = { cwic_vc_pos_issue^cwic_vc_pi = 0 }
+	set_temp_variable = { cwic_vc_p_age = cwic_vc_pos_age^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_q = cwic_vc_pos_quality^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_tag = cwic_vc_pos_tag^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_bub = cwic_vc_pos_bubble^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_cost = cwic_vc_pos_cost^cwic_vc_pi }
+	set_temp_variable = { cwic_vc_p_mark = cwic_vc_pos_mark^cwic_vc_pi }
+	# Apply outcome
+	if = {
+		limit = { check_variable = { cwic_vc_out = 1 } }
+		# Write-Off (Bankruptcy). A state body's home company: its sponsor may be asked to take it over first.
+		set_temp_variable = { cwic_fv_asked = 0 }
+		if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi > 0 } } cwic_fv_maybe_ask = yes }
+		if = {
+			limit = { check_variable = { cwic_fv_asked = 1 } }
+			set_variable = { cwic_vc_pos_pending^cwic_vc_pi = 14 }
+		}
+		else = {
+			set_variable = { cwic_vc_last_result = 20 }
+			set_temp_variable = { cwic_vc_payout_th = 0 }
+			set_temp_variable = { cwic_vc_reason = 1 }
+			if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi = 0 } } subtract_from_variable = { cwic_vc_realised_total = cwic_vc_p_cost } }
+			add_to_variable = { cwic_vc_cnt_wo = 1 }
+			if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } add_to_temp_variable = { cwic_vc_crash_wo_now = 1 } }
+			set_temp_variable = { cwic_vc_rem_idx = cwic_vc_pi }
+			cwic_vc_remove_position = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_out = 2 } }
+		# IPO Exit!
+		set_temp_variable = { cwic_vc_base_m = { value = cwic_vc_p_q multiply = 0.25 add = 0.85 } }
+		set_temp_variable = { cwic_vc_tail = { value = cwic_vc_roll mod = 6 } }
+		if = {
+			limit = { check_variable = { cwic_vc_p_q = 4 } check_variable = { cwic_vc_tail = 0 } }
+			cwic_vc_load_era_params = yes
+			multiply_temp_variable = { cwic_vc_base_m = cwic_vc_era_tail }
+		}
+		set_temp_variable = { cwic_vc_payout_th = { value = cwic_vc_p_mark multiply = cwic_vc_base_m multiply = global.cwic_vc_ipo_heat } }
+		cwic_vc_offer_exit = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_out = 3 } }
+		# Strategic M&A Exit (or Proprietary transition)
+		set_temp_variable = { cwic_vc_ma_m = { value = cwic_vc_p_q multiply = 0.16 add = 0.90 } }
+		if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_ma_m = { value = cwic_vc_p_q multiply = 0.12 add = 1.15 } } }
+		set_temp_variable = { cwic_vc_payout_th = { value = cwic_vc_p_mark multiply = cwic_vc_ma_m } }
+		cwic_vc_offer_exit = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_out = 4 } }
+		# Up-Round Markup + Pro-Rata Follow-On Window
+		set_temp_variable = { cwic_vc_mk = { value = cwic_vc_p_q multiply = 0.12 add = 1.18 } }
+		if = { limit = { check_variable = { global.cwic_vc_era = 6 } } add_to_temp_variable = { cwic_vc_mk = 0.15 } }
+		multiply_variable = { cwic_vc_pos_mark^cwic_vc_pi = cwic_vc_mk }
+		if = { limit = { check_variable = { cwic_vc_pos_stage^cwic_vc_pi < 4 } } add_to_variable = { cwic_vc_pos_stage^cwic_vc_pi = 1 } }
+		if = { limit = { check_variable = { cwic_vc_pos_fund^cwic_vc_pi = 0 } } set_variable = { cwic_vc_pos_followon^cwic_vc_pi = 1 } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_out = 5 } }
+		# Down-Round Crunch
+		set_temp_variable = { cwic_vc_hc = 0.76 }
+		if = { limit = { check_variable = { cwic_vc_in_crash = 1 } check_variable = { cwic_vc_p_bub = 1 } } set_temp_variable = { cwic_vc_hc = 0.50 } }
+		multiply_variable = { cwic_vc_pos_mark^cwic_vc_pi = cwic_vc_hc }
+		set_temp_variable = { cwic_vc_floor = { value = cwic_vc_p_cost multiply = 0.15 } }
+		if = { limit = { check_variable = { cwic_vc_pos_mark^cwic_vc_pi < cwic_vc_floor } } set_variable = { cwic_vc_pos_mark^cwic_vc_pi = cwic_vc_floor } }
+	}
+	if = {
+		limit = { OR = { check_variable = { cwic_vc_out = 0 } check_variable = { cwic_vc_out > 3 } } }
+		if = {
+			limit = { check_variable = { cwic_vc_pos_cooldown^cwic_vc_pi > 0 } }
+			subtract_from_variable = { cwic_vc_pos_cooldown^cwic_vc_pi = 1 }
+		}
+		if = {
+			limit = { is_ai = no check_variable = { cwic_vc_pos_managed^cwic_vc_pi = 1 } check_variable = { cwic_vc_pos_cooldown^cwic_vc_pi = 0 } }
+			set_variable = { cwic_vc_pos_cooldown^cwic_vc_pi = 4 }
+			set_variable = { cwic_vc_pos_issue^cwic_vc_pi = { value = cwic_vc_pos_uid^cwic_vc_pi add = cwic_vc_p_age mod = 12 add = 1 } }
+		}
+	}
+}

@@ -1,0 +1,105 @@
+cwic_stock_screen_available = {
+	cwic_stock_enabled = yes
+	has_global_flag = cwic_stock_ready
+	check_variable = { show_current_overview = 1 }
+}
+
+cwic_stock_screen_can_buy = {
+	set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot }
+	set_temp_variable = { cwic_stock_order = cwic_stock_quantity }
+	cwic_stock_can_submit_order = yes
+	OR = { check_variable = { global.cwic_stock_weekday > 4 } check_variable = { cwic_stock_buy_result = 1 } }
+}
+
+cwic_stock_screen_can_sell = {
+	set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot }
+	set_temp_variable = { cwic_stock_order = { value = cwic_stock_quantity multiply = -1 } }
+	cwic_stock_can_submit_order = yes
+	OR = { check_variable = { global.cwic_stock_weekday > 4 } check_variable = { cwic_stock_sell_result = 6 } }
+}
+
+cwic_stock_screen_has_later_week = {
+	set_temp_variable = { cwic_stock_next_week = { value = cwic_stock_screen_week add = 1 } }
+	check_variable = { cwic_stock_next_week < global.cwic_stock_history_count }
+}
+
+cwic_stock_screen_can_buy_opt = {
+	cwic_stock_enabled = yes
+	has_global_flag = cwic_stock_ready
+	check_variable = { global.cwic_stock_weekday < 5 }
+	NOT = { has_country_flag = CWIC_DEFAULTED }
+	check_variable = { grossdomesticproduct > 0 }
+	set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot }
+	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+	cwic_stock_venue_open = yes
+}
+
+cwic_stock_screen_can_sell_opt = {
+	cwic_stock_enabled = yes
+	has_global_flag = cwic_stock_ready
+	check_variable = { global.cwic_stock_weekday < 5 }
+	set_temp_variable = { cwic_stock_asset = cwic_opt_asset^i }
+	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+	cwic_stock_venue_open = yes
+}
+
+# Which look the stock screen has: the classic ledger, the IBM 650 console (windows cwic_stock_mf,
+# CWIC_Stock_Market_Mainframe.txt), Workbench 1.x or Workbench 2.x (windows cwic_stock_wb1 and cwic_stock_wb2,
+# CWIC_Stock_Market_Workbench.txt). The screen's look gadget sets one of the four cwic_stock_ui_force_ flags,
+# and that choice stays. Without one the date decides: the ledger, then the 650 from 8 December 1954 (flag
+# cwic_stock_mainframe_era), then Workbench 1.x from 23 September 1974 (flag cwic_stock_teletext_era, which keeps the name of that day's
+# milestone, the launch of Ceefax), then Workbench 2.x from 24 April 1990 (flag cwic_stock_wb2_era). The
+# dates stand in for the flags before the market's first day has run. Each Workbench window's "visible"
+# asks its own trigger. The Venture view exists only in the two Workbench looks: the ledger has no way
+# into it, and the venture capital decision brings up a Workbench look first (cwic_vc_open_terminal_direct).
+cwic_stock_look_wb2 = {
+	OR = {
+		has_country_flag = cwic_stock_ui_force_wb2
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			NOT = { has_country_flag = cwic_stock_ui_force_wb1 }
+			NOT = { has_country_flag = cwic_stock_ui_force_mf }
+			OR = {
+				has_global_flag = cwic_stock_wb2_era
+				date > 1990.4.23
+			}
+		}
+	}
+}
+
+cwic_stock_look_wb1 = {
+	NOT = { cwic_stock_look_wb2 = yes }
+	OR = {
+		has_country_flag = cwic_stock_ui_force_wb1
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			NOT = { has_country_flag = cwic_stock_ui_force_mf }
+			OR = {
+				has_global_flag = cwic_stock_teletext_era
+				date > 1974.9.22
+			}
+		}
+	}
+}
+
+cwic_stock_look_mf = {
+	NOT = { cwic_stock_look_wb2 = yes }
+	NOT = { cwic_stock_look_wb1 = yes }
+	OR = {
+		has_country_flag = cwic_stock_ui_force_mf
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			OR = {
+				has_global_flag = cwic_stock_mainframe_era
+				date > 1954.12.7
+			}
+		}
+	}
+}
+
+cwic_stock_use_workbench = {
+	OR = {
+		cwic_stock_look_wb1 = yes
+		cwic_stock_look_wb2 = yes
+	}
+}

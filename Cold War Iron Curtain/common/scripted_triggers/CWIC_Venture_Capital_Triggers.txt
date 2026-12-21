@@ -1,0 +1,200 @@
+# Venture Capital triggers (1949-2004).
+
+cwic_vc_enabled = {
+	cwic_stock_enabled = yes
+	has_global_flag = cwic_vc_ready
+}
+
+# Market or mixed economy required (or Reformist Joint-Venture Bridge for reforming socialist economies).
+cwic_vc_economy_eligible = {
+	cwic_vc_enabled = yes
+	OR = {
+		has_country_flag = cwic_vc_joint_venture_bridge
+		AND = {
+			NOT = { has_central_state_planning_economy = yes }
+			NOT = { has_consumer_socialist_economy = yes }
+		}
+	}
+}
+
+# Command / consumer-socialist economies unlocked for Soviet / Eastern Bloc counter-play.
+cwic_vc_is_command_economy = {
+	cwic_vc_enabled = yes
+	OR = {
+		has_central_state_planning_economy = yes
+		has_consumer_socialist_economy = yes
+	}
+}
+
+# Eligible to invest in commercial / dual-use deals.
+cwic_vc_can_invest = {
+	cwic_vc_economy_eligible = yes
+	NOT = { has_country_flag = CWIC_DEFAULTED }
+}
+
+# Eligible to access 1949-1975 Frank Wisner OPC / intelligence proprietary deals.
+cwic_vc_can_use_covert_channel = {
+	cwic_vc_can_invest = yes
+	NOT = { has_global_flag = cwic_vc_church_committee_ban }
+	NOT = { has_global_flag = cwic_vc_wisner_refused }
+	OR = {
+		original_tag = USA
+		original_tag = ENG
+		original_tag = FRA
+		has_country_flag = cwic_vc_covert_channel_authorized
+	}
+}
+
+# Can click Invest on the deal selected on the Deals page.
+cwic_vc_can_invest_selected = {
+	check_variable = { grossdomesticproduct > 0 }
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_sel_deal_id > 0 }
+	check_variable = { cwic_vc_preview_result = 1 }
+}
+
+# Can click Audit on the deal selected on the Deals page.
+cwic_vc_can_audit_selected = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_sel_deal_id > 0 }
+	check_variable = { cwic_vc_sel_audited = 0 }
+	OR = {
+		AND = {
+			cwic_vc_has_network = yes
+			has_political_power > 4.9
+		}
+		has_political_power > 14.9
+	}
+}
+
+# Can click Add (pro-rata follow-on) on row i of the Holdings page.
+cwic_vc_can_follow_on_row = {
+	check_variable = { grossdomesticproduct > 0 }
+	check_variable = { cwic_vc_pos_pending^i = 0 }
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_pos_followon^i = 1 }
+}
+
+# Can click Sell / Divest on row i of the Holdings page.
+# Series B (3) or Pre-IPO (4) can sell on secondary; Covert Proprietary (tag=2) can divest at any stage.
+cwic_vc_can_exit_row = {
+	check_variable = { cwic_vc_pos_pending^i = 0 }
+	check_variable = { cwic_vc_pos_fund^i = 0 }
+	cwic_vc_enabled = yes
+	OR = {
+		check_variable = { cwic_vc_pos_stage^i > 2 }
+		check_variable = { cwic_vc_pos_tag^i = 2 }
+	}
+}
+
+# True if ROOT is one of the 15 regional VC hub hosts.
+cwic_vc_is_hub_host = {
+	OR = {
+		original_tag = USA
+		original_tag = ENG
+		original_tag = WGR
+		original_tag = GER
+		original_tag = JAP
+		original_tag = ISR
+		original_tag = CHI
+		original_tag = PRC
+		original_tag = FRA
+		original_tag = SWE
+		original_tag = RAJ
+		original_tag = KOR
+		original_tag = CAN
+		original_tag = FIN
+		original_tag = SGP
+		original_tag = BRA
+	}
+}
+
+cwic_vc_dilemma_valid = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_dil_uid > 0 }
+	check_variable = { cwic_vc_dil_week = global.cwic_vc_last_quarter }
+	check_variable = { cwic_vc_dil_idx < cwic_vc_pos_uid^num }
+	check_variable = { cwic_vc_pos_uid^cwic_vc_dil_idx = cwic_vc_dil_uid }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_dil_idx = 0 }
+}
+
+cwic_vc_board_valid = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_idx < cwic_vc_pos_uid^num }
+	check_variable = { cwic_vc_pos_uid^cwic_vc_idx = cwic_vc_board_uid }
+}
+
+cwic_vc_can_manage = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	check_variable = { cwic_vc_pos_fund^cwic_vc_idx = 0 }
+	OR = {
+		check_variable = { cwic_vc_pos_managed^cwic_vc_idx = 1 }
+		AND = { cwic_vc_can_invest = yes check_variable = { cwic_vc_managed_count < 3 } }
+	}
+}
+
+cwic_vc_can_direct = {
+	NOT = { has_country_flag = cwic_vc_hearing_open }
+	cwic_vc_board_valid = yes
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	check_variable = { cwic_vc_pos_managed^cwic_vc_idx = 1 }
+	check_variable = { cwic_vc_pos_issue^cwic_vc_idx > 0 }
+}
+
+cwic_vc_board_round_open = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_followon^cwic_vc_idx = 1 }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+}
+
+cwic_vc_can_cash = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_fund^cwic_vc_idx = 0 }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx > 0 }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx < 10 }
+}
+
+cwic_vc_can_license = {
+	cwic_vc_can_cash = yes
+	cwic_vc_license_available = yes
+}
+
+cwic_vc_can_wait = {
+	cwic_vc_can_cash = yes
+	check_variable = { cwic_vc_pos_age^cwic_vc_idx < 24 }
+}
+
+# --- Phase 3 Triggers: Venture Credit & Cross-Country Secondary Auctions ---
+
+# Available from Era 3 (1970+) when under the +1.5% GDP credit ceiling.
+cwic_vc_can_draw_credit = {
+	check_variable = { grossdomesticproduct > 0 }
+	cwic_vc_can_invest = yes
+	NOT = { check_variable = { global.cwic_vc_era < 3 } }
+	NOT = { check_variable = { cwic_vc_ui_credit_room < 1 } }
+}
+
+cwic_vc_can_repay_credit = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_credit_drawn > 0 }
+	NOT = { check_variable = { currentMoney < 0.001 } }
+}
+
+# Can list selected Boardroom holding onto the global 4-lot Secondary Auction at 85% of mark.
+cwic_vc_can_list_sec = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	NOT = { check_variable = { cwic_vc_pos_stage^cwic_vc_idx < 3 } }
+	NOT = { check_variable = { cwic_vc_pos_tag^cwic_vc_idx = 2 } }
+	check_variable = { global.cwic_vc_sec_uid^num < 4 }
+}
+
+# True when an open Secondary Auction lot exists that ROOT does not own or already hold.
+cwic_vc_can_buy_sec = {
+	check_variable = { grossdomesticproduct > 0 }
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_ui_sec_avail > 0 }
+	check_variable = { cwic_vc_pos_deal_id^num < 16 }
+}

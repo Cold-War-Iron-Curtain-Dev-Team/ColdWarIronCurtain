@@ -1,0 +1,59 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			# The startup action itself has no scope, and a trigger of more than
+			# one line fails there: the check is made inside a country.
+			random_country = {
+				limit = { cwic_stock_enabled = yes }
+				cwic_stock_pulse = yes
+			}
+		}
+	}
+
+	on_daily = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { check_variable = { global.cwic_stock_last_pulse = global.date } }
+					cwic_stock_enabled = yes
+				}
+				cwic_stock_pulse = yes
+			}
+		}
+	}
+
+	# A nuclear strike on a host's soil reaches its exchange with the next weekly look at the economy
+	# (CWIC_Stock_Market_Links.txt). ROOT launched it and FROM is the state struck; a test on one's own
+	# soil is no strike.
+	on_nuke_drop = {
+		effect = {
+			if = {
+				limit = {
+					cwic_stock_enabled = yes
+					FROM = { NOT = { is_owned_by = ROOT } }
+				}
+				FROM = { owner = { set_country_flag = cwic_stock_nuclear_strike } }
+			}
+		}
+	}
+
+	# Each holder's portfolio joins the yearly campaign record in game.log, beside CWIC_ECON and CWIC_BUDGET
+	# (first monthly tick of the game year, as in CWIC_Economy_Log_on_actions.txt). Amounts use the units named in the portfolio log below.
+	#   CWIC_PORT;year;tag;value at quotes;cost of holdings;realised gain;commissions paid;lots held
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = cwic_stock_portfolio_ready
+					NOT = { check_variable = { cwic_stock_last_yearly_tick = global.year } }
+				}
+				set_variable = { cwic_stock_last_yearly_tick = global.year }
+				if = {
+					limit = { cwic_stock_enabled = yes }
+					cwic_stock_value_portfolio = yes
+					log = "CWIC_PORT;[GetYear];[ROOT.GetTag];[?cwic_stock_value|3];[?cwic_stock_cost_total|3];[?cwic_stock_realised|3];[?cwic_stock_fees_paid|3];[?cwic_stock_lots_total|0];[?global.cwic_stock_k|5]"
+				}
+			}
+		}
+	}
+}
