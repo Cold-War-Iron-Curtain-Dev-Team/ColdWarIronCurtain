@@ -80,6 +80,59 @@ class Log(unittest.TestCase):
                 + line('LEG', 'SGP', 'USA', 1, 5, 3, '.0045', '.00996', 0, 0, period=('1949', 'July'))
                 + line('LEG', 'SGP', 'USA', 1, 5, 0, 0, '.00996', 0, 2, period=('1949', 'August')))
 
+    def test_shadow_reload(self):
+        def close(tag, cost, income, count):
+            prefix = f'CWIC_FT1;{tag};1949;June;1;'
+            return ''.join(prefix + row + '\n' for row in (
+                f'settle;{cost};{income};{count}', 'flows;' + ';'.join(['0'] * 13),
+                'reserves;1;1;0;0;0;0', 'close;0;0;0;1;0;0;0'))
+
+        start = (line('REQ', 'SGP', 1, 7, 5, 3, '1.5', 0, 1, 0)
+                 + line('REQ', 'SGP', 2, 7, 3, 30, 1, 0, 4, 0)
+                 + line('REQ', 'SGP', 3, 7, 1, 1, 1, 0, 5, 0)
+                 + 'CWIC_M1;ALLOC;1949;June;SGP;1;3;2.66664\n')
+        end = ('CWIC_M1;SUB;1949;June;SGP;3\n'
+               + line('LEG', 'SGP', 'USA', 1, 5, '2.66664', '.00399', '.00996', 0, 0)
+               + close('SGP', '.00399', 0, 2)
+               + line('RCV', 'USA', '.00399') + close('USA', 0, '.00399', 0))
+        ledger = []
+        _, failures = ts.check([self.write(start), self.write(end)], ledger=ledger)
+        self.assertEqual(failures, [])
+        buyer, seller = ledger
+        self.assertEqual(buyer['available_d'], D('-.03450'))
+        self.assertEqual(buyer['available_x'], D('-.00849'))
+        self.assertEqual(seller['posted_x'], D('.00399'))
+        with self.assertRaises(ts.LogError):
+            ts.check([self.write(start + end.replace('settle;.00399', 'settle;0'))], ledger=[])
+
+    def test_rematch_and_aid(self):
+        prefix = 'CWIC_FT1;SGP;1949;June;1;'
+        log = (line('REQ', 'SGP', 1, 7, 5, 1, 10, 0, 1, 0)
+               + line('REQ', 'SGP', 2, 7, 5, 2, 10, 0, 1, 0)
+               + line('REQ', 'SGP', 3, 7, 3, 30, 1, 0, 4, 0)
+               + 'CWIC_M1;ALLOC;1949;June;SGP;1;0;0\n'
+               + 'CWIC_M1;ALLOC;1949;June;SGP;2;2;2\n'
+               + 'CWIC_M1;ALLOC;1949;June;SGP;3;30;30\n'
+               + line('LEG', 'SGP', 'USA', 1, 5, 0, 0, 0, 0, 2)
+               + line('LEG', 'SGP', 'USA', 3, 3, 30, '.03', 0, 0, 3)
+               + prefix + 'settle;.03;0;1\n'
+               + prefix + 'flows;0;.03;0;0;-.03;0;0;0;0;0;0;0;0\n'
+               + prefix + 'reserves;0;0;0;0;0;0\n'
+               + prefix + 'close;0;.05;0;.02;.02;0;.02\n')
+        ledger = []
+        _, failures = ts.check([self.write(log)], ledger=ledger)
+        self.assertEqual(failures, [])
+        balance, claim = ledger
+        self.assertEqual((balance['available_x'], balance['available_d']), (0, 0))
+        self.assertEqual((balance['paid_x'], balance['paid_d']), (0, D('.03')))
+        self.assertEqual((claim['request'], claim['unbilled']), (2, 2))
+        lost = line('LEG', 'SGP', 'USA', 2, 5, 0, 0, 0, 0, 1)
+        ledger = []
+        _, failures = ts.check([self.write(log + lost)], ledger=ledger)
+        self.assertEqual(failures, [])
+        self.assertEqual(ledger[-1]['access_lost'], '1949-06')
+        self.assertEqual(ledger[-1]['unbilled'], 2)
+
     def test_reconciles(self):
         summary, failures = ts.check([self.write(self.good())])
         self.assertEqual(failures, [])
@@ -100,7 +153,7 @@ class Census(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.oracle = ordinary.read_many(census.ORACLE, census.FILES)
-        cls.worktree = ordinary.read_many(None, census.FILES)
+        cls.worktree = ordinary.read_many(None, census.FILES + (census.ACTIONS,))
 
     def test_worktree_matches_contract(self):
         self.assertEqual(census.compare(self.oracle, self.worktree), [])

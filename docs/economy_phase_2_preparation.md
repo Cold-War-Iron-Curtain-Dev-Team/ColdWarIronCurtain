@@ -2,9 +2,9 @@
 
 [Specification](economy_industrial_capacity_spec.md) · [Phase 1 evidence](economy_phase_1_audit.md) · [Interface contracts](economy_phase_1_5_handoff.md)
 
-Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
+**Current at `70e4507202`:** [signed trade contract](economy_finance_trade_inventory.md#current-trade-contract), [runtime results](#t4-runtime-and-trade-tab-verification) and [Phase 2 exit assessment](#phase-2-exit-assessment). A and D are proposals. B-series experiments and T1–T3 describe their own revisions; instructions to retain native delivery or compensation are historical. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Status:** B1–B20 and Phase 2A are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. [Phase 2B](economy_rework_handoff.md) starts with DDR African education. No settlement switch or further campaign sweep.
+**Status:** B1–B20, Phase 2A and the T4 cutover are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. See the [handoff](economy_rework_handoff.md) for the Finance migrations and outstanding decisions.
 
 ## A. Accounting standard
 
@@ -2167,4 +2167,125 @@ Next: plan B12/B20 signed-modifier delivery; the atomic cutover does not proceed
 
 **Verdict: PASS.** The refresh lag is one day, so the monthly allocation needs no extra record-time update. `cg_basic_produced_this_month` did not rise, so this is not CG-DOMESTIC; delivered CG still appears in `resource_produced@`, and stage 2 subtracts it from output readers. A reload into a human-controlled save opens paused behind the country intro; the leg was resumed with an XTEST click and Space.
 
-Next: the atomic T4 cutover on signed delivery.
+The signed gate led to the atomic cutover in `5e178f944d`. `d7b729970b` rearranged manual orders and the native list. `70e4507202` replaced market refunds with surplus caps and reclassified open requests from current entitlements.
+
+## T4 runtime and Trade tab verification
+
+2026-12-20, `70e4507202`. Fresh 1949 USA, hands-off, Gotterdammerung active, separate disposable profiles under bwrap and headless Sway. The 117-test economy suite passed. `trade_runtime.py check` passed in Full and Disabled through day 75, both uninterrupted and reloaded from the day-20 binary checkpoint (12 June). The [handoff](economy_rework_handoff.md#rebuilding-the-test-environment) distinguishes binary replay from the early plaintext probes.
+
+Full fresh buyer debits of 4.80728 D equal 2.49714 collected plus 2.31014 pending. Reload replay including the pre-checkpoint portion reconciled 4.80654 D to 2.49578 collected plus 2.31076 pending. Controlled post-checkpoint legs matched; world totals were not identical. Singapore's steel balance moved from -6 to -1 with five delivered units. The US embargo ended the affected orders without a further charge. Disabled showed no delivery or settlement and no reopened native market.
+
+**Additional disposable probes, not part of the checked-in fixture.** Set Kuwait's pre-contract surplus to 200 each for food and nuclear materials. Singapore requested 100,000 of each. Force the normal UNS allocation on the listed days without replacing the requests. Read signed costs immediately, then stock and production the following day.
+
+| Day | Law | Food delivered | Nuclear delivered |
+|---|---|---:|---:|
+| 12 | Free trade | 90 | 50 |
+| 14 | Export focus | 60 | 40 |
+| 16 | Limited exports | 30 | 20 |
+| 18 | Closed economy | 10 | 0 |
+| 22 | Free trade restored | 90 | 50 |
+| 27 | Free trade, underlying supply 0 and -10 | 0 | 0 |
+| 30 | Both supplies restored to 200 | 90 | 50 |
+
+On day 14 Kuwait had 110 food and 150 nuclear materials left. Adding back 90 and 50 before applying the new rates gave 60 and 40. On day 15 Kuwait held 140 and 160; Singapore held 57 and 40 against domestic balances of -3 and 0. July billed 0.04500 and 0.50000 D; Kuwait collected 0.54500 in August.
+
+Japan's initial challenge for French steel closed for access loss, so it could not demonstrate competition. Repeat with Britain requesting 100,000 and Vietnam requesting two against ten available. Vietnam retained class 2 as the protectorate, bilateral target entry and associated-state grants were removed in stages. On day 18 only Bao Dai's ruling trait remained: Vietnam received two, Britain eight. Changing the ruling party on day 22 removed the trait's priority: the same Vietnamese request (80) fell to class 3 and received zero; Britain's later request (81) took ten. Restoring associated-state status on day 24 restored the 2/8 split. Binary replay matched the controlled requests and July/August legs. This demonstrates country order within a class, not oldest-first. The probe manipulated the target entry directly; it did not exercise every colonial event.
+
+**Human Trade tab, 1280×720.** A separate copy of the Full checkpoint kept clicks out of the baseline. Both views opened; both columns and bottom buttons were accessible. Wheel scrolling and scrollbar paging moved the country list. Add and remove tooltips rendered. All ten goods logged one-unit source-5 requests. After two cancellations the other eight survived a local binary save and reload. Removing them returned all counters to zero; another minus click did not go negative. A new steel order delivered one and billed 0.00100 D in August. A basic-goods order from France got zero and closed short (2) without charge. Acceptance is not guaranteed supply. No matching trade or probe errors were found in the inspected logs. No other resolution, long-run balance or 1980 result is implied.
+
+## Phase 2 exit assessment
+
+**Open as of 2026-12-20.** Compare [spec §10](economy_industrial_capacity_spec.md#10-implementation-sequence-and-file-scope) with §§2–3 and §9. T4 supersedes the spec's description of native settlement, not its outstanding acceptance requirements. Do not start Phase 3 on the strength of the delivery test alone.
+
+| Requirement | Evidence and work still needed |
+|---|---|
+| Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. |
+| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights. Resolve residuals, lost ownership and outstanding claims when either party disappears. |
+| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
+| Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
+| Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
+
+Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
+
+## Monetary accounting policy (approved, not implemented)
+
+Approved 2026-12-20. Existing numerical balances and thresholds are preserved.
+
+- One raw treasury point is one country-specific domestic unit D. One raw `CWIC_fx_reserves` point is one international settlement unit X. GDP is annual real output; divide by 12 once for monthly bases.
+- The initial exchange rate is 1 D/X at both bookmarks, a compatibility normalisation rather than a historical parity. The international commodity quote is the existing `BasePrice / 1000`, with no second division.
+- Settle at five decimals with residual carry. The proposed 0.001 settlement tick is rejected: it makes cheap goods free.
+- Public incidence is retained for now. Private trade and exchange-rate dynamics are deferred.
+- Domestic and external postings describe one transaction in two accounts, not two treasury charges. Holds are not payments: distinguish posted, committed and available D and X.
+- No domestic borrowing to manufacture FX. Hard FX constraints will eventually apply to new commercial commitments, but are not enforced until calibration and commitment tests are complete.
+- Existing compulsory obligations and politically labelled aid need explicit treatment. Restricted bilateral clearing must not become fungible reserves.
+
+## Shadow FX and raw purchasing experiments, 2026-12-20
+
+All arms were disposable overlays: Full, hands-off USA, four monthly closes (1949 days 10/40/71/102, 1980 days 32/60/91/121), binary checkpoint on day 45 with the reload continued as human USA. Reload lineages reconcile independently; AI behaviour after the reload is not comparable with the fresh campaign. FX was computed offline from CWIC_FT1 and CWIC_TR1, with no game postings.
+
+**Shadow FX (production baseline).** 1949: 183 requests, 0.24315 X paid, 0.22195 collected, 0.02120 pending; minimum import cover 217.39 months. 1980: 188 requests, 0.29822 X, 0.28896, 0.00926; 309.39 months. Every request was source 2 (automatic CG): the raw buyer then ran only for humans with `trade_automation = 2`, and only inside an export calculation that also ran at startup and resync. Peg intervention and off-cycle reserve deductions dwarf trade payments.
+
+**First comparison (A–D).** A baseline, B quoted AI raw deficits without ordering, C monthly AI raw orders, D the same with open undelivered orders netted from demand and the face value of open orders netted from cash. Aggregate negative raw balances after the fourth allocation fell from 1673/3194 (A, 1949/1980) to 70/1126 (D). Buyers chose the largest seller independently, so the USA supplied 100% of settled raw quantity in 1949 and 96.48% in 1980; in May 1980 buyers proposed 1,612 food units against 387 quoted at the USA while about 719 units of world food capacity went unused.
+
+**Second comparison (D–H).** E keeps one seller per order but matches against a shared ledger: each seller's allocation basis (resource plus its own signed delivery, floored at zero, food and nuclear at the export-law share) less every open request expected to stay open, built the day before each close and reduced by each new order. Buyer demand counts only unallocated own orders as pending and corrects for same-day reallocation. F adds up to six sellers per order, largest remaining first. G is F with proportional largest-remainder allocation within each class and seller; H is D with G's allocation.
+
+| 1980 fresh | D | E | F | G | H |
+|---|---:|---:|---:|---:|---:|
+| Food deficit after fourth close | 1118 | 700 | 448 | 443 | 1147 |
+| of which accessible unused capacity | 1118 | 628 | 225 | 225 | 1147 |
+| Food delivered / free supply | 584/1302 | 1003/1304 | 1240/1304 | 1239/1302 | 577/1304 |
+| Food sellers | 5 | 30 | 95 | 95 | 5 |
+| USA share of raw supply | 94.8% | 79.4% | 70.3% | 70.2% | 95.0% |
+| HHI | 9000 | 6341 | 4979 | 4965 | 9041 |
+| Countries short of food at every close | 58 | 4 | 3 | 3 | 69 |
+| Short closures, source 1 | 115 | 0 | 0 | 0 | 0 (294 partial) |
+| Ordinary-class fill | 81.8% | 100% | 100% | 100% | 65.0% |
+| Final food price | 0.6155 | 0.5850 | 0.5424 | 0.5426 | 0.6106 |
+
+In 1949 US surplus covered almost everything and every arm settled 100% with the USA; the ledger arms cut short closures from 31 to 16 or fewer and repeated losers from 15 to at most 1. About half of F's remaining 1980 food shortage had no accessible capacity left. Proportional allocation does not create supply: on overbooked matching (H) it turned closures into persistent partial fills and starved more countries. Under ledger matching it changed nothing measurable. All 20 lineages reconciled with `trade_settlement.py`; no exporting seller went negative; buyers kept receiving after turning positive by 59–466 units in every arm. Close-day wall time stayed within run-to-run spread (1.52–1.82 s). E–G placed orders after settlement, which left each request's first delivered month unbilled (1,708–2,741 units); D and H, ordering before settlement, billed all but 0–20 units. Production orders before settlement.
+
+**Production change (approved 2026-12-20).** `cwic_auto_import_native` is the single raw purchasing owner, called from `ic_calc_trade_exports` before settlement, only in an armed close, once per 20 days, for AI countries and humans with `trade_automation = 2`. It builds the F ledger lazily at the first purchasing close of the day (`cwic_tpu_<item>`, snapshot `cwic_tpx_<item>`) and buys each deficit from up to ten allowed sellers. Cash stays strict against cash less open-order face value. Class-ordered allocation, embargoes, export caps, prices, CG purchasing and settlement are unchanged. Runtime: the Full fixture passed fresh and after binary reload with 304 source-1 requests and settlement reconciled (fresh debits 8.35304 D = 5.22089 collected + 3.13215 pending); Disabled passed with no source-1 request. The fixture's random ENG subject now excludes its own buyers.
+
+**Production measurement, `7870acbfe7`.** Same four-close windows and day-45 reloads, production files plus logging only. All four lineages reconciled; no seller went negative; physical allocation and billing differ by 0 (1980) and 8 units (1949, the window edge).
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Source-1 requests | 333 | 462 |
+| Negative raw balances after fourth close | 87 | 447 (all food) |
+| USA share of raw supply / HHI | 100% / 10000 | 69.1% / 4813 |
+| Food sellers | 1 | 95 |
+| Food delivered / free supply | 396/1494 | 1240/1303 |
+| Raw / CG payments (X, shadow) | 5.38155 / 0.24782 | 7.46405 / 0.29763 |
+| Minimum import cover, months | 85.7 | 53.9 |
+| Final food price | 0.6038 | 0.5190 |
+| Close-day wall time | 1.53 s | 1.56 s |
+
+1980 matches arm F. World food delivery reached 95% of free supply, so the remaining 447 units are structural; the per-buyer reachable sums overcount the same 63 spare units. Only 6 of 376 buyer-item orders used all ten sellers. No shadow FX shortfall. No natural nuclear-materials deficit occurred in either bookmark, so nuclear scarcity needs a labelled controlled fixture.
+
+**Controlled nuclear scarcity fixture (not natural demand).** Disposable overlay on `5aa9ba3206`, 1949 Full, hands-off USA, day-45 binary reload. Day 2: a dynamic modifier gave SGP, KUW, JAP, ITA, SWE, ARG, EGY and TUR a nuclear-materials cost of their own surplus plus a quarter of world exportable supply (442.05), so each had a deficit of 111–114 and demand was about twice capacity. Day 25: Canada, the largest exporter, moved to closed economy; day 60 back to export focus. Fresh and reload matched; settlement reconciled.
+
+| Allocation | Capacity | Delivered | Canada | SWE | ITA | TUR | ARG | EGY | SGP, KUW, JAP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| June | 441.2 | 429 | 140 | 111 | 111 | 111 | 94 | 2 | 0 |
+| July (Canada closed) | 300.8 | 290 | 0 | 0 | 111 | 111 | 66 | 2 | 0 |
+| August (restored) | 444.4 | 432 | 140 | 111 | 111 | 111 | 97 | 2 | 0 |
+| September | 428.4 | 416 | 140 | 111 | 111 | 95 | 97 | 2 | 0 |
+
+No seller delivered above its law share of the allocation basis, no seller went negative, and the closed law removed Canada's capacity at the next allocation. Sweden's Canadian order received nothing in July, closed short in August and was replaced in the same close. **Defect under scarcity:** buyers that match earlier in the close keep their open orders, so the ledger is already committed when later buyers close. SGP, KUW and JAP never placed an order in four months and EGY got 2. Proportional allocation would not help, because no seller is oversubscribed. A remedy has to ration at matching.
+
+**Rationed monthly re-matching (approved 2026-12-20).** `cwic_trade_purchase_world` now runs in UNS's monthly block immediately before `cwic_trade_deliver_world`; buyer closes no longer order. It zeroes every open source-1 row of AI and automated buyers (those rows close short, unbilled, at the owner's next close), builds the ledger from the remaining commitments, and sets each buyer's need per item: its balance without signed deliveries, less expected deliveries from its other rows. Pass 1 orders need × min(1, world uncommitted capacity / world need); pass 2 tops up from capacity still unclaimed. New rows are recorded outside the close at age 0, so their first allocation is billed by both buyers that close before UNS and those that close after it.
+
+| Same windows, fresh | Previous owner | Pass 1 only | With top-up |
+|---|---:|---:|---:|
+| 1980 raw shortfall after fourth close | 447 | 568 | 478 |
+| 1980 food delivered / free supply | 1240/1303 | 1145/1304 | 1240/1304 |
+| 1980 food sellers | 95 | 68 | 95 |
+| 1980 countries short of food at every close | 3 | 25 | 9 |
+| 1949 raw shortfall after fourth close | 87 | 14 | 13 |
+| 1949 minimum import cover, months | 85.7 | 81.2 | 86.8 |
+| Close-day wall time, 1980 / 1949 | 1.56 / 1.53 s | 1.68 / 1.65 s | 1.72 / 1.60 s |
+
+The nuclear fixture with top-up gave six buyers 53–54 in June and August and 36 each in July; SWE took the top-up (79–82), JAP received 27–28 outside July: the 1949 history embargo (`JAP - Japan.txt`, lifted only by the USA and Ryukyu) left the USA as its only seller, and unrestricted buyers earlier in country order had already drawn US capacity. Canada's closed law, caps and seller balances behaved as before, and fresh and reload matched. The Full fixture passed fresh and reload; all natural lineages reconciled with no unbilled first months. Re-matching raises source-1 request churn (about 1,780 requests and 926 zero-quantity closures in four 1980 closes).
+
+**Restricted access first.** The rationed pass now runs twice: first for buyer-items whose allowed sellers hold less than half of world uncommitted capacity, then for the rest, before the top-up. In the nuclear fixture JAP received 53, 36, 54 and 52 like the other buyers, fresh and reload. Natural 1980 (food shortfall 439–446, 95 food sellers, 9 countries short at every close) and 1949 stayed within run-to-run spread of the previous version; close-day wall time 1.76 s (1980) and 1.71 s (1949). Full and Disabled fixtures passed fresh and reload.

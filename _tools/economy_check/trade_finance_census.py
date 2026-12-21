@@ -25,6 +25,7 @@ PULSE = 'common/scripted_effects/IC_scripted_effects.txt'
 TRIGGERS = 'common/scripted_triggers/IC_Economic_System_Triggers.txt'
 PRC = 'common/national_focus/Trees for 0.35/PRC_50s_New.txt'
 FILES = (TRADE, BUDGET, GOODS, PULSE, TRIGGERS, PRC)
+ACTIONS = 'common/on_actions/00_on_actions.txt'
 
 ITEMS = ('oil', 'aluminium', 'rubber', 'tungsten', 'steel', 'chromium',
          'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')
@@ -87,14 +88,14 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
  'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
  'common/national_focus/VIE_50s_Diplo.txt': '07397f5c2bee212dea028aeea52e6756ea1cc7d2b7f146a5657f96c6720c0083',
- 'common/on_actions/00_on_actions.txt': '7e7c8f3555b10be58e4a668d00ca3e6590bb58e87bf77a603adcdbff839e019b',
+ 'common/on_actions/00_on_actions.txt': '2928b9a76b70696d26502c405dcb19c4d6bf1fa9cf297d86039450c95ca2072f',
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '57c38c585506e2033a43dfc1e1ba32799cdb86628b7e35295a759dda88cb8128',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '5ec0d8913b5bc8200754321c97a0fa025bb0322668847e9e7629fb7322095f26',
  'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
- 'common/scripted_effects/IncomeGenerator.txt': 'dd58786082b2053fb85d64ef6590571ab81c7d98153d8bae94f9c08702888140',
+ 'common/scripted_effects/IncomeGenerator.txt': '7612b8de897c4e71e4317e5817f5f5521566e65f814148dfa1d291c6581d9483',
  'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
  'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
  'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
@@ -368,6 +369,30 @@ def compare(oracle, worktree):
             failures.append(f'{path}: changes outside the approved Trade contract')
     failures += check_settlement(settle or '')
     failures += check_sites(worktree)[0]
+    failures += check_purchasing(worktree)
+    return failures
+
+
+def check_purchasing(texts):
+    """Raw purchasing: one UNS monthly owner before allocation, re-matching rationed orders against the seller ledger."""
+    failures = []
+    actions = texts.get(ACTIONS, '')
+    call, deliver = actions.find('cwic_trade_purchase_world = yes'), actions.find('cwic_trade_deliver_world = yes')
+    if actions.count('cwic_trade_purchase_world = yes') != 1 or not 0 <= call < deliver:
+        failures.append('raw purchasing must run once a month in the UNS block, before the world allocation')
+    if re.search(r'cwic_auto_import_native|cwic_trade_purchase_world', texts.get(BUDGET, '')):
+        failures.append('buyer closes must not place automatic raw orders')
+    code = texts.get(TRADE, '')
+    owner = block(code, 'cwic_trade_purchase_world') or ''
+    if 'cwic_trade_purchase_ledger = yes' not in owner or 'set_temp_variable = { cwic_trade_settle_armed = 0 }' not in owner:
+        failures.append('raw purchasing must build the ledger and record new rows outside the close')
+    ledger = block(code, 'cwic_trade_purchase_ledger') or ''
+    if 'set_variable = { cwic_trq_qty^cwic_tp_j = 0 }' not in ledger:
+        failures.append('automatic raw rows must be re-matched monthly')
+    item = block(code, 'cwic_trade_purchase_item') or ''
+    if ('cwic_trade_purchase_commit = yes' not in item or 'cwic_trade_route_allowed = yes' not in item
+            or 'global.cwic_tp_cap^cwic_tp_k' not in item):
+        failures.append('raw purchases must be rationed and reserve ledger capacity at allowed sellers')
     return failures
 
 
@@ -443,7 +468,7 @@ def main():
     args = parser.parse_args()
     if args.compare:
         oracle = ordinary.read_many(ORACLE, FILES)
-        worktree = ordinary.read_many(None, FILES)
+        worktree = ordinary.read_many(None, FILES + (ACTIONS,))
         failures = compare(oracle, worktree)
         print('\n'.join(failures) or 'compare OK: 12 gated request sites, signed delivery capped by seller surplus, '
                                       'and one buyer debit and seller receivable per allocated leg; native calls removed')
