@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 619. Source entries: 1365. Prose notes: 82. Marked as invention: 64.
+Events with a sources comment: 629. Source entries: 1378. Prose notes: 82. Marked as invention: 64.
 
 ## The Cultural and Technological Museum
 
@@ -2199,6 +2199,37 @@ Events with a sources comment: 2.
   - cited by: cwic_mkultra.650
 
 ## Warsaw Pact and Soviet psychotronics
+
+### `SOV_Psychotronics_archive_events.txt`
+
+Events with a sources comment: 10.
+
+- English Wikipedia, "Duga radar" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Duga_radar
+  - cited by: cwic_sov_archive.9, cwic_sov_archive.10
+- English Wikipedia, "Juergen Fuchs (writer)" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/J%C3%BCrgen_Fuchs_(writer)
+  - cited by: cwic_sov_archive.5, cwic_sov_archive.6
+- English Wikipedia, "Moscow Signal" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Moscow_Signal
+  - cited by: cwic_sov_archive.7, cwic_sov_archive.8
+- English Wikipedia, "Over-the-horizon radar" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Over-the-horizon_radar
+  - cited by: cwic_sov_archive.9, cwic_sov_archive.10
+- English Wikipedia, "Petro Grigorenko" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Petro_Grigorenko
+  - cited by: cwic_sov_archive.3
+- English Wikipedia, "Political abuse of psychiatry in the Soviet Union" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Political_abuse_of_psychiatry_in_the_Soviet_Union
+  - cited by: cwic_sov_archive.1
+- English Wikipedia, "Sluggish schizophrenia" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Sluggish_schizophrenia
+  - cited by: cwic_sov_archive.1
+- English Wikipedia, "Stasi Records Agency" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Stasi_Records_Agency
+  - cited by: cwic_sov_archive.6
+- English Wikipedia, "Struggle against political abuse of psychiatry in the Soviet Union" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Struggle_against_political_abuse_of_psychiatry_in_the_Soviet_Union
+  - cited by: cwic_sov_archive.1, cwic_sov_archive.2, cwic_sov_archive.3
+- English Wikipedia, "Vladimir Bukovsky" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Vladimir_Bukovsky
+  - cited by: cwic_sov_archive.1
+- English Wikipedia, "Walter J. Stoessel Jr." (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Walter_Stoessel
+  - cited by: cwic_sov_archive.7, cwic_sov_archive.8
+- English Wikipedia, "Working Commission to Investigate the Use of Psychiatry for Political Purposes" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Working_Commission_to_Investigate_the_Use_of_Psychiatry_for_Political_Purposes
+  - cited by: cwic_sov_archive.2
+- English Wikipedia, "Zersetzung" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Zersetzung
+  - cited by: cwic_sov_archive.4, cwic_sov_archive.5
 
 ### `SOV_Psychotronics_events.txt`
 

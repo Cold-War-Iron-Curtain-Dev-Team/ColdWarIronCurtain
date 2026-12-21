@@ -227,6 +227,30 @@ the WP rule is on; 9 Project X with its rule. Text comes from the 13 `GetWPPsych
 8. Interplay needs no change: `CWIC_interplay_eastern_defector_source_trigger` already accepts
    any running Directorate member as a defector's home country.
 
+## Historical archive files (10-13)
+
+Files 10 and up are historical files in the shared register, not research claims. They move
+no Research Record and confirm nothing paranormal: 10 Punitive Psychiatry (SOV), 11 Zersetzung
+(DDR, on `on_monthly_DDR`), 12 the Moscow Signal (SOV) and 13 Duga, the Woodpecker (SOV).
+
+- Files: `SOV_Psychotronics_archive_*` (triggers, effects, events, on_actions, scripted loc,
+  English loc). Namespace `cwic_sov_archive`.
+- Gate: `SOV_archive_enabled_trigger` (the Soviet layer enabled and initialized), checked in
+  `on_monthly_SOV`, which calls `SOV_archive_monthly`.
+- Reveal: the global flag `WP_psych_archive_10_revealed`, since the register is shared by every
+  member. `WP_psych_gui_reconcile` adds the index when it is set.
+- Events, each inside a dated window: file 10 `.1`-`.3` (Honolulu 1977, Vienna 1983, Athens
+  1989); file 11 `.4`-`.6` (Directive 1/76, Juergen Fuchs 1976-77, Erfurt December 1989);
+  file 12 `.7`-`.8` (the beam strengthened 1975, disclosure February 1976); file 13 `.9`-`.10`
+  (the Woodpecker 1976, the end in 1989). A window that
+  passes with no choice records the historical outcome by date, so the sheet always tells the
+  true story.
+- Effects: Political Power and Scrutiny only. Defensive options add Scrutiny and give
+  nothing back; honest options cost Political Power and lower Scrutiny.
+- Sheet: for files 10-13 the six headings read THE FILE, WHAT WAS DONE, DOCUMENTED AND
+  DISPUTED, HUMAN COST, SOURCES and DISPOSITION (`GetWPPsychHeader*` in
+  `SOV_Psychotronics_archive_scripted_localisation.txt`); files 1-9 keep theirs.
+
 ## Debug helpers and tests
 
 `events/CWIC_psych_debug_events.txt` (namespace `cwic_psych_debug`, console only; it
@@ -238,6 +262,7 @@ overwrites state):
 | `.11` | any member with access | open file 2 (Czechoslovak) |
 | `.12` | same | open file 8 (Western Threat Assessment) |
 | `.15` | any | close the folder |
+| `.29`-`.32` | any member with access | reveal file 10, 11, 12 or 13 with its historical outcome and open it |
 | `.1`-`.5` | USA | MKUltra (see `MKUltra_Documentation.md`) |
 
 Repository tests (run from the repository root with `python -I -B <path>`; static checks, not
