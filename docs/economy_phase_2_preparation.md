@@ -2245,4 +2245,20 @@ All arms were disposable overlays: Full, hands-off USA, four monthly closes (194
 
 In 1949 US surplus covered almost everything and every arm settled 100% with the USA; the ledger arms cut short closures from 31 to 16 or fewer and repeated losers from 15 to at most 1. About half of F's remaining 1980 food shortage had no accessible capacity left. Proportional allocation does not create supply: on overbooked matching (H) it turned closures into persistent partial fills and starved more countries. Under ledger matching it changed nothing measurable. All 20 lineages reconciled with `trade_settlement.py`; no exporting seller went negative; buyers kept receiving after turning positive by 59–466 units in every arm. Close-day wall time stayed within run-to-run spread (1.52–1.82 s). E–G placed orders after settlement, which left each request's first delivered month unbilled (1,708–2,741 units); D and H, ordering before settlement, billed all but 0–20 units. Production orders before settlement.
 
-**Production change (approved 2026-12-20).** `cwic_auto_import_native` is the single raw purchasing owner, called from `ic_calc_trade_exports` before settlement, only in an armed close, once per 20 days, for AI countries and humans with `trade_automation = 2`. It builds the F ledger lazily at the first purchasing close of the day (`cwic_tpu_<item>`, snapshot `cwic_tpx_<item>`) and buys each deficit from up to ten allowed sellers. Cash stays strict against cash less open-order face value. Class-ordered allocation, embargoes, export caps, prices, CG purchasing and settlement are unchanged. Runtime: the Full fixture passed fresh and after binary reload with 304 source-1 requests and settlement reconciled (fresh debits 8.35304 D = 5.22089 collected + 3.13215 pending); Disabled passed with no source-1 request. The fixture's random ENG subject now excludes its own buyers. Not yet measured: the ten-seller limit, nuclear scarcity, and FX cover with source-1 billing at scale.
+**Production change (approved 2026-12-20).** `cwic_auto_import_native` is the single raw purchasing owner, called from `ic_calc_trade_exports` before settlement, only in an armed close, once per 20 days, for AI countries and humans with `trade_automation = 2`. It builds the F ledger lazily at the first purchasing close of the day (`cwic_tpu_<item>`, snapshot `cwic_tpx_<item>`) and buys each deficit from up to ten allowed sellers. Cash stays strict against cash less open-order face value. Class-ordered allocation, embargoes, export caps, prices, CG purchasing and settlement are unchanged. Runtime: the Full fixture passed fresh and after binary reload with 304 source-1 requests and settlement reconciled (fresh debits 8.35304 D = 5.22089 collected + 3.13215 pending); Disabled passed with no source-1 request. The fixture's random ENG subject now excludes its own buyers.
+
+**Production measurement, `7870acbfe7`.** Same four-close windows and day-45 reloads, production files plus logging only. All four lineages reconciled; no seller went negative; physical allocation and billing differ by 0 (1980) and 8 units (1949, the window edge).
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Source-1 requests | 333 | 462 |
+| Negative raw balances after fourth close | 87 | 447 (all food) |
+| USA share of raw supply / HHI | 100% / 10000 | 69.1% / 4813 |
+| Food sellers | 1 | 95 |
+| Food delivered / free supply | 396/1494 | 1240/1303 |
+| Raw / CG payments (X, shadow) | 5.38155 / 0.24782 | 7.46405 / 0.29763 |
+| Minimum import cover, months | 85.7 | 53.9 |
+| Final food price | 0.6038 | 0.5190 |
+| Close-day wall time | 1.53 s | 1.56 s |
+
+1980 matches arm F. World food delivery reached 95% of free supply, so the remaining 447 units are structural; the per-buyer reachable sums overcount the same 63 spare units. Only 6 of 376 buyer-item orders used all ten sellers. No shadow FX shortfall. No natural nuclear-materials deficit occurred in either bookmark, so nuclear scarcity needs a labelled controlled fixture.
