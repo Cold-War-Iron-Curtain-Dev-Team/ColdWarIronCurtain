@@ -1,6 +1,14 @@
 # Private Military Affairs
 
-The entry point is **Decisions → Private Military Affairs → Open the military contracting office**. The menu opens from either bookmark. The default rule enables the international market. Historical mode keeps dated outfits and the explicit Kahle Brigade route. Disabled leaves existing national formations alone.
+**Decisions → Private Military Affairs → Open the military contracting office** is the entry point for the 1949 and 1980 bookmarks. This guide describes the scripted design. In-game verification is pending. Contributors can find the [source map and test commands](../_tools/mercenaries/README.md) and the [roadmap and acceptance record](../_tools/mercenaries/ROADMAP.md) alongside the development tools.
+
+You play a country. Use **World market** to buy services, **Contracts** to take work and **Deployments** to manage both sides. A government can do all three during the same campaign. A company has its own payroll, people and equipment. Its sponsor pays for start-up costs, can provide subsidies and bears political risk if a client relationship becomes public.
+
+| Game rule | What is available |
+|---|---|
+| International market | Sponsored companies, original independent firms, dated historical outfits and breakaways |
+| Historical companies only | Dated outfits and the explicitly authorized East German charter. An early start can have no firms available. |
+| Disabled | The contracting desk is hidden. Existing national formations remain in play. |
 
 ## First contract
 
@@ -10,7 +18,22 @@ The entry point is **Decisions → Private Military Affairs → Open the militar
 4. After a tour, check **Archives** and **Personnel**. Wounded staff recover over time. Missing or captured staff can be returned for a fee. Locked assignments survive automatic placement. A specialist in the field stops contributing at headquarters.
 5. For domestic work, select your own sponsored company in **World market**, invite it and sign the offer under **Contracts**. The sponsor pays the normal fee. Domestic victories earn experience but do not advance foreign wins or standing.
 
-The state must own and control the headquarters. Occupation suspends development and new deployments. Relocation takes 30 days and costs $5M. The evacuation event can move the compound to the capital on credit. Both construction lanes unlock through the command building. Level III command opens the second lane. Promotion also needs standing, foreign successes, combat staff and $10M on hand.
+The sponsor must own and control the headquarters state. Occupation suspends development and new deployments. Relocation takes 30 days and costs $5M. The evacuation event can move the compound to the capital on credit. Level III command opens the second construction lane. Company promotion also needs standing, foreign successes, combat staff and $10M on hand.
+
+### A first assignment without a foreign bidder
+
+With the international market enabled, found a company and post a **Military training** invitation to your own sponsor. Select the adviser squad, a ready officer and rifle sets. Check the estimated cost and risks, sign, then review both entries under **Deployments**. The standard public job lasts 60 days. The client reserves $8M at posting, pays $2M from that reserve at mobilization and holds $6M. A success pays the remaining $6M. A partial success pays $3M and refunds $3M. A recall returns the full unearned $6M. Company expenses are separate. These figures assume no procurement discount.
+
+### When a control is unavailable
+
+| Symptom | What to check |
+|---|---|
+| Cannot sign the charter | Check the rule, ownership and control of the site, 25 political power and $25M. With the economy off, allow 50 political power in total. Capitulation, an embargo or a country restriction can also block founding. |
+| Cannot post another job | An employer has one order at a time. Check **Deployments** for a tender or active tour. Release a regional brief to choose a different job. |
+| Cannot select an independent | Check the date, client, job type and whether another employer has the firm under contract. Covert work requires a sponsor. |
+| Cannot sign a tender | Refresh the board. Check the invitation, sponsor's available slots, headquarters, loyalty of at least 20, squad strength of at least 60%, fatigue below 70%, a free lead officer, a distinct free aide if attached, equipment and company funds. Opposing employers cannot share a sponsor. |
+| Cannot deploy a formation | Jobs 10 and 11 need an employer at war with a controlled capital and room under the division limits. Sponsored companies need level III. Check for an existing contract template. |
+| Research stalls | Check the lab, funding, prerequisite technology and engineers still at headquarters. A deployed engineer stops contributing. Once a prototype needs testing, complete the specified assignment. |
 
 ### Accounts and risk
 
@@ -25,6 +48,8 @@ Discreet orders pay $3M more and require 20 standing. Covert assignments require
 ### Development
 
 Five standard programs grant internal improvements. Six prototypes require level V, a development lab, ten engineering points and a relevant technology. Each has one qualifying assignment. A failed trial creates rework, partial success leaves the trial open and success unlocks disposition. Retention gives the company benefit. Licensing spends the design on one national 25% research bonus. Commercialization pays $50M. No path grants national technology or bypasses the national special-project system.
+
+**Known issue in the initial implementation.** Some licensed or sold prototypes still affect the company's mission estimates. In an offline convoy test, selling the support truck reduced deployment costs by $3M compared with $1M for retaining it. See [the reproduction and intended outcomes](../_tools/mercenaries/ROADMAP.md#reproducing-m11).
 
 ## Content author API
 
@@ -67,23 +92,53 @@ set_temp_variable = { cm_package = 1 }
 cwic_merc_offer_contract = yes
 ```
 
-The order IDs in sequence are training, infrastructure, convoy protection, recovery, evacuation, reconnaissance, advisers, counterinsurgency, humanitarian logistics, foreign combat, emergency defense and covert sponsorship. Packages are militia, light, mobile and professional. Independent IDs 1–3 are original firms, followed by Les Affreux, 5 Commando, WatchGuard, Vinnell and Executive Outcomes. Stable ID tables live in `_tools/mercenaries/catalogue.py`.
+### Contract reference
 
-Malaya uses the existing emergency control effect. Katanga and the Simba conflict have distinct country gates and contract sequences. The Saudi training campaign can start in 1975 or from the 1980 bookmark. These are authored gameplay scenarios. The East German military decision follows a separate authorization and leaves the existing civilian event intact.
+These are base prices in millions from [the catalog](../_tools/mercenaries/catalogue.py). A field job adds $6M times the package ID. Packages 1–4 are militia, light, mobile and professional. Discreet service adds $3M except on covert orders. Procurement contacts reduce the quote by $1M while active.
+
+| Order | Assignment | Days | Base fee | Preferred squad |
+|---|---|---:|---:|---|
+| 1 | Military training | 60 | $8M | Military advisers |
+| 2 | Infrastructure security | 45 | $7M | Light infantry |
+| 3 | Convoy protection | 45 | $8M | Mobile infantry |
+| 4 | Equipment recovery | 30 | $9M | Engineering |
+| 5 | Personnel evacuation | 21 | $8M | Medical |
+| 6 | Reconnaissance | 14 | $6M | Reconnaissance |
+| 7 | Military advisers | 90 | $14M | Military advisers |
+| 8 | Counterinsurgency | 60 | $15M | Professional infantry |
+| 9 | Humanitarian logistics | 28 | $6M | Medical |
+| 10 | Foreign combat service | 180 | $36M | Professional infantry |
+| 11 | Emergency defense | 90 | $24M | Armored detachment |
+| 12 | Covert sponsorship | 42 | $20M | Special operations |
+
+### Independent firms and campaign hooks
+
+The dates below are gameplay conditions. Availability also depends on game rules, existing commitments and job eligibility. A scripted unlock for IDs 4–8 overrides the registry opening condition. The client and assignment restrictions still apply.
+
+| ID | Firm | Registry condition | Additional restriction |
+|---|---|---|---|
+| 1–3 | Harbor Guard, Continental Field Services, Equator Transport | International market | Standard eligibility |
+| 4 | Les Affreux | From 1960 while Katanga exists, has seceded and has yet to reintegrate | KAG only |
+| 5 | 5 Commando | From 1964 during war between DOC and COG | DOC only |
+| 6 | WatchGuard International | 1967–1972 | Excludes foreign combat service |
+| 7 | Vinnell Corporation | From 1975 | Military training only |
+| 8 | Executive Outcomes | 1989–1998 | Standard eligibility |
+| 9+ | Breakaway companies | Created through a split in the international market | Standard eligibility |
+
+The monthly regional check offers a brief to an idle employer. Each offer starts a 180-day wait before another brief. Success advances one stage. The following numbers are order IDs from the table above.
+
+| Employer | Starting condition | Three assignments | Follow-up event |
+|---|---|---|---|
+| MAL | Malayan Emergency contest active | 3 → 6 → 5 | `cwic_merc.13` |
+| KAG | Katanga seceded and still separate | 7 → 11 at war or 7 at peace → 5 | `cwic_merc.14` |
+| DOC | From 1964, at war with COG | 10 → 5 → 4 | `cwic_merc.15` |
+| SAU | From 1975, including the 1980 start | 1 → 1 → 1 | `cwic_merc.16` |
+
+The human briefing is `cwic_merc.11`. The third success also triggers `cwic_merc.12`. Malaya uses the existing emergency momentum effect. East Germany has a separate route through `create_GDR_communist_mercenary_group` and the **Authorize the Kahle Brigade** decision. Its civilian solidarity event remains separate.
 
 ## Maintenance and acceptance
 
-Run from the checkout root with Python 3.12 and Pillow. The build generates the tables, unit packages, menu, GUI sprites, localization, events and decisions. The lifecycle, triggers, finance, personnel, AI and market scripts are maintained directly. The game requires only the checked-in mod files.
-
-```powershell
-python -B _tools/mercenaries/build.py --check
-python -B _tools/mercenaries/test_mercenaries.py
-python -B _tools/intelligence/check_merge.py
-python -I -B _tools/gui_preview/lint_fit.py CWIC_Mercenaries.gui
-python -B _tools/mercenaries/preview.py "$env:TEMP\cwic-merc-desk"
-```
-
-Use `build.py` without `--check` after editing the generator. The preview uses CWIC's offline renderer with sample data. Set `HOI4_DIR` to the game installation if the previewer's default path differs. The script interpreter exercises the actual effects with controlled random draws, game rules, country scopes and battalion counts. Its in-memory copies cannot validate HOI4 serialization, event scheduling, unit behavior, multiplayer or frame time.
+The game reads the checked-in mod files. See the [maintainer guide](../_tools/mercenaries/README.md) for regeneration, code-only checks, full asset checks and offline preview instructions. Record results against the [roadmap](../_tools/mercenaries/ROADMAP.md) so the next contributor can tell which scenarios still need an engine test.
 
 ### Native acceptance still required
 
