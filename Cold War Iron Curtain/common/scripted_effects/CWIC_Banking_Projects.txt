@@ -1,0 +1,476 @@
+# National Exim projects. Sponsor owns the clock and the only cash posting.
+# Phases 0 idle, 1 offered, 2 under construction, 3 delivering.
+# Quote and send inputs are temporary cwic_bank_api_state, _sector, _size and _partners.
+# Reasons 1 disabled/busy, 2 invalid terms/site, 3 unavailable host, 4 cash, 5 stale reply.
+cwic_bank_api_quote_project = {
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	set_temp_variable = { cwic_bank_api_reason = 1 }
+	set_temp_variable = { cwic_bank_api_host = 0 }
+	set_temp_variable = { cwic_bank_api_budget_m = 0 }
+	set_temp_variable = { cwic_bank_api_public_m = 0 }
+	set_temp_variable = { cwic_bank_api_private_m = 0 }
+	set_temp_variable = { cwic_bank_api_public_b = 0 }
+	set_temp_variable = { cwic_bank_api_public_pct = 0 }
+	set_temp_variable = { cwic_bank_api_private_pct = 0 }
+	set_temp_variable = { cwic_bank_api_base_term = 0 }
+	set_temp_variable = { cwic_bank_api_host_score = 0 }
+	set_temp_variable = { cwic_bank_api_chance = 0 }
+	set_temp_variable = { cwic_bank_api_days = 0 }
+	set_temp_variable = { cwic_bank_api_supply = 0 }
+	set_temp_variable = { cwic_bank_api_progress = 0 }
+	set_temp_variable = { cwic_bank_api_spread_pct = 0 }
+	if = {
+		limit = { cwic_pf_underwriter = yes cwic_pf_idle = yes }
+		set_temp_variable = { cwic_bank_api_reason = 2 }
+		if = {
+			limit = { cwic_pf_terms_valid = yes }
+			set_temp_variable = { cwic_bank_api_reason = 3 }
+			set_temp_variable = { cwic_pf_controller = 0 }
+			var:cwic_bank_api_state = {
+				owner = { set_temp_variable = { cwic_bank_api_host = THIS.id } }
+				controller = { set_temp_variable = { cwic_pf_controller = THIS.id } }
+			}
+			if = {
+				limit = {
+					check_variable = { cwic_bank_api_host > 0 }
+					NOT = { check_variable = { cwic_bank_api_host = THIS.id } }
+					check_variable = { cwic_bank_api_host = cwic_pf_controller }
+					var:cwic_bank_api_host = {
+						cwic_trade_route_allowed = yes
+						NOT = { check_variable = { cwic_pf_from > 0 } }
+					}
+				}
+				var:cwic_bank_api_host = { cwic_bank_assess_host = yes }
+				set_temp_variable = { cwic_bank_api_host_score = cwic_bk_host_score }
+				if = {
+					limit = { check_variable = { cwic_bank_api_size = 1 } }
+					set_temp_variable = { cwic_bank_api_budget_m = 50 }
+					set_temp_variable = { cwic_bank_api_base_term = 180 }
+					set_temp_variable = { cwic_bank_api_supply = 1 }
+					set_temp_variable = { cwic_bank_api_progress = 5 }
+				}
+				else = {
+					set_temp_variable = { cwic_bank_api_budget_m = 150 }
+					set_temp_variable = { cwic_bank_api_base_term = 360 }
+					set_temp_variable = { cwic_bank_api_supply = 3 }
+					set_temp_variable = { cwic_bank_api_progress = 10 }
+				}
+				cwic_bank_api_quote_syndicate = yes
+				set_temp_variable = { cwic_bank_api_reason = 0 }
+			}
+		}
+	}
+}
+
+cwic_bank_api_propose_project = {
+	cwic_bank_api_quote_project = yes
+	if = {
+		limit = { check_variable = { cwic_bank_api_ok = 1 } }
+		if = {
+			limit = { check_variable = { currentMoney > cwic_bank_api_public_b } }
+			set_variable = { cwic_pf_site = cwic_bank_api_state }
+			set_variable = { cwic_pf_size = cwic_bank_api_size }
+			set_variable = { cwic_pf_sector = cwic_bank_api_sector }
+			set_variable = { cwic_pf_partners = cwic_bank_api_partners }
+			cwic_pf_store_quote = yes
+			add_to_variable = { cwic_pf_id = 1 }
+			set_variable = { cwic_pf_phase = 1 }
+			set_variable = { cwic_pf_result = 0 }
+			set_variable = { cwic_pf_due = global.num_days }
+			add_to_variable = { cwic_pf_due = 30 }
+			var:cwic_pf_host = {
+				set_variable = { cwic_pf_from = PREV.id }
+				set_variable = { cwic_pf_in_id = PREV.cwic_pf_id }
+				set_variable = { cwic_pf_in_site = PREV.cwic_pf_site }
+				set_variable = { cwic_pf_in_phase = 1 }
+				set_variable = { cwic_pf_in_due = PREV.cwic_pf_due }
+				set_variable = { cwic_pf_in_sector = PREV.cwic_pf_sector }
+				set_variable = { cwic_pf_in_progress = PREV.cwic_pf_progress }
+				set_variable = { cwic_pf_in_supply = PREV.cwic_pf_supply_units }
+				set_variable = { cwic_pf_in_days = PREV.cwic_pf_days }
+				set_variable = { cwic_pf_in_chance = PREV.cwic_pf_chance }
+				set_variable = { cwic_pf_in_budget = PREV.cwic_pf_budget }
+				if = { limit = { is_ai = no } country_event = { id = cwic_exim.1 } }
+			}
+		}
+		else = {
+			set_temp_variable = { cwic_bank_api_ok = 0 }
+			set_temp_variable = { cwic_bank_api_reason = 4 }
+		}
+	}
+}
+
+cwic_pf_store_quote = {
+	set_variable = { cwic_pf_valid = cwic_bank_api_ok }
+	set_variable = { cwic_pf_reason = cwic_bank_api_reason }
+	set_variable = { cwic_pf_host = cwic_bank_api_host }
+	set_variable = { cwic_pf_budget = cwic_bank_api_budget_m }
+	set_variable = { cwic_pf_cost = cwic_bank_api_public_b }
+	set_variable = { cwic_pf_public = cwic_bank_api_public_m }
+	set_variable = { cwic_pf_private = cwic_bank_api_private_m }
+	set_variable = { cwic_pf_progress = cwic_bank_api_progress }
+	set_variable = { cwic_pf_supply_units = cwic_bank_api_supply }
+	set_variable = { cwic_pf_days = cwic_bank_api_days }
+	set_variable = { cwic_pf_chance = cwic_bank_api_chance }
+}
+
+# Host scope. pass the sponsor, serial and 0 (decline) or 1 (accept) from the review.
+cwic_bank_api_answer_project = {
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	set_temp_variable = { cwic_bank_api_reason = 5 }
+	if = {
+		limit = {
+			cwic_pf_reply_open = yes
+			check_variable = { cwic_bank_api_sponsor = cwic_pf_from }
+			check_variable = { cwic_bank_api_id = cwic_pf_in_id }
+		}
+		var:cwic_pf_from = {
+			if = {
+				limit = { check_variable = { cwic_bank_api_accept = 0 } }
+				set_variable = { cwic_pf_result = 1 }
+				cwic_pf_finish = yes
+				set_temp_variable = { cwic_bank_api_ok = 1 }
+				set_temp_variable = { cwic_bank_api_reason = 0 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_bank_api_accept = 1 } }
+				set_temp_variable = { cwic_elective_paid = 0 }
+				if = {
+					limit = { cwic_pf_can_start = yes }
+					set_temp_variable = { cwic_elective_cost = cwic_pf_cost }
+					cwic_try_elective_spend = yes
+				}
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_variable = { cwic_pf_phase = 2 }
+					set_variable = { cwic_pf_due = global.num_days }
+					add_to_variable = { cwic_pf_due = cwic_pf_days }
+					cwic_pf_sync_host = yes
+					set_temp_variable = { cwic_bank_api_ok = 1 }
+					set_temp_variable = { cwic_bank_api_reason = 0 }
+				}
+				else = {
+					set_temp_variable = { cwic_bank_api_reason = 3 }
+					if = {
+						limit = { NOT = { check_variable = { currentMoney > cwic_pf_cost } } }
+						set_temp_variable = { cwic_bank_api_reason = 4 }
+					}
+					cwic_pf_invalidate = yes
+				}
+			}
+		}
+	}
+}
+
+cwic_pf_sync_host = {
+	var:cwic_pf_host = {
+		set_variable = { cwic_pf_in_phase = PREV.cwic_pf_phase }
+		set_variable = { cwic_pf_in_due = PREV.cwic_pf_due }
+	}
+}
+
+cwic_pf_clear_incoming = {
+	set_variable = { cwic_pf_from = 0 }
+	set_variable = { cwic_pf_in_phase = 0 }
+	set_variable = { cwic_pf_in_id = 0 }
+	set_variable = { cwic_pf_in_due = 0 }
+	set_variable = { cwic_pf_seen_id = 0 }
+	set_variable = { cwic_pf_seen_from = 0 }
+}
+
+cwic_pf_invalidate = {
+	set_variable = { cwic_pf_result = 3 }
+	cwic_pf_finish = yes
+}
+
+# Keep the draft and the last outcome. Results 1 declined, 2 expired, 3 void, 4 failed, 5 delivered.
+cwic_pf_finish = {
+	if = { limit = { cwic_pf_matching_host = yes } var:cwic_pf_host = { cwic_pf_clear_incoming = yes } }
+	if = {
+		limit = { has_dynamic_modifier = { modifier = cwic_pf_supply } }
+		remove_dynamic_modifier = { modifier = cwic_pf_supply }
+	}
+	set_variable = { cwic_pf_supply_rubber = 0 }
+	set_variable = { cwic_pf_supply_oil = 0 }
+	set_variable = { cwic_pf_supply_aluminium = 0 }
+	set_variable = { cwic_pf_supply_tungsten = 0 }
+	set_variable = { cwic_pf_supply_steel = 0 }
+	set_variable = { cwic_pf_supply_chromium = 0 }
+	set_variable = { cwic_pf_supply_coal = 0 }
+	set_variable = { cwic_pf_phase = 0 }
+	set_variable = { cwic_pf_due = 0 }
+	set_variable = { cwic_pf_valid = 0 }
+}
+
+cwic_pf_deliver = {
+	# Consume the construction phase before awarding anything. No roll on reload.
+	set_variable = { cwic_pf_phase = 3 }
+	set_variable = { cwic_pf_due = global.num_days }
+	add_to_variable = { cwic_pf_due = 1825 }
+	cwic_pf_sync_host = yes
+	var:cwic_pf_site = {
+		set_temp_variable = { development_progress_change = PREV.cwic_pf_progress }
+		cwic_add_development_progress = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_pf_sector = 1 } }
+		set_variable = { cwic_pf_supply_rubber = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 2 } }
+		set_variable = { cwic_pf_supply_oil = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 3 } }
+		set_variable = { cwic_pf_supply_aluminium = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 4 } }
+		set_variable = { cwic_pf_supply_tungsten = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 5 } }
+		set_variable = { cwic_pf_supply_steel = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 6 } }
+		set_variable = { cwic_pf_supply_chromium = cwic_pf_supply_units }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pf_sector = 7 } }
+		set_variable = { cwic_pf_supply_coal = cwic_pf_supply_units }
+	}
+	add_dynamic_modifier = { modifier = cwic_pf_supply }
+}
+
+# Only active sponsors run this daily. The AI host responds through the same guarded API.
+cwic_pf_advance = {
+	if = {
+		limit = { cwic_bank_enabled = yes check_variable = { cwic_pf_phase > 0 } }
+		if = {
+			limit = { NOT = { cwic_pf_route_open = yes } }
+			cwic_pf_invalidate = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_pf_phase = 1 } }
+			if = {
+				limit = { NOT = { check_variable = { cwic_pf_due > global.num_days } } }
+				set_variable = { cwic_pf_result = 2 }
+				cwic_pf_finish = yes
+			}
+			else_if = {
+				limit = { var:cwic_pf_host = { is_ai = yes } }
+				var:cwic_pf_host = {
+					set_temp_variable = { cwic_bank_api_accept = 0 }
+					if = {
+						limit = {
+							has_opinion = { target = PREV value > -25 }
+							check_variable = { cwic_pf_in_progress > 0 }
+							var:cwic_pf_in_site = { check_variable = { state_development < 5 } }
+						}
+						set_temp_variable = { cwic_bank_api_accept = 1 }
+					}
+					set_temp_variable = { cwic_bank_api_sponsor = cwic_pf_from }
+					set_temp_variable = { cwic_bank_api_id = cwic_pf_in_id }
+					cwic_bank_api_answer_project = yes
+				}
+			}
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { cwic_pf_due > global.num_days } } }
+			if = {
+				limit = { check_variable = { cwic_pf_phase = 2 } }
+				set_temp_variable = { cwic_pf_roll = random }
+				multiply_temp_variable = { cwic_pf_roll = 100 }
+				if = {
+					limit = { check_variable = { cwic_pf_roll < cwic_pf_chance } }
+					cwic_pf_deliver = yes
+				}
+				else = {
+					set_variable = { cwic_pf_result = 4 }
+					cwic_pf_finish = yes
+				}
+			}
+			else = {
+				set_variable = { cwic_pf_result = 5 }
+				cwic_pf_finish = yes
+			}
+		}
+	}
+}
+
+# One annual opportunity. Keep state selection local to a single candidate host.
+cwic_pf_ai_sponsor = {
+	if = {
+		limit = {
+			is_ai = yes
+			cwic_pf_idle = yes
+			cwic_pf_underwriter = yes
+			cwic_bank_is_healthy = yes
+			check_variable = { currentMoney > 0.03 }
+			NOT = { check_variable = { cwic_pf_ai_year = global.year } }
+		}
+		set_variable = { cwic_pf_ai_year = global.year }
+		random = {
+			chance = 10
+			set_temp_variable = { cwic_bank_api_state = 0 }
+			random_other_country = {
+				limit = {
+					cwic_trade_route_allowed = yes
+					NOT = { check_variable = { cwic_pf_from > 0 } }
+					has_opinion = { target = PREV value > -25 }
+					any_owned_state = { is_controlled_by = PREV check_variable = { state_development < 5 } }
+				}
+				random_owned_state = {
+					limit = { is_controlled_by = PREV check_variable = { state_development < 5 } }
+					set_temp_variable = { cwic_bank_api_state = THIS }
+				}
+			}
+			if = {
+				limit = { check_variable = { cwic_bank_api_state > 0 } }
+				set_temp_variable = { cwic_bank_api_sector = 1 }
+				set_temp_variable = { cwic_bank_api_size = 1 }
+				set_temp_variable = { cwic_bank_api_partners = 2 }
+				cwic_bank_api_propose_project = yes
+			}
+		}
+	}
+}
+
+# Read-only status. Live outgoing terms are returned only for an active contract.
+cwic_bank_api_read_project = {
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	set_temp_variable = { cwic_bank_api_phase = 0 }
+	set_temp_variable = { cwic_bank_api_result = 0 }
+	set_temp_variable = { cwic_bank_api_due = 0 }
+	set_temp_variable = { cwic_bank_api_host = 0 }
+	set_temp_variable = { cwic_bank_api_state = 0 }
+	set_temp_variable = { cwic_bank_api_sponsor = 0 }
+	set_temp_variable = { cwic_bank_api_id = 0 }
+	set_temp_variable = { cwic_bank_api_in_phase = 0 }
+	set_temp_variable = { cwic_bank_api_in_due = 0 }
+	if = {
+		limit = { cwic_bank_enabled = yes }
+		set_temp_variable = { cwic_bank_api_ok = 1 }
+		set_temp_variable = { cwic_bank_api_phase = cwic_pf_phase }
+		set_temp_variable = { cwic_bank_api_result = cwic_pf_result }
+		if = {
+			limit = { check_variable = { cwic_pf_phase > 0 } }
+			set_temp_variable = { cwic_bank_api_due = cwic_pf_due }
+			set_temp_variable = { cwic_bank_api_host = cwic_pf_host }
+			set_temp_variable = { cwic_bank_api_state = cwic_pf_site }
+		}
+		set_temp_variable = { cwic_bank_api_sponsor = cwic_pf_from }
+		set_temp_variable = { cwic_bank_api_id = cwic_pf_in_id }
+		set_temp_variable = { cwic_bank_api_in_phase = cwic_pf_in_phase }
+		set_temp_variable = { cwic_bank_api_in_due = cwic_pf_in_due }
+	}
+}
+
+# GUI. The selection lives with the sponsor, never in a shared event target.
+cwic_pf_read_draft = {
+	set_temp_variable = { cwic_bank_api_state = cwic_pf_site }
+	set_temp_variable = { cwic_bank_api_size = cwic_pf_size }
+	set_temp_variable = { cwic_bank_api_sector = cwic_pf_sector }
+	set_temp_variable = { cwic_bank_api_partners = cwic_pf_partners }
+	cwic_bank_api_quote_project = yes
+}
+
+cwic_bank_click_projects = {
+	set_variable = { cwic_bank_page = 2 }
+	if = {
+		limit = { cwic_pf_idle = yes }
+		clamp_variable = { var = cwic_pf_size min = 1 max = 2 }
+		clamp_variable = { var = cwic_pf_sector min = 1 max = 7 }
+		clamp_variable = { var = cwic_pf_partners min = 1 max = 4 }
+		cwic_pf_read_draft = yes
+		cwic_pf_store_quote = yes
+	}
+}
+
+cwic_pf_select_state = {
+	if = {
+		limit = { cwic_pf_idle = yes }
+		set_variable = { cwic_pf_site = PREV }
+		set_variable = { cwic_pf_sector = 1 }
+		close_all_windows = yes
+		set_variable = { show_finance = 1 }
+		set_variable = { show_current_overview = 1 }
+		set_variable = { show_current_borrowing = 0 }
+		set_variable = { show_current_loans = 0 }
+		set_variable = { show_current_fiscal = 0 }
+		set_variable = { show_current_policy = 0 }
+		cwic_bank_click_open = yes
+		cwic_bank_click_projects = yes
+	}
+}
+
+cwic_bank_click_size = {
+	if = {
+		limit = { cwic_pf_idle = yes }
+		add_to_variable = { cwic_pf_size = 1 }
+		if = { limit = { check_variable = { cwic_pf_size > 2 } } set_variable = { cwic_pf_size = 1 } }
+		cwic_bank_click_projects = yes
+	}
+}
+
+cwic_bank_click_cycle_sector = {
+	if = {
+		limit = { cwic_pf_idle = yes }
+		add_to_variable = { cwic_pf_sector = 1 }
+		if = { limit = { check_variable = { cwic_pf_sector > 7 } } set_variable = { cwic_pf_sector = 1 } }
+		cwic_bank_click_projects = yes
+	}
+}
+
+cwic_bank_click_partners = {
+	if = {
+		limit = { cwic_pf_idle = yes }
+		add_to_variable = { cwic_pf_partners = 1 }
+		if = { limit = { check_variable = { cwic_pf_partners > 4 } } set_variable = { cwic_pf_partners = 1 } }
+		cwic_bank_click_projects = yes
+	}
+}
+
+cwic_bank_click_propose = {
+	if = {
+		limit = { cwic_pf_can_send = yes }
+		cwic_pf_read_draft = yes
+		if = {
+			limit = {
+				check_variable = { cwic_bank_api_ok = 1 }
+				check_variable = { cwic_bank_api_host = cwic_pf_host }
+				check_variable = { cwic_bank_api_public_b = cwic_pf_cost }
+				check_variable = { cwic_bank_api_chance = cwic_pf_chance }
+				check_variable = { cwic_bank_api_days = cwic_pf_days }
+			}
+			cwic_bank_api_propose_project = yes
+		}
+		else = { cwic_pf_store_quote = yes }
+	}
+}
+
+cwic_bank_click_incoming = {
+	set_variable = { cwic_bank_page = 3 }
+	set_variable = { cwic_pf_seen_from = cwic_pf_from }
+	set_variable = { cwic_pf_seen_id = cwic_pf_in_id }
+}
+
+cwic_pf_answer_reviewed = {
+	if = {
+		limit = { cwic_pf_reviewed = yes }
+		set_temp_variable = { cwic_bank_api_sponsor = cwic_pf_seen_from }
+		set_temp_variable = { cwic_bank_api_id = cwic_pf_seen_id }
+		cwic_bank_api_answer_project = yes
+	}
+}
+
+cwic_bank_click_accept = {
+	set_temp_variable = { cwic_bank_api_accept = 1 }
+	cwic_pf_answer_reviewed = yes
+}
+
+cwic_bank_click_decline = {
+	set_temp_variable = { cwic_bank_api_accept = 0 }
+	cwic_pf_answer_reviewed = yes
+}

@@ -144,6 +144,46 @@ class Accounts(unittest.TestCase):
                 c.run("cwic_compact_debt_arrays")
                 self.assertEqual(monthly, [c.value(k) for k in totals])
 
+    def test_debt_service_matches_quote_through_last_installment(self):
+        c = self.c
+        c.saved.update(cwic_quote_bank=2*ONE, available_liquidity=100*ONE, IncomeCheck=3*ONE)
+        c.run("cwic_open_loan_draft")
+        c.saved["cwic_quote_amount"] = 60*ONE
+        c.run("cwic_quote_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("1.295"))
+        for month in range(60):
+            cash = c.value("currentMoney")
+            projected = c.value("cwic_next_debt_service")
+            c.run("cwic_settle_monthly_debt")
+            self.assertEqual(c.value("currentMoney"), cash - projected)
+            self.assertEqual(c.value("currentDebtPayments"), projected)
+            self.assertEqual(c.value("cwic_service_paid"), projected)
+            self.assertEqual(c.value("cwic_monthly_balance"), 3*ONE - projected)
+            self.assertEqual(c.value("currentDebt"), (59 - month)*ONE)
+            self.assertEqual(c.value("domesticTotalDebt"), (59 - month)*ONE)
+        self.assertEqual([len(c.arrays[k]) for k in DEBT], [0] * 5)
+        self.assertEqual(c.value("cwic_next_debt_service"), 0)
+        self.assertEqual(c.value("display_balance"), 3*ONE)
+        self.assertEqual(c.value("available_liquidity"), 40*ONE)
+
+    def test_default_debt_releases_exact_writeoff_and_repairs_legacy_columns(self):
+        c = self.c
+        rows = [("5.00001", 1, 3, 3, "0.05"), (2, 1, 2, 2, "0.02"), (1, 1, 5, 12, "0.04")]
+        for name, column in zip(DEBT, zip(*rows)):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.arrays["debtOwnerArray"].extend([0, 0])
+        c.arrays["debtInterestArray"].pop()
+        c.run("cwic_finish_monthly_debt")
+        self.assertEqual([len(c.arrays[name]) for name in DEBT], [3] * 5)
+        self.assertEqual(c.arrays["debtInterestArray"], [fp.raw("0.05"), fp.raw("0.02"), 0])
+        c.run("cwic_restructure_default_debt")
+        self.assertEqual(c.value("CurrentParisMaxBorrowable"), fp.raw("2.50001"))
+        self.assertEqual(c.value("currentDebt"), 4 * ONE)
+        self.assertEqual(c.value("domesticTotalDebt"), ONE)
+        self.assertEqual(c.value("available_liquidity"), 0)
+        self.assertEqual(c.value("currentMoney"), 100 * ONE)
+
     def test_capacity_is_a_delta_even_with_cached_ai_months(self):
         c = self.c
         for skip in (False, True, True, False):
@@ -179,10 +219,10 @@ class Accounts(unittest.TestCase):
 
     def test_stale_quote_requires_review_and_cannot_be_booked_twice(self):
         c = self.c
-        c.saved.update(show_loan_screen=ONE, cwic_draft_amount=60*ONE, cwic_draft_bank=2*ONE,
+        c.saved.update(show_loan_screen=ONE, cwic_quote_amount=60*ONE, cwic_quote_bank=2*ONE,
                        available_liquidity=60*ONE, IncomeCheck=3*ONE)
         c.run("cwic_quote_loan_draft")
-        self.assertEqual(c.value("cwic_draft_cost"), fp.raw("1.295"))
+        self.assertEqual(c.value("cwic_quote_due"), fp.raw("1.295"))
         for field, new in (("Interest_Rate", 5), ("available_liquidity", 30)):
             c.saved[field] = new*ONE
             c.run("cwic_confirm_loan_draft")
@@ -193,8 +233,27 @@ class Accounts(unittest.TestCase):
         self.assertEqual(c.value("currentMoney"), 130*ONE)
         self.assertEqual(c.value("currentDebt"), 30*ONE)
         self.assertEqual(c.value("available_liquidity"), 0)
-        self.assertEqual(c.value("cwic_next_debt_service"), c.value("cwic_draft_cost"))
+        self.assertEqual(c.value("cwic_next_debt_service"), c.value("cwic_quote_due"))
         self.assertEqual(c.value("currentDebtPayments"), 0)
+
+    def test_domestic_spread_changes_only_new_contracts(self):
+        c = self.c
+        c.saved.update(cwic_quote_bank=2 * ONE, available_liquidity=100 * ONE)
+        c.run("cwic_open_loan_draft")
+        c.saved.update(cwic_quote_amount=10 * ONE, cwic_quote_index=3 * ONE)
+        c.run("cwic_quote_loan_draft")
+        self.assertEqual(c.value("cwic_quote_apr"), fp.raw("8.64"))
+        c.saved["cwic_bank_rate_spread"] = ONE // 2
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("currentDebt"), 0)
+        self.assertEqual(c.arrays["currentInterestRateCalc"], list(map(fp.raw, ("6.5", "6.5", "7.8", "9.36"))))
+        c.run("cwic_confirm_loan_draft")
+        c.saved["cwic_bank_rate_spread"] = -ONE
+        c.run("cwic_open_loan_draft")
+        c.run("set_reserve_rate")
+        self.assertEqual(c.value("cwic_quote_apr"), 5 * ONE)
+        self.assertEqual(c.value("ReserveCurrentInterestRate"), fp.raw("4.8"))
+        self.assertEqual(c.arrays["debtInterestArray"], [fp.raw("0.0936")])
 
     def test_emergency_borrowing_uses_remaining_room_and_ten_year_floor(self):
         c = self.c

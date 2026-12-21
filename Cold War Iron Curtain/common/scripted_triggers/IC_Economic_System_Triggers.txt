@@ -87,73 +87,13 @@ cwic_loan_can_draw = {
 	check_variable = { show_loan_screen = 1 }
 	check_variable = { cwic_quote_amount > 0 }
 	NOT = { check_variable = { cwic_quote_amount > cwic_quote_limit } }
+	# Rebuild live terms in the confirmation effect so a stale offer can be refreshed.
+	check_variable = { cwic_quote_bank > 0 }
+	check_variable = { cwic_quote_bank < 11 }
 	check_variable = { cwic_quote_index > -1 }
-	check_variable = { cwic_quote_index < cwic_quote_terms^num }
-	check_variable = { cwic_quote_index < cwic_quote_rates^num }
-	check_variable = { cwic_quote_years = cwic_quote_terms^cwic_quote_index }
-	check_variable = { cwic_quote_apr = cwic_quote_rates^cwic_quote_index }
+	NOT = { check_variable = { cwic_quote_index > cwic_quote_last } }
 	check_variable = { cwic_quote_years > 0 }
 	check_variable = { cwic_quote_owner > 0 }
-	OR = {
-		AND = {
-			check_variable = { cwic_quote_bank = 1 }
-			check_variable = { cwic_quote_owner = THIS.id }
-			NOT = { check_variable = { CurrentReserveMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = ReserveCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 2 }
-			check_variable = { cwic_quote_owner = THIS.id }
-			NOT = { check_variable = { available_liquidity < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = Interest_Rate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 3 }
-			check_variable = { cwic_quote_owner = BNP.id }
-			NOT = { check_variable = { CurrentParisMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = ParisCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 4 }
-			check_variable = { cwic_quote_owner = BRC.id }
-			NOT = { check_variable = { CurrentBarclaysMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = BarclaysCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 5 }
-			check_variable = { cwic_quote_owner = CHY.id }
-			NOT = { check_variable = { CurrentMitsubishiMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = MitsubishiCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 6 }
-			check_variable = { cwic_quote_owner = SKA.id }
-			NOT = { check_variable = { CurrentSuisseMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = SuisseCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 7 }
-			check_variable = { cwic_quote_owner = DBA.id }
-			NOT = { check_variable = { CurrentDeutscheMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = DeutscheCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 8 }
-			check_variable = { cwic_quote_owner = JPM.id }
-			NOT = { check_variable = { CurrentMorganMaxBorrowable < cwic_quote_amount } }
-			check_variable = { cwic_quote_rates^0 = MorganCurrentInterestRate }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 9 }
-			check_variable = { cwic_quote_owner = GER.id }
-			NOT = { check_variable = { CurrentIMFMaxBorrowable < cwic_quote_amount } }
-		}
-		AND = {
-			check_variable = { cwic_quote_bank = 10 }
-			check_variable = { cwic_quote_owner = WBK.id }
-			NOT = { check_variable = { CurrentWorldMaxBorrowable < cwic_quote_amount } }
-		}
-	}
 }
 
 cwic_loan_can_payoff = {

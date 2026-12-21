@@ -1,0 +1,34 @@
+on_actions = {
+	on_daily = {
+		effect = {
+			if = {
+				limit = { check_variable = { cwic_pf_phase > 0 } cwic_bank_enabled = yes }
+				cwic_pf_advance = yes
+			}
+		}
+	}
+	on_annexed = {
+		effect = {
+			FROM = {
+				if = {
+					limit = { check_variable = { cwic_pf_phase > 0 } }
+					cwic_pf_invalidate = yes
+				}
+				if = {
+					limit = { check_variable = { cwic_pf_from > 0 } }
+					var:cwic_pf_from = {
+						if = {
+							limit = {
+								check_variable = { cwic_pf_host = PREV.id }
+								check_variable = { cwic_pf_id = PREV.cwic_pf_in_id }
+								check_variable = { cwic_pf_phase > 0 }
+							}
+							cwic_pf_invalidate = yes
+						}
+					}
+					cwic_pf_clear_incoming = yes
+				}
+			}
+		}
+	}
+}
