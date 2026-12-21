@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HyperCurtain • Computer room</title>
+<style>
+:root{--paper:#fbf9ef;--dark:#20231f;--muted:#595f55;--accent:#074d46;--edge:#9b9e90;--pale:#e7eadf;--amber:#ffcd63;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#dcdfd4;background-image:radial-gradient(#8e988354 .8px, transparent 1px);background-size:5px 5px;color:var(--dark);font:15px/1.45 system-ui,Arial,sans-serif}
+[hidden]{display:none!important}
+header{border-bottom:2px solid var(--dark);background:var(--paper)}
+.bar,main,footer{max-width:1440px;margin:auto;padding:0 3%}
+.bar,.row,.toolbar,.brand,.foot,.badge,footer,.railTitle,.controls{display:flex;gap:10px;align-items:center}
+.bar,.toolbar,.foot,.railTitle,footer{justify-content:space-between}
+.bar{min-height:70px;gap:16px}
+.logo{width:28px;height:22px;border:2px solid var(--dark);box-shadow:3px -3px 0 -1px var(--paper),3px -3px 0 1px var(--dark),6px -6px 0 -1px var(--amber),6px -6px 0 1px var(--dark);margin:5px 6px 0 0;background:linear-gradient(var(--dark) 22%,transparent 22%);position:relative}
+.logo:after{content:"";position:absolute;top:8px;left:4px;width:9px;height:5px;background:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-1.2px}
+h2{font-size:16px;letter-spacing:-.35px}
+.badge{font:11px var(--mono);letter-spacing:1px;text-transform:uppercase;border-left:1px solid var(--edge);padding-left:14px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:7px 12px;min-height:35px;border:1px solid var(--dark);border-radius:4px;background:var(--paper);font-size:13px;font-weight:600;box-shadow:1px 1px var(--dark);white-space:nowrap}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+button:is(:hover,:focus-visible):enabled{background:#fde5ac}
+button:active:enabled{transform:translate(1px,1px);box-shadow:none}
+button.primary,button[aria-pressed=true]{background:var(--accent);color:white}
+button.primary:hover:enabled,button[aria-pressed=true]:hover:enabled{background:#066358;color:white}
+:focus-visible{outline:3px solid #da681b;outline-offset:2px}
+main{margin-top:26px}
+.desk{border:2px solid var(--dark);box-shadow:4px 5px var(--dark);background:var(--paper)}
+.title{display:flex;align-items:center;justify-content:center;gap:12px;height:32px;border-bottom:1.5px solid var(--dark);padding:0 8px;font:600 13px var(--mono)}
+.title:before,.title:after{content:'';height:16px;flex:1;background:repeating-linear-gradient(transparent 0 2px,var(--dark) 2px 3px)}
+.toolbar{padding:12px 16px;border-bottom:1.5px solid var(--dark);flex-wrap:wrap}
+.modes,.controls{display:flex;gap:6px;align-items:center}
+.railTitle{margin:0 0 14px}
+.layout{display:grid;grid-template-columns:188px minmax(0,1fr) 260px}
+.rail,aside{padding:16px;min-width:0}
+.rail{border-right:1px solid var(--dark)}
+#cards{display:flex;flex-direction:column;gap:8px;max-height:510px;overflow:auto;padding:2px}
+.tile{position:relative;display:flex;gap:8px;padding:7px;background:transparent;box-shadow:none;align-items:center;border:1px solid transparent;justify-content:flex-start;text-align:left;white-space:normal}
+.tile span{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.tile small{display:block;font:11px var(--mono);opacity:.8;margin-bottom:3px}
+.tile canvas{width:47px;height:auto;border:1px solid #555;flex-shrink:0}
+#count{font:12px var(--mono)}
+.work{display:flex;flex-direction:column;min-width:0}
+.stage{background-color:#acb4a9;background-image:linear-gradient(45deg,#929d90 25%,transparent 25%,transparent 75%,#929d90 75%),linear-gradient(45deg,#929d90 25%,transparent 25%,transparent 75%,#929d90 75%);background-position:0 0,2px 2px;background-size:4px 4px;flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(16px,2.5vw,44px);min-height:385px;position:relative;isolation:isolate}
+#surface{width:100%;max-width:775px;position:relative;box-shadow:0 0 0 2px #171b17,5px 6px 0 #1720187a}
+#screen{width:100%;height:auto;display:block;image-rendering:pixelated}
+#picks{position:absolute;inset:0;pointer-events:none}
+.hit{position:absolute;background:transparent;box-shadow:none;border:none;border-radius:0;min-height:0;padding:0;pointer-events:auto;touch-action:none}
+.hit:active:enabled{transform:none}
+.hit:hover:enabled,.hit:focus-visible{outline:2px solid #da571f;background:#f98b241b!important}
+.hit.select{outline:1px dashed #088374;cursor:move}
+.hit.chosen{outline:2px solid #e85413;background:#ff994620;box-shadow:0 0 0 3px white}
+.hit.chosen:after{content:'';width:6px;height:6px;background:#eb5e1b;position:absolute;right:-4px;bottom:-4px;box-shadow:0 0 0 1px white}
+#handoff{position:absolute;inset:0;background:#182822f6;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px}
+#handoff button{color:var(--dark)}
+.foot{padding:10px 14px;border-top:1px solid var(--dark);background:var(--pale);font:12px var(--mono);flex-wrap:wrap}
+#ident{overflow-wrap:anywhere;font-weight:bold}
+#palette{padding:5px 4px;background:var(--paper);border:1px solid var(--edge);font:12px var(--mono)}
+aside{border-left:1px solid var(--dark);font-size:14px}
+aside p{font-size:13px;color:#454a42;line-height:1.55;margin-top:10px}
+aside h3{font-size:14px;margin:15px 0 8px}
+aside hr{border:none;border-top:1px solid var(--edge);margin:18px 0}
+.hint{border:1px solid #aa9b6d;background:#fff0c6;padding:12px;margin-top:14px}
+.hint p{margin-top:4px}
+#info,#sourceLine{white-space:pre-wrap;font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#sourceLine{background:#202f29;color:#ffffed;padding:11px;margin:0}
+#selectFields label,.pair label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin:11px 0 0;flex:1;min-width:0}
+input,aside select{width:100%;padding:8px;border:1px solid #6f786c;border-radius:3px;font:13px var(--mono);color:var(--dark);background:white;margin-top:3px}
+#apply{margin-top:12px;width:100%}
+#newRow{display:flex;gap:7px}
+#newRow button{flex:1}
+#status{border-top:1px solid var(--dark);background:var(--pale);padding:10px 16px;font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#status.bad,#problem{background:#ffe1ce;color:#862d0d}
+footer{font:11px/1.6 var(--mono);padding-block:18px;color:#484e45}
+dialog{width:min(720px,95vw);max-height:92dvh;padding:0;box-shadow:5px 5px var(--dark);border:2px solid var(--dark);background:var(--paper);color:var(--dark)}
+dialog::backdrop{background:#161c1ab5}
+.inner{padding:20px}
+textarea{display:block;width:100%;height:55dvh;font:14px/1.55 var(--mono);background:#1d2a23;color:#faf8ed;border:0;padding:15px;tab-size:2;resize:vertical}
+.dialogBar{display:flex;gap:12px;justify-content:flex-end;margin-top:15px}
+#problem{font:13px/1.5 var(--mono);padding:10px}
+ol{padding-left:20px}li{margin-bottom:11px}
+@media(max-width:1100px){.layout{grid-template-columns:155px minmax(0,1fr) 231px}.rail,aside{padding:12px}.tile{padding:5px}.tile canvas{width:35px}.row,.controls{gap:6px}.stage{padding:18px;min-height:300px}.bar,main,footer{padding-inline:2%}.badge{display:none}}
+@media(max-width:865px){.layout{grid-template-columns:minmax(0,1fr) 220px}.rail{grid-column:1/-1;border:0;border-bottom:1px solid var(--dark);padding:7px;display:flex;gap:8px;align-items:center}.railTitle{margin:0 6px}#count{display:none}#cards{flex-direction:row}.tile{flex-shrink:0}.tile small{font-size:10px;margin-bottom:0}.toolbar{padding:10px;gap:10px}.toolbar button{padding:5px 8px}.bar{min-height:60px}.bar button{padding:5px 8px}main{margin-top:15px}}
+@media(max-width:665px){.bar{flex-wrap:wrap;gap:10px;padding:13px 12px}.bar .row{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column}.rail{order:2;border-top:1px solid var(--dark)}.work{order:1}.railTitle{display:none}aside{order:3;border:0;padding:14px}.stage{min-height:unset;padding:14px}.foot{padding:8px}.toolbar{display:grid;grid-template-columns:1fr;padding:8px}.modes,.controls{justify-content:space-between;gap:5px}.modes button{flex:1}.toolbar button{font-size:12px}#ident{max-width:50%}.bar button{font-size:12px}.tile canvas{width:32px}.tile span{font-size:11px}.desk{box-shadow:2px 3px var(--dark)}main{margin:9px 0}.hint{margin:10px 0 0}aside hr{margin:10px 0}footer{padding:10px;flex-wrap:wrap}input,aside select{font-size:16px}#status{padding:9px 12px}#sourceLine{font-size:12px}.badge{display:flex;font-size:10px}h1{font-size:20px}}
+</style></head><body>
+<noscript>Open this file in a browser with JavaScript enabled to try the card tools.</noscript>
+<header><div class="bar"><div class="brand"><div class="logo"></div><h1>HyperCurtain</h1><span class="badge">Design study</span></div>
+<div class="row"><button id="open">Open .ct</button><button id="save">Save .ct</button><button id="export">CWIC ZIP</button><button id="help">Guide</button></div></div></header>
+<main><section class="desk">
+<div class="title" id="name">Computer room</div>
+<div class="toolbar">
+<div class="modes"><button id="browse">Browse</button><button id="edit">Edit</button><button id="background">Background</button><button id="script">Script</button></div>
+<div class="controls"><button id="undo">Undo</button><button id="redo">Redo</button><button id="linked" class="primary">+ Linked card</button></div>
+</div>
+<div class="layout">
+<div class="rail"><div class="railTitle"><h2>Cards</h2><span id="count"></span></div><div id="cards" aria-label="Card list"></div></div>
+<div class="work"><div class="stage"><div id="surface"><canvas id="screen" width="310" height="210" aria-label="Card"></canvas><div id="picks"></div></div>
+<div id="handoff" hidden><h2 id="exitLabel"></h2><div id="effects"></div><button id="return">Return to card</button></div></div>
+<div class="foot"><span id="ident"></span><select id="palette" aria-label="Palette for the whole stack"><option value="mono">Mono</option><option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option></select><button id="replay">Replay</button></div></div>
+<aside>
+<h2 id="panelTitle">Browse</h2><p id="intro"></p>
+<div id="browsePanel"><div class="hint" id="browseHint"><strong>Try a live link</strong><p>Open HyperCard. Switch to Edit and select Follow the link. Change its destination to windows, apply, then try the button in Browse.</p></div><hr><div id="info"></div></div>
+<div id="editor" hidden>
+<form id="selectFields">
+<label>Object<select id="which"></select></label>
+<label>Label<input id="label" type="text" autocomplete="off" spellcheck="false"></label>
+<label id="actionLabel">On click<select id="action"></select></label>
+<label id="colorLabel">Ink<select id="color"><option>ink</option><option>mid</option><option>paper</option><option>accent</option></select></label>
+<div class="row pair"><label>X<input type="number" min="0" id="x" required></label><label>Y<input type="number" min="0" id="y" required></label></div>
+<button class="primary" id="apply" type="submit">Apply</button>
+</form>
+<div id="codeBlock"><h3>CurtainTalk</h3><pre id="sourceLine"></pre></div>
+<div id="addControls"><hr><div id="newRow"><button id="button">+ Button</button><button id="text">+ Text</button></div></div>
+</div></aside></div>
+<div id="status" role="status"></div>
+</section></main>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; CARD EDITOR STUDY</span><span>Offline · CurtainTalk 0.1 · Save your edits before closing</span></footer>
+<input type="file" hidden id="file" accept=".ct,.txt">
+<dialog id="source"><div class="title">CurtainTalk source</div><div class="inner"><textarea id="raw" wrap="off" spellcheck="false" aria-label="Complete stack source"></textarea><div id="problem" hidden></div><div class="dialogBar"><button id="cancel">Cancel</button><button id="compile" class="primary">Apply script</button></div></div></dialog>
+<dialog id="guide"><div class="title">The computer room</div><div class="inner">
+<h2>Edit one of the cards you just visited</h2>
+<ol><li><b>Browse</b> follows buttons. The card list jumps directly to an exhibit. Replay starts the current card again.</li>
+<li><b>Edit</b> lets you select text or a button. Drag to move it, or enter X and Y. Change its label or destination and press Apply. Once applied, edits go straight into the source.</li>
+<li><b>+ Linked card</b> adds a button to the current card and opens a new exhibit with a Back button. Edit its title, then rename the link on the original card separately. Undo reverses one change at a time.</li>
+<li><b>Background</b> changes shared text on every card showing that layer. The palette applies to the entire stack.</li>
+<li><b>Script</b> shows the same .ct document. Use it for graphics, timing, deleting objects and other commands. Broken edits stay in the script window until fixed or cancelled.</li>
+<li><b>Save .ct</b> downloads the stack for this study or HyperCurtain 0.1. This demo has no autosave. Use Open to load a saved .ct file.</li></ol>
+<p><b>CWIC ZIP</b> exports the existing static prototype. Native timing, campaign unlocks and sound playback are outside this study. The sample uses editorial text and no historical recordings. No live game connection is required.</p>
+<div class="dialogBar"><button id="gotIt" class="primary">Return</button></div></div></dialog>
+<script>
+/*CORE*/
+</script><script>
+/*MODEL*/
+/*SEED*/
+/*RUNTIME*/
+</script></body></html>

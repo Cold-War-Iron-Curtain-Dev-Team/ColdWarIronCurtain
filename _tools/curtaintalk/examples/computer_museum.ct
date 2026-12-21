@@ -1,0 +1,99 @@
+# An offline collection. The two receipts last until Restart.
+STACK computer_museum
+PALETTE amber
+GLOBAL sawQuadra = NO
+GLOBAL sawWindows = NO
+GLOBAL discoveries = 0
+
+COMMAND updateCatalog()
+  PUT "Exhibits visited: " & discoveries & " / 2" INTO FIELD progress
+  IF sawQuadra THEN
+    PUT "Quadra 840AV  [x]" INTO BUTTON quadra
+  END IF
+  IF sawWindows THEN
+    PUT "Windows 95  [x]" INTO BUTTON windows
+  END IF
+  IF sawQuadra AND sawWindows THEN
+    ENABLE BUTTON special
+    PUT "Special collection unlocked!" INTO FIELD status
+  ELSE
+    DISABLE BUTTON special
+    PUT "Visit both exhibits to unlock the collection." INTO FIELD status
+  END IF
+END COMMAND
+
+BACKGROUND exhibit
+  BOX 0 0 310 210 ink
+  FRAME 4 4 302 202 mid
+  BOX 8 8 294 18 paper
+  TEXT 14 13 1 ink "CWIC  /  COMPUTER ROOM                 FILE"
+  FIELD headline 14 40 282 20 2 accent
+  FIELD year 14 66 282 12 1 paper
+  LINE 14 82 296 82 mid
+  FIELD report 14 94 282 58 1 paper
+  BUTTON catalog 14 168 104 22 "< Catalog" GO TO catalog
+END BACKGROUND
+
+CARD opening
+  FRAME 8 8 294 194 accent
+  BOX 18 24 274 58 accent 5
+  TEXT 30 104 2 paper "The computer room"
+  TEXT 31 127 1 accent "CWIC  /  DIGITAL COLLECTIONS"
+  FADE IN 320 8
+  WAIT 480
+  GO TO catalog
+END CARD
+
+CARD catalog
+  BOX 0 0 310 20 paper
+  TEXT 12 6 1 ink "CWIC  /  DIGITAL COLLECTIONS            01"
+  TEXT 14 33 2 accent "The computer room"
+  FIELD progress 14 58 282 10 1 paper
+  FIELD status 14 164 282 26 1 paper
+  BUTTON quadra 14 80 134 26 "Quadra 840AV"
+  BUTTON windows 160 80 134 26 "Windows 95"
+  BUTTON special 14 118 198 26 "Special collection"
+  BUTTON quit 226 118 68 26 "Exit" CLOSE
+
+  ON ENTER
+    CALL updateCatalog()
+  END ENTER
+
+  ON CLICK quadra
+    IF NOT sawQuadra THEN
+      PUT YES INTO sawQuadra
+      PUT discoveries + 1 INTO discoveries
+    END IF
+    GO TO quadra_exhibit
+  END CLICK
+
+  ON CLICK windows
+    IF NOT sawWindows THEN
+      PUT YES INTO sawWindows
+      PUT discoveries + 1 INTO discoveries
+    END IF
+    GO TO windows_exhibit
+  END CLICK
+
+  ON CLICK special
+    GO TO collection
+  END CLICK
+END CARD
+
+CARD quadra_exhibit USE exhibit
+  SET headline "Macintosh Quadra 840AV"
+  SET year "1993   /   HARDWARE"
+  SET report "A video cable runs from the camera to a socket on the back of the Mac. A moving image appears in a window. The same desk now holds the tools to capture a voice, cut a clip and write the words around it."
+END CARD
+
+CARD windows_exhibit USE exhibit
+  SET headline "Windows 95"
+  SET year "1995   /   SOFTWARE"
+  SET report "A narrow strip at the bottom of the desktop gives every open window a place to return to. At its left edge sits a small button with a flag and a single instruction: Start."
+END CARD
+
+CARD collection USE exhibit
+  SET headline "A card about cards"
+  SET year "SPECIAL COLLECTION   /   AUTHORING"
+  SET report "Try opening Script and selecting the Catalog button below. Its destination lives in the shared exhibit background. You can give each card its own response while keeping the same layout."
+END CARD

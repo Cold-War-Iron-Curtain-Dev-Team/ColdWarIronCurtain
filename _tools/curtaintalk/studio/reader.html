@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWIC Reference Encyclopedia · Mac OS 8 terminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#404852,#181d26 80%);font:14px Arial,sans-serif;color:#2b2a27}
+main{width:min(calc(100vw - 24px),calc((100dvh - 151px)*310/238 + 76px),1006px);min-width:min(96vw,352px);margin:12px 0}
+.case{background:linear-gradient(120deg,#f2efdf,#c9c7bc 70%);border:1px solid #9c9b93;border-radius:22px 22px 16px 16px;padding:28px 32px 0;box-shadow:0 18px 40px #090c1155,inset 3px 3px 3px #ffffffe0,inset -4px -5px 5px #706e64}
+.rim{padding:6px;background:#252526;box-shadow:0 2px 1px #fff,0 -3px 2px #77756c;border-radius:8px}
+.screen{position:relative;aspect-ratio:310/238;overflow:hidden;border-radius:3px}
+canvas{width:100%;display:block;image-rendering:pixelated}
+#buttons{position:absolute;inset:0}
+#buttons button{position:absolute;cursor:pointer;padding:0;border:0;background:transparent}
+#buttons button:hover,#buttons button:focus-visible{outline:2px solid #233888;outline-offset:-4px;background:#464fc31a}
+#buttons button:active{background:#23297d44}
+footer{display:flex;gap:10px;align-items:center;min-height:61px;padding:4px 4px 8px}
+.mark{display:grid;grid-template-columns:repeat(3,5px);gap:2px;align-items:end;height:20px}
+.mark i{background:#444b82;height:13px;transform:skewY(-19deg)}
+.mark i:nth-child(2){height:19px}.mark i:last-child{height:16px}
+h1{font-size:15px;font-weight:600;letter-spacing:-.5px;text-shadow:0 1px 0 #fff;margin:0}
+h1 span{font-weight:400}
+.vents{margin-left:auto;width:15%;height:12px;background:repeating-linear-gradient(90deg,#66645c 0 2px,#f6f5ec 2px 3px,transparent 3px 6px)}
+.led{width:7px;height:7px;border-radius:50%;background:#86d36a;box-shadow:inset 0 1px 2px #526a42,0 0 5px #a3e06f}
+#restart,#again{border:1px solid #868278;border-radius:5px;box-shadow:inset 1px 1px 1px #fff,1px 1px 1px #fff,inset -1px -1px 2px #918f85;background:#cccabe;color:#252623;padding:6px 14px;cursor:pointer}
+#restart:active,#again:active{box-shadow:inset 2px 2px 3px #706e64}
+.base{height:14px;width:80%;margin:auto;border-radius:0 0 8px 8px;background:linear-gradient(#736f65,#b5b3a9);box-shadow:0 9px 18px #0006}
+#closed{position:absolute;inset:0;text-align:center;padding-top:26%;background:#14151a;color:white}
+#announce{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media(max-width:580px){.case{padding:14px 11px 0;border-radius:12px}h1{font-size:13px}.vents{display:none}.led{margin-left:auto}footer{min-height:48px;gap:7px}h1 span{display:none}#restart{padding:6px 9px}}
+</style>
+<main>
+ <section class="case" aria-label="Mac OS 8 terminal">
+  <div class="rim"><div class="screen">
+   <canvas width="310" height="238" aria-label="CWIC Reference Encyclopedia"></canvas>
+   <div id="buttons"></div>
+   <div id="closed" hidden><p>The library is closed.</p><button id="again">Open library</button></div>
+   <div id="announce" aria-live="polite"></div>
+  </div></div>
+  <footer><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+   <h1>CWIC <span>Reference</span> Library</h1><div class="vents"></div><div class="led"></div><button id="restart">Restart</button>
+  </footer>
+ </section>
+ <div class="base"></div>
+</main>
+<script>
+/*CORE*/
+/*STACK*/
+(()=>{
+  const s=Language.compile(encyclopedia),vm=Runtime.create(s);
+  const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d');
+  let last,raf;
+  function paint(){
+    const info=vm.inspect(),card=vm.view();
+    ctx.putImageData(new ImageData(Raster.rgba(vm.picture(),Language.palettes[s.palette]),s.width,s.height),0,0);
+    $('buttons').replaceChildren();
+    $('closed').hidden=!info.action;
+    if(info.action){$('again').focus();return;}
+    if(vm.busy){raf=requestAnimationFrame(tick);return;}
+    $('announce').textContent=Object.values(info.fields).join(' ')||'Index. Select an article.';
+    for(const b of card.buttons){
+      const el=document.createElement('button');
+      el.setAttribute('aria-label',b.text);
+      Object.assign(el.style,{left:100*b.x/s.width+'%',top:100*b.y/s.height+'%',width:100*b.w/s.width+'%',height:100*b.h/s.height+'%'});
+      el.onclick=e=>{
+        vm.click(b.key);last=performance.now();paint();
+        if(e.detail===0&&!info.action)$('buttons').firstElementChild?.focus();
+      };
+      $('buttons').append(el);
+    }
+  }
+  function tick(t){
+    const delta=Math.max(0,Math.floor(t-last));
+    last+=delta;vm.advance(delta);paint();
+  }
+  function run(){
+    cancelAnimationFrame(raf);last=performance.now();vm.start();paint();
+  }
+  $('restart').onclick=$('again').onclick=run;
+  run();
+})();
+</script>
+</html>
