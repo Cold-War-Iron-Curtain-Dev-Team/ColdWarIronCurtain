@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 600. Source entries: 1343. Prose notes: 82. Marked as invention: 64.
+Events with a sources comment: 615. Source entries: 1360. Prose notes: 82. Marked as invention: 64.
 
 ## The Cultural and Technological Museum
 
@@ -2022,26 +2022,46 @@ Events with a sources comment: 6.
 
 ### `USA_MKUltra_late_events.txt`
 
-Events with a sources comment: 15.
+Events with a sources comment: 30.
 
+- "A brief history of the Holmesburg Prison experiments", Philadelphia Inquirer, 22 October 2024 (timeline; read 2026-12-20). https://www.inquirer.com/news/philadelphia/holmesburg-prison-experiments-timeline-20241022.html
+  - cited by: cwic_mkultra.987, cwic_mkultra.989, cwic_mkultra.991
 - Advisory Committee on Human Radiation Experiments, Final Report (October 1995): Executive Order 12891, Executive Summary, chapter 5 and chapter 18 (DOE Openness copy, read 2026-12-20). https://ehss.energy.gov/ohre/roadmap/achre/summary.html https://ehss.energy.gov/ohre/roadmap/achre/chap5_2.html https://ehss.energy.gov/ohre/roadmap/achre/chap18_1.html
   - cited by: cwic_mkultra.982, cwic_mkultra.984
 - Associated Press, "AP Was There: Clinton apologizes for Tuskegee syphilis study" (reprint of the 16 May 1997 report, 10 May 2017). https://twt-assets.washtimes.com/news/2017/may/10/ap-was-there-tuskegee-syphilis-study-clinton-apolo Supports (card 27 appraisal): Herman Shaw introduced the President and said, "We were treated unfairly, to some extent like guinea pigs."
   - cited by: cwic_mkultra.977
+- Billy Penn, 31 October 2022 (read 2026-12-20): "hundreds of incarcerated, mostly Black men". https://billypenn.com/2022/10/31/holmesburg-prison-survivor-city-apology-kligman-experiments-university-pennsylvania/
+  - cited by: cwic_mkultra.987, cwic_mkultra.991
 - Centers for Disease Control and Prevention, "The U.S. Public Health Service Untreated Syphilis Study at Tuskegee": Timeline, and About the Study (pages dated 4 September 2024, read 2026-12-20). https://www.cdc.gov/tuskegee/about/timeline.html https://www.cdc.gov/tuskegee/about/index.html
   - cited by: cwic_mkultra.970, cwic_mkultra.973
+- "Decades-old prison tests stir controversy", The Daily Pennsylvanian, 19 November 1998 (read 2026-12-20). https://www.thedp.com/article/1998/11/decadesold_prison_tests_stir_controversy
+  - cited by: cwic_mkultra.987, cwic_mkultra.991
 - Department of Defense, GulfLINK case narratives on Khamisiyah (search summaries, read 2026-12-20); DAV Magazine, January 1997; DVIDS, "Pentagon Lists Units of Possible Nerve Gas Victims", 25 October 1996. https://gulflink.fhpr.osd.mil/khamisiyah_ii/khamisiyah_ii_s06.htm https://www.dvidshub.net/news/530514/pentagon-lists-units-possible-nerve-gas-victims https://magazine.dav.org/library/article/1997_01_03.pdf
   - cited by: cwic_mkultra.988
+- Disability Justice, "Halderman v. Pennhurst State School & Hospital" (read 2026-12-21). https://disabilityjustice.org/basic-legal-rights/pennhurst/
+  - cited by: cwic_mkultra.993, cwic_mkultra.995, cwic_mkultra.997
+- Eastern State Penitentiary Historic Site, "History of Eastern State Penitentiary" (read 2026-12-21). https://www.easternstate.org/research/history-eastern-state
+  - cited by: cwic_mkultra.938
 - English Wikipedia, "Acid Tests" (read 2026-12-20). Secondary; the ban cites Jesse Jarnow, Rolling Stone, 2016. https://en.wikipedia.org/wiki/Acid_Tests
   - cited by: cwic_mkultra.994
 - English Wikipedia, "Advisory Committee on Human Radiation Experiments" and "Eileen Welsome" (read 2026-12-20). Secondary; cite Welsome, The Plutonium Files (1999). https://en.wikipedia.org/wiki/Advisory_Committee_on_Human_Radiation_Experiments https://en.wikipedia.org/wiki/Eileen_Welsome
   - cited by: cwic_mkultra.980, cwic_mkultra.982
+- English Wikipedia, "Eastern State Penitentiary" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Eastern_State_Penitentiary
+  - cited by: cwic_mkultra.935, cwic_mkultra.936, cwic_mkultra.938
 - English Wikipedia, "Gulf War syndrome" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Gulf_War_syndrome
   - cited by: cwic_mkultra.988
+- English Wikipedia, "Holmesburg Prison" (read 2026-12-20). Secondary; cites Allen M. Hornblum, Acres of Skin (1998). https://en.wikipedia.org/wiki/Holmesburg_Prison
+  - cited by: cwic_mkultra.987, cwic_mkultra.989, cwic_mkultra.991
 - English Wikipedia, "Ken Alibek" and "Soviet biological weapons program" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Ken_Alibek https://en.wikipedia.org/wiki/Soviet_biological_weapons_program
   - cited by: cwic_mkultra.937
 - English Wikipedia, "Ken Kesey" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Ken_Kesey
   - cited by: cwic_mkultra.992, cwic_mkultra.994, cwic_mkultra.996
+- English Wikipedia, "Pennhurst State School and Hospital" and "Pennhurst State School and Hospital v. Halderman" (read 2026-12-21). Secondary; the Supreme Court opinions themselves could not be read (Justia refused automated access). https://en.wikipedia.org/wiki/Pennhurst_State_School_and_Hospital https://en.wikipedia.org/wiki/Pennhurst_State_School_and_Hospital_v._Halderman
+  - cited by: cwic_mkultra.993, cwic_mkultra.995, cwic_mkultra.997
+- English Wikipedia, "Philadelphia State Hospital at Byberry" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Philadelphia_State_Hospital_at_Byberry
+  - cited by: cwic_mkultra.981, cwic_mkultra.983, cwic_mkultra.985
+- English Wikipedia, "Rennie v. Klein" (read 2026-12-21). Secondary; the opinions themselves could not be read (Justia refused automated access). https://en.wikipedia.org/wiki/Rennie_v._Klein
+  - cited by: cwic_mkultra.931, cwic_mkultra.932, cwic_mkultra.934
 - English Wikipedia, "Robert Hunter (lyricist)" (read 2026-12-20). Secondary; cites Dennis McNally, A Long Strange Trip: The Inside History of the Grateful Dead (2002; 2007 printing), pp. 42-43, and a Pitchfork obituary. https://en.wikipedia.org/wiki/Robert_Hunter_(lyricist)
   - cited by: cwic_mkultra.992, cwic_mkultra.994, cwic_mkultra.996
 - English Wikipedia, "Sverdlovsk anthrax leak" (read 2026-12-20). Secondary; cites Meselson et al., "The Sverdlovsk Anthrax Outbreak of 1979", Science 266 (1994), pp. 1202-1208. https://en.wikipedia.org/wiki/Sverdlovsk_anthrax_leak
@@ -2050,6 +2070,12 @@ Events with a sources comment: 15.
   - cited by: cwic_mkultra.970, cwic_mkultra.973, cwic_mkultra.977
 - English Wikipedia, "Vladimir Pasechnik" and "Biopreparat" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Vladimir_Pasechnik https://en.wikipedia.org/wiki/Biopreparat
   - cited by: cwic_mkultra.933
+- George W. Dowdall / The Encyclopedia of Greater Philadelphia, "Pennhurst State School and Hospital" (read 2026-12-21). https://philadelphiaencyclopedia.org/essays/pennhurst-state-school-and-hospital/
+  - cited by: cwic_mkultra.993
+- Gloria Campisi, "Byberry had troubled past", Philadelphia Daily News, 31 May 2008 (timeline; read 2026-12-20). https://www.inquirer.com/dailynews/local/20080531_Byberry_had_troubled_past.html
+  - cited by: cwic_mkultra.981, cwic_mkultra.983, cwic_mkultra.985
+- Liz Spikol, "They Survived Byberry", Philadelphia Magazine, 28 June 2015 (read 2026-12-20), quoting the Philadelphia Daily News of 1987 and a 1999 interview. https://www.phillymag.com/news/2015/06/28/byberry-mental-institution-survivors/
+  - cited by: cwic_mkultra.983, cwic_mkultra.985
 - National Security Archive, Electronic Briefing Book No. 61, "Anthrax at Sverdlovsk, 1979: U.S. Intelligence on the Deadliest Modern Outbreak", ed. Robert A. Wampler and Thomas S. Blanton, 15 November 2001 (document summaries read 2026-12-20). https://nsarchive2.gwu.edu/NSAEBB/NSAEBB61/
   - cited by: cwic_mkultra.930, cwic_mkultra.937
 - NHPR / NPR Fresh Air, "Remembering Grateful Dead Lyricist Robert Hunter", 25 September 2019 (rebroadcast of a 1988 interview; transcript read 2026-12-20). https://www.nhpr.org/2019-09-25/remembering-grateful-dead-lyricist-robert-hunter
@@ -2058,14 +2084,20 @@ Events with a sources comment: 15.
   - cited by: cwic_mkultra.990
 - "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint Senate hearing, 3 August 1977. https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf
   - cited by: cwic_mkultra.996
+- Public Interest Law Center, "Pennhurst closed, but litigation continued through 1990s to enforce the settlement agreement" (read 2026-12-21). https://pubintlaw.org/cases-and-projects/pennhurst-closed-but-litigation-continued-through-1990s-to-enforce-the-settlement-agreement/
+  - cited by: cwic_mkultra.995, cwic_mkultra.997
 - RAND, "Waiving Informed Consent: Military Use of Non-FDA-Approved Drugs in Chemical and Biological Warfare" (MR-1018/9), research brief and chapters on GulfLINK (search summaries, read 2026-12-20). https://www.rand.org/pubs/research_briefs/RB7534.html https://gulflink.health.mil/library/randrep/mr1018.9.chap1.html
   - cited by: cwic_mkultra.986
 - Remarks of the President on accepting the Committee's report, 3 October 1995 (Public Papers of the Presidents, 1995, Book II, pp. 1530-1532; reference only). https://www.govinfo.gov/content/pkg/PPP-1995-book2/html/PPP-1995-book2-doc-pg1530.htm
   - cited by: cwic_mkultra.984
+- Rennie v. Klein, 653 F.2d 836 (3d Cir. 1981, in banc), caption and appearances as printed by Leagle (read 2026-12-21; the opinion text is behind a login). https://www.leagle.com/decision/19811489653f2d83611341
+  - cited by: cwic_mkultra.932
 - Search summaries of reporting on Secretary O'Leary's press conference of 7 December 1993 (Reporters Committee for Freedom of the Press; Roanoke Times, 8 December 1993) (read 2026-12-20). https://www.rcfp.org/energy-dept-releases-formerly-secret-records/ https://openbooks.library.umass.edu/giftsofspeech/chapter/hazel-oleary-openess-1993
   - cited by: cwic_mkultra.982
 - Search summaries of reporting on the settlement announced by Secretary O'Leary on 19 November 1996 (Spokesman-Review, 20 November 1996; NPR, 19 November 1996) and a DOE talking-points document of December 1996 (read 2026-12-20). https://www.spokesman.com/stories/1996/nov/20/us-to-pay-after-human-radiation-experiments/
   - cited by: cwic_mkultra.984
+- Search summaries (Quimbee, Studicata, read 2026-12-21): the Court remanded Rennie, 458 U.S. 1119 (1982), for reconsideration in the light of Youngberg. https://www.quimbee.com/cases/john-e-rennie-v-ann-klein-rennie-iv
+  - cited by: cwic_mkultra.934
 - Spokesman-Review, 26 February 1997, "Chemical weapons alert bungled" (search summary). https://www.spokesman.com/stories/1997/feb/26/chemical-weapons-alert-bungled-gulf-troops-who/
   - cited by: cwic_mkultra.990
 - Statement of the President, 8 November 1997 (Public Papers of the Presidents, 1997, Book II; search summary). https://www.govinfo.gov/content/pkg/PPP-1997-book2/html/PPP-1997-book2-doc-pg1515.htm
@@ -2074,6 +2106,8 @@ Events with a sources comment: 15.
   - cited by: cwic_mkultra.977
 - U.S. Department of Veterans Affairs, Public Health, "Gulf War Veterans' Illnesses" exposure pages: pyridostigmine bromide, chemical and biological weapons, vaccinations (read 2026-12-20). https://www.publichealth.va.gov/exposures/gulfwar/sources/pyridostigmine-bromide.asp https://www.publichealth.va.gov/exposures/gulfwar/sources/chem-bio-weapons.asp https://www.publichealth.va.gov/exposures/gulfwar/sources/vaccinations.asp
   - cited by: cwic_mkultra.986, cwic_mkultra.988, cwic_mkultra.990
+- Youngberg v. Romeo, 457 U.S. 307 (1982), Legal Information Institute copy (read 2026-12-21). https://www.law.cornell.edu/supremecourt/text/457/307
+  - cited by: cwic_mkultra.934
 
 ### `USA_MKUltra_litigation_events.txt`
 
