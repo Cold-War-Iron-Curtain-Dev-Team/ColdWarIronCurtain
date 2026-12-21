@@ -2283,7 +2283,8 @@ cwic_transfer_state_debt = {
 #  - folds a loan into an earlier one with the same lender, lender type and interest rate
 # The same index is removed from all five arrays so they stay aligned.
 cwic_compact_debt_arrays = {
-	# Rebuild the domestic subtotal from surviving loans, including old Finance Hub loans.
+	# Rebuild the total and domestic subtotal from surviving loans, including old Finance Hub loans.
+	set_variable = { currentDebt = 0 }
 	set_variable = { domesticTotalDebt = 0 }
 	set_temp_variable = { cwic_debt_n = debtTotalsArray^num }
 	for_loop_effect = {
@@ -2341,9 +2342,12 @@ cwic_compact_debt_arrays = {
 			remove_from_array = { array = debtOwnerDomesticStatusArray index = cwic_debt_i }
 			remove_from_array = { array = debtInterestArray index = cwic_debt_i }
 		}
-		else_if = {
-			limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } }
-			add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_debt_i }
+		else = {
+			add_to_variable = { currentDebt = debtTotalsArray^cwic_debt_i }
+			if = {
+				limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } }
+				add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_debt_i }
+			}
 		}
 	}
 }

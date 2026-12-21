@@ -160,6 +160,11 @@ CONTRACTS = {
         (2224, 2228, 'both ledgers',
             'cwic_debt_rebuild_projection = yes if = { limit = { check_variable = { cwic_dt_repudiate = 0 } '
             '} event_target:cwic_dt_receiver = { cwic_debt_rebuild_projection = yes } }'),
+        (2249, 2248, 'compaction resets total', 'set_variable = { currentDebt = 0 }'),
+        (2306, 2309, 'compaction rebuilds both totals',
+            'else = { add_to_variable = { currentDebt = debtTotalsArray^cwic_debt_i } if = { limit = { '
+            'check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } } add_to_variable = { '
+            'domesticTotalDebt = debtTotalsArray^cwic_debt_i } } }'),
         (2319, 2318, 'snapshot cleanup', 'clear_array = cwic_listed_instalment clear_array = cwic_listed_status'),
     ),
     'common/scripted_effects/IncomeGenerator.txt': (

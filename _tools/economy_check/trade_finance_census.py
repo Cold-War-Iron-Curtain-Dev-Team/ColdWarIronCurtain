@@ -99,7 +99,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
  'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '7415e7eaefad6224e2eb484421aafcbb5ac40ed7343611441842f8f813703512',
  'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
- 'common/scripted_effects/IncomeGenerator.txt': '7612b8de897c4e71e4317e5817f5f5521566e65f814148dfa1d291c6581d9483',
+ 'common/scripted_effects/IncomeGenerator.txt': '75e36764b1a975c29e08eb9c0e17cc0f1ee0bf59e2e84f6760f06b769c3be7fc',
  'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
  'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
  'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
