@@ -257,7 +257,7 @@ cwic_trade_purchase_world = {
 	}
 	set_temp_variable = { cwic_tp_pass = 1 }
 	while_loop_effect = {
-		limit = { check_variable = { cwic_tp_pass < 3 } }
+		limit = { check_variable = { cwic_tp_pass < 4 } }
 		every_country = {
 			limit = {
 				OR = {
@@ -272,7 +272,8 @@ cwic_trade_purchase_world = {
 	set_temp_variable = { cwic_trade_settle_armed = cwic_tp_armed }
 }
 
-# Buyer scope, pass cwic_tp_pass: 1 orders the rationed share of each need, 2 tops up from capacity left unclaimed.
+# Buyer scope, pass cwic_tp_pass: 1 orders the rationed share of each need for buyers whose allowed sellers hold less
+# than half the world capacity of that item (cwic_tp_restr = 1), 2 for all other buyers, 3 tops up from unclaimed capacity.
 cwic_trade_purchase_buyer = {
 	set_temp_variable = { cwic_tp_free = currentMoney }
 	set_temp_variable = { cwic_tp_j = 0 }
@@ -296,6 +297,8 @@ cwic_trade_purchase_buyer = {
 cwic_trade_purchase_need = {
 	clear_array = cwic_tp_need
 	add_to_array = { cwic_tp_need = 0 }
+	clear_array = cwic_tp_restr
+	add_to_array = { cwic_tp_restr = 0 }
 	set_temp_variable = { cwic_tp_k = 1 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tp_k < 7 } }
@@ -322,6 +325,7 @@ cwic_trade_purchase_need = {
 		clamp_temp_variable = { var = cwic_tp_bal min = 0 }
 		round_temp_variable = cwic_tp_bal
 		add_to_array = { cwic_tp_need = cwic_tp_bal }
+		add_to_array = { cwic_tp_restr = 0 }
 		add_to_variable = { global.cwic_tp_dem^cwic_tp_k = cwic_tp_bal }
 		add_to_temp_variable = { cwic_tp_k = 1 }
 	}
@@ -498,7 +502,7 @@ cwic_trade_purchase_item = {
 		limit = { check_variable = { cwic_tp_qty > 0 } }
 		if = {
 			limit = {
-				check_variable = { cwic_tp_pass = 1 }
+				check_variable = { cwic_tp_pass < 3 }
 				check_variable = { global.cwic_tp_dem^cwic_tp_k > global.cwic_tp_cap^cwic_tp_k }
 			}
 			set_temp_variable = { cwic_tp_ratio = global.cwic_tp_cap^cwic_tp_k }
@@ -513,6 +517,7 @@ cwic_trade_purchase_item = {
 			set_temp_variable = { cwic_tp_price = cwic_trq_p }
 			clear_array = cwic_tp_ids
 			clear_array = cwic_tp_val
+			set_temp_variable = { cwic_tp_acc = 0 }
 			every_other_country = {
 				limit = { cwic_trade_route_allowed = yes }
 				cwic_trade_purchase_avail = yes
@@ -520,9 +525,28 @@ cwic_trade_purchase_item = {
 					limit = { check_variable = { cwic_tp_v > 0 } }
 					add_to_array = { PREV.cwic_tp_ids = THIS.id }
 					add_to_array = { PREV.cwic_tp_val = cwic_tp_v }
+					add_to_temp_variable = { cwic_tp_acc = cwic_tp_v }
 				}
 			}
 			set_temp_variable = { cwic_tp_n = 0 }
+			if = {
+				limit = { check_variable = { cwic_tp_pass = 1 } }
+				multiply_temp_variable = { cwic_tp_acc = 2 }
+				if = {
+					limit = { check_variable = { cwic_tp_acc < global.cwic_tp_cap^cwic_tp_k } }
+					set_variable = { cwic_tp_restr^cwic_tp_k = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_tp_n = 99 }
+				}
+			}
+			else_if = {
+				limit = {
+					check_variable = { cwic_tp_pass = 2 }
+					check_variable = { cwic_tp_restr^cwic_tp_k = 1 }
+				}
+				set_temp_variable = { cwic_tp_n = 99 }
+			}
 			while_loop_effect = {
 				limit = {
 					check_variable = { cwic_tp_qty > 0 }
