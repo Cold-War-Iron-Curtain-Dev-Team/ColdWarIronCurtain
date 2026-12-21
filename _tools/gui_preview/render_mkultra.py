@@ -27,7 +27,10 @@ def state(selected=0, progress=62, exposure=58, harm=44, inquiry=0):
                'USA_mkultra_orlikow_contested', 'USA_mkultra_orlikow_settled', 'USA_mkultra_notification_limited',
                'USA_mkultra_stanley_no_remedy', 'USA_mkultra_sims_withheld', 'USA_mkultra_tripartite_porton_supplied',
                'USA_mkultra_tripartite_718_fired', 'USA_mkultra_subproject68_paid', 'USA_mkultra_lumumba_kit_sent',
-               'USA_mkultra_records_destroyed', 'USA_mkultra_senate_hearing_resolved'],
+               'USA_mkultra_records_destroyed', 'USA_mkultra_senate_hearing_resolved',
+               'USA_mkultra_edgewood_file_opened', 'USA_mkultra_edgewood_900_fired', 'USA_mkultra_edgewood_905_fired',
+               'USA_mkultra_edgewood_910_fired', 'USA_mkultra_edgewood_915_fired', 'USA_mkultra_edgewood_liaison',
+               'USA_mkultra_edgewood_field_trials', 'USA_mkultra_edgewood_records_to_hand'],
         gflags=['cwic_tripartite_porton_trials_run', 'cwic_tripartite_cooper_accepted', 'CWIC_interplay_file_opened',
                 'CWIC_interplay_dia_report_fired'],
         vars={'USA_mkultra_progress': progress, 'USA_mkultra_exposure': exposure, 'USA_mkultra_harm': harm,
@@ -36,9 +39,9 @@ def state(selected=0, progress=62, exposure=58, harm=44, inquiry=0):
               'USA_mkultra_litigation_contested': 3, 'USA_mkultra_litigation_settled': 2, 'USA_mkultra_foia_reach': 2,
               'USA_mkultra_tripartite_ties': 4, 'USA_mkultra_gottlieb_liability': 7, 'USA_mkultra_helms_liability': 5,
               'USA_mkultra_gottlieb_months': 242, 'USA_mkultra_inquiry_state': inquiry,
-              'USA_mkultra_slot_1_state': 0},
+              'USA_mkultra_slot_1_state': 0, 'USA_mkultra_edgewood_liability': 4},
         gvars={'CWIC_interplay_mirror_race': 1, 'CWIC_interplay_west_holds': 1},
-        arrays={'USA_mkultra_dossier_index_array': [1, 2, 3, 14, 16, 18, 19, 20, 21],
+        arrays={'USA_mkultra_dossier_index_array': [1, 2, 3, 14, 16, 18, 19, 20, 21, 22],
                 'USA_mkultra_evidence_dimension_array': [1, 2, 3, 4]},
         countries={'SOV': G.State(tag='SOV'), 'CAN': G.State(tag='CAN'), 'ENG': G.State(tag='ENG')},
     )
@@ -64,6 +67,7 @@ jobs = [
     ('mkultra_folder_file_14_subproject_68', lambda n: folder(n, 14)),
     ('mkultra_folder_file_19_litigation', lambda n: folder(n, 19)),
     ('mkultra_folder_file_21_personnel', lambda n: folder(n, 21)),
+    ('mkultra_folder_file_22_edgewood', lambda n: folder(n, 22)),
 ]
 only = sys.argv[2:]
 for name, fn in jobs:
