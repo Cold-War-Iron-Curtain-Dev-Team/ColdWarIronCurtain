@@ -34,7 +34,8 @@ def request(buyer, seller, item, qty):
             f'set_temp_variable = {{ cwic_trq_in_src = 3 }} cwic_trade_record_request = yes }}')
 
 
-SUBJECT = ('random_country = { limit = { is_subject_of = ENG } save_event_target_as = trr_sub set_country_flag = trr_sub '
+SUBJECT = ('random_country = { limit = { is_subject_of = ENG NOT = { tag = SGP tag = JAP tag = FRA } } '
+           'save_event_target_as = trr_sub set_country_flag = trr_sub '
            'set_temp_variable = { cwic_trq_in_seller = ENG.id } set_temp_variable = { cwic_trq_in_item = 5 } '
            'set_temp_variable = { cwic_trq_in_qty = 1000000 } set_temp_variable = { cwic_trq_in_src = 3 } '
            'cwic_trade_record_request = yes }')

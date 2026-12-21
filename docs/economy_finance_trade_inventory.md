@@ -203,6 +203,8 @@ Fresh campaigns only. `5e178f944d` replaced the twelve `create_import` calls, na
 | Limited exports | 15% | 10% |
 | Closed economy | 5% | 0% |
 
+**Raw purchasing since 2026-12-20.** `cwic_auto_import_native` runs once per armed close before settlement for AI countries and humans with `trade_automation = 2`. It matches each raw deficit, net of its own unallocated orders, against a shared ledger of uncommitted seller surplus (`cwic_trade_purchase_ledger`, built once per close day), up to ten allowed sellers per item, largest first. `trade_finance_census.py --compare` checks the placement, gate and ledger ([evidence](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)).
+
 Market refunds, `cwic_tn_*` compensation, SoldRatio seller credits, `cwic_lb_*`/`cwic_nt_*` valuation and the 30% import cap are retired. `trade_finance_census.py --compare` checks the approved T4 fingerprints and earlier caller contract. Historical tables below are not a list of paths to restore.
 
 ### Exploit idea audit

@@ -2207,3 +2207,42 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
 Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
+
+## Monetary accounting policy (approved, not implemented)
+
+Approved 2026-12-20. Existing numerical balances and thresholds are preserved.
+
+- One raw treasury point is one country-specific domestic unit D. One raw `CWIC_fx_reserves` point is one international settlement unit X. GDP is annual real output; divide by 12 once for monthly bases.
+- The initial exchange rate is 1 D/X at both bookmarks, a compatibility normalisation rather than a historical parity. The international commodity quote is the existing `BasePrice / 1000`, with no second division.
+- Settle at five decimals with residual carry. The proposed 0.001 settlement tick is rejected: it makes cheap goods free.
+- Public incidence is retained for now. Private trade and exchange-rate dynamics are deferred.
+- Domestic and external postings describe one transaction in two accounts, not two treasury charges. Holds are not payments: distinguish posted, committed and available D and X.
+- No domestic borrowing to manufacture FX. Hard FX constraints will eventually apply to new commercial commitments, but are not enforced until calibration and commitment tests are complete.
+- Existing compulsory obligations and politically labelled aid need explicit treatment. Restricted bilateral clearing must not become fungible reserves.
+
+## Shadow FX and raw purchasing experiments, 2026-12-20
+
+All arms were disposable overlays: Full, hands-off USA, four monthly closes (1949 days 10/40/71/102, 1980 days 32/60/91/121), binary checkpoint on day 45 with the reload continued as human USA. Reload lineages reconcile independently; AI behaviour after the reload is not comparable with the fresh campaign. FX was computed offline from CWIC_FT1 and CWIC_TR1, with no game postings.
+
+**Shadow FX (production baseline).** 1949: 183 requests, 0.24315 X paid, 0.22195 collected, 0.02120 pending; minimum import cover 217.39 months. 1980: 188 requests, 0.29822 X, 0.28896, 0.00926; 309.39 months. Every request was source 2 (automatic CG): the raw buyer then ran only for humans with `trade_automation = 2`, and only inside an export calculation that also ran at startup and resync. Peg intervention and off-cycle reserve deductions dwarf trade payments.
+
+**First comparison (A–D).** A baseline, B quoted AI raw deficits without ordering, C monthly AI raw orders, D the same with open undelivered orders netted from demand and the face value of open orders netted from cash. Aggregate negative raw balances after the fourth allocation fell from 1673/3194 (A, 1949/1980) to 70/1126 (D). Buyers chose the largest seller independently, so the USA supplied 100% of settled raw quantity in 1949 and 96.48% in 1980; in May 1980 buyers proposed 1,612 food units against 387 quoted at the USA while about 719 units of world food capacity went unused.
+
+**Second comparison (D–H).** E keeps one seller per order but matches against a shared ledger: each seller's allocation basis (resource plus its own signed delivery, floored at zero, food and nuclear at the export-law share) less every open request expected to stay open, built the day before each close and reduced by each new order. Buyer demand counts only unallocated own orders as pending and corrects for same-day reallocation. F adds up to six sellers per order, largest remaining first. G is F with proportional largest-remainder allocation within each class and seller; H is D with G's allocation.
+
+| 1980 fresh | D | E | F | G | H |
+|---|---:|---:|---:|---:|---:|
+| Food deficit after fourth close | 1118 | 700 | 448 | 443 | 1147 |
+| of which accessible unused capacity | 1118 | 628 | 225 | 225 | 1147 |
+| Food delivered / free supply | 584/1302 | 1003/1304 | 1240/1304 | 1239/1302 | 577/1304 |
+| Food sellers | 5 | 30 | 95 | 95 | 5 |
+| USA share of raw supply | 94.8% | 79.4% | 70.3% | 70.2% | 95.0% |
+| HHI | 9000 | 6341 | 4979 | 4965 | 9041 |
+| Countries short of food at every close | 58 | 4 | 3 | 3 | 69 |
+| Short closures, source 1 | 115 | 0 | 0 | 0 | 0 (294 partial) |
+| Ordinary-class fill | 81.8% | 100% | 100% | 100% | 65.0% |
+| Final food price | 0.6155 | 0.5850 | 0.5424 | 0.5426 | 0.6106 |
+
+In 1949 US surplus covered almost everything and every arm settled 100% with the USA; the ledger arms cut short closures from 31 to 16 or fewer and repeated losers from 15 to at most 1. About half of F's remaining 1980 food shortage had no accessible capacity left. Proportional allocation does not create supply: on overbooked matching (H) it turned closures into persistent partial fills and starved more countries. Under ledger matching it changed nothing measurable. All 20 lineages reconciled with `trade_settlement.py`; no exporting seller went negative; buyers kept receiving after turning positive by 59–466 units in every arm. Close-day wall time stayed within run-to-run spread (1.52–1.82 s). E–G placed orders after settlement, which left each request's first delivered month unbilled (1,708–2,741 units); D and H, ordering before settlement, billed all but 0–20 units. Production orders before settlement.
+
+**Production change (approved 2026-12-20).** `cwic_auto_import_native` is the single raw purchasing owner, called from `ic_calc_trade_exports` before settlement, only in an armed close, once per 20 days, for AI countries and humans with `trade_automation = 2`. It builds the F ledger lazily at the first purchasing close of the day (`cwic_tpu_<item>`, snapshot `cwic_tpx_<item>`) and buys each deficit from up to ten allowed sellers. Cash stays strict against cash less open-order face value. Class-ordered allocation, embargoes, export caps, prices, CG purchasing and settlement are unchanged. Runtime: the Full fixture passed fresh and after binary reload with 304 source-1 requests and settlement reconciled (fresh debits 8.35304 D = 5.22089 collected + 3.13215 pending); Disabled passed with no source-1 request. The fixture's random ENG subject now excludes its own buyers. Not yet measured: the ten-seller limit, nuclear scarcity, and FX cover with source-1 billing at scale.

@@ -92,9 +92,9 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '57c38c585506e2033a43dfc1e1ba32799cdb86628b7e35295a759dda88cb8128',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '5e90279159f8047d0e3b27fb53ac45d89e4fda43af8ba8f4f7da5a6caee64d1c',
  'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
- 'common/scripted_effects/IncomeGenerator.txt': 'dd58786082b2053fb85d64ef6590571ab81c7d98153d8bae94f9c08702888140',
+ 'common/scripted_effects/IncomeGenerator.txt': '622355523a376ef7015f564422b093ab0af4ed3ab7e7e6ece4acc681476f8501',
  'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
  'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
  'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
@@ -368,6 +368,26 @@ def compare(oracle, worktree):
             failures.append(f'{path}: changes outside the approved Trade contract')
     failures += check_settlement(settle or '')
     failures += check_sites(worktree)[0]
+    failures += check_purchasing(worktree)
+    return failures
+
+
+def check_purchasing(texts):
+    """Raw purchasing: one armed monthly owner before settlement, matched against the shared seller ledger."""
+    failures = []
+    budget = block(texts.get(BUDGET, ''), 'ic_calc_trade_exports') or ''
+    call, settle = budget.find('cwic_auto_import_native = yes'), budget.find('cwic_trade_settle_buyer = yes')
+    if not 0 <= call < settle:
+        failures.append('raw purchasing must run once per close, before settlement')
+    if budget.count('cwic_auto_import_native = yes') != 1 or 'cwic_trade_settle_armed = 1' not in budget[:call]:
+        failures.append('raw purchasing must be gated by the armed close')
+    code = texts.get(TRADE, '')
+    owner = block(code, 'cwic_auto_import_native') or ''
+    if 'cwic_trade_purchase_ledger = yes' not in owner or 'cwic_tp_ledger_built days < 20' not in owner:
+        failures.append('raw purchasing must build the seller ledger once per close day')
+    item = block(code, 'cwic_trade_purchase_item') or ''
+    if 'cwic_trade_purchase_commit = yes' not in item or 'cwic_trade_route_allowed = yes' not in item:
+        failures.append('raw purchases must reserve ledger capacity at allowed sellers')
     return failures
 
 
