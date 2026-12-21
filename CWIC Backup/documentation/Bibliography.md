@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 572. Source entries: 1305. Prose notes: 82. Marked as invention: 64.
+Events with a sources comment: 585. Source entries: 1318. Prose notes: 82. Marked as invention: 64.
 
 ## The Cultural and Technological Museum
 
@@ -1745,26 +1745,46 @@ Source notes written as prose:
 
 ### `USA_MKUltra_army_events.txt`
 
-Events with a sources comment: 4.
+Events with a sources comment: 11.
 
 - Barrett v. United States, 660 F. Supp. 1291 (S.D.N.Y. 1987), opening paragraph. https://leagle.com/decision/19871951660fsupp129111728
   - cited by: cwic_mkultra.910
 - Barrett v. United States, 660 F. Supp. 1291 (S.D.N.Y., decided 5 May 1987, Motley, J.), opening paragraph. https://leagle.com/decision/19871951660fsupp129111728
   - cited by: cwic_mkultra.915
+- Church Committee, Final Report, Book I (1976), section XVII, "Testing and Use of Chemical and Biological Agents by the Intelligence Community", as reprinted in Appendix A of the joint hearing "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", U.S. Senate, 3 August 1977 (text layer read, printed pp. 412-420). https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf
+  - cited by: cwic_mkultra.920, cwic_mkultra.925, cwic_mkultra.928
 - English Wikipedia, "Edgewood Arsenal human experiments" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Edgewood_Arsenal_human_experiments
   - cited by: cwic_mkultra.910, cwic_mkultra.915
 - English Wikipedia, "Harold Blauer" (search summary, read 2026-12-20). Secondary
   - cited by: cwic_mkultra.910, cwic_mkultra.915
+- English Wikipedia, "James Robert Thornwell" (read 2026-12-20). Secondary; cites Scheflin, The Mind Manipulators (1978), and Thornwell v. United States, 471 F. Supp. (D.D.C. 1979). https://en.wikipedia.org/wiki/James_Robert_Thornwell
+  - cited by: cwic_mkultra.925
+- English Wikipedia, "James Robert Thornwell" (read 2026-12-20). Secondary; cites the New York Times and Washington Post of 7-8 October 1977, CBS 60 Minutes "The Thornwell File" (25 March 1979), Thornwell v. United States, 471 F. Supp. (D.D.C. 1979), and S. 1615 (96th Congress). https://en.wikipedia.org/wiki/James_Robert_Thornwell
+  - cited by: cwic_mkultra.929
 - English Wikipedia, "James Robert Thornwell" (read 2026-12-20). Secondary; cites Thornwell v. United States, 471 F. Supp. (D.D.C. 1979). https://en.wikipedia.org/wiki/James_Robert_Thornwell Supports (note above only): Thornwell learned of the LSD in about 1976 from a follow-up letter from the Army Surgeon General
   - cited by: cwic_mkultra.910
+- English Wikipedia, "Saul Krugman" (read 2026-12-20). Secondary; quotes the Lasker Foundation and cites Krugman, "The Willowbrook hepatitis studies revisited", Rev. Infect. Dis. 8(1) (1986). https://en.wikipedia.org/wiki/Saul_Krugman
+  - cited by: cwic_mkultra.960, cwic_mkultra.963
+- English Wikipedia, "Willowbrook State School" (read 2026-12-20). Secondary; cites the New York Times of 10 September 1965, Rothman (1982), Rothman and Rothman, The Willowbrook Wars (1984). https://en.wikipedia.org/wiki/Willowbrook_State_School
+  - cited by: cwic_mkultra.960, cwic_mkultra.963, cwic_mkultra.967
+- Krugman, Giles and Hammond, "Infectious Hepatitis: Evidence for Two Distinctive Clinical, Epidemiological and Immunological Types of Infection", JAMA, 1 May 1967, as described in search results (read 2026-12-20); not seen in the original. https://www.infectedbloodinquiry.org.uk/sites/default/files/2024-01-04%20Oral%20Evidence%20Docs%20-%20General%20Chronology%20copy/2024-01-04%20Oral%20Evidence%20Docs%20-%20General%20Chronology%20copy/PRSE0000111%20-%20Evidence%20for%20Two%20Distinctive%20Clinical%20Epidemiological%20and%20Immunological%20Types%20of%20Infection%20-%2001%20May%201967.pdf
+  - cited by: cwic_mkultra.963
+- Krugman's account from the 1990s of the studies' funding, as described in search results (read 2026-12-20); not seen in the original
+  - cited by: cwic_mkultra.963
+- Krugman, S., "Experiments at the Willowbrook State School", The Lancet 1(7706), 1971, pp. 966-967 (reference only), and search summaries of the 1971 exchange of letters (read 2026-12-20). Not seen in the original
+  - cited by: cwic_mkultra.967
 - Military Health System (health.mil), "Edgewood Arsenal Chemical Agent Exposure Studies 1955-1975", 8 May 2015. https://health.mil/Reference-Center/Reports/2015/05/08/Edgewood-Arsenal-Chemical-Agent-Exposure-Studies
   - cited by: cwic_mkultra.900, cwic_mkultra.910, cwic_mkultra.915
 - Military Health System (health.mil), "Field Testing of Hallucinogenic Agents", 8 May 2015. https://health.mil/Reference-Center/Reports/2015/05/08/Field-Testing-of-Hallucinogenic-Agents
   - cited by: cwic_mkultra.905
+- Search summaries of Krugman (1986) and of ethics case studies (read 2026-12-20). Secondary, not seen in the original
+  - cited by: cwic_mkultra.960
 - Search summaries of secondary accounts (read 2026-12-20). Secondary, not seen in the original
   - cited by: cwic_mkultra.910
 - U.S. Department of Veterans Affairs, "Edgewood/Aberdeen Experiments", page updated 16 April 2026. https://www.publichealth.va.gov/exposures/edgewood-aberdeen/index.asp
   - cited by: cwic_mkultra.900
+- Ward, Krugman, Giles, Jacobs and Bodansky, "Infectious Hepatitis: Studies of Its Natural History and Prevention", New England Journal of Medicine 258(9), 27 February 1958, as described in search results (read 2026-12-20); the funding note is not seen in the original. https://www.nejm.org/doi/abs/10.1056/NEJM195802272580901
+  - cited by: cwic_mkultra.960
 
 ### `USA_MKUltra_careers_events.txt`
 
@@ -1988,6 +2008,17 @@ Source notes written as prose:
 - `cwic_mkultra.422`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
 - `cwic_mkultra.235`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
 - `cwic_mkultra.237`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
+
+### `USA_MKUltra_fronts_events.txt`
+
+Events with a sources comment: 6.
+
+- English Wikipedia, "Harris Isbell" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Harris_Isbell
+  - cited by: cwic_mkultra.950, cwic_mkultra.953, cwic_mkultra.957
+- English Wikipedia, "Human Ecology Fund" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Human_Ecology_Fund
+  - cited by: cwic_mkultra.940, cwic_mkultra.948
+- Joint hearing "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", U.S. Senate Select Committee on Intelligence and Subcommittee on Health and Scientific Research, 3 August 1977 (text layer read). https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf
+  - cited by: cwic_mkultra.940, cwic_mkultra.944, cwic_mkultra.948, cwic_mkultra.950, cwic_mkultra.953, cwic_mkultra.957
 
 ### `USA_MKUltra_litigation_events.txt`
 

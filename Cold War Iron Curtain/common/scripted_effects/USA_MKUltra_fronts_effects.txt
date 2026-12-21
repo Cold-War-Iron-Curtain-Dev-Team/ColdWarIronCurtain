@@ -1,0 +1,239 @@
+# Agency money through other people's institutions: card 24 "The Human
+# Ecology Society" and card 25 "Lexington". Triggers and the state each card
+# reads are in USA_MKUltra_fronts_triggers.txt.
+#
+# Card 24 state
+#   USA_mkultra_ecology_<N>_fired               one per event (940, 944, 948)
+#   _front / _declared                          event 940
+#   _wound_down / _kept                         event 944
+#   _letters / _universities                    event 948
+#   USA_mkultra_ecology_liability  0-4: front +1, kept +2, universities +1,
+#       letters -1.
+#   Historical outcomes for a late start: the front (1954-55), wound down
+#   (phased out by 1965), the explaining left to the institutions.
+#
+# Card 25 state
+#   USA_mkultra_lexington_<N>_fired             one per event (950, 953, 957)
+#   _funded / _declined                         event 950
+#   _reward / _conditions                       event 953
+#   _named / _privacy                           event 957
+#   USA_mkultra_lexington_liability  0-4: funded +1, reward +1, privacy +1,
+#       conditions -1, named -1.
+#   Historical outcomes for a late start: funded, the reward kept, the
+#   Privacy Act cited.
+#
+# Each change ends in USA_mkultra_fronts_after_change (reconcile, clamp,
+# gui_reconcile, mark_gui_dirty). The monthly pulse redraws only when its
+# catch-up recorded something.
+
+USA_mkultra_fronts_after_change = {
+	USA_mkultra_fronts_reconcile = yes
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_fronts_reconcile = {
+	set_variable = { USA_mkultra_ecology_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_ecology_front } add_to_variable = { USA_mkultra_ecology_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ecology_kept } add_to_variable = { USA_mkultra_ecology_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_ecology_universities } add_to_variable = { USA_mkultra_ecology_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ecology_letters } subtract_from_variable = { USA_mkultra_ecology_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_ecology_liability min = 0 max = 4 }
+
+	set_variable = { USA_mkultra_lexington_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_lexington_funded } add_to_variable = { USA_mkultra_lexington_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lexington_reward } add_to_variable = { USA_mkultra_lexington_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lexington_privacy } add_to_variable = { USA_mkultra_lexington_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lexington_conditions } subtract_from_variable = { USA_mkultra_lexington_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lexington_named } subtract_from_variable = { USA_mkultra_lexington_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_lexington_liability min = 0 max = 4 }
+}
+
+USA_mkultra_fronts_monthly = {
+	set_temp_variable = { USA_mkultra_fronts_changed = 0 }
+	USA_mkultra_fronts_incidents = yes
+	USA_mkultra_fronts_catch_up = yes
+	USA_mkultra_fronts_reconcile = yes
+	if = {
+		limit = { check_variable = { USA_mkultra_fronts_changed = 1 } }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+# One event a month across both cards.
+USA_mkultra_fronts_incidents = {
+	if = {
+		limit = { USA_mkultra_lexington_950_due_trigger = yes }
+		set_country_flag = USA_mkultra_lexington_950_fired
+		country_event = { id = cwic_mkultra.950 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ecology_940_due_trigger = yes }
+		set_country_flag = USA_mkultra_ecology_940_fired
+		country_event = { id = cwic_mkultra.940 }
+	}
+	else_if = {
+		limit = { USA_mkultra_lexington_953_due_trigger = yes }
+		set_country_flag = USA_mkultra_lexington_953_fired
+		country_event = { id = cwic_mkultra.953 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ecology_944_due_trigger = yes }
+		set_country_flag = USA_mkultra_ecology_944_fired
+		country_event = { id = cwic_mkultra.944 }
+	}
+	else_if = {
+		limit = { USA_mkultra_lexington_957_due_trigger = yes }
+		set_country_flag = USA_mkultra_lexington_957_fired
+		country_event = { id = cwic_mkultra.957 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ecology_948_due_trigger = yes }
+		set_country_flag = USA_mkultra_ecology_948_fired
+		country_event = { id = cwic_mkultra.948 }
+	}
+}
+
+# Windows that closed before the layer was live record the historical outcome.
+USA_mkultra_fronts_catch_up = {
+	if = {
+		limit = { date > 1955.12.31 NOT = { has_country_flag = USA_mkultra_ecology_940_fired } }
+		set_country_flag = USA_mkultra_ecology_940_fired
+		set_country_flag = USA_mkultra_ecology_front
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+	if = {
+		limit = { date > 1961.12.31 has_country_flag = USA_mkultra_ecology_front NOT = { has_country_flag = USA_mkultra_ecology_944_fired } }
+		set_country_flag = USA_mkultra_ecology_944_fired
+		set_country_flag = USA_mkultra_ecology_wound_down
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+	if = {
+		limit = { date > 1978.5.31 has_country_flag = USA_mkultra_ecology_front NOT = { has_country_flag = USA_mkultra_ecology_948_fired } }
+		set_country_flag = USA_mkultra_ecology_948_fired
+		set_country_flag = USA_mkultra_ecology_universities
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+	if = {
+		limit = { date > 1954.5.31 NOT = { has_country_flag = USA_mkultra_lexington_950_fired } }
+		set_country_flag = USA_mkultra_lexington_950_fired
+		set_country_flag = USA_mkultra_lexington_funded
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+	if = {
+		limit = { date > 1956.12.31 has_country_flag = USA_mkultra_lexington_funded NOT = { has_country_flag = USA_mkultra_lexington_953_fired } }
+		set_country_flag = USA_mkultra_lexington_953_fired
+		set_country_flag = USA_mkultra_lexington_reward
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+	if = {
+		limit = { date > 1978.5.31 has_country_flag = USA_mkultra_lexington_funded NOT = { has_country_flag = USA_mkultra_lexington_957_fired } }
+		set_country_flag = USA_mkultra_lexington_957_fired
+		set_country_flag = USA_mkultra_lexington_privacy
+		set_temp_variable = { USA_mkultra_fronts_changed = 1 }
+	}
+}
+
+# Lifecycle hooks (called from USA_MKUltra_expansion_hooks_effects.txt).
+USA_mkultra_fronts_seed_late_start = {
+	set_country_flag = USA_mkultra_ecology_940_fired
+	set_country_flag = USA_mkultra_ecology_944_fired
+	set_country_flag = USA_mkultra_ecology_948_fired
+	set_country_flag = USA_mkultra_ecology_front
+	set_country_flag = USA_mkultra_ecology_wound_down
+	set_country_flag = USA_mkultra_ecology_universities
+	set_country_flag = USA_mkultra_lexington_950_fired
+	set_country_flag = USA_mkultra_lexington_953_fired
+	set_country_flag = USA_mkultra_lexington_957_fired
+	set_country_flag = USA_mkultra_lexington_funded
+	set_country_flag = USA_mkultra_lexington_reward
+	set_country_flag = USA_mkultra_lexington_privacy
+	USA_mkultra_fronts_reconcile = yes
+}
+
+# The Church inquiry reads addicts paid in their own drug as aggravating.
+USA_mkultra_fronts_church_score_adjust = {
+	if = {
+		limit = { has_country_flag = USA_mkultra_lexington_reward }
+		add_to_temp_variable = { USA_mkultra_severity_score = 1 }
+	}
+}
+
+USA_mkultra_fronts_final_ledger = {
+	USA_mkultra_fronts_reconcile = yes
+}
+
+# Option effects.
+USA_mkultra_resolve_940_front = {
+	set_country_flag = USA_mkultra_ecology_front
+	add_political_power = 10
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_940_declare = {
+	set_country_flag = USA_mkultra_ecology_declared
+	add_political_power = -15
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_944_wind_down = {
+	set_country_flag = USA_mkultra_ecology_wound_down
+	add_political_power = -10
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_944_keep = {
+	set_country_flag = USA_mkultra_ecology_kept
+	add_political_power = 15
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_948_letters = {
+	set_country_flag = USA_mkultra_ecology_letters
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_948_universities = {
+	set_country_flag = USA_mkultra_ecology_universities
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	if = {
+		limit = { has_country_flag = USA_mkultra_ecology_kept }
+		add_to_variable = { USA_mkultra_exposure = 1 }
+	}
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_950_fund = {
+	set_country_flag = USA_mkultra_lexington_funded
+	add_to_variable = { USA_mkultra_harm = 1 }
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_950_decline = {
+	set_country_flag = USA_mkultra_lexington_declined
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_953_reward = {
+	set_country_flag = USA_mkultra_lexington_reward
+	add_to_variable = { USA_mkultra_harm = 1 }
+	add_political_power = 10
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_953_conditions = {
+	set_country_flag = USA_mkultra_lexington_conditions
+	add_political_power = -15
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_957_name = {
+	set_country_flag = USA_mkultra_lexington_named
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_fronts_after_change = yes
+}
+USA_mkultra_resolve_957_privacy = {
+	set_country_flag = USA_mkultra_lexington_privacy
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	if = {
+		limit = { has_country_flag = USA_mkultra_lexington_reward }
+		add_to_variable = { USA_mkultra_exposure = 1 }
+	}
+	USA_mkultra_fronts_after_change = yes
+}
