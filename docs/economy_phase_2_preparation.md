@@ -2262,3 +2262,14 @@ In 1949 US surplus covered almost everything and every arm settled 100% with the
 | Close-day wall time | 1.53 s | 1.56 s |
 
 1980 matches arm F. World food delivery reached 95% of free supply, so the remaining 447 units are structural; the per-buyer reachable sums overcount the same 63 spare units. Only 6 of 376 buyer-item orders used all ten sellers. No shadow FX shortfall. No natural nuclear-materials deficit occurred in either bookmark, so nuclear scarcity needs a labelled controlled fixture.
+
+**Controlled nuclear scarcity fixture (not natural demand).** Disposable overlay on `5aa9ba3206`, 1949 Full, hands-off USA, day-45 binary reload. Day 2: a dynamic modifier gave SGP, KUW, JAP, ITA, SWE, ARG, EGY and TUR a nuclear-materials cost of their own surplus plus a quarter of world exportable supply (442.05), so each had a deficit of 111–114 and demand was about twice capacity. Day 25: Canada, the largest exporter, moved to closed economy; day 60 back to export focus. Fresh and reload matched; settlement reconciled.
+
+| Allocation | Capacity | Delivered | Canada | SWE | ITA | TUR | ARG | EGY | SGP, KUW, JAP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| June | 441.2 | 429 | 140 | 111 | 111 | 111 | 94 | 2 | 0 |
+| July (Canada closed) | 300.8 | 290 | 0 | 0 | 111 | 111 | 66 | 2 | 0 |
+| August (restored) | 444.4 | 432 | 140 | 111 | 111 | 111 | 97 | 2 | 0 |
+| September | 428.4 | 416 | 140 | 111 | 111 | 95 | 97 | 2 | 0 |
+
+No seller delivered above its law share of the allocation basis, no seller went negative, and the closed law removed Canada's capacity at the next allocation. Sweden's Canadian order received nothing in July, closed short in August and was replaced in the same close. **Defect under scarcity:** buyers that match earlier in the close keep their open orders, so the ledger is already committed when later buyers close. SGP, KUW and JAP never placed an order in four months and EGY got 2. Proportional allocation would not help, because no seller is oversubscribed. A remedy has to ration at matching.
