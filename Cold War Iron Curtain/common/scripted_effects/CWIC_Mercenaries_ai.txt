@@ -1,0 +1,166 @@
+# Registry ids 1–3 are original, 4–8 historical. Later ids are breakaways.
+cwic_merc_registry = {
+	if = {
+		limit = { NOT = { has_global_flag = cm_registry_1 } }
+		set_global_flag = cm_registry_1
+		for_loop_effect = {
+			end = 9 value = cm_reg
+			add_to_array = { global.cm_open = 0 }
+			add_to_array = { global.cm_override = 0 }
+			add_to_array = { global.cm_busy = 0 }
+			add_to_array = { global.cm_strength = 18 }
+			add_to_array = { global.cm_founder = 0 }
+			add_to_array = { global.cm_balance = 0 }
+		}
+		if = { limit = { any_country = { cwic_merc_full = yes } }
+			set_variable = { global.cm_open^1 = 1 }
+			set_variable = { global.cm_open^2 = 1 }
+			set_variable = { global.cm_open^3 = 1 }
+		}
+		set_variable = { global.cm_strength^1 = 12 }
+		set_variable = { global.cm_strength^2 = 22 }
+		set_variable = { global.cm_strength^3 = 16 }
+		set_variable = { global.cm_strength^5 = 40 }
+		set_variable = { global.cm_strength^8 = 50 }
+	}
+	if = {
+		limit = { date > 1959.12.31 country_exists = KAG has_global_flag = katanga_seceded NOT = { has_global_flag = katanga_reintegrated } }
+		set_variable = { global.cm_open^4 = 1 }
+	}
+	else = { set_variable = { global.cm_open^4 = 0 } }
+	if = { limit = { date > 1963.12.31 DOC = { has_war_with = COG } } set_variable = { global.cm_open^5 = 1 } }
+	else = { set_variable = { global.cm_open^5 = 0 } }
+	if = { limit = { date > 1966.12.31 date < 1973.1.1 } set_variable = { global.cm_open^6 = 1 } }
+	else = { set_variable = { global.cm_open^6 = 0 } }
+	if = { limit = { date > 1974.12.31 } set_variable = { global.cm_open^7 = 1 } }
+	if = { limit = { date > 1988.12.31 date < 1999.1.1 } set_variable = { global.cm_open^8 = 1 } }
+	else = { set_variable = { global.cm_open^8 = 0 } }
+	for_loop_effect = {
+		start = 4 end = 9 value = cm_override_id
+		if = { limit = { check_variable = { global.cm_override^cm_override_id = 1 } } set_variable = { global.cm_open^cm_override_id = 1 } }
+	}
+}
+cwic_merc_unlock_company = {
+	if = {
+		limit = { cwic_merc_enabled = yes check_variable = { cm_unlock > 3 } check_variable = { cm_unlock < 9 } }
+		cwic_merc_registry = yes
+		set_variable = { global.cm_open^cm_unlock = 1 }
+		set_variable = { global.cm_override^cm_unlock = 1 }
+	}
+}
+cwic_merc_recall_all = {
+	cwic_merc_end_contract = yes
+	if = {
+		limit = { check_variable = { cm_clients^num > 0 } }
+		# Snapshot before closing, since closing removes elements.
+		clear_array = cm_recall
+		for_each_loop = { array = cm_clients value = cm_ref add_to_array = { cm_recall = cm_ref } }
+		for_each_scope_loop = { array = cm_recall cwic_merc_end_contract = yes }
+		clear_array = cm_recall
+	}
+}
+cwic_merc_ai_budget = {
+	cwic_merc_quote = yes
+	set_temp_variable = { cm_limit = currentMoney }
+	multiply_temp_variable = { cm_limit = 100 }
+	if = { limit = { cwic_economy_disabled = yes } set_temp_variable = { cm_limit = 15 } }
+	if = {
+		limit = {
+			cwic_can_afford_upkeep = yes NOT = { check_variable = { cm_quote > cm_limit } }
+			check_variable = { global.cm_board^num < 32 }
+			NOT = { has_country_flag = cm_recent_tender }
+		}
+		cwic_merc_offer_contract = yes
+		if = { limit = { check_variable = { cm_phase = 1 } } set_country_flag = { flag = cm_recent_tender days = 120 } }
+	}
+}
+cwic_merc_ai_month = {
+	if = {
+		limit = {
+			cwic_merc_full = yes check_variable = { global.cm_ai_count < 24 }
+			NOT = { has_country_flag = cm_company } NOT = { has_country_flag = cm_dormant }
+			cwic_can_afford_upkeep = yes has_political_power > 99
+			OR = { check_variable = { currentMoney > 0.25 } cwic_economy_disabled = yes }
+		}
+		random = { chance = 4 cwic_merc_setup = yes cwic_merc_establish_company = yes }
+	}
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		if = {
+			limit = { check_variable = { cm_funds < 5 } check_variable = { currentMoney > 0.1 } cwic_economy_enabled = yes cwic_can_afford_upkeep = yes }
+			set_temp_variable = { cm_transfer = -10 } cwic_merc_national = yes
+			set_temp_variable = { cm_delta = 10 } cwic_merc_change_funds = yes
+		}
+		if = {
+			limit = { check_variable = { cm_funds > 25 } check_variable = { cm_building^1 < 5 } check_variable = { cm_queue^0 = 0 } }
+			set_variable = { cm_fac = 1 } cwic_merc_costs = yes cwic_merc_construct = yes
+		}
+		if = {
+			limit = { check_variable = { cm_funds > 10 } check_variable = { cm_staff < 8 } }
+			set_variable = { cm_source = 1 } set_variable = { cm_dept = 1 } cwic_merc_recruit = yes
+		}
+	}
+	if = {
+		limit = { NOT = { check_variable = { cm_phase > 0 } } NOT = { check_variable = { cm_case > 0 } } NOT = { has_country_flag = cm_recent_tender } }
+		if = {
+			limit = { has_war = yes }
+			random = {
+				chance = 35 cwic_merc_setup = yes
+				random_list = { 35 = { set_variable = { cm_job = 10 } } 25 = { set_variable = { cm_job = 11 } } 20 = { set_variable = { cm_job = 4 } } 20 = { set_variable = { cm_job = 5 } } }
+				cwic_merc_ai_budget = yes
+			}
+		}
+		else_if = { limit = { insurgency_check = yes } cwic_merc_setup = yes set_variable = { cm_job = 8 } cwic_merc_ai_budget = yes }
+		else = {
+			random = {
+				chance = 12 cwic_merc_setup = yes
+				set_variable_to_random = { var = cm_job min = 1 max = 10 integer = yes }
+				if = { limit = { cwic_esp_has_service = yes } random = { chance = 15 set_variable = { cm_job = 12 } } }
+				cwic_merc_ai_budget = yes
+			}
+		}
+	}
+}
+cwic_merc_ai_week = {
+	if = {
+		limit = { check_variable = { cm_phase = 1 } check_variable = { cm_days < 15 } NOT = { has_variable = cm_invite } }
+		set_variable_to_random = { var = cm_firm min = 1 max = global.cm_open^num integer = yes }
+		if = { limit = { check_variable = { cm_case = 2 } } set_variable = { cm_firm = 4 } }
+		if = { limit = { check_variable = { cm_case = 3 } } set_variable = { cm_firm = 5 } }
+		if = { limit = { check_variable = { cm_case = 4 } } set_variable = { cm_firm = 7 } }
+		cwic_merc_hire_firm = yes
+	}
+	if = {
+		limit = { cwic_merc_based = yes check_variable = { global.cm_board^num > 0 } }
+		set_variable_to_random = { var = cm_row max = global.cm_board^num integer = yes }
+		# Favor invitations over open tenders without a worldwide country search.
+		for_each_loop = {
+			array = global.cm_board index = cm_offer_index value = cm_offer_country break = cm_invited
+			if = {
+				limit = { var:cm_offer_country = { has_variable = cm_invite check_variable = { cm_invite = PREV.id } } }
+				set_variable = { cm_row = cm_offer_index }
+				set_temp_variable = { cm_invited = 1 }
+			}
+		}
+		set_variable_to_random = { var = cm_s max = cm_srole^num integer = yes }
+		set_variable_to_random = { var = cm_p max = cm_status^num integer = yes }
+		cwic_merc_read_offer = yes
+		set_variable = { cm_load = 1 }
+		if = {
+			limit = { check_variable = { cm_preferred > 0 } check_variable = { cm_gear^cm_preferred > 0 } }
+			set_variable = { cm_load = cm_preferred }
+		}
+		cwic_merc_preview = yes
+		if = {
+			limit = {
+				var:cm_employer = {
+					OR = { check_variable = { cm_days < 22 } has_variable = cm_invite }
+					NOT = { tag = PREV }
+					OR = { is_in_faction_with = PREV has_government = PREV has_opinion = { target = PREV value > -25 } }
+				}
+				check_variable = { cm_odds > 44 } check_variable = { cm_exposure < 80 }
+			}
+			cwic_merc_start_contract = yes
+		}
+	}
+}

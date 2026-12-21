@@ -1,0 +1,224 @@
+# Personnel and squad records are append-only. Records in the memorial retain their id.
+# Status 0 available, 1 deployed, 2 wounded, 3 missing, 4 dead, 5 retired, 6 screened, 7 captured, 8 departed.
+cwic_merc_add_specialist = {
+	if = {
+		limit = {
+			cwic_merc_has_company = yes
+			check_variable = { cm_staff < cm_staff_cap }
+			check_variable = { cm_expert > 0 }
+			check_variable = { cm_expert < 7 }
+		}
+		set_variable = { cm_new = cm_status^num }
+		set_variable_to_random = { var = cm_origin min = 1 max = 8 integer = yes }
+		set_variable_to_random = { var = cm_first_pick min = 1 max = 17 integer = yes }
+		set_variable_to_random = { var = cm_last_pick min = 1 max = 17 integer = yes }
+		set_variable_to_random = { var = cm_age_pick min = 22 max = 46 integer = yes }
+		set_variable_to_random = { var = cm_trust_pick min = 45 max = 91 integer = yes }
+		set_variable_to_random = { var = cm_face_pick min = 1 max = 9 integer = yes }
+		add_to_array = { cm_first = cm_first_pick }
+		add_to_array = { cm_last = cm_last_pick }
+		add_to_array = { cm_origin_id = cm_origin }
+		add_to_array = { cm_age = cm_age_pick }
+		add_to_array = { cm_trust = cm_trust_pick }
+		set_temp_variable = { cm_face_offset = { value = cm_origin subtract = 1 multiply = 8 } }
+		add_to_variable = { cm_face_pick = cm_face_offset }
+		add_to_array = { cm_face = cm_face_pick }
+		add_to_array = { cm_background = cm_source }
+		add_to_array = { cm_trait = cm_expert }
+		add_to_array = { cm_task = cm_expert }
+		add_to_array = { cm_status = 0 }
+		add_to_array = { cm_lock = 0 }
+		add_to_array = { cm_spirit = cm_morale }
+		add_to_array = { cm_duty = 0 }
+		add_to_array = { cm_rank = 0 }
+		add_to_array = { cm_rest = 0 }
+		add_to_variable = { cm_staff = 1 }
+		cwic_merc_roll_grades = yes
+		if = {
+			limit = { OR = { check_variable = { cm_source = 3 } check_variable = { cm_source = 4 } check_variable = { cm_source = 6 } } }
+			set_variable = { cm_status^cm_new = 6 }
+			set_variable = { cm_rest^cm_new = 2 }
+		}
+		if = { limit = { check_variable = { cm_source = 5 } } add_to_variable = { cm_trust^cm_new = 8 } }
+	}
+}
+
+cwic_merc_form_squad = {
+	if = {
+		limit = { cwic_merc_based = yes check_variable = { cm_srole^num < cm_squad_cap } }
+		add_to_array = { cm_srole = cm_role }
+		add_to_array = { cm_strength = 100 }
+		add_to_array = { cm_fatigue = 0 }
+		add_to_array = { cm_out = 0 }
+		add_to_array = { cm_xp = 10 }
+		add_to_array = { cm_decorations = 0 }
+		add_to_array = { cm_lead = cm_srole^num }
+		set_temp_variable = { cm_lead_index = cm_srole^num }
+		subtract_from_temp_variable = { cm_lead_index = 1 }
+		set_variable = { cm_lead^cm_lead_index = cm_p }
+		add_to_array = { cm_region = THIS.id }
+		if = { limit = { check_variable = { cm_charter = 4 } } add_to_variable = { cm_xp^cm_lead_index = 15 } }
+	}
+}
+
+cwic_merc_auto = {
+	for_each_loop = {
+		array = cm_status value = cm_health index = cm_i
+		if = {
+			limit = { check_variable = { cm_health = 0 } check_variable = { cm_lock^cm_i = 0 } }
+			set_temp_variable = { cm_best = -1 }
+			for_loop_effect = {
+				start = 1 end = 7 value = cm_assignment
+				cwic_merc_measure = yes
+				if = { limit = { check_variable = { cm_trait^cm_i = cm_assignment } } add_to_temp_variable = { cm_points = 2 } }
+				if = { limit = {
+					OR = {
+						AND = { check_variable = { cm_policy = 2 } check_variable = { cm_assignment = 1 } }
+						AND = { check_variable = { cm_policy = 3 } check_variable = { cm_assignment = 2 } }
+						AND = { check_variable = { cm_policy = 4 } check_variable = { cm_assignment = 6 } }
+					}
+				} add_to_temp_variable = { cm_points = 3 } }
+				if = {
+					limit = { check_variable = { cm_points > cm_best } }
+					set_variable = { cm_task^cm_i = cm_assignment }
+					set_temp_variable = { cm_best = cm_points }
+				}
+			}
+		}
+	}
+}
+
+cwic_merc_recover = {
+	set_temp_variable = { cm_heal = 1 }
+	if = { limit = { OR = { check_variable = { cm_skill^4 > 7 } check_variable = { cm_building^6 > 2 } } } add_to_temp_variable = { cm_heal = 1 } }
+	for_each_loop = {
+		array = cm_status value = cm_health index = cm_i
+		if = {
+			limit = { OR = { check_variable = { cm_health = 2 } check_variable = { cm_health = 6 } } }
+			subtract_from_variable = { cm_rest^cm_i = cm_heal }
+			if = {
+				limit = { check_variable = { cm_rest^cm_i < 1 } }
+				set_variable = { cm_status^cm_i = 0 }
+				if = {
+					limit = { check_variable = { cm_health = 6 } check_variable = { cm_trust^cm_i < 55 } check_variable = { cm_building^10 < 2 } }
+					subtract_from_variable = { cm_loyalty = 5 }
+					add_to_variable = { cm_exposure = 8 }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cm_health = 0 } }
+			set_variable = { cm_spirit^cm_i = cm_morale }
+			if = { limit = { check_variable = { cm_arrears > 0 } } subtract_from_variable = { cm_trust^cm_i = 5 } }
+			else = { add_to_variable = { cm_trust^cm_i = 1 } }
+			clamp_variable = { var = cm_trust^cm_i min = 0 max = 100 }
+			if = {
+				limit = { check_variable = { cm_trust^cm_i < 30 } check_variable = { cm_staff > 2 } }
+				set_variable = { cm_status^cm_i = 8 }
+				subtract_from_variable = { cm_staff = 1 }
+				set_country_flag = cm_displaced_staff
+			}
+			if = {
+				limit = { check_variable = { cm_age^cm_i > 59 } check_variable = { cm_status^cm_i = 0 } }
+				set_variable = { cm_status^cm_i = 5 }
+				subtract_from_variable = { cm_staff = 1 }
+			}
+		}
+	}
+	for_each_loop = {
+		array = cm_out value = cm_away index = cm_i
+		if = {
+			limit = { check_variable = { cm_away = 0 } }
+			subtract_from_variable = { cm_fatigue^cm_i = 18 }
+			subtract_from_variable = { cm_fatigue^cm_i = cm_building^11 }
+			clamp_variable = { var = cm_fatigue^cm_i min = 0 max = 100 }
+			if = {
+				limit = { check_variable = { cm_funds > 0 } cwic_merc_based = yes }
+				add_to_variable = { cm_strength^cm_i = 2 }
+				add_to_variable = { cm_strength^cm_i = cm_building^2 }
+				clamp_variable = { var = cm_strength^cm_i min = 0 max = 100 }
+			}
+		}
+	}
+}
+
+cwic_merc_split = {
+	set_temp_variable = { cm_walk = 0 }
+	for_each_loop = {
+		array = cm_status value = cm_health index = cm_i
+		if = {
+			limit = { check_variable = { cm_health = 0 } check_variable = { cm_staff > 2 } check_variable = { cm_walk < 3 } }
+			set_variable = { cm_status^cm_i = 8 }
+			subtract_from_variable = { cm_staff = 1 }
+			add_to_temp_variable = { cm_walk = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { cm_walk > 0 } cwic_merc_full = yes check_variable = { global.cm_open^num < 57 } }
+		set_variable = { cm_rival = global.cm_open^num }
+		add_to_array = { global.cm_open = 1 }
+		add_to_array = { global.cm_busy = 0 }
+		add_to_array = { global.cm_strength = cm_walk }
+		multiply_variable = { global.cm_strength^cm_rival = 6 }
+		add_to_array = { global.cm_founder = THIS.id }
+		add_to_array = { global.cm_balance = 0 }
+		if = {
+			limit = { check_variable = { cm_gear^1 > 0 } }
+			subtract_from_variable = { cm_gear^1 = 1 }
+			add_to_variable = { global.cm_strength^cm_rival = 1 }
+		}
+	}
+	if = { limit = { check_variable = { cm_walk > 0 } } set_country_flag = cm_displaced_staff }
+	set_variable = { cm_loyalty = 45 }
+	set_country_flag = { flag = cm_grace days = 90 }
+	clr_country_flag = cm_warned
+	country_event = { id = cwic_merc.5 }
+}
+
+cwic_merc_progress = {
+	for_loop_effect = {
+		end = 2 value = cm_lane
+		cwic_merc_build_tick = yes
+	}
+	if = {
+		limit = { check_variable = { cm_project > 0 } check_variable = { cm_trial = 0 } check_variable = { cm_result = 0 } check_variable = { cm_skill^2 > 0 } }
+		subtract_from_variable = { cm_work = cm_skill^2 }
+		subtract_from_variable = { cm_work = cm_building^4 }
+		subtract_from_variable = { cm_work = cm_industry }
+		subtract_from_variable = { cm_work = cm_building^12 }
+		if = {
+			limit = { check_variable = { cm_work < 1 } }
+			set_variable = { cm_work = 0 }
+			if = {
+				limit = { check_variable = { cm_project < 6 } }
+				set_variable = { cm_tech^cm_project = 1 }
+				set_variable = { cm_project = 0 }
+			}
+			else = { set_variable = { cm_trial = cm_test_job } }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { cm_level < 5 } check_variable = { cm_funds > 9 }
+			check_variable = { cm_building^1 > cm_level }
+			NOT = { check_variable = { cm_rep < cm_need_rep } }
+			NOT = { check_variable = { cm_wins < cm_need_wins } }
+			NOT = { check_variable = { cm_skill^1 < cm_need_skill } }
+		}
+		add_to_variable = { cm_level = 1 }
+		cwic_merc_capacity = yes
+		country_event = { id = cwic_merc.6 }
+	}
+}
+cwic_merc_build_tick = {
+	if = {
+		limit = { check_variable = { cm_queue^cm_lane > 0 } }
+		subtract_from_variable = { cm_left^cm_lane = 1 }
+		if = {
+			limit = { check_variable = { cm_left^cm_lane < 1 } }
+			set_temp_variable = { cm_done = cm_queue^cm_lane }
+			add_to_variable = { cm_building^cm_done = 1 }
+			set_variable = { cm_queue^cm_lane = 0 }
+		}
+	}
+}

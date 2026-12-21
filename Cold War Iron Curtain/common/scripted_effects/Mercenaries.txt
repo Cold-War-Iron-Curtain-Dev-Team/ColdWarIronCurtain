@@ -1,25 +1,240 @@
-
+# Company balances use millions. The national economy API takes billions.
+# IncomeGenerator can be called for a preview. Never advance clocks or pay from here.
 mercenary_calc = {
+	if = { limit = { cwic_merc_has_company = yes } set_variable = { cm_display_cost = cm_payroll } }
 }
 mercenary_calc_global = {
+	if = { limit = { cwic_merc_enabled = yes } cwic_merc_registry = yes }
+}
+mercenary_company_establishment = { cwic_merc_establish_company = yes }
 
-	if = { limit = { check_variable = { global.MercMilitiaCompanies < 1 } } set_variable = { global.MercMilitiaCompanies = 1 } }
-	if = { limit = { check_variable = { global.MercLightCompanies < 1 } } set_variable = { global.MercLightCompanies = 1 } }
-	if = { limit = { check_variable = { global.MercMobileCompanies < 1 } } set_variable = { global.MercMobileCompanies = 1 } }
-	if = { limit = { check_variable = { global.MercProCompanies < 1 } } set_variable = { global.MercProCompanies = 1 } }
+cwic_merc_national = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_temp_variable = { money_change_temp = cm_transfer }
+		multiply_temp_variable = { money_change_temp = 0.001 }
+		cwic_change_money = yes
+	}
+	else = { add_political_power = cm_transfer }
+}
+cwic_merc_change_funds = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		add_to_variable = { cm_funds = cm_delta }
+		if = { limit = { check_variable = { cm_delta > 0 } } add_to_variable = { cm_income = cm_delta } }
+		else = { subtract_from_variable = { cm_expenses = cm_delta } }
+	}
+}
+cwic_merc_change_loyalty = {
+	if = { limit = { cwic_merc_has_company = yes } add_to_variable = { cm_loyalty = cm_delta } clamp_variable = { var = cm_loyalty min = 0 max = 100 } }
+}
+cwic_merc_change_reputation = {
+	if = { limit = { cwic_merc_has_company = yes } add_to_variable = { cm_rep = cm_delta } clamp_variable = { var = cm_rep min = 0 max = 100 } }
+}
+cwic_merc_add_experience = {
+	if = {
+		limit = { cwic_merc_has_company = yes NOT = { check_variable = { cm_s < 0 } } check_variable = { cm_s < cm_srole^num } }
+		add_to_variable = { cm_xp^cm_s = cm_delta }
+		clamp_variable = { var = cm_xp^cm_s min = 0 max = 100 }
+	}
+}
+cwic_merc_add_equipment = {
+	if = {
+		limit = { cwic_merc_has_company = yes check_variable = { cm_type > 0 } check_variable = { cm_type < 12 } check_variable = { cm_delta > 0 } }
+		add_to_variable = { cm_gear^cm_type = cm_delta }
+		cwic_merc_register_vehicle = yes
+	}
+}
+cwic_merc_setup = {
+	if = {
+		limit = { NOT = { has_country_flag = cm_version_1 } }
+		set_country_flag = cm_version_1
+		set_variable = { cm_name = 1 }
+		set_variable = { cm_director = 1 }
+		set_variable = { cm_discretion = 1 }
+		set_variable = { cm_emblem = 1 }
+		set_variable = { cm_charter = 1 }
+		set_variable = { cm_fac = 1 }
+		set_variable = { cm_kit = 1 }
+		set_variable = { cm_load = 1 }
+		set_variable = { cm_dept = 1 }
+		set_variable = { cm_program = 1 }
+		set_variable = { cm_job = 1 }
+		set_variable = { cm_policy = 1 }
+		set_variable = { cm_role = 1 }
+		set_variable = { cm_source = 1 }
+		set_variable = { cm_grade = 1 }
+		set_variable = { cm_tab = 1 }
+		set_variable = { cm_phase = 0 }
+		set_variable = { cm_serial = 0 }
+		set_variable = { cm_case = 0 }
+		set_variable = { cm_campaign_stage = 0 }
+		set_variable = { cm_firm = 1 }
+		if = { limit = { cwic_merc_full = no } set_variable = { cm_firm = 4 } }
+		set_variable = { cm_site = capital }
+		cwic_merc_quote = yes
+	}
+}
+cwic_merc_establish_company = {
+	cwic_merc_setup = yes
+	if = {
+		limit = { cwic_merc_can_found = yes }
+		add_political_power = -25
+		set_temp_variable = { cm_transfer = -25 }
+		cwic_merc_national = yes
+		set_country_flag = cm_company
+		set_variable = { cm_base = cm_site }
+		set_variable = { cm_level = 1 }
+		set_variable = { cm_funds = 20 }
+		set_variable = { cm_loyalty = 80 }
+		set_variable = { cm_morale = 80 }
+		set_variable = { cm_rep = 10 }
+		set_variable = { cm_exposure = 0 }
+		set_variable = { cm_slots = 1 }
+		set_variable = { cm_staff_cap = 12 }
+		set_variable = { cm_squad_cap = 2 }
+		set_variable = { cm_staff = 0 }
+		set_variable = { cm_protection = 0 }
+		set_variable = { cm_project = 0 }
+		set_variable = { cm_trial = 0 }
+		set_variable = { cm_result = 0 }
+		set_variable = { cm_wins = 0 }
+		add_to_array = { cm_queue = 0 }
+		add_to_array = { cm_queue = 0 }
+		add_to_array = { cm_left = 0 }
+		add_to_array = { cm_left = 0 }
+		set_variable = { cm_s = 0 }
+		set_variable = { cm_p = 0 }
+		add_to_array = { global.cm_sponsors = THIS.id }
+		if = { limit = { is_ai = yes } add_to_variable = { global.cm_ai_count = 1 } set_country_flag = cm_ai_founder }
+		for_loop_effect = {
+			end = 13 value = cm_idx
+			add_to_array = { cm_building = 0 }
+			add_to_array = { cm_gear = 0 }
+			add_to_array = { cm_damage = 0 }
+			add_to_array = { cm_history_kit = 0 }
+			add_to_array = { cm_tech = 0 }
+			add_to_array = { cm_skill = 0 }
+			if = { limit = { check_variable = { cm_idx > 0 } check_variable = { cm_idx < 8 } } set_variable = { cm_building^cm_idx = 1 } }
+		}
+		set_variable = { cm_gear^1 = 3 }
+		set_variable = { cm_gear^2 = 2 }
+		set_variable = { cm_gear^3 = 1 }
+		for_loop_effect = {
+			start = 1 end = 7 value = cm_seed
+			set_temp_variable = { cm_expert = cm_seed }
+			cwic_merc_add_specialist = yes
+		}
+		cwic_merc_form_squad = yes
+		set_variable = { cm_role = 6 }
+		set_variable = { cm_p = 1 }
+		cwic_merc_form_squad = yes
+		set_variable = { cm_role = 1 }
+		set_variable = { cm_p = 0 }
+		cwic_merc_recalculate = yes
+		cwic_merc_preview = yes
+	}
 }
 
-mercenary_company_establishment = {
-	
+# Site bonuses are recalculated after occupation, construction and transfer.
+cwic_merc_recalculate = {
+	set_variable = { cm_coast = 0 }
+	set_variable = { cm_industry = 0 }
+	set_variable = { cm_air = 0 }
+	set_variable = { cm_remote = 0 }
+	if = {
+		limit = { cwic_merc_based = yes }
+		var:cm_base = {
+			if = { limit = { is_coastal = yes } PREV = { set_variable = { cm_coast = 1 } } }
+			if = { limit = { industrial_complex > 1 } PREV = { set_variable = { cm_industry = 1 } } }
+			if = { limit = { air_base > 0 } PREV = { set_variable = { cm_air = 1 } } }
+			if = { limit = { infrastructure < 3 } PREV = { set_variable = { cm_remote = 1 } } }
+		}
+	}
+	for_loop_effect = {
+		start = 1 end = 7 value = cm_d
+		set_variable = { cm_skill^cm_d = 0 }
+	}
+	for_each_loop = {
+		array = cm_status value = cm_health index = cm_i
+		if = {
+			limit = { check_variable = { cm_health = 0 } }
+			set_temp_variable = { cm_assignment = cm_task^cm_i }
+			cwic_merc_measure = yes
+			if = { limit = { check_variable = { cm_trait^cm_i = cm_assignment } } add_to_temp_variable = { cm_points = 2 } }
+			if = { limit = { check_variable = { cm_spirit^cm_i < 50 } } multiply_temp_variable = { cm_points = 0.5 } }
+			add_to_variable = { cm_skill^cm_assignment = cm_points }
+		}
+	}
+	for_loop_effect = {
+		start = 1 end = 7 value = cm_d
+		if = {
+			limit = { check_variable = { cm_skill^cm_d > 10 } }
+			subtract_from_variable = { cm_skill^cm_d = 10 }
+			multiply_variable = { cm_skill^cm_d = 0.25 }
+			add_to_variable = { cm_skill^cm_d = 10 }
+		}
+		clamp_variable = { var = cm_skill^cm_d min = 0 max = 20 }
+	}
+	# A director supports the department corresponding to their background.
+	add_to_variable = { cm_skill^cm_director = 2 }
+	cwic_merc_capacity = yes
+	set_variable = { cm_slots = cm_building^1 }
+	clamp_variable = { var = cm_slots min = 1 max = 4 }
+	set_variable = { cm_payroll = { value = cm_staff multiply = 0.06 add = cm_srole^num add = cm_level multiply = 0.5 } }
+	add_to_variable = { cm_payroll = cm_remote }
+	if = { limit = { check_variable = { cm_skill^6 > 6 } } multiply_variable = { cm_payroll = 0.85 } }
+	if = { limit = { check_variable = { cm_charter = 4 } } multiply_variable = { cm_payroll = 0.85 } }
+	clamp_variable = { var = cm_payroll min = 1 max = 50 }
+	round_variable = cm_payroll
+	cwic_merc_costs = yes
 }
 
-
-
-
-
-
-
-
-
-
-
+cwic_merc_monthly_company = {
+	cwic_merc_recalculate = yes
+	set_variable = { cm_last_in = cm_income }
+	set_variable = { cm_last_out = cm_expenses }
+	set_variable = { cm_income = 0 }
+	set_variable = { cm_expenses = 0 }
+	set_temp_variable = { cm_delta = cm_payroll }
+	multiply_temp_variable = { cm_delta = -1 }
+	cwic_merc_change_funds = yes
+	if = {
+		limit = { check_variable = { cm_funds < 0 } }
+		add_to_variable = { cm_arrears = 1 }
+		subtract_from_variable = { cm_morale = 10 }
+		subtract_from_variable = { cm_loyalty = 12 }
+		if = { limit = { check_variable = { cm_charter = 2 } } subtract_from_variable = { cm_loyalty = 4 } }
+		if = { limit = { check_variable = { cm_arrears = 1 } } country_event = { id = cwic_merc.2 } }
+	}
+	else = {
+		set_variable = { cm_arrears = 0 }
+		add_to_variable = { cm_morale = 1 }
+		add_to_variable = { cm_morale = cm_building^11 }
+		add_to_variable = { cm_loyalty = 1 }
+		if = { limit = { check_variable = { cm_charter = 1 } } add_to_variable = { cm_loyalty = 1 } }
+	}
+	if = {
+		limit = { check_variable = { cm_loyalty < 40 } NOT = { has_country_flag = cm_warned } }
+		set_country_flag = cm_warned
+		set_country_flag = { flag = cm_grace days = 55 }
+		country_event = { id = cwic_merc.3 }
+	}
+	else_if = {
+		limit = { check_variable = { cm_loyalty < 20 } NOT = { has_country_flag = cm_grace } }
+		cwic_merc_split = yes
+	}
+	else_if = { limit = { check_variable = { cm_loyalty > 49 } } clr_country_flag = cm_warned }
+	clamp_variable = { var = cm_loyalty min = 0 max = 100 }
+	clamp_variable = { var = cm_morale min = 0 max = 100 }
+	subtract_from_variable = { cm_exposure = 2 }
+	clamp_variable = { var = cm_exposure min = 0 max = 100 }
+	cwic_merc_recover = yes
+	if = { limit = { cwic_merc_based = yes } clr_country_flag = cm_displaced }
+	if = { limit = { cwic_merc_based = yes } cwic_merc_progress = yes }
+	else_if = {
+		limit = { NOT = { has_country_flag = cm_moving } NOT = { has_country_flag = cm_displaced } }
+		set_country_flag = cm_displaced
+		country_event = { id = cwic_merc.4 }
+	}
+}

@@ -1,0 +1,223 @@
+# Result codes 0 recalled, 1 success, 2 partial, 3 failure. Field contracts are
+# service contracts. The client pays for time served, regardless of who wins the war.
+cwic_merc_resolve = {
+	set_variable_to_random = { var = cm_draw max = 100 integer = yes }
+	if = {
+		limit = { OR = { cwic_merc_is_field = yes check_variable = { cm_draw < cm_win } } }
+		set_variable = { cm_outcome = 1 }
+		set_temp_variable = { cm_due = cm_escrow }
+		cwic_merc_pay = yes
+		cwic_merc_reward = yes
+	}
+	else = {
+		subtract_from_variable = { cm_draw = cm_win }
+		if = {
+			limit = { check_variable = { cm_draw < 20 } }
+			set_variable = { cm_outcome = 2 }
+			set_temp_variable = { cm_due = { value = cm_escrow multiply = 0.5 round = yes } }
+			cwic_merc_pay = yes
+		}
+		else = { set_variable = { cm_outcome = 3 } }
+	}
+	cwic_merc_end_contract = yes
+}
+cwic_merc_reward = {
+	if = { limit = { check_variable = { cm_job = 1 } } army_experience = 5 }
+	else_if = {
+		limit = { check_variable = { cm_job = 2 } }
+		var:cm_target = { if = { limit = { is_controlled_by = PREV } add_dynamic_modifier = { modifier = cm_repair_crews days = 60 } } }
+	}
+	else_if = { limit = { check_variable = { cm_job = 3 } } add_dynamic_modifier = { modifier = cm_routes days = 60 } }
+	else_if = { limit = { check_variable = { cm_job = 4 } } add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 40 } }
+	else_if = { limit = { check_variable = { cm_job = 5 } } add_stability = 0.005 }
+	else_if = { limit = { check_variable = { cm_job = 6 } } set_variable = { cm_survey = 10 } army_experience = 2 }
+	else_if = { limit = { check_variable = { cm_job = 7 } } add_dynamic_modifier = { modifier = cm_advisers days = 90 } }
+	else_if = { limit = { check_variable = { cm_job = 8 } } add_war_support = 0.01 }
+	else_if = { limit = { check_variable = { cm_job = 9 } } add_stability = 0.01 }
+	else_if = { limit = { check_variable = { cm_job = 12 } } set_variable = { cm_survey = 15 } add_political_power = 5 }
+	if = {
+		limit = { check_variable = { cm_case = 1 } MAL_emergency_contest_active = yes }
+		set_temp_variable = { emergency_momentum_shift = -5 }
+		MLA_shift_emergency_momentum = yes
+	}
+	if = {
+		limit = { check_variable = { cm_case > 0 } }
+		add_to_variable = { cm_campaign_stage = 1 }
+		if = { limit = { check_variable = { cm_case = 1 } } country_event = { id = cwic_merc.13 } }
+		else_if = { limit = { check_variable = { cm_case = 2 } } country_event = { id = cwic_merc.14 } }
+		else_if = { limit = { check_variable = { cm_case = 3 } } country_event = { id = cwic_merc.15 } }
+		else = { country_event = { id = cwic_merc.16 } }
+		if = { limit = { check_variable = { cm_campaign_stage = 3 } } country_event = { id = cwic_merc.12 } }
+	}
+}
+cwic_merc_risks = {
+	set_variable_to_random = { var = cm_draw max = 100 integer = yes }
+	if = {
+		limit = { OR = { check_variable = { cm_draw < cm_wound } check_variable = { cm_missing > 0 } } }
+		set_variable = { cm_hurt = 2 }
+		random_list = {
+			72 = { set_variable = { cm_hurt = 2 } }
+			10 = { set_variable = { cm_hurt = 3 } }
+			8 = { set_variable = { cm_hurt = 4 } }
+			10 = { set_variable = { cm_hurt = 7 } }
+		}
+	}
+	set_variable_to_random = { var = cm_draw max = 100 integer = yes }
+	if = {
+		limit = { check_variable = { cm_draw < cm_break } }
+		set_variable = { cm_damaged = 1 }
+		if = { limit = { check_variable = { cm_outcome = 3 } } set_variable = { cm_damaged = 2 } }
+	}
+	set_variable_to_random = { var = cm_draw max = 100 integer = yes }
+	if = { limit = { check_variable = { cm_draw < cm_trace } } set_variable = { cm_detected = 1 } }
+}
+cwic_merc_archive = {
+	if = {
+		limit = { is_ai = no }
+		add_to_array = { cm_log_job = cm_job }
+		add_to_array = { cm_log_result = cm_outcome }
+		add_to_array = { cm_log_paid = cm_paid }
+		add_to_array = { cm_log_cost = cm_overhead }
+		add_to_array = { cm_log_loss = cm_missing }
+		add_to_array = { cm_log_country = THIS.id }
+		add_to_array = { cm_log_wia = cm_hurt }
+		add_to_array = { cm_log_kit = cm_damaged }
+		add_to_array = { cm_log_leak = cm_detected }
+		add_to_array = { cm_log_s = cm_bound }
+		set_variable = { cm_report = cm_log_job^num }
+		set_variable = { cm_log = cm_log_job^num }
+		subtract_from_variable = { cm_log = 1 }
+	}
+}
+cwic_merc_return = {
+	# Sponsor scope with employer in PREV. Never use the current GUI selection here.
+	set_temp_variable = { cm_team = PREV.cm_bound }
+	set_temp_variable = { cm_man = PREV.cm_officer }
+	set_temp_variable = { cm_lot = PREV.cm_asset }
+	remove_from_array = { cm_clients = PREV.id }
+	if = { limit = { check_variable = { cm_recall_target = PREV.id } } clear_variable = cm_recall_target }
+	set_variable = { cm_out^cm_team = 0 }
+	cwic_merc_receive_vehicle = yes
+	set_variable = { cm_status^cm_man = PREV.cm_hurt }
+	if = {
+		limit = { PREV = { has_variable = cm_aide } }
+		set_temp_variable = { cm_aux = PREV.cm_aide }
+		set_variable = { cm_status^cm_aux = 0 }
+		if = {
+			limit = { check_variable = { PREV.cm_outcome > 0 } }
+			add_to_variable = { cm_duty^cm_aux = 1 }
+			if = {
+				limit = { check_variable = { PREV.cm_outcome = 3 } check_variable = { PREV.cm_hurt > 0 } }
+				set_variable = { cm_status^cm_aux = 2 }
+				set_variable = { cm_rest^cm_aux = 2 }
+			}
+		}
+	}
+	if = { limit = { check_variable = { PREV.cm_hurt = 4 } } subtract_from_variable = { cm_staff = 1 } }
+	if = { limit = { check_variable = { PREV.cm_hurt = 2 } } set_variable = { cm_rest^cm_man = 3 } }
+	if = { limit = { check_variable = { PREV.cm_damaged = 0 } } add_to_variable = { cm_gear^cm_lot = 1 } }
+	else_if = { limit = { check_variable = { PREV.cm_damaged = 1 } } add_to_variable = { cm_damage^cm_lot = 1 } }
+	if = {
+		limit = { check_variable = { PREV.cm_outcome > 0 } }
+		add_to_variable = { cm_history_kit^cm_lot = 1 }
+		add_to_variable = { cm_duty^cm_man = 1 }
+		add_to_variable = { cm_xp^cm_team = 6 }
+		clamp_variable = { var = cm_xp^cm_team min = 0 max = 100 }
+		add_to_variable = { cm_fatigue^cm_team = 35 }
+		if = { limit = { check_variable = { cm_tech^10 > 0 } } subtract_from_variable = { cm_fatigue^cm_team = 10 } }
+		set_variable = { cm_region^cm_team = PREV.id }
+		if = { limit = { check_variable = { PREV.cm_hurt > 0 } } subtract_from_variable = { cm_strength^cm_team = 20 } }
+		if = { limit = { check_variable = { PREV.cm_missing > 0 } } subtract_from_variable = { cm_strength^cm_team = 50 } }
+		clamp_variable = { var = cm_strength^cm_team min = 0 max = 100 }
+		if = {
+			limit = { check_variable = { PREV.cm_outcome = 1 } }
+			add_to_variable = { cm_decorations^cm_team = 1 }
+			if = {
+				limit = { NOT = { tag = PREV } }
+				add_to_variable = { cm_wins = 1 }
+				add_to_variable = { cm_rep = 5 }
+				if = { limit = { check_variable = { PREV.cm_job = 9 } } add_to_variable = { cm_rep = 2 } }
+				add_opinion_modifier = { target = PREV modifier = cm_good_service }
+			}
+			if = { limit = { check_variable = { PREV.cm_job = 4 } } set_temp_variable = { cm_type = 5 } set_temp_variable = { cm_delta = 1 } cwic_merc_add_equipment = yes }
+			if = { limit = { check_variable = { PREV.cm_job = 5 } } set_country_flag = cm_rescue country_event = { id = cwic_merc.8 } }
+			if = { limit = { check_variable = { cm_trial = PREV.cm_job } } set_variable = { cm_result = 1 } set_variable = { cm_trial = 0 } country_event = { id = cwic_merc.9 } }
+		}
+		else_if = {
+			limit = { check_variable = { PREV.cm_outcome = 3 } }
+			subtract_from_variable = { cm_rep = 4 }
+			subtract_from_variable = { cm_morale = 5 }
+			if = { limit = { check_variable = { cm_trial = PREV.cm_job } } set_variable = { cm_trial = 0 } set_variable = { cm_work = 25 } }
+		}
+		if = {
+			limit = { check_variable = { PREV.cm_detected = 1 } }
+			add_to_variable = { cm_exposure = 15 }
+			if = {
+				limit = { OR = { check_variable = { PREV.cm_job = 12 } check_variable = { cm_exposure > 59 } } }
+				add_to_variable = { badboy = 1 }
+				if = { limit = { NOT = { tag = PREV } } add_opinion_modifier = { target = PREV modifier = cm_leak_scandal } }
+				country_event = { id = cwic_merc.10 }
+			}
+		}
+		clamp_variable = { var = cm_rep min = 0 max = 100 }
+	}
+	if = {
+		limit = { is_ai = no NOT = { tag = PREV } }
+		add_to_array = { cm_log_job = PREV.cm_job }
+		add_to_array = { cm_log_result = PREV.cm_outcome }
+		add_to_array = { cm_log_paid = PREV.cm_paid }
+		add_to_array = { cm_log_cost = PREV.cm_overhead }
+		add_to_array = { cm_log_loss = PREV.cm_missing }
+		add_to_array = { cm_log_country = PREV.id }
+		add_to_array = { cm_log_wia = PREV.cm_hurt }
+		add_to_array = { cm_log_kit = PREV.cm_damaged }
+		add_to_array = { cm_log_leak = PREV.cm_detected }
+		add_to_array = { cm_log_s = cm_team }
+		set_variable = { cm_report = cm_log_job^num }
+		set_variable = { cm_log = cm_log_job^num }
+		subtract_from_variable = { cm_log = 1 }
+		country_event = { id = cwic_merc.1 }
+	}
+	cwic_merc_recalculate = yes
+	cwic_merc_dirty = yes
+}
+
+# Closing is deliberately idempotent, including after annexation or an event callback.
+cwic_merc_end_contract = {
+	if = {
+		limit = { check_variable = { cm_phase > 0 } check_variable = { cm_phase < 3 } }
+		if = {
+			limit = { check_variable = { cm_phase = 2 } }
+			set_variable = { cm_phase = 3 }
+			if = { limit = { cwic_merc_is_field = yes } cwic_merc_withdraw = yes }
+			if = {
+				limit = { check_variable = { cm_vendor > 0 } }
+				set_variable = { global.cm_busy^cm_vendor = 0 }
+				if = { limit = { check_variable = { cm_outcome = 1 } } add_to_variable = { global.cm_strength^cm_vendor = 1 } }
+			}
+			else = {
+				if = { limit = { check_variable = { cm_outcome > 0 } } cwic_merc_risks = yes }
+				var:cm_provider = { cwic_merc_return = yes }
+			}
+			cwic_merc_archive = yes
+			if = { limit = { is_ai = no } country_event = { id = cwic_merc.1 } }
+		}
+		else = { remove_from_array = { global.cm_board = THIS.id } }
+		if = {
+			limit = { check_variable = { cm_escrow > 0 } }
+			set_temp_variable = { cm_transfer = cm_escrow }
+			cwic_merc_national = yes
+		}
+		set_variable = { cm_escrow = 0 }
+		set_variable = { cm_days = 0 }
+		set_variable = { cm_phase = 0 }
+		set_variable = { cm_case = 0 }
+		set_variable = { cm_vendor = 0 }
+		set_variable = { cm_present = 0 }
+		set_variable = { cm_expected = 0 }
+		clear_variable = cm_invite
+		clear_variable = cm_provider
+		clear_variable = cm_aide
+		cwic_merc_dirty = yes
+	}
+}

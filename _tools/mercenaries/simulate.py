@@ -1,0 +1,214 @@
+"""Execute the mod's ledger and assignment effects offline. No game launch.
+
+Only used commands are implemented. Engine inputs, random draws, geography,
+events, external APIs and combat observations are controlled test fixtures.
+"""
+import math
+import operator
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"intelligence"))
+from pdx_parse import MOD, parse
+
+def read(path):
+    return parse(path.read_text(encoding="utf-8-sig"))
+
+DEFS={k:v for sub in ("scripted_effects","scripted_triggers")
+      for p in (MOD/"common"/sub).glob("*Mercenaries*.txt") for k,_,v in read(p)}
+CMP={"=":operator.eq,"<":operator.lt,">":operator.gt}
+
+class Game:
+    def __init__(self):
+        self.db={0:{}}
+        for i in (1,2,3):
+            self.db[i]=dict(currentMoney=2,political_power=200,capital=100+i,owned_states=[100+i])
+            self.db[100+i]=dict(owner=i,controller=i)
+        self.stack=[1]
+        self.tmp={}
+        self.economy=True
+        self.rule="DEFAULT"
+        self.wars=set()
+        self.date=(1949,5,23)
+        self.draw=0
+        self.trace=[]
+    @property
+    def d(self):
+        return self.db[self.stack[-1]]
+    def ref(self,k):
+        if k=="capital_scope":
+            return self.d["capital"]
+        if k in ("THIS","PREV"):
+            return self.stack[-1 if k=="THIS" else -2]
+        return self.val(k[4:])
+    def field(self,k):
+        d=self.d
+        if k.startswith(("PREV.","THIS.","global.")):
+            a,k=k.split(".",1)
+            d=self.db[0 if a=="global" else self.ref(a)]
+        if "^" in k:
+            k,i=k.split("^")
+            return d,k,"num" if i=="num" else int(self.val(i))
+        return d,k,None
+    def val(self,k):
+        if isinstance(k,list):
+            x=0
+            for op,_,v in k:
+                y=self.val(v) if op!="round" else 0
+                x={"value":y,"add":x+y,"subtract":x-y,"multiply":x*y,"round":math.floor(x+0.5)}[op]
+            return x
+        try:
+            return float(k)
+        except ValueError:
+            pass
+        if k in ("PREV.id","THIS.id","PREV","THIS"):
+            return self.ref(k.split(".")[0])
+        if k in self.tmp:
+            return self.tmp[k]
+        d,key,i=self.field(k)
+        if i=="num":
+            return len(d.get(key,[]))
+        if i is None:
+            return d.get(key,0)
+        return d[key][i] if key in d else 0
+    def assign(self,k,v,temp=False):
+        if temp:
+            self.tmp[k]=v
+            return
+        d,key,i=self.field(k)
+        if i is None:
+            d[key]=v
+        else:
+            d[key][i]=v
+    def nested(self,i,body,fn):
+        if i not in self.db:
+            return False
+        self.stack.append(i)
+        try:
+            return fn(body)
+        finally:
+            self.stack.pop()
+    def branch(self,body):
+        taken=False
+        for k,o,v in body:
+            if k in ("if","else_if","else"):
+                if k=="if":
+                    taken=False
+                if not taken and self.truth([e for e in v if e[0]=="limit"]):
+                    taken=True
+                    yield from self.branch([e for e in v if e[0]!="limit"])
+            else:
+                yield k,o,v
+    def truth(self,body):
+        return all(self.one(k,o,v) for k,o,v in self.branch(body))
+    def one(self,k,o,v):
+        yes=v=="yes"
+        if k in ("AND","limit"):
+            return self.truth(v)
+        if k=="NOT":
+            return not self.truth(v)
+        if k=="OR":
+            return any(self.truth([e]) for e in v)
+        if k=="any_of":
+            for i in self.val(v[0][2]) or []:
+                self.tmp[v[1][2]]=i
+                if self.truth(v[2:]):
+                    return True
+            return False
+        if k=="check_variable":
+            return all(CMP[c](self.val(a),self.val(b)) for a,c,b in v)
+        if k in DEFS:
+            return self.truth(DEFS[k])==yes
+        if k.startswith("var:") or k in ("capital_scope","PREV"):
+            return self.nested(self.ref(k),v,self.truth)
+        if k in ("has_country_flag","has_variable"):
+            return v in self.d
+        if k=="has_global_flag":
+            return v in self.db[0]
+        if k=="any_country":
+            return any(self.nested(i,v,self.truth) for i in (1,2,3))
+        if k=="date":
+            return CMP[o](self.date,tuple(map(int,v.split("."))))
+        if k=="DOC":
+            return self.nested(3,v,self.truth)
+        if k=="has_game_rule":
+            return v[-1][2]==self.rule
+        if k in ("cwic_economy_enabled","cwic_economy_disabled"):
+            return (k.endswith("enabled")==self.economy)==yes
+        if k=="has_war_with" and v=="COG":
+            return False
+        if k=="has_war_with":
+            return frozenset((self.stack[-1],self.ref(v))) in self.wars
+        if k=="has_war":
+            return any(self.stack[-1] in war for war in self.wars)==yes
+        if k in ("is_owned_by","is_controlled_by","tag"):
+            return v=="PREV" and self.ref(v)==self.d.get({"is_owned_by":"owner","is_controlled_by":"controller","tag":"id"}[k],self.stack[-1])
+        if k in ("num_of_controlled_states","industrial_complex","air_base","infrastructure"):
+            return CMP[o](3,self.val(v))
+        if k=="has_political_power":
+            return CMP[o](self.val("political_power"),self.val(v))
+        if k in ("always","exists","insurgency_check","has_government"):
+            return yes
+        if k in ("is_coastal","is_ai","has_capitulated","CWIC_has_exceeded_maximum_divisions",
+                 "CWIC_indochina_wartime_cap_active","cwic_esp_has_service","cwic_esp_network_at_least"):
+            return not yes
+        if k in ("has_template","country_exists"):
+            return False
+        if k.endswith("_temp_variable"):
+            self.execute([(k,o,v)])
+            return True
+        raise ValueError(("trigger",k))
+    def run(self,i,key):
+        self.tmp.clear()
+        self.stack=[i]
+        self.execute(DEFS["cwic_merc_"+key])
+    def execute(self,body):
+        for k,_,v in self.branch(body):
+            if k in DEFS:
+                self.execute(DEFS[k])
+            elif k.startswith("var:") or k in ("capital_scope","PREV"):
+                self.nested(self.ref(k),v,self.execute)
+            elif k=="cwic_change_money":
+                self.d["currentMoney"]+=self.val("money_change_temp")
+            elif k=="add_political_power":
+                self.d["political_power"]+=self.val(v)
+            elif k=="set_variable_to_random":
+                args={a:b for a,_,b in v}
+                self.assign(args["var"],self.draw if args["var"]=="cm_draw" else self.val(args.get("min",0)))
+            elif k in ("add_to_array","remove_from_array"):
+                a,_,b=v[0]
+                d,key,_=self.field(a)
+                arr=d.setdefault(key,[])
+                if k=="add_to_array":
+                    arr.append(self.val(b))
+                else:
+                    arr.remove(self.val(b))
+            elif k=="clear_array":
+                self.d[v]=[]
+            elif k=="round_variable":
+                self.assign(v,math.floor(self.val(v)+0.5))
+            elif k.startswith("clamp_"):
+                args={a:b for a,_,b in v}
+                self.assign(args["var"],max(self.val(args["min"]),min(self.val(args["max"]),self.val(args["var"]))),"temp" in k)
+            elif k in ("clear_variable","clr_country_flag"):
+                self.d.pop(v,None)
+            elif k in ("set_country_flag","set_global_flag"):
+                (self.d if k=="set_country_flag" else self.db[0])[v if isinstance(v,str) else v[0][2]]=1
+            elif k.endswith("_variable"):
+                a,_,b=v[0]
+                x,y=self.val(a),self.val(b)
+                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y}[k.split("_")[0]],"temp" in k)
+            elif k in ("for_loop_effect","for_each_loop","for_each_scope_loop"):
+                args={a:b for a,_,b in v}
+                code=[e for e in v if e[0] not in ("array","index","value","start","end")]
+                items=range(int(self.val(args.get("start",0))),int(self.val(args["end"]))) if "end" in args else list(self.val(args["array"]) or [])
+                for j,x in enumerate(items):
+                    self.tmp[args.get("index","i")]=j
+                    self.tmp[args.get("value","v")]=x
+                    if k=="for_each_scope_loop":
+                        self.nested(x,code,self.execute)
+                    else:
+                        self.execute(code)
+            elif k in ("country_event","random","random_list","add_opinion_modifier","army_experience","division_template","create_unit","add_dynamic_modifier","add_stability","add_war_support","add_equipment_to_stockpile","add_tech_bonus","add_manpower"):
+                self.trace.append(k)
+            else:
+                raise ValueError(("effect",k))
