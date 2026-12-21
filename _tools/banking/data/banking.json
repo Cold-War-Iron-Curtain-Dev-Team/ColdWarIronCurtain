@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "provenance_note": "Values marked 'design' are initial gameplay calibration constants for Phase 1 scaffolding; values marked 'legacy_map' preserve existing IC_Loans_and_Interest_Rate_Effects.txt lender IDs for Phase 4 convergence; values marked 'jrd_ref' generalize Taiga's Export-Import Bank of Japan (JAP_resource_development) syndication model.",
+  "policy_bounds": {
+    "rate_min": {"value": 0.5, "basis": "design"},
+    "rate_max": {"value": 25.0, "basis": "design"},
+    "rate_step": {"value": 0.5, "basis": "design"},
+    "reserve_min": {"value": 2.0, "basis": "design"},
+    "reserve_max": {"value": 30.0, "basis": "design"},
+    "reserve_step": {"value": 2.0, "basis": "design"},
+    "cooldown_days": {"value": 90, "basis": "design"}
+  },
+  "syndicate_defaults": {
+    "partner_share_pct": {"value": 20, "basis": "jrd_ref"},
+    "max_partners": {"value": 4, "basis": "jrd_ref"},
+    "base_chance_pct": {"value": 55, "basis": "jrd_ref"},
+    "partner_chance_bonus_pct": {"value": 8, "basis": "jrd_ref"},
+    "partner_term_days": {"value": 45, "basis": "jrd_ref"},
+    "base_spread_pct": {"value": 2.5, "basis": "design"},
+    "partner_spread_discount_pct": {"value": 0.2, "basis": "design"}
+  },
+  "regimes": [
+    {
+      "code": 1,
+      "key": "monobank",
+      "name": "Command Monobank",
+      "deposit_gdp_ratio": {"value": 0.25, "basis": "design"},
+      "init_car_pct": {"value": 12.0, "basis": "design"},
+      "init_npl_pct": {"value": 3.5, "basis": "design"},
+      "init_liquidity_pct": {"value": 22.0, "basis": "design"},
+      "init_policy_rate_pct": {"value": 2.0, "basis": "design"},
+      "init_reserve_ratio_pct": {"value": 15.0, "basis": "design"},
+      "rate_transmission": {"value": 0.25, "basis": "design"},
+      "npl_sensitivity": {"value": 0.5, "basis": "design"},
+      "npl_baseline_pct": {"value": 3.5, "basis": "design"}
+    },
+    {
+      "code": 2,
+      "key": "state_guided",
+      "name": "State-Guided Mixed Banking",
+      "deposit_gdp_ratio": {"value": 0.6, "basis": "design"},
+      "init_car_pct": {"value": 10.5, "basis": "design"},
+      "init_npl_pct": {"value": 2.5, "basis": "design"},
+      "init_liquidity_pct": {"value": 18.0, "basis": "design"},
+      "init_policy_rate_pct": {"value": 4.5, "basis": "design"},
+      "init_reserve_ratio_pct": {"value": 10.0, "basis": "design"},
+      "rate_transmission": {"value": 0.75, "basis": "design"},
+      "npl_sensitivity": {"value": 0.85, "basis": "design"},
+      "npl_baseline_pct": {"value": 2.5, "basis": "design"}
+    },
+    {
+      "code": 3,
+      "key": "commercial_market",
+      "name": "Commercial Market Banking",
+      "deposit_gdp_ratio": {"value": 0.75, "basis": "design"},
+      "init_car_pct": {"value": 11.0, "basis": "design"},
+      "init_npl_pct": {"value": 2.0, "basis": "design"},
+      "init_liquidity_pct": {"value": 16.0, "basis": "design"},
+      "init_policy_rate_pct": {"value": 4.0, "basis": "design"},
+      "init_reserve_ratio_pct": {"value": 8.0, "basis": "design"},
+      "rate_transmission": {"value": 1.0, "basis": "design"},
+      "npl_sensitivity": {"value": 1.0, "basis": "design"},
+      "npl_baseline_pct": {"value": 2.0, "basis": "design"}
+    },
+    {
+      "code": 4,
+      "key": "traditional_rentier",
+      "name": "Traditional / Sovereign-Rentier Banking",
+      "deposit_gdp_ratio": {"value": 0.2, "basis": "design"},
+      "init_car_pct": {"value": 10.0, "basis": "design"},
+      "init_npl_pct": {"value": 4.5, "basis": "design"},
+      "init_liquidity_pct": {"value": 20.0, "basis": "design"},
+      "init_policy_rate_pct": {"value": 6.0, "basis": "design"},
+      "init_reserve_ratio_pct": {"value": 12.0, "basis": "design"},
+      "rate_transmission": {"value": 0.4, "basis": "design"},
+      "npl_sensitivity": {"value": 1.15, "basis": "design"},
+      "npl_baseline_pct": {"value": 4.5, "basis": "design"}
+    }
+  ],
+  "stress_tiers": [
+    {
+      "tier": 0,
+      "key": "healthy",
+      "label": "§GHealthy§!",
+      "car_below": null,
+      "npl_at_least": null,
+      "liquidity_below": null,
+      "modifiers": {
+        "build": 0.0,
+        "ic": 0.0,
+        "stab": 0.0,
+        "cg": 0.0
+      }
+    },
+    {
+      "tier": 1,
+      "key": "strained",
+      "label": "§YStrained§!",
+      "car_below": 8.0,
+      "npl_at_least": 8.0,
+      "liquidity_below": 12.0,
+      "modifiers": {
+        "build": -0.04,
+        "ic": -0.02,
+        "stab": -0.02,
+        "cg": 0.02
+      }
+    },
+    {
+      "tier": 2,
+      "key": "crunch",
+      "label": "§OCredit Crunch§!",
+      "car_below": 5.0,
+      "npl_at_least": 15.0,
+      "liquidity_below": 6.0,
+      "modifiers": {
+        "build": -0.1,
+        "ic": -0.06,
+        "stab": -0.06,
+        "cg": 0.05
+      }
+    },
+    {
+      "tier": 3,
+      "key": "crisis",
+      "label": "§RSystemic Crisis§!",
+      "car_below": 2.0,
+      "npl_at_least": 25.0,
+      "liquidity_below": 3.0,
+      "modifiers": {
+        "build": -0.2,
+        "ic": -0.12,
+        "stab": -0.12,
+        "cg": 0.1
+      }
+    }
+  ],
+  "institutions": [
+    {
+      "slot": 1,
+      "legacy_bank_id": 1,
+      "key": "reserve_bank",
+      "name": "Central / Reserve Bank",
+      "host_tag": "",
+      "kind": 1,
+      "base_spread_pct": 0.0,
+      "min_public_pct": 100,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 2,
+      "legacy_bank_id": 2,
+      "key": "domestic_commercial",
+      "name": "Domestic Commercial Sector",
+      "host_tag": "",
+      "kind": 2,
+      "base_spread_pct": 1.5,
+      "min_public_pct": 0,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 3,
+      "legacy_bank_id": 3,
+      "key": "banque_de_paris",
+      "name": "Banque de Paris",
+      "host_tag": "FRA",
+      "kind": 3,
+      "base_spread_pct": 2.0,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 4,
+      "legacy_bank_id": 4,
+      "key": "barclays",
+      "name": "Barclays Bank",
+      "host_tag": "ENG",
+      "kind": 3,
+      "base_spread_pct": 2.0,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 5,
+      "legacy_bank_id": 5,
+      "key": "mitsubishi_bank",
+      "name": "Mitsubishi Bank",
+      "host_tag": "JAP",
+      "kind": 3,
+      "base_spread_pct": 2.2,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 6,
+      "legacy_bank_id": 6,
+      "key": "credit_suisse",
+      "name": "Credit Suisse",
+      "host_tag": "SWI",
+      "kind": 3,
+      "base_spread_pct": 3.5,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 7,
+      "legacy_bank_id": 7,
+      "key": "deutsche_bank",
+      "name": "Deutsche Bank",
+      "host_tag": "WGR",
+      "kind": 3,
+      "base_spread_pct": 2.5,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 8,
+      "legacy_bank_id": 8,
+      "key": "jp_morgan",
+      "name": "J.P. Morgan",
+      "host_tag": "USA",
+      "kind": 3,
+      "base_spread_pct": 2.0,
+      "min_public_pct": 20,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 9,
+      "legacy_bank_id": 9,
+      "key": "imf",
+      "name": "International Monetary Fund",
+      "host_tag": "USA",
+      "kind": 4,
+      "base_spread_pct": 1.0,
+      "min_public_pct": 50,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 10,
+      "legacy_bank_id": 10,
+      "key": "world_bank",
+      "name": "World Bank",
+      "host_tag": "USA",
+      "kind": 4,
+      "base_spread_pct": 1.2,
+      "min_public_pct": 50,
+      "basis": "legacy_map"
+    },
+    {
+      "slot": 11,
+      "legacy_bank_id": 0,
+      "key": "national_exim",
+      "name": "Export-Import / Development Bank",
+      "host_tag": "",
+      "kind": 5,
+      "base_spread_pct": 0.75,
+      "min_public_pct": 20,
+      "basis": "jrd_ref"
+    }
+  ]
+}

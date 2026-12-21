@@ -1,0 +1,82 @@
+# CWIC Banking Content API v1 (Phase 1 scaffolding). Country scope.
+# Public arguments and outputs use temporary cwic_bank_api_* variables.
+# Read calls never mutate campaign state.
+
+cwic_bank_api_read_status = {
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	set_temp_variable = { cwic_bank_api_regime = 0 }
+	set_temp_variable = { cwic_bank_api_policy_rate = 0 }
+	set_temp_variable = { cwic_bank_api_reserve_ratio = 0 }
+	set_temp_variable = { cwic_bank_api_real_rate = 0 }
+	set_temp_variable = { cwic_bank_api_deposits = 0 }
+	set_temp_variable = { cwic_bank_api_credit = 0 }
+	set_temp_variable = { cwic_bank_api_car_pct = 0 }
+	set_temp_variable = { cwic_bank_api_npl_pct = 0 }
+	set_temp_variable = { cwic_bank_api_liquidity_pct = 0 }
+	set_temp_variable = { cwic_bank_api_stress_tier = 0 }
+	if = {
+		limit = {
+			cwic_bank_enabled = yes
+			cwic_bank_ready = yes
+		}
+		set_temp_variable = { cwic_bank_api_ok = 1 }
+		set_temp_variable = { cwic_bank_api_regime = cwic_bank_regime }
+		set_temp_variable = { cwic_bank_api_policy_rate = cwic_bank_policy_rate }
+		set_temp_variable = { cwic_bank_api_reserve_ratio = cwic_bank_reserve_ratio }
+		set_temp_variable = { cwic_bank_api_real_rate = cwic_bank_real_rate }
+		set_temp_variable = { cwic_bank_api_deposits = cwic_bank_deposits }
+		set_temp_variable = { cwic_bank_api_credit = cwic_bank_credit }
+		set_temp_variable = { cwic_bank_api_car_pct = cwic_bank_car_pct }
+		set_temp_variable = { cwic_bank_api_npl_pct = cwic_bank_npl_pct }
+		set_temp_variable = { cwic_bank_api_liquidity_pct = cwic_bank_liquidity_pct }
+		set_temp_variable = { cwic_bank_api_stress_tier = cwic_bank_stress_tier }
+	}
+}
+
+# Inputs: cwic_bank_api_npl_delta, cwic_bank_api_liq_delta, cwic_bank_api_cap_delta (percent change on capital).
+# Output: cwic_bank_api_ok (0/1).
+cwic_bank_api_apply_shock = {
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	if = {
+		limit = {
+			cwic_bank_enabled = yes
+			cwic_bank_ready = yes
+		}
+		add_to_variable = { cwic_bank_npl_pct = cwic_bank_api_npl_delta }
+		clamp_variable = { var = cwic_bank_npl_pct min = 0 max = 60 }
+		add_to_variable = { cwic_bank_liquidity_pct = cwic_bank_api_liq_delta }
+		clamp_variable = { var = cwic_bank_liquidity_pct min = 0.5 max = 60 }
+		if = {
+			limit = { NOT = { check_variable = { cwic_bank_api_cap_delta = 0 } } }
+			set_temp_variable = { cwic_bk_cap_mult = cwic_bank_api_cap_delta }
+			divide_temp_variable = { cwic_bk_cap_mult = 100 }
+			add_to_temp_variable = { cwic_bk_cap_mult = 1 }
+			clamp_temp_variable = { var = cwic_bk_cap_mult min = 0.1 max = 3 }
+			multiply_variable = { cwic_bank_capital = cwic_bk_cap_mult }
+			clamp_variable = { var = cwic_bank_capital min = 0.001 max = 50000 }
+		}
+		cwic_bank_sync_stress_and_modifiers = yes
+		set_temp_variable = { cwic_bank_api_ok = 1 }
+	}
+	set_temp_variable = { cwic_bank_api_npl_delta = 0 }
+	set_temp_variable = { cwic_bank_api_liq_delta = 0 }
+	set_temp_variable = { cwic_bank_api_cap_delta = 0 }
+}
+
+# Public wrapper for syndicate co-financing quotes (generalized from JAP_resource_development).
+# Inputs: cwic_bank_api_budget_m, cwic_bank_api_base_term, cwic_bank_api_partners, cwic_bank_api_host_score.
+# Outputs: cwic_bank_api_ok, cwic_bank_api_public_b, cwic_bank_api_public_pct, cwic_bank_api_days,
+#          cwic_bank_api_chance, cwic_bank_api_spread_pct.
+cwic_bank_api_quote_syndicate = {
+	set_temp_variable = { cwic_bank_api_ok = 1 }
+	set_temp_variable = { cwic_bk_syn_budget_m = cwic_bank_api_budget_m }
+	set_temp_variable = { cwic_bk_syn_base_term = cwic_bank_api_base_term }
+	set_temp_variable = { cwic_bk_syn_partners = cwic_bank_api_partners }
+	set_temp_variable = { cwic_bk_host_score = cwic_bank_api_host_score }
+	cwic_bank_quote_syndicate = yes
+	set_temp_variable = { cwic_bank_api_public_b = cwic_bk_syn_public_b }
+	set_temp_variable = { cwic_bank_api_public_pct = cwic_bk_syn_public_pct }
+	set_temp_variable = { cwic_bank_api_days = cwic_bk_syn_days }
+	set_temp_variable = { cwic_bank_api_chance = cwic_bk_syn_chance }
+	set_temp_variable = { cwic_bank_api_spread_pct = cwic_bk_syn_spread_pct }
+}

@@ -1,0 +1,87 @@
+# CWIC Banking System triggers (Phase 1 scaffolding).
+# Keep every NOT block single-condition for HOI4 1.20.1 / offline interpreter parity.
+
+cwic_bank_enabled = {
+	cwic_economy_enabled = yes
+	NOT = { has_global_flag = cwic_debug_skip_econ }
+}
+
+cwic_bank_ready = {
+	has_country_flag = cwic_bank_initialized
+}
+
+cwic_bank_is_monobank = {
+	check_variable = { cwic_bank_regime = 1 }
+}
+
+cwic_bank_is_state_guided = {
+	check_variable = { cwic_bank_regime = 2 }
+}
+
+cwic_bank_is_commercial = {
+	check_variable = { cwic_bank_regime = 3 }
+}
+
+cwic_bank_is_traditional = {
+	check_variable = { cwic_bank_regime = 4 }
+}
+
+cwic_bank_is_healthy = {
+	check_variable = { cwic_bank_stress_tier = 0 }
+}
+
+cwic_bank_is_strained = {
+	check_variable = { cwic_bank_stress_tier = 1 }
+}
+
+cwic_bank_in_crunch = {
+	check_variable = { cwic_bank_stress_tier = 2 }
+}
+
+cwic_bank_in_crisis = {
+	check_variable = { cwic_bank_stress_tier = 3 }
+}
+
+cwic_bank_policy_ready = {
+	cwic_bank_enabled = yes
+	cwic_bank_ready = yes
+	NOT = { check_variable = { cwic_bank_policy_cooldown_day > global.num_days } }
+}
+
+cwic_bank_can_raise_rate = {
+	cwic_bank_policy_ready = yes
+	check_variable = { cwic_bank_policy_rate < global.cwic_bank_rate_max }
+}
+
+cwic_bank_can_lower_rate = {
+	cwic_bank_policy_ready = yes
+	check_variable = { cwic_bank_policy_rate > global.cwic_bank_rate_min }
+}
+
+cwic_bank_can_raise_reserve = {
+	cwic_bank_policy_ready = yes
+	check_variable = { cwic_bank_reserve_ratio < global.cwic_bank_reserve_max }
+}
+
+cwic_bank_can_lower_reserve = {
+	cwic_bank_policy_ready = yes
+	check_variable = { cwic_bank_reserve_ratio > global.cwic_bank_reserve_min }
+}
+
+cwic_bank_can_recapitalize = {
+	cwic_bank_ready = yes
+	check_variable = { cwic_bk_recap_b > 0 }
+	OR = {
+		cwic_economy_disabled = yes
+		check_variable = { currentMoney > cwic_bk_recap_b }
+	}
+}
+
+# Host country scope: elevated sovereign / political risk check (generalized from JAP_resource_development).
+cwic_bank_host_high_risk = {
+	OR = {
+		has_civil_war = yes
+		has_idea = default
+		check_variable = { cwic_bank_stress_tier > 2 }
+	}
+}
