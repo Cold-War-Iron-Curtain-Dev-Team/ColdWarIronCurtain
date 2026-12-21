@@ -1,0 +1,176 @@
+# Black Operations case files: register, sheet and record-line text.
+# Sheet 1 is the Service Ledger, sheet 2 Cuban Regime Change. Row ids: 11-15
+# the ledger's lines, 21-25 the Cuban project's phases.
+#
+# Sources for the Cuban sheet's brief and human cost (read 2026-12-21):
+#   English Wikipedia, "Bay of Pigs Invasion". Secondary.
+#       https://en.wikipedia.org/wiki/Bay_of_Pigs_Invasion
+#       Supports: "On 4 April 1961, Kennedy approved the Bay of Pigs plan (also known as Operation Zapata)"; "On 29 December 1962, President Kennedy and his wife Jacqueline attended a "welcome back" ceremony for Brigade 2506 veterans at the Orange Bowl in Miami, Florida"; "eight B-26B Invader bombers in three groups simultaneously attacked three Cuban airfields" on 15 April 1961, "painted with the false flag markings of the FAR", "code-named Operation Puma"; the principal landing at Playa Giron; the brigade killed (114 in the infobox) and "About 1,202 members of Brigade 2506 were captured"; "The final toll for Cuban armed forces during the conflict was 176 killed in action"; four American airmen killed; on 21 December 1962 Castro and James B. Donovan "signed an agreement to exchange 1,113 prisoners for US$53 million in food and medicine"; Kennedy: "victory has a hundred fathers and defeat is an orphan".
+#   English Wikipedia, "Brigade 2506". Secondary.
+#       https://en.wikipedia.org/wiki/Brigade_2506
+#       Supports: headquarters "JMTrax, Guatemala"; "about 1,297 actually landed"; "An estimated 114 drowned or were killed in action".
+#   Office of the Historian, U.S. Department of State, "The Bay of Pigs Invasion and its Aftermath, April 1961-October 1962" (Milestones, retired series).
+#       https://history.state.gov/milestones/1961-1968/bay-of-pigs
+#       Supports: "In March 1960, President Dwight D. Eisenhower directed the Central Intelligence Agency (CIA) to develop a plan for the invasion"; the CIA "trained and funded a force of exiled counter-revolutionary Cubans"; "Launched from Guatemala"; "landed at the Bay of Pigs on April 17, 1961 and were defeated within 2 days".
+#
+# The photograph on the Cuban sheet (ops_photo_cuba.png):
+#   Cecil Stoughton, White House Photographs, John F. Kennedy Presidential Library: the President and Mrs Kennedy greet members of Brigade 2506 at the Orange Bowl, Miami, 29 December 1962. Public domain (work of the U.S. federal government).
+#       https://commons.wikimedia.org/wiki/File:JFK_Brigade_2506_meeting.jpg
+
+defined_text = {
+	name = GetCWICEspCFCardTitle
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 1 } } localization_key = CWIC_esp_cf_ledger_title }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } } localization_key = CWIC_esp_cf_cuba_title }
+	text = { localization_key = CWIC_esp_cf_unknown }
+}
+
+defined_text = {
+	name = GetCWICEspCFCardNumber
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 1 } } localization_key = CWIC_esp_cf_ledger_fileno }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } } localization_key = CWIC_esp_cf_cuba_fileno }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+defined_text = {
+	name = GetCWICEspCFCardStage
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 1 } } localization_key = CWIC_esp_cf_ledger_stage }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } check_variable = { CWIC_esp_bop_outcome = 2 } } localization_key = CWIC_esp_cf_cuba_stage_landed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } check_variable = { CWIC_esp_bop_outcome = 1 } } localization_key = CWIC_esp_cf_cuba_stage_failed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } OR = { has_country_flag = Operation_Puma_Token has_country_flag = Diversionary_Strikes_Cuba_Project_Token } } localization_key = CWIC_esp_cf_cuba_stage_strikes }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } OR = { has_country_flag = Brigade_2506_Token has_country_flag = Rayo_Base_Token has_country_flag = Cuban_Liberation_Air_Force_Token } } localization_key = CWIC_esp_cf_cuba_stage_forces }
+	text = { trigger = { check_variable = { CWIC_esp_cf_index_array^CWIC_esp_cf_index = 2 } always = yes } localization_key = CWIC_esp_cf_cuba_stage_groundwork }
+}
+
+defined_text = {
+	name = GetCWICEspCFTitle
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_title }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_title }
+	text = { localization_key = CWIC_esp_cf_unknown }
+}
+
+defined_text = {
+	name = GetCWICEspCFOwner
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_owner }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_owner }
+	text = { localization_key = CWIC_esp_cf_unknown }
+}
+
+# The particulars typed into the boxes at the head of the sheet.
+defined_text = {
+	name = GetCWICEspCFFileNo
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_fileno }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_fileno }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+defined_text = {
+	name = GetCWICEspCFCodeName
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_codename }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_codename }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+defined_text = {
+	name = GetCWICEspCFAuthority
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_authority }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_authority }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+defined_text = {
+	name = GetCWICEspCFArea
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_area }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_area }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+# What the photograph clipped to the sheet shows.
+defined_text = {
+	name = GetCWICEspCFCaption
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_caption }
+	text = { localization_key = CWIC_esp_cf_blank }
+}
+
+defined_text = {
+	name = GetCWICEspCFStage
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_stage }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } check_variable = { CWIC_esp_bop_outcome = 2 } } localization_key = CWIC_esp_cf_cuba_stage_landed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } check_variable = { CWIC_esp_bop_outcome = 1 } } localization_key = CWIC_esp_cf_cuba_stage_failed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } OR = { has_country_flag = Operation_Puma_Token has_country_flag = Diversionary_Strikes_Cuba_Project_Token } } localization_key = CWIC_esp_cf_cuba_stage_strikes }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } OR = { has_country_flag = Brigade_2506_Token has_country_flag = Rayo_Base_Token has_country_flag = Cuban_Liberation_Air_Force_Token } } localization_key = CWIC_esp_cf_cuba_stage_forces }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } always = yes } localization_key = CWIC_esp_cf_cuba_stage_groundwork }
+}
+
+defined_text = {
+	name = GetCWICEspCFBriefHeader
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_brief_header }
+	text = { localization_key = CWIC_esp_cf_brief_header }
+}
+
+defined_text = {
+	name = GetCWICEspCFBrief
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_brief }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_brief }
+}
+
+defined_text = {
+	name = GetCWICEspCFCostHeader
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_cost_header }
+	text = { localization_key = CWIC_esp_cf_cost_header }
+}
+
+defined_text = {
+	name = GetCWICEspCFCost
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_cost }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_cost }
+}
+
+defined_text = {
+	name = GetCWICEspCFSources
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_sources }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_sources }
+}
+
+defined_text = {
+	name = GetCWICEspCFNote
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 1 } } localization_key = CWIC_esp_cf_ledger_note }
+	text = { trigger = { check_variable = { CWIC_esp_cf_selected = 2 } } localization_key = CWIC_esp_cf_cuba_note }
+}
+
+defined_text = {
+	name = GetCWICEspCFRowLabel
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 11 } } localization_key = CWIC_esp_cf_row_11 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 12 } } localization_key = CWIC_esp_cf_row_12 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 13 } } localization_key = CWIC_esp_cf_row_13 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 14 } } localization_key = CWIC_esp_cf_row_14 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 15 } } localization_key = CWIC_esp_cf_row_15 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } } localization_key = CWIC_esp_cf_row_21 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } } localization_key = CWIC_esp_cf_row_22 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } } localization_key = CWIC_esp_cf_row_23 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } } localization_key = CWIC_esp_cf_row_24 }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 } } localization_key = CWIC_esp_cf_row_25 }
+}
+
+defined_text = {
+	name = GetCWICEspCFRowState
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 11 } } localization_key = CWIC_esp_cf_row_11_state }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 12 } } localization_key = CWIC_esp_cf_row_12_state }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 13 } } localization_key = CWIC_esp_cf_row_13_state }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 14 } } localization_key = CWIC_esp_cf_row_14_state }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 15 } } localization_key = CWIC_esp_cf_row_15_state }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } has_country_flag = Infilitrated_Cuba_Cuba_Project_Token has_country_flag = Contacted_Insurgents_Cuba_Project_Token has_country_flag = Psychological_Warfare_Havana_Token } localization_key = CWIC_esp_cf_state_done }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } OR = { has_country_flag = Infilitrated_Cuba_Cuba_Project_Token has_country_flag = Contacted_Insurgents_Cuba_Project_Token has_country_flag = Psychological_Warfare_Havana_Token } } localization_key = CWIC_esp_cf_state_part }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 21 } } localization_key = CWIC_esp_cf_state_none }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } has_country_flag = Acquired_Aircraft_for_Cuban_Project_Token has_country_flag = Recruited_Cuban_Pilots_Token has_country_flag = Pilots_Trained_Cuba_Project_Token has_country_flag = Cuban_Liberation_Air_Force_Token } localization_key = CWIC_esp_cf_state_done }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } OR = { has_country_flag = Acquired_Aircraft_for_Cuban_Project_Token has_country_flag = Recruited_Cuban_Pilots_Token has_country_flag = Pilots_Trained_Cuba_Project_Token has_country_flag = Cuban_Liberation_Air_Force_Token } } localization_key = CWIC_esp_cf_state_part }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 22 } } localization_key = CWIC_esp_cf_state_none }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } has_country_flag = Brigade_2506_Token has_country_flag = Rayo_Base_Token check_variable = { Bay_of_Pigs_Trained_Recruits > 0 } check_variable = { Bay_of_Pigs_Ships > 0 } } localization_key = CWIC_esp_cf_state_done }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } OR = { has_country_flag = Brigade_2506_Token has_country_flag = Rayo_Base_Token check_variable = { Bay_of_Pigs_Trained_Recruits > 0 } check_variable = { Bay_of_Pigs_Ships > 0 } } } localization_key = CWIC_esp_cf_state_part }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 23 } } localization_key = CWIC_esp_cf_state_none }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } has_country_flag = Operation_Puma_Token has_country_flag = Diversionary_Strikes_Cuba_Project_Token } localization_key = CWIC_esp_cf_state_done }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } OR = { has_country_flag = Operation_Puma_Token has_country_flag = Diversionary_Strikes_Cuba_Project_Token } } localization_key = CWIC_esp_cf_state_part }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 24 } } localization_key = CWIC_esp_cf_state_none }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 } check_variable = { CWIC_esp_bop_outcome = 2 } } localization_key = CWIC_esp_cf_cuba_landing_landed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 } check_variable = { CWIC_esp_bop_outcome = 1 } } localization_key = CWIC_esp_cf_cuba_landing_failed }
+	text = { trigger = { check_variable = { CWIC_esp_cf_row_array^CWIC_esp_cf_row = 25 } } localization_key = CWIC_esp_cf_cuba_landing_none }
+}

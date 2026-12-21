@@ -198,6 +198,23 @@ read after the parent's, and files in `common/scripted_guis` are read in name or
 why the WMD tabs live in `WMD_Tab_case_files.txt`, which sorts after `WMD_Tab.txt`. The record
 sheet's parent is defined above it in the same file.
 
+**The sheet is a printed form.** Its texture (`sov_archive_sheet.png`, drawn by `New-FormSheet 'archive'` in
+`_tools/assets/case_files/make_case_file_art.ps1`) carries the boxes, the rules and their
+captions; the window types the values into them, so the positions in the `.gui` file and in
+`New-FormSheet` have to move together. The particulars are three boxes (file number, stage, owner) with Russian captions; the first two sections run beside the photograph and the four lower ones each stand under a printed hairline. Check a change with
+`python -I -B _tools/gui_preview/lint_fit.py WP_Psychotronics_gui.gui`.
+
+**Photographs.** Every sheet has a place for a photograph clipped beside its first text. A file
+with a line in `_tools/assets/case_files/photos.tsv` shows its photograph, with a two-line
+caption under it and the credit (what it shows, author, licence) when the pointer rests on it;
+any other file shows an empty mount. To add or change one: put the picture in a folder, add or
+edit its line in `photos.tsv` (sheet, source file, the row its print starts at, caption, author,
+licence, source), then run `make_case_file_art.ps1 -Out <folder> -Photos <folder>`, copy the card
+into `gfx/GUI/case_files/`, and run `python -I -B _tools/assets/case_files/apply_photos.py`, which
+writes the sprite, the icon, its trigger, the caption and
+`CWIC Backup/documentation/Case_File_Picture_Credits.md`. Use only public-domain or CC BY / CC
+BY-SA pictures, and none that shows an identifiable patient, inmate or test subject.
+
 Cards (`WP_psych_gui_reconcile`): 1 Soviet Central Appraisal and 8 Western Threat Assessment
 always; 2 Czechoslovak, 3 Bulgarian, 4 Polish, 5 Hungarian, 6 Romanian, 7 East German while
 the WP rule is on; 9 Project X with its rule. Text comes from the 13 `GetWPPsych*` selectors in
@@ -227,6 +244,30 @@ the WP rule is on; 9 Project X with its rule. Text comes from the 13 `GetWPPsych
 8. Interplay needs no change: `CWIC_interplay_eastern_defector_source_trigger` already accepts
    any running Directorate member as a defector's home country.
 
+## Historical archive files (10-13)
+
+Files 10 and up are historical files in the shared register, not research claims. They move
+no Research Record and confirm nothing paranormal: 10 Punitive Psychiatry (SOV), 11 Zersetzung
+(DDR, on `on_monthly_DDR`), 12 the Moscow Signal (SOV) and 13 Duga, the Woodpecker (SOV).
+
+- Files: `SOV_Psychotronics_archive_*` (triggers, effects, events, on_actions, scripted loc,
+  English loc). Namespace `cwic_sov_archive`.
+- Gate: `SOV_archive_enabled_trigger` (the Soviet layer enabled and initialized), checked in
+  `on_monthly_SOV`, which calls `SOV_archive_monthly`.
+- Reveal: the global flag `WP_psych_archive_10_revealed`, since the register is shared by every
+  member. `WP_psych_gui_reconcile` adds the index when it is set.
+- Events, each inside a dated window: file 10 `.1`-`.3` (Honolulu 1977, Vienna 1983, Athens
+  1989); file 11 `.4`-`.6` (Directive 1/76, Juergen Fuchs 1976-77, Erfurt December 1989);
+  file 12 `.7`-`.8` (the beam strengthened 1975, disclosure February 1976); file 13 `.9`-`.10`
+  (the Woodpecker 1976, the end in 1989). A window that
+  passes with no choice records the historical outcome by date, so the sheet always tells the
+  true story.
+- Effects: Political Power and Scrutiny only. Defensive options add Scrutiny and give
+  nothing back; honest options cost Political Power and lower Scrutiny.
+- Sheet: for files 10-13 the six headings read THE FILE, WHAT WAS DONE, DOCUMENTED AND
+  DISPUTED, HUMAN COST, SOURCES and DISPOSITION (`GetWPPsychHeader*` in
+  `SOV_Psychotronics_archive_scripted_localisation.txt`); files 1-9 keep theirs.
+
 ## Debug helpers and tests
 
 `events/CWIC_psych_debug_events.txt` (namespace `cwic_psych_debug`, console only; it
@@ -238,6 +279,7 @@ overwrites state):
 | `.11` | any member with access | open file 2 (Czechoslovak) |
 | `.12` | same | open file 8 (Western Threat Assessment) |
 | `.15` | any | close the folder |
+| `.29`-`.32` | any member with access | reveal file 10, 11, 12 or 13 with its historical outcome and open it |
 | `.1`-`.5` | USA | MKUltra (see `MKUltra_Documentation.md`) |
 
 Repository tests (run from the repository root with `python -I -B <path>`; static checks, not

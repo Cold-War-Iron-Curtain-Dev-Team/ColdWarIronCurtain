@@ -61,7 +61,10 @@ def state(selected=0, progress=62, exposure=58, harm=44, inquiry=0):
                'USA_mkultra_ancora_931_fired', 'USA_mkultra_ancora_court', 'USA_mkultra_ancora_932_fired',
                'USA_mkultra_ancora_silent', 'USA_mkultra_ancora_934_fired', 'USA_mkultra_ancora_doctors',
                'USA_mkultra_easternstate_935_fired', 'USA_mkultra_easternstate_state_matter', 'USA_mkultra_easternstate_936_fired',
-               'USA_mkultra_easternstate_landmark', 'USA_mkultra_easternstate_938_fired', 'USA_mkultra_easternstate_preserved'],
+               'USA_mkultra_easternstate_landmark', 'USA_mkultra_easternstate_938_fired', 'USA_mkultra_easternstate_preserved',
+               'USA_mkultra_headroom_1001_fired', 'USA_mkultra_headroom_investigated', 'USA_mkultra_headroom_1003_fired',
+               'USA_mkultra_headroom_closed', 'USA_mkultra_lopez_1011_fired', 'USA_mkultra_lopez_quiet',
+               'USA_mkultra_lopez_1013_fired', 'USA_mkultra_lopez_sealed'],
         gflags=['cwic_tripartite_porton_trials_run', 'cwic_tripartite_cooper_accepted', 'CWIC_interplay_file_opened',
                 'CWIC_interplay_dia_report_fired'],
         vars={'USA_mkultra_progress': progress, 'USA_mkultra_exposure': exposure, 'USA_mkultra_harm': harm,
@@ -75,7 +78,7 @@ def state(selected=0, progress=62, exposure=58, harm=44, inquiry=0):
               'USA_mkultra_lexington_liability': 3, 'USA_mkultra_willowbrook_liability': 3,
               'USA_mkultra_tuskegee_liability': 0},
         gvars={'CWIC_interplay_mirror_race': 1, 'CWIC_interplay_west_holds': 1},
-        arrays={'USA_mkultra_dossier_index_array': [1, 2, 3, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+        arrays={'USA_mkultra_dossier_index_array': [1, 2, 3, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
                 'USA_mkultra_evidence_dimension_array': [1, 2, 3, 4]},
         countries={'SOV': G.State(tag='SOV'), 'CAN': G.State(tag='CAN'), 'ENG': G.State(tag='ENG')},
     )
@@ -116,6 +119,8 @@ jobs = [
     ('mkultra_folder_file_34_pennhurst', lambda n: folder(n, 34)),
     ('mkultra_folder_file_35_ancora', lambda n: folder(n, 35)),
     ('mkultra_folder_file_36_easternstate', lambda n: folder(n, 36)),
+    ('mkultra_folder_file_37_headroom', lambda n: folder(n, 37)),
+    ('mkultra_folder_file_38_lopez', lambda n: folder(n, 38)),
 ]
 only = sys.argv[2:]
 for name, fn in jobs:

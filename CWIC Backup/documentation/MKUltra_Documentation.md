@@ -153,7 +153,7 @@ merges them.
 | | `CWIC_tripartite_events.txt` | `cwic_tripartite.3`, `.4` (CAN), `.10`, `.11` (ENG) |
 | | `CWIC_psych_debug_events.txt` | console helpers (below) |
 | interface | `USA_MKUltra_GUI.gui` | windows (below) |
-| | `CWIC_case_files.gfx` | folder, sheet, row and tab textures (`gfx/GUI/case_files/`), fonts `cwic_case_file_16/22` |
+| | `CWIC_case_files.gfx` | folder, sheet, row and tab textures (`gfx/GUI/case_files/`), the photograph cards, fonts `cwic_case_file_16/22` |
 | | `CWIC_psych_bars.gfx` | `GFX_USA_mkultra_bar` (and the Warsaw Pact bar) |
 | | `USA_MKUltra.gfx`, `USA_MKUltra_careers.gfx` | `GFX_idea_USA_MKUltra`; Gottlieb idea and four event pictures |
 | localisation/english | `USA_MKUltra_l_english.yml` and ten `USA_MKUltra_*_l_english.yml` | all text; card 18 text is in `CWIC_psych_interplay_l_english.yml` |
@@ -206,6 +206,23 @@ why the WMD tabs live in `WMD_Tab_case_files.txt`, which sorts after `WMD_Tab.tx
 the engine logs "Parent window for ... is not found" and draws the tab loose (the comment at
 the top of that file). The record sheet's parent is defined above it in the same file.
 
+**The sheet is a printed form.** Its texture (`usa_research_sheet.png`, drawn by `New-FormSheet 'research'` in
+`_tools/assets/case_files/make_case_file_art.ps1`) carries the boxes, the rules and their
+captions; the window types the values into them, so the positions in the `.gui` file and in
+`New-FormSheet` have to move together. The particulars are six boxes (file number, status, stage, owner, commitment, recorded harm), each one line; the record is a table of four numbered lines, 24 px each; the register shows each file's number. Check a change with
+`python -I -B _tools/gui_preview/lint_fit.py USA_MKUltra_GUI.gui`.
+
+**Photographs.** Every sheet has a place for a photograph clipped beside its first text. A file
+with a line in `_tools/assets/case_files/photos.tsv` shows its photograph, with a two-line
+caption under it and the credit (what it shows, author, licence) when the pointer rests on it;
+any other file shows an empty mount. To add or change one: put the picture in a folder, add or
+edit its line in `photos.tsv` (sheet, source file, the row its print starts at, caption, author,
+licence, source), then run `make_case_file_art.ps1 -Out <folder> -Photos <folder>`, copy the card
+into `gfx/GUI/case_files/`, and run `python -I -B _tools/assets/case_files/apply_photos.py`, which
+writes the sprite, the icon, its trigger, the caption and
+`CWIC Backup/documentation/Case_File_Picture_Credits.md`. Use only public-domain or CC BY / CC
+BY-SA pictures, and none that shows an identifiable patient, inmate or test subject.
+
 **Text.** Card and sheet text comes from 14 selectors. The base selectors in
 `USA_MKUltra_gui_scripted_localisation.txt` answer cards 1-8; for any index above 8 they
 return `USA_mkultra_gui_x_<Name>`, defined in `USA_MKUltra_expansion_l_english.yml` as
@@ -249,6 +266,8 @@ Cards 1-8 are revealed in `USA_mkultra_gui_reconcile` and in the record GUI's `v
    states, 1980 seed, severity adjustments, final ledger).
 8. Call `USA_mkultra_gui_reconcile` and `USA_mkultra_mark_gui_dirty` after every state change.
 9. Add the card to `cwic_psych_debug.1` if it should show in the console preview.
+10. A photograph, if a free one exists: a line in `_tools/assets/case_files/photos.tsv` (see
+    Interface). Without one the sheet shows the empty mount.
 
 A dossier inside an existing card follows steps 6-8 only. A new monthly layer gets its own
 `on_monthly_USA` file gated on `USA_mkultra_enabled_trigger`, `USA_mkultra_initialized` and

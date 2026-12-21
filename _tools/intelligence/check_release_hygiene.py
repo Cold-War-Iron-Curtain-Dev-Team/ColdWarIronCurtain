@@ -530,6 +530,33 @@ class ReleaseHygieneTests(unittest.TestCase):
         self.assertEqual(current, text, 'Bibliography.md is out of date; run: python -I -B _tools/intelligence/sources_index.py')
         self.assertGreater(totals[0], 130)
 
+    def test_case_file_photographs_match_the_list(self):
+        """photos.tsv is the one list of the photographs on case-file sheets: every
+        card it names exists, every line has a licence and a Commons source, and
+        the sprites, icons, triggers, captions and credits written from it are
+        current (python -I -B _tools/assets/case_files/apply_photos.py)."""
+        tools = REPO / '_tools' / 'assets' / 'case_files'
+        sys.path.insert(0, str(tools))
+        try:
+            import apply_photos
+        finally:
+            sys.path.remove(str(tools))
+        rows = apply_photos.rows()
+        self.assertGreater(len(rows), 0)
+        for row in rows:
+            with self.subTest(card=row['card']):
+                self.assertTrue((MOD / 'gfx' / 'GUI' / 'case_files' / row['card']).is_file(), 'card not drawn')
+                self.assertTrue(row['licence'].strip() and row['author'].strip() and row['caption'].strip())
+                self.assertTrue(row['source'].startswith('https://commons.wikimedia.org/wiki/File:'), row['source'])
+                self.assertLessEqual(len(row['caption']), 60)
+        stale = []
+        for rel, text in apply_photos.build(rows).items():
+            path = (MOD / rel).resolve()
+            old = path.read_bytes().decode('utf-8') if path.is_file() else ''
+            if old.lstrip('\ufeff') != text.lstrip('\ufeff'):
+                stale.append(path.name)
+        self.assertEqual(stale, [], 'run: python -I -B _tools/assets/case_files/apply_photos.py')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

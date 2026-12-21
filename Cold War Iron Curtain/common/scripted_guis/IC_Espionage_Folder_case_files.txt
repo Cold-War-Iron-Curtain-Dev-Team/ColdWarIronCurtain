@@ -1,0 +1,140 @@
+scripted_gui = {
+	# The Black Operations case files: a folder tab on the Black Operations
+	# window, the folder with its register, and the sheet taken out of it.
+	# Read-only. Windows: interface/CWIC_Espionage_case_files.gui. The sheet
+	# is a printed form: its boxes, table and captions are in the texture.
+	#
+	# THIS FILE MUST SORT AFTER IC_Espionage_Expansion.txt, which defines the
+	# parent paramilitary_tab_menu_window; "Folder" sorts after "Expansion"
+	# whether or not the engine ignores case.
+	#
+	# Western services get the manila papers, the Eastern services the grey
+	# ones: each window carries both and shows one (the _visible triggers).
+
+	CWIC_esp_case_files_tab_gui = {
+		context_type = player_context
+		window_name = "CWIC_esp_case_files_tab_window"
+		parent_scripted_gui = "paramilitary_tab_menu_window"
+		dirty = CWIC_espionage_gui_revision
+
+		visible = {
+			check_variable = { paramilitary_toggle = 2 }
+			CWIC_esp_cf_access_trigger = yes
+		}
+		ai_enabled = { always = no }
+
+		triggers = {
+			CWIC_esp_cf_tab_button_usa_visible = { NOT = { CWIC_esp_cf_pact_palette_trigger = yes } }
+			CWIC_esp_cf_tab_button_sov_visible = { CWIC_esp_cf_pact_palette_trigger = yes }
+		}
+
+		effects = {
+			CWIC_esp_cf_tab_button_usa_click = { CWIC_esp_cf_toggle_effect = yes }
+			CWIC_esp_cf_tab_button_sov_click = { CWIC_esp_cf_toggle_effect = yes }
+		}
+	}
+
+	# The folder and its register.
+	CWIC_esp_case_files_folder_gui = {
+		context_type = player_context
+		window_name = "CWIC_esp_case_files_folder_window"
+		dirty = CWIC_espionage_gui_revision
+
+		visible = {
+			CWIC_esp_cf_access_trigger = yes
+			check_variable = { CWIC_esp_cf_open = 1 }
+		}
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			CWIC_esp_cf_register_grid = {
+				array = CWIC_esp_cf_index_array
+				change_scope = no
+				entry_container = CWIC_esp_cf_register_row
+				index = CWIC_esp_cf_index
+			}
+		}
+
+		triggers = {
+			CWIC_esp_cf_folder_usa_visible = { NOT = { CWIC_esp_cf_pact_palette_trigger = yes } }
+			CWIC_esp_cf_folder_sov_visible = { CWIC_esp_cf_pact_palette_trigger = yes }
+			CWIC_esp_cf_open_sheet_usa_visible = { NOT = { CWIC_esp_cf_pact_palette_trigger = yes } }
+			CWIC_esp_cf_open_sheet_sov_visible = { CWIC_esp_cf_pact_palette_trigger = yes }
+			CWIC_esp_cf_cover_line_1_visible = { check_variable = { CWIC_esp_cf_sheet_open = 0 } }
+			CWIC_esp_cf_cover_line_2_visible = { check_variable = { CWIC_esp_cf_sheet_open = 0 } }
+		}
+
+		effects = {
+			CWIC_esp_cf_close_folder_click = { CWIC_esp_cf_close_effect = yes }
+			CWIC_esp_cf_open_sheet_usa_click = {
+				set_variable = { CWIC_esp_cf_selected = CWIC_esp_cf_index_array^CWIC_esp_cf_index }
+				set_variable = { CWIC_esp_cf_sheet_open = 1 }
+				CWIC_esp_cf_reconcile = yes
+				CWIC_espionage_mark_gui_dirty = yes
+			}
+			CWIC_esp_cf_open_sheet_sov_click = {
+				set_variable = { CWIC_esp_cf_selected = CWIC_esp_cf_index_array^CWIC_esp_cf_index }
+				set_variable = { CWIC_esp_cf_sheet_open = 1 }
+				CWIC_esp_cf_reconcile = yes
+				CWIC_espionage_mark_gui_dirty = yes
+			}
+		}
+	}
+
+	# The sheet taken out of the register, laid over the folder's right half.
+	CWIC_esp_case_files_sheet_gui = {
+		context_type = player_context
+		window_name = "CWIC_esp_case_files_sheet_window"
+		parent_scripted_gui = "CWIC_esp_case_files_folder_gui"
+		dirty = CWIC_espionage_gui_revision
+
+		visible = {
+			CWIC_esp_cf_access_trigger = yes
+			check_variable = { CWIC_esp_cf_open = 1 }
+			check_variable = { CWIC_esp_cf_sheet_open = 1 }
+			CWIC_esp_cf_selected_valid_trigger = yes
+		}
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			CWIC_esp_cf_record_grid = {
+				array = CWIC_esp_cf_row_array
+				change_scope = no
+				entry_container = CWIC_esp_cf_record_row
+				index = CWIC_esp_cf_row
+			}
+		}
+
+		triggers = {
+			CWIC_esp_cf_sheet_usa_visible = { NOT = { CWIC_esp_cf_pact_palette_trigger = yes } }
+			CWIC_esp_cf_sheet_sov_visible = { CWIC_esp_cf_pact_palette_trigger = yes }
+
+			# the brief runs beside the photograph, or across the sheet without one
+			CWIC_esp_cf_brief_narrow_visible = { CWIC_esp_cf_has_photo_trigger = yes }
+			CWIC_esp_cf_brief_wide_visible = { NOT = { CWIC_esp_cf_has_photo_trigger = yes } }
+			CWIC_esp_cf_photo_caption_visible = { CWIC_esp_cf_has_photo_trigger = yes }
+			CWIC_esp_cf_photo_cuba_visible = { check_variable = { CWIC_esp_cf_selected = 2 } }
+
+			# the STEPS column of each record line: a box for each step of the
+			# phase, a tick in the box of each step done
+			CWIC_esp_cf_step_box_1_visible = { CWIC_esp_cf_row_step_1_trigger = yes }
+			CWIC_esp_cf_step_box_2_visible = { CWIC_esp_cf_row_step_2_trigger = yes }
+			CWIC_esp_cf_step_box_3_visible = { CWIC_esp_cf_row_step_3_trigger = yes }
+			CWIC_esp_cf_step_box_4_visible = { CWIC_esp_cf_row_step_4_trigger = yes }
+			CWIC_esp_cf_step_tick_1_visible = { CWIC_esp_cf_row_step_1_done_trigger = yes }
+			CWIC_esp_cf_step_tick_2_visible = { CWIC_esp_cf_row_step_2_done_trigger = yes }
+			CWIC_esp_cf_step_tick_3_visible = { CWIC_esp_cf_row_step_3_done_trigger = yes }
+			CWIC_esp_cf_step_tick_4_visible = { CWIC_esp_cf_row_step_4_done_trigger = yes }
+			CWIC_esp_cf_step_cross_1_visible = { CWIC_esp_cf_row_step_1_failed_trigger = yes }
+		}
+
+		effects = {
+			CWIC_esp_cf_close_sheet_click = {
+				set_variable = { CWIC_esp_cf_sheet_open = 0 }
+				set_variable = { CWIC_esp_cf_selected = 0 }
+				CWIC_esp_cf_reconcile = yes
+				CWIC_espionage_mark_gui_dirty = yes
+			}
+		}
+	}
+}

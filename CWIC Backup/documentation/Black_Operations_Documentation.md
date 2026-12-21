@@ -231,6 +231,62 @@ things that change on their own: `operation_overview_window_black_ops` and
 `paramilitary_operation_list` (war, control, resistance, flags), `_gladio_desc` (ideas,
 factions), `_operation_valuable_desc` and `_tibet_desc` (country flags).
 
+## Case files
+
+A read-only folder for every player service, opened from a tab (46x190) on the right edge of
+the Black Operations window, below the MKULTRA tab. Western services get the manila papers,
+the Eastern services (SOV, PRC and the Pact desks) the grey ones; each window carries both and
+shows one through `_visible` triggers (`CWIC_esp_cf_pact_palette_trigger`).
+
+- Files: `common/scripted_guis/IC_Espionage_Folder_case_files.txt` (it must sort after
+  `IC_Espionage_Expansion.txt`), `interface/CWIC_Espionage_case_files.gui`,
+  `CWIC_Espionage_case_files_effects.txt`, `_triggers.txt`, `_scripted_localisation.txt` and
+  `_l_english.yml`; tab sprites `GFX_USA_blackops_tab` / `GFX_SOV_blackops_tab`
+  (`_tools/assets/case_files/make_case_file_art.ps1`).
+- The sheet is a printed form (`GFX_USA_ops_sheet` / `GFX_SOV_ops_sheet`, drawn by
+  `New-FormSheet 'ops'`; the MKULTRA and Directorate sheets are the same function's `research`
+  and `archive` forms). The texture carries the rules and the captions, in English on the
+  manila paper and in Russian on the grey; the window types the values in, so the positions in
+  the `.gui` file and in `New-FormSheet` have to move together.
+  - Particulars: six boxes (file number, code name, authority, area, owner, status), one
+    selector each (`GetCWICEspCFFileNo`, `CodeName`, `Authority`, `Area`, `Owner`, `Stage`).
+    The status is the game's; the other five are history and need a source.
+  - Record: a table of five lines, 26 px each. The STEPS column shows a box for each step of
+    the phase (`CWIC_esp_cf_row_step_N_trigger`, up to four) and a tick in the box of each
+    step done (`..._step_N_done_trigger`, which reads that step's own flag or variable); a
+    red cross marks the landing that failed. All of it is decided per line by `_visible`
+    triggers on the line's own icons.
+  - Photograph: one icon for each file that has one (`GFX_ops_photo_cuba`), shown by its
+    `_visible` trigger, with a two-line caption (`GetCWICEspCFCaption`). The brief runs
+    beside it (380 px) or across the sheet (604 px) when the file has none
+    (`CWIC_esp_cf_has_photo_trigger`). Cards are drawn by `New-PhotoCard` from the
+    photographs listed in `_tools/assets/case_files/photos.tsv` (file name, licence,
+    source); the photographs themselves are not kept in the repository. The credit is shown
+    when the pointer rests on the photograph (`CWIC_ops_photo_cuba_tt`, written by
+    `_tools/assets/case_files/apply_photos.py`), and all credits are listed in
+    `Case_File_Picture_Credits.md`. A Black Operations photograph's icon and trigger are
+    placed by hand in the `.gui` and scripted GUI files; its line in `photos.tsv` has
+    `ops` in the folder column.
+- The register shows each file's number beside its name (`GetCWICEspCFCardNumber`).
+- State: `CWIC_esp_cf_open`, `CWIC_esp_cf_selected`, `CWIC_esp_cf_sheet_open`, the register
+  `CWIC_esp_cf_index_array` and the record lines `CWIC_esp_cf_row_array`, rebuilt by
+  `CWIC_esp_cf_reconcile`. All three GUIs carry `dirty = CWIC_espionage_gui_revision`.
+- Sheet 1, the **Service Ledger**: `CWIC_esp_ledger_completed`, `_succeeded`, `_failed`,
+  `_detected` and `_unseen`, counted in `operation_closeout_effect` for operations run
+  through the window (AI services resolve headless and keep no ledger).
+- Sheet 2, **Cuban Regime Change**: filed once the project has been opened
+  (`Bay_of_Pigs_Project_Setup`). A sourced historical brief and human cost, then five phase
+  lines read from the project's own flags and variables (groundwork, air arm, landing force,
+  strikes, the landing and `CWIC_esp_bop_outcome`), fourteen step boxes in all.
+- Picture credit: `ops_photo_cuba.png` is made from Cecil Stoughton's White House photograph
+  of the President and Mrs Kennedy greeting veterans of Brigade 2506 at the Orange Bowl,
+  Miami, 29 December 1962 (John F. Kennedy Presidential Library; public domain as a work of
+  the United States federal government;
+  https://commons.wikimedia.org/wiki/File:JFK_Brigade_2506_meeting.jpg). The sheet's
+  Sources line names the photographer.
+- Debug: `cwic_esp_debug.95` fills the ledger, half-runs Cuba (USA) and opens the folder.
+- Preview: `_tools/gui_preview/render_blackops_files.py`.
+
 ## Adding an operation to the generic list
 
 1. Builder in `IC_Espionage_effects.txt` (or `CWIC_Espionage_completion_effects.txt`): append

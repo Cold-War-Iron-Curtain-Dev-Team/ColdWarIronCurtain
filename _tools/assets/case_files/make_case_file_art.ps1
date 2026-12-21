@@ -3,16 +3,20 @@
 # that hangs off the WMD window. Everything is drawn here from shapes and system
 # fonts, so there is no source artwork to keep.
 #
-#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File make_case_file_art.ps1 -Out <folder> [-Wear 1.0]
+#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File make_case_file_art.ps1 -Out <folder> [-Wear 1.0] [-Photos <folder>]
 #
 # -Wear sets how old the files look: 0 draws clean board and paper, 1 is the look
 # shipped in the mod (scuffed edges, stains, foxing, creases, rust, dust), larger
 # values add more of everything. Every mark comes from a fixed seed, so a run with
 # the same -Wear gives the same pictures.
 #
+# -Photos names a folder holding the photographs listed in photos.tsv (beside this
+# script: file name, licence and source of each); with it the photograph cards of
+# the case-file sheets are drawn too. The photographs are not kept here.
+#
 # Windows PowerShell 5.1 (System.Drawing). Output is PNG, straight alpha. The sizes
 # are fixed by the window layouts and must not change.
-param([Parameter(Mandatory = $true)][string]$Out, [double]$Wear = 1.0)
+param([Parameter(Mandatory = $true)][string]$Out, [double]$Wear = 1.0, [string]$Photos = '')
 
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
@@ -777,6 +781,254 @@ function New-WmdTab([string]$name, $board, $boardDark, [string]$text, [string]$f
     Save-Png $bmp $g $name
 }
 
+# ----------------------------------------------------------------------------
+# Sheets printed as forms
+# ----------------------------------------------------------------------------
+
+# Small print on a form: the captions of boxes and columns.
+function Add-FormCaptions($g, [string[]]$words, [int[]]$xs, [int[]]$ys, $color) {
+    for ($i = 0; $i -lt $words.Length; $i++) { Add-Text $g $words[$i] $xs[$i] $ys[$i] 9 $color 'Arial' $true $false }
+}
+
+# The sheet of a file, printed as a form: boxes for the particulars of the file,
+# ruled tables or section rules, a footer, the registry's stamp. The window types
+# the values in; only the rules and the captions are printed here, so the
+# positions below are the layout's and have to move with the .gui file.
+#   ops       Black Operations (CWIC_Espionage_case_files.gui), both papers
+#   research  the MKULTRA files (USA_MKUltra_GUI.gui), manila
+#   archive   the Directorate's files (WP_Psychotronics_gui.gui), grey
+# Captions are in Arial 9 px, which holds at that size in both alphabets.
+function New-FormSheet([string]$name, $paper, [int]$seed, [bool]$soviet, [string]$kind) {
+    $c = New-Canvas 668 672; $bmp = $c[0]; $g = $c[1]
+    $ear = if ($Wear -gt 0) { 20 } else { 0 }
+    $ground = if ($Wear -gt 0) { $paper } else { $null }
+    Add-Sheet $g 2 2 654 656 $paper $seed $ear
+    $printInk = Get-Color 200 52 44 36
+    $rule = New-Object System.Drawing.Pen((Get-Color 150 60 50 40), 1)
+    $faint = New-Object System.Drawing.Pen((Get-Color 80 60 50 40), 1)
+    $dots = New-Object System.Drawing.Pen((Get-Color 150 60 50 40), 1)
+    $dots.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dot
+    # under the title
+    $g.DrawLine($rule, 28, 82, 632, 82)
+    $g.DrawLine($rule, 28, 85, 632, 85)
+    if ($kind -eq 'ops') {
+        # the particulars: two rows of boxes, a caption in the corner of each
+        $g.DrawRectangle($rule, 28, 94, 604, 64)
+        $g.DrawLine($rule, 28, 126, 632, 126)
+        foreach ($bx in @(120, 252, 448)) { $g.DrawLine($rule, $bx, 94, $bx, 126) }
+        $g.DrawLine($rule, 328, 126, 328, 158)
+        $caps = if ($soviet) {
+            @('ДЕЛО №', 'ШИФР', 'ОСНОВАНИЕ', 'РАЙОН', 'ВЕДОМСТВО', 'СОСТОЯНИЕ')
+        } else {
+            @('FILE NO.', 'CODE NAME', 'AUTHORITY', 'AREA', 'OWNER', 'STATUS')
+        }
+        Add-FormCaptions $g $caps @(31, 123, 255, 451, 31, 331) @(95, 95, 95, 95, 127, 127) $printInk
+        # the record: a heading band, five ruled lines, three columns
+        $g.DrawRectangle($rule, 28, 348, 604, 144)
+        $g.DrawLine($rule, 28, 362, 632, 362)
+        foreach ($ry in @(388, 414, 440, 466)) { $g.DrawLine($dots, 29, $ry, 631, $ry) }
+        foreach ($bx in @(96, 432)) { $g.DrawLine($rule, $bx, 348, $bx, 492) }
+        $heads = if ($soviet) { @('ШАГИ', 'ЭТАП', 'ОТМЕТКА') } else { @('STEPS', 'PHASE', 'STATE') }
+        Add-FormCaptions $g $heads @(31, 99, 435) @(349, 349, 349) $printInk
+        $formNo = if ($soviet) { 'ФОРМА 2-Б' } else { 'FORM 2-B' }
+    } elseif ($kind -eq 'research') {
+        # the particulars: four rows of boxes
+        $g.DrawRectangle($rule, 28, 94, 604, 112)
+        foreach ($ry in @(122, 150, 178)) { $g.DrawLine($rule, 28, $ry, 632, $ry) }
+        foreach ($bx in @(120, 290)) { $g.DrawLine($rule, $bx, 94, $bx, 122) }
+        Add-FormCaptions $g @('FILE NO.', 'STATUS', 'STAGE', 'OWNER', 'COMMITMENT', 'RECORDED HARM') @(31, 123, 293, 31, 31, 31) @(95, 95, 95, 123, 151, 179) $printInk
+        # the record: a heading band, four numbered lines, three columns
+        $g.DrawRectangle($rule, 28, 458, 604, 110)
+        $g.DrawLine($rule, 28, 472, 632, 472)
+        foreach ($ry in @(496, 520, 544)) { $g.DrawLine($dots, 29, $ry, 631, $ry) }
+        foreach ($bx in @(48, 314)) { $g.DrawLine($rule, $bx, 458, $bx, 568) }
+        Add-FormCaptions $g @('NO.', 'ITEM', 'FINDING', '1', '2', '3', '4') @(29, 51, 317, 33, 33, 33, 33) @(459, 459, 459, 479, 503, 527, 551) $printInk
+        $formNo = 'FORM 7-R'
+    } else {
+        # the particulars: two rows of boxes
+        $g.DrawRectangle($rule, 28, 94, 604, 56)
+        $g.DrawLine($rule, 28, 122, 632, 122)
+        $g.DrawLine($rule, 120, 94, 120, 122)
+        Add-FormCaptions $g @('ДЕЛО №', 'СОСТОЯНИЕ', 'ВЕДОМСТВО') @(31, 123, 31) @(95, 95, 123) $printInk
+        # a hairline over each of the four lower sections
+        foreach ($ry in @(334, 410, 486, 546)) { $g.DrawLine($faint, 28, $ry, 632, $ry) }
+        $formNo = 'ФОРМА 4-А'
+    }
+    # the footer
+    $g.DrawLine($rule, 28, 640, 632, 640)
+    if ($soviet) {
+        Add-Text $g ($formNo + '    ЭКЗ. ЕДИНСТВЕННЫЙ    ИЗ ПОМЕЩЕНИЯ НЕ ВЫНОСИТЬ') 27 642 9 $printInk 'Arial' $true $false
+        Add-Text $g 'ЛИСТ 1' 590 642 9 $printInk 'Arial' $true $false
+    } else {
+        Add-Text $g ($formNo + '    REGISTRY COPY    NOT TO LEAVE THE READING ROOM') 27 642 9 $printInk 'Arial' $true $false
+        Add-Text $g 'SHEET 1 OF 1' 566 642 9 $printInk 'Arial' $true $false
+    }
+    $rule.Dispose(); $faint.Dispose(); $dots.Dispose()
+    if ($ground) { Add-PrintWear $g 28 82 604 570 ($seed + 4) 700 $ground }
+    # the registry's stamp by the title, the classification at the foot
+    if ($soviet) {
+        Add-Stamp $g 'УЧТЕНО' 86 50 -11 15 (Get-Color 66 92 52 132) ($seed + 5) 'Arial' $ground
+        Add-Stamp $g 'СЕКРЕТНО' 540 598 -7 30 (Get-Color 70 92 52 132) ($seed + 3) 'Arial' $ground
+    } else {
+        Add-Stamp $g 'REGISTRY' 88 50 -11 15 (Get-Color 66 34 58 128) ($seed + 5) 'Arial' $ground
+        Add-Stamp $g 'SECRET' 548 598 -8 34 (Get-Color 62 170 25 25) ($seed + 3) 'Arial Black' $ground
+    }
+    $st = Enter-SheetAge $g 2 2 654 656 ($seed + 20) $ear
+    Add-Crease $g 2 221 656 221 ($seed + 21) 20 46
+    Add-Crease $g 2 439 656 439 ($seed + 22) 20 46
+    if ($soviet) {
+        Add-TideStain $g 18 648 96 ($seed + 23) (Get-Color 255 150 116 60) 11 28
+        if ($kind -eq 'ops') {
+            Add-CupRing $g 590 300 36 ($seed + 24) (Get-Color 255 98 60 24) 30
+        } else {
+            Add-CupRing $g 596 498 38 ($seed + 24) (Get-Color 255 98 60 24) 34
+        }
+    } else {
+        Add-TideStain $g 664 372 82 ($seed + 23) (Get-Color 255 150 116 60) 11 28
+        Add-Blotch $g 60 618 30 20 (Get-Shade (Get-Color 255 80 76 70) 15)
+        Add-Blotch $g 84 640 20 26 (Get-Shade (Get-Color 255 80 76 70) 13)
+    }
+    $g.Restore($st)
+    Add-Fastener $g 329 20 ($seed + 25)
+    Add-DogEar $g 2 2 654 656 $ear $paper
+    Save-Png $bmp $g $name
+}
+
+# The marks in the STEPS column of a Black Operations record: an empty box for
+# each step of a phase, a tick in ink for a step done, a red cross for the one
+# that failed.
+function New-StepMarks {
+    $c = New-Canvas 12 12; $bmp = $c[0]; $g = $c[1]
+    $pen = New-Object System.Drawing.Pen((Get-Color 190 52 44 36), 1)
+    $g.DrawRectangle($pen, 0, 0, 11, 11)
+    $pen.Dispose()
+    Save-Png $bmp $g 'ops_step_box.png'
+
+    $c = New-Canvas 18 18; $bmp = $c[0]; $g = $c[1]
+    $pen = New-Object System.Drawing.Pen((Get-Color 235 26 38 96), 2.2)
+    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+    $g.DrawLines($pen, [System.Drawing.PointF[]]@((Get-Point 2.5 9.5), (Get-Point 7 15), (Get-Point 15.5 2.5)))
+    $pen.Dispose()
+    Save-Png $bmp $g 'ops_step_tick.png'
+
+    $c = New-Canvas 18 18; $bmp = $c[0]; $g = $c[1]
+    $pen = New-Object System.Drawing.Pen((Get-Color 235 168 26 26), 2.2)
+    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+    $g.DrawLine($pen, [single]3, [single]4.5, [single]15, [single]15.5)
+    $g.DrawLine($pen, [single]15.5, [single]3.5, [single]3.5, [single]16)
+    $pen.Dispose()
+    Save-Png $bmp $g 'ops_step_cross.png'
+}
+
+# The white card a print is mounted on, a little askew, with its shadow. Leaves
+# the transform on the card (its centre is the origin); the caller restores the
+# state this returns.
+function Enter-PhotoCard($g) {
+    $st = $g.Save()
+    $g.TranslateTransform(106, 70)
+    $g.RotateTransform(-1.6)
+    for ($i = 5; $i -ge 1; $i--) {
+        $sb = New-Object System.Drawing.SolidBrush((Get-Color 10 0 0 0))
+        $g.FillRectangle($sb, -98 + $i, -57 + $i, 196, 116)
+        $sb.Dispose()
+    }
+    $card = New-Object System.Drawing.SolidBrush((Get-Color 255 247 244 234))
+    $g.FillRectangle($card, -98, -58, 196, 116)
+    $card.Dispose()
+    return $st
+}
+
+# The steel paper clip that holds the card to the sheet: two loops of wire over
+# the top edge of the card.
+function Add-PaperClip($g) {
+    $steel = New-Object System.Drawing.Pen((Get-Color 255 118 120 124), 2)
+    $shine = New-Object System.Drawing.Pen((Get-Color 150 236 236 232), 1)
+    $outer = Get-RoundRect 28 2 13 40 6.5
+    $inner = Get-RoundRect 31.5 2 7 30 3.5
+    $g.DrawPath($steel, $outer); $g.DrawPath($steel, $inner)
+    $g.DrawLine($shine, [single]28.5, [single]10, [single]28.5, [single]34)
+    $outer.Dispose(); $inner.Dispose(); $steel.Dispose(); $shine.Dispose()
+}
+
+# A photograph clipped to a sheet: a print on white card under a paper clip.
+# $source is the photograph as downloaded (photos.tsv names it and its licence);
+# the print is the full width of the source and starts at its row $cropTop.
+function New-PhotoCard([string]$name, [string]$source, [int]$seed, [int]$cropTop) {
+    $shot = [System.Drawing.Image]::FromFile($source)
+    $c = New-Canvas 212 132; $bmp = $c[0]; $g = $c[1]
+    $st = Enter-PhotoCard $g
+    # the print: grey with a warm cast, blacks a little lifted, as an old bromide print
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0.284; $cm.Matrix01 = 0.275; $cm.Matrix02 = 0.248
+    $cm.Matrix10 = 0.558; $cm.Matrix11 = 0.540; $cm.Matrix12 = 0.487
+    $cm.Matrix20 = 0.108; $cm.Matrix21 = 0.105; $cm.Matrix22 = 0.095
+    $cm.Matrix33 = 1; $cm.Matrix44 = 1
+    $cm.Matrix40 = 0.07; $cm.Matrix41 = 0.065; $cm.Matrix42 = 0.055
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes
+    $ia.SetColorMatrix($cm)
+    $cropH = [int][Math]::Round($shot.Width * 106 / 186)
+    if ($cropH -gt $shot.Height) { $cropH = $shot.Height }
+    if ($cropTop + $cropH -gt $shot.Height) { $cropTop = $shot.Height - $cropH }
+    $dest = New-Object System.Drawing.Rectangle(-93, -53, 186, 106)
+    $g.DrawImage($shot, $dest, 0, $cropTop, $shot.Width, $cropH, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose(); $shot.Dispose()
+    $edge = New-Object System.Drawing.Pen((Get-Color 90 60 50 40), 1)
+    $g.DrawRectangle($edge, -93, -53, 185, 105)
+    $g.DrawRectangle($edge, -98, -58, 195, 115)
+    $edge.Dispose()
+    if ($Wear -gt 0) {
+        Add-Scratches $g -93 -53 186 106 ($seed + 1) 4 (Get-Color 255 244 240 228) 70
+        Add-Dust $g -98 -58 196 116 ($seed + 2) 60 (Get-Color 255 70 62 50) 40 $false
+        Add-Yellowing $g -98 -58 196 116 14 20 (Get-Color 255 170 130 60)
+    }
+    $g.Restore($st)
+    Add-PaperClip $g
+    Save-Png $bmp $g $name
+}
+
+# The same card with no print on it: the corner mounts are left, the place of
+# the print is paler than the card round it, and a typed slip says it was
+# withdrawn. Shown on the sheet of a file that has no photograph.
+function New-PhotoMount([string]$name, [int]$seed, [bool]$soviet) {
+    $c = New-Canvas 212 132; $bmp = $c[0]; $g = $c[1]
+    $st = Enter-PhotoCard $g
+    $pale = New-Object System.Drawing.SolidBrush((Get-Color 255 252 250 243))
+    $g.FillRectangle($pale, -93, -53, 186, 106)
+    $pale.Dispose()
+    $edge = New-Object System.Drawing.Pen((Get-Color 90 60 50 40), 1)
+    $g.DrawRectangle($edge, -98, -58, 195, 115)
+    $edge.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+    $g.DrawRectangle($edge, -93, -53, 185, 105)
+    $edge.Dispose()
+    # four black paper corners
+    $corner = New-Object System.Drawing.SolidBrush((Get-Color 235 44 40 36))
+    foreach ($sx in @(-1, 1)) {
+        foreach ($sy in @(-1, 1)) {
+            $px = 93 * $sx; $py = 53 * $sy
+            $g.FillPolygon($corner, [System.Drawing.PointF[]]@((Get-Point $px $py), (Get-Point ($px - 15 * $sx) $py), (Get-Point $px ($py - 15 * $sy))))
+        }
+    }
+    $corner.Dispose()
+    $slipInk = Get-Color 215 60 52 44
+    if ($soviet) {
+        Add-Text $g 'ФОТОГРАФИЯ' 0 -19 14 $slipInk 'Courier New' $true $true
+        Add-Text $g 'ИЗЪЯТА' 0 -1 14 $slipInk 'Courier New' $true $true
+    } else {
+        Add-Text $g 'PHOTOGRAPH' 0 -19 14 $slipInk 'Courier New' $true $true
+        Add-Text $g 'WITHDRAWN' 0 -1 14 $slipInk 'Courier New' $true $true
+    }
+    if ($Wear -gt 0) {
+        Add-Dust $g -98 -58 196 116 ($seed + 2) 60 (Get-Color 255 70 62 50) 40 $false
+        Add-Yellowing $g -98 -58 196 116 14 20 (Get-Color 255 170 130 60)
+    }
+    $g.Restore($st)
+    Add-PaperClip $g
+    Save-Png $bmp $g $name
+}
+
 $manila = Get-Color 255 214 181 118
 $manilaDark = Get-Color 255 170 136 80
 $usPaper = Get-Color 255 241 235 216
@@ -789,8 +1041,30 @@ New-Folder 'usa_case_folder.png' $manila $manilaDark $usPaper 1953 $false
 New-Sheet 'usa_case_sheet.png' $usPaper 1954 $false
 New-Row 'usa_case_row.png' $usInk
 New-WmdTab 'usa_wmd_tab.png' $manila $manilaDark 'CASE FILES' 'Courier New' (Get-Color 235 60 40 20) 1955 $false
+New-WmdTab 'usa_blackops_tab.png' $manila $manilaDark 'BLACK OPS' 'Courier New' (Get-Color 235 60 40 20) 1956 $false
 
 New-Folder 'sov_case_folder.png' $board $boardDark $sovPaper 1965 $true
 New-Sheet 'sov_case_sheet.png' $sovPaper 1966 $true
 New-Row 'sov_case_row.png' $usInk
 New-WmdTab 'sov_wmd_tab.png' $board $boardDark 'ДЕЛО' 'Times New Roman' (Get-Color 235 34 30 28) 1967 $true
+New-WmdTab 'sov_blackops_tab.png' $board $boardDark 'ОПЕРАЦИИ' 'Times New Roman' (Get-Color 235 34 30 28) 1968 $true
+
+# The sheets printed as forms, the marks of the Black Operations STEPS column,
+# the empty photograph mounts, and the photographs clipped to the sheets.
+New-FormSheet 'usa_ops_sheet.png' $usPaper 1957 $false 'ops'
+New-FormSheet 'sov_ops_sheet.png' $sovPaper 1969 $true 'ops'
+New-FormSheet 'usa_research_sheet.png' $usPaper 1958 $false 'research'
+New-FormSheet 'sov_archive_sheet.png' $sovPaper 1970 $true 'archive'
+New-StepMarks
+New-PhotoMount 'usa_photo_none.png' 1959 $false
+New-PhotoMount 'sov_photo_none.png' 1971 $true
+if ($Photos) {
+    foreach ($row in (Import-Csv -Delimiter "`t" -Path (Join-Path $PSScriptRoot 'photos.tsv'))) {
+        $shotPath = Join-Path $Photos $row.source_file
+        if (Test-Path $shotPath) {
+            New-PhotoCard $row.card $shotPath ([int]$row.seed) ([int]$row.crop_top)
+        } else {
+            Write-Output ("skipped {0}: {1} is not in {2}" -f $row.card, $row.source_file, $Photos)
+        }
+    }
+}

@@ -148,6 +148,11 @@ guiTypes = {
 
 	# The sheet of the file that has been taken out. A child of the folder, laid
 	# over its right half. Only the close button does anything.
+	#
+	# The sheet is a printed form (sov_archive_sheet.png, drawn by New-FormSheet
+	# 'archive' in _tools/assets/case_files/make_case_file_art.ps1): the boxes,
+	# the section rules and the captions are in the texture, the values are
+	# typed in here, so the two have to move together.
 	containerWindowType = {
 		name = "WP_Psychotronics_record_file_window"
 		position = { x = 402 y = 60 }
@@ -157,7 +162,7 @@ guiTypes = {
 
 		background = {
 			name = "Background"
-			spriteType = "GFX_SOV_case_sheet"
+			spriteType = "GFX_SOV_archive_sheet"
 		}
 		buttonType = {
 			name = "WP_psych_close_record"
@@ -169,7 +174,7 @@ guiTypes = {
 		}
 		instantTextBoxType = {
 			name = "WP_psych_file_classification"
-			position = { x = 28 y = 34 }
+			position = { x = 28 y = 30 }
 			font = "cwic_case_file_16"
 			text = "WP_psych_gui_classification"
 			maxWidth = 604
@@ -178,7 +183,7 @@ guiTypes = {
 		}
 		instantTextBoxType = {
 			name = "WP_psych_file_title"
-			position = { x = 28 y = 56 }
+			position = { x = 28 y = 50 }
 			font = "cwic_case_file_22"
 			text = "[GetWPPsychSelectedTitle]"
 			maxWidth = 604
@@ -186,42 +191,150 @@ guiTypes = {
 			format = center
 		}
 
+		# The particulars, typed into the printed boxes: file number and stage,
+		# then the owner.
 		instantTextBoxType = {
-			name = "WP_psych_file_owner"
-			position = { x = 28 y = 98 }
+			name = "WP_psych_file_number"
+			position = { x = 34 y = 104 }
 			font = "cwic_case_file_16"
-			text = "WP_psych_gui_owner_line"
-			maxWidth = 604
+			text = "WP_psych_gui_file_no"
+			maxWidth = 82
 			maxHeight = 16
 			format = left
 		}
 		instantTextBoxType = {
 			name = "WP_psych_file_stage"
-			position = { x = 28 y = 114 }
+			position = { x = 126 y = 104 }
 			font = "cwic_case_file_16"
 			text = "WP_psych_gui_stage_line"
-			maxWidth = 604
+			maxWidth = 502
+			maxHeight = 16
+			format = left
+		}
+		instantTextBoxType = {
+			name = "WP_psych_file_owner"
+			position = { x = 34 y = 132 }
+			font = "cwic_case_file_16"
+			text = "[GetWPPsychSelectedOwner]"
+			maxWidth = 594
 			maxHeight = 16
 			format = left
 		}
 
-		instantTextBoxType = { name = "WP_psych_file_claim_header" position = { x = 28 y = 142 } font = "cwic_case_file_16" text = "WP_psych_gui_claim_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_claim" position = { x = 28 y = 162 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedClaim]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
+		# The first two sections run beside the photograph clipped to the sheet.
+		instantTextBoxType = { name = "WP_psych_file_claim_header" position = { x = 28 y = 156 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderClaim]" maxWidth = 380 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_claim" position = { x = 28 y = 174 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedClaim]" maxWidth = 380 maxHeight = 64 fixedsize = yes format = left }
 
-		instantTextBoxType = { name = "WP_psych_file_method_header" position = { x = 28 y = 218 } font = "cwic_case_file_16" text = "WP_psych_gui_method_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_method" position = { x = 28 y = 238 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedMethod]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
+		instantTextBoxType = { name = "WP_psych_file_method_header" position = { x = 28 y = 244 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderMethod]" maxWidth = 380 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_method" position = { x = 28 y = 262 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedMethod]" maxWidth = 380 maxHeight = 64 fixedsize = yes format = left }
 
-		instantTextBoxType = { name = "WP_psych_file_contribution_header" position = { x = 28 y = 294 } font = "cwic_case_file_16" text = "WP_psych_gui_contribution_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_contribution" position = { x = 28 y = 314 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedContribution]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
+		# The photograph: the empty mount for a file that has none, and one icon
+		# for each file that has one (the scripted GUI's triggers show the file's
+		# own). The block between the markers is written by
+		# _tools/assets/case_files/apply_photos.py from photos.tsv.
+		iconType = {
+			name = "WP_psych_photo_none"
+			spriteType = "GFX_SOV_photo_none"
+			position = { x = 420 y = 154 }
+			alwaystransparent = yes
+		}
+		# BEGIN generated photographs
+		iconType = {
+			name = "WP_psych_photo_01"
+			spriteType = "GFX_wp_photo_01"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_01_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_02"
+			spriteType = "GFX_wp_photo_02"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_02_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_03"
+			spriteType = "GFX_wp_photo_03"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_03_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_04"
+			spriteType = "GFX_wp_photo_04"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_04_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_05"
+			spriteType = "GFX_wp_photo_05"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_05_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_06"
+			spriteType = "GFX_wp_photo_06"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_06_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_07"
+			spriteType = "GFX_wp_photo_07"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_07_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_08"
+			spriteType = "GFX_wp_photo_08"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_08_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_10"
+			spriteType = "GFX_wp_photo_10"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_10_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_11"
+			spriteType = "GFX_wp_photo_11"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_11_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_12"
+			spriteType = "GFX_wp_photo_12"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_12_tt"
+		}
+		iconType = {
+			name = "WP_psych_photo_13"
+			spriteType = "GFX_wp_photo_13"
+			position = { x = 420 y = 154 }
+			pdx_tooltip = "CWIC_wp_photo_13_tt"
+		}
+		# END generated photographs
+		instantTextBoxType = {
+			name = "WP_psych_photo_caption"
+			position = { x = 422 y = 286 }
+			font = "cwic_case_file_16"
+			text = "[GetWPPsychPhotoCaption]"
+			maxWidth = 210
+			maxHeight = 32
+			fixedsize = yes
+			format = left
+		}
 
-		instantTextBoxType = { name = "WP_psych_file_spinoff_header" position = { x = 28 y = 370 } font = "cwic_case_file_16" text = "WP_psych_gui_spinoff_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_spinoff" position = { x = 28 y = 390 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedSpinoff]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
+		# The four lower sections, each under a printed hairline.
+		instantTextBoxType = { name = "WP_psych_file_contribution_header" position = { x = 28 y = 338 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderContribution]" maxWidth = 604 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_contribution" position = { x = 28 y = 356 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedContribution]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
 
-		instantTextBoxType = { name = "WP_psych_file_sharing_header" position = { x = 28 y = 446 } font = "cwic_case_file_16" text = "WP_psych_gui_sharing_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_sharing" position = { x = 28 y = 466 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedSharing]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
+		instantTextBoxType = { name = "WP_psych_file_spinoff_header" position = { x = 28 y = 414 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderSpinoff]" maxWidth = 604 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_spinoff" position = { x = 28 y = 432 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedSpinoff]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
 
-		instantTextBoxType = { name = "WP_psych_file_disposition_header" position = { x = 28 y = 522 } font = "cwic_case_file_16" text = "WP_psych_gui_disposition_header" maxWidth = 604 maxHeight = 18 format = left }
-		instantTextBoxType = { name = "WP_psych_file_disposition" position = { x = 28 y = 542 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedDisposition]" maxWidth = 604 maxHeight = 64 fixedsize = yes format = left }
+		instantTextBoxType = { name = "WP_psych_file_sharing_header" position = { x = 28 y = 490 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderSharing]" maxWidth = 604 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_sharing" position = { x = 28 y = 508 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedSharing]" maxWidth = 604 maxHeight = 32 fixedsize = yes format = left }
+
+		instantTextBoxType = { name = "WP_psych_file_disposition_header" position = { x = 28 y = 550 } font = "cwic_case_file_16" text = "[GetWPPsychHeaderDisposition]" maxWidth = 604 maxHeight = 18 format = left }
+		instantTextBoxType = { name = "WP_psych_file_disposition" position = { x = 28 y = 568 } font = "cwic_case_file_16" text = "[GetWPPsychSelectedDisposition]" maxWidth = 604 maxHeight = 48 fixedsize = yes format = left }
 	}
 
 	# The folder tab that stands out of the right-hand edge of the WMD window
