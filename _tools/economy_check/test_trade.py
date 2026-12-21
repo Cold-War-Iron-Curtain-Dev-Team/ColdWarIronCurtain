@@ -100,7 +100,7 @@ class Census(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.oracle = ordinary.read_many(census.ORACLE, census.FILES)
-        cls.worktree = ordinary.read_many(None, census.FILES)
+        cls.worktree = ordinary.read_many(None, census.FILES + (census.ACTIONS,))
 
     def test_worktree_matches_contract(self):
         self.assertEqual(census.compare(self.oracle, self.worktree), [])

@@ -2273,3 +2273,17 @@ In 1949 US surplus covered almost everything and every arm settled 100% with the
 | September | 428.4 | 416 | 140 | 111 | 111 | 95 | 97 | 2 | 0 |
 
 No seller delivered above its law share of the allocation basis, no seller went negative, and the closed law removed Canada's capacity at the next allocation. Sweden's Canadian order received nothing in July, closed short in August and was replaced in the same close. **Defect under scarcity:** buyers that match earlier in the close keep their open orders, so the ledger is already committed when later buyers close. SGP, KUW and JAP never placed an order in four months and EGY got 2. Proportional allocation would not help, because no seller is oversubscribed. A remedy has to ration at matching.
+
+**Rationed monthly re-matching (approved 2026-12-20).** `cwic_trade_purchase_world` now runs in UNS's monthly block immediately before `cwic_trade_deliver_world`; buyer closes no longer order. It zeroes every open source-1 row of AI and automated buyers (those rows close short, unbilled, at the owner's next close), builds the ledger from the remaining commitments, and sets each buyer's need per item: its balance without signed deliveries, less expected deliveries from its other rows. Pass 1 orders need × min(1, world uncommitted capacity / world need); pass 2 tops up from capacity still unclaimed. New rows are recorded outside the close at age 0, so their first allocation is billed by both buyers that close before UNS and those that close after it.
+
+| Same windows, fresh | Previous owner | Pass 1 only | With top-up |
+|---|---:|---:|---:|
+| 1980 raw shortfall after fourth close | 447 | 568 | 478 |
+| 1980 food delivered / free supply | 1240/1303 | 1145/1304 | 1240/1304 |
+| 1980 food sellers | 95 | 68 | 95 |
+| 1980 countries short of food at every close | 3 | 25 | 9 |
+| 1949 raw shortfall after fourth close | 87 | 14 | 13 |
+| 1949 minimum import cover, months | 85.7 | 81.2 | 86.8 |
+| Close-day wall time, 1980 / 1949 | 1.56 / 1.53 s | 1.68 / 1.65 s | 1.72 / 1.60 s |
+
+The nuclear fixture with top-up gave six buyers 53–54 in June and August and 36 each in July; SWE took the top-up (79–82), JAP received 27–28 outside July (cause not isolated). Canada's closed law, caps and seller balances behaved as before, and fresh and reload matched. The Full fixture passed fresh and reload; all natural lineages reconciled with no unbilled first months. Re-matching raises source-1 request churn (about 1,780 requests and 926 zero-quantity closures in four 1980 closes).
