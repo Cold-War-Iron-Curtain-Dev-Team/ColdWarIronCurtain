@@ -1,0 +1,968 @@
+# Later files (1970-1999). Triggers and the state each card reads are in
+# USA_MKUltra_late_triggers.txt.
+#
+# Card 27 state
+#   USA_mkultra_tuskegee_<N>_fired              one per event (970, 973, 977)
+#   _stopped / _waited                          event 970
+#   _settled / _contested                       event 973
+#   _apology / _statement                       event 977
+#   USA_mkultra_tuskegee_liability  0-4: waited +1, contested +2,
+#       statement +1, settled -1, apology -1.
+#   Historical outcomes for a late start: the study ended after the panel
+#   reported (November 1972), settled out of court (1974), the apology in the
+#   East Room (16 May 1997).
+#
+# Each change ends in USA_mkultra_late_after_change (reconcile, clamp,
+# gui_reconcile, mark_gui_dirty). The monthly pulse redraws only when its
+# catch-up recorded something.
+
+USA_mkultra_late_after_change = {
+	USA_mkultra_late_reconcile = yes
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_late_reconcile = {
+	set_variable = { USA_mkultra_tuskegee_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_tuskegee_waited } add_to_variable = { USA_mkultra_tuskegee_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_tuskegee_contested } add_to_variable = { USA_mkultra_tuskegee_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_tuskegee_statement } add_to_variable = { USA_mkultra_tuskegee_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_tuskegee_settled } subtract_from_variable = { USA_mkultra_tuskegee_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_tuskegee_apology } subtract_from_variable = { USA_mkultra_tuskegee_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_tuskegee_liability min = 0 max = 4 }
+	USA_mkultra_radiation_reconcile = yes
+	USA_mkultra_gulf_reconcile = yes
+	USA_mkultra_sverdlovsk_reconcile = yes
+	USA_mkultra_menlo_reconcile = yes
+	USA_mkultra_byberry_reconcile = yes
+	USA_mkultra_holmesburg_reconcile = yes
+	USA_mkultra_pennhurst_reconcile = yes
+	USA_mkultra_ancora_reconcile = yes
+	USA_mkultra_easternstate_reconcile = yes
+}
+
+USA_mkultra_late_monthly = {
+	set_temp_variable = { USA_mkultra_late_changed = 0 }
+	USA_mkultra_late_incidents = yes
+	USA_mkultra_late_catch_up = yes
+	USA_mkultra_late_reconcile = yes
+	if = {
+		limit = { check_variable = { USA_mkultra_late_changed = 1 } }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+# One event a month across the later files.
+USA_mkultra_late_incidents = {
+	if = {
+		limit = { USA_mkultra_tuskegee_970_due_trigger = yes }
+		set_country_flag = USA_mkultra_tuskegee_970_fired
+		country_event = { id = cwic_mkultra.970 }
+	}
+	else_if = {
+		limit = { USA_mkultra_tuskegee_973_due_trigger = yes }
+		set_country_flag = USA_mkultra_tuskegee_973_fired
+		country_event = { id = cwic_mkultra.973 }
+	}
+	else_if = {
+		limit = { USA_mkultra_tuskegee_977_due_trigger = yes }
+		set_country_flag = USA_mkultra_tuskegee_977_fired
+		country_event = { id = cwic_mkultra.977 }
+	}
+	else_if = {
+		limit = { USA_mkultra_radiation_980_due_trigger = yes }
+		set_country_flag = USA_mkultra_radiation_980_fired
+		country_event = { id = cwic_mkultra.980 }
+	}
+	else_if = {
+		limit = { USA_mkultra_radiation_982_due_trigger = yes }
+		set_country_flag = USA_mkultra_radiation_982_fired
+		country_event = { id = cwic_mkultra.982 }
+	}
+	else_if = {
+		limit = { USA_mkultra_radiation_984_due_trigger = yes }
+		set_country_flag = USA_mkultra_radiation_984_fired
+		country_event = { id = cwic_mkultra.984 }
+	}
+	else_if = {
+		limit = { USA_mkultra_gulf_986_due_trigger = yes }
+		set_country_flag = USA_mkultra_gulf_986_fired
+		country_event = { id = cwic_mkultra.986 }
+	}
+	else_if = {
+		limit = { USA_mkultra_gulf_988_due_trigger = yes }
+		set_country_flag = USA_mkultra_gulf_988_fired
+		country_event = { id = cwic_mkultra.988 }
+	}
+	else_if = {
+		limit = { USA_mkultra_gulf_990_due_trigger = yes }
+		set_country_flag = USA_mkultra_gulf_990_fired
+		country_event = { id = cwic_mkultra.990 }
+	}
+	else_if = {
+		limit = { USA_mkultra_sverdlovsk_930_due_trigger = yes }
+		set_country_flag = USA_mkultra_sverdlovsk_930_fired
+		country_event = { id = cwic_mkultra.930 }
+	}
+	else_if = {
+		limit = { USA_mkultra_sverdlovsk_933_due_trigger = yes }
+		set_country_flag = USA_mkultra_sverdlovsk_933_fired
+		country_event = { id = cwic_mkultra.933 }
+	}
+	else_if = {
+		limit = { USA_mkultra_sverdlovsk_937_due_trigger = yes }
+		set_country_flag = USA_mkultra_sverdlovsk_937_fired
+		country_event = { id = cwic_mkultra.937 }
+	}
+	else_if = {
+		limit = { USA_mkultra_menlo_992_due_trigger = yes }
+		set_country_flag = USA_mkultra_menlo_992_fired
+		country_event = { id = cwic_mkultra.992 }
+	}
+	else_if = {
+		limit = { USA_mkultra_menlo_994_due_trigger = yes }
+		set_country_flag = USA_mkultra_menlo_994_fired
+		country_event = { id = cwic_mkultra.994 }
+	}
+	else_if = {
+		limit = { USA_mkultra_menlo_996_due_trigger = yes }
+		set_country_flag = USA_mkultra_menlo_996_fired
+		country_event = { id = cwic_mkultra.996 }
+	}
+	else_if = {
+		limit = { USA_mkultra_byberry_981_due_trigger = yes }
+		set_country_flag = USA_mkultra_byberry_981_fired
+		country_event = { id = cwic_mkultra.981 }
+	}
+	else_if = {
+		limit = { USA_mkultra_byberry_983_due_trigger = yes }
+		set_country_flag = USA_mkultra_byberry_983_fired
+		country_event = { id = cwic_mkultra.983 }
+	}
+	else_if = {
+		limit = { USA_mkultra_byberry_985_due_trigger = yes }
+		set_country_flag = USA_mkultra_byberry_985_fired
+		country_event = { id = cwic_mkultra.985 }
+	}
+	else_if = {
+		limit = { USA_mkultra_holmesburg_987_due_trigger = yes }
+		set_country_flag = USA_mkultra_holmesburg_987_fired
+		country_event = { id = cwic_mkultra.987 }
+	}
+	else_if = {
+		limit = { USA_mkultra_holmesburg_989_due_trigger = yes }
+		set_country_flag = USA_mkultra_holmesburg_989_fired
+		country_event = { id = cwic_mkultra.989 }
+	}
+	else_if = {
+		limit = { USA_mkultra_holmesburg_991_due_trigger = yes }
+		set_country_flag = USA_mkultra_holmesburg_991_fired
+		country_event = { id = cwic_mkultra.991 }
+	}
+	else_if = {
+		limit = { USA_mkultra_pennhurst_993_due_trigger = yes }
+		set_country_flag = USA_mkultra_pennhurst_993_fired
+		country_event = { id = cwic_mkultra.993 }
+	}
+	else_if = {
+		limit = { USA_mkultra_pennhurst_995_due_trigger = yes }
+		set_country_flag = USA_mkultra_pennhurst_995_fired
+		country_event = { id = cwic_mkultra.995 }
+	}
+	else_if = {
+		limit = { USA_mkultra_pennhurst_997_due_trigger = yes }
+		set_country_flag = USA_mkultra_pennhurst_997_fired
+		country_event = { id = cwic_mkultra.997 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ancora_931_due_trigger = yes }
+		set_country_flag = USA_mkultra_ancora_931_fired
+		country_event = { id = cwic_mkultra.931 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ancora_932_due_trigger = yes }
+		set_country_flag = USA_mkultra_ancora_932_fired
+		country_event = { id = cwic_mkultra.932 }
+	}
+	else_if = {
+		limit = { USA_mkultra_ancora_934_due_trigger = yes }
+		set_country_flag = USA_mkultra_ancora_934_fired
+		country_event = { id = cwic_mkultra.934 }
+	}
+	else_if = {
+		limit = { USA_mkultra_easternstate_935_due_trigger = yes }
+		set_country_flag = USA_mkultra_easternstate_935_fired
+		country_event = { id = cwic_mkultra.935 }
+	}
+	else_if = {
+		limit = { USA_mkultra_easternstate_936_due_trigger = yes }
+		set_country_flag = USA_mkultra_easternstate_936_fired
+		country_event = { id = cwic_mkultra.936 }
+	}
+	else_if = {
+		limit = { USA_mkultra_easternstate_938_due_trigger = yes }
+		set_country_flag = USA_mkultra_easternstate_938_fired
+		country_event = { id = cwic_mkultra.938 }
+	}
+}
+
+# Windows that closed before the layer was live record the historical outcome.
+USA_mkultra_late_catch_up = {
+	if = {
+		limit = { date > 1972.12.31 NOT = { has_country_flag = USA_mkultra_tuskegee_970_fired } }
+		set_country_flag = USA_mkultra_tuskegee_970_fired
+		set_country_flag = USA_mkultra_tuskegee_waited
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1974.12.31 has_country_flag = USA_mkultra_tuskegee_970_fired NOT = { has_country_flag = USA_mkultra_tuskegee_973_fired } }
+		set_country_flag = USA_mkultra_tuskegee_973_fired
+		set_country_flag = USA_mkultra_tuskegee_settled
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1997.12.31 has_country_flag = USA_mkultra_tuskegee_973_fired NOT = { has_country_flag = USA_mkultra_tuskegee_977_fired } }
+		set_country_flag = USA_mkultra_tuskegee_977_fired
+		set_country_flag = USA_mkultra_tuskegee_apology
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1987.6.28 NOT = { has_country_flag = USA_mkultra_radiation_980_fired } }
+		set_country_flag = USA_mkultra_radiation_980_fired
+		set_country_flag = USA_mkultra_radiation_shelved
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1994.6.28 has_country_flag = USA_mkultra_radiation_980_fired NOT = { has_country_flag = USA_mkultra_radiation_982_fired } }
+		set_country_flag = USA_mkultra_radiation_982_fired
+		set_country_flag = USA_mkultra_radiation_committee
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1996.12.31 has_country_flag = USA_mkultra_radiation_982_fired NOT = { has_country_flag = USA_mkultra_radiation_984_fired } }
+		set_country_flag = USA_mkultra_radiation_984_fired
+		set_country_flag = USA_mkultra_radiation_settled
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1991.1.28 NOT = { has_country_flag = USA_mkultra_gulf_986_fired } }
+		set_country_flag = USA_mkultra_gulf_986_fired
+		set_country_flag = USA_mkultra_gulf_waiver
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1996.12.31 has_country_flag = USA_mkultra_gulf_986_fired NOT = { has_country_flag = USA_mkultra_gulf_988_fired } }
+		set_country_flag = USA_mkultra_gulf_988_fired
+		set_country_flag = USA_mkultra_gulf_told
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1998.6.28 has_country_flag = USA_mkultra_gulf_988_fired NOT = { has_country_flag = USA_mkultra_gulf_990_fired } }
+		set_country_flag = USA_mkultra_gulf_990_fired
+		set_country_flag = USA_mkultra_gulf_academy
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1980.9.28 NOT = { has_country_flag = USA_mkultra_sverdlovsk_930_fired } }
+		set_country_flag = USA_mkultra_sverdlovsk_930_fired
+		set_country_flag = USA_mkultra_sverdlovsk_quiet
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1990.6.28 has_country_flag = USA_mkultra_sverdlovsk_930_fired NOT = { has_country_flag = USA_mkultra_sverdlovsk_933_fired } }
+		set_country_flag = USA_mkultra_sverdlovsk_933_fired
+		set_country_flag = USA_mkultra_sverdlovsk_private
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1993.6.28 has_country_flag = USA_mkultra_sverdlovsk_933_fired NOT = { has_country_flag = USA_mkultra_sverdlovsk_937_fired } }
+		set_country_flag = USA_mkultra_sverdlovsk_937_fired
+		set_country_flag = USA_mkultra_sverdlovsk_signed
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1962.12.31 NOT = { has_country_flag = USA_mkultra_menlo_992_fired } }
+		set_country_flag = USA_mkultra_menlo_992_fired
+		set_country_flag = USA_mkultra_menlo_terms
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1967.6.28 has_country_flag = USA_mkultra_menlo_992_fired NOT = { has_country_flag = USA_mkultra_menlo_994_fired } }
+		set_country_flag = USA_mkultra_menlo_994_fired
+		set_country_flag = USA_mkultra_menlo_classified
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1978.6.28 has_country_flag = USA_mkultra_menlo_994_fired NOT = { has_country_flag = USA_mkultra_menlo_996_fired } }
+		set_country_flag = USA_mkultra_menlo_996_fired
+		set_country_flag = USA_mkultra_menlo_silent
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1980.12.31 NOT = { has_country_flag = USA_mkultra_byberry_981_fired } }
+		set_country_flag = USA_mkultra_byberry_981_fired
+		set_country_flag = USA_mkultra_byberry_deadline
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1987.11.28 has_country_flag = USA_mkultra_byberry_981_fired NOT = { has_country_flag = USA_mkultra_byberry_983_fired } }
+		set_country_flag = USA_mkultra_byberry_983_fired
+		set_country_flag = USA_mkultra_byberry_patience
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1989.6.28 has_country_flag = USA_mkultra_byberry_983_fired NOT = { has_country_flag = USA_mkultra_byberry_985_fired } }
+		set_country_flag = USA_mkultra_byberry_985_fired
+		set_country_flag = USA_mkultra_byberry_funded
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1966.12.31 NOT = { has_country_flag = USA_mkultra_holmesburg_987_fired } }
+		set_country_flag = USA_mkultra_holmesburg_987_fired
+		set_country_flag = USA_mkultra_holmesburg_continued
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1981.12.31 has_country_flag = USA_mkultra_holmesburg_987_fired NOT = { has_country_flag = USA_mkultra_holmesburg_989_fired } }
+		set_country_flag = USA_mkultra_holmesburg_989_fired
+		set_country_flag = USA_mkultra_holmesburg_dropped
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1999.6.28 has_country_flag = USA_mkultra_holmesburg_989_fired NOT = { has_country_flag = USA_mkultra_holmesburg_991_fired } }
+		set_country_flag = USA_mkultra_holmesburg_991_fired
+		set_country_flag = USA_mkultra_holmesburg_courts
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1968.12.31 NOT = { has_country_flag = USA_mkultra_pennhurst_993_fired } }
+		set_country_flag = USA_mkultra_pennhurst_993_fired
+		set_country_flag = USA_mkultra_pennhurst_left
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1976.12.31 has_country_flag = USA_mkultra_pennhurst_993_fired NOT = { has_country_flag = USA_mkultra_pennhurst_995_fired } }
+		set_country_flag = USA_mkultra_pennhurst_995_fired
+		set_country_flag = USA_mkultra_pennhurst_joined
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1984.12.31 has_country_flag = USA_mkultra_pennhurst_995_fired NOT = { has_country_flag = USA_mkultra_pennhurst_997_fired } }
+		set_country_flag = USA_mkultra_pennhurst_997_fired
+		set_country_flag = USA_mkultra_pennhurst_homes
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1978.10.28 NOT = { has_country_flag = USA_mkultra_ancora_931_fired } }
+		set_country_flag = USA_mkultra_ancora_931_fired
+		set_country_flag = USA_mkultra_ancora_court
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1979.12.31 has_country_flag = USA_mkultra_ancora_931_fired NOT = { has_country_flag = USA_mkultra_ancora_932_fired } }
+		set_country_flag = USA_mkultra_ancora_932_fired
+		set_country_flag = USA_mkultra_ancora_silent
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1983.6.28 has_country_flag = USA_mkultra_ancora_932_fired NOT = { has_country_flag = USA_mkultra_ancora_934_fired } }
+		set_country_flag = USA_mkultra_ancora_934_fired
+		set_country_flag = USA_mkultra_ancora_doctors
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1961.12.31 NOT = { has_country_flag = USA_mkultra_easternstate_935_fired } }
+		set_country_flag = USA_mkultra_easternstate_935_fired
+		set_country_flag = USA_mkultra_easternstate_state_matter
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1966.9.28 has_country_flag = USA_mkultra_easternstate_935_fired NOT = { has_country_flag = USA_mkultra_easternstate_936_fired } }
+		set_country_flag = USA_mkultra_easternstate_936_fired
+		set_country_flag = USA_mkultra_easternstate_landmark
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1988.12.31 has_country_flag = USA_mkultra_easternstate_936_fired NOT = { has_country_flag = USA_mkultra_easternstate_938_fired } }
+		set_country_flag = USA_mkultra_easternstate_938_fired
+		set_country_flag = USA_mkultra_easternstate_preserved
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+}
+
+# Lifecycle hooks (called from USA_MKUltra_expansion_hooks_effects.txt).
+# A 1980 start has 1972 and 1974 behind it; the apology is still to come.
+USA_mkultra_late_seed_late_start = {
+	set_country_flag = USA_mkultra_tuskegee_970_fired
+	set_country_flag = USA_mkultra_tuskegee_973_fired
+	set_country_flag = USA_mkultra_tuskegee_waited
+	set_country_flag = USA_mkultra_tuskegee_settled
+	USA_mkultra_late_reconcile = yes
+}
+
+USA_mkultra_late_final_ledger = {
+	USA_mkultra_late_reconcile = yes
+}
+
+# Option effects.
+USA_mkultra_resolve_970_stop = {
+	set_country_flag = USA_mkultra_tuskegee_stopped
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+USA_mkultra_resolve_970_wait = {
+	set_country_flag = USA_mkultra_tuskegee_waited
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+USA_mkultra_resolve_973_settle = {
+	set_country_flag = USA_mkultra_tuskegee_settled
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+USA_mkultra_resolve_973_contest = {
+	set_country_flag = USA_mkultra_tuskegee_contested
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+USA_mkultra_resolve_977_apology = {
+	set_country_flag = USA_mkultra_tuskegee_apology
+	add_political_power = -15
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+USA_mkultra_resolve_977_statement = {
+	set_country_flag = USA_mkultra_tuskegee_statement
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 28: Human Radiation Experiments
+#   USA_mkultra_radiation_<N>_fired, one per event (980, 982, 984)
+#   _found / _shelved, event 980
+#   _committee / _internal, event 982
+#   _settled / _courts, event 984
+#   USA_mkultra_radiation_liability 0-4: shelved +1, internal +2, courts +2, found -1, settled -1.
+#   Historical outcomes for a late start: shelved, committee, settled.
+###########################################################################
+
+USA_mkultra_radiation_reconcile = {
+	set_variable = { USA_mkultra_radiation_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_radiation_shelved } add_to_variable = { USA_mkultra_radiation_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_radiation_internal } add_to_variable = { USA_mkultra_radiation_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_radiation_courts } add_to_variable = { USA_mkultra_radiation_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_radiation_found } subtract_from_variable = { USA_mkultra_radiation_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_radiation_settled } subtract_from_variable = { USA_mkultra_radiation_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_radiation_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_980_found = {
+	set_country_flag = USA_mkultra_radiation_found
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_980_shelved = {
+	set_country_flag = USA_mkultra_radiation_shelved
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_982_committee = {
+	set_country_flag = USA_mkultra_radiation_committee
+	add_political_power = -25
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_982_internal = {
+	set_country_flag = USA_mkultra_radiation_internal
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_984_settled = {
+	set_country_flag = USA_mkultra_radiation_settled
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_984_courts = {
+	set_country_flag = USA_mkultra_radiation_courts
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 29: The Gulf War Waiver
+#   USA_mkultra_gulf_<N>_fired, one per event (986, 988, 990)
+#   _waiver / _consent, event 986
+#   _told / _waiting, event 988
+#   _oversight / _academy, event 990
+#   USA_mkultra_gulf_liability 0-4: waiver +1, waiting +1, academy +1, consent -1, told -1, oversight -1.
+#   Historical outcomes for a late start: waiver, told, academy.
+###########################################################################
+
+USA_mkultra_gulf_reconcile = {
+	set_variable = { USA_mkultra_gulf_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_waiver } add_to_variable = { USA_mkultra_gulf_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_waiting } add_to_variable = { USA_mkultra_gulf_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_academy } add_to_variable = { USA_mkultra_gulf_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_consent } subtract_from_variable = { USA_mkultra_gulf_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_told } subtract_from_variable = { USA_mkultra_gulf_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_gulf_oversight } subtract_from_variable = { USA_mkultra_gulf_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_gulf_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_986_waiver = {
+	set_country_flag = USA_mkultra_gulf_waiver
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_986_consent = {
+	set_country_flag = USA_mkultra_gulf_consent
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_988_told = {
+	set_country_flag = USA_mkultra_gulf_told
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_988_waiting = {
+	set_country_flag = USA_mkultra_gulf_waiting
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_990_oversight = {
+	set_country_flag = USA_mkultra_gulf_oversight
+	add_political_power = -25
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_990_academy = {
+	set_country_flag = USA_mkultra_gulf_academy
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 30: Sverdlovsk
+#   USA_mkultra_sverdlovsk_<N>_fired, one per event (930, 933, 937)
+#   _quiet / _accused, event 930
+#   _private / _public, event 933
+#   _signed / _held, event 937
+#   USA_mkultra_sverdlovsk_liability 0-4: accused +1, public +1, held +1.
+#   Historical outcomes for a late start: quiet, private, signed.
+###########################################################################
+
+USA_mkultra_sverdlovsk_reconcile = {
+	set_variable = { USA_mkultra_sverdlovsk_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_sverdlovsk_accused } add_to_variable = { USA_mkultra_sverdlovsk_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_sverdlovsk_public } add_to_variable = { USA_mkultra_sverdlovsk_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_sverdlovsk_held } add_to_variable = { USA_mkultra_sverdlovsk_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_sverdlovsk_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_930_quiet = {
+	set_country_flag = USA_mkultra_sverdlovsk_quiet
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_930_accused = {
+	set_country_flag = USA_mkultra_sverdlovsk_accused
+	add_political_power = -10
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_933_private = {
+	set_country_flag = USA_mkultra_sverdlovsk_private
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_933_public = {
+	set_country_flag = USA_mkultra_sverdlovsk_public
+	add_political_power = -15
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_937_signed = {
+	set_country_flag = USA_mkultra_sverdlovsk_signed
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_937_held = {
+	set_country_flag = USA_mkultra_sverdlovsk_held
+	add_political_power = -15
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 31: The Menlo Park Volunteers
+#   USA_mkultra_menlo_<N>_fired, one per event (992, 994, 996)
+#   _consent / _terms, event 992
+#   _shared / _classified, event 994
+#   _answered / _silent, event 996
+#   USA_mkultra_menlo_liability 0-4: terms +1, classified +1, silent +1, consent -1, answered -1.
+#   Historical outcomes for a late start: terms, classified, silent.
+###########################################################################
+
+USA_mkultra_menlo_reconcile = {
+	set_variable = { USA_mkultra_menlo_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_menlo_terms } add_to_variable = { USA_mkultra_menlo_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_menlo_classified } add_to_variable = { USA_mkultra_menlo_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_menlo_silent } add_to_variable = { USA_mkultra_menlo_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_menlo_consent } subtract_from_variable = { USA_mkultra_menlo_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_menlo_answered } subtract_from_variable = { USA_mkultra_menlo_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_menlo_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_992_consent = {
+	set_country_flag = USA_mkultra_menlo_consent
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_992_terms = {
+	set_country_flag = USA_mkultra_menlo_terms
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_994_shared = {
+	set_country_flag = USA_mkultra_menlo_shared
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_994_classified = {
+	set_country_flag = USA_mkultra_menlo_classified
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_996_answered = {
+	set_country_flag = USA_mkultra_menlo_answered
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_996_silent = {
+	set_country_flag = USA_mkultra_menlo_silent
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 32: Byberry
+#   USA_mkultra_byberry_<N>_fired, one per event (981, 983, 985)
+#   _deadline / _promises, event 981
+#   _pressed / _patience, event 983
+#   _funded / _cheap, event 985
+#   USA_mkultra_byberry_liability 0-4: promises +1, patience +1, cheap +2, deadline -1, pressed -1, funded -1.
+#   Historical outcomes for a late start: deadline, patience, funded.
+###########################################################################
+
+USA_mkultra_byberry_reconcile = {
+	set_variable = { USA_mkultra_byberry_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_promises } add_to_variable = { USA_mkultra_byberry_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_patience } add_to_variable = { USA_mkultra_byberry_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_cheap } add_to_variable = { USA_mkultra_byberry_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_deadline } subtract_from_variable = { USA_mkultra_byberry_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_pressed } subtract_from_variable = { USA_mkultra_byberry_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_byberry_funded } subtract_from_variable = { USA_mkultra_byberry_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_byberry_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_981_deadline = {
+	set_country_flag = USA_mkultra_byberry_deadline
+	add_political_power = -10
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_981_promises = {
+	set_country_flag = USA_mkultra_byberry_promises
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_983_pressed = {
+	set_country_flag = USA_mkultra_byberry_pressed
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_983_patience = {
+	set_country_flag = USA_mkultra_byberry_patience
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_985_funded = {
+	set_country_flag = USA_mkultra_byberry_funded
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_985_cheap = {
+	set_country_flag = USA_mkultra_byberry_cheap
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 33: Holmesburg
+#   USA_mkultra_holmesburg_<N>_fired, one per event (987, 989, 991)
+#   _ended / _continued, event 987
+#   _traced / _dropped, event 989
+#   _opened / _courts, event 991
+#   USA_mkultra_holmesburg_liability 0-4: continued +1, dropped +1, courts +2, ended -1, traced -1, opened -1.
+#   Historical outcomes for a late start: continued, dropped, courts.
+###########################################################################
+
+USA_mkultra_holmesburg_reconcile = {
+	set_variable = { USA_mkultra_holmesburg_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_continued } add_to_variable = { USA_mkultra_holmesburg_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_dropped } add_to_variable = { USA_mkultra_holmesburg_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_courts } add_to_variable = { USA_mkultra_holmesburg_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_ended } subtract_from_variable = { USA_mkultra_holmesburg_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_traced } subtract_from_variable = { USA_mkultra_holmesburg_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_holmesburg_opened } subtract_from_variable = { USA_mkultra_holmesburg_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_holmesburg_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_987_ended = {
+	set_country_flag = USA_mkultra_holmesburg_ended
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_987_continued = {
+	set_country_flag = USA_mkultra_holmesburg_continued
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_989_traced = {
+	set_country_flag = USA_mkultra_holmesburg_traced
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_989_dropped = {
+	set_country_flag = USA_mkultra_holmesburg_dropped
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_991_opened = {
+	set_country_flag = USA_mkultra_holmesburg_opened
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_991_courts = {
+	set_country_flag = USA_mkultra_holmesburg_courts
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 34: Pennhurst
+#   USA_mkultra_pennhurst_<N>_fired, one per event (993, 995, 997)
+#   _standards / _left, event 993
+#   _joined / _stayed_out, event 995
+#   _homes / _state_only, event 997
+#   USA_mkultra_pennhurst_liability 0-4: left +1, stayed_out +1, state_only +2, standards -1, joined -1, homes -1.
+#   Historical outcomes for a late start: left, joined, homes.
+###########################################################################
+
+USA_mkultra_pennhurst_reconcile = {
+	set_variable = { USA_mkultra_pennhurst_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_left } add_to_variable = { USA_mkultra_pennhurst_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_stayed_out } add_to_variable = { USA_mkultra_pennhurst_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_state_only } add_to_variable = { USA_mkultra_pennhurst_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_standards } subtract_from_variable = { USA_mkultra_pennhurst_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_joined } subtract_from_variable = { USA_mkultra_pennhurst_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_pennhurst_homes } subtract_from_variable = { USA_mkultra_pennhurst_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_pennhurst_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_993_standards = {
+	set_country_flag = USA_mkultra_pennhurst_standards
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_993_left = {
+	set_country_flag = USA_mkultra_pennhurst_left
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_995_joined = {
+	set_country_flag = USA_mkultra_pennhurst_joined
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_995_stayed_out = {
+	set_country_flag = USA_mkultra_pennhurst_stayed_out
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_997_homes = {
+	set_country_flag = USA_mkultra_pennhurst_homes
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_997_state_only = {
+	set_country_flag = USA_mkultra_pennhurst_state_only
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 35: Ancora: The Right to Refuse
+#   USA_mkultra_ancora_<N>_fired, one per event (931, 932, 934)
+#   _consent / _court, event 931
+#   _filed / _silent, event 932
+#   _advocates / _doctors, event 934
+#   USA_mkultra_ancora_liability 0-4: court +1, silent +1, doctors +1, consent -1, filed -1, advocates -1.
+#   Historical outcomes for a late start: court, silent, doctors.
+###########################################################################
+
+USA_mkultra_ancora_reconcile = {
+	set_variable = { USA_mkultra_ancora_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_court } add_to_variable = { USA_mkultra_ancora_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_silent } add_to_variable = { USA_mkultra_ancora_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_doctors } add_to_variable = { USA_mkultra_ancora_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_consent } subtract_from_variable = { USA_mkultra_ancora_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_filed } subtract_from_variable = { USA_mkultra_ancora_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_ancora_advocates } subtract_from_variable = { USA_mkultra_ancora_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_ancora_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_931_consent = {
+	set_country_flag = USA_mkultra_ancora_consent
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_931_court = {
+	set_country_flag = USA_mkultra_ancora_court
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_932_filed = {
+	set_country_flag = USA_mkultra_ancora_filed
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_932_silent = {
+	set_country_flag = USA_mkultra_ancora_silent
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_934_advocates = {
+	set_country_flag = USA_mkultra_ancora_advocates
+	add_political_power = -50
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_934_doctors = {
+	set_country_flag = USA_mkultra_ancora_doctors
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 36: Eastern State Penitentiary
+#   USA_mkultra_easternstate_<N>_fired, one per event (935, 936, 938)
+#   _programs / _state_matter, event 935
+#   _landmark / _wait, event 936
+#   _preserved / _sold, event 938
+#   USA_mkultra_easternstate_liability 0-4: state_matter +1, sold +2, wait +1, programs -1, preserved -1.
+#   Historical outcomes for a late start: state_matter, landmark, preserved.
+###########################################################################
+
+USA_mkultra_easternstate_reconcile = {
+	set_variable = { USA_mkultra_easternstate_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_easternstate_state_matter } add_to_variable = { USA_mkultra_easternstate_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_easternstate_sold } add_to_variable = { USA_mkultra_easternstate_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_easternstate_wait } add_to_variable = { USA_mkultra_easternstate_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_easternstate_programs } subtract_from_variable = { USA_mkultra_easternstate_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_easternstate_preserved } subtract_from_variable = { USA_mkultra_easternstate_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_easternstate_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_935_programs = {
+	set_country_flag = USA_mkultra_easternstate_programs
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_935_state_matter = {
+	set_country_flag = USA_mkultra_easternstate_state_matter
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_936_landmark = {
+	set_country_flag = USA_mkultra_easternstate_landmark
+	add_political_power = -10
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_936_wait = {
+	set_country_flag = USA_mkultra_easternstate_wait
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_938_preserved = {
+	set_country_flag = USA_mkultra_easternstate_preserved
+	add_political_power = -25
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_938_sold = {
+	set_country_flag = USA_mkultra_easternstate_sold
+	USA_mkultra_late_after_change = yes
+}

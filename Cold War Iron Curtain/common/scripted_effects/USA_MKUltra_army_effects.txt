@@ -1,0 +1,500 @@
+# Army programs beside MKULTRA: card 22 "The Edgewood Volunteers", card 23
+# "THIRD CHANCE and DERBY HAT", card 26 "Willowbrook".
+#
+# These programs were the Army's, not the Agency's. This layer records where
+# the government's choices touched them and what followed; it never runs the
+# programs themselves. Card 23 and card 26 state is described above their
+# sections further down.
+#
+# State on the USA:
+#   USA_mkultra_edgewood_file_opened    flag; reveals card 22
+#   USA_mkultra_edgewood_<N>_fired      one per event (900, 905, 910, 915)
+#   USA_mkultra_edgewood_liaison / _apart               event 900
+#   USA_mkultra_edgewood_field_trials / _ward_only      event 905
+#   USA_mkultra_edgewood_search / _records_to_hand      event 910
+#   USA_mkultra_edgewood_liability   0-4, recomputed from the flags on every
+#       reconcile: liaison +1, field trials +2, records to hand +1, search -1.
+#       Read by the card, the Church score and the final ledger.
+#
+# The base rule holds: nothing here moves Research Record or dossier progress.
+
+###########################################################################
+# Plumbing
+###########################################################################
+
+USA_mkultra_edgewood_after_change = {
+	USA_mkultra_army_reconcile = yes
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+# Idempotent. Called from the reconcile hook, the pulse and every resolve.
+USA_mkultra_edgewood_reconcile = {
+	set_variable = { USA_mkultra_edgewood_liability = 0 }
+	if = {
+		limit = { has_country_flag = USA_mkultra_edgewood_liaison }
+		add_to_variable = { USA_mkultra_edgewood_liability = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_edgewood_field_trials }
+		add_to_variable = { USA_mkultra_edgewood_liability = 2 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_edgewood_records_to_hand }
+		add_to_variable = { USA_mkultra_edgewood_liability = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_edgewood_search }
+		subtract_from_variable = { USA_mkultra_edgewood_liability = 1 }
+	}
+	clamp_variable = { var = USA_mkultra_edgewood_liability min = 0 max = 4 }
+	if = {
+		limit = {
+			NOT = { has_country_flag = USA_mkultra_edgewood_file_opened }
+			has_country_flag = USA_mkultra_edgewood_900_fired
+		}
+		set_country_flag = USA_mkultra_edgewood_file_opened
+		USA_mkultra_gui_reconcile = yes
+	}
+}
+
+# A game that starts the program late missed these windows. Record what
+# happened historically, without events, costs or gains.
+#   900: no decision of 1955 is on record; the Agency and Edgewood did work
+#        together later (Project OFTEN, 1967, card 11), so notes compared.
+#   905: the field series was run (Bragg 1958, McClellan and Dugway 1959,
+#        Benning 1960).
+#   910: the Army answered from its records; volunteers were not sought out.
+USA_mkultra_edgewood_catch_up = {
+	if = {
+		limit = {
+			date > 1956.12.31
+			NOT = { has_country_flag = USA_mkultra_edgewood_900_fired }
+		}
+		set_country_flag = USA_mkultra_edgewood_900_fired
+		set_country_flag = USA_mkultra_edgewood_liaison
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = {
+			date > 1960.12.31
+			has_country_flag = USA_mkultra_edgewood_900_fired
+			NOT = { has_country_flag = USA_mkultra_edgewood_905_fired }
+		}
+		set_country_flag = USA_mkultra_edgewood_905_fired
+		set_country_flag = USA_mkultra_edgewood_field_trials
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = {
+			date > 1976.12.31
+			has_country_flag = USA_mkultra_edgewood_900_fired
+			NOT = { has_country_flag = USA_mkultra_edgewood_910_fired }
+		}
+		set_country_flag = USA_mkultra_edgewood_910_fired
+		set_country_flag = USA_mkultra_edgewood_records_to_hand
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = {
+			date > 1988.5.31
+			has_country_flag = USA_mkultra_edgewood_910_fired
+			NOT = { has_country_flag = USA_mkultra_edgewood_915_fired }
+		}
+		set_country_flag = USA_mkultra_edgewood_915_fired
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+}
+
+# USA scope, monthly. One event a month at most.
+USA_mkultra_edgewood_incidents = {
+	if = {
+		limit = { USA_mkultra_edgewood_900_due_trigger = yes }
+		set_country_flag = USA_mkultra_edgewood_900_fired
+		set_country_flag = USA_mkultra_edgewood_file_opened
+		country_event = { id = cwic_mkultra.900 }
+	}
+	else_if = {
+		limit = { USA_mkultra_edgewood_905_due_trigger = yes }
+		set_country_flag = USA_mkultra_edgewood_905_fired
+		country_event = { id = cwic_mkultra.905 }
+	}
+	else_if = {
+		limit = { USA_mkultra_edgewood_910_due_trigger = yes }
+		set_country_flag = USA_mkultra_edgewood_910_fired
+		country_event = { id = cwic_mkultra.910 }
+	}
+	else_if = {
+		limit = { USA_mkultra_edgewood_915_due_trigger = yes }
+		set_country_flag = USA_mkultra_edgewood_915_fired
+		country_event = { id = cwic_mkultra.915 }
+	}
+}
+
+# Redraws the folder only when the catch-up recorded something; the events
+# redraw it through their own resolves.
+USA_mkultra_army_monthly = {
+	set_temp_variable = { USA_mkultra_edgewood_changed = 0 }
+	USA_mkultra_edgewood_incidents = yes
+	USA_mkultra_thirdchance_incidents = yes
+	USA_mkultra_willowbrook_incidents = yes
+	USA_mkultra_edgewood_catch_up = yes
+	USA_mkultra_thirdchance_catch_up = yes
+	USA_mkultra_willowbrook_catch_up = yes
+	USA_mkultra_army_reconcile = yes
+	if = {
+		limit = { check_variable = { USA_mkultra_edgewood_changed = 1 } }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+###########################################################################
+# Hooks (USA_MKUltra_expansion_hooks_effects.txt)
+###########################################################################
+
+USA_mkultra_army_reconcile = {
+	USA_mkultra_edgewood_reconcile = yes
+	USA_mkultra_thirdchance_reconcile = yes
+	USA_mkultra_willowbrook_reconcile = yes
+}
+
+# 1980 start: the historical record up to then (see the catch-up notes above).
+# Event 915 still comes in 1987.
+USA_mkultra_army_seed_late_start = {
+	set_country_flag = USA_mkultra_edgewood_900_fired
+	set_country_flag = USA_mkultra_edgewood_905_fired
+	set_country_flag = USA_mkultra_edgewood_910_fired
+	set_country_flag = USA_mkultra_edgewood_liaison
+	set_country_flag = USA_mkultra_edgewood_field_trials
+	set_country_flag = USA_mkultra_edgewood_records_to_hand
+	set_country_flag = USA_mkultra_edgewood_file_opened
+	# Card 23: approved, DERBY HAT run, the ban written; 929 still comes in 1980.
+	set_country_flag = USA_mkultra_thirdchance_920_fired
+	set_country_flag = USA_mkultra_thirdchance_925_fired
+	set_country_flag = USA_mkultra_thirdchance_928_fired
+	set_country_flag = USA_mkultra_thirdchance_approved
+	set_country_flag = USA_mkultra_thirdchance_derby_hat
+	set_country_flag = USA_mkultra_thirdchance_ban
+	# Card 26: funded, contracts kept, the research defended.
+	set_country_flag = USA_mkultra_willowbrook_960_fired
+	set_country_flag = USA_mkultra_willowbrook_963_fired
+	set_country_flag = USA_mkultra_willowbrook_967_fired
+	set_country_flag = USA_mkultra_willowbrook_funded
+	set_country_flag = USA_mkultra_willowbrook_kept
+	set_country_flag = USA_mkultra_willowbrook_stood_by
+	USA_mkultra_army_reconcile = yes
+}
+
+# The Church inquiry asked about Army testing too: an Agency that compared
+# notes with Edgewood and saw the field trials run has more to answer for.
+USA_mkultra_army_church_score_adjust = {
+	if = {
+		limit = {
+			has_country_flag = USA_mkultra_edgewood_liaison
+			has_country_flag = USA_mkultra_edgewood_field_trials
+		}
+		add_to_temp_variable = { USA_mkultra_severity_score = 1 }
+	}
+	# An Army that kept LSD interrogation available after 1963 (event 928.b).
+	if = {
+		limit = { has_country_flag = USA_mkultra_thirdchance_door_open }
+		add_to_temp_variable = { USA_mkultra_severity_score = 1 }
+	}
+}
+
+USA_mkultra_army_final_ledger = {
+	USA_mkultra_army_reconcile = yes
+}
+
+###########################################################################
+# Lasting consequences
+###########################################################################
+
+USA_mkultra_unit_trial_data_730 = {
+	if = { limit = { has_idea = USA_mkultra_unit_trial_data } remove_ideas = USA_mkultra_unit_trial_data }
+	add_timed_idea = { idea = USA_mkultra_unit_trial_data days = 730 }
+}
+
+USA_mkultra_hepatitis_findings_1095 = {
+	if = { limit = { has_idea = USA_mkultra_hepatitis_findings } remove_ideas = USA_mkultra_hepatitis_findings }
+	add_timed_idea = { idea = USA_mkultra_hepatitis_findings days = 1095 }
+}
+USA_mkultra_hepatitis_findings_730 = {
+	if = { limit = { has_idea = USA_mkultra_hepatitis_findings } remove_ideas = USA_mkultra_hepatitis_findings }
+	add_timed_idea = { idea = USA_mkultra_hepatitis_findings days = 730 }
+}
+
+USA_mkultra_edgewood_under_inquiry_180 = {
+	if = { limit = { has_idea = USA_mkultra_under_inquiry } remove_ideas = USA_mkultra_under_inquiry }
+	add_timed_idea = { idea = USA_mkultra_under_inquiry days = 180 }
+}
+
+###########################################################################
+# Resolves
+###########################################################################
+
+# 900: the Chemical Corps asks to compare notes.
+USA_mkultra_resolve_900_liaison = {
+	set_country_flag = USA_mkultra_edgewood_liaison
+	army_experience = 15
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_900_apart = {
+	set_country_flag = USA_mkultra_edgewood_apart
+	add_political_power = 10
+	USA_mkultra_edgewood_after_change = yes
+}
+
+# 905: the LSD field series.
+USA_mkultra_resolve_905_field = {
+	set_country_flag = USA_mkultra_edgewood_field_trials
+	add_to_variable = { USA_mkultra_harm = 1 }
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_unit_trial_data_730 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_905_ward = {
+	set_country_flag = USA_mkultra_edgewood_ward_only
+	USA_mkultra_edgewood_after_change = yes
+}
+
+# 910: the program stopped and the inquiry under way.
+USA_mkultra_resolve_910_search = {
+	set_country_flag = USA_mkultra_edgewood_search
+	add_political_power = -50
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_910_records = {
+	set_country_flag = USA_mkultra_edgewood_records_to_hand
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+
+# 915: the follow-up and the judgment. One option; what it leaves depends on 910.
+USA_mkultra_resolve_915_file = {
+	if = {
+		limit = { has_country_flag = USA_mkultra_edgewood_search }
+		USA_mkultra_house_in_order_365 = yes
+	}
+	else = {
+		USA_mkultra_edgewood_under_inquiry_180 = yes
+		if = {
+			limit = { has_country_flag = USA_mkultra_edgewood_liaison }
+			add_to_variable = { USA_mkultra_exposure = 1 }
+		}
+	}
+	USA_mkultra_edgewood_after_change = yes
+}
+
+###########################################################################
+# Card 23: THIRD CHANCE and DERBY HAT
+#   USA_mkultra_thirdchance_<N>_fired          one per event (920, 925, 928, 929)
+#   _approved / _refused                       event 920
+#   _derby_hat / _stopped                      event 925
+#   _ban / _door_open                          event 928
+#   _bill_backed / _courts                     event 929
+#   USA_mkultra_thirdchance_liability  0-4: approved +1, DERBY HAT +1,
+#       door left open +2, courts +1, bill backed -1.
+# Historical outcomes for a late start: approved (verbally, 7 December 1960),
+# DERBY HAT run (August-November 1962), the ban written into FM 30-17 (1963),
+# the private bill passed (December 1980).
+###########################################################################
+
+USA_mkultra_thirdchance_reconcile = {
+	set_variable = { USA_mkultra_thirdchance_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_thirdchance_approved } add_to_variable = { USA_mkultra_thirdchance_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_thirdchance_derby_hat } add_to_variable = { USA_mkultra_thirdchance_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_thirdchance_door_open } add_to_variable = { USA_mkultra_thirdchance_liability = 2 } }
+	if = { limit = { has_country_flag = USA_mkultra_thirdchance_courts } add_to_variable = { USA_mkultra_thirdchance_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_thirdchance_bill_backed } subtract_from_variable = { USA_mkultra_thirdchance_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_thirdchance_liability min = 0 max = 4 }
+}
+
+USA_mkultra_thirdchance_catch_up = {
+	if = {
+		limit = { date > 1961.6.30 NOT = { has_country_flag = USA_mkultra_thirdchance_920_fired } }
+		set_country_flag = USA_mkultra_thirdchance_920_fired
+		set_country_flag = USA_mkultra_thirdchance_approved
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = { date > 1962.7.31 has_country_flag = USA_mkultra_thirdchance_approved NOT = { has_country_flag = USA_mkultra_thirdchance_925_fired } }
+		set_country_flag = USA_mkultra_thirdchance_925_fired
+		set_country_flag = USA_mkultra_thirdchance_derby_hat
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = { date > 1963.12.31 has_country_flag = USA_mkultra_thirdchance_approved NOT = { has_country_flag = USA_mkultra_thirdchance_928_fired } }
+		set_country_flag = USA_mkultra_thirdchance_928_fired
+		set_country_flag = USA_mkultra_thirdchance_ban
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = { date > 1981.6.30 has_country_flag = USA_mkultra_thirdchance_925_fired NOT = { has_country_flag = USA_mkultra_thirdchance_refused } NOT = { has_country_flag = USA_mkultra_thirdchance_929_fired } }
+		set_country_flag = USA_mkultra_thirdchance_929_fired
+		set_country_flag = USA_mkultra_thirdchance_bill_backed
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+}
+
+USA_mkultra_thirdchance_incidents = {
+	if = {
+		limit = { USA_mkultra_thirdchance_920_due_trigger = yes }
+		set_country_flag = USA_mkultra_thirdchance_920_fired
+		country_event = { id = cwic_mkultra.920 }
+	}
+	else_if = {
+		limit = { USA_mkultra_thirdchance_925_due_trigger = yes }
+		set_country_flag = USA_mkultra_thirdchance_925_fired
+		country_event = { id = cwic_mkultra.925 }
+	}
+	else_if = {
+		limit = { USA_mkultra_thirdchance_928_due_trigger = yes }
+		set_country_flag = USA_mkultra_thirdchance_928_fired
+		country_event = { id = cwic_mkultra.928 }
+	}
+	else_if = {
+		limit = { USA_mkultra_thirdchance_929_due_trigger = yes }
+		set_country_flag = USA_mkultra_thirdchance_929_fired
+		country_event = { id = cwic_mkultra.929 }
+	}
+}
+
+USA_mkultra_resolve_920_approve = {
+	set_country_flag = USA_mkultra_thirdchance_approved
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_920_refuse = {
+	set_country_flag = USA_mkultra_thirdchance_refused
+	add_political_power = -10
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_925_derby_hat = {
+	set_country_flag = USA_mkultra_thirdchance_derby_hat
+	add_to_variable = { USA_mkultra_harm = 1 }
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_925_stop = {
+	set_country_flag = USA_mkultra_thirdchance_stopped
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_928_ban = {
+	set_country_flag = USA_mkultra_thirdchance_ban
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_928_door_open = {
+	set_country_flag = USA_mkultra_thirdchance_door_open
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_929_bill = {
+	set_country_flag = USA_mkultra_thirdchance_bill_backed
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_929_courts = {
+	set_country_flag = USA_mkultra_thirdchance_courts
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+
+###########################################################################
+# Card 26: Willowbrook
+#   USA_mkultra_willowbrook_<N>_fired          one per event (960, 963, 967)
+#   _funded / _declined                        event 960
+#   _kept / _conditions                        event 963
+#   _stood_by / _review                        event 967
+#   USA_mkultra_willowbrook_liability  0-4: funded +1, kept +1, stood by +1,
+#       conditions -1, review -1.
+# Historical outcomes for a late start: funded (1956), the contracts kept
+# (support for 25 years, by Krugman's account), the research defended.
+###########################################################################
+
+USA_mkultra_willowbrook_reconcile = {
+	set_variable = { USA_mkultra_willowbrook_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_willowbrook_funded } add_to_variable = { USA_mkultra_willowbrook_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_willowbrook_kept } add_to_variable = { USA_mkultra_willowbrook_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_willowbrook_stood_by } add_to_variable = { USA_mkultra_willowbrook_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_willowbrook_conditions } subtract_from_variable = { USA_mkultra_willowbrook_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_willowbrook_review } subtract_from_variable = { USA_mkultra_willowbrook_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_willowbrook_liability min = 0 max = 4 }
+}
+
+USA_mkultra_willowbrook_catch_up = {
+	if = {
+		limit = { date > 1956.12.31 NOT = { has_country_flag = USA_mkultra_willowbrook_960_fired } }
+		set_country_flag = USA_mkultra_willowbrook_960_fired
+		set_country_flag = USA_mkultra_willowbrook_funded
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = { date > 1966.6.30 has_country_flag = USA_mkultra_willowbrook_funded NOT = { has_country_flag = USA_mkultra_willowbrook_963_fired } }
+		set_country_flag = USA_mkultra_willowbrook_963_fired
+		set_country_flag = USA_mkultra_willowbrook_kept
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+	if = {
+		limit = { date > 1972.12.31 has_country_flag = USA_mkultra_willowbrook_funded NOT = { has_country_flag = USA_mkultra_willowbrook_967_fired } }
+		set_country_flag = USA_mkultra_willowbrook_967_fired
+		set_country_flag = USA_mkultra_willowbrook_stood_by
+		set_temp_variable = { USA_mkultra_edgewood_changed = 1 }
+	}
+}
+
+USA_mkultra_willowbrook_incidents = {
+	if = {
+		limit = { USA_mkultra_willowbrook_960_due_trigger = yes }
+		set_country_flag = USA_mkultra_willowbrook_960_fired
+		country_event = { id = cwic_mkultra.960 }
+	}
+	else_if = {
+		limit = { USA_mkultra_willowbrook_963_due_trigger = yes }
+		set_country_flag = USA_mkultra_willowbrook_963_fired
+		country_event = { id = cwic_mkultra.963 }
+	}
+	else_if = {
+		limit = { USA_mkultra_willowbrook_967_due_trigger = yes }
+		set_country_flag = USA_mkultra_willowbrook_967_fired
+		country_event = { id = cwic_mkultra.967 }
+	}
+}
+
+USA_mkultra_resolve_960_fund = {
+	set_country_flag = USA_mkultra_willowbrook_funded
+	add_to_variable = { USA_mkultra_harm = 1 }
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_960_decline = {
+	set_country_flag = USA_mkultra_willowbrook_declined
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_963_keep = {
+	set_country_flag = USA_mkultra_willowbrook_kept
+	USA_mkultra_hepatitis_findings_1095 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_963_conditions = {
+	set_country_flag = USA_mkultra_willowbrook_conditions
+	add_political_power = -25
+	USA_mkultra_hepatitis_findings_730 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_967_stand_by = {
+	set_country_flag = USA_mkultra_willowbrook_stood_by
+	USA_mkultra_edgewood_under_inquiry_180 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
+USA_mkultra_resolve_967_review = {
+	set_country_flag = USA_mkultra_willowbrook_review
+	add_political_power = -25
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_edgewood_after_change = yes
+}
