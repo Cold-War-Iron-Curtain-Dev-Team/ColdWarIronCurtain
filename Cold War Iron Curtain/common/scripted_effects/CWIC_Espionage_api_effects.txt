@@ -1,0 +1,340 @@
+# ------------------------------------------------------------------
+# Espionage Content API. Focuses, decisions and events change the Black
+# Operations system only through these helpers, never by writing its
+# variables directly (see "Content API" in
+# CWIC Backup/documentation/Black_Operations_Documentation.md).
+#
+# Inputs are temp variables set right before the call; they live for the
+# whole effect block, so set every input on every call. Each helper honours
+# the CWIC_ESPIONAGE_MODE game rule: with the system off it shows
+# cwic_esp_inactive_TT and changes nothing. A call with a bad input changes
+# nothing and writes a line to error.log.
+#
+# Scope is the sponsoring service (the country that runs the operations)
+# unless the helper says otherwise.
+# ------------------------------------------------------------------
+
+# Shown instead of any change while the espionage rule is off.
+cwic_esp_inactive_tooltip = {
+	custom_effect_tooltip = cwic_esp_inactive_TT
+}
+
+# Country scope. Give the country an intelligence agency and, with the rule
+# on, the Black Operations service (Generic Operations and a recruit pool).
+#	cwic_esp_grant_service = yes
+cwic_esp_grant_service = {
+	CWIC_espionage_grant_service = yes
+	custom_effect_tooltip = cwic_esp_grant_service_TT
+}
+
+# Country scope. Add a project to the Black Operations list.
+#	set_temp_variable = { esp_project_id_temp = 1000 } cwic_esp_add_project = yes
+# Playable projects and their only sponsors (their panes read data set up for
+# that country at startup):
+#	100 Generic Operations: any country with a service (CWIC_espionage_has_service_trigger)
+#	1 Cuban Regime Change, 1000 Operation Gladio, 20000 Tibet Project,
+#	20050 Operation Valuable: USA
+#	500 Pacifying Western Ukraine: SOV
+#	501 Restoring Order to the Baltics: SOV, while it owns a state that is a core of FBK
+# Adding a project that is already listed does nothing.
+cwic_esp_add_project = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = { cwic_esp_project_id_allowed_trigger = no }
+		log = "[GetDateText] cwic_esp_add_project: project [?esp_project_id_temp] is not playable or not open to [This.GetTag]; nothing changed"
+	}
+	else_if = {
+		limit = { is_in_array = { array = black_ops_project_list value = esp_project_id_temp } }
+		# already listed
+	}
+	else = {
+		add_to_array = { black_ops_project_list = esp_project_id_temp }
+		CWIC_espionage_mark_gui_dirty = yes
+		custom_effect_tooltip = cwic_esp_add_project_TT
+	}
+}
+
+# Country scope. Take a project off the Black Operations list and close the
+# project panes. Running operations are not touched: abort them
+# with cwic_esp_abort_operation first if that is wanted.
+#	set_temp_variable = { esp_project_id_temp = 1000 } cwic_esp_remove_project = yes
+cwic_esp_remove_project = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = { is_in_array = { array = black_ops_project_list value = esp_project_id_temp } }
+		remove_from_array = { black_ops_project_list = esp_project_id_temp }
+		CWIC_espionage_reset_project_views = yes
+		CWIC_espionage_mark_gui_dirty = yes
+		custom_effect_tooltip = cwic_esp_remove_project_TT
+	}
+}
+
+# Country scope. Change the sponsor's network strength in a target country.
+# Strength runs from 0 to 1; 0.15 is a newly built network, and the generic
+# operation toggles open from 0.40. A rise in a country with no network yet
+# establishes one.
+#	set_temp_variable = { esp_network_target_temp = ITA.id }
+#	set_temp_variable = { esp_network_change_temp = 0.10 }
+#	cwic_esp_change_network_strength = yes
+cwic_esp_change_network_strength = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				NOT = { var:esp_network_target_temp = { exists = yes } }
+				var:esp_network_target_temp = { tag = PREV }	# PREV: the sponsor
+			}
+		}
+		log = "[GetDateText] cwic_esp_change_network_strength: target [?esp_network_target_temp] does not exist or is the sponsor; nothing changed"
+	}
+	else = {
+		if = {
+			limit = {
+				check_variable = { esp_network_change_temp > 0 }
+				NOT = { check_variable = { espionage_network_status^esp_network_target_temp = 1 } }
+			}
+			set_variable = { espionage_network_status^esp_network_target_temp = 1 }
+		}
+		add_to_variable = { network_strength^esp_network_target_temp = esp_network_change_temp }
+		clamp_variable = { var = network_strength^esp_network_target_temp min = 0 max = 1 }
+		CWIC_espionage_mark_gui_dirty = yes
+		custom_effect_tooltip = cwic_esp_change_network_strength_TT
+	}
+}
+
+# Country scope: a member of Operation Gladio (the 15 countries in
+# USA.GLADIO_MEMBER), not the sponsor. Change its blackmail tokens (0 to 99).
+# Tokens raise the odds of the Gladio blackmail and coup operations.
+#	ITA = { set_temp_variable = { esp_blackmail_change_temp = 1 } cwic_esp_change_blackmail_tokens = yes }
+cwic_esp_change_blackmail_tokens = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = {
+			NOT = { USA = { is_in_array = { array = GLADIO_MEMBER value = PREV.id } } }
+		}
+		log = "[GetDateText] cwic_esp_change_blackmail_tokens: [This.GetTag] is not a Gladio member; nothing changed"
+	}
+	else = {
+		add_to_variable = { Gladio_Blackmail_Tokens = esp_blackmail_change_temp }
+		clamp_variable = { var = Gladio_Blackmail_Tokens min = 0 max = 99 }
+		# The Gladio panel shows a copy for the member it has selected.
+		USA = {
+			if = {
+				limit = { check_variable = { gladio_operations_selected_target = PREV.id } }
+				set_variable = { Gladio_Blackmail_Tokens = PREV.Gladio_Blackmail_Tokens }
+			}
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+		custom_effect_tooltip = cwic_esp_change_blackmail_tokens_TT
+	}
+}
+
+# Country scope. Give experience to every operative of one squad who is on
+# the roster and not missing; operatives then level up as after an operation
+# (100, 200 and 400 experience for levels 2, 3 and 4).
+#	set_temp_variable = { esp_squad_page_temp = 1 }	# 1 to num_espionage_paramilitary_squads
+#	set_temp_variable = { esp_experience_change_temp = 50 }
+#	cwic_esp_add_squad_experience = yes
+cwic_esp_add_squad_experience = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { esp_squad_page_temp < 1 }
+				check_variable = { esp_squad_page_temp > num_espionage_paramilitary_squads }
+				check_variable = { esp_experience_change_temp < 0 }
+			}
+		}
+		log = "[GetDateText] cwic_esp_add_squad_experience: squad [?esp_squad_page_temp] does not exist or the experience [?esp_experience_change_temp] is negative; nothing changed"
+	}
+	else = {
+		if = {
+			limit = {
+				check_variable = { paramilitary_operative_squad_leader_type^esp_squad_page_temp > -1 }
+				check_variable = { operative_1_mia^esp_squad_page_temp = 0 }
+			}
+			add_to_variable = { operative_1_current_experience^esp_squad_page_temp = esp_experience_change_temp }
+		}
+		if = {
+			limit = {
+				check_variable = { paramilitary_operative_squad_unit_2_type^esp_squad_page_temp > -1 }
+				check_variable = { operative_2_mia^esp_squad_page_temp = 0 }
+			}
+			add_to_variable = { operative_2_current_experience^esp_squad_page_temp = esp_experience_change_temp }
+		}
+		if = {
+			limit = {
+				check_variable = { paramilitary_operative_squad_unit_3_type^esp_squad_page_temp > -1 }
+				check_variable = { operative_3_mia^esp_squad_page_temp = 0 }
+			}
+			add_to_variable = { operative_3_current_experience^esp_squad_page_temp = esp_experience_change_temp }
+		}
+		if = {
+			limit = {
+				check_variable = { paramilitary_operative_squad_unit_4_type^esp_squad_page_temp > -1 }
+				check_variable = { operative_4_mia^esp_squad_page_temp = 0 }
+			}
+			add_to_variable = { operative_4_current_experience^esp_squad_page_temp = esp_experience_change_temp }
+		}
+		if = {
+			limit = {
+				check_variable = { paramilitary_operative_squad_unit_5_type^esp_squad_page_temp > -1 }
+				check_variable = { operative_5_mia^esp_squad_page_temp = 0 }
+			}
+			add_to_variable = { operative_5_current_experience^esp_squad_page_temp = esp_experience_change_temp }
+		}
+		# The level-up checks read the squad of slot one; point them at this squad,
+		# run them once per possible level, and put slot one's squad back.
+		set_temp_variable = { esp_api_saved_slot_page = selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = esp_squad_page_temp }
+		CWIC_espionage_level_up_checks = yes
+		CWIC_espionage_level_up_checks = yes
+		CWIC_espionage_level_up_checks = yes
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = esp_api_saved_slot_page }
+		CWIC_espionage_mark_gui_dirty = yes
+		custom_effect_tooltip = cwic_esp_add_squad_experience_TT
+	}
+}
+
+# Country scope. Launch an operation with one squad, as the Launch button
+# would. The inputs are the eight values a builder writes for the operation's
+# row in the local_possible_operations arrays (copy them from the builder of
+# that token); the launch gate (CWIC_espionage_launch_ready_trigger) then
+# checks the token, the free slot, the squad (at home, five fit operatives)
+# and the funds, and the cost and duration are worked out as for the player.
+# The player's selection in the window is put back afterwards.
+# esp_launch_ok_temp is 1 after the call if the operation started, 0 if not.
+#	set_temp_variable = { esp_squad_page_temp = 1 }
+#	set_temp_variable = { esp_op_token_temp = 21 }
+#	set_temp_variable = { esp_op_index_temp = 21 }	# local_possible_operations; left at 0 it is the token
+#	set_temp_variable = { esp_op_target_temp = VIN.id }
+#	set_temp_variable = { esp_op_personnel_target_temp = VIN.id }	# a state for state operations; left at 0 it is the target
+#	set_temp_variable = { esp_op_family_temp = 25 }	# local_possible_operations_operation_type, 1-26
+#	set_temp_variable = { esp_op_risk_temp = 3 }	# 1-6
+#	set_temp_variable = { esp_op_cost_temp = 30 }	# millions, as in the builder
+#	cwic_esp_launch_operation = yes
+cwic_esp_launch_operation = {
+	set_temp_variable = { esp_launch_ok_temp = 0 }
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { esp_squad_page_temp < 1 }
+				check_variable = { esp_squad_page_temp > num_espionage_paramilitary_squads }
+				check_variable = { esp_op_family_temp < 1 }
+				check_variable = { esp_op_family_temp > 26 }
+				check_variable = { esp_op_risk_temp < 1 }
+				check_variable = { esp_op_risk_temp > 6 }
+				check_variable = { esp_op_cost_temp < 0 }
+				NOT = { var:esp_op_target_temp = { exists = yes } }
+			}
+		}
+		log = "[GetDateText] cwic_esp_launch_operation: bad input (squad [?esp_squad_page_temp], token [?esp_op_token_temp], family [?esp_op_family_temp], risk [?esp_op_risk_temp], cost [?esp_op_cost_temp]); nothing launched"
+	}
+	else = {
+		if = {
+			limit = { check_variable = { esp_op_index_temp = 0 } }
+			set_temp_variable = { esp_op_index_temp = esp_op_token_temp }
+		}
+		if = {
+			limit = { check_variable = { esp_op_personnel_target_temp = 0 } }
+			set_temp_variable = { esp_op_personnel_target_temp = esp_op_target_temp }
+		}
+		# Keep the player's selection.
+		set_temp_variable = { esp_api_saved_page = current_page }
+		set_temp_variable = { esp_api_saved_origin = selected_squad_origin }
+		set_temp_variable = { esp_api_saved_target = selected_operation_index_target }
+		set_temp_variable = { esp_api_saved_personnel = selected_operation_personnel_target }
+		set_temp_variable = { esp_api_saved_token = selected_operation_index_id_token }
+		set_temp_variable = { esp_api_saved_index = selected_operation_index }
+		set_temp_variable = { esp_api_saved_risk = selected_operation_index_risk }
+		set_temp_variable = { esp_api_saved_cost = selected_operation_index_cost }
+		set_temp_variable = { esp_api_saved_family = selected_operation_index_mission_type }
+		set_temp_variable = { esp_api_saved_duration = selected_operation_base_duration }
+		set_temp_variable = { esp_api_saved_base_cost = selected_operation_base_cost }
+		set_temp_variable = { esp_api_ops_before = current_operations }
+		# What the operation row click writes (entry_button_click in IC_Espionage_Expansion.txt).
+		set_variable = { selected_operation_index_target = esp_op_target_temp }
+		set_variable = { selected_operation_personnel_target = esp_op_personnel_target_temp }
+		set_variable = { selected_operation_index_id_token = esp_op_token_temp }
+		set_variable = { selected_operation_index = esp_op_index_temp }
+		set_variable = { selected_operation_index_risk = esp_op_risk_temp }
+		set_variable = { selected_operation_index_cost = esp_op_cost_temp }
+		set_variable = { selected_operation_index_mission_type = esp_op_family_temp }
+		set_variable = { selected_operation_base_duration = global.mission_type_length^selected_operation_index_mission_type }
+		set_variable = { selected_operation_base_cost = selected_operation_index_cost }
+		# What the squad pick and the Launch button write (black_ops_btn_collect_click).
+		set_variable = { current_page = esp_squad_page_temp }
+		set_variable = { selected_squad_origin = esp_squad_page_temp }
+		CWIC_espionage_update_counter_intelligence = yes
+		launch_operation_effect = yes
+		CWIC_espionage_refresh_operation_status = yes
+		if = {
+			limit = { check_variable = { current_operations > esp_api_ops_before } }
+			set_temp_variable = { esp_launch_ok_temp = 1 }
+		}
+		else = {
+			log = "[GetDateText] cwic_esp_launch_operation: the launch gate refused token [?esp_op_token_temp] for squad [?esp_squad_page_temp] (slot, squad, token or funds)"
+		}
+		# Put the player's selection back and recompute its preview.
+		set_variable = { current_page = esp_api_saved_page }
+		set_variable = { selected_squad_origin = esp_api_saved_origin }
+		set_variable = { selected_operation_index_target = esp_api_saved_target }
+		set_variable = { selected_operation_personnel_target = esp_api_saved_personnel }
+		set_variable = { selected_operation_index_id_token = esp_api_saved_token }
+		set_variable = { selected_operation_index = esp_api_saved_index }
+		set_variable = { selected_operation_index_risk = esp_api_saved_risk }
+		set_variable = { selected_operation_index_cost = esp_api_saved_cost }
+		set_variable = { selected_operation_index_mission_type = esp_api_saved_family }
+		set_variable = { selected_operation_base_duration = esp_api_saved_duration }
+		set_variable = { selected_operation_base_cost = esp_api_saved_base_cost }
+		CWIC_espionage_refresh_preview = yes
+		custom_effect_tooltip = cwic_esp_launch_operation_TT
+	}
+}
+
+# Country scope. Abort the operation in a slot (1 to 3), as the Abort decision
+# does: the squad comes home and the slot is freed, with no outcome.
+#	set_temp_variable = { esp_slot_temp = 1 } cwic_esp_abort_operation = yes
+cwic_esp_abort_operation = {
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = no }
+		cwic_esp_inactive_tooltip = yes
+	}
+	else_if = {
+		limit = { check_variable = { esp_slot_temp = 1 } }
+		CWIC_espionage_abort_slot_1 = yes
+		custom_effect_tooltip = cwic_esp_abort_operation_TT
+	}
+	else_if = {
+		limit = { check_variable = { esp_slot_temp = 2 } }
+		CWIC_espionage_abort_slot_2 = yes
+		custom_effect_tooltip = cwic_esp_abort_operation_TT
+	}
+	else_if = {
+		limit = { check_variable = { esp_slot_temp = 3 } }
+		CWIC_espionage_abort_slot_3 = yes
+		custom_effect_tooltip = cwic_esp_abort_operation_TT
+	}
+	else = {
+		log = "[GetDateText] cwic_esp_abort_operation: slot [?esp_slot_temp] is not 1, 2 or 3; nothing changed"
+	}
+}
