@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 615. Source entries: 1360. Prose notes: 82. Marked as invention: 64.
+Events with a sources comment: 619. Source entries: 1365. Prose notes: 82. Marked as invention: 64.
 
 ## The Cultural and Technological Museum
 
@@ -2022,12 +2022,14 @@ Events with a sources comment: 6.
 
 ### `USA_MKUltra_late_events.txt`
 
-Events with a sources comment: 30.
+Events with a sources comment: 34.
 
 - "A brief history of the Holmesburg Prison experiments", Philadelphia Inquirer, 22 October 2024 (timeline; read 2026-12-20). https://www.inquirer.com/news/philadelphia/holmesburg-prison-experiments-timeline-20241022.html
   - cited by: cwic_mkultra.987, cwic_mkultra.989, cwic_mkultra.991
 - Advisory Committee on Human Radiation Experiments, Final Report (October 1995): Executive Order 12891, Executive Summary, chapter 5 and chapter 18 (DOE Openness copy, read 2026-12-20). https://ehss.energy.gov/ohre/roadmap/achre/summary.html https://ehss.energy.gov/ohre/roadmap/achre/chap5_2.html https://ehss.energy.gov/ohre/roadmap/achre/chap18_1.html
   - cited by: cwic_mkultra.982, cwic_mkultra.984
+- Alice de Sturler, "Missing: Joanna Lopez", Defrosting Cold Cases, 3 May 2021 (read 2026-12-21). Unverified: no source cited. https://defrostingcoldcases.com/missing-joanna-lopez
+  - cited by: cwic_mkultra.1011, cwic_mkultra.1013
 - Associated Press, "AP Was There: Clinton apologizes for Tuskegee syphilis study" (reprint of the 16 May 1997 report, 10 May 2017). https://twt-assets.washtimes.com/news/2017/may/10/ap-was-there-tuskegee-syphilis-study-clinton-apolo Supports (card 27 appraisal): Herman Shaw introduced the President and said, "We were treated unfairly, to some extent like guinea pigs."
   - cited by: cwic_mkultra.977
 - Billy Penn, 31 October 2022 (read 2026-12-20): "hundreds of incarcerated, mostly Black men". https://billypenn.com/2022/10/31/holmesburg-prison-survivor-city-apology-kligman-experiments-university-pennsylvania/
@@ -2056,6 +2058,8 @@ Events with a sources comment: 30.
   - cited by: cwic_mkultra.937
 - English Wikipedia, "Ken Kesey" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Ken_Kesey
   - cited by: cwic_mkultra.992, cwic_mkultra.994, cwic_mkultra.996
+- English Wikipedia, "Max Headroom signal hijackings" (read 2026-12-21). Secondary. https://en.wikipedia.org/wiki/Max_Headroom_signal_hijackings
+  - cited by: cwic_mkultra.1001, cwic_mkultra.1003
 - English Wikipedia, "Pennhurst State School and Hospital" and "Pennhurst State School and Hospital v. Halderman" (read 2026-12-21). Secondary; the Supreme Court opinions themselves could not be read (Justia refused automated access). https://en.wikipedia.org/wiki/Pennhurst_State_School_and_Hospital https://en.wikipedia.org/wiki/Pennhurst_State_School_and_Hospital_v._Halderman
   - cited by: cwic_mkultra.993, cwic_mkultra.995, cwic_mkultra.997
 - English Wikipedia, "Philadelphia State Hospital at Byberry" (read 2026-12-20). Secondary. https://en.wikipedia.org/wiki/Philadelphia_State_Hospital_at_Byberry
@@ -2098,14 +2102,20 @@ Events with a sources comment: 30.
   - cited by: cwic_mkultra.984
 - Search summaries (Quimbee, Studicata, read 2026-12-21): the Court remanded Rennie, 458 U.S. 1119 (1982), for reconsideration in the light of Youngberg. https://www.quimbee.com/cases/john-e-rennie-v-ann-klein-rennie-iv
   - cited by: cwic_mkultra.934
+- Search summary of the r/joannalopez thread "Answers about the second airing in 1991" (June 2022; the page itself could not be fetched): the explanation that an old master tape was reused for the sign-off. Anonymous and unconfirmed
+  - cited by: cwic_mkultra.1011, cwic_mkultra.1013
 - Spokesman-Review, 26 February 1997, "Chemical weapons alert bungled" (search summary). https://www.spokesman.com/stories/1997/feb/26/chemical-weapons-alert-bungled-gulf-troops-who/
   - cited by: cwic_mkultra.990
 - Statement of the President, 8 November 1997 (Public Papers of the Presidents, 1997, Book II; search summary). https://www.govinfo.gov/content/pkg/PPP-1997-book2/html/PPP-1997-book2-doc-pg1515.htm
   - cited by: cwic_mkultra.990
+- "The Disappearance of Joanna Lopez", Gluchie (blog), 23 August 2022 (read 2026-12-21). Unverified: no source cited. https://gluchie.blogspot.com/2022/08/the-disappearance-of-joanna-lopez.html
+  - cited by: cwic_mkultra.1011, cwic_mkultra.1013
 - The White House, Office of the Press Secretary, "Remarks by the President in Apology for Study Done in Tuskegee", East Room, 16 May 1997. https://clintonwhitehouse4.archives.gov/textonly/New/Remarks/Fri/19970516-898.html
   - cited by: cwic_mkultra.977
 - U.S. Department of Veterans Affairs, Public Health, "Gulf War Veterans' Illnesses" exposure pages: pyridostigmine bromide, chemical and biological weapons, vaccinations (read 2026-12-20). https://www.publichealth.va.gov/exposures/gulfwar/sources/pyridostigmine-bromide.asp https://www.publichealth.va.gov/exposures/gulfwar/sources/chem-bio-weapons.asp https://www.publichealth.va.gov/exposures/gulfwar/sources/vaccinations.asp
   - cited by: cwic_mkultra.986, cwic_mkultra.988, cwic_mkultra.990
+- WBEZ Curious City, "From killer hawks to a TV takeover: historic Chicago pranks", 1 April 2021 (read 2026-12-21). https://wbez.org/curious-city/2021/04/01/from-killer-hawks-to-a-tv-takeover-historic-chicago-pranks
+  - cited by: cwic_mkultra.1001, cwic_mkultra.1003
 - Youngberg v. Romeo, 457 U.S. 307 (1982), Legal Information Institute copy (read 2026-12-21). https://www.law.cornell.edu/supremecourt/text/457/307
   - cited by: cwic_mkultra.934
 

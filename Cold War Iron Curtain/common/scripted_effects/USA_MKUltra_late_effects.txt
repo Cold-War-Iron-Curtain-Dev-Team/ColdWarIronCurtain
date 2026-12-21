@@ -40,6 +40,8 @@ USA_mkultra_late_reconcile = {
 	USA_mkultra_pennhurst_reconcile = yes
 	USA_mkultra_ancora_reconcile = yes
 	USA_mkultra_easternstate_reconcile = yes
+	USA_mkultra_headroom_reconcile = yes
+	USA_mkultra_lopez_reconcile = yes
 }
 
 USA_mkultra_late_monthly = {
@@ -205,6 +207,26 @@ USA_mkultra_late_incidents = {
 		limit = { USA_mkultra_easternstate_938_due_trigger = yes }
 		set_country_flag = USA_mkultra_easternstate_938_fired
 		country_event = { id = cwic_mkultra.938 }
+	}
+	else_if = {
+		limit = { USA_mkultra_headroom_1001_due_trigger = yes }
+		set_country_flag = USA_mkultra_headroom_1001_fired
+		country_event = { id = cwic_mkultra.1001 }
+	}
+	else_if = {
+		limit = { USA_mkultra_headroom_1003_due_trigger = yes }
+		set_country_flag = USA_mkultra_headroom_1003_fired
+		country_event = { id = cwic_mkultra.1003 }
+	}
+	else_if = {
+		limit = { USA_mkultra_lopez_1011_due_trigger = yes }
+		set_country_flag = USA_mkultra_lopez_1011_fired
+		country_event = { id = cwic_mkultra.1011 }
+	}
+	else_if = {
+		limit = { USA_mkultra_lopez_1013_due_trigger = yes }
+		set_country_flag = USA_mkultra_lopez_1013_fired
+		country_event = { id = cwic_mkultra.1013 }
 	}
 }
 
@@ -388,6 +410,30 @@ USA_mkultra_late_catch_up = {
 		limit = { date > 1988.12.31 has_country_flag = USA_mkultra_easternstate_936_fired NOT = { has_country_flag = USA_mkultra_easternstate_938_fired } }
 		set_country_flag = USA_mkultra_easternstate_938_fired
 		set_country_flag = USA_mkultra_easternstate_preserved
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1987.12.31 NOT = { has_country_flag = USA_mkultra_headroom_1001_fired } }
+		set_country_flag = USA_mkultra_headroom_1001_fired
+		set_country_flag = USA_mkultra_headroom_investigated
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1993.6.28 has_country_flag = USA_mkultra_headroom_1001_fired NOT = { has_country_flag = USA_mkultra_headroom_1003_fired } }
+		set_country_flag = USA_mkultra_headroom_1003_fired
+		set_country_flag = USA_mkultra_headroom_closed
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1989.3.28 NOT = { has_country_flag = USA_mkultra_lopez_1011_fired } }
+		set_country_flag = USA_mkultra_lopez_1011_fired
+		set_country_flag = USA_mkultra_lopez_quiet
+		set_temp_variable = { USA_mkultra_late_changed = 1 }
+	}
+	if = {
+		limit = { date > 1991.3.28 has_country_flag = USA_mkultra_lopez_1011_fired NOT = { has_country_flag = USA_mkultra_lopez_1013_fired } }
+		set_country_flag = USA_mkultra_lopez_1013_fired
+		set_country_flag = USA_mkultra_lopez_sealed
 		set_temp_variable = { USA_mkultra_late_changed = 1 }
 	}
 }
@@ -964,5 +1010,85 @@ USA_mkultra_resolve_938_preserved = {
 
 USA_mkultra_resolve_938_sold = {
 	set_country_flag = USA_mkultra_easternstate_sold
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 37: The Max Headroom Intrusion
+#   USA_mkultra_headroom_<N>_fired, one per event (1001, 1003)
+#   _investigated / _prank, event 1001
+#   _published / _closed, event 1003
+#   USA_mkultra_headroom_liability 0-4: prank +1, published -1.
+#   Historical outcomes for a late start: investigated, closed.
+###########################################################################
+
+USA_mkultra_headroom_reconcile = {
+	set_variable = { USA_mkultra_headroom_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_headroom_prank } add_to_variable = { USA_mkultra_headroom_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_headroom_published } subtract_from_variable = { USA_mkultra_headroom_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_headroom_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_1001_investigated = {
+	set_country_flag = USA_mkultra_headroom_investigated
+	add_political_power = -10
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1001_prank = {
+	set_country_flag = USA_mkultra_headroom_prank
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1003_published = {
+	set_country_flag = USA_mkultra_headroom_published
+	add_political_power = -10
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1003_closed = {
+	set_country_flag = USA_mkultra_headroom_closed
+	USA_mkultra_late_after_change = yes
+}
+
+###########################################################################
+# Card 38: The Joanna Lopez Tape
+#   USA_mkultra_lopez_<N>_fired, one per event (1011, 1013)
+#   _quiet / _told, event 1011
+#   _sealed / _admitted, event 1013
+#   USA_mkultra_lopez_liability 0-4: quiet +1, sealed +1, told -1, admitted -1.
+#   Historical outcomes for a late start: quiet, sealed.
+###########################################################################
+
+USA_mkultra_lopez_reconcile = {
+	set_variable = { USA_mkultra_lopez_liability = 0 }
+	if = { limit = { has_country_flag = USA_mkultra_lopez_quiet } add_to_variable = { USA_mkultra_lopez_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lopez_sealed } add_to_variable = { USA_mkultra_lopez_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lopez_told } subtract_from_variable = { USA_mkultra_lopez_liability = 1 } }
+	if = { limit = { has_country_flag = USA_mkultra_lopez_admitted } subtract_from_variable = { USA_mkultra_lopez_liability = 1 } }
+	clamp_variable = { var = USA_mkultra_lopez_liability min = 0 max = 4 }
+}
+
+USA_mkultra_resolve_1011_quiet = {
+	set_country_flag = USA_mkultra_lopez_quiet
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1011_told = {
+	set_country_flag = USA_mkultra_lopez_told
+	add_political_power = -25
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1013_sealed = {
+	set_country_flag = USA_mkultra_lopez_sealed
+	USA_mkultra_late_after_change = yes
+}
+
+USA_mkultra_resolve_1013_admitted = {
+	set_country_flag = USA_mkultra_lopez_admitted
+	add_political_power = -25
+	add_to_variable = { USA_mkultra_exposure = 2 }
 	USA_mkultra_late_after_change = yes
 }
