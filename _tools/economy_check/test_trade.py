@@ -149,6 +149,62 @@ class Log(unittest.TestCase):
         self.assertIn('closed', ' '.join(ts.check([self.write(extra)])[1]))
 
 
+class Succession(unittest.TestCase):
+    July, August, September = ('1949', 'July'), ('1949', 'August'), ('1949', 'September')
+
+    def write(self, text):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'game.log'
+        path.write_text(text)
+        return str(path)
+
+    def frame(self, dead, heir, rows, receivable=0, period=July):
+        return (line('SUC', 'BEGIN', dead, heir, period=period)
+                + ''.join(line('SUC', 'ROW', *row, period=period) for row in rows)
+                + line('SUC', 'REC', receivable, receivable, period=period) + line('SUC', 'END', dead, period=period))
+
+    def log(self):
+        return (line('REQ', 'PAN', 1, 'USA', 5, 3, 1, 0, 3, 0)
+                + line('REQ', 'SGP', 2, 'KUW', 1, 2, 2, 0, 3, 0)
+                + line('REQ', 'NIC', 3, 'BOL', 2, 2, 1, 0, 3, 0)
+                + line('REQ', 'IRQ', 4, 'USA', 5, 2, 1, 0, 3, 0)
+                + line('REQ', 'YEM', 5, 'IRQ', 1, 2, 1, 0, 3, 0)
+                + line('LEG', 'SGP', 'KUW', 2, 1, 2, '.004', 0, 0, 0)
+                + line('LEG', 'YEM', 'IRQ', 5, 1, 2, '.002', 0, 0, 0)
+                + self.frame('PAN', 'MEX', [(2, 'PAN', 'USA', 1, 5, 3, 0, 0)])
+                + self.frame('KUW', 'SAU', [(3, 'SGP', 'KUW', 2, 1, 2, 0, 0)], '.004')
+                + self.frame('BOL', 'PAR', [(3, 'NIC', 'BOL', 3, 2, 1, 0, 0)])
+                + self.frame('NIC', 'PAR', [(4, 'NIC', 'PAR', 3, 2, 1, 0, 0)])
+                + line('LEG', 'MEX', 'USA', 1, 5, 3, '.003', 0, 0, 4, period=self.August)
+                + line('LEG', 'SGP', 'SAU', 2, 1, 2, '.004', 0, 0, 4, period=self.August)
+                + line('LEG', 'YEM', 'IRQ', 5, 1, 0, 0, 0, 0, 5, period=self.August)
+                + self.frame('IRQ', '---', [(5, 'IRQ', 'USA', 4, 5, 2, 0, 0)], '.002', period=self.August)
+                + line('RCV', 'SAU', '.008', period=self.September))
+
+    def test_unbilled_quantity_and_receivables_move_once(self):
+        summary, failures = ts.check([self.write(self.log())])
+        self.assertEqual(failures, [])
+        self.assertEqual((summary['inherited'], summary['repointed'], summary['extinguished'], summary['written_off']),
+                         (1, 2, 1, 1))
+        self.assertEqual((summary['closed_terminal'], summary['closed_seller_gone']), (2, 1))
+        self.assertEqual((summary['seller_receipts'], summary['pending_receivable'], summary['written_off_receivable']),
+                         (D('.008'), D('.003'), D('.002')))
+
+    def test_mutations_fail(self):
+        good = self.log()
+        for old, new in (('REC;.004;.004', 'REC;.003;.003'),                  # receivable not the one queued
+                         ('ROW;4;NIC;PAR', 'ROW;3;NIC;PAR'),                  # repointed to the buyer itself
+                         ('BEGIN;PAN;MEX', 'BEGIN;PAN;---'),                  # inherited without a successor
+                         ('MEX;USA;1;5;3;.003;0;0;4', 'MEX;USA;1;5;0;0;0;0;4'),  # terminal close without billing
+                         ('ROW;2;PAN;USA;1;5;3', 'ROW;1;PAN;USA;1;5;3')):     # unbilled quantity cancelled
+            self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))])[1], [], old)
+        again = good + line('LEG', 'MEX', 'USA', 1, 5, 3, '.003', 0, 0, 4, period=self.September)
+        self.assertIn('closed', ' '.join(ts.check([self.write(again)])[1]))
+        after = good + line('LEG', 'NIC', 'PAR', 3, 2, 1, '.001', 0, 0, 4, period=self.September)
+        self.assertIn('closed', ' '.join(ts.check([self.write(after)])[1]))
+
+
 class Census(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -180,6 +236,22 @@ class Census(unittest.TestCase):
             'add_to_variable = { cwic_trade_receivable = cwic_trq_post }',
             'add_to_variable = { cwic_trade_receivable = cwic_trq_got }')
         self.assertNotEqual(census.compare(self.oracle, texts), [])
+
+    def test_succession_contract(self):
+        settle = census.appended(self.worktree[census.TRADE], census.MARKER)[1]
+        self.assertEqual(census.check_settlement(settle), [])
+        for old, new in (('set_variable = { cwic_trq_due^cwic_trq_i = 0 }\n', ''),        # billed twice
+                         ('add_to_array = { cwic_trq_due = cwic_tsc_v_due }', 'add_to_array = { cwic_trq_due = 0 }'),
+                         ('set_variable = { cwic_trade_receivable = 0 }\n\tset_variable = { cwic_trade_rcv_raw = 0 }',
+                          'set_variable = { cwic_trade_rcv_raw = 0 }')):
+            self.assertIn(old, settle, old)
+            self.assertNotEqual(census.check_settlement(settle.replace(old, new, 1)), [], old)
+        self.assertEqual(census.check_purchasing(self.worktree), [])
+        for old in ('\t\t\t\t\tcwic_trade_succession_sweep = yes\n', 'set_variable = { cwic_tsc_heir = ROOT.id }'):
+            texts = dict(self.worktree)
+            self.assertIn(old, texts[census.ACTIONS], old)
+            texts[census.ACTIONS] = texts[census.ACTIONS].replace(old, '', 1)
+            self.assertNotEqual(census.check_purchasing(texts), [], old)
 
 
 if __name__ == '__main__':

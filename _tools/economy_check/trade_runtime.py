@@ -1,4 +1,5 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession] or
+check --mode enabled|disabled|succession FRESH.log RELOAD.log.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -10,6 +11,17 @@ and `resource_exported@` stay 0. Day 5 USA embargoes ENG through the CWIC array 
 again unarmed and, in Full, armed (duplicate guard). Day 20 is the binary checkpoint. Day 38 SGP cash is set to 0
 (content requests stay compulsory). Day 45 USA embargoes SGP: the next allocation gives SGP's USA rows 0 and the next
 close ends them with reason 1. The reload runs to day 75.
+
+--succession (Full only, day 30 checkpoint, run to day 110): day 2 records SUCCESSION_REQUESTS, then countries
+vanish between allocation and billing. Day 12 MEX annexes PAN (inherits steel, a partial aluminium order and a
+zero-delivery chromium order), PHI annexes RYU (billed on 1 June after UNS: cancelled) and DOM annexes COS (USA
+embargoes DOM on day 13: closed for access); day 13 repeats PAN's and RYU's succession (no effect). Chains: HON ->
+GUA (14) -> ELS (16); LEB's states to SYR (25) and SYR's to TUR (26), so NEP's SYR oil is owed to TUR. Day 45 SAU
+annexes KUW (SGP's oil repointed, KUW's receivable moved) and TUR annexes IRQ with on_annex suppressed: YEM's IRQ
+oil closes as seller gone and the August UNS sweep writes IRQ off. Day 46-47 RAJ annexes AFG and TUR annexes PER
+(AFG's PER oil inherited, then repointed). Day 50 PAR annexes BOL and NIC, ISR annexes JOR and LIB (same-heir rows
+extinguished). Day 71, after the 1 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
+both clean.
 """
 import argparse
 import sys
@@ -26,6 +38,30 @@ BUYERS = ('SGP', 'JAP', 'ENG', 'FRA')
 CONTROLLED = set(BUYERS)
 FIXTURE = {(b, s, i) for b, s, i, _ in REQUESTS}
 STATE_DAYS = (1, 9, 11, 13, 30, 39, 41, 44, 50, 70, 72)
+SUCCESSION_CHECKPOINT, SUCCESSION_DONE = 30, 110
+SUCCESSION_REQUESTS = (('PAN', 'USA', 5, 3), ('PAN', 'CAN', 2, 1000000), ('PAN', 'ICE', 6, 2), ('RYU', 'USA', 5, 2),
+                       ('SGP', 'KUW', 1, 2), ('NIC', 'BOL', 2, 2), ('JOR', 'LIB', 5, 2), ('HON', 'USA', 5, 2),
+                       ('COS', 'USA', 5, 2), ('LEB', 'USA', 5, 2), ('NEP', 'SYR', 1, 2), ('IRQ', 'USA', 5, 2),
+                       ('YEM', 'IRQ', 1, 2), ('ECU', 'USA', 5, 2), ('AFG', 'PER', 1, 2))
+ANNEXATIONS = {12: (('MEX', 'PAN'), ('PHI', 'RYU'), ('DOM', 'COS')), 14: (('GUA', 'HON'),), 16: (('ELS', 'GUA'),),
+               45: (('SAU', 'KUW'), ('TUR', 'IRQ')), 46: (('RAJ', 'AFG'),), 47: (('TUR', 'PER'),),
+               50: (('PAR', 'BOL'), ('PAR', 'NIC'), ('ISR', 'JOR'), ('ISR', 'LIB')), 71: (('COL', 'ECU'),)}
+# (buyer, seller, item): succession actions in order (1 cancelled, 2 inherited, 3 repointed, 4 extinguished,
+# 5 written off) and the closing leg (payer, payee, reason, billed), or None when no leg follows the succession.
+SUCCESSION_OUTCOMES = {
+    ('PAN', 'USA', 5): ((2,), ('MEX', 'USA', 4, True)), ('PAN', 'CAN', 2): ((2,), ('MEX', 'CAN', 4, True)),
+    ('PAN', 'ICE', 6): ((1,), None), ('RYU', 'USA', 5): ((1,), None),
+    ('SGP', 'KUW', 1): ((3,), ('SGP', 'SAU', 4, True)), ('NIC', 'BOL', 2): ((3, 4), None),
+    ('JOR', 'LIB', 5): ((2, 4), None), ('HON', 'USA', 5): ((2, 2), ('ELS', 'USA', 4, True)),
+    ('COS', 'USA', 5): ((2,), ('DOM', 'USA', 1, False)), ('LEB', 'USA', 5): ((2, 2), ('TUR', 'USA', 4, True)),
+    ('NEP', 'SYR', 1): ((3,), ('NEP', 'TUR', 4, True)), ('IRQ', 'USA', 5): ((5,), None),
+    ('YEM', 'IRQ', 1): ((), ('YEM', 'IRQ', 5, False)), ('ECU', 'USA', 5): ((2,), ('COL', 'USA', 4, True)),
+    ('AFG', 'PER', 1): ((2, 3), ('RAJ', 'TUR', 4, True))}
+RELEASED = (('MEX', 'PAN'), ('TUR', 'IRQ'))
+ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
+SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
+                    f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
+                    '[?cwic_trade_receivable|.5];[?cwic_td_steel|.3];[?cwic_td_oil|.3];[?cwic_td_aluminium|.3]"')
 
 
 def request(buyer, seller, item, qty):
@@ -53,8 +89,11 @@ def state(tag):
             '[?resource_exported@cg_basic|.3]"')
 
 
-def build(directory, disabled):
-    out = Path(directory)
+def at(day, body):
+    return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
+
+
+def skeleton(out, disabled):
     out.mkdir(parents=True, exist_ok=False)
     for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
         (out / sub).mkdir(parents=True)
@@ -63,9 +102,22 @@ def build(directory, disabled):
     rules = (MOD / RULES).read_bytes()
     (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     (out / 'common/defines/zz_trr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
+    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
+                                          'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
+    (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
+                                        'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
+                                        'replace_path="tests"\nreplace_path="common/bookmarks"\n')
 
-    def at(day, body):
-        return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
+
+def write_actions(out, actions):
+    if actions.count('{') != actions.count('}'):
+        raise ValueError('unbalanced trade fixture')
+    (out / 'common/on_actions/zz_trr.txt').write_text(actions, encoding='utf-8')
+
+
+def build(directory, disabled):
+    out = Path(directory)
+    skeleton(out, disabled)
     tags = BUYERS + ('USA', 'CAN')
     snapshot = (' '.join(f'{t} = {{ {state(t)} {ROWS} }}' for t in tags)
                 + f' every_country = {{ limit = {{ has_country_flag = trr_sub }} {state("SUB")} {ROWS} }}')
@@ -87,14 +139,41 @@ def build(directory, disabled):
  }} }}
 }}
 '''
-    if actions.count('{') != actions.count('}'):
-        raise ValueError('unbalanced trade fixture')
-    (out / 'common/on_actions/zz_trr.txt').write_text(actions, encoding='utf-8')
-    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
-                                          'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
-    (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
-                                        'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
-                                        'replace_path="tests"\nreplace_path="common/bookmarks"\n')
+    write_actions(out, actions)
+
+
+def build_succession(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    events = {2: ' '.join(request(*r) for r in SUCCESSION_REQUESTS),
+              13: ('PAN = { set_temp_variable = { cwic_tsc_h = 1 } set_variable = { cwic_tsc_heir = MEX.id } '
+                   'cwic_trade_succession = yes } RYU = { set_temp_variable = { cwic_tsc_h = 0 } cwic_trade_succession = yes } '
+                   'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = DOM.id } } } '
+                   'add_to_array = { cwic_embargoes = DOM.id } } }'),
+              25: 'LEB = { every_owned_state = { transfer_state_to = SYR } }',
+              26: 'SYR = { every_owned_state = { transfer_state_to = TUR } }',
+              104: ' '.join(f'{heir} = {{ release = {tag} }}' for heir, tag in RELEASED)}
+    for day, pairs in ANNEXATIONS.items():
+        events[day] = ' '.join(f'{heir} = {{ annex_country = {{ target = {dead} transfer_troops = yes }} }}' for heir, dead in pairs)
+    snapshot = ' '.join(f'{tag} = {{ {SUCCESSION_STATE} }}' for _, tag in RELEASED)
+    actions = f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;succession" }}')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(SUCCESSION_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 103 }} }} {snapshot} }}
+  {at(SUCCESSION_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+'''
+    write_actions(out, actions)
+    hook = b'limit = { cwic_economy_enabled = yes } # CWIC_economy game rule\r\n\t\t\t\tFROM = {'
+    on_actions = (MOD / ON_ACTIONS).read_bytes()
+    if on_actions.count(hook) != 1:
+        raise ValueError('on_annex trade succession hook not found')
+    (out / ON_ACTIONS).write_bytes(on_actions.replace(
+        hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
 
 
 def lines(path):
@@ -127,7 +206,103 @@ def controlled(rows):
     return out
 
 
+def check_succession(paths):
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    if not any(f'{MARK}mode;succession' in l for l in fresh):
+        failures.append('fresh log is not the Full succession fixture')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), None)
+    if cut is None:
+        failures.append('fresh: no checkpoint marker')
+        cut = len(fresh)
+    fixture, keys = {}, {(b, i): (b, s, i) for b, s, i in SUCCESSION_OUTCOMES}   # REQ logs the seller as an ID
+    for line in fresh[:cut]:
+        if 'CWIC_TR1;REQ;' in line:
+            v = line.split('CWIC_TR1;REQ;', 1)[1].strip().split(';')
+            key = keys.get((v[2], int(float(v[5]))))
+            if v[-2] == '3' and key and key not in fixture.values():
+                fixture[int(float(v[3]))] = key
+    if sorted(fixture.values()) != sorted(SUCCESSION_OUTCOMES):
+        failures.append(f'fixture requests logged: {sorted(fixture.values())}')
+
+    def outcomes(rows, succeeded=()):
+        """Fixture succession actions and the legs that follow them ({rid: [...]} each), plus SUC frames.
+        Requests without an expected succession keep all their legs; `succeeded` already had one."""
+        acts, legs, frames, current = {rid: [] for rid in fixture}, {rid: [] for rid in fixture}, [], None
+        for line in rows:
+            if 'CWIC_TR1;SUC;' in line:
+                v = line.split('CWIC_TR1;SUC;', 1)[1].strip().split(';')
+                if v[2] == 'BEGIN':
+                    current = [v[3], v[4], 0, None]
+                    frames.append(current)
+                elif v[2] == 'ROW':
+                    current[2] += 1
+                    if int(v[6]) in fixture:
+                        acts[int(v[6])].append((int(v[3]), v[4], v[5], v[7]))
+                elif v[2] == 'REC':
+                    current[3] = v[3]
+            elif 'CWIC_TR1;LEG;' in line:
+                v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
+                rid = int(float(v[4]))
+                if rid in fixture and (acts[rid] or rid in succeeded or not SUCCESSION_OUTCOMES[fixture[rid]][0]):
+                    legs[rid].append(tuple(v[:4] + v[6:8] + v[-1:]))
+        return acts, legs, frames
+
+    acts, legs, frames = outcomes(fresh)
+    for rid, key in sorted(fixture.items()):
+        want_acts, want_leg = SUCCESSION_OUTCOMES[key]
+        got_acts = tuple(a[0] for a in acts[rid])
+        if got_acts != want_acts:
+            failures.append(f'{key} request {rid}: succession actions {acts[rid]}, expected {want_acts}')
+        closing = legs[rid][-1] if legs[rid] else None
+        if want_leg is None:
+            if legs[rid]:
+                failures.append(f'{key} request {rid}: settled after its succession: {legs[rid]}')
+            continue
+        if not closing or (closing[2], closing[3], int(float(closing[-1])), float(closing[4]) > 0) != want_leg:
+            failures.append(f'{key} request {rid}: closing leg {closing}, expected {want_leg}')
+    for dead, heir in (('PAN', 'MEX'), ('RYU', '---')):
+        if not any(f[:2] == [dead, heir] and f[2] == 0 and f[3] == '0.00000' for f in frames):
+            failures.append(f'repeated succession of {dead} was not empty: {[f for f in frames if f[0] == dead]}')
+    if not any(f[:2] == ['IRQ', '---'] for f in frames) or any(f[:2] == ['IRQ', 'TUR'] for f in frames):
+        failures.append(f'IRQ was not swept without a successor: {[f for f in frames if f[0] == "IRQ"]}')
+    if not any(f[:2] == ['KUW', 'SAU'] and f[3] and float(f[3]) > 0 for f in frames):
+        failures.append(f'KUW receivable did not move to SAU: {[f for f in frames if f[0] == "KUW"]}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        released = records(rows, 'succ')
+        for day, tag, v in released:
+            if v[0] != '1' or v[1] != '0' or any(float(x) for x in v[2:]):
+                failures.append(f'{name} day {day} {tag}: released with trade positions {v}')
+        if {tag for _, tag, _ in released} != {tag for _, tag in RELEASED}:
+            failures.append(f'{name}: released-country states {sorted({tag for _, tag, _ in released})}')
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger = []
+            try:
+                summary, errors = ts.check(logs, ledger=ledger)
+            except (ValueError, ArithmeticError, IndexError) as exc:
+                summary, errors = {}, [str(exc)]
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+            print(name, {k: str(v) for k, v in sorted(summary.items())})
+    succeeded = {rid for rid, a in outcomes(fresh[:cut])[0].items() if a}
+    after = outcomes(fresh[cut:], succeeded)
+    again = outcomes(reload, succeeded)
+    if after[:2] != again[:2]:
+        failures.append('reload succession or settlement of the fixture differs from the uninterrupted run')
+    print('\n'.join(failures) or 'check OK (succession)')
+    return bool(failures)
+
+
 def check(paths, mode):
+    if mode == 'succession':
+        return check_succession(paths)
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -217,15 +392,20 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
+    kind = b.add_mutually_exclusive_group()
+    kind.add_argument('--disabled', action='store_true')
+    kind.add_argument('--succession', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled)
+        if args.succession:
+            build_succession(args.dir)
+        else:
+            build(args.dir, args.disabled)
         return 0
     return check((args.fresh, args.reload), args.mode)
 

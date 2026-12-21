@@ -2,6 +2,8 @@
 
 The model mirrors `cwic_trade_settle_buyer` and `cwic_trade_collect_receipts`: inferred receipts in request order,
 five-place truncation, a per-request sub-tick carry, one buyer debit and one seller receivable per leg.
+SUC rows replay `cwic_trade_succession`: rows of a vanished country are inherited, repointed, extinguished,
+written off or cancelled once, and its uncollected receivables move to the successor or are written off.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
 """
@@ -14,7 +16,8 @@ from decimal import Decimal, ROUND_DOWN
 import sys
 
 TICK = Decimal('.00001')
-REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired'}
+REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired', 4: 'terminal', 5: 'seller gone'}
+SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
 
 def trunc(value):
@@ -174,7 +177,7 @@ class Account:
         self.previous = row
         held = defaultdict(Decimal)
         for req in self.orders.values():
-            held[req['src']] += bill(req['qty'], req['price'], req['resid'])[0]
+            held[req['src']] += bill(req['qty'] or req['due'], req['price'], req['resid'])[0]
         d = sum(held.values(), Decimal(0))
         x = d - held[4]
         self.net_x += self.received_x - self.paid_x
@@ -199,6 +202,9 @@ def check(paths, allow_unseen=False, ledger=None):
     accounts = defaultdict(Account)
     allocated = {}
     interrupted = []
+    successions = []
+    heir = dead = None
+    written_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
         if shadow and kind in ('settle', 'reserves', 'flows', 'gap', 'close'):
             tag, epoch, row = v
@@ -225,10 +231,91 @@ def check(paths, allow_unseen=False, ledger=None):
                     req['qty'] = qty
                 if qty != req['qty'] or not 0 <= got <= qty:
                     raise LogError(f'{where}: allocation outside request {rid}')
-                if rid in allocated:
-                    failures.append(f'{where}: request {rid} replaced an unbilled allocation')
+                if got and rid in allocated:
+                    failures.append(f'{where}: request {rid} allocated again before billing')
                 if got:
                     allocated[rid] = (buyer, period, got)
+                    req['due'] += got
+            continue
+        if kind == 'SUC':
+            act, *v = v
+            if act == 'BEGIN':
+                if dead is not None:
+                    raise LogError(f'{where}: nested succession')
+                dead, heir = v[0], (None if v[1] == '---' else v[1])
+            elif act == 'END':
+                if v[0] != dead:
+                    raise LogError(f'{where}: succession of {v[0]} ended inside {dead}')
+                if pending[dead]:
+                    failures.append(f'{where}: {dead} kept receivable {pending[dead]}')
+                if shadow:
+                    old = accounts[dead]
+                    if old.orders or old.queued_x or old.cost or old.income or old.finance:
+                        failures.append(f'{where}: {dead} kept open orders or unsettled amounts')
+                    accounts[dead] = Account()
+                dead = heir = None
+            elif dead is None:
+                raise LogError(f'{where}: succession row outside BEGIN/END')
+            elif act == 'REC':
+                amount = Decimal(v[0])
+                if amount != pending[dead]:
+                    failures.append(f'{where}: {dead} transferred {amount}, queued {pending[dead]}')
+                pending[dead] -= amount
+                moved = accounts[dead].queued_x if shadow else Decimal(0)
+                if shadow:
+                    accounts[dead].queued_x = Decimal(0)
+                if heir:
+                    pending[heir] += amount
+                    if shadow:
+                        accounts[heir].queued_x += moved
+                else:
+                    summary['written_off_receivable'] += amount
+                    written_x += moved
+                if amount:
+                    successions.append(dict(country=dead, period=period, receivable=amount, heir=heir))
+            elif act == 'ROW':
+                code, buyer, seller, rid, item, due, resid, released = v
+                code, rid, due = int(Decimal(code)), int(Decimal(rid)), Decimal(due)
+                resid, released = Decimal(resid), Decimal(released)
+                req = requests.get(rid)
+                if code not in SUCCESSION or req is None:
+                    raise LogError(f'{where}: unknown succession action {code} or request {rid}')
+                name = SUCCESSION[code]
+                if buyer != req['buyer'] or int(Decimal(item)) != req['item'] or resid != req['resid']:
+                    failures.append(f'{where}: succession of request {rid} changed its terms')
+                if dead not in (buyer, seller) or (code == 1) != (due == 0) or (code == 5 and heir) \
+                        or (code in (2, 3, 4) and not heir) \
+                        or (code == 2 and (buyer != dead or seller == heir)) or (code == 3 and (seller != dead or buyer == heir)) \
+                        or (code == 4 and heir not in (buyer, seller)):
+                    failures.append(f'{where}: {name} request {rid} does not follow from {dead} -> {heir}')
+                if released > req['prom']:
+                    failures.append(f'{where}: released {released} of promise {req["prom"]}')
+                req['prom'] -= released
+                if shadow:
+                    unbilled = allocated.get(rid, (None, None, Decimal(0)))[2]
+                    if due != unbilled or due != req['due']:
+                        failures.append(f'{where}: request {rid} succeeded with {due} unbilled, allocated {unbilled}')
+                value = bill(due, req['price'], req['resid'])[0] if due else Decimal(0)
+                summary[name] += 1
+                summary[name + '_d'] += value
+                successions.append(dict(country=buyer, period=period, request=rid, succession=name, seller=seller,
+                                        quantity=due, value_d=value, heir=heir))
+                if code in (2, 3):
+                    req['qty'], req['due'] = Decimal(0), due
+                    if code == 2:
+                        req['buyer'] = heir
+                        if shadow:
+                            accounts[heir].orders[rid] = accounts[buyer].orders.pop(rid, req)
+                            if rid in allocated:
+                                allocated[rid] = (heir,) + allocated[rid][1:]
+                else:
+                    closed.add(rid)
+                    allocated.pop(rid, None)
+                    req['due'] = Decimal(0)
+                    if shadow:
+                        accounts[buyer].orders.pop(rid, None)
+            else:
+                failures.append(f'{where}: unknown succession row {act}')
             continue
         if kind == 'REQ':
             buyer, rid, seller, item, qty, price, prom, src, armed = v
@@ -236,7 +323,7 @@ def check(paths, allow_unseen=False, ledger=None):
             if rid in requests or rid in closed:
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
-                                 prom=Decimal(prom), resid=Decimal(0))
+                                 prom=Decimal(prom), resid=Decimal(0), due=Decimal(0))
             summary['requests'] += 1
             if shadow:
                 if int(src) not in range(1, 6):
@@ -259,8 +346,8 @@ def check(paths, allow_unseen=False, ledger=None):
             else:
                 if buyer != req['buyer'] or int(Decimal(item)) != req['item']:
                     failures.append(f'{where}: request {rid} buyer or item changed')
-                if not 0 <= got <= req['qty']:
-                    failures.append(f'{where}: attributed {got} outside 0..{req["qty"]}')
+                if not 0 <= got <= (req['qty'] or req['due']):
+                    failures.append(f'{where}: attributed {got} outside 0..{req["qty"] or req["due"]}')
                 want = bill(got, req['price'], req['resid']) if got > 0 else (Decimal(0), req['resid'])
                 if (post, resid) != want:
                     failures.append(f'{where}: posted {post} carry {resid}, expected {want[0]} carry {want[1]}')
@@ -270,10 +357,13 @@ def check(paths, allow_unseen=False, ledger=None):
                 req['prom'] -= released
                 if reason and req['prom'] > 0:
                     failures.append(f'{where}: request {rid} closed holding promise {req["prom"]}')
+                req['due'] = Decimal(0)
             if reason not in REASONS:
                 failures.append(f'{where}: unknown close reason {reason}')
             if reason == 2 and got:
                 failures.append(f'{where}: closed for no receipt after receiving {got}')
+            if reason == 4 and (not got or req and req['qty']):
+                failures.append(f'{where}: terminal close of an open order or without billing')
             if reason:
                 closed.add(rid)
                 summary['closed_' + REASONS[reason].replace(' ', '_')] += 1
@@ -282,9 +372,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 account = accounts[buyer]
                 account.cost += post
                 delivered = allocated.pop(rid, None)
-                if delivered and reason == 1 and not got:
-                    interrupted.append(dict(country=buyer, period=delivered[1], request=rid,
-                                            unbilled=delivered[2], access_lost=period))
+                if delivered and reason in (1, 5) and not got:
+                    interrupted.append(dict(country=buyer, period=delivered[1], request=rid, unbilled=delivered[2],
+                                            **{'access_lost' if reason == 1 else 'seller_gone': period}))
                 elif got != (delivered[2] if delivered else 0):
                     failures.append(f'{where}: request {rid} allocation and billing differ')
                 if req['src'] != 4:
@@ -309,9 +399,12 @@ def check(paths, allow_unseen=False, ledger=None):
             summary['seller_receipts'] += amount
         else:
             failures.append(f'{where}: unknown row {kind}')
+    if dead is not None:
+        failures.append(f'succession of {dead} did not end')
     summary['pending_receivable'] = sum(pending.values(), Decimal(0))
-    if summary['buyer_debits'] != summary['seller_receipts'] + summary['pending_receivable']:
-        failures.append('buyer debits do not equal seller receipts plus pending receivables')
+    if summary['buyer_debits'] != (summary['seller_receipts'] + summary['pending_receivable']
+                                   + summary['written_off_receivable']):
+        failures.append('buyer debits do not equal seller receipts plus pending and written-off receivables')
     if shadow:
         if not ledger:
             raise LogError('no finance closes')
@@ -320,10 +413,11 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{tag}: incomplete finance close')
         paid = sum(row['paid_x'] for row in ledger)
         collected = sum(row['received_x'] for row in ledger)
-        if paid != collected + sum(account.queued_x for account in accounts.values()):
-            failures.append('commercial X debits do not equal receipts plus pending X')
+        if paid != collected + sum(account.queued_x for account in accounts.values()) + written_x:
+            failures.append('commercial X debits do not equal receipts plus pending and written-off X')
         last = max(row['period'] for row in ledger)
         ledger.extend(interrupted)
+        ledger.extend(successions)
         for rid, (buyer, period, got) in allocated.items():
             ledger.append(dict(country=buyer, period=period, request=rid, unbilled=got,
                                overdue=period < last))
