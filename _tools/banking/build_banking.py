@@ -47,7 +47,7 @@ def build_tables(pack):
 
     out = [
         HEAD.rstrip("\n"),
-        "# Seed global banking policy bounds and syndicate defaults.",
+        "# Seed global banking policy bounds.",
         "cwic_bank_seed_globals = {",
         f"\tset_variable = {{ global.cwic_bank_schema = {pack['schema_version']} }}",
         f"\tset_variable = {{ global.cwic_bank_rate_min = {lit(pb['rate_min']['value'])} }}",
@@ -57,13 +57,17 @@ def build_tables(pack):
         f"\tset_variable = {{ global.cwic_bank_reserve_max = {lit(pb['reserve_max']['value'])} }}",
         f"\tset_variable = {{ global.cwic_bank_reserve_step = {lit(pb['reserve_step']['value'])} }}",
         f"\tset_variable = {{ global.cwic_bank_cooldown_days = {lit(pb['cooldown_days']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_partner_share = {lit(sd['partner_share_pct']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_max_partners = {lit(sd['max_partners']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_base_chance = {lit(sd['base_chance_pct']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_partner_bonus = {lit(sd['partner_chance_bonus_pct']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_partner_days = {lit(sd['partner_term_days']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_base_spread = {lit(sd['base_spread_pct']['value'])} }}",
-        f"\tset_variable = {{ global.cwic_bank_syn_spread_disc = {lit(sd['partner_spread_discount_pct']['value'])} }}",
+        "}",
+        "",
+        "# Pure quote inputs also work before startup or with the economy disabled.",
+        "cwic_bank_read_syndicate_defaults = {",
+        f"\tset_temp_variable = {{ cwic_bk_param_partner_share = {lit(sd['partner_share_pct']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_max_partners = {lit(sd['max_partners']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_base_chance = {lit(sd['base_chance_pct']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_partner_bonus = {lit(sd['partner_chance_bonus_pct']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_partner_days = {lit(sd['partner_term_days']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_base_spread = {lit(sd['base_spread_pct']['value'])} }}",
+        f"\tset_temp_variable = {{ cwic_bk_param_spread_disc = {lit(sd['partner_spread_discount_pct']['value'])} }}",
         "}",
         "",
         "# Read default parameters for cwic_bank_regime (1..4) into cwic_bk_def_* temp vars.",
@@ -182,7 +186,7 @@ def build_modifiers(_pack):
         HEAD
         + "cwic_bank_system_modifier = {\n"
         + "\tenable = {\n"
-        + "\t\tcwic_economy_enabled = yes\n"
+        + "\t\tcwic_bank_enabled = yes\n"
         + "\t\thas_country_flag = cwic_bank_initialized\n"
         + "\t}\n"
         + "\ticon = GFX_idea_generic_economic_increase\n"
@@ -209,20 +213,20 @@ def build_on_actions(_pack):
         + "\t\t\t}\n"
         + "\t\t}\n"
         + "\t}\n"
-        + "\ton_monthly = {\n"
-        + "\t\teffect = {\n"
-        + "\t\t\tif = {\n"
-        + "\t\t\t\tlimit = { cwic_bank_enabled = yes }\n"
-        + "\t\t\t\tcwic_bank_monthly_pulse = yes\n"
-        + "\t\t\t}\n"
-        + "\t\t}\n"
-        + "\t}\n"
         + "}\n"
     )
 
 
 def build_scripted_loc(pack):
     out = [HEAD.rstrip("\n")]
+    out += ["defined_text = {", "\tname = GetCWICBankAuthority"]
+    for tag in pack["authorities"]:
+        out.append(f"\ttext = {{ trigger = {{ tag = {tag} }} localization_key = CWIC_bank_authority_{tag} }}")
+    out += ["\ttext = { localization_key = CWIC_bank_authority_generic }", "}", ""]
+    for key, trigger in (("Policy", "cwic_bank_policy_cooldown_day"), ("Support", "cwic_bank_support_day")):
+        out += ["defined_text = {", f"\tname = GetCWICBank{key}Time",
+                f"\ttext = {{ trigger = {{ check_variable = {{ {trigger} > global.num_days }} }} localization_key = CWIC_bank_wait_{key} }}",
+                "\ttext = { localization_key = CWIC_bank_ready }", "}", ""]
     out += ["defined_text = {", "\tname = GetCWICBankRegime"]
     for r in pack["regimes"]:
         out += [
@@ -273,6 +277,20 @@ def build_scripted_loc(pack):
         "}",
         "",
     ]
+    def selector(name, variable, choices, fallback):
+        out.extend(["defined_text = {", f"\tname = GetCWICBank{name}"])
+        for i, suffix in enumerate(choices, 1):
+            out.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_pf_{variable} = {i} }} }} localization_key = CWIC_bank_{suffix} }}")
+        out.extend([f"\ttext = {{ localization_key = CWIC_bank_{fallback} }}", "}", ""])
+
+    sectors = ["food", "oil", "aluminium", "tungsten", "steel", "chromium", "coal"]
+    selector("Sector", "sector", sectors, "food")
+    selector("IncomingSector", "in_sector", sectors, "food")
+    selector("Size", "size", ["small", "standard"], "small")
+    selector("Outcome", "result", ["declined", "expired", "void", "failed", "delivered"], "draft")
+    selector("Project", "phase", ["pending", "building", "delivering"], "idle")
+    selector("Incoming", "in_phase", ["offered", "hosting", "exporting"], "empty")
+    selector("Issue", "reason", ["blocked", "bad_site", "bad_host"], "ready_to_send")
     return "\n".join(out)
 
 
@@ -280,9 +298,13 @@ def build_english_yml(pack):
     lines = [
         "l_english:",
         " # Generated by _tools/banking/build_banking.py from data/banking.json. Do not edit by hand.",
+        ' cwic_pf_supply:0 "Overseas project deliveries"',
+        ' cwic_exim.1.t:0 "Overseas investment proposal"',
+        ' cwic_exim.1.d:0 "A foreign development bank has offered to finance a project in our territory. We can review its terms under Finance, Banking, Incoming. The offer expires 30 days after submission. Accepting creates no public debt."',
+        ' cwic_exim.1.a:0 "Send the terms to the ministry."',
         ' cwic_bank_system_modifier:0 "National Banking System"',
         ' CWIC_banking_btn:0 "Banking"',
-        ' CWIC_banking_btn_tt:0 "Open the National Banking System overview (Central Bank, Commercial Sector, and Monetary Policy)."',
+        ' CWIC_banking_btn_tt:0 "Manage monetary policy, support banks and review overseas investments."',
         ' CWIC_bank_screen_title:0 "National Banking System"',
         ' CWIC_bank_screen_subtitle:0 "Central Bank & Commercial Sector Overview"',
         ' CWIC_bank_lbl_regime:0 "Banking Regime: §Y[GetCWICBankRegime]§!"',
@@ -312,13 +334,93 @@ def build_english_yml(pack):
         ' CWIC_bank_stance_accommodative:0 "§GAccommodative§!"',
         ' CWIC_bank_stance_neutral:0 "§YNeutral§!"',
         ' CWIC_bank_stance_tightening:0 "§OTightening§!"',
-        ' CWIC_bank_stance_emergency:0 "§REmergency Tightening§!"',
+        ' CWIC_bank_stance_emergency:0 "§RCrisis stance§!"',
+        ' CWIC_bank_authority:0 "§Y[GetCWICBankAuthority]§!"',
+        ' CWIC_bank_authority_generic:0 "National Monetary Authority"',
+        ' CWIC_bank_btn_central:0 "Central Bank"',
+        ' CWIC_bank_btn_central_tt:0 "Review monetary policy and the price of new domestic loans."',
+        ' CWIC_bank_btn_sector:0 "Banking Sector"',
+        ' CWIC_bank_btn_sector_tt:0 "Review domestic banks and fund crisis support."',
+        ' CWIC_bank_lbl_domestic:0 "New domestic loans   §Y[?cwic_domestic_apr|2]%§!   ·   Policy effect [?cwic_bank_rate_spread|+3] pp"',
+        ' CWIC_bank_lbl_pool:0 "Available   §G$[?available_liquidity|2]B§!   of   $[?outcrowding_limit|2]B"',
+        ' CWIC_bank_lbl_policy_time:0 "Policy changes   [GetCWICBankPolicyTime]"',
+        ' CWIC_bank_ready:0 "§GReady§!"',
+        ' CWIC_bank_wait_Policy:0 "Locked until day [?cwic_bank_policy_cooldown_day|0]   ·   Today [?global.num_days|0]"',
+        ' CWIC_bank_wait_Support:0 "Locked until day [?cwic_bank_support_day|0]   ·   Today [?global.num_days|0]"',
+        ' CWIC_bank_preview:0 "One rate step moves the base offer by [?cwic_bank_step_apr|3] pp. Higher reserves reduce lending capacity. Existing contracts keep their rates."',
+        ' CWIC_bank_thresholds:0 "Stress begins below 8% capital or 12% liquidity, or at 8% bad loans. Each stress tier cuts domestic capacity by 15%."',
+        ' CWIC_bank_cost:0 "Capital injection   §Y$[?cwic_bank_support_cost|5]B§!   from the treasury"',
+        ' CWIC_bank_support_time:0 "Support   [GetCWICBankSupportTime]"',
+        ' CWIC_bank_btn_support:0 "Recapitalize"',
+        ' CWIC_bank_btn_support_tt:0 "Requires stress and cash above the cost. Inject 1% of deposits, capped at $500B. Adds capital and liquidity and cuts bad loans by 1.5 pp. Available every 90 days."',
+        ' CWIC_bank_btn_invest:0 "Invest"',
+        ' CWIC_bank_btn_invest_tt:0 "Quote a joint project in this state. No money moves until the host agrees."',
+        ' CWIC_bank_btn_projects:0 "Projects"',
+        ' CWIC_bank_btn_projects_tt:0 "View your overseas project or refresh an unfunded quote."',
+        ' CWIC_bank_btn_incoming:0 "Incoming"',
+        ' CWIC_bank_btn_incoming_tt:0 "Review the latest proposal to develop a state in your country."',
+        ' CWIC_bank_btn_size:0 "Size"',
+        ' CWIC_bank_btn_size_tt:0 "Switch between small ($50M) and standard ($150M) projects."',
+        ' CWIC_bank_btn_cycle_sector:0 "Sector"',
+        ' CWIC_bank_btn_cycle_sector_tt:0 "Cycle through food and six resources. Resource projects require local deposits."',
+        ' CWIC_bank_btn_partners:0 "Partners"',
+        ' CWIC_bank_btn_partners_tt:0 "Each partner pays 20%, adds 45 days and raises success by 8 percentage points. Choose one to four."',
+        ' CWIC_bank_btn_propose:0 "Propose"',
+        ' CWIC_bank_btn_propose_tt:0 "Request host consent. Keep cash above the public share until acceptance. A revised quote needs another click."',
+        ' CWIC_bank_btn_accept:0 "Accept"',
+        ' CWIC_bank_btn_accept_tt:0 "Authorize payment by the sponsor. We receive development progress if the project succeeds."',
+        ' CWIC_bank_btn_decline:0 "Decline"',
+        ' CWIC_bank_btn_decline_tt:0 "Reject this offer. Neither treasury is charged."',
+        ' CWIC_bank_food:0 "Food"',
+        ' CWIC_bank_oil:0 "Petrochemicals"',
+        ' CWIC_bank_aluminium:0 "Light metals"',
+        ' CWIC_bank_tungsten:0 "Rare earth metals"',
+        ' CWIC_bank_steel:0 "Construction metals"',
+        ' CWIC_bank_chromium:0 "Nuclear materiel"',
+        ' CWIC_bank_coal:0 "Coal"',
+        ' CWIC_bank_small:0 "Small"',
+        ' CWIC_bank_standard:0 "Standard"',
+        ' CWIC_bank_project_title:0 "§Y[GetCWICBankSize]   ·   [GetCWICBankSector]§!   ·   Private partners [?cwic_pf_partners|0]"',
+        ' CWIC_bank_project_site:0 "[?cwic_pf_site.GetName]   ·   [?cwic_pf_host.GetName]"',
+        ' CWIC_bank_project_sector:0 "Total budget   §Y$[?cwic_pf_budget|0]M§!   ·   Treasury $[?currentMoney|3]B"',
+        ' CWIC_bank_project_share:0 "Public share   §Y$[?cwic_pf_public|0]M§!   ·   Partners $[?cwic_pf_private|0]M"',
+        ' CWIC_bank_project_chance:0 "Construction   [?cwic_pf_days|0] days   ·   Success [?cwic_pf_chance|0]%"',
+        ' CWIC_bank_project_gain:0 "Supply +[?cwic_pf_supply_units|0] for 1,825 days   ·   Host progress +[?cwic_pf_progress|0]"',
+        ' CWIC_bank_project_status:0 "[GetCWICBankProject]"',
+        ' CWIC_bank_project_tip:0 "Use Invest on a foreign state. The host has 30 days to agree. The public share is paid once on acceptance and cannot be refunded."',
+        ' CWIC_bank_idle:0 "[GetCWICBankOutcome] [GetCWICBankIssue]"',
+        ' CWIC_bank_blocked:0 "Sponsor in default or systemic crisis."',
+        ' CWIC_bank_bad_site:0 "Choose an eligible site and sector."',
+        ' CWIC_bank_bad_host:0 "Host unavailable. Check control, war, embargoes and other offers."',
+        ' CWIC_bank_ready_to_send:0 "Keep cash above the public share."',
+        ' CWIC_bank_draft:0 "Project draft."',
+        ' CWIC_bank_declined:0 "Last offer declined."',
+        ' CWIC_bank_expired:0 "Last offer expired."',
+        ' CWIC_bank_void:0 "Last project cancelled."',
+        ' CWIC_bank_failed:0 "Last project failed."',
+        ' CWIC_bank_delivered:0 "Last deliveries complete."',
+        ' CWIC_bank_pending:0 "Awaiting consent until day [?cwic_pf_due|0]. Today is day [?global.num_days|0]."',
+        ' CWIC_bank_building:0 "Under construction until day [?cwic_pf_due|0]. Today is day [?global.num_days|0]."',
+        ' CWIC_bank_delivering:0 "§GDelivering§! until day [?cwic_pf_due|0]. Today is day [?global.num_days|0]."',
+        ' CWIC_bank_incoming_title:0 "§YHosted investment§!"',
+        ' CWIC_bank_incoming_site:0 "[?cwic_pf_from.GetName]   ·   [?cwic_pf_in_site.GetName]   ·   [GetCWICBankIncomingSector]"',
+        ' CWIC_bank_incoming_terms:0 "Budget $[?cwic_pf_in_budget|0]M, [?cwic_pf_in_days|0] days, [?cwic_pf_in_chance|0]% success. On success we gain [?cwic_pf_in_progress|0] development progress. The sponsor receives [?cwic_pf_in_supply|0] supply for 1,825 days."',
+        ' CWIC_bank_incoming_status:0 "[GetCWICBankIncoming]"',
+        ' CWIC_bank_empty:0 "No incoming project."',
+        ' CWIC_bank_offered:0 "Reply before day [?cwic_pf_in_due|0]. Today is day [?global.num_days|0]."',
+        ' CWIC_bank_hosting:0 "Construction ends on day [?cwic_pf_in_due|0]."',
+        ' CWIC_bank_exporting:0 "Deliveries end on day [?cwic_pf_in_due|0]."',
+        ' CWIC_bank_incoming_tip:0 "The sponsor pays the public share. Accepting creates no debt. Reopen Incoming to review a replacement offer."',
+        ' CWIC_bank_choose_site:0 "Select a foreign state and choose Invest. Food projects can start without a local resource. Other sectors require a deposit in the state. A small project with four partners needs just over $10M in cash."',
+        ' CWIC_bank_host_guide:0 "Other countries can offer to develop one of your states. A ministry notice will arrive when there is an offer. You have 30 days to reply. If the project succeeds, your state keeps the development gain."',
         ' CWIC_bank_regime_unknown:0 "Unclassified"',
     ]
     for r in pack["regimes"]:
         lines.append(f' CWIC_bank_regime_{r["key"]}:0 "{r["name"]}"')
     for t in pack["stress_tiers"]:
         lines.append(f' CWIC_bank_stress_{t["key"]}:0 "{t["label"]}"')
+    for tag, name in pack["authorities"].items():
+        lines.append(f' CWIC_bank_authority_{tag}:0 "{name}"')
     for inst in pack["institutions"]:
         lines.append(f' CWIC_bank_inst_{inst["key"]}:0 "{inst["name"]}"')
     return "\n".join(lines) + "\n"

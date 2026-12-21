@@ -1,4 +1,4 @@
-# CWIC Banking System triggers (Phase 1 scaffolding).
+# CWIC Banking System triggers.
 # Keep every NOT block single-condition for HOI4 1.20.1 / offline interpreter parity.
 
 cwic_bank_enabled = {
@@ -68,20 +68,31 @@ cwic_bank_can_lower_reserve = {
 	check_variable = { cwic_bank_reserve_ratio > global.cwic_bank_reserve_min }
 }
 
-cwic_bank_can_recapitalize = {
+cwic_bank_support_ready = {
+	cwic_bank_enabled = yes
 	cwic_bank_ready = yes
+	check_variable = { cwic_bank_stress_tier > 0 }
+	NOT = { check_variable = { cwic_bank_support_day > global.num_days } }
+}
+
+cwic_bank_can_recapitalize = {
+	cwic_bank_support_ready = yes
 	check_variable = { cwic_bk_recap_b > 0 }
-	OR = {
-		cwic_economy_disabled = yes
-		check_variable = { currentMoney > cwic_bk_recap_b }
-	}
+	NOT = { check_variable = { cwic_bk_recap_b > cwic_bank_support_cost } }
+	check_variable = { currentMoney > cwic_bk_recap_b }
+}
+
+cwic_bank_can_fund_support = {
+	cwic_bank_support_ready = yes
+	check_variable = { cwic_bank_support_cost > 0 }
+	check_variable = { currentMoney > cwic_bank_support_cost }
 }
 
 # Host country scope: elevated sovereign / political risk check (generalized from JAP_resource_development).
 cwic_bank_host_high_risk = {
 	OR = {
 		has_civil_war = yes
-		has_idea = default
+		has_country_flag = CWIC_DEFAULTED
 		check_variable = { cwic_bank_stress_tier > 2 }
 	}
 }

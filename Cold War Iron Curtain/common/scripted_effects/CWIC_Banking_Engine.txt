@@ -1,4 +1,4 @@
-# CWIC Banking System core engine (Phase 1 scaffolding). Country scope.
+# CWIC Banking System core engine. Country scope.
 # Twin: _tools/banking/banking_reference.py (exact HOI4 fixed-point parity).
 # Every temporary variable is set before it is read so sequential country ticks never leak state.
 
@@ -40,6 +40,30 @@ cwic_bank_sync_stress_and_modifiers = {
 	set_variable = { cwic_bank_car_pct = cwic_bk_car_num }
 
 	cwic_bank_read_stress_modifiers = yes
+	cwic_bank_read_regime_defaults = yes
+	# Policy transmission affects only the base offer from domestic banks.
+	set_variable = { cwic_bank_rate_spread = cwic_bank_policy_rate }
+	subtract_from_variable = { cwic_bank_rate_spread = cwic_bk_def_rate }
+	multiply_variable = { cwic_bank_rate_spread = cwic_bk_def_trans }
+	cwic_refresh_domestic_rate = yes
+
+	# Lendable fraction relative to this regime's normal reserves, less 15% per stress tier.
+	set_temp_variable = { cwic_bk_normal = 100 }
+	subtract_from_temp_variable = { cwic_bk_normal = cwic_bk_def_reserve }
+	set_variable = { cwic_bank_capacity_factor = 100 }
+	subtract_from_variable = { cwic_bank_capacity_factor = cwic_bank_reserve_ratio }
+	divide_variable = { cwic_bank_capacity_factor = cwic_bk_normal }
+	set_temp_variable = { cwic_bk_haircut = cwic_bank_stress_tier }
+	multiply_temp_variable = { cwic_bk_haircut = -0.15 }
+	add_to_temp_variable = { cwic_bk_haircut = 1 }
+	multiply_variable = { cwic_bank_capacity_factor = cwic_bk_haircut }
+	cwic_apply_domestic_capacity = yes
+
+	set_variable = { cwic_bank_support_cost = cwic_bank_deposits }
+	divide_variable = { cwic_bank_support_cost = 100 }
+	clamp_variable = { var = cwic_bank_support_cost min = 0 max = 500 }
+	set_variable = { cwic_bank_step_apr = global.cwic_bank_rate_step }
+	multiply_variable = { cwic_bank_step_apr = cwic_bk_def_trans }
 
 	if = {
 		limit = {
@@ -65,7 +89,7 @@ cwic_bank_sync_stress_and_modifiers = {
 
 cwic_bank_init_country = {
 	if = {
-		limit = { NOT = { has_country_flag = cwic_bank_initialized } }
+		limit = { cwic_bank_enabled = yes NOT = { has_country_flag = cwic_bank_initialized } }
 		if = {
 			limit = { NOT = { check_variable = { global.cwic_bank_schema > 0 } } }
 			cwic_bank_seed_globals = yes
@@ -224,7 +248,7 @@ cwic_bank_monthly_pulse = {
 				add_to_temp_variable = { cwic_bk_npl_d = cwic_bk_war_s }
 			}
 			if = {
-				limit = { has_idea = default }
+				limit = { has_country_flag = CWIC_DEFAULTED }
 				set_temp_variable = { cwic_bk_def_s = 0.6 }
 				multiply_temp_variable = { cwic_bk_def_s = cwic_bk_def_npl_sens }
 				add_to_temp_variable = { cwic_bk_npl_d = cwic_bk_def_s }
@@ -319,9 +343,8 @@ cwic_bank_step_reserve_ratio = {
 cwic_bank_recapitalize = {
 	set_temp_variable = { cwic_bk_recap_ok = 0 }
 	if = {
-		limit = { cwic_bank_ready = yes }
+		limit = { cwic_bank_can_recapitalize = yes }
 		set_temp_variable = { cwic_bk_cost = cwic_bk_recap_b }
-		clamp_temp_variable = { var = cwic_bk_cost min = 0 max = 500 }
 		if = {
 			limit = { check_variable = { cwic_bk_cost > 0 } }
 			set_temp_variable = { cwic_elective_cost = cwic_bk_cost }
@@ -338,7 +361,12 @@ cwic_bank_recapitalize = {
 				clamp_temp_variable = { var = cwic_bk_liq_add min = 0 max = 20 }
 				add_to_variable = { cwic_bank_liquidity_pct = cwic_bk_liq_add }
 				clamp_variable = { var = cwic_bank_liquidity_pct min = 0.5 max = 60 }
-				subtract_from_variable = { cwic_bank_npl_pct = 1.5 }
+				set_temp_variable = { cwic_bk_npl_relief = cwic_bk_cost }
+				divide_temp_variable = { cwic_bk_npl_relief = cwic_bank_support_cost }
+				multiply_temp_variable = { cwic_bk_npl_relief = 1.5 }
+				subtract_from_variable = { cwic_bank_npl_pct = cwic_bk_npl_relief }
+				set_variable = { cwic_bank_support_day = global.num_days }
+				add_to_variable = { cwic_bank_support_day = global.cwic_bank_cooldown_days }
 				clamp_variable = { var = cwic_bank_npl_pct min = 0 max = 60 }
 				cwic_bank_sync_stress_and_modifiers = yes
 				set_temp_variable = { cwic_bk_recap_ok = 1 }
@@ -378,7 +406,7 @@ cwic_bank_assess_host = {
 		limit = {
 			OR = {
 				has_civil_war = yes
-				has_idea = default
+				has_country_flag = CWIC_DEFAULTED
 			}
 		}
 		subtract_from_temp_variable = { cwic_bk_host_score = 10 }
@@ -392,15 +420,12 @@ cwic_bank_assess_host = {
 #          cwic_bk_syn_public_m, cwic_bk_syn_public_b (billions currentMoney), cwic_bk_syn_days,
 #          cwic_bk_syn_chance, cwic_bk_syn_spread_pct.
 cwic_bank_quote_syndicate = {
-	if = {
-		limit = { NOT = { check_variable = { global.cwic_bank_schema > 0 } } }
-		cwic_bank_seed_globals = yes
-	}
+	cwic_bank_read_syndicate_defaults = yes
 	round_temp_variable = cwic_bk_syn_partners
-	clamp_temp_variable = { var = cwic_bk_syn_partners min = 0 max = global.cwic_bank_syn_max_partners }
+	clamp_temp_variable = { var = cwic_bk_syn_partners min = 0 max = cwic_bk_param_max_partners }
 
 	set_temp_variable = { cwic_bk_syn_private_pct = cwic_bk_syn_partners }
-	multiply_temp_variable = { cwic_bk_syn_private_pct = global.cwic_bank_syn_partner_share }
+	multiply_temp_variable = { cwic_bk_syn_private_pct = cwic_bk_param_partner_share }
 	set_temp_variable = { cwic_bk_syn_public_pct = 100 }
 	subtract_from_temp_variable = { cwic_bk_syn_public_pct = cwic_bk_syn_private_pct }
 
@@ -414,20 +439,20 @@ cwic_bank_quote_syndicate = {
 	divide_temp_variable = { cwic_bk_syn_public_b = 1000 }
 
 	set_temp_variable = { cwic_bk_syn_days = cwic_bk_syn_partners }
-	multiply_temp_variable = { cwic_bk_syn_days = global.cwic_bank_syn_partner_days }
+	multiply_temp_variable = { cwic_bk_syn_days = cwic_bk_param_partner_days }
 	add_to_temp_variable = { cwic_bk_syn_days = cwic_bk_syn_base_term }
 
 	set_temp_variable = { cwic_bk_syn_chance = cwic_bk_syn_partners }
-	multiply_temp_variable = { cwic_bk_syn_chance = global.cwic_bank_syn_partner_bonus }
-	add_to_temp_variable = { cwic_bk_syn_chance = global.cwic_bank_syn_base_chance }
+	multiply_temp_variable = { cwic_bk_syn_chance = cwic_bk_param_partner_bonus }
+	add_to_temp_variable = { cwic_bk_syn_chance = cwic_bk_param_base_chance }
 	add_to_temp_variable = { cwic_bk_syn_chance = cwic_bk_host_score }
 	clamp_temp_variable = { var = cwic_bk_syn_chance min = 5 max = 95 }
 
 	set_temp_variable = { cwic_bk_syn_disc = cwic_bk_syn_partners }
-	multiply_temp_variable = { cwic_bk_syn_disc = global.cwic_bank_syn_spread_disc }
+	multiply_temp_variable = { cwic_bk_syn_disc = cwic_bk_param_spread_disc }
 	set_temp_variable = { cwic_bk_syn_host_sp = cwic_bk_host_score }
 	multiply_temp_variable = { cwic_bk_syn_host_sp = 0.1 }
-	set_temp_variable = { cwic_bk_syn_spread_pct = global.cwic_bank_syn_base_spread }
+	set_temp_variable = { cwic_bk_syn_spread_pct = cwic_bk_param_base_spread }
 	subtract_from_temp_variable = { cwic_bk_syn_spread_pct = cwic_bk_syn_disc }
 	subtract_from_temp_variable = { cwic_bk_syn_spread_pct = cwic_bk_syn_host_sp }
 	clamp_temp_variable = { var = cwic_bk_syn_spread_pct min = 0.5 max = 10 }
@@ -435,12 +460,67 @@ cwic_bank_quote_syndicate = {
 
 # UI click wrappers (single-effect targets for CWIC_Banking_Screen.txt)
 cwic_bank_click_open = {
-	clr_country_flag = cwic_stock_screen_open
 	if = {
-		limit = { NOT = { has_country_flag = cwic_bank_initialized } }
+		limit = { cwic_bank_enabled = yes }
+		clr_country_flag = cwic_stock_screen_open
 		cwic_bank_init_country = yes
+		# Populate derived fields for saves with the original aggregate banking model.
+		if = {
+			limit = { NOT = { has_variable = cwic_bank_capacity_factor } }
+			cwic_bank_sync_stress_and_modifiers = yes
+		}
+		set_variable = { cwic_bank_page = 0 }
+		set_country_flag = cwic_bank_screen_open
 	}
-	set_country_flag = cwic_bank_screen_open
+}
+
+cwic_bank_click_central = { set_variable = { cwic_bank_page = 0 } }
+cwic_bank_click_sector = { set_variable = { cwic_bank_page = 1 } }
+cwic_bank_click_support = {
+	set_temp_variable = { cwic_bk_recap_b = cwic_bank_support_cost }
+	cwic_bank_recapitalize = yes
+}
+
+# One response per close. A recovery takes priority over inflation.
+cwic_bank_manage_policy = {
+	if = {
+		limit = { is_ai = yes cwic_bank_enabled = yes cwic_bank_ready = yes }
+		cwic_bank_read_regime_defaults = yes
+		if = {
+			limit = { check_variable = { cwic_bank_stress_tier > 1 } }
+			if = {
+				limit = { cwic_bank_can_fund_support = yes }
+				cwic_bank_click_support = yes
+			}
+			else_if = {
+				limit = { cwic_bank_can_lower_reserve = yes }
+				cwic_bank_click_reserve_down = yes
+			}
+		}
+		else_if = {
+			limit = { cwic_bank_policy_ready = yes }
+			if = {
+				limit = { check_variable = { CWIC_inflation_mom > 0.005 } }
+				cwic_bank_click_rate_up = yes
+			}
+			else_if = {
+				limit = { check_variable = { CWIC_inflation_mom < 0.004 } cwic_bank_is_healthy = yes }
+				if = {
+					limit = { check_variable = { cwic_bank_reserve_ratio < cwic_bk_def_reserve } }
+					set_temp_variable = { cwic_bk_reserve_delta = cwic_bk_def_reserve }
+					subtract_from_temp_variable = { cwic_bk_reserve_delta = cwic_bank_reserve_ratio }
+					clamp_temp_variable = { var = cwic_bk_reserve_delta max = global.cwic_bank_reserve_step }
+					cwic_bank_step_reserve_ratio = yes
+				}
+				else_if = {
+					limit = { check_variable = { cwic_bank_reserve_ratio > cwic_bk_def_reserve } }
+					cwic_bank_click_reserve_down = yes
+				}
+				else_if = { limit = { check_variable = { cwic_bank_policy_rate > cwic_bk_def_rate } } cwic_bank_click_rate_down = yes }
+				else_if = { limit = { check_variable = { cwic_bank_policy_rate < cwic_bk_def_rate } } cwic_bank_click_rate_up = yes }
+			}
+		}
+	}
 }
 
 cwic_bank_click_close = {

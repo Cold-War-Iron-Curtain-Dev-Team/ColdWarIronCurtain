@@ -1,0 +1,117 @@
+# Sponsor scope unless marked otherwise. Only underwriting checks solvency.
+cwic_pf_underwriter = {
+	cwic_bank_enabled = yes
+	cwic_bank_ready = yes
+	exists = yes
+	NOT = { has_country_flag = CWIC_DEFAULTED }
+	NOT = { cwic_bank_in_crisis = yes }
+}
+
+cwic_pf_idle = {
+	cwic_bank_enabled = yes
+	NOT = { check_variable = { cwic_pf_phase > 0 } }
+}
+
+# Temporary public quote inputs. A food project can create a new agricultural site.
+cwic_pf_terms_valid = {
+	OR = {
+		check_variable = { cwic_bank_api_size = 1 }
+		check_variable = { cwic_bank_api_size = 2 }
+	}
+	OR = {
+		check_variable = { cwic_bank_api_partners = 1 }
+		check_variable = { cwic_bank_api_partners = 2 }
+		check_variable = { cwic_bank_api_partners = 3 }
+		check_variable = { cwic_bank_api_partners = 4 }
+	}
+	check_variable = { cwic_bank_api_state > 0 }
+	var:cwic_bank_api_state = {
+		check_variable = { state_development < 5 }
+		OR = {
+			check_variable = { cwic_bank_api_sector = 1 }
+			AND = {
+				check_variable = { cwic_bank_api_sector = 2 }
+				has_resources_amount = { resource = oil amount > 0 }
+			}
+			AND = {
+				check_variable = { cwic_bank_api_sector = 3 }
+				has_resources_amount = { resource = aluminium amount > 0 }
+			}
+			AND = {
+				check_variable = { cwic_bank_api_sector = 4 }
+				has_resources_amount = { resource = tungsten amount > 0 }
+			}
+			AND = {
+				check_variable = { cwic_bank_api_sector = 5 }
+				has_resources_amount = { resource = steel amount > 0 }
+			}
+			AND = {
+				check_variable = { cwic_bank_api_sector = 6 }
+				has_resources_amount = { resource = chromium amount > 0 }
+			}
+			AND = {
+				check_variable = { cwic_bank_api_sector = 7 }
+				has_resources_amount = { resource = coal amount > 0 }
+			}
+		}
+	}
+}
+
+# The host stores its own incoming copy, independent of its outgoing project.
+cwic_pf_matching_host = {
+	check_variable = { cwic_pf_host > 0 }
+	var:cwic_pf_host = {
+		check_variable = { cwic_pf_from = PREV.id }
+		check_variable = { cwic_pf_in_id = PREV.cwic_pf_id }
+	}
+}
+
+cwic_pf_route_open = {
+	exists = yes
+	cwic_pf_matching_host = yes
+	var:cwic_pf_host = {
+		cwic_trade_route_allowed = yes
+		check_variable = { cwic_pf_in_site = PREV.cwic_pf_site }
+		var:cwic_pf_in_site = {
+			is_owned_by = PREV
+			is_controlled_by = PREV
+		}
+	}
+}
+
+cwic_pf_can_start = {
+	cwic_pf_underwriter = yes
+	cwic_pf_route_open = yes
+	check_variable = { cwic_pf_phase = 1 }
+	check_variable = { cwic_pf_due > global.num_days }
+	check_variable = { currentMoney > cwic_pf_cost }
+	var:cwic_pf_site = { check_variable = { state_development < 5 } }
+}
+
+# Host scope. Both identity and serial must still match the reviewed proposal.
+cwic_pf_reply_open = {
+	cwic_bank_enabled = yes
+	check_variable = { cwic_pf_from > 0 }
+	check_variable = { cwic_pf_in_phase = 1 }
+	check_variable = { cwic_pf_in_due > global.num_days }
+	var:cwic_pf_from = {
+		exists = yes
+		check_variable = { cwic_pf_host = PREV.id }
+		check_variable = { cwic_pf_id = PREV.cwic_pf_in_id }
+		check_variable = { cwic_pf_phase = 1 }
+		check_variable = { cwic_pf_due > global.num_days }
+	}
+}
+
+cwic_pf_reviewed = {
+	cwic_pf_reply_open = yes
+	check_variable = { cwic_pf_seen_from = cwic_pf_from }
+	check_variable = { cwic_pf_seen_id = cwic_pf_in_id }
+}
+
+cwic_pf_can_send = {
+	cwic_pf_idle = yes
+	cwic_pf_underwriter = yes
+	check_variable = { cwic_pf_valid = 1 }
+	check_variable = { currentMoney > cwic_pf_cost }
+}

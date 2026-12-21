@@ -1,4 +1,4 @@
-"""Offline verification suite for CWIC Banking System Phase 1 scaffolding.
+"""Offline verification suite for CWIC Banking System.
 
 Executes the actual shipped HOI4 script files (CWIC_Banking_Engine.txt, CWIC_Banking_Tables.txt,
 CWIC_Banking_API.txt, CWIC_Banking_Triggers.txt) in exact HOI4 fixed-point arithmetic and asserts
@@ -34,7 +34,14 @@ TRIGGERS_PATH = MOD / "common" / "scripted_triggers" / "CWIC_Banking_Triggers.tx
 SCREEN_SGUI = MOD / "common" / "scripted_guis" / "CWIC_Banking_Screen.txt"
 SCREEN_GUI = MOD / "interface" / "CWIC_Banking_Screen.gui"
 
+PROJECTS = ENGINE_PATH.with_name("CWIC_Banking_Projects.txt")
+PROJECT_TRIGGERS = TRIGGERS_PATH.with_name(PROJECTS.name)
 BANKING_TXT_FILES = [
+    PROJECTS,
+    PROJECT_TRIGGERS,
+    bb.ON_ACTIONS.with_name(PROJECTS.name),
+    bb.MODIFIERS.with_name(PROJECTS.name),
+    MOD / "events" / PROJECTS.name,
     ENGINE_PATH,
     API_PATH,
     TRIGGERS_PATH,
@@ -60,10 +67,14 @@ def load_blocks(path):
 
 EFFECTS = {
     **load_blocks(ENGINE_PATH),
+    **load_blocks(PROJECTS),
     **load_blocks(API_PATH),
     **load_blocks(bb.TABLES),
 }
-TRIGGERS = load_blocks(TRIGGERS_PATH)
+LOANS = load_blocks(ENGINE_PATH.with_name("IC_Loans_and_Interest_Rate_Effects.txt"))
+for key in ("cwic_apply_domestic_capacity", "cwic_refresh_domestic_rate", "domestic_bond_calc"):
+    EFFECTS[key] = LOANS[key]
+TRIGGERS = {**load_blocks(TRIGGERS_PATH), **load_blocks(PROJECT_TRIGGERS)}
 PACK = br.load()
 
 
@@ -86,10 +97,11 @@ class BankCountry:
             self.saved["economic_x_axis"] = br.raw(x_axis)
             self.saved["economic_y_axis"] = br.raw(y_axis)
         self.temp = {}
-        self.flags = set()
+        self.flags = {"CWIC_DEFAULTED"} if in_default else set()
+        self.ai = False
         self.global_flags = set()
         self.modifiers = set()
-        self.ideas = {"default"} if in_default else set()
+        self.ideas = set()
         self.economy = economy
         self.at_war = at_war
         self.civil_war = civil_war
@@ -131,6 +143,8 @@ class BankCountry:
             return get(arg, "modifier") in self.modifiers
         if key == "has_idea":
             return arg in self.ideas
+        if key == "is_ai":
+            return self.ai == (arg == "yes")
         if key == "has_war":
             return self.at_war == (arg == "yes")
         if key == "has_civil_war":
@@ -265,7 +279,10 @@ class BankingBuildAndFormatTests(unittest.TestCase):
 
         blocks = getall(parse(bb.SLOC.read_text(encoding="utf-8-sig")), "defined_text")
         selectors = {get(b, "name"): getall(b, "text") for b in blocks}
-        self.assertEqual(set(selectors), {"GetCWICBankRegime", "GetCWICBankStressTier", "GetCWICBankStance"})
+        self.assertEqual(set(selectors), {"GetCWICBankRegime", "GetCWICBankStressTier", "GetCWICBankStance",
+                                          "GetCWICBankAuthority", "GetCWICBankPolicyTime", "GetCWICBankSupportTime",
+                                          "GetCWICBankSector", "GetCWICBankIncomingSector", "GetCWICBankSize",
+                                          "GetCWICBankOutcome", "GetCWICBankProject", "GetCWICBankIncoming", "GetCWICBankIssue"})
 
         for name, rows in selectors.items():
             for row in rows:
@@ -273,6 +290,10 @@ class BankingBuildAndFormatTests(unittest.TestCase):
                 self.assertEqual(keys[loc_key], 1, f"{name} -> missing loc key {loc_key}")
 
         ev = Eval(None, State())
+        for tag in ("JAP", "USA", "ENG", "ETH"):
+            row = next(r for r in selectors["GetCWICBankAuthority"] if ev.all(get(r, "trigger", []), State(tag=tag)))
+            expected = "generic" if tag == "ETH" else tag
+            self.assertEqual(get(row, "localization_key"), "CWIC_bank_authority_" + expected)
         for code, expected in ((1, "CWIC_bank_regime_monobank"), (2, "CWIC_bank_regime_state_guided"),
                                (3, "CWIC_bank_regime_commercial_market"), (4, "CWIC_bank_regime_traditional_rentier"),
                                (0, "CWIC_bank_regime_unknown")):
@@ -297,6 +318,22 @@ class BankingBuildAndFormatTests(unittest.TestCase):
         self.assertEqual(get(win, "name"), "cwic_banking_screen")
         gui_buttons = {get(b, "name") for b in getall(win, "buttonType")}
 
+        names = [get(child, "name") for _, _, child in win if isinstance(child, list) and get(child, "name")]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual({key for key, _, _ in get(bank_gui, "effects")}, {name + "_click" for name in gui_buttons})
+        for key, _, _ in get(bank_gui, "triggers"):
+            self.assertIn(re.sub(r"(_visible|_click_enabled)$", "", key), names)
+        state_view = get(sgui, "cwic_pf_site_window")
+        self.assertEqual(get(state_view, "context_type"), "selected_state_context")
+        self.assertEqual(get(state_view, "parent_window_token"), "selected_state_view")
+        state_gui = getall(get(gui_ast, "guiTypes"), "containerWindowType")[1]
+        self.assertEqual(get(state_gui, "name"), get(state_view, "window_name"))
+        click = get(get(state_gui, "buttonType"), "name") + "_click"
+        self.assertEqual(get(get(get(get(state_view, "effects"), click), "ROOT"), "cwic_pf_select_state"), "yes")
+        keys = set(re.findall(r"^\s*(\w+):\d*\s+", bb.YML.read_text(encoding="utf-8-sig"), re.M))
+        for key in re.findall(r'"(CWIC_bank_\w+)"', SCREEN_GUI.read_text(encoding="utf-8-sig")):
+            self.assertIn(key, keys)
+
         for click_name, _, body in get(bank_gui, "effects"):
             self.assertTrue(click_name.endswith("_click"))
             self.assertIn(click_name[:-6], gui_buttons)
@@ -311,6 +348,20 @@ class BankingBuildAndFormatTests(unittest.TestCase):
         self.assertIn("cwic_bank_screen_open_visible", finance_sgui)
         self.assertIn("cwic_bank_screen_open_click", finance_sgui)
         self.assertIn("clr_country_flag = cwic_bank_screen_open", finance_sgui)
+
+
+    def test_banking_closes_once_and_project_tick_is_separate(self):
+        startup = bb.ON_ACTIONS.read_text(encoding="utf-8-sig")
+        pulse = ENGINE_PATH.with_name("IC_scripted_effects.txt").read_text(encoding="utf-8-sig")
+        close = get(parse(pulse), "ic_financial_monthly_pulse")
+        order = [key for key, _, _ in get(close, "if")]
+        self.assertNotIn("on_monthly", startup)
+        self.assertEqual(order.count("cwic_bank_monthly_pulse"), 1)
+        self.assertLess(order.index("cwic_imf_tranche_payout"), order.index("cwic_bank_monthly_pulse"))
+        self.assertLess(order.index("cwic_bank_monthly_pulse"), order.index("cwic_pf_ai_sponsor"))
+        hooks = get(parse(bb.ON_ACTIONS.with_name(PROJECTS.name).read_text(encoding="utf-8-sig")), "on_actions")
+        self.assertEqual(get(get(get(get(hooks, "on_daily"), "effect"), "if"), "cwic_pf_advance"), "yes")
+        self.assertIsNotNone(get(hooks, "on_annexed"))
 
 
 class BankingEngineParityTests(unittest.TestCase):
@@ -342,6 +393,43 @@ class BankingEngineParityTests(unittest.TestCase):
                     br.monthly_pulse(PACK, st, br.raw(gdp), br.raw(off), br.raw(x), br.raw(y),
                                      br.raw(infl), has_x=has_x, at_war=war, in_default=dflt)
                     check_parity(self, c, st, f"{tag} month {m + 1}")
+
+    def test_domestic_policy_transmission_capacity_and_ai(self):
+        for x, transmission in ((3, "0.25"), (9, "0.75"), (16, "1"), (20, "0.4")):
+            c = BankCountry(x_axis=x)
+            c.saved.update(Interest_Rate=6 * ONE, cwic_bank_base_pool=100 * ONE,
+                           available_liquidity=100 * ONE)
+            c.run("cwic_bank_init_country")
+            self.assertEqual(c.value("cwic_domestic_apr"), 6 * ONE)
+            self.assertEqual(c.value("outcrowding_limit"), 100 * ONE)
+            c.run("cwic_bank_click_rate_up")
+            self.assertEqual(c.value("cwic_domestic_apr"), 6 * ONE + br.raw(transmission) // 2)
+            self.assertEqual(c.value("Interest_Rate"), 6 * ONE)
+            c.saved["global.num_days"] += 90 * ONE
+            c.run("cwic_bank_click_reserve_up")
+            pool = c.value("outcrowding_limit")
+            self.assertLess(pool, 100 * ONE)
+            self.assertEqual(pool, c.value("available_liquidity"))
+            c.saved["global.num_days"] += 90 * ONE
+            c.run("cwic_bank_click_reserve_down")
+            self.assertEqual(c.value("available_liquidity"), pool)
+            self.assertEqual(c.value("outcrowding_limit"), 100 * ONE)
+            c.ai = True
+            c.saved["global.num_days"] += 90 * ONE
+            c.saved["CWIC_inflation_mom"] = br.raw("0.01")
+            rate = c.value("cwic_bank_policy_rate")
+            c.run("cwic_bank_manage_policy")
+            self.assertEqual(c.value("cwic_bank_policy_rate"), rate + ONE // 2)
+            c.temp["cwic_bank_api_npl_delta"] = 30 * ONE
+            c.run("cwic_bank_api_apply_shock")
+            self.assertEqual(c.value("outcrowding_limit"), 55 * ONE)
+            c.run("cwic_bank_manage_policy")
+            self.assertLess(c.value("currentMoney"), 100 * ONE)
+            c.global_flags.add("cwic_debug_skip_econ")
+            before = dict(c.saved)
+            for effect in ("cwic_bank_monthly_pulse", "cwic_bank_manage_policy", "cwic_bank_click_support"):
+                c.run(effect)
+            self.assertEqual(before, c.saved)
 
     def test_crisis_dynamics_policy_steps_and_recapitalization(self):
         c = BankCountry(tag="USA", gdp=1000, office_parks=20, x_axis=16, y_axis=14,
@@ -378,19 +466,22 @@ class BankingEngineParityTests(unittest.TestCase):
         check_parity(self, c, st, "post-shock")
         self.assertEqual(c.saved["cwic_bank_stress_tier"], 3 * ONE)
 
-        # Recapitalization requires strict surplus: exact funds (50 == 50) must be refused.
-        c.temp["cwic_bk_recap_b"] = br.raw(50)
-        c.run("cwic_bank_recapitalize")
-        self.assertEqual(c.temp["cwic_bk_recap_ok"], 0)
-        self.assertFalse(br.recapitalize(PACK, st, br.raw(50)))
-        check_parity(self, c, st, "exact-funds recap refused")
+        cap = c.value("cwic_bank_support_cost")
+        for cash, cost in [(50 * ONE, 20 * ONE), (cap, cap)]:
+            st.money = c.saved["currentMoney"] = cash
+            c.temp["cwic_bank_api_amount_b"] = cost
+            c.run("cwic_bank_api_recapitalize")
+            self.assertEqual(c.temp["cwic_bank_api_ok"], 0)
+            self.assertFalse(br.recapitalize(PACK, st, cost))
+            check_parity(self, c, st, "over cap or exact funds refused")
 
-        # Strict surplus recapitalization (20 < 50) succeeds and restores CAR & liquidity.
-        c.temp["cwic_bk_recap_b"] = br.raw(20)
-        c.run("cwic_bank_recapitalize")
-        self.assertEqual(c.temp["cwic_bk_recap_ok"], ONE)
-        self.assertTrue(br.recapitalize(PACK, st, br.raw(20)))
-        check_parity(self, c, st, "funded recap succeeded")
+        st.money = c.saved["currentMoney"] = 50 * ONE
+        for accepted in (True, False):
+            c.run("cwic_bank_click_support")
+            self.assertEqual(c.temp["cwic_bk_recap_ok"], accepted * ONE)
+            self.assertEqual(br.recapitalize(PACK, st, cap, br.raw(290)), accepted)
+            check_parity(self, c, st, "funded support and replay")
+        self.assertEqual(c.value("cwic_bank_support_day"), 380 * ONE)
 
         # Content API read returns exact live state without mutating anything.
         before = dict(c.saved)

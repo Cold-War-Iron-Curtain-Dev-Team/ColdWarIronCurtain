@@ -51,6 +51,7 @@ class BankState:
     credit_impulse: int = 0
     stress_tier: int = 0
     policy_cooldown_day: int = 0
+    support_day: int = 0
     mod_build: int = 0
     mod_ic: int = 0
     mod_stab: int = 0
@@ -285,22 +286,20 @@ def step_reserve_ratio(pack, state, delta_raw, num_days):
     return True
 
 
-def recapitalize(pack, state, amount_b_raw):
-    """Recapitalize domestic commercial banks via strict elective spend (currentMoney > cost)."""
-    if not state.initialized:
+def recapitalize(pack, state, amount_b_raw, num_days=0):
+    """Match the support gate, including the separate cooldown and strict cash surplus."""
+    cap = min(fp.divide(state.deposits, 100 * ONE), 500 * ONE)
+    cost = amount_b_raw
+    if (not state.initialized or not state.economy_enabled or state.stress_tier == 0
+            or state.support_day > num_days or not 0 < cost <= cap or state.money <= cost):
         return False
-    cost = fp.clamp(amount_b_raw, 0, 500 * ONE)
-    if cost <= 0:
-        return False
-    if state.economy_enabled:
-        if not (state.money > cost):
-            return False
-        state.money = fp.subtract(state.money, cost)
+    state.money = fp.subtract(state.money, cost)
+    state.support_day = num_days + raw(pack["policy_bounds"]["cooldown_days"]["value"])
     state.capital = fp.clamp(fp.add(state.capital, cost), raw("0.001"), raw("50000"))
     dep_floor = fp.at_least(state.deposits, raw("0.05"))
     liq_boost = fp.clamp(fp.divide(fp.multiply(cost, 100 * ONE), dep_floor), 0, 20 * ONE)
     state.liquidity_pct = fp.clamp(fp.add(state.liquidity_pct, liq_boost), raw("0.5"), 60 * ONE)
-    state.npl_pct = fp.clamp(fp.subtract(state.npl_pct, raw("1.5")), 0, 60 * ONE)
+    state.npl_pct = fp.clamp(fp.subtract(state.npl_pct, fp.multiply(fp.divide(cost, cap), raw("1.5"))), 0, 60 * ONE)
     sync_stress_and_modifiers(pack, state)
     return True
 

@@ -1,4 +1,4 @@
-# CWIC Banking Content API v1 (Phase 1 scaffolding). Country scope.
+# CWIC Banking Content API. Country scope.
 # Public arguments and outputs use temporary cwic_bank_api_* variables.
 # Read calls never mutate campaign state.
 
@@ -14,6 +14,14 @@ cwic_bank_api_read_status = {
 	set_temp_variable = { cwic_bank_api_npl_pct = 0 }
 	set_temp_variable = { cwic_bank_api_liquidity_pct = 0 }
 	set_temp_variable = { cwic_bank_api_stress_tier = 0 }
+	set_temp_variable = { cwic_bank_api_outcrowding_limit = 0 }
+	set_temp_variable = { cwic_bank_api_available_liquidity = 0 }
+	set_temp_variable = { cwic_bank_api_domestic_apr = 0 }
+	set_temp_variable = { cwic_bank_api_support_day = 0 }
+	set_temp_variable = { cwic_bank_api_policy_cooldown_day = 0 }
+	set_temp_variable = { cwic_bank_api_capacity_factor = 0 }
+	set_temp_variable = { cwic_bank_api_rate_spread = 0 }
+	set_temp_variable = { cwic_bank_api_support_cost = 0 }
 	if = {
 		limit = {
 			cwic_bank_enabled = yes
@@ -30,6 +38,14 @@ cwic_bank_api_read_status = {
 		set_temp_variable = { cwic_bank_api_npl_pct = cwic_bank_npl_pct }
 		set_temp_variable = { cwic_bank_api_liquidity_pct = cwic_bank_liquidity_pct }
 		set_temp_variable = { cwic_bank_api_stress_tier = cwic_bank_stress_tier }
+		set_temp_variable = { cwic_bank_api_outcrowding_limit = outcrowding_limit }
+		set_temp_variable = { cwic_bank_api_available_liquidity = available_liquidity }
+		set_temp_variable = { cwic_bank_api_domestic_apr = cwic_domestic_apr }
+		set_temp_variable = { cwic_bank_api_support_day = cwic_bank_support_day }
+		set_temp_variable = { cwic_bank_api_policy_cooldown_day = cwic_bank_policy_cooldown_day }
+		set_temp_variable = { cwic_bank_api_capacity_factor = cwic_bank_capacity_factor }
+		set_temp_variable = { cwic_bank_api_rate_spread = cwic_bank_rate_spread }
+		set_temp_variable = { cwic_bank_api_support_cost = cwic_bank_support_cost }
 	}
 }
 
@@ -68,15 +84,41 @@ cwic_bank_api_apply_shock = {
 # Outputs: cwic_bank_api_ok, cwic_bank_api_public_b, cwic_bank_api_public_pct, cwic_bank_api_days,
 #          cwic_bank_api_chance, cwic_bank_api_spread_pct.
 cwic_bank_api_quote_syndicate = {
-	set_temp_variable = { cwic_bank_api_ok = 1 }
-	set_temp_variable = { cwic_bk_syn_budget_m = cwic_bank_api_budget_m }
-	set_temp_variable = { cwic_bk_syn_base_term = cwic_bank_api_base_term }
-	set_temp_variable = { cwic_bk_syn_partners = cwic_bank_api_partners }
-	set_temp_variable = { cwic_bk_host_score = cwic_bank_api_host_score }
-	cwic_bank_quote_syndicate = yes
-	set_temp_variable = { cwic_bank_api_public_b = cwic_bk_syn_public_b }
-	set_temp_variable = { cwic_bank_api_public_pct = cwic_bk_syn_public_pct }
-	set_temp_variable = { cwic_bank_api_days = cwic_bk_syn_days }
-	set_temp_variable = { cwic_bank_api_chance = cwic_bk_syn_chance }
-	set_temp_variable = { cwic_bank_api_spread_pct = cwic_bk_syn_spread_pct }
+	set_temp_variable = { cwic_bank_api_ok = 0 }
+	set_temp_variable = { cwic_bank_api_public_b = 0 }
+	set_temp_variable = { cwic_bank_api_public_pct = 0 }
+	set_temp_variable = { cwic_bank_api_days = 0 }
+	set_temp_variable = { cwic_bank_api_chance = 0 }
+	set_temp_variable = { cwic_bank_api_spread_pct = 0 }
+	set_temp_variable = { cwic_bank_api_public_m = 0 }
+	set_temp_variable = { cwic_bank_api_private_m = 0 }
+	set_temp_variable = { cwic_bank_api_private_pct = 0 }
+	if = {
+		limit = {
+			cwic_bank_enabled = yes
+			check_variable = { cwic_bank_api_budget_m > 0 }
+			check_variable = { cwic_bank_api_base_term > 0 }
+		}
+		set_temp_variable = { cwic_bank_api_ok = 1 }
+		set_temp_variable = { cwic_bk_syn_budget_m = cwic_bank_api_budget_m }
+		set_temp_variable = { cwic_bk_syn_base_term = cwic_bank_api_base_term }
+		set_temp_variable = { cwic_bk_syn_partners = cwic_bank_api_partners }
+		set_temp_variable = { cwic_bk_host_score = cwic_bank_api_host_score }
+		cwic_bank_quote_syndicate = yes
+		set_temp_variable = { cwic_bank_api_public_b = cwic_bk_syn_public_b }
+		set_temp_variable = { cwic_bank_api_public_pct = cwic_bk_syn_public_pct }
+		set_temp_variable = { cwic_bank_api_days = cwic_bk_syn_days }
+		set_temp_variable = { cwic_bank_api_chance = cwic_bk_syn_chance }
+		set_temp_variable = { cwic_bank_api_spread_pct = cwic_bk_syn_spread_pct }
+		set_temp_variable = { cwic_bank_api_public_m = cwic_bk_syn_public_m }
+		set_temp_variable = { cwic_bank_api_private_m = cwic_bk_syn_private_m }
+		set_temp_variable = { cwic_bank_api_private_pct = cwic_bk_syn_private_pct }
+	}
+}
+
+# Country scope. Temporary input cwic_bank_api_amount_b. No borrowing or partial fills.
+cwic_bank_api_recapitalize = {
+	set_temp_variable = { cwic_bk_recap_b = cwic_bank_api_amount_b }
+	cwic_bank_recapitalize = yes
+	set_temp_variable = { cwic_bank_api_ok = cwic_bk_recap_ok }
 }
