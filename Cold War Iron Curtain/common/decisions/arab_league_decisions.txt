@@ -892,38 +892,20 @@ variables_calculation_category = {
 				##DONE
 				if = {
 					limit = {
-						check_variable = {
-							UNS.arab_league_action_set = 14
+						check_variable = { UNS.arab_league_action_set = 14 }
+						country_exists = var:UNS.arab_league_nation_target
+						any_country = {
+							has_country_flag = arab_league_member
+							NOT = {
+								check_variable = { THIS.id = UNS.arab_league_nation_target }
+							}
 						}
 					}
-					#var:UNS.arab_league_nation_target = {
-					#	remove_ideas = UN_Trade_Sanctions
-					#}
 					every_country = {
-						limit = {
-							has_country_flag = arab_league_member
-							is_ai = no
-						}
+						limit = { has_country_flag = arab_league_member is_ai = no }
 						news_event = ARAB_LEAGUE_RESOLUTION.23
 					}
-					set_variable = {
-						UNS.member_count = UNS.arab_league_yes_count
-					}
-					add_to_variable = {
-						UNS.member_count = UNS.arab_league_no_count
-					}
-					add_to_variable = {
-						UNS.member_count = UNS.arab_league_abstain_count
-					}
-					set_variable = {
-						UNS.aid_amount = 500
-					}
-					set_variable = {
-						UNS.each_member_amount = UNS.aid_amount
-					}
-					divide_variable = {
-						UNS.each_member_amount = UNS.member_count
-					}
+					set_temp_variable = { cwic_split_count = 0 }
 					every_country = {
 						limit = {
 							has_country_flag = arab_league_member
@@ -931,23 +913,40 @@ variables_calculation_category = {
 								check_variable = { THIS.id = UNS.arab_league_nation_target }
 							}
 						}
-						set_temp_variable = { money_change_temp = UNS.each_member_amount } multiply_temp_variable = { money_change_temp = -1 } cwic_change_money = yes
+						add_to_temp_variable = { cwic_split_count = 1 }
 					}
+					set_temp_variable = { cwic_split_left = 500 }
+					set_temp_variable = { cwic_split_share = 500 }
+					divide_temp_variable = { cwic_split_share = cwic_split_count }
 					every_country = {
 						limit = {
 							has_country_flag = arab_league_member
-							is_ai = no
+							NOT = {
+								check_variable = { THIS.id = UNS.arab_league_nation_target }
+							}
 						}
+						subtract_from_temp_variable = { cwic_split_count = 1 }
+						set_temp_variable = { money_change_temp = cwic_split_share }
+						if = {
+							limit = {
+								check_variable = { cwic_split_count = 0 }
+							}
+							set_temp_variable = { money_change_temp = cwic_split_left }
+						}
+						subtract_from_temp_variable = { cwic_split_left = money_change_temp }
+						multiply_temp_variable = { money_change_temp = -1 }
+						cwic_change_money = yes
+					}
+					every_country = {
+						limit = { has_country_flag = arab_league_member is_ai = no }
 						news_event = ARAB_LEAGUE_RESOLUTION.231
 					}
 					var:UNS.arab_league_nation_target = {
-						set_temp_variable = { money_change_temp = UNS.aid_amount } cwic_change_money = yes
+						set_temp_variable = { money_change_temp = 500 }
+						cwic_change_money = yes
 						meta_effect = {
 							text = {
-								add_opinion_modifier = {
-									target = [TARGET_TAG]
-									modifier = economic_aid
-								}
+								add_opinion_modifier = { target = [TARGET_TAG] modifier = economic_aid }
 							}
 							TARGET_TAG = "[?var:UNS.arab_league_host.GetTag]"
 						}
@@ -955,10 +954,7 @@ variables_calculation_category = {
 					var:UNS.arab_league_host = {
 						meta_effect = {
 							text = {
-								add_opinion_modifier = {
-									target = [TARGET_TAG]
-									modifier = economic_aid
-								}
+								add_opinion_modifier = { target = [TARGET_TAG] modifier = economic_aid }
 							}
 							TARGET_TAG = "[?var:UNS.arab_league_nation_target.GetTag]"
 						}

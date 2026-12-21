@@ -964,9 +964,28 @@ focus_tree = {
 		x = 28
 		y = 4
 		
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KMT_focus_start_cost_50_tt
+				OR = {
+					has_country_flag = cwic_focus_paid_KMT_Crackdown_on_Organized_Crime
+					AND = { NOT = { has_country_flag = cwic_focus_refused_KMT_Crackdown_on_Organized_Crime } check_variable = { currentMoney > 50 } }
+				}
+			}
+		}
 		select_effect = {
-			set_temp_variable = { money_to_gain = -50 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { NOT = { has_country_flag = cwic_focus_paid_KMT_Crackdown_on_Organized_Crime } }
+				set_temp_variable = { cwic_elective_cost = 50 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_focus_paid_KMT_Crackdown_on_Organized_Crime
+				}
+				else = {
+					set_country_flag = { flag = cwic_focus_refused_KMT_Crackdown_on_Organized_Crime days = 7 value = 1 }
+				}
+			}
 		}
 		completion_reward = {
 			if = {
@@ -984,6 +1003,7 @@ focus_tree = {
 				}
 				remove_ideas = organized_crime_problem
 			}
+			clr_country_flag = cwic_focus_paid_KMT_Crackdown_on_Organized_Crime
 		}
 		
 	}

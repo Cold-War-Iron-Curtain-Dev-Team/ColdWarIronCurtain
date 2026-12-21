@@ -1838,19 +1838,36 @@ PRC_50s_The_Road_to_Socialism_categories = {
         modifier = {
             
         }
-		complete_effect = {
-			set_temp_variable = { temp_x = 0.1 }
-			PRC_50s_spend_money_tt = yes
+		custom_cost_trigger = {
+			has_political_power > 4
+			check_variable = { currentMoney > 0.1 }
 		}
-	   	remove_effect = {
-            custom_effect_tooltip = PRC_little_Transformation_agriculture_progress_tt
-            add_to_variable = { PRC_Socialist_Transformation_agriculture_progress = 3 }
-			PRC_Socialist_Transformation_update = yes
-			ROOT = {
-				set_temp_variable = { temp_x = 0.2 }
+		custom_cost_text = cwic_prc_cost_100M_5pp_text
+		complete_effect = {
+			if = {
+				limit = { has_political_power > 4 }
+				set_temp_variable = { cwic_elective_cost = 0.1 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_PRC_50s_socialist_transformation_Educate_farmers_on_the_advantages_of_cooperation
+					add_political_power = -5
+				}
 			}
 		}
-	   	cost = 5
+	   	remove_effect = {
+	   		if = {
+	   			limit = { has_country_flag = cwic_paid_PRC_50s_socialist_transformation_Educate_farmers_on_the_advantages_of_cooperation }
+	   			clr_country_flag = cwic_paid_PRC_50s_socialist_transformation_Educate_farmers_on_the_advantages_of_cooperation
+	            custom_effect_tooltip = PRC_little_Transformation_agriculture_progress_tt
+	            add_to_variable = { PRC_Socialist_Transformation_agriculture_progress = 3 }
+				PRC_Socialist_Transformation_update = yes
+				ROOT = {
+					set_temp_variable = { temp_x = 0.2 }
+				}
+	   		}
+	   	}
+	   	cost = 0
 	   	days_remove = 180
 		days_re_enable = PRC_50s_socialist_transformation_re_time1?270
 
@@ -2064,16 +2081,35 @@ PRC_50s_The_Road_to_Socialism_categories = {
         }
         modifier = {
         }
+		custom_cost_trigger = {
+			check_variable = { PRC_50s_socialist_transformation_mao_cost > 0 }
+			NOT = { check_variable = { political_power < PRC_50s_socialist_transformation_mao_cost } }
+			check_variable = { currentMoney > 1.5 }
+		}
+		custom_cost_text = cwic_prc_cost_1_5B_mao_pp_text
 		complete_effect = {
-			set_temp_variable = { temp_x = 1.5 }
-			PRC_50s_spend_money_tt = yes
+			if = {
+				limit = { check_variable = { PRC_50s_socialist_transformation_mao_cost > 0 } NOT = { check_variable = { political_power < PRC_50s_socialist_transformation_mao_cost } } }
+				set_temp_variable = { cwic_elective_cost = 1.5 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_PRC_50s_socialist_transformation_Amalgamation_of_small_and_medium_sized_cooperatives
+					set_temp_variable = { cwic_prc_pp_payment = { value = PRC_50s_socialist_transformation_mao_cost multiply = -1 } }
+					add_political_power = cwic_prc_pp_payment
+				}
+			}
 		}
 	   	remove_effect = {
-            custom_effect_tooltip = PRC_little_Transformation_agriculture_progress_tt
-            add_to_variable = { PRC_Socialist_Transformation_agriculture_progress = 5 }
-			PRC_Socialist_Transformation_update = yes
-		}
-	   	cost = PRC_50s_socialist_transformation_mao_cost
+	   		if = {
+	   			limit = { has_country_flag = cwic_paid_PRC_50s_socialist_transformation_Amalgamation_of_small_and_medium_sized_cooperatives }
+	   			clr_country_flag = cwic_paid_PRC_50s_socialist_transformation_Amalgamation_of_small_and_medium_sized_cooperatives
+	            custom_effect_tooltip = PRC_little_Transformation_agriculture_progress_tt
+	            add_to_variable = { PRC_Socialist_Transformation_agriculture_progress = 5 }
+				PRC_Socialist_Transformation_update = yes
+	   		}
+	   	}
+	   	cost = 0
 	   	days_remove = 210
 		days_re_enable = PRC_50s_socialist_transformation_re_time2?365
 

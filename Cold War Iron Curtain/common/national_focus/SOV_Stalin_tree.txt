@@ -197,7 +197,7 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			country_event = TUR_SOV.14
+			news_event = TUR_SOV.14
 			SOV = {
 				add_opinion_modifier = {
 					target = JAP
@@ -591,6 +591,8 @@ focus_tree = {
 				}
 				PHI = {
 					remove_ideas = banana_republic
+					remove_from_array = { cwic_trade_targeted = USA.id }
+					USA = { remove_from_array = { cwic_trade_targeted = PREV.id } }
 					remove_ideas = communism_banned
 					load_focus_tree = generic_focus
 				}
@@ -614,6 +616,8 @@ focus_tree = {
 				}
 				PHI = {
 					remove_ideas = banana_republic
+					remove_from_array = { cwic_trade_targeted = USA.id }
+					USA = { remove_from_array = { cwic_trade_targeted = PREV.id } }
 					remove_ideas = communism_banned
 					load_focus_tree = generic_focus
 				}
@@ -944,13 +948,16 @@ focus_tree = {
 			focus = SOV_Stalin_Recognize_the_Peoples_Republic_of_China
 		}
 		completion_reward = {
-			SOV = {
-				set_temp_variable = { money_change_temp = -0.300 }
-                cwic_change_money = yes
-			}
-			PRC = {
-				set_temp_variable = { money_change_temp = 0.300 }
-				cwic_change_money = yes
+			if = {
+				limit = { country_exists = SOV country_exists = PRC }
+				SOV = {
+					set_temp_variable = { money_change_temp = -0.300 }
+					cwic_change_money = yes
+				}
+				PRC = {
+					set_temp_variable = { money_change_temp = 0.300 }
+					cwic_change_money = yes
+				}
 			}
 		}
 	}
@@ -1070,7 +1077,7 @@ focus_tree = {
 					modifier = large_increase #Soviet Recognition of North Vietnam
 				}
 			}
-			country_event = SOV_VIN.0
+			news_event = SOV_VIN.0
 		}
 	}
 	focus = {
@@ -1533,10 +1540,6 @@ focus_tree = {
 				add_ideas = soviet_advisors
 				add_manpower = 25000
 				remove_ideas = cold_war_civil_war_ideological_idea
-				if = {
-					limit = { NOT = { has_idea = Warsaw_Treaty_Organization_member } }
-					add_ideas = Warsaw_Treaty_Organization_member
-				}
 			}
 			PDG = {
 				set_temp_variable = { New_sphere_leader = SOV.id }
@@ -2152,8 +2155,11 @@ focus_tree = {
 		x = 1
 		y = 1
 		completion_reward = {
-			YUG = { PREV = { cwic_embargo = yes } }
-			YUG = { SOV = { PREV = { cwic_embargo = yes } } }
+			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = YUG.id } } } add_to_array = { cwic_embargoes = YUG.id } }
+
+			YUG = {
+				if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = SOV.id } } } add_to_array = { cwic_embargoes = SOV.id } }
+			}
 			country_event = TUR_SOV.13
 		}
 		relative_position_id = SOV_yugoslavian_split
@@ -2213,8 +2219,11 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			YUG = { PREV = { cwic_lift_embargo = yes } }
-			YUG = { SOV = { PREV = { cwic_lift_embargo = yes } } }
+			remove_from_array = { cwic_embargoes = YUG.id }
+
+			YUG = {
+				remove_from_array = { cwic_embargoes = SOV.id }
+			}
 			add_to_faction = YUG
 		}
 		mutually_exclusive = { focus = SOV_demand_tito_obediance }
@@ -2414,26 +2423,21 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_faction_power_projection = -10
-			KPA = {
-				set_temp_variable = { money_to_gain = 100 }
-				add_money_with_tooltip_effect = yes
-				random_owned_controlled_state = {
-					add_building_construction = {
-						type = arms_factory
-						level = 1
-						instant_build = yes
+			if = {
+				limit = { country_exists = KPA }
+				KPA = {
+					set_temp_variable = { money_to_gain = 100 }
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+					}
+					random_owned_controlled_state = {
+						add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 					}
 				}
-				random_owned_controlled_state = {
-					add_building_construction = {
-						type = arms_factory
-						level = 1
-						instant_build = yes
-					}
-				}
+				set_temp_variable = { money_change_temp = -100 }
+				cwic_change_money = yes
 			}
-			set_temp_variable = { money_change_temp = -100 }
-			cwic_change_money = yes
 		}
 	}
 	focus = {

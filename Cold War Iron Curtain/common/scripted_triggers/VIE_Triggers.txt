@@ -17,6 +17,130 @@ VIE_ai_opposes_binh_xuyen = {
 	}
 }
 
+vietnam_sect_paid_row = {
+	check_variable = { i > -1 }
+	check_variable = { i < vietnam_factionalism_decisions_list^num }
+	OR = {
+		check_variable = { vietnam_factionalism_decisions_list^i = 102 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 114 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 202 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 203 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 214 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 303 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 314 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 402 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 403 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 414 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 502 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 503 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 514 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 602 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 603 }
+		check_variable = { vietnam_factionalism_decisions_list^i = 614 }
+	}
+}
+
+vietnam_sect_paid_decision_eligible = {
+	set_temp_variable = { cwic_elective_cost = 0 }
+	tag = VIE
+	has_country_flag = activate_sect_menu
+	OR = {
+		is_ai = yes
+		check_variable = { show_vie_sect_gui = 1 }
+	}
+	vietnam_sect_paid_row = yes
+	NOT = { has_country_flag = Recent_VIE_Sect_Decision }
+	vietnam_sect_pseudo_decision_enabled = yes
+	if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i < 200 } }
+		OR = {
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 1 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 7 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i < 300 } }
+		OR = {
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 2 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 6 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 13 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i < 400 } }
+		check_variable = { FACTION_OVERVIEW_DISPLAY = 3 }
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i < 500 } }
+		OR = {
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 4 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 9 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 10 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 11 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 12 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i < 600 } }
+		OR = {
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 5 }
+			check_variable = { FACTION_OVERVIEW_DISPLAY = 8 }
+		}
+	}
+	else = {
+		check_variable = { FACTION_OVERVIEW_DISPLAY = 14 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { vietnam_factionalism_decisions_list^i = 114 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 214 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 314 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 414 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 514 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 614 }
+			}
+		}
+		NOT = { has_political_power < 25 }
+		set_temp_variable = { cwic_elective_cost = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i = 402 } }
+		NOT = { has_political_power < 35 }
+		set_temp_variable = { cwic_elective_cost = 5 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { vietnam_factionalism_decisions_list^i = 203 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 603 }
+			}
+		}
+		NOT = { has_political_power < 40 }
+		set_temp_variable = { cwic_elective_cost = 7 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { vietnam_factionalism_decisions_list^i = 303 }
+				check_variable = { vietnam_factionalism_decisions_list^i = 403 }
+			}
+		}
+		NOT = { has_political_power < 40 }
+		set_temp_variable = { cwic_elective_cost = 10 }
+	}
+	else_if = {
+		limit = { check_variable = { vietnam_factionalism_decisions_list^i = 503 } }
+		NOT = { has_political_power < 45 }
+		set_temp_variable = { cwic_elective_cost = 15 }
+	}
+	else = {
+		NOT = { has_political_power < 40 }
+		set_temp_variable = { cwic_elective_cost = 5 }
+	}
+	cwic_can_afford_elective = yes
+}
+
 vietnam_sect_pseudo_decision_enabled = {
 	has_country_flag = activate_sect_menu
 	OR = {
@@ -175,15 +299,11 @@ vietnam_sect_pseudo_decision_enabled = {
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 202 }	#Expand Cao-Dai Gun Smitheries
 			NOT = { has_country_flag = Decision_202_Completed }
-			check_variable = { currentMoney > 5 }
-			NOT = { has_country_flag = Five_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_cao_dai }
 		}
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 203 }	#Subsidize the Cao-Dai Holy See Expansion
 			NOT = { has_country_flag = Decision_203_Completed }
-			check_variable = { currentMoney > 10 }
-			NOT = { has_country_flag = Ten_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_cao_dai }
 		}
 		AND = {
@@ -274,16 +394,12 @@ vietnam_sect_pseudo_decision_enabled = {
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 602 }	#Permit Cambodia-Vietnam Gunrunners
 			NOT = { has_country_flag = Decision_602_Completed }
-			check_variable = { currentMoney > 5 }
-			NOT = { has_country_flag = Five_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_lien_minh }
 			has_country_flag = activate_lien_minh
 		}
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 603 }	#Subsidize the Black Virgin Mountain Investments
 			NOT = { has_country_flag = Decision_603_Completed }
-			check_variable = { currentMoney > 10 }
-			NOT = { has_country_flag = Ten_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_lien_minh }
 			has_country_flag = activate_lien_minh
 		}
@@ -390,8 +506,6 @@ vietnam_sect_pseudo_decision_enabled = {
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 303 }	#Aid in the Floating Pagoda's Construction
 			NOT = { has_country_flag = Decision_303_Completed }
-			check_variable = { currentMoney > 10 }
-			NOT = { has_country_flag = Ten_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_harmonism }
 			has_country_flag = activate_harmonism
 		}
@@ -490,15 +604,11 @@ vietnam_sect_pseudo_decision_enabled = {
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 402 }	#Expand the Cai-von Officer Academy
 			NOT = { has_country_flag = Decision_402_Completed }
-			check_variable = { currentMoney > 5 }
-			NOT = { has_country_flag = Five_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_hoa_hao }
 		}
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 403 }	#Subsidize Hoa-Hao Village Projects
 			NOT = { has_country_flag = Decision_403_Completed }
-			check_variable = { currentMoney > 10 }
-			NOT = { has_country_flag = Ten_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_hoa_hao }
 		}
 		AND = {
@@ -588,15 +698,11 @@ vietnam_sect_pseudo_decision_enabled = {
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 502 }	#Renovate Churches
 			NOT = { has_country_flag = Decision_502_Completed }
-			check_variable = { currentMoney > 5 }
-			NOT = { has_country_flag = Five_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_umdc }
 		}
 		AND = {
 			check_variable = { vietnam_factionalism_decisions_list^i = 503 }	#Resettle Northern Christians
 			NOT = { has_country_flag = Decision_503_Completed }
-			check_variable = { currentMoney > 15 }
-			NOT = { has_country_flag = Fifteen_Money_Requirement_NOT_MET }
 			NOT = { has_country_flag = crushed_umdc }
 		}
 		AND = {

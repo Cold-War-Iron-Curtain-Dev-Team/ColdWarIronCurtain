@@ -14,15 +14,30 @@ country_event = {
 	option = { # Join
 		name = cwic_space_joint.1.a
 		custom_effect_tooltip = cwic_space_costs_0_5_tt
-		hidden_effect = { set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes }
-		add_tech_bonus = { name = cwic_space_joint_programme_bonus bonus = 0.5 uses = 1 category = electronics category = rocketry }
-		add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
-		reverse_add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
-		set_country_flag = cwic_space_guest_crew
-		FROM = { add_breakthrough_points = { specialization = specialization_space value = 1 } }
+		effect_tooltip = {
+			add_tech_bonus = { name = cwic_space_joint_programme_bonus bonus = 0.5 uses = 1 category = electronics category = rocketry }
+			add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+			reverse_add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+			set_country_flag = cwic_space_guest_crew
+			FROM = { add_breakthrough_points = { specialization = specialization_space value = 1 } }
+		}
+		custom_effect_tooltip = cwic_space_unfunded_joint_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_elective_cost = 0.5 }
+			cwic_try_elective_spend = yes
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				add_tech_bonus = { name = cwic_space_joint_programme_bonus bonus = 0.5 uses = 1 category = electronics category = rocketry }
+				add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+				reverse_add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+				set_country_flag = cwic_space_guest_crew
+				FROM = { add_breakthrough_points = { specialization = specialization_space value = 1 } }
+			}
+		}
 		ai_chance = {
 			base = 3
 			modifier = { factor = 0 NOT = { cwic_can_afford_upkeep = yes } }
+			modifier = { factor = 0 NOT = { check_variable = { currentMoney > 0.5 } } }
 		}
 	}
 	option = { # Decline

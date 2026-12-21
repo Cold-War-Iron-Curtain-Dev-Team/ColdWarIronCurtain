@@ -1,37 +1,47 @@
 Kominform_decision_category = {
 	SOV_Treaty_of_Friendship_with_China = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
-        }
-        available = {
-			date > 1950.02.14
-			has_global_flag = PRC_Victory
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		cost = 10
-        fixed_random_seed = no
+		allowed = { original_tag = SOV }
+		visible = { original_tag = SOV }
+		available = { date > 1950.02.14 has_global_flag = PRC_Victory country_exists = PRC }
+		icon = GFX_sov_cpsu
+		priority = 10
+		cost = 0
+		fixed_random_seed = no
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 0.300 }
+			NOT = { has_political_power < 10 }
 		}
-		custom_cost_text = decision_cost_money300
+		custom_cost_text = cwic_sov_cost_300M_10pp_text
 		ai_will_do = {
 			modifier = { date > 1949.02.14 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			news_event = SOV_PRC_Treaty.1
-			PRC = {
-				set_temp_variable = { money_change_temp = 0.300 }
-				cwic_change_money = yes
+			if = {
+				limit = {
+					original_tag = SOV
+					date > 1950.02.14
+					has_global_flag = PRC_Victory
+					country_exists = PRC
+					NOT = { has_political_power < 10 }
+				}
+				set_temp_variable = { cwic_elective_cost = 0.300 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
+					}
+					add_political_power = -10
+					news_event = SOV_PRC_Treaty.1
+					PRC = {
+						set_temp_variable = { money_change_temp = 0.300 }
+						cwic_change_money = yes
+					}
+				}
 			}
 		}
-    }
+	}
 	SOV_Renounce_claims_on_Turkish_territory = {
         allowed = {
             original_tag = SOV
@@ -45,295 +55,266 @@ Kominform_decision_category = {
         }
         icon = GFX_sov_cpsu
         priority = 10
-		cost = 10
+		cost = 0
         fixed_random_seed = no
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 0.3 }
 		}
-		custom_cost_text = decision_cost_money300
+		custom_cost_text = cwic_sov_cost_300M_text
 		ai_will_do = {
 			modifier = { date > 1949.02.14 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			remove_state_core = 793
-			remove_state_core = 1671
-			news_event = SOV_TUR.10
+			if = {
+				limit = { NOT = { TUR = { is_in_faction_with = USA } } has_global_flag = stalin_dead }
+				set_temp_variable = { cwic_elective_cost = 0.3 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					remove_state_core = 793
+					remove_state_core = 1671
+					news_event = SOV_TUR.10
+				}
+			}
 		}
     }
 	SOV_156_projects = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
-			has_global_flag = PRC_Victory
-        }
-        available = {
-			date > 1949.01.01
-			country_exists = PRC
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		cost = 10
-        fixed_random_seed = no
+		allowed = { original_tag = SOV }
+		visible = { original_tag = SOV has_global_flag = PRC_Victory }
+		available = { date > 1949.01.01 country_exists = PRC }
+		icon = GFX_sov_cpsu
+		priority = 10
+		cost = 0
+		fixed_random_seed = no
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 0.300 }
+			NOT = { has_political_power < 10 }
 		}
-		custom_cost_text = decision_cost_money300
+		custom_cost_text = cwic_sov_cost_300M_10pp_text
 		ai_will_do = {
 			modifier = { date > 1949.02.14 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			send_equipment = {
-				equipment = infantry_equipment
-				amount = 12000
-				target = PRC
-			}
-			send_equipment = {
-				equipment = support_equipment
-				amount = 2000
-				target = PRC
-			}
-			PRC = {
-			
-				set_temp_variable = { money_change_temp = 0.300 }
-				cwic_change_money = yes
-				
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
+			if = {
+				limit = {
+					original_tag = SOV
+					has_global_flag = PRC_Victory
+					date > 1949.01.01
+					country_exists = PRC
+					NOT = { has_political_power < 10 }
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
+				set_temp_variable = { cwic_elective_cost = 0.300 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
+					}
+					add_political_power = -10
+					send_equipment = { equipment = infantry_equipment amount = 12000 target = PRC }
+					send_equipment = { equipment = support_equipment amount = 2000 target = PRC }
+					PRC = {
+						set_temp_variable = { money_change_temp = 0.300 }
+						cwic_change_money = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_Arms_the_Korean_Army = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
+		allowed = { original_tag = SOV }
+		visible = {
+			original_tag = SOV
 			NOT = { has_completed_focus = SOV_Stalin_Prepare_For_the_Korean_War }
-        }
-        available = {
-			date > 1950.01.01
-			country_exists = KPA
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.150 compare = greater_than_or_equals }
 		}
-		custom_cost_text = decision_cost_money150
-        fixed_random_seed = no
+		available = { date > 1950.01.01 country_exists = KPA }
+		icon = GFX_sov_cpsu
+		priority = 10
+		custom_cost_trigger = {
+			check_variable = { currentMoney > 0.150 }
+		}
+		custom_cost_text = cwic_sov_cost_150M_text
+		fixed_random_seed = no
 		fire_only_once = yes
 		ai_will_do = {
 			modifier = { date > 1950.01.01 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.150 } cwic_change_money = yes
-			set_country_flag = SOV_Armed_the_KPA
-			send_equipment = {
-				equipment = infantry_equipment
-				amount = 6000
-				target = KPA
-			}
-			send_equipment = {
-				equipment = support_equipment
-				amount = 1000
-				target = KPA
-			}
-			KPA = {
-			
-				set_temp_variable = { money_change_temp = 0.150 }
-				cwic_change_money = yes
-
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
-					}
+			if = {
+				limit = {
+					original_tag = SOV
+					NOT = { has_completed_focus = SOV_Stalin_Prepare_For_the_Korean_War }
+					date > 1950.01.01
+					country_exists = KPA
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
+				set_temp_variable = { cwic_elective_cost = 0.150 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
+					}
+					set_country_flag = SOV_Armed_the_KPA
+					send_equipment = { equipment = infantry_equipment amount = 6000 target = KPA }
+					send_equipment = { equipment = support_equipment amount = 1000 target = KPA }
+					KPA = {
+						set_temp_variable = { money_change_temp = 0.150 }
+						cwic_change_money = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_consolidate_Korea = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
-        }
-        available = {
+		allowed = { original_tag = SOV }
+		visible = { original_tag = SOV }
+		available = {
 			date > 1955.01.01
 			has_completed_focus = SOV_Stalin_Prepare_For_the_Korean_War
 			country_exists = KPA
 			KPA = { has_war = no }
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
 		}
-		custom_cost_text = decision_cost_money300
-        fixed_random_seed = no
+		icon = GFX_sov_cpsu
+		priority = 10
+		custom_cost_trigger = {
+			check_variable = { currentMoney > 0.300 }
+		}
+		custom_cost_text = cwic_sov_cost_300M_text
+		fixed_random_seed = no
 		fire_only_once = yes
 		ai_will_do = {
 			modifier = { date > 1955.01.01 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			send_equipment = {
-				equipment = infantry_equipment
-				amount = 6000
-				target = KPA
-			}
-			send_equipment = {
-				equipment = support_equipment
-				amount = 1000
-				target = KPA
-			}
-			KPA = {
-			
-				set_temp_variable = { money_change_temp = 0.300 }
-				cwic_change_money = yes
-				
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
+			if = {
+				limit = {
+					original_tag = SOV
+					date > 1955.01.01
+					has_completed_focus = SOV_Stalin_Prepare_For_the_Korean_War
+					country_exists = KPA
+					KPA = { has_war = no }
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
+				set_temp_variable = { cwic_elective_cost = 0.300 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
 					}
-				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
+					send_equipment = { equipment = infantry_equipment amount = 6000 target = KPA }
+					send_equipment = { equipment = support_equipment amount = 1000 target = KPA }
+					KPA = {
+						set_temp_variable = { money_change_temp = 0.300 }
+						cwic_change_money = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_consolidate_turkestan = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
-			has_global_flag = ROC_Victory
-        }
-        available = {
+		allowed = { original_tag = SOV }
+		visible = { original_tag = SOV has_global_flag = ROC_Victory }
+		available = {
 			date > 1950.01.01
 			has_global_flag = ROC_Victory
 			is_in_faction_with = SIK
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.150 compare = greater_than_or_equals }
+			country_exists = SIK
 		}
-		custom_cost_text = decision_cost_money150
-        fixed_random_seed = no
+		icon = GFX_sov_cpsu
+		priority = 10
+		custom_cost_trigger = {
+			check_variable = { currentMoney > 0.150 }
+		}
+		custom_cost_text = cwic_sov_cost_150M_text
+		fixed_random_seed = no
 		fire_only_once = yes
 		ai_will_do = {
 			modifier = { date > 1950.01.01 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.150 } cwic_change_money = yes
-			send_equipment = {
-				equipment = infantry_equipment
-				amount = 6000
-				target = SIK
-			}
-			send_equipment = {
-				equipment = support_equipment
-				amount = 1000
-				target = SIK
-			}
-			SIK = {
-			
-				set_temp_variable = { money_change_temp = 0.150 }
-				cwic_change_money = yes
-				
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
+			if = {
+				limit = {
+					original_tag = SOV
+					has_global_flag = ROC_Victory
+					date > 1950.01.01
+					has_global_flag = ROC_Victory
+					is_in_faction_with = SIK
+					country_exists = SIK
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
+				set_temp_variable = { cwic_elective_cost = 0.150 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
+					}
+					send_equipment = { equipment = infantry_equipment amount = 6000 target = SIK }
+					send_equipment = { equipment = support_equipment amount = 1000 target = SIK }
+					SIK = {
+						set_temp_variable = { money_change_temp = 0.150 }
+						cwic_change_money = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_Arms_the_Greek_Army = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
+		allowed = { original_tag = SOV }
+		visible = {
+			original_tag = SOV
 			country_exists = PDG
 			PDG = { has_war_with = GRE }
-        }
-        available = {
-			PDG = { has_war_with = GRE }
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.150 compare = greater_than_or_equals }
 		}
-		custom_cost_text = decision_cost_money150
-        fixed_random_seed = no
+		available = {
+			PDG = { has_war_with = GRE }
+			country_exists = PDG
+		}
+		icon = GFX_sov_cpsu
+		priority = 10
+		custom_cost_trigger = {
+			check_variable = { currentMoney > 0.150 }
+		}
+		custom_cost_text = cwic_sov_cost_150M_text
+		fixed_random_seed = no
 		fire_only_once = yes
 		ai_will_do = {
 			base = 0
@@ -348,140 +329,124 @@ Kominform_decision_category = {
 			}
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.150 } cwic_change_money = yes
-			set_country_flag = SOV_Armed_the_Greek_Army
-			send_equipment = {
-				equipment = infantry_equipment
-				amount = 6000
-				target = PDG
-			}
-			send_equipment = {
-				equipment = support_equipment
-				amount = 1000
-				target = PDG
-			}
-			PDG = {
-			
-				set_temp_variable = { money_change_temp = 0.150 }
-				cwic_change_money = yes
-				
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
+			if = {
+				limit = {
+					original_tag = SOV
+					country_exists = PDG
+					PDG = { has_war_with = GRE }
+					PDG = { has_war_with = GRE }
+					country_exists = PDG
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
+				set_temp_variable = { cwic_elective_cost = 0.150 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
+					}
+					set_country_flag = SOV_Armed_the_Greek_Army
+					send_equipment = { equipment = infantry_equipment amount = 6000 target = PDG }
+					send_equipment = { equipment = support_equipment amount = 1000 target = PDG }
+					PDG = {
+						set_temp_variable = { money_change_temp = 0.150 }
+						cwic_change_money = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+						}
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_Assist_Greek_Reconstruction = {
-        allowed = {
-            original_tag = SOV
-        }
-        visible = {
-            original_tag = SOV
+		allowed = { original_tag = SOV }
+		visible = {
+			original_tag = SOV
 			country_exists = PDG
 			PDG = { has_war = no }
-        }
-        available = {
+		}
+		available = {
 			date > 1955.01.01
 			country_exists = PDG
 			PDG = { has_war = no }
-        }
-        icon = GFX_sov_cpsu
-        priority = 10
-		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 0.300 compare = greater_than_or_equals }
 		}
-		custom_cost_text = decision_cost_money300
-        fixed_random_seed = no
+		icon = GFX_sov_cpsu
+		priority = 10
+		custom_cost_trigger = {
+			check_variable = { currentMoney > 0.300 }
+		}
+		custom_cost_text = cwic_sov_cost_300M_text
+		fixed_random_seed = no
 		fire_only_once = yes
 		ai_will_do = {
 			modifier = { date > 1955.01.01 add = 100 }
 			base = 0
 		}
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -0.300 } cwic_change_money = yes
-			PDG = {
-				give_military_access = SOV
-			
-				set_temp_variable = { money_change_temp = 0.300 }
-				cwic_change_money = yes
-				
+			if = {
+				limit = {
+					original_tag = SOV
+					country_exists = PDG
+					PDG = { has_war = no }
+					date > 1955.01.01
+					country_exists = PDG
+					PDG = { has_war = no }
+				}
+				set_temp_variable = { cwic_elective_cost = 0.300 }
+				cwic_try_elective_spend = yes
 				if = {
-					limit = { owns_state = 185 }
-					give_resource_rights = { receiver = SOV state = 185 }
-				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
+					limit = {
+						check_variable = { cwic_elective_paid = 1 }
 					}
-				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
-					}
-				}
-				if = {
-					limit = { owns_state = 182 }
-					182 = {
-						add_building_construction = {
-							type = radar_station
-							level = 1
-							instant_build = yes
+					PDG = {
+						give_military_access = SOV
+						set_temp_variable = { money_change_temp = 0.300 }
+						cwic_change_money = yes
+						if = {
+							limit = { owns_state = 185 }
+							give_resource_rights = { receiver = SOV state = 185 }
 						}
-					}
-				}
-				if = {
-					limit = { owns_state = 185 }
-					185 = {
-						add_building_construction = {
-							type = coastal_bunker
-							province = 9805
-							level = 2
-							instant_build = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
 						}
-					}
-				}
-				if = {
-					limit = { owns_state = 187 }
-					187 = {
-						add_building_construction = {
-							type = radar_station
-							level = 1
-							instant_build = yes
+						random_owned_controlled_state = {
+							add_extra_state_shared_building_slots = 2
+							add_building_construction = { type = arms_factory level = 2 instant_build = yes }
 						}
-					}
-				}
-				if = {
-					limit = { owns_state = 1248 }
-					1248 = {
-						add_building_construction = {
-							type = air_base
-							level = 1
-							instant_build = yes
+						if = {
+							limit = { owns_state = 182 }
+							182 = {
+								add_building_construction = { type = radar_station level = 1 instant_build = yes }
+							}
+						}
+						if = {
+							limit = { owns_state = 185 }
+							185 = {
+								add_building_construction = { type = coastal_bunker province = 9805 level = 2 instant_build = yes }
+							}
+						}
+						if = {
+							limit = { owns_state = 187 }
+							187 = {
+								add_building_construction = { type = radar_station level = 1 instant_build = yes }
+							}
+						}
+						if = {
+							limit = { owns_state = 1248 }
+							1248 = {
+								add_building_construction = { type = air_base level = 1 instant_build = yes }
+							}
 						}
 					}
 				}
 			}
 		}
-    }
+	}
 	SOV_Information_Bureau_Press_Campaign = {
 		icon = GFX_sov_cpsu
 		priority = 10
@@ -883,20 +848,27 @@ sov_generic_decisions = {
 			}
 		}
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 25 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 25 }
 		}
-		custom_cost_text = decision_cost_money25
+		custom_cost_text = cwic_sov_cost_25B_text
 		cost = 0
 		days_re_enable = 60
 		ai_will_do = { factor = 5 }
 		complete_effect = {
-			set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
-			random_owned_state = {
-				limit = {
-					is_core_of = ROOT
-					free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes }
+			if = {
+				limit = { any_owned_state = { is_core_of = ROOT free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes } } }
+				set_temp_variable = { cwic_elective_cost = 25 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					random_owned_state = {
+						limit = {
+							is_core_of = ROOT
+							free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes }
+						}
+						add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+					}
 				}
-				add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 			}
 		}
 	}
@@ -3193,19 +3165,26 @@ Khrushchev_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Virgin_Lands_Development
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = -10000
-				producer = SOV
+			if = {
+				limit = { has_completed_focus = SOV_khrushchev_wins_virgin_lands_campaign_starts_otl has_equipment = { motorized_equipment > 10000 } }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Virgin_Lands_Development
+					add_equipment_to_stockpile = {
+						type = motorized_equipment
+						amount = -10000
+						producer = SOV
+					}
+				}
 			}
 		}
 	}
@@ -3224,17 +3203,24 @@ Khrushchev_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 10 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 10 }
 		}
-		custom_cost_text = decision_cost_money10
+		custom_cost_text = cwic_sov_cost_10B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Decentralize_Kolkhoz_and_MTS_planning_of_the_field_sowing
-			set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.05
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_khrushchev_wins_virgin_lands_campaign_starts_otl }
+				set_temp_variable = { cwic_elective_cost = 10 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Decentralize_Kolkhoz_and_MTS_planning_of_the_field_sowing
+					add_to_variable = {
+						farmBonus = 0.05
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
 			}
 		}
 	}
@@ -3667,22 +3653,35 @@ Malenkov_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
         days_remove = 180
-        modifier = {
-            consumer_goods_factor = 0.05
-        }
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Capital_Investments_Into_Light_Industry
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.05
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry
+					add_dynamic_modifier = { modifier = SOV_Capital_Investments_Into_Light_Industry_modifier }
+					set_country_flag = completed_SOV_Capital_Investments_Into_Light_Industry
+					add_to_variable = {
+						farmBonus = 0.05
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = { has_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry }
+				clr_country_flag = cwic_paid_SOV_Capital_Investments_Into_Light_Industry
+				remove_dynamic_modifier = { modifier = SOV_Capital_Investments_Into_Light_Industry_modifier }
 			}
 		}
 	}
@@ -3701,17 +3700,24 @@ Malenkov_Plan_Decisions = {
 		fire_only_once = yes
 		
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 100 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 100 }
 		}
-		custom_cost_text = decision_cost_money
+		custom_cost_text = cwic_sov_cost_100B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Strengthen_MTS_Workers_Training
-			set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
-			add_to_variable = {
-				farmBonus = 0.1
-				tooltip = Soviet_Agriculture_farmBonus_tt
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan }
+				set_temp_variable = { cwic_elective_cost = 100 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Strengthen_MTS_Workers_Training
+					add_to_variable = {
+						farmBonus = 0.1
+						tooltip = Soviet_Agriculture_farmBonus_tt
+					}
+				}
 			}
 		}
 	}
@@ -3732,18 +3738,25 @@ Malenkov_Plan_Decisions = {
 		}
 		fire_only_once = yes
 		custom_cost_trigger = {
-			check_variable = { var = currentMoney value = 200 compare = greater_than_or_equals }
+			check_variable = { currentMoney > 200 }
 		}
-		custom_cost_text = decision_cost_money200
+		custom_cost_text = cwic_sov_cost_200B_text
 		cost = 0
 		
 		complete_effect = {
-			set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Non_Black_Soil_Regions_Development
-			set_temp_variable = { money_change_temp = -200 } cwic_change_money = yes
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = -10000
-				producer = SOV
+			if = {
+				limit = { has_completed_focus = SOV_accept_malenkovmolotovvoroshilov_agricultural_plan has_equipment = { motorized_equipment > 10000 } }
+				set_temp_variable = { cwic_elective_cost = 200 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					set_country_flag = completed_SOV_Redirect_Agricultural_Machinery_for_Non_Black_Soil_Regions_Development
+					add_equipment_to_stockpile = {
+						type = motorized_equipment
+						amount = -10000
+						producer = SOV
+					}
+				}
 			}
 		}
 	}

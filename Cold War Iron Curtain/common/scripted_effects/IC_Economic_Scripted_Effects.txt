@@ -1008,11 +1008,15 @@ cwic_fx_regime_monthly = {
 		multiply_temp_variable = { peg_bm = 8 }             # tuning knob
 		add_to_temp_variable = { peg_drain = peg_bm }
 
-		subtract_from_variable = { CWIC_fx_reserves = peg_drain }
-
-		# Clamp reserves
-		if = { limit = { check_variable = { CWIC_fx_reserves < 0 } } set_variable = { CWIC_fx_reserves = 0 } }
-
+		set_variable = { cwic_fx_intervention_requested = { value = peg_drain max = 0 } }
+		set_variable = { cwic_fx_intervention_paid = { value = cwic_fx_intervention_requested min = CWIC_fx_reserves max = 0 } }
+		set_variable = { cwic_fx_intervention_unmet = { value = cwic_fx_intervention_requested subtract = cwic_fx_intervention_paid } }
+		subtract_from_variable = { CWIC_fx_reserves = cwic_fx_intervention_paid }
+		if = {
+			limit = { check_variable = { cwic_ft_obs_active = 1 } }
+			set_temp_variable = { cwic_ft_obs_request = cwic_fx_intervention_requested }
+			set_temp_variable = { cwic_ft_obs_peg = cwic_fx_intervention_paid }
+		}
 		# Peg break condition: low reserves + high inflation pressure
 		if = {
 			limit = {
@@ -1032,6 +1036,9 @@ cwic_fx_regime_monthly = {
 		}
 	}
 	else = {
+		set_variable = { cwic_fx_intervention_requested = 0 }
+		set_variable = { cwic_fx_intervention_paid = 0 }
+		set_variable = { cwic_fx_intervention_unmet = 0 }
 		# Clear break flag if floating
 		clr_country_flag = CWIC_fx_pegged_currency_break
 	}
@@ -1069,6 +1076,38 @@ cwic_add_food_production_factor = {
 	else = {
 		add_to_variable = { cwic_food_production_factor = food_production_factor_change }
 		custom_effect_tooltip = cwic_add_food_production_factor_TT
+	}
+}
+
+cwic_try_elective_spend = {
+	set_temp_variable = { cwic_elective_paid = 0 }
+	if = {
+		limit = { cwic_can_afford_elective = yes }
+		if = {
+			limit = { cwic_economy_disabled = yes }
+			cwic_economy_inactive_tooltip = yes
+		}
+		else = {
+			set_temp_variable = { money_change_temp = cwic_elective_cost }
+			cwic_post_funded_spend = yes
+			set_temp_variable = { money_change_temp = 0 }
+			set_temp_variable = { money_change_temp_mil = 0 }
+		}
+		set_temp_variable = { cwic_elective_paid = 1 }
+	}
+	set_temp_variable = { cwic_elective_cost = 0 }
+}
+
+cwic_post_funded_spend = {
+	subtract_from_variable = { currentMoney = money_change_temp }
+	if = {
+		limit = { check_variable = { money_change_temp < 1 } }
+		set_temp_variable = { money_change_temp_mil = money_change_temp }
+		multiply_temp_variable = { money_change_temp_mil = 1000 }
+		custom_effect_tooltip = cwic_spend_money_debtless_mil_tt
+	}
+	else = {
+		custom_effect_tooltip = cwic_spend_money_debtless_bil_tt
 	}
 }
 
@@ -1874,26 +1913,7 @@ cwic_change_money = {
 				automatic_loan_setting_spending = yes
 			}
 			else = {
-				subtract_from_variable = {
-					currentMoney = money_change_temp
-				}
-				if = {
-					limit = {
-						check_variable = {
-							money_change_temp < 1
-						}
-					}
-					set_temp_variable = {
-						money_change_temp_mil = money_change_temp
-					}
-					multiply_temp_variable = {
-						money_change_temp_mil = 1000
-					}
-					custom_effect_tooltip = cwic_spend_money_debtless_mil_tt
-				}
-				else = {
-					custom_effect_tooltip = cwic_spend_money_debtless_bil_tt
-				}
+				cwic_post_funded_spend = yes
 			}
 		}
 		else = {

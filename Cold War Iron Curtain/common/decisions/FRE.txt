@@ -1347,17 +1347,28 @@ FRE_Indochina_Economy_category = {
 		custom_cost_trigger = {
 			check_variable = { currentMoney > 0.05 }
 		}
-		custom_cost_text = FRE_ECO_has_50_mil
+		custom_cost_text = cwic_fre_cost_50M_text
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { has_completed_focus = FRE_ECO_River_Dikes FROM = { is_owned_by = ROOT } }
+				set_temp_variable = { cwic_elective_cost = 0.05 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					FROM = { set_state_flag = cwic_paid_FRE_ECO_Build_River_Levees }
+				}
+			}
 		}
 		remove_effect = {
-			FROM = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { FROM = { has_state_flag = cwic_paid_FRE_ECO_Build_River_Levees } }
+				FROM = { clr_state_flag = cwic_paid_FRE_ECO_Build_River_Levees }
+				FROM = {
+					add_building_construction = {
+						type = water_infrastructure
+						level = 1
+						instant_build = yes
+					}
 				}
 			}
 		}
@@ -1494,18 +1505,24 @@ FRE_Indochina_Economy_category = {
 		custom_cost_trigger = {
 			check_variable = { currentMoney > 0.1 }
 		}
-		custom_cost_text = FRE_ECO_has_100_mil
+		custom_cost_text = cwic_fre_cost_100M_text
 		days_re_enable = 180
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
-			FROM = {
-				capital_scope = {
-					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			if = {
+				limit = { has_completed_focus = FRE_ECO_Invest_Ethnostates FROM = { exists = yes NOT = { has_war_with = ROOT } } }
+				set_temp_variable = { cwic_elective_cost = 0.1 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					FROM = {
+						capital_scope = {
+							add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+							add_extra_state_shared_building_slots = 1
+							add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+						}
+						add_opinion_modifier = { target = ROOT modifier = FRE_ECO_French_Investment }
+					}
 				}
-				add_opinion_modifier = { target = ROOT modifier = FRE_ECO_French_Investment }
 			}
 		}
 		ai_will_do = {
@@ -1527,19 +1544,25 @@ FRE_Indochina_Economy_category = {
 		custom_cost_trigger = {
 			check_variable = { currentMoney > 0.2 }
 		}
-		custom_cost_text = FRE_ECO_has_200_mil
+		custom_cost_text = cwic_fre_cost_200M_text
 		days_re_enable = 180
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -0.2 }
-			add_money_with_tooltip_effect = yes
-			VIE = {
-				random_owned_controlled_state = {
-					limit = { is_core_of = VIE }
-					prioritize = { 1756 1755 }
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			if = {
+				limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+				set_temp_variable = { cwic_elective_cost = 0.2 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					VIE = {
+						random_owned_controlled_state = {
+							limit = { is_core_of = VIE }
+							prioritize = { 1756 1755 }
+							add_extra_state_shared_building_slots = 1
+							add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+						}
+						add_opinion_modifier = { target = ROOT modifier = FRE_ECO_French_Investment }
+					}
 				}
-				add_opinion_modifier = { target = ROOT modifier = FRE_ECO_French_Investment }
 			}
 		}
 		ai_will_do = {
@@ -1680,19 +1703,25 @@ FRE_CEFEO_Government_category = {
 		available = {
 			has_stability > 0.14
 		}
-		cost = 15
+		cost = 0
 		custom_cost_trigger = {
 			has_political_power > 14
-			check_variable = { currentMoney > 0.049 }
+			check_variable = { currentMoney > 0.05 }
 		}
-		custom_cost_text = FRE_CEFEO_cost_15pp_50m
+		custom_cost_text = cwic_fre_cost_50M_needs_15pp_text
 		fire_only_once = no
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
-			add_stability = -0.01
-			FROM = {
-				add_dynamic_modifier = { modifier = VIE_Mobilized_Civil_Action_Cadres }
+			if = {
+				limit = { has_political_power > 14 has_stability > 0.14 FROM = { is_owned_and_controlled_by = ROOT NOT = { has_dynamic_modifier = { modifier = VIE_Mobilized_Civil_Action_Cadres } } } }
+				set_temp_variable = { cwic_elective_cost = 0.05 }
+				cwic_try_elective_spend = yes
+				if = {
+					limit = { check_variable = { cwic_elective_paid = 1 } }
+					add_stability = -0.01
+					FROM = {
+						add_dynamic_modifier = { modifier = VIE_Mobilized_Civil_Action_Cadres }
+					}
+				}
 			}
 		}
 		ai_will_do = {

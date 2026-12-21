@@ -233,9 +233,27 @@ country_event = {
 	}
 	option = {
 		name = USA80.5.b
-		set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
-		custom_effect_tooltip = decision_cost_money20
-		add_stability = 0.05
+		trigger = { check_variable = { currentMoney > 20 } }
+		custom_effect_tooltip = USA80.5.b_cost_tt
+		set_temp_variable = { cwic_elective_cost = 20 }
+		cwic_try_elective_spend = yes
+		effect_tooltip = {
+			add_stability = 0.05
+		}
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				add_stability = 0.05
+			}
+			else = {
+				add_to_variable = {
+					sdiFunds = 20
+				}
+				clr_country_flag = sdibudget1
+				set_country_flag = sdibudget2
+				custom_effect_tooltip = SAF_effect_tt
+			}
+		}
 	}
 }
 
@@ -426,7 +444,6 @@ country_event = {
 		set_technology = {
 			aam_long_range_3 = 1
 		}
-		custom_effect_tooltip = minus_50_bil_tt
 		set_temp_variable = { money_change_temp = -50 } cwic_change_money = yes
 	}
 }

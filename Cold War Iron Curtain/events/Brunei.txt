@@ -908,20 +908,49 @@ country_event = { ##For USA, Std. Oil
     fire_only_once = no
     option = {
         name = BRU_Econ.11.a
+		trigger = { check_variable = { currentMoney > 0.5 } }
 		ai_chance = {
 			base = 15
 		}
-		BRU = { country_event = { id = BRU_Econ.12 hours = 12 } }
-		set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes
-		783 = {
-			add_resource = {
-				type = oil
-				amount = 10
+		custom_effect_tooltip = BRU_Econ.11.a_cost_tt
+		set_temp_variable = { cwic_elective_cost = 0.5 }
+		cwic_try_elective_spend = yes
+		effect_tooltip = {
+			BRU = { country_event = { id = BRU_Econ.12 hours = 12 } }
+			783 = {
+				add_resource = {
+					type = oil
+					amount = 10
+				}
+			}
+			reverse_add_opinion_modifier = {
+				target = BRU
+				modifier = medium_increase
 			}
 		}
-		reverse_add_opinion_modifier = {
-			target = BRU
-			modifier = medium_increase
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				BRU = { country_event = { id = BRU_Econ.12 hours = 12 } }
+				783 = {
+					add_resource = {
+						type = oil
+						amount = 10
+					}
+				}
+				reverse_add_opinion_modifier = {
+					target = BRU
+					modifier = medium_increase
+				}
+			}
+			else = {
+				BRU = { country_event = { id = BRU_Econ.13 hours = 12 } }
+				add_political_power = -10
+				reverse_add_opinion_modifier = {
+					target = ENG
+					modifier = medium_increase
+				}
+			}
 		}
     }
 	option = {
