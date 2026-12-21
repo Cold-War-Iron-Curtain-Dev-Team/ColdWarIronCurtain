@@ -1,0 +1,169 @@
+scripted_gui = {
+	# MKULTRA has three pieces of interface, each of which only displays:
+	#   - the case files (an open folder with a register and a file sheet),
+	#   - folder tabs on Black Operations and WMD (WMD_Tab_case_files.txt),
+	#   - a header with three bars on the decision category.
+	# Everything the player does to the program is a decision in the
+	# Classified Research Programs category, so the AI needs none of this.
+
+	USA_MKUltra_black_ops_tab_gui = {
+		context_type = player_context
+		window_name = "USA_MKUltra_black_ops_tab_window"
+		parent_scripted_gui = "paramilitary_tab_menu_window"
+
+		visible = {
+			check_variable = { paramilitary_toggle = 2 }
+			is_ai = no
+			USA_mkultra_enabled_trigger = yes
+			has_country_flag = USA_mkultra_initialized
+		}
+		ai_enabled = { always = no }
+
+		effects = {
+			USA_mkultra_black_ops_tab_button_click = {
+				USA_mkultra_toggle_dashboard_effect = yes
+			}
+		}
+	}
+
+	# The folder and its register of files.
+	USA_MKUltra_dashboard_gui = {
+		context_type = player_context
+		window_name = "USA_MKUltra_dashboard_window"
+		dirty = USA_mkultra_gui_dirty
+
+		visible = {
+			tag = USA
+			is_ai = no
+			USA_mkultra_enabled_trigger = yes
+			has_country_flag = USA_mkultra_initialized
+			check_variable = { USA_mkultra_dashboard_open = 1 }
+		}
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			USA_mkultra_dossier_grid = {
+				array = USA_mkultra_dossier_index_array
+				change_scope = no
+				entry_container = USA_mkultra_dossier_card
+				index = USA_mkultra_dossier_index
+			}
+		}
+
+		triggers = {
+			# The cover sheet's typed lines belong to the cover; a file's sheet lies
+			# over them. Keys need the _visible suffix or the engine ignores them.
+			USA_mkultra_cover_line_1_visible = {
+				check_variable = { USA_mkultra_record_file_open = 0 }
+			}
+			USA_mkultra_cover_line_2_visible = {
+				check_variable = { USA_mkultra_record_file_open = 0 }
+			}
+		}
+
+		effects = {
+			USA_mkultra_close_dashboard_click = {
+				USA_mkultra_close_dashboard_effect = yes
+			}
+			USA_mkultra_open_record_click = {
+				set_variable = {
+					USA_mkultra_selected_record = USA_mkultra_dossier_index_array^USA_mkultra_dossier_index
+				}
+				set_variable = { USA_mkultra_record_file_open = 1 }
+				USA_mkultra_gui_reconcile = yes
+				USA_mkultra_mark_gui_dirty = yes
+			}
+		}
+	}
+
+	# The sheet of the file taken out of the register.
+	USA_MKUltra_record_file_gui = {
+		context_type = player_context
+		window_name = "USA_MKUltra_record_file_window"
+		parent_scripted_gui = "USA_MKUltra_dashboard_gui"
+		dirty = USA_mkultra_gui_dirty
+
+		visible = {
+			tag = USA
+			USA_mkultra_enabled_trigger = yes
+			has_country_flag = USA_mkultra_initialized
+			check_variable = { USA_mkultra_dashboard_open = 1 }
+			check_variable = { USA_mkultra_record_file_open = 1 }
+			OR = {
+				check_variable = { USA_mkultra_selected_record = 1 }
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 2 }
+					OR = {
+						has_country_flag = USA_mkultra_countermeasure_introduced
+						check_variable = { USA_mkultra_countermeasure_stage > 0 }
+					}
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 3 }
+					OR = {
+						has_country_flag = USA_mkultra_midnight_climax_unlocked
+						check_variable = { USA_mkultra_midnight_climax_stage > 0 }
+					}
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 4 }
+					OR = {
+						has_country_flag = USA_mkultra_gateway_assessment_unlocked
+						check_variable = { USA_mkultra_gateway_assessment_stage > 0 }
+					}
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 5 }
+					check_variable = { USA_mkultra_mksearch_stage > 0 }
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 6 }
+					check_variable = { USA_mkultra_hypnosis_stage > 0 }
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 7 }
+					check_variable = { USA_mkultra_behavioral_stage > 0 }
+				}
+				AND = {
+					check_variable = { USA_mkultra_selected_record = 8 }
+					check_variable = { USA_mkultra_rv_stage > 0 }
+				}
+				USA_mkultra_expansion_record_revealed_trigger = yes
+			}
+		}
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			USA_mkultra_evidence_grid = {
+				array = USA_mkultra_evidence_dimension_array
+				change_scope = no
+				entry_container = USA_mkultra_evidence_row
+				index = USA_mkultra_evidence_dimension
+			}
+		}
+
+		effects = {
+			USA_mkultra_close_record_click = {
+				set_variable = { USA_mkultra_record_file_open = 0 }
+				set_variable = { USA_mkultra_selected_record = 0 }
+				USA_mkultra_gui_reconcile = yes
+				USA_mkultra_mark_gui_dirty = yes
+			}
+		}
+	}
+
+	# Header of the USA_MKULTRA_RESEARCH decision category (the same pattern as
+	# SOV_andropov_gui and TUR_dp_50s_gui): three bars and four status lines.
+	USA_MKUltra_header_gui = {
+		context_type = decision_category
+		window_name = "USA_MKUltra_header_window"
+
+		ai_enabled = { always = no }
+
+		properties = {
+			USA_mkultra_progress_bar = { frame = ROOT.USA_mkultra_progress }
+			USA_mkultra_exposure_bar = { frame = ROOT.USA_mkultra_exposure }
+			USA_mkultra_harm_bar = { frame = ROOT.USA_mkultra_harm }
+		}
+	}
+}

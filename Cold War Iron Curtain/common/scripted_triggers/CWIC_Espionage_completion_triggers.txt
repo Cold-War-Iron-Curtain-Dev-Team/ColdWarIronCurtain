@@ -1,0 +1,105 @@
+# Espionage completion, stage 1.
+
+# Create Group: five confirmed operatives, 25 PP and $50M in hand, and
+# room under the squad cap (two, plus one for every three agency upgrades).
+CWIC_espionage_can_create_group_trigger = {
+	check_variable = { operative_number_step = 5 }
+	check_variable = { temp_build_espionage_paramilitary_operative_type^num = 5 }
+	check_variable = { temp_build_espionage_paramilitary_operative_name_type^num = 5 }
+	check_variable = { temp_build_first_name^num = 5 }
+	check_variable = { temp_build_surname^num = 5 }
+	check_variable = { temp_build_portrait^num = 5 }
+	has_political_power > 24
+	NOT = { check_variable = { currentMoney < 0.05 } }
+	OR = {
+		check_variable = { num_espionage_paramilitary_squads < 2 }
+		AND = {
+			agency_upgrade_number > 2
+			check_variable = { num_espionage_paramilitary_squads < 3 }
+		}
+		AND = {
+			agency_upgrade_number > 5
+			check_variable = { num_espionage_paramilitary_squads < 4 }
+		}
+		AND = {
+			agency_upgrade_number > 8
+			check_variable = { num_espionage_paramilitary_squads < 5 }
+		}
+	}
+}
+
+# Stage 2.
+CWIC_espionage_can_replace_trigger = {
+	has_political_power > 4
+	NOT = { check_variable = { currentMoney < 0.002 } }
+}
+
+# Warsaw Pact services with their own Black Operations desk (SOV has its own data).
+CWIC_espionage_warsaw_pact_service_trigger = {
+	OR = {
+		tag = DDR
+		tag = POL
+		tag = CZE
+		tag = HUN
+		tag = ROM
+		tag = BUL
+		tag = ALB
+	}
+}
+
+# Stage 3.
+CWIC_espionage_eastern_service_trigger = {
+	OR = {
+		tag = SOV
+		CWIC_espionage_warsaw_pact_service_trigger = yes
+	}
+}
+# National-service trait slots read the cached selection (CWIC_esp_sel_*).
+CWIC_espionage_national_t2_picked_trigger = {
+	OR = {
+		is_in_array = { CWIC_esp_sel_traits = 601 }
+		is_in_array = { CWIC_esp_sel_traits = 602 }
+		is_in_array = { CWIC_esp_sel_traits = 603 }
+	}
+}
+CWIC_espionage_national_t2_pickable_trigger = {
+	check_variable = { CWIC_esp_sel_level > 2 }
+	CWIC_espionage_national_t2_picked_trigger = no
+}
+CWIC_espionage_national_t3_picked_trigger = {
+	OR = {
+		is_in_array = { CWIC_esp_sel_traits = 604 }
+		is_in_array = { CWIC_esp_sel_traits = 605 }
+		is_in_array = { CWIC_esp_sel_traits = 606 }
+	}
+}
+CWIC_espionage_national_t3_pickable_trigger = {
+	check_variable = { CWIC_esp_sel_level > 3 }
+	CWIC_espionage_national_t2_picked_trigger = yes
+	CWIC_espionage_national_t3_picked_trigger = no
+}
+
+# Stage 6: services with their own Black Operations desk.
+CWIC_espionage_western_service_trigger = {
+	OR = {
+		tag = ENG
+		tag = FRA
+		tag = ISR
+		tag = WGR
+		tag = INO
+		tag = TUR
+		tag = ITA
+	}
+}
+# Everyone else gets the button only once a focus or decision grants a service
+# (cwic_esp_service, set by CWIC_espionage_grant_service).
+CWIC_espionage_has_service_trigger = {
+	OR = {
+		tag = USA
+		tag = SOV
+		tag = PRC
+		CWIC_espionage_warsaw_pact_service_trigger = yes
+		CWIC_espionage_western_service_trigger = yes
+		has_country_flag = cwic_esp_service
+	}
+}

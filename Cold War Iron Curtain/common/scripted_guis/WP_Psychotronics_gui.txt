@@ -1,0 +1,98 @@
+scripted_gui = {
+	# The Directorate has three pieces of interface, each of which only displays:
+	#   - its files (an open board folder with a register and a file sheet),
+	#   - a folder tab on the WMD window that opens them (WMD_Tab_case_files.txt),
+	#   - a header with bars on the decision category.
+	# Everything a member does is a decision in the Directorate's category, so
+	# the AI needs none of this.
+
+	# The folder and its register of files.
+	WP_Psychotronics_dashboard_gui = {
+		context_type = player_context
+		window_name = "WP_Psychotronics_dashboard_window"
+		dirty = WP_psych_gui_dirty
+		visible = {
+			is_ai = no
+			WP_psych_has_archive_access_trigger = yes
+			check_variable = { WP_psych_dashboard_open = 1 }
+		}
+		ai_enabled = { always = no }
+
+		dynamic_lists = {
+			WP_psych_dossier_grid = {
+				array = WP_psych_dossier_index_array
+				change_scope = no
+				entry_container = WP_psych_dossier_card
+				index = WP_psych_dossier_index
+			}
+		}
+
+		triggers = {
+			# The typed lines belong to the board; a file's sheet lies over them.
+			WP_psych_cover_line_1_visible = { check_variable = { WP_psych_record_file_open = 0 } }
+			WP_psych_cover_line_2_visible = { check_variable = { WP_psych_record_file_open = 0 } }
+		}
+
+		effects = {
+			WP_psych_close_dashboard_click = { WP_psych_close_dashboard_effect = yes }
+			WP_psych_open_record_click = {
+				set_variable = { WP_psych_selected_record = WP_psych_dossier_index_array^WP_psych_dossier_index }
+				set_variable = { WP_psych_record_file_open = 1 }
+				WP_psych_gui_reconcile = yes
+				WP_psych_mark_gui_dirty = yes
+			}
+		}
+	}
+
+	# The sheet of the file taken out of the register.
+	WP_Psychotronics_record_file_gui = {
+		context_type = player_context
+		window_name = "WP_Psychotronics_record_file_window"
+		parent_scripted_gui = "WP_Psychotronics_dashboard_gui"
+		dirty = WP_psych_gui_dirty
+		visible = {
+			WP_psych_has_archive_access_trigger = yes
+			check_variable = { WP_psych_dashboard_open = 1 }
+			check_variable = { WP_psych_record_file_open = 1 }
+			check_variable = { WP_psych_selected_record > 0 }
+			check_variable = { WP_psych_selected_record < 10 }
+			if = {
+				limit = { check_variable = { WP_psych_selected_record = 9 } }
+				SOV_project_x_enabled_trigger = yes
+			}
+		}
+		ai_enabled = { always = no }
+
+		effects = {
+			WP_psych_close_record_click = {
+				set_variable = { WP_psych_record_file_open = 0 }
+				set_variable = { WP_psych_selected_record = 0 }
+				WP_psych_gui_reconcile = yes
+				WP_psych_mark_gui_dirty = yes
+			}
+		}
+	}
+
+	# Header of the WP_PSYCH_DIRECTORATE decision category (the same pattern as
+	# SOV_andropov_gui and TUR_dp_50s_gui). Before the Directorate is formed
+	# Moscow sees the status line "Not formed" over empty bars.
+	WP_Psychotronics_header_gui = {
+		context_type = decision_category
+		window_name = "WP_Psychotronics_header_window"
+
+		ai_enabled = { always = no }
+
+		properties = {
+			WP_psych_record_bar = { frame = global.WP_psych_record }
+			WP_psych_scrutiny_bar = { frame = global.WP_psych_scrutiny }
+			WP_psych_coordination_bar = { frame = global.WP_psych_coordination }
+			WP_psych_anomaly_bar = { frame = global.WP_psych_anomaly_record }
+		}
+
+		triggers = {
+			WP_psych_anomaly_label_visible = { SOV_project_x_enabled_trigger = yes }
+			WP_psych_anomaly_bar_visible = { SOV_project_x_enabled_trigger = yes }
+			WP_psych_anomaly_value_visible = { SOV_project_x_enabled_trigger = yes }
+		}
+	}
+}

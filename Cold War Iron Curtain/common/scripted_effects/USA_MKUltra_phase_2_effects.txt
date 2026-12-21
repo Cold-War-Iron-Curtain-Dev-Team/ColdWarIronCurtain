@@ -1,0 +1,2256 @@
+# Phase 2 finite-state extension
+# Missing Baseline stages: 0 available, 1 initial research, 2 initial report,
+# 3 archived, 4 initial cancelled, 5 renewal research, 6 renewal report,
+# 7 replication research, 8 final appraisal, 9 applied/closed,
+# 10 renewal cancelled, 11 replication cancelled.
+# Countermeasure stages: 0 locked, 1 available, 2 research, 3 report,
+# 4 archived, 5 finding applied, 6 research cancelled, 7 foreclosed.
+
+USA_mkultra_phase_2_initialize = {
+	if = {
+		limit = { USA_mkultra_enabled_trigger = yes }
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_schema_version } }
+			set_variable = { USA_mkultra_schema_version = 5 }
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_schema_version < 5 } }
+			set_variable = { USA_mkultra_schema_version = 5 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_capacity } }
+			set_variable = { USA_mkultra_capacity = 1 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_slot_2_state } }
+			set_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_information_policy } }
+			set_variable = { USA_mkultra_information_policy = 1 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_countermeasure_stage } }
+			set_variable = { USA_mkultra_countermeasure_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_midnight_climax_stage } }
+			set_variable = { USA_mkultra_midnight_climax_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_gateway_assessment_stage } }
+			set_variable = { USA_mkultra_gateway_assessment_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_gateway_charter_state } }
+			set_variable = { USA_mkultra_gateway_charter_state = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_mksearch_stage } }
+			set_variable = { USA_mkultra_mksearch_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_hypnosis_stage } }
+			set_variable = { USA_mkultra_hypnosis_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_behavioral_stage } }
+			set_variable = { USA_mkultra_behavioral_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_rv_stage } }
+			set_variable = { USA_mkultra_rv_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_inquiry_state } }
+			set_variable = { USA_mkultra_inquiry_state = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_security_scare_state } }
+			set_variable = { USA_mkultra_security_scare_state = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_early_assessment_stage } }
+			if = {
+				limit = { has_country_flag = USA_mkultra_early_assessment_resolved }
+				set_variable = { USA_mkultra_early_assessment_stage = 3 }
+			}
+			else_if = {
+				limit = { has_country_flag = USA_mkultra_early_assessment_archived }
+				set_variable = { USA_mkultra_early_assessment_stage = 4 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						has_country_flag = USA_mkultra_early_preparedness
+						has_country_flag = USA_mkultra_early_appraisal_active
+					}
+				}
+				set_country_flag = USA_mkultra_early_assessment_committed
+				set_variable = { USA_mkultra_early_assessment_stage = 1 }
+			}
+			else = { set_variable = { USA_mkultra_early_assessment_stage = 0 } }
+		}
+		# Save-compatible extension of an archive seeded by an earlier schema.
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_historical_archive_seeded
+				NOT = { has_country_flag = USA_mkultra_archive_dossiers_seeded }
+			}
+			set_country_flag = USA_mkultra_archive_dossiers_seeded
+			set_country_flag = USA_mkultra_hypnosis_paid
+			set_country_flag = USA_mkultra_hypnosis_archived
+			set_variable = { USA_mkultra_hypnosis_stage = 8 }
+			set_country_flag = USA_mkultra_behavioral_paid
+			set_country_flag = USA_mkultra_behavioral_archived
+			set_country_flag = USA_mkultra_behavioral_profile_assigned
+			set_variable = { USA_mkultra_behavioral_profile = 2 }
+			set_variable = { USA_mkultra_behavioral_stage = 6 }
+		}
+		# Schema-4 saves could already have acknowledged the old non-terminal Y2K
+		# popup. Upgrade them to the feature cutoff without replaying any reward.
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_y2k_epilogue_resolved
+				NOT = { has_country_flag = USA_mkultra_feature_cutoff }
+			}
+			USA_mkultra_resolve_y2k_epilogue = yes
+		}
+		set_country_flag = USA_mkultra_phase_2_migrated
+		USA_mkultra_assign_missing_baseline_profile = yes
+		USA_mkultra_gui_initialize = yes
+	}
+}
+
+USA_mkultra_assign_missing_baseline_profile = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			has_country_flag = USA_mkultra_missing_baseline_paid
+			NOT = { has_country_flag = USA_mkultra_missing_baseline_profile_assigned }
+		}
+		if = {
+			limit = { has_variable = USA_mkultra_missing_baseline_profile }
+			clamp_variable = {
+				var = USA_mkultra_missing_baseline_profile
+				min = 1
+				max = 4
+			}
+		}
+		else = {
+			# Original fictional dossier. Equal 25% weights are a provisional,
+			# explicit playtest assumption; the stored profile never rerolls.
+			random_list = {
+				25 = { set_variable = { USA_mkultra_missing_baseline_profile = 1 } }
+				25 = { set_variable = { USA_mkultra_missing_baseline_profile = 2 } }
+				25 = { set_variable = { USA_mkultra_missing_baseline_profile = 3 } }
+				25 = { set_variable = { USA_mkultra_missing_baseline_profile = 4 } }
+			}
+		}
+		set_country_flag = USA_mkultra_missing_baseline_profile_assigned
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_phase_2_unlock_countermeasure = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			has_country_flag = USA_mkultra_missing_baseline_archived
+			check_variable = { USA_mkultra_countermeasure_stage = 0 }
+			NOT = { has_country_flag = USA_mkultra_countermeasure_introduced }
+		}
+		set_country_flag = USA_mkultra_countermeasure_introduced
+		set_variable = { USA_mkultra_countermeasure_stage = 1 }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_phase_2_archive_missing_baseline = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			check_variable = { USA_mkultra_slot_1_state = 2 }
+			OR = {
+				check_variable = { USA_mkultra_missing_baseline_stage = 2 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 6 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 8 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_missing_baseline_stage = 2 } }
+			USA_mkultra_archive_missing_baseline = yes
+		}
+		else = {
+			set_country_flag = USA_mkultra_missing_baseline_archived
+			set_variable = { USA_mkultra_missing_baseline_stage = 3 }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_review }
+			remove_mission = USA_mkultra_missing_baseline_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_review }
+			remove_mission = USA_mkultra_missing_baseline_renewal_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_final_review }
+			remove_mission = USA_mkultra_missing_baseline_final_review
+		}
+		USA_mkultra_phase_2_unlock_countermeasure = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_missing_baseline_renewal = {
+	if = {
+		limit = { USA_mkultra_can_renew_missing_baseline_trigger = yes }
+		set_country_flag = USA_mkultra_missing_baseline_renewal_paid
+		set_variable = { USA_mkultra_missing_baseline_stage = 5 }
+		set_variable = { USA_mkultra_slot_1_state = 1 }
+		USA_mkultra_charge_front_grant_stage = yes
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_review }
+			remove_mission = USA_mkultra_missing_baseline_review
+		}
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_missing_baseline_renewal_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_missing_baseline_renewal = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_missing_baseline_stage = 5 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+			has_country_flag = USA_mkultra_missing_baseline_renewal_paid
+			has_country_flag = USA_mkultra_missing_baseline_owner_cia
+			NOT = { has_country_flag = USA_mkultra_missing_baseline_renewal_record_awarded }
+		}
+		set_country_flag = USA_mkultra_missing_baseline_renewal_record_awarded
+		add_to_variable = { USA_mkultra_progress = 6 }
+		set_variable = { USA_mkultra_missing_baseline_stage = 6 }
+		set_variable = { USA_mkultra_slot_1_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_research }
+			remove_mission = USA_mkultra_missing_baseline_renewal_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_missing_baseline_renewal_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_missing_baseline_replication = {
+	if = {
+		limit = { USA_mkultra_can_replicate_missing_baseline_trigger = yes }
+		if = {
+			limit = { check_variable = { USA_mkultra_missing_baseline_stage = 2 } }
+			set_country_flag = USA_mkultra_missing_baseline_renewal_foregone
+		}
+		set_country_flag = USA_mkultra_missing_baseline_replication_paid
+		set_variable = { USA_mkultra_missing_baseline_stage = 7 }
+		set_variable = { USA_mkultra_slot_1_state = 1 }
+		USA_mkultra_charge_replication_stage = yes
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_review }
+			remove_mission = USA_mkultra_missing_baseline_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_review }
+			remove_mission = USA_mkultra_missing_baseline_renewal_review
+		}
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_missing_baseline_replication_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_missing_baseline_replication = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_missing_baseline_stage = 7 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+			has_country_flag = USA_mkultra_missing_baseline_replication_paid
+			has_country_flag = USA_mkultra_missing_baseline_owner_cia
+			NOT = { has_country_flag = USA_mkultra_missing_baseline_replication_record_awarded }
+		}
+		set_country_flag = USA_mkultra_missing_baseline_replication_record_awarded
+		add_to_variable = { USA_mkultra_progress = 6 }
+		set_variable = { USA_mkultra_missing_baseline_stage = 8 }
+		set_variable = { USA_mkultra_slot_1_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_replication_research }
+			remove_mission = USA_mkultra_missing_baseline_replication_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_missing_baseline_final_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_cancel_missing_baseline_renewal = {
+	if = {
+		limit = {
+			check_variable = { USA_mkultra_missing_baseline_stage = 5 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		set_variable = { USA_mkultra_missing_baseline_stage = 10 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_cancel_missing_baseline_replication = {
+	if = {
+		limit = {
+			check_variable = { USA_mkultra_missing_baseline_stage = 7 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		set_variable = { USA_mkultra_missing_baseline_stage = 11 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_apply_administrative_consolidation = {
+	if = {
+		limit = { USA_mkultra_can_apply_administrative_consolidation_trigger = yes }
+		set_country_flag = USA_mkultra_administrative_consolidation_applied
+		set_country_flag = USA_mkultra_missing_baseline_archived
+		set_variable = { USA_mkultra_missing_baseline_stage = 9 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		add_timed_idea = {
+			idea = USA_mkultra_administrative_consolidation
+			days = 180
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_final_review }
+			remove_mission = USA_mkultra_missing_baseline_final_review
+		}
+		USA_mkultra_phase_2_unlock_countermeasure = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_accept_sponsor_reimbursement = {
+	if = {
+		limit = { USA_mkultra_can_accept_sponsor_reimbursement_trigger = yes }
+		set_country_flag = USA_mkultra_sponsor_reimbursement_paid
+		add_political_power = 10
+		USA_mkultra_phase_2_archive_missing_baseline = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_countermeasure = {
+	if = {
+		limit = { USA_mkultra_can_start_countermeasure_trigger = yes }
+		set_country_flag = USA_mkultra_countermeasure_paid
+		set_country_flag = USA_mkultra_countermeasure_owner_cia
+		set_variable = { USA_mkultra_countermeasure_stage = 2 }
+		set_variable = { USA_mkultra_slot_1_state = 1 }
+		USA_mkultra_charge_low_exposure_front_grant_stage = yes
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_countermeasure_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_countermeasure = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_countermeasure_stage = 2 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+			has_country_flag = USA_mkultra_countermeasure_paid
+			has_country_flag = USA_mkultra_countermeasure_owner_cia
+			NOT = { has_country_flag = USA_mkultra_countermeasure_record_awarded }
+		}
+		set_country_flag = USA_mkultra_countermeasure_record_awarded
+		add_to_variable = { USA_mkultra_progress = 8 }
+		set_variable = { USA_mkultra_countermeasure_stage = 3 }
+		set_variable = { USA_mkultra_slot_1_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_countermeasure_research }
+			remove_mission = USA_mkultra_countermeasure_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_countermeasure_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_cancel_countermeasure = {
+	if = {
+		limit = {
+			check_variable = { USA_mkultra_countermeasure_stage = 2 }
+			check_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		set_variable = { USA_mkultra_countermeasure_stage = 6 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_archive_countermeasure = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			check_variable = { USA_mkultra_countermeasure_stage = 3 }
+			check_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+		set_country_flag = USA_mkultra_countermeasure_archived
+		set_variable = { USA_mkultra_countermeasure_stage = 4 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_countermeasure_review }
+			remove_mission = USA_mkultra_countermeasure_review
+		}
+		USA_mkultra_schedule_security_scare = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_apply_countermeasure_lessons = {
+	if = {
+		limit = { USA_mkultra_can_apply_countermeasure_lessons_trigger = yes }
+		set_country_flag = USA_mkultra_countermeasure_lessons_earned
+		set_country_flag = USA_mkultra_countermeasure_lessons_available
+		set_country_flag = USA_mkultra_countermeasure_archived
+		set_variable = { USA_mkultra_countermeasure_stage = 5 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_countermeasure_review }
+			remove_mission = USA_mkultra_countermeasure_review
+		}
+		USA_mkultra_schedule_security_scare = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_schedule_security_scare = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			NOT = { has_country_flag = USA_mkultra_security_scare_scheduled }
+			NOT = { has_country_flag = USA_mkultra_security_scare_resolved }
+		}
+		set_country_flag = USA_mkultra_security_scare_scheduled
+		set_variable = { USA_mkultra_security_scare_state = 1 }
+		# Original fictional pacing: a visible, save-persistent mission owns the
+		# 60-day clock. Old schema-2 delayed events remain harmless because the
+		# event and resolution effects are guarded by this durable state.
+		if = {
+			limit = { NOT = { has_active_mission = USA_mkultra_security_scare_countdown } }
+			activate_mission = USA_mkultra_security_scare_countdown
+		}
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_security_scare_enhanced = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_security_scare_state = 1 }
+			has_country_flag = USA_mkultra_countermeasure_lessons_available
+			NOT = { has_country_flag = USA_mkultra_countermeasure_lessons_used }
+			has_political_power > 14
+		}
+		add_political_power = -15
+		add_stability = -0.01
+		clr_country_flag = USA_mkultra_countermeasure_lessons_available
+		set_country_flag = USA_mkultra_countermeasure_lessons_used
+		USA_mkultra_finish_security_scare = yes
+	}
+}
+
+USA_mkultra_resolve_security_scare_conventional = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_security_scare_state = 1 }
+			has_political_power > 29
+		}
+		add_political_power = -30
+		add_stability = -0.02
+		USA_mkultra_finish_security_scare = yes
+	}
+}
+
+USA_mkultra_resolve_security_scare_unfunded = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_security_scare_state = 1 }
+		}
+		# Explicit no-funds fallback: a larger but still bounded disruption.
+		add_stability = -0.03
+		USA_mkultra_finish_security_scare = yes
+	}
+}
+
+USA_mkultra_finish_security_scare = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_security_scare_state = 1 }
+			NOT = { has_country_flag = USA_mkultra_security_scare_resolved }
+		}
+		set_country_flag = USA_mkultra_security_scare_resolved
+		set_country_flag = USA_mkultra_basic_inquiry_basis_security_scare
+		set_variable = { USA_mkultra_security_scare_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_security_scare_countdown }
+			remove_mission = USA_mkultra_security_scare_countdown
+		}
+		USA_mkultra_evaluate_basic_inquiry = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_evaluate_basic_inquiry = {
+	if = {
+		limit = {
+			tag = USA
+			has_country_flag = USA_mkultra_initialized
+			NOT = { has_country_flag = USA_mkultra_basic_inquiry_scheduled }
+			NOT = { has_country_flag = USA_mkultra_basic_inquiry_resolved }
+			OR = {
+				has_country_flag = USA_mkultra_missing_baseline_paid
+				has_country_flag = USA_mkultra_countermeasure_paid
+			}
+			OR = {
+				check_variable = { USA_mkultra_exposure > 24 }
+				has_country_flag = USA_mkultra_basic_inquiry_basis_security_scare
+			}
+		}
+		set_country_flag = USA_mkultra_basic_inquiry_scheduled
+		# The visible mission separates the inquiry from the scare popup and gives
+		# any active research stage an explicit, persisted interruption context.
+		if = {
+			limit = { NOT = { has_active_mission = USA_mkultra_basic_inquiry_notice } }
+			activate_mission = USA_mkultra_basic_inquiry_notice
+		}
+		USA_mkultra_mark_gui_dirty = yes
+	}
+	# Higher exposure bands (formal scrutiny, public crisis).
+	USA_mkultra_evaluate_exposure_bands = yes
+}
+
+USA_mkultra_open_basic_inquiry = {
+	if = {
+		limit = {
+			tag = USA
+			NOT = { has_country_flag = USA_mkultra_basic_inquiry_resolved }
+		}
+		set_country_flag = USA_mkultra_basic_inquiry_announced
+		set_variable = { USA_mkultra_inquiry_state = 1 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_basic_inquiry_notice }
+			remove_mission = USA_mkultra_basic_inquiry_notice
+		}
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_basic_inquiry_funded = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_inquiry_state = 1 }
+			NOT = { has_country_flag = USA_mkultra_basic_inquiry_relief_paid }
+			has_political_power > 24
+		}
+		add_political_power = -25
+		add_to_variable = { USA_mkultra_exposure = -10 }
+		USA_mkultra_clamp_variables = yes
+		set_country_flag = USA_mkultra_basic_inquiry_relief_paid
+		set_country_flag = USA_mkultra_basic_inquiry_resolved
+		set_variable = { USA_mkultra_inquiry_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_basic_inquiry_notice }
+			remove_mission = USA_mkultra_basic_inquiry_notice
+		}
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_basic_inquiry_fallback = {
+	if = {
+		limit = {
+			tag = USA
+			check_variable = { USA_mkultra_inquiry_state = 1 }
+		}
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			USA_mkultra_terminate_charter = yes
+		}
+		set_country_flag = USA_mkultra_basic_inquiry_resolved
+		set_country_flag = USA_mkultra_basic_inquiry_closed_charter
+		set_variable = { USA_mkultra_inquiry_state = 2 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_basic_inquiry_notice }
+			remove_mission = USA_mkultra_basic_inquiry_notice
+		}
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_phase_2_settle_charter_closure = {
+	if = {
+		limit = { tag = USA }
+		if = {
+			limit = { check_variable = { USA_mkultra_missing_baseline_stage = 5 } }
+			USA_mkultra_cancel_missing_baseline_renewal = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_missing_baseline_stage = 7 } }
+			USA_mkultra_cancel_missing_baseline_replication = yes
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { USA_mkultra_missing_baseline_stage = 6 }
+					check_variable = { USA_mkultra_missing_baseline_stage = 8 }
+				}
+			}
+			USA_mkultra_phase_2_archive_missing_baseline = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_countermeasure_stage = 1 } }
+			set_variable = { USA_mkultra_countermeasure_stage = 7 }
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_countermeasure_stage = 2 } }
+			USA_mkultra_cancel_countermeasure = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_countermeasure_stage = 3 } }
+			USA_mkultra_archive_countermeasure = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_stage = 1 } }
+			set_variable = { USA_mkultra_midnight_climax_stage = 9 }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+					check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+					check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+				}
+			}
+			USA_mkultra_cancel_midnight_climax = yes
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+					check_variable = { USA_mkultra_midnight_climax_stage = 5 }
+					check_variable = { USA_mkultra_midnight_climax_stage = 7 }
+				}
+			}
+			USA_mkultra_archive_midnight_climax = yes
+		}
+		USA_mkultra_settle_mksearch = yes
+		USA_mkultra_settle_extra_dossiers = yes
+		USA_mkultra_expansion_settle = yes
+		USA_mkultra_settle_mknaomi_and_mkoften = yes
+		# Every CIA dossier is now closed; whatever still occupies a slot belongs
+		# to the Army charter and must keep it.
+		USA_mkultra_recompute_slot_states = yes
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_research }
+			remove_mission = USA_mkultra_midnight_climax_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_review }
+			remove_mission = USA_mkultra_midnight_climax_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_research }
+			remove_mission = USA_mkultra_midnight_climax_renewal_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_review }
+			remove_mission = USA_mkultra_midnight_climax_renewal_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_replication_research }
+			remove_mission = USA_mkultra_midnight_climax_replication_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_final_review }
+			remove_mission = USA_mkultra_midnight_climax_final_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_research }
+			remove_mission = USA_mkultra_missing_baseline_renewal_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_review }
+			remove_mission = USA_mkultra_missing_baseline_renewal_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_replication_research }
+			remove_mission = USA_mkultra_missing_baseline_replication_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_missing_baseline_final_review }
+			remove_mission = USA_mkultra_missing_baseline_final_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_countermeasure_research }
+			remove_mission = USA_mkultra_countermeasure_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_countermeasure_review }
+			remove_mission = USA_mkultra_countermeasure_review
+		}
+		# Consequence clocks are intentionally not removed here. Once scheduled,
+		# recorded scrutiny survives charter closure.
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_phase_2_reconcile = {
+	if = {
+		limit = { USA_mkultra_enabled_trigger = yes }
+		USA_mkultra_assign_missing_baseline_profile = yes
+
+		# Migration: earlier builds marked the Army charter by overwriting the CIA
+		# charter_state with 3, which left every Gateway start permanently gated
+		# off. Split it into the separate Army charter; the CIA charter it replaced
+		# is closed, which the authorization handoff always implied.
+		if = {
+			limit = { check_variable = { USA_mkultra_charter_state = 3 } }
+			set_country_flag = USA_mkultra_charter_terminated
+			set_variable = { USA_mkultra_charter_state = 2 }
+			if = {
+				limit = { has_idea = USA_mkultra_restricted_charter }
+				remove_ideas = USA_mkultra_restricted_charter
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_gateway_authorized
+				check_variable = { USA_mkultra_gateway_charter_state = 0 }
+			}
+			if = {
+				limit = { has_country_flag = USA_mkultra_air_decommissioned }
+				set_variable = { USA_mkultra_gateway_charter_state = 2 }
+			}
+			else = {
+				set_variable = { USA_mkultra_gateway_charter_state = 1 }
+			}
+		}
+
+		# Durable dispositions dominate malformed or partially migrated numeric
+		# stages. This only closes consumed work and removes stale timers; it never
+		# replays a payment, exposure change, Research Record award, or application.
+		if = {
+			limit = { has_country_flag = USA_mkultra_administrative_consolidation_applied }
+			set_country_flag = USA_mkultra_missing_baseline_archived
+			set_variable = { USA_mkultra_missing_baseline_stage = 9 }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		else_if = {
+			limit = { has_country_flag = USA_mkultra_missing_baseline_archived }
+			set_variable = { USA_mkultra_missing_baseline_stage = 3 }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		if = {
+			limit = { has_country_flag = USA_mkultra_missing_baseline_archived }
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_research }
+				remove_mission = USA_mkultra_missing_baseline_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_review }
+				remove_mission = USA_mkultra_missing_baseline_review
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_research }
+				remove_mission = USA_mkultra_missing_baseline_renewal_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_review }
+				remove_mission = USA_mkultra_missing_baseline_renewal_review
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_replication_research }
+				remove_mission = USA_mkultra_missing_baseline_replication_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_missing_baseline_final_review }
+				remove_mission = USA_mkultra_missing_baseline_final_review
+			}
+		}
+
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = USA_mkultra_countermeasure_lessons_earned
+					has_country_flag = USA_mkultra_countermeasure_lessons_available
+					has_country_flag = USA_mkultra_countermeasure_lessons_used
+				}
+			}
+			set_country_flag = USA_mkultra_countermeasure_lessons_earned
+			set_country_flag = USA_mkultra_countermeasure_archived
+			set_variable = { USA_mkultra_countermeasure_stage = 5 }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		else_if = {
+			limit = { has_country_flag = USA_mkultra_countermeasure_archived }
+			set_variable = { USA_mkultra_countermeasure_stage = 4 }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		if = {
+			limit = { has_country_flag = USA_mkultra_countermeasure_archived }
+			if = {
+				limit = { has_active_mission = USA_mkultra_countermeasure_research }
+				remove_mission = USA_mkultra_countermeasure_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_countermeasure_review }
+				remove_mission = USA_mkultra_countermeasure_review
+			}
+		}
+
+		if = {
+			limit = { has_country_flag = USA_mkultra_charter_terminated }
+			USA_mkultra_phase_2_settle_charter_closure = yes
+		}
+
+		if = {
+			limit = { has_country_flag = USA_mkultra_midnight_climax_archived }
+			set_variable = { USA_mkultra_midnight_climax_stage = 8 }
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_research }
+				remove_mission = USA_mkultra_midnight_climax_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_review }
+				remove_mission = USA_mkultra_midnight_climax_review
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_research }
+				remove_mission = USA_mkultra_midnight_climax_renewal_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_review }
+				remove_mission = USA_mkultra_midnight_climax_renewal_review
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_replication_research }
+				remove_mission = USA_mkultra_midnight_climax_replication_research
+			}
+			if = {
+				limit = { has_active_mission = USA_mkultra_midnight_climax_final_review }
+				remove_mission = USA_mkultra_midnight_climax_final_review
+			}
+		}
+
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			USA_mkultra_phase_2_unlock_countermeasure = yes
+			if = {
+				limit = {
+					has_country_flag = USA_mkultra_midnight_climax_unlocked
+					check_variable = { USA_mkultra_midnight_climax_stage = 0 }
+				}
+				set_variable = { USA_mkultra_midnight_climax_stage = 1 }
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+					has_country_flag = USA_mkultra_midnight_climax_record_awarded
+				}
+				set_variable = { USA_mkultra_midnight_climax_stage = 3 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_midnight_climax_research }
+					remove_mission = USA_mkultra_midnight_climax_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+					has_country_flag = USA_mkultra_midnight_climax_renewal_record_awarded
+				}
+				set_variable = { USA_mkultra_midnight_climax_stage = 5 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_research }
+					remove_mission = USA_mkultra_midnight_climax_renewal_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+					has_country_flag = USA_mkultra_midnight_climax_replication_record_awarded
+				}
+				set_variable = { USA_mkultra_midnight_climax_stage = 7 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_midnight_climax_replication_research }
+					remove_mission = USA_mkultra_midnight_climax_replication_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_research }
+				}
+				activate_mission = USA_mkultra_midnight_climax_research
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_review }
+				}
+				activate_mission = USA_mkultra_midnight_climax_review
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_renewal_research }
+				}
+				activate_mission = USA_mkultra_midnight_climax_renewal_research
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 5 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_renewal_review }
+				}
+				activate_mission = USA_mkultra_midnight_climax_renewal_review
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_replication_research }
+				}
+				activate_mission = USA_mkultra_midnight_climax_replication_research
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_midnight_climax_stage = 7 }
+					NOT = { has_active_mission = USA_mkultra_midnight_climax_final_review }
+				}
+				activate_mission = USA_mkultra_midnight_climax_final_review
+			}
+
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_missing_baseline_stage = 5 }
+					has_country_flag = USA_mkultra_missing_baseline_renewal_record_awarded
+				}
+				set_variable = { USA_mkultra_missing_baseline_stage = 6 }
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_missing_baseline_renewal_research }
+					remove_mission = USA_mkultra_missing_baseline_renewal_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_missing_baseline_stage = 7 }
+					has_country_flag = USA_mkultra_missing_baseline_replication_record_awarded
+				}
+				set_variable = { USA_mkultra_missing_baseline_stage = 8 }
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_missing_baseline_replication_research }
+					remove_mission = USA_mkultra_missing_baseline_replication_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_countermeasure_stage = 2 }
+					has_country_flag = USA_mkultra_countermeasure_record_awarded
+				}
+				set_variable = { USA_mkultra_countermeasure_stage = 3 }
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { has_active_mission = USA_mkultra_countermeasure_research }
+					remove_mission = USA_mkultra_countermeasure_research
+				}
+			}
+
+			if = {
+				limit = { check_variable = { USA_mkultra_missing_baseline_stage = 5 } }
+				set_variable = { USA_mkultra_slot_1_state = 1 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_missing_baseline_renewal_research } }
+					activate_mission = USA_mkultra_missing_baseline_renewal_research
+				}
+			}
+			if = {
+				limit = { check_variable = { USA_mkultra_missing_baseline_stage = 6 } }
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_missing_baseline_renewal_review } }
+					activate_mission = USA_mkultra_missing_baseline_renewal_review
+				}
+			}
+			if = {
+				limit = { check_variable = { USA_mkultra_missing_baseline_stage = 7 } }
+				set_variable = { USA_mkultra_slot_1_state = 1 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_missing_baseline_replication_research } }
+					activate_mission = USA_mkultra_missing_baseline_replication_research
+				}
+			}
+			if = {
+				limit = { check_variable = { USA_mkultra_missing_baseline_stage = 8 } }
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_missing_baseline_final_review } }
+					activate_mission = USA_mkultra_missing_baseline_final_review
+				}
+			}
+
+			# Countermeasure work owns the single slot only after the front-grant
+			# dossier has reached a durable closed disposition.
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_countermeasure_stage = 2 }
+					OR = {
+						check_variable = { USA_mkultra_missing_baseline_stage = 3 }
+						check_variable = { USA_mkultra_missing_baseline_stage = 9 }
+					}
+				}
+				set_variable = { USA_mkultra_slot_1_state = 1 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_countermeasure_research } }
+					activate_mission = USA_mkultra_countermeasure_research
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_countermeasure_stage = 3 }
+					OR = {
+						check_variable = { USA_mkultra_missing_baseline_stage = 3 }
+						check_variable = { USA_mkultra_missing_baseline_stage = 9 }
+					}
+				}
+				set_variable = { USA_mkultra_slot_1_state = 2 }
+				if = {
+					limit = { NOT = { has_active_mission = USA_mkultra_countermeasure_review } }
+					activate_mission = USA_mkultra_countermeasure_review
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_countermeasure_archived
+				NOT = { has_country_flag = USA_mkultra_security_scare_scheduled }
+				NOT = { has_country_flag = USA_mkultra_security_scare_resolved }
+			}
+			USA_mkultra_schedule_security_scare = yes
+		}
+		USA_mkultra_evaluate_basic_inquiry = yes
+
+		# Schema-3 migration and safe state recovery. Recreate only a still-pending
+		# visible clock; never replay an already resolved consequence.
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_security_scare_scheduled
+				NOT = { has_country_flag = USA_mkultra_security_scare_resolved }
+			}
+			set_variable = { USA_mkultra_security_scare_state = 1 }
+			if = {
+				limit = { NOT = { has_active_mission = USA_mkultra_security_scare_countdown } }
+				activate_mission = USA_mkultra_security_scare_countdown
+			}
+		}
+		else_if = {
+			limit = { has_active_mission = USA_mkultra_security_scare_countdown }
+			remove_mission = USA_mkultra_security_scare_countdown
+		}
+
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_basic_inquiry_scheduled
+				NOT = { has_country_flag = USA_mkultra_basic_inquiry_resolved }
+				check_variable = { USA_mkultra_inquiry_state = 0 }
+			}
+			if = {
+				limit = { NOT = { has_active_mission = USA_mkultra_basic_inquiry_notice } }
+				activate_mission = USA_mkultra_basic_inquiry_notice
+			}
+		}
+		else_if = {
+			limit = { has_active_mission = USA_mkultra_basic_inquiry_notice }
+			remove_mission = USA_mkultra_basic_inquiry_notice
+		}
+
+		# Army charter timers live outside the CIA-charter block: the CIA charter
+		# is always closed by the time Gateway work exists.
+		if = {
+			limit = { USA_mkultra_gateway_charter_active_trigger = yes }
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_gateway_assessment_stage = 2 }
+					NOT = { has_active_mission = USA_mkultra_gateway_assessment_research }
+				}
+				activate_mission = USA_mkultra_gateway_assessment_research
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_gateway_assessment_stage = 3 }
+					NOT = { has_active_mission = USA_mkultra_gateway_assessment_review }
+				}
+				activate_mission = USA_mkultra_gateway_assessment_review
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_gateway_assessment_stage = 4 }
+					NOT = { has_active_mission = USA_mkultra_gateway_assessment_replication_research }
+				}
+				activate_mission = USA_mkultra_gateway_assessment_replication_research
+			}
+			if = {
+				limit = {
+					check_variable = { USA_mkultra_gateway_assessment_stage = 5 }
+					NOT = { has_active_mission = USA_mkultra_gateway_assessment_final_review }
+				}
+				activate_mission = USA_mkultra_gateway_assessment_final_review
+			}
+		}
+
+		USA_mkultra_mksearch_reconcile = yes
+		USA_mkultra_extra_dossiers_reconcile = yes
+		USA_mkultra_remote_viewing_reconcile = yes
+		USA_mkultra_early_assessment_reconcile = yes
+		USA_mkultra_mknaomi_reconcile = yes
+		USA_mkultra_expansion_reconcile = yes
+		USA_mkultra_recompute_slot_states = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+# Slot occupancy is derived state: rebuild it from the dossier stages, which are
+# authoritative. The per-dossier archive branches above reset slot 1 whenever a
+# dossier is archived, which freed a slot still held by Midnight Climax or
+# Gateway work and let a second dossier start in it.
+# Missing Baseline and Countermeasure always use slot 1; Midnight Climax and
+# Gateway record their slot when they start.
+USA_mkultra_recompute_slot_states = {
+	set_variable = { USA_mkultra_slot_1_state = 0 }
+	set_variable = { USA_mkultra_slot_2_state = 0 }
+
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_missing_baseline_stage = 1 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 5 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 7 }
+			}
+		}
+		set_variable = { USA_mkultra_slot_1_state = 1 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_missing_baseline_stage = 2 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 6 }
+				check_variable = { USA_mkultra_missing_baseline_stage = 8 }
+			}
+		}
+		set_variable = { USA_mkultra_slot_1_state = 2 }
+	}
+
+	if = {
+		limit = { check_variable = { USA_mkultra_countermeasure_stage = 2 } }
+		set_variable = { USA_mkultra_slot_1_state = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { USA_mkultra_countermeasure_stage = 3 } }
+		set_variable = { USA_mkultra_slot_1_state = 2 }
+	}
+
+	# Midnight Climax: 2/4/6 research, 3/5/7 report.
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 5 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 7 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+	}
+
+	# MKSEARCH: 2/4 research, 3/5 report.
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_mksearch_stage = 2 }
+				check_variable = { USA_mkultra_mksearch_stage = 4 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_mksearch_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_mksearch_stage = 3 }
+				check_variable = { USA_mkultra_mksearch_stage = 5 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_mksearch_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+	}
+
+	USA_mkultra_extra_dossiers_slot_states = yes
+	USA_mkultra_remote_viewing_slot_states = yes
+	USA_mkultra_early_assessment_slot_states = yes
+	USA_mkultra_mknaomi_slot_states = yes
+	USA_mkultra_expansion_slot_states = yes
+
+	# Gateway: 2/4 research, 3/5 report.
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_gateway_assessment_stage = 2 }
+				check_variable = { USA_mkultra_gateway_assessment_stage = 4 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_gateway_assessment_stage = 3 }
+				check_variable = { USA_mkultra_gateway_assessment_stage = 5 }
+			}
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+	}
+}
+
+
+# Phase 3 & 4: New Effects
+USA_mkultra_review_precursor_brief = {
+	if = {
+		limit = { USA_mkultra_can_review_precursor_trigger = yes }
+		set_country_flag = USA_mkultra_precursor_reviewed
+		set_country_flag = USA_mkultra_preparatory_authority
+		add_to_variable = { USA_mkultra_progress = 5 }
+		add_to_variable = { USA_mkultra_exposure = 1 }
+		USA_mkultra_clamp_variables = yes
+		country_event = { id = cwic_mkultra.101 }
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_expand_charter_capacity = {
+	if = {
+		limit = { USA_mkultra_can_expand_capacity_trigger = yes }
+		set_variable = { USA_mkultra_capacity = 2 }
+		set_country_flag = USA_mkultra_expanded_authorization_granted
+		country_event = { id = cwic_mkultra.310 }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_apply_policy_compartmentalization = {
+	if = {
+		limit = { USA_mkultra_can_policy_compartmentalization_trigger = yes }
+		set_variable = { USA_mkultra_information_policy = 2 }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_unlock_midnight_climax = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			check_variable = { USA_mkultra_midnight_climax_stage = 0 }
+			NOT = { has_country_flag = USA_mkultra_midnight_climax_unlocked }
+		}
+		set_country_flag = USA_mkultra_midnight_climax_unlocked
+		set_variable = { USA_mkultra_midnight_climax_stage = 1 }
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_midnight_climax = {
+	if = {
+		limit = { USA_mkultra_can_start_midnight_climax_trigger = yes }
+		set_country_flag = USA_mkultra_midnight_climax_paid
+		set_country_flag = USA_mkultra_midnight_climax_owner_cia
+		set_variable = { USA_mkultra_midnight_climax_stage = 2 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_slot_1_state = 0 } }
+			set_variable = { USA_mkultra_midnight_climax_slot = 1 }
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_midnight_climax_slot = 2 }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+
+		USA_mkultra_charge_high_risk_front_grant_stage = yes
+		add_to_variable = { USA_mkultra_harm = 8 }
+
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_midnight_climax_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_midnight_climax = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+			has_country_flag = USA_mkultra_midnight_climax_paid
+			NOT = { has_country_flag = USA_mkultra_midnight_climax_record_awarded }
+		}
+		set_country_flag = USA_mkultra_midnight_climax_record_awarded
+		add_to_variable = { USA_mkultra_progress = 16 }
+		set_variable = { USA_mkultra_midnight_climax_stage = 3 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_research }
+			remove_mission = USA_mkultra_midnight_climax_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_midnight_climax_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_cancel_midnight_climax = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_midnight_climax_stage = 2 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+			}
+		}
+		set_variable = { USA_mkultra_midnight_climax_stage = 9 }
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_midnight_climax_renewal = {
+	if = {
+		limit = { USA_mkultra_can_renew_midnight_climax_trigger = yes }
+		set_country_flag = USA_mkultra_midnight_climax_renewal_paid
+		set_variable = { USA_mkultra_midnight_climax_stage = 4 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+
+		USA_mkultra_charge_high_risk_front_grant_stage = yes
+		add_to_variable = { USA_mkultra_harm = 8 }
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_review }
+			remove_mission = USA_mkultra_midnight_climax_review
+		}
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_midnight_climax_renewal_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_midnight_climax_renewal = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_midnight_climax_stage = 4 }
+			has_country_flag = USA_mkultra_midnight_climax_renewal_paid
+			NOT = { has_country_flag = USA_mkultra_midnight_climax_renewal_record_awarded }
+		}
+		set_country_flag = USA_mkultra_midnight_climax_renewal_record_awarded
+		add_to_variable = { USA_mkultra_progress = 6 }
+		set_variable = { USA_mkultra_midnight_climax_stage = 5 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_research }
+			remove_mission = USA_mkultra_midnight_climax_renewal_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_midnight_climax_renewal_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_midnight_climax_replication = {
+	if = {
+		limit = { USA_mkultra_can_replicate_midnight_climax_trigger = yes }
+		set_country_flag = USA_mkultra_midnight_climax_replication_paid
+		set_variable = { USA_mkultra_midnight_climax_stage = 6 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+
+		USA_mkultra_charge_replication_stage = yes
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_review }
+			remove_mission = USA_mkultra_midnight_climax_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_review }
+			remove_mission = USA_mkultra_midnight_climax_renewal_review
+		}
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_evaluate_basic_inquiry = yes
+		activate_mission = USA_mkultra_midnight_climax_replication_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_midnight_climax_replication = {
+	if = {
+		limit = {
+			USA_mkultra_charter_active_trigger = yes
+			check_variable = { USA_mkultra_midnight_climax_stage = 6 }
+			has_country_flag = USA_mkultra_midnight_climax_replication_paid
+			NOT = { has_country_flag = USA_mkultra_midnight_climax_replication_record_awarded }
+		}
+		set_country_flag = USA_mkultra_midnight_climax_replication_record_awarded
+		add_to_variable = { USA_mkultra_progress = 6 }
+		set_variable = { USA_mkultra_midnight_climax_stage = 7 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_replication_research }
+			remove_mission = USA_mkultra_midnight_climax_replication_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_midnight_climax_final_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_archive_midnight_climax = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			OR = {
+				check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 5 }
+				check_variable = { USA_mkultra_midnight_climax_stage = 7 }
+			}
+		}
+		set_country_flag = USA_mkultra_midnight_climax_archived
+		set_variable = { USA_mkultra_midnight_climax_stage = 8 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_midnight_climax_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+		else = {
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_review }
+			remove_mission = USA_mkultra_midnight_climax_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_renewal_review }
+			remove_mission = USA_mkultra_midnight_climax_renewal_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_midnight_climax_final_review }
+			remove_mission = USA_mkultra_midnight_climax_final_review
+		}
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_ig_review_mksearch = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_ig_review_resolved
+		set_country_flag = USA_mkultra_mksearch_reorganization
+		add_to_variable = { USA_mkultra_exposure = -15 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_ig_review_tighten = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_ig_review_resolved
+		set_country_flag = USA_mkultra_ig_review_tightened
+		# The audit is the deliberate reorganization path back to shared review;
+		# information policy is not a freely reversible peacetime toggle.
+		set_variable = { USA_mkultra_information_policy = 1 }
+		add_political_power = -15
+		add_to_variable = { USA_mkultra_exposure = -10 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_records_preserve = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_records_disposition_decided
+		set_country_flag = USA_mkultra_records_preserved
+		add_political_power = -10
+		add_to_variable = { USA_mkultra_exposure = 5 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_records_seal = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_records_disposition_decided
+		set_country_flag = USA_mkultra_records_sealed
+		add_political_power = -15
+		add_to_variable = { USA_mkultra_exposure = -5 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_records_destroy = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_records_disposition_decided
+		set_country_flag = USA_mkultra_records_destroyed
+		add_political_power = -5
+		add_to_variable = { USA_mkultra_exposure = -10 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_records_retain = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_records_disposition_decided
+		set_country_flag = USA_mkultra_records_retained_current
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+# Design 10.2: one tier chosen from the record (computed when event 325 opens).
+USA_mkultra_resolve_church_committee = {
+	if = {
+		limit = {
+			tag = USA
+			USA_mkultra_can_fund_church_response_trigger = yes
+		}
+		set_country_flag = USA_mkultra_church_committee_resolved
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_church_severity } }
+			USA_mkultra_compute_church_severity = yes
+		}
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			set_country_flag = USA_mkultra_closed_by_inquiry
+			USA_mkultra_terminate_charter = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_church_severity = 3 } }
+			add_political_power = -75
+			add_stability = -0.03
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_church_severity = 2 } }
+			add_political_power = -50
+			add_stability = -0.02
+		}
+		else = {
+			add_political_power = -25
+			add_stability = -0.01
+		}
+		add_to_variable = { USA_mkultra_exposure = -15 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_church_committee_fallback = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_church_committee_resolved
+		set_country_flag = USA_mkultra_church_unfunded_response
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_church_severity } }
+			USA_mkultra_compute_church_severity = yes
+		}
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			set_country_flag = USA_mkultra_closed_by_inquiry
+			USA_mkultra_terminate_charter = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_church_severity = 3 } }
+			add_stability = -0.06
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_church_severity = 2 } }
+			add_stability = -0.04
+		}
+		else = { add_stability = -0.02 }
+		add_to_variable = { USA_mkultra_exposure = -5 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_senate_hearing = {
+	if = {
+		limit = {
+			tag = USA
+			USA_mkultra_can_fund_senate_response_trigger = yes
+		}
+		set_country_flag = USA_mkultra_senate_hearing_resolved
+		set_country_flag = USA_mkultra_invoices_survived
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_senate_severity } }
+			USA_mkultra_compute_senate_severity = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_senate_severity = 3 } }
+			add_political_power = -40
+			add_stability = -0.02
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_senate_severity = 2 } }
+			add_political_power = -25
+			add_stability = -0.01
+		}
+		else = {
+			add_political_power = -15
+		}
+		add_to_variable = { USA_mkultra_exposure = -10 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_senate_hearing_fallback = {
+	if = {
+		limit = { tag = USA }
+		set_country_flag = USA_mkultra_senate_hearing_resolved
+		set_country_flag = USA_mkultra_senate_unfunded_response
+		set_country_flag = USA_mkultra_invoices_survived
+		if = {
+			limit = { NOT = { has_variable = USA_mkultra_senate_severity } }
+			USA_mkultra_compute_senate_severity = yes
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_senate_severity = 3 } }
+			add_stability = -0.04
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_senate_severity = 2 } }
+			add_stability = -0.03
+		}
+		else = { add_stability = -0.01 }
+		add_to_variable = { USA_mkultra_exposure = -5 }
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_seed_1980_archive = {
+	if = {
+		limit = {
+			tag = USA
+			USA_mkultra_enabled_trigger = yes
+			NOT = { has_country_flag = USA_mkultra_initialized }
+		}
+		set_country_flag = USA_mkultra_initialized
+		set_country_flag = USA_mkultra_charter_terminated
+		set_country_flag = USA_mkultra_expanded_authorization_granted
+		set_country_flag = USA_mkultra_precursor_reviewed
+		set_country_flag = USA_mkultra_missing_baseline_paid
+		set_country_flag = USA_mkultra_missing_baseline_archived
+		set_country_flag = USA_mkultra_countermeasure_paid
+		set_country_flag = USA_mkultra_countermeasure_archived
+		set_country_flag = USA_mkultra_midnight_climax_paid
+		set_country_flag = USA_mkultra_midnight_climax_archived
+		set_country_flag = USA_mkultra_ig_review_resolved
+		set_country_flag = USA_mkultra_records_disposition_decided
+		set_country_flag = USA_mkultra_records_destroyed
+		set_country_flag = USA_mkultra_invoices_survived
+		set_country_flag = USA_mkultra_church_committee_resolved
+		set_country_flag = USA_mkultra_senate_hearing_resolved
+		set_country_flag = USA_mkultra_historical_archive_seeded
+
+		set_variable = { USA_mkultra_schema_version = 5 }
+		set_variable = { USA_mkultra_charter_id = 1 }
+		set_variable = { USA_mkultra_charter_state = 2 }
+		set_variable = { USA_mkultra_capacity = 2 }
+		set_variable = { USA_mkultra_slot_1_state = 0 }
+		set_variable = { USA_mkultra_slot_2_state = 0 }
+		set_variable = { USA_mkultra_information_policy = 1 }
+		set_variable = { USA_mkultra_inquiry_state = 2 }
+		set_variable = { USA_mkultra_progress = 52 }
+		set_variable = { USA_mkultra_exposure = 15 }
+		set_variable = { USA_mkultra_harm = 28 }
+		set_variable = { USA_mkultra_missing_baseline_stage = 3 }
+		set_variable = { USA_mkultra_countermeasure_stage = 4 }
+		set_variable = { USA_mkultra_midnight_climax_stage = 8 }
+		# MKSEARCH ran its course historically; scenario setup, not a player choice,
+		# so no inventory finding is granted.
+		set_country_flag = USA_mkultra_mksearch_remit
+		set_country_flag = USA_mkultra_mksearch_remit_offered
+		set_country_flag = USA_mkultra_mksearch_funding_ended
+		set_country_flag = USA_mkultra_mksearch_paid
+		set_country_flag = USA_mkultra_mksearch_archived
+		set_variable = { USA_mkultra_mksearch_stage = 6 }
+		# The two composite contractor dossiers are present as inert archive files
+		# in the 1980 bookmark. Scenario setup reveals them without replaying costs,
+		# Research Record awards, or either dossier's optional finding.
+		set_country_flag = USA_mkultra_hypnosis_paid
+		set_country_flag = USA_mkultra_hypnosis_archived
+		set_country_flag = USA_mkultra_archive_dossiers_seeded
+		set_variable = { USA_mkultra_hypnosis_stage = 8 }
+		set_country_flag = USA_mkultra_behavioral_paid
+		set_country_flag = USA_mkultra_behavioral_archived
+		set_country_flag = USA_mkultra_behavioral_profile_assigned
+		set_variable = { USA_mkultra_behavioral_profile = 2 }
+		set_variable = { USA_mkultra_behavioral_stage = 6 }
+		set_country_flag = USA_mkultra_mknaomi_unlocked
+		set_country_flag = USA_mkultra_mknaomi_paid
+		set_country_flag = USA_mkultra_mknaomi_record_awarded
+		set_country_flag = USA_mkultra_mknaomi_archived
+		set_country_flag = USA_mkultra_mknaomi_1970_order_fired
+		set_country_flag = USA_mkultra_mknaomi_cache_retained
+		set_variable = { USA_mkultra_mknaomi_state = 5 }
+		set_country_flag = USA_mkultra_mkoften_unlocked
+		set_country_flag = USA_mkultra_mkoften_paid
+		set_country_flag = USA_mkultra_mkoften_record_awarded
+		set_country_flag = USA_mkultra_mkoften_archived
+		set_country_flag = USA_mkultra_mkoften_toxicology_only
+		set_variable = { USA_mkultra_mkoften_state = 4 }
+		set_country_flag = USA_mkultra_subproject68_unlocked
+		set_country_flag = USA_mkultra_subproject68_paid
+		set_country_flag = USA_mkultra_subproject68_record_awarded
+		set_country_flag = USA_mkultra_subproject68_archived
+		set_country_flag = USA_mkultra_subproject68_renewed
+		set_variable = { USA_mkultra_subproject68_stage = 5 }
+		set_country_flag = USA_mkultra_artichoke_unlocked
+		set_country_flag = USA_mkultra_artichoke_paid
+		set_country_flag = USA_mkultra_artichoke_record_awarded
+		set_country_flag = USA_mkultra_artichoke_archived
+		set_country_flag = USA_mkultra_artichoke_defensive_only
+		set_variable = { USA_mkultra_artichoke_stage = 4 }
+		set_variable = { USA_mkultra_early_assessment_stage = 0 }
+
+		USA_mkultra_expansion_seed_late_start = yes
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_initialize = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+
+# Phase 5: Gateway Extension & Historical Endings
+# (The Gateway Assessment is unlocked inside the event 400 authorization.)
+USA_mkultra_start_gateway_assessment = {
+	if = {
+		limit = { USA_mkultra_can_start_gateway_assessment_trigger = yes }
+		set_country_flag = USA_mkultra_gateway_assessment_paid
+		set_country_flag = USA_mkultra_gateway_assessment_owner_inscom
+		set_variable = { USA_mkultra_gateway_assessment_stage = 2 }
+
+		if = {
+			limit = { check_variable = { USA_mkultra_slot_1_state = 0 } }
+			set_variable = { USA_mkultra_gateway_assessment_slot = 1 }
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		else = {
+			set_variable = { USA_mkultra_gateway_assessment_slot = 2 }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+
+		# The Army charter inherits only explicitly transferred material (design
+		# 6.3), so the CIA charter's expansion surcharge and information policy
+		# do not apply to its stages.
+		add_to_variable = { USA_mkultra_exposure = 2 }
+
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_gateway_assessment_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_gateway_assessment = {
+	if = {
+		limit = {
+			USA_mkultra_gateway_charter_active_trigger = yes
+			check_variable = { USA_mkultra_gateway_assessment_stage = 2 }
+			has_country_flag = USA_mkultra_gateway_assessment_paid
+			NOT = { has_country_flag = USA_mkultra_gateway_assessment_record_awarded }
+		}
+		set_country_flag = USA_mkultra_gateway_assessment_record_awarded
+		set_country_flag = USA_mkultra_gateway_assessment_report_opened
+		add_to_variable = { USA_mkultra_progress = 14 }
+		set_variable = { USA_mkultra_gateway_assessment_stage = 3 }
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 1 } }
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_research }
+			remove_mission = USA_mkultra_gateway_assessment_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_gateway_assessment_review
+		country_event = { id = cwic_mkultra.405 }
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_start_gateway_replication = {
+	if = {
+		limit = { USA_mkultra_can_replicate_gateway_assessment_trigger = yes }
+		set_country_flag = USA_mkultra_gateway_assessment_replication_paid
+		set_variable = { USA_mkultra_gateway_assessment_stage = 4 }
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 1 } }
+			set_variable = { USA_mkultra_slot_1_state = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+		add_to_variable = { USA_mkultra_exposure = 1 }
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_review }
+			remove_mission = USA_mkultra_gateway_assessment_review
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_gateway_assessment_replication_research
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_complete_gateway_replication = {
+	if = {
+		limit = {
+			USA_mkultra_gateway_charter_active_trigger = yes
+			check_variable = { USA_mkultra_gateway_assessment_stage = 4 }
+			has_country_flag = USA_mkultra_gateway_assessment_replication_paid
+			NOT = { has_country_flag = USA_mkultra_gateway_assessment_replication_record_awarded }
+		}
+		set_country_flag = USA_mkultra_gateway_assessment_replication_record_awarded
+		add_to_variable = { USA_mkultra_progress = 6 }
+		set_variable = { USA_mkultra_gateway_assessment_stage = 5 }
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 1 } }
+			set_variable = { USA_mkultra_slot_1_state = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 2 }
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_replication_research }
+			remove_mission = USA_mkultra_gateway_assessment_replication_research
+		}
+		USA_mkultra_clamp_variables = yes
+		activate_mission = USA_mkultra_gateway_assessment_final_review
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_archive_gateway_assessment = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_gateway_assessment_stage = 3 }
+				check_variable = { USA_mkultra_gateway_assessment_stage = 5 }
+			}
+		}
+		set_country_flag = USA_mkultra_gateway_assessment_archived
+		set_variable = { USA_mkultra_gateway_assessment_stage = 6 }
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 1 } }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_review }
+			remove_mission = USA_mkultra_gateway_assessment_review
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_final_review }
+			remove_mission = USA_mkultra_gateway_assessment_final_review
+		}
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_cancel_gateway_assessment = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { USA_mkultra_gateway_assessment_stage = 2 }
+				check_variable = { USA_mkultra_gateway_assessment_stage = 4 }
+			}
+		}
+		set_country_flag = USA_mkultra_gateway_assessment_cancelled
+		set_variable = { USA_mkultra_gateway_assessment_stage = 7 }
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 1 } }
+			set_variable = { USA_mkultra_slot_1_state = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_slot = 2 } }
+			set_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_research }
+			remove_mission = USA_mkultra_gateway_assessment_research
+		}
+		if = {
+			limit = { has_active_mission = USA_mkultra_gateway_assessment_replication_research }
+			remove_mission = USA_mkultra_gateway_assessment_replication_research
+		}
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_gateway_authorize = {
+	if = {
+		limit = {
+			USA_mkultra_enabled_trigger = yes
+			NOT = { has_country_flag = USA_mkultra_gateway_authorized }
+		}
+		# Handoff (design 11.1): only one charter owns the slots. A CIA charter that
+		# is somehow still open is closed under the normal archive/cancel rules
+		# first; its unfinished stages never move into the Army charter.
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			set_country_flag = USA_mkultra_closed_by_handoff
+			USA_mkultra_terminate_charter = yes
+		}
+		set_country_flag = USA_mkultra_gateway_authorized
+		set_country_flag = USA_mkultra_gateway_assessment_unlocked
+		set_variable = { USA_mkultra_gateway_charter_state = 1 }
+		USA_mkultra_unlock_grill_flame = yes
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_stage = 0 } }
+			set_variable = { USA_mkultra_gateway_assessment_stage = 1 }
+		}
+		add_political_power = -25
+		# Preserved or sealed holdings give the new sponsor more to evaluate.
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = USA_mkultra_records_preserved
+					has_country_flag = USA_mkultra_records_sealed
+				}
+			}
+			add_to_variable = { USA_mkultra_progress = 15 }
+		}
+		else = {
+			add_to_variable = { USA_mkultra_progress = 10 }
+		}
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_recompute_slot_states = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+# Closes the Army charter. Its own stages settle under the normal rules: running
+# work is cancelled (committed consequences stay), a pending report is archived.
+USA_mkultra_close_gateway_charter = {
+	if = {
+		limit = { USA_mkultra_gateway_charter_active_trigger = yes }
+		USA_mkultra_cancel_gateway_assessment = yes
+		USA_mkultra_archive_gateway_assessment = yes
+		# Never commissioned: close it out so its decision does not linger.
+		if = {
+			limit = { check_variable = { USA_mkultra_gateway_assessment_stage = 1 } }
+			set_country_flag = USA_mkultra_gateway_assessment_foreclosed
+			set_variable = { USA_mkultra_gateway_assessment_stage = 7 }
+		}
+		USA_mkultra_settle_remote_viewing = yes
+		USA_mkultra_settle_early_assessment = yes
+		USA_mkultra_settle_grill_flame = yes
+		set_variable = { USA_mkultra_gateway_charter_state = 2 }
+		USA_mkultra_record_army_ending = yes
+		USA_mkultra_recompute_slot_states = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+USA_mkultra_resolve_gateway_archive_transfer = {
+	set_country_flag = USA_mkultra_gateway_archive_transferred
+	add_political_power = -10
+	add_to_variable = { USA_mkultra_progress = 5 }
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_gateway_decline = {
+	set_country_flag = USA_mkultra_gateway_declined
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_air_review_decommission = {
+	set_country_flag = USA_mkultra_air_decommissioned
+	# Settle open work through the charter closures rather than zeroing slots,
+	# which left Gateway stages and their timers running on a closed program.
+	USA_mkultra_close_gateway_charter = yes
+	if = {
+		limit = { USA_mkultra_charter_active_trigger = yes }
+		USA_mkultra_terminate_charter = yes
+	}
+	add_political_power = 20
+	if = {
+		limit = { check_variable = { USA_mkultra_exposure > 19 } }
+		subtract_from_variable = { USA_mkultra_exposure = 20 }
+	}
+	else = {
+		set_variable = { USA_mkultra_exposure = 0 }
+	}
+	# A retained utility standard lets the program close on the record; the
+	# clamp below keeps the extra reduction from going negative.
+	if = {
+		limit = { has_country_flag = USA_mkultra_rv_utility_standard }
+		subtract_from_variable = { USA_mkultra_exposure = 10 }
+	}
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_air_review_seal = {
+	set_country_flag = USA_mkultra_air_sealed
+	add_political_power = -15
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_gui_reconcile = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_cultural_afterlife_deny = {
+	set_country_flag = USA_mkultra_cultural_afterlife_resolved
+	set_country_flag = USA_mkultra_cultural_afterlife_denied
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_cultural_afterlife_foia = {
+	set_country_flag = USA_mkultra_cultural_afterlife_resolved
+	set_country_flag = USA_mkultra_cultural_afterlife_foia
+	add_political_power = -10
+	if = {
+		limit = { check_variable = { USA_mkultra_exposure > 4 } }
+		subtract_from_variable = { USA_mkultra_exposure = 5 }
+	}
+	else = {
+		set_variable = { USA_mkultra_exposure = 0 }
+	}
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+USA_mkultra_resolve_y2k_epilogue = {
+	if = {
+		limit = { NOT = { has_country_flag = USA_mkultra_feature_cutoff } }
+		set_country_flag = USA_mkultra_y2k_epilogue_resolved
+		set_country_flag = USA_mkultra_feature_cutoff
+		clr_country_flag = USA_mkultra_y2k_epilogue_preparing
+		USA_mkultra_settle_early_assessment = yes
+		# The feature is terminal even if a malformed or very old save carried one
+		# of the original consequence clocks all the way to 1999.
+		if = {
+			limit = {
+				OR = {
+					check_variable = { USA_mkultra_security_scare_state = 1 }
+					has_active_mission = USA_mkultra_security_scare_countdown
+				}
+			}
+			set_country_flag = USA_mkultra_security_scare_resolved
+			set_variable = { USA_mkultra_security_scare_state = 2 }
+			if = {
+				limit = { has_active_mission = USA_mkultra_security_scare_countdown }
+				remove_mission = USA_mkultra_security_scare_countdown
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = USA_mkultra_basic_inquiry_scheduled
+					has_active_mission = USA_mkultra_basic_inquiry_notice
+				}
+				NOT = { has_country_flag = USA_mkultra_basic_inquiry_resolved }
+			}
+			set_country_flag = USA_mkultra_basic_inquiry_resolved
+			set_variable = { USA_mkultra_inquiry_state = 2 }
+			if = {
+				limit = { has_active_mission = USA_mkultra_basic_inquiry_notice }
+				remove_mission = USA_mkultra_basic_inquiry_notice
+			}
+		}
+		if = {
+			limit = { USA_mkultra_gateway_charter_active_trigger = yes }
+			USA_mkultra_close_gateway_charter = yes
+		}
+		if = {
+			limit = { USA_mkultra_charter_active_trigger = yes }
+			USA_mkultra_terminate_charter = yes
+		}
+		# Closed charters from earlier decades still need a durable ending value for
+		# the final archive, but the epilogue suppresses separate follow-up popups.
+		if = {
+			limit = {
+				check_variable = { USA_mkultra_charter_state > 0 }
+				NOT = { has_country_flag = USA_mkultra_cia_ending_recorded }
+			}
+			USA_mkultra_record_cia_ending = yes
+		}
+		if = {
+			limit = {
+				check_variable = { USA_mkultra_gateway_charter_state > 0 }
+				NOT = { has_country_flag = USA_mkultra_army_ending_recorded }
+			}
+			USA_mkultra_record_army_ending = yes
+		}
+		USA_mkultra_expansion_final_ledger = yes
+		USA_mkultra_clamp_variables = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}

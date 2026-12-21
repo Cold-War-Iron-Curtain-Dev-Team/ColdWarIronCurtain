@@ -1,0 +1,583 @@
+# Archive findings only. This charter adds no idea, modifier, or operative.
+
+SOV_psych_clamp_variables = {
+	clamp_variable = {
+		var = SOV_psych_record
+		min = 0
+		max = 100
+	}
+	clamp_variable = { var = SOV_psych_charter_state min = 0 max = 2 }
+	clamp_variable = { var = SOV_psych_demo_stage min = 0 max = 7 }
+	clamp_variable = { var = SOV_psych_slot min = 0 max = 1 }
+	if = { limit = { has_variable = SOV_psych_integrated_stage } clamp_variable = { var = SOV_psych_integrated_stage min = 0 max = 6 } }
+	if = { limit = { has_variable = SOV_project_x_stage } clamp_variable = { var = SOV_project_x_stage min = 0 max = 9 } }
+	clamp_variable = {
+		var = SOV_psych_scrutiny
+		min = 0
+		max = 100
+	}
+}
+
+SOV_psych_initialize = {
+	if = {
+		limit = {
+			SOV_psych_enabled_trigger = yes
+			NOT = { has_country_flag = SOV_psych_initialized }
+		}
+		set_variable = { SOV_psych_record = 0 }
+		set_variable = { SOV_psych_scrutiny = 0 }
+		set_variable = { SOV_psych_charter_state = 0 }
+		set_variable = { SOV_psych_demo_stage = 0 }
+		set_variable = { SOV_psych_slot = 0 }
+		set_variable = { SOV_psych_integrated_stage = 0 }
+		if = {
+			limit = { SOV_project_x_enabled_trigger = yes }
+			set_variable = { SOV_project_x_stage = 0 }
+		}
+		set_country_flag = SOV_psych_initialized
+		WP_psych_global_initialize = yes
+	}
+}
+
+# The Prague file is already reviewed. The demonstration itself has not been run.
+SOV_psych_seed_1980 = {
+	if = {
+		limit = {
+			SOV_psych_enabled_trigger = yes
+			has_global_flag = cwic_bookmark_1980_start
+			NOT = { has_country_flag = SOV_psych_initialized }
+		}
+		set_variable = { SOV_psych_record = 5 }
+		set_variable = { SOV_psych_scrutiny = 0 }
+		set_variable = { SOV_psych_charter_state = 1 }
+		set_variable = { SOV_psych_demo_stage = 1 }
+		set_variable = { SOV_psych_slot = 0 }
+		set_variable = { SOV_psych_integrated_stage = 1 }
+		if = {
+			limit = { SOV_project_x_enabled_trigger = yes }
+			set_variable = { SOV_project_x_stage = 0 }
+		}
+		set_country_flag = SOV_psych_initialized
+		set_country_flag = SOV_psych_prague_reviewed
+		set_country_flag = SOV_psych_1973_commission_fired
+		set_country_flag = SOV_psych_1973_commission_academy
+		set_country_flag = SOV_psych_1978_bauman_fired
+		set_country_flag = SOV_psych_1978_bauman_telemetry
+	}
+}
+
+SOV_psych_review_prague_file = {
+	if = {
+		limit = { SOV_psych_can_review_trigger = yes }
+		set_country_flag = SOV_psych_prague_reviewed
+		set_variable = { SOV_psych_charter_state = 1 }
+		set_variable = { SOV_psych_demo_stage = 1 }
+		add_to_variable = { SOV_psych_record = 5 }
+		SOV_psych_clamp_variables = yes
+		country_event = { id = cwic_sov_psych.1 }
+	}
+}
+
+SOV_psych_start_demonstration = {
+	if = {
+		limit = { SOV_psych_can_commission_trigger = yes }
+		set_country_flag = SOV_psych_demo_paid
+		set_variable = { SOV_psych_demo_stage = 2 }
+		set_variable = { SOV_psych_slot = 1 }
+		add_to_variable = { SOV_psych_scrutiny = 2 }
+		SOV_psych_clamp_variables = yes
+		activate_mission = SOV_psych_demo_research
+	}
+}
+
+SOV_psych_complete_demonstration = {
+	if = {
+		limit = {
+			SOV_psych_charter_active_trigger = yes
+			check_variable = { SOV_psych_demo_stage = 2 }
+			has_country_flag = SOV_psych_demo_paid
+		}
+		set_country_flag = SOV_psych_advancing_stage
+		set_variable = { SOV_psych_demo_stage = 3 }
+		if = {
+			limit = { has_active_mission = SOV_psych_demo_research }
+			remove_mission = SOV_psych_demo_research
+		}
+		clr_country_flag = SOV_psych_advancing_stage
+		activate_mission = SOV_psych_demo_review
+	}
+}
+
+SOV_psych_archive_demonstration = {
+	if = {
+		limit = { SOV_psych_can_archive_trigger = yes }
+		set_country_flag = SOV_psych_claim_rejected
+		set_country_flag = SOV_psych_advancing_stage
+		add_to_variable = { SOV_psych_record = 10 }
+		set_variable = { SOV_psych_demo_stage = 4 }
+		set_variable = { SOV_psych_slot = 0 }
+		WP_psych_contribute_SOV_archive = yes
+		SOV_psych_clamp_variables = yes
+		if = {
+			limit = { has_active_mission = SOV_psych_demo_review }
+			remove_mission = SOV_psych_demo_review
+		}
+		clr_country_flag = SOV_psych_advancing_stage
+	}
+}
+
+# Removing a mission fires its cancel effect. The advancing flag keeps a finished
+# study from being marked cancelled.
+SOV_psych_cancel_open_study = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = SOV_psych_advancing_stage }
+			NOT = { has_country_flag = SOV_psych_claim_rejected }
+			OR = {
+				check_variable = { SOV_psych_demo_stage = 2 }
+				check_variable = { SOV_psych_demo_stage = 3 }
+			}
+		}
+		set_variable = { SOV_psych_demo_stage = 6 }
+		set_variable = { SOV_psych_slot = 0 }
+	}
+}
+
+SOV_psych_file_foreign_assessment = {
+	if = {
+		limit = { SOV_psych_can_assess_trigger = yes }
+		set_country_flag = SOV_psych_assessment_filed # state marker; intentionally unread
+		add_to_variable = { SOV_psych_scrutiny = 1 }
+		SOV_psych_clamp_variables = yes
+		set_global_flag = cwic_psychotronic_claims_circulating
+		if = {
+			limit = {
+				NOT = { WP_psych_historical_network_enabled_trigger = yes }
+				SOV_project_x_enabled_trigger = yes
+			}
+			set_variable = { global.WP_psych_record = 60 }
+			set_variable = { SOV_psych_integrated_stage = 4 }
+			set_country_flag = SOV_psych_integrated_complete
+			set_country_flag = WP_psych_directorate_participant
+			set_country_flag = WP_psych_archive_access
+		}
+		country_event = { id = cwic_sov_psych.2 }
+	}
+}
+
+SOV_psych_close_charter = {
+	if = {
+		limit = { NOT = { OR = { check_variable = { SOV_psych_demo_stage = 4 } check_variable = { SOV_psych_demo_stage = 7 } } } }
+		set_variable = { SOV_psych_demo_stage = 6 }
+	}
+	set_variable = { SOV_psych_slot = 0 }
+	set_variable = { SOV_psych_charter_state = 2 }
+	if = {
+		limit = { has_active_mission = SOV_psych_demo_research }
+		remove_mission = SOV_psych_demo_research
+	}
+	if = {
+		limit = { has_active_mission = SOV_psych_demo_review }
+		remove_mission = SOV_psych_demo_review
+	}
+}
+
+SOV_psych_close_section = {
+	if = {
+		limit = { SOV_psych_can_close_trigger = yes }
+		SOV_psych_close_charter = yes
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } check_variable = { global.WP_psych_directorate_state < 4 } }
+			WP_psych_archive_directorate = yes
+		}
+	}
+}
+
+SOV_psych_fund_academy_reply = {
+	if = {
+		limit = {
+			SOV_psych_charter_active_trigger = yes
+			NOT = { has_country_flag = SOV_psych_academy_funded }
+			has_political_power > 24
+		}
+		set_country_flag = SOV_psych_academy_funded
+		add_political_power = -25
+		add_to_variable = { SOV_psych_scrutiny = -5 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = -5 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_epilogue_flags = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = SOV_psych_methodological_archive }
+			NOT = { has_country_flag = SOV_psych_fragmented_archive }
+			NOT = { has_country_flag = SOV_psych_claims_without_program }
+		}
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = SOV_psych_claim_rejected
+					has_country_flag = SOV_psych_integrated_complete
+					AND = {
+						check_variable = { SOV_psych_record > 19 }
+						check_variable = { SOV_psych_scrutiny < 25 }
+					}
+				}
+			}
+			set_country_flag = SOV_psych_methodological_archive
+		}
+		else_if = {
+			limit = { has_country_flag = SOV_psych_prague_reviewed }
+			set_country_flag = SOV_psych_fragmented_archive
+		}
+		else = {
+			set_country_flag = SOV_psych_claims_without_program
+		}
+	}
+}
+
+SOV_psych_monthly_incidents = {
+	if = {
+		limit = {
+			date > 1973.10.31
+			date < 1980.1.1
+			NOT = { has_country_flag = SOV_psych_epilogue_fired }
+			NOT = { has_country_flag = SOV_psych_1973_commission_fired }
+		}
+		set_country_flag = SOV_psych_1973_commission_fired
+		country_event = { id = cwic_sov_psych.5 }
+	}
+	if = {
+		limit = {
+			date > 1978.10.1
+			date < 1982.1.1
+			NOT = { has_country_flag = SOV_psych_epilogue_fired }
+			NOT = { has_country_flag = SOV_psych_1978_bauman_fired }
+		}
+		set_country_flag = SOV_psych_1978_bauman_fired
+		country_event = { id = cwic_sov_psych.6 }
+	}
+	if = {
+		limit = {
+			date > 1983.2.1
+			date < 1986.1.1
+			NOT = { has_country_flag = SOV_psych_epilogue_fired }
+			NOT = { has_country_flag = SOV_psych_1983_audit_fired }
+		}
+		set_country_flag = SOV_psych_1983_audit_fired
+		country_event = { id = cwic_sov_psych.7 }
+	}
+	if = {
+		limit = {
+			date > 1989.10.15
+			date < 1991.8.1
+			NOT = { has_country_flag = SOV_psych_epilogue_fired }
+			NOT = { has_country_flag = SOV_psych_1989_broadcasts_fired }
+		}
+		set_country_flag = SOV_psych_1989_broadcasts_fired
+		country_event = { id = cwic_sov_psych.8 }
+	}
+	if = {
+		limit = {
+			date > 1991.5.1
+			date < 1991.7.4
+			NOT = { has_country_flag = SOV_psych_epilogue_fired }
+			NOT = { has_country_flag = SOV_psych_1991_torsion_fired }
+		}
+		set_country_flag = SOV_psych_1991_torsion_fired
+		country_event = { id = cwic_sov_psych.9 }
+	}
+	if = {
+		limit = {
+			date > 1994.7.16
+			has_country_flag = SOV_psych_epilogue_fired
+			NOT = { has_country_flag = SOV_psych_1994_archive_fired }
+		}
+		set_country_flag = SOV_psych_1994_archive_fired
+		country_event = { id = cwic_sov_psych.10 }
+	}
+}
+
+###########################################################################
+# Event 5: The Questions of Philosophy Commission (Oct 1973)
+###########################################################################
+
+SOV_psych_resolve_5_academy = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_5_resolved } }
+		set_country_flag = SOV_psych_5_resolved
+		set_country_flag = SOV_psych_1973_commission_academy
+		add_political_power = -15
+		add_to_variable = { SOV_psych_record = 5 }
+		add_to_variable = { SOV_psych_scrutiny = -5 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = -4 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_5_exempt = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_5_resolved } }
+		set_country_flag = SOV_psych_5_resolved
+		set_country_flag = SOV_psych_1973_commission_exempt
+		add_political_power = 10
+		add_to_variable = { SOV_psych_scrutiny = 6 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = 4 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_5_nominal = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_5_resolved } }
+		set_country_flag = SOV_psych_5_resolved
+		set_country_flag = SOV_psych_1973_commission_nominal
+		add_to_variable = { SOV_psych_record = 2 }
+		add_to_variable = { SOV_psych_scrutiny = 2 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+###########################################################################
+# Event 6: The Bauman & Pulkovo Instrumentation Review (Nov 1978)
+###########################################################################
+
+SOV_psych_resolve_6_telemetry = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_6_resolved } }
+		set_country_flag = SOV_psych_6_resolved
+		set_country_flag = SOV_psych_1978_bauman_telemetry
+		add_political_power = -15
+		add_to_variable = { SOV_psych_record = 6 }
+		add_to_variable = { SOV_psych_scrutiny = -4 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_record = 4 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_6_classified = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_6_resolved } }
+		set_country_flag = SOV_psych_6_resolved
+		set_country_flag = SOV_psych_1978_bauman_classified
+		add_political_power = 10
+		add_to_variable = { SOV_psych_scrutiny = 6 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = 5 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_6_folded = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_6_resolved } }
+		set_country_flag = SOV_psych_6_resolved
+		set_country_flag = SOV_psych_1978_bauman_folded
+		add_to_variable = { SOV_psych_scrutiny = -3 }
+		add_to_variable = { SOV_psych_record = 2 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+###########################################################################
+# Event 7: The State Control Audit of "Biolocation" Contracts (Mar 1983)
+###########################################################################
+
+SOV_psych_resolve_7_enforced = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_7_resolved } }
+		set_country_flag = SOV_psych_7_resolved
+		set_country_flag = SOV_psych_1983_audit_enforced
+		add_political_power = -15
+		add_to_variable = { SOV_psych_record = 6 }
+		add_to_variable = { SOV_psych_scrutiny = -6 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = -5 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_7_shielded = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_7_resolved } }
+		set_country_flag = SOV_psych_7_resolved
+		set_country_flag = SOV_psych_1983_audit_shielded
+		add_political_power = 15
+		add_to_variable = { SOV_psych_scrutiny = 7 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = 5 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_7_reassigned = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_7_resolved } }
+		set_country_flag = SOV_psych_7_resolved
+		set_country_flag = SOV_psych_1983_audit_reassigned
+		add_political_power = -5
+		add_to_variable = { SOV_psych_record = 3 }
+		add_to_variable = { SOV_psych_scrutiny = -2 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+###########################################################################
+# Event 8: Television Healers & The General Staff Advisory Desk (Oct 1989)
+###########################################################################
+
+SOV_psych_resolve_8_academy = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_8_resolved } }
+		set_country_flag = SOV_psych_8_resolved
+		set_country_flag = SOV_psych_1989_academy_backed
+		add_political_power = -20
+		add_to_variable = { SOV_psych_record = 5 }
+		add_to_variable = { SOV_psych_scrutiny = -6 }
+		if = {
+			limit = { check_variable = { global.WP_psych_directorate_state > 0 } }
+			add_to_variable = { global.WP_psych_scrutiny = -4 }
+			WP_psych_evaluate_thresholds = yes
+		}
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_8_unit10003 = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_8_resolved } }
+		set_country_flag = SOV_psych_8_resolved
+		set_country_flag = SOV_psych_1989_unit10003_chartered
+		add_political_power = -10
+		add_to_variable = { SOV_psych_record = 4 }
+		add_to_variable = { SOV_psych_scrutiny = 6 }
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_8_broadcasts = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_8_resolved } }
+		set_country_flag = SOV_psych_8_resolved
+		set_country_flag = SOV_psych_1989_broadcasts_allowed
+		add_political_power = 15
+		add_stability = -0.01
+		add_to_variable = { SOV_psych_scrutiny = 8 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+###########################################################################
+# Event 9: The Supreme Soviet Science Committee & Torsion Fields (Feb 1991)
+###########################################################################
+
+SOV_psych_resolve_9_refuted = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_9_resolved } }
+		set_country_flag = SOV_psych_9_resolved
+		set_country_flag = SOV_psych_1991_torsion_refuted
+		add_political_power = 15
+		add_to_variable = { SOV_psych_record = 6 }
+		add_to_variable = { SOV_psych_scrutiny = -6 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_9_sealed = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_9_resolved } }
+		set_country_flag = SOV_psych_9_resolved
+		set_country_flag = SOV_psych_1991_torsion_sealed
+		add_political_power = -15
+		add_to_variable = { SOV_psych_scrutiny = 6 }
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_9_quiet = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_9_resolved } }
+		set_country_flag = SOV_psych_9_resolved
+		set_country_flag = SOV_psych_1991_torsion_quiet
+		add_to_variable = { SOV_psych_scrutiny = -2 }
+		add_to_variable = { SOV_psych_record = 2 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+###########################################################################
+# Event 10: Foreign Buyers at the Institute Door (May 1994)
+###########################################################################
+
+SOV_psych_resolve_10_sealed = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_10_resolved } }
+		set_country_flag = SOV_psych_10_resolved
+		set_country_flag = SOV_psych_1994_archive_sealed
+		add_political_power = -15
+		add_stability = 0.01
+		add_to_variable = { SOV_psych_record = 4 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_10_licensed = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_10_resolved } }
+		set_country_flag = SOV_psych_10_resolved
+		set_country_flag = SOV_psych_1994_archive_licensed
+		add_political_power = 25
+		add_to_variable = { SOV_psych_record = 3 }
+		SOV_psych_clamp_variables = yes
+	}
+}
+
+SOV_psych_resolve_10_sold = {
+	if = {
+		limit = { NOT = { has_country_flag = SOV_psych_10_resolved } }
+		set_country_flag = SOV_psych_10_resolved
+		set_country_flag = SOV_psych_1994_archive_sold
+		add_political_power = 15
+		add_stability = -0.01
+		set_temp_variable = { cwic_interplay_race_delta = 1 }
+		CWIC_interplay_shift_mirror_race = yes
+		SOV_psych_clamp_variables = yes
+	}
+}
