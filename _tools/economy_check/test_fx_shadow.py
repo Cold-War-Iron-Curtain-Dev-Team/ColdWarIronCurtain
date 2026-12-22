@@ -36,8 +36,8 @@ class Shadow(unittest.TestCase):
         balances = {'USA': D(1000), 'ENG': D('1.92'), 'GHA': D(5), 'FRA': D(20)}
         adjusted = fx.pool(rows, D('.03'), balances)
         self.assertAlmostEqual(sum(adjusted.values()), 0, places=18)
-        size = D('.03') / 12 * (6000 * 2 + 960 // 4 + 120 + 1000)
-        self.assertAlmostEqual(adjusted['ENG'], size * 100 / 720 - D('.03') / 12 * 240, places=18)
+        size = D('.03') / 12 * (6000 * 2 + 96 + 120 + 1000)
+        self.assertAlmostEqual(adjusted['ENG'], size * 100 / 720 - D('.03') / 12 * 96, places=18)
 
     def test_bloc_trade_clears_apart(self):
         rows = {tag: row['economy'] for (tag, _), row in self.world().items()}
@@ -91,11 +91,11 @@ class Shadow(unittest.TestCase):
         for r in (free, floated, both):
             self.assertEqual(sum(c['flows']['trade'] for c in r['countries'].values()), 0)
 
-    def test_private_floor_holds_every_month(self):
+    def test_private_imports_stop_without_reserves(self):
         world = {('GHA', '1949-06'): close(6000, opening=1, strength=0), ('USA', '1949-06'): close(1200, issuer=1, opening=1000)}
         run = lambda months, **k: -fx.simulate(world, months=months, causes=('private',), adjust=True, **k)['countries']['GHA']['flows']['private']
-        self.assertAlmostEqual(run(12), 12 * D('2.5'), places=15)          # a quarter of 10 X a month, even below zero
-        self.assertLess(run(12, private_floor=D(0)), 1)
+        self.assertAlmostEqual(run(12, private_floor=D('.25')), 12 * D('2.5'), places=15)   # the former minimum: a quarter of 10 X a month
+        self.assertLess(run(12), 1)
 
     def test_strength_never_negative(self):
         eco = dict.fromkeys(fx.ECO, D(0))

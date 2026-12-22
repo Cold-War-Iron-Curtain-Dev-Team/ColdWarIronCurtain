@@ -104,7 +104,7 @@ def counterparty(tag, bank, owner):
     return (INSTITUTIONS[bank], False) if bank in INSTITUTIONS else (owner, True)
 
 
-def pool(rows, rate, balances=None, shares=None, clearing=None, floor=Decimal('.25')):
+def pool(rows, rate, balances=None, shares=None, clearing=None, floor=Decimal(0)):
     """{tag: net private X} for one month. rows: {tag: economy}; balances scale payments when given.
 
     shares: world-pool share of each bloc country; the rest moves its balance in clearing, updated in place."""
@@ -180,7 +180,7 @@ def flows(closes):
 
 
 def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adjust=False,
-             float_below=None, limit=False, private_floor=Decimal('.25')):
+             float_below=None, limit=False, private_floor=Decimal(0)):
     """Replay the recorded closes, then repeat each country's average month. Returns per-country and world results.
 
     The pool is recomputed every month from the latest recorded economy. Countries that stopped closing keep their

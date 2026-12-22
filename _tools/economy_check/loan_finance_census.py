@@ -341,7 +341,7 @@ CONTRACTS = {
             'Econ_Details_3_TT:0 "§YForeign Exchange Reserves§!\\nForeign currency on hand to pay for imports and defend '
             'your currency.\\nLast month: ordered trade [?.cwic_fx_last_trade|+3]B, private trade '
             '[?.cwic_fx_last_private|+3]B, foreign loans [?.cwic_fx_last_loans|+3]B, Marshall aid [?.cwic_fx_last_aid|+3]B. Private exports grow with industry, resources, farming and tourism; private '
-            'imports fall as reserves run low.\\nOwed in your own reserve currency: [?.cwic_fx_liability|2]B. Soviet bloc '
+            'imports fall as reserves run low and stop when none are left.\\nOwed in your own reserve currency: [?.cwic_fx_liability|2]B. Soviet bloc '
             'clearing balance: [?.cwic_fx_clearing|+2]B, which cannot pay for Western goods.\\n--------------\\n§YTrade '
             'Shock Crisis§! below §Y3B§!, worse below §O2B§!, §R1B§! and §R0.5B§!.\\nPegging your currency needs more '
             'than §G5B§!."'),
@@ -355,7 +355,7 @@ CONTRACTS = {
 # Files the oracle does not have, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
-    'common/scripted_effects/IC_FX_Effects.txt': '52778c097c9876d70fb29bf03844f5e707b5673b6574cf5eba4d0d2f4de17e33',
+    'common/scripted_effects/IC_FX_Effects.txt': 'b164f474d4b9ca5d6007e9d70cf74761e66e58350aa7f1ed6f0f86bdb90241ec',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)

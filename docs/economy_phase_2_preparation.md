@@ -2460,7 +2460,7 @@ Figures before the AI rule change below. Logged every adoption, float and break 
 
 **Rules (approved), in `IC_FX_Effects.txt` and `IC_FX_Triggers.txt`.**
 - Trade: after each country's close, commercial trade billed and collected in that close moves `CWIC_fx_reserves` once. PRC aid (source 4) moves none.
-- World pool: UNS runs it monthly after trade allocation. Each country pays 2% of GDP a year, scaled between 25% and 200% by reserves less liabilities over 2% of GDP (at least 5 X). The pool pays out by export strength: civilian, mill, resource and food output plus tourism. Rounding carries to the next month.
+- World pool: UNS runs it monthly after trade allocation. Each country pays 2% of GDP a year, scaled between 25% and 200% by reserves less liabilities over 2% of GDP (at least 5 X); the 25% minimum was [removed on 2026-12-22](#private-imports-fall-to-zero-2026-12-22). The pool pays out by export strength: civilian, mill, resource and food output plus tourism. Rounding carries to the next month.
 - Bloc: the USSR, its COMECON members and its subjects. Their Western share trades in the world pool; the rest moves `cwic_fx_clearing`, which sums to zero with its carry and never becomes X. PRC, KPA and YUG are outside. Leaving the bloc or vanishing writes the balance off.
 - A reserve-currency issuer pays by raising `cwic_fx_liability`; receipts retire that first. It loses 0.02 reserve trust in each month its liabilities exceed its reserves.
 - No spending limit exists: compulsory content can take reserves below zero, and peg support then pays nothing. Loans, IMF payments, aid, 1949 debt and historical reserves are stage 3.
@@ -2551,3 +2551,11 @@ Nothing here changes the game. An order limit would mean automatic and manual or
 - The order limit matters once the floor is gone: it then stops government purchases from doing the same.
 - What stays negative with both is loan service, which is compulsory.
 - The projection has no behaviour: refused orders do not change output, and nobody borrows or buys elsewhere.
+
+## Private imports fall to zero, 2026-12-22
+
+**Rule (approved).** Private imports have no minimum. They still scale with reserves less liabilities over 2% of GDP (at least 5 X), now between nothing and 200%, so a country with no reserves pays nothing into the world pool. The bloc clearing pool follows the same rule: a member stops paying once it owes its whole target. Receipts are unchanged. The reserves tooltip says that private imports stop when no reserves are left.
+
+The order limit stays unapproved and off. The stage 4 row "Private imports fall to zero with reserves" is the expected result: no country below zero in either start after five years, or 19 and 9 with reserves cut to a tenth. `fx_shadow.py` now projects without the minimum; pass `private_floor` to reproduce the older rows.
+
+Checked offline only. A natural run and a low-reserve fixture have not been repeated in the game.
