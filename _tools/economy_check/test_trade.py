@@ -147,6 +147,14 @@ class Log(unittest.TestCase):
                          (m1('FX', 'SGP', 'peg_adoption', -2, month='July'), '')):  # reserves moved without a cause
             self.assertIn(old, good)
             self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))], ledger=[])[1], [], old)
+        early = good[:good.index(line('LEG', 'SGP', 'USA', 1, 5, 0, 0, 0, 0, 1, period=('1949', 'July')))]
+        early += (line('REQ', 'SGP', 4, 7, 5, 4000, 1, 0, 5, 0, period=('1949', 'July'))
+                  + m1('BAL', 'SGP', 1, 4, 10, '4.004', 0, month='July'))      # 4 D and X, 3.9955 X of reserves
+        eco = m1('ECO', 'SGP', *(0,) * 9, 1, 0, 0)
+        beyond = lambda text: [f for f in ts.check([self.write(text)], ledger=[])[1] if 'available reserves' in f]
+        self.assertEqual(len(beyond(early)), 1)
+        self.assertEqual(beyond(eco + early), [])                             # an issuer needs only cash
+        self.assertEqual(beyond(early.replace('5;4000;', '5;3000;').replace('4.004', '3.004')), [])
         unbilled = '3;5;1;.001;0;0;4'                                         # cancelled delivery never billed
         self.assertIn(unbilled, good)
         with self.assertRaises(ts.LogError):

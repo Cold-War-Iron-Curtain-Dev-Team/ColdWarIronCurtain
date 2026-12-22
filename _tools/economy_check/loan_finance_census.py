@@ -282,6 +282,7 @@ CONTRACTS = {
             'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
         (1978, 1977, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
+        (2214, 2213, 'startup reserves are not topped up', 'set_country_flag = cwic_fx_opened'),
     ),
     'common/on_actions/wars_end_on_actions.txt': (
         (68, 67, 'vanished debtor war state',
@@ -355,7 +356,7 @@ CONTRACTS = {
 # Files the oracle does not have, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
-    'common/scripted_effects/IC_FX_Effects.txt': 'b164f474d4b9ca5d6007e9d70cf74761e66e58350aa7f1ed6f0f86bdb90241ec',
+    'common/scripted_effects/IC_FX_Effects.txt': '17962855f09a426bb1b228f5deb480f72d7ec6f7f2c9ba66b0d061078e98d09e',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)

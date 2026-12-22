@@ -27,7 +27,10 @@ their whole debt; every other vanished country passes all its debt to its states
 --commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
 3 steel and places automatic orders of 3 (exactly its cash: rejected), 2 (accepted) and 2 (fits its cash but not what the
 first left: rejected); URG has no cash for a manual order; SGP places three manual orders of 1; NIC, HON and PAR order 2
-steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order
+steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. With ample cash, GUA has no reserves and ELS
+exactly one bill of them (both rejected); DOM has 1.5 bills, takes one unit of aid and one manual unit, and is refused
+another; USA orders with reserves at 0; ITA starts at -1000 X, so its automatic buyers stop. CHA is released for the first time
+on day 8; GUA annexes ELS on day 16 and releases it on day 18. SGP cancels one order
 before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
 billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
 accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
@@ -79,6 +82,9 @@ DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_count
 COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 3, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('URG', 'USA', 5, 1, 5, 0),
                        *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
                        ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
+# (buyer, reserves in steel units, requests): cash is ample, so only reserves can refuse these.
+RESERVE_REQUESTS = (('GUA', 0, (('GUA', 'USA', 5, 1, 5, 0),)), ('ELS', 1, (('ELS', 'USA', 5, 1, 5, 0),)),
+                    ('DOM', 1.5, (('DOM', 'USA', 5, 1, 4, 0), ('DOM', 'USA', 5, 1, 5, 0), ('DOM', 'USA', 5, 1, 5, 0))))
 ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
 SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
                     f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
@@ -233,8 +239,18 @@ def build_commitments(directory):
                   'set_variable = { currentMoney = cwic_trq_p } } '
                   'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
                   'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
-                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS)),
+                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS) + ' '
+                  + ' '.join(f'{tag} = {{ set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes '
+                             f'set_variable = {{ currentMoney = 1 }} '
+                             f'set_variable = {{ CWIC_fx_reserves = {{ value = cwic_trq_p multiply = {units} divide = 1000 }} }} }} '
+                             + ' '.join(request(*r) for r in orders) for tag, units, orders in RESERVE_REQUESTS)
+                  + ' USA = { set_temp_variable = { trr_x = CWIC_fx_reserves } set_variable = { CWIC_fx_reserves = 0 } } '
+                  + request('USA', 'CAN', 5, 1, 5) + ' USA = { set_variable = { CWIC_fx_reserves = trr_x } } '
+                  'ITA = { set_variable = { CWIC_fx_reserves = -1000 } }'),
               5: cancel, 15: cancel, 45: cancel,
+              8: 'random_state = { limit = { is_core_of = CHA } owner = { release = CHA } }',
+              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }',
+              18: 'GUA = { release = ELS } ELS = { cwic_ft_obs_rebase = yes }',
               12: ('NIC = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = USA.id } } } '
                    'add_to_array = { cwic_embargoes = USA.id } } } '
                    'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
@@ -436,7 +452,26 @@ def commitment_cases(ledger):
     reductions = events('SGP', 'reduction')
     heir = events('MEX', 'succession')
     july = close('PAR', '1949-07')
+
+    def short_of_x(tag, *sources):
+        return [r for r in events(tag, 'rejected') if r['source'] in sources and r['available_d'] > r['value_d']]
+
+    def orders(tag, *sources):
+        return [r for r in events(tag, 'order') if r['source'] in sources]
     return {
+        'a new country opens with reserves': close('CHA', '1949-07')['named_x'].get('opening', 0) >= 5
+                                             and 'opening' not in close('CHA', '1949-08')['named_x'],
+        'a country released again reopens at 5 X or more': close('ELS', '1949-08')['named_x'].get('opening', 0) > 0
+                                                           and close('ELS', '1949-08')['opening_x'] >= 5,
+        'countries seeded at the start are not topped up': not any(
+            'opening' in close(tag, period)['named_x'] for tag in ('GUA', 'ECU', 'ITA') for period in ('1949-07', '1949-08')),
+        'an order needs reserves': len(short_of_x('GUA', 'manual')) == 1 and not orders('GUA', 'manual'),
+        'exact reserves are rejected': len(short_of_x('ELS', 'manual')) == 1 and not orders('ELS', 'manual'),
+        'held reserves are not available, aid holds none': len(orders('DOM', 'aid')) == len(orders('DOM', 'manual'))
+                                                           == len(short_of_x('DOM', 'manual')) == 1,
+        'an issuer orders without reserves': len(orders('USA', 'manual')) == 1,
+        'automatic raw orders stop without reserves': bool(short_of_x('ITA', 'raw_auto')) and not orders('ITA', 'raw_auto'),
+        'automatic goods orders stop without reserves': bool(short_of_x('ITA', 'cg_auto')) and not orders('ITA', 'cg_auto'),
         'first order fits the cash': not pan[0]['overcommitted'],
         'exact cash is rejected': exact['value_d'] == exact['posted_d'] and not exact['held_d'],
         'second order cannot use held cash': second['available_d'] < second['value_d'] < second['posted_d'],

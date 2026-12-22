@@ -223,7 +223,8 @@ cwic_build_native_seller_list_chromium = {
 # them. Each buyer's need per item is its deficit without trade less expected deliveries of its other open rows;
 # under scarcity every buyer orders the same share (capacity / demand) of its need. Orders go to up to ten allowed
 # sellers, largest uncommitted surplus first. New rows start at age 0 so their first allocation is billed.
-# Strict cash: each order's bill must stay below cash less the face value of the buyer's other open rows.
+# Strict cash and reserves: each order's bill must stay below both, less what the buyer's other open rows hold.
+# A reserve-currency issuer pays in its own currency and needs cash only.
 cwic_trade_purchase_world = {
 	set_temp_variable = { cwic_tp_armed = cwic_trade_settle_armed }
 	set_temp_variable = { cwic_trade_settle_armed = 0 }
@@ -278,6 +279,15 @@ cwic_trade_purchase_buyer = {
 	cwic_trade_held = yes
 	set_temp_variable = { cwic_tp_free = currentMoney }
 	subtract_from_temp_variable = { cwic_tp_free = cwic_trq_held }
+	if = {
+		limit = { NOT = { check_variable = { CWIC_reserve_currency > 0 } } }
+		set_temp_variable = { cwic_tp_free_x = CWIC_fx_reserves }
+		subtract_from_temp_variable = { cwic_tp_free_x = cwic_trq_held_x }
+		if = {
+			limit = { check_variable = { cwic_tp_free_x < cwic_tp_free } }
+			set_temp_variable = { cwic_tp_free = cwic_tp_free_x }
+		}
+	}
 	set_temp_variable = { cwic_tp_k = 1 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tp_k < 7 } }
@@ -1544,7 +1554,8 @@ cwic_trade_classify = {
 # (outgoing deliveries as seller minus incoming deliveries as buyer). UNS reallocates every request monthly.
 # Inputs: temp cwic_trq_in_seller, cwic_trq_in_item, cwic_trq_in_qty, cwic_trq_in_src, cwic_trq_in_prom.
 # Automatic and manual sources (1, 2, 5) need strictly more available cash (currentMoney less cwic_trade_held) than the
-# bill; otherwise temp cwic_trq_rejected = 1 and nothing is recorded. Content and aid (3, 4) are compulsory.
+# bill, and unless the buyer issues a reserve currency strictly more available reserves (CWIC_fx_reserves less
+# cwic_trq_held_x) too; otherwise temp cwic_trq_rejected = 1 and nothing is recorded. Content and aid (3, 4) are compulsory.
 cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_rejected = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
@@ -1562,8 +1573,18 @@ cwic_trade_record_request = {
 		cwic_trade_held = yes
 		set_temp_variable = { cwic_trq_avail = currentMoney }
 		subtract_from_temp_variable = { cwic_trq_avail = cwic_trq_held }
+		set_temp_variable = { cwic_trq_avail_x = CWIC_fx_reserves }
+		subtract_from_temp_variable = { cwic_trq_avail_x = cwic_trq_held_x }
 		if = {
-			limit = { NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } } }
+			limit = {
+				OR = {
+					NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } }
+					AND = {
+						NOT = { check_variable = { CWIC_reserve_currency > 0 } }
+						NOT = { check_variable = { cwic_trq_avail_x > cwic_trq_bill } }
+					}
+				}
+			}
 			set_temp_variable = { cwic_trq_rejected = 1 }
 			cwic_trade_log_rejection = yes
 		}
@@ -1602,8 +1623,10 @@ cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_in_prom = 0 }
 }
 
+# Outputs: temp cwic_trq_held in cash and cwic_trq_held_x in reserves. Aid (source 4) moves no reserves.
 cwic_trade_held = {
 	set_temp_variable = { cwic_trq_held = 0 }
+	set_temp_variable = { cwic_trq_held_x = 0 }
 	set_temp_variable = { cwic_thd_i = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_thd_i < cwic_trq_id^num } }
@@ -1618,6 +1641,10 @@ cwic_trade_held = {
 			add_to_temp_variable = { cwic_thd_v = cwic_trq_resid^cwic_thd_i }
 			divide_temp_variable = { cwic_thd_v = 1000 }
 			add_to_temp_variable = { cwic_trq_held = cwic_thd_v }
+			if = {
+				limit = { NOT = { check_variable = { cwic_trq_src^cwic_thd_i = 4 } } }
+				add_to_temp_variable = { cwic_trq_held_x = cwic_thd_v }
+			}
 		}
 		add_to_temp_variable = { cwic_thd_i = 1 }
 	}

@@ -154,6 +154,7 @@ class Account:
     received_x: Decimal = Decimal(0)
     last: str = ''
     epoch: int = 0
+    issuer: bool = False
     finance: dict = field(default_factory=dict)
     previous: dict = field(default_factory=dict)
     key: tuple = ()
@@ -292,7 +293,10 @@ def check(paths, allow_unseen=False, ledger=None):
                     failures.append(f'{where}: {tag} reserves moved {snapshot["unexplained_x"]} X without a named cause')
                 ledger.append(dict(country=tag, **snapshot))
             continue
-        if shadow and kind in ('SVC', 'ECO', 'AID'):
+        if shadow and kind == 'ECO':
+            accounts[v[0]].issuer = Decimal(v[10]) > 0
+            continue
+        if shadow and kind in ('SVC', 'AID'):
             continue
         if shadow and kind == 'INST':
             lent_x -= Decimal(v[2])
@@ -349,6 +353,8 @@ def check(paths, allow_unseen=False, ledger=None):
                            overcommitted=row['available_d'] <= 0)
                 if row['overcommitted'] and req['src'] not in COMPULSORY:
                     failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + hold(req)}')
+                if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY:
+                    failures.append(f'{where}: {tag} request {rid} accepted beyond the available reserves {row["available_x"] + hold(req)}')
             events.append(row)
             continue
         if shadow and kind == 'REJ':

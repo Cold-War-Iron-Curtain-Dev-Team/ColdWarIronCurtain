@@ -26,6 +26,27 @@ cwic_fx_post = {
 	add_to_variable = { cwic_fx_liability = cwic_fx_dlia }
 }
 
+# Country scope, after its own monthly close, once GDP is known. A released country has no startup reserves: its first
+# close raises them to the private import target (2% of GDP, at least 5 X). Annexation clears the flag.
+cwic_fx_open_reserves = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = cwic_fx_opened }
+			check_variable = { grossdomesticproduct > 0 }
+		}
+		set_country_flag = cwic_fx_opened
+		set_temp_variable = { cwic_fx_amt = { value = grossdomesticproduct multiply = 0.02 max = 5 subtract = CWIC_fx_reserves max = 0 } }
+		if = {
+			limit = { check_variable = { cwic_fx_amt > 0 } }
+			cwic_fx_post = yes
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];opening;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+			}
+		}
+	}
+}
+
 # Country scope, after its own monthly close: commercial trade billed and collected in that close.
 cwic_fx_settle_trade = {
 	set_variable = { cwic_fx_last_trade = { value = cwic_trade_settled_income_x subtract = cwic_trade_settled_cost_x } }

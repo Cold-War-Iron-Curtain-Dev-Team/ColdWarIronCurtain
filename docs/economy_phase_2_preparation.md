@@ -2556,6 +2556,18 @@ Nothing here changes the game. An order limit would mean automatic and manual or
 
 **Rule (approved).** Private imports have no minimum. They still scale with reserves less liabilities over 2% of GDP (at least 5 X), now between nothing and 200%, so a country with no reserves pays nothing into the world pool. The bloc clearing pool follows the same rule: a member stops paying once it owes its whole target. Receipts are unchanged. The reserves tooltip says that private imports stop when no reserves are left.
 
-The order limit stays unapproved and off. The stage 4 row "Private imports fall to zero with reserves" is the expected result: no country below zero in either start after five years, or 19 and 9 with reserves cut to a tenth. `fx_shadow.py` now projects without the minimum; pass `private_floor` to reproduce the older rows.
+The order limit followed the same day ([below](#orders-need-reserves-2026-12-22)). The stage 4 row "Private imports fall to zero with reserves" is the expected result: no country below zero in either start after five years, or 19 and 9 with reserves cut to a tenth. `fx_shadow.py` now projects without the minimum; pass `private_floor` to reproduce the older rows.
 
 Checked offline only. A natural run and a low-reserve fixture have not been repeated in the game.
+
+## Orders need reserves, 2026-12-22
+
+**Rule (approved).** Automatic and manual orders (sources 1, 2, 5) need strictly more available reserves than their bill, as well as cash. Available reserves are `CWIC_fx_reserves` less what other open orders will bill at the next close (`cwic_trq_held_x`); aid (source 4) holds no reserves. A reserve-currency issuer needs cash only. Content deals and aid (sources 3, 4) stay compulsory, as does loan service, so reserves can still go below zero.
+
+`cwic_trade_record_request` applies the rule to every order. `cwic_trade_purchase_buyer` caps raw purchasing at the smaller of available cash and reserves. The `+1` tooltip states the requirement. Existing orders are not cancelled when reserves fall; only new ones are refused. AI and automated raw orders are placed again every month, so they are rechecked monthly.
+
+**Opening reserves (approved).** Released countries had no startup reserves, so every order was refused: in a run to January 1961 the Central African Republic had 116 orders refused with about 15 D in cash. `cwic_fx_open_reserves` now raises a country's reserves to the private import target (2% of GDP, at least 5 X) once, after its first close. `cwic_fx_opened` marks countries already opened. The startup seed sets it, and annexation clears it so a country released again is raised too. The ledger names the movement `opening`. Countries in saves made before this change have no flag, so those below the target are raised once.
+
+**Evidence, 2026-12-22.** HOI4 1.20, 1949, hands-off USA, Full, isolated profile, no Steam session and no DLC active. `--commitments` passes 30 of 30 cases fresh and after binary reload; nine are new: no reserves, exactly one bill, reserves held by another order, aid holding none, an issuer at zero, both automatic buyers stopping, a first release, a second release after annexation, and no top-up for countries seeded at the start. The ledger now fails on any automatic or manual order accepted beyond available reserves outside issuers. A run to January 1961 without opening reserves had none in 37,615 orders. With nine African states and Cyprus released in May 1949, 33 months passed with no order refused for reserves; those with no other income fell from 5 X to about 4.8-4.9 X. 1980 and Disabled were not run.
+
+The `REJ` log line still shows cash only. With both rules the stage 4 projection leaves no country below zero in either start, or 2 and 0 with reserves cut to a tenth.
