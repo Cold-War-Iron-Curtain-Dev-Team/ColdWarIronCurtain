@@ -146,6 +146,8 @@ class Game:
             return frozenset((self.stack[-1],self.ref(v))) in self.wars
         if k=="has_war":
             return any(self.stack[-1] in war for war in self.wars)==yes
+        if k=="original_tag":
+            return v==self.d.get("tag")
         if k in ("is_owned_by","is_controlled_by","tag"):
             return v=="PREV" and self.ref(v)==self.d.get({"is_owned_by":"owner","is_controlled_by":"controller","tag":"id"}[k],self.stack[-1])
         if k in ("num_of_controlled_states","industrial_complex","air_base","infrastructure"):

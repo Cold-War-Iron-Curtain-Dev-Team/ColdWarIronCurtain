@@ -71,5 +71,9 @@ def selector(name, options, default="-"):
     SELECTORS.append(block("defined_text", "name = " + key, *lines))
     return "[" + key + "]"
 
+def doc(text):
+    """A paper as typed: one source line is one line on the page, an empty line a gap."""
+    return "\\n".join(line.rstrip() for line in text.strip("\n").split("\n"))
+
 def choices(name, var, table, default="-", start=1):
     return selector(name, [(check(f"{var} = {i}"), phrase) for i, phrase in enumerate(table, start)], default)

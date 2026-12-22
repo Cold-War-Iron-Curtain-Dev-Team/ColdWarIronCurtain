@@ -6,6 +6,7 @@ import roster
 import trading
 import decisions
 import register
+import texts
 from common import *
 
 def content():
@@ -27,18 +28,17 @@ def content():
         k=f"cwic_merc.{n}"
         opts=[]
         for j,(text,reward,*extra) in enumerate(choices):
-            option=loc(k+"."+chr(97+j),text)
+            option=loc(k+"."+chr(97+j),texts.option(n,j+1,text))
             opts.append(block("option","name = "+option,*extra,reward))
-        out.append(block("country_event","id = "+k,"title = "+loc(k+".t",title),"desc = "+loc(k+".d",description),
-                         "is_triggered_only = yes","trigger = { cwic_merc_enabled = yes }",*opts))
-    event(1,"After-Action Dossier",
-          "The operations desk and comptroller have reconciled the final field dispatches against the escrow ledger and equipment manifests. All disbursements, casualty tallies, and materiel assessments have been certified and entered into the permanent company archive.\\n\\nA duplicate dossier remains on file for the next operations officer assigned to this theater.\\n\\nOperation: §Y[CM_logjob]§!  |  Client: [?cm_log_country^cm_log.GetName]\\nOutcome: [CM_outcome]  |  Settlement: $[?cm_log_paid^cm_log|0]M\\nPersonnel: [CM_injury]  |  Equipment: [CM_damage]  |  Battalions Lost: [?cm_log_loss^cm_log|0]",
-          ("Open the Company Register.",join(put("cm_reg_page",2),call("d_open_register")),"trigger = { cwic_merc_has_company = yes }","ai_chance = { factor = 0 }"),("Archive the dossier.",""))
-    event(2,"Missed Payroll at the Compound",
-          "The monthly operating wire failed to clear our correspondent bank this morning, leaving the paymaster to lock the cashbox and walk back from the barracks with unissued envelopes. By dusk, detachment commanders and workshop mechanics were crowding the mess hall, comparing unpaid vouchers and asking whether the ministry has cut the company loose.\\n\\nA delegation of senior cadre will report to headquarters on Friday morning for a straight answer. Without an immediate $10M sovereign cash injection to steady the operating account, morale will buckle fast - and career contractors who stop drawing pay rarely wait long for promises.",
-          ("Authorize a $10M emergency credit.",join(tmp("cm_transfer",-10),call("national"),tmp("cm_delta",10),call("change_funds")),
+        out.append(join(texts.sources(n),block("country_event","id = "+k,*texts.head(n,k,title,description),
+                         "is_triggered_only = yes","trigger = { cwic_merc_enabled = yes }",*opts)))
+    # 1, 2, 10 and 26 are papers: their titles, texts and labels are in texts.py.
+    event(1,"","",
+          ("",join(put("cm_reg_page",2),call("d_open_register")),"trigger = { cwic_merc_has_company = yes }","ai_chance = { factor = 0 }"),("",""))
+    event(2,"","",
+          ("",join(tmp("cm_transfer",-10),call("national"),tmp("cm_delta",10),call("change_funds")),
            "trigger = { OR = { AND = { cwic_economy_enabled = yes check_variable = { currentMoney > 0.009 } } AND = { cwic_economy_disabled = yes has_political_power > 9 } } }"),
-          ("Tell the paymaster to stall for time.",add("cm_loyalty",-3)))
+          ("",add("cm_loyalty",-3)))
     event(3,"The Officers' Grievance",
           "A typed memorandum reached the director's desk this morning, signed in full view of the duty roster by three senior detachment commanders. It lists every contractor killed or invalided out over the past year alongside the overdue death benefits and family stipends still stalled in ministry accounting.\\n\\nCounterintelligence appended a sharper cover note of its own: the same three officers quietly incorporated a shelf company through an offshore commercial registry last week and have been sounding out brokers abroad. If their grievances go unanswered, a walkout will carry veteran cadres and client contacts straight into the open market.\\n\\nThe government has a narrow window to guarantee the allowances in full, open a formal inquiry, or reject the memorandum outright.",
           ("Guarantee every allowance in full.",join("add_political_power = -30",tmp("cm_delta",25),call("change_loyalty")),"trigger = { has_political_power > 29 }"),
@@ -65,9 +65,9 @@ def content():
     event(9,"Prototype Field Trial Validated",
           "The experimental hardware returned from active theater battered, carbon-scored, and accompanied by a thick notebook of field corrections from the detachment commander. After tearing the kit down in the workshop, the chief engineer has certified the design for full operational production.\\n\\nThe design board now faces a clear commercial and strategic choice: retain the hardware exclusively for our own deployments, license the technical package to the sponsor's national defense establishments for a one-time research boost, or sell the commercial rights outright on the arms market for $50M.",
           ("Convene the design board.",join(call("open"),put("cm_tab",5)),"ai_chance = { factor = 0 }"),("File the trial dossier for later.",""))
-    event(10,"Press Expose on State-Backed Contractors",
-          "An investigative wire-service correspondent has matched chartered cargo tail numbers from a recent overseas deployment to a chain of shell invoices routed through a government office. The draft story names key personnel, traces the front company's holding account directly to state funds, and cites an unnamed former contractor speaking off the record.\\n\\nOur ambassador has requested an official statement before the morning editions go to press, while opposition lawmakers and rival embassies prepare formal inquiries.\\n\\nAcknowledging the arrangement spends domestic political capital to cap further speculation; declining comment keeps the ministry's hands off the record at the cost of sustained public controversy.",
-          ("Acknowledge the contract and contain the fallout.",join("add_political_power = -10",put("cm_exposure",25))),("Decline comment and deny involvement.","add_stability = -0.01"))
+    # The same answers whether the embassy reports it (10) or the press office at home does (26).
+    for n in (10,26):
+        event(n,"","",("",join("add_political_power = -10",put("cm_exposure",25))),("","add_stability = -0.01"))
     narratives=[
         ["Planters and tin-mine managers from Perak have laid a marked road map across the operations table: communist guerrilla ambushes have shut every estate road after dusk. Without armored convoy escorts to reconnect the rubber mills and dredging sites to the main railhead, rural output and government authority will falter together.",
          "Supply drivers have begun improvising three separate back-country tracks through the plantations to dodge roadside mines. The district security committee refuses to clear another convoy until trained reconnaissance teams survey the jungle approaches and locate active insurgent staging camps.",
@@ -112,12 +112,14 @@ def content():
 if __name__ == "__main__":
     tables.tables()
     tables.units()
+    tables.firms()
     register.art()
     art.art()
     content()
     desk.head()
     roster.roster()
     trading.trading()
+    texts.people()
     # The decision layer and the register come after the old desk: they reuse its scripted texts.
     decisions.build()
     register.build()

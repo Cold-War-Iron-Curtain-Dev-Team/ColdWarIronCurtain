@@ -44,9 +44,14 @@ def tables():
     rules.append(effect("home_pool", put("cm_home", 0),
                         *(cond("tag = " + tag, put("cm_home", pool)) for tag, pool in HOME.items())))
     write("common/scripted_effects/CWIC_Mercenaries_tables.txt", join(*rules))
-    write("common/scripted_triggers/CWIC_Mercenaries_tables.txt", effect("has_design",
+    marks = ["# Whose form a paper takes, and of what age (catalogue.py: FAMILIES, PERIODS)."]
+    for family, tags in FAMILIES.items():
+        marks.append(effect("fam_" + family, block("OR", *("original_tag = " + tag for tag in tags)) if tags else "always = no"))
+    marks.append(effect("fam_gen", *("NOT = { " + call("fam_" + family) + " }" for family in FAMILIES)))
+    marks.extend(effect("era_" + period, test) for period, test in PERIODS.items())
+    write("common/scripted_triggers/CWIC_Mercenaries_tables.txt", join(effect("has_design",
         block("OR", *(block("AND", check(f"cm_program = {i}"), "has_tech = "+tech)
-                      for i,(_,tech,*_) in seq(PROGRAMS)))))
+                      for i,(_,tech,*_) in seq(PROGRAMS)))), *marks))
 
 
 def units():
@@ -93,3 +98,90 @@ def units():
                *[f"cm_detachment_{i}" for i,_ in seq(GRADES)]))
     write("common/scripted_effects/CWIC_Mercenaries_field.txt",
           join(effect("deploy",switch("cm_grade", spawn)),effect("withdraw",*cleanup),effect("count_field",*counts)))
+
+
+# --- The firms for hire -----------------------------------------------------------------------
+
+MONTHS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)  # the game has no 29 February
+
+
+def day(date, step):
+    """The game date one day before (step -1) or after (step 1) the one given."""
+    y, m, d = map(int, date.split("."))
+    d += step
+    if d < 1:
+        m -= 1
+        if m < 1:
+            y, m = y - 1, 12
+        d = MONTHS[m - 1]
+    elif d > MONTHS[m - 1]:
+        d, m = 1, m + 1
+        if m > 12:
+            y, m = y + 1, 1
+    return f"{y}.{m}.{d}"
+
+
+def between(first, last):
+    """The condition 'from this day to that day', either end open."""
+    return " ".join(([f"date > {day(first, -1)}"] if first else []) + ([f"date < {day(last, 1)}"] if last else []))
+
+
+def dated(name, rows, default="-"):
+    """A scripted text that changes on given days: rows are (last day, text), the last row open."""
+    assert rows[-1][0] is None, name
+    return selector(name, [(f"date < {day(last, 1)}", text) for last, text in rows[:-1]], rows[-1][1])
+
+
+def firms():
+    count = len(FIRM_TABLE) + 1  # the arrays are read by firm number, and number 0 is no firm
+    start = block("if", "limit = { NOT = { has_global_flag = cm_registry_1 } }", "set_global_flag = cm_registry_1",
+                  block("for_loop_effect", f"end = {count} value = cm_reg",
+                        *(push("global." + array, 18 if array == "cm_strength" else 0)
+                          for array in ("cm_open", "cm_override", "cm_busy", "cm_strength", "cm_founder", "cm_balance"))),
+                  *(put(f"global.cm_strength^{i}", row["power"]) for i, row in seq(FIRM_TABLE) if row["power"] != 18))
+    doors = []
+    for i, row in seq(FIRM_TABLE):
+        # A firm whose name a country's own company has taken is that company now.
+        test = join(between(row["opens"], row["closes"]), row["extra"], f"NOT = {{ has_global_flag = cm_own_{i} }}")
+        doors.append(join(block("if", "limit = { " + test.replace("\n", " ") + " }", put(f"global.cm_open^{i}", 1)),
+                          block("else", put(f"global.cm_open^{i}", 0))))
+        if not isinstance(row["name"], str):
+            dated(f"firm_{i}", row["name"])
+    forced = block("for_loop_effect", f"start = 1 end = {count} value = cm_override_id",
+                   cond(check("global.cm_override^cm_override_id = 1"), put("global.cm_open^cm_override_id", 1)))
+    names = []
+    for tag, first, last, forms, firm_id in OWN_NAMES:
+        test = join("original_tag = " + tag, between(first, last),
+                    ("OR = { " + " ".join(check(f"cm_charter = {form}") for form in forms) + " }" if forms and len(forms) > 1
+                     else check(f"cm_charter = {forms[0]}") if forms else ""),
+                    f"NOT = {{ has_global_flag = cm_own_{firm_id} }}")
+        names.append(cond(test.replace("\n", " "), put("cm_name", own_name(firm_id)), f"set_global_flag = cm_own_{firm_id}",
+                          alt=bool(names)))
+    write("common/scripted_effects/CWIC_Mercenaries_firms.txt", join(
+        "# Written by _tools/mercenaries/tables.py from catalogue.FIRM_TABLE and OWN_NAMES.",
+        "# Which firms are on the hire list today. Run before the list is read.",
+        effect("registry", start, *doors, forced),
+        "# The real name a new company takes, where its country and date have one. The firm of that name closes.",
+        effect("own_name", *names)))
+    serves, known = [], []
+    for i, row in seq(FIRM_TABLE):
+        rules = [("OR = { " + " ".join(check(f"cm_job = {job}") for job in row["takes"]) + " }") if len(row["takes"]) > 1
+                 else check(f"cm_job = {row['takes'][0]}")]
+        if row["only"]:
+            rules.append("tag = " + row["only"])
+        if row["home"]:
+            rules.append(f"NOT = {{ has_war_with = {row['home']} }}")
+        serves.append(block("if", "limit = { " + check(f"cm_firm = {i}") + " }", *rules))
+        if row["known"]:
+            jobs = [check(f"cm_job = {job}") for job in row["known"]]
+            known.append("AND = { " + check(f"cm_firm = {i}") + " " +
+                         (jobs[0] if len(jobs) == 1 else "OR = { " + " ".join(jobs) + " }") + " }")
+    # The Katanga and Congo cases name their own formations.
+    known += ["AND = { " + check("cm_firm = 4") + " " + check("cm_case = 2") + " }",
+              "AND = { " + check("cm_firm = 5") + " " + check("cm_case = 3") + " }"]
+    write("common/scripted_triggers/CWIC_Mercenaries_firms.txt", join(
+        "# Written by _tools/mercenaries/tables.py from catalogue.FIRM_TABLE.",
+        "# The work a firm accepts and whom it will serve. A company that broke away from a sponsor takes any work.",
+        effect("firm_serves", *serves),
+        "# The work a firm is known for: better odds.",
+        effect("d_firm_fits", block("OR", *known))))

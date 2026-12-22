@@ -175,6 +175,9 @@ cwic_merc_d_renew = {
 cwic_merc_d_charter = {
 	cwic_merc_setup = yes
 	set_variable = { cm_site = capital }
+	# The founding paper names the man who has agreed to serve.
+	cwic_merc_home_pool = yes
+	set_variable_to_random = { var = cm_director min = 1 max = 7 integer = yes }
 	if = { limit = { cwic_merc_can_found = yes } country_event = { id = cwic_merc.22 } }
 }
 
@@ -185,7 +188,6 @@ cwic_merc_d_found = {
 		set_variable = { cm_charter = cm_pick }
 		# The upper bound of a random draw is not itself drawn.
 		set_variable_to_random = { var = cm_name min = 1 max = 7 integer = yes }
-		set_variable_to_random = { var = cm_director min = 1 max = 7 integer = yes }
 		set_variable_to_random = { var = cm_emblem min = 1 max = 4 integer = yes }
 		set_variable = { cm_site = capital }
 		cwic_merc_establish_company = yes
@@ -442,6 +444,20 @@ cwic_merc_d_security = {
 		add_to_variable = { cm_exposure = -10 }
 		clamp_variable = { var = cm_exposure min = 0 max = 100 }
 		cwic_merc_d_bars = yes
+	}
+}
+
+# The member of staff who speaks for the others in a paper: the most senior one ready or at work.
+cwic_merc_d_spokesman = {
+	set_variable = { cm_doc_p = 0 }
+	set_temp_variable = { cmt_best = -1 }
+	for_loop_effect = {
+		end = cm_status^num value = cmt_i
+		if = {
+			limit = { check_variable = { cm_status^cmt_i < 2 } check_variable = { cm_rank^cmt_i > cmt_best } }
+			set_temp_variable = { cmt_best = cm_rank^cmt_i }
+			set_variable = { cm_doc_p = cmt_i }
+		}
 	}
 }
 

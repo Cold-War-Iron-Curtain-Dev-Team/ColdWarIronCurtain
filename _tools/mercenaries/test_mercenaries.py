@@ -2,7 +2,10 @@
 import copy
 import re
 import unittest
-from catalogue import JOBS
+from catalogue import JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS
+import common
+import tables
+import texts
 from simulate import Game, DEFS, MOD, read
 
 class Transactions(unittest.TestCase):
@@ -24,17 +27,25 @@ class Transactions(unittest.TestCase):
         self.run_fx(1,"start_contract")
         self.assertEqual(self.g.db[employer]["cm_phase"],2)
 
+    def listed(self,g=None):
+        # The numbers of the firms on the hire list.
+        return [i for i,flag in enumerate((g or self.g).db[0]["cm_open"]) if flag]
+
     def test_bookmarks_and_registry(self):
+        # Every firm is a real one and is listed only in its sourced years (catalogue.FIRM_TABLE).
         self.run_fx(1,"registry")
         data=self.g.db[0]
-        self.assertEqual(data["cm_open"],[0,1,1,1,0,0,0,0,0])
+        self.assertEqual(len(data["cm_open"]),len(FIRM_TABLE)+1)
+        # 1949: the air lines. No one sells soldiers yet.
+        self.assertEqual(self.listed(),[1,2,3,9,10,11,12])
         data["cm_busy"][1]=1
         self.g.date=(1970,1,1)
         self.run_fx(1,"registry")
-        self.assertEqual(data["cm_open"][6],1)
+        self.assertEqual(self.listed(),[2,6,10,11,12,13,14])
         self.g.date=(1980,1,1)
         self.run_fx(1,"registry")
-        self.assertEqual(data["cm_open"],[0,1,1,1,0,0,0,1,0])
+        self.assertEqual(self.listed(),[2,7,10,11,12,15,16,17,18,23])
+        # Leaving the list does not end the work a firm is doing.
         self.assertEqual(data["cm_busy"][1],1)
         self.g.date=(1990,1,1)
         self.run_fx(1,"registry")
@@ -42,13 +53,78 @@ class Transactions(unittest.TestCase):
         self.g.date=(1999,1,1)
         self.run_fx(1,"registry")
         self.assertEqual(data["cm_open"][8],0)
+        # The last day of a firm and the day after: Air America closed on 30 June 1976.
+        self.g.date=(1976,6,30)
+        self.run_fx(1,"registry")
+        self.assertEqual(data["cm_open"][13],1)
+        self.g.date=(1976,7,1)
+        self.run_fx(1,"registry")
+        self.assertEqual(data["cm_open"][13],0)
+        # A content author's unlock holds a firm open outside its years.
+        self.home["cm_unlock"]=13
+        self.run_fx(1,"unlock_company")
+        self.run_fx(1,"registry")
+        self.assertEqual(data["cm_open"][13],1)
 
     def test_history_only_market(self):
+        # The rule no longer closes any firm for hire: none of them is invented.
         g=Game()
         g.rule="HISTORICAL"
         g.date=(1980,1,1)
         g.run(1,"registry")
-        self.assertEqual(g.db[0]["cm_open"],[0,0,0,0,0,0,0,1,0])
+        self.assertEqual(self.listed(g),[2,7,10,11,12,15,16,17,18,23])
+
+    def test_a_firm_takes_only_its_own_kind_of_work(self):
+        self.run_fx(1,"registry")
+        def serves(firm,job):
+            self.g.tmp.clear()
+            self.g.stack=[2]
+            self.client.update(cm_firm=firm,cm_job=job)
+            return self.g.truth(DEFS["cwic_merc_firm_serves"])
+        for number,row in enumerate(FIRM_TABLE,1):
+            if row["only"]:
+                continue
+            for job in range(1,13):
+                self.assertEqual(serves(number,job),job in row["takes"],(row["name"],job))
+        # A company that broke away from a sponsor has no row and takes what it is offered.
+        self.assertTrue(serves(len(FIRM_TABLE)+1,10))
+        # Before 1960 no firm on the list sells ground combat.
+        for number,row in enumerate(FIRM_TABLE,1):
+            if not row["opens"] or int(row["opens"].split(".")[0])<1960:
+                self.assertFalse({10,11}&set(row["takes"]),row["name"])
+
+    def test_own_company_takes_the_real_name_of_its_country_and_date(self):
+        def found(tag,date,form):
+            g=Game()
+            g.date=date
+            g.db[1]["tag"]=tag
+            g.run(1,"setup")
+            g.db[1]["cm_charter"]=form
+            g.run(1,"establish_company")
+            g.run(1,"registry")
+            return g
+        # The United States in 1949: Transocean, or Civil Air Transport for an intelligence front.
+        g=found("USA",(1949,5,23),2)
+        self.assertEqual(NAMES[int(g.db[1]["cm_name"])-1],"Transocean Air Lines")
+        # The firm of that name is the company now and leaves the hire list.
+        self.assertEqual(self.listed(g),[1,2,9,10,11,12])
+        g=found("USA",(1949,5,23),5)
+        self.assertEqual(NAMES[int(g.db[1]["cm_name"])-1],"Civil Air Transport")
+        g=found("USA",(1965,1,1),5)
+        self.assertEqual(NAMES[int(g.db[1]["cm_name"])-1],"Air America")
+        g=found("USA",(1990,1,1),1)
+        self.assertEqual(NAMES[int(g.db[1]["cm_name"])-1],"MPRI")
+        g=found("ENG",(1968,1,1),2)
+        self.assertEqual(NAMES[int(g.db[1]["cm_name"])-1],"WatchGuard International")
+        self.assertEqual(g.db[0]["cm_open"][6],0)
+        # A country with no namesake keeps one of the plain titles.
+        g=found("BRA",(1968,1,1),2)
+        self.assertLess(g.db[1].get("cm_name",0),7)
+        # Every name on the list is one of the firms, in its own years.
+        for tag,first,last,forms,firm in OWN_NAMES:
+            row=FIRM_TABLE[firm-1]
+            self.assertIn(NAMES[own_name(firm)-1],FIRMS)
+            self.assertEqual(tag,row["home"])
 
     def test_content_order_first_use(self):
         self.client.update(cm_order=5,cm_package=2)
@@ -326,11 +402,12 @@ class Transactions(unittest.TestCase):
 
     def test_independent_paid_once(self):
         self.g.db[0].update(cm_open=[0,1],cm_busy=[0,0],cm_balance=[0,0],cm_strength=[0,20])
-        self.offer()
+        # Firm 1 flies relief; it does not teach.
+        self.offer(job=9)
         self.run_fx(2,"hire_firm")
         self.assertEqual(self.g.db[0]["cm_busy"][1],1)
         self.run_fx(2,"resolve")
-        self.assertEqual(self.g.db[0]["cm_balance"][1],8)
+        self.assertEqual(self.g.db[0]["cm_balance"][1],6)
         self.assertEqual(self.g.db[0]["cm_busy"][1],0)
 
 class Sources(unittest.TestCase):
@@ -488,22 +565,26 @@ class Decisions(unittest.TestCase):
         self.assertEqual((self.client["cm_discretion"],self.client["cm_quote"]),(1,8))
 
     def test_shortlist_is_what_the_contract_gets(self):
-        # Infrastructure security: firm 2 is the strongest, firm 1 is known for the work, firm 3 follows.
-        self.pick(2,2,"d_order")
-        self.assertEqual([self.client[f"cm_short{k}"] for k in (1,2,3)],[2,1,3])
-        self.assertEqual([self.client[f"cm_win{k}"] for k in (1,2,3)],[80,78,74])
+        # Evacuation in 1949: Aigle Azur (9) is known for it, Civil Air Transport (1) is the strongest,
+        # Transocean (3) is known for it too. Flying Tiger and Southern Air Transport fall behind.
+        self.pick(2,5,"d_order")
+        self.assertEqual([self.client[f"cm_short{k}"] for k in (1,2,3)],[9,1,3])
+        self.assertEqual([self.client[f"cm_win{k}"] for k in (1,2,3)],[70,68,68])
         self.pick(2,2,"d_engage")
-        self.assertEqual((self.client["cm_phase"],self.client["cm_vendor"],self.client["cm_win"]),(2,1,78))
+        self.assertEqual((self.client["cm_phase"],self.client["cm_vendor"],self.client["cm_win"]),(2,1,68))
         self.assertEqual(self.g.db[0]["cm_busy"][1],1)
-        self.assertAlmostEqual(self.client["currentMoney"],2-0.007)
+        self.assertAlmostEqual(self.client["currentMoney"],2-0.008)
         # A firm at work is not offered to the next employer.
+        self.pick(3,5,"d_order")
+        self.assertEqual([self.third[f"cm_short{k}"] for k in (1,2,3)],[9,3,11])
+        # No firm of 1949 guards work sites: the order can only go to open tender.
+        self.g.run(3,"d_drop")
         self.pick(3,2,"d_order")
-        self.assertEqual([self.third[f"cm_short{k}"] for k in (1,2,3)],[2,3,0])
-        self.assertEqual(self.third["cm_win3"],0)
+        self.assertEqual([self.third[f"cm_short{k}"] for k in (1,2,3)],[0,0,0])
 
     def test_engaging_a_firm_gone_since_leaves_no_tender(self):
-        self.pick(2,2,"d_order")
-        self.g.db[0]["cm_busy"][2]=1
+        self.pick(2,5,"d_order")
+        self.g.db[0]["cm_busy"][9]=1
         self.pick(2,1,"d_engage")
         self.assertEqual((self.client["cm_phase"],self.client["currentMoney"]),(0,2))
         self.assertEqual(self.g.db[0].get("cm_board",[]),[])
@@ -659,10 +740,10 @@ class Decisions(unittest.TestCase):
     def test_no_event_offers_more_than_five_options(self):
         # The event frame holds five options; a sixth hangs below the paper (seen in the game, 2026-12-21).
         # An employer without a company sees the tender, three firms and the withdrawal.
-        self.pick(2,2,"d_order")
+        self.pick(2,5,"d_order")
         self.assertEqual(self.offered(2,20),[1,2,3,4,6])
         # With a company of its own free for the work, the third firm gives its place to the company.
-        self.pick(1,2,"d_order")
+        self.pick(1,5,"d_order")
         self.assertEqual(self.offered(1,20),[1,2,3,5,6])
         # A company too disloyal to be given the work: the third firm is back.
         self.home["cm_loyalty"]=10
@@ -740,10 +821,10 @@ class Decisions(unittest.TestCase):
         self.g.run(2,"d_bars")
         self.assertEqual(self.client["cm_bar_days"],25)
         # Firms open for business and not at work.
-        self.assertEqual(self.client["cm_firms_free"],3)
+        self.assertEqual(self.client["cm_firms_free"],7)
         self.g.db[0]["cm_busy"][3]=1
         self.g.run(1,"d_bars")
-        self.assertEqual(self.home["cm_firms_free"],2)
+        self.assertEqual(self.home["cm_firms_free"],6)
         self.assertEqual((self.home["cm_bar_rep"],self.home["cm_bar_loyalty"]),(self.home["cm_rep"],self.home["cm_loyalty"]))
         self.assertEqual(self.home["cm_ready_staff"],5)
         self.home["cm_exposure"]=140
@@ -898,6 +979,229 @@ class Interface(unittest.TestCase):
         for parent in set(re.findall(r'parent_scripted_gui = "(cm_\w+)"',guis)):
             first=guis.index("\t"+parent+" = {")
             self.assertTrue(all(m.start()>first for m in re.finditer(f'parent_scripted_gui = "{parent}"',guis)))
+
+# --- The papers (texts.py) ---------------------------------------------------------------------
+
+# A name in a text, the firm it belongs to (number in FIRM_TABLE) and the years of that name.
+FIRM_WORDS = {"Civil Air Transport": (1,), "Airwork": (2,), "Transocean": (3,), "WatchGuard": (6,), "Vinnell": (7,),
+              "Executive Outcomes": (8,), "Aigle Azur": (9,), "California Eastern": (10, None, "1960.12.31"),
+              "Dynalectron": (10, "1961.1.1", "1986.12.31"), "DynCorp": (10, "1987.1.1", None),
+              "Flying Tiger": (11,), "Southern Air Transport": (12,), "Air America": (13,), "Intermountain": (14,),
+              "COFRAS": (15,), "KMS": (16,), "Control Risks": (17,), "Safair": (18,), "Defence Systems": (19,),
+              "Gurkha Security": (20,), "MPRI": (21,), "Sandline": (22,), "Saladin": (23,), "Levdan": (24,),
+              "Spearhead": (25,), "SECRETS": (26,), "Security Advisory Services": (27,)}
+# A firm that existed before it took work of this kind may be named from its founding.
+FOUNDED = {7: "1931.1.1"}
+# An office and the days on which a paper could name it.
+OFFICE_WORDS = {"Secretary of State": [("1964.4.1", None)], "S of S": [("1964.4.1", None)],
+                "Minister of Defence": [(None, "1964.3.31")], "PS/Minister": [(None, "1964.3.31")],
+                "Under-Secretary": [("1964.4.1", None)],
+                "Foreign and Commonwealth Office": [("1968.10.17", None)],
+                "FOREIGN AND COMMONWEALTH OFFICE": [("1968.10.17", None)],
+                "Foreign Office": [(None, "1968.10.16")], "FOREIGN OFFICE": [(None, "1968.10.16")],
+                "D/DS6": [("1964.4.1", "1985.1.1")],
+                "International Security Affairs": [("1953.6.30", "1993.7.5"), ("1994.4.12", None)],
+                "Regional Security Affairs": [("1993.7.6", "1994.4.11")],
+                "Senator Church": [("1975.1.27", "1976.4.29")]}
+# What a paper kept for one period may say outright, with the days on which it is true.
+PAPER_WORDS = {"Under Secretary of Defense for Policy": ("1978.8.14", None), "ASD (ISA)": ("1953.6.30", "1993.7.5"),
+               "Senator Church": ("1975.1.27", "1976.4.29"), "FOREIGN OFFICE": (None, "1968.10.16")}
+# The longest a paper may run in words. To be set from the game run on a 1080 screen.
+PAPER_WORDS_MOST = 300
+SPAN = {"a": ("1949.1.1", "1959.12.31"), "b": ("1960.1.1", "1979.12.31"), "c": ("1980.1.1", "1999.12.31")}
+BANNED = [r"\bnot (?:\w+ ){1,5}but\b", r"\bthe men\b", r"\bnot only\b", r"\bno mere\b", r"\bmore than (?:a|an|just) \w+[,;] (?:it|he|they)\b"]
+
+
+def number(date):
+    y, m, d = map(int, date.split("."))
+    return y * 10000 + m * 100 + d
+
+
+def inside(date, first, last):
+    return (first is None or number(first) <= number(date)) and (last is None or number(date) <= number(last))
+
+
+class Papers(unittest.TestCase):
+    """The papers as written: every country reads one, and none names what did not yet exist."""
+
+    def selectors(self):
+        out = {}
+        for text in common.SELECTORS:
+            name = re.match(r"defined_text = \{\n\tname = CM_(\w+)\n", text).group(1)
+            rows = re.findall(r"text = \{ trigger = \{ (.*) \} localization_key = (\S+) \}", text)
+            out[name] = (rows, re.search(r"text = \{ localization_key = (\S+) \}", text).group(1))
+        return out
+
+    def readings(self, rows, default, family, date):
+        """Every text the scripted text could show to this family on this day."""
+        seen = []
+        for test, key in rows:
+            rest = test
+            holds = True
+            for who in re.findall(r"cwic_merc_fam_(\w+) = yes", test):
+                holds = holds and who == family
+            for sign, day in re.findall(r"date ([<>]) ([\d.]+)", test):
+                holds = holds and (number(date) < number(day) if sign == "<" else number(date) > number(day))
+            rest = re.sub(r"cwic_merc_fam_\w+ = yes|date [<>] [\d.]+", "", rest).strip()
+            if holds:
+                seen.append(common.LOC[key])
+                if not rest:
+                    return seen
+        return seen + [common.LOC[default]]
+
+    def days(self, rows):
+        """The days worth looking at: each new year, and both sides of every day a text turns on."""
+        days = {f"{year}.1.1" for year in range(1949, 2000)}
+        marks = [day for test, _key in rows for day in re.findall(r"date [<>] ([\d.]+)", test)]
+        marks += [day for spans in OFFICE_WORDS.values() for span in spans for day in span if day]
+        marks += [row[field] for row in FIRM_TABLE for field in ("opens", "closes") if row[field]]
+        for day in marks:
+            days.update((tables.day(day, -1), day, tables.day(day, 1)))
+        return sorted(d for d in days if inside(d, "1949.1.1", "1999.12.31"))
+
+    def test_every_paper_can_be_read_by_every_country(self):
+        for n, paper in texts.DOCS.items():
+            for field in ("t", "d"):
+                table = paper[field]
+                if isinstance(table, str):
+                    continue
+                self.assertIn("gen", table, (n, field))
+                served = texts.cover(table)
+                self.assertEqual(sum(len(cells) for cells in served.values()), len(texts.CELLS), n)
+            self.assertLessEqual(len(paper["o"]), 6, n)
+            for j, label in paper["o"].items():
+                if not isinstance(label, str):
+                    self.assertIn("gen", label, (n, j))
+                    self.assertTrue(set(label) <= set(FAMILIES) | {"gen"}, (n, j))
+
+    def test_title_and_text_have_the_same_versions(self):
+        # A title of one family over the text of another would be read as one paper.
+        for n, paper in texts.DOCS.items():
+            if isinstance(paper["t"], str) or isinstance(paper["d"], str):
+                continue
+            for family, period in texts.CELLS:
+                title = texts.resolve(paper["t"], family, period)
+                text = texts.resolve(paper["d"], family, period)
+                self.assertEqual(title.split("_")[0], text.split("_")[0], (n, family, period))
+
+    def written(self):
+        """Every text texts.py holds: the papers, their labels and its scripted lines."""
+        for n, paper in texts.DOCS.items():
+            for field in ("t", "d"):
+                table = paper[field] if not isinstance(paper[field], str) else {"gen": paper[field]}
+                for name, text in table.items():
+                    yield f"paper {n} {field} {name}", text
+            for j, label in paper["o"].items():
+                for name, text in (label.items() if not isinstance(label, str) else [("gen", label)]):
+                    yield f"paper {n} option {j} {name}", text
+        for key, text in common.LOC.items():
+            yield key, text
+        for i, text in enumerate(texts.JOB_NOTES, 1):
+            yield f"order {i}", text
+        for key, (title, text) in texts.DECISIONS.items():
+            yield key, title + " " + text
+
+    def test_papers_are_plain_typescript(self):
+        for where, text in self.written():
+            self.assertTrue(text.isascii(), where)
+            self.assertNotIn('"', text, where)
+            # A paper has no colour codes and no columns lined up with spaces (three is the form's own gap).
+            self.assertNotRegex(text, r" {4,}", where)
+            for turn in BANNED:
+                self.assertNotRegex(text.lower(), turn, where)
+
+    def longest(self, text, held, strings, depth=0):
+        """The text with every scripted text at its longest reading and a likely value for every figure."""
+        def fill(found):
+            keys = held.get(found.group(1))
+            if not keys or depth > 6:
+                return found.group(0)
+            return max((self.longest(strings[key].replace("$$", "$"), held, strings, depth + 1) for key in keys), key=len)
+        text = re.sub(r"\[(CM_\w+)\]", fill, text)
+        text = re.sub(r"\[\?[^\]]*\|\d\]", "88", text)
+        text = re.sub(r"\[[^\]]*Get\w*Name\w*\]", "the Federal Republic of Germany", text)
+        return text.replace("[GetDateText]", "12 September 1976")
+
+    def test_papers_keep_to_length(self):
+        # As the game would show them at their longest. The approved sample runs 130 to 200 words;
+        # the order paper is longer by the lines of three firms.
+        yml = (MOD / "localisation/english/CWIC_Mercenaries_l_english.yml").read_text(encoding="utf-8-sig")
+        strings = dict(re.findall(r'^ (\S+?):0 "(.*)"$', yml, re.M))
+        script = (MOD / "common/scripted_localisation/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
+        held = {name: re.findall(r"localization_key = (\S+)", body)
+                for name, body in re.findall(r"defined_text = \{\n\tname = (\w+)\n(.*?)\n\}", script, re.S)}
+        seen = 0
+        for key, text in strings.items():
+            found = re.match(r"cwic_merc\.(\d+)\.d", key)
+            if not found or int(found.group(1)) not in texts.DOCS:
+                continue
+            seen += 1
+            full = self.longest(text.replace("$$", "$"), held, strings)
+            words = len(full.replace("\\n", " ").split())
+            self.assertGreater(words, 110, key)
+            self.assertLess(words, PAPER_WORDS_MOST, key)
+            self.assertNotIn("[CM_", full, key)
+        self.assertGreaterEqual(seen, len(texts.DOCS))
+
+    def test_no_single_dollar_sign_reaches_the_game(self):
+        # One dollar sign opens a key reference; the game prints a doubled one as a dollar sign.
+        yml = (MOD / "localisation/english/CWIC_Mercenaries_l_english.yml").read_text(encoding="utf-8-sig")
+        self.assertNotRegex(yml, r"(?<!\$)\$(?!\$)")
+
+    def test_a_firm_is_named_only_in_its_years(self):
+        held = self.selectors()
+        for name in ("rival", "precedent", "brochures", "like_private", "like_front"):
+            rows, default = held[name]
+            for family in (*FAMILIES, "gen"):
+                for date in self.days(rows):
+                    for text in self.readings(rows, default, family, date):
+                        for word, (firm, *years) in FIRM_WORDS.items():
+                            if word not in text:
+                                continue
+                            row = FIRM_TABLE[firm - 1]
+                            first, last = years or (None, None)
+                            self.assertTrue(inside(date, FOUNDED.get(firm, row["opens"]), row["closes"]) and
+                                            inside(date, first, last), (name, family, date, word))
+
+    def test_an_office_is_named_only_in_its_years(self):
+        held = self.selectors()
+        for name in ("uk_minister", "uk_minister_cap", "uk_to", "uk_ps", "uk_pus", "uk_fo", "uk_fo_caps", "uk_ref",
+                     "us_isa", "gc_reason"):
+            rows, default = held[name]
+            for date in self.days(rows):
+                for text in self.readings(rows, default, "gen", date):
+                    for word, spans in OFFICE_WORDS.items():
+                        # "Foreign Office" must not be found inside the longer name.
+                        if word in text and not (word == "Minister of Defence" and name == "us_isa"):
+                            self.assertTrue(any(inside(date, *span) for span in spans), (name, date, word))
+        # What a paper says outright must be true through every period it serves.
+        for n, paper in texts.DOCS.items():
+            if isinstance(paper["d"], str):
+                continue
+            for version, cells in texts.cover(paper["d"]).items():
+                for word, (first, last) in PAPER_WORDS.items():
+                    if word in paper["d"][version]:
+                        for _family, period in cells:
+                            self.assertTrue(inside(SPAN[period][0], first, last) and inside(SPAN[period][1], first, last),
+                                            (n, version, word, period))
+
+    def test_real_company_names_follow_the_firm_table(self):
+        # The own company of a country is never one of the old invented names.
+        for name in ("Harbor Guard", "Continental Field Services", "Equator Transport"):
+            for where, text in self.written():
+                self.assertNotIn(name, text, where)
+
+    def test_events_with_papers_are_in_the_game_files(self):
+        events = (MOD / "events/CWIC_Mercenaries.txt").read_text(encoding="utf-8") + \
+            (MOD / "events/CWIC_Mercenaries_orders.txt").read_text(encoding="utf-8")
+        yml = (MOD / "localisation/english/CWIC_Mercenaries_l_english.yml").read_text(encoding="utf-8-sig")
+        for n, paper in texts.DOCS.items():
+            self.assertIn(f"id = cwic_merc.{n}\n", events, n)
+            self.assertRegex(yml, rf" cwic_merc\.{n}\.d:0 ", n)
+            if paper["sources"]:
+                # The bibliography reads the comment directly above the event.
+                self.assertRegex(events, rf"# Sources:\n(#   .*\n)+country_event = \{{\n\tid = cwic_merc\.{n}\n", n)
+
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

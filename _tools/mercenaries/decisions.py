@@ -6,6 +6,7 @@ The windows written by register.py only show.
 """
 from catalogue import *
 from common import *
+import texts
 
 EVENTS = ["add_namespace = cwic_merc"]
 
@@ -13,21 +14,6 @@ EVENTS = ["add_namespace = cwic_merc"]
 JOB_ICONS = ["hol_draw_up_staff_plans", "generic_construction", "generic_trucks", "generic_merge_plant_materiel",
              "generic_air", "infiltrate_state", "generic_army_support", "generic_police_action", "generic_welfare",
              "generic_military", "generic_tank", "generic_operation"]
-# What the order decision says the work is for, in clear Cold War defense prose.
-JOB_NOTES = [
-    "Bring in foreign instructors to run a full officer and NCO training cycle. Our armed forces retain the doctrinal gains.",
-    "Contract armed security teams to protect repair crews and critical infrastructure in a target state.",
-    "Hire motorized escorts to guard military and commercial supply corridors, easing theater logistics strain.",
-    "Deploy a technical salvage detachment to haul abandoned vehicles and materiel off contested roads.",
-    "Charter extraction specialists and airlift to pull stranded personnel out of hostile territory.",
-    "Send a forward reconnaissance team to survey the operational area, improving odds on the next contract there.",
-    "Attach veteran foreign staff officers to headquarters for a ninety-day operational planning cycle.",
-    "Augment an active internal security campaign with contractors experienced in counterinsurgency operations.",
-    "Charter cargo aircraft and transport trucks to move emergency relief supplies and bolster public confidence.",
-    "Field a full contract combat formation under our operational command for 180 days, funded in four installments.",
-    "Deploy an armored rapid-reaction contract formation to stiffen a threatened front until the contract expires.",
-    "Authorize a deniable black contract through third-party cut-outs. Any leak traces back to the sponsoring state.",
-]
 FIELD = (10, 11)
 
 
@@ -58,9 +44,9 @@ def event(n, title, desc, picture, *options, extra=""):
     opts = []
     for j, (text, *body) in enumerate(options):
         # Not .a, .b, .c: the fourth letter would be the key of the description.
-        opts.append(block("option", "name = " + loc(f"{key}.o{j + 1}", text), *body))
-    EVENTS.append(block("country_event", "id = " + key, "title = " + loc(key + ".t", title),
-                        "desc = " + loc(key + ".d", desc), "picture = " + picture, "is_triggered_only = yes", extra, *opts))
+        opts.append(block("option", "name = " + loc(f"{key}.o{j + 1}", texts.option(n, j + 1, text)), *body))
+    EVENTS.append(join(texts.sources(n), block("country_event", "id = " + key, *texts.head(n, key, title, desc),
+                       "picture = " + picture, "is_triggered_only = yes", extra, *opts)))
 
 
 def pick(n, effect_name):
@@ -100,10 +86,10 @@ def employer():
             seen += " " + call("d_unrest")
         if i == 12:
             seen += " cwic_esp_has_service = yes"
-        length = f"{days} Days" if i not in FIELD else f"{days} Days (Renewable)"
-        price = f"From ${shown}M" if i in FIELD else f"${shown}M"
+        length = f"{days} days" if i not in FIELD else f"{days} days, renewable"
+        price = f"from ${shown}M" if i in FIELD else f"${shown}M"
         out.append(decision(f"CM_order_{i}", "Contract: " + title,
-                            f"{JOB_NOTES[i - 1]}\\n\\nFee: {price}  |  Duration: {length}  |  Risk: {threat}%",
+                            f"{texts.JOB_NOTES[i - 1]}\\n\\nTerm: {length}. Fee: {price}. Risk: {threat} in 100.",
                             "icon = " + JOB_ICONS[i - 1], "fire_only_once = no", "visible = { " + seen + " }", ready,
                             cost(shown),
                             block("complete_effect", "custom_effect_tooltip = CM_order_tt", pick(i, "d_order"))))
@@ -163,10 +149,7 @@ def employer():
               "clr_country_flag = cm_quiet")))
     loc("CM_charter_pp_tt", "Chartering requires §Y25§! Political Power plus the $25M outlay (with the national economy disabled: §Y50§! Political Power total).")
     out.append(decision(
-        "CM_charter", "Charter a Private Military Company",
-        "Establish a state-backed military contractor headquartered in our capital, capitalized with $20M in operating "
-        "funds, six founding specialists, and two active squads. The company can bid on foreign tenders for hard currency "
-        "and diplomatic leverage, but carries an ongoing monthly payroll whether deployed or idle.",
+        "CM_charter", *texts.DECISIONS["CM_charter"],
         "icon = generic_prepare_civil_war", "fire_only_once = no",
         "visible = { cwic_merc_full = yes cwic_merc_eligible = yes NOT = { has_country_flag = cm_company } "
         "NOT = { has_country_flag = cm_dormant } }",
@@ -187,9 +170,7 @@ def employer():
 def company():
     out = []
     out.append(decision(
-        "CM_answer", "Bid on [From.GetNameDef]'s Tender",
-        "[From.GetNameDefCap] has posted a tender for §Y[From.CM_job]§! ($[?From.cm_quote|0]M, [?From.cm_term|0] days). "
-        "Instruct the operations desk to prepare a recommended officer, squad, and equipment package before committing.",
+        "CM_answer", *texts.DECISIONS["CM_answer"],
         "icon = generic_army_support", "fire_only_once = no",
         "target_root_trigger = { is_ai = no cwic_merc_has_company = yes }",
         "target_array = global.cm_board",
@@ -211,9 +192,7 @@ def company():
         check("cm_provider = ROOT.id") + " } }",
         block("complete_effect", tip("CM_recall_tt", "Ends service with [From.GetNameDef] immediately, forfeiting §R$[?From.cm_escrow|0]M§! in unearned escrow."), run(call("d_recall")))))
     out.append(decision(
-        "CM_subsidy", "Authorize Company Subsidy",
-        "Transfer $10M from the national treasury into the company's operating account to cover payroll shortfalls, "
-        "facility expansion, or urgent equipment acquisitions.",
+        "CM_subsidy", *texts.DECISIONS["CM_subsidy"],
         "icon = generic_fundraising", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }", cost(10),
         block("complete_effect", tip("CM_subsidy_tt", "Transfers §G$10M§! into the company's operating account."), run(call("d_subsidy")))))
     loc("CM_funds10_tt", "Company holds at least $10M in operating funds.")
@@ -238,9 +217,7 @@ def company():
               run(call("d_settlement")))))
     loc("CM_exposure10_tt", "Company Exposure is at least 10.")
     out.append(decision(
-        "CM_security", "Order Counterintelligence Review",
-        "Audit shell-company filings, scrub travel manifests, and lean on friendly editors to cool down press inquiries. "
-        "Compartmentalizing the trail spends political influence rather than hard cash.",
+        "CM_security", *texts.DECISIONS["CM_security"],
         "icon = oppression", "fire_only_once = no", "days_re_enable = 30", "cost = 15",
         "visible = { cwic_merc_has_company = yes }",
         "available = { custom_trigger_tooltip = { tooltip = CM_exposure10_tt " + check("cm_exposure > 9") + " } }",
@@ -284,7 +261,7 @@ def decisions(old_desk=True):
 def events():
     data = ("§Y[CM_job]§! ([CM_privacy])\\n[CM_scope]\\nFee: $[?cm_quote|0]M  |  Duration: [?cm_term|0] Days  |  "
             "Risk: [?cm_threat|0]%")
-    selector("order_grade", [("cwic_merc_is_field = yes", "\\nFormation Grade: [CM_package]")], "")
+    selector("order_grade", [("cwic_merc_is_field = yes", " Grade of formation: [CM_package].")], "")
     afford = "cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes"
     firms = []
     for k in (1, 2, 3):
@@ -292,24 +269,19 @@ def events():
         # The event frame holds five options (seen in the game run of 2026-12-21): the third firm is offered
         # only when the country's own company is not.
         third = " NOT = { cwic_merc_d_own_ready = yes }" if k == 3 else ""
-        firms.append((f"Hire {name} ([?cm_win{k}|0]% Est.).",
+        firms.append(("",
                       "trigger = { " + check(f"cm_short{k} > 0") + " " + afford + third + " }",
                       tip(f"CM_engage_tt_{k}", "Places the full fee in escrow and disburses 25% immediately. The contractor mobilizes today."), pick(k, "d_engage")))
-    event(20, "Contract Authorization",
-          "The defense procurement dossier is complete: operational scope, duration, and treasury escrow figures have all "
-          "been cleared. It remains only to decide how the contract will be awarded.\\n\\nAn open tender stays live on the "
-          "international board for thirty days until an eligible state-backed company signs on. Hiring an independent firm "
-          "directly puts contractors in theater immediately under their own logistics and command, answering only to our "
-          "paymaster for the length of the tour.\\n\\n" + data + "[CM_order_grade]",
+    event(20, "", "",
           "GFX_report_event_generic_read_write",
-          ("Post to the open international board.", "trigger = { " + afford + " }",
+          ("", "trigger = { " + afford + " }",
            tip("CM_tender_tt", "Places the full fee in escrow for 30 days. Unfilled tenders refund in full."),
            run(call("d_tender"))),
           *firms,
-          ("Assign internally to [CM_company].", "trigger = { cwic_merc_has_company = yes cwic_merc_d_own_ready = yes " + afford + " }",
+          ("", "trigger = { cwic_merc_has_company = yes cwic_merc_d_own_ready = yes " + afford + " }",
            tip("CM_own_tt", "Reserves the contract for our own company and opens the staff deployment proposal."),
            run(call("d_own"))),
-          ("Cancel the solicitation.", run(call("d_drop"))))
+          ("", run(call("d_drop"))))
     sizes = ["Militia Package (3 Battalions)", "Light Infantry Package (4 Battalions)",
              "Mobile Infantry Package (5 Motorized Battalions)", "Professional Package (6 Veteran Battalions)"]
     event(21, "Contract Combat Formation",
@@ -335,46 +307,26 @@ def events():
              ("Intelligence Front", "Incorporated overseas as a commercial trading and aviation shell. Cuts operational "
               "exposure risk by §G-10%§! on every contract.")]
     loc("CM_found_cost_tt", "Costs §R$25M§! and §R25§! Political Power. Opens with $20M operating capital, 6 specialists, and 2 squads in [?cm_site.GetName].")
-    event(22, "Articles of Incorporation",
-          "Treasury counsel and defense planners have drafted five distinct corporate charters for our new military "
-          "contractor. Every option commits $25M and 25 Political Power upfront - placing $20M into the company's operating "
-          "account and spending $5M on facilities, legal shells, and initial mobilization.\\n\\nThe charter determines who "
-          "the outfit answers to, where its operational advantages lie, and how easily foreign journalists or rival "
-          "services can trace it back to our government. Reorganization remains possible later, though never cheaply.\\n\\n"
-          "Headquarters State: §Y[?cm_site.GetName]§!",
+    event(22, "", "",
           "GFX_report_event_generic_sign_treaty1",
-          *[(name, "trigger = { cwic_merc_can_found = yes }", "custom_effect_tooltip = CM_found_cost_tt",
+          *[("", "trigger = { cwic_merc_can_found = yes }", "custom_effect_tooltip = CM_found_cost_tt",
              tip(f"CM_found_tt_{i}", text), pick(i, "d_found")) for i, (name, text) in seq(terms)],
           # Five forms fill the frame. This one is there only so the event can never be without an option.
-          ("Table the incorporation papers.", "trigger = { NOT = { cwic_merc_can_found = yes } }"))
+          ("", "trigger = { NOT = { cwic_merc_can_found = yes } }"))
     for k in (1, 3):
         choices(f"pk{k}_call", f"cm_pk{k}_s", CALLSIGNS, start=0)
         choices(f"pk{k}_role", f"cm_srole^cm_pk{k}_s", SQUADS)
-    selector("pk3_line", [(check("cm_pk3_ok = 1"),
-                          "\\n§YReserve Squad§! - Squad [CM_pk3_call] ([CM_pk3_role]), holding our top unit in reserve: "
-                          "Success [?cm_pk3_odds|0]%, Casualty Risk [?cm_pk3_injury|0]%, Exposure [?cm_pk3_leak|0]%. "
-                          "Cost: $[?cm_pk3_cost|0]M.")], "")
-    selector("pk_note", [("OR = { " + check("cm_pk1_ok = 1") + " " + check("cm_pk2_ok = 1") + " " + check("cm_pk3_ok = 1") + " }", "")],
-             "\\n\\n§ROperations cannot assemble a qualifying detachment.§! Check squad readiness (Strength 60+, Fatigue under 70), "
-             "officer availability, equipment inventory, company cash reserves, or contract prerequisites: combat formations "
-             "require Company Level III, discreet work requires 20 Standing, and covert tenders require 30 Standing plus a 40% intelligence network.")
-    event(23, "Operations Staff Proposal",
-          "The operations desk has evaluated the tender from [?cm_employer.GetNameDef] and prepared a recommended officer, "
-          "squad, and loadout. Success, casualty, and exposure figures reflect staff estimates based on available intelligence; "
-          "operational costs are deducted from company accounts upfront regardless of outcome, while the client pays 25% at "
-          "mobilization and the balance upon delivery.\\n\\n"
-          "§Y[CM_brief]§!  |  Fee: $[?cm_fee|0]M  |  [?cm_period|0] Days  |  Risk: [?cm_risk|0]%\\n"
-          "Lead Officer: [CM_person]  |  Loadout: [CM_load]\\n\\n"
-          "§YStandard Deployment§! - Squad [CM_pk1_call] ([CM_pk1_role]): Success [?cm_pk1_odds|0]%, Casualty Risk "
-          "[?cm_pk1_injury|0]%, Exposure [?cm_pk1_leak|0]%. Cost: $[?cm_pk1_cost|0]M.\\n"
-          "§YFull Contingency Support§! - Same squad with extra transport, medevac, and security cover: Success "
-          "[?cm_pk2_odds|0]%, Casualty Risk [?cm_pk2_injury|0]%, Exposure [?cm_pk2_leak|0]%. Cost: $[?cm_pk2_cost|0]M."
-          "[CM_pk3_line][CM_pk_note]",
+    ok3 = check("cm_pk3_ok = 1")
+    selector("pk3_line", [(call("fam_" + family) + " " + ok3, texts.PK3[family]) for family in ("us", "uk")] +
+             [(ok3, texts.PK3["gen"])], "")
+    selector("pk_note", [("OR = { " + check("cm_pk1_ok = 1") + " " + check("cm_pk2_ok = 1") + " " + ok3 + " }", "")],
+             texts.PK_NOTE)
+    event(23, "", "",
           "GFX_report_event_military_planning",
-          ("Approve standard deployment.", "trigger = { " + check("cm_pk1_ok = 1") + " }", pick(1, "d_send")),
-          ("Authorize full contingency support.", "trigger = { " + check("cm_pk2_ok = 1") + " }", pick(2, "d_send")),
-          ("Deploy the reserve squad instead.", "trigger = { " + check("cm_pk3_ok = 1") + " }", pick(3, "d_send")),
-          ("Decline the tender.", run(call("d_decline"))))
+          ("", "trigger = { " + check("cm_pk1_ok = 1") + " }", pick(1, "d_send")),
+          ("", "trigger = { " + check("cm_pk2_ok = 1") + " }", pick(2, "d_send")),
+          ("", "trigger = { " + ok3 + " }", pick(3, "d_send")),
+          ("", run(call("d_decline"))))
     event(24, "Direct Contract Invitation",
           "A diplomatic cable from the [From.GetAdjective] defense ministry confirms they have posted a tender on the "
           "international board and reserved bidding rights exclusively for our company.\\n\\nNo rival contractor may sign "
