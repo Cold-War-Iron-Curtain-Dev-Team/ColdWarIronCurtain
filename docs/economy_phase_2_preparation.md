@@ -2200,7 +2200,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; the live cash rules are still to change. |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
@@ -2344,3 +2344,37 @@ Rows are closed, not accumulated, so the save does not grow with churn. Keeping 
 - Runs in 1949 and 1980, fresh and after binary reload, left no debt on any vanished country and no residual closes. They cover split states, mid-war annexation (HAI), and capitulation followed by a third-party annexation (ELS). `trade_runtime.py` `--succession` now checks this for every country it removes.
 
 **Production verification.** `trade_runtime.py build DIR --succession` and `check --mode succession FRESH.log RELOAD.log` replay the controlled cases with on_annex suppressed for IRQ, a day-30 checkpoint and the releases on day 104, after the September close. On the production files the check passed fresh and after binary reload. The two lineages logged 40 inherited, 4 repointed, 2 extinguished, 4 written-off and 30 cancelled rows, with no overdue allocations. The Full and Disabled trade fixtures passed fresh and after reload, and Disabled logged no allocation or succession. Both censuses and the 122-test economy suite passed.
+
+## Commitments and balances, stage 1: measurement, 2026-12-21
+
+**Approved definition.** A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when nothing is unbilled. Later months cancel free and hold nothing. Available is posted less held, for D and shadow X. Stage 1 only records; no rule, posting or FX changed.
+
+**Recorder (`cwic_ft_obs_enabled` only).** `CWIC_M1;BAL` logs cash and held D after each order, manual reduction, world allocation, billing and succession. `REJ` logs refused automatic orders with their seller promise, `REM` the monthly raw re-match, and `FX` the 2 X peg adoption. `trade_settlement.py ledger` and `commitments` fail on any difference between the game's hold and the open requests, and on any reserve movement without a named cause.
+
+**Controlled fixture.** `trade_runtime.py build DIR --commitments` and `check --mode commitments FRESH.log RELOAD.log`: 11 of 11 cases fresh and after binary reload, about 2,000 balances per lineage equal to the game's.
+
+**Confirmed gaps, unchanged.**
+- Two automatic orders of 0.002 D each were accepted against 0.003 D of cash.
+- A manual order cancelled after delivery and before the close was never billed (one unit, 0.001 D, in both June and July). Countries that close before UNS are exposed, which is nearly all of them.
+- The seller promise of a rejected consumer-goods order has no release in the script. The fixture records the promise with the rejection; it does not run the automatic buyer.
+
+**Natural play, hands-off USA, four closes, fresh.**
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Country closes | 740 | 843 |
+| Automatic orders, raw / consumer goods | 1,085 / 187 | 1,789 / 185 |
+| Accepted beyond available cash | 0 | 0 |
+| Rejected raw orders, distinct buyer-item-months | 2 (CHI) | 3 (PAK, NGA) |
+| Rejected consumer-goods orders, blocked promises | 0 | 0 |
+| Trade bills, D | 5.71623 | 7.85873 |
+| Bills exceeding cash at the close | 1 (CHI, 0.00257 D) | 0 |
+| of which covered at the previous close | 0 | 0 |
+| Largest held share of posted cash | 4.0% | 4.2% |
+| Closes with negative available X | 0 | 0 |
+| Lowest available X | 3.79 (PRC) | 3.52 (CHI) |
+| FX: peg adoption / intervention | -20 / -4.61 | -52 / -12.31 |
+| FX: shadow trade paid / received | -5.72 / +4.85 | -7.86 / +6.65 |
+| FX without a named cause | 0 | 0 |
+
+Hands-off play places no manual orders, so it says nothing about the manual gaps. The one shortfall opened with no cash. Peg fees and intervention move far more X than trade does.

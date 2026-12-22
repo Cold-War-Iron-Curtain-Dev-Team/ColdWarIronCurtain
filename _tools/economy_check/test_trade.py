@@ -105,6 +105,46 @@ class Log(unittest.TestCase):
         with self.assertRaises(ts.LogError):
             ts.check([self.write(start + end.replace('settle;.00399', 'settle;0'))], ledger=[])
 
+    def test_commitments(self):
+        def m1(kind, *values, month='June'):
+            return f'CWIC_M1;{kind};1949;{month};' + ';'.join(map(str, values)) + '\n'
+
+        def close(month, bill, cash, end, fx, rows, gap=''):
+            prefix = f'CWIC_FT1;SGP;1949;{month};1;'
+            net = end - cash
+            status = 1 if gap else 0
+            return ''.join(prefix + r + '\n' for r in (
+                *([gap] if gap else []), f'settle;{bill};0;{rows}', f'flows;0;{-net};0;0;{net}' + ';0' * 8,
+                'reserves;0;0;0;0;0;0', f'close;{status};{cash};0;{fx};{end};0;{fx}'))
+
+        good = (line('REQ', 'SGP', 1, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 1, '.003', '.002', 0)
+                + line('REQ', 'SGP', 2, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 2, '.003', '.004', 0)
+                + m1('REJ', 'SGP', 7, 7, 5, 1, 5, 2, '.003', '.004', 0)
+                + line('REQ', 'SGP', 3, 7, 5, 1, 1, 0, 5, 0) + m1('BAL', 'SGP', 1, 3, '.003', '.005', 0)
+                + m1('ALLOC', 'SGP', 1, 2, '1.5') + m1('ALLOC', 'SGP', 2, 2, 2) + m1('ALLOC', 'SGP', 3, 1, 1)
+                + m1('BAL', 'SGP', 3, 0, '.003', '.0045', 0)
+                + m1('SUB', 'SGP', 3) + m1('BAL', 'SGP', 2, 0, '.003', '.0035', 0)
+                + line('LEG', 'SGP', 'USA', 1, 5, '1.5', '.0015', 0, 0, 0)
+                + line('LEG', 'SGP', 'USA', 2, 5, 2, '.002', 0, 0, 0) + m1('BAL', 'SGP', 4, 0, '.003', '.004', 1)
+                + close('June', '.0035', D('.003'), D('-.0005'), 6, 2)
+                + m1('FX', 'SGP', 'peg_adoption', -2, month='July')
+                + line('LEG', 'SGP', 'USA', 1, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
+                + line('LEG', 'SGP', 'USA', 2, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
+                + close('July', 0, D('-.0005'), D('-.0005'), 4, 0, 'gap;-.0005;0;6;0;0;-2'))
+        ledger = []
+        self.assertEqual(ts.check([self.write(good)], ledger=ledger)[1], [])
+        out = ts.commitments(ledger)
+        self.assertEqual((out['cg_auto']['orders'], out['cg_auto']['overcommitted'], out['cg_auto']['rejections'],
+                          out['cg_auto']['promise_never_released'], out['manual']['overcommitted']), (2, 1, 1, 5, 1))
+        self.assertEqual(out['cancelled_unbilled'], dict(requests=1, value_d=D('.001')))
+        self.assertEqual((out['closes']['trade_shortfalls'], out['closes']['shortfall_d']), (1, D('.0005')))
+        self.assertEqual(out['fx_by_cause']['peg_adoption'], -2)
+        for old, new in (('3;0;.003;.0045', '3;0;.003;.005'),                 # full order held after a partial delivery
+                         ('2;0;.003;.0035', '2;0;.003;.0045'),                # hold kept after cancelling
+                         (m1('FX', 'SGP', 'peg_adoption', -2, month='July'), '')):  # reserves moved without a cause
+            self.assertIn(old, good)
+            self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))], ledger=[])[1], [], old)
+
     def test_rematch_and_aid(self):
         prefix = 'CWIC_FT1;SGP;1949;June;1;'
         log = (line('REQ', 'SGP', 1, 7, 5, 1, 10, 0, 1, 0)

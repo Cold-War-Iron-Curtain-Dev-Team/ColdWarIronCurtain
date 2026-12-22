@@ -352,6 +352,10 @@ cwic_trade_purchase_ledger = {
 			}
 			add_to_temp_variable = { cwic_tp_j = 1 }
 		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;REM;[GetYear];[GetMonth];[THIS.GetTag]"
+		}
 	}
 	every_country = {
 		cwic_trade_export_rates = yes
@@ -579,6 +583,19 @@ cwic_trade_purchase_item = {
 				}
 				else = {
 					set_temp_variable = { cwic_tp_n = 99 }
+					if = {
+						limit = {
+							has_global_flag = cwic_ft_obs_enabled
+							check_variable = { cwic_tp_best > 0 }
+						}
+						set_temp_variable = { cwic_trq_in_seller = cwic_tp_ids^cwic_tp_ix }
+						set_temp_variable = { cwic_trq_in_item = cwic_tp_k }
+						set_temp_variable = { cwic_trq_in_qty = cwic_tp_q }
+						set_temp_variable = { cwic_trq_in_prom = 0 }
+						set_temp_variable = { cwic_trq_in_src = 1 }
+						set_temp_variable = { cwic_trq_p = cwic_tp_price }
+						cwic_trade_log_rejection = yes
+					}
 				}
 			}
 			clear_array = cwic_tp_ids
@@ -1534,6 +1551,7 @@ cwic_trade_record_request = {
 		if = {
 			limit = { NOT = { check_variable = { currentMoney > cwic_trq_bill } } }
 			set_temp_variable = { cwic_trq_rejected = 1 }
+			cwic_trade_log_rejection = yes
 		}
 	}
 	if = {
@@ -1562,9 +1580,46 @@ cwic_trade_record_request = {
 		if = {
 			limit = { has_global_flag = cwic_ft_obs_enabled }
 			log = "CWIC_TR1;REQ;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?cwic_trade_settle_armed|.0]"
+			set_temp_variable = { cwic_bal_event = 1 }
+			set_temp_variable = { cwic_bal_ref = global.cwic_trq_next }
+			cwic_trade_log_balance = yes
 		}
 	}
 	set_temp_variable = { cwic_trq_in_prom = 0 }
+}
+
+cwic_trade_held = {
+	set_temp_variable = { cwic_trq_held = 0 }
+	set_temp_variable = { cwic_thd_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_thd_i < cwic_trq_id^num } }
+		set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
+		if = {
+			limit = { NOT = { check_variable = { cwic_thd_v > 0 } } }
+			set_temp_variable = { cwic_thd_v = cwic_trq_qty^cwic_thd_i }
+		}
+		if = {
+			limit = { check_variable = { cwic_thd_v > 0 } }
+			multiply_temp_variable = { cwic_thd_v = cwic_trq_price^cwic_thd_i }
+			add_to_temp_variable = { cwic_thd_v = cwic_trq_resid^cwic_thd_i }
+			divide_temp_variable = { cwic_thd_v = 1000 }
+			add_to_temp_variable = { cwic_trq_held = cwic_thd_v }
+		}
+		add_to_temp_variable = { cwic_thd_i = 1 }
+	}
+}
+
+cwic_trade_log_balance = {
+	cwic_trade_held = yes
+	log = "CWIC_M1;BAL;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_bal_event|.0];[?cwic_bal_ref|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0]"
+}
+
+cwic_trade_log_rejection = {
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		cwic_trade_held = yes
+		log = "CWIC_M1;REJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0]"
+	}
 }
 
 cwic_trade_item_price = {
@@ -2108,6 +2163,12 @@ cwic_trade_deliver_world = {
 	}
 	if = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
+		every_country = {
+			limit = { check_variable = { cwic_trq_id^num > 0 } }
+			set_temp_variable = { cwic_bal_event = 3 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
 		log = "CWIC_TD1;DLV;[GetYear];[GetMonth];[?global.cwic_tdw_oil|.5];[?global.cwic_tdw_steel|.5];[?global.cwic_tdw_cg_basic|.5];[?global.cwic_tdo_steel|.5]"
 	}
 }
@@ -2370,6 +2431,12 @@ cwic_trade_manual_sub = {
 		else = {
 			cwic_trade_close_row = yes
 		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			set_temp_variable = { cwic_bal_event = 2 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
 	}
 }
 
@@ -2514,6 +2581,12 @@ cwic_trade_settle_buyer = {
 				}
 			}
 		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			set_temp_variable = { cwic_bal_event = 4 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
 	}
 }
 
@@ -2589,12 +2662,20 @@ cwic_trade_succession = {
 	set_variable = { cwic_td_cg_durable = 0 }
 	set_variable = { cwic_td_cg_vehicles = 0 }
 	set_variable = { cwic_td_cg_electronics = 0 }
-	clear_variable = cwic_tsc_heir
-	set_temp_variable = { cwic_tsc_h = 0 }
 	if = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
 		log = "CWIC_TR1;SUC;[GetYear];[GetMonth];END;[THIS.GetTag]"
+		if = {
+			limit = { check_variable = { cwic_tsc_h = 1 } }
+			var:cwic_tsc_heir = {
+				set_temp_variable = { cwic_bal_event = 5 }
+				set_temp_variable = { cwic_bal_ref = 0 }
+				cwic_trade_log_balance = yes
+			}
+		}
 	}
+	clear_variable = cwic_tsc_heir
+	set_temp_variable = { cwic_tsc_h = 0 }
 }
 
 # Buyer scope (any live country), PREV = the vanished country cwic_tsc_d: rows it sold to this buyer.

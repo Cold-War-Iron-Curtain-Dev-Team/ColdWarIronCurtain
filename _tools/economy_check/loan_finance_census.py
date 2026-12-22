@@ -217,7 +217,9 @@ CONTRACTS = {
     'common/scripted_effects/IC_Inflation_Effect.txt': (
         (762, 764, 'charge once',
             'if = { limit = { cwic_peg_can_adopt = yes } add_political_power = -60 set_variable = { '
-            'CWIC_fx_regime = 1 } subtract_from_variable = { CWIC_fx_reserves = 2 } }'),
+            'CWIC_fx_regime = 1 } subtract_from_variable = { CWIC_fx_reserves = 2 } if = { limit = { '
+            'has_global_flag = cwic_ft_obs_enabled } '
+            'log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];peg_adoption;-2" } }'),
         (768, 767, 'float reset',
             'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),

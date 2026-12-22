@@ -4,8 +4,11 @@ The model mirrors `cwic_trade_settle_buyer` and `cwic_trade_collect_receipts`: i
 five-place truncation, a per-request sub-tick carry, one buyer debit and one seller receivable per leg.
 SUC rows replay `cwic_trade_succession`: rows of a vanished country are inherited, repointed, extinguished,
 written off or cancelled once, and its uncollected receivables move to the successor or are written off.
+A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
+nothing is unbilled. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
+  python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
 """
 import argparse
 import json
@@ -17,6 +20,8 @@ import sys
 
 TICK = Decimal('.00001')
 REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired', 4: 'terminal', 5: 'seller gone'}
+EVENTS = {1: 'order', 2: 'reduction', 3: 'allocation', 4: 'billing', 5: 'succession'}
+SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual'}
 SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
 
@@ -29,6 +34,12 @@ def bill(got, price, resid):
     acc = trunc(trunc(Decimal(got) * Decimal(price)) + Decimal(resid))
     post = trunc(acc / 1000)
     return post, trunc(acc - post * 1000)
+
+
+def hold(req):
+    """D the next close bills for one open request."""
+    got = req['due'] if req['due'] > 0 else req['qty']
+    return bill(got, req['price'], req['resid'])[0] if got > 0 else Decimal(0)
 
 
 @dataclass
@@ -140,6 +151,26 @@ class Account:
     finance: dict = field(default_factory=dict)
     previous: dict = field(default_factory=dict)
     key: tuple = ()
+    named_x: dict = field(default_factory=lambda: defaultdict(Decimal))
+
+    def holds(self):
+        """(D held, of which aid that never moves X)."""
+        d = aid = Decimal(0)
+        for req in self.orders.values():
+            value = hold(req)
+            d += value
+            aid += value if req['src'] == 4 else 0
+        return d, aid
+
+    def balance(self, where, cash, held):
+        """Posted, held and available D and X at an event between closes, and any disagreement with the game."""
+        d, aid = self.holds()
+        row = dict(posted_d=cash, held_d=d, available_d=cash - d, held_x=d - aid)
+        if self.previous:
+            posted = (self.previous['fx'] + sum(self.named_x.values(), Decimal(0)) + self.net_x
+                      + self.received_x - self.paid_x)
+            row.update(posted_x=posted, available_x=posted - (d - aid))
+        return row, [] if held == d else [f'{where}: the game holds {held} D, the open requests {d}']
 
     def observe(self, where, period, epoch, kind, row):
         key = period, epoch
@@ -174,20 +205,25 @@ class Account:
             raise LogError(f'{where}: discontinuous finance history')
         if any(ft.finance_checks(self.finance, equal).values()):
             raise LogError(f'{where}: unexplained finance residual')
+        gap = self.finance.get('gap', {})
+        opening = self.previous
         self.previous = row
-        held = defaultdict(Decimal)
-        for req in self.orders.values():
-            held[req['src']] += bill(req['qty'] or req['due'], req['price'], req['resid'])[0]
-        d = sum(held.values(), Decimal(0))
-        x = d - held[4]
+        d, aid = self.holds()
+        x = d - aid
+        named = dict(self.named_x) if opening else {}
+        self.named_x.clear()
         self.net_x += self.received_x - self.paid_x
         posted = row['fx'] + self.net_x
         result = dict(period=period, posted_d=row['cash'], committed_d=d, available_d=row['cash'] - d,
                       reserves_x=row['fx'], posted_x=posted, committed_x=x, available_x=posted - x,
                       pending_x=self.queued_x, paid_x=self.paid_x, received_x=self.received_x,
-                      paid_d=self.cost, received_d=self.income, aid_hold_d=held[4],
+                      paid_d=self.cost, received_d=self.income, aid_hold_d=aid,
                       intervention_x=reserves['funded'], service_d=flows['service'],
-                      off_cycle_x=self.finance.get('gap', {}).get('delta_fx'))
+                      off_cycle_x=gap.get('delta_fx'), named_x=named,
+                      unexplained_x=gap.get('delta_fx', Decimal(0)) - sum(named.values(), Decimal(0)),
+                      opening_x=row['open_fx'], opening_d=row['open_cash'], off_cycle_d=gap.get('delta_cash'),
+                      operating_d=flows['operating'], draw_d=flows['draw'], tranche_d=flows['tranche'],
+                      shortfall_d=max(Decimal(0), self.cost - max(row['open_cash'], Decimal(0))))
         self.finance.clear()
         self.cost = self.income = self.paid_x = self.received_x = Decimal(0)
         return result
@@ -203,6 +239,7 @@ def check(paths, allow_unseen=False, ledger=None):
     allocated = {}
     interrupted = []
     successions = []
+    events = []
     heir = dead = None
     written_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
@@ -210,7 +247,37 @@ def check(paths, allow_unseen=False, ledger=None):
             tag, epoch, row = v
             snapshot = accounts[tag].observe(where, period, epoch, kind, row)
             if snapshot:
+                if snapshot['unexplained_x']:
+                    failures.append(f'{where}: {tag} reserves moved {snapshot["unexplained_x"]} X without a named cause')
                 ledger.append(dict(country=tag, **snapshot))
+            continue
+        if shadow and kind == 'FX':
+            tag, cause, amount = v
+            accounts[tag].named_x[cause] += Decimal(amount)
+            continue
+        if shadow and kind == 'REM':
+            for req in accounts[v[0]].orders.values():
+                if req['src'] == 1:
+                    req['qty'] = Decimal(0)
+            continue
+        if shadow and kind == 'BAL':
+            tag, event, rid, cash, held, armed = v
+            row, errors = accounts[tag].balance(where, Decimal(cash), Decimal(held))
+            failures += errors
+            row = dict(country=tag, period=period, event=EVENTS[int(event)], in_close=armed == '1', **row)
+            if row['event'] == 'order':
+                req = accounts[tag].orders[int(rid)]
+                row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req),
+                           overcommitted=row['available_d'] <= 0)
+            events.append(row)
+            continue
+        if shadow and kind == 'REJ':
+            tag, seller, item, qty, price, prom, src, cash, held, armed = v
+            row, errors = accounts[tag].balance(where, Decimal(cash), Decimal(held))
+            failures += errors
+            events.append(dict(country=tag, period=period, event='rejected', in_close=armed == '1',
+                               source=SOURCES[int(src)], seller_id=int(seller), item=int(item), quantity=Decimal(qty),
+                               value_d=bill(qty, price, 0)[0], promise=Decimal(prom), **row))
             continue
         if shadow and kind in ('SUB', 'ALLOC'):
             buyer, rid, *amounts = v
@@ -223,6 +290,10 @@ def check(paths, allow_unseen=False, ledger=None):
                     raise LogError(f'{where}: non-manual reduction')
                 req['qty'] -= 1
                 if req['qty'] <= 0:
+                    if req['due'] > 0:
+                        events.append(dict(country=buyer, period=period, event='cancelled_unbilled', request=rid,
+                                           unbilled=req['due'], value_d=hold(req)))
+                        allocated.pop(rid, None)
                     del accounts[buyer].orders[rid]
                     closed.add(rid)
             else:
@@ -418,11 +489,61 @@ def check(paths, allow_unseen=False, ledger=None):
         last = max(row['period'] for row in ledger)
         ledger.extend(interrupted)
         ledger.extend(successions)
+        ledger.extend(events)
         for rid, (buyer, period, got) in allocated.items():
             ledger.append(dict(country=buyer, period=period, request=rid, unbilled=got,
                                overdue=period < last))
         summary['pending_allocations'] = len(allocated)
     return dict(summary), failures
+
+
+def commitments(ledger):
+    """Count over-commitment, rejection, avoided bills, shortfalls and FX causes in one replayed lineage."""
+    out = {}
+    orders = [r for r in ledger if r.get('event') == 'order']
+    rejected = [r for r in ledger if r.get('event') == 'rejected']
+    closes = [r for r in ledger if 'posted_x' in r and 'event' not in r]
+    for source in SOURCES.values():
+        mine = [r for r in orders if r['source'] == source]
+        over = [r for r in mine if r['overcommitted']]
+        refused = [r for r in rejected if r['source'] == source]
+        out[source] = dict(orders=len(mine), value_d=sum((r['value_d'] for r in mine), Decimal(0)),
+                           overcommitted=len(over), overcommitted_d=sum((r['value_d'] for r in over), Decimal(0)),
+                           overcommitted_countries=sorted({r['country'] for r in over}),
+                           rejections=len(refused),
+                           rejected_buyer_item_months=len({(r['country'], r['period'], r['item']) for r in refused}),
+                           rejected_countries=len({r['country'] for r in refused}),
+                           promise_never_released=sum((r['promise'] for r in refused), Decimal(0)))
+    avoided = [r for r in ledger if r.get('event') == 'cancelled_unbilled']
+    out['cancelled_unbilled'] = dict(requests=len(avoided), value_d=sum((r['value_d'] for r in avoided), Decimal(0)))
+    last, short = {}, []
+    for r in closes:
+        before = last.get(r['country'])
+        if r['shortfall_d']:
+            covered = before is not None and before['available_d'] >= 0
+            short.append(dict(country=r['country'], period=r['period'], bill_d=r['paid_d'], opening_d=r['opening_d'],
+                              shortfall_d=r['shortfall_d'], draw_d=r['draw_d'], off_cycle_d=r['off_cycle_d'],
+                              covered_at_last_close=covered))
+        last[r['country']] = r
+    out['closes'] = dict(
+        count=len(closes), trade_bills_d=sum((r['paid_d'] for r in closes), Decimal(0)),
+        with_trade_bill=sum(r['paid_d'] > 0 for r in closes), trade_shortfalls=len(short),
+        shortfall_d=sum((r['shortfall_d'] for r in short), Decimal(0)),
+        shortfalls_covered_at_last_close=sum(r['covered_at_last_close'] for r in short),
+        negative_available_d=sum(r['available_d'] < 0 for r in closes),
+        negative_available_x=sum(r['available_x'] < 0 for r in closes),
+        lowest_available_x=min((r['available_x'], r['country'], r['period']) for r in closes))
+    causes = defaultdict(Decimal)
+    for r in closes:
+        causes['intervention'] -= r['intervention_x']
+        causes['shadow_trade_paid'] -= r['paid_x']
+        causes['shadow_trade_received'] += r['received_x']
+        for cause, amount in r['named_x'].items():
+            causes[cause] += amount
+        causes['unexplained'] += r['unexplained_x']
+    out['fx_by_cause'] = dict(causes)
+    out['shortfalls'] = short
+    return out
 
 
 def main():
@@ -433,9 +554,11 @@ def main():
     c.add_argument('--allow-unseen', action='store_true', help='accept legs for requests submitted before the logs')
     l = sub.add_parser('ledger', help='emit shadow D/X balances as JSON lines from a complete recorder lineage')
     l.add_argument('logs', nargs='+')
+    m = sub.add_parser('commitments', help='summarise held and available balances of a complete recorder lineage')
+    m.add_argument('logs', nargs='+')
     args = parser.parse_args()
     try:
-        ledger = [] if args.command == 'ledger' else None
+        ledger = None if args.command == 'check' else []
         summary, failures = check(args.logs, getattr(args, 'allow_unseen', False), ledger)
     except (ValueError, ArithmeticError, IndexError) as exc:
         print(exc)
@@ -444,6 +567,9 @@ def main():
         if failures:
             print('\n'.join(failures), file=sys.stderr)
             return 1
+        if args.command == 'commitments':
+            print(json.dumps(commitments(ledger), default=str, indent=1))
+            return 0
         for row in ledger:
             print(json.dumps(row, default=str))
         return 0

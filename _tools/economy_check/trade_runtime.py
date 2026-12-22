@@ -1,5 +1,5 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession] or
-check --mode enabled|disabled|succession FRESH.log RELOAD.log.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments] or
+check --mode enabled|disabled|succession|commitments FRESH.log RELOAD.log.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -23,6 +23,13 @@ oil closes as seller gone and the August UNS sweep writes IRQ off. Day 46-47 RAJ
 extinguished). Day 71, after the 1 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
 both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it capitulate (day 12), which repudiates
 their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
+
+--commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
+3 steel and places two automatic orders of 2 (each passes the check alone, together they exceed it) and one of 3
+(exactly its cash: rejected, seller promise 5); SGP places three manual orders of 1; NIC, HON and PAR order 2 steel; ECU
+orders 1000000 aluminium with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order before delivery (day 5) and one
+after delivery but before billing in June (day 15) and in July (day 45). Day 12 USA embargoes NIC after the allocation.
+Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill.
 """
 import argparse
 import sys
@@ -65,16 +72,20 @@ DEBT_DAYS = (9, 103)
 DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_country_flag = cwic_debt_repudiated }} '
               f'set_temp_variable = {{ trr_x = 1 }} }} log = "{MARK}debt;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];'
               '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
+COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 3, 2, 5),
+                       *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
+                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
 ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
 SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
                     f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
                     '[?cwic_trade_receivable|.5];[?cwic_td_steel|.3];[?cwic_td_oil|.3];[?cwic_td_aluminium|.3]"')
 
 
-def request(buyer, seller, item, qty):
+def request(buyer, seller, item, qty, src=3, prom=0):
     return (f'{buyer} = {{ set_temp_variable = {{ cwic_trq_in_seller = {seller}.id }} '
             f'set_temp_variable = {{ cwic_trq_in_item = {item} }} set_temp_variable = {{ cwic_trq_in_qty = {qty} }} '
-            f'set_temp_variable = {{ cwic_trq_in_src = 3 }} cwic_trade_record_request = yes }}')
+            f'set_temp_variable = {{ cwic_trq_in_src = {src} }} set_temp_variable = {{ cwic_trq_in_prom = {prom} }} '
+            'cwic_trade_record_request = yes }')
 
 
 SUBJECT = ('random_country = { limit = { is_subject_of = ENG NOT = { tag = SGP tag = JAP tag = FRA } } '
@@ -186,6 +197,37 @@ def build_succession(directory):
         raise ValueError('on_annex trade succession hook not found')
     (out / ON_ACTIONS).write_bytes(on_actions.replace(
         hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
+
+
+def build_commitments(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    cancel = 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }'
+    events = {2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
+                  'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
+                  'set_variable = { currentMoney = cwic_trq_p } } '
+                  'ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
+                  'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
+                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS)),
+              5: cancel, 15: cancel, 45: cancel,
+              12: ('NIC = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = USA.id } } } '
+                   'add_to_array = { cwic_embargoes = USA.id } } } '
+                   'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
+                   'add_to_array = { cwic_embargoes = NIC.id } } }'),
+              14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
+              25: ('BOL = { set_variable = { CWIC_fx_regime = 0 } add_political_power = 200 '
+                   'cwic_action_adopt_currency_peg = yes }'),
+              38: 'PAR = { set_variable = { currentMoney = 0 } }'}
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;commitments"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
 
 
 def lines(path):
@@ -337,9 +379,72 @@ def check_succession(paths):
     return bool(failures)
 
 
+def commitment_cases(ledger):
+    """Observed outcome of each controlled case, from one replayed lineage."""
+    def events(tag, kind):
+        return [r for r in ledger if r['country'] == tag and r.get('event') == kind]
+
+    def close(tag, period):
+        return next(r for r in ledger if r['country'] == tag and r['period'] == period and 'posted_x' in r and 'event' not in r)
+
+    pan, ecu = events('PAN', 'order'), events('ECU', 'order')
+    ordered = next(r for r in ecu if r['source'] == 'content')
+    delivered = next(r for r in events('ECU', 'allocation') if r['period'] == ordered['period'][:5] + '06')
+    refused = events('PAN', 'rejected')[0]
+    avoided = events('SGP', 'cancelled_unbilled')
+    reductions = events('SGP', 'reduction')
+    heir = events('MEX', 'succession')
+    july = close('PAR', '1949-07')
+    return {
+        'first order fits the cash': not pan[0]['overcommitted'],
+        'second order shares the same cash': pan[1]['overcommitted'],
+        'exact cash is rejected with its promise': (refused['value_d'] == refused['posted_d'] and refused['promise'] == 5),
+        'free cancellation releases one hold': reductions[0]['period'] == '1949-05',
+        'delivered goods cancelled unbilled': [(r['period'], int(r['unbilled'])) for r in avoided] == [('1949-06', 1), ('1949-07', 1)],
+        'partial delivery shrinks the hold': 0 < delivered['held_d'] < ordered['held_d'],
+        'commitments exceed low FX': delivered.get('available_x', -delivered['held_x']) < 0,
+        'embargo ends the hold unbilled': any(r['country'] == 'NIC' and r.get('access_lost') == '1949-07' for r in ledger),
+        'heir holds the inherited bill': bool(heir) and heir[0]['held_d'] > 0
+                                         and any(r['country'] == 'HON' and r.get('succession') == 'inherited' for r in ledger),
+        'peg adoption is a named FX cause': close('BOL', '1949-07')['named_x'] == {'peg_adoption': -2},
+        'spent cash leaves the bill short': july['paid_d'] > 0 and july['shortfall_d'] == july['paid_d'],
+    }
+
+
+def check_commitments(paths):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    if not any(f'{MARK}mode;commitments' in l for l in fresh):
+        failures.append('fresh log is not the commitments fixture')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger = []
+            try:
+                errors = ts.check(logs, ledger=ledger)[1]
+                cases = commitment_cases(ledger)
+            except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
+                errors, cases = [repr(exc)], {}
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+            failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+            print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases,',
+                  sum('event' in r and 'held_d' in r for r in ledger), 'balances compared with the game')
+    print('\n'.join(failures) or 'check OK (commitments)')
+    return bool(failures)
+
+
 def check(paths, mode):
     if mode == 'succession':
         return check_succession(paths)
+    if mode == 'commitments':
+        return check_commitments(paths)
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -432,15 +537,18 @@ def main():
     kind = b.add_mutually_exclusive_group()
     kind.add_argument('--disabled', action='store_true')
     kind.add_argument('--succession', action='store_true')
+    kind.add_argument('--commitments', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
         if args.succession:
             build_succession(args.dir)
+        elif args.commitments:
+            build_commitments(args.dir)
         else:
             build(args.dir, args.disabled)
         return 0

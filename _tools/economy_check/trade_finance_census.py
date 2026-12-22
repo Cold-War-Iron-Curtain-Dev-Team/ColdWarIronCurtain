@@ -41,7 +41,8 @@ OLD_MARKER = '# Trade requests (Phase 2 T1-T3).'
 TRIGGER_MARKER = '# Seller scope, PREV = buyer. Shared access gate for every scripted import request.'
 GATE = 'cwic_trade_route_allowed = yes'
 RECORD = 'cwic_trade_record_request = yes'
-EFFECTS = ('cwic_trade_record_request', 'cwic_trade_item_price', 'cwic_trade_item_td_add',
+EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balance', 'cwic_trade_log_rejection',
+           'cwic_trade_item_price', 'cwic_trade_item_td_add',
            'cwic_trade_item_free_read', 'cwic_trade_item_free_take', 'cwic_trade_item_trm_add',
            'cwic_trade_item_post_cost', 'cwic_trade_item_post_income', 'cwic_trade_item_release_promise',
            'cwic_trade_open_allocation', 'cwic_trade_reset_item_legs', 'cwic_trade_deliver_world',
@@ -97,7 +98,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '7415e7eaefad6224e2eb484421aafcbb5ac40ed7343611441842f8f813703512',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'ba558ccc78901abb9461e646b9f8e07bfe74eee161b3245b431b524fc4dd5340',
  'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
  'common/scripted_effects/IncomeGenerator.txt': '75e36764b1a975c29e08eb9c0e17cc0f1ee0bf59e2e84f6760f06b769c3be7fc',
  'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
