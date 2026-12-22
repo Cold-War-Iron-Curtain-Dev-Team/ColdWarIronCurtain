@@ -77,5 +77,10 @@ def units():
                     f'delete_unit_template_and_units = {{ division_template = "{name}" disband = no }}'))
         counts.append(cond(check(f"cm_grade = {i}"),put("cm_present",f"num_battalions_with_type@{key}")))
     write("common/units/CWIC_Mercenaries.txt", block("sub_units", *sub))
+    # num_battalions_with_type@<type> reads each type as a token; the game asks for it to be listed here
+    # ("can cause OOS" in error.log otherwise, seen in the game run of 2026-12-21).
+    write("common/synchronized_dynamic_tokens/CWIC_Mercenaries.txt",
+          join("# Contract battalion types counted by num_battalions_with_type. Written by _tools/mercenaries.",
+               *[f"cm_detachment_{i}" for i,_ in seq(GRADES)]))
     write("common/scripted_effects/CWIC_Mercenaries_field.txt",
           join(effect("deploy",switch("cm_grade", spawn)),effect("withdraw",*cleanup),effect("count_field",*counts)))

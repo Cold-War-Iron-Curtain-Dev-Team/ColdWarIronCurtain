@@ -3,7 +3,9 @@ on_actions = {
 		effect = {
 			if = {
 				limit = { any_country = { cwic_merc_enabled = yes } }
-				cwic_merc_registry = yes
+				# on_startup runs outside every scope and a scripted effect needs one (error.log named
+				# this call in the game run of 2026-12-21). The registry writes global arrays only.
+				random_country = { cwic_merc_registry = yes }
 				every_country = {
 					limit = { OR = { is_ai = no has_country_flag = cm_version_1 } }
 					cwic_merc_setup = yes
@@ -15,6 +17,8 @@ on_actions = {
 	on_daily = {
 		effect = {
 			if = { limit = { check_variable = { cm_phase > 0 } cwic_merc_enabled = yes } cwic_merc_tick = yes }
+			# What the decision headers and the register show, for a country a person plays.
+			if = { limit = { is_ai = no cwic_merc_enabled = yes } cwic_merc_d_bars = yes }
 		}
 	}
 	on_weekly = {

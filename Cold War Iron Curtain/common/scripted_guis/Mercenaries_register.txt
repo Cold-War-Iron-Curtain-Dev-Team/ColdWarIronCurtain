@@ -1,0 +1,133 @@
+scripted_gui = {
+	# Written by _tools/mercenaries/register.py. These windows only show: every order is a decision.
+	# The file name sorts after IC_Espionage_Expansion.txt, which defines the Black Operations panel.
+	cm_blackops_tab_gui = {
+		context_type = player_context
+		window_name = "cm_blackops_tab_window"
+		parent_scripted_gui = "paramilitary_tab_menu_window"
+		visible = { check_variable = { paramilitary_toggle = 2 } is_ai = no cwic_merc_has_company = yes }
+		ai_enabled = { always = no }
+		effects = {
+			cm_reg_tab_click = {
+				cwic_merc_d_toggle_register = yes
+			}
+		}
+	}
+	cm_register_gui = {
+		context_type = player_context
+		dirty = cm_revision
+		ai_enabled = { always = no }
+		window_name = "cm_register_window"
+		visible = { is_ai = no cwic_merc_has_company = yes check_variable = { cm_reg_open = 1 } }
+		triggers = {
+			cm_reg_crest1_visible = {
+				check_variable = { cm_emblem = 1 }
+			}
+			cm_reg_crest2_visible = {
+				check_variable = { cm_emblem = 2 }
+			}
+			cm_reg_crest3_visible = {
+				check_variable = { cm_emblem = 3 }
+			}
+			cm_reg_page1_on_visible = {
+				check_variable = { cm_reg_page = 1 }
+			}
+			cm_reg_page2_on_visible = {
+				check_variable = { cm_reg_page = 2 }
+			}
+			cm_reg_page1_off_visible = {
+				NOT = { check_variable = { cm_reg_page = 1 } }
+			}
+			cm_reg_page2_off_visible = {
+				NOT = { check_variable = { cm_reg_page = 2 } }
+			}
+		}
+		effects = {
+			cm_reg_close_click = {
+				cwic_merc_d_close_register = yes
+			}
+			cm_reg_page1_off_click = {
+				set_variable = { cm_pick = 1 }
+				cwic_merc_d_page = yes
+			}
+			cm_reg_page2_off_click = {
+				set_variable = { cm_pick = 2 }
+				cwic_merc_d_page = yes
+			}
+		}
+	}
+	cm_register_staff_gui = {
+		context_type = player_context
+		dirty = cm_revision
+		ai_enabled = { always = no }
+		window_name = "cm_register_staff_window"
+		parent_scripted_gui = "cm_register_gui"
+		visible = { is_ai = no cwic_merc_has_company = yes check_variable = { cm_reg_open = 1 } check_variable = { cm_reg_page = 1 } }
+		dynamic_lists = {
+			cm_staff_grid = {
+				array = cm_reg_staff
+				change_scope = no
+				entry_container = cm_staff_row
+				index = cm_ri
+				value = cm_rv
+			}
+		}
+		properties = {
+			cm_reg_face = {
+				image = "[CM_rface]"
+			}
+		}
+	}
+	cm_register_reports_gui = {
+		context_type = player_context
+		dirty = cm_revision
+		ai_enabled = { always = no }
+		window_name = "cm_register_reports_window"
+		parent_scripted_gui = "cm_register_gui"
+		visible = { is_ai = no cwic_merc_has_company = yes check_variable = { cm_reg_open = 1 } check_variable = { cm_reg_page = 2 } }
+		dynamic_lists = {
+			cm_report_grid = {
+				array = cm_reg_reports
+				change_scope = no
+				entry_container = cm_report_row
+				index = cm_ri
+				value = cm_rv
+			}
+		}
+	}
+	# The headers of the two decision categories (the same pattern as USA_MKUltra_header_gui).
+	cm_affairs_header_gui = {
+		context_type = decision_category
+		window_name = "cm_affairs_header_window"
+		ai_enabled = { always = no }
+		properties = {
+			cm_reg_days_bar = {
+				frame = ROOT.cm_bar_days
+			}
+		}
+	}
+	cm_company_header_gui = {
+		context_type = decision_category
+		window_name = "cm_company_header_window"
+		ai_enabled = { always = no }
+		properties = {
+			cm_reg_rep_bar = {
+				frame = ROOT.cm_bar_rep
+			}
+			cm_reg_loyalty_bar = {
+				frame = ROOT.cm_bar_loyalty
+			}
+			cm_reg_morale_bar = {
+				frame = ROOT.cm_bar_morale
+			}
+			cm_reg_exposure_bar = {
+				frame = ROOT.cm_bar_exposure
+			}
+		}
+		effects = {
+			cm_reg_open_click = {
+				cwic_merc_d_toggle_register = yes
+			}
+		}
+	}
+}

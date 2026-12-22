@@ -4,6 +4,8 @@ import tables
 import desk
 import roster
 import trading
+import decisions
+import register
 from common import *
 
 def content():
@@ -12,9 +14,6 @@ def content():
         "CM_full_desc":"Countries may sponsor companies, hire contractors and accept foreign work.",
         "CM_historical":"Historical companies only", "CM_historical_desc":"Historical firms and explicit alternate-history charters remain available. Generic firms are excluded.",
         "CM_disabled":"Disabled", "CM_disabled_desc":"Suppress the contract market and company management. Existing national formations remain in play.",
-        "CM_affairs":"Private Military Affairs", "CM_affairs_desc":"Open the register to found a company or hire contractors. Offers reserve government funds for 30 days.",
-        "CM_register":"Open the military contracting office", "CM_register_desc":"Browse funded contracts, manage a sponsored company or hire an independent firm.",
-        "CM_kahle":"Authorize the Kahle Brigade", "CM_kahle_desc":"Establish a separate military organization under an international volunteer charter. The civilian solidarity program continues its work.",
         "CM_contacts":"Military contracting contacts", "CM_contacts_desc":"Procurement contacts reduce the next quoted fee by one million.",
         "CM_link":"Gain procurement contacts for 180 days. New contracts cost one million less.",
         "CM_bar":"Dismiss contracted formations, cancel outstanding tenders and close military recruitment.",
@@ -22,18 +21,7 @@ def content():
         "cm_repair_crews":"Contract repair crews", "cm_routes":"Escorted supply routes", "cm_advisers":"Foreign advisory staff",
         "cm_good_service":"Honored the military contract", "cm_leak_scandal":"Exposed confidential dealings",
     })
-    write("common/decisions/categories/CWIC_Mercenaries.txt",block("CM_affairs",
-          "icon = infiltration priority = 59 allowed = { always = yes }",
-          "visible = { cwic_merc_enabled = yes is_ai = no NOT = { tag = UNS } }"))
-    write("common/decisions/CWIC_Mercenaries.txt",block("CM_affairs",
-        block("CM_register","icon = mercenaries cost = 0 fire_only_once = no",
-            "visible = { is_ai = no cwic_merc_enabled = yes NOT = { check_variable = { cm_open_ui = 1 } } }",
-            "complete_effect = { hidden_effect = { cwic_merc_open = yes } }","ai_will_do = { factor = 0 }"),
-        block("CM_kahle","icon = mercenary cost = 0 fire_only_once = yes",
-            "visible = { has_country_flag = cm_kahle_permitted cwic_merc_enabled = yes NOT = { has_country_flag = cm_company } }",
-            "available = { cwic_merc_eligible = yes has_political_power > 24 OR = { AND = { cwic_economy_enabled = yes NOT = { check_variable = { currentMoney < 0.025 } } } AND = { cwic_economy_disabled = yes has_political_power > 49 } } }",
-            "complete_effect = { cwic_merc_setup = yes set_variable = { cm_site = capital } set_country_flag = cm_kahle set_variable = { cm_name = 7 } set_variable = { cm_charter = 3 } cwic_merc_establish_company = yes }",
-            "ai_will_do = { factor = 0 }")))
+    # The decision categories, the decisions and the events they open are written by decisions.py.
     out = ["add_namespace = cwic_merc"]
     def event(n,title,description,*choices):
         k=f"cwic_merc.{n}"
@@ -45,7 +33,7 @@ def content():
                          "is_triggered_only = yes","trigger = { cwic_merc_enabled = yes }",*opts))
     event(1,"The final account",
           "The quartermaster has checked the manifests against the figures from the field. A copy will remain in the register for the next officer who takes this assignment.\\n\\n[CM_logjob]  /  [?cm_log_country^cm_log.GetName]\\n[CM_outcome]     Payment $[?cm_log_paid^cm_log|0]M\\nPersonnel  [CM_injury]     Equipment  [CM_damage]\\nBattalions lost  [?cm_log_loss^cm_log|0]",
-          ("Read the register.",join(call("open"),put("cm_tab",10)),"ai_chance = { factor = 0 }"),("File the report.",""))
+          ("Read the register.",join(put("cm_reg_page",2),call("d_open_register")),"trigger = { cwic_merc_has_company = yes }","ai_chance = { factor = 0 }"),("File the report.",""))
     event(2,"An empty payroll envelope",
           "The paymaster brought the envelopes back from the barracks unopened. The men know what an empty envelope weighs. A delegation will return on Friday to hear whether the government will stand behind the company.",
           ("Advance ten million.",join(tmp("cm_transfer",-10),call("national"),tmp("cm_delta",10),call("change_funds")),
@@ -91,7 +79,7 @@ def content():
     desk.selector("case_note",[(check(f"cm_case = {case}")+" "+check(f"cm_campaign_stage = {j}"),s)
                    for case,rows in enumerate(narratives,1) for j,s in enumerate(rows)],"The situation has changed. Review the current orders.")
     event(11,"A request for contractors","[CM_case_note]\\n\\n[CM_job]     $[?cm_quote|0]M     [?cm_term|0] days",
-          ("Review bids.",join(call("open"),put("cm_tab",8)),"trigger = { check_variable = { cm_case > 0 } }"),
+          ("Review bids.",join(call("d_shortlist"),"country_event = { id = cwic_merc.20 }"),"trigger = { check_variable = { cm_case > 0 } check_variable = { cm_phase = 0 } }"),
           ("Authorize an open tender.",call("offer_contract"),"trigger = { check_variable = { cm_case > 0 } cwic_merc_can_afford_contract = yes }"),
           ("Use our own services.",put("cm_case",0)))
     event(12,"Lessons from the contract","The last instructor has turned in the keys. The ministry can keep a small staff to preserve what the field team learned, or release the personnel to the veteran placement office.",
@@ -117,14 +105,22 @@ def content():
 if __name__ == "__main__":
     tables.tables()
     tables.units()
+    register.art()
     art.art()
     content()
     desk.head()
     roster.roster()
     trading.trading()
+    # The decision layer and the register come after the old desk: they reuse its scripted texts.
+    decisions.build()
+    register.build()
+    write("common/scripted_localisation/CWIC_Mercenaries.txt",join(*SELECTORS))
     lines = ["l_english:"]
     for key,value in LOC.items():
         assert '"' not in value and "\n" not in value, key
+        # A single dollar sign opens a key reference in game text: the mod writes a literal one doubled.
+        # The curly apostrophe is outside the game fonts' range.
+        value = value.replace("$$", "$").replace("$", "$$").replace("\u2019", "'")
         lines.append(f' {key}:0 "{value}"')
     write("localisation/english/CWIC_Mercenaries_l_english.yml",join(*lines),True)
     if DIFF:

@@ -18,7 +18,7 @@ def roster():
     dept=cycle("cm_dept",7)
     screen=join(BASED,funds("cm_tuition"),check("cm_staff < cm_staff_cap"),
         "OR = { NOT = { check_variable = { cm_source = 4 } } has_country_flag = cm_rescue }",
-        "OR = { NOT = { check_variable = { cm_source = 5 } } manpower > 0 }",
+        "OR = { NOT = { check_variable = { cm_source = 5 } } has_manpower > 0 }",
         "OR = { NOT = { check_variable = { cm_source = 6 } } cwic_esp_has_service = yes }",
         "OR = { NOT = { check_variable = { cm_source = 7 } } has_country_flag = cm_displaced_staff }")
     sheet(2,"SERVICE RECORD    /    [?cm_staff|0] of [?cm_staff_cap|0] staff",[

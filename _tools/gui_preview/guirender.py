@@ -606,6 +606,8 @@ class Eval:
         if '^' in name:
             arr, idx = name.split('^', 1)
             lst = ctx.arrays.get(arr.replace('global.', ''), [])
+            if idx == 'num':
+                return float(len(lst))
             i = int(self.var(idx, ctx))
             return float(lst[i]) if 0 <= i < len(lst) else 0.0
         if name.startswith('global.'):
@@ -712,6 +714,11 @@ class Eval:
             body = m.group(1)
             if body.startswith('?'):
                 name, _, fmt = body[1:].partition('|')
+                named = re.match(r'(.+)\.Get(Name|NameDef|NameDefCap|Adjective)$', name)
+                if named:
+                    # a variable that holds a country or a state: the preview state may give it a name
+                    held = int(self.var(named.group(1), ctx))
+                    return getattr(self.st, 'names', {}).get(held, 'No. %d' % held)
                 val = self.var(name, ctx)
                 digits = re.search(r'\d', fmt)
                 pct = '%' in fmt
@@ -827,11 +834,17 @@ class Renderer:
                     if ey + sh <= myclip[1] or ey >= myclip[3]:
                         continue
                     ctx.vars[get(dl, 'index')] = i
+                    if get(dl, 'value'):
+                        ctx.vars[get(dl, 'value')] = arr[i]
                     self.container(cv, entry, x, ey, myclip, ctx)
 
     def sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx):
         if not name:
             return None
+        # properties = { element = { image = "[scripted text]" } } names the sprite to draw
+        swap = get(get(get(self.ctx_sgui, 'properties', []), elname, []), 'image') if elname else None
+        if swap:
+            name = self.ev.text(swap, ctx, literal=True).strip() or name
         sp = self.data.sprite(name)
         if not sp:
             return None

@@ -31,6 +31,8 @@ class Game:
         self.date=(1949,5,23)
         self.draw=0
         self.trace=[]
+        self.events=[]
+        self.frm=None
     @property
     def d(self):
         return self.db[self.stack[-1]]
@@ -39,10 +41,14 @@ class Game:
             return self.d["capital"]
         if k in ("THIS","PREV"):
             return self.stack[-1 if k=="THIS" else -2]
+        if k=="ROOT":
+            return self.stack[0]
+        if k=="FROM":
+            return self.frm
         return self.val(k[4:])
     def field(self,k):
         d=self.d
-        if k.startswith(("PREV.","THIS.","global.")):
+        if k.startswith(("PREV.","THIS.","ROOT.","FROM.","global.")):
             a,k=k.split(".",1)
             d=self.db[0 if a=="global" else self.ref(a)]
         if "^" in k:
@@ -60,7 +66,7 @@ class Game:
             return float(k)
         except ValueError:
             pass
-        if k in ("PREV.id","THIS.id","PREV","THIS"):
+        if k in ("PREV.id","THIS.id","ROOT.id","FROM.id","PREV","THIS","ROOT","FROM"):
             return self.ref(k.split(".")[0])
         if k in self.tmp:
             return self.tmp[k]
@@ -118,7 +124,7 @@ class Game:
             return all(CMP[c](self.val(a),self.val(b)) for a,c,b in v)
         if k in DEFS:
             return self.truth(DEFS[k])==yes
-        if k.startswith("var:") or k in ("capital_scope","PREV"):
+        if k.startswith("var:") or k in ("capital_scope","PREV","ROOT","FROM"):
             return self.nested(self.ref(k),v,self.truth)
         if k in ("has_country_flag","has_variable"):
             return v in self.d
@@ -157,16 +163,21 @@ class Game:
             self.execute([(k,o,v)])
             return True
         raise ValueError(("trigger",k))
-    def run(self,i,key):
+    def run(self,i,key,frm=None):
+        # frm is the country a targeted decision or an event names as FROM.
         self.tmp.clear()
         self.stack=[i]
+        self.frm=frm
         self.execute(DEFS["cwic_merc_"+key])
     def execute(self,body):
         for k,_,v in self.branch(body):
             if k in DEFS:
                 self.execute(DEFS[k])
-            elif k.startswith("var:") or k in ("capital_scope","PREV"):
+            elif k.startswith("var:") or k in ("capital_scope","PREV","ROOT","FROM"):
                 self.nested(self.ref(k),v,self.execute)
+            elif k=="random_country":
+                # The only use is a scope for an effect that writes global arrays.
+                self.nested(1,[e for e in v if e[0]!="limit"],self.execute)
             elif k=="cwic_change_money":
                 self.d["currentMoney"]+=self.val("money_change_temp")
             elif k=="add_political_power":
@@ -196,10 +207,13 @@ class Game:
             elif k.endswith("_variable"):
                 a,_,b=v[0]
                 x,y=self.val(a),self.val(b)
-                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y}[k.split("_")[0]],"temp" in k)
+                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y,"divide":x/y if y else 0}[k.split("_")[0]],"temp" in k)
             elif k in ("for_loop_effect","for_each_loop","for_each_scope_loop"):
                 args={a:b for a,_,b in v}
-                code=[e for e in v if e[0] not in ("array","index","value","start","end")]
+                code=[e for e in v if e[0] not in ("array","index","value","start","end","break")]
+                stop=args.get("break")
+                if stop:
+                    self.tmp[stop]=0
                 items=range(int(self.val(args.get("start",0))),int(self.val(args["end"]))) if "end" in args else list(self.val(args["array"]) or [])
                 for j,x in enumerate(items):
                     self.tmp[args.get("index","i")]=j
@@ -208,7 +222,11 @@ class Game:
                         self.nested(x,code,self.execute)
                     else:
                         self.execute(code)
+                    if stop and self.tmp.get(stop):
+                        break
             elif k in ("country_event","random","random_list","add_opinion_modifier","army_experience","division_template","create_unit","add_dynamic_modifier","add_stability","add_war_support","add_equipment_to_stockpile","add_tech_bonus","add_manpower"):
                 self.trace.append(k)
+                if k=="country_event":
+                    self.events.append((self.stack[-1],dict((a,b) for a,_,b in v)["id"]))
             else:
                 raise ValueError(("effect",k))

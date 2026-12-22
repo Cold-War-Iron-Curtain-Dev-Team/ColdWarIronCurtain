@@ -2,6 +2,8 @@
 
 **Current state, 2026-12-21** · The implementation at `fe25ab8d95` on `mercenaries-dev` has offline coverage. Native acceptance is open for both 1949 and 1980. The first actionable code task is **M1.1, prototype rewards**. The first in-game task is **M2.1, opening the office** once an isolated playtest is authorized.
 
+**Later the same day** · An authorized isolated playtest ran on the working tree after that revision. It found and fixed four engine faults, and the core loop was rebuilt as decisions and events with a read-only register (see [Decisions first](README.md#decisions-first)). The results are under [Results, 2026-12-21](#results-2026-12-21). The old desk named in M2.1 is being retired, so its ten tabs are no longer an acceptance target. The rest of the company's business (buildings, recruitment, squads, stores, programmes) moves into decisions next.
+
 [Maintainer guide and commands](README.md) · [Player guide and content API](../../docs/mercenaries.md) · [Native test checklist](../../docs/mercenaries.md#native-acceptance-still-required)
 
 The goal is to let a country hire, sponsor and export military services in the same campaign. A player should be able to follow a named specialist and squad through recruitment, assignments, recovery and promotion while the national campaign continues. Protect the distinction between the employer's treasury and the company's accounts, the separate Black Operations roster and the consequences of losing control of a company.
@@ -88,6 +90,48 @@ Use an authorized isolated profile and disposable saves. Confirm the loaded mod 
 - [ ] Review in-game English text and tooltips against the tested behavior. Check an early company with an empty register as well as a large company with multiple tours, casualties and a long archive.
 
 Possible follow-ups after the first release include translated localization, more regional story chains, richer independent-firm histories and additional recruitment pools. These are proposals. Expanding employer capacity would require changing the current one-order model, escrow ownership and formation cleanup together.
+
+## Results, 2026-12-21
+
+```text
+Date and revision      2026-12-21, working tree on fe25ab8d95 (uncommitted)
+Evidence type          native, HOI4 1.20.1, isolated profile, full CWIC, bookmark 1949, default rules,
+                       economy on
+
+Faults found and fixed, each with a source check in test_mercenaries.py (NativeFaults):
+  manpower > 0 is no trigger (has_manpower); scripted effects called from on_startup had no scope;
+  num_battalions_with_type@cm_detachment_N needed common/synchronized_dynamic_tokens; a single dollar
+  sign in text opened a key reference ($$ is written now). A fifth check guards a known trap: the game
+  reads NOT = { a b } as "neither", simulate.py as "not both", so each NOT holds one condition.
+
+M2.2 partial           fixture.py, played as USA. Foreign tender (MEX, military training): escrow 8, signed,
+                       ticked to the last day, settled, 8 paid, report filed. Invitation (CAN): signed,
+                       recalled at 45 days, 2 paid, 5 refunded. Independent firm (CAN): hired, settled,
+                       busy flag released. Domestic work by the country's own company, by decision: 2 paid
+                       on signing, recalled, one report.
+                       Missing: the 1980 bookmark; the farming check for domestic wins and standing.
+M3.1 partial           Light package: MEX 6 to 7 divisions, 4 battalions of cm_detachment_2 counted; GUA
+                       held the same package at the same time, counts separate. By decision as PRC:
+                       439 to 440 divisions, fee 48 with 12 paid and 36 held.
+                       Missing: the other three packages, template locks, equipment draw, caps.
+M3.2 partial           Recall of a field formation by decision: formation removed (440 to 439), 36
+                       refunded, firm free again, one report. Missing: every other ending.
+M2.1 superseded        The decision layer was checked instead, in two click runs (USA, PRC): both
+                       categories and their headers, the order decisions (training and foreign combat
+                       service taken), the grade event, the order event (own company and a named firm
+                       taken; open tender offered, not taken), chartering (five forms offered, two
+                       taken), the staff's proposal with three packages and its refusal, answer and
+                       recall as targeted decisions, subsidy, dividend and pay settlement, the register's
+                       two pages opened from the header, from an event and from the Black Operations tab.
+                       error.log held no line naming a mercenary file in either run.
+                       Found in these runs and fixed: a sixth event option below the frame; a 500 by 250
+                       picture used as a decision icon.
+                       Not seen in the game: the decision icons after that last fix, the invitation
+                       decision, the security review, renewal, events 24 and 25, the rules other than
+                       default, economy off, espionage off, other screen sizes, save and reload.
+Offline on the same tree: 59 tests; generator comparison 1,459 strings, 95 actions, 130 sprites;
+                       25 intelligence checks; 302 and 778 texts fit their boxes.
+```
 
 ## Recording results
 

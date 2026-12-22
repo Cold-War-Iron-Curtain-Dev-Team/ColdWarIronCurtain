@@ -33,6 +33,7 @@ Most logic lives in [common/scripted_effects](../../Cold%20War%20Iron%20Curtain/
 | Outcomes, return of assets, refunds, reports | [results](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_results.txt) | `cwic_merc_resolve`, `cwic_merc_reward`, `cwic_merc_return`, `cwic_merc_end_contract` |
 | Historical availability, AI budgets, bidding | [ai](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_ai.txt) | `cwic_merc_registry`, `cwic_merc_ai_budget`, `cwic_merc_ai_week`, `cwic_merc_ai_month` |
 | Focus rewards, embargo, Kahle Brigade | [content](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_content.txt) | `cwic_merc_contacts`, `cwic_merc_dismiss`, `create_GDR_communist_mercenary_group` |
+| What each decision and event option does, the lists the register shows | [orders](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_orders.txt) and [its triggers](../../Cold%20War%20Iron%20Curtain/common/scripted_triggers/CWIC_Mercenaries_orders.txt) | `cwic_merc_d_order`, `cwic_merc_d_engage`, `cwic_merc_d_answer`, `cwic_merc_d_send`, `cwic_merc_d_found`, `cwic_merc_d_bars`, `cwic_merc_d_register_lists` |
 | Startup, clocks, war, peace and annexation | [common/on_actions/CWIC_Mercenaries.txt](../../Cold%20War%20Iron%20Curtain/common/on_actions/CWIC_Mercenaries.txt) | Daily employer tick, weekly registry and AI, monthly company and campaign updates |
 
 The files named `CWIC_Mercenaries.txt` under `common/game_rules`, `common/dynamic_modifiers` and `common/opinion_modifiers` are also handwritten. Existing focus hooks live in `common/national_focus` in `BFR_60s.txt`, `COG_60s.txt`, `DOM_49.txt`, `GDR_1953_Dahlem.txt` and `RHO_Smith_1965.txt`. Preserve the existing national formations and East German civilian route.
@@ -45,9 +46,22 @@ Edit the Python source and regenerate. A manual fix to any output in this table 
 |---|---|---|
 | [catalogue.py](catalogue.py) and [common.py](common.py) | Stable item order, IDs, fees, names, localization and shared script helpers | Used by the generators below |
 | [tables.py](tables.py) | Quotes, development, promotions, prerequisites, locked unit packages, deployment and removal | `common/scripted_effects/CWIC_Mercenaries_tables.txt`, `common/scripted_triggers/CWIC_Mercenaries_tables.txt`, **`common/scripted_effects/CWIC_Mercenaries_field.txt`**, `common/units/CWIC_Mercenaries.txt` |
-| [desk.py](desk.py), [roster.py](roster.py), [trading.py](trading.py) | Navigation and HQ, personnel through research, contracts through archives | `interface/CWIC_Mercenaries.gui`, `common/scripted_guis/CWIC_Mercenaries.txt`, `common/scripted_localisation/CWIC_Mercenaries.txt` |
+| [desk.py](desk.py), [roster.py](roster.py), [trading.py](trading.py) | Navigation and HQ, personnel through research, contracts through archives | `interface/CWIC_Mercenaries.gui`, `common/scripted_guis/CWIC_Mercenaries.txt`. This is the first, ten-tab desk. It is being replaced by the two modules below and stays reachable from one decision until they cover all of it. |
+| [decisions.py](decisions.py) | The two decision categories, every decision, and events 20 to 25 that the decisions open | `common/decisions/CWIC_Mercenaries.txt`, `common/decisions/categories/CWIC_Mercenaries.txt`, `events/CWIC_Mercenaries_orders.txt` |
+| [register.py](register.py) | The headers under the two categories, the read-only company register and its tab on the Black Operations window | `interface/CWIC_Mercenaries_register.gui`, `common/scripted_guis/Mercenaries_register.txt` (named to load after `IC_Espionage_Expansion.txt`, which holds the parent window), `gfx/interface/cwic_mercenaries/{register,row,report,folder}.dds` |
 | [art.py](art.py) | Compound, emblems, controls and references to CWIC portraits | `gfx/interface/cwic_mercenaries/*.dds`, `interface/CWIC_Mercenaries.gfx`. The portraits under `gfx/leaders/_espionage` are existing dependencies. |
-| [build.py](build.py) | Build order, category, decisions, event scripts, story text and collection of English strings | `common/decisions/CWIC_Mercenaries.txt`, `common/decisions/categories/CWIC_Mercenaries.txt`, `events/CWIC_Mercenaries.txt`, `localisation/english/CWIC_Mercenaries_l_english.yml` with UTF-8 BOM |
+| [build.py](build.py) | Build order, events 1 to 16, story text and collection of English strings and scripted texts from every module | `events/CWIC_Mercenaries.txt`, `common/scripted_localisation/CWIC_Mercenaries.txt`, `localisation/english/CWIC_Mercenaries_l_english.yml` with UTF-8 BOM. A dollar sign in a string is written `$$`, as the game needs. |
+
+### Decisions first
+
+Play happens in decisions and events. A window only shows. This is the team's interface rule (2026-11-30) and the reason for the rebuild that began on 2026-12-21.
+
+- Every `complete_effect` and every event option calls one `cwic_merc_d_*` effect from the handwritten orders file, with the choice in `cm_pick`. [simulate.py](simulate.py) can then test it. Put no logic in [decisions.py](decisions.py).
+- A decision opens its event at once, also while the game is paused. An event shows five options at most: the frame has no room for a sixth. Gate the options so that no state of the ledgers offers more.
+- The staff proposes the team for a job (`cwic_merc_d_propose`, three packages). Choosing one officer, squad and vehicle by hand was given up with the old desk.
+- Name only icon-sized sprites as a decision's `icon`. The game draws the sprite at its full size, and `GFX_decision_mercenaries` is a 500 by 250 picture.
+- A targeted decision (`target_array`) appears a game day after its target qualifies and is listed after the category's other decisions. A country is not offered itself as a target.
+- One scripted window per register page. A window nested inside another ignores its own `visible`.
 
 ## How a contract moves between countries
 
@@ -102,10 +116,16 @@ For a GUI change, set `HOI4_DIR` to the local game installation if the previewer
 
 ```powershell
 python -I -B _tools/gui_preview/lint_fit.py CWIC_Mercenaries.gui
+python -I -B _tools/gui_preview/lint_fit.py CWIC_Mercenaries_register.gui
+python -B _tools/gui_preview/render_mercenaries.py "$env:TEMP\cwic-merc-register"
 python -B _tools/mercenaries/preview.py "$env:TEMP\cwic-merc-desk"
 ```
 
-Inspect `page0.png` for founding and `page1.png` through `page10.png` in tab order. Check the missing-sprite list, clipping and the meaning of the displayed values. [preview.py](preview.py) supplies sample data. [simulate.py](simulate.py) interprets selected effects with controlled inputs. Neither exercises actual HOI4 scheduling, save files, combat or multiplayer.
+Inspect `page0.png` for founding and `page1.png` through `page10.png` in tab order. Check the missing-sprite list, clipping and the meaning of the displayed values. [preview.py](preview.py) supplies sample data. [simulate.py](simulate.py) interprets selected effects with controlled inputs. Neither exercises actual HOI4 scheduling, save files, combat or multiplayer. [render_mercenaries.py](../gui_preview/render_mercenaries.py) draws the register pages, both category headers and the Black Operations tab the same way.
+
+### Native fixtures
+
+Two scripts write run-only mods for an authorized isolated playtest. Neither is part of CWIC, and both expect an isolated copy of the game and of the mod at the paths named at the top of [fixture.py](fixture.py). [fixture.py](fixture.py) drives the lifecycle from a daily on_action and writes one `CWIC_MERCFX` line per check to `game.log`. [fixture_ui.py](fixture_ui.py) prepares a campaign for clicking through the decisions (`--tag` names the country played) and writes that country's ledger every day as `CWIC_MERCUI`. Check `system.log` for the expected active mod count before trusting a run: the game drops a mod whose descriptor name repeats another's without an error.
 
 ## Finishing a task
 

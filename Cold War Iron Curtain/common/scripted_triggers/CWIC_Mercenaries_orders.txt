@@ -1,0 +1,75 @@
+# Triggers of the decision layer (effects in scripted_effects/CWIC_Mercenaries_orders.txt).
+
+# The treasury can meet a bill of cmt_bill millions; with the economy off, the same in political power.
+cwic_merc_d_can_pay = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_temp_variable = { cmt_need = cmt_bill }
+		multiply_temp_variable = { cmt_need = 0.001 }
+		NOT = { check_variable = { currentMoney < cmt_need } }
+	}
+	else = { NOT = { check_variable = { political_power < cmt_bill } } }
+}
+
+# The firm in cm_firm is known for the work in hand (the same list as in cwic_merc_hire_firm).
+cwic_merc_d_firm_fits = {
+	OR = {
+		AND = { check_variable = { cm_firm = 1 } check_variable = { cm_job = 2 } }
+		AND = { check_variable = { cm_firm = 3 } check_variable = { cm_job = 3 } }
+		AND = { check_variable = { cm_firm = 4 } check_variable = { cm_case = 2 } }
+		AND = { check_variable = { cm_firm = 5 } check_variable = { cm_case = 3 } }
+		AND = { check_variable = { cm_firm = 6 } check_variable = { cm_job = 7 } }
+		AND = { check_variable = { cm_firm = 7 } check_variable = { cm_job = 1 } }
+	}
+}
+
+# What cwic_merc_job_valid asks of a field formation before the order exists.
+cwic_merc_d_field_possible = {
+	has_war = yes
+	NOT = { CWIC_has_exceeded_maximum_divisions = yes }
+	if = { limit = { CWIC_indochina_wartime_cap_active = yes } check_variable = { num_divisions < CWIC_max_divisions } }
+	NOT = { has_template = "CWIC - Contract Militia" }
+	NOT = { has_template = "CWIC - Contract Light" }
+	NOT = { has_template = "CWIC - Contract Mobile" }
+	NOT = { has_template = "CWIC - Contract Professional" }
+	capital_scope = { is_controlled_by = PREV }
+}
+
+# Counterinsurgency needs an insurgency, the Malayan contest or a war.
+cwic_merc_d_unrest = {
+	OR = {
+		insurgency_check = yes
+		AND = { tag = MAL MAL_emergency_contest_active = yes }
+		has_war = yes
+	}
+}
+
+# The government can put ten million into its company.
+cwic_merc_d_can_subsidize = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		NOT = { check_variable = { currentMoney < 0.01 } }
+	}
+	else = { has_political_power > 9 }
+}
+
+# The country's own company could take work at home now.
+cwic_merc_d_own_ready = {
+	cwic_merc_based = yes
+	check_variable = { cm_clients^num < cm_slots }
+	check_variable = { cm_loyalty > 19 }
+	OR = { cwic_merc_is_field = no check_variable = { cm_level > 2 } }
+	NOT = { check_variable = { cm_job = 12 } }
+}
+
+# Charter terms: what cwic_merc_can_found asks, less the site (the decision sets it to the capital).
+cwic_merc_d_can_charter = {
+	cwic_merc_eligible = yes
+	NOT = { has_country_flag = cm_company }
+	NOT = { has_country_flag = cm_dormant }
+	cwic_merc_full = yes
+	has_political_power > 24
+	if = { limit = { cwic_economy_enabled = yes } NOT = { check_variable = { currentMoney < 0.025 } } }
+	else = { has_political_power > 49 }
+	capital_scope = { is_owned_by = PREV is_controlled_by = PREV }
+}

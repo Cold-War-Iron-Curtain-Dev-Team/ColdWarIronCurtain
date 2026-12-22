@@ -106,4 +106,4 @@ def trading():
          'context_type = player_context window_name = "cm_window" dirty = cm_revision',
          'ai_enabled = { always = no } visible = { is_ai = no cwic_merc_enabled = yes check_variable = { cm_open_ui = 1 } }',
          block("triggers",*triggers),block("effects",*actions))))
-    write("common/scripted_localisation/CWIC_Mercenaries.txt",join(*SELECTORS))
+    # build.py writes the scripted texts, after the modules that add to them.

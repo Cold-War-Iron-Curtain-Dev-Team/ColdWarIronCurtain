@@ -376,5 +376,528 @@ class Sources(unittest.TestCase):
             self.assertIn("num_battalions_with_type@cm_detachment_"+str(i),field)
         self.assertEqual(field.count('is_locked = yes'),4)
 
+class NativeFaults(unittest.TestCase):
+    """Faults the game itself reported or showed in the fixture runs of 2026-12-21 (fixture.py).
+
+    The interpreter in simulate.py accepts any name a script uses, so each of these is a check of the
+    shipped text against what the engine was seen to accept.
+    """
+    def scripts(self):
+        return [p for p in (MOD/"common").glob("*/*Mercenaries*.txt") if p.parent.name!="units"]
+
+    def test_manpower_trigger_name(self):
+        # error.log: Unknown trigger-type: manpower. The engine's trigger is has_manpower.
+        for p in self.scripts():
+            self.assertIsNone(re.search(r"(?<![\w@.:])manpower\s*[<>=]",p.read_text(encoding="utf-8-sig")),p)
+
+    def test_startup_calls_have_a_scope(self):
+        # error.log: cwic_merc_registry: Invalid Scope ... provided: None. on_startup has no scope.
+        text=(MOD/"common/on_actions/CWIC_Mercenaries.txt").read_text(encoding="utf-8-sig")
+        start=text.index("on_startup")
+        body=text[start:text.index("on_daily",start)]
+        depth,opened=0,[]
+        for line in body.splitlines():
+            line=line.split("#")[0]
+            inside=any(name in ("random_country","every_country") for name,_ in opened)
+            for call in re.findall(r"\bcwic_merc_\w+\s*=\s*yes",line):
+                scoped=inside or re.search(r"\b(random_country|every_country|any_country)\s*=\s*\{[^}]*"+re.escape(call),line)
+                self.assertTrue(scoped,call)
+            for token in re.findall(r"(\w+)\s*=\s*\{|([{}])",line):
+                if token[0]:
+                    depth+=1
+                    opened.append((token[0],depth))
+                elif token[1]=="{":
+                    depth+=1
+                else:
+                    if opened and opened[-1][1]==depth:
+                        opened.pop()
+                    depth-=1
+
+    def test_counted_unit_types_are_synchronized(self):
+        # error.log: Token cm_detachment_N is a dynamic token, this can cause OOS.
+        field=(MOD/"common/scripted_effects/CWIC_Mercenaries_field.txt").read_text(encoding="utf8")
+        listed=(MOD/"common/synchronized_dynamic_tokens/CWIC_Mercenaries.txt").read_text(encoding="utf8").split()
+        counted=set(re.findall(r"num_battalions_with_type@(\w+)",field))
+        self.assertTrue(counted)
+        for token in counted:
+            self.assertIn(token,listed)
+
+    def test_text_has_no_bare_dollar_or_curly_quote(self):
+        # A single dollar sign opens a key reference in game text; the mod's own files write $$.
+        text=(MOD/"localisation/english/CWIC_Mercenaries_l_english.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("$",text.replace("$$",""))
+        for mark in "\u2018\u2019\u201c\u201d\u2013\u2014":
+            self.assertNotIn(mark,text)
+
+    def test_one_condition_in_each_not(self):
+        # The game reads NOT = { a b } as "neither"; the interpreter here reads it as "not both".
+        for p in self.scripts():
+            text=re.sub(r"#[^\n]*","",p.read_text(encoding="utf-8-sig"))
+            for m in re.finditer(r"\bNOT\s*=\s*\{",text):
+                depth,i,items=1,m.end(),0
+                while depth and i<len(text):
+                    if text[i]=="{":
+                        depth+=1
+                    elif text[i]=="}":
+                        depth-=1
+                    elif depth==1 and text[i] in "=<>" and text[i-1] not in "=<>":
+                        items+=1
+                    i+=1
+                self.assertEqual(items,1,f"{p.name}: {' '.join(text[m.start():i].split())[:90]}")
+
+class Decisions(unittest.TestCase):
+    """The decision layer (scripted_effects/CWIC_Mercenaries_orders.txt): what each decision and each
+    event option does to the ledgers. Country 1 keeps a company, 2 and 3 are employers."""
+    def setUp(self):
+        self.g=Game()
+        self.home,self.client,self.third=self.g.db[1],self.g.db[2],self.g.db[3]
+        self.g.run(1,"establish_company")
+        self.g.run(1,"registry")
+
+    def pick(self,i,n,key,frm=None):
+        self.g.db[i]["cm_pick"]=n
+        self.g.run(i,key,frm)
+
+    def tender(self,i=2,job=1):
+        self.pick(i,job,"d_order")
+        self.g.run(i,"d_tender")
+
+    def test_order_spends_nothing_and_asks_who(self):
+        self.pick(2,1,"d_order")
+        self.assertEqual(self.g.events,[(2,"cwic_merc.20")])
+        self.assertEqual((self.client["cm_job"],self.client["cm_phase"],self.client["currentMoney"]),(1,0,2))
+        self.assertNotIn(2,self.g.db[0].get("cm_board",[]))
+
+    def test_field_order_asks_for_a_grade_first(self):
+        self.g.wars.add(frozenset((2,3)))
+        self.pick(2,10,"d_order")
+        self.assertEqual(self.g.events,[(2,"cwic_merc.21")])
+        self.assertEqual([self.client[f"cm_fg{g}"] for g in (1,2,3,4)],[42,48,54,60])
+        self.pick(2,3,"d_grade")
+        self.assertEqual((self.client["cm_grade"],self.client["cm_quote"]),(3,54))
+        self.assertEqual(self.g.events[-1],(2,"cwic_merc.20"))
+        self.assertEqual(self.client["currentMoney"],2)
+
+    def test_discreet_policy_is_a_flag(self):
+        self.client["cm_quiet"]=1
+        self.pick(2,1,"d_order")
+        self.assertEqual((self.client["cm_discretion"],self.client["cm_quote"]),(2,11))
+        self.g.run(2,"d_drop")
+        del self.client["cm_quiet"]
+        self.pick(2,1,"d_order")
+        self.assertEqual((self.client["cm_discretion"],self.client["cm_quote"]),(1,8))
+
+    def test_shortlist_is_what_the_contract_gets(self):
+        # Infrastructure security: firm 2 is the strongest, firm 1 is known for the work, firm 3 follows.
+        self.pick(2,2,"d_order")
+        self.assertEqual([self.client[f"cm_short{k}"] for k in (1,2,3)],[2,1,3])
+        self.assertEqual([self.client[f"cm_win{k}"] for k in (1,2,3)],[80,78,74])
+        self.pick(2,2,"d_engage")
+        self.assertEqual((self.client["cm_phase"],self.client["cm_vendor"],self.client["cm_win"]),(2,1,78))
+        self.assertEqual(self.g.db[0]["cm_busy"][1],1)
+        self.assertAlmostEqual(self.client["currentMoney"],2-0.007)
+        # A firm at work is not offered to the next employer.
+        self.pick(3,2,"d_order")
+        self.assertEqual([self.third[f"cm_short{k}"] for k in (1,2,3)],[2,3,0])
+        self.assertEqual(self.third["cm_win3"],0)
+
+    def test_engaging_a_firm_gone_since_leaves_no_tender(self):
+        self.pick(2,2,"d_order")
+        self.g.db[0]["cm_busy"][2]=1
+        self.pick(2,1,"d_engage")
+        self.assertEqual((self.client["cm_phase"],self.client["currentMoney"]),(0,2))
+        self.assertEqual(self.g.db[0].get("cm_board",[]),[])
+
+    def test_tender_and_withdrawal(self):
+        self.tender()
+        self.assertEqual((self.client["cm_phase"],self.client["cm_escrow"],self.client["cm_bar_days"]),(1,8,100))
+        self.assertAlmostEqual(self.client["currentMoney"],1.992)
+        self.assertEqual(self.g.db[0]["cm_board"],[2])
+        self.g.run(2,"d_cancel")
+        self.assertEqual((self.client["cm_phase"],self.client["cm_escrow"],self.client["cm_bar_days"]),(0,0,0))
+        self.assertAlmostEqual(self.client["currentMoney"],2)
+        self.assertEqual(self.g.db[0]["cm_board"],[])
+
+    def test_answer_proposes_three_ways_and_changes_nothing(self):
+        self.tender()
+        before=copy.deepcopy((self.home["cm_funds"],self.home["cm_out"],self.home["cm_status"],self.home["cm_gear"],self.client))
+        self.g.run(1,"d_answer",2)
+        self.assertEqual(self.g.events[-1],(1,"cwic_merc.23"))
+        self.assertEqual(before,(self.home["cm_funds"],self.home["cm_out"],self.home["cm_status"],self.home["cm_gear"],self.client))
+        h=self.home
+        self.assertEqual((h["cm_employer"],h["cm_brief"],h["cm_fee"]),(2,1,8))
+        self.assertEqual((h["cm_pk1_ok"],h["cm_pk2_ok"],h["cm_pk3_ok"]),(1,1,1))
+        self.assertNotEqual(h["cm_pk1_s"],h["cm_pk3_s"])
+        self.assertGreaterEqual(h["cm_pk1_odds"],h["cm_pk3_odds"])
+        # Full preparation costs more and is safer; it never lowers the estimate.
+        self.assertGreater(h["cm_pk2_cost"],h["cm_pk1_cost"])
+        self.assertLess(h["cm_pk2_injury"],h["cm_pk1_injury"])
+        self.assertLess(h["cm_pk2_leak"],h["cm_pk1_leak"])
+        self.assertGreaterEqual(h["cm_pk2_odds"],h["cm_pk1_odds"])
+        self.assertEqual(h["cm_protection"],0)
+        # The officer proposed is the one with the best command and combat grades together.
+        best=max(range(6),key=lambda i:h["cm_grade6"][i]+h["cm_grade1"][i])
+        self.assertEqual(h["cm_grade6"][h["cm_p"]]+h["cm_grade1"][h["cm_p"]],h["cm_grade6"][best]+h["cm_grade1"][best])
+
+    def test_send_signs_the_package_chosen(self):
+        for choice in (1,2,3):
+            with self.subTest(package=choice):
+                self.setUp()
+                self.tender()
+                self.g.run(1,"d_answer",2)
+                h=self.home
+                squad=h["cm_pk3_s"] if choice==3 else h["cm_pk1_s"]
+                cost=h[f"cm_pk{choice}_cost"]
+                odds=h[f"cm_pk{choice}_odds"]
+                self.pick(1,choice,"d_send")
+                self.assertEqual((h["cm_sent"],h["cm_clients"]),(1,[2]))
+                self.assertEqual((self.client["cm_phase"],self.client["cm_provider"],self.client["cm_bound"]),(2,1,squad))
+                self.assertEqual(self.client["cm_win"],odds)
+                self.assertEqual(h["cm_out"][squad],1)
+                # The outlay leaves the company, a quarter of the fee comes in.
+                self.assertEqual(h["cm_funds"],20-cost+2)
+                self.assertEqual(h["cm_protection"],0)
+                self.assertNotIn((1,"cwic_merc.25"),self.g.events)
+
+    def test_send_after_the_tender_went_elsewhere(self):
+        self.tender()
+        self.g.run(1,"d_answer",2)
+        self.g.run(2,"d_cancel")
+        before=copy.deepcopy((self.home["cm_funds"],self.home["cm_out"],self.home["cm_status"]))
+        self.pick(1,1,"d_send")
+        self.assertEqual(self.home["cm_sent"],0)
+        self.assertEqual(self.g.events[-1],(1,"cwic_merc.25"))
+        self.assertEqual(before,(self.home["cm_funds"],self.home["cm_out"],self.home["cm_status"]))
+        self.assertEqual(self.home.get("cm_clients",[]),[])
+
+    def test_answer_without_a_tender_opens_nothing(self):
+        self.g.run(1,"d_answer",2)
+        self.assertEqual(self.g.events,[])
+        self.assertNotIn("cm_employer",self.home)
+
+    def test_invitation_reserves_the_tender(self):
+        self.g.run(3,"establish_company")
+        self.tender()
+        self.g.run(2,"d_invite",3)
+        self.assertEqual(self.client["cm_invite"],3)
+        self.assertEqual(self.g.events[-1],(3,"cwic_merc.24"))
+        # A second invitation does not replace the first.
+        self.g.run(2,"d_invite",1)
+        self.assertEqual(self.client["cm_invite"],3)
+        self.g.run(1,"d_answer",2)
+        self.assertEqual((self.home["cm_pk1_ok"],self.home["cm_pk2_ok"],self.home["cm_pk3_ok"]),(0,0,0))
+        self.pick(1,1,"d_send")
+        self.assertEqual(self.client["cm_phase"],1)
+        self.g.run(3,"d_answer",2)
+        self.assertEqual(self.third["cm_pk1_ok"],1)
+        self.pick(3,1,"d_send")
+        self.assertEqual((self.client["cm_phase"],self.client["cm_provider"]),(2,3))
+
+    def test_own_company_at_home(self):
+        self.pick(1,1,"d_order")
+        self.g.run(1,"d_own")
+        h=self.home
+        self.assertEqual((h["cm_phase"],h["cm_invite"],h["cm_escrow"]),(1,1,8))
+        self.assertEqual(self.g.events[-1],(1,"cwic_merc.23"))
+        self.assertEqual(h["cm_pk1_ok"],1)
+        self.pick(1,1,"d_send")
+        self.assertEqual((h["cm_phase"],h["cm_provider"],h["cm_clients"]),(2,1,[1]))
+        # Letting the proposal lie leaves a tender that can be taken off the board for the money.
+        self.setUp()
+        self.pick(1,1,"d_order")
+        self.g.run(1,"d_own")
+        self.g.run(1,"d_decline")
+        self.assertEqual(self.home["cm_phase"],1)
+        self.g.run(1,"d_cancel")
+        self.assertAlmostEqual(self.home["currentMoney"],1.975)
+
+    def test_recall_brings_the_squad_home(self):
+        self.tender()
+        self.g.run(1,"d_answer",2)
+        self.pick(1,1,"d_send")
+        squad=self.client["cm_bound"]
+        # Only the company that serves the client can recall from it.
+        self.g.run(3,"d_recall",2)
+        self.assertEqual(self.client["cm_phase"],2)
+        self.g.run(1,"d_recall",2)
+        self.assertEqual((self.client["cm_phase"],self.client["cm_escrow"]),(0,0))
+        self.assertEqual((self.home["cm_clients"],self.home["cm_out"][squad]),([],0))
+        self.assertAlmostEqual(self.client["currentMoney"],2-0.002)
+        self.assertEqual(self.home["cm_log_country"],[2])
+
+    def test_charter_then_founding(self):
+        self.g.run(2,"d_charter")
+        self.assertEqual(self.g.events,[(2,"cwic_merc.22")])
+        self.assertEqual((self.client["currentMoney"],self.client["political_power"]),(2,200))
+        self.pick(2,4,"d_found")
+        c=self.client
+        self.assertIn("cm_company",c)
+        self.assertEqual((c["cm_charter"],c["cm_funds"],c["cm_staff"],c["political_power"]),(4,20,6,175))
+        self.assertAlmostEqual(c["currentMoney"],1.975)
+        self.assertEqual(self.g.db[0]["cm_sponsors"],[1,2])
+        after=copy.deepcopy(self.g.db)
+        after[2]["cm_pick"]=2
+        self.pick(2,2,"d_found")
+        self.assertEqual(self.g.db,after)
+        # A form of company that does not exist founds nothing.
+        self.pick(3,6,"d_found")
+        self.assertNotIn("cm_company",self.third)
+
+    def offered(self,i,n):
+        # Which options of event n country i would see now, as a list of option numbers.
+        events=read(MOD/"events/CWIC_Mercenaries_orders.txt")
+        body=next(v for k,_,v in events if k=="country_event" and ("id","=",f"cwic_merc.{n}") in v)
+        self.g.tmp.clear()
+        self.g.stack=[i]
+        shown=[]
+        for number,(k,_,v) in enumerate([e for e in body if e[0]=="option"],1):
+            trigger=[e for e in v if e[0]=="trigger"]
+            if not trigger or self.g.truth(trigger[0][2]):
+                shown.append(number)
+        return shown
+
+    def test_no_event_offers_more_than_five_options(self):
+        # The event frame holds five options; a sixth hangs below the paper (seen in the game, 2026-12-21).
+        # An employer without a company sees the tender, three firms and the withdrawal.
+        self.pick(2,2,"d_order")
+        self.assertEqual(self.offered(2,20),[1,2,3,4,6])
+        # With a company of its own free for the work, the third firm gives its place to the company.
+        self.pick(1,2,"d_order")
+        self.assertEqual(self.offered(1,20),[1,2,3,5,6])
+        # A company too disloyal to be given the work: the third firm is back.
+        self.home["cm_loyalty"]=10
+        self.assertEqual(self.offered(1,20),[1,2,3,4,6])
+        # Founding: five forms, and the way out only when none of them can be signed.
+        self.g.run(2,"d_charter")
+        self.assertEqual(self.offered(2,22),[1,2,3,4,5])
+        self.client["political_power"]=10
+        self.assertEqual(self.offered(2,22),[6])
+        # No state of the ledgers shows more than five of any event's options.
+        for n in (21,23,24,25):
+            for i in (1,2,3):
+                self.assertLessEqual(len(self.offered(i,n)),5)
+                self.assertGreaterEqual(len(self.offered(i,n)),1)
+
+    def test_charter_needs_the_capital(self):
+        self.g.db[102]["controller"]=3
+        self.g.run(2,"d_charter")
+        self.assertEqual(self.g.events,[])
+
+    def test_revival_of_a_laid_up_company(self):
+        self.g.db[0]["cm_sponsors"].remove(1)
+        del self.home["cm_company"]
+        self.home["cm_dormant"]=1
+        self.g.run(1,"d_revive")
+        self.assertIn("cm_company",self.home)
+        self.assertNotIn("cm_dormant",self.home)
+        self.assertEqual(self.g.db[0]["cm_sponsors"],[1])
+        self.g.run(1,"d_revive")
+        self.assertEqual(self.g.db[0]["cm_sponsors"],[1])
+
+    def test_accounts(self):
+        h=self.home
+        money=h["currentMoney"]
+        self.g.run(1,"d_subsidy")
+        self.assertEqual(h["cm_funds"],30)
+        self.assertAlmostEqual(h["currentMoney"],money-0.010)
+        loyalty=h["cm_loyalty"]
+        self.g.run(1,"d_dividend")
+        self.assertEqual((h["cm_funds"],h["cm_loyalty"]),(25,loyalty-6))
+        self.assertAlmostEqual(h["currentMoney"],money-0.005)
+        h["cm_funds"]=9
+        self.g.run(1,"d_dividend")
+        self.assertEqual((h["cm_funds"],h["cm_loyalty"]),(9,loyalty-6))
+        morale=h["cm_morale"]
+        self.g.run(1,"d_settlement")
+        self.assertEqual((h["cm_funds"],h["cm_loyalty"],h["cm_morale"]),(6,loyalty+4,morale+5))
+        h["cm_funds"]=2
+        self.g.run(1,"d_settlement")
+        self.assertEqual(h["cm_funds"],2)
+        h["cm_exposure"]=25
+        self.g.run(1,"d_security")
+        self.assertEqual((h["cm_exposure"],h["political_power"]),(15,160))
+        h["cm_exposure"]=9
+        self.g.run(1,"d_security")
+        self.assertEqual((h["cm_exposure"],h["political_power"]),(9,160))
+        # No treasury, no subsidy.
+        h["currentMoney"]=0.004
+        self.g.run(1,"d_subsidy")
+        self.assertEqual((h["cm_funds"],h["currentMoney"]),(2,0.004))
+
+    def test_header_figures(self):
+        self.tender()
+        self.assertEqual(self.client["cm_bar_days"],100)
+        for _ in range(15):
+            self.g.run(2,"tick")
+        self.g.run(2,"d_bars")
+        self.assertEqual(self.client["cm_bar_days"],50)
+        self.g.run(1,"d_answer",2)
+        self.pick(1,1,"d_send")
+        self.g.run(2,"d_bars")
+        self.assertEqual((self.client["cm_days"],self.client["cm_bar_days"]),(60,100))
+        for _ in range(45):
+            self.g.run(2,"tick")
+        self.g.run(2,"d_bars")
+        self.assertEqual(self.client["cm_bar_days"],25)
+        # Firms open for business and not at work.
+        self.assertEqual(self.client["cm_firms_free"],3)
+        self.g.db[0]["cm_busy"][3]=1
+        self.g.run(1,"d_bars")
+        self.assertEqual(self.home["cm_firms_free"],2)
+        self.assertEqual((self.home["cm_bar_rep"],self.home["cm_bar_loyalty"]),(self.home["cm_rep"],self.home["cm_loyalty"]))
+        self.assertEqual(self.home["cm_ready_staff"],5)
+        self.home["cm_exposure"]=140
+        self.g.run(1,"d_bars")
+        self.assertEqual(self.home["cm_bar_exposure"],100)
+
+    def test_register_lists(self):
+        h=self.home
+        self.g.run(1,"d_open_register")
+        self.assertEqual((h["cm_reg_open"],h["cm_reg_page"],h["cm_reg_staff"],h["cm_reg_reports"]),(1,1,[0,1,2,3,4,5],[]))
+        # The dead, the retired and the departed leave the staff list; the wounded and the missing stay.
+        h["cm_status"][:]=[0,4,2,5,3,8]
+        h.update(cm_log_job=[3,1,7])
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_reg_staff"],h["cm_reg_reports"]),([0,2,4],[2,1,0]))
+        self.pick(1,2,"d_page")
+        self.assertEqual(h["cm_reg_page"],2)
+        self.pick(1,3,"d_page")
+        self.assertEqual(h["cm_reg_page"],2)
+        revision=h["cm_revision"]
+        self.g.run(1,"d_toggle_register")
+        self.assertEqual(h["cm_reg_open"],0)
+        self.assertGreater(h["cm_revision"],revision)
+        self.g.run(1,"d_toggle_register")
+        self.assertEqual((h["cm_reg_open"],h["cm_reg_page"]),(1,2))
+
+class Interface(unittest.TestCase):
+    """The decision files and the register windows as written: every name one file uses is defined in another."""
+    def text(self,path):
+        return (MOD/path).read_text(encoding="utf-8-sig")
+
+    def keys(self):
+        return set(re.findall(r"^ ([\w.]+):0 ",self.text("localisation/english/CWIC_Mercenaries_l_english.yml"),re.M))
+
+    def test_decisions_have_texts_effects_and_events(self):
+        keys=self.keys()
+        categories=dict((k,v) for k,_,v in read(MOD/"common/decisions/categories/CWIC_Mercenaries.txt"))
+        guis=self.text("common/scripted_guis/Mercenaries_register.txt")
+        decisions=read(MOD/"common/decisions/CWIC_Mercenaries.txt")
+        self.assertEqual([k for k,_,_ in decisions],list(categories))
+        for name,body in categories.items():
+            self.assertIn(name,keys)
+            self.assertIn(name+"_desc",keys)
+            header=dict((k,v) for k,_,v in body)["scripted_gui"]
+            self.assertRegex(guis,r"\b"+header+r" = \{\n\t\tcontext_type = decision_category")
+        seen=0
+        for _,_,group in decisions:
+            for name,_,body in group:
+                seen+=1
+                fields=dict((k,v) for k,_,v in body)
+                self.assertIn(name,keys)
+                self.assertIn(name+"_desc",keys)
+                self.assertIn("complete_effect",fields,name)
+                # A person plays these; the AI keeps its own weekly and monthly routines.
+                self.assertEqual(fields["ai_will_do"],[("factor","=","0")],name)
+                if "custom_cost_text" in fields:
+                    self.assertIn(fields["custom_cost_text"],keys)
+                    self.assertIn(fields["custom_cost_text"]+"_blocked",keys)
+                    self.assertIn("custom_cost_trigger",fields)
+                if "target_array" in fields:
+                    self.assertIn("target_trigger",fields,name)
+        self.assertGreater(seen,25)
+        events=self.text("events/CWIC_Mercenaries.txt")+self.text("events/CWIC_Mercenaries_orders.txt")
+        defined=re.findall(r"^\tid = (cwic_merc\.\d+)",events,re.M)
+        self.assertEqual(len(defined),len(set(defined)))
+        effects=self.text("common/scripted_effects/CWIC_Mercenaries_orders.txt")+events
+        for fired in set(re.findall(r"country_event = \{ id = (cwic_merc\.\d+)",effects)):
+            self.assertIn(fired,defined)
+        for name in re.findall(r"\b(cwic_merc_\w+)\s*=\s*(?:yes|no)",self.text("events/CWIC_Mercenaries_orders.txt")):
+            self.assertIn(name,DEFS)
+        for key in re.findall(r"(?:name|title|desc|custom_effect_tooltip) = ([\w.]+)",self.text("events/CWIC_Mercenaries_orders.txt")):
+            self.assertIn(key,keys)
+
+    def test_every_order_has_its_decision(self):
+        decisions=self.text("common/decisions/CWIC_Mercenaries.txt")
+        for job,(_,_,fee,*_) in enumerate(JOBS,1):
+            body=decisions[decisions.index(f"\tCM_order_{job} = {{"):]
+            body=body[:body.index("ai_will_do")]
+            self.assertIn(f"set_variable = {{ cm_pick = {job} }}",body)
+            # The price shown is the fee the quote will give (a field formation of the first grade costs six more).
+            self.assertIn(f"cmt_bill = {fee+6 if job in (10,11) else fee} }}",body)
+
+    def test_register_windows(self):
+        layout=self.text("interface/CWIC_Mercenaries_register.gui")
+        guis=self.text("common/scripted_guis/Mercenaries_register.txt")
+        sprites=self.text("interface/CWIC_Mercenaries.gfx")
+        keys=self.keys()
+        self.assertTrue(read(MOD/"interface/CWIC_Mercenaries_register.gui"))
+        self.assertTrue(read(MOD/"common/scripted_guis/Mercenaries_register.txt"))
+        names=re.findall(r'\bname = "(\w+)"',layout)
+        self.assertEqual(len([n for n in names if n!="Background"]),len(set(names)-{"Background"}))
+        for window in re.findall(r'window_name = "(\w+)"',guis):
+            self.assertIn(f'containerWindowType = {{\n\t\tname = "{window}"',layout)
+        for entry in re.findall(r"entry_container = (\w+)",guis):
+            self.assertIn(f'containerWindowType = {{\n\t\tname = "{entry}"',layout)
+        for grid in re.findall(r"\t\t\t(\w+_grid) = \{",guis):
+            self.assertIn(f'name = "{grid}"',layout)
+        # A button without its effect does nothing, an effect without its button is never run.
+        buttons=re.findall(r'buttonType = \{\n\t+name = "(\w+)"',layout)
+        clicks=re.findall(r"\b(\w+)_click = \{",guis)
+        self.assertEqual(sorted(b for b in buttons if not b.endswith("_on")),sorted(clicks))
+        for element in re.findall(r"\t\t\t(cm_reg_\w+) = \{\n\t+(?:frame|image) =",guis)+re.findall(r"\b(cm_reg_\w+)_visible = \{",guis):
+            self.assertIn(f'name = "{element}"',layout)
+        for name in re.findall(r'spriteType = "(GFX_cm_\w+)"',layout):
+            self.assertIn(f'name = "{name}"',sprites)
+        for key in re.findall(r'(?:text|buttonText|pdx_tooltip) = "(\w+)"',layout):
+            self.assertIn(key,keys)
+        for name in re.findall(r"\b(cwic_merc_\w+)\s*=\s*yes",guis):
+            self.assertIn(name,DEFS)
+        # The register only shows: its buttons open, close and turn pages.
+        allowed={"cwic_merc_d_toggle_register","cwic_merc_d_close_register","cwic_merc_d_page"}
+        self.assertLessEqual(set(re.findall(r"\b(cwic_merc_\w+)\s*=\s*yes",guis[guis.index("effects"):]))-{"cwic_merc_has_company"},allowed)
+        self.assertNotIn("add_to_variable",guis)
+
+    def test_row_pictures_are_sprites(self):
+        sprites=self.text("interface/CWIC_Mercenaries.gfx")
+        text=self.text("localisation/english/CWIC_Mercenaries_l_english.yml")
+        faces=re.findall(r'^ CM_rface_\w+:0 "(\w+)"',text,re.M)
+        self.assertEqual(len(faces),57)
+        for face in faces:
+            self.assertIn(f'name = "{face}"',sprites)
+
+    def test_decision_icons_are_icons(self):
+        # The game draws a decision's icon at its full size. gfx/interface/decisions/mercenaries.dds is a
+        # 500 x 250 picture: used as an icon it covered four rows of the list (seen in the game, 2026-12-21).
+        sprites={}
+        for path in (MOD/"interface").glob("*.gfx"):
+            for name,file in re.findall(r'name\s*=\s*"(GFX_decision_\w+)"\s*texturefile\s*=\s*"([^"]+)"',
+                                        path.read_text(encoding="utf-8-sig",errors="replace")):
+                sprites[name.lower()]=file
+        icons=set(re.findall(r"\bicon = (\w+)",self.text("common/decisions/CWIC_Mercenaries.txt")))
+        self.assertGreater(len(icons),10)
+        self.assertNotIn("mercenaries",icons)
+        measured=0
+        for icon in icons:
+            file=sprites.get("gfx_decision_"+icon.lower())
+            if file is None or not (MOD/file).is_file():
+                continue    # the base game's icon, or a checkout without the pictures
+            head=(MOD/file).read_bytes()[:20]
+            if head[:4]!=b"DDS ":
+                continue
+            height,width=int.from_bytes(head[12:16],"little"),int.from_bytes(head[16:20],"little")
+            self.assertLessEqual(max(width,height),64,(icon,file,width,height))
+            measured+=1
+        if (MOD/"gfx/interface/decisions/mercenary.dds").is_file():
+            self.assertGreater(measured,0)
+
+    def test_child_windows_load_after_their_parents(self):
+        # A scripted window that names a parent must be read after it; files are read in name order.
+        self.assertGreater("Mercenaries_register.txt".lower(),"IC_Espionage_Expansion.txt".lower())
+        guis=self.text("common/scripted_guis/Mercenaries_register.txt")
+        for parent in set(re.findall(r'parent_scripted_gui = "(cm_\w+)"',guis)):
+            first=guis.index("\t"+parent+" = {")
+            self.assertTrue(all(m.start()>first for m in re.finditer(f'parent_scripted_gui = "{parent}"',guis)))
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
