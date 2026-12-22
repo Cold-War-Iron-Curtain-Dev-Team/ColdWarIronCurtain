@@ -4,6 +4,7 @@ The model mirrors `cwic_trade_settle_buyer` and `cwic_trade_collect_receipts`: i
 five-place truncation, a per-request sub-tick carry, one buyer debit and one seller receivable per leg.
 SUC rows replay `cwic_trade_succession`: rows of a vanished country are inherited, repointed, extinguished,
 written off or cancelled once, and its uncollected receivables move to the successor or are written off.
+A REJ row names why an automatic or manual order was refused: cash first, else reserves.
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
 nothing is unbilled. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
@@ -358,12 +359,19 @@ def check(paths, allow_unseen=False, ledger=None):
             events.append(row)
             continue
         if shadow and kind == 'REJ':
-            tag, seller, item, qty, price, prom, src, cash, held, armed = v
+            tag, seller, item, qty, price, prom, src, cash, held, armed, fx, held_x, issuer = v
             row, errors = accounts[tag].balance(where, Decimal(cash), Decimal(held))
             failures += errors
-            events.append(dict(country=tag, period=period, event='rejected', in_close=armed == '1',
+            if Decimal(held_x) != row['held_x']:
+                failures.append(f'{where}: the game holds {held_x} X for {tag}, the open requests {row["held_x"]}')
+            value = bill(qty, price, 0)[0]
+            reason = ('cash' if row['available_d'] <= value else
+                      'reserves' if Decimal(fx) - row['held_x'] <= value and Decimal(issuer) <= 0 else None)
+            if reason is None:
+                failures.append(f'{where}: {tag} refused an order of {value} it could pay')
+            events.append(dict(reason=reason, posted_fx=Decimal(fx), country=tag, period=period, event='rejected', in_close=armed == '1',
                                source=SOURCES[int(src)], seller_id=int(seller), item=int(item), quantity=Decimal(qty),
-                               value_d=bill(qty, price, 0)[0], promise=Decimal(prom), **row))
+                               value_d=value, promise=Decimal(prom), **row))
             continue
         if shadow and kind in ('SUB', 'ALLOC'):
             buyer, rid, *amounts = v
@@ -603,6 +611,7 @@ def commitments(ledger):
                            overcommitted=len(over), overcommitted_d=sum((r['value_d'] for r in over), Decimal(0)),
                            overcommitted_countries=sorted({r['country'] for r in over}),
                            rejections=len(refused),
+                           rejections_by_reason={k: sum(r['reason'] == k for r in refused) for k in ('cash', 'reserves')},
                            rejected_buyer_item_months=len({(r['country'], r['period'], r['item']) for r in refused}),
                            rejected_countries=len({r['country'] for r in refused}),
                            refused_promise=sum((r['promise'] for r in refused), Decimal(0)))

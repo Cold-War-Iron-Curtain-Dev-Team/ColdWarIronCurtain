@@ -1555,7 +1555,8 @@ cwic_trade_classify = {
 # Inputs: temp cwic_trq_in_seller, cwic_trq_in_item, cwic_trq_in_qty, cwic_trq_in_src, cwic_trq_in_prom.
 # Automatic and manual sources (1, 2, 5) need strictly more available cash (currentMoney less cwic_trade_held) than the
 # bill, and unless the buyer issues a reserve currency strictly more available reserves (CWIC_fx_reserves less
-# cwic_trq_held_x) too; otherwise temp cwic_trq_rejected = 1 and nothing is recorded. Content and aid (3, 4) are compulsory.
+# cwic_trq_held_x) too; otherwise temp cwic_trq_rejected = 1 (cash) or 2 (reserves only) and nothing is recorded.
+# Content and aid (3, 4) are compulsory.
 cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_rejected = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
@@ -1586,6 +1587,10 @@ cwic_trade_record_request = {
 				}
 			}
 			set_temp_variable = { cwic_trq_rejected = 1 }
+			if = {
+				limit = { check_variable = { cwic_trq_avail > cwic_trq_bill } }
+				set_temp_variable = { cwic_trq_rejected = 2 }
+			}
 			cwic_trade_log_rejection = yes
 		}
 	}
@@ -1659,7 +1664,7 @@ cwic_trade_log_rejection = {
 	if = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
 		cwic_trade_held = yes
-		log = "CWIC_M1;REJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0]"
+		log = "CWIC_M1;REJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0];[?CWIC_fx_reserves|.5];[?cwic_trq_held_x|.5];[?CWIC_reserve_currency|.0]"
 	}
 }
 
@@ -2254,7 +2259,10 @@ cwic_trade_close_row = {
 }
 
 # Human Trade tab, buyer scope, temp cwic_trq_in_item: order one more unit per month of the item from the best allowed seller (source 5).
+# A refused order leaves cwic_trm_refused = 1 (cash), 2 (reserves) or 3 (no seller) with its bill and the free balance in
+# millions for the tab's message, until the next order or cancellation.
 cwic_trade_manual_add = {
+	set_variable = { cwic_trm_refused = 0 }
 	set_temp_variable = { cwic_trm_found = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
 	if = {
@@ -2436,12 +2444,25 @@ cwic_trade_manual_add = {
 			set_temp_variable = { cwic_trq_tdd = 1 }
 			cwic_trade_item_trm_add = yes
 		}
+		else = {
+			set_variable = { cwic_trm_refused = cwic_trq_rejected }
+			set_variable = { cwic_trm_refused_bill = { value = cwic_trq_bill multiply = 1000 } }
+			set_variable = { cwic_trm_refused_free = { value = cwic_trq_avail multiply = 1000 } }
+			if = {
+				limit = { check_variable = { cwic_trq_rejected = 2 } }
+				set_variable = { cwic_trm_refused_free = { value = cwic_trq_avail_x multiply = 1000 } }
+			}
+		}
+	}
+	else = {
+		set_variable = { cwic_trm_refused = 3 }
 	}
 }
 
 # Human Trade tab, buyer scope, temp cwic_trq_in_item: one unit less on the newest manual request for the item; at 0 it
 # closes, or turns terminal when a delivery is still unbilled.
 cwic_trade_manual_sub = {
+	set_variable = { cwic_trm_refused = 0 }
 	set_temp_variable = { cwic_trm_row = -1 }
 	set_temp_variable = { cwic_trq_i = 0 }
 	while_loop_effect = {

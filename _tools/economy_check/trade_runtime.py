@@ -1,5 +1,7 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments] or
-check --mode enabled|disabled|succession|commitments FRESH.log RELOAD.log.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments], build DIR
+--reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], or check --mode MODE FRESH.log RELOAD.log
+with MODE enabled, disabled, succession, commitments, reserves or reserves-disabled. --natural has no check: read its log
+with `trade_settlement.py`.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -37,6 +39,13 @@ accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocati
 Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill. Live FX: day 6
 checks that an issuer owing more than its reserves loses 0.02 trust; day 50 HUN leaves COMECON and becomes free, day 52
 SOV annexes ALB: both lose their clearing balance.
+
+--reserves (either start and rule, day 20 checkpoint, run to day 95, three closes after every change): the reserve
+cases of --commitments alone. FIRST_RELEASE is released for the first time on day 8. With --disabled the same orders,
+releases and annexation run with a peg, a printed 15 D and a foreign loan and its payoff added, and no country may move
+any X after day 3.
+
+--natural (Full): the recorder only, one line per money-printing decision, day 20 checkpoint, run to day 410.
 """
 import argparse
 import sys
@@ -47,6 +56,10 @@ import trade_settlement as ts
 
 MARK = 'TRR;'
 CHECKPOINT, DONE = 20, 75
+RESERVES_DONE, NATURAL_DONE = 95, 410
+BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
+FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
+PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
 REQUESTS = (('SGP', 'USA', 5, 3), ('JAP', 'USA', 5, 2), ('ENG', 'USA', 5, 2),
             ('SGP', 'CAN', 5, 2), ('SGP', 'USA', 7, 5), ('FRA', 'ENG', 5, 1000000))
 BUYERS = ('SGP', 'JAP', 'ENG', 'FRA')
@@ -121,16 +134,18 @@ def at(day, body):
     return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
 
 
-def skeleton(out, disabled):
+def skeleton(out, disabled, start='1949', last='1950.1.1'):
     out.mkdir(parents=True, exist_ok=False)
     for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
         (out / sub).mkdir(parents=True)
-    bookmark = 'common/bookmarks/the_gathering_storm.txt'
+    bookmark = 'common/bookmarks/' + BOOKMARKS[start]
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
     rules = (MOD / RULES).read_bytes()
     (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
-    (out / 'common/defines/zz_trr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
-    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
+    (out / 'common/defines/zz_trr.lua').write_text(
+        'NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n'
+        + ('NDefines.NGame.START_DATE = "1980.1.1.12"\n' if start == '1980' else ''))
+    (out / 'tests/zz_trr.txt').write_text(f'last_date = {last}\ntests = {{ trr_checkpoint = {{ success = {{ always = no }} '
                                           'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
     (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
                                         'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
@@ -209,6 +224,75 @@ def build_succession(directory):
         hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
 
 
+def reserve_orders():
+    return (' '.join(f'{tag} = {{ set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes '
+                     f'set_variable = {{ currentMoney = 1 }} '
+                     f'set_variable = {{ CWIC_fx_reserves = {{ value = cwic_trq_p multiply = {units} divide = 1000 }} }} }} '
+                     + ' '.join(request(*r) for r in orders) for tag, units, orders in RESERVE_REQUESTS)
+            + ' USA = { set_temp_variable = { trr_x = CWIC_fx_reserves } set_variable = { CWIC_fx_reserves = 0 } } '
+            + request('USA', 'CAN', 5, 1, 5) + ' USA = { set_variable = { CWIC_fx_reserves = trr_x } } '
+            'ITA = { set_variable = { CWIC_fx_reserves = -1000 } }')
+
+
+def first_release(tag):
+    return f'random_state = {{ limit = {{ is_core_of = {tag} }} owner = {{ release = {tag} }} }}'
+
+
+def build_reserves(directory, start, disabled):
+    out = Path(directory)
+    skeleton(out, disabled, start, f'{int(start) + 1}.1.1')
+    loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
+            'set_temp_variable = { loan_interest_temp = 3 } set_temp_variable = { lender_temp = 10 } '
+            'set_temp_variable = { loan_no_payout_temp = 0 } cwic_take_loan = yes ')
+    events = {2: reserve_orders(), 8: first_release(FIRST_RELEASE[start]),
+              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }', 18: 'GUA = { release = ELS }'}
+    if disabled:
+        events[4] = ('BOL = { add_political_power = 200 cwic_action_adopt_currency_peg = yes } '
+                     'PAR = { cwic_money_print_large = yes } COL = { ' + loan + '} CUB = { ' + loan
+                     + 'set_temp_variable = { i = { value = debtTotalsArray^num subtract = 1 } } '
+                     'if = { limit = { check_variable = { i > -1 } } cwic_fx_loan_payoff = yes } } ' + request('SGP', 'USA', 5, 1))
+    else:
+        events[18] += ' ELS = { cwic_ft_obs_rebase = yes }'
+    snapshot = ('every_country = { log = "' + MARK + 'x;[?global.trr_day|.0];[THIS.GetTag];[?CWIC_fx_reserves|.5];'
+                '[?cwic_fx_liability|.5];[?cwic_fx_clearing|.5];[?cwic_fx_loans_pending|.5];[?CWIC_fx_regime|.0]" }')
+    mode = 'disabled' if disabled else 'enabled'
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_{mode} = yes }} log = "{MARK}mode;reserves-{mode};{start}" }}')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {' '.join(at(day, snapshot) for day in (3, *range(5, RESERVES_DONE + 1, 5)))}
+  {at(RESERVES_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def build_natural(directory, start):
+    out = Path(directory)
+    skeleton(out, False, start, f'{int(start) + 2}.1.1')
+    text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
+    for size, amount in (('small', 2), ('medium', 6), ('large', 15)):
+        line = f'\t\tadd_to_variable = {{ currentMoney = {amount} }}\r\n'
+        head, name, tail = text.partition(f'cwic_money_print_{size} = {{')
+        if not name or line not in tail[:tail.index('\n}')]:
+            raise ValueError(f'cwic_money_print_{size} body not found')
+        log = f'\t\tlog = "{MARK}print;[?global.trr_day|.0];[THIS.GetTag];{size};[?currentMoney|.5];[?CWIC_inflation_mom|.5]"\r\n'
+        text = head + name + tail.replace(line, log + line, 1)
+    (out / PRINTING).parent.mkdir(parents=True)
+    (out / PRINTING).write_bytes(text.encode('utf-8'))
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(NATURAL_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
 def build_commitments(directory):
     out = Path(directory)
     skeleton(out, False)
@@ -240,15 +324,9 @@ def build_commitments(directory):
                   'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
                   'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
                   + ' '.join(request(*r) for r in COMMITMENT_REQUESTS) + ' '
-                  + ' '.join(f'{tag} = {{ set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes '
-                             f'set_variable = {{ currentMoney = 1 }} '
-                             f'set_variable = {{ CWIC_fx_reserves = {{ value = cwic_trq_p multiply = {units} divide = 1000 }} }} }} '
-                             + ' '.join(request(*r) for r in orders) for tag, units, orders in RESERVE_REQUESTS)
-                  + ' USA = { set_temp_variable = { trr_x = CWIC_fx_reserves } set_variable = { CWIC_fx_reserves = 0 } } '
-                  + request('USA', 'CAN', 5, 1, 5) + ' USA = { set_variable = { CWIC_fx_reserves = trr_x } } '
-                  'ITA = { set_variable = { CWIC_fx_reserves = -1000 } }'),
+                  + reserve_orders()),
               5: cancel, 15: cancel, 45: cancel,
-              8: 'random_state = { limit = { is_core_of = CHA } owner = { release = CHA } }',
+              8: first_release('CHA'),
               16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }',
               18: 'GUA = { release = ELS } ELS = { cwic_ft_obs_rebase = yes }',
               12: ('NIC = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = USA.id } } } '
@@ -435,6 +513,36 @@ def check_succession(paths):
     return bool(failures)
 
 
+def reserve_cases(ledger, released):
+    """Observed outcome of each reserve case, from one replayed lineage."""
+    def events(tag, kind, *sources):
+        return [r for r in ledger if r['country'] == tag and r.get('event') == kind and r['source'] in sources]
+
+    def short_of_x(tag, *sources):
+        return [r for r in events(tag, 'rejected', *sources) if r['reason'] == 'reserves']
+
+    def openings(tag):
+        """Reserves right after each named opening movement."""
+        return [r['opening_x'] - sum(x for cause, x in r['named_x'].items() if cause != 'opening')
+                for r in ledger if r['country'] == tag and 'event' not in r and r.get('named_x', {}).get('opening')]
+
+    def opened_once(tag):
+        reserves = openings(tag)
+        return len(reserves) == 1 and reserves[0] >= 5
+    return {
+        'a new country opens once with 5 X or more': opened_once(released),
+        'a country released again reopens once at 5 X or more': opened_once('ELS'),
+        'countries seeded at the start are not topped up': not any(openings(tag) for tag in ('GUA', 'ECU', 'ITA')),
+        'an order needs reserves': len(short_of_x('GUA', 'manual')) == 1 and not events('GUA', 'order', 'manual'),
+        'exact reserves are rejected': len(short_of_x('ELS', 'manual')) == 1 and not events('ELS', 'order', 'manual'),
+        'held reserves are not available, aid holds none': len(events('DOM', 'order', 'aid')) == len(events('DOM', 'order', 'manual'))
+                                                           == len(short_of_x('DOM', 'manual')) == 1,
+        'an issuer orders without reserves': len(events('USA', 'order', 'manual')) == 1,
+        'automatic raw orders stop without reserves': bool(short_of_x('ITA', 'raw_auto')) and not events('ITA', 'order', 'raw_auto'),
+        'automatic goods orders stop without reserves': bool(short_of_x('ITA', 'cg_auto')) and not events('ITA', 'order', 'cg_auto'),
+    }
+
+
 def commitment_cases(ledger):
     """Observed outcome of each controlled case, from one replayed lineage."""
     def events(tag, kind):
@@ -452,26 +560,8 @@ def commitment_cases(ledger):
     reductions = events('SGP', 'reduction')
     heir = events('MEX', 'succession')
     july = close('PAR', '1949-07')
-
-    def short_of_x(tag, *sources):
-        return [r for r in events(tag, 'rejected') if r['source'] in sources and r['available_d'] > r['value_d']]
-
-    def orders(tag, *sources):
-        return [r for r in events(tag, 'order') if r['source'] in sources]
     return {
-        'a new country opens with reserves': close('CHA', '1949-07')['named_x'].get('opening', 0) >= 5
-                                             and 'opening' not in close('CHA', '1949-08')['named_x'],
-        'a country released again reopens at 5 X or more': close('ELS', '1949-08')['named_x'].get('opening', 0) > 0
-                                                           and close('ELS', '1949-08')['opening_x'] >= 5,
-        'countries seeded at the start are not topped up': not any(
-            'opening' in close(tag, period)['named_x'] for tag in ('GUA', 'ECU', 'ITA') for period in ('1949-07', '1949-08')),
-        'an order needs reserves': len(short_of_x('GUA', 'manual')) == 1 and not orders('GUA', 'manual'),
-        'exact reserves are rejected': len(short_of_x('ELS', 'manual')) == 1 and not orders('ELS', 'manual'),
-        'held reserves are not available, aid holds none': len(orders('DOM', 'aid')) == len(orders('DOM', 'manual'))
-                                                           == len(short_of_x('DOM', 'manual')) == 1,
-        'an issuer orders without reserves': len(orders('USA', 'manual')) == 1,
-        'automatic raw orders stop without reserves': bool(short_of_x('ITA', 'raw_auto')) and not orders('ITA', 'raw_auto'),
-        'automatic goods orders stop without reserves': bool(short_of_x('ITA', 'cg_auto')) and not orders('ITA', 'cg_auto'),
+        **reserve_cases(ledger, 'CHA'),
         'first order fits the cash': not pan[0]['overcommitted'],
         'exact cash is rejected': exact['value_d'] == exact['posted_d'] and not exact['held_d'],
         'second order cannot use held cash': second['available_d'] < second['value_d'] < second['posted_d'],
@@ -538,7 +628,54 @@ def check_commitments(paths):
     return bool(failures)
 
 
+def check_reserves(paths, disabled):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    head = next((l.split(f'{MARK}mode;', 1)[1].strip().split(';') for l in fresh if f'{MARK}mode;' in l), ('', ''))
+    if head[0] != ('reserves-disabled' if disabled else 'reserves-enabled'):
+        failures.append(f'fresh log is {head}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    if disabled:
+        for name, rows in (('fresh', fresh), ('reload', fresh[:cut] + reload)):
+            seen, days = {}, set()
+            for day, tag, v in records(rows, 'x'):
+                days.add(day)
+                if seen.setdefault(tag, v) != v:
+                    failures.append(f'{name} day {day} {tag}: X moved from {seen[tag]} to {v}')
+                if any(float(x) for x in v[1:4]):
+                    failures.append(f'{name} day {day} {tag}: liability, clearing or pending loans {v[1:4]}')
+            posted = [l for l in rows if any(f'CWIC_M1;{k};' in l for k in ('FX', 'POOL', 'INST', 'CLR'))]
+            if posted:
+                failures.append(f'{name}: {len(posted)} X postings, first {posted[0].strip()}')
+            if max(days, default=0) != RESERVES_DONE or not {'ELS', FIRST_RELEASE[head[1]]} <= seen.keys():
+                failures.append(f'{name}: snapshots end on day {max(days, default=0)} or lack a released country')
+            print(name, len(seen), 'countries,', sum(float(v[0]) > 0 for v in seen.values()), 'with reserves,', len(days), 'snapshots')
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = Path(tmp) / 'prefix.log'
+            prefix.write_text(''.join(fresh[:cut]))
+            for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+                ledger = []
+                try:
+                    errors = ts.check(logs, ledger=ledger)[1]
+                    cases = reserve_cases(ledger, FIRST_RELEASE[head[1]])
+                except (ValueError, ArithmeticError, LookupError) as exc:
+                    errors, cases = [repr(exc)], {}
+                failures += [f'{name}: {e}' for e in errors]
+                failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+                failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+                print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases')
+    print('\n'.join(failures) or f'check OK ({head})')
+    return bool(failures)
+
+
 def check(paths, mode):
+    if mode.startswith('reserves'):
+        return check_reserves(paths, mode.endswith('disabled'))
     if mode == 'succession':
         return check_succession(paths)
     if mode == 'commitments':
@@ -633,17 +770,26 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    kind.add_argument('--disabled', action='store_true')
-    kind.add_argument('--succession', action='store_true')
-    kind.add_argument('--commitments', action='store_true')
+    for name in ('succession', 'commitments', 'reserves', 'natural'):
+        kind.add_argument('--' + name, action='store_true')
+    b.add_argument('--disabled', action='store_true')
+    b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.succession:
+        if args.disabled and (args.succession or args.commitments or args.natural):
+            parser.error('--disabled applies to the default and --reserves fixtures')
+        if args.start != '1949' and not (args.reserves or args.natural):
+            parser.error('--start applies to --reserves and --natural')
+        if args.reserves:
+            build_reserves(args.dir, args.start, args.disabled)
+        elif args.natural:
+            build_natural(args.dir, args.start)
+        elif args.succession:
             build_succession(args.dir)
         elif args.commitments:
             build_commitments(args.dir)

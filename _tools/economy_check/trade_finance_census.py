@@ -98,18 +98,18 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'f4ba534a3da83911d0690ab677c838c85055da0446a10b56a02015e9adde4517',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'e760ade64600969c46c2c03ebae4426644947ab7f3946e6811e6263c67d1d5ff',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
  'common/scripted_effects/IncomeGenerator.txt': 'a47d10f134bb15eecf0925ced92f6b3d9fa143cc3abc06ff17892b4cb4d2ea06',
  'common/scripted_guis/Finance_Tab.txt': '548c23ddc1a09d1e3e056a44ca5c3f29294c9953aa3d0fb347fe8a59d3da15ad',
- 'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
- 'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
+ 'common/scripted_guis/Trade_Tab.txt': 'bf9bfa1e2c2ad634687318312cfac12e8e0a0713115d0fdf775b078fdd860df2',
+ 'common/scripted_localisation/IC_localisation.txt': 'c4a2b286c9eef77cd542d93ed0add71a8ee67bde2587b4709f76ee6a20974aff',
  'events/IC_Influence_events.txt': '9501ec83775e7ce34cc59b0dd477cc96442aec79663baae30b7a2f12b314d0c4',
  'events/_Decolonization.txt': 'bdc4c88e716e4157b5f8fe27140737fddc8a5ddccd2c8689201d4c25e7094276',
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': 'af82753ee7b3c5f6119ba82ffc15bc423b1452682c6547d9d760d5fac07d3e7f'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': '3adc1c07695c50cae55b39e4f58f7113931a3033da7622d64932940118d6d46f'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {
@@ -316,7 +316,7 @@ def check_settlement(settle):
         failures.append('requests submitted inside a close must wait for the next close')
     if 'add_to_array = { cwic_trq_dlv = -1 }' not in record or 'add_to_array = { cwic_trq_due = 0 }' not in record:
         failures.append('requests must start with unallocated delivery and nothing unbilled')
-    if not 0 <= record.find('cwic_trade_held = yes') < record.find('check_variable = { cwic_trq_avail > cwic_trq_bill }') \
+    if not 0 <= record.find('cwic_trade_held = yes') < record.find('NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } }') \
             or 'check_variable = { cwic_trq_in_src = 5 }' not in record:
         failures.append('automatic and manual requests must fit the cash not held for other bills')
     if ('NOT = { check_variable = { CWIC_reserve_currency > 0 } }' not in record

@@ -118,7 +118,7 @@ class Log(unittest.TestCase):
                 'reserves;0;0;0;0;0;0', f'close;{status};{cash};0;{fx};{end};0;{fx}'))
 
         good = (line('REQ', 'SGP', 1, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 1, '.0035', '.002', 0)
-                + m1('REJ', 'SGP', 7, 7, 5, 1, 5, 2, '.0035', '.002', 0)
+                + m1('REJ', 'SGP', 7, 7, 5, 1, 5, 2, '.0035', '.002', 0, 6, '.002', 0)
                 + line('REQ', 'SGP', 3, 7, 5, 1, 1, 0, 5, 0) + m1('BAL', 'SGP', 1, 3, '.0035', '.003', 0)
                 + line('REQ', 'SGP', 2, 7, 5, 2, 1, 0, 3, 0) + m1('BAL', 'SGP', 1, 2, '.0035', '.005', 0)
                 + m1('ALLOC', 'SGP', 1, 2, '1.5') + m1('ALLOC', 'SGP', 2, 2, 2) + m1('ALLOC', 'SGP', 3, 1, 1)
@@ -143,6 +143,8 @@ class Log(unittest.TestCase):
         self.assertEqual(out['fx_by_cause']['peg_adoption'], -2)
         for old, new in (('3;0;.003;.0045', '3;0;.003;.005'),                 # full order held after a partial delivery
                          ('2;0;.003;.0045', '2;0;.003;.0035'),                # delivered goods cancelled free
+                         (';0;6;.002;0', ';0;6;.003;0'),                      # refusal holding the wrong reserves
+                         ('7;7;5;1;5;2;', '7;7;1;1;5;2;'),                    # refused an order it could pay
                          ('1;3;.0035;.003', '1;3;.003;.003'),                 # manual order beyond the available cash
                          (m1('FX', 'SGP', 'peg_adoption', -2, month='July'), '')):  # reserves moved without a cause
             self.assertIn(old, good)

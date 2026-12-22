@@ -2200,17 +2200,17 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); FX limits stay unenforced. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
-| Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
+| Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
 Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
 
 ## Monetary accounting policy (approved, not implemented)
 
-Approved 2026-12-20. Existing numerical balances and thresholds are preserved.
+Approved 2026-12-20 and implemented by 2026-12-22 through the later sections on commitments, FX earnings and [orders](#orders-need-reserves-2026-12-22). Where they differ, the later sections apply. Existing numerical balances and thresholds are preserved.
 
 - One raw treasury point is one country-specific domestic unit D. One raw `CWIC_fx_reserves` point is one international settlement unit X. GDP is annual real output; divide by 12 once for monthly bases.
 - The initial exchange rate is 1 D/X at both bookmarks, a compatibility normalisation rather than a historical parity. The international commodity quote is the existing `BasePrice / 1000`, with no second division.
@@ -2558,7 +2558,7 @@ Nothing here changes the game. An order limit would mean automatic and manual or
 
 The order limit followed the same day ([below](#orders-need-reserves-2026-12-22)). The stage 4 row "Private imports fall to zero with reserves" is the expected result: no country below zero in either start after five years, or 19 and 9 with reserves cut to a tenth. `fx_shadow.py` now projects without the minimum; pass `private_floor` to reproduce the older rows.
 
-Checked offline only. A natural run and a low-reserve fixture have not been repeated in the game.
+Checked offline first. The low-reserve cases have since passed in the game with the [order limit](#orders-need-reserves-2026-12-22); a natural run has not been repeated.
 
 ## Orders need reserves, 2026-12-22
 
@@ -2570,4 +2570,48 @@ Checked offline only. A natural run and a low-reserve fixture have not been repe
 
 **Evidence, 2026-12-22.** HOI4 1.20, 1949, hands-off USA, Full, isolated profile, no Steam session and no DLC active. `--commitments` passes 30 of 30 cases fresh and after binary reload; nine are new: no reserves, exactly one bill, reserves held by another order, aid holding none, an issuer at zero, both automatic buyers stopping, a first release, a second release after annexation, and no top-up for countries seeded at the start. The ledger now fails on any automatic or manual order accepted beyond available reserves outside issuers. A run to January 1961 without opening reserves had none in 37,615 orders. With nine African states and Cyprus released in May 1949, 33 months passed with no order refused for reserves; those with no other income fell from 5 X to about 4.8-4.9 X. 1980 and Disabled were not run.
 
-The `REJ` log line still shows cash only. With both rules the stage 4 projection leaves no country below zero in either start, or 2 and 0 with reserves cut to a tenth.
+With both rules the stage 4 projection leaves no country below zero in either start, or 2 and 0 with reserves cut to a tenth.
+
+## Reserve rules at both starts, refusal messages and natural campaigns, 2026-12-22
+
+HOI4 1.20.2, isolated profiles, hands-off USA unless stated.
+
+**Refusals now give a reason.** `cwic_trq_rejected` is 1 when cash is short and 2 when only reserves are. `CWIC_M1;REJ` ends with reserves, held X and issuer status; `trade_settlement.py` derives the reason, checks held X and fails on a refused order the buyer could pay. In the Trade tab a refused `+1` shows the monthly bill and the free cash or reserves, or that no open seller has stock. The message stays until the next `+1` or `-1`. The country list starts 20 pixels lower to make room.
+
+**Fixtures.** `trade_runtime.py build DIR --reserves [--start 1980] [--disabled]`, checked with `--mode reserves` or `reserves-disabled`, fresh and after binary reload:
+
+| Start | Rule | Result |
+|---|---|---|
+| 1980 | Full | 9 of 9 reserve cases |
+| 1949 | Full | 30 of 30 `--commitments` cases, repeated on this revision |
+| 1949 | Disabled | no X moved in 188 countries over 95 days |
+| 1980 | Disabled | no X moved in 212 countries over 95 days |
+
+The Disabled runs include a first release, an annexation and second release, content and refused orders, a foreign loan and its payoff, a peg attempt and money printing. Countries released under Disabled keep 0 X.
+
+**Real clicks** (1949, Full, USA with reserve-currency status switched off, one Construction Metals at $1.00M). With 50 D and 0.0001 X: refused, "free foreign exchange is $0.10M". With 0 D and 10 X: refused, "free cash is $0.00M". With both: accepted, quantity 1 and no message. `-1` returned it to 0. The verb was changed to "was" afterwards and not rendered again.
+
+**Natural campaigns.** `--natural` adds only the recorder and a log line per money-printing decision. Both ran from 23 May 1949 to July 1950, once each; the ledger reconciled without failures.
+
+| | No DLC | 36 DLC active |
+|---|---:|---:|
+| Automatic orders accepted | 4,354 | 4,290 |
+| Refusals logged for cash | 154 | 128 |
+| Refusals logged for reserves | 0 | 0 |
+| Countries below 0 X at any close | 0 | 0 |
+| Lowest X in July 1950 | 4.27 (INO) | 4.27 (INO) |
+| Private imports, X | 661.6 | 670.4 |
+| Trade bills short of cash, D | 0.026 | 0.016 |
+| World X, first and last close | 2,211 / 2,552 | 2,211 / 2,493 |
+
+- **RAJ loses reserves fastest:** 20 to 8.3 X without DLC and 14.5 with it. Its private imports exceed private receipts by 11-13 X; with DLC it also received 12 X from the IMF by July 1950, most of which had already left.
+- **Refusals for cash happen at zero cash.** The government borrows exactly its deficit, so cash closes at 0 and nothing is left for an order. PAK, NIC, VIE, NGA, PQC and SOM are typical. One unmet need can be logged in two purchasing passes, so the counts overstate orders.
+
+**The AI prints the 15 D.** In a third run nine African states and Cyprus were released on day 3. Six used the large print at 0 D between days 65 and 331, and their cash refusals stopped. The other four never used the large print; some start with cash from their history files. Before printing, a released country with 0 D was refused raw orders worth 0.0005-0.0045 D each.
+
+**Two content amounts distort the ledger (not changed):**
+
+- `SWE_Increased_Marshall_Plan_Aid` (`SWE_50s.txt`) borrows 250 D from the USA and pays it out. In two of the three runs it completed in December 1949: US cash went from 54 to -182 D at the next close, the USA then printed money, and Sweden went from 5 to about 230 X. At this mod's scale, Sweden's historical Marshall aid over US fiscal years 1949-1951 is about 2.8 X. A US cash dip of this size also appeared in B17; the cause there was not traced.
+- An IMF programme pays 8 D and three tranches of 4 D whatever the country's size, and records no debt. The DLC run started 18, including the Karen and Mon rebels and Manipur.
+
+**Not covered:** price feedback, more than one repetition per setting, the default and succession fixtures on this revision, and 1980 natural play.
