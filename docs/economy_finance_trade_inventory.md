@@ -1,6 +1,6 @@
 # Finance and Trade: caller inventory and migration order
 
-`econ-ic-rework` · `46e4d32792` · static census baseline; production recorder documented below. **Start by capturing the existing close, not by matching sellers.** The native route, daily factory offset, monthly D valuation and household recipe are four different records. None identifies both a paid shipment and its final consumer. A shadow report can reconcile national totals now; it cannot infer bilateral settlement.
+`econ-ic-rework` · [Current trade contract](#current-trade-contract) at `70e4507202` · [Phase 2 exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). The original static census at `46e4d32792` and dated migration records below describe earlier revisions. Their native trade, reimbursement and inferred receipt instructions no longer apply.
 
 [Specification](economy_industrial_capacity_spec.md) · [Phase 1 formulas and observations](economy_phase_1_audit.md) · [Display contracts](economy_phase_1_5_handoff.md) · [Accounting and B1–B20 evidence](economy_phase_2_preparation.md)
 
@@ -181,6 +181,53 @@ Country unless specified. Retain policy calculations; migrate the posting bounda
 | `E/CWIC_MNC_Generated_Effects.txt:8–25,1282–1339,5236–5285,8788–8812` (67 money calls file-wide); `E/CWIC_MNC_Effects.txt:427–438`; `T/cwic_mnc_triggers.txt:4–33` | Host presence → global corporate profit/cash and investment budget. Exxon seizure reduces corporate cash and credits host D; concessions affect eligibility and pressure. | Keep corporate books, risk and nationalisation benefits. Finance classify actual seizures; no extra FX or presumed compensation from repatriation proxy. |
 
 ## Trade and physical supply
+
+### Current trade contract
+
+Fresh campaigns only. `5e178f944d` replaced the twelve `create_import` calls, native attribution and factory compensation. `cwic_trade_closed` sets `min_export = -1` in both modes. Disabled keeps the market closed without scripted allocation or billing. Do not migrate old saves. See [engine evidence](economy_phase_2_preparation.md#t4-runtime-and-trade-tab-verification).
+
+| Owner | Current responsibility |
+|---|---|
+| `E/IC_Trade_Scripted_Effects.txt` | `cwic_trade_record_request` records buyer-local parallel arrays keyed by request ID. Items 1–6 are oil, aluminium, food (`rubber`), rare earths (`tungsten`), steel and nuclear materials (`chromium`); 7–10 are basic, durable, vehicle and electronics goods. Sources 1/2 are automatic raw/CG, 3 content vehicles, 4 PRC aid focus, 5 manual. Sources 1, 2 and 5 need strictly more cash than their bill after `cwic_trade_held`; 3 and 4 are compulsory. |
+| `interface/Trade_Tab.gui`, `interface/countrytradeview.gui`, `G/Trade_Tab.txt` | Two columns above the country list. `cwic_trade_manual_add` seeks a seller for one unit; `cwic_trade_manual_sub` reduces the newest manual order for that good; an unbilled delivery is still billed at the next close. `cwic_trm_<item>` counts manual units, not deliveries. |
+| `T/IC_Economic_System_Triggers.txt`, `E/Colonial_Meta_Effect.txt` | `cwic_trade_route_allowed` checks existence, war and bilateral `cwic_embargoes`. `cwic_trade_classify` in the trade effects reads subject ties, `cwic_trade_targeted`, Vietnamese protectorate/associated-state ideas and the ruling `french_collaborator` trait in either direction with France. Overlapping grants do not stack. |
+| `O/00_on_actions.txt`, `M/0_dynamic_modifiers.txt` | UNS's own monthly action synchronises embargoes. In Full it calls `cwic_trade_deliver_world` before both market updates. All open rows are reclassified and allocated in subject, targeted, ordinary order, then country order within class. `cwic_trade_delivery` uses `country_resource_cost_<item> = cwic_td_<item>`: positive seller cost, negative buyer cost, netted per country. Allow one day for physical refresh. |
+| `E/IncomeGenerator.txt`, trade effects | Each allocation adds to `cwic_trq_due`. The armed close bills it at the locked price divided by 1,000, with five-place D precision and per-request carry, and clears it. Unallocated (-1) is not a short delivery. Seller receivables collect at the seller's next close. `cwic_trs_<item>_cost` and `_inc` feed `resource_cost`, `trade_income` and raw-only `resource_income`. Reasons: 1 access lost, 2 zero delivery, 3 aged out, 4 terminal row billed after succession, 5 seller no longer exists (unbilled). Replay `CWIC_TR1` REQ/LEG/RCV/SUC with `trade_settlement.py check`. |
+
+**Supply since `70e4507202`.** Restore the prior signed cost to the resource balance before flooring at zero. Apply the following shares to that positive free surplus in both seller selection and allocation. Each allocation consumes remaining capacity. Price feedback compares world delivery (`global.cwic_tdw_<item>`) with free supply (`global.cwic_tdo_<item>`), not native imports and offers.
+
+| Law | Food | Nuclear materials |
+|---|---:|---:|
+| Free trade | 45% | 25% |
+| Export focus | 30% | 20% |
+| Limited exports | 15% | 10% |
+| Closed economy | 5% | 0% |
+
+**Succession since 2026-12-21.** `on_annex` (Full) calls `cwic_trade_succession` on the vanished country with the annexer as heir. UNS's monthly sweep, before purchasing, resolves any vanished country still holding rows, receivables or deliveries without a successor. Each row it bought or sold is resolved once, and the action is logged as `CWIC_TR1;SUC` ROW 1–5:
+
+| Action | When | Effect |
+|---|---|---|
+| 1 cancelled | Nothing unbilled | The row closes; no transfer or charge |
+| 2 inherited | It is the buyer | The heir gets a terminal row: same ID, seller, item, price and carry, quantity 0, no flow, the unbilled quantity due |
+| 3 repointed | It is the seller | The row becomes terminal and is owed to the heir |
+| 4 extinguished | The heir is the other party | Closed unbilled |
+| 5 written off | There is no successor | Closed unbilled |
+
+Terminal rows bill at the payer's next close (reason 4) or close unbilled under the access rule (reason 1). CG promises are released. `cwic_trade_receivable`, `cwic_trade_rcv_raw` and `cwic_trv_<item>` move to the heir or are written off (`SUC;REC`), and `cwic_td_<item>` is zeroed. A released country therefore starts with no rows or claims. `trade_runtime.py --succession` exercises the cases ([evidence](economy_phase_2_preparation.md#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)).
+
+**Raw purchasing since 2026-12-20.** `cwic_trade_purchase_world` runs once a month in UNS's block before the world allocation. It re-matches every automatic raw order of AI countries and humans with `trade_automation = 2` against a shared ledger of uncommitted seller surplus, rationing each need to the world capacity share and then topping up from unclaimed capacity, up to ten allowed sellers per item, largest first. `trade_finance_census.py --compare` checks the placement, gate and ledger ([evidence](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)).
+
+Market refunds, `cwic_tn_*` compensation, SoldRatio seller credits, `cwic_lb_*`/`cwic_nt_*` valuation and the 30% import cap are retired. `trade_finance_census.py --compare` checks the approved T4 fingerprints and earlier caller contract. Historical tables below are not a list of paths to restore.
+
+### Exploit idea audit
+
+At `70e4507202`, `I/Various_Scripted_GUI_Hidden_Ideas.txt:145–516` contains 371 matching lines: seven commented out and **364 distinct definitions** under `hidden_ideas`. All have `allowed = { always = no }`, target the tag at the start of their name (the PHI target is quoted), and retain only `cic_to_target_factor = 0.2` and `mic_to_target_factor = 0.1`. These are factory transfers, not preferential resource supply or trade compensation. `LAP` and `MOT` have no matching static entry in `common/country_tags`; the other 362 do.
+
+A case-insensitive search for `exploit_idea` across mod scripts found only the definitions. A broader search for constructed exploit names in effects, GUI, events and history found no grant or lookup. The 355 English matches are empty `_desc` entries, not invocations. The `allowed` block alone would not prove absence of scripted grants. Classify as dormant on source evidence, not as 364 active bilateral entitlements. Leave definitions and localisation untouched; require a real caller and approval before activating, deleting or converting any of them.
+
+### Historical native supply inventory
+
+The following native tables and T1–T3 section preserve the pre-cutover caller counts, experimental assumptions and migration decisions. For current behaviour use the contract above.
 
 | Source | Scope and current movement | Disposition |
 |---|---|---|

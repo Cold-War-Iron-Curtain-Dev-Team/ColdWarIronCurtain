@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2A has begun with an opt-in, non-posting [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1). Native settlement remains authoritative. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 06](economy_prototype.html) rebuilds it on the live Finance and Trade windows and the Phase 2 rules in force on 2026-12-22. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2A has begun with an opt-in, non-posting [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1). Native settlement remains authoritative. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
 **Resume here:** [First implementation handoff](economy_rework_handoff.md) · [Finance and Trade inventory](economy_finance_trade_inventory.md). Keep B14's single charge and B17's basic-first orders with accumulator locking and a 70% construction floor as test controls. [B20](economy_phase_2_preparation.md#b20-shared-steel-lots) shared one seller reservation across buyers and closes. Compare against live postings without spending or supplying twice. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
 
@@ -50,13 +50,13 @@ Open `docs/economy_prototype.html` locally in a browser. Keep this review copy s
 | D — Owner review | Walk through each task without instructions. Record confusing names, missing explanations, excessive clicks and low-resolution problems. Revise before approving a screen. |
 | E — Handoff | For each accepted field record owner, units, update time, saved versus derived status and visibility. For actions record gates, costs, AI equivalent, cancellation and failure feedback. Test any browser interaction that may lack a native equivalent. |
 
-Draft 05 uses two independent audited starts. Its prices, equal tax shares, exchange rate, delivery timings, project costs and credit terms are illustrative. Country switching, reset and reserve shocks are review tools. Native tax helpers enforce 5–95% in five-point increments, despite the prototype's 100% endpoint. Use the effective policy bounds and costs, not the browser defaults.
+Draft 06 uses two independent audited starts and marks every page as in the game or proposed. Its monthly close follows the live order, hold, locked-price, billing, private-trade, loan and Marshall aid rules. Seller stocks, shortages, loan limits, arms terms, sector readings and political power are samples; GDP and prices stay fixed; private trade covers 11 countries and is shared by GDP. Country switching, the close button, stress tests and reset sit in a review desk outside the game window.
 
-**Architecture for review.** Three top-bar windows, each a 624 px panel docked right below the 78 px top bar, with title, Help, Close and tabs fixed and the page scrolling below:
+**Architecture for review.** Three top-bar windows, each a 624 px panel docked at the left edge below the 78 px top bar (`show_position x=-6`), with title, Help, Close, balances and tabs fixed and the page scrolling below. The live Finance window scrolls as a whole, so fixed tabs need an inner scrolling container and native proof:
 
 | Window | Top-bar entry | Pages |
 |---|---|---|
-| International Finance | `finance_topbar_button` in `after_intel_agency_button` (the vanilla `intel_agency_button` is moved off-screen) | Overview, Budget, Foreign exchange, Industry, Sectors, World report |
+| International Finance | `finance_topbar_button` in `after_intel_agency_button` (the vanilla `intel_agency_button` is moved off-screen) | In the game: Overview, Fiscal Policy, Economy, Borrowing, Current Debts. Proposed second row: Foreign Exchange, Industry, Sectors, World Report |
 | Trade | Vanilla `trade_button`; replaces `countrytradeview` content | Commodity exchange |
 | International Arms Market | New CWIC button beside Finance; vanilla reaches `countryinternationalmarketview` only from the Construction screen (`open_market_view_btn`) | Supplier, catalogue and purchase agreement |
 
@@ -430,7 +430,7 @@ Additional sector acceptance cases:
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
 | 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
-| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 05](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
+| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 06](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
 | 2 | Monetary commodity trade and balance of payments with extensible units and settlement terms (§3). Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
 | 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
