@@ -51,12 +51,18 @@ def tables():
 
 def units():
     # No changes to legacy pmc or mercenaries. One private battalion type per grade.
+    grade_descs = [
+        "Lightly equipped irregulars and hasty local levies organized under foreign cadre supervision for low-intensity holding duties.",
+        "Veteran light infantry recruited from demobilized armies, outfitted for austere bush warfare, patrols, and perimeter security.",
+        "Truck-mounted infantry columns equipped for rapid flank response, highway escort, and mobile counterinsurgency operations.",
+        "Career soldiers of fortune and former special-operations personnel deployed under a full-spectrum combat contract.",
+    ]
     sub, spawn, cleanup, counts = [], {}, [], []
     for i,grade in seq(GRADES):
         key = f"cm_detachment_{i}"
         name = f"CWIC - Contract {grade}"
-        loc(key, grade+" contract battalion")
-        loc(key+"_desc", "Company personnel reserved for a paid deployment.")
+        loc(key, grade+" Contract Battalion")
+        loc(key+"_desc", grade_descs[i - 1])
         sub.append(block(key,
             "sprite = infantry", "map_icon_category = infantry", "group = infantry",
             "active = no", "priority = 500", "ai_priority = 0", "type = { infantry }",

@@ -1,69 +1,71 @@
 """Position is the save id, starting at one. Only append to published tables."""
 CHARTERS = [
-    "State military corporation", "Private military company", "International volunteers",
-    "Veterans association", "Intelligence front",
+    "State Defense Corporation", "Private Military Company", "International Volunteer Corps",
+    "Veterans' Association", "Intelligence Front",
 ]
-NAMES = ["Atlas International", "Meridian Services", "Northstar Group", "Redoubt Overseas",
-         "Union Expeditionary Corps", "Frontier Technical Mission", "Kahle Brigade"]
+NAMES = ["Intercontinental Defense", "Sovereign Field Services", "Overseas Security Group",
+         "Vanguard Advisory Corps", "International Rifle Corps", "Aegis Air & Logistics", "Kahle Brigade"]
 # Directors of a company whose sponsor has no name list of its own. The others: directors() below.
-DIRECTORS = ["M. Fournier", "A. Mensah", "L. Navarro", "I. Petrov", "W. Shah", "G. Bennett"]
+DIRECTORS = ["Col. M. Fournier", "Brig. A. Mensah", "Col. L. Navarro",
+             "Col. I. Petrov", "Maj. W. Shah", "Col. G. Bennett"]
 FACILITIES = [
-    ("Command", "More concurrent deployments and a second construction team at level III"),
-    ("Barracks", "More room for personnel and stronger replacement drafts"),
-    ("Training grounds", "Veteran instructors improve training and retraining"),
-    ("Workshop", "Accelerates engineering and repair work"),
-    ("Intelligence", "Improves reconnaissance and limits exposure"),
-    ("Field hospital", "Speeds recovery and reduces casualty risk"),
-    ("Depot", "Reduces operating costs and improves logistics"),
-    ("Motor pool", "Improves repairs and unlocks armored vehicles"),
-    ("Air operations", "Unlocks aviation and improves evacuation"),
-    ("Security office", "Screens recruits and reduces political exposure"),
-    ("Mess hall", "Restores morale and reduces fatigue"),
-    ("Development lab", "Enables experimental programs at enterprise level"),
+    ("Command", "Expands concurrent contract slots; adds a second construction crew at Level III."),
+    ("Barracks", "Raises personnel capacity and strengthens monthly squad replacements."),
+    ("Training Grounds", "Veteran instructors accelerate squad training and cross-training."),
+    ("Workshop", "Speeds up vehicle repairs and engineering development work."),
+    ("Intelligence", "Improves reconnaissance planning and lowers operational exposure."),
+    ("Field Hospital", "Accelerates casualty recovery and lowers mission injury risk."),
+    ("Supply Depot", "Cuts deployment overhead and streamlines theater logistics."),
+    ("Motor Pool", "Improves vehicle turnaround and unlocks armored inventory."),
+    ("Air Operations", "Unlocks aviation assets and improves emergency extraction."),
+    ("Security Office", "Vets incoming recruits and limits diplomatic exposure."),
+    ("Mess Hall", "Improves compound morale and accelerates fatigue recovery."),
+    ("Development Lab", "Unlocks experimental prototype programs at Company Level V."),
 ]
 DEPTS = ["Combat", "Engineering", "Intelligence", "Medical", "Logistics", "Administration"]
-TRAITS = ["Field instructor", "Improviser", "Interpreter", "Trauma specialist", "Quartermaster", "Organizer"]
+TRAITS = ["Field Instructor", "Field Improviser", "Area Specialist", "Trauma Surgeon", "Quartermaster", "Operations Chief"]
 # Stable zero-based slots, shared by the squad register, deployment file and reports.
 CALLSIGNS = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel",
              "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa"]
-SQUADS = ["Light infantry", "Professional infantry", "Mobile infantry", "Armored detachment",
-          "Reconnaissance", "Military advisers", "Engineering", "Aviation", "Medical", "Special operations"]
+SQUADS = ["Light Infantry", "Professional Infantry", "Mobile Infantry", "Armored Detachment",
+          "Reconnaissance", "Military Advisers", "Combat Engineers", "Aviation Detachment",
+          "Medical Detachment", "Special Operations"]
 # Commodity or serviceable asset lot, in millions. A returned damaged lot needs repairs.
-KIT = [("Rifle sets", 1), ("Support kits", 2), ("Cargo trucks", 3), ("Utility vehicles", 3),
-       ("Armored cars", 5), ("Infantry carriers", 7), ("Tank section", 12),
-       ("Utility helicopter", 10), ("Transport aircraft", 14), ("Observation aircraft", 9),
-       ("Field radios", 2)]
+KIT = [("Infantry Small Arms", 1), ("Heavy Weapons Kits", 2), ("Transport Trucks", 3), ("Utility Vehicles", 3),
+       ("Armored Cars", 5), ("Armored Carriers", 7), ("Tank Section", 12),
+       ("Utility Helicopter", 10), ("Transport Aircraft", 14), ("Recon Aircraft", 9),
+       ("Field Radios", 2)]
 # Title, days, millions, threat, preferred squad, recommended kit, brief
 JOBS = [
-    ("Military training", 60, 8, 15, 6, 1, "Train a cadre of instructors. The employer gains army experience."),
-    ("Infrastructure security", 45, 7, 24, 1, 4, "Protect work crews and improve repairs in the contract state."),
-    ("Convoy protection", 45, 8, 32, 3, 3, "Guard the supply route. The employer receives temporary supply relief."),
-    ("Equipment recovery", 30, 9, 38, 7, 5, "Recover abandoned vehicles. The contractor keeps a salvage lot."),
-    ("Personnel evacuation", 21, 8, 40, 9, 8, "Bring out stranded personnel. A survivor may volunteer for service."),
-    ("Reconnaissance", 14, 6, 32, 5, 10, "Survey the area. A successful report improves the next assignment."),
-    ("Military advisers", 90, 14, 25, 6, 11, "Advise the general staff. The client receives temporary planning support."),
-    ("Counterinsurgency", 60, 15, 52, 2, 6, "Support an existing campaign. A local success helps the employer."),
-    ("Humanitarian logistics", 28, 6, 16, 9, 9, "Move relief supplies. Successful deliveries improve civilian confidence."),
-    ("Foreign combat service", 180, 36, 60, 2, 1, "Provide a temporary formation under the employer’s command."),
-    ("Emergency defense", 90, 24, 55, 4, 7, "Reinforce an army at war until the defense contract expires."),
-    ("Covert sponsorship", 42, 20, 68, 10, 11, "Support a confidential assignment. A leak can implicate the sponsor."),
+    ("Military Training", 60, 8, 15, 6, 1, "Run an officer and NCO instruction cycle; the client gains army experience."),
+    ("Infrastructure Security", 45, 7, 24, 1, 4, "Guard key sites and work crews to accelerate state infrastructure repairs."),
+    ("Convoy Protection", 45, 8, 32, 3, 3, "Escort military and commercial columns to ease theater supply strain."),
+    ("Equipment Recovery", 30, 9, 38, 7, 5, "Salvage abandoned military vehicles; the contractor retains recovered gear."),
+    ("Personnel Evacuation", 21, 8, 40, 9, 8, "Extract stranded personnel from contested areas; survivors may enlist."),
+    ("Reconnaissance", 14, 6, 32, 5, 10, "Conduct forward area reconnaissance to improve follow-on contract odds."),
+    ("Military Advisers", 90, 14, 25, 6, 11, "Attach veteran staff officers to the client's headquarters for planning."),
+    ("Counterinsurgency", 60, 15, 52, 2, 6, "Support an active internal security campaign against insurgent forces."),
+    ("Humanitarian Logistics", 28, 6, 16, 9, 9, "Deliver emergency relief cargo to bolster public confidence and stability."),
+    ("Foreign Combat Service", 180, 36, 60, 2, 1, "Field a contract combat formation under the client's operational command."),
+    ("Emergency Defense", 90, 24, 55, 4, 7, "Deploy an armored rapid-reaction force to stabilize a threatened front."),
+    ("Covert Sponsorship", 42, 20, 68, 10, 11, "Execute a deniable black contract; exposure implicates the sponsor state."),
 ]
 # Program, technology gate, national category, test mission, company capability
 PROGRAMS = [
-    ("Field equipment", "tech_support", "", 0, "Improved combat readiness"),
-    ("Recovery gear", "tech_logistics_company", "", 0, "Lower equipment losses"),
-    ("Portable radios", "ww_pc", "", 0, "Reduced exposure"),
-    ("Field medicine", "tech_support", "", 0, "Lower casualty risk"),
-    ("Air logistics", "early_helicopter", "", 0, "Reduced deployment costs"),
-    ("Modular armored vehicle", "tech_logistics_company3", "motorized_equipment", 3, "Better armored escorts"),
-    ("Air-mobile hospital", "utility_helicopter_1", "helicopter_utility", 5, "Improved evacuation"),
-    ("Expeditionary support truck", "tech_logistics_company2", "support_logistics", 9, "Cheaper deployments"),
-    ("Field communications", "ww_pc", "electronics", 6, "Improved intelligence"),
-    ("Tropical field package", "tech_support", "support_tech", 8, "Improved field endurance"),
-    ("Light reconnaissance platform", "tech_logistics_company3", "armor_light", 4, "Improved salvage"),
+    ("Standardized Field Kit", "tech_support", "", 0, "Raises baseline mission readiness"),
+    ("Field Recovery Winches", "tech_logistics_company", "", 0, "Reduces equipment loss rates"),
+    ("Encrypted Manpack Radios", "ww_pc", "", 0, "Lowers operational exposure risk"),
+    ("Forward Trauma Kits", "tech_support", "", 0, "Reduces mission casualty risk"),
+    ("Airmobile Supply Rigging", "early_helicopter", "", 0, "Lowers mission deployment costs"),
+    ("Modular Armored Car", "tech_logistics_company3", "motorized_equipment", 3, "Improves convoy escort odds"),
+    ("Air-Mobile Field Hospital", "utility_helicopter_1", "helicopter_utility", 5, "Cuts evacuation casualty risk"),
+    ("Expeditionary Support Truck", "tech_logistics_company2", "support_logistics", 9, "Reduces operational overhead"),
+    ("Tactical Comms Suite", "ww_pc", "electronics", 6, "Improves recon and intel odds"),
+    ("Tropical Endurance Kit", "tech_support", "support_tech", 8, "Reduces post-mission fatigue"),
+    ("Light Recon Vehicle", "tech_logistics_company3", "armor_light", 4, "Improves salvage mission odds"),
 ]
 # Independent registry. Slots 1–3 have no historical identity.
-FIRMS = ["Harbor Guard", "Continental Field Services", "Equator Transport", "Les Affreux",
+FIRMS = ["Balfour Security Group", "Trident Defense Associates", "Tropic Air Charter", "Les Affreux",
          "5 Commando", "WatchGuard International", "Vinnell Corporation", "Executive Outcomes"]
 GRADES = ["Militia", "Light", "Mobile", "Professional"]
 FIRST = ["André", "Pierre", "Marcel", "Luc", "Jacques", "Henri", "Jean", "Georges",
