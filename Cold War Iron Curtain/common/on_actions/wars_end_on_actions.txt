@@ -65,8 +65,48 @@ on_actions = {
 			}
 		}
 	}
+	on_startup = {
+		effect = {
+			if = {
+				limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+				every_country = {
+					limit = { has_war = yes }
+					cwic_debt_record_war_state = yes
+				}
+			}
+		}
+	}
+	on_capitulation_immediate = {
+		effect = {
+			if = {
+				limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+				ROOT = { set_country_flag = cwic_debt_capitulated }
+			}
+		}
+	}
+	on_annex = {
+		effect = {
+			if = {
+				limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+				FROM = { cwic_debt_settle_vanished = yes }
+			}
+		}
+	}
 	on_war_relation_added = {
 		effect = {
+			if = {
+				limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+				if = {
+					limit = { NOT = { is_in_array = { array = cwic_debt_enemies value = FROM.id } } }
+					add_to_array = { cwic_debt_enemies = FROM.id }
+				}
+				FROM = {
+					if = {
+						limit = { NOT = { is_in_array = { array = cwic_debt_enemies value = ROOT.id } } }
+						add_to_array = { cwic_debt_enemies = ROOT.id }
+					}
+				}
+			}
 			if = {
 				limit = {
 					cwic_kuwait_1990_invasion_era = yes

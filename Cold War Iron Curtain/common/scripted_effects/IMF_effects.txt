@@ -493,6 +493,13 @@ cwic_imf_start_program = {
 
 		# Cash injection (billions; tune later)
 		set_temp_variable = { money_change_temp = 8 } cwic_change_money = yes
+		set_temp_variable = { cwic_fxl_amt = 8 }
+		set_temp_variable = { cwic_fxl_bank = 9 }
+		cwic_fx_loan_flow = yes
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;AID;[GetYear];[GetMonth];[THIS.GetTag];IMF;8"
+		}
 
 		# Credibility improvement: reduce chronic inflation pressure
 		if = { limit = { NOT = { has_variable = CWIC_inflation_bias_mom } } set_variable = { CWIC_inflation_bias_mom = 0 } }
@@ -528,6 +535,9 @@ cwic_imf_tranche_payout = {
 			limit = { check_variable = { CWIC_imf_tranche_remaining > 0 } }
 			subtract_from_variable = { CWIC_imf_tranche_remaining = 1 }
 			set_temp_variable = { money_change_temp = 4 } cwic_change_money = yes
+			set_temp_variable = { cwic_fxl_amt = 4 }
+			set_temp_variable = { cwic_fxl_bank = 9 }
+			cwic_fx_loan_flow = yes
 
 			# Printing while under IMF undermines the program
 			if = { limit = { has_country_flag = CWIC_money_printing_active } add_to_variable = { CWIC_inflation_bias_mom = 0.001 } }

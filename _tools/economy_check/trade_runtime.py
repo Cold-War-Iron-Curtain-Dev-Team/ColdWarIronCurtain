@@ -1,4 +1,5 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments] or
+check --mode enabled|disabled|succession|commitments FRESH.log RELOAD.log.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -10,6 +11,29 @@ and `resource_exported@` stay 0. Day 5 USA embargoes ENG through the CWIC array 
 again unarmed and, in Full, armed (duplicate guard). Day 20 is the binary checkpoint. Day 38 SGP cash is set to 0
 (content requests stay compulsory). Day 45 USA embargoes SGP: the next allocation gives SGP's USA rows 0 and the next
 close ends them with reason 1. The reload runs to day 75.
+
+--succession (Full only, day 30 checkpoint, run to day 110): day 2 records SUCCESSION_REQUESTS, then countries
+vanish between allocation and billing. Day 12 MEX annexes PAN (inherits steel, a partial aluminium order and a
+zero-delivery chromium order), PHI annexes RYU (billed on 1 June after UNS: cancelled) and DOM annexes COS (USA
+embargoes DOM on day 13: closed for access); day 13 repeats PAN's and RYU's succession (no effect). Chains: HON ->
+GUA (14) -> ELS (16); LEB's states to SYR (25) and SYR's to TUR (26), so NEP's SYR oil is owed to TUR. Day 45 SAU
+annexes KUW (SGP's oil repointed, KUW's receivable moved) and TUR annexes IRQ with on_annex suppressed: YEM's IRQ
+oil closes as seller gone and the August UNS sweep writes IRQ off. Day 46-47 RAJ annexes AFG and TUR annexes PER
+(AFG's PER oil inherited, then repointed). Day 50 PAR annexes BOL and NIC, ISR annexes JOR and LIB (same-heir rows
+extinguished). Day 71, after the 1 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
+both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it capitulate (day 12), which repudiates
+their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
+
+--commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
+3 steel and places automatic orders of 3 (exactly its cash: rejected), 2 (accepted) and 2 (fits its cash but not what the
+first left: rejected); URG has no cash for a manual order; SGP places three manual orders of 1; NIC, HON and PAR order 2
+steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order
+before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
+billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
+accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
+Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill. Live FX: day 6
+checks that an issuer owing more than its reserves loses 0.02 trust; day 50 HUN leaves COMECON and becomes free, day 52
+SOV annexes ALB: both lose their clearing balance.
 """
 import argparse
 import sys
@@ -26,12 +50,46 @@ BUYERS = ('SGP', 'JAP', 'ENG', 'FRA')
 CONTROLLED = set(BUYERS)
 FIXTURE = {(b, s, i) for b, s, i, _ in REQUESTS}
 STATE_DAYS = (1, 9, 11, 13, 30, 39, 41, 44, 50, 70, 72)
+SUCCESSION_CHECKPOINT, SUCCESSION_DONE = 30, 110
+SUCCESSION_REQUESTS = (('PAN', 'USA', 5, 3), ('PAN', 'CAN', 2, 1000000), ('PAN', 'ICE', 6, 2), ('RYU', 'USA', 5, 2),
+                       ('SGP', 'KUW', 1, 2), ('NIC', 'BOL', 2, 2), ('JOR', 'LIB', 5, 2), ('HON', 'USA', 5, 2),
+                       ('COS', 'USA', 5, 2), ('LEB', 'USA', 5, 2), ('NEP', 'SYR', 1, 2), ('IRQ', 'USA', 5, 2),
+                       ('YEM', 'IRQ', 1, 2), ('ECU', 'USA', 5, 2), ('AFG', 'PER', 1, 2))
+ANNEXATIONS = {12: (('MEX', 'PAN'), ('PHI', 'RYU'), ('DOM', 'COS')), 14: (('GUA', 'HON'),), 16: (('ELS', 'GUA'),),
+               45: (('SAU', 'KUW'), ('TUR', 'IRQ')), 46: (('RAJ', 'AFG'),), 47: (('TUR', 'PER'),),
+               50: (('PAR', 'BOL'), ('PAR', 'NIC'), ('ISR', 'JOR'), ('ISR', 'LIB')), 71: (('COL', 'ECU'),)}
+# (buyer, seller, item): succession actions in order (1 cancelled, 2 inherited, 3 repointed, 4 extinguished,
+# 5 written off) and the closing leg (payer, payee, reason, billed), or None when no leg follows the succession.
+SUCCESSION_OUTCOMES = {
+    ('PAN', 'USA', 5): ((2,), ('MEX', 'USA', 4, True)), ('PAN', 'CAN', 2): ((2,), ('MEX', 'CAN', 4, True)),
+    ('PAN', 'ICE', 6): ((1,), None), ('RYU', 'USA', 5): ((1,), None),
+    ('SGP', 'KUW', 1): ((3,), ('SGP', 'SAU', 4, True)), ('NIC', 'BOL', 2): ((3, 4), None),
+    ('JOR', 'LIB', 5): ((2, 4), None), ('HON', 'USA', 5): ((2, 2), ('ELS', 'USA', 4, True)),
+    ('COS', 'USA', 5): ((2,), ('DOM', 'USA', 1, False)), ('LEB', 'USA', 5): ((2, 2), ('TUR', 'USA', 4, True)),
+    ('NEP', 'SYR', 1): ((3,), ('NEP', 'TUR', 4, True)), ('IRQ', 'USA', 5): ((5,), None),
+    ('YEM', 'IRQ', 1): ((), ('YEM', 'IRQ', 5, False)), ('ECU', 'USA', 5): ((2,), ('COL', 'USA', 4, True)),
+    ('AFG', 'PER', 1): ((2, 3), ('RAJ', 'TUR', 4, True))}
+RELEASED = (('MEX', 'PAN'), ('TUR', 'IRQ'))
+CONQUERED = (('CUB', 'HAI'), ('ARG', 'PRU'))
+VANISHED = [dead for pairs in (*ANNEXATIONS.values(), CONQUERED) for _, dead in pairs] + ['LEB', 'SYR']
+DEBT_DAYS = (9, 103)
+DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_country_flag = cwic_debt_repudiated }} '
+              f'set_temp_variable = {{ trr_x = 1 }} }} log = "{MARK}debt;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];'
+              '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
+COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 3, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('URG', 'USA', 5, 1, 5, 0),
+                       *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
+                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
+ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
+SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
+                    f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
+                    '[?cwic_trade_receivable|.5];[?cwic_td_steel|.3];[?cwic_td_oil|.3];[?cwic_td_aluminium|.3]"')
 
 
-def request(buyer, seller, item, qty):
+def request(buyer, seller, item, qty, src=3, prom=0):
     return (f'{buyer} = {{ set_temp_variable = {{ cwic_trq_in_seller = {seller}.id }} '
             f'set_temp_variable = {{ cwic_trq_in_item = {item} }} set_temp_variable = {{ cwic_trq_in_qty = {qty} }} '
-            f'set_temp_variable = {{ cwic_trq_in_src = 3 }} cwic_trade_record_request = yes }}')
+            f'set_temp_variable = {{ cwic_trq_in_src = {src} }} set_temp_variable = {{ cwic_trq_in_prom = {prom} }} '
+            'cwic_trade_record_request = yes }')
 
 
 SUBJECT = ('random_country = { limit = { is_subject_of = ENG NOT = { tag = SGP tag = JAP tag = FRA } } '
@@ -53,8 +111,11 @@ def state(tag):
             '[?resource_exported@cg_basic|.3]"')
 
 
-def build(directory, disabled):
-    out = Path(directory)
+def at(day, body):
+    return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
+
+
+def skeleton(out, disabled):
     out.mkdir(parents=True, exist_ok=False)
     for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
         (out / sub).mkdir(parents=True)
@@ -63,9 +124,22 @@ def build(directory, disabled):
     rules = (MOD / RULES).read_bytes()
     (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     (out / 'common/defines/zz_trr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
+    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
+                                          'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
+    (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
+                                        'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
+                                        'replace_path="tests"\nreplace_path="common/bookmarks"\n')
 
-    def at(day, body):
-        return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
+
+def write_actions(out, actions):
+    if actions.count('{') != actions.count('}'):
+        raise ValueError('unbalanced trade fixture')
+    (out / 'common/on_actions/zz_trr.txt').write_text(actions, encoding='utf-8')
+
+
+def build(directory, disabled):
+    out = Path(directory)
+    skeleton(out, disabled)
     tags = BUYERS + ('USA', 'CAN')
     snapshot = (' '.join(f'{t} = {{ {state(t)} {ROWS} }}' for t in tags)
                 + f' every_country = {{ limit = {{ has_country_flag = trr_sub }} {state("SUB")} {ROWS} }}')
@@ -87,14 +161,113 @@ def build(directory, disabled):
  }} }}
 }}
 '''
-    if actions.count('{') != actions.count('}'):
-        raise ValueError('unbalanced trade fixture')
-    (out / 'common/on_actions/zz_trr.txt').write_text(actions, encoding='utf-8')
-    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
-                                          'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
-    (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
-                                        'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
-                                        'replace_path="tests"\nreplace_path="common/bookmarks"\n')
+    write_actions(out, actions)
+
+
+def build_succession(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    events = {2: ' '.join(request(*r) for r in SUCCESSION_REQUESTS),
+              13: ('PAN = { set_temp_variable = { cwic_tsc_h = 1 } set_variable = { cwic_tsc_heir = MEX.id } '
+                   'cwic_trade_succession = yes } RYU = { set_temp_variable = { cwic_tsc_h = 0 } cwic_trade_succession = yes } '
+                   'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = DOM.id } } } '
+                   'add_to_array = { cwic_embargoes = DOM.id } } }'),
+              25: 'LEB = { every_owned_state = { transfer_state_to = SYR } }',
+              26: 'SYR = { every_owned_state = { transfer_state_to = TUR } }',
+              104: ' '.join(f'{heir} = {{ release = {tag} }}' for heir, tag in RELEASED)}
+    for day, pairs in ANNEXATIONS.items():
+        pairs += CONQUERED if day == 12 else ()
+        events[day] = ' '.join(f'{heir} = {{ annex_country = {{ target = {dead} transfer_troops = yes }} }}' for heir, dead in pairs)
+    events[10] = ' '.join(f'{a} = {{ declare_war_on = {{ target = {b} type = annex_everything }} }}' for a, b in (('CUB', 'HAI'), ('BRA', 'PRU')))
+    events[11] = 'PRU = { every_owned_state = { set_state_controller_to = BRA } }'
+    debts = ' '.join(f'{tag} = {{ {DEBT_STATE} }}' for tag in VANISHED)
+    snapshot = ' '.join(f'{tag} = {{ {SUCCESSION_STATE} }}' for _, tag in RELEASED)
+    actions = f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;succession" }}')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(SUCCESSION_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 103 }} }} {snapshot} }}
+  {' '.join(at(day, debts) for day in DEBT_DAYS)}
+  {at(SUCCESSION_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+'''
+    write_actions(out, actions)
+    hook = b'limit = { cwic_economy_enabled = yes } # CWIC_economy game rule\r\n\t\t\t\tFROM = {'
+    on_actions = (MOD / ON_ACTIONS).read_bytes()
+    if on_actions.count(hook) != 1:
+        raise ValueError('on_annex trade succession hook not found')
+    (out / ON_ACTIONS).write_bytes(on_actions.replace(
+        hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
+
+
+def build_commitments(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    promised = f'ENG = {{ log = "{MARK}promise;[?global.trr_day|.0];ENG;[?cg_basic_promised|.5]" }}'
+    buy = ('clr_country_flag = cg_import_cd_basic clear_array = cg_basic_tried_sellers '
+           'set_variable = { cg_basic_monthly_balance = -20 } ENG = { set_variable = { cg_basic_offer_applied = 1000000 } } '
+           'cwic_cg_auto_import = yes ' + promised)
+    cancel = 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }'
+    loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
+            'set_temp_variable = { loan_interest_temp = 3 } USA = { save_event_target_as = cwic_loan_lender } ')
+    later = ('set_variable = { cwic_fxl_owner = CAN.id } set_temp_variable = { cwic_fs_x = 1.2 } '
+             'set_temp_variable = { cwic_fs_rate = 0.03 } set_temp_variable = { cwic_fs_years = 10 } '
+             'set_temp_variable = { cwic_fs_status = %d } cwic_1949_add_contract = yes cwic_debt_rebuild_projection = yes')
+    canadian = ('for_each_loop = { array = debtOwnerArray index = i if = { limit = { check_variable = { debtOwnerArray^i = CAN.id } } '
+                f'log = "{MARK}canada;[THIS.GetTag];[?debtOwnerDomesticStatusArray^i|.0];[?debtTotalsArray^i|.5]" }} }}')
+    events = {3: f'PAN = {{ {later % 1949} }} PER = {{ {later % 1950} }} HON = {{ {later % 1950} }}',
+              26: (f'COL = {{ {loan} set_temp_variable = {{ lender_temp = 11 }} set_temp_variable = {{ loan_no_payout_temp = 0 }} cwic_take_loan = yes }} '
+                   f'PER = {{ {loan} set_temp_variable = {{ lender_temp = 11 }} set_temp_variable = {{ loan_no_payout_temp = 1 }} cwic_take_loan = yes }} '
+                   f'CUB = {{ {loan} set_temp_variable = {{ lender_temp = 10 }} set_temp_variable = {{ loan_no_payout_temp = 0 }} cwic_take_loan = yes '
+                   'set_temp_variable = { i = { value = debtTotalsArray^num subtract = 1 } } cwic_fx_loan_payoff = yes '
+                   'cwic_restore_loan_liquidity_on_payoff = yes set_variable = { debtTotalsArray^i = 0 } cwic_debt_rebuild_projection = yes } '
+                   'CHL = { set_temp_variable = { debt_forgive_lender_temp = 0 } set_temp_variable = { debt_forgive_share_temp = 0.5 } '
+                   'set_temp_variable = { debt_forgive_payer_temp = 0 } cwic_forgive_debt = yes cwic_debt_rebuild_projection = yes }'),
+              30: 'NOR = { set_politics = { ruling_party = communism elections_allowed = no } }',
+              43: ' '.join(f'{tag} = {{ {canadian} }}' for tag in ('PAN', 'PER', 'MEX', 'ENG')),
+              2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
+                  'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
+                  'set_variable = { currentMoney = cwic_trq_p } } '
+                  'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
+                  'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
+                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS)),
+              5: cancel, 15: cancel, 45: cancel,
+              12: ('NIC = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = USA.id } } } '
+                   'add_to_array = { cwic_embargoes = USA.id } } } '
+                   'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
+                   'add_to_array = { cwic_embargoes = NIC.id } } }'),
+              13: ('USA = { set_temp_variable = { trr_cash = currentMoney } set_temp_variable = { trr_bal = cg_basic_monthly_balance } '
+                   'set_temp_variable = { trr_offer = ENG.cg_basic_offer_applied } set_variable = { currentMoney = 0 } '
+                   f'{promised} {buy} set_variable = {{ currentMoney = trr_cash }} {buy} '
+                   'set_variable = { cg_basic_monthly_balance = trr_bal } '
+                   'ENG = { set_variable = { cg_basic_offer_applied = trr_offer } } }'),
+              14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
+              6: ('CAN = { set_temp_variable = { trr_r = CWIC_reserve_currency } set_temp_variable = { trr_t = CWIC_reserve_trust } '
+                  'set_temp_variable = { trr_f = CWIC_inflation_mom } set_variable = { CWIC_reserve_currency = 1 } '
+                  'set_variable = { CWIC_reserve_trust = 0.5 } set_variable = { CWIC_inflation_mom = 0.005 } '
+                  'set_variable = { cwic_fx_liability = CWIC_fx_reserves } cwic_reserve_currency_update = yes '
+                  f'log = "{MARK}trust;[?CWIC_reserve_trust|.5]" add_to_variable = {{ cwic_fx_liability = 1 }} '
+                  f'cwic_reserve_currency_update = yes log = "{MARK}trust;[?CWIC_reserve_trust|.5]" '
+                  'set_variable = { cwic_fx_liability = 0 } set_variable = { CWIC_reserve_currency = trr_r } '
+                  'set_variable = { CWIC_reserve_trust = trr_t } set_variable = { CWIC_inflation_mom = trr_f } }'),
+              50: ('HUN = { COMECON_member_leave = yes } SOV = { set_autonomy = { target = HUN autonomous_state = autonomy_free } }'),
+              52: 'SOV = { annex_country = { target = ALB transfer_troops = yes } }',
+              25: ('BOL = { set_variable = { CWIC_fx_regime = 0 } add_political_power = 200 '
+                   'cwic_action_adopt_currency_peg = yes }'),
+              38: 'PAR = { set_variable = { currentMoney = 0 } }'}
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;commitments"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
 
 
 def lines(path):
@@ -127,7 +300,214 @@ def controlled(rows):
     return out
 
 
+def check_debts(name, rows, opening):
+    """No vanished country keeps debt, and only the conquered ones repudiate it."""
+    failures, conquered = [], {dead for _, dead in CONQUERED}
+    final = {tag: v for day, tag, v in records(rows, 'debt') if day == DEBT_DAYS[-1]}
+    if set(final) != set(VANISHED):
+        failures.append(f'{name}: debt states {sorted(final)}, expected {sorted(VANISHED)}')
+    for tag, (repudiated, debt, count) in final.items():
+        if float(debt) or count != '0':
+            failures.append(f'{name} {tag}: vanished with {debt} D in {count} loans left behind')
+        if (repudiated == '1') != (tag in conquered):
+            failures.append(f'{name} {tag}: repudiated {repudiated}')
+    for tag in conquered:
+        if not float(opening.get(tag, (0, 0))[1]):
+            failures.append(f'{tag}: no opening debt to repudiate')
+    return failures
+
+
+def check_succession(paths):
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    opening = {tag: v for day, tag, v in records(fresh, 'debt') if day == DEBT_DAYS[0]}
+    failures += check_debts('fresh', fresh, opening) + check_debts('reload', reload, opening)
+    heirs = {tag for tag, _ in CONQUERED}
+    for line in fresh:
+        if 'CWIC_FT1;' in line and ';flows;' in line:
+            v = line.split('CWIC_FT1;', 1)[1].strip().split(';')
+            if v[0] in heirs and v[2] == 'July' and float(v[-1]):
+                failures.append(f'{v[0]} inherited {v[-1]} D from the country it conquered')
+    if not any(f'{MARK}mode;succession' in l for l in fresh):
+        failures.append('fresh log is not the Full succession fixture')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), None)
+    if cut is None:
+        failures.append('fresh: no checkpoint marker')
+        cut = len(fresh)
+    fixture, keys = {}, {(b, i): (b, s, i) for b, s, i in SUCCESSION_OUTCOMES}   # REQ logs the seller as an ID
+    for line in fresh[:cut]:
+        if 'CWIC_TR1;REQ;' in line:
+            v = line.split('CWIC_TR1;REQ;', 1)[1].strip().split(';')
+            key = keys.get((v[2], int(float(v[5]))))
+            if v[-2] == '3' and key and key not in fixture.values():
+                fixture[int(float(v[3]))] = key
+    if sorted(fixture.values()) != sorted(SUCCESSION_OUTCOMES):
+        failures.append(f'fixture requests logged: {sorted(fixture.values())}')
+
+    def outcomes(rows, succeeded=()):
+        """Fixture succession actions and the legs that follow them ({rid: [...]} each), plus SUC frames.
+        Requests without an expected succession keep all their legs; `succeeded` already had one."""
+        acts, legs, frames, current = {rid: [] for rid in fixture}, {rid: [] for rid in fixture}, [], None
+        for line in rows:
+            if 'CWIC_TR1;SUC;' in line:
+                v = line.split('CWIC_TR1;SUC;', 1)[1].strip().split(';')
+                if v[2] == 'BEGIN':
+                    current = [v[3], v[4], 0, None]
+                    frames.append(current)
+                elif v[2] == 'ROW':
+                    current[2] += 1
+                    if int(v[6]) in fixture:
+                        acts[int(v[6])].append((int(v[3]), v[4], v[5], v[7]))
+                elif v[2] == 'REC':
+                    current[3] = v[3]
+            elif 'CWIC_TR1;LEG;' in line:
+                v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
+                rid = int(float(v[4]))
+                if rid in fixture and (acts[rid] or rid in succeeded or not SUCCESSION_OUTCOMES[fixture[rid]][0]):
+                    legs[rid].append(tuple(v[:4] + v[6:8] + v[-1:]))
+        return acts, legs, frames
+
+    acts, legs, frames = outcomes(fresh)
+    for rid, key in sorted(fixture.items()):
+        want_acts, want_leg = SUCCESSION_OUTCOMES[key]
+        got_acts = tuple(a[0] for a in acts[rid])
+        if got_acts != want_acts:
+            failures.append(f'{key} request {rid}: succession actions {acts[rid]}, expected {want_acts}')
+        closing = legs[rid][-1] if legs[rid] else None
+        if want_leg is None:
+            if legs[rid]:
+                failures.append(f'{key} request {rid}: settled after its succession: {legs[rid]}')
+            continue
+        if not closing or (closing[2], closing[3], int(float(closing[-1])), float(closing[4]) > 0) != want_leg:
+            failures.append(f'{key} request {rid}: closing leg {closing}, expected {want_leg}')
+    for dead, heir in (('PAN', 'MEX'), ('RYU', '---')):
+        if not any(f[:2] == [dead, heir] and f[2] == 0 and f[3] == '0.00000' for f in frames):
+            failures.append(f'repeated succession of {dead} was not empty: {[f for f in frames if f[0] == dead]}')
+    if not any(f[:2] == ['IRQ', '---'] for f in frames) or any(f[:2] == ['IRQ', 'TUR'] for f in frames):
+        failures.append(f'IRQ was not swept without a successor: {[f for f in frames if f[0] == "IRQ"]}')
+    if not any(f[:2] == ['KUW', 'SAU'] and f[3] and float(f[3]) > 0 for f in frames):
+        failures.append(f'KUW receivable did not move to SAU: {[f for f in frames if f[0] == "KUW"]}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        released = records(rows, 'succ')
+        for day, tag, v in released:
+            if v[0] != '1' or v[1] != '0' or any(float(x) for x in v[2:]):
+                failures.append(f'{name} day {day} {tag}: released with trade positions {v}')
+        if {tag for _, tag, _ in released} != {tag for _, tag in RELEASED}:
+            failures.append(f'{name}: released-country states {sorted({tag for _, tag, _ in released})}')
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger = []
+            try:
+                summary, errors = ts.check(logs, ledger=ledger)
+            except (ValueError, ArithmeticError, IndexError) as exc:
+                summary, errors = {}, [str(exc)]
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+            print(name, {k: str(v) for k, v in sorted(summary.items())})
+    succeeded = {rid for rid, a in outcomes(fresh[:cut])[0].items() if a}
+    after = outcomes(fresh[cut:], succeeded)
+    again = outcomes(reload, succeeded)
+    if after[:2] != again[:2]:
+        failures.append('reload succession or settlement of the fixture differs from the uninterrupted run')
+    print('\n'.join(failures) or 'check OK (succession)')
+    return bool(failures)
+
+
+def commitment_cases(ledger):
+    """Observed outcome of each controlled case, from one replayed lineage."""
+    def events(tag, kind):
+        return [r for r in ledger if r['country'] == tag and r.get('event') == kind]
+
+    def close(tag, period):
+        return next(r for r in ledger if r['country'] == tag and r['period'] == period and 'posted_x' in r and 'event' not in r)
+
+    pan, ecu = events('PAN', 'order'), events('ECU', 'order')
+    ordered = next(r for r in ecu if r['source'] == 'content')
+    delivered = next(r for r in events('ECU', 'allocation') if r['period'] == ordered['period'][:5] + '06')
+    exact, second = events('PAN', 'rejected')[:2]
+    manual = [r for r in events('URG', 'rejected') if r['source'] == 'manual']
+    billed = events('SGP', 'cancelled_billed')
+    reductions = events('SGP', 'reduction')
+    heir = events('MEX', 'succession')
+    july = close('PAR', '1949-07')
+    return {
+        'first order fits the cash': not pan[0]['overcommitted'],
+        'exact cash is rejected': exact['value_d'] == exact['posted_d'] and not exact['held_d'],
+        'second order cannot use held cash': second['available_d'] < second['value_d'] < second['posted_d'],
+        'manual order needs cash': bool(manual) and not any(r['source'] == 'manual' for r in events('URG', 'order')),
+        'compulsory content is accepted': ordered['overcommitted'],
+        'free cancellation releases one hold': reductions[0]['period'] == '1949-05' and len(billed) == 2,
+        'delivered goods are billed after cancelling': [(r['period'], r['value_d'] > 0, r['reason']) for r in billed]
+                                                       == [('1949-07', True, 'terminal'), ('1949-08', True, 'terminal')],
+        'partial delivery shrinks the hold': 0 < delivered['held_d'] < ordered['held_d'],
+        'commitments exceed low FX': delivered.get('available_x', -delivered['held_x']) < 0,
+        'embargo ends the hold unbilled': any(r['country'] == 'NIC' and r.get('access_lost') == '1949-07' for r in ledger),
+        'heir holds the inherited bill': bool(heir) and heir[0]['held_d'] > 0
+                                         and any(r['country'] == 'HON' and r.get('succession') == 'inherited' for r in ledger),
+        'peg adoption is a named FX cause': close('BOL', '1949-07')['named_x'].get('peg_adoption') == -2,
+        'leaving the bloc loses its clearing': [r['period'] for r in events('HUN', 'clearing_written_off')] == ['1949-08'],
+        'an annexed member loses its clearing': [r['period'] for r in events('ALB', 'clearing_written_off')] == ['1949-07'],
+        'a paid content loan moves X once': close('COL', '1949-07')['named_x'].get('loan_event') == 2,
+        'an early payoff returns the X': close('CUB', '1949-07')['named_x'].get('loan_event') == 0,
+        'book-only loans and relief move no X': not any('loan_event' in close(tag, '1949-07')['named_x'] for tag in ('PER', 'CHL')),
+        'Marshall aid arrives': close('ENG', '1949-08')['named_x'].get('aid', 0) > 0,
+        'Marshall aid stops for a communist government': close('NOR', '1949-08')['named_x'].get('aid', 0) == 0,
+        'the issuer pays with liabilities': close('USA', '1949-08')['liability_x'] > 0,
+        'spent cash leaves the bill short': july['paid_d'] > 0 and july['shortfall_d'] == july['paid_d'],
+    }
+
+
+def check_commitments(paths):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    if not any(f'{MARK}mode;commitments' in l for l in fresh):
+        failures.append('fresh log is not the commitments fixture')
+    trust = [l.strip().rsplit(';', 1)[1] for l in fresh if f'{MARK}trust;' in l]
+    if trust != ['0.50000', '0.48000']:
+        failures.append(f'reserve trust with liabilities at and above reserves: {trust}')
+    promise = [float(l.rsplit(';', 1)[1]) for l in fresh if f'{MARK}promise;' in l]
+    if len(promise) != 3 or promise[0] != promise[1] or not promise[2] > promise[1]:
+        failures.append(f'seller promise before, after a refused and after an accepted order: {promise}')
+    canada = {tuple(l.strip().split(f'{MARK}canada;', 1)[1].split(';')) for l in fresh if f'{MARK}canada;' in l}
+    wanted = {('PAN', '12', '1.18000'), ('PER', '1950', '1.20000'), ('MEX', '1950', '1.20000'),
+              ('ENG', '1951', '25.10868'), ('ENG', '1951', '7.25629')}
+    if canada != wanted:
+        failures.append(f'deferred loans: {sorted(canada ^ wanted)}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger = []
+            try:
+                errors = ts.check(logs, ledger=ledger)[1]
+                cases = commitment_cases(ledger)
+            except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
+                errors, cases = [repr(exc)], {}
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+            failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+            print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases,',
+                  sum('event' in r and 'held_d' in r for r in ledger), 'balances compared with the game')
+    print('\n'.join(failures) or 'check OK (commitments)')
+    return bool(failures)
+
+
 def check(paths, mode):
+    if mode == 'succession':
+        return check_succession(paths)
+    if mode == 'commitments':
+        return check_commitments(paths)
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -217,15 +597,23 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
+    kind = b.add_mutually_exclusive_group()
+    kind.add_argument('--disabled', action='store_true')
+    kind.add_argument('--succession', action='store_true')
+    kind.add_argument('--commitments', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled)
+        if args.succession:
+            build_succession(args.dir)
+        elif args.commitments:
+            build_commitments(args.dir)
+        else:
+            build(args.dir, args.disabled)
         return 0
     return check((args.fresh, args.reload), args.mode)
 

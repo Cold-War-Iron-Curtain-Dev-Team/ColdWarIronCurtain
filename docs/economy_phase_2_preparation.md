@@ -2200,8 +2200,8 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. |
-| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights. Resolve residuals, lost ownership and outstanding claims when either party disappears. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); FX limits stay unenforced. |
+| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
@@ -2289,3 +2289,273 @@ No seller delivered above its law share of the allocation basis, no seller went 
 The nuclear fixture with top-up gave six buyers 53–54 in June and August and 36 each in July; SWE took the top-up (79–82), JAP received 27–28 outside July: the 1949 history embargo (`JAP - Japan.txt`, lifted only by the USA and Ryukyu) left the USA as its only seller, and unrestricted buyers earlier in country order had already drawn US capacity. Canada's closed law, caps and seller balances behaved as before, and fresh and reload matched. The Full fixture passed fresh and reload; all natural lineages reconciled with no unbilled first months. Re-matching raises source-1 request churn (about 1,780 requests and 926 zero-quantity closures in four 1980 closes).
 
 **Restricted access first.** The rationed pass now runs twice: first for buyer-items whose allowed sellers hold less than half of world uncommitted capacity, then for the rest, before the top-up. In the nuclear fixture JAP received 53, 36, 54 and 52 like the other buyers, fresh and reload. Natural 1980 (food shortfall 439–446, 95 food sellers, 9 countries short at every close) and 1949 stayed within run-to-run spread of the previous version; close-day wall time 1.76 s (1980) and 1.71 s (1949). Full and Disabled fixtures passed fresh and reload.
+
+## Re-matching cost, shadow ledger and trade succession, 2026-12-21
+
+**Re-matching cost.** Production files plus logging, hands-off USA, 368 days from each bookmark. Wall time is the median close with the recorder off.
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Median close-day wall time | 1.690 s | 1.763 s |
+| Source-1 requests per year | 3,233 | 5,151 |
+| Zero-quantity closures per year | 2,721 | 4,385 |
+| Peak open request rows | 638 | 1,002 |
+| Requests repeating a buyer-seller-item | 95.3% | 81.5% |
+| of which same quantity and price | 4.4% | 8.0% |
+| Request arrays in the save, day 45 -> 368 (bytes) | 262,666 -> 254,912 | 249,123 -> 349,720 |
+| CWIC_TR1 log per year | 1.05 MB | 1.62 MB |
+
+Rows are closed, not accumulated, so the save does not grow with churn. Keeping a standing order would not save much: few repeated requests keep the same quantity and price.
+
+**Shadow ledger (`660458d31a`).** With the finance recorder on, allocations (`CWIC_M1;ALLOC`) and manual reductions (`CWIC_M1;SUB`) are logged, and `trade_settlement.py ledger` replays locked-price D and commercial X positions per close across binary reloads. It reports interrupted allocations and outstanding ones (`overdue` once a later close has passed) separately from balanced legs. It charges no reserves. In 1980 all 32,401 allocated units were billed. In 1949 the only unbilled allocations belonged to annexed buyers.
+
+**Annexation defect.** PDG (annexed by GRE, 9 June) and SIK (PRC, 20 November) left 0.01100 D and 0.01257 D allocated but unbilled: 19 units, 0.02357 D in the fresh run, and 16 units, 0.01980 D in the reload lineage. The vanished tags kept their rows (PDG 2, SIK 4), and a release would have resumed them. Billing used `cwic_trq_dlv`, which the next allocation overwrites, so the unbilled quantity of a row nobody closes is lost. The `on_annexed` cleanup in `CWIC_save_cleanup_on_actions.txt` is not a vanilla on_action and never fires. It is left unchanged because it belongs to debt and spheres.
+
+**Approved policy (trade only).** The annexer inherits delivered but unbilled goods. Undelivered orders are cancelled free and standing orders are not transferred. A billed delivery is never charged again. Uncollected seller receivables pass to the successor. An obligation whose buyer and seller become the same country is extinguished. Without a successor the loss is written off explicitly. A released country starts with no stale orders or claims. Request ID, locked price, carry and the single posting path are kept, with no compensation, second charge or manufactured FX. Debt, spheres, annexation content and AI are unchanged. An inherited or repointed obligation whose route is closed at billing follows the access rule: it closes unbilled with reason 1 and the ledger reports it as interrupted.
+
+**Implementation.**
+- `cwic_trq_due` holds each row's allocated but unbilled quantity. Every allocation adds to it, and the close bills and clears it.
+- `cwic_trade_succession` runs on the vanished country from `on_annex` (ROOT = annexer, Full only). A monthly UNS sweep before purchasing catches countries that vanished without the hook, and resolves them with no successor.
+- Each row bought or sold by the vanished country is then resolved once. A row with nothing unbilled is cancelled. An unbilled purchase is inherited as a terminal row (quantity 0, no flow, same ID, price, carry and promise released). An unbilled sale is owed to the successor (repointed). Rows the successor would owe to itself are extinguished, and without a successor they are written off.
+- Terminal rows are billed at the payer's next close and close with reason 4. A row whose seller no longer exists closes with reason 5, unbilled.
+- Receivables (`cwic_trade_receivable`, `cwic_trade_rcv_raw`, `cwic_trv_<item>`) move to the successor or are written off. The vanished country's signed deliveries are zeroed. The manual minus skips terminal rows.
+- `CWIC_TR1;SUC` BEGIN/ROW/REC/END records the actions. `trade_settlement.py` checks each one against the request and the queued receivable, and includes written-off amounts in both identities.
+
+**Overlay evidence.** Disposable overlay, 1949 and 1980, hands-off USA, fresh runs and binary reloads before and after the successions. No script errors.
+
+| Case | Result |
+|---|---|
+| PAN annexed by MEX between allocation and billing | Steel 3 and a partial aluminium order (1,816 of 1,000,000) inherited and billed by MEX in July, reason 4; zero-delivery chromium cancelled |
+| RYU (closes after UNS, already billed) annexed by PHI | Cancelled, no second charge |
+| KUW annexed by SAU | SGP's unbilled oil billed to SAU in August; KUW's 0.00300 receivable moved and collected once |
+| BOL and NIC to PAR, JOR and LIB to ISR (same day) | Repointed or inherited, then extinguished; no charge |
+| HON -> GUA -> ELS; LEB -> SYR -> TUR (last-state transfers); AFG -> RAJ, then PER -> TUR | Same request ID through two successions, billed once by the final payer; an inherited row repointed to the seller's heir |
+| COS annexed by DOM, then USA embargoes DOM | Closed unbilled, reason 1, reported as interrupted |
+| ECU annexed by COL on the 1st, after that day's allocation | Inherited, billed in September |
+| IRQ vanishes with on_annex suppressed | YEM's IRQ oil closed with reason 5; the August sweep wrote off four unbilled rows and 0.00300 receivable, cancelled five and released 19 CG promise units |
+| Repeated succession calls; PAN and IRQ released | No effect; released countries exist with no rows, receivable or delivery |
+
+`on_annex` fired for `annex_country`, for `transfer_state_to` of the last state (ROOT = receiver) and for a natural 1980 peace-conference annexation (YEM-NDF). Forced DOM-HAI and ECU-HAI conferences ended without annexation, and civil-war end was not exercised. Natural 1949: PDG's 6 oil and 2 aluminium were billed to GRE in July (0.01100 D). SIK's 9 units passed to PRC on 9 December, too late to be billed inside the window. In the reload lineage VIE annexed NLF in August, the previously unconfirmed disappearance, and was billed for its 12 units in September; PRC was billed for SIK's 12 units in December. 1980 had no trade succession. Every lineage had no overdue unbilled allocation and reconciled debits to receipts plus pending and written-off receivables. Close-day time with the recorder on was 1.57 s (1949) and 1.74 s (1980), and annexation and sweep days showed no spike.
+
+**Release debt residual (fixed).** In one reload lineage released PAN's first close showed a 0.00001 D debt residual in CWIC_FT1. `cwic_compact_debt_arrays` dropped rows under 0.001 D without updating `currentDebt`, after a vanished country's debt moved or the Finance creditor list refreshed. Compaction now rebuilds `currentDebt` and `domesticTotalDebt` together. A controlled 1949 run reproduced five residual closes (up to 0.00050 D); with the fix there were none. The succession fixture (fresh and binary reload) and the Disabled fixture passed.
+
+**Debt of vanished countries (approved and implemented).** `cwic_transfer_state_debt` valued each moved state at the lower of its old and new output, so a less productive annexer left debt on the dead tag, and a release brought it back. In natural 1949 play CCC kept 4.87 of 6.27 D after VIE annexed it. Now the owners of a vanished country's states inherit all of it, split by the states' old output. If the country had capitulated or was at war with its annexer, all of it is repudiated. Transfers from surviving owners are unchanged.
+- The engine ends wars and capitulation before `on_annex`, so `has_war_with` and `has_capitulated` never read true for a vanished country. `cwic_debt_enemies` and `cwic_debt_capitulated` record both while it lives, and each monthly close refreshes them. `cwic_debt_settle_vanished` decides once on annexation. A country that makes peace and is annexed by its former enemy before its next close still repudiates.
+- Runs in 1949 and 1980, fresh and after binary reload, left no debt on any vanished country and no residual closes. They cover split states, mid-war annexation (HAI), and capitulation followed by a third-party annexation (ELS). `trade_runtime.py` `--succession` now checks this for every country it removes.
+
+**Production verification.** `trade_runtime.py build DIR --succession` and `check --mode succession FRESH.log RELOAD.log` replay the controlled cases with on_annex suppressed for IRQ, a day-30 checkpoint and the releases on day 104, after the September close. On the production files the check passed fresh and after binary reload. The two lineages logged 40 inherited, 4 repointed, 2 extinguished, 4 written-off and 30 cancelled rows, with no overdue allocations. The Full and Disabled trade fixtures passed fresh and after reload, and Disabled logged no allocation or succession. Both censuses and the 122-test economy suite passed.
+
+## Commitments and balances, stage 1: measurement, 2026-12-21
+
+**Approved definition.** A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when nothing is unbilled. Later months cancel free and hold nothing. Available is posted less held, for D and shadow X. Stage 1 only records; no rule, posting or FX changed.
+
+**Recorder (`cwic_ft_obs_enabled` only).** `CWIC_M1;BAL` logs cash and held D after each order, manual reduction, world allocation, billing and succession. `REJ` logs refused automatic orders with their seller promise, `REM` the monthly raw re-match, and `FX` the 2 X peg adoption. `trade_settlement.py ledger` and `commitments` fail on any difference between the game's hold and the open requests, and on any reserve movement without a named cause.
+
+**Controlled fixture.** `trade_runtime.py build DIR --commitments` and `check --mode commitments FRESH.log RELOAD.log`: 11 of 11 cases fresh and after binary reload, about 2,000 balances per lineage equal to the game's.
+
+**Confirmed gaps, unchanged.**
+- Two automatic orders of 0.002 D each were accepted against 0.003 D of cash.
+- A manual order cancelled after delivery and before the close was never billed (one unit, 0.001 D, in both June and July). Countries that close before UNS are exposed, which is nearly all of them.
+- The seller promise of a rejected consumer-goods order has no release in the script. The fixture records the promise with the rejection; it does not run the automatic buyer.
+
+**Natural play, hands-off USA, four closes, fresh.**
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Country closes | 740 | 843 |
+| Automatic orders, raw / consumer goods | 1,085 / 187 | 1,789 / 185 |
+| Accepted beyond available cash | 0 | 0 |
+| Rejected raw orders, distinct buyer-item-months | 2 (CHI) | 3 (PAK, NGA) |
+| Rejected consumer-goods orders, blocked promises | 0 | 0 |
+| Trade bills, D | 5.71623 | 7.85873 |
+| Bills exceeding cash at the close | 1 (CHI, 0.00257 D) | 0 |
+| of which covered at the previous close | 0 | 0 |
+| Largest held share of posted cash | 4.0% | 4.2% |
+| Closes with negative available X | 0 | 0 |
+| Lowest available X | 3.79 (PRC) | 3.52 (CHI) |
+| FX: peg adoption / intervention | -20 / -4.61 | -52 / -12.31 |
+| FX: shadow trade paid / received | -5.72 / +4.85 | -7.86 / +6.65 |
+| FX without a named cause | 0 | 0 |
+
+Hands-off play places no manual orders, so it says nothing about the manual gaps. The one shortfall opened with no cash. Peg fees and intervention move far more X than trade does.
+
+## Commitments and balances, stage 2: live cash rules, 2026-12-21
+
+**Rules (approved).**
+- `cwic_trade_held` is the one hold calculation. Automatic and manual orders (sources 1, 2, 5) need strictly more available cash (`currentMoney` less held) than their bill. Content and aid (3, 4) stay compulsory.
+- A consumer-goods buyer adds its seller promise only after the order is accepted.
+- Cancelling a manual order with an unbilled delivery stops the flow and leaves a terminal row, billed at the next close (reason 4). An order with nothing unbilled still cancels free. The access rule still applies to terminal rows.
+- Both Trade tab tooltips state the cash requirement and the bill after cancelling. The add button does not grey out; a refused click places no order.
+- Decisions, focuses and other elective spending do not respect trade holds (approved to leave). FX remains shadow only.
+
+**Evidence.** The `--commitments` fixture passes 13 of 13 cases fresh and after binary reload, including the live consumer-goods buyer refused without cash. The ledger now fails on any automatic or manual order accepted beyond available cash. Succession, Full and Disabled fixtures passed fresh and reload.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Automatic orders, raw / consumer goods | 1,069 / 184 | 1,782 / 184 |
+| Rejected raw orders, distinct buyer-item-months | 6 | 3 |
+| Trade bills, D | 5.66962 | 7.85678 |
+| Bills exceeding cash at the close | 2 (NIC, CHI) | 0 |
+
+NIC's bill (0.00899 D) was covered at the previous close, then 4.9 D of other spending emptied the treasury. It is the only case seen of elective spending consuming held cash.
+
+## Peg adoption by the AI: investigation, 2026-12-21
+
+Figures before the AI rule change below. Logged every adoption, float and break in the runs above.
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Adoptions in four closes | 12 | 35 |
+| Unpegged countries able to adopt at the last close | 1 | 0 |
+| Monthly inflation at adoption, median | 0.20% | 0.16% |
+| Adoptions above the 0.8% inflation the AI weight targets | 1 | 3 |
+| Fee as share of reserves, median | 25% | 12% |
+| Adoptions costing at least 20% of reserves | 7 | 11 |
+| Floats / breaks | 0 / 0 | 0 / 0 |
+| Pegged countries with under 60 months of reserves at the last drain | 2 of 12 | 4 of 35 |
+| Median change in monthly inflation, pegged / never pegged | -0.30 / -0.13 pts | -0.21 / -0.13 pts |
+
+- **Cause:** `CWIC_adopt_currency_peg` has an AI base weight of 1 with no need condition. Inflation above 0.8% only multiplies it. Any AI country with more than 5 X and 60 political power therefore adopts, usually within two months.
+- **Low reserves barely restrain it:** the 0.2 factor applies only below 6 X.
+- **Reserves only fall.** Apart from the opening seed, no live effect adds to `CWIC_fx_reserves`, so every fee and drain is permanent. At the last drain CHI and SAU had about seven months left in 1980.
+- The inflation comparison is not causal: pegged countries started from different levels.
+- Not observed: behaviour beyond four closes, including whether the AI later floats or cycles.
+
+**AI rule changed (approved).** The AI weight for `CWIC_adopt_currency_peg` is now 0 unless monthly inflation is above 0.8% and reserves are at least 7 X, so 5 X remain after the fee. The player's Finance button and the decision's availability are unchanged. Controlled 1949 run: SWE (2.0%, 20 X) and DEN (2.0%, exactly 7 X) adopted; BEL (2.0%, 6.9 X), NOR (0.8%, 20 X) and SWI (0.2%, 20 X) did not. Natural adoptions over the same four closes fell from 12 to 1 (CHI) in 1949 and from 35 to 3 (SAU, POL, CHI) in 1980. Peg support still drains CHI and SAU quickly.
+
+## FX earnings, stage 1: shadow only, 2026-12-21
+
+**Approved direction.** Reserves gain four sources: settled trade, a zero-sum private pool, foreign loans, and named aid. The 1949 debt stays, with Marshall aid paid as X by the USA and reserves raised where history supports it. A reserve-currency issuer pays in its own currency. Limits are enforced only after a separate approval. Nothing here is live.
+
+**Recorder (`cwic_ft_obs_enabled` only).** `CWIC_M1;SVC` logs each foreign loan's service (domestic loans as one row), `ECO` the economy behind export strength, `AID` the IMF opening payment. `fx_shadow.py` rejects a lineage unless service rows equal the posted service at every close. Both natural campaigns and the commitments fixture passed.
+
+**Model (`_tools/economy_check/fx_shadow.py`).** Four recorded closes, then the average month repeated to 60 months. IMF payments, loan draws and peg fees happen once. Export strength is civilian, mill, resource and food output plus tourism; services and military output count nothing. A country's debt to its own bank is domestic; other commercial banks pay to and from their home country. No behaviour responds to reserves except the adjusted pool, so these are directions, not forecasts.
+
+**Historical inputs.**
+- Marshall aid: AID Statistics and Reports Division, 17 November 1975, spread evenly over 51 months.
+- Gold and dollar holdings, end of 1948: Federal Reserve Bulletin, March 1950.
+- World Bank: Fourth Annual Report, Appendix C. All loans to 30 June 1949 totalled $649.5 million.
+- One X is about $41.6 million of 1949 (US GDP of $272.5 billion against the game's 6,547).
+
+**1949 debt is mis-seeded.** The start gives the world 1,158 X of World Bank loans, about $48 billion or 74 times the actual total, including Japan and Italy, which had none. US-bank loans add 506 X (about $21 billion).
+
+| Countries below 3 X, of 186 / 210 non-issuers | Month 12 | Month 24 | Month 60 | Empty by month 60 |
+|---|---:|---:|---:|---:|
+| 1949 trade and pegs | 0 | 1 | 6 | 1 |
+| 1949 with current foreign debt | 4 | 13 | 24 | 13 |
+| 1949 trade, pegs, fixed pool 2% | 3 | 8 | 20 | 9 |
+| 1949 trade, pegs, adjusting pool 2% | 1 | 2 | 6 | 2 |
+| 1949 all sources, adjusting pool 2%, 1948 reserves, debt at 5% | 4 | 6 | 8 | 2 |
+| 1980 trade and pegs | 2 | 3 | 4 | 3 |
+| 1980 trade, pegs, fixed pool 2% | 9 | 20 | 31 | 24 |
+| 1980 trade, pegs, adjusting pool 2% | 3 | 6 | 11 | 4 |
+
+- A fixed pool drains the same countries for ever: payment follows GDP, income follows industry, and the USA gains most. In the adjusting pool private imports scale with reserves against a target of 2% of GDP (at least 5 X), between 25% and 200%.
+- With the adjusting pool world reserves outside the USA grow over five years: 1,126 to 1,397 X in 1949 with all sources, 1,833 to 2,234 X in 1980. The counterpart is US liabilities of 336 and 545 X.
+- Four countries start below 3 X on their 1948 holdings: DEN, CHL, PAN and PRU.
+- Remaining failures are CHI (peg drain, both starts), SAU (peg drain, 1980), RAJ (both starts) and PHI (1980).
+- The 5% debt scale is a test value, not a sourced estimate.
+
+## FX earnings, stage 2: trade and private pools live, 2026-12-21
+
+**Rules (approved), in `IC_FX_Effects.txt` and `IC_FX_Triggers.txt`.**
+- Trade: after each country's close, commercial trade billed and collected in that close moves `CWIC_fx_reserves` once. PRC aid (source 4) moves none.
+- World pool: UNS runs it monthly after trade allocation. Each country pays 2% of GDP a year, scaled between 25% and 200% by reserves less liabilities over 2% of GDP (at least 5 X); the 25% minimum was [removed on 2026-12-22](#private-imports-fall-to-zero-2026-12-22). The pool pays out by export strength: civilian, mill, resource and food output plus tourism. Rounding carries to the next month.
+- Bloc: the USSR, its COMECON members and its subjects. Their Western share trades in the world pool; the rest moves `cwic_fx_clearing`, which sums to zero with its carry and never becomes X. PRC, KPA and YUG are outside. Leaving the bloc or vanishing writes the balance off.
+- A reserve-currency issuer pays by raising `cwic_fx_liability`; receipts retire that first. It loses 0.02 reserve trust in each month its liabilities exceed its reserves.
+- No spending limit exists: compulsory content can take reserves below zero, and peg support then pays nothing. Loans, IMF payments, aid, 1949 debt and historical reserves are stage 3.
+- The reserves tooltip shows last month's ordered and private trade, liabilities and the clearing balance.
+
+**Western share of bloc trade**, linear between benchmarks and constant after 1980:
+
+| | 1949-50 | 1960 | 1970 | 1975 | 1980 |
+|---|---:|---:|---:|---:|---:|
+| USSR | 15.0% (1950) | 19.0% | 21.3% | 31.2% | 33.6% |
+| Other members | 39.8% (1949) | 21.2% | 25.5% | | 28.6% |
+
+USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries over turnover. Members 1949: UN World Economic Report 1949-50, tables 61-63, without the USSR and Yugoslavia. That table counts eastern Germany as western Europe, so 39.8% is too high. Members 1960-1980: unweighted mean of COMECON import and export shares with the industrial West for six countries, from a secondary compilation (tables 13.1-13.2, ebrary.net/283164).
+
+**Verification.** The ledger recomputes every pool payment, receipt, carry, clearing balance and liability, and requires the X posted for trade to equal the trade settled. `--commitments` passes 16 of 16 cases fresh and after binary reload, including leaving the bloc, an annexed member and issuer trust. Succession, Full and Disabled passed fresh and reload; Disabled moves no X. The checker now expects no peg support from negative reserves, as the script always paid.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Countries below 3 X at the end | 0 | 0 |
+| Lowest reserves | 4.45 (PHI) | 4.02 (HOK) |
+| USSR reserves | 21 -> 22.5 | 67 -> 77.4 |
+| US liabilities | 13.7 | 47.2 |
+| Reserves outside the USA | 1,014 -> 1,023 | 1,833 -> 1,869 |
+| X without a named cause | 0 | 0 |
+
+**Five-year projection** (`fx_shadow.py`, no behaviour): 6 countries fall below 3 X in 1949 (first CHI, month 13) and 11 in 1980 (first CHI and SAU, month 10). The USSR reaches 40 X and 157 X, against 61 and 181 with one shared pool. In 1980 the sourced 33.6% share leaves it much of its gain.
+
+## FX earnings, stage 3: loans and aid live, 2026-12-21
+
+**Rules (approved), in `IC_FX_Effects.txt` and `IC_FX_1949_Start.txt`.**
+- Foreign loans: drawing one gives the borrower X and takes it from the lender; interest, principal and early payoff go back the same way. The lender is the country that owns the loan, or the home country of a commercial bank. A loan from a country's own bank is domestic. World Bank and IMF X comes from outside the country accounts.
+- Relief, repudiation, inherited debt and loans booked without a payout move no X.
+- The borrower's flows inside its audited monthly close are posted just after it (`loans`); others post at once (`loan_event`). Lenders post at once (`lending`).
+- IMF programmes give X with their money: 8 at the start and 4 a tranche.
+- 1949 start only: [sourced foreign debt and end-1948 reserves](economy_1949_foreign_debt.md). Reserves are raised, never lowered.
+- A lender status above 1900 is a bilateral loan whose first payment falls due in that year. It owes nothing before then and becomes an ordinary bilateral loan at the first close of that year.
+- Marshall aid: each recipient gets a twelfth of its US fiscal-year obligation a month to June 1952, in X only. The USA pays the same amount in money and in its own currency. It stops for a communist government or one at war with the USA. Belgium includes Luxembourg; the Netherlands, the East Indies. Source: USAID, 1971, reproduced by the [Marshall Foundation](https://www.marshallfoundation.org/wp-content/uploads/2014/05/Appendix_A.pdf).
+- No spending limit exists yet: reserves can still go below zero.
+
+**Verification.** The ledger requires every reserve movement to have a named cause, loan X to match between borrowers, lenders and institutions, aid to sum to zero each month, and each close's loan posting to equal its foreign service, draws and tranches. All 1949 countries open with exactly their sourced foreign debt. `--commitments` passes 21 of 21 cases fresh and after binary reload. They add content loans, early payoff, book-only loans, relief, aid stopping under a communist government, and deferred loans before, at and after their start year, including one inherited by annexation. Succession, Full and Disabled passed fresh and reload. A copy with shortened aid dates paid each fiscal year's rate and then stopped. The 1951 start itself was tested with nearer years, not by playing to 1951.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Countries below 3 X at the end | 0 | 0 |
+| Lowest reserves | 4.72 (PAK) | 3.53 (CHI) |
+| UK reserves | 51.7 -> 55.2 | 41 -> 49.2 |
+| France reserves | 19.1 -> 25.8 | 46 -> 57.8 |
+| US liabilities | 24.6 | 36.2 |
+| Reserves outside the USA | 1,165 -> 1,185 | 1,833 -> 1,873 |
+| X without a named cause | 0 | 0 |
+
+**Five-year projection** (`fx_shadow.py --adjust`, with `--erp` for 1949, no behaviour): 5 countries fall below 3 X in 1949 (CHI month 13, RAJ 35, INO 43, PHI 47, INS 55) and 11 in 1980 (first CHI month 5, SAU 10, HOK 11).
+
+## AI leaves a peg when reserves run low, 2026-12-22
+
+**Rule (approved).** The AI weight for `CWIC_float_currency` is 500 below 4 X and 0 otherwise. It costs 25 political power as before; the player's button is unchanged. Adopting needs at least 7 X, so the AI does not switch back and forth.
+
+**Runs.** Controlled 1949: POL and SWE pegged at 3.9 X floated the next day; DEN at 6 X and SWI at 30 X kept their pegs. Natural 1980: CHI fell to 3.7 X on day 121 and floated that day. With a weight of 20 it did not float in the next 30 days, although it held 98 political power. SAU had not yet reached 4 X by day 150.
+
+## FX limits, stage 4: measurement, 2026-12-22
+
+Nothing here changes the game. An order limit would mean automatic and manual orders (sources 1, 2, 5) also need more X than their bill after existing holds. The USA is exempt because it pays in its own currency.
+
+| Four closes, live | 1949 | 1980 | 1949, reserves cut to a tenth | 1980, reserves cut to a tenth |
+|---|---:|---:|---:|---:|
+| Automatic orders checked | 1,135 | 1,837 | 1,138 | 1,845 |
+| Orders the limit would refuse | 0 | 0 | 5 (CHI, PRC) | 9 (PRC) |
+| Largest X held by one country | 0.08 | 0.20 | 0.08 | 0.20 |
+
+| X leaving countries other than the USA, a month | 1949 | 1980 |
+|---|---:|---:|
+| Private imports | 23.8 | 88.8 |
+| Government trade bills | 1.4 | 2.0 |
+| Net loan service | 1.2 | 0 |
+| Peg support | 0.9 | 2.3 |
+
+**Five-year projection** (`fx_shadow.simulate`; pegs end below 4 X, average months repeat). Countries below zero, with their combined shortfall in X:
+
+| | 1949 | 1980 | 1949, a tenth | 1980, a tenth |
+|---|---:|---:|---:|---:|
+| Before the peg rule | 2 (32.2) | 4 (60.3) | 28 (83.6) | 25 (224.3) |
+| Peg rule only | 1 (1.7) | 2 (15.1) | 28 (63.4) | 25 (224.3) |
+| Order limit | 1 (1.6) | 2 (13.2) | 18 (50.7) | 17 (196.2) |
+| Private imports fall to zero with reserves | 0 | 0 | 19 (6.3) | 9 (5.0) |
+| Both | 0 | 0 | 2 (0.8) | 0 |
+
+- **An order limit alone barely helps.** Private imports pay at least 25% of their normal amount at any level of reserves, even below zero. That floor drives RAJ and PHI negative.
+- The order limit matters once the floor is gone: it then stops government purchases from doing the same.
+- What stays negative with both is loan service, which is compulsory.
+- The projection has no behaviour: refused orders do not change output, and nobody borrows or buys elsewhere.
+
+## Private imports fall to zero, 2026-12-22
+
+**Rule (approved).** Private imports have no minimum. They still scale with reserves less liabilities over 2% of GDP (at least 5 X), now between nothing and 200%, so a country with no reserves pays nothing into the world pool. The bloc clearing pool follows the same rule: a member stops paying once it owes its whole target. Receipts are unchanged. The reserves tooltip says that private imports stop when no reserves are left.
+
+The order limit stays unapproved and off. The stage 4 row "Private imports fall to zero with reserves" is the expected result: no country below zero in either start after five years, or 19 and 9 with reserves cut to a tenth. `fx_shadow.py` now projects without the minimum; pass `private_floor` to reproduce the older rows.
+
+Checked offline only. A natural run and a low-reserve fixture have not been repeated in the game.
