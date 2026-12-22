@@ -153,72 +153,73 @@ def art():
 def headers():
     selector("hdr_order", [
         (check("cm_phase = 1") + " has_variable = cm_invite",
-         "On the board, reserved for [?cm_invite.GetNameDef]: §Y[CM_job]§! ([CM_privacy])"),
-        (check("cm_phase = 1"), "On the open board: §Y[CM_job]§! ([CM_privacy])"),
-        (check("cm_phase = 2") + " " + check("cm_vendor > 0"), "In service: §Y[CM_job]§!, by [CM_hdr_firm]"),
+         "Open tender (reserved for [?cm_invite.GetNameDef]): §Y[CM_job]§! ([CM_privacy])"),
+        (check("cm_phase = 1"), "Open tender: §Y[CM_job]§! ([CM_privacy])"),
+        (check("cm_phase = 2") + " " + check("cm_vendor > 0"), "Active: §Y[CM_job]§! - [CM_hdr_firm]"),
         (check("cm_phase = 2") + " has_variable = cm_provider",
-         "In service: §Y[CM_job]§!, by the company of [?cm_provider.GetNameDef]"),
-        (check("cm_phase = 2"), "In service: §Y[CM_job]§!")], "No order is out.")
+         "Active: §Y[CM_job]§! - [?cm_provider.GetNameDef] contractor"),
+        (check("cm_phase = 2"), "Active: §Y[CM_job]§!")], "No active contract or open tender.")
     choices("hdr_firm", "cm_vendor", FIRMS, "Veterans of [?global.cm_founder^cm_vendor.GetName]")
-    selector("hdr_days", [(check("cm_phase = 1"), "[?cm_days|0] days on the board"),
-                          (check("cm_phase = 2"), "[?cm_days|0] of [?cm_term|0] days left")], "-")
-    selector("hdr_policy", [("has_country_flag = cm_quiet", "Orders are placed §Ydiscreetly§!.")],
-             "Orders are placed §Ypublicly§!.")
+    selector("hdr_days", [(check("cm_phase = 1"), "[?cm_days|0] days left on board"),
+                          (check("cm_phase = 2"), "[?cm_days|0] / [?cm_term|0] days left")], "-")
+    selector("hdr_policy", [("has_country_flag = cm_quiet", "Policy: §YDiscreet§!")],
+             "Policy: §YPublic§!")
     window("cm_affairs_header_window", 0, 0, WIDTH, 102,
            text("order", 14, 10, 482, 18, "[CM_hdr_order]"),
-           bar("days", 1, "Time left", "[CM_hdr_days]",
-               "A tender lies thirty days on the board. A contract runs its term, and a field formation can be "
-               "kept on in its last thirty days."),
-           text("money", 14, 58, 482, 18, "Set aside §Y$[?cm_escrow|0]M§!     Paid out so far §Y$[?cm_paid|0]M§!     "
+           bar("days", 1, "Time Left", "[CM_hdr_days]",
+               "Open tenders remain on the international board for 30 days. Active contracts run for their full term, "
+               "and combat formations may be renewed during their final 30 days."),
+           text("money", 14, 58, 482, 18, "Escrow: §Y$[?cm_escrow|0]M§!   Disbursed: §Y$[?cm_paid|0]M§!   "
                 "[CM_hdr_policy]"),
-           text("world", 14, 78, 482, 18, "Tenders on the world board §Y[?global.cm_board^num|0]§!     "
-                "Independent firms free §Y[?cm_firms_free|0]§!"),
+           text("world", 14, 78, 482, 18, "Open Tenders: §Y[?global.cm_board^num|0]§!     "
+                "Available Firms: §Y[?cm_firms_free|0]§!"),
            extra="moveable = no\nclipping = no")
 
-    selector("hdr_payroll", [(check("cm_arrears > 0"), "§RPay [?cm_arrears|0] months in arrears§!")],
-             "Payroll $[?cm_payroll|1]M a month")
+    selector("hdr_payroll", [(check("cm_arrears > 0"), "§RArrears: [?cm_arrears|0] mo§!")],
+             "Payroll: $[?cm_payroll|1]M/mo")
     window("cm_company_header_window", 0, 0, WIDTH, 176,
-           text("name", 14, 10, 482, 18, "§Y[CM_company]§!     [CM_charter], level [?cm_level|0]"),
-           bar("rep", 1, "Standing", "[?cm_rep|0]     (20 for discreet work)",
-               "What the company's name is worth abroad. It rises with contracts carried out and falls with "
-               "failures. Discreet clients want 20, covert work 30."),
-           bar("loyalty", 2, "Loyalty", "[?cm_loyalty|0]     (20 to take work)",
-               "How far the men trust the government that keeps them. Below 20 the company signs nothing; unpaid "
-               "months and dividends bring it down."),
+           text("name", 14, 10, 482, 18, "§Y[CM_company]§!  |  [CM_charter] (Lv. [?cm_level|0])"),
+           bar("rep", 1, "Standing", "[?cm_rep|0]  (20+ discreet)",
+               "International reputation among foreign ministries and defense brokers. Rises on completed contracts and "
+               "falls on failures. Discreet tenders require 20 Standing; covert work requires 30."),
+           bar("loyalty", 2, "Loyalty", "[?cm_loyalty|0]  (20+ to bid)",
+               "Trust between the company's cadres and its sponsor government. Below 20 the company refuses new tenders; "
+               "missed payroll and heavy dividends erode it."),
            bar("morale", 3, "Morale", "[?cm_morale|0]",
-               "The temper of the compound. Losses and failures lower it; pay settled on time raises it."),
-           bar("exposure", 4, "Exposure", "[?cm_exposure|0]     (60 is a scandal)",
-               "How much is known abroad about who stands behind the company. Each contract that leaks adds 15; "
-               "from 60 every leak costs us abroad."),
-           text("funds", 14, 132, 300, 18, "Funds §Y$[?cm_funds|1]M§!     [CM_hdr_payroll]"),
-           text("work", 14, 152, 300, 18, "Deployments §Y[?cm_clients^num|0]§! of [?cm_slots|0]     "
-                "Staff ready §Y[?cm_ready_staff|0]§! of [?cm_staff|0]"),
-           button("open", 312, 134, "GFX_cm_action", "The register",
-                  "Open or close the company register: the staff list and the reports of closed contracts."),
+               "Cohesion and readiness across the compound. Casualties and failed missions erode morale; timely payroll "
+               "and facilities restore it."),
+           bar("exposure", 4, "Exposure", "[?cm_exposure|0]  (60+ scandal)",
+               "Foreign intelligence and press awareness of state sponsorship. Each leaked operation adds 15 Exposure; "
+               "at 60 or higher, further leaks trigger diplomatic scandals."),
+           text("funds", 14, 132, 300, 18, "Funds: §Y$[?cm_funds|1]M§!   [CM_hdr_payroll]"),
+           text("work", 14, 152, 300, 18, "Contracts: §Y[?cm_clients^num|0]§!/[?cm_slots|0]   "
+                "Ready: §Y[?cm_ready_staff|0]§!/[?cm_staff|0]"),
+           button("open", 312, 134, "GFX_cm_action", "Company Register",
+                  "Toggle the Company Register to inspect the active personnel roster and archived contract dossiers."),
            extra="moveable = no\nclipping = no")
 
 
 # --- the register ------------------------------------------------------------------------------
 
 def register():
-    pages = ["Staff list", "Contract reports"]
+    pages = ["Personnel Roster", "Contract Archive"]
     marks = []
     for n, title in seq(pages):
         x = 20 + 184 * (n - 1)
         marks.append(button(f"page{n}_on", x, 89, "GFX_cm_current", title))
         marks.append(button(f"page{n}_off", x, 89, "GFX_cm_tab", title))
     selector("reg_count", [
-        (check("cm_reg_page = 1"), "[?cm_staff|0] of [?cm_staff_cap|0] on the books, [?cm_ready_staff|0] ready"),
-        (check("cm_log_job^num > 0"), "Contracts closed: [?cm_log_job^num|0] (the newest first)")],
-        "No contract has been closed yet.")
+        (check("cm_reg_page = 1"), "[?cm_staff|0]/[?cm_staff_cap|0] Active Staff ([?cm_ready_staff|0] Ready)"),
+        (check("cm_log_job^num > 0"), "Closed Contracts: [?cm_log_job^num|0] (Newest First)")],
+        "No closed contracts on record.")
     GUI.append(block(
         "containerWindowType", 'name = "cm_register_window"', at(0, 0), "size = { width = 780 height = 600 }",
         "orientation = center", "origo = center", "moveable = yes", "clipping = no", "click_to_front = yes",
         'background = { name = "Background" spriteType = "GFX_cm_register" }',
-        button("close", 738, 20, "GFX_closebutton", tooltip="Close the register.", shortcut="ESCAPE", sound="click_close"),
+        button("close", 738, 20, "GFX_closebutton", tooltip="Close the Company Register.", shortcut="ESCAPE", sound="click_close"),
         *[picture(f"crest{i}", 24, 18, f"crest{i}") for i in (1, 2, 3)],
         text("title", 92, 20, 620, 24, "§Y[CM_company]§!", "hoi_24header"),
-        text("subtitle", 92, 50, 620, 18, "[CM_charter]     Director [CM_director]     Headquarters: [?cm_base.GetName]"),
+        text("subtitle", 92, 50, 620, 18, "[CM_charter]  |  Director: [CM_director]  |  HQ: [?cm_base.GetName]"),
         *marks,
         text("count", 400, 99, 350, 18, "[CM_reg_count]", align="right")))
 
@@ -235,11 +236,11 @@ def register():
     window("cm_staff_row", 0, 0, LIST_W, ROW - 2,
            picture("row_bg", 0, 0, "row"),
            picture("face", 10, 4, "face1", scale=0.32),
-           text("who", 72, 5, 390, 18, name + "     " + mirror("rplace", "place", "cm_p") + ", [?cm_age^cm_rv|0]"),
-           text("file", 72, 27, 390, 18, mirror("rstatus", "status", "cm_p") + "     " +
-                mirror("rsource", "source", "cm_p") + "     " + mirror("rtrait", "trait", "cm_p")),
-           text("duty", 72, 49, 390, 18, "Duty: " + mirror("rtask", "task", "cm_p") + "     Missions [?cm_duty^cm_rv|0]"
-                "     Trust [?cm_trust^cm_rv|0]     Morale [?cm_spirit^cm_rv|0]"),
+           text("who", 72, 5, 390, 18, name + "   |   " + mirror("rplace", "place", "cm_p") + ", Age [?cm_age^cm_rv|0]"),
+           text("file", 72, 27, 390, 18, mirror("rstatus", "status", "cm_p") + "   |   " +
+                mirror("rsource", "source", "cm_p") + "   |   " + mirror("rtrait", "trait", "cm_p")),
+           text("duty", 72, 49, 390, 18, "Dept: " + mirror("rtask", "task", "cm_p") + "   Tours: [?cm_duty^cm_rv|0]"
+                "   Trust: [?cm_trust^cm_rv|0]   Morale: [?cm_spirit^cm_rv|0]"),
            text("grades1", 480, 5, 250, 18, f"Combat §Y{grades[0]}§!     Engineering §Y{grades[1]}§!"),
            text("grades2", 480, 27, 250, 18, f"Intelligence §Y{grades[2]}§!     Medical §Y{grades[3]}§!"),
            text("grades3", 480, 49, 250, 18, f"Logistics §Y{grades[4]}§!     Leadership §Y{grades[5]}§!"))
@@ -248,21 +249,21 @@ def register():
     for old in ("injury", "damage", "disclosed"):
         mirror("r" + old, old, "cm_log")
     selector("rdetail", [(check("cm_log_s^cm_rv > -1"),
-                         "Officer: [CM_rinjury]     Equipment: [CM_rdamage]     [CM_rdisclosed]")],
-             "An independent firm, or work we ordered: the contractor keeps its own record of men and stores.")
+                         "Lead Officer: [CM_rinjury]   |   Equipment: [CM_rdamage]   |   [CM_rdisclosed]")],
+             "Independent contractor or client-side record: personnel and stores are logged internally by the firm.")
     window("cm_report_row", 0, 0, LIST_W, ROW - 2,
            picture("report_bg", 0, 0, "report"),
-           text("what", 14, 5, 708, 18, "§Y" + mirror("rjob", "logjob", "cm_log") + "§!     "
-                "[?cm_log_country^cm_rv.GetNameDef]     " + mirror("routcome", "outcome", "cm_log")),
-           text("sums", 14, 27, 708, 18, "Fee paid $[?cm_log_paid^cm_rv|0]M     Outlay $[?cm_log_cost^cm_rv|0]M     "
-                "Battalions lost [?cm_log_loss^cm_rv|0]     " + mirror("rsquad", "log_squad", "cm_log")),
+           text("what", 14, 5, 708, 18, "§Y" + mirror("rjob", "logjob", "cm_log") + "§!   |   "
+                "[?cm_log_country^cm_rv.GetNameDef]   |   " + mirror("routcome", "outcome", "cm_log")),
+           text("sums", 14, 27, 708, 18, "Paid: $[?cm_log_paid^cm_rv|0]M   Op. Cost: $[?cm_log_cost^cm_rv|0]M   "
+                "Battalions Lost: [?cm_log_loss^cm_rv|0]   |   " + mirror("rsquad", "log_squad", "cm_log")),
            text("detail", 14, 49, 708, 18, "[CM_rdetail]"))
 
     # The Black Operations panel is 550 wide; its folder tabs sit four pixels under the right edge.
     # A country's own tab (MKULTRA on the American panel) is at y 74 and 190 tall: ours goes below it.
     window("cm_blackops_tab_window", 546, 270, 46, 150,
            button("tab", 0, 0, "GFX_cm_folder",
-                  tooltip="§YThe company register§!\\nThe staff and the record of our military company."))
+                  tooltip="§YCompany Register§!\\nActive personnel roster and archived contract dossiers."))
 
 
 def scripted():
