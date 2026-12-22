@@ -2513,3 +2513,9 @@ USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries 
 | X without a named cause | 0 | 0 |
 
 **Five-year projection** (`fx_shadow.py --adjust`, with `--erp` for 1949, no behaviour): 5 countries fall below 3 X in 1949 (CHI month 13, RAJ 35, INO 43, PHI 47, INS 55) and 11 in 1980 (first CHI month 5, SAU 10, HOK 11).
+
+## AI leaves a peg when reserves run low, 2026-12-22
+
+**Rule (approved).** The AI weight for `CWIC_float_currency` is 500 below 4 X and 0 otherwise. It costs 25 political power as before; the player's button is unchanged. Adopting needs at least 7 X, so the AI does not switch back and forth.
+
+**Runs.** Controlled 1949: POL and SWE pegged at 3.9 X floated the next day; DEN at 6 X and SWI at 30 X kept their pegs. Natural 1980: CHI fell to 3.7 X on day 121 and floated that day. With a weight of 20 it did not float in the next 30 days, although it held 98 political power. SAU had not yet reached 4 X by day 150.

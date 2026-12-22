@@ -255,6 +255,8 @@ CONTRACTS = {
         (440, 442, 'AI pegs only against high inflation, keeping 5 X after the fee',
             'factor = 4 modifier = { factor = 0 NOT = { check_variable = { CWIC_inflation_mom > 0.008 } } } '
             'modifier = { factor = 0 check_variable = { CWIC_fx_reserves < 7 } }'),
+        (459, 460, 'AI floats once reserves are low',
+            'factor = 500 modifier = { factor = 0 NOT = { check_variable = { CWIC_fx_reserves < 4 } } }'),
     ),
     'common/scripted_effects/IC_Inflation_Effect.txt': (
         (762, 764, 'charge once',
