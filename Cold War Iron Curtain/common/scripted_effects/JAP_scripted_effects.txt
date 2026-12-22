@@ -125,9 +125,23 @@
 				NOT = { check_variable = { JAP.trade_embargo_check^THIS = 1 } }
 				NOT = { check_variable = { trade_embargo_check^JAP = 1 } }
 			}
-			# THIS is the partner, PREV is Japan. Native embargoes are directional.
-			cwic_sync_native_embargo = yes
-			JAP = { cwic_sync_native_embargo = yes }
+			# Keep the partner explicit when switching back to Japan. Each
+			# government must revoke its own native embargo.
+			save_event_target_as = jap_settled_trade_partner
+			if = {
+				limit = { is_embargoing = JAP }
+				set_global_flag = cwic_native_embargo_ok
+				break_embargo = JAP
+				clr_global_flag = cwic_native_embargo_ok
+			}
+			JAP = {
+				if = {
+					limit = { is_embargoing = event_target:jap_settled_trade_partner }
+					set_global_flag = cwic_native_embargo_ok
+					break_embargo = event_target:jap_settled_trade_partner
+					clr_global_flag = cwic_native_embargo_ok
+				}
+			}
 			if = {
 				limit = {
 					OR = {
@@ -142,8 +156,8 @@
 
 	JAP_Treaty_of_San_Francisco = {
 		every_country = {
-			limit = { NOT = { original_tag = JAP } }
-			set_variable = { THIS.trade_embargo_check^JAP = 0 }
+			limit = { NOT = { tag = JAP } }
+			set_variable = { trade_embargo_check^JAP = 0 }
 			set_variable = { JAP.trade_embargo_check^THIS = 0 }
 		}
 		INO = {
