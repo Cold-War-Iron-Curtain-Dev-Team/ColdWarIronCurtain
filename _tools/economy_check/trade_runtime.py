@@ -21,7 +21,8 @@ annexes KUW (SGP's oil repointed, KUW's receivable moved) and TUR annexes IRQ wi
 oil closes as seller gone and the August UNS sweep writes IRQ off. Day 46-47 RAJ annexes AFG and TUR annexes PER
 (AFG's PER oil inherited, then repointed). Day 50 PAR annexes BOL and NIC, ISR annexes JOR and LIB (same-heir rows
 extinguished). Day 71, after the 1 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
-both clean.
+both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it capitulate (day 12), which repudiates
+their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
 """
 import argparse
 import sys
@@ -58,6 +59,12 @@ SUCCESSION_OUTCOMES = {
     ('YEM', 'IRQ', 1): ((), ('YEM', 'IRQ', 5, False)), ('ECU', 'USA', 5): ((2,), ('COL', 'USA', 4, True)),
     ('AFG', 'PER', 1): ((2, 3), ('RAJ', 'TUR', 4, True))}
 RELEASED = (('MEX', 'PAN'), ('TUR', 'IRQ'))
+CONQUERED = (('CUB', 'HAI'), ('ARG', 'PRU'))
+VANISHED = [dead for pairs in (*ANNEXATIONS.values(), CONQUERED) for _, dead in pairs] + ['LEB', 'SYR']
+DEBT_DAYS = (9, 103)
+DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_country_flag = cwic_debt_repudiated }} '
+              f'set_temp_variable = {{ trr_x = 1 }} }} log = "{MARK}debt;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];'
+              '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
 ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
 SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
                     f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
@@ -154,7 +161,11 @@ def build_succession(directory):
               26: 'SYR = { every_owned_state = { transfer_state_to = TUR } }',
               104: ' '.join(f'{heir} = {{ release = {tag} }}' for heir, tag in RELEASED)}
     for day, pairs in ANNEXATIONS.items():
+        pairs += CONQUERED if day == 12 else ()
         events[day] = ' '.join(f'{heir} = {{ annex_country = {{ target = {dead} transfer_troops = yes }} }}' for heir, dead in pairs)
+    events[10] = ' '.join(f'{a} = {{ declare_war_on = {{ target = {b} type = annex_everything }} }}' for a, b in (('CUB', 'HAI'), ('BRA', 'PRU')))
+    events[11] = 'PRU = { every_owned_state = { set_state_controller_to = BRA } }'
+    debts = ' '.join(f'{tag} = {{ {DEBT_STATE} }}' for tag in VANISHED)
     snapshot = ' '.join(f'{tag} = {{ {SUCCESSION_STATE} }}' for _, tag in RELEASED)
     actions = f'''on_actions = {{
  on_daily_USA = {{ effect = {{
@@ -163,6 +174,7 @@ def build_succession(directory):
   {' '.join(at(day, body) for day, body in sorted(events.items()))}
   {at(SUCCESSION_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
   if = {{ limit = {{ check_variable = {{ global.trr_day > 103 }} }} {snapshot} }}
+  {' '.join(at(day, debts) for day in DEBT_DAYS)}
   {at(SUCCESSION_DONE, f'log = "{MARK}done"')}
  }} }}
 }}
@@ -206,9 +218,34 @@ def controlled(rows):
     return out
 
 
+def check_debts(name, rows, opening):
+    """No vanished country keeps debt, and only the conquered ones repudiate it."""
+    failures, conquered = [], {dead for _, dead in CONQUERED}
+    final = {tag: v for day, tag, v in records(rows, 'debt') if day == DEBT_DAYS[-1]}
+    if set(final) != set(VANISHED):
+        failures.append(f'{name}: debt states {sorted(final)}, expected {sorted(VANISHED)}')
+    for tag, (repudiated, debt, count) in final.items():
+        if float(debt) or count != '0':
+            failures.append(f'{name} {tag}: vanished with {debt} D in {count} loans left behind')
+        if (repudiated == '1') != (tag in conquered):
+            failures.append(f'{name} {tag}: repudiated {repudiated}')
+    for tag in conquered:
+        if not float(opening.get(tag, (0, 0))[1]):
+            failures.append(f'{tag}: no opening debt to repudiate')
+    return failures
+
+
 def check_succession(paths):
     fresh, reload = (lines(p) for p in paths)
     failures = []
+    opening = {tag: v for day, tag, v in records(fresh, 'debt') if day == DEBT_DAYS[0]}
+    failures += check_debts('fresh', fresh, opening) + check_debts('reload', reload, opening)
+    heirs = {tag for tag, _ in CONQUERED}
+    for line in fresh:
+        if 'CWIC_FT1;' in line and ';flows;' in line:
+            v = line.split('CWIC_FT1;', 1)[1].strip().split(';')
+            if v[0] in heirs and v[2] == 'July' and float(v[-1]):
+                failures.append(f'{v[0]} inherited {v[-1]} D from the country it conquered')
     if not any(f'{MARK}mode;succession' in l for l in fresh):
         failures.append('fresh log is not the Full succession fixture')
     for name, rows in (('fresh', fresh), ('reload', reload)):

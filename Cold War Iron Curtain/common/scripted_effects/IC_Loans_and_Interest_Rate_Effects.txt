@@ -1716,6 +1716,7 @@ loan_set_assigning_borrowable = {
 }
 
 monthly_borrowing_and_interest_pulse = {
+	cwic_debt_record_war_state = yes
 	if = {	# AI skip months keep last pass's rates (see the AI throttle in gdp_calculation_effect)
 		limit = { NOT = { check_variable = { cwic_econ_skip = 1 } } }
 		set_international_commercial_rates = yes
@@ -2197,7 +2198,38 @@ cwic_oil_pricing_monthly = {
 	if = { limit = { check_variable = { CWIC_reserve_trust > 1 } } set_variable = { CWIC_reserve_trust = 1 } }
 }
 
+cwic_debt_record_war_state = {
+	clr_country_flag = cwic_debt_repudiated
+	clear_array = cwic_debt_enemies
+	if = {
+		limit = { has_war = yes }
+		every_enemy_country = {
+			PREV = { add_to_array = { cwic_debt_enemies = PREV.id } }
+		}
+	}
+	if = {
+		limit = { has_capitulated = yes }
+		set_country_flag = cwic_debt_capitulated
+	}
+	else = { clr_country_flag = cwic_debt_capitulated }
+}
+
+cwic_debt_settle_vanished = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = cwic_debt_capitulated
+				is_in_array = { array = cwic_debt_enemies value = ROOT.id }
+			}
+		}
+		set_country_flag = cwic_debt_repudiated
+	}
+	clear_array = cwic_debt_enemies
+	clr_country_flag = cwic_debt_capitulated
+}
+
 cwic_transfer_state_debt = {
+	set_temp_variable = { cwic_dt_state_last = cwic_gdp_state_last_month }
 	set_temp_variable = { cwic_dt_state_gdp = cwic_gdp_state_last_month }
 	if = {
 		limit = { check_variable = { cwic_state_output < cwic_dt_state_gdp } }
@@ -2214,10 +2246,29 @@ cwic_transfer_state_debt = {
 		if = {
 			limit = {
 				check_variable = { currentDebt > 0 }
-				check_variable = { cwic_dt_base > 0.001 }
+				OR = {
+					exists = no
+					check_variable = { cwic_dt_base > 0.001 }
+				}
 			}
-			set_temp_variable = { cwic_dt_share = cwic_dt_state_gdp }
-			divide_temp_variable = { cwic_dt_share = cwic_dt_base }
+			set_temp_variable = { cwic_dt_share = 1 }
+			if = {
+				limit = { exists = yes }
+				set_temp_variable = { cwic_dt_share = cwic_dt_state_gdp }
+				divide_temp_variable = { cwic_dt_share = cwic_dt_base }
+			}
+			else = {
+				set_temp_variable = { cwic_dt_left = 0 }
+				every_state = {
+					limit = { check_variable = { cwic_gdp_owner_month = PREV.id } }
+					add_to_temp_variable = { cwic_dt_left = cwic_gdp_state_last_month }
+				}
+				if = {
+					limit = { check_variable = { cwic_dt_left > cwic_dt_state_last } }
+					set_temp_variable = { cwic_dt_share = cwic_dt_state_last }
+					divide_temp_variable = { cwic_dt_share = cwic_dt_left }
+				}
+			}
 			clamp_temp_variable = { var = cwic_dt_share min = 0 max = 1 }
 			set_temp_variable = { cwic_dt_repudiate = 0 }
 			if = {
@@ -2225,6 +2276,10 @@ cwic_transfer_state_debt = {
 					OR = {
 						has_war_with = event_target:cwic_dt_receiver
 						has_capitulated = yes
+						AND = {
+							exists = no
+							has_country_flag = cwic_debt_repudiated
+						}
 					}
 				}
 				set_temp_variable = { cwic_dt_repudiate = 1 }

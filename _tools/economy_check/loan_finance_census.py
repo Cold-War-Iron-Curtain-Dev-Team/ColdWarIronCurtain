@@ -154,6 +154,26 @@ CONTRACTS = {
             'cwic_quote_amount divide = cwic_quote_months } } set_variable = { cwic_quote_due = { value = '
             'cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest divide = 12 add '
             '= cwic_quote_payment } } }'),
+        (1677, 1676, 'monthly war state', 'cwic_debt_record_war_state = yes'),
+        (2158, 2157, 'recorded war state',
+            'cwic_debt_record_war_state = { clr_country_flag = cwic_debt_repudiated clear_array = cwic_debt_enemies '
+            'if = { limit = { has_war = yes } every_enemy_country = { PREV = { add_to_array = { cwic_debt_enemies '
+            '= PREV.id } } } } if = { limit = { has_capitulated = yes } set_country_flag = cwic_debt_capitulated } '
+            'else = { clr_country_flag = cwic_debt_capitulated } } '
+            'cwic_debt_settle_vanished = { if = { limit = { OR = { has_country_flag = cwic_debt_capitulated '
+            'is_in_array = { array = cwic_debt_enemies value = ROOT.id } } } set_country_flag = '
+            'cwic_debt_repudiated } clear_array = cwic_debt_enemies clr_country_flag = cwic_debt_capitulated }'),
+        (2159, 2158, 'old output', 'set_temp_variable = { cwic_dt_state_last = cwic_gdp_state_last_month }'),
+        (2175, 2178, 'vanished owner leaves nothing',
+            'OR = { exists = no check_variable = { cwic_dt_base > 0.001 } } } set_temp_variable = { cwic_dt_share '
+            '= 1 } if = { limit = { exists = yes } set_temp_variable = { cwic_dt_share = cwic_dt_state_gdp } '
+            'divide_temp_variable = { cwic_dt_share = cwic_dt_base } } else = { set_temp_variable = { cwic_dt_left '
+            '= 0 } every_state = { limit = { check_variable = { cwic_gdp_owner_month = PREV.id } } '
+            'add_to_temp_variable = { cwic_dt_left = cwic_gdp_state_last_month } } if = { limit = { check_variable '
+            '= { cwic_dt_left > cwic_dt_state_last } } set_temp_variable = { cwic_dt_share = cwic_dt_state_last } '
+            'divide_temp_variable = { cwic_dt_share = cwic_dt_left } } }'),
+        (2186, 2185, 'conquered country repudiates',
+            'AND = { exists = no has_country_flag = cwic_debt_repudiated }'),
         (2199, 2200, 'remove principal-only forecast', ''),
         (2215, 2215, 'inherit from rows', ''),
         (2220, 2220, 'remove stale service', ''),
@@ -215,6 +235,20 @@ CONTRACTS = {
         (1044, 1043, 'float reset',
             'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
+    ),
+    'common/on_actions/wars_end_on_actions.txt': (
+        (68, 67, 'vanished debtor war state',
+            'on_startup = { effect = { if = { limit = { cwic_economy_enabled = yes } every_country = { limit = { '
+            'has_war = yes } cwic_debt_record_war_state = yes } } } } '
+            'on_capitulation_immediate = { effect = { if = { limit = { cwic_economy_enabled = yes } ROOT = { '
+            'set_country_flag = cwic_debt_capitulated } } } } '
+            'on_annex = { effect = { if = { limit = { cwic_economy_enabled = yes } FROM = { '
+            'cwic_debt_settle_vanished = yes } } } }'),
+        (70, 69, 'new enemies',
+            'if = { limit = { cwic_economy_enabled = yes } if = { limit = { NOT = { is_in_array = { array = '
+            'cwic_debt_enemies value = FROM.id } } } add_to_array = { cwic_debt_enemies = FROM.id } } FROM = { '
+            'if = { limit = { NOT = { is_in_array = { array = cwic_debt_enemies value = ROOT.id } } } '
+            'add_to_array = { cwic_debt_enemies = ROOT.id } } } }'),
     ),
     'common/scripted_effects/SOV_scripted_effects.txt': (
         (243, 245, 'row reduction', ''),
