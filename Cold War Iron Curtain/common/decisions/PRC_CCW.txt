@@ -1,0 +1,498 @@
+debug_decisions = {
+    PCCW_start = {
+        icon = china_map_emblem
+        allowed = { tag = PRC }
+        available = { is_ai = no }
+        visible = { is_ai = no is_debug = yes NOT = { has_country_flag = PCCW_started } }
+        cost = 0
+        fire_only_once = yes
+        ai_will_do = { factor = 0 }
+        complete_effect = {
+            hidden_effect = {
+                set_country_flag = PCCW_started
+                set_country_flag = PCCW_watching
+                PCCW_setup_states = yes
+                PCCW_refresh = yes
+                activate_mission = PCCW_watch
+                activate_mission = PCCW_take_south
+                activate_mission = PCCW_take_sw
+                activate_mission = PCCW_take_se
+                activate_mission = PCCW_take_nw
+            }
+        }
+    }
+}
+
+PCCW_category = {
+
+    PCCW_watch = {
+        icon = china_map_emblem
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        activation = { always = no }
+        selectable_mission = no
+        fire_only_once = yes
+        priority = 20
+        days_mission_timeout = 221
+        cancel_trigger = { is_ai = yes }
+        cancel_effect = { hidden_effect = { PCCW_clear_watch = yes } }
+        available = { is_ai = no custom_trigger_tooltip = { tooltip = PCCW_defeat_tt PCCW_three_lost = yes } }
+        complete_effect = { hidden_effect = { PCCW_end_watch = yes } }
+        timeout_effect = { hidden_effect = { PCCW_end_watch = yes } }
+    }
+
+    PCCW_take_south = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        activation = { always = no }
+        selectable_mission = no
+        fire_only_once = yes
+        priority = 15
+        days_mission_timeout = 100
+        cancel_trigger = { OR = { is_ai = yes NOT = { has_country_flag = PCCW_watching } } }
+        available = { is_ai = no
+            controls_state = 602
+            controls_state = 1575
+            controls_state = 592
+            controls_state = 1569
+            controls_state = 1577
+            controls_state = 2031
+            controls_state = 594
+            controls_state = 1578
+        }
+        complete_effect = {
+            custom_effect_tooltip = PCCW_win
+            hidden_effect = {
+                army_experience = 25
+                every_state = {
+                    limit = { has_state_flag = PCCW_south }
+                    add_to_variable = { PCCW_support = 10 }
+                    PCCW_update_state = yes
+                }
+                random_state = { limit = { has_state_flag = PCCW_south is_controlled_by = PRC } PCCW_infantry = yes }
+                PCCW_refresh = yes
+            }
+        }
+        timeout_effect = {
+            custom_effect_tooltip = PCCW_fail
+            hidden_effect = {
+                add_ideas = PCCW_loss_south
+                every_state = {
+                    limit = { has_state_flag = PCCW_south }
+                    subtract_from_variable = { PCCW_support = 10 }
+                    PCCW_population_loss = yes
+                    PCCW_update_state = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_rise_south = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no any_state = { has_state_flag = PCCW_south is_owned_by = CHI is_controlled_by = CHI } }
+        cancel_trigger = { OR = { is_ai = yes NOT = { any_state = { has_state_flag = PCCW_south is_owned_by = CHI is_controlled_by = CHI } } } }
+        complete_effect = { custom_effect_tooltip = PCCW_rise_tt }
+        remove_effect = {
+            hidden_effect = {
+                random_state = {
+                    limit = { has_state_flag = PCCW_south is_owned_by = CHI is_controlled_by = CHI }
+                    set_state_owner_to = PRC
+                    set_state_controller_to = PRC
+                    PCCW_militia = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_take_sw = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        activation = { always = no }
+        selectable_mission = no
+        fire_only_once = yes
+        priority = 15
+        days_mission_timeout = 100
+        cancel_trigger = { OR = { is_ai = yes NOT = { has_country_flag = PCCW_watching } } }
+        available = { is_ai = no
+            controls_state = 1793
+            controls_state = 603
+            controls_state = 601
+            controls_state = 605
+            controls_state = 1978
+            controls_state = 2015
+            controls_state = 1557
+            controls_state = 325
+            controls_state = 1326
+            controls_state = 1988
+        }
+        complete_effect = {
+            custom_effect_tooltip = PCCW_win
+            hidden_effect = {
+                army_experience = 25
+                every_state = {
+                    limit = { has_state_flag = PCCW_sw }
+                    add_to_variable = { PCCW_support = 10 }
+                    PCCW_update_state = yes
+                }
+                random_state = { limit = { has_state_flag = PCCW_sw is_controlled_by = PRC } PCCW_infantry = yes }
+                PCCW_refresh = yes
+            }
+        }
+        timeout_effect = {
+            custom_effect_tooltip = PCCW_fail
+            hidden_effect = {
+                add_ideas = PCCW_loss_sw
+                every_state = {
+                    limit = { has_state_flag = PCCW_sw }
+                    subtract_from_variable = { PCCW_support = 10 }
+                    PCCW_population_loss = yes
+                    PCCW_update_state = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_rise_sw = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no any_state = { has_state_flag = PCCW_sw is_owned_by = CHI is_controlled_by = CHI } }
+        cancel_trigger = { OR = { is_ai = yes NOT = { any_state = { has_state_flag = PCCW_sw is_owned_by = CHI is_controlled_by = CHI } } } }
+        complete_effect = { custom_effect_tooltip = PCCW_rise_tt }
+        remove_effect = {
+            hidden_effect = {
+                random_state = {
+                    limit = { has_state_flag = PCCW_sw is_owned_by = CHI is_controlled_by = CHI }
+                    set_state_owner_to = PRC
+                    set_state_controller_to = PRC
+                    PCCW_militia = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_take_se = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        activation = { always = no }
+        selectable_mission = no
+        fire_only_once = yes
+        priority = 15
+        days_mission_timeout = 100
+        cancel_trigger = { OR = { is_ai = yes NOT = { has_country_flag = PCCW_watching } } }
+        available = { is_ai = no
+            controls_state = 596
+            controls_state = 1574
+            controls_state = 600
+            controls_state = 1579
+            controls_state = 2014
+            controls_state = 595
+            controls_state = 1576
+        }
+        complete_effect = {
+            custom_effect_tooltip = PCCW_win
+            hidden_effect = {
+                army_experience = 25
+                every_state = {
+                    limit = { has_state_flag = PCCW_se }
+                    add_to_variable = { PCCW_support = 10 }
+                    PCCW_update_state = yes
+                }
+                random_state = { limit = { has_state_flag = PCCW_se is_controlled_by = PRC } PCCW_infantry = yes }
+                PCCW_refresh = yes
+            }
+        }
+        timeout_effect = {
+            custom_effect_tooltip = PCCW_fail
+            hidden_effect = {
+                add_ideas = PCCW_loss_se
+                every_state = {
+                    limit = { has_state_flag = PCCW_se }
+                    subtract_from_variable = { PCCW_support = 10 }
+                    PCCW_population_loss = yes
+                    PCCW_update_state = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_rise_se = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no any_state = { has_state_flag = PCCW_se is_owned_by = CHI is_controlled_by = CHI } }
+        cancel_trigger = { OR = { is_ai = yes NOT = { any_state = { has_state_flag = PCCW_se is_owned_by = CHI is_controlled_by = CHI } } } }
+        complete_effect = { custom_effect_tooltip = PCCW_rise_tt }
+        remove_effect = {
+            hidden_effect = {
+                random_state = {
+                    limit = { has_state_flag = PCCW_se is_owned_by = CHI is_controlled_by = CHI }
+                    set_state_owner_to = PRC
+                    set_state_controller_to = PRC
+                    PCCW_militia = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_take_nw = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        activation = { always = no }
+        selectable_mission = no
+        fire_only_once = yes
+        priority = 15
+        days_mission_timeout = 100
+        cancel_trigger = { OR = { is_ai = yes NOT = { has_country_flag = PCCW_watching } } }
+        available = { is_ai = no
+            controls_state = 1786
+            controls_state = 1787
+            controls_state = 283
+            controls_state = 616
+            controls_state = 2035
+            controls_state = 2034
+            controls_state = 2033
+            controls_state = 1994
+            controls_state = 617
+            controls_state = 1865
+            controls_state = 1866
+            controls_state = 287
+            controls_state = 619
+        }
+        complete_effect = {
+            custom_effect_tooltip = PCCW_win
+            hidden_effect = {
+                army_experience = 25
+                every_state = {
+                    limit = { has_state_flag = PCCW_nw }
+                    add_to_variable = { PCCW_support = 10 }
+                    PCCW_update_state = yes
+                }
+                random_state = { limit = { has_state_flag = PCCW_nw is_controlled_by = PRC } PCCW_infantry = yes }
+                PCCW_refresh = yes
+            }
+        }
+        timeout_effect = {
+            custom_effect_tooltip = PCCW_fail
+            hidden_effect = {
+                add_ideas = PCCW_loss_nw
+                every_state = {
+                    limit = { has_state_flag = PCCW_nw }
+                    subtract_from_variable = { PCCW_support = 10 }
+                    PCCW_population_loss = yes
+                    PCCW_update_state = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_rise_nw = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no any_state = { has_state_flag = PCCW_nw is_owned_by = CHI is_controlled_by = CHI } }
+        cancel_trigger = { OR = { is_ai = yes NOT = { any_state = { has_state_flag = PCCW_nw is_owned_by = CHI is_controlled_by = CHI } } } }
+        complete_effect = { custom_effect_tooltip = PCCW_rise_tt }
+        remove_effect = {
+            hidden_effect = {
+                random_state = {
+                    limit = { has_state_flag = PCCW_nw is_owned_by = CHI is_controlled_by = CHI }
+                    set_state_owner_to = PRC
+                    set_state_controller_to = PRC
+                    PCCW_militia = yes
+                }
+                PCCW_refresh = yes
+            }
+        }
+    }
+
+    PCCW_congress = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        fire_only_once = yes
+        visible = { NOT = { has_country_flag = PRC_Founding_of_New_China_flag } }
+        available = { is_ai = no controls_province = 9843 controls_province = 7014 }
+        complete_effect = { set_country_flag = PCCW_convened }
+    }
+
+    PCCW_found = {
+        icon = china_map_emblem
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 0
+        fire_only_once = yes
+        visible = { NOT = { has_country_flag = PRC_Founding_of_New_China_flag } }
+        available = { is_ai = no
+            custom_trigger_tooltip = { tooltip = PCCW_met has_country_flag = PCCW_convened }
+            custom_trigger_tooltip = { tooltip = PCCW_north_tt check_variable = { var = PCCW_north_avg value = 60 compare = greater_than_or_equals } }
+        }
+        complete_effect = {
+            if = {
+                limit = { has_focus_tree = PRC_50s_Interim }
+                complete_national_focus = PRC_50s_Foundation_of_the_Peoples_Republic_of_China
+            }
+            else = { complete_national_focus = PRC_50s_Foundation_of_the_People_s_Republic_of_China }
+            if = { limit = { NOT = { has_country_flag = PRC_Founding_of_New_China_flag } } PCCW_proclaim = yes }
+            set_country_flag = PRC_Declare_PRC
+        }
+    }
+
+    PCCW_farm = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        visible = { has_variable = PCCW_selected }
+        available = { is_ai = no custom_trigger_tooltip = { tooltip = PCCW_control_tt PCCW_can_campaign = yes } }
+        cost = 5
+        days_remove = 30
+        complete_effect = {
+            hidden_effect = {
+                set_variable = { PCCW_farm_target = PCCW_selected }
+                var:PCCW_farm_target = { PCCW_militia = yes }
+                country_event = { id = pccw_tick.1 days = 7 }
+                country_event = { id = pccw_tick.1 days = 14 }
+                country_event = { id = pccw_tick.1 days = 21 }
+                country_event = { id = pccw_tick.1 days = 28 }
+            }
+        }
+        remove_effect = { clear_variable = PCCW_farm_target }
+        cancel_effect = { clear_variable = PCCW_farm_target }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_rules = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        visible = { has_variable = PCCW_selected }
+        available = { is_ai = no custom_trigger_tooltip = { tooltip = PCCW_control_tt PCCW_can_campaign = yes } }
+        cost = 5
+        days_remove = 30
+        complete_effect = {
+            hidden_effect = {
+                set_variable = { PCCW_rules_target = PCCW_selected }
+                country_event = { id = pccw_tick.2 days = 7 }
+                country_event = { id = pccw_tick.2 days = 14 }
+                country_event = { id = pccw_tick.2 days = 21 }
+                country_event = { id = pccw_tick.2 days = 28 }
+            }
+        }
+        modifier = { army_org = 0.05 }
+        remove_effect = { clear_variable = PCCW_rules_target }
+        cancel_effect = { clear_variable = PCCW_rules_target }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_defect = {
+        icon = generic_prepare_civil_war
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        visible = { has_variable = PCCW_selected }
+        available = { is_ai = no custom_trigger_tooltip = { tooltip = PCCW_control_tt PCCW_can_campaign = yes } }
+        cost = 20
+        days_remove = 7
+        complete_effect = {
+            hidden_effect = {
+                set_variable = { PCCW_defect_target = PCCW_selected }
+            }
+        }
+        remove_effect = {
+            add_manpower = 1000
+            var:PCCW_defect_target = {
+                if = {
+                    limit = {
+                        is_controlled_by = PRC
+                        check_variable = { var = PCCW_support value = 80 compare = greater_than_or_equals }
+                    }
+                    PCCW_infantry = yes
+                }
+            }
+            clear_variable = PCCW_defect_target
+        }
+        cancel_effect = { clear_variable = PCCW_defect_target }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_aid_guns = {
+        icon = generic_industry
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 50
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no country_exists = SOV }
+        remove_effect = {
+            add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1000 producer = SOV }
+        }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_aid_apc = {
+        icon = generic_industry
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 100
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no country_exists = SOV }
+        remove_effect = {
+            add_equipment_to_stockpile = { type = mechanized_equipment_1 amount = 100 producer = SOV }
+        }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_aid_apc2 = {
+        icon = generic_industry
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 50
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no country_exists = SOV }
+        remove_effect = {
+            add_equipment_to_stockpile = { type = mechanized_equipment_1 amount = 100 producer = SOV }
+        }
+        cancel_trigger = { is_ai = yes }
+    }
+
+    PCCW_aid_arty = {
+        icon = generic_industry
+        allowed = { tag = PRC }
+        ai_will_do = { factor = 0 }
+        cost = 50
+        days_remove = 30
+        visible = { has_country_flag = PCCW_watching }
+        available = { is_ai = no country_exists = SOV }
+        remove_effect = {
+            add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 30 producer = SOV }
+        }
+        cancel_trigger = { is_ai = yes }
+    }
+}

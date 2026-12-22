@@ -1,0 +1,95 @@
+# State scope. Support uses points, not fractions.
+PCCW_update_state = {
+    clamp_variable = { var = PCCW_support min = 0 max = 100 }
+    set_variable = { PCCW_frame = 1 }
+    if = { limit = { check_variable = { var = PCCW_support value = 80 compare = greater_than_or_equals } } set_variable = { PCCW_frame = 4 } }
+    else_if = { limit = { check_variable = { var = PCCW_support value = 60 compare = greater_than_or_equals } } set_variable = { PCCW_frame = 3 } }
+    else_if = { limit = { check_variable = { var = PCCW_support value = 40 compare = greater_than_or_equals } } set_variable = { PCCW_frame = 2 } }
+    if = {
+        limit = { check_variable = { var = PCCW_support value = 100 compare = greater_than_or_equals } NOT = { is_core_of = PRC } }
+        add_core_of = PRC
+    }
+}
+
+PCCW_read_selection = {
+    if = {
+        limit = { has_variable = PCCW_selected }
+        var:PCCW_selected = { PRC = { set_variable = { PCCW_local_value = PREV.PCCW_support } } }
+    }
+}
+
+# Country scope. Recount after changes of control, including transfers outside this panel.
+PCCW_refresh = {
+    set_variable = { PCCW_average = 0 }
+    set_variable = { PCCW_count = 0 }
+    set_variable = { PCCW_north_avg = 0 }
+    every_state = {
+        limit = { has_state_flag = PCCW_map }
+        if = {
+            limit = { is_controlled_by = PRC }
+            add_to_variable = { PRC.PCCW_average = PCCW_support }
+            add_to_variable = { PRC.PCCW_count = 1 }
+        }
+        if = {
+            limit = { has_state_flag = PCCW_north }
+            add_to_variable = { PRC.PCCW_north_avg = PCCW_support }
+        }
+    }
+    if = {
+        limit = { check_variable = { PCCW_count > 0 } }
+        divide_variable = { PCCW_average = PCCW_count }
+    }
+    divide_variable = { PCCW_north_avg = 8 }
+    PCCW_read_selection = yes
+}
+
+PCCW_infantry = {
+    create_unit = { division = "division_template = \"Bùbing Shi\" start_experience_factor = 0.2" owner = PRC }
+    create_unit = { division = "division_template = \"Bùbing Shi\" start_experience_factor = 0.2" owner = PRC }
+}
+PCCW_militia = {
+    create_unit = { division = "division_template = \"Renmin Jundui\" start_experience_factor = 0.1" owner = PRC }
+    create_unit = { division = "division_template = \"Renmin Jundui\" start_experience_factor = 0.1" owner = PRC }
+}
+
+# Called from the 221-day mission only. Never impose a PRC victory on timeout.
+PCCW_clear_watch = {
+    clr_country_flag = PCCW_watching
+    remove_ideas = PCCW_loss_south
+    remove_ideas = PCCW_loss_sw
+    remove_ideas = PCCW_loss_se
+    remove_ideas = PCCW_loss_nw
+}
+
+PCCW_end_watch = {
+    PCCW_clear_watch = yes
+    if = {
+        limit = { is_ai = no PCCW_three_lost = yes NOT = { has_global_flag = CCW_Over } }
+        PRC_Lose_CCW = yes
+    }
+}
+
+PCCW_proclaim = {
+    set_country_flag = PRC_Declare_PRC
+    set_country_flag = PRC_Founding_of_New_China_flag
+    set_country_flag = PRC_The_Road_to_Socialism_flag
+    set_variable = { PRC_49_60_focus_var = 1 }
+    set_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 0 }
+    set_variable = { PRC_transitional_period_policy_preference = 0 }
+    PRC_transitional_period_policy_preference_update = yes
+    drop_cosmetic_tag = yes
+    mark_focus_tree_layout_dirty = yes
+    country_event = { id = PRC_50s_Rework_event.12 }
+    news_event = { id = news.1005 }
+}
+
+# Ten equal increments keep large provinces within the fixed-point variable range.
+PCCW_population_loss = {
+    set_temp_variable = { PCCW_one_percent = state_population_k }
+    multiply_temp_variable = { PCCW_one_percent = -10 }
+    for_loop_effect = {
+        end = 10
+        value = PCCW_step
+        add_manpower = PCCW_one_percent
+    }
+}
