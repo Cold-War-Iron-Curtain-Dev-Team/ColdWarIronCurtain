@@ -8,7 +8,11 @@ def roster():
         origin.append((pool,"["+country+".GetName]"))
         first.extend((pool+" "+check(f"cm_first^cm_p = {j}"),name) for j,name in seq(given))
         last.extend((pool+" "+check(f"cm_last^cm_p = {j}"),name) for j,name in seq(family))
-    name=selector("first",first)+" "+selector("last",last)
+    selector("first",first)
+    selector("last",last)
+    # Korean and Chinese names are written family name first.
+    name=selector("person",[("OR = { "+" ".join(check(f"cm_origin_id^cm_p = {i}") for i,(c,*_) in seq(POOLS) if c in FAMILY_FIRST)+" }",
+                             "[CM_last] [CM_first]")],"[CM_first] [CM_last]")
     status=["Ready","Deployed","Wounded","Missing","Killed in action","Retired","Screening","Captured","Departed"]
     source=["Veterans","Volunteers","Defectors","Rescued specialist","Army transfer","Intelligence referral","Displaced veterans"]
     grades=[choices("grade"+str(i),"cm_grade"+str(i)+"^cm_p",list("EDCBAS")) for i in range(1,7)]

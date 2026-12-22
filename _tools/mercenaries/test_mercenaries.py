@@ -862,7 +862,7 @@ class Interface(unittest.TestCase):
         sprites=self.text("interface/CWIC_Mercenaries.gfx")
         text=self.text("localisation/english/CWIC_Mercenaries_l_english.yml")
         faces=re.findall(r'^ CM_rface_\w+:0 "(\w+)"',text,re.M)
-        self.assertEqual(len(faces),57)
+        self.assertEqual(len(faces),73)
         for face in faces:
             self.assertIn(f'name = "{face}"',sprites)
 

@@ -5,6 +5,7 @@ CHARTERS = [
 ]
 NAMES = ["Atlas International", "Meridian Services", "Northstar Group", "Redoubt Overseas",
          "Union Expeditionary Corps", "Frontier Technical Mission", "Kahle Brigade"]
+# Directors of a company whose sponsor has no name list of its own. The others: directors() below.
 DIRECTORS = ["M. Fournier", "A. Mensah", "L. Navarro", "I. Petrov", "W. Shah", "G. Bennett"]
 FACILITIES = [
     ("Command", "More concurrent deployments and a second construction team at level III"),
@@ -84,5 +85,23 @@ POOLS = [
      "Mensah Osei Boateng Addo Owusu Appiah Agyeman Arthur Asare Ofori Darko Badu Antwi Amoah Tetteh Sarpong".split()),
     ("KOR", "Jun Min Seong Chan Dae Ho Jin Yong Tae Hyeon Seok Dong Jae Woo Yeong Sang".split(),
      "Kim Park Lee Choi Jeong Kang Cho Yun Jang Lim Shin Kwon Han Oh Seo Bae".split()),
+    ("USA", "Robert James William Richard Donald Harold Raymond Walter Frank Earl Leonard Howard Carl Ralph Warren Eugene".split(),
+     "Hollis Kincaid Brandt Sutter Mackey Pruitt Lindqvist Novak Dwyer Rourke Tolliver Haskell Beckett Maddox Ferris Conley".split()),
+    ("PRC", "Guoqiang Jianguo Weimin Zhiyuan Dehua Yongfu Shaoqing Baoshan Changlin Fusheng Hongwei Jingming Kaiyuan Liangcai Mingde Ruilin".split(),
+     "Wang Li Zhang Liu Chen Yang Zhao Huang Zhou Wu Xu Sun Hu Zhu Gao Lin".split()),
 ]
+# Pools whose family name is written first.
+FAMILY_FIRST = ("KOR", "PRC")
+# The pool a sponsor's founding staff and director come from. A country not listed draws from every pool.
+HOME = {"FRA": 1, "ENG": 2, "MEX": 3, "RAJ": 4, "SOV": 5, "GHA": 6, "KOR": 7, "USA": 8, "PRC": 9}
 
+
+def full_name(pool, given, family):
+    """A name in its own order."""
+    return f"{family} {given}" if POOLS[pool - 1][0] in FAMILY_FIRST else f"{given} {family}"
+
+
+def director_names(pool):
+    """Six directors for a pool, from the far end of its lists so few match the founding staff."""
+    _, given, family = POOLS[pool - 1]
+    return [full_name(pool, given[15 - i], family[8 + i]) for i in range(6)]

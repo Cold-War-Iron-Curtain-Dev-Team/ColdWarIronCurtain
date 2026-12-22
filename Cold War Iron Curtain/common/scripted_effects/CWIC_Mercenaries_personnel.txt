@@ -9,7 +9,18 @@ cwic_merc_add_specialist = {
 			check_variable = { cm_expert < 7 }
 		}
 		set_variable = { cm_new = cm_status^num }
-		set_variable_to_random = { var = cm_origin min = 1 max = 8 integer = yes }
+		set_variable_to_random = { var = cm_origin min = 1 max = 10 integer = yes }
+		# Founders and army transfers are nationals, except the founding interpreter (cm_expert 3).
+		if = {
+			limit = {
+				check_variable = { cm_home > 0 }
+				OR = {
+					check_variable = { cm_source = 5 }
+					AND = { check_variable = { cmt_founding = 1 } NOT = { check_variable = { cm_expert = 3 } } }
+				}
+			}
+			set_variable = { cm_origin = cm_home }
+		}
 		set_variable_to_random = { var = cm_first_pick min = 1 max = 17 integer = yes }
 		set_variable_to_random = { var = cm_last_pick min = 1 max = 17 integer = yes }
 		set_variable_to_random = { var = cm_age_pick min = 22 max = 46 integer = yes }

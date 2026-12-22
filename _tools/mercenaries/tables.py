@@ -40,6 +40,9 @@ def tables():
         i: join("add_tech_bonus = { name = "+loc("CM_bonus_"+str(i), name)+" bonus = 0.25 uses = 1 category = "+cat+" }",
                 put("cm_tech^cm_project", 2), put("cm_project", 0), put("cm_result", 0))
         for i,(name,_,cat,_,_) in seq(PROGRAMS) if cat})))
+    # The name list of the sponsor's own country (0: none, and staff come from every list).
+    rules.append(effect("home_pool", put("cm_home", 0),
+                        *(cond("tag = " + tag, put("cm_home", pool)) for tag, pool in HOME.items())))
     write("common/scripted_effects/CWIC_Mercenaries_tables.txt", join(*rules))
     write("common/scripted_triggers/CWIC_Mercenaries_tables.txt", effect("has_design",
         block("OR", *(block("AND", check(f"cm_program = {i}"), "has_tech = "+tech)

@@ -225,7 +225,11 @@ def register():
     # One scripted window for each page. A child with a plain position sits at that offset from
     # the top left corner of its parent.
     window("cm_register_staff_window", 14, 134, 752, 452, scroll("cm_staff", 0, 0, LIST_W, 450, ROW))
-    name = "§Y" + mirror("rfirst", "first", "cm_p") + " " + mirror("rlast", "last", "cm_p") + "§!"
+    mirror("rfirst", "first", "cm_p")
+    mirror("rlast", "last", "cm_p")
+    family_first = "OR = { " + " ".join(check(f"cm_origin_id^cm_rv = {i}") for i, (c, *_) in seq(POOLS)
+                                        if c in FAMILY_FIRST) + " }"
+    name = "§Y" + selector("rperson", [(family_first, "[CM_rlast] [CM_rfirst]")], "[CM_rfirst] [CM_rlast]") + "§!"
     grades = [mirror(f"rgrade{i}", f"grade{i}", "cm_p") for i in range(1, 7)]
     choices("rface", "cm_face^cm_rv", [f"GFX_cm_face{i}" for i in range(1, len(POOLS) * 8 + 1)], "GFX_cm_face1")
     window("cm_staff_row", 0, 0, LIST_W, ROW - 2,

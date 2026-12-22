@@ -95,7 +95,9 @@ def head():
     actions.append(block("cm_exit_click",put("cm_open_ui",0),call("dirty")))
     label("index",28,590,"§gFIELD REGISTER§!",width=170,font="hoi_16mbs")
     charter=choices("charter","cm_charter",CHARTERS)
-    director=choices("director","cm_director",DIRECTORS)
+    director=selector("director",[(check(f"cm_home = {pool}")+" "+check(f"cm_director = {i}"),name)
+                                  for pool in sorted(set(HOME.values())) for i,name in seq(director_names(pool))]
+                      +[(check(f"cm_director = {i}"),name) for i,name in seq(DIRECTORS)])
     sheet(1,"FOUNDING PAPERS",[
         "Choose an owned headquarters state and appoint a director.",
         "Company     §Y[CM_company]§!          Director     "+director,

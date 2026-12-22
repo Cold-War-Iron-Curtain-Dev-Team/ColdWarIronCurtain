@@ -101,4 +101,8 @@ def art():
             (40,"Africa","Africa"),(48,"East_Asian","EastAsia")]:
         for i in range(1,9):
             sprite("face"+str(start+i),f"gfx/leaders/_espionage/{region}/{prefix}_Spy_{i:02}.png")
+    # The American and Chinese lists take the next eight portraits of their regions.
+    for start,region,prefix in [(56,"Europe","WesternWorld"),(64,"East_Asian","EastAsia")]:
+        for i in range(1,9):
+            sprite("face"+str(start+i),f"gfx/leaders/_espionage/{region}/{prefix}_Spy_{i+8:02}.png")
     write("interface/CWIC_Mercenaries.gfx",block("spriteTypes",*SPRITES))
