@@ -1,4 +1,18 @@
 on_actions = {
+	# Existing saves may already have fired the one-time treaty news event.
+	on_daily_JAP = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = San_Francisco_Peace_Treaty
+					NOT = { has_country_flag = JAP_SF_embargoes_synced }
+				}
+				JAP_lift_settled_embargoes = yes
+				set_country_flag = JAP_SF_embargoes_synced
+			}
+		}
+	}
+
 	on_startup = {
 		effect = {
 			# these only touch globals / every_country, but need a country scope to run at all
@@ -429,6 +443,10 @@ on_actions = {
 
 				####JAPAN####
 				JAP = {
+					if = {
+						limit = { date < 1952.1.1 }
+						JAP_initialize_occupation_embargoes = yes
+					}
 					# PLACEHOLDER: Event jap_startup.1 does not exist - needs to be created
 					# country_event = {
 					# 	id = jap_startup.1

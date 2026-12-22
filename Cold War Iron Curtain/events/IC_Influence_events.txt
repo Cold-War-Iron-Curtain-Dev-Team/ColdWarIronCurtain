@@ -83,16 +83,22 @@ country_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		# CWIC_economy game rule: without the simulation, resources and trade are vanilla.
 		if = {
 			limit = { cwic_economy_enabled = yes }
-			add_dynamic_modifier = { modifier = cwic_trade_delivery }
-			add_dynamic_modifier = { modifier = cwic_trade_closed }
+			add_dynamic_modifier = { modifier = cwic_market_refunds }
+			add_dynamic_modifier = { modifier = cwic_trade_civ_neutrality }
+		}
+		# UNS also synchronizes embargoes when the economy is disabled.
+		if = {
+			limit = { OR = { tag = UNS cwic_economy_enabled = yes } }
 			country_event = { id = trade.50 days = 2 }
 		}
 		cwic_seed_conventional_economy = yes
 		if = {
 			limit = { cwic_economy_enabled = yes }
 			force_update_dynamic_modifier = yes
+			cwic_update_market_refunds = yes
 			if = {
 				limit = { is_ai = no }
 				cwic_update_true_factory_display = yes
@@ -115,7 +121,16 @@ country_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		cwic_trade_startup_resync = yes
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			cwic_trade_startup_resync = yes
+		}
+		if = {
+			limit = { tag = UNS }
+			set_global_flag = cwic_emb_quiet
+			cwic_sync_trade_embargoes = yes
+			clr_global_flag = cwic_emb_quiet
+		}
 	}
 }
 country_event = {
