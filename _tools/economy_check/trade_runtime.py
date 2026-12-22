@@ -211,7 +211,24 @@ def build_commitments(directory):
            'set_variable = { cg_basic_monthly_balance = -20 } ENG = { set_variable = { cg_basic_offer_applied = 1000000 } } '
            'cwic_cg_auto_import = yes ' + promised)
     cancel = 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }'
-    events = {2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
+    loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
+            'set_temp_variable = { loan_interest_temp = 3 } USA = { save_event_target_as = cwic_loan_lender } ')
+    later = ('set_variable = { cwic_fxl_owner = CAN.id } set_temp_variable = { cwic_fs_x = 1.2 } '
+             'set_temp_variable = { cwic_fs_rate = 0.03 } set_temp_variable = { cwic_fs_years = 10 } '
+             'set_temp_variable = { cwic_fs_status = %d } cwic_1949_add_contract = yes cwic_debt_rebuild_projection = yes')
+    canadian = ('for_each_loop = { array = debtOwnerArray index = i if = { limit = { check_variable = { debtOwnerArray^i = CAN.id } } '
+                f'log = "{MARK}canada;[THIS.GetTag];[?debtOwnerDomesticStatusArray^i|.0];[?debtTotalsArray^i|.5]" }} }}')
+    events = {3: f'PAN = {{ {later % 1949} }} PER = {{ {later % 1950} }} HON = {{ {later % 1950} }}',
+              26: (f'COL = {{ {loan} set_temp_variable = {{ lender_temp = 11 }} set_temp_variable = {{ loan_no_payout_temp = 0 }} cwic_take_loan = yes }} '
+                   f'PER = {{ {loan} set_temp_variable = {{ lender_temp = 11 }} set_temp_variable = {{ loan_no_payout_temp = 1 }} cwic_take_loan = yes }} '
+                   f'CUB = {{ {loan} set_temp_variable = {{ lender_temp = 10 }} set_temp_variable = {{ loan_no_payout_temp = 0 }} cwic_take_loan = yes '
+                   'set_temp_variable = { i = { value = debtTotalsArray^num subtract = 1 } } cwic_fx_loan_payoff = yes '
+                   'cwic_restore_loan_liquidity_on_payoff = yes set_variable = { debtTotalsArray^i = 0 } cwic_debt_rebuild_projection = yes } '
+                   'CHL = { set_temp_variable = { debt_forgive_lender_temp = 0 } set_temp_variable = { debt_forgive_share_temp = 0.5 } '
+                   'set_temp_variable = { debt_forgive_payer_temp = 0 } cwic_forgive_debt = yes cwic_debt_rebuild_projection = yes }'),
+              30: 'NOR = { set_politics = { ruling_party = communism elections_allowed = no } }',
+              43: ' '.join(f'{tag} = {{ {canadian} }}' for tag in ('PAN', 'PER', 'MEX', 'ENG')),
+              2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
                   'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
                   'set_variable = { currentMoney = cwic_trq_p } } '
                   'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
@@ -436,6 +453,11 @@ def commitment_cases(ledger):
         'peg adoption is a named FX cause': close('BOL', '1949-07')['named_x'].get('peg_adoption') == -2,
         'leaving the bloc loses its clearing': [r['period'] for r in events('HUN', 'clearing_written_off')] == ['1949-08'],
         'an annexed member loses its clearing': [r['period'] for r in events('ALB', 'clearing_written_off')] == ['1949-07'],
+        'a paid content loan moves X once': close('COL', '1949-07')['named_x'].get('loan_event') == 2,
+        'an early payoff returns the X': close('CUB', '1949-07')['named_x'].get('loan_event') == 0,
+        'book-only loans and relief move no X': not any('loan_event' in close(tag, '1949-07')['named_x'] for tag in ('PER', 'CHL')),
+        'Marshall aid arrives': close('ENG', '1949-08')['named_x'].get('aid', 0) > 0,
+        'Marshall aid stops for a communist government': close('NOR', '1949-08')['named_x'].get('aid', 0) == 0,
         'the issuer pays with liabilities': close('USA', '1949-08')['liability_x'] > 0,
         'spent cash leaves the bill short': july['paid_d'] > 0 and july['shortfall_d'] == july['paid_d'],
     }
@@ -453,6 +475,11 @@ def check_commitments(paths):
     promise = [float(l.rsplit(';', 1)[1]) for l in fresh if f'{MARK}promise;' in l]
     if len(promise) != 3 or promise[0] != promise[1] or not promise[2] > promise[1]:
         failures.append(f'seller promise before, after a refused and after an accepted order: {promise}')
+    canada = {tuple(l.strip().split(f'{MARK}canada;', 1)[1].split(';')) for l in fresh if f'{MARK}canada;' in l}
+    wanted = {('PAN', '12', '1.18000'), ('PER', '1950', '1.20000'), ('MEX', '1950', '1.20000'),
+              ('ENG', '1951', '25.10868'), ('ENG', '1951', '7.25629')}
+    if canada != wanted:
+        failures.append(f'deferred loans: {sorted(canada ^ wanted)}')
     for name, rows in (('fresh', fresh), ('reload', reload)):
         if not any(f'{MARK}done' in l for l in rows):
             failures.append(f'{name}: no completion marker')

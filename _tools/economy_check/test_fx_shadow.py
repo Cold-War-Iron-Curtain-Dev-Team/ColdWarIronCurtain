@@ -21,13 +21,13 @@ class Shadow(unittest.TestCase):
                 ('FRA', '1949-06'): close(1000, draw=2, bank=3, strength=90)}
 
     def test_every_flow_has_a_counterparty(self):
-        for erp in (False, True):
-            monthly, single, institutions = fx.flows(self.world(), erp)
-            moves, once = monthly['1949-06'], single['1949-06']
-            for cause in ('trade', 'aid'):
-                self.assertAlmostEqual(sum(m[cause] for m in moves.values()), 0, places=18, msg=cause)
-            self.assertAlmostEqual(sum(m['loans'] for m in (*moves.values(), *once.values()))
-                                   + sum(institutions.values()), 0, places=18)
+        monthly, single, institutions = fx.flows(self.world())
+        moves, once = monthly['1949-06'], single['1949-06']
+        self.assertAlmostEqual(sum(m['trade'] for m in moves.values()), 0, places=18)
+        self.assertAlmostEqual(sum(m['loans'] for m in (*moves.values(), *once.values()))
+                               + sum(institutions.values()), 0, places=18)
+        aid = fx.simulate(self.world(), D(0), months=40, erp=True, causes=('aid',))['countries']
+        self.assertAlmostEqual(sum(r['flows']['aid'] for r in aid.values()), 0, places=18)
 
     def test_private_pool_is_zero_sum_and_follows_reserves(self):
         rows = {tag: row['economy'] for (tag, _), row in self.world().items()}
@@ -49,7 +49,7 @@ class Shadow(unittest.TestCase):
         self.assertAlmostEqual(clearing['GHA'], D('.03') / 12 * D('.8') * (D(1120) * 30 / 120 - 120), places=18)
 
     def test_own_bank_is_domestic_and_others_pay_the_host(self):
-        monthly, single, _ = fx.flows(self.world(), False)
+        monthly, single, _ = fx.flows(self.world())
         moves, once = monthly['1949-06'], single['1949-06']
         self.assertEqual(moves['ENG']['loans'], D('-1.5') + D('.1'))   # pays JP Morgan, not Barclays; GHA pays Barclays
         self.assertEqual(moves['USA']['loans'], D('1.5'))
@@ -69,12 +69,15 @@ class Shadow(unittest.TestCase):
         eng = fx.simulate(self.world(), D(0), months=12, causes=('trade', 'loans'))['countries']['ENG']
         self.assertEqual(eng['net'], D('-1.9'))
         self.assertEqual(eng['low'], {3: 2, 2: 2, 1: 3, 0: 3})
-        eng = fx.simulate(self.world(), D(0), months=12, historical=True)['countries']['ENG']
-        self.assertAlmostEqual(eng['opening'], D('51.68'), places=2)
         gha = fx.simulate(self.world(), D(0), months=12, causes=('loans',))['countries']['GHA']
         self.assertEqual(gha['closing'], 5 + 1 - 12 * D('.4'))        # the draw is not repeated
-        aid = fx.flows(self.world(), True)[0]['1949-06']
-        self.assertAlmostEqual(aid['ENG']['aid'], D('1.503'), places=3)
+
+    def test_aid_follows_fiscal_years_and_ends(self):
+        self.assertAlmostEqual(fx.aid_month('ENG', '1949-06'), D('2.778'), places=3)
+        self.assertAlmostEqual(fx.aid_month('ENG', '1949-07'), D('1.917'), places=3)
+        self.assertGreater(fx.aid_month('ENG', '1952-06'), 0)
+        self.assertEqual((fx.aid_month('ENG', '1952-07'), fx.aid_month('SWI', '1949-06')), (0, 0))
+        self.assertEqual([fx.later('1949-06', n) for n in (0, 6, 7, 37)], ['1949-06', '1949-12', '1950-01', '1952-07'])
 
     def test_strength_never_negative(self):
         eco = dict.fromkeys(fx.ECO, D(0))

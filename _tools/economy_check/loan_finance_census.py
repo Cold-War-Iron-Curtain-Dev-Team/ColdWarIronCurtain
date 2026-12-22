@@ -55,7 +55,8 @@ FX_RECORDER = '''
 cwic_fx_obs_service = {
     set_temp_variable = { cwic_fxo_dp = 0 } set_temp_variable = { cwic_fxo_di = 0 } set_temp_variable = { cwic_fxo_dr = 0 }
     for_each_loop = { array = debtTotalsArray index = cwic_fxo_i if = {
-        limit = { check_variable = { debtTotalsArray^cwic_fxo_i > 0 } }
+        limit = { check_variable = { debtTotalsArray^cwic_fxo_i > 0 }
+            NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_fxo_i > 1900 } } }
         set_temp_variable = { cwic_fxo_p = { value = debtPaymentArray^cwic_fxo_i min = debtTotalsArray^cwic_fxo_i } }
         set_temp_variable = { cwic_fxo_r = debtTotalsArray^cwic_fxo_i } subtract_from_temp_variable = { cwic_fxo_r = cwic_fxo_p }
         set_temp_variable = { cwic_fxo_n = cwic_fxo_r } multiply_temp_variable = { cwic_fxo_n = debtInterestArray^cwic_fxo_i }
@@ -167,7 +168,8 @@ CONTRACTS = {
             'debtTotalsArray^cwic_row } } set_temp_variable = { purchase_amount_temp = '
             'debtTotalsArray^cwic_row } set_temp_variable = { cwic_loan_payment_monthly = '
             'debtPaymentArray^cwic_row } set_temp_variable = { cwic_loan_interest_frac = '
-            'debtInterestArray^cwic_row } cwic_next_bilateral_payment = yes add_to_variable = { '
+            'debtInterestArray^cwic_row } if = { limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row '
+            '> 1900 } } set_temp_variable = { purchase_amount_temp = 0 } } cwic_next_bilateral_payment = yes add_to_variable = { '
             'currentDebtPayments = cwic_bilateral_payment_temp } } } set_variable = { display_balance = { '
             'value = IncomeCheck subtract = currentDebtPayments } } set_variable = { cwic_monthly_balance = '
             'display_balance } } } cwic_loan_refresh_draft = { clamp_variable = { var = cwic_quote_limit '
@@ -179,6 +181,7 @@ CONTRACTS = {
             'cwic_quote_amount divide = cwic_quote_months } } set_variable = { cwic_quote_due = { value = '
             'cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest divide = 12 add '
             '= cwic_quote_payment } } }'),
+        (1570, 1569, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
         (1676, 1675, 'external flow recorder', FX_RECORDER),
         (1677, 1676, 'monthly war state', 'cwic_debt_record_war_state = yes'),
         (2099, 2098, 'reserve issuer overissue',
@@ -237,6 +240,12 @@ CONTRACTS = {
         (17, 16, 'raw instalment and status',
             'add_to_array = { cwic_listed_instalment = debtPaymentArray^i } add_to_array = { '
             'cwic_listed_status = debtOwnerDomesticStatusArray^i }'),
+        (22, 21, 'deferred loan owes nothing yet',
+            'if = { limit = { check_variable = { debtOwnerDomesticStatusArray^i > 1900 } } '
+            'set_temp_variable = { purchase_amount_temp = 0 } }'),
+        (806, 806, 'opening debt and reserves',
+            'if = { limit = { date < 1949.7.1 } cwic_raise_1949_reserves = yes cwic_seed_starting_debt = yes '
+            'cwic_correct_1949_foreign_debt = yes }'),
     ),
     'common/decisions/CWIC_Capital_Controls.txt': (
         (428, 437, 'decision adoption',
@@ -270,6 +279,7 @@ CONTRACTS = {
         (1044, 1043, 'float reset',
             'set_variable = { cwic_fx_intervention_requested = 0 } set_variable = { '
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
+        (1978, 1977, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
     ),
     'common/on_actions/wars_end_on_actions.txt': (
         (68, 67, 'vanished debtor war state',
@@ -286,9 +296,18 @@ CONTRACTS = {
             'add_to_array = { cwic_debt_enemies = ROOT.id } } } }'),
     ),
     'common/scripted_effects/IMF_effects.txt': (
-        (496, 495, 'programme payment recorder',
+        (496, 495, 'programme payment and recorder',
+            'set_temp_variable = { cwic_fxl_amt = 8 } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes '
             'if = { limit = { has_global_flag = cwic_ft_obs_enabled } '
             'log = "CWIC_M1;AID;[GetYear];[GetMonth];[THIS.GetTag];IMF;8" }'),
+        (531, 530, 'tranche moves X', 'set_temp_variable = { cwic_fxl_amt = 4 } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes'),
+    ),
+    'common/scripted_effects/IC_Financial_Scripted_Effects_for_Content.txt': (
+        (165, 164, 'paid content loan moves X',
+            'set_temp_variable = { cwic_fxl_amt = purchase_amount_temp } set_temp_variable = { cwic_fxl_bank = '
+            'bank_name_prompt } if = { limit = { check_variable = { lender_temp = 11 } } set_temp_variable = { '
+            'cwic_fxl_bank = 12 } set_variable = { cwic_fxl_owner = event_target:cwic_loan_lender } } '
+            'cwic_fx_loan_flow = yes'),
     ),
     'common/scripted_effects/SOV_scripted_effects.txt': (
         (243, 245, 'row reduction', ''),
@@ -319,7 +338,7 @@ CONTRACTS = {
         (62, 62, 'reserve movements by cause',
             'Econ_Details_3_TT:0 "§YForeign Exchange Reserves§!\\nForeign currency on hand to pay for imports and defend '
             'your currency.\\nLast month: ordered trade [?.cwic_fx_last_trade|+3]B, private trade '
-            '[?.cwic_fx_last_private|+3]B. Private exports grow with industry, resources, farming and tourism; private '
+            '[?.cwic_fx_last_private|+3]B, foreign loans [?.cwic_fx_last_loans|+3]B, Marshall aid [?.cwic_fx_last_aid|+3]B. Private exports grow with industry, resources, farming and tourism; private '
             'imports fall as reserves run low.\\nOwed in your own reserve currency: [?.cwic_fx_liability|2]B. Soviet bloc '
             'clearing balance: [?.cwic_fx_clearing|+2]B, which cannot pay for Western goods.\\n--------------\\n§YTrade '
             'Shock Crisis§! below §Y3B§!, worse below §O2B§!, §R1B§! and §R0.5B§!.\\nPegging your currency needs more '
@@ -333,8 +352,9 @@ CONTRACTS = {
 
 # Files the oracle does not have, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
-    'common/scripted_effects/IC_FX_Effects.txt': '12ea5a6dd32f5062f043a7f311247c680cba8edcba7b9f17abb397e4990772b9',
-    'common/scripted_triggers/IC_FX_Triggers.txt': 'e4300bc72d80161b3a283828b38891b94fbe57f2997490149e99fd952e8d1d72',
+    'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
+    'common/scripted_effects/IC_FX_Effects.txt': '52778c097c9876d70fb29bf03844f5e707b5673b6574cf5eba4d0d2f4de17e33',
+    'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)
 # Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).

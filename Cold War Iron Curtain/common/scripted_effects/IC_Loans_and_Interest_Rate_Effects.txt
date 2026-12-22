@@ -1526,6 +1526,10 @@ cwic_debt_rebuild_projection = {
 				set_temp_variable = { purchase_amount_temp = debtTotalsArray^cwic_row }
 				set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^cwic_row }
 				set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^cwic_row }
+				if = {
+					limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row > 1900 } }
+					set_temp_variable = { purchase_amount_temp = 0 }
+				}
 				cwic_next_bilateral_payment = yes
 				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
 			}
@@ -1609,6 +1613,9 @@ automatic_loan_setting = {
 		currentDebtPayments = debtPayment
 	}
 	loan_set_assigning_borrowable = yes
+	set_temp_variable = { cwic_fxl_amt = loan_amount }
+	set_temp_variable = { cwic_fxl_bank = bank_name_prompt }
+	cwic_fx_loan_flow = yes
 }
 
 loan_set_assigning_borrowable = {
@@ -1723,7 +1730,10 @@ cwic_fx_obs_service = {
 		array = debtTotalsArray
 		index = cwic_fxo_i
 		if = {
-			limit = { check_variable = { debtTotalsArray^cwic_fxo_i > 0 } }
+			limit = {
+				check_variable = { debtTotalsArray^cwic_fxo_i > 0 }
+				NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_fxo_i > 1900 } }
+			}
 			set_temp_variable = { cwic_fxo_p = { value = debtPaymentArray^cwic_fxo_i min = debtTotalsArray^cwic_fxo_i } }
 			set_temp_variable = { cwic_fxo_r = debtTotalsArray^cwic_fxo_i }
 			subtract_from_temp_variable = { cwic_fxo_r = cwic_fxo_p }

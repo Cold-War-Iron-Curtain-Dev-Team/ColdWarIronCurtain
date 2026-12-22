@@ -11,16 +11,15 @@ Flows, per monthly close:
              --adjust the payment scales with reserves over a target of 2% of GDP (at least 5 X), between 25% and 200%
   loans      draws from, less service to, foreign banks. A commercial bank's home country is the other party and a loan
              from one's own bank is domestic. World Bank and IMF are institutions outside the country accounts
-  aid        Marshall aid from the USA (1949 only) and IMF payments
+  aid        Marshall aid from the USA (1949 campaigns) and IMF payments
   peg        the live intervention and adoption fees
-Trade and the private pools are live since stage 2; this replays them from the logged inputs beside the sources that
-are not. Bloc countries (CWIC_M1 POOL share below 1) trade that share in the world pool and the rest in a clearing pool.
+Trade and the private pools are live since stage 2, loans and aid since stage 3; this checks the live loan postings
+against the service rows and projects all of them forward. Bloc countries (CWIC_M1 POOL share below 1) trade that share in the world pool and the rest in a clearing pool.
 IMF payments, adoption fees and loan draws happen once, in their recorded month; the projection repeats the rest.
 A reserve-currency issuer pays in its own currency: outflows raise its liabilities instead of lowering its reserves, and
 inflows retire those liabilities first.
 
-  python _tools/economy_check/fx_shadow.py FRESH.log [RELOAD.log ...] [--rate .02] [--adjust] [--erp] [--historical]
-      [--debt 1] [--months 60] [--json]
+  python _tools/economy_check/fx_shadow.py FRESH.log [RELOAD.log ...] [--rate .02] [--adjust] [--erp] [--months 60] [--json]
 """
 import argparse
 import json
@@ -38,18 +37,15 @@ CAUSES = ('trade', 'private', 'loans', 'aid', 'peg')
 
 # US nominal GDP 1949, 272.5 thousand million dollars, against the game's USA target of 6547.479.
 X_PER_MILLION = Decimal('6547.479') / 272500
-# Statistics and Reports Division, Agency for International Development, 17 November 1975: economic assistance,
-# 3 April 1948 to 30 June 1952, millions of dollars, grants and loans. Belgium includes Luxembourg; Italy, Trieste;
-# the Netherlands, the East Indies.
-ERP_MONTHS = 51
-ERP = {'AUS': '677.8', 'BEL': '559.3', 'DEN': '273.0', 'FRA': '2713.6', 'WGR': '1390.6', 'GRE': '706.7', 'ICE': '29.3',
-       'IRE': '147.5', 'ITA': '1508.8', 'HOL': '1083.5', 'NOR': '255.3', 'POR': '51.2', 'ENG': '3189.8', 'SWE': '107.3',
-       'TUR': '225.1'}
-# Federal Reserve Bulletin, March 1950, p. 278: gold reserves plus short-term dollar balances at the end of 1948,
-# millions of dollars.
-RESERVES_1948 = {'BEL': 821, 'DEN': 77, 'FRA': 797, 'WGR': 179, 'ITA': 424, 'HOL': 361, 'NOR': 130, 'SWE': 130,
-                 'SWI': 1886, 'TUR': 180, 'ENG': 2151, 'RAJ': 308, 'SAF': 199, 'CAN': 1183, 'ARG': 357, 'BRA': 441,
-                 'CHL': 99, 'CUB': 508, 'PAN': 72, 'PRU': 73, 'VEN': 445, 'INO': 219, 'JAP': 287, 'PHI': 489}
+# USAID, 1971 (Marshall Foundation, Appendix A): obligations by US fiscal year 1949 to 1952, millions of dollars. Belgium
+# includes Luxembourg; Italy, Trieste; the Netherlands, the East Indies.
+ERP = {'BEL': ('261.0', '225.2', '59.8', '9.2'), 'DEN': ('116.3', '83.5', '49.3', '14.2'),
+       'FRA': ('1107.2', '702.0', '436.4', '262.1'), 'WGR': ('541.8', '290.0', '402.5', '92.0'),
+       'GRE': ('161.8', '177.1', '156.5', '179.3'), 'ICE': ('6.0', '7.1', '8.4', '5.5'),
+       'IRE': ('85.6', '45.3', '16.5', '0'), 'ITA': ('573.5', '402.3', '262.7', '159.5'),
+       'HOL': ('461.8', '269.0', '107.8', '100.5'), 'NOR': ('94.7', '95.4', '41.9', '17.4'),
+       'POR': ('0', '31.5', '19.7', '0.1'), 'SWE': ('45.2', '51.6', '21.7', '0'),
+       'TUR': ('33.8', '71.9', '49.8', '69.6'), 'ENG': ('1387.6', '957.3', '267.1', '351.8')}
 ECO = ('gdp', 'civilian', 'mill', 'military', 'rgo', 'food', 'service', 'sites', 'tourism', 'issuer', 'trust', 'bank')
 STRENGTH = {'civilian': 1, 'mill': 1, 'rgo': 1, 'food': 1, 'military': 0, 'service': 0}
 
@@ -64,7 +60,7 @@ def read(paths):
     _, failures = ts.check(paths, ledger=ledger)
     closes = {(r['country'], r['period']): dict(ledger=r, service=[], aid=Decimal(0))
               for r in ledger if 'posted_x' in r and 'event' not in r}
-    service, economy, aid, share = defaultdict(list), {}, defaultdict(Decimal), {}
+    service, economy, aid, share, loans = defaultdict(list), {}, defaultdict(Decimal), {}, {}
     for _, kind, period, v in ts.rows(paths, True):
         if kind == 'SVC':
             service[v[0], period].append((int(v[1]), v[2], *map(number, v[3:6])))
@@ -74,6 +70,8 @@ def read(paths):
             share[v[0]] = number(v[2])
         elif kind == 'AID':
             aid[v[0], period] += number(v[2])
+        elif kind == 'FX' and v[1] == 'loans':
+            loans[v[0], period] = number(v[2]) - number(v[3])
     for key, row in closes.items():
         row['service'], row['aid'] = service.get(key, []), aid[key]
         if key not in economy:
@@ -84,6 +82,12 @@ def read(paths):
         posted = sum((p + i for _, _, p, i, _ in row['service']), Decimal(0))
         if posted != row['ledger']['service_d']:
             failures.append(f'{key}: service rows {posted}, posted {row["ledger"]["service_d"]}')
+        due = -sum((p + i for bank, owner, p, i, _ in row['service'] if counterparty(key[0], bank, owner)), Decimal(0))
+        due += row['ledger']['tranche_d']
+        if row['ledger']['draw_d'] and counterparty(key[0], int(row['economy']['bank']), ''):
+            due += row['ledger']['draw_d']
+        if loans.get(key, Decimal(0)) != due:
+            failures.append(f'{key}: loans moved {loans.get(key, Decimal(0))} X, the loan rows {due}')
     return closes, failures
 
 
@@ -125,7 +129,20 @@ def pool(rows, rate, balances=None, shares=None, clearing=None):
     return world
 
 
-def flows(closes, erp, debt=Decimal(1)):
+def aid_month(tag, period):
+    """Scheduled Marshall aid in X for one calendar month."""
+    year, month = map(int, period.split('-'))
+    fiscal = year + (month > 6) - 1949
+    return Decimal(ERP[tag][fiscal]) * X_PER_MILLION / 12 if tag in ERP and 0 <= fiscal < 4 else Decimal(0)
+
+
+def later(period, months):
+    year, month = map(int, period.split('-'))
+    month += months - 1
+    return f'{year + month // 12}-{month % 12 + 1:02}'
+
+
+def flows(closes):
     """({period: {tag: {cause: X}}} of repeating flows, the same of one-off flows, institution balances)."""
     periods = defaultdict(dict)
     for (tag, period), row in closes.items():
@@ -151,27 +168,23 @@ def flows(closes, erp, debt=Decimal(1)):
             for bank, owner, principal, interest, _ in row['service']:
                 party = counterparty(tag, bank, owner)
                 if party:
-                    between(tag, *party, 'loans', (principal + interest) * debt, moves)
+                    between(tag, *party, 'loans', principal + interest, moves)
             if led['draw_d']:
                 party = counterparty(tag, int(row['economy']['bank']), '')
                 if party:
                     between(tag, *party, 'loans', -led['draw_d'], once)
             if row['aid'] or led['tranche_d']:
                 between(tag, 'IMF', False, 'aid', -row['aid'] - led['tranche_d'], once)
-        if erp:
-            for tag, dollars in ERP.items():
-                if tag in rows and 'USA' in rows:
-                    between('USA', tag, True, 'aid', Decimal(dollars) * X_PER_MILLION / ERP_MONTHS, moves)
         out[period], single[period] = moves, once
     return out, single, institutions
 
 
-def simulate(closes, rate=Decimal('.02'), months=60, erp=False, historical=False, causes=None, adjust=False, debt=Decimal(1)):
+def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adjust=False):
     """Replay the recorded closes, then repeat each country's average month. Returns per-country and world results.
 
     The pool is recomputed every month from the latest recorded economy. Countries that stopped closing keep their
     balance and leave the pool."""
-    monthly, single, institutions = flows(closes, erp, debt)
+    monthly, single, institutions = flows(closes)
     wanted = CAUSES if causes is None else causes
     periods = sorted(monthly)
     first, last = {}, {}
@@ -182,8 +195,6 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, historical=False
     countries, average = {}, {}
     for tag, row in first.items():
         opening = Decimal(row['ledger']['opening_x'])
-        if historical and tag in RESERVES_1948:
-            opening = RESERVES_1948[tag] * X_PER_MILLION
         seen = [monthly[p][tag] for p in periods if tag in monthly[p]]
         average[tag] = {c: sum((m[c] for m in seen), Decimal(0)) / len(seen) for c in wanted if c != 'private'}
         countries[tag] = dict(opening=opening, closing=opening, liability=Decimal(0), low={}, issuer=tag in issuers,
@@ -202,6 +213,10 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, historical=False
             else:
                 move = dict(average[tag])
             move['private'] = private.get(tag, Decimal(0))
+            if erp and 'aid' in wanted and 'USA' in active:
+                when = later(periods[0], month - 1)
+                move['aid'] += (-sum((aid_month(t, when) for t in active), Decimal(0)) if tag == 'USA'
+                                else aid_month(tag, when))
             for cause, amount in move.items():
                 row['flows'][cause] += amount
             flow = sum(move.values())
@@ -236,9 +251,7 @@ def main():
     parser.add_argument('--rate', type=Decimal, default=Decimal('.02'), help='private pool payment as a share of GDP')
     parser.add_argument('--months', type=int, default=60)
     parser.add_argument('--adjust', action='store_true', help='private payments follow reserves')
-    parser.add_argument('--debt', type=Decimal, default=Decimal(1), help='scale foreign debt service')
     parser.add_argument('--erp', action='store_true', help='pay Marshall aid (1949 campaigns)')
-    parser.add_argument('--historical', action='store_true', help='open with 1948 gold and dollar holdings')
     parser.add_argument('--json', action='store_true', help='print every country')
     args = parser.parse_args()
     try:
@@ -246,7 +259,7 @@ def main():
         if failures:
             print('\n'.join(failures), file=sys.stderr)
             return 1
-        result = simulate(closes, args.rate, args.months, args.erp, args.historical, adjust=args.adjust, debt=args.debt)
+        result = simulate(closes, args.rate, args.months, args.erp, adjust=args.adjust)
     except (ValueError, ArithmeticError, LookupError) as exc:
         print(repr(exc), file=sys.stderr)
         return 2

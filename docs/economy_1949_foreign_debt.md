@@ -1,6 +1,6 @@
 # 1949 foreign debt and reserves: sourced against the game
 
-Research for FX stage 3. Nothing here is implemented. Game values are from day 2 of a fresh 1949 Full campaign.
+Sources and terms of the opening foreign debt and reserves, live since FX stage 3 (`IC_FX_1949_Start.txt`). Game values are from day 2 of a fresh 1949 Full campaign before that change.
 
 **Conversion.** 1 X = $41.6 million of 1949: US GDP of $272.5 billion against the game's 6,547.479.
 
@@ -95,6 +95,23 @@ Research for FX stage 3. Nothing here is implemented. Game values are from day 2
 **Notes.** P: prewar bonds, commercial debt or intergovernmental debts to other lenders were not found, so the figure is a minimum. S: the US total for the Netherlands and Indonesia is 509; 407 is assigned to HOL from its repayment schedule and the rest to INO. L: the US lend-lease claim on the USSR was unsettled and is not included beyond the recorded credits. AUS (Austria) has no country at the 1949 start.
 
 "none found" and "keep" follow the approved rule: no foreign debt and today's reserves where no source was found.
+
+## Terms used
+
+| Loans | Rate | Years | Lender |
+|---|---:|---:|---|
+| UK 1945 loan and lend-lease settlement ($4,731M) | 2% | 50, first payment 1951 | USA |
+| UK, RFC loan ($100M) | 3% | 3 | USA |
+| UK, Canadian loan ($1,045M) and interest-free credit ($302M) | 2% and 0% | 50 and 15, first payment 1951 | Canada |
+| France, Netherlands, Italy | 2.3%, 2.2%, 2% | 30, 20, 20 | USA |
+| Other Marshall aid recipients | 2.5% | 25 | USA |
+| Latin America, US credits | 3.5% | 14 | USA |
+| Other US credits | 3% | 14 | USA |
+| Canadian credits | 3% | 30 | Canada |
+| World Bank | 4.25% | 25 | World Bank |
+| Bonds and other | 3% (UK 20 years) | 30 | JP Morgan |
+
+Only the UK terms follow the individual contracts. The others are typical terms chosen to match the repayment schedules by group. Foreign debt above the sourced amount became domestic debt on the same terms. Where the sourced amount is larger, domestic debt was cut to make room, so total debt rises only where there was too little of it.
 
 ## Sources
 

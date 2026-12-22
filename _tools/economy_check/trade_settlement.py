@@ -26,6 +26,9 @@ COMPULSORY = (3, 4)
 SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
 
+LOAN_CAUSES = ('loans', 'loan_event', 'lending')
+
+
 def trunc(value):
     return Decimal(value).quantize(TICK, rounding=ROUND_DOWN)
 
@@ -279,7 +282,7 @@ def check(paths, allow_unseen=False, ledger=None):
     events = []
     pools, moves, carry = [], {}, (Decimal(0), Decimal(0))
     heir = dead = None
-    written_x = Decimal(0)
+    written_x = aid_x = lent_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
         if shadow and kind in ('settle', 'reserves', 'flows', 'gap', 'close'):
             tag, epoch, row = v
@@ -290,6 +293,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 ledger.append(dict(country=tag, **snapshot))
             continue
         if shadow and kind in ('SVC', 'ECO', 'AID'):
+            continue
+        if shadow and kind == 'INST':
+            lent_x -= Decimal(v[2])
             continue
         if shadow and kind == 'FX':
             tag, cause, amount, *owed = v
@@ -304,6 +310,10 @@ def check(paths, allow_unseen=False, ledger=None):
                 account.settled_x = Decimal(0)
             elif cause == 'private':
                 moves[tag] = amount - owed
+            elif cause == 'aid':
+                aid_x += amount - owed
+            elif cause in LOAN_CAUSES:
+                lent_x += amount - owed
             continue
         if shadow and kind == 'POOL':
             pools.append(v)
@@ -312,6 +322,9 @@ def check(paths, allow_unseen=False, ledger=None):
             closing = tuple(map(Decimal, v))
             failures += check_pools(where, pools, moves, carry, closing, accounts)
             pools, moves, carry = [], {}, closing
+            if aid_x:
+                failures.append(f'{where}: aid received and paid differ by {aid_x} X')
+            aid_x = Decimal(0)
             continue
         if shadow and kind == 'CLR':
             tag, amount = v
@@ -557,6 +570,8 @@ def check(paths, allow_unseen=False, ledger=None):
         collected = sum(row['received_x'] for row in ledger)
         if paid != collected + sum(account.queued_x for account in accounts.values()) + written_x:
             failures.append('commercial X debits do not equal receipts plus pending and written-off X')
+        if lent_x:
+            failures.append(f'loan X differs by {lent_x} between borrowers, lenders and institutions')
         last = max(row['period'] for row in ledger)
         ledger.extend(interrupted)
         ledger.extend(successions)

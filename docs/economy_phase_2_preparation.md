@@ -2200,7 +2200,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)); loans and aid do not yet, and FX limits stay unenforced. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); FX limits stay unenforced. |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
@@ -2487,3 +2487,29 @@ USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries 
 | X without a named cause | 0 | 0 |
 
 **Five-year projection** (`fx_shadow.py`, no behaviour): 6 countries fall below 3 X in 1949 (first CHI, month 13) and 11 in 1980 (first CHI and SAU, month 10). The USSR reaches 40 X and 157 X, against 61 and 181 with one shared pool. In 1980 the sourced 33.6% share leaves it much of its gain.
+
+## FX earnings, stage 3: loans and aid live, 2026-12-21
+
+**Rules (approved), in `IC_FX_Effects.txt` and `IC_FX_1949_Start.txt`.**
+- Foreign loans: drawing one gives the borrower X and takes it from the lender; interest, principal and early payoff go back the same way. The lender is the country that owns the loan, or the home country of a commercial bank. A loan from a country's own bank is domestic. World Bank and IMF X comes from outside the country accounts.
+- Relief, repudiation, inherited debt and loans booked without a payout move no X.
+- The borrower's flows inside its audited monthly close are posted just after it (`loans`); others post at once (`loan_event`). Lenders post at once (`lending`).
+- IMF programmes give X with their money: 8 at the start and 4 a tranche.
+- 1949 start only: [sourced foreign debt and end-1948 reserves](economy_1949_foreign_debt.md). Reserves are raised, never lowered.
+- A lender status above 1900 is a bilateral loan whose first payment falls due in that year. It owes nothing before then and becomes an ordinary bilateral loan at the first close of that year.
+- Marshall aid: each recipient gets a twelfth of its US fiscal-year obligation a month to June 1952, in X only. The USA pays the same amount in money and in its own currency. It stops for a communist government or one at war with the USA. Belgium includes Luxembourg; the Netherlands, the East Indies. Source: USAID, 1971, reproduced by the [Marshall Foundation](https://www.marshallfoundation.org/wp-content/uploads/2014/05/Appendix_A.pdf).
+- No spending limit exists yet: reserves can still go below zero.
+
+**Verification.** The ledger requires every reserve movement to have a named cause, loan X to match between borrowers, lenders and institutions, aid to sum to zero each month, and each close's loan posting to equal its foreign service, draws and tranches. All 1949 countries open with exactly their sourced foreign debt. `--commitments` passes 21 of 21 cases fresh and after binary reload. They add content loans, early payoff, book-only loans, relief, aid stopping under a communist government, and deferred loans before, at and after their start year, including one inherited by annexation. Succession, Full and Disabled passed fresh and reload. A copy with shortened aid dates paid each fiscal year's rate and then stopped. The 1951 start itself was tested with nearer years, not by playing to 1951.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Countries below 3 X at the end | 0 | 0 |
+| Lowest reserves | 4.72 (PAK) | 3.53 (CHI) |
+| UK reserves | 51.7 -> 55.2 | 41 -> 49.2 |
+| France reserves | 19.1 -> 25.8 | 46 -> 57.8 |
+| US liabilities | 24.6 | 36.2 |
+| Reserves outside the USA | 1,165 -> 1,185 | 1,833 -> 1,873 |
+| X without a named cause | 0 | 0 |
+
+**Five-year projection** (`fx_shadow.py --adjust`, with `--erp` for 1949, no behaviour): 5 countries fall below 3 X in 1949 (CHI month 13, RAJ 35, INO 43, PHI 47, INS 55) and 11 in 1980 (first CHI month 5, SAU 10, HOK 11).
