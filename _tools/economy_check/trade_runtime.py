@@ -31,7 +31,9 @@ steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash
 before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
 billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
 accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
-Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill.
+Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill. Live FX: day 6
+checks that an issuer owing more than its reserves loses 0.02 trust; day 50 HUN leaves COMECON and becomes free, day 52
+SOV annexes ALB: both lose their clearing balance.
 """
 import argparse
 import sys
@@ -226,6 +228,16 @@ def build_commitments(directory):
                    'set_variable = { cg_basic_monthly_balance = trr_bal } '
                    'ENG = { set_variable = { cg_basic_offer_applied = trr_offer } } }'),
               14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
+              6: ('CAN = { set_temp_variable = { trr_r = CWIC_reserve_currency } set_temp_variable = { trr_t = CWIC_reserve_trust } '
+                  'set_temp_variable = { trr_f = CWIC_inflation_mom } set_variable = { CWIC_reserve_currency = 1 } '
+                  'set_variable = { CWIC_reserve_trust = 0.5 } set_variable = { CWIC_inflation_mom = 0.005 } '
+                  'set_variable = { cwic_fx_liability = CWIC_fx_reserves } cwic_reserve_currency_update = yes '
+                  f'log = "{MARK}trust;[?CWIC_reserve_trust|.5]" add_to_variable = {{ cwic_fx_liability = 1 }} '
+                  f'cwic_reserve_currency_update = yes log = "{MARK}trust;[?CWIC_reserve_trust|.5]" '
+                  'set_variable = { cwic_fx_liability = 0 } set_variable = { CWIC_reserve_currency = trr_r } '
+                  'set_variable = { CWIC_reserve_trust = trr_t } set_variable = { CWIC_inflation_mom = trr_f } }'),
+              50: ('HUN = { COMECON_member_leave = yes } SOV = { set_autonomy = { target = HUN autonomous_state = autonomy_free } }'),
+              52: 'SOV = { annex_country = { target = ALB transfer_troops = yes } }',
               25: ('BOL = { set_variable = { CWIC_fx_regime = 0 } add_political_power = 200 '
                    'cwic_action_adopt_currency_peg = yes }'),
               38: 'PAR = { set_variable = { currentMoney = 0 } }'}
@@ -421,7 +433,10 @@ def commitment_cases(ledger):
         'embargo ends the hold unbilled': any(r['country'] == 'NIC' and r.get('access_lost') == '1949-07' for r in ledger),
         'heir holds the inherited bill': bool(heir) and heir[0]['held_d'] > 0
                                          and any(r['country'] == 'HON' and r.get('succession') == 'inherited' for r in ledger),
-        'peg adoption is a named FX cause': close('BOL', '1949-07')['named_x'] == {'peg_adoption': -2},
+        'peg adoption is a named FX cause': close('BOL', '1949-07')['named_x'].get('peg_adoption') == -2,
+        'leaving the bloc loses its clearing': [r['period'] for r in events('HUN', 'clearing_written_off')] == ['1949-08'],
+        'an annexed member loses its clearing': [r['period'] for r in events('ALB', 'clearing_written_off')] == ['1949-07'],
+        'the issuer pays with liabilities': close('USA', '1949-08')['liability_x'] > 0,
         'spent cash leaves the bill short': july['paid_d'] > 0 and july['shortfall_d'] == july['paid_d'],
     }
 
@@ -432,6 +447,9 @@ def check_commitments(paths):
     failures = []
     if not any(f'{MARK}mode;commitments' in l for l in fresh):
         failures.append('fresh log is not the commitments fixture')
+    trust = [l.strip().rsplit(';', 1)[1] for l in fresh if f'{MARK}trust;' in l]
+    if trust != ['0.50000', '0.48000']:
+        failures.append(f'reserve trust with liabilities at and above reserves: {trust}')
     promise = [float(l.rsplit(';', 1)[1]) for l in fresh if f'{MARK}promise;' in l]
     if len(promise) != 3 or promise[0] != promise[1] or not promise[2] > promise[1]:
         failures.append(f'seller promise before, after a refused and after an accepted order: {promise}')

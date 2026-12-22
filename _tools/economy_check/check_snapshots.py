@@ -176,7 +176,7 @@ def finance_checks(rows, equal):
     equal('flows', 'operating', f['gross'] - f['expense'] + f['reparations'] + f['subsidy'])
     equal('flows', 'service', f['principal'] + f['interest'])
     equal('flows', 'booked', f['draw'])
-    equal('reserves', 'funded', min(c['open_fx'], x['requested']))
+    equal('reserves', 'funded', max(min(c['open_fx'], x['requested']), 0))
     equal('reserves', 'unfunded', x['requested'] - x['funded'])
     expected = {
         'cash': c['open_cash'] + f['operating'] - f['service'] + f['draw'] + f['tranche'],

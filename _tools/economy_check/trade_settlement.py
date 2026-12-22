@@ -142,7 +142,9 @@ def rows(paths, ledger=False):
 class Account:
     orders: dict = field(default_factory=dict)
     queued_x: Decimal = Decimal(0)
-    net_x: Decimal = Decimal(0)
+    settled_x: Decimal = Decimal(0)
+    liability_x: Decimal = Decimal(0)
+    clearing_x: Decimal = Decimal(0)
     cost: Decimal = Decimal(0)
     income: Decimal = Decimal(0)
     paid_x: Decimal = Decimal(0)
@@ -168,7 +170,7 @@ class Account:
         d, aid = self.holds()
         row = dict(posted_d=cash, held_d=d, available_d=cash - d, held_x=d - aid)
         if self.previous:
-            posted = (self.previous['fx'] + sum(self.named_x.values(), Decimal(0)) + self.net_x
+            posted = (self.previous['fx'] + sum(self.named_x.values(), Decimal(0)) - self.liability_x + self.settled_x
                       + self.received_x - self.paid_x)
             row.update(posted_x=posted, available_x=posted - (d - aid))
         return row, [] if held == d else [f'{where}: the game holds {held} D, the open requests {d}']
@@ -213,11 +215,13 @@ class Account:
         x = d - aid
         named = dict(self.named_x) if opening else {}
         self.named_x.clear()
-        self.net_x += self.received_x - self.paid_x
-        posted = row['fx'] + self.net_x
+        if self.settled_x:
+            raise LogError(f'{where}: trade of {self.settled_x} X settled in the previous close was never posted')
+        self.settled_x = self.received_x - self.paid_x
+        posted = row['fx'] - self.liability_x + self.settled_x
         result = dict(period=period, posted_d=row['cash'], committed_d=d, available_d=row['cash'] - d,
                       reserves_x=row['fx'], posted_x=posted, committed_x=x, available_x=posted - x,
-                      pending_x=self.queued_x, paid_x=self.paid_x, received_x=self.received_x,
+                      liability_x=self.liability_x, clearing_x=self.clearing_x, pending_x=self.queued_x, paid_x=self.paid_x, received_x=self.received_x,
                       paid_d=self.cost, received_d=self.income, aid_hold_d=aid,
                       intervention_x=reserves['funded'], service_d=flows['service'],
                       off_cycle_x=gap.get('delta_fx'), named_x=named,
@@ -228,6 +232,38 @@ class Account:
         self.finance.clear()
         self.cost = self.income = self.paid_x = self.received_x = Decimal(0)
         return result
+
+
+def check_pools(where, rows, moves, carry, closing, accounts):
+    """Recompute one month's private pools from the inputs the game logged for each country."""
+    failures = []
+    names = ('strength', 'share', 'pay', 'got', 'bloc_pay', 'bloc_got', 'clearing', 'reserves', 'liability')
+    rows = {tag: dict(zip(names, map(Decimal, values), strict=True)) for tag, *values in rows}
+    one = Decimal(1)
+    for index, (paid, got, weight) in enumerate((('pay', 'got', lambda r: r['strength'] * r['share']),
+                                                 ('bloc_pay', 'bloc_got', lambda r: r['strength'] * (one - r['share'])))):
+        size = sum((r[paid] for r in rows.values()), carry[index])
+        if size - sum((r[got] for r in rows.values()), Decimal(0)) != closing[index]:
+            failures.append(f'{where}: {got} does not sum to the payments, {size} less carry {closing[index]}')
+        total = sum(map(weight, rows.values()), Decimal(0))
+        for tag, r in rows.items():
+            want = size * weight(r) / total if total else Decimal(0)
+            if abs(r[got] - want) > max(want * Decimal('.002'), Decimal('.00005')):
+                failures.append(f'{where}: {tag} {got} {r[got]}, expected {want:.5f}')
+        if abs(closing[index]) > max(size * Decimal('.002'), Decimal('.01')):
+            failures.append(f'{where}: carry {closing[index]} is more than rounding')
+    for tag, r in rows.items():
+        account = accounts[tag]
+        if moves.get(tag) != r['got'] - r['pay']:
+            failures.append(f'{where}: {tag} posted {moves.get(tag)} private X, pools gave {r["got"] - r["pay"]}')
+        if r['clearing'] != account.clearing_x + r['bloc_got'] - r['bloc_pay']:
+            failures.append(f'{where}: {tag} clearing balance {r["clearing"]} does not follow from {account.clearing_x}')
+        if r['share'] == 1 and (r['bloc_pay'] or r['bloc_got'] or r['clearing']):
+            failures.append(f'{where}: {tag} is outside the bloc but holds a clearing balance')
+        if r['liability'] != account.liability_x:
+            failures.append(f'{where}: {tag} liability {r["liability"]}, posted {account.liability_x}')
+        account.clearing_x = r['clearing']
+    return failures
 
 
 def check(paths, allow_unseen=False, ledger=None):
@@ -241,6 +277,7 @@ def check(paths, allow_unseen=False, ledger=None):
     interrupted = []
     successions = []
     events = []
+    pools, moves, carry = [], {}, (Decimal(0), Decimal(0))
     heir = dead = None
     written_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
@@ -255,8 +292,33 @@ def check(paths, allow_unseen=False, ledger=None):
         if shadow and kind in ('SVC', 'ECO', 'AID'):
             continue
         if shadow and kind == 'FX':
-            tag, cause, amount = v
-            accounts[tag].named_x[cause] += Decimal(amount)
+            tag, cause, amount, *owed = v
+            account, amount, owed = accounts[tag], Decimal(amount), Decimal(owed[0]) if owed else Decimal(0)
+            account.named_x[cause] += amount
+            account.liability_x += owed
+            if account.liability_x < 0:
+                failures.append(f'{where}: {tag} retired more reserve currency than it owes')
+            if cause == 'trade':
+                if amount - owed != account.settled_x:
+                    failures.append(f'{where}: {tag} posted {amount - owed} X of trade, settled {account.settled_x}')
+                account.settled_x = Decimal(0)
+            elif cause == 'private':
+                moves[tag] = amount - owed
+            continue
+        if shadow and kind == 'POOL':
+            pools.append(v)
+            continue
+        if shadow and kind == 'CARRY':
+            closing = tuple(map(Decimal, v))
+            failures += check_pools(where, pools, moves, carry, closing, accounts)
+            pools, moves, carry = [], {}, closing
+            continue
+        if shadow and kind == 'CLR':
+            tag, amount = v
+            if Decimal(amount) != accounts[tag].clearing_x:
+                failures.append(f'{where}: {tag} wrote off {amount} of clearing, held {accounts[tag].clearing_x}')
+            accounts[tag].clearing_x = Decimal(0)
+            events.append(dict(country=tag, period=period, event='clearing_written_off', amount=Decimal(amount)))
             continue
         if shadow and kind == 'REM':
             for req in accounts[v[0]].orders.values():
@@ -325,9 +387,11 @@ def check(paths, allow_unseen=False, ledger=None):
                     failures.append(f'{where}: {dead} kept receivable {pending[dead]}')
                 if shadow:
                     old = accounts[dead]
+                    if old.settled_x:
+                        failures.append(f'{where}: {dead} vanished with {old.settled_x} X of trade unposted')
                     if old.orders or old.queued_x or old.cost or old.income or old.finance:
                         failures.append(f'{where}: {dead} kept open orders or unsettled amounts')
-                    accounts[dead] = Account()
+                    accounts[dead] = Account(liability_x=old.liability_x, clearing_x=old.clearing_x)
                 dead = heir = None
             elif dead is None:
                 raise LogError(f'{where}: succession row outside BEGIN/END')
@@ -543,10 +607,11 @@ def commitments(ledger):
     causes = defaultdict(Decimal)
     for r in closes:
         causes['intervention'] -= r['intervention_x']
-        causes['shadow_trade_paid'] -= r['paid_x']
-        causes['shadow_trade_received'] += r['received_x']
+        causes['trade_paid'] -= r['paid_x']
+        causes['trade_received'] += r['received_x']
         for cause, amount in r['named_x'].items():
-            causes[cause] += amount
+            if cause != 'trade':
+                causes[cause] += amount
         causes['unexplained'] += r['unexplained_x']
     out['fx_by_cause'] = dict(causes)
     out['shortfalls'] = short

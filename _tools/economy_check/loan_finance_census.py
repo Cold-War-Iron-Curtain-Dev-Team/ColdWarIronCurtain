@@ -1,4 +1,5 @@
 """Loan, restructuring and intervention contracts, relative to ordinary oracle 64710ea523."""
+import hashlib
 import re
 
 from special_project_census import TOKEN
@@ -180,6 +181,9 @@ CONTRACTS = {
             '= cwic_quote_payment } } }'),
         (1676, 1675, 'external flow recorder', FX_RECORDER),
         (1677, 1676, 'monthly war state', 'cwic_debt_record_war_state = yes'),
+        (2099, 2098, 'reserve issuer overissue',
+            'if = { limit = { check_variable = { cwic_fx_liability > CWIC_fx_reserves } } '
+            'subtract_from_variable = { CWIC_reserve_trust = 0.02 } }'),
         (2158, 2157, 'recorded war state',
             'cwic_debt_record_war_state = { clr_country_flag = cwic_debt_repudiated clear_array = cwic_debt_enemies '
             'if = { limit = { has_war = yes } every_enemy_country = { PREV = { add_to_array = { cwic_debt_enemies '
@@ -187,7 +191,8 @@ CONTRACTS = {
             'else = { clr_country_flag = cwic_debt_capitulated } } '
             'cwic_debt_settle_vanished = { if = { limit = { OR = { has_country_flag = cwic_debt_capitulated '
             'is_in_array = { array = cwic_debt_enemies value = ROOT.id } } } set_country_flag = '
-            'cwic_debt_repudiated } clear_array = cwic_debt_enemies clr_country_flag = cwic_debt_capitulated }'),
+            'cwic_debt_repudiated } clear_array = cwic_debt_enemies clr_country_flag = cwic_debt_capitulated '
+            'cwic_fx_write_off_clearing = yes }'),
         (2159, 2158, 'old output', 'set_temp_variable = { cwic_dt_state_last = cwic_gdp_state_last_month }'),
         (2175, 2178, 'vanished owner leaves nothing',
             'OR = { exists = no check_variable = { cwic_dt_base > 0.001 } } } set_temp_variable = { cwic_dt_share '
@@ -311,6 +316,14 @@ CONTRACTS = {
         (811, 810, 'London relief', 'cwic_debt_rebuild_projection = yes'),
     ),
     CORE: (
+        (62, 62, 'reserve movements by cause',
+            'Econ_Details_3_TT:0 "§YForeign Exchange Reserves§!\\nForeign currency on hand to pay for imports and defend '
+            'your currency.\\nLast month: ordered trade [?.cwic_fx_last_trade|+3]B, private trade '
+            '[?.cwic_fx_last_private|+3]B. Private exports grow with industry, resources, farming and tourism; private '
+            'imports fall as reserves run low.\\nOwed in your own reserve currency: [?.cwic_fx_liability|2]B. Soviet bloc '
+            'clearing balance: [?.cwic_fx_clearing|+2]B, which cannot pay for Western goods.\\n--------------\\n§YTrade '
+            'Shock Crisis§! below §Y3B§!, worse below §O2B§!, §R1B§! and §R0.5B§!.\\nPegging your currency needs more '
+            'than §G5B§!."'),
         (221, 220, 'decision cost strings',
             'cwic_peg_adoption_cost:0 "£pol_power  §Y60§!" cwic_peg_adoption_cost_blocked:0 "£pol_power  §R60§!" '
             'cwic_peg_adoption_cost_tooltip:0 "Adopting a peg costs §Y60§! political power and '
@@ -318,7 +331,12 @@ CONTRACTS = {
     ),
 }
 
-FILES = (set(CONTRACTS) | {TITLE}) - set(READERS)
+# Files the oracle does not have, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
+PINNED = {
+    'common/scripted_effects/IC_FX_Effects.txt': '12ea5a6dd32f5062f043a7f311247c680cba8edcba7b9f17abb397e4990772b9',
+    'common/scripted_triggers/IC_FX_Triggers.txt': 'e4300bc72d80161b3a283828b38891b94fbe57f2997490149e99fd952e8d1d72',
+}
+FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)
 # Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
 T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_automation_label):')
 
@@ -361,8 +379,11 @@ def compare_file(path, original, actual):
 
 def compare(old, new, read_many):
     failures = []
-    for path in sorted(FILES):
+    for path in sorted(FILES - set(PINNED)):
         failures.extend(compare_file(path, old.texts[path], new.texts.get(path, '')))
+    for path, digest in PINNED.items():
+        if hashlib.sha256(new.texts.get(path, '').encode('utf-8')).hexdigest() != digest:
+            failures.append(f'{path}: differs from the approved live FX rules')
     before, after = read_many(old.rev, READERS), read_many(new.rev, READERS)
     for path in READERS:
         failures.extend(compare_file(path, before[path], after[path]))

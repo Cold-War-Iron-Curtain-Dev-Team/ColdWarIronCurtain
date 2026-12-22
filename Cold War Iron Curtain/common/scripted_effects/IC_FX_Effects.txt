@@ -1,0 +1,151 @@
+# Live foreign exchange (X). Every movement of CWIC_fx_reserves outside pegs goes through cwic_fx_post.
+# cwic_fx_liability: X a reserve-currency issuer has paid in its own currency. cwic_fx_clearing: a bloc country's balance
+# in the bloc pool. It sums to zero across the bloc with global.cwic_fx_bloc_carry and is never convertible.
+
+# Country scope. Inputs: temp cwic_fx_amt (signed). Outputs: temp cwic_fx_dres and cwic_fx_dlia, the changes made.
+cwic_fx_post = {
+	set_temp_variable = { cwic_fx_dres = cwic_fx_amt }
+	set_temp_variable = { cwic_fx_dlia = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_fx_amt < 0 }
+			check_variable = { CWIC_reserve_currency > 0 }
+		}
+		set_temp_variable = { cwic_fx_dres = 0 }
+		subtract_from_temp_variable = { cwic_fx_dlia = cwic_fx_amt }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_fx_amt > 0 }
+			check_variable = { cwic_fx_liability > 0 }
+		}
+		subtract_from_temp_variable = { cwic_fx_dlia = { value = cwic_fx_amt min = cwic_fx_liability } }
+		add_to_temp_variable = { cwic_fx_dres = cwic_fx_dlia }
+	}
+	add_to_variable = { CWIC_fx_reserves = cwic_fx_dres }
+	add_to_variable = { cwic_fx_liability = cwic_fx_dlia }
+}
+
+# Country scope, after its own monthly close: commercial trade billed and collected in that close.
+cwic_fx_settle_trade = {
+	set_variable = { cwic_fx_last_trade = { value = cwic_trade_settled_income_x subtract = cwic_trade_settled_cost_x } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_fx_last_trade = 0 } } }
+		set_temp_variable = { cwic_fx_amt = cwic_fx_last_trade }
+		cwic_fx_post = yes
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];trade;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+		}
+	}
+	set_variable = { cwic_trade_settled_income_x = 0 }
+	set_variable = { cwic_trade_settled_cost_x = 0 }
+}
+
+# Share of bloc trade with industrial Western countries, linear between benchmarks and constant after 1980.
+# USSR, Narkhoz 1983 (Vneshniaia torgovlia): 15.0% 1950, 19.0% 1960, 21.3% 1970, 31.2% 1975, 33.6% 1980.
+# Other members: 39.8% 1949 (UN World Economic Report 1949-50, table 62, eastern Germany counted as West),
+# then the six-country mean of COMECON imports and exports: 21.2% 1960, 25.5% 1970, 28.6% 1980.
+cwic_fx_bloc_shares = {
+	set_temp_variable = { cwic_fxs_sov = 0.15 }
+	add_to_temp_variable = { cwic_fxs_sov = { value = global.year min = 1960 subtract = 1950 max = 0 multiply = 0.004 } }
+	add_to_temp_variable = { cwic_fxs_sov = { value = global.year min = 1970 subtract = 1960 max = 0 multiply = 0.0023 } }
+	add_to_temp_variable = { cwic_fxs_sov = { value = global.year min = 1975 subtract = 1970 max = 0 multiply = 0.0198 } }
+	add_to_temp_variable = { cwic_fxs_sov = { value = global.year min = 1980 subtract = 1975 max = 0 multiply = 0.0048 } }
+	set_temp_variable = { cwic_fxs_mem = 0.398 }
+	subtract_from_temp_variable = { cwic_fxs_mem = { value = global.year min = 1960 subtract = 1949 max = 0 multiply = 0.0169 } }
+	add_to_temp_variable = { cwic_fxs_mem = { value = global.year min = 1970 subtract = 1960 max = 0 multiply = 0.0043 } }
+	add_to_temp_variable = { cwic_fxs_mem = { value = global.year min = 1980 subtract = 1970 max = 0 multiply = 0.0031 } }
+}
+
+# Country scope, temps cwic_fxs_*. Outputs: cwic_fxp_w export strength, cwic_fxp_s share traded in the world pool,
+# cwic_fxp_pay and cwic_fxp_bpay payments into the world and bloc pools. Private imports are 2% of GDP a year, scaled by
+# reserves less liabilities (or by the clearing balance) over a target of 2% of GDP, at least 5 X, between 25% and 200%.
+cwic_fx_private_terms = {
+	set_temp_variable = { cwic_fxp_w = { value = civilian_sector add = mill_sector add = rgo_sector add = food_sector add = { value = TI_Display multiply = 120 } max = 0 } }
+	set_temp_variable = { cwic_fxp_full = { value = grossdomesticproduct multiply = 0.02 divide = 12 max = 0 } }
+	set_temp_variable = { cwic_fxp_target = { value = grossdomesticproduct multiply = 0.02 max = 5 } }
+	set_temp_variable = { cwic_fxp_s = 1 }
+	set_temp_variable = { cwic_fxp_bpay = 0 }
+	if = {
+		limit = { cwic_fx_bloc_member = yes }
+		set_temp_variable = { cwic_fxp_s = cwic_fxs_mem }
+		if = {
+			limit = { tag = SOV }
+			set_temp_variable = { cwic_fxp_s = cwic_fxs_sov }
+		}
+		set_temp_variable = { cwic_fxp_bpay = { value = cwic_fx_clearing divide = cwic_fxp_target add = 1 max = 0.25 min = 2 } }
+		multiply_temp_variable = { cwic_fxp_bpay = cwic_fxp_full }
+		multiply_temp_variable = { cwic_fxp_bpay = { value = 1 subtract = cwic_fxp_s } }
+	}
+	set_temp_variable = { cwic_fxp_pay = { value = CWIC_fx_reserves subtract = cwic_fx_liability divide = cwic_fxp_target max = 0.25 min = 2 } }
+	multiply_temp_variable = { cwic_fxp_pay = cwic_fxp_full }
+	multiply_temp_variable = { cwic_fxp_pay = cwic_fxp_s }
+}
+
+# UNS scope, monthly. Each pool pays out what was paid in, by export strength; rounding carries to the next month.
+cwic_fx_private_pools = {
+	cwic_fx_bloc_shares = yes
+	set_temp_variable = { cwic_fxq_w = 0 }
+	set_temp_variable = { cwic_fxq_bw = 0 }
+	set_temp_variable = { cwic_fxq_in = global.cwic_fx_world_carry }
+	set_temp_variable = { cwic_fxq_bin = global.cwic_fx_bloc_carry }
+	every_country = {
+		if = {
+			limit = {
+				NOT = { check_variable = { cwic_fx_clearing = 0 } }
+				NOT = { cwic_fx_bloc_member = yes }
+			}
+			cwic_fx_write_off_clearing = yes
+		}
+		cwic_fx_private_terms = yes
+		add_to_temp_variable = { cwic_fxq_w = { value = cwic_fxp_w multiply = cwic_fxp_s } }
+		add_to_temp_variable = { cwic_fxq_bw = { value = 1 subtract = cwic_fxp_s multiply = cwic_fxp_w } }
+		add_to_temp_variable = { cwic_fxq_in = cwic_fxp_pay }
+		add_to_temp_variable = { cwic_fxq_bin = cwic_fxp_bpay }
+	}
+	set_variable = { global.cwic_fx_world_carry = cwic_fxq_in }
+	set_variable = { global.cwic_fx_bloc_carry = cwic_fxq_bin }
+	set_temp_variable = { cwic_fxq_rate = 0 }
+	if = {
+		limit = { check_variable = { cwic_fxq_w > 0 } }
+		set_temp_variable = { cwic_fxq_rate = { value = cwic_fxq_in multiply = 1000 divide = cwic_fxq_w } }
+	}
+	set_temp_variable = { cwic_fxq_brate = 0 }
+	if = {
+		limit = { check_variable = { cwic_fxq_bw > 0 } }
+		set_temp_variable = { cwic_fxq_brate = { value = cwic_fxq_bin multiply = 1000 divide = cwic_fxq_bw } }
+	}
+	every_country = {
+		cwic_fx_private_terms = yes
+		set_temp_variable = { cwic_fxp_got = { value = cwic_fxp_w multiply = cwic_fxp_s multiply = cwic_fxq_rate divide = 1000 } }
+		set_temp_variable = { cwic_fxp_bgot = { value = 1 subtract = cwic_fxp_s multiply = cwic_fxp_w multiply = cwic_fxq_brate divide = 1000 } }
+		subtract_from_variable = { global.cwic_fx_world_carry = cwic_fxp_got }
+		subtract_from_variable = { global.cwic_fx_bloc_carry = cwic_fxp_bgot }
+		set_variable = { cwic_fx_last_private = { value = cwic_fxp_got subtract = cwic_fxp_pay } }
+		set_temp_variable = { cwic_fx_amt = cwic_fx_last_private }
+		cwic_fx_post = yes
+		add_to_variable = { cwic_fx_clearing = { value = cwic_fxp_bgot subtract = cwic_fxp_bpay } }
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];private;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+			log = "CWIC_M1;POOL;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fxp_w|.5];[?cwic_fxp_s|.5];[?cwic_fxp_pay|.5];[?cwic_fxp_got|.5];[?cwic_fxp_bpay|.5];[?cwic_fxp_bgot|.5];[?cwic_fx_clearing|.5];[?CWIC_fx_reserves|.5];[?cwic_fx_liability|.5]"
+		}
+	}
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_M1;CARRY;[GetYear];[GetMonth];[?global.cwic_fx_world_carry|.5];[?global.cwic_fx_bloc_carry|.5]"
+	}
+}
+
+# Country scope: the clearing balance of a country that left the bloc or ceased to exist is lost, never converted to X.
+cwic_fx_write_off_clearing = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_fx_clearing = 0 } } }
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;CLR;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fx_clearing|.5]"
+		}
+		set_variable = { cwic_fx_clearing = 0 }
+	}
+}

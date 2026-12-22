@@ -128,10 +128,11 @@ class Log(unittest.TestCase):
                 + line('LEG', 'SGP', 'USA', 2, 5, 2, '.002', 0, 0, 0)
                 + line('LEG', 'SGP', 'USA', 3, 5, 1, '.001', 0, 0, 4) + m1('BAL', 'SGP', 4, 0, '.003', '.004', 1)
                 + close('June', '.0045', D('.003'), D('-.0015'), 6, 2)
+                + m1('FX', 'SGP', 'trade', '-.0045', 0)
                 + m1('FX', 'SGP', 'peg_adoption', -2, month='July')
                 + line('LEG', 'SGP', 'USA', 1, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
                 + line('LEG', 'SGP', 'USA', 2, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
-                + close('July', 0, D('-.0015'), D('-.0015'), 4, 0, 'gap;-.0015;0;6;0;0;-2'))
+                + close('July', 0, D('-.0015'), D('-.0015'), D('3.9955'), 0, 'gap;-.0015;0;6;0;0;-2.0045'))
         ledger = []
         self.assertEqual(ts.check([self.write(good)], ledger=ledger)[1], [])
         out = ts.commitments(ledger)
@@ -150,6 +151,33 @@ class Log(unittest.TestCase):
         self.assertIn(unbilled, good)
         with self.assertRaises(ts.LogError):
             ts.check([self.write(good.replace(unbilled, '3;5;0;0;0;0;4', 1))], ledger=[])
+        posted = m1('FX', 'SGP', 'trade', '-.0045', 0)
+        self.assertNotEqual(ts.check([self.write(good.replace(posted, posted.replace('45', '44')))], ledger=[])[1], [])
+        with self.assertRaises(ts.LogError):                                  # settled but never moved reserves
+            ts.check([self.write(good.replace(posted, ''))], ledger=[])
+
+    def test_private_pools(self):
+        # World pool: 9 X over strengths 60 + 24 + 20 + 4. Bloc pool: 2 X over 20 + 36.
+        def run(change=None):
+            rows = [['USA', '60', '1', '8', '5', '0', '0', '0', '1000', '3'],
+                    ['GHA', '24', '1', '1', '2', '0', '0', '0', '6', '0'],
+                    ['SOV', '40', '.5', '0', '1.66667', '1.5', '.71429', '-.78571', '22', '0'],
+                    ['POL', '40', '.1', '0', '.33333', '.5', '1.28571', '.78571', '5', '0']]
+            moves = {'USA': D(-3), 'GHA': D(1), 'SOV': D('1.66667'), 'POL': D('.33333')}
+            accounts = {tag: ts.Account() for tag in moves}
+            accounts['USA'].liability_x = D(3)
+            if change:
+                change(rows, moves)
+            return ts.check_pools('x', rows, moves, (D(0), D(0)), (D(0), D(0)), accounts)
+
+        self.assertEqual(run(), [])
+        for change in (lambda r, m: r[1].__setitem__(4, '2.1'),               # pays out more than it took in
+                       lambda r, m: (r[0].__setitem__(4, '4'), r[1].__setitem__(4, '3')),  # not by export strength
+                       lambda r, m: m.update(GHA=D(2)),                       # posted something else
+                       lambda r, m: r[3].__setitem__(7, '0'),                 # clearing balance lost
+                       lambda r, m: r[1].__setitem__(7, '1'),                 # clearing outside the bloc
+                       lambda r, m: r[0].__setitem__(9, '0')):                # issuer paid with nothing owed
+            self.assertNotEqual(run(change), [])
 
     def test_rematch_and_aid(self):
         prefix = 'CWIC_FT1;SGP;1949;June;1;'

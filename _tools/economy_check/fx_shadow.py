@@ -13,6 +13,8 @@ Flows, per monthly close:
              from one's own bank is domestic. World Bank and IMF are institutions outside the country accounts
   aid        Marshall aid from the USA (1949 only) and IMF payments
   peg        the live intervention and adoption fees
+Trade and the private pools are live since stage 2; this replays them from the logged inputs beside the sources that
+are not. Bloc countries (CWIC_M1 POOL share below 1) trade that share in the world pool and the rest in a clearing pool.
 IMF payments, adoption fees and loan draws happen once, in their recorded month; the projection repeats the rest.
 A reserve-currency issuer pays in its own currency: outflows raise its liabilities instead of lowering its reserves, and
 inflows retire those liabilities first.
@@ -62,12 +64,14 @@ def read(paths):
     _, failures = ts.check(paths, ledger=ledger)
     closes = {(r['country'], r['period']): dict(ledger=r, service=[], aid=Decimal(0))
               for r in ledger if 'posted_x' in r and 'event' not in r}
-    service, economy, aid = defaultdict(list), {}, defaultdict(Decimal)
+    service, economy, aid, share = defaultdict(list), {}, defaultdict(Decimal), {}
     for _, kind, period, v in ts.rows(paths, True):
         if kind == 'SVC':
             service[v[0], period].append((int(v[1]), v[2], *map(number, v[3:6])))
         elif kind == 'ECO':
             economy[v[0], period] = dict(zip(ECO, map(number, v[1:]), strict=True))
+        elif kind == 'POOL':
+            share[v[0]] = number(v[2])
         elif kind == 'AID':
             aid[v[0], period] += number(v[2])
     for key, row in closes.items():
@@ -76,6 +80,7 @@ def read(paths):
             failures.append(f'{key}: close without an economy record')
             continue
         row['economy'] = economy[key]
+        row['share'] = share.get(key[0], Decimal(1))
         posted = sum((p + i for _, _, p, i, _ in row['service']), Decimal(0))
         if posted != row['ledger']['service_d']:
             failures.append(f'{key}: service rows {posted}, posted {row["ledger"]["service_d"]}')
@@ -95,16 +100,29 @@ def counterparty(tag, bank, owner):
     return (INSTITUTIONS[bank], False) if bank in INSTITUTIONS else (owner, True)
 
 
-def pool(rows, rate, balances=None):
-    """{tag: net private X} for one month. rows: {tag: economy}; balances scale payments when given."""
-    paid = {}
-    for tag, eco in rows.items():
-        paid[tag] = rate * eco['gdp'] / 12
-        if balances is not None:
-            target = max(eco['gdp'] * Decimal('.02'), Decimal(5))
-            paid[tag] *= min(max(balances[tag] / target, Decimal('.25')), Decimal(2))
-    total, size = sum((strength(e) for e in rows.values()), Decimal(0)), sum(paid.values(), Decimal(0))
-    return {tag: size * strength(eco) / total - paid[tag] for tag, eco in rows.items()}
+def pool(rows, rate, balances=None, shares=None, clearing=None):
+    """{tag: net private X} for one month. rows: {tag: economy}; balances scale payments when given.
+
+    shares: world-pool share of each bloc country; the rest moves its balance in clearing, updated in place."""
+    shares, clearing = shares or {}, {} if clearing is None else clearing
+    one = Decimal(1)
+
+    def settle(part, stock):
+        paid, weight = {}, {}
+        for tag, eco in rows.items():
+            paid[tag] = rate * eco['gdp'] / 12 * part(tag)
+            weight[tag] = strength(eco) * part(tag)
+            if balances is not None:
+                target = max(eco['gdp'] * Decimal('.02'), Decimal(5))
+                paid[tag] *= min(max(stock(tag, target), Decimal('.25')), Decimal(2))
+        total, size = sum(weight.values(), Decimal(0)), sum(paid.values(), Decimal(0))
+        return {tag: size * weight[tag] / total - paid[tag] if total else Decimal(0) for tag in rows}
+
+    world = settle(lambda tag: shares.get(tag, one), lambda tag, target: balances[tag] / target)
+    for tag, net in settle(lambda tag: one - shares.get(tag, one),
+                           lambda tag, target: one + clearing.get(tag, Decimal(0)) / target).items():
+        clearing[tag] = clearing.get(tag, Decimal(0)) + net
+    return world
 
 
 def flows(closes, erp, debt=Decimal(1)):
@@ -129,7 +147,7 @@ def flows(closes, erp, debt=Decimal(1)):
             led = row['ledger']
             moves[tag]['trade'] += led['received_x'] - led['paid_x']
             moves[tag]['peg'] -= led['intervention_x']
-            once[tag]['peg'] += sum(led['named_x'].values(), Decimal(0))
+            once[tag]['peg'] += led['named_x'].get('peg_adoption', Decimal(0))
             for bank, owner, principal, interest, _ in row['service']:
                 party = counterparty(tag, bank, owner)
                 if party:
@@ -170,11 +188,13 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, historical=False
         average[tag] = {c: sum((m[c] for m in seen), Decimal(0)) / len(seen) for c in wanted if c != 'private'}
         countries[tag] = dict(opening=opening, closing=opening, liability=Decimal(0), low={}, issuer=tag in issuers,
                               flows=defaultdict(Decimal), started_low=[f for f in CRISIS if opening < f])
+    clearing = {}
     for month in range(1, months + 1):
         period = periods[min(month, len(periods)) - 1]
         active = {tag: closes[tag, period]['economy'] for tag in countries if (tag, period) in closes}
         balances = {tag: countries[tag]['closing'] - countries[tag]['liability'] for tag in active} if adjust else None
-        private = pool(active, rate, balances) if 'private' in wanted and rate else {}
+        shares = {tag: closes[tag, period]['share'] for tag in active}
+        private = pool(active, rate, balances, shares, clearing) if 'private' in wanted and rate else {}
         for tag in active:
             row = countries[tag]
             if month <= len(periods):
@@ -196,7 +216,7 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, historical=False
                     row['low'].setdefault(floor, month)
     for row in countries.values():
         row['net'] = sum(row['flows'].values(), Decimal(0)) / months
-    return dict(countries=countries, institutions=dict(institutions))
+    return dict(countries=countries, clearing=clearing, institutions=dict(institutions))
 
 
 def summary(result):

@@ -10,7 +10,7 @@ def close(gdp=1200, service=(), draw=0, bank=2, opening=5, paid=0, received=0, i
     led = dict(opening_x=D(opening), paid_x=D(paid), received_x=D(received), named_x={}, intervention_x=D(0),
                draw_d=D(draw), tranche_d=D(0))
     led.update(ledger)
-    return dict(ledger=led, economy=eco, service=[(b, o, D(p), D(i), D(0)) for b, o, p, i in service], aid=D(0))
+    return dict(share=D(1), ledger=led, economy=eco, service=[(b, o, D(p), D(i), D(0)) for b, o, p, i in service], aid=D(0))
 
 
 class Shadow(unittest.TestCase):
@@ -38,6 +38,15 @@ class Shadow(unittest.TestCase):
         self.assertAlmostEqual(sum(adjusted.values()), 0, places=18)
         size = D('.03') / 12 * (6000 * 2 + 960 // 4 + 120 + 1000)
         self.assertAlmostEqual(adjusted['ENG'], size * 100 / 720 - D('.03') / 12 * 240, places=18)
+
+    def test_bloc_trade_clears_apart(self):
+        rows = {tag: row['economy'] for (tag, _), row in self.world().items()}
+        clearing = {}
+        world = fx.pool(rows, D('.03'), None, {'GHA': D('.2'), 'FRA': D('.2')}, clearing)
+        self.assertAlmostEqual(sum(world.values()), 0, places=18)
+        self.assertAlmostEqual(sum(clearing.values()), 0, places=18)
+        self.assertEqual((clearing['USA'], clearing['ENG']), (0, 0))
+        self.assertAlmostEqual(clearing['GHA'], D('.03') / 12 * D('.8') * (D(1120) * 30 / 120 - 120), places=18)
 
     def test_own_bank_is_domestic_and_others_pay_the_host(self):
         monthly, single, _ = fx.flows(self.world(), False)

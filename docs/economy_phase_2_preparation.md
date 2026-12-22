@@ -2200,7 +2200,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. FX holds stay unenforced, and nothing yet earns live FX. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)); loans and aid do not yet, and FX limits stay unenforced. |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
@@ -2455,3 +2455,35 @@ Figures before the AI rule change below. Logged every adoption, float and break 
 - Four countries start below 3 X on their 1948 holdings: DEN, CHL, PAN and PRU.
 - Remaining failures are CHI (peg drain, both starts), SAU (peg drain, 1980), RAJ (both starts) and PHI (1980).
 - The 5% debt scale is a test value, not a sourced estimate.
+
+## FX earnings, stage 2: trade and private pools live, 2026-12-21
+
+**Rules (approved), in `IC_FX_Effects.txt` and `IC_FX_Triggers.txt`.**
+- Trade: after each country's close, commercial trade billed and collected in that close moves `CWIC_fx_reserves` once. PRC aid (source 4) moves none.
+- World pool: UNS runs it monthly after trade allocation. Each country pays 2% of GDP a year, scaled between 25% and 200% by reserves less liabilities over 2% of GDP (at least 5 X). The pool pays out by export strength: civilian, mill, resource and food output plus tourism. Rounding carries to the next month.
+- Bloc: the USSR, its COMECON members and its subjects. Their Western share trades in the world pool; the rest moves `cwic_fx_clearing`, which sums to zero with its carry and never becomes X. PRC, KPA and YUG are outside. Leaving the bloc or vanishing writes the balance off.
+- A reserve-currency issuer pays by raising `cwic_fx_liability`; receipts retire that first. It loses 0.02 reserve trust in each month its liabilities exceed its reserves.
+- No spending limit exists: compulsory content can take reserves below zero, and peg support then pays nothing. Loans, IMF payments, aid, 1949 debt and historical reserves are stage 3.
+- The reserves tooltip shows last month's ordered and private trade, liabilities and the clearing balance.
+
+**Western share of bloc trade**, linear between benchmarks and constant after 1980:
+
+| | 1949-50 | 1960 | 1970 | 1975 | 1980 |
+|---|---:|---:|---:|---:|---:|
+| USSR | 15.0% (1950) | 19.0% | 21.3% | 31.2% | 33.6% |
+| Other members | 39.8% (1949) | 21.2% | 25.5% | | 28.6% |
+
+USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries over turnover. Members 1949: UN World Economic Report 1949-50, tables 61-63, without the USSR and Yugoslavia. That table counts eastern Germany as western Europe, so 39.8% is too high. Members 1960-1980: unweighted mean of COMECON import and export shares with the industrial West for six countries, from a secondary compilation (tables 13.1-13.2, ebrary.net/283164).
+
+**Verification.** The ledger recomputes every pool payment, receipt, carry, clearing balance and liability, and requires the X posted for trade to equal the trade settled. `--commitments` passes 16 of 16 cases fresh and after binary reload, including leaving the bloc, an annexed member and issuer trust. Succession, Full and Disabled passed fresh and reload; Disabled moves no X. The checker now expects no peg support from negative reserves, as the script always paid.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Countries below 3 X at the end | 0 | 0 |
+| Lowest reserves | 4.45 (PHI) | 4.02 (HOK) |
+| USSR reserves | 21 -> 22.5 | 67 -> 77.4 |
+| US liabilities | 13.7 | 47.2 |
+| Reserves outside the USA | 1,014 -> 1,023 | 1,833 -> 1,869 |
+| X without a named cause | 0 | 0 |
+
+**Five-year projection** (`fx_shadow.py`, no behaviour): 6 countries fall below 3 X in 1949 (first CHI, month 13) and 11 in 1980 (first CHI and SAU, month 10). The USSR reaches 40 X and 157 X, against 61 and 181 with one shared pool. In 1980 the sourced 33.6% share leaves it much of its gain.

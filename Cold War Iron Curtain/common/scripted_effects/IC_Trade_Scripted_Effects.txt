@@ -2466,6 +2466,8 @@ cwic_trade_collect_receipts = {
 	set_variable = { cwic_trade_receivable = 0 }
 	set_variable = { cwic_trade_settled_income_raw = cwic_trade_rcv_raw }
 	set_variable = { cwic_trade_rcv_raw = 0 }
+	add_to_variable = { cwic_trade_settled_income_x = cwic_trade_receivable_x }
+	set_variable = { cwic_trade_receivable_x = 0 }
 	set_variable = { cwic_trs_oil_inc = cwic_trv_oil }
 	set_variable = { cwic_trv_oil = 0 }
 	set_variable = { cwic_trs_aluminium_inc = cwic_trv_aluminium }
@@ -2545,6 +2547,11 @@ cwic_trade_settle_buyer = {
 					var:cwic_trq_cur_seller = {
 						add_to_variable = { cwic_trade_receivable = cwic_trq_post }
 						cwic_trade_item_post_income = yes
+					}
+					if = {
+						limit = { NOT = { check_variable = { cwic_trq_src^cwic_trq_i = 4 } } }
+						add_to_variable = { cwic_trade_settled_cost_x = cwic_trq_post }
+						var:cwic_trq_cur_seller = { add_to_variable = { cwic_trade_receivable_x = cwic_trq_post } }
 					}
 				}
 				set_temp_variable = { cwic_trq_rel = 0 }
@@ -2647,6 +2654,7 @@ cwic_trade_succession = {
 		limit = { check_variable = { cwic_tsc_h = 1 } }
 		var:cwic_tsc_heir = {
 			add_to_variable = { cwic_trade_receivable = PREV.cwic_trade_receivable }
+			add_to_variable = { cwic_trade_receivable_x = PREV.cwic_trade_receivable_x }
 			add_to_variable = { cwic_trade_rcv_raw = PREV.cwic_trade_rcv_raw }
 			add_to_variable = { cwic_trv_oil = PREV.cwic_trv_oil }
 			add_to_variable = { cwic_trv_aluminium = PREV.cwic_trv_aluminium }
@@ -2662,6 +2670,7 @@ cwic_trade_succession = {
 	}
 	set_variable = { cwic_trade_receivable = 0 }
 	set_variable = { cwic_trade_rcv_raw = 0 }
+	set_variable = { cwic_trade_receivable_x = 0 }
 	set_variable = { cwic_trv_oil = 0 }
 	set_variable = { cwic_trv_aluminium = 0 }
 	set_variable = { cwic_trv_rubber = 0 }
