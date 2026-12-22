@@ -22,6 +22,7 @@ TICK = Decimal('.00001')
 REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired', 4: 'terminal', 5: 'seller gone'}
 EVENTS = {1: 'order', 2: 'reduction', 3: 'allocation', 4: 'billing', 5: 'succession'}
 SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual'}
+COMPULSORY = (3, 4)
 SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
 
@@ -269,6 +270,8 @@ def check(paths, allow_unseen=False, ledger=None):
                 req = accounts[tag].orders[int(rid)]
                 row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req),
                            overcommitted=row['available_d'] <= 0)
+                if row['overcommitted'] and req['src'] not in COMPULSORY:
+                    failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + hold(req)}')
             events.append(row)
             continue
         if shadow and kind == 'REJ':
@@ -291,11 +294,10 @@ def check(paths, allow_unseen=False, ledger=None):
                 req['qty'] -= 1
                 if req['qty'] <= 0:
                     if req['due'] > 0:
-                        events.append(dict(country=buyer, period=period, event='cancelled_unbilled', request=rid,
-                                           unbilled=req['due'], value_d=hold(req)))
-                        allocated.pop(rid, None)
-                    del accounts[buyer].orders[rid]
-                    closed.add(rid)
+                        req['cancelled'] = True
+                    else:
+                        del accounts[buyer].orders[rid]
+                        closed.add(rid)
             else:
                 qty, got = map(Decimal, amounts)
                 if req['src'] == 1 and not qty:
@@ -435,6 +437,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: closed for no receipt after receiving {got}')
             if reason == 4 and (not got or req and req['qty']):
                 failures.append(f'{where}: terminal close of an open order or without billing')
+            if shadow and reason and req and req.get('cancelled'):
+                events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post,
+                                   reason=REASONS[reason]))
             if reason:
                 closed.add(rid)
                 summary['closed_' + REASONS[reason].replace(' ', '_')] += 1
@@ -498,7 +503,7 @@ def check(paths, allow_unseen=False, ledger=None):
 
 
 def commitments(ledger):
-    """Count over-commitment, rejection, avoided bills, shortfalls and FX causes in one replayed lineage."""
+    """Count over-commitment, rejection, bills after cancellation, shortfalls and FX causes in one replayed lineage."""
     out = {}
     orders = [r for r in ledger if r.get('event') == 'order']
     rejected = [r for r in ledger if r.get('event') == 'rejected']
@@ -513,9 +518,9 @@ def commitments(ledger):
                            rejections=len(refused),
                            rejected_buyer_item_months=len({(r['country'], r['period'], r['item']) for r in refused}),
                            rejected_countries=len({r['country'] for r in refused}),
-                           promise_never_released=sum((r['promise'] for r in refused), Decimal(0)))
-    avoided = [r for r in ledger if r.get('event') == 'cancelled_unbilled']
-    out['cancelled_unbilled'] = dict(requests=len(avoided), value_d=sum((r['value_d'] for r in avoided), Decimal(0)))
+                           refused_promise=sum((r['promise'] for r in refused), Decimal(0)))
+    billed = [r for r in ledger if r.get('event') == 'cancelled_billed']
+    out['cancelled_billed'] = dict(requests=len(billed), value_d=sum((r['value_d'] for r in billed), Decimal(0)))
     last, short = {}, []
     for r in closes:
         before = last.get(r['country'])

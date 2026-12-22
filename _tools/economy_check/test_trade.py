@@ -117,33 +117,39 @@ class Log(unittest.TestCase):
                 *([gap] if gap else []), f'settle;{bill};0;{rows}', f'flows;0;{-net};0;0;{net}' + ';0' * 8,
                 'reserves;0;0;0;0;0;0', f'close;{status};{cash};0;{fx};{end};0;{fx}'))
 
-        good = (line('REQ', 'SGP', 1, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 1, '.003', '.002', 0)
-                + line('REQ', 'SGP', 2, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 2, '.003', '.004', 0)
-                + m1('REJ', 'SGP', 7, 7, 5, 1, 5, 2, '.003', '.004', 0)
-                + line('REQ', 'SGP', 3, 7, 5, 1, 1, 0, 5, 0) + m1('BAL', 'SGP', 1, 3, '.003', '.005', 0)
+        good = (line('REQ', 'SGP', 1, 7, 5, 2, 1, 0, 2, 0) + m1('BAL', 'SGP', 1, 1, '.0035', '.002', 0)
+                + m1('REJ', 'SGP', 7, 7, 5, 1, 5, 2, '.0035', '.002', 0)
+                + line('REQ', 'SGP', 3, 7, 5, 1, 1, 0, 5, 0) + m1('BAL', 'SGP', 1, 3, '.0035', '.003', 0)
+                + line('REQ', 'SGP', 2, 7, 5, 2, 1, 0, 3, 0) + m1('BAL', 'SGP', 1, 2, '.0035', '.005', 0)
                 + m1('ALLOC', 'SGP', 1, 2, '1.5') + m1('ALLOC', 'SGP', 2, 2, 2) + m1('ALLOC', 'SGP', 3, 1, 1)
                 + m1('BAL', 'SGP', 3, 0, '.003', '.0045', 0)
-                + m1('SUB', 'SGP', 3) + m1('BAL', 'SGP', 2, 0, '.003', '.0035', 0)
+                + m1('SUB', 'SGP', 3) + m1('BAL', 'SGP', 2, 0, '.003', '.0045', 0)
                 + line('LEG', 'SGP', 'USA', 1, 5, '1.5', '.0015', 0, 0, 0)
-                + line('LEG', 'SGP', 'USA', 2, 5, 2, '.002', 0, 0, 0) + m1('BAL', 'SGP', 4, 0, '.003', '.004', 1)
-                + close('June', '.0035', D('.003'), D('-.0005'), 6, 2)
+                + line('LEG', 'SGP', 'USA', 2, 5, 2, '.002', 0, 0, 0)
+                + line('LEG', 'SGP', 'USA', 3, 5, 1, '.001', 0, 0, 4) + m1('BAL', 'SGP', 4, 0, '.003', '.004', 1)
+                + close('June', '.0045', D('.003'), D('-.0015'), 6, 2)
                 + m1('FX', 'SGP', 'peg_adoption', -2, month='July')
                 + line('LEG', 'SGP', 'USA', 1, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
                 + line('LEG', 'SGP', 'USA', 2, 5, 0, 0, 0, 0, 1, period=('1949', 'July'))
-                + close('July', 0, D('-.0005'), D('-.0005'), 4, 0, 'gap;-.0005;0;6;0;0;-2'))
+                + close('July', 0, D('-.0015'), D('-.0015'), 4, 0, 'gap;-.0015;0;6;0;0;-2'))
         ledger = []
         self.assertEqual(ts.check([self.write(good)], ledger=ledger)[1], [])
         out = ts.commitments(ledger)
         self.assertEqual((out['cg_auto']['orders'], out['cg_auto']['overcommitted'], out['cg_auto']['rejections'],
-                          out['cg_auto']['promise_never_released'], out['manual']['overcommitted']), (2, 1, 1, 5, 1))
-        self.assertEqual(out['cancelled_unbilled'], dict(requests=1, value_d=D('.001')))
-        self.assertEqual((out['closes']['trade_shortfalls'], out['closes']['shortfall_d']), (1, D('.0005')))
+                          out['cg_auto']['refused_promise'], out['content']['overcommitted']), (1, 0, 1, 5, 1))
+        self.assertEqual(out['cancelled_billed'], dict(requests=1, value_d=D('.001')))
+        self.assertEqual((out['closes']['trade_shortfalls'], out['closes']['shortfall_d']), (1, D('.0015')))
         self.assertEqual(out['fx_by_cause']['peg_adoption'], -2)
         for old, new in (('3;0;.003;.0045', '3;0;.003;.005'),                 # full order held after a partial delivery
-                         ('2;0;.003;.0035', '2;0;.003;.0045'),                # hold kept after cancelling
+                         ('2;0;.003;.0045', '2;0;.003;.0035'),                # delivered goods cancelled free
+                         ('1;3;.0035;.003', '1;3;.003;.003'),                 # manual order beyond the available cash
                          (m1('FX', 'SGP', 'peg_adoption', -2, month='July'), '')):  # reserves moved without a cause
             self.assertIn(old, good)
             self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))], ledger=[])[1], [], old)
+        unbilled = '3;5;1;.001;0;0;4'                                         # cancelled delivery never billed
+        self.assertIn(unbilled, good)
+        with self.assertRaises(ts.LogError):
+            ts.check([self.write(good.replace(unbilled, '3;5;0;0;0;0;4', 1))], ledger=[])
 
     def test_rematch_and_aid(self):
         prefix = 'CWIC_FT1;SGP;1949;June;1;'
@@ -276,6 +282,21 @@ class Census(unittest.TestCase):
             'add_to_variable = { cwic_trade_receivable = cwic_trq_post }',
             'add_to_variable = { cwic_trade_receivable = cwic_trq_got }')
         self.assertNotEqual(census.compare(self.oracle, texts), [])
+
+    def test_commitment_contract(self):
+        for old, new in (('cwic_trq_avail > cwic_trq_bill', 'currentMoney > cwic_trq_bill'),
+                         ('\t\t\tcwic_trade_row_stop = yes\n\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes', '\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes')):
+            settle = census.appended(self.worktree[census.TRADE], census.MARKER)[1]
+            self.assertIn(old, settle, old)
+            self.assertNotEqual(census.check_settlement(settle.replace(old, new, 1)), [], old)
+        for old, new in (('\tcwic_trade_held = yes\n\tset_temp_variable = { cwic_tp_free = currentMoney }',
+                          '\tset_temp_variable = { cwic_tp_free = currentMoney }'),
+                         ('limit = { check_variable = { cwic_trq_rejected = 0 } }\n\t\t\t\t\tvar:currentPurchaser',
+                          'limit = { always = yes }\n\t\t\t\t\tvar:currentPurchaser')):
+            texts = dict(self.worktree)
+            self.assertIn(old, texts[census.TRADE], old)
+            texts[census.TRADE] = texts[census.TRADE].replace(old, new, 1)
+            self.assertNotEqual(census.check_purchasing(texts), [], old)
 
     def test_succession_contract(self):
         settle = census.appended(self.worktree[census.TRADE], census.MARKER)[1]

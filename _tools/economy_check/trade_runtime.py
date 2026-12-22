@@ -25,10 +25,12 @@ both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it
 their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
 
 --commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
-3 steel and places two automatic orders of 2 (each passes the check alone, together they exceed it) and one of 3
-(exactly its cash: rejected, seller promise 5); SGP places three manual orders of 1; NIC, HON and PAR order 2 steel; ECU
-orders 1000000 aluminium with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order before delivery (day 5) and one
-after delivery but before billing in June (day 15) and in July (day 45). Day 12 USA embargoes NIC after the allocation.
+3 steel and places automatic orders of 3 (exactly its cash: rejected), 2 (accepted) and 2 (fits its cash but not what the
+first left: rejected); URG has no cash for a manual order; SGP places three manual orders of 1; NIC, HON and PAR order 2
+steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order
+before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
+billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
+accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
 Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill.
 """
 import argparse
@@ -72,7 +74,7 @@ DEBT_DAYS = (9, 103)
 DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_country_flag = cwic_debt_repudiated }} '
               f'set_temp_variable = {{ trr_x = 1 }} }} log = "{MARK}debt;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];'
               '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
-COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 3, 2, 5),
+COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 3, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('URG', 'USA', 5, 1, 5, 0),
                        *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
                        ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
 ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
@@ -202,11 +204,15 @@ def build_succession(directory):
 def build_commitments(directory):
     out = Path(directory)
     skeleton(out, False)
+    promised = f'ENG = {{ log = "{MARK}promise;[?global.trr_day|.0];ENG;[?cg_basic_promised|.5]" }}'
+    buy = ('clr_country_flag = cg_import_cd_basic clear_array = cg_basic_tried_sellers '
+           'set_variable = { cg_basic_monthly_balance = -20 } ENG = { set_variable = { cg_basic_offer_applied = 1000000 } } '
+           'cwic_cg_auto_import = yes ' + promised)
     cancel = 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }'
     events = {2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
                   'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
                   'set_variable = { currentMoney = cwic_trq_p } } '
-                  'ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
+                  'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
                   'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
                   + ' '.join(request(*r) for r in COMMITMENT_REQUESTS)),
               5: cancel, 15: cancel, 45: cancel,
@@ -214,6 +220,11 @@ def build_commitments(directory):
                    'add_to_array = { cwic_embargoes = USA.id } } } '
                    'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
                    'add_to_array = { cwic_embargoes = NIC.id } } }'),
+              13: ('USA = { set_temp_variable = { trr_cash = currentMoney } set_temp_variable = { trr_bal = cg_basic_monthly_balance } '
+                   'set_temp_variable = { trr_offer = ENG.cg_basic_offer_applied } set_variable = { currentMoney = 0 } '
+                   f'{promised} {buy} set_variable = {{ currentMoney = trr_cash }} {buy} '
+                   'set_variable = { cg_basic_monthly_balance = trr_bal } '
+                   'ENG = { set_variable = { cg_basic_offer_applied = trr_offer } } }'),
               14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
               25: ('BOL = { set_variable = { CWIC_fx_regime = 0 } add_political_power = 200 '
                    'cwic_action_adopt_currency_peg = yes }'),
@@ -390,17 +401,21 @@ def commitment_cases(ledger):
     pan, ecu = events('PAN', 'order'), events('ECU', 'order')
     ordered = next(r for r in ecu if r['source'] == 'content')
     delivered = next(r for r in events('ECU', 'allocation') if r['period'] == ordered['period'][:5] + '06')
-    refused = events('PAN', 'rejected')[0]
-    avoided = events('SGP', 'cancelled_unbilled')
+    exact, second = events('PAN', 'rejected')[:2]
+    manual = [r for r in events('URG', 'rejected') if r['source'] == 'manual']
+    billed = events('SGP', 'cancelled_billed')
     reductions = events('SGP', 'reduction')
     heir = events('MEX', 'succession')
     july = close('PAR', '1949-07')
     return {
         'first order fits the cash': not pan[0]['overcommitted'],
-        'second order shares the same cash': pan[1]['overcommitted'],
-        'exact cash is rejected with its promise': (refused['value_d'] == refused['posted_d'] and refused['promise'] == 5),
-        'free cancellation releases one hold': reductions[0]['period'] == '1949-05',
-        'delivered goods cancelled unbilled': [(r['period'], int(r['unbilled'])) for r in avoided] == [('1949-06', 1), ('1949-07', 1)],
+        'exact cash is rejected': exact['value_d'] == exact['posted_d'] and not exact['held_d'],
+        'second order cannot use held cash': second['available_d'] < second['value_d'] < second['posted_d'],
+        'manual order needs cash': bool(manual) and not any(r['source'] == 'manual' for r in events('URG', 'order')),
+        'compulsory content is accepted': ordered['overcommitted'],
+        'free cancellation releases one hold': reductions[0]['period'] == '1949-05' and len(billed) == 2,
+        'delivered goods are billed after cancelling': [(r['period'], r['value_d'] > 0, r['reason']) for r in billed]
+                                                       == [('1949-07', True, 'terminal'), ('1949-08', True, 'terminal')],
         'partial delivery shrinks the hold': 0 < delivered['held_d'] < ordered['held_d'],
         'commitments exceed low FX': delivered.get('available_x', -delivered['held_x']) < 0,
         'embargo ends the hold unbilled': any(r['country'] == 'NIC' and r.get('access_lost') == '1949-07' for r in ledger),
@@ -417,6 +432,9 @@ def check_commitments(paths):
     failures = []
     if not any(f'{MARK}mode;commitments' in l for l in fresh):
         failures.append('fresh log is not the commitments fixture')
+    promise = [float(l.rsplit(';', 1)[1]) for l in fresh if f'{MARK}promise;' in l]
+    if len(promise) != 3 or promise[0] != promise[1] or not promise[2] > promise[1]:
+        failures.append(f'seller promise before, after a refused and after an accepted order: {promise}')
     for name, rows in (('fresh', fresh), ('reload', reload)):
         if not any(f'{MARK}done' in l for l in rows):
             failures.append(f'{name}: no completion marker')

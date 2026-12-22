@@ -98,7 +98,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'ba558ccc78901abb9461e646b9f8e07bfe74eee161b3245b431b524fc4dd5340',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'd224ac2b70f9368b4efea60c06e5cb9e7b7ee49fe3dc918ee3b6bd0ebd04119f',
  'common/scripted_effects/IC_scripted_effects.txt': 'ecc3df4c784afd8c3569199a217e7d2a7091b8ceb3eadb69893df44a617006b9',
  'common/scripted_effects/IncomeGenerator.txt': '75e36764b1a975c29e08eb9c0e17cc0f1ee0bf59e2e84f6760f06b769c3be7fc',
  'common/scripted_guis/Finance_Tab.txt': 'f029400fe3448bc07c3d7c9f398ef40bc65dcddad6487524136b49cda54e80db',
@@ -109,7 +109,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': '3f3f1fac0bfb7f8e0b107fb560acb1dfc1a37f00d6900bf8b36f5fd0fca62016'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': '313c4e6be6ea88f9a62857046afe2cb3371dbd6ae61508fc3894d9c94fb8da8e'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {
@@ -315,6 +315,13 @@ def check_settlement(settle):
         failures.append('requests submitted inside a close must wait for the next close')
     if 'add_to_array = { cwic_trq_dlv = -1 }' not in record or 'add_to_array = { cwic_trq_due = 0 }' not in record:
         failures.append('requests must start with unallocated delivery and nothing unbilled')
+    if not 0 <= record.find('cwic_trade_held = yes') < record.find('check_variable = { cwic_trq_avail > cwic_trq_bill }') \
+            or 'check_variable = { cwic_trq_in_src = 5 }' not in record:
+        failures.append('automatic and manual requests must fit the cash not held for other bills')
+    reduce = block(code, 'cwic_trade_manual_sub') or ''
+    if not 0 <= reduce.find('check_variable = { cwic_trq_due^cwic_trq_i > 0 }') < reduce.find('cwic_trade_row_stop = yes') \
+            < reduce.find('cwic_trade_close_row = yes'):
+        failures.append('cancelling a delivered manual order must leave its unbilled quantity to bill')
     return failures
 
 
@@ -431,6 +438,12 @@ def check_purchasing(texts):
     ledger = block(code, 'cwic_trade_purchase_ledger') or ''
     if 'set_variable = { cwic_trq_qty^cwic_tp_j = 0 }' not in ledger:
         failures.append('automatic raw rows must be re-matched monthly')
+    if 'cwic_trade_held = yes' not in (block(code, 'cwic_trade_purchase_buyer') or ''):
+        failures.append('raw purchases must use the cash not held for other bills')
+    promises = re.findall(r'cwic_trade_record_request = yes\s+if = \{\s+limit = \{ check_variable = \{ cwic_trq_rejected = 0 \} \}\s+'
+                          r'var:currentPurchaser = \{ add_to_variable = \{ cg_\w+_promised', code)
+    if len(promises) != 4 or code.count('_promised = PREV.purchase_amount') != 4:
+        failures.append('a consumer-goods promise must follow its accepted request')
     item = block(code, 'cwic_trade_purchase_item') or ''
     if ('cwic_trade_purchase_commit = yes' not in item or 'cwic_trade_route_allowed = yes' not in item
             or 'global.cwic_tp_cap^cwic_tp_k' not in item):

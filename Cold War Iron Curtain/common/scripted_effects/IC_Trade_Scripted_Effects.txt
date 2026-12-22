@@ -275,16 +275,9 @@ cwic_trade_purchase_world = {
 # Buyer scope, pass cwic_tp_pass: 1 orders the rationed share of each need for buyers whose allowed sellers hold less
 # than half the world capacity of that item (cwic_tp_restr = 1), 2 for all other buyers, 3 tops up from unclaimed capacity.
 cwic_trade_purchase_buyer = {
+	cwic_trade_held = yes
 	set_temp_variable = { cwic_tp_free = currentMoney }
-	set_temp_variable = { cwic_tp_j = 0 }
-	while_loop_effect = {
-		limit = { check_variable = { cwic_tp_j < cwic_trq_id^num } }
-		set_temp_variable = { cwic_tp_due = cwic_trq_qty^cwic_tp_j }
-		multiply_temp_variable = { cwic_tp_due = cwic_trq_price^cwic_tp_j }
-		divide_temp_variable = { cwic_tp_due = 1000 }
-		subtract_from_temp_variable = { cwic_tp_free = cwic_tp_due }
-		add_to_temp_variable = { cwic_tp_j = 1 }
-	}
+	subtract_from_temp_variable = { cwic_tp_free = cwic_trq_held }
 	set_temp_variable = { cwic_tp_k = 1 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tp_k < 7 } }
@@ -1340,7 +1333,6 @@ cwic_cg_auto_import = {
 				round_variable = cwic_ai_best
 				clamp_variable = { var = purchase_amount max = cwic_ai_best }
 				multiply_variable = { purchase_amount = 5 }
-				var:currentPurchaser = { add_to_variable = { cg_basic_promised = PREV.purchase_amount } }
 				set_country_flag = { flag = cg_import_cd_basic days = 45 value = 1 }
 				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
 				set_temp_variable = { cwic_trq_in_item = 7 }
@@ -1348,6 +1340,10 @@ cwic_cg_auto_import = {
 				set_temp_variable = { cwic_trq_in_src = 2 }
 				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
 				cwic_trade_record_request = yes
+				if = {
+					limit = { check_variable = { cwic_trq_rejected = 0 } }
+					var:currentPurchaser = { add_to_variable = { cg_basic_promised = PREV.purchase_amount } }
+				}
 			}
 			else = { clear_array = cg_basic_tried_sellers }
 		}
@@ -1386,7 +1382,6 @@ cwic_cg_auto_import = {
 				round_variable = cwic_ai_best
 				clamp_variable = { var = purchase_amount max = cwic_ai_best }
 				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_durable_promised = PREV.purchase_amount } }
 				set_country_flag = { flag = cg_import_cd_durable days = 45 value = 1 }
 				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
 				set_temp_variable = { cwic_trq_in_item = 8 }
@@ -1394,6 +1389,10 @@ cwic_cg_auto_import = {
 				set_temp_variable = { cwic_trq_in_src = 2 }
 				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
 				cwic_trade_record_request = yes
+				if = {
+					limit = { check_variable = { cwic_trq_rejected = 0 } }
+					var:currentPurchaser = { add_to_variable = { cg_durable_promised = PREV.purchase_amount } }
+				}
 			}
 			else = { clear_array = cg_durable_tried_sellers }
 		}
@@ -1433,7 +1432,6 @@ cwic_cg_auto_import = {
 				round_variable = cwic_ai_best
 				clamp_variable = { var = purchase_amount max = cwic_ai_best }
 				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_vehicles_promised = PREV.purchase_amount } }
 				set_country_flag = { flag = cg_import_cd_vehicles days = 45 value = 1 }
 				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
 				set_temp_variable = { cwic_trq_in_item = 9 }
@@ -1441,6 +1439,10 @@ cwic_cg_auto_import = {
 				set_temp_variable = { cwic_trq_in_src = 2 }
 				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
 				cwic_trade_record_request = yes
+				if = {
+					limit = { check_variable = { cwic_trq_rejected = 0 } }
+					var:currentPurchaser = { add_to_variable = { cg_vehicles_promised = PREV.purchase_amount } }
+				}
 			}
 			else = { clear_array = cg_vehicles_tried_sellers }
 		}
@@ -1480,7 +1482,6 @@ cwic_cg_auto_import = {
 				round_variable = cwic_ai_best
 				clamp_variable = { var = purchase_amount max = cwic_ai_best }
 				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_consumer_electronics_promised = PREV.purchase_amount } }
 				set_country_flag = { flag = cg_import_cd_electronics days = 45 value = 1 }
 				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
 				set_temp_variable = { cwic_trq_in_item = 10 }
@@ -1488,6 +1489,10 @@ cwic_cg_auto_import = {
 				set_temp_variable = { cwic_trq_in_src = 2 }
 				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
 				cwic_trade_record_request = yes
+				if = {
+					limit = { check_variable = { cwic_trq_rejected = 0 } }
+					var:currentPurchaser = { add_to_variable = { cg_consumer_electronics_promised = PREV.purchase_amount } }
+				}
 			}
 			else = { clear_array = cg_electronics_tried_sellers }
 		}
@@ -1538,18 +1543,27 @@ cwic_trade_classify = {
 # Delivery: country variable cwic_td_<item> is the net signed cost carried by cwic_trade_delivery
 # (outgoing deliveries as seller minus incoming deliveries as buyer). UNS reallocates every request monthly.
 # Inputs: temp cwic_trq_in_seller, cwic_trq_in_item, cwic_trq_in_qty, cwic_trq_in_src, cwic_trq_in_prom.
-# Automatic sources (1, 2) need strictly more cash than the bill; otherwise temp cwic_trq_rejected = 1 and nothing is recorded.
+# Automatic and manual sources (1, 2, 5) need strictly more available cash (currentMoney less cwic_trade_held) than the
+# bill; otherwise temp cwic_trq_rejected = 1 and nothing is recorded. Content and aid (3, 4) are compulsory.
 cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_rejected = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
 	cwic_trade_item_price = yes
 	if = {
-		limit = { check_variable = { cwic_trq_in_src < 3 } }
+		limit = {
+			OR = {
+				check_variable = { cwic_trq_in_src < 3 }
+				check_variable = { cwic_trq_in_src = 5 }
+			}
+		}
 		set_temp_variable = { cwic_trq_bill = cwic_trq_in_qty }
 		multiply_temp_variable = { cwic_trq_bill = cwic_trq_p }
 		divide_temp_variable = { cwic_trq_bill = 1000 }
+		cwic_trade_held = yes
+		set_temp_variable = { cwic_trq_avail = currentMoney }
+		subtract_from_temp_variable = { cwic_trq_avail = cwic_trq_held }
 		if = {
-			limit = { NOT = { check_variable = { currentMoney > cwic_trq_bill } } }
+			limit = { NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } } }
 			set_temp_variable = { cwic_trq_rejected = 1 }
 			cwic_trade_log_rejection = yes
 		}
@@ -2398,7 +2412,8 @@ cwic_trade_manual_add = {
 	}
 }
 
-# Human Trade tab, buyer scope, temp cwic_trq_in_item: one unit less on the newest manual request for the item; closes it at 0.
+# Human Trade tab, buyer scope, temp cwic_trq_in_item: one unit less on the newest manual request for the item; at 0 it
+# closes, or turns terminal when a delivery is still unbilled.
 cwic_trade_manual_sub = {
 	set_temp_variable = { cwic_trm_row = -1 }
 	set_temp_variable = { cwic_trq_i = 0 }
@@ -2427,6 +2442,11 @@ cwic_trade_manual_sub = {
 			subtract_from_variable = { cwic_trq_qty^cwic_trq_i = 1 }
 			set_temp_variable = { cwic_trq_tdd = -1 }
 			cwic_trade_item_trm_add = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_due^cwic_trq_i > 0 } }
+			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+			cwic_trade_row_stop = yes
 		}
 		else = {
 			cwic_trade_close_row = yes

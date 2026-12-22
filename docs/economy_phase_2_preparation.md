@@ -2200,7 +2200,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Requirement | Evidence and work still needed |
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
-| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; the live cash rules are still to change. |
+| Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. FX holds stay unenforced, and nothing yet earns live FX. |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
 | Both player views | Manual controls work. Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
@@ -2378,3 +2378,45 @@ Rows are closed, not accumulated, so the save does not grow with churn. Keeping 
 | FX without a named cause | 0 | 0 |
 
 Hands-off play places no manual orders, so it says nothing about the manual gaps. The one shortfall opened with no cash. Peg fees and intervention move far more X than trade does.
+
+## Commitments and balances, stage 2: live cash rules, 2026-12-21
+
+**Rules (approved).**
+- `cwic_trade_held` is the one hold calculation. Automatic and manual orders (sources 1, 2, 5) need strictly more available cash (`currentMoney` less held) than their bill. Content and aid (3, 4) stay compulsory.
+- A consumer-goods buyer adds its seller promise only after the order is accepted.
+- Cancelling a manual order with an unbilled delivery stops the flow and leaves a terminal row, billed at the next close (reason 4). An order with nothing unbilled still cancels free. The access rule still applies to terminal rows.
+- Both Trade tab tooltips state the cash requirement and the bill after cancelling. The add button does not grey out; a refused click places no order.
+- Decisions, focuses and other elective spending do not respect trade holds (approved to leave). FX remains shadow only.
+
+**Evidence.** The `--commitments` fixture passes 13 of 13 cases fresh and after binary reload, including the live consumer-goods buyer refused without cash. The ledger now fails on any automatic or manual order accepted beyond available cash. Succession, Full and Disabled fixtures passed fresh and reload.
+
+| Natural, hands-off USA, four closes | 1949 | 1980 |
+|---|---:|---:|
+| Automatic orders, raw / consumer goods | 1,069 / 184 | 1,782 / 184 |
+| Rejected raw orders, distinct buyer-item-months | 6 | 3 |
+| Trade bills, D | 5.66962 | 7.85678 |
+| Bills exceeding cash at the close | 2 (NIC, CHI) | 0 |
+
+NIC's bill (0.00899 D) was covered at the previous close, then 4.9 D of other spending emptied the treasury. It is the only case seen of elective spending consuming held cash.
+
+## Peg adoption by the AI: investigation, 2026-12-21
+
+Report only; nothing changed. Logged every adoption, float and break in the runs above.
+
+| | 1949 | 1980 |
+|---|---:|---:|
+| Adoptions in four closes | 12 | 35 |
+| Unpegged countries able to adopt at the last close | 1 | 0 |
+| Monthly inflation at adoption, median | 0.20% | 0.16% |
+| Adoptions above the 0.8% inflation the AI weight targets | 1 | 3 |
+| Fee as share of reserves, median | 25% | 12% |
+| Adoptions costing at least 20% of reserves | 7 | 11 |
+| Floats / breaks | 0 / 0 | 0 / 0 |
+| Pegged countries with under 60 months of reserves at the last drain | 2 of 12 | 4 of 35 |
+| Median change in monthly inflation, pegged / never pegged | -0.30 / -0.13 pts | -0.21 / -0.13 pts |
+
+- **Cause:** `CWIC_adopt_currency_peg` has an AI base weight of 1 with no need condition. Inflation above 0.8% only multiplies it. Any AI country with more than 5 X and 60 political power therefore adopts, usually within two months.
+- **Low reserves barely restrain it:** the 0.2 factor applies only below 6 X.
+- **Reserves only fall.** Apart from the opening seed, no live effect adds to `CWIC_fx_reserves`, so every fee and drain is permanent. At the last drain CHI and SAU had about seven months left in 1980.
+- The inflation comparison is not causal: pegged countries started from different levels.
+- Not observed: behaviour beyond four closes, including whether the AI later floats or cycles.
