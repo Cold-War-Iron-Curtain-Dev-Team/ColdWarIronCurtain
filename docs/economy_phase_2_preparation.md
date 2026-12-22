@@ -2401,7 +2401,7 @@ NIC's bill (0.00899 D) was covered at the previous close, then 4.9 D of other sp
 
 ## Peg adoption by the AI: investigation, 2026-12-21
 
-Report only; nothing changed. Logged every adoption, float and break in the runs above.
+Figures before the AI rule change below. Logged every adoption, float and break in the runs above.
 
 | | 1949 | 1980 |
 |---|---:|---:|
@@ -2420,3 +2420,5 @@ Report only; nothing changed. Logged every adoption, float and break in the runs
 - **Reserves only fall.** Apart from the opening seed, no live effect adds to `CWIC_fx_reserves`, so every fee and drain is permanent. At the last drain CHI and SAU had about seven months left in 1980.
 - The inflation comparison is not causal: pegged countries started from different levels.
 - Not observed: behaviour beyond four closes, including whether the AI later floats or cycles.
+
+**AI rule changed (approved).** The AI weight for `CWIC_adopt_currency_peg` is now 0 unless monthly inflation is above 0.8% and reserves are at least 7 X, so 5 X remain after the fee. The player's Finance button and the decision's availability are unchanged. Controlled 1949 run: SWE (2.0%, 20 X) and DEN (2.0%, exactly 7 X) adopted; BEL (2.0%, 6.9 X), NOR (0.8%, 20 X) and SWI (0.2%, 20 X) did not. Natural adoptions over the same four closes fell from 12 to 1 (CHI) in 1949 and from 35 to 3 (SAU, POL, CHI) in 1980. Peg support still drains CHI and SAU quickly.

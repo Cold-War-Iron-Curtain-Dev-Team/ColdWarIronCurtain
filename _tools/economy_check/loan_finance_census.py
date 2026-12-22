@@ -213,6 +213,9 @@ CONTRACTS = {
             'cost = 0 custom_cost_trigger = { NOT = { has_political_power < 60 } } custom_cost_text = '
             'cwic_peg_adoption_cost available = { cwic_peg_can_adopt = yes } complete_effect = { '
             'cwic_action_adopt_currency_peg = yes }'),
+        (440, 442, 'AI pegs only against high inflation, keeping 5 X after the fee',
+            'factor = 4 modifier = { factor = 0 NOT = { check_variable = { CWIC_inflation_mom > 0.008 } } } '
+            'modifier = { factor = 0 check_variable = { CWIC_fx_reserves < 7 } }'),
     ),
     'common/scripted_effects/IC_Inflation_Effect.txt': (
         (762, 764, 'charge once',
