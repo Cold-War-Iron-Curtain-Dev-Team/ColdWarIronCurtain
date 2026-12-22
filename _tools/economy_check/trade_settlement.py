@@ -252,6 +252,8 @@ def check(paths, allow_unseen=False, ledger=None):
                     failures.append(f'{where}: {tag} reserves moved {snapshot["unexplained_x"]} X without a named cause')
                 ledger.append(dict(country=tag, **snapshot))
             continue
+        if shadow and kind in ('SVC', 'ECO', 'AID'):
+            continue
         if shadow and kind == 'FX':
             tag, cause, amount = v
             accounts[tag].named_x[cause] += Decimal(amount)

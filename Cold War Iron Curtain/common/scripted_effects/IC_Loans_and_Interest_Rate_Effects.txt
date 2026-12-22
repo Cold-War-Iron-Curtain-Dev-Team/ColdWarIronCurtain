@@ -1715,6 +1715,42 @@ loan_set_assigning_borrowable = {
 	}
 }
 
+cwic_fx_obs_service = {
+	set_temp_variable = { cwic_fxo_dp = 0 }
+	set_temp_variable = { cwic_fxo_di = 0 }
+	set_temp_variable = { cwic_fxo_dr = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		index = cwic_fxo_i
+		if = {
+			limit = { check_variable = { debtTotalsArray^cwic_fxo_i > 0 } }
+			set_temp_variable = { cwic_fxo_p = { value = debtPaymentArray^cwic_fxo_i min = debtTotalsArray^cwic_fxo_i } }
+			set_temp_variable = { cwic_fxo_r = debtTotalsArray^cwic_fxo_i }
+			subtract_from_temp_variable = { cwic_fxo_r = cwic_fxo_p }
+			set_temp_variable = { cwic_fxo_n = cwic_fxo_r }
+			multiply_temp_variable = { cwic_fxo_n = debtInterestArray^cwic_fxo_i }
+			divide_temp_variable = { cwic_fxo_n = 12 }
+			set_temp_variable = { cwic_fxo_s = debtOwnerDomesticStatusArray^cwic_fxo_i }
+			if = {
+				limit = { check_variable = { cwic_fxo_s < 3 } }
+				add_to_temp_variable = { cwic_fxo_dp = cwic_fxo_p }
+				add_to_temp_variable = { cwic_fxo_di = cwic_fxo_n }
+				add_to_temp_variable = { cwic_fxo_dr = cwic_fxo_r }
+			}
+			else = {
+				set_variable = { cwic_fxo_owner = debtOwnerArray^cwic_fxo_i }
+				log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fxo_s|.0];[?var:cwic_fxo_owner.GetTag];[?cwic_fxo_p|.5];[?cwic_fxo_n|.5];[?cwic_fxo_r|.5]"
+			}
+		}
+	}
+	clear_variable = cwic_fxo_owner
+	log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];2;[THIS.GetTag];[?cwic_fxo_dp|.5];[?cwic_fxo_di|.5];[?cwic_fxo_dr|.5]"
+}
+
+cwic_fx_obs_economy = {
+	log = "CWIC_M1;ECO;[GetYear];[GetMonth];[THIS.GetTag];[?grossdomesticproduct|.5];[?civilian_sector|.5];[?mill_sector|.5];[?mic_sector|.5];[?rgo_sector|.5];[?food_sector|.5];[?service_sector|.5];[?tourism_infrastructure_count|.5];[?TI_Display|.5];[?CWIC_reserve_currency|.0];[?CWIC_reserve_trust|.5];[?bank_name_prompt|.0]"
+}
+
 monthly_borrowing_and_interest_pulse = {
 	cwic_debt_record_war_state = yes
 	if = {	# AI skip months keep last pass's rates (see the AI throttle in gdp_calculation_effect)

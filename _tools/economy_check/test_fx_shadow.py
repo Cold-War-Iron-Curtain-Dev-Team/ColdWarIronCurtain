@@ -1,0 +1,77 @@
+import unittest
+from decimal import Decimal as D
+
+import fx_shadow as fx
+
+
+def close(gdp=1200, service=(), draw=0, bank=2, opening=5, paid=0, received=0, issuer=0, strength=100, **ledger):
+    eco = dict.fromkeys(fx.ECO, D(0))
+    eco.update(gdp=D(gdp), civilian=D(strength), issuer=D(issuer), bank=D(bank))
+    led = dict(opening_x=D(opening), paid_x=D(paid), received_x=D(received), named_x={}, intervention_x=D(0),
+               draw_d=D(draw), tranche_d=D(0))
+    led.update(ledger)
+    return dict(ledger=led, economy=eco, service=[(b, o, D(p), D(i), D(0)) for b, o, p, i in service], aid=D(0))
+
+
+class Shadow(unittest.TestCase):
+    def world(self):
+        return {('USA', '1949-06'): close(6000, issuer=1, opening=1000, received='.5', strength=500),
+                ('ENG', '1949-06'): close(960, [(4, 'BRC', 1, 1), (8, 'JPM', 1, '.5'), (2, 'ENG', 3, 3)], paid='.5'),
+                ('GHA', '1949-06'): close(120, [(4, 'BRC', '.1', 0), (10, 'WBK', '.2', '.1')], draw=1, bank=3, strength=30),
+                ('FRA', '1949-06'): close(1000, draw=2, bank=3, strength=90)}
+
+    def test_every_flow_has_a_counterparty(self):
+        for erp in (False, True):
+            monthly, single, institutions = fx.flows(self.world(), erp)
+            moves, once = monthly['1949-06'], single['1949-06']
+            for cause in ('trade', 'aid'):
+                self.assertAlmostEqual(sum(m[cause] for m in moves.values()), 0, places=18, msg=cause)
+            self.assertAlmostEqual(sum(m['loans'] for m in (*moves.values(), *once.values()))
+                                   + sum(institutions.values()), 0, places=18)
+
+    def test_private_pool_is_zero_sum_and_follows_reserves(self):
+        rows = {tag: row['economy'] for (tag, _), row in self.world().items()}
+        plain = fx.pool(rows, D('.03'))
+        self.assertAlmostEqual(sum(plain.values()), 0, places=18)
+        balances = {'USA': D(1000), 'ENG': D('1.92'), 'GHA': D(5), 'FRA': D(20)}
+        adjusted = fx.pool(rows, D('.03'), balances)
+        self.assertAlmostEqual(sum(adjusted.values()), 0, places=18)
+        size = D('.03') / 12 * (6000 * 2 + 960 // 4 + 120 + 1000)
+        self.assertAlmostEqual(adjusted['ENG'], size * 100 / 720 - D('.03') / 12 * 240, places=18)
+
+    def test_own_bank_is_domestic_and_others_pay_the_host(self):
+        monthly, single, _ = fx.flows(self.world(), False)
+        moves, once = monthly['1949-06'], single['1949-06']
+        self.assertEqual(moves['ENG']['loans'], D('-1.5') + D('.1'))   # pays JP Morgan, not Barclays; GHA pays Barclays
+        self.assertEqual(moves['USA']['loans'], D('1.5'))
+        self.assertEqual(moves['GHA']['loans'], D('-.4'))
+        self.assertEqual((once['GHA']['loans'], once['FRA']['loans']), (1, -1))   # FRA's own draw is domestic
+
+    def test_issuer_pays_with_liabilities(self):
+        world = self.world()
+        world['USA', '1949-06']['ledger'].update(paid_x=D(4), received_x=D(1))
+        usa = fx.simulate(world, D(0), months=3, causes=('trade',))['countries']['USA']
+        self.assertEqual((usa['closing'], usa['liability']), (1000, 9))
+        world['USA', '1949-06']['ledger'].update(paid_x=D(0))
+        usa = fx.simulate(world, D(0), months=3, causes=('trade',))['countries']['USA']
+        self.assertEqual((usa['closing'], usa['liability']), (1003, 0))
+
+    def test_thresholds_and_history(self):
+        eng = fx.simulate(self.world(), D(0), months=12, causes=('trade', 'loans'))['countries']['ENG']
+        self.assertEqual(eng['net'], D('-1.9'))
+        self.assertEqual(eng['low'], {3: 2, 2: 2, 1: 3, 0: 3})
+        eng = fx.simulate(self.world(), D(0), months=12, historical=True)['countries']['ENG']
+        self.assertAlmostEqual(eng['opening'], D('51.68'), places=2)
+        gha = fx.simulate(self.world(), D(0), months=12, causes=('loans',))['countries']['GHA']
+        self.assertEqual(gha['closing'], 5 + 1 - 12 * D('.4'))        # the draw is not repeated
+        aid = fx.flows(self.world(), True)[0]['1949-06']
+        self.assertAlmostEqual(aid['ENG']['aid'], D('1.503'), places=3)
+
+    def test_strength_never_negative(self):
+        eco = dict.fromkeys(fx.ECO, D(0))
+        eco['civilian'] = D(-5)
+        self.assertEqual(fx.strength(eco), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

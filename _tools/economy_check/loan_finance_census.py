@@ -50,6 +50,30 @@ def banks_allowed():
         yield '}'
 
 
+FX_RECORDER = '''
+cwic_fx_obs_service = {
+    set_temp_variable = { cwic_fxo_dp = 0 } set_temp_variable = { cwic_fxo_di = 0 } set_temp_variable = { cwic_fxo_dr = 0 }
+    for_each_loop = { array = debtTotalsArray index = cwic_fxo_i if = {
+        limit = { check_variable = { debtTotalsArray^cwic_fxo_i > 0 } }
+        set_temp_variable = { cwic_fxo_p = { value = debtPaymentArray^cwic_fxo_i min = debtTotalsArray^cwic_fxo_i } }
+        set_temp_variable = { cwic_fxo_r = debtTotalsArray^cwic_fxo_i } subtract_from_temp_variable = { cwic_fxo_r = cwic_fxo_p }
+        set_temp_variable = { cwic_fxo_n = cwic_fxo_r } multiply_temp_variable = { cwic_fxo_n = debtInterestArray^cwic_fxo_i }
+        divide_temp_variable = { cwic_fxo_n = 12 }
+        set_temp_variable = { cwic_fxo_s = debtOwnerDomesticStatusArray^cwic_fxo_i }
+        if = { limit = { check_variable = { cwic_fxo_s < 3 } }
+            add_to_temp_variable = { cwic_fxo_dp = cwic_fxo_p } add_to_temp_variable = { cwic_fxo_di = cwic_fxo_n }
+            add_to_temp_variable = { cwic_fxo_dr = cwic_fxo_r } }
+        else = { set_variable = { cwic_fxo_owner = debtOwnerArray^cwic_fxo_i }
+            log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fxo_s|.0];[?var:cwic_fxo_owner.GetTag];[?cwic_fxo_p|.5];[?cwic_fxo_n|.5];[?cwic_fxo_r|.5]" }
+    } }
+    clear_variable = cwic_fxo_owner
+    log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];2;[THIS.GetTag];[?cwic_fxo_dp|.5];[?cwic_fxo_di|.5];[?cwic_fxo_dr|.5]"
+}
+cwic_fx_obs_economy = {
+    log = "CWIC_M1;ECO;[GetYear];[GetMonth];[THIS.GetTag];[?grossdomesticproduct|.5];[?civilian_sector|.5];[?mill_sector|.5];[?mic_sector|.5];[?rgo_sector|.5];[?food_sector|.5];[?service_sector|.5];[?tourism_infrastructure_count|.5];[?TI_Display|.5];[?CWIC_reserve_currency|.0];[?CWIC_reserve_trust|.5];[?bank_name_prompt|.0]"
+}
+'''
+
 # Inclusive ranges refer only to the immutable oracle, never to worktree line numbers.
 # A reversed range inserts before its first line. Everything else must retain its tokens and order.
 CONTRACTS = {
@@ -154,6 +178,7 @@ CONTRACTS = {
             'cwic_quote_amount divide = cwic_quote_months } } set_variable = { cwic_quote_due = { value = '
             'cwic_quote_amount subtract = cwic_quote_payment multiply = cwic_quote_interest divide = 12 add '
             '= cwic_quote_payment } } }'),
+        (1676, 1675, 'external flow recorder', FX_RECORDER),
         (1677, 1676, 'monthly war state', 'cwic_debt_record_war_state = yes'),
         (2158, 2157, 'recorded war state',
             'cwic_debt_record_war_state = { clr_country_flag = cwic_debt_repudiated clear_array = cwic_debt_enemies '
@@ -254,6 +279,11 @@ CONTRACTS = {
             'cwic_debt_enemies value = FROM.id } } } add_to_array = { cwic_debt_enemies = FROM.id } } FROM = { '
             'if = { limit = { NOT = { is_in_array = { array = cwic_debt_enemies value = ROOT.id } } } '
             'add_to_array = { cwic_debt_enemies = ROOT.id } } } }'),
+    ),
+    'common/scripted_effects/IMF_effects.txt': (
+        (496, 495, 'programme payment recorder',
+            'if = { limit = { has_global_flag = cwic_ft_obs_enabled } '
+            'log = "CWIC_M1;AID;[GetYear];[GetMonth];[THIS.GetTag];IMF;8" }'),
     ),
     'common/scripted_effects/SOV_scripted_effects.txt': (
         (243, 245, 'row reduction', ''),

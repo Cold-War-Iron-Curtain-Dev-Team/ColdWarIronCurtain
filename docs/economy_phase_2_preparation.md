@@ -2422,3 +2422,36 @@ Figures before the AI rule change below. Logged every adoption, float and break 
 - Not observed: behaviour beyond four closes, including whether the AI later floats or cycles.
 
 **AI rule changed (approved).** The AI weight for `CWIC_adopt_currency_peg` is now 0 unless monthly inflation is above 0.8% and reserves are at least 7 X, so 5 X remain after the fee. The player's Finance button and the decision's availability are unchanged. Controlled 1949 run: SWE (2.0%, 20 X) and DEN (2.0%, exactly 7 X) adopted; BEL (2.0%, 6.9 X), NOR (0.8%, 20 X) and SWI (0.2%, 20 X) did not. Natural adoptions over the same four closes fell from 12 to 1 (CHI) in 1949 and from 35 to 3 (SAU, POL, CHI) in 1980. Peg support still drains CHI and SAU quickly.
+
+## FX earnings, stage 1: shadow only, 2026-12-21
+
+**Approved direction.** Reserves gain four sources: settled trade, a zero-sum private pool, foreign loans, and named aid. The 1949 debt stays, with Marshall aid paid as X by the USA and reserves raised where history supports it. A reserve-currency issuer pays in its own currency. Limits are enforced only after a separate approval. Nothing here is live.
+
+**Recorder (`cwic_ft_obs_enabled` only).** `CWIC_M1;SVC` logs each foreign loan's service (domestic loans as one row), `ECO` the economy behind export strength, `AID` the IMF opening payment. `fx_shadow.py` rejects a lineage unless service rows equal the posted service at every close. Both natural campaigns and the commitments fixture passed.
+
+**Model (`_tools/economy_check/fx_shadow.py`).** Four recorded closes, then the average month repeated to 60 months. IMF payments, loan draws and peg fees happen once. Export strength is civilian, mill, resource and food output plus tourism; services and military output count nothing. A country's debt to its own bank is domestic; other commercial banks pay to and from their home country. No behaviour responds to reserves except the adjusted pool, so these are directions, not forecasts.
+
+**Historical inputs.**
+- Marshall aid: AID Statistics and Reports Division, 17 November 1975, spread evenly over 51 months.
+- Gold and dollar holdings, end of 1948: Federal Reserve Bulletin, March 1950.
+- World Bank: Fourth Annual Report, Appendix C. All loans to 30 June 1949 totalled $649.5 million.
+- One X is about $41.6 million of 1949 (US GDP of $272.5 billion against the game's 6,547).
+
+**1949 debt is mis-seeded.** The start gives the world 1,158 X of World Bank loans, about $48 billion or 74 times the actual total, including Japan and Italy, which had none. US-bank loans add 506 X (about $21 billion).
+
+| Countries below 3 X, of 186 / 210 non-issuers | Month 12 | Month 24 | Month 60 | Empty by month 60 |
+|---|---:|---:|---:|---:|
+| 1949 trade and pegs | 0 | 1 | 6 | 1 |
+| 1949 with current foreign debt | 4 | 13 | 24 | 13 |
+| 1949 trade, pegs, fixed pool 2% | 3 | 8 | 20 | 9 |
+| 1949 trade, pegs, adjusting pool 2% | 1 | 2 | 6 | 2 |
+| 1949 all sources, adjusting pool 2%, 1948 reserves, debt at 5% | 4 | 6 | 8 | 2 |
+| 1980 trade and pegs | 2 | 3 | 4 | 3 |
+| 1980 trade, pegs, fixed pool 2% | 9 | 20 | 31 | 24 |
+| 1980 trade, pegs, adjusting pool 2% | 3 | 6 | 11 | 4 |
+
+- A fixed pool drains the same countries for ever: payment follows GDP, income follows industry, and the USA gains most. In the adjusting pool private imports scale with reserves against a target of 2% of GDP (at least 5 X), between 25% and 200%.
+- With the adjusting pool world reserves outside the USA grow over five years: 1,126 to 1,397 X in 1949 with all sources, 1,833 to 2,234 X in 1980. The counterpart is US liabilities of 336 and 545 X.
+- Four countries start below 3 X on their 1948 holdings: DEN, CHL, PAN and PRU.
+- Remaining failures are CHI (peg drain, both starts), SAU (peg drain, 1980), RAJ (both starts) and PHI (1980).
+- The 5% debt scale is a test value, not a sourced estimate.
