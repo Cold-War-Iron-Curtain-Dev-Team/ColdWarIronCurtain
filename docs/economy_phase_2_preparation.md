@@ -2519,3 +2519,35 @@ USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries 
 **Rule (approved).** The AI weight for `CWIC_float_currency` is 500 below 4 X and 0 otherwise. It costs 25 political power as before; the player's button is unchanged. Adopting needs at least 7 X, so the AI does not switch back and forth.
 
 **Runs.** Controlled 1949: POL and SWE pegged at 3.9 X floated the next day; DEN at 6 X and SWI at 30 X kept their pegs. Natural 1980: CHI fell to 3.7 X on day 121 and floated that day. With a weight of 20 it did not float in the next 30 days, although it held 98 political power. SAU had not yet reached 4 X by day 150.
+
+## FX limits, stage 4: measurement, 2026-12-22
+
+Nothing here changes the game. An order limit would mean automatic and manual orders (sources 1, 2, 5) also need more X than their bill after existing holds. The USA is exempt because it pays in its own currency.
+
+| Four closes, live | 1949 | 1980 | 1949, reserves cut to a tenth | 1980, reserves cut to a tenth |
+|---|---:|---:|---:|---:|
+| Automatic orders checked | 1,135 | 1,837 | 1,138 | 1,845 |
+| Orders the limit would refuse | 0 | 0 | 5 (CHI, PRC) | 9 (PRC) |
+| Largest X held by one country | 0.08 | 0.20 | 0.08 | 0.20 |
+
+| X leaving countries other than the USA, a month | 1949 | 1980 |
+|---|---:|---:|
+| Private imports | 23.8 | 88.8 |
+| Government trade bills | 1.4 | 2.0 |
+| Net loan service | 1.2 | 0 |
+| Peg support | 0.9 | 2.3 |
+
+**Five-year projection** (`fx_shadow.simulate`; pegs end below 4 X, average months repeat). Countries below zero, with their combined shortfall in X:
+
+| | 1949 | 1980 | 1949, a tenth | 1980, a tenth |
+|---|---:|---:|---:|---:|
+| Before the peg rule | 2 (32.2) | 4 (60.3) | 28 (83.6) | 25 (224.3) |
+| Peg rule only | 1 (1.7) | 2 (15.1) | 28 (63.4) | 25 (224.3) |
+| Order limit | 1 (1.6) | 2 (13.2) | 18 (50.7) | 17 (196.2) |
+| Private imports fall to zero with reserves | 0 | 0 | 19 (6.3) | 9 (5.0) |
+| Both | 0 | 0 | 2 (0.8) | 0 |
+
+- **An order limit alone barely helps.** Private imports pay at least 25% of their normal amount at any level of reserves, even below zero. That floor drives RAJ and PHI negative.
+- The order limit matters once the floor is gone: it then stops government purchases from doing the same.
+- What stays negative with both is loan service, which is compulsory.
+- The projection has no behaviour: refused orders do not change output, and nobody borrows or buys elsewhere.

@@ -104,7 +104,7 @@ def counterparty(tag, bank, owner):
     return (INSTITUTIONS[bank], False) if bank in INSTITUTIONS else (owner, True)
 
 
-def pool(rows, rate, balances=None, shares=None, clearing=None):
+def pool(rows, rate, balances=None, shares=None, clearing=None, floor=Decimal('.25')):
     """{tag: net private X} for one month. rows: {tag: economy}; balances scale payments when given.
 
     shares: world-pool share of each bloc country; the rest moves its balance in clearing, updated in place."""
@@ -118,7 +118,7 @@ def pool(rows, rate, balances=None, shares=None, clearing=None):
             weight[tag] = strength(eco) * part(tag)
             if balances is not None:
                 target = max(eco['gdp'] * Decimal('.02'), Decimal(5))
-                paid[tag] *= min(max(stock(tag, target), Decimal('.25')), Decimal(2))
+                paid[tag] *= min(max(stock(tag, target), floor), Decimal(2))
         total, size = sum(weight.values(), Decimal(0)), sum(paid.values(), Decimal(0))
         return {tag: size * weight[tag] / total - paid[tag] if total else Decimal(0) for tag in rows}
 
@@ -179,11 +179,14 @@ def flows(closes):
     return out, single, institutions
 
 
-def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adjust=False):
+def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adjust=False,
+             float_below=None, limit=False, private_floor=Decimal('.25')):
     """Replay the recorded closes, then repeat each country's average month. Returns per-country and world results.
 
     The pool is recomputed every month from the latest recorded economy. Countries that stopped closing keep their
-    balance and leave the pool."""
+    balance and leave the pool. In projected months, float_below ends a peg once reserves are under it, limit refuses a
+    month's trade bill unless reserves exceed it (sellers lose it in proportion), and private_floor is the least
+    share of private imports paid at any level of reserves."""
     monthly, single, institutions = flows(closes)
     wanted = CAUSES if causes is None else causes
     periods = sorted(monthly)
@@ -199,19 +202,36 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adj
         average[tag] = {c: sum((m[c] for m in seen), Decimal(0)) / len(seen) for c in wanted if c != 'private'}
         countries[tag] = dict(opening=opening, closing=opening, liability=Decimal(0), low={}, issuer=tag in issuers,
                               flows=defaultdict(Decimal), started_low=[f for f in CRISIS if opening < f])
-    clearing = {}
+    bills = {tag: sum((closes[tag, p]['ledger']['paid_x'] for p in periods if (tag, p) in closes), Decimal(0))
+             / sum((tag, p) in closes for p in periods) for tag in first}
+    clearing, floated, refused = {}, set(), {}
     for month in range(1, months + 1):
         period = periods[min(month, len(periods)) - 1]
         active = {tag: closes[tag, period]['economy'] for tag in countries if (tag, period) in closes}
         balances = {tag: countries[tag]['closing'] - countries[tag]['liability'] for tag in active} if adjust else None
         shares = {tag: closes[tag, period]['share'] for tag in active}
-        private = pool(active, rate, balances, shares, clearing) if 'private' in wanted and rate else {}
+        private = pool(active, rate, balances, shares, clearing, private_floor) if 'private' in wanted and rate else {}
+        stopped, sold = {}, Decimal(0)
+        if month > len(periods) and 'trade' in wanted:
+            stopped = {tag: bills[tag] for tag in active if limit and bills[tag] and tag not in issuers
+                       and countries[tag]['closing'] <= bills[tag]}
+            sold = sum((average[tag]['trade'] + bills[tag] for tag in active), Decimal(0))
+            for tag, amount in stopped.items():
+                months_x = refused.setdefault(tag, [0, Decimal(0)])
+                months_x[0], months_x[1] = months_x[0] + 1, months_x[1] + amount
         for tag in active:
             row = countries[tag]
+            if float_below is not None and row['closing'] < float_below:
+                floated.add(tag)
             if month <= len(periods):
                 move = {c: monthly[period][tag][c] + single[period][tag][c] for c in average[tag]}
             else:
                 move = dict(average[tag])
+                if tag in floated:
+                    move['peg'] = Decimal(0)
+                if stopped:
+                    lost = sum(stopped.values()) * (move['trade'] + bills[tag]) / sold
+                    move['trade'] += stopped.get(tag, Decimal(0)) - lost
             move['private'] = private.get(tag, Decimal(0))
             if erp and 'aid' in wanted and 'USA' in active:
                 when = later(periods[0], month - 1)
@@ -231,7 +251,7 @@ def simulate(closes, rate=Decimal('.02'), months=60, erp=False, causes=None, adj
                     row['low'].setdefault(floor, month)
     for row in countries.values():
         row['net'] = sum(row['flows'].values(), Decimal(0)) / months
-    return dict(countries=countries, clearing=clearing, institutions=dict(institutions))
+    return dict(countries=countries, clearing=clearing, institutions=dict(institutions), refused=refused)
 
 
 def summary(result):

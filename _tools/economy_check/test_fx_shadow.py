@@ -79,6 +79,24 @@ class Shadow(unittest.TestCase):
         self.assertEqual((fx.aid_month('ENG', '1952-07'), fx.aid_month('SWI', '1949-06')), (0, 0))
         self.assertEqual([fx.later('1949-06', n) for n in (0, 6, 7, 37)], ['1949-06', '1949-12', '1950-01', '1952-07'])
 
+    def test_limits_change_only_what_they_name(self):
+        world = self.world()
+        world['ENG', '1949-06']['ledger'].update(intervention_x=D(1), opening_x=D(6))
+        run = lambda **k: fx.simulate(world, D(0), months=12, causes=('trade', 'peg'), **k)
+        free, floated, both = run(), run(float_below=D(4)), run(float_below=D(4), limit=True)
+        eng = [r['countries']['ENG'] for r in (free, floated, both)]
+        self.assertEqual([r['flows']['peg'] for r in eng], [-12, -2, -2])
+        self.assertEqual([r['closing'] for r in eng], [-12, -2, D('.5')])
+        self.assertEqual(both['refused'], {'ENG': [5, D('2.5')]})
+        for r in (free, floated, both):
+            self.assertEqual(sum(c['flows']['trade'] for c in r['countries'].values()), 0)
+
+    def test_private_floor_holds_every_month(self):
+        world = {('GHA', '1949-06'): close(6000, opening=1, strength=0), ('USA', '1949-06'): close(1200, issuer=1, opening=1000)}
+        run = lambda months, **k: -fx.simulate(world, months=months, causes=('private',), adjust=True, **k)['countries']['GHA']['flows']['private']
+        self.assertAlmostEqual(run(12), 12 * D('2.5'), places=15)          # a quarter of 10 X a month, even below zero
+        self.assertLess(run(12, private_floor=D(0)), 1)
+
     def test_strength_never_negative(self):
         eco = dict.fromkeys(fx.ECO, D(0))
         eco['civilian'] = D(-5)
