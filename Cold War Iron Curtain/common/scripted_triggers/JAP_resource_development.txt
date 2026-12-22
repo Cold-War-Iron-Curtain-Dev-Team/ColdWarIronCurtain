@@ -49,7 +49,222 @@ jrd_waiting = {
 	check_variable = { jrd_ready^jrd_id > global.num_days }
 }
 
+# Country scope. The independence war uses separate tags, not just engine civil wars.
+jrd_in_conflict = {
+	OR = {
+		has_war = yes
+		has_civil_war = yes
+	}
+}
+
+# State scope. Indonesian projects may be owned by WPA or INS at scenario start.
+# This restriction applies only to planning and launch, never to mission cancellation.
+jrd_indonesia_conflict = {
+	OR = {
+		INO = { jrd_in_conflict = yes }
+		owner = { jrd_in_conflict = yes }
+		controller = { jrd_in_conflict = yes }
+	}
+}
+
+jrd_selected_indonesia_conflict = {
+	OR = {
+		AND = { check_variable = { jrd_id = 1 } 842 = { jrd_indonesia_conflict = yes } }
+		AND = { check_variable = { jrd_id = 2 } 832 = { jrd_indonesia_conflict = yes } }
+		AND = { check_variable = { jrd_id = 8 } 952 = { jrd_indonesia_conflict = yes } }
+		AND = { check_variable = { jrd_id = 11 } 837 = { jrd_indonesia_conflict = yes } }
+		AND = { check_variable = { jrd_id = 13 } 855 = { jrd_indonesia_conflict = yes } }
+		AND = { check_variable = { jrd_id = 28 } 672 = { jrd_indonesia_conflict = yes } }
+	}
+}
+
+# Country scope. Japan's peace treaties and JAP_SF_apply_relations maintain
+# both directions of trade_embargo_check. Do not use cached monthly trade data.
+jrd_diplomatic_partner = {
+	NOT = { tag = JAP }
+	NOT = { has_war_with = JAP }
+	check_variable = { trade_embargo_check^JAP = 0 }
+	check_variable = { JAP.trade_embargo_check^THIS = 0 }
+}
+
+# State scope. Check the actual recipient, including after a change of ownership.
+# The Indonesian projects also require ties with INO during the independence transition.
+jrd_investment_relations = {
+	owner = { jrd_diplomatic_partner = yes }
+	OR = {
+		NOT = {
+			OR = {
+				state = 842
+				state = 832
+				state = 952
+				state = 837
+				state = 855
+				state = 672
+			}
+		}
+		INO = { jrd_diplomatic_partner = yes }
+	}
+}
+
+# Country scope. Check again at the point of payment. A started site cannot pay twice.
+jrd_selected_investment_eligible = {
+	OR = {
+		AND = {
+			check_variable = { jrd_id = 1 }
+			NOT = { has_country_flag = jrd_started_842 }
+			842 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 2 }
+			NOT = { has_country_flag = jrd_started_832 }
+			832 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 3 }
+			NOT = { has_country_flag = jrd_started_783 }
+			783 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 4 }
+			NOT = { has_country_flag = jrd_started_658 }
+			658 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 5 }
+			NOT = { has_country_flag = jrd_started_1640 }
+			1640 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 6 }
+			NOT = { has_country_flag = jrd_started_309 }
+			309 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 7 }
+			NOT = { has_country_flag = jrd_started_791 }
+			791 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 8 }
+			NOT = { has_country_flag = jrd_started_952 }
+			952 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 9 }
+			NOT = { has_country_flag = jrd_started_521 }
+			521 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 10 }
+			NOT = { has_country_flag = jrd_started_518 }
+			518 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 11 }
+			NOT = { has_country_flag = jrd_started_837 }
+			837 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 12 }
+			NOT = { has_country_flag = jrd_started_960 }
+			960 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 13 }
+			NOT = { has_country_flag = jrd_started_855 }
+			855 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 14 }
+			NOT = { has_country_flag = jrd_started_600 }
+			600 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 15 }
+			NOT = { has_country_flag = jrd_started_602 }
+			602 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 16 }
+			NOT = { has_country_flag = jrd_started_496 }
+			496 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 17 }
+			NOT = { has_country_flag = jrd_started_522 }
+			522 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 18 }
+			NOT = { has_country_flag = jrd_started_332 }
+			332 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 19 }
+			NOT = { has_country_flag = jrd_started_627 }
+			627 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 20 }
+			NOT = { has_country_flag = jrd_started_285 }
+			285 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 21 }
+			NOT = { has_country_flag = jrd_started_519 }
+			519 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 22 }
+			NOT = { has_country_flag = jrd_started_520 }
+			520 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 23 }
+			NOT = { has_country_flag = jrd_started_376 }
+			376 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 24 }
+			NOT = { has_country_flag = jrd_started_382 }
+			382 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 25 }
+			NOT = { has_country_flag = jrd_started_380 }
+			380 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 26 }
+			NOT = { has_country_flag = jrd_started_381 }
+			381 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 27 }
+			NOT = { has_country_flag = jrd_started_435 }
+			435 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 28 }
+			NOT = { has_country_flag = jrd_started_672 }
+			672 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 29 }
+			NOT = { has_country_flag = jrd_started_719 }
+			719 = { jrd_investment_relations = yes }
+		}
+		AND = {
+			check_variable = { jrd_id = 30 }
+			NOT = { has_country_flag = jrd_started_1728 }
+			1728 = { jrd_investment_relations = yes }
+		}
+	}
+}
+
 jrd_can_start = {
+	jrd_selected_investment_eligible = yes
+	NOT = { jrd_selected_indonesia_conflict = yes }
 	NOT = { jrd_selected_host_blocked = yes }
 	check_variable = { jrd_id > 0 }
 	check_variable = { jrd_count > 0 }

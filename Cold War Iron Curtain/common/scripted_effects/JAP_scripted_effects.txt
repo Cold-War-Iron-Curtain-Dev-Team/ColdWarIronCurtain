@@ -95,94 +95,140 @@
 	}
 
 ### Diplomacy ##############################################################
+	# JAP scope. Apply both directions before the first trade refresh.
+	JAP_initialize_occupation_embargoes = {
+		# The US and Ryukyu can trade with occupied Japan.
+		set_variable = { trade_embargo_check^USA = 0 }
+		set_variable = { USA.trade_embargo_check^JAP = 0 }
+		set_variable = { trade_embargo_check^RYU = 0 }
+		set_variable = { RYU.trade_embargo_check^JAP = 0 }
+		set_global_flag = cwic_emb_quiet
+		every_country = {
+			limit = { NOT = { original_tag = JAP } NOT = { tag = USA } NOT = { tag = RYU } }
+			set_variable = { trade_embargo_check^JAP = 1 }
+			set_variable = { JAP.trade_embargo_check^THIS = 1 }
+			cwic_sync_native_embargo = yes
+			JAP = { cwic_sync_native_embargo = yes }
+			if = {
+				limit = { NOT = { is_in_array = { array = JAP.cwic_emb_block value = THIS.id } } }
+				cwic_apply_embargo_block = yes
+			}
+		}
+		clr_global_flag = cwic_emb_quiet
+	}
+
+	# JAP scope. Run only after the treaty exceptions and delegation choices are final.
+	JAP_lift_settled_embargoes = {
+		every_country = {
+			limit = {
+				NOT = { tag = JAP }
+				NOT = { check_variable = { JAP.trade_embargo_check^THIS = 1 } }
+				NOT = { check_variable = { trade_embargo_check^JAP = 1 } }
+			}
+			# THIS is the partner, PREV is Japan. Native embargoes are directional.
+			cwic_sync_native_embargo = yes
+			JAP = { cwic_sync_native_embargo = yes }
+			if = {
+				limit = {
+					OR = {
+						is_in_array = { array = JAP.cwic_emb_block value = THIS.id }
+						is_in_array = { array = cwic_emb_block value = JAP.id }
+					}
+				}
+				cwic_lift_embargo_block = yes
+			}
+		}
+	}
+
 	JAP_Treaty_of_San_Francisco = {
 		every_country = {
 			limit = { NOT = { original_tag = JAP } }
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { THIS.trade_embargo_check^JAP = 0 }
+			set_variable = { JAP.trade_embargo_check^THIS = 0 }
 		}
 		INO = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		KOR = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		KPA = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		SOV = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		CZE = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		HUN = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		POL = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		BUL = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		ROM = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = JAP.id } } } add_to_array = { cwic_embargoes = JAP.id } }
+			set_variable = { trade_embargo_check^JAP = 1 }
 		}
 		JAP = {
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = INO.id } } } add_to_array = { cwic_embargoes = INO.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = KOR.id } } } add_to_array = { cwic_embargoes = KOR.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = KPA.id } } } add_to_array = { cwic_embargoes = KPA.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = SOV.id } } } add_to_array = { cwic_embargoes = SOV.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = CZE.id } } } add_to_array = { cwic_embargoes = CZE.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = HUN.id } } } add_to_array = { cwic_embargoes = HUN.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = POL.id } } } add_to_array = { cwic_embargoes = POL.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = BUL.id } } } add_to_array = { cwic_embargoes = BUL.id } }
-			if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = ROM.id } } } add_to_array = { cwic_embargoes = ROM.id } }
+			set_variable = { trade_embargo_check^INO = 1 }
+			set_variable = { trade_embargo_check^KOR = 1 }
+			set_variable = { trade_embargo_check^KPA = 1 }
+			set_variable = { trade_embargo_check^SOV = 1 }
+			set_variable = { trade_embargo_check^CZE = 1 }
+			set_variable = { trade_embargo_check^HUN = 1 }
+			set_variable = { trade_embargo_check^POL = 1 }
+			set_variable = { trade_embargo_check^BUL = 1 }
+			set_variable = { trade_embargo_check^ROM = 1 }
 		}
 	}
 
 	JAP_Japan_Soviet_Joint_Declaration = {
-		JAP = { remove_from_array = { cwic_embargoes = SOV.id } }
-		SOV = { remove_from_array = { cwic_embargoes = JAP.id } }
+		JAP = { set_variable = { trade_embargo_check^SOV = 0 } }
+		SOV = { set_variable = { trade_embargo_check^JAP = 0 } }
 	}
 
 	JAP_Establishment_of_Diplomatic_Relations_with_Eastern_Europe = {
 		CZE = {
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { trade_embargo_check^JAP = 0 }
 		}
 		HUN = {
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { trade_embargo_check^JAP = 0 }
 		}
 		POL = {
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { trade_embargo_check^JAP = 0 }
 		}
 		BUL = {
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { trade_embargo_check^JAP = 0 }
 		}
 		ROM = {
-			remove_from_array = { cwic_embargoes = JAP.id }
+			set_variable = { trade_embargo_check^JAP = 0 }
 		}
 		JAP = {
-			remove_from_array = { cwic_embargoes = CZE.id }
-			remove_from_array = { cwic_embargoes = HUN.id }
-			remove_from_array = { cwic_embargoes = POL.id }
-			remove_from_array = { cwic_embargoes = BUL.id }
-			remove_from_array = { cwic_embargoes = ROM.id }
+			set_variable = { trade_embargo_check^CZE = 0 }
+			set_variable = { trade_embargo_check^HUN = 0 }
+			set_variable = { trade_embargo_check^POL = 0 }
+			set_variable = { trade_embargo_check^BUL = 0 }
+			set_variable = { trade_embargo_check^ROM = 0 }
 		}
 	}
 
 	JAP_Treaty_of_Japan_Korea_Basic_Relations = {
-		JAP = { remove_from_array = { cwic_embargoes = KOR.id } }
-		KOR = { remove_from_array = { cwic_embargoes = JAP.id } }
+		JAP = { set_variable = { trade_embargo_check^KOR = 0 } }
+		KOR = { set_variable = { trade_embargo_check^JAP = 0 } }
 	}
 
 	JAP_Peace_Treaty_of_Japan_Indoensia = {
-		JAP = { remove_from_array = { cwic_embargoes = INO.id } }
-		INO = { remove_from_array = { cwic_embargoes = JAP.id } }
+		JAP = { set_variable = { trade_embargo_check^INO = 0 } }
+		INO = { set_variable = { trade_embargo_check^JAP = 0 } }
 	}
 
 	JAP_Japan_PRC_LT_Trade_Agreement = {
-		JAP = { remove_from_array = { cwic_embargoes = PRC.id } }
-		PRC = { remove_from_array = { cwic_embargoes = JAP.id } }
+		JAP = { set_variable = { trade_embargo_check^PRC = 0 } }
+		PRC = { set_variable = { trade_embargo_check^JAP = 0 } }
 	}
 
 ### Economics ##############################################################
