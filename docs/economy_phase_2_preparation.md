@@ -2494,7 +2494,7 @@ USSR: Narodnoe khoziaistvo SSSR 1983, trade with developed capitalist countries 
 - Foreign loans: drawing one gives the borrower X and takes it from the lender; interest, principal and early payoff go back the same way. The lender is the country that owns the loan, or the home country of a commercial bank. A loan from a country's own bank is domestic. World Bank and IMF X comes from outside the country accounts.
 - Relief, repudiation, inherited debt and loans booked without a payout move no X.
 - The borrower's flows inside its audited monthly close are posted just after it (`loans`); others post at once (`loan_event`). Lenders post at once (`lending`).
-- IMF programmes give X with their money: 8 at the start and 4 a tranche.
+- IMF programmes give X with their money: 2% of annual GDP at the start and 1% a tranche since 2026-12-22 (8 and 4 before).
 - 1949 start only: [sourced foreign debt and end-1948 reserves](economy_1949_foreign_debt.md). Reserves are raised, never lowered.
 - A lender status above 1900 is a bilateral loan whose first payment falls due in that year. It owes nothing before then and becomes an ordinary bilateral loan at the first close of that year.
 - Marshall aid: each recipient gets a twelfth of its US fiscal-year obligation a month to June 1952, in X only. The USA pays the same amount in money and in its own currency. It stops for a communist government or one at war with the USA. Belgium includes Luxembourg; the Netherlands, the East Indies. Source: USAID, 1971, reproduced by the [Marshall Foundation](https://www.marshallfoundation.org/wp-content/uploads/2014/05/Appendix_A.pdf).
@@ -2609,9 +2609,27 @@ The Disabled runs include a first release, an annexation and second release, con
 
 **The AI prints the 15 D.** In a third run nine African states and Cyprus were released on day 3. Six used the large print at 0 D between days 65 and 331, and their cash refusals stopped. The other four never used the large print; some start with cash from their history files. Before printing, a released country with 0 D was refused raw orders worth 0.0005-0.0045 D each.
 
-**Two content amounts distort the ledger (not changed):**
+**Two content amounts distorted the ledger in these runs** ([since changed](#swedish-loan-and-imf-programme-size-2026-12-22)):
 
 - `SWE_Increased_Marshall_Plan_Aid` (`SWE_50s.txt`) borrows 250 D from the USA and pays it out. In two of the three runs it completed in December 1949: US cash went from 54 to -182 D at the next close, the USA then printed money, and Sweden went from 5 to about 230 X. At this mod's scale, Sweden's historical Marshall aid over US fiscal years 1949-1951 is about 2.8 X. A US cash dip of this size also appeared in B17; the cause there was not traced.
 - An IMF programme pays 8 D and three tranches of 4 D whatever the country's size, and records no debt. The DLC run started 18, including the Karen and Mon rebels and Manipur.
 
 **Not covered:** price feedback, more than one repetition per setting, the default and succession fixtures on this revision, and 1980 natural play.
+
+## Swedish loan and IMF programme size, 2026-12-22
+
+Both approved 2026-12-22.
+
+- `SWE_Increased_Marshall_Plan_Aid` lends 2.8 D from the USA instead of 250 D, on the same terms. The monthly Marshall aid still pays Sweden separately.
+- An IMF programme pays 2% of annual GDP at the start and 1% in each of three tranches, 5% in all. The tranche is fixed when the programme starts (`CWIC_imf_tranche`) and cleared when it ends. The 2:1:1:1 split is unchanged and there is still no debt. The old 8 D and 4 D match a GDP of 400. There is no cap, so countries above that now receive more than before.
+
+**Engine** (1949, Full, no DLC, day 12; the test called the start and payout effects directly):
+
+| Country | GDP | Opening | Each tranche | Total, was 20 |
+|---|---:|---:|---:|---:|
+| RAJ | 998.0 | 19.96 | 9.98 | 49.90 |
+| ITA | 581.0 | 11.62 | 5.81 | 29.05 |
+| BRM | 20.3 | 0.41 | 0.20 | 1.01 |
+| KNN | 0.02 | 0.0004 | 0.0002 | 0.001 |
+
+D and X rose by the same amounts. A payout inside the 90-day wait paid nothing, the third tranche ended the programme, and a programme started at zero GDP paid nothing. The Swedish focus moved 2.8 D from the USA and gave Sweden 2.8 D and 2.8 X. A natural campaign has not been repeated.

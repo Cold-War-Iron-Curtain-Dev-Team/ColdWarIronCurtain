@@ -14,13 +14,12 @@ Stay on `econ-ic-rework`. **Current through `ee3b9c49bd`, 2026-12-22.** T4 repla
 - A refused `+1` now shows its cost and the short balance. Real clicks covered refusal for reserves, refusal for cash, acceptance and cancellation.
 - Natural 1949 campaigns to July 1950, without and with DLC: no order refused for reserves, no country below 0 X.
 - Money printing by released countries and the cause of cash refusals are both confirmed.
+- The Swedish Marshall loan is 2.8 D instead of 250. IMF programmes pay 2% of annual GDP at the start and 1% in each of three tranches ([evidence](economy_phase_2_preparation.md#swedish-loan-and-imf-programme-size-2026-12-22)).
 
 ### Decisions needed from the developer
 
-1. **Swedish loan.** `SWE_Increased_Marshall_Plan_Aid` moves 250 D from the USA and empties its treasury. A figure near 2.8 would match the Marshall aid scale, but `cwic_fx_marshall_aid` already pays most of that.
-2. **IMF payments.** Every programme pays 20 D in total without debt, even to very small countries. Scaling by GDP needs approval.
-3. **Countries at 0 D.** They borrow only their deficit, so they can never pay for an order until they print money. Decide whether that is intended.
-4. **Prototype.** [Draft 06](economy_prototype.html) awaits review. It is not approval to replace a native window.
+1. **Countries at 0 D.** They borrow only their deficit, so they can never pay for an order until they print money. Decide whether that is intended.
+2. **Prototype.** [Draft 06](economy_prototype.html) awaits review. It is not approval to replace a native window.
 
 ### Still open
 
@@ -172,7 +171,7 @@ exec env -i HOME=$R/home XDG_RUNTIME_DIR=$R/rt XDG_CACHE_HOME=$R/cache DISPLAY=:
   bwrap --ro-bind / / --dev /dev --proc /proc --bind $R $R --bind $R/tmp /tmp --ro-bind /tmp/.X11-unix /tmp/.X11-unix "${DEV[@]}" --bind $R/profile "$REAL" --chdir "$G" --die-with-parent -- "$G/hoi4" "$@"
 ```
 
-- **GPU.** `pdx_settings.txt` overrides `settings.txt`; without the rewrite above each game renders at the host resolution. On 2026-12-22 a third game start on the NVIDIA card failed with `NV_ERR_NO_MEMORY`, and every later start crashed in `libnvidia-glcore` before loading the mod. The AMD card still worked: pass only `/dev/dri/renderD129` and `/dev/dri/card1`, with `__GLX_VENDOR_LIBRARY_NAME=mesa` and `vblank_mode=0`. Two games side by side then took about 11 minutes for 410 days.
+- **GPU.** `pdx_settings.txt` overrides `settings.txt`; without the rewrite above each game renders at the host resolution. On 2026-12-22 a third game start on the NVIDIA card failed with `NV_ERR_NO_MEMORY`, and every later start crashed in `libnvidia-glcore` before loading the mod. The AMD card still worked: pass only `/dev/dri/renderD129` and `/dev/dri/card0`, with `__GLX_VENDOR_LIBRARY_NAME=mesa` and `vblank_mode=0`. Two games side by side then took about 11 minutes for 410 days.
 - **DLC.** With Steam already logged on, add `--ro-bind $HOME/.steam $R/home/.steam --bind /dev/shm /dev/shm` after `--dev /dev` and expect `Active DLC Count: 36`.
 - **Human control.** `-start_tag` without `-hands_off` never draws the interface. Reload a hands-off checkpoint with `-continuelastsave` and no `-hands_off`; the game starts paused at speed 1. Capture with `grim`; `import` fails on this Xwayland. `--die-with-parent` ends the game when the launching script exits.
 - Fresh run: `-hands_off -start_tag=USA -start_speed=5`. Reload: `-hands_off -continuelastsave -start_speed=5`, after deleting autosaves and pointing the profile's `continue_game.json` at the checkpoint (`title`, `desc`, `date`, `filename`, `is_remote`).

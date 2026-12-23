@@ -299,11 +299,15 @@ CONTRACTS = {
             'add_to_array = { cwic_debt_enemies = ROOT.id } } } }'),
     ),
     'common/scripted_effects/IMF_effects.txt': (
-        (496, 495, 'programme payment and recorder',
-            'set_temp_variable = { cwic_fxl_amt = 8 } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes '
+        (495, 495, 'programme payment and recorder',
+            'set_variable = { CWIC_imf_tranche = { value = grossdomesticproduct multiply = 0.01 max = 0 } } '
+            'set_temp_variable = { cwic_imf_opening = { value = CWIC_imf_tranche multiply = 2 } } '
+            'set_temp_variable = { money_change_temp = cwic_imf_opening } cwic_change_money = yes '
+            'set_temp_variable = { cwic_fxl_amt = cwic_imf_opening } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes '
             'if = { limit = { has_global_flag = cwic_ft_obs_enabled } '
-            'log = "CWIC_M1;AID;[GetYear];[GetMonth];[THIS.GetTag];IMF;8" }'),
-        (531, 530, 'tranche moves X', 'set_temp_variable = { cwic_fxl_amt = 4 } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes'),
+            'log = "CWIC_M1;AID;[GetYear];[GetMonth];[THIS.GetTag];IMF;[?cwic_imf_opening|.5]" }'),
+        (530, 530, 'tranche moves X', 'set_temp_variable = { money_change_temp = CWIC_imf_tranche } cwic_change_money = yes set_temp_variable = { cwic_fxl_amt = CWIC_imf_tranche } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes'),
+        (544, 543, 'programme size cleared', 'clear_variable = CWIC_imf_tranche'),
     ),
     'common/scripted_effects/IC_Financial_Scripted_Effects_for_Content.txt': (
         (165, 164, 'paid content loan moves X',
@@ -361,7 +365,7 @@ PINNED = {
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)
 # Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
-T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_automation_label):')
+T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_refused\w*|cwic_trade_automation_label):')
 
 
 def tokens(text):
