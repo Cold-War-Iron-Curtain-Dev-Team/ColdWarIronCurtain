@@ -2202,7 +2202,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
-| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
+| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done; it is not implemented. |
 | Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Freight and other price components wait for the transport model; closed orders leave no history. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
@@ -2660,3 +2660,133 @@ The developer delegated both open rules and approved prototype Draft 06.
 - Payments due leave out money still to come in, and repeat last month's peg support. The page makes no forecast; the prototype's two-year graph is not implemented.
 
 Checked in the game at 1280x720 as Britain, loaded from a day-50 binary save: both pages, all state values except access lost, list scrolling, `+1`, `-1` on a delivered order, closing the list, and returning to Overview. Causes and payments sum to their totals in the log on days 6, 15 and 48. Not checked: other resolutions, a reserve currency issuer, a Soviet bloc country, and the 1980 start.
+
+## Transport proposal, 2026-12-22
+
+**Status: approved on 2026-12-22, all five decisions as recommended. No gameplay code yet.** The [logging run](#transport-logging-run-2026-12-22) led to two approved corrections to rules 1 and 2. This section describes the aggregate model that the [exit assessment](#phase-2-exit-assessment) allows. It cannot follow a ship or a route, and it is not native interception.
+
+### What the engine can tell us
+
+Throwaway mods on `a69ced51648`: natural 1949 for 400 days and 1980 for 60 days, a 1949 run with a forced Soviet war on the USA for 180 days, and short port and rail checks at both starts.
+
+| Signal | Result | Use |
+|---|---|---|
+| `convoy_threat` | 0 for every country in the natural runs, although up to 13 countries were at war. In the forced war the USSR, whose convoys were being sunk, went 0.02 on day 30, 0.15 on day 60, 0.04 on day 90, 0.36 on day 120 and 0.68 on day 180. The USA stayed at 0, as did the neutrals logged. | **Yes.** It works with native trade closed and also falls again. |
+| `convoys_destroyed` | Counts the attacker's kills (USA 41 by day 180). | No. It does not name the victim. |
+| `mine_threat` | 0 in every run. | No evidence it works. Leave out. |
+| `has_railway_connection` between capitals | Correct for most of 47 pairs: USSR-China, France-Spain and USA-Mexico yes; Britain-France, USA-USSR and Japan-China no. It answers no for USSR-West Germany and USSR-East Germany, which should be yes. Sweden-West Germany is yes. | **Yes**, with a reviewed exception list. |
+| `is_neighbor_of` | Says the USA and USSR, Britain and the USSR, and Britain and Malaya are neighbours. | No. |
+| Naval base present in a state | `any_province_building_level` found 59 British coastal states with a port in 1949 and 31 in 1980. | **Yes**, for having any port at all. |
+| Naval base damage | Not visible: 59 of 59 after `damage_building`. `building_level@naval_base` and `damaged_building_level@naval_base` read 0. | No. Port damage is left out. |
+| Convoy stock | Britain 662, USSR 382, USA about 340 in 1949. 68 of 187 countries had none; 63 of 211 in 1980. | To share freight income. **Not** as an import limit: about a third of countries could then buy nothing by sea. |
+| Canal flags | `SUEZ_CANAL_BLOCKED` and `PANAMA_CANAL_BLOCKED` are set and cleared by decisions. `Suez_Crisis` is set and cleared by events. Nothing sets `Suez_Disabled`, although the map's canal rule reads it. | Suez yes. The dead map rule is a separate defect. |
+
+44 countries had no coast at day 400 of the 1949 run and 56 at day 60 of the 1980 run. They must keep trading, so having no coast cannot block an order.
+
+### Recommended rules
+
+1. **Land or sea.** An order goes by land when the two capitals are joined by rail or the pair is on the exception list. Otherwise it goes by sea. The answer is stored on the order and checked again each month.
+2. **Access.** A country that controls a coast but no naval base cannot send or receive by sea. The order stays, delivers nothing and bills nothing until a port returns. Countries without a coast are assumed to use a neighbour's port. War and embargo rules do not change.
+3. **Freight.** A percentage of the goods price, locked when the order is placed and due on dispatched units:
+
+   | Route | 1949 to 1965 | 1965 to 1980 | From 1980 |
+   |---|---:|---:|---:|
+   | Sea | 10% | falls evenly | 6.5% |
+   | Land | 3% | 3% | 3% |
+
+   Sea orders between Europe and Asia or Oceania pay half as much again while Suez is closed (`SUEZ_CANAL_BLOCKED` or `Suez_Crisis`). This surcharge follows the flag each month and is not locked.
+4. **Losses at sea.** Loss share = half of the higher `convoy_threat` of buyer and seller. Threat below 0.05 counts as 0, so losses run from 2.5% to 50%. Land orders lose nothing.
+5. **Who bears a loss.** The seller gives up every dispatched unit. The buyer receives and pays for only those that arrive. Lost units are not replaced.
+6. **War-risk premium.** The buyer also pays half the loss share on the goods that arrive, and the seller receives it. This splits the cost and needs no insurer account. In peace it is 0. Ordinary insurance is part of freight.
+7. **Who earns freight.** Land freight goes to the seller. Sea freight forms one world pool each month, shared by convoy stock among existing countries with a coast. Nothing is created or destroyed; the rounding remainder carries forward.
+8. **Affordability.** Freight and premium count in the cash and reserve checks, in the amount held, and in Payments due. Subject and compulsory orders pay freight too. Licences and services carry none.
+
+**Example.** Ten units at 0.0100 each, by sea in 1955, threat 0.68, so 34% is lost.
+
+| | Peace | Threat 0.68 |
+|---|---:|---:|
+| Seller gives up | 10 | 10 |
+| Buyer receives | 10 | 6.6 |
+| Goods | 0.1000 | 0.0660 |
+| Freight | 0.0100 | 0.0100 |
+| War-risk premium | 0 | 0.0112 |
+| Buyer pays | 0.1100 | 0.0872 |
+| Buyer's cost per unit received | 0.0110 | 0.0132 |
+| Seller receives | 0.1000 | 0.0772 |
+
+### Where the numbers come from
+
+- US freight on imports: 10% of value in 1965, 6.2% in 1976, 4.5% in 1981 ([USITC 1375](https://www.usitc.gov/publications/332/pub1375.pdf)). World freight in 1980: 6.64%, with 5.49% for developed and 10.44% for developing countries ([UNCTAD 1998](https://unctad.org/system/files/official-document/rmt1998_en.pdf)). Both were read from search extracts because the full files could not be opened; check them before calibration. Holding 10% back to 1949 is an assumption.
+- Closing Suez took London-Mumbai from about 6,200 to 10,800 nautical miles, and trade fell by over 20% for the worst affected pairs ([Feyrer](https://cepr.org/voxeu/columns/1967-75-suez-canal-closure-lessons-trade-and-trade-income-link)). The half-again surcharge is a design choice.
+- Land freight, the loss factor of one half and the even split of the premium are design choices without a source.
+
+### Alternatives
+
+| Option | For | Against |
+|---|---|---|
+| **Recommended model** | Uses only tested signals. War at sea hurts both sides, and money is conserved. | One threat value covers a whole country: raids in the Pacific also hit its Baltic trade. |
+| Freight only | Smallest change. | War at sea has no effect on trade, against the specification. |
+| Fixed loss for any war at sea | Simple to explain. | Hurts countries whose shipping nobody attacks; several distant wars were running in the natural games. |
+| Import limit from own convoys | Closest to the native rule. | Stops sea imports for about a third of countries. |
+| Freight by distance | More detailed. | Only straight-line distance is available, which ignores coasts and canals. |
+
+**Not covered:** a blockade that sinks nothing, port damage, interception on a chosen route, transit fees and refusal of transit, hostile countries on a rail route, and Panama. A closed Panama canal would need its own list of country pairs.
+
+### What the player sees
+
+- **Trade, before ordering:** goods, freight and war-risk premium on separate lines, then the total, and "By land" or "By sea".
+- **Open orders:** the next bill includes freight. New states: "Lost at sea: 34%" and "No port".
+- **Reserves:** freight paid and freight earned as separate causes.
+
+The AI uses the same checks and will order slightly less. It does not yet prefer a land seller; that would change supplier matching and should be decided from the measured result.
+
+### Build order and tests
+
+1. Log a shadow run at both starts: every order's route, missing ports, and freight as a share of bills. Compare the full rail list by hand and write the exception list. Time the monthly tick; of 598 orders on day 45 in 1949 and 959 on day 60 in 1980, many share a pair, so cache by pair if it is slow.
+2. Turn on freight and the pool. Require that buyer payments equal seller plus pool receipts, in domestic money and in foreign exchange, and that an existing save gives old orders a route and rate once.
+3. Turn on losses and the premium. Fixtures: threat 0, 0.04, 0.05, 0.68 and 1; land under threat; last port lost and regained; Suez closed and reopened; order cancelled in the same month; buyer or seller annexed; reload before and after a close.
+4. Trace one lost and one delivered input into a production line and a consumer goods recipe, checking that the seller gives up ten and the buyer uses only what arrived.
+5. Compare refusals and reserves with the current natural 1949 run before accepting the rates.
+
+### Approved decisions
+
+1. The aggregate model, with losses of up to 50%.
+2. Freight of 10% falling to 6.5% by sea and 3% by land.
+3. The seller loses the goods and the buyer pays a premium for half that risk.
+4. Sea freight is shared among countries by convoy stock.
+5. The Suez surcharge is included now. Panama waits.
+
+## Transport logging run, 2026-12-22
+
+Build step 1 above. Natural games on `a69ced51648` with a throwaway logging mod: 1949 at days 45, 200 and 400, and 1980 at days 45, 120 and 200. It logged every order, port, convoy stock and balance, and checked rail between every pair of countries in both directions. Nothing was charged.
+
+### Findings
+
+| Question | Result |
+|---|---|
+| Can buyers afford freight? | Yes. No buyer's free cash or reserves would have been used up by freight on its existing orders, at any of the six readings (159 to 187 buyers). This does not test new orders. |
+| How large is it? | About 10% of delivered value in 1949 and 6.5% in 1980. That is 0.18 to 0.20 D and 0.16 to 0.17 D a month for the whole world. |
+| Land or sea? | Under the corrected rule below, 97% to 98% of orders and over 98% of delivered value go by sea. Supplier matching rarely picks a land neighbour. |
+| Who earns it? | Britain about 7.8% of convoys in 1949. In 1980 Liberia holds 22%, about 0.035 D a month beside reserves of 5.0 D. That fits its open ship registry. |
+| Threat | 0 for every country at every reading, so no losses would have occurred. |
+| Time | Checking rail for every order takes about 0.3 seconds. Too slow to repeat every month without storing the answer. |
+
+### Rail check
+
+- **Direction matters.** About 150 of 1,600 to 1,900 answers differ when start and target are swapped. Accepting either direction fixes USSR-West Germany and USSR-East Germany.
+- **It crosses water.** Britain counts as joined to Europe, Sri Lanka to India, and Sweden to Germany.
+- **It ignores distance and politics.** China-Netherlands and North Korea-Britain count as land, and so does South Korea through North Korea.
+- **It misses roads.** About 275 pairs count as neighbours without rail. Many are only neighbours across water, but Afghanistan-Pakistan, Chad-Cameroon and Laos-China are real borders.
+
+### Ports
+
+24 countries controlled a coast but no naval base in 1949, and 18 in 1980. They include Costa Rica, El Salvador, Guatemala, South Yemen, Tonga and, in 1980, Cambodia: the map simply gives them none. Rule 2 as approved would have stopped 41 or 42 orders in 1949 and 29 to 51 in 1980 for good. No country lost its last port during the runs.
+
+### Corrections, approved 2026-12-22
+
+1. **Land route.** An order goes by land if rail joins the capitals in either direction and the countries are neighbours or their capitals are on the same continent. It also goes by land if they are neighbours and at least one has no coast. Exceptions: Britain and Sri Lanka always use the sea, as does South Korea while North Korea exists; India-Bangladesh is land.
+2. **Lost port.** Only a country that has had a naval base and lost its last one is cut off from sea trade. One that never had a base trades as if through a neighbour, like a landlocked country.
+
+The route is stored with the order when it is placed and rechecked only when either country's capital or neighbours change, or once a year.
+
+**Limits.** The land totals were recalculated from the logs, not by script in the game. Neighbours joined by rail across continents were taken from a hand-written list of nine pairs. No war at sea occurred, so losses, the premium and lost ports still need the fixtures in build step 3.

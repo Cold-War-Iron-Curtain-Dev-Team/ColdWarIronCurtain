@@ -19,7 +19,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ### Still open
 
-- Phase 2 exit needs the transport model, firm reservations and resource rights, and calibration. Next: write the transport proposal (signals, disruption, freight and who bears losses) for approval. The player views still need other resolutions, a reserve issuer, a bloc country and 1980 checked. Do not start Phase 3.
+- Phase 2 exit needs the transport model, firm reservations and resource rights, and calibration. The [transport proposal](economy_phase_2_preparation.md#transport-proposal-2026-12-22) is approved. Its [logging run](economy_phase_2_preparation.md#transport-logging-run-2026-12-22) is done and led to two approved rule corrections. Next: build freight and the convoy pool, then losses and the premium. The player views still need other resolutions, a reserve issuer, a bloc country and 1980 checked. Do not start Phase 3.
 - Not run on this revision: the default and `--succession` fixtures. Not run at all: a natural 1980 campaign. The full economy suite was not completed.
 
 ### Standing constraints
