@@ -2865,3 +2865,32 @@ Build step 3, and the approved extension of the Suez rule.
 - **Output without inputs.** Basic and durable goods never fall below half of plan. Israel made 18 of 35 basic goods with no steel at all, and electricity already held it to 18 in the other months, so losing its steel changed nothing. Vehicles and electronics have no such floor.
 
 **Natural 1980, 410 days.** On the same rules: 6,333 orders, 30.82 D paid, every payment reconciled and no unexplained foreign exchange movement. No threat, no losses and no lost port. 17 orders refused, all Vietnam's (VIN).
+
+## Trial: consumer goods from leftover supply, 2026-12-23
+
+Recipes that read only what production lines leave over, on `e8f00f1644` with throwaway overlays. **No game code changed.** One hands-off run of 410 days per arm and start. The 50% minimum for basic and durable goods stayed in every arm.
+
+- **Live:** recipes read `resource_produced@`, as now.
+- **Leftovers:** steel, aluminium, oil and tungsten pools read `resource@`, floored at 0. Electricity is unchanged, because factories burn it and lines do not.
+- **Leftovers and electricity:** the same for `coal` too.
+- **Leftovers and orders:** leftovers, and each country's planned recipe inputs, rounded up, are added to its automatic import need and withheld from its exports.
+
+Monthly world averages from the third close on:
+
+| Start and arm | Basic | Durable | Vehicles | Electronics | Basic coverage | No steel for planned basic goods | Trade bills, D |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1949 live | 5,968 | 1,064 | 247 | 248 | 81.1% | 21 countries | 26.7 |
+| 1949 leftovers | 5,802 | 1,035 | 246 | 248 | 81.0% | 58 | 27.0 |
+| 1949 leftovers and electricity | 5,706 | 1,021 | 244 | 249 | 80.1% | 58 | 26.8 |
+| 1949 leftovers and orders | 5,995 | 1,087 | 256 | 248 | 81.6% | 3 | 29.6 |
+| 1980 live | 5,384 | 988 | 203 | 237 | 88.0% | 18 | 30.8 |
+| 1980 leftovers | 5,218 | 948 | 188 | 213 | 87.5% | 59 | 30.6 |
+| 1980 leftovers and electricity | 5,107 | 940 | 180 | 204 | 86.2% | 59 | 30.6 |
+| 1980 leftovers and orders | 5,474 | 1,008 | 237 | 211 | 88.3% | 1 | 33.6 |
+
+- **Why leftovers alone fail importers.** `cwic_trade_purchase_need` orders only the production-line deficit, so a deficit country imports up to zero and its recipes get nothing. In these arms about 890 (1980) and 970 (1949) basic goods a month came from the 50% minimum without any steel.
+- **Orders repair it.** World recipes need about 510 steel, 210 to 230 aluminium, 40 to 60 oil and 16 to 30 tungsten a month. Unmet production-line needs did not grow. Trade bills rose by 11% in 1949 and 9% in 1980.
+- **Electronics in 1980.** Britain (17 a month) and France (8) stopped. Section 2D plans electronics only if the pool already holds tungsten; both have none left over, so they plan none and order none. Let the plan read total supply and only the use read leftovers. Not tested.
+- **Stability and crises.** Average stability moved by at most 0.6 points. Countries at crisis level 2 or worse went from 12.5 to 12.8 (1949) and from 51.8 to 53.2 (1980) with orders.
+- **Accounts.** All eight runs reconcile, and no overlay file produced an error.
+- **Limits.** One run per arm, and AI games diverge, so differences of a percent or two are not proven. Players who buy by hand would have to order recipe inputs themselves, and nothing shows them the need yet.
