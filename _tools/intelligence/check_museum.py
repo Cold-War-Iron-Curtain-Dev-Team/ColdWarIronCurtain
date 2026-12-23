@@ -116,7 +116,7 @@ class MuseumVerificationTests(unittest.TestCase):
         cls.loc_bytes = MUSEUM_LOC.read_bytes()
         cls.loc_text = cls.loc_bytes.decode('utf-8-sig')
         cls.loc_entries = {}
-        for m in re.finditer(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"((?:\\.|[^"\\])*)"', cls.loc_text, re.M):
+        for m in re.finditer(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"(.*)"\s*$', cls.loc_text, re.M):
             cls.loc_entries[m.group(1)] = m.group(2)
 
         cls.country_events = {}
@@ -635,16 +635,20 @@ class MuseumVerificationTests(unittest.TestCase):
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
         try:
             import guirender
-            font = guirender.Data().font('cwic_event_poynter_14')
+            data = guirender.Data()
+            font = data.font('cwic_event_poynter_14')
+            ru_font = guirender.Font(data, 'gfx/fonts/PoynterText_Regular_14', '0xffffffff', {})
+            ru_fallback = guirender.Font(data, 'gfx/fonts/hoi_16typewriter_cryllic_inverted', '0xffffffff', {})
+            for cp, glyph in ru_fallback.glyphs.items():
+                ru_font.glyphs.setdefault(cp, glyph)
         except Exception as exc:
             self.skipTest(f'the text font could not be loaded: {exc}')
         # A font whose .fnt file is missing loads with no glyphs and measures every string as
         # 0 pixels, which would let every text pass; skip instead.
         if font is None or not font.glyphs:
             self.skipTest('the text font has no glyph metrics (its .fnt file was not found)')
-        too_long = []
-        for eid, body in self.news_events.items():
-            text = self.loc_entries.get(find_first(body, 'desc'), '')
+
+        def wrapped_lines(active_font, text):
             lines = 0
             for para in text.split('\\n'):
                 if not para.strip():
@@ -653,14 +657,31 @@ class MuseumVerificationTests(unittest.TestCase):
                 current, count = '', 1
                 for word in para.split(' '):
                     trial = f'{current} {word}' if current else word
-                    if font.width(trial) <= 365 or not current:
+                    if active_font.width(trial) <= 365 or not current:
                         current = trial
                     else:
                         count += 1
                         current = word
                 lines += count
-            if lines > 23:
-                too_long.append((eid, lines))
+            return lines
+
+        loc_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"(.*)"\s*$', re.M)
+        lang_sources = [('english', font, self.loc_entries)]
+        for lang, active_font in (('french', font), ('russian', ru_font if ru_font.glyphs else None)):
+            loc_path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
+            if active_font is not None and loc_path.is_file():
+                entries = dict(loc_pat.findall(loc_path.read_text(encoding='utf-8-sig', errors='replace')))
+                lang_sources.append((lang, active_font, entries))
+
+        too_long = []
+        for lang, active_font, entries in lang_sources:
+            for eid, body in self.news_events.items():
+                text = entries.get(find_first(body, 'desc'), '')
+                if not text:
+                    continue
+                lines = wrapped_lines(active_font, text)
+                if lines > 23:
+                    too_long.append((lang, eid, lines))
         self.assertEqual(too_long, [], f'Texts longer than the 23 lines the newspaper column holds: {too_long}')
 
     def test_09_headlines_have_newspaper_header_and_fit(self):
@@ -680,7 +701,7 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertEqual(missing_header, [], f'News event titles missing {header}: {missing_header[:20]}')
 
         # Verify all sibling Museum translations and Silicon Valley / Commodore news titles too.
-        title_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"((?:\\.|[^"\\])*)"', re.M)
+        title_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"(.*)"\s*$', re.M)
         museum_title_keys = {
             find_first(body, 'title')
             for body in list(self.exhibits.values()) + list(self.world_news.values())
@@ -882,7 +903,7 @@ class MuseumVerificationTests(unittest.TestCase):
                   for suffix in ('t', 'd', 'a')}
         for lang in ('english', 'french', 'japanese', 'russian'):
             path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
-            keys = re.findall(r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+"[^"\n]+"', path.read_text(encoding='utf-8-sig'))
+            keys = re.findall(r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+".*"\s*$', path.read_text(encoding='utf-8-sig'))
             self.assertEqual([k for k in sorted(fields) if keys.count(k) != 1], [], lang)
         cue = 'cwic_doom_e1m1_cue'
         effects = [v for k, _, v in self.sounds_asset_ast if k == 'soundeffect' and find_first(v, 'name') == cue]
@@ -901,17 +922,28 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertEqual(find_first(broadcast, 'set_country_flag'), 'cwic_heard_doom_1993')
 
     def test_21_batch_224_translations(self):
-        # Exhibits 224 to 244 and their reports 324 to 344: every title, text and option the
-        # English file defines appears exactly once in each of the four museum files.
-        pat = r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+"[^"\n]+"'
+        # Exhibits 224 to 260 and their reports 324 to 360: every title, text and option the
+        # English file defines appears exactly once in each of the four museum files, with UTF-8
+        # BOM and no literal dollar signs.
+        pat = r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+".*"\s*$'
+        entry_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"(.*)"\s*$', re.M)
         english = re.findall(pat, (MOD / 'localisation/english/CWIC_Museum_l_english.yml').read_text(encoding='utf-8-sig'))
-        fields = sorted({f'cwic_museum.{n}.{suffix}' for n in (*range(224, 245), *range(324, 345))
+        fields = sorted({f'cwic_museum.{n}.{suffix}' for n in (*range(224, 261), *range(324, 361))
                          for suffix in ('t', 'd', 'a')} & set(english))
         self.assertTrue(fields)
         for lang in ('english', 'french', 'japanese', 'russian'):
             path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
-            keys = re.findall(pat, path.read_text(encoding='utf-8-sig'))
+            raw = path.read_bytes()
+            self.assertTrue(raw.startswith(b'\xef\xbb\xbf'), f'{path.name} missing UTF-8 BOM')
+            text = raw.decode('utf-8-sig')
+            keys = re.findall(pat, text)
             self.assertEqual([k for k in fields if keys.count(k) != 1], [], lang)
+            dollar_hits = []
+            for key, value in entry_pat.findall(text):
+                rest = re.sub(r'\$[A-Za-z_][A-Za-z0-9_.|%^+-]*\$', '', value)
+                if '$' in rest:
+                    dollar_hits.append(key)
+            self.assertEqual(dollar_hits, [], f'{lang} texts with literal dollar signs: {dollar_hits}')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

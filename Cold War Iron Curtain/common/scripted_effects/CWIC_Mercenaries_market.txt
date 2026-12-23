@@ -1,0 +1,298 @@
+# The employer owns the offer, the escrow and the clock. The sponsor owns the
+# squad. The global board contains country references, never a second balance.
+cwic_merc_offer_contract = {
+	if = {
+		limit = { cwic_merc_enabled = yes }
+		cwic_merc_setup = yes
+		if = {
+			limit = { check_variable = { cm_phase = 0 } check_variable = { cm_order > 0 } check_variable = { cm_order < 13 } }
+			set_variable = { cm_job = cm_order }
+			set_variable = { cm_case = 0 }
+			set_variable = { cm_grade = 1 }
+			if = { limit = { check_variable = { cm_package > 0 } check_variable = { cm_package < 5 } } set_variable = { cm_grade = cm_package } }
+		}
+	}
+	if = {
+		limit = { check_variable = { cm_phase = 0 } cwic_merc_job_valid = yes NOT = { check_variable = { cm_order > 12 } } NOT = { check_variable = { cm_order < 0 } } }
+		cwic_merc_quote = yes
+		if = {
+			limit = { cwic_merc_can_afford_contract = yes }
+			set_temp_variable = { cm_transfer = cm_quote }
+			multiply_temp_variable = { cm_transfer = -1 }
+			cwic_merc_national = yes
+			set_variable = { cm_escrow = cm_quote }
+			set_variable = { cm_paid = 0 }
+			clear_variable = cm_invite
+			set_variable = { cm_phase = 1 }
+			add_to_variable = { cm_serial = 1 }
+			set_variable = { cm_days = 30 }
+			set_variable = { cm_target = capital }
+			if = { limit = { cwic_merc_site_ok = yes } set_variable = { cm_target = cm_site } }
+			add_to_array = { global.cm_board = THIS.id }
+			cwic_merc_dirty = yes
+		}
+	}
+}
+
+cwic_merc_dirty = {
+	add_to_variable = { cm_revision = 1 }
+	if = { limit = { check_variable = { cm_revision > 99999 } } set_variable = { cm_revision = 1 } }
+}
+cwic_merc_read_offer = {
+	clear_variable = cm_employer
+	set_variable = { cm_seen = 0 }
+	set_variable = { cm_brief = 0 }
+	set_variable = { cm_fee = 0 }
+	set_variable = { cm_risk = 0 }
+	set_variable = { cm_fit = 0 }
+	set_variable = { cm_preferred = 0 }
+	set_variable = { cm_intel = 0 }
+	if = {
+		limit = { check_variable = { global.cm_board^num > 0 } }
+		if = { limit = { NOT = { check_variable = { cm_row < global.cm_board^num } } } set_variable = { cm_row = 0 } }
+		set_variable = { cm_employer = global.cm_board^cm_row }
+		var:cm_employer = {
+			PREV = {
+				set_variable = { cm_seen = PREV.cm_serial }
+				set_variable = { cm_brief = PREV.cm_job }
+				set_variable = { cm_field_grade = PREV.cm_grade }
+				set_variable = { cm_cover = PREV.cm_discretion }
+				set_variable = { cm_fee = PREV.cm_quote }
+				set_variable = { cm_period = PREV.cm_term }
+				set_variable = { cm_risk = PREV.cm_threat }
+				set_variable = { cm_fit = PREV.cm_match }
+				set_variable = { cm_preferred = PREV.cm_recommended }
+				set_variable = { cm_intel = PREV.cm_survey }
+				set_variable = { cm_area = PREV.cm_target }
+			}
+		}
+	}
+	cwic_merc_preview = yes
+}
+cwic_merc_preview = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		cwic_merc_check_loadout = yes
+		# A design serves the company only while the company keeps it (1): not licensed (2), not sold (3).
+		set_temp_variable = { cmt_truck = 0 }
+		if = { limit = { check_variable = { cm_tech^8 = 1 } } set_temp_variable = { cmt_truck = 1 } }
+		set_variable = { cm_cost = { value = 3 add = cm_protection add = cm_remote subtract = cm_coast subtract = cm_tech^5 subtract = cmt_truck } }
+		if = { limit = { check_variable = { cm_building^7 > 1 } } subtract_from_variable = { cm_cost = 1 } }
+		if = { limit = { check_variable = { cm_skill^5 > 7 } } subtract_from_variable = { cm_cost = 1 } }
+		clamp_variable = { var = cm_cost min = 1 max = 12 }
+		set_variable = { cm_odds = { value = 76 subtract = cm_risk add = cm_skill^1 add = cm_building^5 add = cm_intel } }
+		set_temp_variable = { cm_adjust = { value = cm_xp^cm_s subtract = cm_fatigue^cm_s multiply = 0.25 } }
+		add_to_variable = { cm_odds = cm_adjust }
+		add_to_variable = { cm_odds = cm_grade6^cm_p }
+		add_to_variable = { cm_odds = cm_grade1^cm_p }
+		if = { limit = { check_variable = { cm_morale < 50 } } subtract_from_variable = { cm_odds = 10 } }
+		if = { limit = { check_variable = { cm_srole^cm_s = cm_fit } } add_to_variable = { cm_odds = 12 } }
+		if = { limit = { check_variable = { cm_load = cm_preferred } } add_to_variable = { cm_odds = 8 } }
+		if = { limit = { has_variable = cm_employer check_variable = { cm_region^cm_s = cm_employer } } add_to_variable = { cm_odds = 5 } }
+		if = { limit = { check_variable = { cm_tech^1 = 1 } } add_to_variable = { cm_odds = 5 } }
+		if = { limit = { check_variable = { cm_tech^6 = 1 } check_variable = { cm_brief = 3 } } add_to_variable = { cm_odds = 12 } }
+		if = { limit = { check_variable = { cm_tech^11 = 1 } check_variable = { cm_brief = 4 } } add_to_variable = { cm_odds = 12 } }
+		set_variable = { cm_injury = { value = cm_risk add = cm_fatigue^cm_s subtract = cm_skill^4 subtract = cm_building^6 subtract = cm_air } }
+		set_variable = { cm_loss = { value = cm_risk multiply = 0.6 subtract = cm_building^8 } }
+		set_variable = { cm_leak = { value = cm_risk multiply = 0.5 subtract = cm_skill^3 subtract = cm_remote subtract = cm_building^10 } }
+		if = { limit = { check_variable = { cm_charter = 1 } } add_to_variable = { cm_leak = 10 } }
+		if = { limit = { check_variable = { cm_cover = 2 } } add_to_variable = { cm_leak = 6 } }
+		if = { limit = { check_variable = { cm_brief = 12 } } add_to_variable = { cm_leak = 15 } }
+		if = { limit = { check_variable = { cm_trust^cm_p < 50 } } add_to_variable = { cm_leak = 4 } }
+		if = { limit = { check_variable = { cm_charter = 2 } } subtract_from_variable = { cm_cost = 1 } clamp_variable = { var = cm_cost min = 1 max = 12 } }
+		if = { limit = { check_variable = { cm_charter = 5 } } subtract_from_variable = { cm_leak = 10 } }
+		if = { limit = { check_variable = { cm_protection > 0 } } add_to_variable = { cm_odds = 5 } subtract_from_variable = { cm_loss = 10 } }
+		if = { limit = { check_variable = { cm_protection > 1 } } subtract_from_variable = { cm_injury = 15 } }
+		if = { limit = { check_variable = { cm_protection > 2 } } subtract_from_variable = { cm_leak = 10 } }
+		if = { limit = { check_variable = { cm_tech^2 > 0 } } subtract_from_variable = { cm_loss = 8 } }
+		if = { limit = { check_variable = { cm_tech^3 > 0 } } subtract_from_variable = { cm_leak = 8 } }
+		if = { limit = { check_variable = { cm_tech^4 > 0 } } subtract_from_variable = { cm_injury = 8 } }
+		if = { limit = { check_variable = { cm_tech^7 = 1 } } subtract_from_variable = { cm_injury = 6 } }
+		if = { limit = { check_variable = { cm_tech^9 = 1 } } add_to_variable = { cm_odds = 5 } }
+		if = { limit = { cwic_merc_network = yes } add_to_variable = { cm_odds = 8 } subtract_from_variable = { cm_leak = 8 } }
+		if = {
+			limit = { has_variable = cm_support check_variable = { cm_status^cm_support = 0 } NOT = { check_variable = { cm_support = cm_p } } }
+			add_to_variable = { cm_odds = cm_grade1^cm_support }
+			subtract_from_variable = { cm_loss = cm_grade2^cm_support }
+			subtract_from_variable = { cm_leak = cm_grade3^cm_support }
+			subtract_from_variable = { cm_injury = cm_grade4^cm_support }
+			if = { limit = { check_variable = { cm_grade5^cm_support > 4 } check_variable = { cm_cost > 1 } } subtract_from_variable = { cm_cost = 1 } }
+		}
+		clamp_variable = { var = cm_odds min = 5 max = 95 }
+		clamp_variable = { var = cm_injury min = 2 max = 90 }
+		clamp_variable = { var = cm_loss min = 1 max = 80 }
+		clamp_variable = { var = cm_leak min = 1 max = 85 }
+	}
+}
+
+# Sponsor scope. Freeze the chosen assets and estimates before changing scope.
+cwic_merc_start_contract = {
+	cwic_merc_preview = yes
+	if = {
+		limit = { cwic_merc_can_sign = yes cwic_merc_free_person = yes }
+		if = {
+			limit = { check_variable = { cm_selected_vehicle > -1 } }
+			set_variable = { cm_condition^cm_selected_vehicle = 1 }
+		}
+		set_variable = { cm_out^cm_s = 1 }
+		set_variable = { cm_lead^cm_s = cm_p }
+		set_variable = { cm_status^cm_p = 1 }
+		if = { limit = { has_variable = cm_support } set_variable = { cm_status^cm_support = 1 } }
+		subtract_from_variable = { cm_gear^cm_load = 1 }
+		set_temp_variable = { cm_delta = cm_cost }
+		multiply_temp_variable = { cm_delta = -1 }
+		cwic_merc_change_funds = yes
+		add_to_array = { cm_clients = cm_employer }
+		set_variable = { cm_vet_tmp = cm_xp^cm_s }
+		var:cm_employer = {
+			set_variable = { cm_provider = PREV.id }
+			set_variable = { cm_vendor = 0 }
+			set_variable = { cm_bound = PREV.cm_s }
+			set_variable = { cm_officer = PREV.cm_p }
+			if = { limit = { PREV = { has_variable = cm_support } } set_variable = { cm_aide = PREV.cm_support } }
+			set_variable = { cm_asset = PREV.cm_load }
+			set_variable = { cm_serial_no = PREV.cm_selected_vehicle }
+			set_variable = { cm_veteran = PREV.cm_vet_tmp }
+			set_variable = { cm_win = PREV.cm_odds }
+			set_variable = { cm_wound = PREV.cm_injury }
+			set_variable = { cm_break = PREV.cm_loss }
+			set_variable = { cm_trace = PREV.cm_leak }
+			set_variable = { cm_overhead = PREV.cm_cost }
+			cwic_merc_activate = yes
+		}
+		clear_variable = cm_support
+		cwic_merc_recalculate = yes
+		cwic_merc_read_offer = yes
+	}
+}
+cwic_merc_hire_firm = {
+	if = {
+		limit = { check_variable = { cm_phase = 1 } cwic_merc_company_available = yes cwic_merc_job_valid = yes NOT = { has_variable = cm_invite } }
+		set_variable = { cm_vendor = cm_firm }
+		clear_variable = cm_aide
+		set_variable = { cm_bound = -1 }
+		set_variable = { global.cm_busy^cm_firm = 1 }
+		set_variable = { cm_veteran = global.cm_strength^cm_firm }
+		set_variable = { cm_win = { value = 82 subtract = cm_threat add = cm_veteran } }
+		if = {
+			# cm_firm is the vendor here: the work the firm is known for.
+			limit = { cwic_merc_d_firm_fits = yes }
+			add_to_variable = { cm_win = 8 }
+		}
+		clamp_variable = { var = cm_win min = 10 max = 90 }
+		set_variable = { cm_overhead = 0 }
+		cwic_merc_activate = yes
+	}
+}
+cwic_merc_activate = {
+	remove_from_array = { global.cm_board = THIS.id }
+	set_variable = { cm_phase = 2 }
+	set_variable = { cm_days = cm_term }
+	set_variable = { cm_survey = 0 }
+	set_variable = { cm_signed_serial = cm_serial }
+	set_variable = { cm_outcome = 0 }
+	set_variable = { cm_missing = 0 }
+	set_variable = { cm_expected = 0 }
+	set_variable = { cm_present = 0 }
+	set_variable = { cm_hurt = 0 }
+	set_variable = { cm_damaged = 0 }
+	set_variable = { cm_detected = 0 }
+	if = { limit = { cwic_merc_is_field = yes } cwic_merc_deploy = yes set_variable = { cm_present = cm_expected } }
+	set_temp_variable = { cm_due = { value = cm_quote multiply = 0.25 round = yes } }
+	cwic_merc_pay = yes
+	cwic_merc_dirty = yes
+}
+cwic_merc_pay = {
+	clamp_temp_variable = { var = cm_due min = 0 max = cm_escrow }
+	if = {
+		limit = { check_variable = { cm_due > 0 } }
+		if = {
+			limit = { check_variable = { cm_vendor > 0 } }
+			add_to_variable = { global.cm_balance^cm_vendor = cm_due }
+		}
+		else = {
+			var:cm_provider = {
+				set_temp_variable = { cm_delta = cm_due }
+				cwic_merc_change_funds = yes
+				cwic_merc_dirty = yes
+			}
+		}
+		subtract_from_variable = { cm_escrow = cm_due }
+		add_to_variable = { cm_paid = cm_due }
+	}
+}
+cwic_merc_tick = {
+	if = {
+		limit = { check_variable = { cm_phase = 1 } }
+		subtract_from_variable = { cm_days = 1 }
+		if = { limit = { OR = { check_variable = { cm_days < 1 } cwic_merc_job_valid = no } } cwic_merc_end_contract = yes }
+	}
+	else_if = {
+		limit = { check_variable = { cm_phase = 2 } }
+		subtract_from_variable = { cm_days = 1 }
+		if = {
+			limit = { cwic_merc_is_field = yes }
+			cwic_merc_count_field = yes
+			if = {
+				limit = { check_variable = { cm_present < cm_expected } }
+				set_variable = { cm_missing = cm_expected }
+				subtract_from_variable = { cm_missing = cm_present }
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					cwic_merc_job_valid = no
+					AND = { check_variable = { cm_vendor = 0 } OR = {
+						NOT = { var:cm_provider = { exists = yes cwic_merc_has_company = yes has_capitulated = no } }
+						has_war_with = var:cm_provider
+					} }
+				}
+			}
+			cwic_merc_end_contract = yes
+		}
+		else_if = {
+			limit = { cwic_merc_is_field = yes check_variable = { cm_present < 1 } }
+			set_variable = { cm_outcome = 3 }
+			cwic_merc_end_contract = yes
+		}
+		else_if = {
+			limit = { check_variable = { cm_days < 1 } }
+			cwic_merc_resolve = yes
+		}
+		else_if = {
+			limit = { cwic_merc_is_field = yes }
+			if = {
+				limit = { OR = { check_variable = { cm_days = 120 } check_variable = { cm_days = 60 } } }
+				set_temp_variable = { cm_due = { value = cm_quote multiply = 0.25 round = yes } }
+				cwic_merc_pay = yes
+			}
+			if = { limit = { check_variable = { cm_days = 30 } is_ai = no } set_variable = { cm_renewal_notice = cm_signed_serial } country_event = { id = cwic_merc.7 } }
+		}
+		if = {
+			limit = { check_variable = { cm_phase = 2 } has_variable = cm_provider }
+			var:cm_provider = {
+				if = {
+					limit = { has_variable = cm_recall_target check_variable = { cm_recall_target = PREV.id } }
+					set_variable = { cm_active_days = PREV.cm_days }
+				}
+			}
+		}
+	}
+}
+cwic_merc_renew = {
+	if = {
+		limit = { check_variable = { cm_phase = 2 } cwic_merc_is_field = yes check_variable = { cm_days < 31 } cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes }
+		set_temp_variable = { cm_transfer = cm_quote }
+		multiply_temp_variable = { cm_transfer = -1 }
+		cwic_merc_national = yes
+		add_to_variable = { cm_days = cm_term }
+		add_to_variable = { cm_escrow = cm_quote }
+		# Release the rest of the old term and the next mobilization payment.
+		set_temp_variable = { cm_due = { value = cm_quote multiply = 0.25 round = yes } }
+		set_temp_variable = { cm_prior = cm_escrow }
+		subtract_from_temp_variable = { cm_prior = cm_quote }
+		add_to_temp_variable = { cm_due = cm_prior }
+		cwic_merc_pay = yes
+	}
+}

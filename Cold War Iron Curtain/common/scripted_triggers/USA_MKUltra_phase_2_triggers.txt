@@ -1,0 +1,241 @@
+# Phase 2 start gate shared by every new paid research stage. Public-crisis
+# exposure pauses starts, while report archival and charter termination remain free.
+USA_mkultra_research_start_allowed_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	NOT = { has_country_flag = USA_mkultra_feature_cutoff }
+	NOT = { check_variable = { USA_mkultra_inquiry_state = 1 } }
+	check_variable = { USA_mkultra_exposure < 75 }
+}
+
+USA_mkultra_can_renew_missing_baseline_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	check_variable = { USA_mkultra_slot_1_state = 2 }
+	check_variable = { USA_mkultra_missing_baseline_stage = 2 }
+	has_country_flag = USA_mkultra_missing_baseline_profile_assigned
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_renewal_paid }
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_renewal_foregone }
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_archived }
+}
+
+USA_mkultra_can_replicate_missing_baseline_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	check_variable = { USA_mkultra_slot_1_state = 2 }
+	OR = {
+		check_variable = { USA_mkultra_missing_baseline_stage = 2 }
+		check_variable = { USA_mkultra_missing_baseline_stage = 6 }
+	}
+	has_country_flag = USA_mkultra_missing_baseline_profile_assigned
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_replication_paid }
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_archived }
+}
+
+USA_mkultra_can_start_countermeasure_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	check_variable = { USA_mkultra_slot_1_state = 0 }
+	check_variable = { USA_mkultra_countermeasure_stage = 1 }
+	has_country_flag = USA_mkultra_countermeasure_introduced
+	NOT = { has_country_flag = USA_mkultra_countermeasure_paid }
+}
+
+USA_mkultra_can_apply_administrative_consolidation_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	check_variable = { USA_mkultra_missing_baseline_stage = 8 }
+	check_variable = { USA_mkultra_slot_1_state = 2 }
+	check_variable = { USA_mkultra_missing_baseline_profile = 1 }
+	has_country_flag = USA_mkultra_missing_baseline_replication_record_awarded
+	NOT = { has_country_flag = USA_mkultra_administrative_consolidation_applied }
+}
+
+USA_mkultra_can_accept_sponsor_reimbursement_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	check_variable = { USA_mkultra_slot_1_state = 2 }
+	check_variable = { USA_mkultra_missing_baseline_profile = 2 }
+	OR = {
+		check_variable = { USA_mkultra_missing_baseline_stage = 2 }
+		check_variable = { USA_mkultra_missing_baseline_stage = 6 }
+		check_variable = { USA_mkultra_missing_baseline_stage = 8 }
+	}
+	NOT = { has_country_flag = USA_mkultra_sponsor_reimbursement_paid }
+	NOT = { has_country_flag = USA_mkultra_missing_baseline_archived }
+}
+
+USA_mkultra_can_apply_countermeasure_lessons_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	check_variable = { USA_mkultra_countermeasure_stage = 3 }
+	check_variable = { USA_mkultra_slot_1_state = 2 }
+	has_country_flag = USA_mkultra_countermeasure_record_awarded
+	NOT = { has_country_flag = USA_mkultra_countermeasure_lessons_earned }
+}
+
+# Native decision costs: renewal/countermeasure cost 35 PP; replication costs
+# 30 PP. These guards are AI policy only and never run after payment.
+USA_mkultra_ai_can_afford_replication_trigger = {
+	USA_mkultra_ai_can_afford_replication_stage_trigger = yes
+}
+
+# Phase 3: Capacity & Slot Triggers
+USA_mkultra_has_free_slot_trigger = {
+	OR = {
+		check_variable = { USA_mkultra_slot_1_state = 0 }
+		AND = {
+			check_variable = { USA_mkultra_capacity = 2 }
+			check_variable = { USA_mkultra_slot_2_state = 0 }
+		}
+	}
+}
+
+USA_mkultra_completed_two_studies_trigger = {
+	has_country_flag = USA_mkultra_missing_baseline_record_awarded
+	OR = {
+		has_country_flag = USA_mkultra_countermeasure_record_awarded
+		has_country_flag = USA_mkultra_midnight_climax_record_awarded
+		has_country_flag = USA_mkultra_hypnosis_record_awarded
+		has_country_flag = USA_mkultra_behavioral_record_awarded
+		has_country_flag = USA_mkultra_mksearch_record_awarded
+		has_country_flag = USA_mkultra_mknaomi_record_awarded
+		has_country_flag = USA_mkultra_mkoften_record_awarded
+		has_country_flag = USA_mkultra_subproject68_record_awarded
+		has_country_flag = USA_mkultra_artichoke_record_awarded
+		has_country_flag = USA_mkultra_missing_baseline_renewal_record_awarded
+		has_country_flag = USA_mkultra_missing_baseline_replication_record_awarded
+	}
+}
+
+USA_mkultra_has_reviewed_report_trigger = {
+	OR = {
+		check_variable = { USA_mkultra_missing_baseline_stage > 1 }
+		check_variable = { USA_mkultra_countermeasure_stage > 2 }
+		check_variable = { USA_mkultra_midnight_climax_stage > 2 }
+		has_country_flag = USA_mkultra_missing_baseline_archived
+		has_country_flag = USA_mkultra_countermeasure_archived
+	}
+}
+
+USA_mkultra_can_expand_capacity_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	check_variable = { USA_mkultra_capacity = 1 }
+	NOT = { has_country_flag = USA_mkultra_expanded_authorization_granted }
+	check_variable = { USA_mkultra_progress > 29 }
+	USA_mkultra_completed_two_studies_trigger = yes
+	USA_mkultra_has_reviewed_report_trigger = yes
+	NOT = { check_variable = { USA_mkultra_inquiry_state = 1 } }
+	check_variable = { USA_mkultra_exposure < 75 }
+}
+
+USA_mkultra_can_policy_compartmentalization_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	NOT = { check_variable = { USA_mkultra_information_policy = 2 } }
+	check_variable = { USA_mkultra_slot_1_state = 0 }
+	check_variable = { USA_mkultra_slot_2_state = 0 }
+	NOT = { check_variable = { USA_mkultra_inquiry_state = 1 } }
+}
+
+# Phase 4: Historical Lifecycle & Midnight Climax Triggers
+USA_mkultra_can_review_precursor_trigger = {
+	USA_mkultra_enabled_trigger = yes
+	date < 1953.4.13
+	NOT = { has_country_flag = USA_mkultra_precursor_reviewed }
+}
+
+USA_mkultra_can_start_midnight_climax_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	USA_mkultra_has_free_slot_trigger = yes
+	check_variable = { USA_mkultra_midnight_climax_stage = 1 }
+	has_country_flag = USA_mkultra_midnight_climax_unlocked
+	NOT = { has_country_flag = USA_mkultra_midnight_climax_paid }
+}
+
+USA_mkultra_can_renew_midnight_climax_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	# The MKSEARCH remit narrows eligibility: no further safehouse renewals.
+	NOT = { has_country_flag = USA_mkultra_mksearch_remit }
+	check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+	NOT = { has_country_flag = USA_mkultra_midnight_climax_renewal_paid }
+	NOT = { has_country_flag = USA_mkultra_midnight_climax_archived }
+}
+
+USA_mkultra_can_replicate_midnight_climax_trigger = {
+	USA_mkultra_research_start_allowed_trigger = yes
+	OR = {
+		check_variable = { USA_mkultra_midnight_climax_stage = 3 }
+		check_variable = { USA_mkultra_midnight_climax_stage = 5 }
+	}
+	NOT = { has_country_flag = USA_mkultra_midnight_climax_replication_paid }
+	NOT = { has_country_flag = USA_mkultra_midnight_climax_archived }
+}
+
+USA_mkultra_ai_can_afford_expansion_trigger = {
+	OR = {
+		AND = {
+			NOT = { USA_mkultra_major_crisis_trigger = yes }
+			has_political_power > 159
+		}
+		AND = {
+			USA_mkultra_major_crisis_trigger = yes
+			has_political_power > 209
+		}
+	}
+}
+
+USA_mkultra_ai_can_afford_midnight_climax_trigger = {
+	if = {
+		limit = { USA_mkultra_major_crisis_trigger = yes }
+		if = {
+			limit = { check_variable = { USA_mkultra_capacity = 2 } }
+			has_political_power > 179
+		}
+		else = { has_political_power > 174 }
+	}
+	else = {
+		if = {
+			limit = { check_variable = { USA_mkultra_capacity = 2 } }
+			has_political_power > 129
+		}
+		else = { has_political_power > 124 }
+	}
+}
+
+# The 1983 Army charter is a separate authorization (design 3.3 / 11.1). It never
+# reopens the CIA charter, so Gateway work gates on its own state instead.
+# Gateway charter states: 0 none, 1 active, 2 closed.
+USA_mkultra_gateway_charter_active_trigger = {
+	USA_mkultra_enabled_trigger = yes
+	check_variable = { USA_mkultra_gateway_charter_state = 1 }
+}
+
+USA_mkultra_gateway_start_allowed_trigger = {
+	USA_mkultra_gateway_charter_active_trigger = yes
+	NOT = { has_country_flag = USA_mkultra_feature_cutoff }
+	NOT = { check_variable = { USA_mkultra_inquiry_state = 1 } }
+	check_variable = { USA_mkultra_exposure < 75 }
+}
+
+USA_mkultra_can_start_gateway_assessment_trigger = {
+	USA_mkultra_gateway_start_allowed_trigger = yes
+	# The Army charter is a restricted, single-slot authorization (design 8.2);
+	# the CIA charter's expanded second slot does not carry over.
+	check_variable = { USA_mkultra_slot_1_state = 0 }
+	has_country_flag = USA_mkultra_gateway_assessment_unlocked
+	check_variable = { USA_mkultra_gateway_assessment_stage = 1 }
+	NOT = { has_country_flag = USA_mkultra_gateway_assessment_paid }
+}
+
+USA_mkultra_can_replicate_gateway_assessment_trigger = {
+	USA_mkultra_gateway_start_allowed_trigger = yes
+	check_variable = { USA_mkultra_gateway_assessment_stage = 3 }
+	NOT = { has_country_flag = USA_mkultra_gateway_assessment_replication_paid }
+	NOT = { has_country_flag = USA_mkultra_gateway_assessment_archived }
+}
+
+USA_mkultra_ai_can_afford_gateway_assessment_trigger = {
+	OR = {
+		AND = {
+			NOT = { USA_mkultra_major_crisis_trigger = yes }
+			has_political_power > 124
+		}
+		AND = {
+			USA_mkultra_major_crisis_trigger = yes
+			has_political_power > 174
+		}
+	}
+}

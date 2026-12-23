@@ -1,0 +1,1449 @@
+# Espionage completion, stage 1: shared Black Operations helpers. The window's
+# project panes and text selectors all key off show_* flags, so exactly one may
+# be set at a time; otherwise another project's labels bleed into the list.
+
+CWIC_espionage_reset_project_views = {
+	set_variable = { show_generic_operations = 0 }
+	set_variable = { show_bay_of_pigs = 0 }
+	set_variable = { show_gladio = 0 }
+	set_variable = { show_tibet = 0 }
+	set_variable = { show_albania = 0 }
+	set_variable = { show_uia = 0 }
+	set_variable = { show_fbk = 0 }
+	set_variable = { show_indochina = 0 }
+	set_variable = { show_espionage_details_menu = 0 }
+	set_variable = { generic_operations_selected_target = 0 }
+	clear_array = current_operations_potential_toggle
+	clear_array = current_operations_potential_toggle_enabled
+	clear_array = gladio_toggle_enabled
+	clear_array = local_gladio_possible_operations_operation_type
+	# Row markers belong to the list that was open (CWIC_espionage_refresh_operation_status).
+	clear_array = local_possible_operations_completed_status
+	CWIC_espionage_mark_gui_dirty = yes
+}
+
+# Adds one generic category's operations for generic_operations_selected_target.
+# Temp CWIC_espionage_toggle_id is the category id stored in the toggle grid, so
+# the ON click and the OFF refresh build the same list.
+CWIC_espionage_add_generic_category = {
+	if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 1 } }
+		var:generic_operations_selected_target = {
+			add_assassinate_generals_operations = yes
+			add_assassinate_admirals_operations = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 2 } }
+		var:generic_operations_selected_target = {
+			add_nuclear_site_sabotage_operations = yes
+			add_sabotage_nuclear_programme_operations = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 3 } }
+		var:generic_operations_selected_target = {
+			add_arms_factory_sabotage_operations = yes
+			add_factory_sabotage_operations = yes
+			add_airfield_sabotage_operations = yes
+			add_dockyard_sabotage_operations = yes
+			add_port_sabotage_operations = yes
+			add_infrastructure_sabotage_operations = yes
+			add_railway_sabotage_operations = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 4 } }
+		var:generic_operations_selected_target = {
+			add_terrorist_attack_operations = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 5 } }
+		var:generic_operations_selected_target = {
+			add_local_uprising_operations = yes
+			add_local_resistance_contacts_operations = yes
+			add_train_local_resistance_operations = yes
+			add_arm_local_resistance_operations = yes
+			add_counter_insurgency_operations = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 6 } }
+		var:generic_operations_selected_target = {
+			Make_Embed_into_Insurgency_List = yes
+			Make_Into_Counter_Espionage_Embed = yes
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_espionage_toggle_id = 7 } }
+		var:generic_operations_selected_target = {
+			add_tech_stealing_operations = yes
+		}
+	}
+}
+
+# Run once per closeout, after the token branch has added experience.
+CWIC_espionage_level_up_checks = {
+	Operative_Slot_One_1_Experience_Level_Up_Check = yes
+	Operative_Slot_One_2_Experience_Level_Up_Check = yes
+	Operative_Slot_One_3_Experience_Level_Up_Check = yes
+	Operative_Slot_One_4_Experience_Level_Up_Check = yes
+	Operative_Slot_One_5_Experience_Level_Up_Check = yes
+}
+
+# Create Group: 25 PP and $50M. currentMoney is in billions, like the operation
+# catalogue; CWIC_espionage_can_create_group_trigger has confirmed the funds.
+CWIC_espionage_pay_group_creation = {
+	add_political_power = -25
+	subtract_from_variable = { currentMoney = 0.05 }
+}
+
+# ---------------------------------------------------------------------------
+# Stage 2: operative lifecycle.
+
+# Runs from the slot mission's timeout_effect, right after the closeout. The
+# closeout sets CWIC_espionage_aar_pending, so a stray timeout cannot repeat it.
+# Member status: 0 returned, 1 wounded, 2 killed, 3 captured. Captured members
+# keep their record (the closeout no longer wipes them) until exchanged or
+# disavowed; the launch gate keeps a squad with a missing member at home.
+CWIC_espionage_after_action = {
+	if = {
+		limit = { check_variable = { CWIC_espionage_aar_pending = 1 } }
+		set_variable = { CWIC_espionage_aar_pending = 0 }
+		set_temp_variable = { CWIC_esp_page = selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { CWIC_esp_aar_1 = 0 }
+		if = {
+			limit = { check_variable = { paramilitary_operative_squad_leader_name_type^CWIC_esp_page = -1 } }
+			set_variable = { CWIC_esp_aar_1 = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { operative_1_mia^CWIC_esp_page = 1 } }
+			set_variable = { CWIC_esp_aar_1 = 3 }
+			if = {
+				limit = { check_variable = { CWIC_esp_mia_pending_1 = 1 } }
+				add_to_array = { CWIC_esp_mia_q_target_1 = history_target }
+				add_to_array = { CWIC_esp_mia_q_page_1 = CWIC_esp_page }
+			}
+			else = {
+				set_variable = { CWIC_esp_mia_target_1 = history_target }
+				set_variable = { CWIC_esp_mia_page_1 = CWIC_esp_page }
+				set_variable = { CWIC_esp_mia_pending_1 = 1 }
+				country_event = { id = cwic_esp.1 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { operative_1_wia^CWIC_esp_page > 0 } }
+			set_variable = { CWIC_esp_aar_1 = 1 }
+		}
+		set_variable = { CWIC_esp_aar_2 = 0 }
+		if = {
+			limit = { check_variable = { paramilitary_operative_squad_unit_2_name_type^CWIC_esp_page = -1 } }
+			set_variable = { CWIC_esp_aar_2 = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { operative_2_mia^CWIC_esp_page = 1 } }
+			set_variable = { CWIC_esp_aar_2 = 3 }
+			if = {
+				limit = { check_variable = { CWIC_esp_mia_pending_2 = 1 } }
+				add_to_array = { CWIC_esp_mia_q_target_2 = history_target }
+				add_to_array = { CWIC_esp_mia_q_page_2 = CWIC_esp_page }
+			}
+			else = {
+				set_variable = { CWIC_esp_mia_target_2 = history_target }
+				set_variable = { CWIC_esp_mia_page_2 = CWIC_esp_page }
+				set_variable = { CWIC_esp_mia_pending_2 = 1 }
+				country_event = { id = cwic_esp.2 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { operative_2_wia^CWIC_esp_page > 0 } }
+			set_variable = { CWIC_esp_aar_2 = 1 }
+		}
+		set_variable = { CWIC_esp_aar_3 = 0 }
+		if = {
+			limit = { check_variable = { paramilitary_operative_squad_unit_3_name_type^CWIC_esp_page = -1 } }
+			set_variable = { CWIC_esp_aar_3 = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { operative_3_mia^CWIC_esp_page = 1 } }
+			set_variable = { CWIC_esp_aar_3 = 3 }
+			if = {
+				limit = { check_variable = { CWIC_esp_mia_pending_3 = 1 } }
+				add_to_array = { CWIC_esp_mia_q_target_3 = history_target }
+				add_to_array = { CWIC_esp_mia_q_page_3 = CWIC_esp_page }
+			}
+			else = {
+				set_variable = { CWIC_esp_mia_target_3 = history_target }
+				set_variable = { CWIC_esp_mia_page_3 = CWIC_esp_page }
+				set_variable = { CWIC_esp_mia_pending_3 = 1 }
+				country_event = { id = cwic_esp.3 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { operative_3_wia^CWIC_esp_page > 0 } }
+			set_variable = { CWIC_esp_aar_3 = 1 }
+		}
+		set_variable = { CWIC_esp_aar_4 = 0 }
+		if = {
+			limit = { check_variable = { paramilitary_operative_squad_unit_4_name_type^CWIC_esp_page = -1 } }
+			set_variable = { CWIC_esp_aar_4 = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { operative_4_mia^CWIC_esp_page = 1 } }
+			set_variable = { CWIC_esp_aar_4 = 3 }
+			if = {
+				limit = { check_variable = { CWIC_esp_mia_pending_4 = 1 } }
+				add_to_array = { CWIC_esp_mia_q_target_4 = history_target }
+				add_to_array = { CWIC_esp_mia_q_page_4 = CWIC_esp_page }
+			}
+			else = {
+				set_variable = { CWIC_esp_mia_target_4 = history_target }
+				set_variable = { CWIC_esp_mia_page_4 = CWIC_esp_page }
+				set_variable = { CWIC_esp_mia_pending_4 = 1 }
+				country_event = { id = cwic_esp.4 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { operative_4_wia^CWIC_esp_page > 0 } }
+			set_variable = { CWIC_esp_aar_4 = 1 }
+		}
+		set_variable = { CWIC_esp_aar_5 = 0 }
+		if = {
+			limit = { check_variable = { paramilitary_operative_squad_unit_5_name_type^CWIC_esp_page = -1 } }
+			set_variable = { CWIC_esp_aar_5 = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { operative_5_mia^CWIC_esp_page = 1 } }
+			set_variable = { CWIC_esp_aar_5 = 3 }
+			if = {
+				limit = { check_variable = { CWIC_esp_mia_pending_5 = 1 } }
+				add_to_array = { CWIC_esp_mia_q_target_5 = history_target }
+				add_to_array = { CWIC_esp_mia_q_page_5 = CWIC_esp_page }
+			}
+			else = {
+				set_variable = { CWIC_esp_mia_target_5 = history_target }
+				set_variable = { CWIC_esp_mia_page_5 = CWIC_esp_page }
+				set_variable = { CWIC_esp_mia_pending_5 = 1 }
+				country_event = { id = cwic_esp.5 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { operative_5_wia^CWIC_esp_page > 0 } }
+			set_variable = { CWIC_esp_aar_5 = 1 }
+		}
+		# A failed operation costs the local network; a detected one also costs
+		# political capital and puts the target's counter-intelligence on alert.
+		set_variable = { CWIC_esp_aar_consequence = 0 }
+		if = {
+			limit = {
+				check_variable = { slot_one_successful = 0 }
+				var:history_target = { exists = yes }
+			}
+			if = {
+				limit = { check_variable = { slot_one_detected = 1 } }
+				set_variable = { CWIC_esp_aar_consequence = 2 }
+				add_political_power = -10
+				subtract_from_variable = { network_strength^history_target = 0.05 }
+				var:history_target = {
+					# not for an operation run at home (Forest Brothers, UIA): no alert against oneself
+					if = {
+						limit = { NOT = { tag = ROOT } }
+						set_country_flag = { flag = CWIC_esp_ci_alert_@ROOT value = 1 days = 180 }
+					}
+				}
+			}
+			else = {
+				set_variable = { CWIC_esp_aar_consequence = 1 }
+				subtract_from_variable = { network_strength^history_target = 0.02 }
+			}
+			clamp_variable = { var = network_strength^history_target min = 0 max = 1 }
+		}
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+# Target counter-intelligence: 1.5% detection per agency upgrade (up to 25%),
+# plus 10% while a CI alert from an earlier detected failure is live. It is
+# computed on the GUI path, before the probability maths, so previews and the
+# launch read the same CWIC_espionage_ci_penalty.
+CWIC_espionage_update_counter_intelligence = {
+	set_variable = { CWIC_espionage_ci_penalty = 0 }
+	# Operation slots: one, plus one with at least two squads, plus one with four agency upgrades.
+	set_variable = { CWIC_espionage_slot_cap = 1 }
+	if = {
+		limit = { check_variable = { num_espionage_paramilitary_squads > 1 } }
+		add_to_variable = { CWIC_espionage_slot_cap = 1 }
+	}
+	if = {
+		limit = { agency_upgrade_number > 3 }
+		add_to_variable = { CWIC_espionage_slot_cap = 1 }
+	}
+	# Keep the agency maintenance readout in sync with actual squad upkeep ($2M/squad).
+	set_variable = { Black_Ops_Maintenance_Monthly = num_espionage_paramilitary_squads }
+	multiply_variable = { Black_Ops_Maintenance_Monthly = 2 }
+	if = {
+		# An operation run at home (Forest Brothers, UIA) has the sponsor as its target; its own
+		# service is not the opposing counter-intelligence, so there is no penalty then.
+		limit = { var:selected_operation_index_target = { exists = yes NOT = { tag = ROOT } } }
+		var:selected_operation_index_target = {
+			if = { limit = { agency_upgrade_number > 16 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.25 } }
+			else_if = { limit = { agency_upgrade_number > 15 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.24 } }
+			else_if = { limit = { agency_upgrade_number > 14 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.225 } }
+			else_if = { limit = { agency_upgrade_number > 13 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.21 } }
+			else_if = { limit = { agency_upgrade_number > 12 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.195 } }
+			else_if = { limit = { agency_upgrade_number > 11 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.18 } }
+			else_if = { limit = { agency_upgrade_number > 10 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.165 } }
+			else_if = { limit = { agency_upgrade_number > 9 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.15 } }
+			else_if = { limit = { agency_upgrade_number > 8 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.135 } }
+			else_if = { limit = { agency_upgrade_number > 7 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.12 } }
+			else_if = { limit = { agency_upgrade_number > 6 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.105 } }
+			else_if = { limit = { agency_upgrade_number > 5 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.09 } }
+			else_if = { limit = { agency_upgrade_number > 4 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.075 } }
+			else_if = { limit = { agency_upgrade_number > 3 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.06 } }
+			else_if = { limit = { agency_upgrade_number > 2 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.045 } }
+			else_if = { limit = { agency_upgrade_number > 1 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.03 } }
+			else_if = { limit = { agency_upgrade_number > 0 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.015 } }
+			if = {
+				limit = { has_country_flag = CWIC_esp_ci_alert_@ROOT }
+				add_to_variable = { ROOT.CWIC_espionage_ci_penalty = 0.10 }
+			}
+			# A counter-espionage embed inside the target's service (token 19) offsets it.
+			if = {
+				limit = { has_country_flag = CWIC_esp_ci_embed_@ROOT }
+				subtract_from_variable = { ROOT.CWIC_espionage_ci_penalty = 0.10 }
+			}
+			# MKUltra careers: while Helms holds one of his posts the target's own service is
+			# harder to work against (0.03, kept by USA_mkultra_careers_maintain; 0 elsewhere).
+			if = {
+				limit = { check_variable = { CWIC_esp_people_ci > 0 } }
+				add_to_variable = { ROOT.CWIC_espionage_ci_penalty = CWIC_esp_people_ci }
+			}
+		}
+	}
+}
+
+# Monthly upkeep: $2M per squad (currentMoney is in billions). A month that
+# cannot be paid marks the service underfunded (-10% success for 35 days)
+# instead of running the treasury into debt.
+CWIC_espionage_monthly_upkeep = {
+	set_variable = { CWIC_espionage_upkeep = num_espionage_paramilitary_squads }
+	multiply_variable = { CWIC_espionage_upkeep = 0.002 }
+	if = {
+		limit = { check_variable = { currentMoney < CWIC_espionage_upkeep } }
+		set_country_flag = { flag = CWIC_espionage_underfunded value = 1 days = 35 }
+	}
+	else = {
+		subtract_from_variable = { currentMoney = CWIC_espionage_upkeep }
+	}
+}
+
+# Replacement recruit: 5 PP and $2M.
+CWIC_espionage_pay_replacement = {
+	add_political_power = -5
+	subtract_from_variable = { currentMoney = 0.002 }
+}
+
+CWIC_espionage_advance_mia_queue = {
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 1 } }
+		if = {
+			limit = { check_variable = { CWIC_esp_mia_q_page_1^num > 0 } }
+			set_variable = { CWIC_esp_mia_page_1 = CWIC_esp_mia_q_page_1^0 }
+			set_variable = { CWIC_esp_mia_target_1 = CWIC_esp_mia_q_target_1^0 }
+			remove_from_array = { array = CWIC_esp_mia_q_page_1 index = 0 }
+			remove_from_array = { array = CWIC_esp_mia_q_target_1 index = 0 }
+			set_variable = { CWIC_esp_mia_pending_1 = 1 }
+			country_event = { id = cwic_esp.1 days = 1 }
+		}
+		else = { set_variable = { CWIC_esp_mia_pending_1 = 0 } }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 2 } }
+		if = {
+			limit = { check_variable = { CWIC_esp_mia_q_page_2^num > 0 } }
+			set_variable = { CWIC_esp_mia_page_2 = CWIC_esp_mia_q_page_2^0 }
+			set_variable = { CWIC_esp_mia_target_2 = CWIC_esp_mia_q_target_2^0 }
+			remove_from_array = { array = CWIC_esp_mia_q_page_2 index = 0 }
+			remove_from_array = { array = CWIC_esp_mia_q_target_2 index = 0 }
+			set_variable = { CWIC_esp_mia_pending_2 = 1 }
+			country_event = { id = cwic_esp.2 days = 1 }
+		}
+		else = { set_variable = { CWIC_esp_mia_pending_2 = 0 } }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 3 } }
+		if = {
+			limit = { check_variable = { CWIC_esp_mia_q_page_3^num > 0 } }
+			set_variable = { CWIC_esp_mia_page_3 = CWIC_esp_mia_q_page_3^0 }
+			set_variable = { CWIC_esp_mia_target_3 = CWIC_esp_mia_q_target_3^0 }
+			remove_from_array = { array = CWIC_esp_mia_q_page_3 index = 0 }
+			remove_from_array = { array = CWIC_esp_mia_q_target_3 index = 0 }
+			set_variable = { CWIC_esp_mia_pending_3 = 1 }
+			country_event = { id = cwic_esp.3 days = 1 }
+		}
+		else = { set_variable = { CWIC_esp_mia_pending_3 = 0 } }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 4 } }
+		if = {
+			limit = { check_variable = { CWIC_esp_mia_q_page_4^num > 0 } }
+			set_variable = { CWIC_esp_mia_page_4 = CWIC_esp_mia_q_page_4^0 }
+			set_variable = { CWIC_esp_mia_target_4 = CWIC_esp_mia_q_target_4^0 }
+			remove_from_array = { array = CWIC_esp_mia_q_page_4 index = 0 }
+			remove_from_array = { array = CWIC_esp_mia_q_target_4 index = 0 }
+			set_variable = { CWIC_esp_mia_pending_4 = 1 }
+			country_event = { id = cwic_esp.4 days = 1 }
+		}
+		else = { set_variable = { CWIC_esp_mia_pending_4 = 0 } }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 5 } }
+		if = {
+			limit = { check_variable = { CWIC_esp_mia_q_page_5^num > 0 } }
+			set_variable = { CWIC_esp_mia_page_5 = CWIC_esp_mia_q_page_5^0 }
+			set_variable = { CWIC_esp_mia_target_5 = CWIC_esp_mia_q_target_5^0 }
+			remove_from_array = { array = CWIC_esp_mia_q_page_5 index = 0 }
+			remove_from_array = { array = CWIC_esp_mia_q_target_5 index = 0 }
+			set_variable = { CWIC_esp_mia_pending_5 = 1 }
+			country_event = { id = cwic_esp.5 days = 1 }
+		}
+		else = { set_variable = { CWIC_esp_mia_pending_5 = 0 } }
+	}
+}
+
+# Temp CWIC_esp_seat picks the member; CWIC_esp_mia_page_N is the squad page.
+CWIC_espionage_exchange_operative = {
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 1 } }
+		set_variable = { operative_1_mia^CWIC_esp_mia_page_1 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 2 } }
+		set_variable = { operative_2_mia^CWIC_esp_mia_page_2 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 3 } }
+		set_variable = { operative_3_mia^CWIC_esp_mia_page_3 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 4 } }
+		set_variable = { operative_4_mia^CWIC_esp_mia_page_4 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 5 } }
+		set_variable = { operative_5_mia^CWIC_esp_mia_page_5 = 0 }
+	}
+	CWIC_espionage_advance_mia_queue = yes
+	CWIC_espionage_mark_gui_dirty = yes
+}
+
+# Disavowing wipes the seat the same way a death does, so it can be refilled.
+# remove_current_operative_N indexes by current_page, which is restored after.
+CWIC_espionage_disavow_operative = {
+	set_variable = { CWIC_esp_saved_page = current_page }
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 1 } }
+		set_variable = { current_page = CWIC_esp_mia_page_1 }
+		remove_current_operative_1 = yes
+		set_variable = { operative_1_mia^CWIC_esp_mia_page_1 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 2 } }
+		set_variable = { current_page = CWIC_esp_mia_page_2 }
+		remove_current_operative_2 = yes
+		set_variable = { operative_2_mia^CWIC_esp_mia_page_2 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 3 } }
+		set_variable = { current_page = CWIC_esp_mia_page_3 }
+		remove_current_operative_3 = yes
+		set_variable = { operative_3_mia^CWIC_esp_mia_page_3 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 4 } }
+		set_variable = { current_page = CWIC_esp_mia_page_4 }
+		remove_current_operative_4 = yes
+		set_variable = { operative_4_mia^CWIC_esp_mia_page_4 = 0 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_esp_seat = 5 } }
+		set_variable = { current_page = CWIC_esp_mia_page_5 }
+		remove_current_operative_5 = yes
+		set_variable = { operative_5_mia^CWIC_esp_mia_page_5 = 0 }
+	}
+	CWIC_espionage_advance_mia_queue = yes
+	set_variable = { current_page = CWIC_esp_saved_page }
+	CWIC_espionage_mark_gui_dirty = yes
+}
+
+# ---------------------------------------------------------------------------
+# Stage 3: trait window cache and the national-service trait slots.
+
+# The trait window used ~230 meta_triggers that rebuilt the selected member's
+# array name on every frame. The selection is cached here instead, on every
+# preview refresh (every click in the window goes through it).
+CWIC_espionage_cache_selected_operative = {
+	clear_array = CWIC_esp_sel_traits
+	set_variable = { CWIC_esp_sel_level = 0 }
+	if = {
+		limit = {
+			check_variable = { squad_position > 0 }
+			check_variable = { squad_position < 6 }
+			check_variable = { current_page > 0 }
+		}
+		meta_effect = {
+			text = {
+				for_each_loop = {
+					array = paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE]
+					add_to_array = { CWIC_esp_sel_traits = v }
+				}
+				set_variable = { CWIC_esp_sel_level = paramilitary_operative_squad_unit_[SQUAD_POSITION]_level^[CURRENT_PAGE] }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+}
+
+# National-service traits: 601-603 (tier 2, slot 9) and 604-606 (tier 3, slot 4).
+CWIC_espionage_pick_national_t2 = {
+	if = {
+		limit = { tag = USA }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 601 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_network_stealth^[CURRENT_PAGE] = 0.05 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_intel_gathering_speed^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_covert_logistics_bonus^[CURRENT_PAGE] = 0.05 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+	else_if = {
+		limit = { CWIC_espionage_eastern_service_trigger = yes }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 602 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_counterintelligence_strength^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_interrogation_success_rate^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_false_testimony_bonus^[CURRENT_PAGE] = 0.05 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+	else_if = {
+		limit = { always = yes }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 603 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_operation_planning_speed^[CURRENT_PAGE] = 0.05 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_support_staff_efficiency^[CURRENT_PAGE] = 0.05 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_network_stealth^[CURRENT_PAGE] = 0.03 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+}
+CWIC_espionage_pick_national_t3 = {
+	if = {
+		limit = { tag = USA }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 604 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_black_ops_combat_effectiveness^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_air_infiltration_success_rate^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_urban_warfare_bonus^[CURRENT_PAGE] = 0.05 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+	else_if = {
+		limit = { CWIC_espionage_eastern_service_trigger = yes }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 605 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_covert_combat_damage_reduction^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_ambush_power_bonus^[CURRENT_PAGE] = 0.1 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_urban_warfare_bonus^[CURRENT_PAGE] = 0.05 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+	else_if = {
+		limit = { always = yes }
+		meta_effect = {
+			text = {
+				add_to_array = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_skill_trait_[CURRENT_PAGE] = 606 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_black_ops_combat_effectiveness^[CURRENT_PAGE] = 0.05 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_covert_combat_damage_reduction^[CURRENT_PAGE] = 0.05 }
+				add_to_variable = { paramilitary_operative_squad_unit_[SQUAD_POSITION]_operation_planning_speed^[CURRENT_PAGE] = 0.05 }
+			}
+			CURRENT_PAGE = "[?current_page]"
+			SQUAD_POSITION = "[?squad_position]"
+		}
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Stage 4: operation slots 2 and 3.
+#
+# slot_one_* stay the working registers that launch, closeout and the bulletin
+# use. Each launch copies them into esp_sN_* for the slot it took, and that
+# slot's mission timeout loads them back before the closeout runs. The slot cap
+# is computed on the GUI path (CWIC_espionage_update_counter_intelligence).
+
+CWIC_espionage_pick_free_slot = {
+	set_variable = { CWIC_esp_launch_slot = 0 }
+	if = {
+		limit = {
+			NOT = { has_active_mission = Espionage_Operation_Slot_1 }
+			check_variable = { esp_s1_active = 0 }
+		}
+		set_variable = { CWIC_esp_launch_slot = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { CWIC_espionage_slot_cap > 1 }
+			NOT = { has_active_mission = Espionage_Operation_Slot_2 }
+			check_variable = { esp_s2_active = 0 }
+		}
+		set_variable = { CWIC_esp_launch_slot = 2 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { CWIC_espionage_slot_cap > 2 }
+			NOT = { has_active_mission = Espionage_Operation_Slot_3 }
+			check_variable = { esp_s3_active = 0 }
+		}
+		set_variable = { CWIC_esp_launch_slot = 3 }
+	}
+}
+
+# Called by launch_operation_effect in place of a fixed activate_mission.
+# Store the slot snapshot BEFORE activate_mission so days_mission_timeout reads
+# the newly stored esp_s2_slot_one_time_duration / esp_s3_slot_one_time_duration,
+# then restore any open bulletin that was parked before launch_operation_effect.
+CWIC_espionage_activate_slot_mission = {
+	CWIC_espionage_pick_free_slot = yes
+	if = {
+		limit = { check_variable = { CWIC_esp_launch_slot = 2 } }
+		CWIC_espionage_store_slot_2 = yes
+		activate_mission = Espionage_Operation_Slot_2
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_launch_slot = 3 } }
+		CWIC_espionage_store_slot_3 = yes
+		activate_mission = Espionage_Operation_Slot_3
+	}
+	else = {
+		set_variable = { CWIC_esp_launch_slot = 1 }
+		CWIC_espionage_store_slot_1 = yes
+		activate_mission = Espionage_Operation_Slot_1
+	}
+	CWIC_espionage_show_next_bulletin = yes
+}
+
+CWIC_espionage_store_slot_1 = {
+	set_variable = { esp_s1_active = 1 }
+	set_variable = { esp_s1_slot_one_operation_active = slot_one_operation_active }
+	set_variable = { esp_s1_slot_one_target = slot_one_target }
+	set_variable = { esp_s1_slot_one_personnel_target = slot_one_personnel_target }
+	set_variable = { esp_s1_selected_squad_slot_1_Current_Page_Ref = selected_squad_slot_1_Current_Page_Ref }
+	set_variable = { esp_s1_selected_squad_slot_1 = selected_squad_slot_1 }
+	set_variable = { esp_s1_slot_one_mission_token = slot_one_mission_token }
+	set_variable = { esp_s1_slot_one_risk = slot_one_risk }
+	set_variable = { esp_s1_slot_one_success_chance = slot_one_success_chance }
+	set_variable = { esp_s1_slot_one_detection_chance = slot_one_detection_chance }
+	set_variable = { esp_s1_slot_1_casualty_chance = slot_1_casualty_chance }
+	set_variable = { esp_s1_slot_one_money_cost = slot_one_money_cost }
+	set_variable = { esp_s1_slot_one_time_duration = slot_one_time_duration }
+	set_variable = { esp_s1_slot_one_mission_type = slot_one_mission_type }
+	set_variable = { esp_s1_slot_one_outcome_strength = slot_one_outcome_strength }
+	set_variable = { esp_s1_slot_one_escape_bonus = slot_one_escape_bonus }
+	set_variable = { esp_s1_slot_one_kia_reduction = slot_one_kia_reduction }
+	set_variable = { esp_s1_slot_one_recovery_bonus = slot_one_recovery_bonus }
+	set_variable = { esp_s1_slot_one_member_1_kia_reduction = slot_one_member_1_kia_reduction }
+	set_variable = { esp_s1_slot_one_member_2_kia_reduction = slot_one_member_2_kia_reduction }
+	set_variable = { esp_s1_slot_one_member_3_kia_reduction = slot_one_member_3_kia_reduction }
+	set_variable = { esp_s1_slot_one_member_4_kia_reduction = slot_one_member_4_kia_reduction }
+	set_variable = { esp_s1_slot_one_member_5_kia_reduction = slot_one_member_5_kia_reduction }
+	set_variable = { esp_s1_slot_one_member_1_casualty = slot_one_member_1_casualty }
+	set_variable = { esp_s1_slot_one_member_2_casualty = slot_one_member_2_casualty }
+	set_variable = { esp_s1_slot_one_member_3_casualty = slot_one_member_3_casualty }
+	set_variable = { esp_s1_slot_one_member_4_casualty = slot_one_member_4_casualty }
+	set_variable = { esp_s1_slot_one_member_5_casualty = slot_one_member_5_casualty }
+	set_variable = { esp_s1_slot_one_training_bonus = slot_one_training_bonus }
+	set_variable = { esp_s1_slot_one_smuggling_bonus = slot_one_smuggling_bonus }
+	set_variable = { esp_s1_slot_one_resistance_bonus = slot_one_resistance_bonus }
+	set_variable = { esp_s1_slot_one_damage = slot_one_damage }
+	set_variable = { esp_s1_slot_one_stability_hit = slot_one_stability_hit }
+	set_variable = { esp_s1_slot_one_modifier_days = slot_one_modifier_days }
+	set_variable = { esp_s1_slot_one_snapshot_version = slot_one_snapshot_version }
+}
+CWIC_espionage_load_slot_1 = {
+	if = {
+		limit = { check_variable = { esp_s1_active = 1 } }
+		set_variable = { slot_one_operation_active = esp_s1_slot_one_operation_active }
+		set_variable = { slot_one_target = esp_s1_slot_one_target }
+		set_variable = { slot_one_personnel_target = esp_s1_slot_one_personnel_target }
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = esp_s1_selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { selected_squad_slot_1 = esp_s1_selected_squad_slot_1 }
+		set_variable = { slot_one_mission_token = esp_s1_slot_one_mission_token }
+		set_variable = { slot_one_risk = esp_s1_slot_one_risk }
+		set_variable = { slot_one_success_chance = esp_s1_slot_one_success_chance }
+		set_variable = { slot_one_detection_chance = esp_s1_slot_one_detection_chance }
+		set_variable = { slot_1_casualty_chance = esp_s1_slot_1_casualty_chance }
+		set_variable = { slot_one_money_cost = esp_s1_slot_one_money_cost }
+		set_variable = { slot_one_time_duration = esp_s1_slot_one_time_duration }
+		set_variable = { slot_one_mission_type = esp_s1_slot_one_mission_type }
+		set_variable = { slot_one_outcome_strength = esp_s1_slot_one_outcome_strength }
+		set_variable = { slot_one_escape_bonus = esp_s1_slot_one_escape_bonus }
+		set_variable = { slot_one_kia_reduction = esp_s1_slot_one_kia_reduction }
+		set_variable = { slot_one_recovery_bonus = esp_s1_slot_one_recovery_bonus }
+		set_variable = { slot_one_member_1_kia_reduction = esp_s1_slot_one_member_1_kia_reduction }
+		set_variable = { slot_one_member_2_kia_reduction = esp_s1_slot_one_member_2_kia_reduction }
+		set_variable = { slot_one_member_3_kia_reduction = esp_s1_slot_one_member_3_kia_reduction }
+		set_variable = { slot_one_member_4_kia_reduction = esp_s1_slot_one_member_4_kia_reduction }
+		set_variable = { slot_one_member_5_kia_reduction = esp_s1_slot_one_member_5_kia_reduction }
+		set_variable = { slot_one_member_1_casualty = esp_s1_slot_one_member_1_casualty }
+		set_variable = { slot_one_member_2_casualty = esp_s1_slot_one_member_2_casualty }
+		set_variable = { slot_one_member_3_casualty = esp_s1_slot_one_member_3_casualty }
+		set_variable = { slot_one_member_4_casualty = esp_s1_slot_one_member_4_casualty }
+		set_variable = { slot_one_member_5_casualty = esp_s1_slot_one_member_5_casualty }
+		set_variable = { slot_one_training_bonus = esp_s1_slot_one_training_bonus }
+		set_variable = { slot_one_smuggling_bonus = esp_s1_slot_one_smuggling_bonus }
+		set_variable = { slot_one_resistance_bonus = esp_s1_slot_one_resistance_bonus }
+		set_variable = { slot_one_damage = esp_s1_slot_one_damage }
+		set_variable = { slot_one_stability_hit = esp_s1_slot_one_stability_hit }
+		set_variable = { slot_one_modifier_days = esp_s1_slot_one_modifier_days }
+		set_variable = { slot_one_snapshot_version = esp_s1_slot_one_snapshot_version }
+	}
+}
+CWIC_espionage_release_slot_1 = {
+	set_variable = { esp_s1_active = 0 }
+}
+CWIC_espionage_store_slot_2 = {
+	set_variable = { esp_s2_active = 1 }
+	set_variable = { esp_s2_slot_one_operation_active = slot_one_operation_active }
+	set_variable = { esp_s2_slot_one_target = slot_one_target }
+	set_variable = { esp_s2_slot_one_personnel_target = slot_one_personnel_target }
+	set_variable = { esp_s2_selected_squad_slot_1_Current_Page_Ref = selected_squad_slot_1_Current_Page_Ref }
+	set_variable = { esp_s2_selected_squad_slot_1 = selected_squad_slot_1 }
+	set_variable = { esp_s2_slot_one_mission_token = slot_one_mission_token }
+	set_variable = { esp_s2_slot_one_risk = slot_one_risk }
+	set_variable = { esp_s2_slot_one_success_chance = slot_one_success_chance }
+	set_variable = { esp_s2_slot_one_detection_chance = slot_one_detection_chance }
+	set_variable = { esp_s2_slot_1_casualty_chance = slot_1_casualty_chance }
+	set_variable = { esp_s2_slot_one_money_cost = slot_one_money_cost }
+	set_variable = { esp_s2_slot_one_time_duration = slot_one_time_duration }
+	set_variable = { esp_s2_slot_one_mission_type = slot_one_mission_type }
+	set_variable = { esp_s2_slot_one_outcome_strength = slot_one_outcome_strength }
+	set_variable = { esp_s2_slot_one_escape_bonus = slot_one_escape_bonus }
+	set_variable = { esp_s2_slot_one_kia_reduction = slot_one_kia_reduction }
+	set_variable = { esp_s2_slot_one_recovery_bonus = slot_one_recovery_bonus }
+	set_variable = { esp_s2_slot_one_member_1_kia_reduction = slot_one_member_1_kia_reduction }
+	set_variable = { esp_s2_slot_one_member_2_kia_reduction = slot_one_member_2_kia_reduction }
+	set_variable = { esp_s2_slot_one_member_3_kia_reduction = slot_one_member_3_kia_reduction }
+	set_variable = { esp_s2_slot_one_member_4_kia_reduction = slot_one_member_4_kia_reduction }
+	set_variable = { esp_s2_slot_one_member_5_kia_reduction = slot_one_member_5_kia_reduction }
+	set_variable = { esp_s2_slot_one_member_1_casualty = slot_one_member_1_casualty }
+	set_variable = { esp_s2_slot_one_member_2_casualty = slot_one_member_2_casualty }
+	set_variable = { esp_s2_slot_one_member_3_casualty = slot_one_member_3_casualty }
+	set_variable = { esp_s2_slot_one_member_4_casualty = slot_one_member_4_casualty }
+	set_variable = { esp_s2_slot_one_member_5_casualty = slot_one_member_5_casualty }
+	set_variable = { esp_s2_slot_one_training_bonus = slot_one_training_bonus }
+	set_variable = { esp_s2_slot_one_smuggling_bonus = slot_one_smuggling_bonus }
+	set_variable = { esp_s2_slot_one_resistance_bonus = slot_one_resistance_bonus }
+	set_variable = { esp_s2_slot_one_damage = slot_one_damage }
+	set_variable = { esp_s2_slot_one_stability_hit = slot_one_stability_hit }
+	set_variable = { esp_s2_slot_one_modifier_days = slot_one_modifier_days }
+	set_variable = { esp_s2_slot_one_snapshot_version = slot_one_snapshot_version }
+}
+CWIC_espionage_load_slot_2 = {
+	if = {
+		limit = { check_variable = { esp_s2_active = 1 } }
+		set_variable = { slot_one_operation_active = esp_s2_slot_one_operation_active }
+		set_variable = { slot_one_target = esp_s2_slot_one_target }
+		set_variable = { slot_one_personnel_target = esp_s2_slot_one_personnel_target }
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = esp_s2_selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { selected_squad_slot_1 = esp_s2_selected_squad_slot_1 }
+		set_variable = { slot_one_mission_token = esp_s2_slot_one_mission_token }
+		set_variable = { slot_one_risk = esp_s2_slot_one_risk }
+		set_variable = { slot_one_success_chance = esp_s2_slot_one_success_chance }
+		set_variable = { slot_one_detection_chance = esp_s2_slot_one_detection_chance }
+		set_variable = { slot_1_casualty_chance = esp_s2_slot_1_casualty_chance }
+		set_variable = { slot_one_money_cost = esp_s2_slot_one_money_cost }
+		set_variable = { slot_one_time_duration = esp_s2_slot_one_time_duration }
+		set_variable = { slot_one_mission_type = esp_s2_slot_one_mission_type }
+		set_variable = { slot_one_outcome_strength = esp_s2_slot_one_outcome_strength }
+		set_variable = { slot_one_escape_bonus = esp_s2_slot_one_escape_bonus }
+		set_variable = { slot_one_kia_reduction = esp_s2_slot_one_kia_reduction }
+		set_variable = { slot_one_recovery_bonus = esp_s2_slot_one_recovery_bonus }
+		set_variable = { slot_one_member_1_kia_reduction = esp_s2_slot_one_member_1_kia_reduction }
+		set_variable = { slot_one_member_2_kia_reduction = esp_s2_slot_one_member_2_kia_reduction }
+		set_variable = { slot_one_member_3_kia_reduction = esp_s2_slot_one_member_3_kia_reduction }
+		set_variable = { slot_one_member_4_kia_reduction = esp_s2_slot_one_member_4_kia_reduction }
+		set_variable = { slot_one_member_5_kia_reduction = esp_s2_slot_one_member_5_kia_reduction }
+		set_variable = { slot_one_member_1_casualty = esp_s2_slot_one_member_1_casualty }
+		set_variable = { slot_one_member_2_casualty = esp_s2_slot_one_member_2_casualty }
+		set_variable = { slot_one_member_3_casualty = esp_s2_slot_one_member_3_casualty }
+		set_variable = { slot_one_member_4_casualty = esp_s2_slot_one_member_4_casualty }
+		set_variable = { slot_one_member_5_casualty = esp_s2_slot_one_member_5_casualty }
+		set_variable = { slot_one_training_bonus = esp_s2_slot_one_training_bonus }
+		set_variable = { slot_one_smuggling_bonus = esp_s2_slot_one_smuggling_bonus }
+		set_variable = { slot_one_resistance_bonus = esp_s2_slot_one_resistance_bonus }
+		set_variable = { slot_one_damage = esp_s2_slot_one_damage }
+		set_variable = { slot_one_stability_hit = esp_s2_slot_one_stability_hit }
+		set_variable = { slot_one_modifier_days = esp_s2_slot_one_modifier_days }
+		set_variable = { slot_one_snapshot_version = esp_s2_slot_one_snapshot_version }
+	}
+}
+CWIC_espionage_release_slot_2 = {
+	set_variable = { esp_s2_active = 0 }
+}
+CWIC_espionage_store_slot_3 = {
+	set_variable = { esp_s3_active = 1 }
+	set_variable = { esp_s3_slot_one_operation_active = slot_one_operation_active }
+	set_variable = { esp_s3_slot_one_target = slot_one_target }
+	set_variable = { esp_s3_slot_one_personnel_target = slot_one_personnel_target }
+	set_variable = { esp_s3_selected_squad_slot_1_Current_Page_Ref = selected_squad_slot_1_Current_Page_Ref }
+	set_variable = { esp_s3_selected_squad_slot_1 = selected_squad_slot_1 }
+	set_variable = { esp_s3_slot_one_mission_token = slot_one_mission_token }
+	set_variable = { esp_s3_slot_one_risk = slot_one_risk }
+	set_variable = { esp_s3_slot_one_success_chance = slot_one_success_chance }
+	set_variable = { esp_s3_slot_one_detection_chance = slot_one_detection_chance }
+	set_variable = { esp_s3_slot_1_casualty_chance = slot_1_casualty_chance }
+	set_variable = { esp_s3_slot_one_money_cost = slot_one_money_cost }
+	set_variable = { esp_s3_slot_one_time_duration = slot_one_time_duration }
+	set_variable = { esp_s3_slot_one_mission_type = slot_one_mission_type }
+	set_variable = { esp_s3_slot_one_outcome_strength = slot_one_outcome_strength }
+	set_variable = { esp_s3_slot_one_escape_bonus = slot_one_escape_bonus }
+	set_variable = { esp_s3_slot_one_kia_reduction = slot_one_kia_reduction }
+	set_variable = { esp_s3_slot_one_recovery_bonus = slot_one_recovery_bonus }
+	set_variable = { esp_s3_slot_one_member_1_kia_reduction = slot_one_member_1_kia_reduction }
+	set_variable = { esp_s3_slot_one_member_2_kia_reduction = slot_one_member_2_kia_reduction }
+	set_variable = { esp_s3_slot_one_member_3_kia_reduction = slot_one_member_3_kia_reduction }
+	set_variable = { esp_s3_slot_one_member_4_kia_reduction = slot_one_member_4_kia_reduction }
+	set_variable = { esp_s3_slot_one_member_5_kia_reduction = slot_one_member_5_kia_reduction }
+	set_variable = { esp_s3_slot_one_member_1_casualty = slot_one_member_1_casualty }
+	set_variable = { esp_s3_slot_one_member_2_casualty = slot_one_member_2_casualty }
+	set_variable = { esp_s3_slot_one_member_3_casualty = slot_one_member_3_casualty }
+	set_variable = { esp_s3_slot_one_member_4_casualty = slot_one_member_4_casualty }
+	set_variable = { esp_s3_slot_one_member_5_casualty = slot_one_member_5_casualty }
+	set_variable = { esp_s3_slot_one_training_bonus = slot_one_training_bonus }
+	set_variable = { esp_s3_slot_one_smuggling_bonus = slot_one_smuggling_bonus }
+	set_variable = { esp_s3_slot_one_resistance_bonus = slot_one_resistance_bonus }
+	set_variable = { esp_s3_slot_one_damage = slot_one_damage }
+	set_variable = { esp_s3_slot_one_stability_hit = slot_one_stability_hit }
+	set_variable = { esp_s3_slot_one_modifier_days = slot_one_modifier_days }
+	set_variable = { esp_s3_slot_one_snapshot_version = slot_one_snapshot_version }
+}
+CWIC_espionage_load_slot_3 = {
+	if = {
+		limit = { check_variable = { esp_s3_active = 1 } }
+		set_variable = { slot_one_operation_active = esp_s3_slot_one_operation_active }
+		set_variable = { slot_one_target = esp_s3_slot_one_target }
+		set_variable = { slot_one_personnel_target = esp_s3_slot_one_personnel_target }
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = esp_s3_selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { selected_squad_slot_1 = esp_s3_selected_squad_slot_1 }
+		set_variable = { slot_one_mission_token = esp_s3_slot_one_mission_token }
+		set_variable = { slot_one_risk = esp_s3_slot_one_risk }
+		set_variable = { slot_one_success_chance = esp_s3_slot_one_success_chance }
+		set_variable = { slot_one_detection_chance = esp_s3_slot_one_detection_chance }
+		set_variable = { slot_1_casualty_chance = esp_s3_slot_1_casualty_chance }
+		set_variable = { slot_one_money_cost = esp_s3_slot_one_money_cost }
+		set_variable = { slot_one_time_duration = esp_s3_slot_one_time_duration }
+		set_variable = { slot_one_mission_type = esp_s3_slot_one_mission_type }
+		set_variable = { slot_one_outcome_strength = esp_s3_slot_one_outcome_strength }
+		set_variable = { slot_one_escape_bonus = esp_s3_slot_one_escape_bonus }
+		set_variable = { slot_one_kia_reduction = esp_s3_slot_one_kia_reduction }
+		set_variable = { slot_one_recovery_bonus = esp_s3_slot_one_recovery_bonus }
+		set_variable = { slot_one_member_1_kia_reduction = esp_s3_slot_one_member_1_kia_reduction }
+		set_variable = { slot_one_member_2_kia_reduction = esp_s3_slot_one_member_2_kia_reduction }
+		set_variable = { slot_one_member_3_kia_reduction = esp_s3_slot_one_member_3_kia_reduction }
+		set_variable = { slot_one_member_4_kia_reduction = esp_s3_slot_one_member_4_kia_reduction }
+		set_variable = { slot_one_member_5_kia_reduction = esp_s3_slot_one_member_5_kia_reduction }
+		set_variable = { slot_one_member_1_casualty = esp_s3_slot_one_member_1_casualty }
+		set_variable = { slot_one_member_2_casualty = esp_s3_slot_one_member_2_casualty }
+		set_variable = { slot_one_member_3_casualty = esp_s3_slot_one_member_3_casualty }
+		set_variable = { slot_one_member_4_casualty = esp_s3_slot_one_member_4_casualty }
+		set_variable = { slot_one_member_5_casualty = esp_s3_slot_one_member_5_casualty }
+		set_variable = { slot_one_training_bonus = esp_s3_slot_one_training_bonus }
+		set_variable = { slot_one_smuggling_bonus = esp_s3_slot_one_smuggling_bonus }
+		set_variable = { slot_one_resistance_bonus = esp_s3_slot_one_resistance_bonus }
+		set_variable = { slot_one_damage = esp_s3_slot_one_damage }
+		set_variable = { slot_one_stability_hit = esp_s3_slot_one_stability_hit }
+		set_variable = { slot_one_modifier_days = esp_s3_slot_one_modifier_days }
+		set_variable = { slot_one_snapshot_version = esp_s3_slot_one_snapshot_version }
+	}
+}
+CWIC_espionage_release_slot_3 = {
+	set_variable = { esp_s3_active = 0 }
+}
+
+CWIC_espionage_abort_slot_1 = {
+	if = {
+		limit = { has_active_mission = Espionage_Operation_Slot_1 }
+		if = {
+			limit = { check_variable = { esp_s1_active = 1 } }
+			set_variable = { paramilitary_squad_id_status^esp_s1_selected_squad_slot_1 = 1 }
+			remove_from_array = { current_operation_list = esp_s1_slot_one_mission_token }
+		}
+		else = {
+			set_variable = { paramilitary_squad_id_status^selected_squad_slot_1 = 1 }
+			remove_from_array = { current_operation_list = slot_one_mission_token }
+		}
+		set_variable = { esp_s1_active = 0 }
+		set_variable = { slot_one_operation_active = 0 }
+		remove_mission = Espionage_Operation_Slot_1
+		CWIC_espionage_reconcile_operation = yes
+		CWIC_espionage_refresh_operation_status = yes
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+CWIC_espionage_abort_slot_2 = {
+	if = {
+		limit = { has_active_mission = Espionage_Operation_Slot_2 }
+		if = {
+			limit = { check_variable = { esp_s2_active = 1 } }
+			set_variable = { paramilitary_squad_id_status^esp_s2_selected_squad_slot_1 = 1 }
+			remove_from_array = { current_operation_list = esp_s2_slot_one_mission_token }
+		}
+		set_variable = { esp_s2_active = 0 }
+		remove_mission = Espionage_Operation_Slot_2
+		CWIC_espionage_reconcile_operation = yes
+		CWIC_espionage_refresh_operation_status = yes
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+CWIC_espionage_abort_slot_3 = {
+	if = {
+		limit = { has_active_mission = Espionage_Operation_Slot_3 }
+		if = {
+			limit = { check_variable = { esp_s3_active = 1 } }
+			set_variable = { paramilitary_squad_id_status^esp_s3_selected_squad_slot_1 = 1 }
+			remove_from_array = { current_operation_list = esp_s3_slot_one_mission_token }
+		}
+		set_variable = { esp_s3_active = 0 }
+		remove_mission = Espionage_Operation_Slot_3
+		CWIC_espionage_reconcile_operation = yes
+		CWIC_espionage_refresh_operation_status = yes
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+# Bulletin queue: if a bulletin is still open when another operation ends, the
+# open one is parked and shown again after the player has read the new one.
+CWIC_espionage_before_closeout = {
+	if = {
+		limit = { check_variable = { paramilitary_slot_one_bulletin = 1 } }
+		add_to_array = { CWIC_esp_bq_0 = slot_one_mission_token }
+		add_to_array = { CWIC_esp_bq_1 = slot_one_current_failure_status }
+		add_to_array = { CWIC_esp_bq_2 = slot_one_successful }
+		add_to_array = { CWIC_esp_bq_3 = slot_one_detected }
+		add_to_array = { CWIC_esp_bq_4 = history_target }
+		add_to_array = { CWIC_esp_bq_5 = history_personnel_target }
+		add_to_array = { CWIC_esp_bq_6 = selected_squad_slot_1_Current_Page_Ref }
+		add_to_array = { CWIC_esp_bq_7 = paramilitary_slot_one_bulletion_choices }
+		add_to_array = { CWIC_esp_bq_8 = CWIC_esp_aar_consequence }
+		add_to_array = { CWIC_esp_bq_9 = CWIC_esp_aar_1 }
+		add_to_array = { CWIC_esp_bq_10 = CWIC_esp_aar_2 }
+		add_to_array = { CWIC_esp_bq_11 = CWIC_esp_aar_3 }
+		add_to_array = { CWIC_esp_bq_12 = CWIC_esp_aar_4 }
+		add_to_array = { CWIC_esp_bq_13 = CWIC_esp_aar_5 }
+		add_to_array = { CWIC_esp_bq_14 = slot_1_operative_1_experience_gain }
+		add_to_array = { CWIC_esp_bq_15 = slot_1_operative_2_experience_gain }
+		add_to_array = { CWIC_esp_bq_16 = slot_1_operative_3_experience_gain }
+		add_to_array = { CWIC_esp_bq_17 = slot_1_operative_4_experience_gain }
+		add_to_array = { CWIC_esp_bq_18 = slot_1_operative_5_experience_gain }
+		add_to_array = { CWIC_esp_bq_c_len = paramilitary_slot_one_bulletion_option_choices^num }
+		if = {
+			limit = { check_variable = { paramilitary_slot_one_bulletion_option_choices^num > 0 } }
+			add_to_array = { CWIC_esp_bq_c0 = paramilitary_slot_one_bulletion_option_choices^0 }
+		}
+		else = { add_to_array = { CWIC_esp_bq_c0 = 0 } }
+		if = {
+			limit = { check_variable = { paramilitary_slot_one_bulletion_option_choices^num > 1 } }
+			add_to_array = { CWIC_esp_bq_c1 = paramilitary_slot_one_bulletion_option_choices^1 }
+		}
+		else = { add_to_array = { CWIC_esp_bq_c1 = 0 } }
+		clear_array = paramilitary_slot_one_bulletion_option_choices
+		set_variable = { paramilitary_slot_one_bulletion_choices = 0 }
+		set_variable = { paramilitary_slot_one_bulletin = 0 }
+	}
+}
+
+CWIC_espionage_show_next_bulletin = {
+	if = {
+		limit = {
+			check_variable = { paramilitary_slot_one_bulletin = 0 }
+			check_variable = { CWIC_esp_bq_0^num > 0 }
+		}
+		set_variable = { slot_one_mission_token = CWIC_esp_bq_0^0 }
+		remove_from_array = { array = CWIC_esp_bq_0 index = 0 }
+		set_variable = { slot_one_current_failure_status = CWIC_esp_bq_1^0 }
+		remove_from_array = { array = CWIC_esp_bq_1 index = 0 }
+		set_variable = { slot_one_successful = CWIC_esp_bq_2^0 }
+		remove_from_array = { array = CWIC_esp_bq_2 index = 0 }
+		set_variable = { slot_one_detected = CWIC_esp_bq_3^0 }
+		remove_from_array = { array = CWIC_esp_bq_3 index = 0 }
+		set_variable = { history_target = CWIC_esp_bq_4^0 }
+		remove_from_array = { array = CWIC_esp_bq_4 index = 0 }
+		set_variable = { history_personnel_target = CWIC_esp_bq_5^0 }
+		remove_from_array = { array = CWIC_esp_bq_5 index = 0 }
+		set_variable = { selected_squad_slot_1_Current_Page_Ref = CWIC_esp_bq_6^0 }
+		remove_from_array = { array = CWIC_esp_bq_6 index = 0 }
+		set_variable = { paramilitary_slot_one_bulletion_choices = CWIC_esp_bq_7^0 }
+		remove_from_array = { array = CWIC_esp_bq_7 index = 0 }
+		set_variable = { CWIC_esp_aar_consequence = CWIC_esp_bq_8^0 }
+		remove_from_array = { array = CWIC_esp_bq_8 index = 0 }
+		set_variable = { CWIC_esp_aar_1 = CWIC_esp_bq_9^0 }
+		remove_from_array = { array = CWIC_esp_bq_9 index = 0 }
+		set_variable = { CWIC_esp_aar_2 = CWIC_esp_bq_10^0 }
+		remove_from_array = { array = CWIC_esp_bq_10 index = 0 }
+		set_variable = { CWIC_esp_aar_3 = CWIC_esp_bq_11^0 }
+		remove_from_array = { array = CWIC_esp_bq_11 index = 0 }
+		set_variable = { CWIC_esp_aar_4 = CWIC_esp_bq_12^0 }
+		remove_from_array = { array = CWIC_esp_bq_12 index = 0 }
+		set_variable = { CWIC_esp_aar_5 = CWIC_esp_bq_13^0 }
+		remove_from_array = { array = CWIC_esp_bq_13 index = 0 }
+		set_variable = { slot_1_operative_1_experience_gain = CWIC_esp_bq_14^0 }
+		remove_from_array = { array = CWIC_esp_bq_14 index = 0 }
+		set_variable = { slot_1_operative_2_experience_gain = CWIC_esp_bq_15^0 }
+		remove_from_array = { array = CWIC_esp_bq_15 index = 0 }
+		set_variable = { slot_1_operative_3_experience_gain = CWIC_esp_bq_16^0 }
+		remove_from_array = { array = CWIC_esp_bq_16 index = 0 }
+		set_variable = { slot_1_operative_4_experience_gain = CWIC_esp_bq_17^0 }
+		remove_from_array = { array = CWIC_esp_bq_17 index = 0 }
+		set_variable = { slot_1_operative_5_experience_gain = CWIC_esp_bq_18^0 }
+		remove_from_array = { array = CWIC_esp_bq_18 index = 0 }
+		clear_array = paramilitary_slot_one_bulletion_option_choices
+		if = {
+			limit = { check_variable = { CWIC_esp_bq_c_len^num > 0 } }
+			set_temp_variable = { CWIC_esp_bq_n = CWIC_esp_bq_c_len^0 }
+			remove_from_array = { array = CWIC_esp_bq_c_len index = 0 }
+			set_temp_variable = { CWIC_esp_bq_v0 = CWIC_esp_bq_c0^0 }
+			remove_from_array = { array = CWIC_esp_bq_c0 index = 0 }
+			set_temp_variable = { CWIC_esp_bq_v1 = CWIC_esp_bq_c1^0 }
+			remove_from_array = { array = CWIC_esp_bq_c1 index = 0 }
+			if = {
+				limit = { check_variable = { CWIC_esp_bq_n > 0 } }
+				add_to_array = { paramilitary_slot_one_bulletion_option_choices = CWIC_esp_bq_v0 }
+			}
+			if = {
+				limit = { check_variable = { CWIC_esp_bq_n > 1 } }
+				add_to_array = { paramilitary_slot_one_bulletion_option_choices = CWIC_esp_bq_v1 }
+			}
+		}
+		set_variable = { current_page = selected_squad_slot_1_Current_Page_Ref }
+		set_variable = { paramilitary_slot_one_bulletin = 1 }
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Stage 5: generic operation builders that had no source. Both run in the
+# target country's scope like the other add_*_operations effects.
+
+# 21: help an ally hold down its own insurgents.
+add_counter_insurgency_operations = {
+	if = {
+		limit = { is_in_faction_with = ROOT }
+		for_each_scope_loop = {
+			array = controlled_states
+			if = {
+				limit = { has_active_resistance = yes }
+				add_to_array = { ROOT.local_possible_operations = 21 }
+				add_to_array = { ROOT.local_possible_operations_risk_level = 3 }
+				add_to_array = { ROOT.local_possible_operations_operation_type = 25 }
+				add_to_array = { ROOT.local_possible_operations_money_cost = 30 }
+				add_to_array = { ROOT.local_possible_operations_repeatable_condition = 2 }
+
+				add_to_array = { ROOT.local_possible_operations_id_token = 21 }
+				add_to_array = { ROOT.local_possible_operations_personnel_target = THIS }
+				add_to_array = { ROOT.local_possible_operations_target = PREV.id }
+			}
+		}
+	}
+}
+
+# 22: railways.
+add_railway_sabotage_operations = {
+	for_each_scope_loop = {
+		array = controlled_states
+		if = {
+			limit = { rail_way > 0 }
+			add_to_array = { ROOT.local_possible_operations = 22 }
+			add_to_array = { ROOT.local_possible_operations_risk_level = 4 }
+			add_to_array = { ROOT.local_possible_operations_operation_type = 12 }
+			add_to_array = { ROOT.local_possible_operations_money_cost = 40 }
+			add_to_array = { ROOT.local_possible_operations_repeatable_condition = 2 }
+
+			add_to_array = { ROOT.local_possible_operations_id_token = 22 }
+			add_to_array = { ROOT.local_possible_operations_personnel_target = THIS }
+			add_to_array = { ROOT.local_possible_operations_target = PREV.id }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Stage 6: a service granted mid-game (focus or decision). Gives the vanilla
+# agency if missing, the generic project and a Western-style recruit pool.
+CWIC_espionage_grant_service = {
+	if = {
+		limit = { has_intelligence_agency = no }
+		create_intelligence_agency = yes
+	}
+	# With the espionage rule off a focus still grants the agency, and nothing else.
+	if = {
+		limit = { CWIC_espionage_enabled_trigger = yes }
+		set_country_flag = cwic_esp_service
+		if = {
+			limit = { NOT = { is_in_array = { black_ops_project_list = 100 } } }
+			add_to_array = { black_ops_project_list = 100 }
+		}
+		if = {
+			limit = { check_variable = { espionage_paramilitary_operative_type^num = 0 } }
+			add_to_array = { espionage_paramilitary_operative_type = 160 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 161 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 162 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 163 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 164 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 165 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 166 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 167 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+		}
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+# Yemen's victory focus called this; it was never defined.
+create_intelligence_agency_effect = {
+	CWIC_espionage_grant_service = yes
+}
+
+# ---------------------------------------------------------------------------
+# Stage 7: AI driver. AI services run headless: no squads, characters, bulletin
+# or money. Every 60-120 days (divided by their squad count) they pick a target
+# from a yearly list and resolve one allowed operation on the spot, with the
+# same detection consequences a player suffers.
+
+CWIC_espionage_ai_tick = {
+	if = {
+		limit = { NOT = { has_variable = esp_ai_squads } }
+		set_variable = { esp_ai_squads = 1 }
+		if = { limit = { is_major = yes } add_to_variable = { esp_ai_squads = 1 } }
+		if = { limit = { agency_upgrade_number > 5 } add_to_variable = { esp_ai_squads = 1 } }
+		set_variable = { esp_ai_quality = 1 }
+		set_variable_to_random = { var = CWIC_esp_ai_wait min = 30 max = 90 integer = yes }
+		set_variable = { CWIC_esp_ai_next_days = global.num_days }
+		add_to_variable = { CWIC_esp_ai_next_days = CWIC_esp_ai_wait }
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.num_days < CWIC_esp_ai_next_days } } }
+		# next action
+		set_variable_to_random = { var = CWIC_esp_ai_wait min = 60 max = 120 integer = yes }
+		divide_variable = { CWIC_esp_ai_wait = esp_ai_squads }
+		round_variable = CWIC_esp_ai_wait
+		set_variable = { CWIC_esp_ai_next_days = global.num_days }
+		add_to_variable = { CWIC_esp_ai_next_days = CWIC_esp_ai_wait }
+		# experience: a tenth of the ticks raise the service's quality, up to 3
+		set_variable_to_random = CWIC_esp_ai_roll
+		if = {
+			limit = { check_variable = { CWIC_esp_ai_roll < 0.1 } check_variable = { esp_ai_quality < 3 } }
+			add_to_variable = { esp_ai_quality = 1 }
+		}
+		# targets, refreshed yearly
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = CWIC_esp_ai_target_refresh }
+					check_variable = { CWIC_esp_ai_target_refresh < global.num_days }
+				}
+			}
+			CWIC_espionage_ai_refresh_targets = yes
+		}
+		if = {
+			limit = { check_variable = { CWIC_esp_ai_targets^num > 0 } }
+			set_variable_to_random = CWIC_esp_ai_pick
+			multiply_variable = { CWIC_esp_ai_pick = CWIC_esp_ai_targets^num }
+			subtract_from_variable = { CWIC_esp_ai_pick = 0.5 }
+			round_variable = CWIC_esp_ai_pick
+			set_variable = { CWIC_esp_ai_max = CWIC_esp_ai_targets^num }
+			subtract_from_variable = { CWIC_esp_ai_max = 1 }
+			clamp_variable = { var = CWIC_esp_ai_pick min = 0 max = CWIC_esp_ai_max }
+			set_variable = { CWIC_esp_ai_target = CWIC_esp_ai_targets^CWIC_esp_ai_pick }
+			if = {
+				limit = { var:CWIC_esp_ai_target = { exists = yes } }
+				CWIC_espionage_ai_resolve = yes
+			}
+		}
+	}
+}
+
+# Console: effect <TAG> CWIC_espionage_ai_force
+CWIC_espionage_ai_force = {
+	set_variable = { CWIC_esp_ai_next_days = 0 }
+	CWIC_espionage_ai_tick = yes
+}
+
+CWIC_espionage_ai_refresh_targets = {
+	clear_array = CWIC_esp_ai_targets
+	every_country = {
+		limit = {
+			NOT = { tag = ROOT }
+			exists = yes
+			NOT = { is_subject_of = ROOT }
+			NOT = { is_in_faction_with = ROOT }
+			NOT = { has_opinion = { target = ROOT value > 50 } }
+			OR = {
+				has_war_with = ROOT
+				AND = {
+					is_major = yes
+					NOT = { has_opinion = { target = ROOT value > 0 } }
+				}
+				AND = {
+					is_neighbor_of = ROOT
+					NOT = { has_opinion = { target = ROOT value > 0 } }
+				}
+			}
+		}
+		add_to_array = { ROOT.CWIC_esp_ai_targets = THIS }
+		if = {
+			limit = { has_war_with = ROOT }
+			add_to_array = { ROOT.CWIC_esp_ai_targets = THIS }
+			add_to_array = { ROOT.CWIC_esp_ai_targets = THIS }
+		}
+		else_if = {
+			limit = { is_major = yes }
+			add_to_array = { ROOT.CWIC_esp_ai_targets = THIS }
+		}
+	}
+	set_variable = { CWIC_esp_ai_target_refresh = global.num_days }
+	add_to_variable = { CWIC_esp_ai_target_refresh = 365 }
+}
+
+CWIC_espionage_ai_resolve = {
+	# the operation
+	set_variable = { CWIC_esp_ai_op = 0 }
+	random_list = {
+		15 = {
+			modifier = {
+				factor = 0
+				check_variable = { espionage_network_status^CWIC_esp_ai_target = 1 }
+			}
+			set_variable = { CWIC_esp_ai_op = 1 }
+		}
+		15 = {
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { espionage_network_status^CWIC_esp_ai_target = 1 } }
+			}
+			set_variable = { CWIC_esp_ai_op = 2 }
+		}
+		8 = { set_variable = { CWIC_esp_ai_op = 7 } }
+		8 = { set_variable = { CWIC_esp_ai_op = 8 } }
+		6 = { set_variable = { CWIC_esp_ai_op = 9 } }
+		8 = { set_variable = { CWIC_esp_ai_op = 11 } }
+		8 = { set_variable = { CWIC_esp_ai_op = 12 } }
+		6 = { set_variable = { CWIC_esp_ai_op = 22 } }
+		8 = { set_variable = { CWIC_esp_ai_op = 19 } }
+		10 = { set_variable = { CWIC_esp_ai_op = 20 } }
+		10 = {
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = var:CWIC_esp_ai_target }
+			}
+			set_variable = { CWIC_esp_ai_op = 3 }
+		}
+		12 = {
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = var:CWIC_esp_ai_target }
+			}
+			set_variable = { CWIC_esp_ai_op = 16 }
+		}
+	}
+	# chances: quality and the target's counter-intelligence
+	set_variable = { selected_operation_index_target = CWIC_esp_ai_target }
+	CWIC_espionage_update_counter_intelligence = yes
+	set_variable = { CWIC_esp_ai_success = 0.45 }
+	set_variable = { CWIC_esp_ai_temp = esp_ai_quality }
+	multiply_variable = { CWIC_esp_ai_temp = 0.08 }
+	add_to_variable = { CWIC_esp_ai_success = CWIC_esp_ai_temp }
+	subtract_from_variable = { CWIC_esp_ai_success = CWIC_espionage_ci_penalty }
+	clamp_variable = { var = CWIC_esp_ai_success min = 0.1 max = 0.9 }
+	set_variable = { CWIC_esp_ai_detection = 0.35 }
+	set_variable = { CWIC_esp_ai_temp = esp_ai_quality }
+	multiply_variable = { CWIC_esp_ai_temp = 0.05 }
+	subtract_from_variable = { CWIC_esp_ai_detection = CWIC_esp_ai_temp }
+	add_to_variable = { CWIC_esp_ai_detection = CWIC_espionage_ci_penalty }
+	clamp_variable = { var = CWIC_esp_ai_detection min = 0.05 max = 0.9 }
+	set_variable_to_random = CWIC_esp_ai_roll
+	if = {
+		limit = { check_variable = { CWIC_esp_ai_roll < CWIC_esp_ai_success } }
+		CWIC_espionage_ai_apply_outcome = yes
+	}
+	set_variable_to_random = CWIC_esp_ai_roll
+	if = {
+		limit = { check_variable = { CWIC_esp_ai_roll < CWIC_esp_ai_detection } }
+		var:CWIC_esp_ai_target = {
+			add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_detected_operation }
+			set_country_flag = { flag = CWIC_esp_ci_alert_@ROOT value = 1 days = 180 }
+		}
+		subtract_from_variable = { network_strength^CWIC_esp_ai_target = 0.05 }
+		clamp_variable = { var = network_strength^CWIC_esp_ai_target min = 0 max = 1 }
+	}
+}
+
+CWIC_espionage_ai_apply_outcome = {
+	if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 1 } }
+		set_variable = { espionage_network_status^CWIC_esp_ai_target = 1 }
+		if = {
+			limit = { check_variable = { network_strength^CWIC_esp_ai_target < 0.15 } }
+			set_variable = { network_strength^CWIC_esp_ai_target = 0.15 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 2 } }
+		add_to_variable = { network_strength^CWIC_esp_ai_target = 0.05 }
+		clamp_variable = { var = network_strength^CWIC_esp_ai_target min = 0 max = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 7 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { air_base > 0 }
+				damage_building = { type = air_base damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 8 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { arms_factory > 0 }
+				damage_building = { type = arms_factory damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 9 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { dockyard > 0 }
+				damage_building = { type = dockyard damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 11 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { industrial_complex > 0 }
+				damage_building = { type = industrial_complex damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 12 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { infrastructure > 0 }
+				damage_building = { type = infrastructure damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 22 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { rail_way > 0 }
+				damage_building = { type = rail_way damage = 2 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 19 } }
+		var:CWIC_esp_ai_target = {
+			set_country_flag = { flag = CWIC_esp_ci_embed_@ROOT value = 1 days = 365 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 20 } }
+		steal_random_tech_bonus = {
+			folder = electronics_folder
+			folder = industry_folder
+			bonus = 0.5
+			base_bonus = 0.1
+			target = var:CWIC_esp_ai_target
+			dynamic = yes
+			uses = 1
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 3 } }
+		var:CWIC_esp_ai_target = {
+			random_army_leader = { retire = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_esp_ai_op = 16 } }
+		var:CWIC_esp_ai_target = {
+			random_owned_controlled_state = {
+				limit = { has_active_resistance = yes }
+				add_resistance = 10
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Squad history cap. Each squad keeps its last 25 operations; older entries are
+# dropped from the front of all five history arrays. Each array is trimmed on
+# its own count, so a writer that skipped one of them cannot break the others.
+# Scope: the country that owns the squad. Reads selected_squad_slot_1_Current_Page_Ref.
+CWIC_espionage_trim_squad_history = {
+	meta_effect = {
+		text = {
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_flag^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_flag index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_target^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_target index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_status^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_status index = 0 }
+			}
+		}
+		SQUAD = "[?selected_squad_slot_1_Current_Page_Ref]"
+	}
+}

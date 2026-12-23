@@ -389,7 +389,7 @@ def main():
             want = show_major(rows[eid]['tier'], cls)
             if ev['show']:
                 s, e = ev['show']
-                if 'CWIC_news_' not in text[s:e]:
+                if 'CWIC_news_' not in text[s:e] or 'has_country_flag' in text[s:e]:
                     custom.append(f'{eid} ({fn})'); continue
                 # Compare ignoring layout, so a block cwic-format spread over
                 # several lines is not rewritten back onto one.

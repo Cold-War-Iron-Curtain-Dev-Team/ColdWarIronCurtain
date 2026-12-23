@@ -1,0 +1,126 @@
+# ------------------------------------------------------------------
+# Espionage Content API: read-only checks for focuses, decisions and events.
+# Inputs are temp variables set right before the check (set_temp_variable
+# works inside a trigger block). See "Content API" in
+# CWIC Backup/documentation/Black_Operations_Documentation.md.
+# Scope is the sponsoring service unless a check says otherwise.
+# ------------------------------------------------------------------
+
+# Country scope. Runs the Black Operations service: the rule is on and the
+# country has a service (USA, SOV, PRC, the Pact and Western services, or one
+# granted with cwic_esp_grant_service).
+#	cwic_esp_has_service = yes
+cwic_esp_has_service = {
+	CWIC_espionage_enabled_trigger = yes
+	CWIC_espionage_has_service_trigger = yes
+}
+
+# Country scope. Has at least one squad.
+#	cwic_esp_has_squad = yes
+cwic_esp_has_squad = {
+	CWIC_espionage_enabled_trigger = yes
+	check_variable = { num_espionage_paramilitary_squads > 0 }
+}
+
+# Country scope. Has a squad at home with five fit operatives, ready to launch.
+#	cwic_esp_has_ready_squad = yes
+cwic_esp_has_ready_squad = {
+	CWIC_espionage_enabled_trigger = yes
+	check_variable = { num_espionage_paramilitary_squads > 0 }
+	# The row trigger reads the default loop index i over the squad list, as the squad window does.
+	any_of = {
+		array = paramilitary_squad_id
+		CWIC_espionage_squad_row_ready_trigger = yes
+	}
+}
+
+# Country scope. A project is on the Black Operations list.
+#	set_temp_variable = { esp_project_id_temp = 1000 } cwic_esp_has_project = yes
+cwic_esp_has_project = {
+	CWIC_espionage_enabled_trigger = yes
+	is_in_array = { array = black_ops_project_list value = esp_project_id_temp }
+}
+
+# Country scope. An operation is running in a slot (1 to 3).
+#	set_temp_variable = { esp_slot_temp = 1 } cwic_esp_slot_active = yes
+cwic_esp_slot_active = {
+	CWIC_espionage_enabled_trigger = yes
+	OR = {
+		AND = {
+			check_variable = { esp_slot_temp = 1 }
+			has_active_mission = Espionage_Operation_Slot_1
+		}
+		AND = {
+			check_variable = { esp_slot_temp = 2 }
+			has_active_mission = Espionage_Operation_Slot_2
+		}
+		AND = {
+			check_variable = { esp_slot_temp = 3 }
+			has_active_mission = Espionage_Operation_Slot_3
+		}
+	}
+}
+
+# Country scope. Has a free operation slot (under its slot cap).
+#	cwic_esp_has_free_slot = yes
+cwic_esp_has_free_slot = {
+	CWIC_espionage_enabled_trigger = yes
+	OR = {
+		check_variable = { current_operations < 1 }
+		check_variable = { current_operations < CWIC_espionage_slot_cap }
+	}
+}
+
+# Country scope. An operation with this token is running in any slot.
+#	set_temp_variable = { esp_op_token_temp = 21 } cwic_esp_operation_running = yes
+cwic_esp_operation_running = {
+	CWIC_espionage_enabled_trigger = yes
+	is_in_array = { array = current_operation_list value = esp_op_token_temp }
+}
+
+# Country scope. The sponsor's network in a target country is at least a value
+# (0 to 1).
+#	set_temp_variable = { esp_network_target_temp = ITA.id }
+#	set_temp_variable = { esp_network_min_temp = 0.40 }
+#	cwic_esp_network_at_least = yes
+cwic_esp_network_at_least = {
+	CWIC_espionage_enabled_trigger = yes
+	check_variable = { espionage_network_status^esp_network_target_temp = 1 }
+	NOT = { check_variable = { network_strength^esp_network_target_temp < esp_network_min_temp } }
+}
+
+# Country scope: a Gladio member. Has at least this many blackmail tokens.
+#	ITA = { set_temp_variable = { esp_blackmail_min_temp = 2 } cwic_esp_blackmail_at_least = yes }
+cwic_esp_blackmail_at_least = {
+	CWIC_espionage_enabled_trigger = yes
+	NOT = { check_variable = { Gladio_Blackmail_Tokens < esp_blackmail_min_temp } }
+}
+
+# Country scope. Used by cwic_esp_add_project: the project is playable and this
+# country may sponsor it (see the list above cwic_esp_add_project).
+cwic_esp_project_id_allowed_trigger = {
+	OR = {
+		AND = {
+			check_variable = { esp_project_id_temp = 100 }
+			CWIC_espionage_has_service_trigger = yes
+		}
+		AND = {
+			tag = USA
+			OR = {
+				check_variable = { esp_project_id_temp = 1 }
+				check_variable = { esp_project_id_temp = 1000 }
+				check_variable = { esp_project_id_temp = 20000 }
+				check_variable = { esp_project_id_temp = 20050 }
+			}
+		}
+		AND = {
+			tag = SOV
+			check_variable = { esp_project_id_temp = 500 }
+		}
+		AND = {
+			tag = SOV
+			check_variable = { esp_project_id_temp = 501 }
+			any_owned_state = { is_core_of = FBK }
+		}
+	}
+}

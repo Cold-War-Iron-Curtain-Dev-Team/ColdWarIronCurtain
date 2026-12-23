@@ -56,7 +56,7 @@ def main():
     for file in (MOD/"events").glob("cwic80_*.txt"):
         for event in parse(read_text(file))[0].getall("country_event"):
             events[event.scalar("id")] = event
-    for file in ("SovietUnion_Historical_Events.txt","RUS_FSB_1990s.txt"):
+    for file in ("SovietUnion_Historical_Events.txt","RUS_FSB_1990s.txt","CWIC_chernobyl_aftermath.txt"):
         for event in parse(read_text(MOD/"events"/file))[0].getall("country_event"):
             events[event.scalar("id")] = event
     errors = []
@@ -120,6 +120,19 @@ def main():
     check("RUS_FSB90.4","ab",historical=False)
     check("RUS_FSB90.4","a",historical=False,rules={"CWIC_1980_RUS_SUCCESSOR":"PUTIN"})
     check("RUS_FSB90.4","ab",historical=False,direct_start=False,rules={"CWIC_1980_RUS_SUCCESSOR":"PUTIN"})
+    # Non-1980 starts run cwic80_chernobyl.1..9 and cwic_chernobyl.10..19 too:
+    # 1980 game rules must not leak into earlier starts, and Historical AI Focuses must pin option 'a'.
+    check("cwic80_chernobyl.1","a",historical=False,direct_start=False,rules={"CWIC_1980_CHERNOBYL":"DISCLOSE"})
+    check("cwic80_chernobyl.1","ab",historical=False,direct_start=False,historical_focus=False,rules={"CWIC_1980_CHERNOBYL":"HISTORICAL"})
+    check("cwic80_chernobyl.1","ab",historical=False,direct_start=False,historical_focus=False,rules={"CWIC_1980_CHERNOBYL":"DISCLOSE"})
+    for eid in ("cwic80_chernobyl.2","cwic80_chernobyl.4","cwic80_chernobyl.5","cwic80_chernobyl.6",
+                "cwic80_chernobyl.7","cwic80_chernobyl.8",
+                *(f"cwic_chernobyl.{n}" for n in range(10,20))):
+        all_opts = "abc" if eid == "cwic_chernobyl.10" else "ab"
+        check(eid,"a")
+        check(eid,all_opts,historical=False)
+        check(eid,"a",historical=False,direct_start=False,historical_focus=True)
+        check(eid,all_opts,historical=False,direct_start=False,historical_focus=False)
     for error in errors:
         print(error)
     print(f"AI choice cases={cases} failures={len(errors)}")

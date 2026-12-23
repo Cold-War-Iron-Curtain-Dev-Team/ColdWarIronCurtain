@@ -49,6 +49,8 @@ Contribute to Cold War: Iron Curtain:
 ---------------------
 If you have the passion and are willing to help, there are many ways you can do so. From coding, to writing descriptions and events, or making pictures and icons. There is always something for someone passionate to help with.
 
+Developing **Private Military Affairs**? Read the [mercenary player guide and scripting API](docs/mercenaries.md), [maintainer guide](_tools/mercenaries/README.md) and [roadmap](_tools/mercenaries/ROADMAP.md).
+
 Support Development:
 ---------------------
 [![Patreon](https://img.shields.io/badge/Patreon-Support%20us-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cwic)

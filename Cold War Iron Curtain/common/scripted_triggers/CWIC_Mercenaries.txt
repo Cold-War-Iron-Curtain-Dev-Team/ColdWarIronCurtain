@@ -1,0 +1,140 @@
+cwic_merc_enabled = {
+	NOT = { has_game_rule = { rule = CWIC_MERCENARIES_MODE option = DISABLED } }
+}
+cwic_merc_full = {
+	has_game_rule = { rule = CWIC_MERCENARIES_MODE option = DEFAULT }
+}
+cwic_merc_eligible = {
+	cwic_merc_enabled = yes
+	exists = yes
+	has_capitulated = no
+	num_of_controlled_states > 0
+	NOT = { tag = UNS }
+	NOT = { has_country_flag = cm_embargo }
+	NOT = { AND = { has_country_flag = VIE_Cannot_Recruit_Mercenaries date < 1960.1.1 } }
+}
+cwic_merc_has_company = {
+	cwic_merc_enabled = yes
+	has_country_flag = cm_company
+}
+cwic_merc_based = {
+	cwic_merc_has_company = yes
+	has_variable = cm_base
+	var:cm_base = { is_owned_by = PREV is_controlled_by = PREV }
+	NOT = { has_country_flag = cm_moving }
+}
+cwic_merc_site_ok = {
+	has_variable = cm_site
+	var:cm_site = { is_owned_by = PREV is_controlled_by = PREV }
+}
+cwic_merc_can_found = {
+	cwic_merc_eligible = yes
+	cwic_merc_site_ok = yes
+	NOT = { has_country_flag = cm_company }
+	NOT = { has_country_flag = cm_dormant }
+	OR = { cwic_merc_full = yes has_country_flag = cm_kahle }
+	has_political_power > 24
+	if = { limit = { cwic_economy_enabled = yes } NOT = { check_variable = { currentMoney < 0.025 } } }
+	else = { has_political_power > 49 }
+}
+cwic_merc_can_afford_contract = {
+	cwic_merc_eligible = yes
+	check_variable = { cm_quote > 0 }
+	set_temp_variable = { cm_bill = cm_quote }
+	multiply_temp_variable = { cm_bill = 0.001 }
+	if = { limit = { cwic_economy_enabled = yes } NOT = { check_variable = { currentMoney < cm_bill } } }
+	else = { NOT = { check_variable = { political_power < cm_quote } } }
+}
+cwic_merc_has_active_contract = {
+	cwic_merc_enabled = yes
+	OR = { check_variable = { cm_phase = 2 } check_variable = { cm_clients^num > 0 } }
+}
+cwic_merc_ready = {
+	cwic_merc_based = yes
+	cwic_merc_eligible = yes
+	NOT = { check_variable = { cm_s < 0 } }
+	check_variable = { cm_load > 0 }
+	check_variable = { cm_load < 12 }
+	check_variable = { cm_s < cm_srole^num }
+	check_variable = { cm_strength^cm_s > 59 }
+	check_variable = { cm_fatigue^cm_s < 70 }
+	check_variable = { cm_out^cm_s = 0 }
+	check_variable = { cm_gear^cm_load > 0 }
+	OR = { check_variable = { cm_load < 5 } check_variable = { cm_load > 10 } check_variable = { cm_selected_vehicle > -1 } }
+	check_variable = { cm_clients^num < cm_slots }
+	check_variable = { cm_loyalty > 19 }
+	NOT = { check_variable = { cm_funds < cm_cost } }
+}
+cwic_merc_free_person = {
+	cwic_merc_based = yes
+	NOT = { check_variable = { cm_p < 0 } }
+	check_variable = { cm_p < cm_status^num }
+	check_variable = { cm_status^cm_p = 0 }
+}
+cwic_merc_company_available = {
+	cwic_merc_eligible = yes
+	check_variable = { cm_firm > 0 }
+	check_variable = { cm_firm < global.cm_open^num }
+	check_variable = { global.cm_open^cm_firm = 1 }
+	check_variable = { global.cm_busy^cm_firm = 0 }
+	# What each firm accepts: CWIC_Mercenaries_firms.txt, written from the firm table.
+	cwic_merc_firm_serves = yes
+	NOT = { check_variable = { cm_job = 12 } }
+}
+cwic_merc_is_field = { OR = { check_variable = { cm_job = 10 } check_variable = { cm_job = 11 } } }
+cwic_merc_job_valid = {
+	cwic_merc_eligible = yes
+	check_variable = { cm_grade > 0 }
+	check_variable = { cm_grade < 5 }
+	check_variable = { cm_job > 0 }
+	check_variable = { cm_job < 13 }
+	if = {
+		limit = { cwic_merc_is_field = yes }
+		# A campaign's garrison stays when peace comes.
+		OR = { has_war = yes cwic_merc_garrison = yes }
+		if = { limit = { check_variable = { cm_phase < 2 } }
+			NOT = { CWIC_has_exceeded_maximum_divisions = yes }
+			if = { limit = { CWIC_indochina_wartime_cap_active = yes } check_variable = { num_divisions < CWIC_max_divisions } }
+			NOT = { OR = {
+				has_template = "CWIC - Contract Militia" has_template = "CWIC - Contract Light"
+				has_template = "CWIC - Contract Mobile" has_template = "CWIC - Contract Professional"
+			} }
+		}
+		capital_scope = { is_controlled_by = PREV }
+	}
+	if = { limit = { check_variable = { cm_job = 8 } } OR = { insurgency_check = yes AND = { tag = MAL MAL_emergency_contest_active = yes } has_war = yes } }
+	if = { limit = { check_variable = { cm_job = 12 } } cwic_esp_has_service = yes }
+	# What a campaign's contract needs (CWIC_Mercenaries_campaigns.txt).
+	cwic_merc_case_valid = yes
+}
+# cm_employer is a country reference. Always check the live offer again at signature.
+cwic_merc_can_sign = {
+	cwic_merc_ready = yes
+	if = {
+		limit = { has_variable = cm_support }
+		check_variable = { cm_status^cm_support = 0 }
+		NOT = { check_variable = { cm_support = cm_p } }
+	}
+	has_variable = cm_employer
+	var:cm_employer = {
+		exists = yes
+		check_variable = { cm_phase = 1 }
+		check_variable = { cm_serial = PREV.cm_seen }
+		cwic_merc_job_valid = yes
+		NOT = { has_war_with = PREV }
+		OR = { NOT = { has_variable = cm_invite } check_variable = { cm_invite = PREV.id } }
+		if = { limit = { cwic_merc_is_field = yes } PREV = { check_variable = { cm_level > 2 } } }
+		if = { limit = { check_variable = { cm_job = 12 } } PREV = { cwic_merc_network = yes check_variable = { cm_rep > 29 } } }
+		if = { limit = { check_variable = { cm_discretion = 2 } } PREV = { check_variable = { cm_rep > 19 } } }
+		if = { limit = { PREV = { check_variable = { cm_charter = 3 } } } OR = { has_government = PREV is_in_faction_with = PREV tag = PREV } }
+	}
+	set_temp_variable = { cm_candidate = cm_employer }
+	NOT = { any_of = { array = cm_clients value = cm_existing var:cm_existing = { has_war_with = var:cm_candidate } } }
+}
+cwic_merc_network = {
+	cwic_esp_has_service = yes
+	has_variable = cm_employer
+	set_temp_variable = { esp_network_target_temp = cm_employer }
+	set_temp_variable = { esp_network_min_temp = 0.40 }
+	cwic_esp_network_at_least = yes
+}
