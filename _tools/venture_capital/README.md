@@ -1,5 +1,7 @@
 # Venture capital, 1949–2004
 
+[Venture IPOs and stock trading](../stock_market/VENTURE_IPOS.md) covers the issuer calendar, quarterly exchange conditions, delayed cash exits, links from the Record and simulation results. Use fresh campaigns to test the joint lifecycle. The standalone vehicle comparisons below use the old neutral window as a baseline.
+
 Open **Finance → Venture** in either Workbench style. The **Venture Capital** decision opens the same terminal from the ledger. Both entry points share a portfolio.
 
 ## The government as sponsor (sample: United States and United Kingdom)

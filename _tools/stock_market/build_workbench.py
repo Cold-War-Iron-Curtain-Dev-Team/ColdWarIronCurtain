@@ -673,7 +673,7 @@ V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 
 # the vehicles (Funds) and the companies they hold (Companies; x 4 is the status mark)
 F_NAME, F_KIND, F_SINCE, F_PAID, F_CASH = (6, 248), (258, 88), (350, 44), (398, 80), (482, 80)
 C_NAME, C_HELD, C_STAGE, C_COST, C_MARK = (24, 176), (204, 112), (320, 72), (396, 80), (480, 84)
-U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (474, 88)
+U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (496, 66)
 VC_DEALS = 5                    # deal rows on a page (cwic_vc_page in cwic_vc_build_deal_rows)
 VC_FUNDS = 4                    # vehicle rows: the most a host sponsors
 VC_COMPANIES = 18               # visible company rows, scroll for the rest
@@ -738,9 +738,11 @@ def root_window():
 def quotes_view():
     list_h = ROWS * ROW_H + 4
     gadget_x = LIST_W + 6
-    els = [band("wb_hdr", 0, LIST_W + 4)]
+    els = [band("wb_hdr", 0, LIST_W + 4),
+           button("wb_filter", 2, 0, 136, 20, "CWIC_ipo_filter", click="cwic_stock_click_filter", tip="CWIC_ipo_filter_tip"),
+           button("wb_recent", 142, 0, 138, 20, "CWIC_ipo_recent", click="cwic_stock_click_recent", tip="CWIC_ipo_notice_tip")]
     els += [heading("wb_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
-        ("asset", NAME, "CWIC_wb_col_asset", "left"), ("quote", QUOTE, "CWIC_wb_col_quote", "right"),
+        ("quote", QUOTE, "CWIC_wb_col_quote", "right"),
         ("change", CHANGE, "CWIC_wb_col_change", "right"), ("lots", HELD, "CWIC_wb_col_held", "right"),
         ("pending", PENDING, "CWIC_wb_col_pending", "right"))]
     els += [
@@ -752,7 +754,7 @@ def quotes_view():
         icon("wb_knob", gadget_x + 2, KNOB_Y, "knob", *KNOB, prop="y = cwic_stock_wb_knob_y"),
         button("wb_rows_down", gadget_x, 20 + list_h - 16, 16, 16, click="cwic_stock_click_rows_down",
                shift="cwic_stock_click_rows_page_down", tip="CWIC_stock_rows_down_tip", sprite="arrow_down"),
-        text("wb_selected", 4, 152, 436, "CWIC_wb_selected"),
+        text("wb_selected", 4, 152, 436, "CWIC_wb_selected", tip="CWIC_ipo_detail_tip"),
     ]
     for n, (name, key, span) in enumerate((("year", "CWIC_stock_year", 52), ("five", "CWIC_stock_five", 260),
                                            ("all", "CWIC_stock_all", 0))):
@@ -993,7 +995,7 @@ def venture_view():
                visible="check_variable = { cwic_vc_screen_top > 0 }"),
         button("vc_rows_down", gadget_x, 324 + list_h - 16, 16, 16, click="cwic_vc_click_rows_down",
                sprite="arrow_down", visible="check_variable = { cwic_vc_rows_below > 0 }"),
-        text("vc_fv_offers_note", 4, 436, 582, "CWIC_fv_offers_note"),
+        text("vc_fv_offers_note", 4, 436, 582, "CWIC_ipo_funds", tip="CWIC_fv_offers_note"),
     ]
     vehicle = {"suffix": "_vc_fv_row", "w": LIST_W, "h": ROW_H, "elements": [
         button("vc_fv_select", 0, 0, LIST_W, ROW_H, click="cwic_fv_click_select", sprite="row", tip="CWIC_fv_select_tip"),
@@ -1030,7 +1032,7 @@ def venture_view():
     ]
     held = {"suffix": "_vc_pos_row", "w": LIST_W, "h": ROW_H, "elements": [
         icon("vc_pos_status", 4, 3, "status", prop="frame = cwic_fv_ui_status^i"),
-        text("vc_pos_name", C_NAME[0], 2, C_NAME[1], "CWIC_vc_pos_name"),
+        text("vc_pos_name", C_NAME[0], 2, C_NAME[1], "CWIC_vc_pos_name", tip="CWIC_ipo_firm"),
         text("vc_pos_held", C_HELD[0], 2, C_HELD[1], "CWIC_fv_pos_held"),
         text("vc_pos_stage", C_STAGE[0], 2, C_STAGE[1], "CWIC_vc_pos_stage"),
         text("vc_pos_cost", C_COST[0], 2, C_COST[1], "CWIC_vc_pos_cost", fmt="right"),
@@ -1050,6 +1052,8 @@ def venture_view():
         button("vc_dec_b", 4, 258, 280, 24, "CWIC_fv_dec_b", click="cwic_fv_click_answer_b", visible=asked),
         text("vc_dec_b_tt", 4, 286, 582, "CWIC_fv_dec_b_tt", h=34, visible=asked),
         text("vc_dec_default", 4, 330, 582, "CWIC_fv_dec_default", h=34, visible=asked),
+        text("vc_dec_window", 4, 370, 582, "CWIC_ipo_ask", h=42,
+             visible=asked + " check_variable = { cwic_fv_ask = 2 }"),
         text("vc_dec_more", 4, 420, 582, "CWIC_fv_dec_more", h=34),
     ]
 
@@ -1059,6 +1063,7 @@ def venture_view():
         heading("vc_hubs_hdr_name", 2 + U_NAME[0], 22, U_NAME[1], "CWIC_vc_col_region"),
         heading("vc_hubs_hdr_host", 2 + U_HOST[0], 22, U_HOST[1], "CWIC_vc_col_host"),
         heading("vc_hubs_hdr_tier", 2 + U_TIER[0], 22, U_TIER[1], "CWIC_vc_col_tier"),
+        heading("vc_hubs_hdr_venue", 370, 22, 124, "CWIC_ipo_venue"),
         heading("vc_hubs_hdr_ipos", 2 + U_IPOS[0], 22, U_IPOS[1], "CWIC_vc_col_ipos", fmt="right"),
         *scroll("vc_hubs", 0, 42, 590, VC_HUBS * ROW_H + 4,
                 grid("vc_hub_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_vc_ui_hubs", "_vc_hub_row")),
@@ -1069,6 +1074,7 @@ def venture_view():
         text("vc_hub_name", U_NAME[0], 2, U_NAME[1], "CWIC_vc_hub_row_name"),
         text("vc_hub_code", U_HOST[0], 2, U_HOST[1], "CWIC_vc_hub_row_code"),
         text("vc_hub_tier", U_TIER[0], 2, U_TIER[1], "CWIC_vc_hub_row_tier"),
+        text("vc_hub_exchange", 368, 2, 124, "CWIC_ipo_hub", tip="CWIC_ipo_markets_tip"),
         text("vc_hub_ipos", U_IPOS[0], 2, U_IPOS[1], "CWIC_vc_hub_row_ipos", fmt="right"),
     ]}
 
@@ -1084,6 +1090,10 @@ def venture_view():
         for name, x, w, align in (("year", 4, 46, "left"), ("name", 52, 190, "left"),
                                   ("type", 252, 110, "left"), ("mult", 364, 76, "right"),
                                   ("gain", 442, 122, "right"))]}
+    # Retain the name and full numeric columns. Keep the exit type on the link.
+    archive["elements"][2]["visible"] = "NOT = { check_variable = { cwic_ip_record^i > 8 } }"
+    archive["elements"].append(button("vc_trade", 252, 1, 110, 22, "CWIC_ipo_link", click="cwic_vc_click_exchange",
+                                      visible="check_variable = { cwic_ip_record^i > 8 }", tip="CWIC_ipo_link_tip"))
     # The game shows or hides a scripted window, not a window nested in one: a nested page's _visible
     # trigger is never read and every page is drawn at once. So the row of page buttons and each page
     # are windows of their own, like the other views.
@@ -1347,7 +1357,7 @@ def render_effects():
         "# The asset list's scroll knob: its place in the track for the page now shown.",
         "cwic_stock_wb_place_knob = {",
         "\tset_variable = { cwic_stock_wb_knob_y = 0 }",
-        "\tset_temp_variable = { cwic_stock_wb_hidden = global.cwic_stock_listed_slots^num }",
+        "\tset_temp_variable = { cwic_stock_wb_hidden = cwic_stock_filtered^num }",
         "\tsubtract_from_temp_variable = { cwic_stock_wb_hidden = cwic_stock_screen_page }",
         "\tif = {",
         "\t\tlimit = { check_variable = { cwic_stock_wb_hidden > 0 } }",

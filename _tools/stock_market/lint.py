@@ -16,7 +16,7 @@ def main():
         str(HERE),
     ], check=False)
     suite = unittest.defaultTestLoader.loadTestsFromNames([
-        "test_engine.ShippedFiles", "test_content_api", "test_finance_screen",
+        "test_engine.ShippedFiles", "test_content_api", "test_finance_screen", "test_ipo",
     ])
     result = unittest.TextTestRunner().run(suite)
     if ruff.returncode:

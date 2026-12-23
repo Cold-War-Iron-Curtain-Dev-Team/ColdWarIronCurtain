@@ -96,6 +96,8 @@ cwic_vc_resolve_syndicates = {
 	clear_array = global.cwic_vc_reg_vote
 	clear_array = global.cwic_vc_reg_out
 	clear_array = global.cwic_vc_reg_roll
+	clear_array = global.cwic_vc_reg_ipo_factor
+	clear_array = global.cwic_vc_reg_project
 	every_country = {
 		limit = { has_country_flag = cwic_vc_has_positions }
 		for_loop_effect = {
@@ -264,6 +266,7 @@ cwic_vc_company_quarter = {
 	if = { limit = { check_variable = { cwic_vc_in_crash = 1 } } multiply_temp_variable = { cwic_vc_ipo_p = 0.20 } }
 	if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_ipo_p = 0 } }
 
+	cwic_vc_ipo_price = yes
 	set_temp_variable = { cwic_vc_ma_p = 0 }
 	if = {
 		limit = { check_variable = { cwic_vc_p_stg > 1 } }
@@ -319,7 +322,7 @@ cwic_vc_company_quarter = {
 		limit = { NOT = { check_variable = { cwic_vc_p_age < 24 } } }
 		if = {
 			limit = { NOT = { check_variable = { cwic_vc_p_q < 3 } } NOT = { AND = { check_variable = { cwic_vc_in_crash = 1 } check_variable = { cwic_vc_p_bub = 1 } } } }
-			if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_out = 3 } }
+			if = { limit = { OR = { check_variable = { cwic_vc_p_tag = 2 } check_variable = { cwic_ip_can = 0 } } } set_temp_variable = { cwic_vc_out = 3 } }
 			else = { set_temp_variable = { cwic_vc_out = 2 } }
 		}
 		else_if = { limit = { check_variable = { cwic_vc_p_q = 2 } } set_temp_variable = { cwic_vc_out = 3 } }
@@ -339,10 +342,7 @@ cwic_vc_company_quarter = {
 	}
 	set_variable = { global.cwic_vc_reg_out^cwic_vc_ridx = cwic_vc_out }
 	set_variable = { global.cwic_vc_reg_roll^cwic_vc_ridx = cwic_vc_roll }
-	if = {
-		limit = { check_variable = { cwic_vc_out = 2 } }
-		add_to_variable = { global.cwic_vc_hub_ipos^cwic_vc_p_hub = 1 }
-	}
+	cwic_vc_ipo_outcome = yes
 	# Only exits and a stage increase can change a live offer. Older issues
 	# often no longer have an offer on the board.
 	if = {
@@ -436,6 +436,15 @@ cwic_vc_offer_exit = {
 }
 
 cwic_vc_settle = {
+	set_temp_variable = { cwic_ip_pay = 1 }
+	if = {
+		limit = { OR = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi = 2 } check_variable = { cwic_vc_pos_pending^cwic_vc_pi = 12 } } }
+		cwic_vc_ipo_commit = yes
+	}
+	if = { limit = { check_variable = { cwic_ip_pay = 1 } } cwic_vc_settle_cash = yes }
+}
+
+cwic_vc_settle_cash = {
 	set_temp_variable = { cwic_vc_out = cwic_vc_pos_pending^cwic_vc_pi }
 	set_temp_variable = { cwic_vc_payout_th = cwic_vc_pos_offer^cwic_vc_pi }
 	set_temp_variable = { cwic_vc_p_cost = cwic_vc_pos_cost^cwic_vc_pi }
@@ -485,7 +494,7 @@ cwic_vc_settle = {
 			cwic_vc_check_champion_spinoff = yes
 		}
 	}
-	else = { add_to_variable = { cwic_vc_cnt_ma = 1 } }
+	else_if = { limit = { check_variable = { cwic_vc_out = 3 } } add_to_variable = { cwic_vc_cnt_ma = 1 } }
 	if = {
 		limit = {
 			OR = {
@@ -601,7 +610,7 @@ cwic_vc_apply_company = {
 			cwic_vc_load_era_params = yes
 			multiply_temp_variable = { cwic_vc_base_m = cwic_vc_era_tail }
 		}
-		set_temp_variable = { cwic_vc_payout_th = { value = cwic_vc_p_mark multiply = cwic_vc_base_m multiply = global.cwic_vc_ipo_heat } }
+		set_temp_variable = { cwic_vc_payout_th = { value = cwic_vc_p_mark multiply = cwic_vc_base_m multiply = global.cwic_vc_ipo_heat multiply = global.cwic_vc_reg_ipo_factor^cwic_vc_ridx } }
 		cwic_vc_offer_exit = yes
 	}
 	else_if = {
@@ -610,7 +619,15 @@ cwic_vc_apply_company = {
 		set_temp_variable = { cwic_vc_ma_m = { value = cwic_vc_p_q multiply = 0.16 add = 0.90 } }
 		if = { limit = { check_variable = { cwic_vc_p_tag = 2 } } set_temp_variable = { cwic_vc_ma_m = { value = cwic_vc_p_q multiply = 0.12 add = 1.15 } } }
 		set_temp_variable = { cwic_vc_payout_th = { value = cwic_vc_p_mark multiply = cwic_vc_ma_m } }
-		cwic_vc_offer_exit = yes
+		if = {
+			limit = { check_variable = { global.cwic_vc_reg_project^cwic_vc_ridx = 1 } }
+			# A financed project completes without a takeover of its parent company.
+			set_variable = { cwic_vc_pos_offer^cwic_vc_pi = cwic_vc_payout_th }
+			set_variable = { cwic_vc_pos_pending^cwic_vc_pi = 5 }
+			set_temp_variable = { cwic_vc_choice = 0 }
+			cwic_vc_settle_cash = yes
+		}
+		else = { cwic_vc_offer_exit = yes }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_vc_out = 4 } }

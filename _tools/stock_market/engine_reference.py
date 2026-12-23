@@ -29,10 +29,12 @@ import math
 from collections import namedtuple
 from datetime import date, timedelta
 from statistics import NormalDist
+from types import SimpleNamespace
 
 import fixedpoint as fp
 import links
 from history_path import EPOCH_GAME_DAY, game_day, level_in_segment, week_of
+from issuers import issuers, venture
 from market_data import iso_date
 from relative_path import level_from
 
@@ -252,7 +254,7 @@ class Asset:
 
 
 class Engine:
-    def __init__(self, market, fixed_seed=None, seeds=None, wiggle=True, shocks=None):
+    def __init__(self, market, fixed_seed=None, seeds=None, wiggle=True, shocks=None, with_issuers=False):
         engine = market.catalog["engine"]
         self.market = market
         self.gen_a = generator(engine["generators"]["weekly_a"])
@@ -276,6 +278,17 @@ class Engine:
         # The economy's side (CWIC_Stock_Market_Links.txt). economy holds what a campaign shows of each host:
         # {host: {"year_index": the economy's count of yearly rolls, "growth": its yearly figure as a count,
         # "conditions": see links.HostLinks.week}}; world holds the conditions that belong to no host.
+        self.issuer_slots = {}
+        self.backed = set()
+        if with_issuers:
+            for x in issuers():
+                slot = x["slot"]
+                base = self.assets[x["base"]]
+                first = 0 if x["before_start"] else game_day(iso_date(x["first"])) if x["first"] else 9999999
+                asset = Asset(SimpleNamespace(slot=slot, name=x["name"]), first, base.host, base)
+                asset.segment = SimpleNamespace(anchor=0, sigma=fp.raw(str(x["sigma"])))
+                self.assets.append(asset)
+                self.issuer_slots[slot] = x
         self.host_order = market.hosts()
         self.link_config = links.settings(market.catalog)
         self.links = {host: links.HostLinks(self.link_config) for host in self.host_order}
@@ -317,7 +330,7 @@ class Engine:
         self.week = (self.day - self.weekday - EPOCH_GAME_DAY) // 7
         self.k = self.read_k(self.week)
         for asset in self.assets:
-            if asset.quote == 0 and self.day >= asset.listed_from:
+            if asset.slot not in self.issuer_slots and asset.quote == 0 and self.day >= asset.listed_from:
                 self.open_listing(asset)
         self.market_day()
 
@@ -329,6 +342,9 @@ class Engine:
     def run_weeks(self, start, end):
         """Weekly closes only, from the Monday of start to the week of end. The closes are the same
         as those of run(): the sessions have a random state of their own."""
+        if self.issuer_slots:
+            # Midweek issues must take the basket on their actual opening day.
+            return self.run(start - timedelta(days=start.weekday()), end + timedelta(days=6-end.weekday()))
         for week in range(week_of(start), week_of(end) + 1):
             self.week, self.weekday = week, 0
             self.day = EPOCH_GAME_DAY + 7 * week
@@ -349,12 +365,28 @@ class Engine:
     # --- cwic_stock_read_k ----------------------------------------------------
     def read_k(self, week):
         """Treasury units per billion dollars in a week. The stretch stays loaded while the week is inside it."""
+        if week > 2477:
+            points = venture()["conversion_post_1992"]
+            for lo, hi in zip(points, points[1:]):
+                if week <= hi["week"]:
+                    delta = fp.raw(str(hi["k"])) - fp.raw(str(lo["k"]))
+                    return fp.raw(str(lo["k"])) + fp.divide(delta * (week - lo["week"]), (hi["week"]-lo["week"]) * ONE)
+            return fp.raw(str(points[-1]["k"]))
         if self.k_segment is None or self.k_segment.week1 < week or self.k_segment.week0 > week:
             self.k_segment = self.conversion.segment(week)
         return level_in_segment(self.k_segment, week)
 
     # --- cwic_stock_open_listing ----------------------------------------------
+    @staticmethod
+    def benchmark(asset):
+        return fp.clamp(fp.multiply(asset.base.level, ONE + asset.base.deviation), ONE // 1000, 600000 * ONE)
+
     def open_listing(self, asset):
+        if asset.slot in self.issuer_slots:
+            self.seed(asset)
+            asset.opening_base = self.benchmark(asset)
+            asset.quote = asset.open_quote = asset.target_close = asset.prior_close = asset.level = 100 * ONE
+            return
         self.seed(asset)
         asset.persistent, asset.transient, asset.deviation, asset.intraweek = ONE, 0, 0, 0
         asset.segment = None
@@ -386,6 +418,8 @@ class Engine:
 
     # --- cwic_stock_read_level ------------------------------------------------
     def read_level(self, asset, week):
+        if asset.slot in self.issuer_slots:
+            return fp.clamp(100 * fp.divide(self.benchmark(asset), asset.opening_base), ONE // 1000, 600000 * ONE)
         value = self.read_stretch(asset, week)
         if asset.base is not None:
             # A company share: its own stretch holds the ratio to its exchange's level of the same week.
@@ -406,6 +440,11 @@ class Engine:
             self.week_active = True
             if new_week:
                 self.hosts_week()
+            for slot in self.issuer_slots:
+                asset = self.assets[slot]
+                if (not asset.quote and self.day >= asset.listed_from and slot not in self.backed
+                        and not self.links[asset.host].closed and asset.base.quote):
+                    self.open_listing(asset)
             for asset in self.assets:
                 if asset.quote > 0:
                     if new_week:
@@ -546,9 +585,12 @@ def log_line(record):
 
 def fee_rates(market, asset, day):
     """What the asset's venue charges on a game day, as fractions: (on a purchase, on a sale)."""
-    listing = next(row for row in market.catalog["listings"] if row["asset"] == asset)
+    if asset in market.assets:
+        venue = next(row["venue"] for row in market.catalog["listings"] if row["asset"] == asset)
+    else:
+        venue = next(x["venue"] for x in issuers() if x["key"].lower() == asset.lower())
     step = None
-    for fee in market.catalog["venues"][listing["venue"]]["fees"]:
+    for fee in market.catalog["venues"][venue]["fees"]:
         if game_day(iso_date(fee["from"])) <= day:
             step = fee
     return tuple(fp.raw(f"{step[side] / 100:.5f}") for side in ("buy_percent", "sell_percent"))
@@ -564,6 +606,8 @@ def fee_rate(market, asset, day, buying=True, controlled=False):
 
 def float_lots(market, asset):
     """Lots that all holders together may own: the capped share of the sourced market value."""
+    if asset not in market.assets and any(x["key"].lower() == asset.lower() for x in issuers()):
+        return None  # No historical float is imputed to a simulated listing.
     value = market.assets[asset].get("market_value")
     if value is None:
         return None

@@ -6,11 +6,13 @@ from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from issuers import issuers
 from market_data import MarketData, iso_date
 
 ROUTES = {
     "/v1": (),
     "/v1/catalog": (),
+    "/v1/issuers": (),
     "/v1/listings": ("on", "asset"),
     "/v1/baselines": ("week_ending", "asset"),
     "/v1/observations": ("series", "from", "to"),
@@ -28,6 +30,8 @@ def query(market, target):
                 raise ValueError(f"Unknown, empty or repeated parameter: {key}")
         if url.path == "/v1":
             data = {"routes": list(ROUTES), "coverage_start": market.catalog["coverage_start"]}
+        elif url.path == "/v1/issuers":
+            data = issuers()
         elif url.path == "/v1/catalog":
             data = market.catalog
         elif url.path == "/v1/observations":

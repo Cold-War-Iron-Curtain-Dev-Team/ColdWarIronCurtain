@@ -15,6 +15,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 from history_path import game_day
+from issuers import issuers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
 from guirender import get, parse
@@ -41,7 +42,8 @@ def scripts(folder, names):
     return blocks
 
 
-EFFECTS = scripts("scripted_effects", "API Catalog Orders Options Quotes Random Tables History Screen")
+EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Options Quotes Random Tables History Screen")
+EFFECTS["cwic_vc_read_k"] = parse((COMMON / "scripted_effects/CWIC_Venture_Capital_Catalog.txt").read_text(encoding="utf-8").split("cwic_vc_read_k = {", 1)[1].split("\n}", 1)[0])
 TRIGGERS = scripts("scripted_triggers", "API Triggers")
 CONSTANTS = {"constant:" + category + "." + name: fp.raw(value)
              for category, entries in scripts("script_constants", "API").items()
@@ -57,7 +59,7 @@ class Country:
         self.ai, self.economy, self.rules = False, True, {}
         self.closed, self.refresh, self.tips = set(), [], []
         self.tags = {tag: (i + 1) * ONE for i, tag in enumerate(sorted(
-            {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"}))}
+            {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"} | {x["home"] for x in issuers()}))}
         self.saved.update(self.tags)
         self.saved["THIS.id"] = self.tags["USA"]
         self.saved.update({"global.date": 900 * ONE, "currentMoney": 100 * ONE, "grossdomesticproduct": 500 * ONE})

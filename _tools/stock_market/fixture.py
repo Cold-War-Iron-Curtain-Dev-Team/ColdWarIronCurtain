@@ -17,7 +17,9 @@ States. On the first day with an economy the fixture, in one go:
   F. drives the trading ticket through the screen's click effects (sizes, buy, sell, weekend queue);
   G. buys, sells and settles options at fixed quotes (merge, refusals, the 26-week bound, expiry);
   H. tests paging in all three screen styles;
-  I. calls the content API for trades, history, portfolio and weekly shocks.
+  I. calls the content API for trades, history, portfolio and weekly shocks,
+  J. compares economic events, closures and capital controls,
+  K. tests both IPO bookmarks and two sales of one issue.
 With the market or economy disabled, use check-disabled instead to verify the refusal paths.
 The game logs each result; `check` replays the same steps in engine_reference.py and
 compares every number. The run changes the campaign beyond use: throw it away.
@@ -34,6 +36,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 import fixture_content
+import fixture_ipo
 import fixture_links
 from history_path import game_day, week_of
 from market_data import MarketData, iso_date
@@ -405,6 +408,7 @@ def part_e(market):
         lines.append(f"\tset_variable = {{ global.cwic_stock_lots_out^{slot} = {er.float_lots(market, names[slot])} }}")
     lines.extend([
         "\tset_variable = { global.cwic_fx_call = 1 }",
+        "\tcwic_stock_list_tradable_slots = yes",
         "\tcwic_stock_ai_trade = yes",
         "\tcwic_fx_log_ai = yes",
         "\t# Room on every asset: one lot is bought, and the commission is paid.",
@@ -414,6 +418,7 @@ def part_e(market):
         lines.append(f"\tset_variable = {{ global.cwic_stock_lots_out^{slot} = 0 }}")
     lines.extend([
         "\tset_variable = { global.cwic_fx_call = 2 }",
+        "\tcwic_stock_list_tradable_slots = yes",
         "\tcwic_stock_ai_trade = yes",
         "\tcwic_fx_log_ai = yes",
         "}",
@@ -427,7 +432,7 @@ def state_log(tag):
     """Lines that log the engine state of every slot."""
     return [
         "for_loop_effect = {",
-        "\tend = global.cwic_stock_quote^num",
+        "\tend = 9",  # Legacy state samples cover the nine historical price paths.
         "\tvalue = cwic_fx_s",
         "\tset_variable = { global.cwic_fx_v0 = cwic_fx_s }",
         "\tset_variable = { global.cwic_fx_v1 = global.cwic_stock_quote^cwic_fx_s }",
@@ -531,15 +536,25 @@ def render(market):
         *("\t" + line for line in page_cases()),
         *("\t" + line for line in fixture_content.cases(year_loops)),
         *("\t" + line for line in fixture_links.cases(year_loops, market)),
+        *("\t" + line for line in fixture_ipo.cases()),
         '\tlog = "CWIC_FX;complete"',
         "}",
         "",
         "# No asset quoted, nobody holding anything, no week under way.",
         "cwic_fx_reset = {",
+        # Historical price-path and migration replays keep their original universe.
+        # Parts I and K explicitly rewind the IPO calendar after this reset.
+        "\tclear_array = global.cwic_ipo_due",
+        "\tclear_array = global.cwic_ipo_tape",
+        "\tclear_array = global.cwic_stock_listed_slots",
+        "\tclr_global_flag = cwic_ipo_calendar_ready",
+        "\tset_variable = { global.cwic_ipo_cursor = global.cwic_ipo_date^num }",
         "\tfor_loop_effect = {",
         "\t\tend = global.cwic_stock_quote^num",
         "\t\tvalue = cwic_fx_s",
     ])
+    for field in ("state", "day", "stamp", "week", "origin", "anchor", "signal"):
+        effects.append(f"\t\tset_variable = {{ global.cwic_ipo_{field}^cwic_fx_s = 0 }}")
     for cell in ("quote", "prior_close", "open_quote", "target_close", "lots_out",
                  "was_default", "was_capitulated", "was_world_war"):
         effects.append(f"\t\tset_variable = {{ global.cwic_stock_{cell}^cwic_fx_s = 0 }}")
@@ -569,7 +584,7 @@ def render(market):
         "# The books of an AI government after its turn, slot by slot. global.cwic_fx_call tells the turns apart.",
         "cwic_fx_log_ai = {",
         "\tfor_loop_effect = {",
-        "\t\tend = cwic_stock_lots^num",
+        "\t\tend = 9",  # Part E sets exactly the nine AI_QUOTES above.
         "\t\tvalue = cwic_fx_s",
         "\t\tset_variable = { global.cwic_fx_v0 = cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v1 = cwic_stock_order_result^cwic_fx_s }",
@@ -1063,7 +1078,7 @@ def check(path):
     report.add("the fixture ran to its end", ["CWIC_FX", "complete"] in parts.get("", []))
     for name, function in (("A", check_orders), ("B", check_migration), ("C", check_run), ("D", check_late_start),
                            ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages),
-                           ("I", fixture_content.check), ("J", fixture_links.check)):
+                           ("I", fixture_content.check), ("J", fixture_links.check), ("K", fixture_ipo.check)):
         if name in parts:
             function(market, parts[name], report)
         else:

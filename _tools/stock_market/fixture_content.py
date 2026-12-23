@@ -27,6 +27,7 @@ def cases(year_loops):
         'log = "CWIC_FX;begin;I"',
         "clr_country_flag = cwic_stock_screen_open",
         "cwic_fx_reset = yes",
+        "set_variable = { global.cwic_ipo_cursor = 0 }",
         "set_global_flag = cwic_stock_historical_only",
         f"set_variable = {{ global.cwic_stock_fixed_seed = {SEED} }}",
         "set_variable = { currentMoney = 100 }",
@@ -85,7 +86,7 @@ def cases(year_loops):
 
 
 def expected(market):
-    engine = er.Engine(market, fixed_seed=SEED, wiggle=False)
+    engine = er.Engine(market, fixed_seed=SEED, wiggle=False, with_issuers=True)
     ibm = engine.assets[2]
     book = er.Portfolio(100 * ONE, len(engine.assets))
 

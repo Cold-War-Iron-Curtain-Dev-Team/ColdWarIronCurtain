@@ -12,6 +12,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from issuers import runtime_assets
 from market_data import load_catalog
 
 WEEKS_PER_CHUNK = 512
@@ -59,7 +60,7 @@ def weekly_rows(values: dict[str, str]) -> list[tuple[str, str, str, str]]:
         raise ValueError("The weekly archive count does not match the saved closing dates.")
 
     catalog = load_catalog()
-    assets = sorted(catalog["assets"].values(), key=lambda asset: asset["slot"])
+    assets = runtime_assets(catalog)
     versioned = "cwic_stock_archive_first^num" in values
     size = Decimal(values["cwic_stock_archive_first^num"]) if versioned else Decimal(PILOT_SLOT_COUNT)
     if not size.is_finite() or size != size.to_integral_value() or not PILOT_SLOT_COUNT <= size <= len(assets):

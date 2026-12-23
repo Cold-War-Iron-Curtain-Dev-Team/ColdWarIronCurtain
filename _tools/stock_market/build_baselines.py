@@ -25,6 +25,7 @@ from build_workbench import png_pixels, render_workbench
 from header_looks import ART as HEADER_ART
 from header_looks import render_header_looks
 from history_path import game_day
+from issuers import VENUES
 from market_data import MarketData, iso_date
 
 MOD = Path(__file__).resolve().parents[2] / "Cold War Iron Curtain"
@@ -190,13 +191,11 @@ def render_tables(market):
         "cwic_stock_read_fee = {",
         "\tset_temp_variable = { cwic_stock_fee_rate = 0 }",
     ]
-    venues = {}
-    for slot, key in slots(market):
-        listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
-        venues.setdefault(listing["venue"], []).append(slot)
-    for venue, group in venues.items():
+    # Issuers and the original assets share the same permanent basket index.
+    for base, venue in VENUES.items():
         fees = market.catalog["venues"][venue]["fees"]
-        lines.extend([f"\tif = {{ # {plain(market.catalog['venues'][venue]['name'])}", f"\t\t{slot_limit(group)}"])
+        lines.extend([f"\tif = {{ # {plain(market.catalog['venues'][venue]['name'])}",
+                      f"\t\tlimit = {{ check_variable = {{ global.cwic_ipo_base^cwic_stock_asset = {base} }} }}"])
         for index, fee in enumerate(fees):
             buy, sell = [literal(fp.raw(f"{fee[side] / 100:.5f}")) for side in ("buy_percent", "sell_percent")]
             rate_lines = [f"set_temp_variable = {{ cwic_stock_fee_rate = {buy} }}"]

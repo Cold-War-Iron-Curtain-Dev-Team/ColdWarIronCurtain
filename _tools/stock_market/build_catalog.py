@@ -6,6 +6,7 @@ from pathlib import Path
 
 from engine_reference import generator
 from history_path import game_day
+from issuers import CORE, issuer_entries, render_registry, render_ui
 from market_data import iso_date
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -69,14 +70,27 @@ def scalars(market, entries):
 
 
 def render_catalog(market, mod):
-    entries = game_entries(market)
+    core = game_entries(market)
+    if len(core) != CORE:
+        raise ValueError("Existing issuer slots are reserved. Append new securities in issuers.csv.")
+    entries = core + list(issuer_entries(market))
+    keys = [x["id"] for x in entries]
+    if len(set(keys)) != len(keys) or not all(re.fullmatch(r"[a-z][a-z0-9_]*", key) for key in keys):
+        raise ValueError("Every stock constant must be unique and script-safe")
+    labels, english = render_ui()
+    yield mod / "common/scripted_effects/CWIC_Stock_Market_Issuers.txt", render_registry(market).encode("utf-8")
     values = scalars(market, entries)
 
-    def expand(match):
-        return "".join(re.sub(r"@(\w+)@", lambda token, entry=entry: entry[token[1]], match[1]) for entry in entries)
+    def expand(match, group=entries):
+        return "".join(re.sub(r"@(\w+)@", lambda token, entry=entry: entry[token[1]], match[1]) for entry in group)
 
     for template, destination in FILES.items():
         source = (TEMPLATES / template).read_text(encoding="utf-8")
+        source = re.sub(r"@core_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, core), source, flags=re.DOTALL)
+        if template == "scripted_loc.txt.in":
+            source += labels
+        if template == "english.yml.in":
+            source += english
         result = re.sub(r"@each_asset@\n(.*?)@end_asset@\n", expand, source, flags=re.DOTALL)
         result = re.sub(r"@(\w+)@", lambda token: values[token[1]], result)
         encoding = "utf-8-sig" if destination.endswith(".yml") else "utf-8"

@@ -54,6 +54,20 @@ In the tables below every argument and output uses the `cwic_stock_api_` prefix.
 | `cwic_stock_api_price_above` | asset, threshold | Today's price is strictly higher than the threshold in points. |
 | `cwic_stock_api_price_below` | asset, threshold | Today's price is strictly lower than the threshold in points. |
 
+### Venture issuers
+
+The nine original constants retain their values. The additional names in
+`CWIC_Stock_Market_API.txt` follow the permanent keys in [issuers.csv](data/issuers.csv).
+Set `cwic_stock_api_asset` and call the effect `cwic_stock_api_read_issuer = yes`.
+It accepts private and public issuer IDs. Code 15 means the ID does not identify an issuer.
+Read the temporary outputs immediately. The prefix is `cwic_stock_api_`.
+
+* `deal` is the primary historical VC deal ID. `home` and `host` identify the company's home and the exchange country.
+* `listed` marks a completed listing. `open` reports venue availability independently of the weekday.
+* `listing_day` uses the stock calendar's zero-based ordinal. Zero denotes an unknown pre-campaign date or no listing.
+* `origin` is 0 before trading, 1 for the historical calendar and 2 for a completed campaign IPO.
+* `ipo_signal` is the quarterly market score from -2 to +2. Prices are simulated. Use normal order effects after listing.
+
 A prerequisite for a government stake can go directly inside `available` or `limit`.
 
 ~~~hoi4-trigger
@@ -305,7 +319,7 @@ else = {
 
 ## Adding another listing
 
-1. Follow [the data pack instructions](README.md#adding-to-the-pack). Append a slot and give it a unique, permanent `ui_key`. Existing saves and constants depend on those identities.
+1. Follow [the data pack instructions](README.md#adding-to-the-pack) for historical assets or [the issuer registry instructions](VENTURE_IPOS.md) for VC companies. Keep all existing slot numbers and public constants.
 2. Rebuild with `py -3.9 -B _tools/stock_market/build_baselines.py`. Check the generated ID and localized asset name. Update this guide and extend the catalogue tests.
 3. Run the generator check and both test suites below. Exercise the listing date, old saves, receipts and host shocks. Never write engine arrays, treasury balances, marks, saved prices or shock factors from country content.
 

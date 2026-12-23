@@ -472,7 +472,7 @@ def view_text(pack):
         ("CWIC_fv_dec_default", "[GetCWICFVAskDefault]"),
         ("CWIC_fv_dec_more", "Setting up, topping up and winding down a vehicle are decisions, in the Sponsored Venture Funds category."),
         ("cwic_fv.1.default", "Unanswered when the next quarter begins, the sale goes ahead."),
-        ("cwic_fv.2.default", "Unanswered when the next quarter begins, the company floats at the offer."),
+        ("cwic_fv.2.default", "Unless you answer, the fund accepts the offer next quarter if the sale can proceed."),
         ("cwic_fv.3.default", "Unanswered when the next quarter begins, the company fails."),
     ]
     for kind in vr.KINDS:
@@ -536,10 +536,10 @@ QUESTION_TEXT = (
     ("cwic_fv.1.b_tt", "A buyer at home pays a fifth less. The company's work stays in the country: a research bonus in its field."),
     ("cwic_fv.2.t", "Flotation of [GetCWICVCReportName]"),
     ("cwic_fv.2.d", "The §Y[GetCWICFVAskVehicle]§! reports that §Y[GetCWICVCReportName]§! can be floated on the stock exchange. The offer values its stake at §Y[?cwic_fv_ask_offer_usd|2]§! million dollars.\\n\\nThe board answers to the government, and the government decides when it sells. The brokers say a better market may come. It may not."),
-    ("cwic_fv.2.a", "Float it now"),
-    ("cwic_fv.2.a_tt", "The board sells at the offer. What it gets is the state's."),
+    ("cwic_fv.2.a", "Sell our stake now"),
+    ("cwic_fv.2.a_tt", "Accept the cash offer. A closed exchange blocks a new listing."),
     ("cwic_fv.2.b", "Wait for a better market"),
-    ("cwic_fv.2.b_tt", "The sale waits a quarter. The price may then be 30 per cent higher or 30 per cent lower; a strong company in a strong market is likelier to gain."),
+    ("cwic_fv.2.b_tt", "Our sale waits a quarter. Another holder may sell first. Our proceeds will be 30 per cent higher or lower if the sale goes through."),
     ("cwic_fv.3.t", "[GetCWICVCReportName] Is Failing"),
     ("cwic_fv.3.d", "§Y[GetCWICVCReportName]§!, a company the §Y[GetCWICFVAskVehicle]§! holds, cannot pay its way, and its directors ask the government to take it over.\\n\\nIf it fails, the board writes off what it paid. A takeover costs the Treasury §Y[?cwic_fv_ask_price_usd|2]§! million dollars and keeps the company going as the state's own holding."),
     ("cwic_fv.3.a", "Take it over"),

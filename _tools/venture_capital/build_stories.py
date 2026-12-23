@@ -44,7 +44,7 @@ def build(cfg, mod):
     loc = {}
     sloc = [header]
     cal = ["cwic_vc_campaign_calendar = {"]
-    backing = ["cwic_vc_note_backing = {"]
+    backing = ["cwic_vc_note_backing = {", "\tif = { limit = { check_variable = { global.cwic_ipo_by_deal^num > 0 } } cwic_vc_ipo_back = yes }"]
     hearing = ["cwic_vc_hearing = {", "\tset_variable = { cwic_vc_hearing_uid = cwic_vc_board_uid }",
                "\tset_variable = { cwic_vc_hearing_week = global.cwic_vc_last_quarter }",
                "\tset_variable = { cwic_vc_hearing_id = cwic_vc_board_id }"]
@@ -180,7 +180,7 @@ def build(cfg, mod):
                           (20, "lapse"), (24, "sec_listed"), (26, "sec_pool_full")]], "CWIC_vc_board_help"))
     cases = [(f"check_variable = {{ cwic_vc_board_issue > 0 }} {eq('cwic_vc_board_id', i)} NOT = {{ has_country_flag = cwic_vc_heard_{i} }}", "CWIC_vc_case_due") for i in sorted(STORY_IDS)]
     sloc.append(selector("GetCWICVCIssue", cases + [(eq("cwic_vc_board_issue", i), f"CWIC_vc_question_{i}") for i in range(1, 13)], "CWIC_vc_no_issue"))
-    sloc.append(selector("GetCWICVCRecordType", [(eq("cwic_vc_record_reason^i", i), f"CWIC_vc_reason_{i}") for i in range(1, 5)]))
+    sloc.append(selector("GetCWICVCRecordType", [(eq("cwic_vc_record_reason^i", i), f"CWIC_vc_reason_{i}") for i in range(1, 6)]))
     sloc.append(selector("GetCWICVCMode", [(eq("cwic_vc_board_managed", 1), "CWIC_vc_auto")], "CWIC_vc_manage"))
     triggers.append("cwic_vc_has_network = {\n\tOR = {\n\t\thas_idea = cwic_vc_wisner_proprietary_network\n\t\thas_idea = cwic_vc_in_q_tel_charter\n\t\tAND = { has_country_flag = cwic_vc_local_access check_variable = { cwic_vc_sel_is_home = 1 } }")
     for src, targets in [(9, [15, 16, 72]), (31, [38]), (203, [38]), (219, [35, 221])]:

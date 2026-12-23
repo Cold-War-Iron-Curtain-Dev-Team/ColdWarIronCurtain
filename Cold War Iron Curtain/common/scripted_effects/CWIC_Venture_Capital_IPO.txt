@@ -1,0 +1,132 @@
+# Direct lookup for named company IDs. Procedural UIDs start at 1001.
+cwic_vc_ipo_lookup = {
+	set_temp_variable = { cwic_ip_asset = -1 }
+	if = {
+		limit = { check_variable = { cwic_ip_id > 0 } check_variable = { cwic_ip_id < global.cwic_ipo_by_deal^num } }
+		set_temp_variable = { cwic_ip_asset = global.cwic_ipo_by_deal^cwic_ip_id }
+	}
+}
+
+# All investment paths, including the managers and secondary buyers, call note_backing.
+cwic_vc_ipo_back = {
+	set_temp_variable = { cwic_ip_id = cwic_vc_a_id }
+	cwic_vc_ipo_lookup = yes
+	if = {
+		limit = { check_variable = { cwic_ip_asset > 8 } }
+		if = {
+			limit = {
+				check_variable = { global.cwic_ipo_project^cwic_ip_asset = 0 }
+				OR = {
+					check_variable = { global.cwic_ipo_state^cwic_ip_asset = 0 }
+					check_variable = { global.cwic_ipo_state^cwic_ip_asset = 6 }
+				}
+			}
+			set_variable = { global.cwic_ipo_state^cwic_ip_asset = 1 }
+		}
+	}
+}
+
+# One window per company, before the shared outcome draw. A closed venue
+# blocks even a compulsory IPO. Projects and funds cannot issue shares.
+cwic_vc_ipo_price = {
+	set_temp_variable = { cwic_ip_id = global.cwic_vc_reg_uid^cwic_vc_ridx }
+	cwic_vc_ipo_lookup = yes
+	set_temp_variable = { cwic_ip_can = 1 }
+	set_temp_variable = { cwic_ip_multiplier = 1 }
+	set_temp_variable = { cwic_ip_project = 0 }
+	if = {
+		limit = { check_variable = { global.cwic_ipo_hub^num > cwic_vc_p_hub } }
+		set_temp_variable = { cwic_stock_asset = global.cwic_ipo_hub^cwic_vc_p_hub }
+		if = {
+			limit = { check_variable = { cwic_ip_asset > 8 } }
+			set_temp_variable = { cwic_stock_asset = global.cwic_ipo_base^cwic_ip_asset }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { global.cwic_ipo_project^cwic_ip_asset = 1 }
+						check_variable = { global.cwic_ipo_state^cwic_ip_asset > 2 }
+					}
+				}
+				set_temp_variable = { cwic_ip_project = 1 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ip_id < 1000 } NOT = { check_variable = { cwic_vc_p_tag = 2 } } }
+			set_temp_variable = { cwic_ip_project = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_ip_project = 1 }
+					check_variable = { global.cwic_stock_quote^cwic_stock_asset = 0 }
+					NOT = { cwic_stock_venue_open = yes }
+				}
+			}
+			set_temp_variable = { cwic_ip_can = 0 }
+			set_temp_variable = { cwic_vc_ipo_p = 0 }
+		}
+		else = {
+			set_temp_variable = { cwic_ip_signal = global.cwic_ipo_signal^cwic_stock_asset }
+			set_temp_variable = { cwic_ip_multiplier = { value = cwic_ip_signal multiply = 0.075 add = 1 } }
+			set_temp_variable = { cwic_ip_odds = { value = cwic_ip_signal multiply = 0.15 add = 1 } }
+			multiply_temp_variable = { cwic_vc_ipo_p = cwic_ip_odds }
+		}
+	}
+	add_to_array = { global.cwic_vc_reg_ipo_factor = cwic_ip_multiplier }
+	add_to_array = { global.cwic_vc_reg_project = cwic_ip_project }
+}
+
+cwic_vc_ipo_outcome = {
+	if = {
+		limit = { check_variable = { cwic_ip_asset > 8 } check_variable = { cwic_ip_project = 0 } }
+		if = {
+			limit = { check_variable = { cwic_vc_out = 2 } }
+			set_variable = { global.cwic_ipo_state^cwic_ip_asset = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_vc_out = 3 } }
+			set_variable = { global.cwic_ipo_state^cwic_ip_asset = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_vc_out = 1 } }
+			set_variable = { global.cwic_ipo_state^cwic_ip_asset = 5 }
+		}
+	}
+	# Cash-only procedural issues do not own a stock slot.
+	if = {
+		limit = { check_variable = { cwic_vc_out = 2 } check_variable = { cwic_ip_asset < 0 } }
+		add_to_variable = { global.cwic_vc_hub_ipos^cwic_vc_p_hub = 1 }
+	}
+}
+
+# The first seller opens the issue. Another seller may accept later at its
+# stored price, even if the venue has since closed. No shares are awarded here.
+cwic_vc_ipo_commit = {
+	set_temp_variable = { cwic_ip_pay = 1 }
+	set_temp_variable = { cwic_ip_id = cwic_vc_pos_uid^cwic_vc_pi }
+	cwic_vc_ipo_lookup = yes
+	if = {
+		limit = { check_variable = { cwic_ip_asset > 8 } }
+		set_temp_variable = { cwic_stock_asset = cwic_ip_asset }
+		if = {
+			limit = { NOT = { check_variable = { global.cwic_ipo_state^cwic_stock_asset = 3 } } }
+			if = {
+				limit = { cwic_stock_enabled = yes cwic_stock_venue_open = yes check_variable = { global.cwic_ipo_state^cwic_stock_asset = 2 } }
+				set_temp_variable = { cwic_ip_origin = 2 }
+				cwic_ipo_open = yes
+				cwic_stock_list_tradable_slots = yes
+				set_temp_variable = { cwic_ip_hub = cwic_vc_pos_hub^cwic_vc_pi }
+				add_to_variable = { global.cwic_vc_hub_ipos^cwic_ip_hub = 1 }
+			}
+			else = {
+				set_temp_variable = { cwic_ip_pay = 0 }
+				set_variable = { cwic_vc_pos_pending^cwic_vc_pi = 0 }
+				set_variable = { cwic_vc_pos_offer^cwic_vc_pi = 0 }
+				if = {
+					limit = { check_variable = { global.cwic_ipo_state^cwic_stock_asset = 2 } }
+					set_variable = { global.cwic_ipo_state^cwic_stock_asset = 1 }
+				}
+			}
+		}
+	}
+}

@@ -24,6 +24,7 @@ from content_harness import (
     scripts,
 )
 from history_path import game_day, week_of
+from issuers import runtime_assets
 from market_data import MarketData
 
 MARKET = MarketData()
@@ -47,21 +48,20 @@ class ContentAPI(unittest.TestCase):
         assets = scripts("script_constants", "API")["cwic_stock_id"]
         self.assertCountEqual(
             [(name, value) for name, _, value in assets if name != "schema"],
-            [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in MARKET.assets.values()],
+            [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in runtime_assets(MARKET.catalog)],
         )
         pack = deepcopy(MARKET)
         pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=len(ids))
         listing = next(x for x in pack.catalog["listings"] if x["asset"] == "ibm-common")
         pack.catalog["listings"].append(dict(listing, asset="example"))
-        files = dict(build_catalog.render_catalog(pack, COMMON.parent))
-        self.assertIn(b"example = %d" % (len(ids) + 1), files[COMMON / "script_constants/CWIC_Stock_Market_API.txt"])
-        self.assertIn(b"CWIC_stock_example_name", files[COMMON / "scripted_localisation/CWIC_Stock_Market_Loc.txt"])
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            dict(build_catalog.render_catalog(pack, COMMON.parent))
 
     def test_id_validation_precedes_every_array_access(self):
         c = self.c
         before = snapshot(c)
         self.assertEqual(c.call("submit_order", lots=1), 15)
-        for asset in (0, -1, 1.5, 7.1, len(MARKET.assets) + 1, 400):
+        for asset in (0, -1, 1.5, 7.1, len(runtime_assets(MARKET.catalog)) + 1, 400):
             c.inputs(asset=asset, temporary_change=-0.1)
             for effect in ("read_asset", "read_order", "read_position", "read_history", "preview_order",
                            "submit_order", "shock_asset"):
@@ -227,10 +227,10 @@ class ContentAPI(unittest.TestCase):
             c = Country(MARKET)
             c.ai = True
             c.saved["grossdomesticproduct"] = fp.raw(cap)
-            n = len(c.array("quote"))
+            n = len(c.array("listed_slots"))
             first = (c.value("THIS.id") + c.value("global.cwic_stock_day")) // ONE % n
-            slot = (first + 1) % n
-            c.array("quote")[first] = 0
+            slot = c.array("listed_slots")[(first + 1) % n] // ONE
+            c.array("quote")[c.array("listed_slots")[first] // ONE] = 0
             c.array("quote")[slot] = 100 * ONE
             c.run = Mock(wraps=c.run)
             c.run("cwic_stock_ai_trade")
@@ -412,8 +412,8 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.out("affected"), ONE)
         self.assertEqual(c.call("shock_global", temporary_change=0.02, lasting_change=0), 0)
         self.assertEqual(c.out("affected"), 7 * ONE)
-        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)])
-        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)])
+        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123)
+        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123)
         for name, values in before[1].items():
             if "next_" not in name:
                 self.assertEqual(c.arrays[name], values, name)
@@ -546,8 +546,8 @@ class ContentAPI(unittest.TestCase):
             sim.effects.update(knots)
             sim.global_flags.add("cwic_stock_ai_paused")
             sim.market(fixed_seed=12345)
-            sim.array("quote")[:] = [0] * len(MARKET.assets)
-            ref = er.Engine(MARKET, fixed_seed=12345)
+            sim.array("quote")[:] = [0] * len(sim.array("quote"))
+            ref = er.Engine(MARKET, fixed_seed=12345, with_issuers=True)
             for day in er.game_days(start, start + timedelta(days=15)):
                 sim.market(day=game_day(day), weekday=day.weekday())
                 sim.run("cwic_stock_run_day")

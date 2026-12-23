@@ -56,6 +56,9 @@ def resolve_quarter_step(
     in_crash: bool,
     vote: int = 0,
     tail: float = 1.85,
+    signal: float = 0.0,
+    venue_open: bool = True,
+    project: bool = False,
 ):
     """Mirror cwic_vc_company_quarter and cwic_vc_apply_company.
 
@@ -96,9 +99,11 @@ def resolve_quarter_step(
     elif stage == 2 and era == 6 and age_q >= 3:
         ipo_prob = 45 + quality * 12
     if in_crash:
-        ipo_prob = int(ipo_prob * 0.20)
-    if tag == 2:
-        ipo_prob = 0  # Covert proprietaries do not IPO publicly
+        ipo_prob *= 0.20
+    signal = min(2.0, max(-2.0, signal))
+    ipo_prob = int(ipo_prob * (1 + 0.15 * signal) + 1e-8)
+    if tag == 2 or not venue_open or project:
+        ipo_prob = 0
 
     # M&A probability (from stage 2+, or stage 1 age >= 4)
     ma_prob = 0
@@ -129,7 +134,7 @@ def resolve_quarter_step(
     # The six-year rule selects an outcome, then uses the ordinary payout formula.
     if age_q >= 24:
         if quality >= 3 and not (in_crash and bubble):
-            forced = "ma" if tag == 2 else "ipo"
+            forced = "ma" if tag == 2 or not venue_open or project else "ipo"
         elif quality == 2:
             forced = "ma"
         else:
@@ -152,7 +157,7 @@ def resolve_quarter_step(
             # Design tail, not a historical multiple. Early eras use 1 so one
             # named holding, not every quality-4 listing, carries the profit.
             base_mult *= tail
-        payout = round(mark * base_mult * ipo_heat, 3)
+        payout = round(mark * base_mult * ipo_heat * (1 + 0.075 * signal), 3)
         return ("ipo", 4, mark, 0, payout)
     if forced == "ma" or (forced is None and roll < c_ma):
         ma_mult = 0.90 + quality * 0.16

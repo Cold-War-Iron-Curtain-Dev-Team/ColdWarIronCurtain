@@ -49,6 +49,7 @@ cwic_vc_build_deal_rows = {
 cwic_vc_screen_refresh = {
 	cwic_vc_migrate = yes
 	cwic_fv_screen_refresh = yes
+	if = { limit = { has_global_flag = cwic_stock_ready } cwic_vc_market_summary = yes }
 	if = {
 		limit = { NOT = { has_global_flag = cwic_vc_ready } }
 		cwic_vc_init = yes
@@ -522,4 +523,103 @@ cwic_vc_click_list_sec = {
 cwic_vc_click_buy_sec = {
 	cwic_vc_buy_secondary = yes
 	cwic_vc_screen_refresh = yes
+}
+
+# One row per hub or position. Read the exchange at display time so closures
+# are current even while the trailing market score remains fixed for the quarter.
+cwic_vc_market_window = {
+	set_temp_variable = { cwic_ip_status = 0 }
+	if = {
+		limit = { OR = { NOT = { cwic_stock_venue_open = yes } check_variable = { global.cwic_stock_quote^cwic_stock_asset = 0 } } }
+		set_temp_variable = { cwic_ip_status = 3 }
+	}
+	else_if = {
+		limit = { check_variable = { global.cwic_ipo_signal^cwic_stock_asset > 0 } }
+		set_temp_variable = { cwic_ip_status = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { global.cwic_ipo_signal^cwic_stock_asset < 0 } }
+		set_temp_variable = { cwic_ip_status = 2 }
+	}
+}
+
+cwic_vc_market_summary = {
+	clear_array = cwic_ip_window
+	for_loop_effect = {
+		end = global.cwic_ipo_hub^num
+		value = cwic_ip_i
+		set_temp_variable = { cwic_stock_asset = global.cwic_ipo_hub^cwic_ip_i }
+		cwic_vc_market_window = yes
+		add_to_array = { cwic_ip_window = cwic_ip_status }
+	}
+	clear_array = cwic_ip_firm
+	clear_array = cwic_ip_venue
+	for_loop_effect = {
+		end = cwic_vc_pos_uid^num
+		value = cwic_ip_i
+		set_temp_variable = { cwic_ip_id = cwic_vc_pos_uid^cwic_ip_i }
+		cwic_vc_ipo_lookup = yes
+		set_temp_variable = { cwic_ip_hub = cwic_vc_pos_hub^cwic_ip_i }
+		set_temp_variable = { cwic_stock_asset = global.cwic_ipo_hub^cwic_ip_hub }
+		if = {
+			limit = { check_variable = { cwic_ip_asset > 8 } }
+			set_temp_variable = { cwic_stock_asset = global.cwic_ipo_base^cwic_ip_asset }
+			cwic_vc_market_window = yes
+			if = {
+				limit = { check_variable = { global.cwic_ipo_project^cwic_ip_asset = 1 } }
+				set_temp_variable = { cwic_ip_status = 4 }
+			}
+			else_if = {
+				limit = { check_variable = { global.cwic_ipo_state^cwic_ip_asset = 3 } }
+				set_temp_variable = { cwic_ip_status = 5 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ip_id < 1000 } }
+			set_temp_variable = { cwic_ip_status = 4 }
+			set_temp_variable = { cwic_stock_asset = -1 }
+		}
+		else = { set_temp_variable = { cwic_ip_status = cwic_ip_window^cwic_ip_hub } }
+		add_to_array = { cwic_ip_firm = cwic_ip_status }
+		add_to_array = { cwic_ip_venue = cwic_stock_asset }
+		if = {
+			limit = { check_variable = { cwic_fv_ask_uid = cwic_ip_id } }
+			set_variable = { cwic_ip_ask_venue = cwic_stock_asset }
+			set_variable = { cwic_ip_ask_window = cwic_ip_status }
+		}
+	}
+	clear_array = cwic_ip_record
+	for_loop_effect = {
+		end = cwic_vc_record_id^num
+		value = cwic_ip_i
+		set_temp_variable = { cwic_ip_id = cwic_vc_record_id^cwic_ip_i }
+		cwic_vc_ipo_lookup = yes
+		if = {
+			limit = { check_variable = { cwic_ip_asset > 8 } }
+			if = {
+				limit = { NOT = { check_variable = { global.cwic_ipo_state^cwic_ip_asset = 3 } } }
+				set_temp_variable = { cwic_ip_asset = -1 }
+			}
+		}
+		add_to_array = { cwic_ip_record = cwic_ip_asset }
+	}
+}
+
+cwic_vc_click_exchange = {
+	if = {
+		limit = { check_variable = { cwic_ip_record^i > 8 } }
+		set_variable = { cwic_stock_screen_slot = cwic_ip_record^i }
+		set_variable = { cwic_stock_filter = 0 }
+		clr_country_flag = cwic_stock_screen_venture
+		for_loop_effect = {
+			end = global.cwic_stock_listed_slots^num
+			value = cwic_ip_i
+			if = {
+				limit = { check_variable = { global.cwic_stock_listed_slots^cwic_ip_i = cwic_stock_screen_slot } }
+				set_variable = { cwic_stock_screen_top = cwic_ip_i }
+			}
+		}
+		cwic_stock_screen_refresh = yes
+		cwic_stock_screen_build_chart = yes
+	}
 }

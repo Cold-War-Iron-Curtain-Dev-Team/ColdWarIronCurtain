@@ -667,7 +667,7 @@ class CampaignTests(unittest.TestCase):
         routes = (MOD / "common/scripted_effects/CWIC_Venture_Capital_Stories.txt").read_text()
         self.assertCountEqual(ids, re.findall(r"id = (cwic_founders\.\d+)", routes))
         self.assertEqual(len(CFG["procedural_archetypes"]), 24)
-        self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,249)))
+        self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,251)))
 
     def test_phase3_schema2_to_schema4_migration(self):
         f, a = self.fx, self.a

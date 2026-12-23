@@ -298,7 +298,7 @@ def main():
     parser.add_argument("--style", choices=tuple(STYLES), default="ledger")
     parser.add_argument("--top", type=int, default=1, help="first row of the asset list that is shown")
     parser.add_argument("--venture-only", action="store_true", help="Render just the venture pages")
-    parser.add_argument("--vc-scenario", choices=("empty", "full", "managed", "offer"), default="managed")
+    parser.add_argument("--vc-scenario", choices=("empty", "full", "managed", "offer", "ipo"), default="managed")
     parser.add_argument("--vc-year", type=int, help="Override the illustrative venture year only")
     parser.add_argument("--vc-host", choices=("USA", "ENG"), default="USA", help="Whose vehicles the Funds page shows")
     args = parser.parse_args()
@@ -309,12 +309,13 @@ def main():
     start = date(1949, 5, 23) if args.bookmark == 1949 else date(1980, 1, 1)
     last_day = date(args.bookmark, 12, 31)
     end = last_day - timedelta(days=(last_day.weekday() - 5) % 7)
-    engine = er.Engine(market, fixed_seed=args.bookmark)
+    from issuers import issuers, HUB_BASES
+    engine = er.Engine(market, fixed_seed=args.bookmark, with_issuers=True)
     records = engine.run(start, end)
     quotes = [asset.quote / fp.SCALE for asset in engine.assets]
     chart = [r.close / fp.SCALE for r in records if r.slot == 0]
     offsets, slopes, ys, bottom, top = build_segments(chart)
-    lots = [11, 0, 2, 0, 3, 0, 0]
+    lots = [11, 0, 2, 0, 3, 0, 0] + [0] * (len(quotes) - 7)
     k = market.conversion().level(week_of(end))
     # Illustrative holdings bought at a 10 percent lower quote.
     cost = [0.9 * q / 100 * k / fp.SCALE * n for q, n in zip(quotes, lots)]
@@ -358,18 +359,38 @@ def main():
     arrays = {"global.cwic_stock_listed_slots": [asset.slot for asset in engine.assets if asset.quote > 0], "cwic_stock_lots": lots, "cwic_stock_quote": quotes,
               "cwic_stock_positions": [i for i,n in enumerate(lots) if n], "cwic_stock_position_costs": [c/1000 for c in cost],
               "cwic_stock_position_values": values, "cwic_stock_position_gains": [v-c/1000 for v,c in zip(values,cost)],
-              "cwic_stock_pending": [0]*7, "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
+              "cwic_stock_pending": [0]*len(quotes), "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
               "cwic_stock_chart_offsets": offsets, "cwic_stock_chart_slopes": slopes,
               "cwic_stock_screen_returns": changes}
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
-    vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, args.vc_scenario, args.vc_host)
+    vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, "offer" if args.vc_scenario == "ipo" else args.vc_scenario, args.vc_host)
     variables.update(vc_variables)
     arrays.update(vc_arrays)
     gvars.update(vc_gvars)
     # By default the list is shown one row down, so both of its arrows are drawn.
     listed = arrays["global.cwic_stock_listed_slots"]
+    history = [s for s, q in enumerate(quotes) if s < 9 or q]
+    by_id = {x["deal"]: x for x in issuers()}
+    recent = sorted([s for s in listed if s >= 9 and engine.assets[s].listed_from >= end.toordinal() - 91],
+                    key=lambda s: engine.assets[s].listed_from, reverse=True)
+    variables.update(cwic_ipo_recent=len(recent), cwic_stock_filter=0, cwic_ipo_notice_age=0 if recent else 99)
+    if recent:
+        gvars.update(cwic_ipo_count=1, cwic_ipo_last=recent[0])
+    arrays.update(cwic_stock_screen_history_ids=history, cwic_stock_screen_closes=[quotes[s] for s in history],
+                  cwic_stock_screen_returns=[changes[s] for s in history], cwic_stock_filtered=listed,
+                  cwic_ip_window=[1, 2, 0] * 5, cwic_ip_firm=[0] * len(arrays["cwic_vc_pos_deal_id"]),
+                  cwic_ip_venue=[by_id.get(n, {}).get("base", -1) for n in arrays["cwic_vc_pos_deal_id"]],
+                  cwic_ip_record=[by_id[n]["slot"] if n in by_id and by_id[n]["slot"] in listed else -1
+                                  for n in arrays.get("cwic_vc_record_id", [])])
+    arrays["cwic_ipo_hub"] = list(HUB_BASES)
+    if args.vc_scenario == "ipo":
+        variables.update(cwic_fv_ask=2, cwic_vc_report_id=23, cwic_ip_ask_venue=0, cwic_ip_ask_window=1)
+        if arrays.get("cwic_vc_record_id") and 25 in listed:
+            arrays["cwic_vc_record_id"][0] = 23
+            arrays["cwic_vc_record_reason"][0] = 2
+            arrays["cwic_ip_record"][0] = 25
     page = style["rows"]
     top = max(0, min(args.top, len(listed) - page))
     arrays["cwic_stock_screen_rows"] = listed[top:top + page]

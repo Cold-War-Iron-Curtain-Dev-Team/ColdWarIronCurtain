@@ -383,7 +383,7 @@ cwic_stock_ai_trade = {
 			}
 		}
 		if = {
-			limit = { check_variable = { cwic_stock_ai_has_position = 0 } }
+			limit = { check_variable = { cwic_stock_ai_has_position = 0 } check_variable = { global.cwic_stock_listed_slots^num > 0 } }
 			cwic_stock_ai_choose_purchase = yes
 		}
 	}
@@ -391,16 +391,17 @@ cwic_stock_ai_trade = {
 
 cwic_stock_ai_choose_purchase = {
 	set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney min = 10000 multiply = 100 } } # 10% of cash, in treasury thousandths.
-	set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_quote^num } }
+	set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_listed_slots^num } }
 	# The slot must be a whole number (see cwic_stock_execute_order).
 	set_temp_variable = { cwic_stock_ai_part = { value = cwic_stock_ai_pick mod = 1 } }
 	subtract_from_temp_variable = { cwic_stock_ai_pick = cwic_stock_ai_part }
 	set_temp_variable = { cwic_stock_ai_filled = 0 }
 	for_loop_effect = {
-		end = global.cwic_stock_quote^num
+		end = global.cwic_stock_listed_slots^num
 		value = cwic_stock_choice
 		break = cwic_stock_ai_filled
-		set_temp_variable = { cwic_stock_asset = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_quote^num } }
+		set_temp_variable = { cwic_stock_ai_row = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_listed_slots^num } }
+		set_temp_variable = { cwic_stock_asset = global.cwic_stock_listed_slots^cwic_stock_ai_row }
 		if = {
 			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
 			set_temp_variable = { cwic_stock_order = 1 }

@@ -11,6 +11,10 @@ py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
 
 Pack 3.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
 
+## VC companies and IPOs
+
+See [Venture IPOs](VENTURE_IPOS.md) for issuer coverage, campaign outcomes, market windows, player controls, benchmark results and remaining native checks. The original nine securities occupy slots 0–8. The conditional issuer registry currently occupies slots 9–131. Use the VC and market generators together after changing a deal identity.
+
 ## Linting the stock market
 
 Run the read-only lint pass from the repository root with Ruff installed in the same Python environment. The pass was tested with Ruff 0.16.1.
@@ -180,9 +184,11 @@ For offline previews, set `HOI4_DIR` to the directory containing `hoi4.exe` so t
 
 ## Adding to the pack
 
-Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before (a company share has no chain: see [Company shares](#company-shares)). Keep existing slots; append new ones. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
+Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before (a company share has no chain: see [Company shares](#company-shares)). Keep existing slots. The next free slot is after the entire conditional registry. New historical series on existing assets still use this pack. Adding another historical asset now requires an explicit slot map in the compiler to preserve saved issuer IDs. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
 
 ## Local API
+
+<code>/v1/issuers</code> returns permanent issuer IDs, home tags, assigned venues, deal links and source evidence. The historical observations, baselines and listings endpoints continue to describe the original data pack. Only a campaign knows which issuers have opened trading.
 
 ```powershell
 py -3.9 _tools/stock_market/api.py

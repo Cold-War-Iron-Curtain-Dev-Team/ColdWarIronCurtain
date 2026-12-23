@@ -1,0 +1,163 @@
+# Issuer state by immutable stock slot. 0 private, 1 backed, 2 offered,
+# 3 public, 4 acquired, 5 failed, 6 historical issue waiting for the venue.
+# The calendar owns only 0 -> 6 -> 3. A completed VC sale owns 2 -> 3.
+cwic_ipo_calendar = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_weekday < 5 } }
+		set_temp_variable = { cwic_ip_stop = 0 }
+		for_loop_effect = {
+			start = global.cwic_ipo_cursor
+			end = global.cwic_ipo_date^num
+			value = cwic_ip_event
+			break = cwic_ip_stop
+			if = {
+				limit = { check_variable = { global.cwic_ipo_date^cwic_ip_event > global.cwic_stock_day } }
+				set_temp_variable = { cwic_ip_stop = 1 }
+			}
+			else = {
+				add_to_variable = { global.cwic_ipo_cursor = 1 }
+				set_temp_variable = { cwic_stock_asset = global.cwic_ipo_issue^cwic_ip_event }
+				if = {
+					limit = { check_variable = { global.cwic_ipo_state^cwic_stock_asset = 0 } }
+					set_variable = { global.cwic_ipo_state^cwic_stock_asset = 6 }
+					add_to_array = { global.cwic_ipo_due = cwic_stock_asset }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { global.cwic_ipo_due^num > 0 } }
+			clear_array = global.cwic_ipo_retry
+			for_loop_effect = {
+				end = global.cwic_ipo_due^num
+				value = cwic_ip_j
+				set_temp_variable = { cwic_stock_asset = global.cwic_ipo_due^cwic_ip_j }
+				set_temp_variable = { cwic_ip_base = global.cwic_ipo_base^cwic_stock_asset }
+				if = {
+					limit = { check_variable = { global.cwic_ipo_state^cwic_stock_asset = 6 } }
+					if = {
+						limit = { check_variable = { global.cwic_stock_quote^cwic_ip_base > 0 } cwic_stock_venue_open = yes }
+						set_temp_variable = { cwic_ip_origin = 1 }
+						cwic_ipo_open = yes
+					}
+					else = { add_to_array = { global.cwic_ipo_retry = cwic_stock_asset } }
+				}
+			}
+			clear_array = global.cwic_ipo_due
+			for_loop_effect = {
+				end = global.cwic_ipo_retry^num
+				value = cwic_ip_j
+				add_to_array = { global.cwic_ipo_due = global.cwic_ipo_retry^cwic_ip_j }
+			}
+		}
+		set_global_flag = cwic_ipo_calendar_ready
+	}
+}
+
+# Take the basket BEFORE shocks and growth. The share receives host and world
+# news once through the same stock engine as every other security.
+cwic_ipo_benchmark = {
+	set_temp_variable = { cwic_ip_base = global.cwic_ipo_base^cwic_stock_asset }
+	set_temp_variable = { cwic_ip_level = { value = global.cwic_stock_dev^cwic_ip_base add = 1 multiply = global.cwic_stock_level^cwic_ip_base } }
+	clamp_temp_variable = { var = cwic_ip_level min = 0.001 max = 600000 }
+}
+
+cwic_ipo_open = {
+	cwic_stock_seed_asset = yes
+	cwic_ipo_benchmark = yes
+	set_variable = { global.cwic_ipo_anchor^cwic_stock_asset = cwic_ip_level }
+	set_variable = { global.cwic_ipo_state^cwic_stock_asset = 3 }
+	set_variable = { global.cwic_ipo_origin^cwic_stock_asset = cwic_ip_origin }
+	set_variable = { global.cwic_ipo_week^cwic_stock_asset = global.cwic_stock_week }
+	set_variable = { global.cwic_stock_archive_first^cwic_stock_asset = global.cwic_stock_history_count }
+	set_variable = { global.cwic_stock_seg_sigma^cwic_stock_asset = global.cwic_ipo_sigma^cwic_stock_asset }
+	set_variable = { global.cwic_stock_level^cwic_stock_asset = 100 }
+	set_variable = { global.cwic_stock_quote^cwic_stock_asset = 100 }
+	set_variable = { global.cwic_stock_open_quote^cwic_stock_asset = 100 }
+	set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = 100 }
+	set_variable = { global.cwic_stock_target_close^cwic_stock_asset = 100 }
+	set_temp_variable = { cwic_stock_list_changed = 1 }
+	if = {
+		limit = { has_global_flag = cwic_ipo_calendar_ready }
+		set_variable = { global.cwic_ipo_day^cwic_stock_asset = global.cwic_stock_day }
+		set_variable = { global.cwic_ipo_stamp^cwic_stock_asset = global.date }
+		add_to_array = { global.cwic_ipo_tape = cwic_stock_asset }
+		if = {
+			limit = { NOT = { check_variable = { global.cwic_ipo_notice_day = global.cwic_stock_day } } }
+			set_variable = { global.cwic_ipo_count = 0 }
+		}
+		add_to_variable = { global.cwic_ipo_count = 1 }
+		set_variable = { global.cwic_ipo_notice_day = global.cwic_stock_day }
+		set_variable = { global.cwic_ipo_last = cwic_stock_asset }
+	}
+	else = {
+		# Late bookmark. Do not describe opening holdings as new flotations.
+		set_variable = { global.cwic_ipo_week^cwic_stock_asset = -1 }
+		set_variable = { global.cwic_ipo_day^cwic_stock_asset = global.cwic_ipo_initial^cwic_stock_asset }
+	}
+	set_variable = { global.cwic_ipo_log_slot = cwic_stock_asset }
+	set_variable = { global.cwic_ipo_log_origin = cwic_ip_origin }
+	log = "CWIC_IPO;[?global.cwic_stock_day|0];[?global.cwic_ipo_log_slot|0];[?global.cwic_ipo_log_origin|0]"
+}
+
+cwic_ipo_read_level = {
+	cwic_ipo_benchmark = yes
+	set_temp_variable = { cwic_stock_level_value = { value = cwic_ip_level divide = global.cwic_ipo_anchor^cwic_stock_asset min = 6000 multiply = 100 max = 0.001 } }
+}
+
+# Compute once per listing venue from two archived closes, never an intraweek quote.
+cwic_ipo_windows = {
+	for_loop_effect = {
+		end = global.cwic_ipo_exchanges^num
+		value = cwic_ip_i
+		set_temp_variable = { cwic_stock_asset = global.cwic_ipo_exchanges^cwic_ip_i }
+		set_variable = { global.cwic_ipo_signal^cwic_stock_asset = 0 }
+		if = {
+			limit = { check_variable = { global.cwic_stock_history_count > 13 } }
+			set_temp_variable = { cwic_stock_requested_week = { value = global.cwic_stock_history_count subtract = 1 } }
+			cwic_stock_read_asset_at_week = yes
+			set_temp_variable = { cwic_ip_close = cwic_stock_record_close }
+			subtract_from_temp_variable = { cwic_stock_requested_week = 13 }
+			cwic_stock_read_asset_at_week = yes
+			if = {
+				limit = { check_variable = { cwic_stock_record_close > 0 } check_variable = { cwic_ip_close > 0 } }
+				set_temp_variable = { cwic_ip_sd = { value = global.cwic_stock_seg_sigma^cwic_stock_asset multiply = 3.60555 max = 0.05 } }
+				set_temp_variable = { cwic_ip_score = { value = cwic_ip_close divide = cwic_stock_record_close subtract = 1 divide = cwic_ip_sd } }
+				clamp_temp_variable = { var = cwic_ip_score min = -2 max = 2 }
+				set_variable = { global.cwic_ipo_signal^cwic_stock_asset = cwic_ip_score }
+			}
+		}
+	}
+}
+
+# Read-only metadata also works while private. Public ID is always slot + 1.
+cwic_stock_api_read_issuer = {
+	cwic_stock_content_begin = yes
+	set_temp_variable = { cwic_stock_api_deal = 0 }
+	set_temp_variable = { cwic_stock_api_home = 0 }
+	set_temp_variable = { cwic_stock_api_host = 0 }
+	set_temp_variable = { cwic_stock_api_listing_day = 0 }
+	set_temp_variable = { cwic_stock_api_origin = 0 }
+	set_temp_variable = { cwic_stock_api_ipo_signal = 0 }
+	set_temp_variable = { cwic_stock_api_listed = 0 }
+	set_temp_variable = { cwic_stock_api_open = 0 }
+	if = {
+		limit = { check_variable = { cwic_stock_api_ok = 1 } }
+		if = {
+			limit = { cwic_stock_content_valid_id = yes check_variable = { cwic_stock_api_asset > 9 } }
+			set_temp_variable = { cwic_stock_asset = { value = cwic_stock_api_asset subtract = 1 } }
+			set_temp_variable = { cwic_ip_base = global.cwic_ipo_base^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_home = global.cwic_ipo_home^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_host = global.cwic_stock_host^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_deal = global.cwic_ipo_deal^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_listing_day = global.cwic_ipo_day^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_origin = global.cwic_ipo_origin^cwic_stock_asset }
+			set_temp_variable = { cwic_stock_api_ipo_signal = global.cwic_ipo_signal^cwic_ip_base }
+			if = { limit = { check_variable = { global.cwic_ipo_state^cwic_stock_asset = 3 } } set_temp_variable = { cwic_stock_api_listed = 1 } }
+			if = { limit = { cwic_stock_venue_open = yes check_variable = { global.cwic_stock_quote^cwic_ip_base > 0 } } set_temp_variable = { cwic_stock_api_open = 1 } }
+		}
+		else = {
+			set_temp_variable = { cwic_stock_api_ok = 0 }
+			set_temp_variable = { cwic_stock_api_result = 15 }
+		}
+	}
+}

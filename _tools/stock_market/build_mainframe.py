@@ -321,8 +321,12 @@ def paper_at(dy):
 def list_view():
     m = TEXT_X
     els = [print_line("mf_hdr_" + n, m + col[0], paper_at(0), col[1], key_text, fmt=fmt) for n, col, key_text, fmt in (
-        ("asset", NAME, "CWIC_wb_col_asset", "left"), ("close", CLOSE, "CWIC_wb_col_quote", "right"),
+        ("close", CLOSE, "CWIC_wb_col_quote", "right"),
         ("change", CHANGE, "CWIC_wb_col_change", "right"), ("held", HELD, "CWIC_wb_col_held", "right"))]
+    els += [button("mf_filter", m, paper_at(0), 110, LINE, "CWIC_ipo_filter", click="cwic_stock_click_filter",
+                   tip="CWIC_ipo_filter_tip", sprite="blank", font="ink"),
+            button("mf_recent", m + 116, paper_at(0), 174, LINE, "CWIC_ipo_recent", click="cwic_stock_click_recent",
+                   tip="CWIC_ipo_notice_tip", sprite="blank", font="ink")]
     els.append(grid("mf_rows", m, paper_at(2 * LINE), 560, ROWS * LINE, (560, LINE), "cwic_stock_screen_rows",
                     "_mf_row"))
     row = {"suffix": "_mf_row", "w": 560, "h": LINE, "elements": [
@@ -348,8 +352,9 @@ def record_view():
                    fmt="right"),
         print_line("mf_week_hdr_return", m + W_RETURN[0], paper_at(2 * LINE), W_RETURN[1],
                    "CWIC_stock_screen_return_header", fmt="right"),
-        grid("mf_week_rows", m, paper_at(4 * LINE), 560, 16 * LINE, (560, LINE), "cwic_stock_screen_closes",
-             "_mf_week_row"),
+        {"kind": "window", "name": "mf_week_scroll", "x": m, "y": paper_at(4 * LINE), "w": 580,
+         "h": 16 * LINE, "scroll": True,
+         "elements": [grid("mf_week_rows", 0, 0, 560, "100%%", (560, LINE), "cwic_stock_screen_closes", "_mf_week_row")]},
     ]
     els[0]["visible"] = some
     els[1]["visible"] = "check_variable = { global.cwic_stock_history_count = 0 }"
@@ -493,7 +498,7 @@ def render_gfx():
 def mf_element(el, depth):
     """build_workbench's element() (fonts cwic_mf_16, cwic_mf_16_panel, cwic_mf_16_ink) with this look's
     sprite names in place of the ones it would give."""
-    lines = element(SKIN, el, depth)
+    lines = [line.replace("cwic_mf_vertical_slider", "right_vertical_slider") for line in element(SKIN, el, depth)]
     if el["kind"] in ("button", "icon"):
         lines = [line.replace(f'"{wb_sprite_name(SKIN, el)}"', f'"{sprite_name(el)}"') for line in lines]
     return lines
@@ -603,7 +608,7 @@ def render_effects():
             "cwic_stock_mf_step_selection = {",
             "\tset_temp_variable = { cwic_stock_mf_at = -1 }",
             "\tfor_each_loop = {",
-            "\t\tarray = global.cwic_stock_listed_slots",
+            "\t\tarray = cwic_stock_filtered",
             "\t\tindex = i",
             "\t\tvalue = v",
             "\t\tif = {",
@@ -612,7 +617,7 @@ def render_effects():
             "\t\t}",
             "\t}",
             "\tadd_to_temp_variable = { cwic_stock_mf_at = cwic_stock_mf_step }",
-            "\tset_temp_variable = { cwic_stock_mf_last = global.cwic_stock_listed_slots^num }",
+            "\tset_temp_variable = { cwic_stock_mf_last = cwic_stock_filtered^num }",
             "\tsubtract_from_temp_variable = { cwic_stock_mf_last = 1 }",
             "\tif = {",
             "\t\tlimit = { check_variable = { cwic_stock_mf_at < 0 } }",
@@ -624,7 +629,7 @@ def render_effects():
             "\t}",
             "\tif = {",
             "\t\tlimit = { check_variable = { cwic_stock_mf_last > -1 } }",
-            "\t\tset_variable = { cwic_stock_screen_slot = global.cwic_stock_listed_slots^cwic_stock_mf_at }",
+            "\t\tset_variable = { cwic_stock_screen_slot = cwic_stock_filtered^cwic_stock_mf_at }",
             "\t}",
             "\tcwic_stock_screen_refresh = yes",
             "\tcwic_stock_screen_build_chart = yes",

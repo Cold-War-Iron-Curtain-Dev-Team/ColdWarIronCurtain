@@ -661,7 +661,7 @@ class Hooks(unittest.TestCase):
         """The registry tells position 0 its quarter: out 1 failure, 2 flotation, 3 a bid."""
         f = self.fx
         c.arrays["cwic_vc_pos_reg"][0] = 0
-        for name, value in (("out", out), ("roll", 500), ("age", age), ("stage", 3), ("quality", q), ("tag", 0), ("bubble", 0)):
+        for name, value in (("project", 0), ("ipo_factor", 1), ("out", out), ("roll", 500), ("age", age), ("stage", 3), ("quality", q), ("tag", 0), ("bubble", 0)):
             f.st.arrays["cwic_vc_reg_" + name] = [value]
         c.vars["cwic_vc_pi"] = 0
         f.run("apply_company", c)
@@ -840,7 +840,8 @@ class Hooks(unittest.TestCase):
 
 
 # ------------------------------------------------------------------------------------------- the test mod for the game
-MODULE = {**blocks(FX / "CWIC_Venture_Capital_Engine.txt", only=("cwic_vc_enter_fund_stake", "cwic_vc_remove_position")),
+MODULE = {**blocks(FX / "CWIC_Venture_Capital_IPO.txt", only=("cwic_vc_ipo_lookup",)),
+          **blocks(FX / "CWIC_Venture_Capital_Engine.txt", only=("cwic_vc_enter_fund_stake", "cwic_vc_remove_position")),
           **blocks(FX / "CWIC_Venture_Capital_Syndicates.txt", only=("cwic_vc_extend_stake", "cwic_vc_archive")),
           **blocks(FX / "CWIC_Venture_Capital_Stories.txt", only=("cwic_vc_note_backing",)),
           **blocks(FX / "CWIC_Venture_Capital_Catalog.txt", only=("cwic_vc_check_hub_owner",))}

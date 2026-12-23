@@ -21,7 +21,7 @@ VEHICLES = HERE / "data" / "vehicles.json"
 STAGES = {"any": (1, 4), "first": (1, 1), "second": (2, 2)}     # offers enter at stage 1 or 2
 
 
-def run(seed, cfg, timeline, host_hub, score, picks, stage="any", abroad=False):
+def run(seed, cfg, timeline, host_hub, score, picks, stage="any", abroad=False, market=None):
     rng = max(1, (seed * 1009 + 77) % 1999993)
 
     def draw():
@@ -38,6 +38,7 @@ def run(seed, cfg, timeline, host_hub, score, picks, stage="any", abroad=False):
     positions, held = [], set()
     cost_total = proceeds = 0.0
     quality = []
+    exits = dict(wo=0, ipo=0, ma=0, named=0, projects=0)
     for w, board, _new in timeline:
         era = next(e for ew, e in reversed(eras) if ew <= w)
         climate, heat = vr.climate_for(era, w, draw() % 15 - 7)
@@ -49,9 +50,16 @@ def run(seed, cfg, timeline, host_hub, score, picks, stage="any", abroad=False):
             level = 1 if era["id"] == 1 else min(3, 1 + (w - unlocks[d["hub"]]) // 520)
             outcome, pos["stage"], pos["mark"], _, cash = vr.resolve_quarter_step(
                 draw(), pos["stage"], d["quality"], d["tag"], d["bubble"], era["id"], climate, heat, level,
-                pos["age"], pos["cost"], pos["mark"], crash, 0, tail=era["tail"])
+                pos["age"], pos["cost"], pos["mark"], crash, 0, tail=era["tail"],
+                **(market(w, d, w - 13 * pos["age"]) if market else {}))
             if outcome in ("wo", "ipo", "ma"):
                 proceeds += cash
+                exits[outcome] += 1
+                if outcome == "ipo" and isinstance(d["uid"], int):
+                    exits["named"] += 1
+                if outcome == "ma" and market and market(w, d, w - 13 * pos["age"]).get("project"):
+                    exits["projects"] += 1
+                    exits["ma"] -= 1
             else:
                 survivors.append(pos)
         positions = survivors
@@ -89,7 +97,7 @@ def run(seed, cfg, timeline, host_hub, score, picks, stage="any", abroad=False):
             positions.append(dict(deal=choice, stage=choice["stage"], cost=choice["usd_m"], age=0, mark=choice["usd_m"]))
     total = max(cost_total, 1e-9)
     return dict(moic=(proceeds + sum(p["mark"] for p in positions)) / total, realised=proceeds / total,
-                picks=len(quality), quality=statistics.mean(quality) if quality else 0)
+                picks=len(quality), **exits, quality=statistics.mean(quality) if quality else 0)
 
 
 def main():

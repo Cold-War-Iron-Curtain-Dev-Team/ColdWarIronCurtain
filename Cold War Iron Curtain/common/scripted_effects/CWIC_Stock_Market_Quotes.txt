@@ -57,7 +57,7 @@ cwic_stock_pulse = {
 # Weeks are counted from Monday 21 May 1945, day 710171.
 cwic_stock_run_day = {
 	cwic_stock_prepare_day = yes
-	cwic_stock_activate_listings = yes
+	cwic_stock_activate_core = yes
 	cwic_stock_check_era_milestones = yes
 	cwic_stock_market_day = yes
 }
@@ -96,6 +96,11 @@ cwic_stock_read_k = {
 		set_temp_variable = { cwic_stock_elapsed = { value = cwic_stock_level_week subtract = cwic_sk_w0 } }
 		set_temp_variable = { cwic_stock_span = { value = cwic_sk_w1 subtract = cwic_sk_w0 } }
 		set_variable = { global.cwic_stock_k = { value = cwic_sk_l1 subtract = cwic_sk_l0 multiply = cwic_stock_elapsed divide = cwic_stock_span add = cwic_sk_l0 } }
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 2477 } }
+			cwic_vc_read_k = yes
+			set_variable = { global.cwic_stock_k = cwic_vc_k }
+		}
 		set_variable = { global.cwic_stock_k_week = global.cwic_stock_week }
 	}
 }
@@ -201,9 +206,11 @@ cwic_stock_market_day = {
 			# The economy's news of the week, before any close is set.
 			cwic_stock_links_week = yes
 		}
+		cwic_stock_activate_listings = yes
 		for_loop_effect = {
-			end = global.cwic_stock_quote^num
-			value = cwic_stock_asset
+			end = global.cwic_stock_listed_slots^num
+			value = cwic_ip_row
+			set_temp_variable = { cwic_stock_asset = global.cwic_stock_listed_slots^cwic_ip_row }
 			if = {
 				limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
 				if = {
@@ -259,7 +266,11 @@ cwic_stock_week_step = {
 	}
 
 	set_temp_variable = { cwic_stock_level_week = global.cwic_stock_week }
-	cwic_stock_read_level = yes
+	if = {
+		limit = { check_variable = { cwic_stock_asset > 8 } }
+		cwic_ipo_read_level = yes
+	}
+	else = { cwic_stock_read_level = yes }
 	set_variable = { global.cwic_stock_level^cwic_stock_asset = cwic_stock_level_value }
 
 	# The deviation: with r weeks to the next sourced week, a share 1/r of it is

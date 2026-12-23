@@ -6,6 +6,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from issuers import runtime_assets
 from market_data import load_catalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
@@ -61,7 +62,7 @@ class FinanceScreenTest(unittest.TestCase):
         blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         selector = next(block for block in blocks if get(block, "name") == "GetCWICStockApiAsset")
         expected = {asset["slot"] + 1: "CWIC_stock_" + asset["ui_key"].lower() + "_name"
-                    for asset in load_catalog()["assets"].values()}
+                    for asset in runtime_assets(load_catalog())}
         expected.update({0: "CWIC_stock_empty", len(expected) + 1: "CWIC_stock_empty"})
         state = State()
         evaluator = Eval(None, state)
@@ -96,9 +97,9 @@ class FinanceScreenTest(unittest.TestCase):
             get(block, "name"): block
             for block in getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         }
-        for selector, variable in (("GetCWICScreenRowName", "v"), ("GetCWICScreenHistoryName", "i")):
+        for selector, variable in (("GetCWICScreenRowName", "v"), ("GetCWICScreenHistoryName", "cwic_stock_screen_history_ids^i")):
             # The trading grid contains only listed slots: before Tokyo opens its second row is IBM.
-            # The history grid includes all slots, even when a particular week has no record.
+            # History uses a parallel slot array, including all legacy assets and only opened issuers.
             bindings = {}
             for row in getall(selectors[selector], "text"):
                 condition = get(row, "trigger")
@@ -107,7 +108,7 @@ class FinanceScreenTest(unittest.TestCase):
                     bindings[slot] = get(row, "localization_key")
             self.assertEqual(bindings, {
                 asset["slot"]: "CWIC_stock_" + asset["ui_key"].lower() + "_name"
-                for asset in catalog["assets"].values()
+                for asset in runtime_assets(catalog)
             })
 
     def test_array_appends_use_scalar_values_accepted_by_the_game(self):
@@ -217,7 +218,7 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertEqual(shapes["wb1"], shapes["wb2"])
         blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         selectors = {get(block, "name"): getall(block, "text") for block in blocks}
-        self.assertEqual(len(selectors["GetCWICStockWire"]), 9)
+        self.assertEqual(len(selectors["GetCWICStockWire"]), 10)
         self.assertEqual(len(selectors["GetCWICWbWindowTitle"]), 5)
 
     def test_the_date_or_the_look_gadget_picks_one_look(self):
@@ -330,7 +331,7 @@ class FinanceScreenTest(unittest.TestCase):
             # No page buys, sells or votes (the sponsor model of 2026-12-18): the five page tabs, the vehicle rows,
             # the mandate's eleven choices, each of these with its filled twin but the rows, apply, the offer
             # list's two arrows, and the open question's two answers.
-            self.assertEqual(len(clicks), 38)
+            self.assertEqual(len(clicks), 39)
             self.assertTrue(all(effect.startswith(("cwic_vc_click_", "cwic_fv_click_")) for effect in clicks.values()))
             for gone in ("invest", "audit", "tier_", "manage", "hearing", "follow_on", "exit_pos", "credit_", "buy_sec", "list_sec"):
                 self.assertFalse(any(gone in effect for effect in clicks.values()), gone)
