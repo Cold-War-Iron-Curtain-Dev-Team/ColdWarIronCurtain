@@ -5,8 +5,10 @@ five-place truncation, a per-request sub-tick carry, one buyer debit and one sel
 SUC rows replay `cwic_trade_succession`: rows of a vanished country are inherited, repointed, extinguished,
 written off or cancelled once, and its uncollected receivables move to the successor or are written off.
 A REJ row names why an automatic or manual order was refused: cash first, else reserves.
+Freight is a second leg on the same units with its own carry: by land the seller earns it, by sea the world pool, which
+FRT rows pay out by convoy stock and FRC closes.
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
-nothing is unbilled. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
+nothing is unbilled, with freight. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
   python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
@@ -41,10 +43,24 @@ def bill(got, price, resid):
     return post, trunc(acc - post * 1000)
 
 
-def hold(req):
+def freight(got, price, rate, carry):
+    """(posted D, new carry in D x 1000) for the freight of one leg."""
+    acc = trunc(trunc(trunc(Decimal(got) * Decimal(price)) * Decimal(rate)) + Decimal(carry))
+    post = trunc(acc / 1000)
+    return post, trunc(acc - post * 1000)
+
+
+def rate_now(req, canal):
+    """Locked rate, half as much again through Suez while the canal is closed."""
+    return trunc(req['frt'] * Decimal('1.5')) if canal and req['rte'] == 3 else req['frt']
+
+
+def hold(req, canal=False):
     """D the next close bills for one open request."""
     got = req['due'] if req['due'] > 0 else req['qty']
-    return bill(got, req['price'], req['resid'])[0] if got > 0 else Decimal(0)
+    if got <= 0:
+        return Decimal(0)
+    return bill(got, req['price'], req['resid'])[0] + freight(got, req['price'], rate_now(req, canal), req['frs'])[0]
 
 
 @dataclass
@@ -159,13 +175,14 @@ class Account:
     finance: dict = field(default_factory=dict)
     previous: dict = field(default_factory=dict)
     key: tuple = ()
+    canal: bool = False
     named_x: dict = field(default_factory=lambda: defaultdict(Decimal))
 
     def holds(self):
         """(D held, of which aid that never moves X)."""
         d = aid = Decimal(0)
         for req in self.orders.values():
-            value = hold(req)
+            value = hold(req, self.canal)
             d += value
             aid += value if req['src'] == 4 else 0
         return d, aid
@@ -271,6 +288,22 @@ def check_pools(where, rows, moves, carry, closing, accounts):
     return failures
 
 
+def check_freight_pool(where, paid, pool, closing, weight):
+    """One payout of the sea freight pool by convoy stock. paid: [(tag, D, X, convoys)]."""
+    failures = []
+    for index, name in enumerate(('D', 'X')):
+        left = pool[index] - sum((row[1 + index] for row in paid), Decimal(0))
+        if left != closing[index]:
+            failures.append(f'{where}: freight pool keeps {closing[index]} {name}, expected {left}')
+        for row in paid:
+            want = pool[index] * row[3] / weight if weight else Decimal(0)
+            if abs(row[1 + index] - want) > Decimal('.00005'):
+                failures.append(f'{where}: {row[0]} got {row[1 + index]} {name} of freight, expected {want:.5f}')
+    if paid and any(closing) and max(closing) > Decimal('.005'):
+        failures.append(f'{where}: freight pool keeps more than rounding: {closing}')
+    return failures
+
+
 def check(paths, allow_unseen=False, ledger=None):
     """Replay CWIC_TR1 rows in log order. Returns (summary, failures)."""
     failures, requests, closed, pending = [], {}, set(), defaultdict(Decimal)
@@ -283,6 +316,7 @@ def check(paths, allow_unseen=False, ledger=None):
     successions = []
     events = []
     pools, moves, carry = [], {}, (Decimal(0), Decimal(0))
+    sea, payout = (Decimal(0), Decimal(0)), []
     heir = dead = None
     written_x = aid_x = lent_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
@@ -344,27 +378,29 @@ def check(paths, allow_unseen=False, ledger=None):
                     req['qty'] = Decimal(0)
             continue
         if shadow and kind == 'BAL':
-            tag, event, rid, cash, held, armed = v
+            tag, event, rid, cash, held, armed, *canal = v
+            accounts[tag].canal = canal == ['1']
             row, errors = accounts[tag].balance(where, Decimal(cash), Decimal(held))
             failures += errors
             row = dict(country=tag, period=period, event=EVENTS[int(event)], in_close=armed == '1', **row)
             if row['event'] == 'order':
                 req = accounts[tag].orders[int(rid)]
-                row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req),
+                row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req, accounts[tag].canal),
                            overcommitted=row['available_d'] <= 0)
                 if row['overcommitted'] and req['src'] not in COMPULSORY:
-                    failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + hold(req)}')
+                    failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + row["value_d"]}')
                 if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY:
-                    failures.append(f'{where}: {tag} request {rid} accepted beyond the available reserves {row["available_x"] + hold(req)}')
+                    failures.append(f'{where}: {tag} request {rid} accepted beyond the available reserves {row["available_x"] + row["value_d"]}')
             events.append(row)
             continue
         if shadow and kind == 'REJ':
-            tag, seller, item, qty, price, prom, src, cash, held, armed, fx, held_x, issuer = v
+            tag, seller, item, qty, price, prom, src, cash, held, armed, fx, held_x, issuer, *extra = v
+            accounts[tag].canal = extra[1:] == ['1']
             row, errors = accounts[tag].balance(where, Decimal(cash), Decimal(held))
             failures += errors
             if Decimal(held_x) != row['held_x']:
                 failures.append(f'{where}: the game holds {held_x} X for {tag}, the open requests {row["held_x"]}')
-            value = bill(qty, price, 0)[0]
+            value = bill(qty, price, 0)[0] + freight(qty, price, extra[0] if extra else 0, 0)[0]
             reason = ('cash' if row['available_d'] <= value else
                       'reserves' if Decimal(fx) - row['held_x'] <= value and Decimal(issuer) <= 0 else None)
             if reason is None:
@@ -483,13 +519,30 @@ def check(paths, allow_unseen=False, ledger=None):
             else:
                 failures.append(f'{where}: unknown succession row {act}')
             continue
+        if kind == 'FRT':
+            tag, d, x, convoys = v
+            payout.append((tag, Decimal(d), Decimal(x), Decimal(convoys)))
+            pending[tag] += Decimal(d)
+            summary['sea_freight_paid_out'] += Decimal(d)
+            if shadow:
+                accounts[tag].queued_x += Decimal(x)
+            continue
+        if kind == 'FRC':
+            closing = tuple(map(Decimal, v[:2]))
+            failures += check_freight_pool(where, payout, sea if shadow else (sea[0], sum((r[2] for r in payout), closing[1])),
+                                           closing, Decimal(v[2]))
+            sea, payout = closing, []
+            continue
         if kind == 'REQ':
-            buyer, rid, seller, item, qty, price, prom, src, armed = v
+            buyer, rid, seller, item, qty, price, prom, src, armed, *terms = v
             rid = int(Decimal(rid))
             if rid in requests or rid in closed:
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
-                                 prom=Decimal(prom), resid=Decimal(0), due=Decimal(0))
+                                 prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), rte=int(terms[0]) if terms else 2,
+                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0))
+            if terms:
+                summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
             summary['requests'] += 1
             if shadow:
                 if int(src) not in range(1, 6):
@@ -497,7 +550,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 requests[rid]['src'] = int(src)
                 accounts[buyer].orders[rid] = requests[rid]
         elif kind == 'LEG':
-            buyer, seller, rid, item, got, post, resid, released, reason = v
+            buyer, seller, rid, item, got, post, resid, released, reason, *terms = v
+            rate, carried, frs = map(Decimal, terms or (0, 0, 0))
+            land = False
             rid, got, post, resid = int(Decimal(rid)), Decimal(got), Decimal(post), Decimal(resid)
             released, reason = Decimal(released), int(Decimal(reason))
             if rid in closed:
@@ -517,7 +572,11 @@ def check(paths, allow_unseen=False, ledger=None):
                 want = bill(got, req['price'], req['resid']) if got > 0 else (Decimal(0), req['resid'])
                 if (post, resid) != want:
                     failures.append(f'{where}: posted {post} carry {resid}, expected {want[0]} carry {want[1]}')
-                req['resid'] = resid
+                want = freight(got, req['price'], rate, req['frs']) if got > 0 else (Decimal(0), req['frs'])
+                if (carried, frs) != want or rate not in (req['frt'], rate_now(req, True)):
+                    failures.append(f'{where}: freight {carried} carry {frs} at {rate}, expected {want[0]} carry {want[1]} at {req["frt"]}')
+                req['resid'], req['frs'] = resid, frs
+                land = req['rte'] == 1
                 if released > req['prom']:
                     failures.append(f'{where}: released {released} of promise {req["prom"]}')
                 req['prom'] -= released
@@ -531,15 +590,20 @@ def check(paths, allow_unseen=False, ledger=None):
             if reason == 4 and (not got or req and req['qty']):
                 failures.append(f'{where}: terminal close of an open order or without billing')
             if shadow and reason and req and req.get('cancelled'):
-                events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post,
+                events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post + carried,
                                    reason=REASONS[reason]))
             if reason:
                 closed.add(rid)
                 summary['closed_' + REASONS[reason].replace(' ', '_')] += 1
+            free = req is not None and req.get('src') == 4
+            if land:
+                pending[seller] += carried
+            else:
+                sea = sea[0] + carried, sea[1] + (0 if free else carried)
             pending[seller] += post
             if shadow and req:
                 account = accounts[buyer]
-                account.cost += post
+                account.cost += post + carried
                 delivered = allocated.pop(rid, None)
                 if delivered and reason in (1, 5) and not got:
                     interrupted.append(dict(country=buyer, period=delivered[1], request=rid, unbilled=delivered[2],
@@ -547,13 +611,14 @@ def check(paths, allow_unseen=False, ledger=None):
                 elif got != (delivered[2] if delivered else 0):
                     failures.append(f'{where}: request {rid} allocation and billing differ')
                 if req['src'] != 4:
-                    account.paid_x += post
-                    accounts[seller].queued_x += post
+                    account.paid_x += post + carried
+                    accounts[seller].queued_x += post + (carried if land else 0)
                 if reason:
                     account.orders.pop(rid, None)
             summary['legs'] += 1
             summary['attributed'] += got
-            summary['buyer_debits'] += post
+            summary['buyer_debits'] += post + carried
+            summary['land_freight' if land else 'sea_freight'] += carried
         elif kind == 'RCV':
             seller, amount = v
             amount = Decimal(amount)
@@ -571,8 +636,9 @@ def check(paths, allow_unseen=False, ledger=None):
     if dead is not None:
         failures.append(f'succession of {dead} did not end')
     summary['pending_receivable'] = sum(pending.values(), Decimal(0))
+    summary['freight_pool'] = sea[0]
     if summary['buyer_debits'] != (summary['seller_receipts'] + summary['pending_receivable']
-                                   + summary['written_off_receivable']):
+                                   + summary['written_off_receivable'] + summary['freight_pool']):
         failures.append('buyer debits do not equal seller receipts plus pending and written-off receivables')
     if shadow:
         if not ledger:
@@ -582,7 +648,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{tag}: incomplete finance close')
         paid = sum(row['paid_x'] for row in ledger)
         collected = sum(row['received_x'] for row in ledger)
-        if paid != collected + sum(account.queued_x for account in accounts.values()) + written_x:
+        if paid != collected + sum(account.queued_x for account in accounts.values()) + written_x + sea[1]:
             failures.append('commercial X debits do not equal receipts plus pending and written-off X')
         if lent_x:
             failures.append(f'loan X differs by {lent_x} between borrowers, lenders and institutions')

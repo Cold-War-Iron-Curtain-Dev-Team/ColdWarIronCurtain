@@ -360,17 +360,18 @@ CONTRACTS = {
 # Files the oracle lacks or that only gained a reserves-page hook, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
-    'common/scripted_effects/IC_FX_Effects.txt': 'c375ac91a871b09af980a71daec0fa1cb1aa34e5ef3de3cdcedccdb442aa1a57',
+    'common/scripted_effects/IC_FX_Effects.txt': '87dbc5bafc9fea4918c81e2522560746bd150d3cb54c1f55313f0f92a609cc35',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
+    'common/scripted_triggers/IC_Trade_Triggers.txt': 'bca28d779354ae74aedea2783bc5444beb8e892e6eeb0cbfbd24e563d203be97',
     'common/scripted_guis/Trade_Finance_Pages.txt': 'b87533556883a16d8bfaa235c895759f89b02957130f050744cc607fcdd8f5a0',
-    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'f093fdde93be1e99b229e1157eb14d80953094cb34744532f3106158fa319218',
-    'interface/Trade_Finance_Pages.gui': '1288f23d8b2a034fe3957d376e2c5806c2efe8e522652b55e43fc7c4d3ac97c8',
-    'localisation/english/trade_finance_pages_l_english.yml': 'baa6c5aaae12ae62dddd16bf774ac0f23a7065f7da041e3b097bdfeb50d02bde',
+    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': '3f0f6bfe9743fb95ca133e65aa4af3e930bbaf4236fb7fcb80f93bc72e534d13',
+    'interface/Trade_Finance_Pages.gui': 'a90e2705ae3438e98ce8e821b0991827a15bc35d1063caab8073151831b273b8',
+    'localisation/english/trade_finance_pages_l_english.yml': 'c9f11a76d05fc031f3971cb6866ae3f88ac229c731289102ea1c335cadc3a13d',
     'common/scripted_guis/CWIC_crisis_alert_gui.txt': '8564389da1316c66210035ef5a99f676b4ed41b18489cc0b6127aa04d6a85489',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)
-# Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
-T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_refused\w*|cwic_trade_automation_label):')
+# Trade tab text owned by the T4 trade contract (signed delivery, manual request rows, freight in the ledger).
+T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|cwic_trade_row_\w+|cwic_trade_refused\w*|cwic_trade_automation_label|cwic_trade_ledger):')
 
 
 def tokens(text):

@@ -32,7 +32,8 @@ first left: rejected); URG has no cash for a manual order; SGP places three manu
 steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. With ample cash, GUA has no reserves and ELS
 exactly one bill of them (both rejected); DOM has 1.5 bills, takes one unit of aid and one manual unit, and is refused
 another; USA orders with reserves at 0; ITA starts at -1000 X, so its automatic buyers stop. CHA is released for the first time
-on day 8; GUA annexes ELS on day 16 and releases it on day 18. SGP cancels one order
+on day 8; GUA annexes ELS on day 16 and releases it on day 18. Freight: MEX orders steel from USA
+by land, RAJ from ENG by sea through Suez, which is closed from day 5 to 45. SGP cancels one order
 before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
 billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
 accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
@@ -94,7 +95,8 @@ DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_count
               '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
 COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 3, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('URG', 'USA', 5, 1, 5, 0),
                        *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
-                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
+                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0),
+                       ('MEX', 'USA', 5, 2, 3, 0), ('RAJ', 'ENG', 5, 2, 3, 0))
 # (buyer, reserves in steel units, requests): cash is ample, so only reserves can refuse these.
 RESERVE_REQUESTS = (('GUA', 0, (('GUA', 'USA', 5, 1, 5, 0),)), ('ELS', 1, (('ELS', 'USA', 5, 1, 5, 0),)),
                     ('DOM', 1.5, (('DOM', 'USA', 5, 1, 4, 0), ('DOM', 'USA', 5, 1, 5, 0), ('DOM', 'USA', 5, 1, 5, 0))))
@@ -109,6 +111,13 @@ def request(buyer, seller, item, qty, src=3, prom=0):
             f'set_temp_variable = {{ cwic_trq_in_item = {item} }} set_temp_variable = {{ cwic_trq_in_qty = {qty} }} '
             f'set_temp_variable = {{ cwic_trq_in_src = {src} }} set_temp_variable = {{ cwic_trq_in_prom = {prom} }} '
             'cwic_trade_record_request = yes }')
+
+
+def bill_for(units, seller='USA'):
+    """Fixture effect: temp cwic_frb = D that `units` of steel from `seller` bill in one month, with freight."""
+    return (f'set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes set_variable = {{ cwic_trq_cur_seller = {seller}.id }} '
+            f'cwic_trade_freight_quote = yes set_temp_variable = {{ cwic_tp_cost = {{ value = cwic_trq_p multiply = {units} }} }} '
+            'cwic_trade_freight_bill = yes ')
 
 
 SUBJECT = ('random_country = { limit = { is_subject_of = ENG NOT = { tag = SGP tag = JAP tag = FRA } } '
@@ -225,9 +234,8 @@ def build_succession(directory):
 
 
 def reserve_orders():
-    return (' '.join(f'{tag} = {{ set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes '
-                     f'set_variable = {{ currentMoney = 1 }} '
-                     f'set_variable = {{ CWIC_fx_reserves = {{ value = cwic_trq_p multiply = {units} divide = 1000 }} }} }} '
+    return (' '.join(f'{tag} = {{ {bill_for(units)} set_variable = {{ currentMoney = 1 }} '
+                     f'set_variable = {{ CWIC_fx_reserves = cwic_frb }} }} '
                      + ' '.join(request(*r) for r in orders) for tag, units, orders in RESERVE_REQUESTS)
             + ' USA = { set_temp_variable = { trr_x = CWIC_fx_reserves } set_variable = { CWIC_fx_reserves = 0 } } '
             + request('USA', 'CAN', 5, 1, 5) + ' USA = { set_variable = { CWIC_fx_reserves = trr_x } } '
@@ -318,14 +326,13 @@ def build_commitments(directory):
                    'set_temp_variable = { debt_forgive_payer_temp = 0 } cwic_forgive_debt = yes cwic_debt_rebuild_projection = yes }'),
               30: 'NOR = { set_politics = { ruling_party = communism elections_allowed = no } }',
               43: ' '.join(f'{tag} = {{ {canadian} }}' for tag in ('PAN', 'PER', 'MEX', 'ENG')),
-              2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
-                  'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
-                  'set_variable = { currentMoney = cwic_trq_p } } '
+              2: ('PAN = { ' + bill_for(3) + 'set_variable = { currentMoney = cwic_frb } } '
                   'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
                   'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
                   + ' '.join(request(*r) for r in COMMITMENT_REQUESTS) + ' '
                   + reserve_orders()),
-              5: cancel, 15: cancel, 45: cancel,
+              5: cancel + ' set_global_flag = SUEZ_CANAL_BLOCKED', 15: cancel,
+              45: cancel + ' clr_global_flag = SUEZ_CANAL_BLOCKED',
               8: first_release('CHA'),
               16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }',
               18: 'GUA = { release = ELS } ELS = { cwic_ft_obs_rebase = yes }',
@@ -390,7 +397,7 @@ def controlled(rows):
         if 'CWIC_TR1;LEG;' in line:
             v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
             if (v[2], v[3], int(v[5])) in FIXTURE:
-                out.append(tuple(v[:4] + v[5:]))
+                out.append(tuple(v[:4] + v[5:]))   # freight included
     return out
 
 
@@ -436,7 +443,7 @@ def check_succession(paths):
         if 'CWIC_TR1;REQ;' in line:
             v = line.split('CWIC_TR1;REQ;', 1)[1].strip().split(';')
             key = keys.get((v[2], int(float(v[5]))))
-            if v[-2] == '3' and key and key not in fixture.values():
+            if v[9] == '3' and key and key not in fixture.values():
                 fixture[int(float(v[3]))] = key
     if sorted(fixture.values()) != sorted(SUCCESSION_OUTCOMES):
         failures.append(f'fixture requests logged: {sorted(fixture.values())}')
@@ -461,7 +468,7 @@ def check_succession(paths):
                 v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
                 rid = int(float(v[4]))
                 if rid in fixture and (acts[rid] or rid in succeeded or not SUCCESSION_OUTCOMES[fixture[rid]][0]):
-                    legs[rid].append(tuple(v[:4] + v[6:8] + v[-1:]))
+                    legs[rid].append(tuple(v[:4] + v[6:8] + v[10:11]))
         return acts, legs, frames
 
     acts, legs, frames = outcomes(fresh)
@@ -588,6 +595,20 @@ def commitment_cases(ledger):
     }
 
 
+def freight_cases(rows):
+    """Freight rates of the fixture's own orders by month billed. Orders inherited on annexation keep the first buyer's rate."""
+    legs = [l.split('CWIC_TR1;LEG;', 1)[1].strip().split(';') for l in rows if 'CWIC_TR1;LEG;' in l]
+    rates = lambda buyer, seller: [(v[1], v[11]) for v in legs if v[2] == buyer and v[3] == seller and v[10] == '0' and float(v[7]) > 0]
+    paid = lambda buyer: sum(float(v[12]) for v in legs if v[2] == buyer)
+    suez = dict(rates('RAJ', 'ENG'))
+    return {
+        'land freight is 3%': {r for _, r in rates('MEX', 'USA')} == {'0.03000'} and paid('MEX') > 0,
+        'sea freight is 10%': {r for _, r in rates('PAR', 'USA')} == {'0.10000'} and paid('PAR') > 0,
+        'Suez adds half while it is closed': (suez.get('July'), suez.get('August')) == ('0.15000', '0.10000'),
+        'the pool pays convoy owners': sum('CWIC_TR1;FRT;' in l for l in rows) > 50,
+    }
+
+
 def check_commitments(paths):
     import tempfile
     fresh, reload = (lines(p) for p in paths)
@@ -616,7 +637,7 @@ def check_commitments(paths):
             ledger = []
             try:
                 errors = ts.check(logs, ledger=ledger)[1]
-                cases = commitment_cases(ledger)
+                cases = {**commitment_cases(ledger), **freight_cases([l for p in logs for l in lines(p)])}
             except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
                 errors, cases = [repr(exc)], {}
             failures += [f'{name}: {e}' for e in errors]
@@ -693,7 +714,7 @@ def check(paths, mode):
         failures.append('fresh: no checkpoint marker')
         cut = len(fresh)
     reqs = [l.split('CWIC_TR1;REQ;', 1)[1].split(';') for l in fresh if 'CWIC_TR1;REQ;' in l]
-    mine = [r for r in reqs if r[2] in CONTROLLED and r[-2] == '3']
+    mine = [r for r in reqs if r[2] in CONTROLLED and r[9] == '3']
     if len(mine) != len(REQUESTS):
         failures.append(f'expected {len(REQUESTS)} fixture requests, logged {len(mine)}')
     states = {**records(fresh, 'state'), **{k: v for k, v in records(reload, 'state').items() if k[0] > CHECKPOINT}}
@@ -748,11 +769,11 @@ def check(paths, mode):
                     failures.append(f'day {d}: ordinary FRA got {k[3]} before subject was filled ({s[3]} of {s[2]})')
         june = [l for l in legs if l[0] == '1949' and l[1] == 'June' and l[2] in CONTROLLED]
         eng = [l for l in legs if l[2] == 'ENG' and l[3] == 'USA']
-        if not eng or eng[0][-1] != '1' or float(eng[0][7]) != 0:
+        if not eng or eng[0][10] != '1' or float(eng[0][7]) != 0:
             failures.append(f'ENG embargoed request did not close unbilled: {eng[:1]}')
         if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and float(l[6]) == 3 and float(l[7]) > 0 for l in legs):
             failures.append(f'no SGP steel leg billed for 3 from USA: {june}')
-        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[-1] == '1' for l in legs):
+        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[10] == '1' for l in legs):
             failures.append('SGP steel <- USA did not close for access after the day-45 embargo')
         late = [s for (d, t), s in states.items() if t == 'SGP' and d >= 72]
         if late and any(abs(s[6] + 2) > 0.001 for s in late):

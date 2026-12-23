@@ -217,6 +217,33 @@ class Log(unittest.TestCase):
         self.assertEqual(ledger[-1]['access_lost'], '1949-06')
         self.assertEqual(ledger[-1]['unbilled'], 2)
 
+    def test_freight(self):
+        # .003 D of steel by sea at 10% through a closed Suez (15%), and .002 D by land at 3% to the seller.
+        def frt(*rows, carry='.00001;.00001', weight=9):
+            return (''.join(line('FRT', *r, period=('1949', 'July')) for r in rows)
+                    + line('FRC', carry, weight, period=('1949', 'July')))
+
+        good = (line('REQ', 'RAJ', 1, 7, 5, 3, 1, 0, 3, 0, 3, '.1') + line('REQ', 'MEX', 2, 8, 5, 2, 1, 0, 3, 0, 1, '.03')
+                + line('LEG', 'RAJ', 'ENG', 1, 5, 3, '.003', 0, 0, 0, '.15', '.00045', 0)
+                + line('LEG', 'MEX', 'USA', 2, 5, 2, '.002', 0, 0, 0, '.03', '.00006', 0)
+                + frt(('NOR', '.00039', '.00039', 8), ('ENG', '.00005', '.00005', 1))
+                + line('RCV', 'ENG', '.00305', period=('1949', 'July')) + line('RCV', 'USA', '.00206', period=('1949', 'July')))
+        summary, failures = ts.check([self.write(good)])
+        self.assertEqual(failures, [])
+        self.assertEqual((summary['buyer_debits'], summary['sea_freight'], summary['land_freight'], summary['freight_pool'],
+                          summary['pending_receivable']), (D('.00551'), D('.00045'), D('.00006'), D('.00001'), D('.00039')))
+        for old, new in (('.03;.00006;0', '.03;.00005;0'),                    # freight not at the billed rate
+                         ('.15;.00045;0', '.2;.0006;0'),                      # a rate the order never had
+                         ('NOR;.00039;.00039;8', 'NOR;.0004;.0004;8'),        # pool pays more than it took in
+                         ('NOR;.00039;.00039;8', 'NOR;.00039;.00039;4'),      # not by convoy stock
+                         ('RCV;1949;July;USA;.00206', 'RCV;1949;July;USA;.002')):  # land freight not collected
+            self.assertIn(old, good)
+            self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))])[1], [], old)
+        order = dict(qty=D(2), due=D(3), price=D(1), resid=D(0), rte=3, frt=D('.1'), frs=D('.004'))
+        self.assertEqual((ts.hold(order), ts.hold(order, True), ts.hold({**order, 'rte': 2}, True)),
+                         (D('.0033'), D('.00345'), D('.0033')))
+        self.assertEqual(ts.freight(3, 1, '.0333', '.0002'), (D('.0001'), D('.0001')))
+
     def test_reconciles(self):
         summary, failures = ts.check([self.write(self.good())])
         self.assertEqual(failures, [])

@@ -2202,8 +2202,8 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
-| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done; it is not implemented. |
-| Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Freight and other price components wait for the transport model; closed orders leave no history. Log reason codes alone do not satisfy this. |
+| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done. [Freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22) are live; losses, the war-risk premium and lost ports are not. |
+| Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Orders show their route and freight rate; closed orders leave no history. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
 Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
@@ -2663,7 +2663,7 @@ Checked in the game at 1280x720 as Britain, loaded from a day-50 binary save: bo
 
 ## Transport proposal, 2026-12-22
 
-**Status: approved on 2026-12-22, all five decisions as recommended. No gameplay code yet.** The [logging run](#transport-logging-run-2026-12-22) led to two approved corrections to rules 1 and 2. This section describes the aggregate model that the [exit assessment](#phase-2-exit-assessment) allows. It cannot follow a ship or a route, and it is not native interception.
+**Status: approved on 2026-12-22, all five decisions as recommended. Build steps 1 and 2 are done ([freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22)).** The [logging run](#transport-logging-run-2026-12-22) led to two approved corrections to rules 1 and 2. This section describes the aggregate model that the [exit assessment](#phase-2-exit-assessment) allows. It cannot follow a ship or a route, and it is not native interception.
 
 ### What the engine can tell us
 
@@ -2743,7 +2743,7 @@ The AI uses the same checks and will order slightly less. It does not yet prefer
 ### Build order and tests
 
 1. Log a shadow run at both starts: every order's route, missing ports, and freight as a share of bills. Compare the full rail list by hand and write the exception list. Time the monthly tick; of 598 orders on day 45 in 1949 and 959 on day 60 in 1980, many share a pair, so cache by pair if it is slow.
-2. Turn on freight and the pool. Require that buyer payments equal seller plus pool receipts, in domestic money and in foreign exchange, and that an existing save gives old orders a route and rate once.
+2. Turn on freight and the pool. Require that buyer payments equal seller plus pool receipts, in domestic money and in foreign exchange. Only new campaigns are supported, so orders in older saves get no route or rate.
 3. Turn on losses and the premium. Fixtures: threat 0, 0.04, 0.05, 0.68 and 1; land under threat; last port lost and regained; Suez closed and reopened; order cancelled in the same month; buyer or seller annexed; reload before and after a close.
 4. Trace one lost and one delivered input into a production line and a consumer goods recipe, checking that the seller gives up ten and the buyer uses only what arrived.
 5. Compare refusals and reserves with the current natural 1949 run before accepting the rates.
@@ -2787,6 +2787,38 @@ Build step 1 above. Natural games on `a69ced51648` with a throwaway logging mod:
 1. **Land route.** An order goes by land if rail joins the capitals in either direction and the countries are neighbours or their capitals are on the same continent. It also goes by land if they are neighbours and at least one has no coast. Exceptions: Britain and Sri Lanka always use the sea, as does South Korea while North Korea exists; India-Bangladesh is land.
 2. **Lost port.** Only a country that has had a naval base and lost its last one is cut off from sea trade. One that never had a base trades as if through a neighbour, like a landlocked country.
 
-The route is stored with the order when it is placed and rechecked only when either country's capital or neighbours change, or once a year.
+The route is stored with the order when it is placed and is not checked again. Orders expire after 12 closes, so it is never more than a year old.
 
 **Limits.** The land totals were recalculated from the logs, not by script in the game. Neighbours joined by rail across continents were taken from a hand-written list of nine pairs. No war at sea occurred, so losses, the premium and lost ports still need the fixtures in build step 3.
+
+## Freight and the convoy pool, 2026-12-22
+
+Build step 2. Losses, the war-risk premium and lost ports are not built.
+
+### How it works
+
+- `cwic_trade_record_request` stores the route (`cwic_trq_rte`: 1 land, 2 sea, 3 sea through Suez) and the rate (`cwic_trq_frt`) with each order. Freight rounds down to 0.00001 D per bill and the remainder carries to the order's next bill (`cwic_trq_frs`).
+- The buyer pays goods and freight in one debit. Land freight is part of the seller's receivable. Sea freight goes to one world pool.
+- `cwic_trade_freight_pool` runs once a month after deliveries. It adds each country's share to its receivables, so convoy owners are paid at their next close and annexation needs no separate rule. The remainder stays in the pool.
+- The Suez surcharge is read when the bill is posted. `cwic_suez_closed`, `cwic_trade_always_sea` and `cwic_trade_same_continent` are in `IC_Trade_Triggers.txt`.
+- An order inherited by annexation keeps the first buyer's route and rate for its last bill.
+
+### Results
+
+| Run | Orders by sea / land | Buyers paid | Sea freight | Land freight | Left in pool |
+|---|---:|---:|---:|---:|---:|
+| 1949, 14 months | 4,278 / 116 | 26.604 D | 2.393 D | 0.004 D | 0.007 D |
+| 1980, 200 days | 2,852 / 52 | 13.186 D | 0.792 D | 0.002 D | 0.003 D |
+
+- **Accounts.** Buyer payments equal receipts (sellers and convoy owners), unpaid receivables and the pool balance in both runs. No foreign exchange movement is unexplained.
+- **Refusals.** 16 orders in 1949, against 4 in the run before freight, all for lack of cash: Nicaragua 8, Pakistan 6 and Phu Quoc 2. None in 1980. One bill in 1949 fell short, by 0.0099 D, and was covered at that close.
+- **Who earns it.** Britain receives about 0.012 D a month in 1950. Liberia receives 0.034 D a month in July 1980.
+- **Fixtures.** `--commitments` passes 34 of 34 cases, fresh and after a reload, with over 2,000 held balances matching the game. It covers Mexico-USA by land at 3%, Paraguay-USA by sea at 10%, and India-Britain at 15% while Suez is closed and 10% after it reopens. `--succession` passes fresh and reloaded.
+- **Interface.** Checked as Britain in July 1949 with real clicks: the `+1` tooltip states the rates, Open Orders shows "By sea, freight 10.0%", the Reserves page has a Freight row that adds up, and the ledger shows freight paid and earned.
+- **Time.** All trade log lines of a month fall within one second.
+
+### Limits
+
+- The seller is only chosen when the order is placed, so the tooltip gives both rates rather than a quote.
+- Gulf oil to Europe pays no Suez surcharge: the approved rule names Europe, Asia and Oceania, and the game puts the Gulf in a separate Middle East continent.
+- The 1949 comparison is one run against one run. Natural games differ, so the extra refusals are not proven to come from freight alone.

@@ -59,6 +59,9 @@ cwic_fx_settle_trade = {
 			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];trade;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
 		}
 	}
+	set_variable = { cwic_fx_last_freight = { value = cwic_trade_freight_income_x subtract = cwic_trade_freight_paid_x } }
+	set_variable = { cwic_trade_freight_income_x = 0 }
+	set_variable = { cwic_trade_freight_paid_x = 0 }
 	set_variable = { cwic_trade_settled_income_x = 0 }
 	set_variable = { cwic_trade_settled_cost_x = 0 }
 }
@@ -409,7 +412,9 @@ cwic_fx_page_refresh = {
 	cwic_fx_private_terms = yes
 	set_variable = { cwic_fxv_target = cwic_fxp_target }
 	set_variable = { cwic_fxv_run = { value = CWIC_fx_reserves subtract = cwic_fx_liability divide = cwic_fxp_target max = 0 min = 2 multiply = 100 } }
-	set_variable = { cwic_fxv_due_trade = { value = cwic_trq_held_x multiply = -1 } }
+	set_variable = { cwic_fxv_due_trade = { value = cwic_trq_held_fx subtract = cwic_trq_held_x } }
+	set_variable = { cwic_fxv_due_freight = { value = cwic_trq_held_fx multiply = -1 } }
+	set_variable = { cwic_fxv_last_trade = { value = cwic_fx_last_trade subtract = cwic_fx_last_freight } }
 	set_variable = { cwic_fxv_due_private = { value = cwic_fxp_pay multiply = -1 } }
 	set_variable = { cwic_fxv_due_loans = 0 }
 	for_each_loop = {
@@ -437,7 +442,7 @@ cwic_fx_page_refresh = {
 		set_variable = { cwic_fxv_peg = { value = cwic_fx_intervention_paid multiply = -1 } }
 	}
 	set_variable = { cwic_fxv_last = { value = cwic_fx_last_trade add = cwic_fx_last_private add = cwic_fx_last_loans add = cwic_fx_last_aid add = cwic_fxv_peg } }
-	set_variable = { cwic_fxv_due = { value = cwic_fxv_due_trade add = cwic_fxv_due_private add = cwic_fxv_due_loans add = cwic_fxv_peg } }
+	set_variable = { cwic_fxv_due = { value = cwic_fxv_due_trade add = cwic_fxv_due_freight add = cwic_fxv_due_private add = cwic_fxv_due_loans add = cwic_fxv_peg } }
 	set_variable = { cwic_fxv_cover = 999 }
 	if = {
 		limit = { check_variable = { cwic_fxv_due < -0.001 } }
