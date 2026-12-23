@@ -1,12 +1,15 @@
 """Write the run-only mod for looking at the decisions and the register in the game.
 
-    python -B _tools/mercenaries/fixture_ui.py [--tag PRC]
+    python -B _tools/mercenaries/fixture_ui.py [--tag PRC] [--firms]
 
 Not part of the mod. It depends on the isolated copy of CWIC (see fixture.py) and does three things:
   - on the first day it gives the country played (the United States unless --tag names another)
     political power to charter with and a treasury of at least a billion, and has Mexico and
     Canada post one tender each, so the company has something to answer;
   - every day it writes that country's ledger to game.log (lines starting CWIC_MERCUI);
+  - with --firms it also founds a firm for that country and for Britain and lets both grow (class 3,
+    money, a motor pool, a damaged lot), so the whole tab can be read at once in the American and,
+    after the console command "tag ENG", in the general wording;
   - it lists the four decision categories first, so they need no scrolling to find. Only their
     priority differs from the mod's own file.
 Enable mod/CWIC_Merc_Base.mod and mod/CWIC_Merc_UI.mod; system.log must say "Active Mod Count: 2".
@@ -14,7 +17,8 @@ Enable mod/CWIC_Merc_Base.mod and mod/CWIC_Merc_UI.mod; system.log must say "Act
 import argparse
 import re
 
-from fixture import COPY, COPY_NAME, MOD, PROFILE
+from fixture import COPY, COPY_NAME, MOD, PROFILE, put, scope, yes
+from fixture_company import GROWN
 
 TARGET = COPY.parent / "merc-ui"
 TAG = "CWIC_MERCUI"
@@ -53,13 +57,18 @@ def indent(text, depth):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", default="USA", help="the country played in the run")
-    played = parser.parse_args().tag
+    parser.add_argument("--firms", action="store_true", help="found and grow a firm for that country and for Britain")
+    args = parser.parse_args()
+    played = args.tag
+    firms = [scope(who, "add_political_power = 300", "set_variable = { currentMoney = 5 }", "cwic_merc_setup = yes",
+                   put(cm_pick=2), yes("d_found"), GROWN)
+             for who in dict.fromkeys([played, "ENG"])] if args.firms else []
     first = "\n".join([
         "set_global_flag = mui_ready",
         "add_political_power = 300",
         "if = {\n\tlimit = { check_variable = { currentMoney < 1 } }\n\tset_variable = { currentMoney = 1 }\n}",
         TENDER.format(who="MEX", job=1),
-        TENDER.format(who="CAN", job=3),
+        TENDER.format(who="CAN", job=3), *firms,
         f'log = "{TAG}|ready|[THIS.GetTag]|[GetDateText]"',
     ])
     daily = "\n".join([

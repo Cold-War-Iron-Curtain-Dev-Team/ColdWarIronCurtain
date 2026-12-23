@@ -14,26 +14,26 @@ You play a country. As an employer you buy a service; as a sponsor you own a com
 
 | Category | Who sees it | What it holds |
 |---|---|---|
-| **Private Military Affairs** | Every eligible country | The twelve orders (**Contract: ...**), offering a tender by name, withdrawing it, ending or renewing a contract, placing orders through agents, the charter |
-| **The Company** (shown under the company's name) | Sponsors | Tenders to answer, recalls, subsidy, dividend, the staff's claims, the security review, the recruiting and promotion boards, postings, the company's form, director and site, the register |
-| **The Compound** | Sponsors | The twelve works, the squads, the training ground |
-| **Stores and Workshops** | Sponsors | The eleven lots of equipment, repairs, rifles from army stocks, the five programmes and six prototypes, the design board |
+| **Private Military Affairs** | Every eligible country | The twelve orders (**Hire ...**), offering a tender by name, withdrawing it, ending or renewing a contract, placing orders through agents, the charter |
+| The firm's own name, such as **Transocean Air Lines** | Sponsors | Tenders to answer, recalls, subsidy, dividend, the staff's claims, the security review, the recruiting and promotion boards, postings, the company's form, director and site, the register |
+| The firm and its town, such as **Transocean in Albany** | Sponsors | The twelve works, the squads, the training ground |
+| **Transocean: Supply and Engineering**, or **... Stores and Workshops** outside the United States | Sponsors | The eleven lots of equipment, repairs, rifles from army stocks, the five programmes and six prototypes, the design board |
 
-Each category has a header with the figures that matter there: funds, payroll, contracts in hand, works in progress, squads and staff against the establishment, the programme being worked on. A decision that costs the company money shows the price in its tooltip, with one line for each condition, so a greyed decision says what is missing. A decision just taken stays in the list, hatched, until the next day.
+Each category has a header with the figures that matter there, in sentences: cash in hand and wages, contracts in hand, the building crews, squads and staff against the establishment, what is on the engineers' bench. Every line that costs money shows its price at the right: green for the treasury's money, yellow for the firm's own. A line is listed only when it can be ordered; what stays in the list greyed is short of money (or, for the rifles, of rifles). A decision just taken stays in the list, hatched, until the next day.
 
 ## Buying a service
 
-1. Take one of the **Contract** decisions. For foreign combat service and emergency defense a first paper asks which grade of formation you want.
+1. Take one of the **Hire** decisions. For foreign combat service and emergency defense a first paper asks which grade of formation you want.
 2. The order paper names who could do the work: your own company if you have one, the firms on the list for that date and kind of work, or an open tender. Choose one. Money for the fee is set aside at once.
-3. An open tender waits thirty days for a sponsor. **Offer the Tender to ...** puts it before one country's company by name. **Withdraw the Tender** releases the money.
-4. **End the Contract Early** closes a running contract on notice; instalments already paid stay with the contractor. **Renew the Formation's Contract** appears in the last thirty days of a field formation's term.
-5. **Place Orders Through Agents** makes every later order discreet at $3M more; **Place Orders in the Ministry's Name** ends it.
+3. An open tender waits thirty days for a sponsor. **Offer the Tender to the ... Firm** puts it before one country's company by name. **Withdraw the Tender** releases the money.
+4. **End the Contract Early** closes a running contract on notice; instalments already paid stay with the contractor. **Keep the Formation Another Term** appears in the last thirty days of a field formation's term.
+5. **Place Orders Through Agents** makes every later order discreet at $3M more; **Place Orders in Our Own Name** ends it.
 
 A government can hire without owning a company. A named firm must be free, inside its years and willing to take that kind of work; see the [firm table](#independent-firms-and-campaign-hooks).
 
 ## Founding a company
 
-**Charter a Military Company** costs 25 political power and $25M and opens the founding paper, which asks for one of five legal forms. The company starts with $20M, six staff, two squads and an office in the capital. The form decides its first director and what it is good at.
+**Charter a Firm of Our Own** costs 25 political power and $25M and opens the founding paper, which asks for one of five legal forms. The company starts with $20M, six staff, two squads and an office in the capital. The form decides its first director and what it is good at.
 
 Where the record has a real company for the country and the date, yours takes that name and that firm leaves your hire list: Transocean Air Lines, Dynalectron, Vinnell or MPRI for the United States (Civil Air Transport or Air America for a company chartered as an intelligence front), Airwork, WatchGuard, KMS or Defence Systems Limited for Britain, Aigle Azur or COFRAS for France, Safair or Executive Outcomes for South Africa, Levdan for Israel. Every other country gets a plain official title.
 
@@ -41,24 +41,24 @@ Where the record has a real company for the country and the date, yours takes th
 
 The staff proposes and you choose. You no longer pick one officer, one squad and one vehicle by hand, lock a member of staff to a post or name a squad's leader.
 
-- **Answer the Tender of ...** appears a day after a client's tender reaches the board. The staff put up three teams with their cost and risk; choose one or decline. **Recall the Squad from ...** brings a team home early.
-- **Convene the Recruiting Board** sits once in thirty days and has three candidates with their age, country, record and trade. A hire costs $2M. A candidate marked for examination does no work for two months.
+- **Answer the ... Tender**, with the client's adjective, appears a day after a client's tender reaches the board. The staff put up three teams with their cost and risk; choose one or decline. **Recall the Squad in ... Service** brings a team home early.
+- **Convene the Recruiting Board** (**Hiring Board** in the United States) sits once in thirty days and has three candidates with their age, country, record and trade. A hire costs $2M. A candidate marked for examination does no work for two months.
 - **Convene the Promotion Board** lists up to four staff who have completed a tour since their last promotion. A promotion costs $2M.
 - **Buy Back ...** returns a missing or captured member of staff for $4M; he is fit for duty two months later. **Retire ...** makes room when the establishment is full.
-- **Postings** are standing orders: evenly, the squads first, the workshops first or the office first. Only the next in turn is offered.
-- **Vote a Subsidy** moves $10M from the treasury to the company. **Take a Dividend** moves $5M the other way, needs a balance of $10M and costs six loyalty. **Settle the Staff's Claims** costs the company $3M and returns ten loyalty. **Order a Security Review** lowers exposure.
-- **Change the Company's Form** costs $8M and ten loyalty and can be done once in twelve months. **Appoint a New Director** costs $3M; three retired officers are named, each favoring one department. **Move the Headquarters** costs $5M after a survey of four sites; for thirty days the company can build nothing, buy nothing and sign no contract.
-- **Open the Company Register** shows six pages: staff, squads, stores, compound, reports of closed contracts and the memorial. The same window opens from the header and from the Black Operations tab.
+- **Give the Squads First Call on Staff** and its three fellows (the workshops, the office, where they fit best) are standing orders on postings. Only the next in turn is offered.
+- **Vote a Subsidy** moves $10M from the treasury to the company. **Take a Dividend** moves $5M the other way, needs a balance of $10M and costs six loyalty. **Settle the Staff's Back Claims** costs the company $3M and returns ten loyalty. **Order a Security Review** lowers exposure.
+- **Change the Form of ...** (**Reorganize ...** in the United States) costs $8M and ten loyalty and can be done once in twelve months. **Replace ...**, with the director's name, costs $3M; three retired officers are named, each favoring one department. **Move ... out of ...** costs $5M after a survey of four sites; for thirty days the company can build nothing, buy nothing and sign no contract.
+- **Read the Register** shows six pages: staff, squads, stores, compound, reports of closed contracts and the memorial. The same window opens from the header and from the Black Operations tab.
 
 ### The compound
 
-Twelve works of five levels each, built a level at a time for $3M times the level; the tooltip names what the level gives. Air Operations needs helicopters among the country's own technologies, and the Development Lab a company of class 5. One crew builds at a time, and a second from Command level III. The sponsor must own and control the headquarters state: occupation suspends works and new contracts, and an evacuation paper can move the compound to the capital on credit.
+Twelve buildings of five levels each, built a level at a time for $3M times the level; the text names what a level gives. The airstrip needs helicopters among the country's own technologies, and the laboratory a company of class 5. One crew builds at a time, and a second from level 3 of the operations room; while no crew is free, no building is listed. The sponsor must own and control the headquarters state: occupation suspends works and new contracts, and an evacuation paper can move the compound to the capital on credit.
 
-A squad decision (infantry; armour, scouts and air; advisers and services) brings a proposal from Operations: a further squad for $5M while the establishment allows one, otherwise a change of trade for an existing squad for $3M. An armoured detachment needs the Motor Pool and an aviation detachment Air Operations. **Send Squad ... to the Training Ground** costs $2M and gives the least experienced squad a fortnight on the range, at the price of some fatigue.
+A squad decision (infantry; armour, scouts and air; advisers and services) brings a proposal from Operations: a further squad for $5M while the establishment allows one, otherwise a change of trade for an existing squad for $3M. An armoured detachment needs the motor pool and an aviation detachment the airstrip. **Send Squad ... to the Range** costs $2M and gives the least experienced squad a fortnight on the range, at the price of some fatigue.
 
 ### Stores and workshops
 
-Eleven lots can be bought, from small arms to aircraft. Armoured cars, carriers and tanks need the Motor Pool, and aircraft need Air Operations; weapons, trucks, light vehicles and radios need neither. Ordinary arms are pooled; vehicle lots have callsigns, service records, repairs and write-offs. **Repair the Damaged ...** returns a lot to issue. **Draw Rifles from Army Stocks** turns 100 units of `infantry_equipment_1` from the national stockpile into one lot of small arms.
+Eleven lots can be bought, from small arms to aircraft. Armoured cars, carriers and tanks need the motor pool, and aircraft need the airstrip; weapons, trucks, light vehicles and radios need neither. Ordinary arms are pooled; vehicle lots have callsigns, service records, repairs and write-offs. **Repair the Damaged ...** returns a lot to issue. **Draw a Hundred Rifles from the Army** turns 100 units of `infantry_equipment_1` from the national stockpile into one lot of small arms.
 
 One programme is worked on at a time. Five standard programmes improve the company directly. Six prototypes are offered to a company of class 5 with a development lab, ten engineering points and the relevant technology. A prototype must then be proved on one kind of contract: the armored car on a convoy escort, the field hospital on an evacuation, the support truck on a relief contract, the radio suite on a reconnaissance, the tropical kit on a counterinsurgency contract and the scout car on a recovery. A failed trial means rework, a partial success leaves the trial open, and a success brings the report of the field test and the **Design Board** decisions:
 
@@ -72,19 +72,19 @@ No course grants national technology or bypasses the national special-project sy
 
 ### A first assignment without a foreign bidder
 
-With the open market rule, charter a company, then take **Contract: Military Training** and give the order to your own company in the order paper. The staff put up three teams; choose one. The standard public job lasts 60 days. The client reserves $8M at the order, pays $2M from that reserve at mobilization and holds $6M. A success pays the remaining $6M. A partial success pays $3M and refunds $3M. A recall returns the full unearned $6M. Company expenses are separate. These figures assume no procurement discount. Work for your own government earns experience but does not advance foreign wins or standing.
+With the open market rule, charter a company, then take **Hire Instructors for an Army Course** and give the order to your own company in the order paper. The staff put up three teams; choose one. The standard public job lasts 60 days. The client reserves $8M at the order, pays $2M from that reserve at mobilization and holds $6M. A success pays the remaining $6M. A partial success pays $3M and refunds $3M. A recall returns the full unearned $6M. Company expenses are separate. These figures assume no procurement discount. Work for your own government earns experience but does not advance foreign wins or standing.
 
 ### When a decision is greyed or missing
 
 | Symptom | What to check |
 |---|---|
-| No charter decision | The game rule, and whether a company already exists or lies dormant (**Reopen the Company**). Capitulation, an embargo or a country restriction can also block founding. |
+| No charter decision | The game rule, and whether a company already exists or lies dormant (**Reopen ...**). Capitulation, an embargo or a country restriction can also block founding. |
 | Charter greyed | 25 political power and $25M. With the economy off, allow 50 political power in total. |
-| No **Contract** decisions | An employer has one order at a time. Withdraw the tender or end the contract first. Release a regional brief to choose a different job. |
+| No **Hire** decisions | An employer has one order at a time. Withdraw the tender or end the contract first. Release a regional brief to choose a different job. |
 | A firm is missing from the order paper | The date, the kind of work and whether another employer has the firm under contract. Covert work requires a sponsor. |
 | No tender to answer | A tender appears a day after it is posted. Check the sponsor's free contract slots, the headquarters, loyalty of at least 20, a squad at 60% strength with fatigue below 70%, a free lead officer, equipment and company funds. Opposing employers cannot share a sponsor. |
-| Cannot order a formation | Jobs 10 and 11 need an employer at war with a controlled capital and room under the division limits. A sponsored company needs class 3. |
-| Works, squads, purchases and programmes are greyed | The headquarters is moving (thirty days) or its state is occupied. |
+| **Hire a Formation for the Front** or **Hire a Reserve for a Threatened Sector** is missing | They need an employer at war with a controlled capital and room under the division limits. A sponsored company needs class 3. |
+| Buildings, squads, purchases and programmes are gone from the list | The headquarters is moving (thirty days) or its state is occupied. Buildings alone: every crew is at work. Programmes alone: one is on the bench, or no engineer is in the yard. |
 | A programme stalls | The lab, funding, the prerequisite technology and engineers still at headquarters. A deployed engineer stops contributing. A prototype that needs testing waits for its kind of contract. |
 
 ### Accounts and risk

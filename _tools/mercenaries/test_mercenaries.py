@@ -5,6 +5,9 @@ import textwrap
 import unittest
 from catalogue import JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS, POOLS
 import common
+import print_tab
+import scenes
+import tab
 import tables
 import texts
 from simulate import Game, DEFS, MOD, parse, read
@@ -1292,48 +1295,59 @@ class Decisions(unittest.TestCase):
         raise KeyError(name)
 
     def can(self,name,field="available"):
-        self.g.tmp.clear()
-        self.g.stack=[1]
-        return self.g.truth(self.decision(name).get(field,[]))
+        """Whether the line is listed ("visible") or can be taken: its conditions hold and its price can be paid."""
+        rows=self.decision(name)
+        for part in ("visible",) if field=="visible" else ("available","custom_cost_trigger"):
+            self.g.tmp.clear()
+            self.g.stack=[1]
+            if not self.g.truth(rows.get(part,[])):
+                return False
+        return True
 
     def test_decisions_show_and_open_as_their_effects_allow(self):
         h=self.home
         self.g.run(1,"d_bars")
-        # Shown: what a new company can do. Hidden: what has no file to name.
-        for name in ("CM_board","CM_reform","CM_director","CM_move","CM_build_1","CM_build_9","CM_squad_1","CM_drill",
-                     "CM_buy_1","CM_buy_7","CM_rifles","CM_fund_1","CM_postings_2"):
+        # Listed: what a new firm can do. Not listed: what has no file to name, or cannot be ordered yet.
+        listed=("CM_board","CM_reform","CM_director","CM_move","CM_build_1","CM_build_9","CM_squad_1","CM_squad_3","CM_drill",
+                "CM_buy_1","CM_rifles","CM_fund_1","CM_postings_2")
+        for name in listed:
             self.assertTrue(self.can(name,"visible"),name)
         for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_1","CM_fund_6","CM_postings_1",
-                     "CM_postings_3"):
+                     "CM_postings_3","CM_build_12","CM_squad_2","CM_buy_5","CM_buy_7","CM_buy_8","CM_security"):
             self.assertFalse(self.can(name,"visible"),name)
-        for name in ("CM_board","CM_reform","CM_director","CM_move","CM_build_2","CM_build_9","CM_squad_1","CM_drill",
-                     "CM_buy_1","CM_fund_1"):
-            self.assertTrue(self.can(name),name)
-        # Each decision is open exactly when its effect would act.
-        for name in ("CM_build_12","CM_buy_5","CM_buy_8","CM_buy_7","CM_rifles"):
-            self.assertFalse(self.can(name),name)
+        # What is listed can be taken, but for the rifles the army does not have.
+        for name in listed:
+            self.assertEqual(self.can(name),name!="CM_rifles",name)
+        # A building in hand takes the one crew: no other is listed until it is done.
+        self.pick(1,2,"d_build")
+        self.assertFalse(self.can("CM_build_2","visible"))
+        self.assertFalse(self.can("CM_build_3","visible"))
+        h["cm_queue"][0]=h["cm_left"][0]=0
+        # Short of money the lines stay, greyed, with their price.
         h["cm_funds"]=2
         self.g.run(1,"d_bars")
         for name in ("CM_reform","CM_director","CM_move","CM_build_2","CM_buy_3","CM_fund_1"):
+            self.assertTrue(self.can(name,"visible"),name)
             self.assertFalse(self.can(name),name)
         self.assertTrue(self.can("CM_buy_1"))
         self.assertTrue(self.can("CM_drill"))
-        # The headquarters lost: only the move is left.
+        # The headquarters lost: of the firm's own business only the move is left.
         h["cm_funds"]=20
         self.g.db[101]["controller"]=2
-        for name in ("CM_board","CM_build_2","CM_squad_1","CM_drill","CM_buy_1","CM_fund_1","CM_director"):
-            self.assertFalse(self.can(name),name)
+        for name in ("CM_board","CM_build_2","CM_squad_1","CM_drill","CM_buy_1","CM_rifles","CM_fund_1","CM_director","CM_reform"):
+            self.assertFalse(self.can(name,"visible"),name)
+        self.assertTrue(self.can("CM_move","visible"))
         self.assertTrue(self.can("CM_move"))
         self.g.db[101]["controller"]=1
-        # The board has sat and has no one left: closed until the thirty days are out.
+        # The board has sat and has no one left: not listed until the thirty days are out.
         self.g.run(1,"d_board")
-        self.assertTrue(self.can("CM_board"))
+        self.assertTrue(self.can("CM_board","visible"))
         h["cm_c_left"]=0
-        self.assertFalse(self.can("CM_board"))
+        self.assertFalse(self.can("CM_board","visible"))
         # A programme in hand closes the others and hides itself.
         self.pick(1,1,"d_fund")
         self.assertFalse(self.can("CM_fund_1","visible"))
-        self.assertFalse(self.can("CM_fund_2"))
+        self.assertFalse(self.can("CM_fund_2","visible"))
         # The files the staff names open their decisions.
         h["cm_status"][3]=3
         h["cm_duty"][0]=1
@@ -1342,10 +1356,15 @@ class Decisions(unittest.TestCase):
         h["cm_result"]=1
         h["cm_level"]=5
         self.g.run(1,"d_bars")
-        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_1","CM_design_3","CM_fund_6"):
+        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_1","CM_design_3"):
             self.assertTrue(self.can(name,"visible"),name)
-        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_2"):
             self.assertTrue(self.can(name),name)
+        # A prototype asks for the class, the laboratory and the engineers, and for the bench to be free.
+        h["cm_project"]=h["cm_result"]=0
+        self.assertFalse(self.can("CM_fund_6","visible"))
+        h["cm_building"][12]=1
+        h["cm_skill"][2]=10
+        self.assertTrue(self.can("CM_fund_6","visible"))
         # Every decision of the three company categories calls one effect of the orders file.
         for category,_,group in read(MOD/"common/decisions/CWIC_Mercenaries.txt"):
             for key,_,body in group:
@@ -1645,7 +1664,7 @@ class Papers(unittest.TestCase):
                 self.assertEqual(title.split("_")[0], text.split("_")[0], (n, family, period))
 
     def written(self):
-        """Every text texts.py holds: the papers, their labels and its scripted lines."""
+        """Every text the generator holds: the papers, their labels and, in LOC, every line of the tab."""
         for n, paper in texts.DOCS.items():
             for field in ("t", "d"):
                 table = paper[field] if not isinstance(paper[field], str) else {"gen": paper[field]}
@@ -1656,13 +1675,11 @@ class Papers(unittest.TestCase):
                     yield f"paper {n} option {j} {name}", text
         for key, text in common.LOC.items():
             yield key, text
-        for i, text in enumerate(texts.JOB_NOTES, 1):
-            yield f"order {i}", text
-        for key, (title, text) in texts.DECISIONS.items():
-            yield key, title + " " + text
 
     def test_papers_are_plain_typescript(self):
         for where, text in self.written():
+            # The headings of the tab mark their figures in yellow; nothing else here has a colour code.
+            text = text.replace("\u00a7", "") if where.startswith("CM_hdr_") else text
             self.assertTrue(text.isascii(), where)
             self.assertNotIn('"', text, where)
             # A paper has no colour codes and no columns lined up with spaces (three is the form's own gap).
@@ -1908,6 +1925,198 @@ class Papers(unittest.TestCase):
                 for text in shown:
                     for word in FIRM_WORDS:
                         self.assertNotIn(word, text, (sel, date, word, text))
+
+
+class Tab(unittest.TestCase):
+    """The decisions tab as the built files hold it: the lead's ruling of 2026-12-22 (tab.py)."""
+    VERBS = {"Add", "Answer", "Build", "Buy", "Change", "Charter", "Clear", "Commission", "Convene", "Design", "Draw", "End",
+             "Enlarge", "Extend", "Fit", "Give", "Hire", "Keep", "Lay", "Lengthen", "License", "Make", "Move", "Offer", "Open",
+             "Order", "Pave", "Place", "Post", "Put", "Raise", "Read", "Recall", "Reopen", "Reorganize", "Repair", "Replace",
+             "Retire", "Retrain", "Rig", "Roof", "Sell", "Send", "Settle", "Standardise", "Standardize", "Take", "Vote",
+             "Withdraw"}
+    BRITISH = ["armour", "lorr", "theatre", "defence", "organis", "standardis", "programme", "quartermaster", "fortnight",
+               "works foreman", "pick-up", "wireless", "neighbour", "finance ministry", "the staff officer", "newspapermen"]
+    AMERICAN = [r"\btrucks?\b", r"\bjeeps?\b", r"\barmor", r"\btheater\b", "standardiz", "supply officer", "Budget Bureau",
+                r"\bbaseball\b"]
+    # Lines of the tab that the game shows and print_tab does not list: one country's, or aimed at another country.
+    OTHERS = ("CM_invite", "CM_answer", "CM_recall", "CM_kahle", "CM_charter", "CM_revive", "CM_withdraw", "CM_terminate",
+              "CM_renew", "CM_quiet_off", "CM_design_1", "CM_design_2", "CM_design_3", "CM_promotions", "CM_discharge")
+
+    def lines(self):
+        """Every key of the tab."""
+        for category, _, group in print_tab.read(MOD / "common/decisions/CWIC_Mercenaries.txt"):
+            yield category
+            for key, _, _body in group:
+                yield key
+
+    def readings(self, key, family, depth=0):
+        """Every reading of a line for a country of this family, whatever the state of its firm."""
+        out = [""]
+        for part in re.split(r"(\[[^\[\]]+\])", print_tab.LOC[key]):
+            rows = print_tab.TEXTS.get(part.strip("[]").split(".")[-1]) if part.startswith("[") else None
+            seen = [part]
+            if rows and depth < 6:
+                held, own = [], []
+                for trigger, k in rows:
+                    who = [a[len("cwic_merc_fam_"):] for a, _, _v in trigger or [] if a.startswith("cwic_merc_fam_")]
+                    rest = [e for e in trigger or [] if not e[0].startswith("cwic_merc_fam_")]
+                    # The family's own row stands before the general row of the same condition, which it never reads.
+                    if who and who != [family] or rest in own:
+                        continue
+                    held.append(k)
+                    if who:
+                        own.append(rest)
+                # A list of names (the firms, the staff) stands for itself: one of them is enough.
+                held = held if part.startswith("[CM_tab_") or part.startswith("[CM_build") or part.startswith("[CM_squad") else held[:2]
+                seen = [x for k in held for x in self.readings(k, family, depth + 1)]
+            out = [a + b for a in out for b in seen[:14]][:200]
+        return out
+
+    def test_no_line_says_the_company_or_the_compound(self):
+        # A firm is called by its name and a place by its town.
+        words = re.compile(r"\b(?:the|our) (?:company|compound|corporation)\b", re.I)
+        for key in self.lines():
+            for field in (key, key + "_desc"):
+                for family in ("us", "gen"):
+                    for text in self.readings(field, family):
+                        self.assertNotRegex(text, words, field)
+        for key, text in [*tab.TIPS.items(), *((k, v) for k, v in common.LOC.items() if k.startswith(("CM_tab_", "CM_hdr_")))]:
+            self.assertNotRegex(text, words, key)
+
+    def test_titles_are_orders(self):
+        # A verb first and one act: never a label ("Works: Barracks").
+        for key in self.lines():
+            if key in tab.CATEGORIES:
+                continue
+            for family in ("us", "gen"):
+                for title in self.readings(key, family):
+                    self.assertIn(title.split()[0], self.VERBS, (key, title))
+                    self.assertNotIn(":", title, key)
+                    self.assertFalse(title.endswith("."), key)
+
+    def test_each_side_of_the_ocean_reads_its_own_spelling(self):
+        for key in self.lines():
+            for field in (key, key + "_desc"):
+                # The Kahle Brigade is East Germany's: no American reads that line.
+                for text in self.readings(field, "us") if key != "CM_kahle" else ():
+                    for word in self.BRITISH:
+                        self.assertNotIn(word, text.lower(), field)
+                for text in self.readings(field, "gen"):
+                    for word in self.AMERICAN:
+                        self.assertNotRegex(text, word, field)
+
+    def test_descriptions_are_short(self):
+        # Two or three sentences and the terms. The page of a long scene is an event.
+        for key in self.lines():
+            for text in self.readings(key + "_desc", "us"):
+                self.assertLessEqual(len(text.split("\\n\\n")[0].split()), 62, (key, text))
+
+    def test_a_new_firm_is_offered_only_what_it_can_do(self):
+        g = print_tab.game("new")
+        g.db[1]["infantry_equipment_1"] = 200
+        shown = dict(print_tab.lines(g))
+        self.assertEqual(set(shown), set(tab.CATEGORIES))
+        for category, rows in shown.items():
+            self.assertTrue(rows, category)
+            for key, opened, _price in rows:
+                self.assertTrue(opened, key)
+
+    def test_every_line_prints_whole(self):
+        for state in ("new", "grown", "trouble"):
+            for family in ("us", "gen"):
+                g = print_tab.game(state)
+                g.db[1]["cm_project"] = g.db[1]["cm_project"] or 6
+                r = print_tab.Reader(g, family)
+                keys = [k for category, rows in print_tab.lines(g) for k in [category, *(key for key, *_ in rows)]]
+                for key in [*keys, *self.OTHERS]:
+                    for field in (key, key + "_desc"):
+                        text = r.key(field)
+                        self.assertNotRegex(text, r"\[|\]|  |\$\$| \.| ,|\.\.", (state, family, field, text))
+                        self.assertGreater(len(text), 5, field)
+
+    def test_the_price_of_a_line_is_what_its_effect_takes(self):
+        # The firm's money: what the line shows is what cwic_merc_d_... spends.
+        for name, effect, pick in (("CM_buy_3", "d_buy", 3), ("CM_build_2", "d_build", 2), ("CM_build_8", "d_build", 8),
+                                   ("CM_fund_1", "d_fund", 1), ("CM_drill", "d_drill", 0), ("CM_settlement", "d_settlement", 0)):
+            g = print_tab.game("new")
+            r = print_tab.Reader(g)
+            price = dict((k, p) for _c, rows in print_tab.lines(g) for k, _o, p in rows)[name]
+            asked = float(r.key(price).strip("$M"))
+            before = g.db[1]["cm_funds"]
+            g.db[1]["cm_pick"] = pick
+            g.run(1, effect)
+            self.assertAlmostEqual(before - g.db[1]["cm_funds"], asked, msg=name)
+
+
+class Scenes(unittest.TestCase):
+    """The long-form events (scenes.py) as the built files hold them."""
+
+    def events(self):
+        return {dict((k, v) for k, _, v in body)["id"]: body
+                for key, _, body in print_tab.read(MOD / "events/CWIC_Mercenaries_scenes.txt") if key == "country_event"}
+
+    def test_every_page_fits_the_window(self):
+        for key, body in self.events().items():
+            options = sum(k == "option" for k, _, _v in body)
+            lines = sum(max(1, len(textwrap.wrap(p, PAGE_CHARS))) for p in print_tab.LOC[key + ".d"].split("\\n"))
+            self.assertLessEqual(lines, scenes.PAGE_LINES[options], key)
+            for k, _, v in body:
+                if k == "option":
+                    label = print_tab.LOC[dict((a, b) for a, _, b in v)["name"]]
+                    # One of 49 characters filled its button from edge to edge in the game (2026-12-22).
+                    self.assertLessEqual(len(label), 44, (key, label))
+
+    def test_every_page_is_reached_and_the_last_one_decides(self):
+        events = self.events()
+        self.assertEqual(len(events), sum(len(s["pages"]) for s in scenes.SCENES.values()))
+        for n, held in scenes.SCENES.items():
+            for k in range(len(held["pages"])):
+                body = events[f"cwic_merc.{scenes.page_id(n, k)}"]
+                options = [dict((a, b) for a, _, b in v) for key, _, v in body if key == "option"]
+                if k + 1 < len(held["pages"]):
+                    self.assertEqual(len(options), 1)
+                    self.assertEqual(options[0]["country_event"], [("id", "=", f"cwic_merc.{scenes.page_id(n, k + 1)}")])
+                else:
+                    self.assertEqual(len(options), len(held["options"]))
+
+    def test_a_scene_names_its_sources_and_what_is_invented(self):
+        text = (MOD / "events/CWIC_Mercenaries_scenes.txt").read_text(encoding="utf-8")
+        self.assertTrue(text.isascii())
+        for n, held in scenes.SCENES.items():
+            self.assertIn("# Sources:", text[:text.index(f"id = cwic_merc.{n}\n")])
+            self.assertTrue(held["sources"][-1].startswith("(The scene is invented:"), n)
+            for line in held["sources"][:-1]:
+                self.assertRegex(line, r"https?://\S+ Supports: \S", n)
+
+    def test_a_scene_is_plain_ascii_without_the_banned_turns(self):
+        for n, held in scenes.SCENES.items():
+            for text in [*(p for page in held["pages"] for p in page), *held["turns"], *(o[0] for o in held["options"])]:
+                self.assertTrue(text.isascii(), text)
+                self.assertEqual(text.count('"') % 2, 0, text)
+                self.assertNotIn("  ", text)
+
+    def test_a_scene_is_read_once_in_its_months_by_its_country(self):
+        for n, held in scenes.SCENES.items():
+            g = Game()
+            g.db[1]["tag"] = held["who"]
+            for flag in re.findall(r"has_global_flag = (\w+)", re.sub(r"NOT = \{[^}]*\}", "", held["test"])):
+                g.db[0][flag] = 1
+            read_on = []
+            for date in (tables.day(held["first"], -1), held["first"], held["last"], tables.day(held["last"], 1)):
+                g.date = tuple(map(int, date.split(".")))
+                g.db[1].pop(f"cm_scene_{n}", None)
+                g.events.clear()
+                g.run(1, "scenes")
+                read_on.append((1, f"cwic_merc.{n}") in g.events)
+                g.events.clear()
+                g.run(1, "scenes")
+                self.assertEqual(g.events, [], n)    # never twice
+            self.assertEqual(read_on, [False, True, True, False], n)
+            g.db[1]["tag"] = "XXX"
+            g.date = tuple(map(int, held["first"].split(".")))
+            g.db[1].pop(f"cm_scene_{n}", None)
+            g.run(1, "scenes")
+            self.assertEqual(g.events, [], n)
 
 
 if __name__=="__main__":

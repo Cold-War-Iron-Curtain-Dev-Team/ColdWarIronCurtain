@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 
 import art as artwork
 from catalogue import *
+import tab
 import texts
 from common import *
 
@@ -149,72 +150,38 @@ def art():
                                  "size = { x = 170 y = 16 }", 'effectFile = "gfx/FX/progress.lua"', "horizontal = yes"))
 
 
-# --- the two headers ---------------------------------------------------------------------------
+# --- the four headings -------------------------------------------------------------------------
 
 def headers():
-    selector("hdr_order", [
-        (check("cm_phase = 1") + " has_variable = cm_invite",
-         "Open tender (reserved for [?cm_invite.GetNameDef]): §Y[CM_job]§! ([CM_privacy])"),
-        (check("cm_phase = 1"), "Open tender: §Y[CM_job]§! ([CM_privacy])"),
-        (check("cm_phase = 2") + " " + check("cm_vendor > 0"), "Active: §Y[CM_job]§! - [CM_hdr_firm]"),
-        (check("cm_phase = 2") + " has_variable = cm_provider",
-         "Active: §Y[CM_job]§! - [?cm_provider.GetNameDef] contractor"),
-        (check("cm_phase = 2"), "Active: §Y[CM_job]§!")], "No active contract or open tender.")
+    """The figures of the four categories, in sentences. The words are in tab.HEAD."""
     choices("hdr_firm", "cm_vendor", FIRMS, "[?global.cm_founder^cm_vendor.GetAdjective] Veterans")
-    selector("hdr_days", [(check("cm_phase = 1"), "[?cm_days|0] days left on board"),
-                          (check("cm_phase = 2"), "[?cm_days|0] / [?cm_term|0] days left")], "-")
-    selector("hdr_policy", [("has_country_flag = cm_quiet", "Policy: §YDiscreet§!")],
-             "Policy: §YPublic§!")
+    line = tab.HEAD
+    cash = "Cash in hand §Y$[?cm_funds|1]M§!."
     window("cm_affairs_header_window", 0, 0, WIDTH, 102,
-           text("order", 14, 10, 482, 18, "[CM_hdr_order]"),
-           bar("days", 1, "Time Left", "[CM_hdr_days]",
-               texts.TIPS["days_bar"]),
-           text("money", 14, 58, 482, 18, "Set aside: §Y$[?cm_escrow|0]M§!   Paid: §Y$[?cm_paid|0]M§!   "
-                "[CM_hdr_policy]"),
-           text("world", 14, 78, 482, 18, "Open Tenders: §Y[?global.cm_board^num|0]§!     "
-                "Available Firms: §Y[?cm_firms_free|0]§!"),
+           text("order", 14, 10, 482, 18, line["order"]),
+           bar("days", 1, "Time left", line["days"], tab.TIPS["days_bar"]),
+           text("money", 14, 58, 482, 18, line["money"] + " " + line["policy"]),
+           text("world", 14, 78, 482, 18, line["firms"] + "; " + line["board"]),
            extra="moveable = no\nclipping = no")
-
-    selector("hdr_payroll", [(check("cm_arrears > 0"), "§RArrears: [?cm_arrears|0] mo§!")],
-             "Payroll: $[?cm_payroll|1]M/mo")
     window("cm_company_header_window", 0, 0, WIDTH, 176,
-           text("name", 14, 10, 482, 18, "§Y[CM_company]§!  |  [CM_charter] (Lv. [?cm_level|0])"),
-           bar("rep", 1, "Standing", "[?cm_rep|0]  (20+ discreet)",
-               texts.TIPS["rep_bar"]),
-           bar("loyalty", 2, "Loyalty", "[?cm_loyalty|0]  (20+ to bid)",
-               texts.TIPS["loyalty_bar"]),
-           bar("morale", 3, "Morale", "[?cm_morale|0]",
-               texts.TIPS["morale_bar"]),
-           bar("exposure", 4, "Exposure", "[?cm_exposure|0]  (60+ scandal)",
-               texts.TIPS["exposure_bar"]),
-           text("funds", 14, 132, 300, 18, "Funds: §Y$[?cm_funds|1]M§!   [CM_hdr_payroll]"),
-           text("work", 14, 152, 300, 18, "Contracts: §Y[?cm_clients^num|0]§!/[?cm_slots|0]   "
-                "Ready: §Y[?cm_ready_staff|0]§!/[?cm_staff|0]"),
-           button("open", 312, 134, "GFX_cm_action", "Company Register",
-                  "Toggle the Company Register to inspect the active personnel roster and archived contract dossiers."),
+           text("name", 14, 10, 482, 18, line["form"] + ", class [?cm_level|0]. " + line["head"] + ": §Y[CM_director]§!."),
+           bar("rep", 1, "Standing abroad", "[?cm_rep|0]   (agents ask 20)", tab.TIPS["rep_bar"]),
+           bar("loyalty", 2, "Loyalty", "[?cm_loyalty|0]   (tenders ask 20)", tab.TIPS["loyalty_bar"]),
+           bar("morale", 3, "Morale", "[?cm_morale|0]", tab.TIPS["morale_bar"]),
+           bar("exposure", 4, "Known abroad", "[?cm_exposure|0]   (scandal at 60)", tab.TIPS["exposure_bar"]),
+           text("funds", 14, 132, 298, 18, cash + " " + line["wages"]),
+           text("work", 14, 152, 298, 18, line["work"]),
+           button("open", 312, 134, "GFX_cm_action", "Read the Register",
+                  "Opens or closes the register: the staff, the squads, the stores, the reports and the names."),
            extra="moveable = no\nclipping = no")
-
-
-    # The compound: where it is, what the crews are building, how full the establishment is.
-    selector("hdr_work0", [(check("cm_queue^0 > 0"), "§Y[CM_work0]§! ([?cm_left^0|0] mo)")], "first crew free")
-    selector("hdr_work1", [(check("cm_queue^1 > 0"), ", §Y[CM_work1]§! ([?cm_left^1|0] mo)"),
-                           (check("cm_building^1 > 2"), ", second crew free")], "")
-    selector("hdr_site", [("cwic_merc_based = yes", "§Y[?cm_base.GetName]§!"),
-                          ("has_country_flag = cm_moving", "§Y[?cm_base.GetName]§! (§Rmoving in§!)")],
-             "§RHeadquarters lost§!")
     window("cm_compound_header_window", 0, 0, WIDTH, 78,
-           text("hdr_site", 14, 10, 482, 18, "[CM_hdr_site]   |   Class [?cm_level|0]   |   Funds: §Y$[?cm_funds|1]M§!"),
-           text("hdr_works", 14, 30, 482, 18, "Works: [CM_hdr_work0][CM_hdr_work1]"),
-           text("hdr_strength", 14, 50, 482, 18, "Squads: §Y[?cm_srole^num|0]§!/[?cm_squad_cap|0]     "
-                "Staff: §Y[?cm_staff|0]§!/[?cm_staff_cap|0]     Ready: §Y[?cm_ready_staff|0]§!"),
+           text("hdr_site", 14, 10, 482, 18, cash + " " + "Class [?cm_level|0]."),
+           text("hdr_strength", 14, 30, 482, 18, line["squads"]),
+           text("hdr_works", 14, 50, 482, 18, line["crews"]),
            extra="moveable = no\nclipping = no")
-    selector("hdr_project", [
-        (check("cm_result = 1"), "§Y[CM_project]§! has passed its trial"),
-        (check("cm_trial > 0"), "§Y[CM_project]§!, to be proved on [CM_trial]"),
-        (check("cm_project > 0"), "§Y[CM_project]§!, work left [?cm_work|0]")], "none in hand")
     window("cm_stores_header_window", 0, 0, WIDTH, 58,
-           text("hdr_stock", 14, 10, 482, 18, "Funds: §Y$[?cm_funds|1]M§!     Vehicles on the books: §Y[?cm_machine^num|0]§!"),
-           text("hdr_project", 14, 30, 482, 18, "Programme: [CM_hdr_project]"),
+           text("hdr_stock", 14, 10, 482, 18, cash + " " + line["vehicles"]),
+           text("hdr_project", 14, 30, 482, 18, line["bench"]),
            extra="moveable = no\nclipping = no")
 
 

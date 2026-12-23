@@ -165,8 +165,7 @@ CM_affairs = {
 	CM_order_10 = {
 		icon = generic_military
 		fire_only_once = no
-		visible = { cwic_merc_eligible = yes check_variable = { cm_phase = 0 } has_war = yes }
-		available = { cwic_merc_d_field_possible = yes }
+		visible = { cwic_merc_eligible = yes check_variable = { cm_phase = 0 } cwic_merc_d_field_possible = yes }
 		custom_cost_trigger = {
 			set_temp_variable = { cmt_bill = 42 }
 			cwic_merc_d_can_pay = yes
@@ -184,8 +183,7 @@ CM_affairs = {
 	CM_order_11 = {
 		icon = generic_tank
 		fire_only_once = no
-		visible = { cwic_merc_eligible = yes check_variable = { cm_phase = 0 } has_war = yes }
-		available = { cwic_merc_d_field_possible = yes }
+		visible = { cwic_merc_eligible = yes check_variable = { cm_phase = 0 } cwic_merc_d_field_possible = yes }
 		custom_cost_trigger = {
 			set_temp_variable = { cmt_bill = 30 }
 			cwic_merc_d_can_pay = yes
@@ -260,8 +258,8 @@ CM_affairs = {
 	CM_renew = {
 		icon = generic_military
 		fire_only_once = no
-		visible = { check_variable = { cm_phase = 2 } cwic_merc_is_field = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_renew_days_tt check_variable = { cm_days < 31 } } cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes }
+		visible = { check_variable = { cm_phase = 2 } cwic_merc_is_field = yes check_variable = { cm_days < 31 } }
+		available = { cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes }
 		complete_effect = {
 			custom_effect_tooltip = CM_renew_tt
 			hidden_effect = {
@@ -395,7 +393,11 @@ CM_company = {
 		fire_only_once = no
 		days_re_enable = 30
 		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { check_variable = { cm_funds < 3 } } } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 3 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_3
 		complete_effect = {
 			custom_effect_tooltip = CM_settlement_tt
 			hidden_effect = {
@@ -409,8 +411,7 @@ CM_company = {
 		fire_only_once = no
 		days_re_enable = 30
 		cost = 15
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_exposure10_tt check_variable = { cm_exposure > 9 } } }
+		visible = { cwic_merc_has_company = yes check_variable = { cm_exposure > 9 } }
 		complete_effect = {
 			custom_effect_tooltip = CM_security_tt
 			hidden_effect = {
@@ -433,8 +434,7 @@ CM_company = {
 	CM_board = {
 		icon = generic_civil_support
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_board_room_tt check_variable = { cm_staff < cm_staff_cap } } custom_trigger_tooltip = { tooltip = CM_board_left_tt OR = { NOT = { has_country_flag = cm_board_sat } check_variable = { cm_c_left > 0 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_staff < cm_staff_cap } OR = { NOT = { has_country_flag = cm_board_sat } check_variable = { cm_c_left > 0 } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_board_tt
 			hidden_effect = {
@@ -446,8 +446,8 @@ CM_company = {
 	CM_promotions = {
 		icon = hol_draw_up_staff_plans
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes has_variable = cm_pr1 check_variable = { cm_pr1 > -1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds2_tt NOT = { check_variable = { cm_funds < 2 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes has_variable = cm_pr1 check_variable = { cm_pr1 > -1 } }
+		available = { custom_trigger_tooltip = { tooltip = CM_funds2_tt NOT = { check_variable = { cm_funds < 2 } } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_promotions_tt
 			hidden_effect = {
@@ -459,8 +459,12 @@ CM_company = {
 	CM_ransom = {
 		icon = generic_arrest
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes has_variable = cm_lost_p check_variable = { cm_lost_p > -1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds4_tt NOT = { check_variable = { cm_funds < 4 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes has_variable = cm_lost_p check_variable = { cm_lost_p > -1 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 4 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_4
 		complete_effect = {
 			custom_effect_tooltip = CM_ransom_tt
 			hidden_effect = {
@@ -472,8 +476,7 @@ CM_company = {
 	CM_discharge = {
 		icon = generic_break_treaty
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes has_variable = cm_weak_p check_variable = { cm_weak_p > -1 } NOT = { check_variable = { cm_staff < cm_staff_cap } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_staff2_tt check_variable = { cm_staff > 2 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes has_variable = cm_weak_p check_variable = { cm_weak_p > -1 } NOT = { check_variable = { cm_staff < cm_staff_cap } } check_variable = { cm_staff > 2 } }
 		complete_effect = {
 			custom_effect_tooltip = CM_discharge_tt
 			hidden_effect = {
@@ -537,8 +540,8 @@ CM_company = {
 	CM_reform = {
 		icon = generic_speech
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes NOT = { has_country_flag = cm_kahle } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_reform_year_tt NOT = { has_country_flag = cm_reform } } custom_trigger_tooltip = { tooltip = CM_funds8_tt NOT = { check_variable = { cm_funds < 8 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes NOT = { has_country_flag = cm_kahle } NOT = { has_country_flag = cm_reform } }
+		available = { custom_trigger_tooltip = { tooltip = CM_funds8_tt NOT = { check_variable = { cm_funds < 8 } } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_reform_tt
 			hidden_effect = {
@@ -550,8 +553,8 @@ CM_company = {
 	CM_director = {
 		icon = generic_political_rally
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { check_variable = { cm_funds < 3 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		available = { custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { check_variable = { cm_funds < 3 } } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_director_tt
 			hidden_effect = {
@@ -563,8 +566,8 @@ CM_company = {
 	CM_move = {
 		icon = generic_trucks
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_not_moving_tt NOT = { has_country_flag = cm_moving } } custom_trigger_tooltip = { tooltip = CM_funds5_tt NOT = { check_variable = { cm_funds < 5 } } } }
+		visible = { cwic_merc_has_company = yes NOT = { has_country_flag = cm_moving } }
+		available = { custom_trigger_tooltip = { tooltip = CM_funds5_tt NOT = { check_variable = { cm_funds < 5 } } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_move_tt
 			hidden_effect = {
@@ -578,8 +581,12 @@ CM_compound = {
 	CM_build_1 = {
 		icon = generic_military
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^1 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 1 } } NOT = { check_variable = { cm_queue^1 = 1 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_1 set_temp_variable = { cmt_c = cm_bcost^1 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^1 < 5 } NOT = { check_variable = { cm_queue^0 = 1 } } NOT = { check_variable = { cm_queue^1 = 1 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^1 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b1
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_1
 			hidden_effect = {
@@ -592,8 +599,12 @@ CM_compound = {
 	CM_build_2 = {
 		icon = generic_construction
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^2 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 2 } } NOT = { check_variable = { cm_queue^1 = 2 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_2 set_temp_variable = { cmt_c = cm_bcost^2 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^2 < 5 } NOT = { check_variable = { cm_queue^0 = 2 } } NOT = { check_variable = { cm_queue^1 = 2 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^2 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b2
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_2
 			hidden_effect = {
@@ -606,8 +617,12 @@ CM_compound = {
 	CM_build_3 = {
 		icon = generic_army_support
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^3 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 3 } } NOT = { check_variable = { cm_queue^1 = 3 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_3 set_temp_variable = { cmt_c = cm_bcost^3 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^3 < 5 } NOT = { check_variable = { cm_queue^0 = 3 } } NOT = { check_variable = { cm_queue^1 = 3 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^3 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b3
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_3
 			hidden_effect = {
@@ -620,8 +635,12 @@ CM_compound = {
 	CM_build_4 = {
 		icon = generic_factory
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^4 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 4 } } NOT = { check_variable = { cm_queue^1 = 4 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_4 set_temp_variable = { cmt_c = cm_bcost^4 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^4 < 5 } NOT = { check_variable = { cm_queue^0 = 4 } } NOT = { check_variable = { cm_queue^1 = 4 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^4 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b4
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_4
 			hidden_effect = {
@@ -634,8 +653,12 @@ CM_compound = {
 	CM_build_5 = {
 		icon = infiltrate_state
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^5 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 5 } } NOT = { check_variable = { cm_queue^1 = 5 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_5 set_temp_variable = { cmt_c = cm_bcost^5 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^5 < 5 } NOT = { check_variable = { cm_queue^0 = 5 } } NOT = { check_variable = { cm_queue^1 = 5 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^5 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b5
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_5
 			hidden_effect = {
@@ -648,8 +671,12 @@ CM_compound = {
 	CM_build_6 = {
 		icon = generic_civil_support
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^6 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 6 } } NOT = { check_variable = { cm_queue^1 = 6 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_6 set_temp_variable = { cmt_c = cm_bcost^6 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^6 < 5 } NOT = { check_variable = { cm_queue^0 = 6 } } NOT = { check_variable = { cm_queue^1 = 6 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b6
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_6
 			hidden_effect = {
@@ -662,8 +689,12 @@ CM_compound = {
 	CM_build_7 = {
 		icon = generic_merge_plant_materiel
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^7 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 7 } } NOT = { check_variable = { cm_queue^1 = 7 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_7 set_temp_variable = { cmt_c = cm_bcost^7 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^7 < 5 } NOT = { check_variable = { cm_queue^0 = 7 } } NOT = { check_variable = { cm_queue^1 = 7 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^7 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b7
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_7
 			hidden_effect = {
@@ -676,8 +707,12 @@ CM_compound = {
 	CM_build_8 = {
 		icon = generic_tank
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^8 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 8 } } NOT = { check_variable = { cm_queue^1 = 8 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_8 set_temp_variable = { cmt_c = cm_bcost^8 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^8 < 5 } NOT = { check_variable = { cm_queue^0 = 8 } } NOT = { check_variable = { cm_queue^1 = 8 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^8 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b8
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_8
 			hidden_effect = {
@@ -690,8 +725,12 @@ CM_compound = {
 	CM_build_9 = {
 		icon = generic_air
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^9 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 9 } } NOT = { check_variable = { cm_queue^1 = 9 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_9 set_temp_variable = { cmt_c = cm_bcost^9 } NOT = { check_variable = { cm_funds < cmt_c } } } has_tech = early_helicopter }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^9 < 5 } NOT = { check_variable = { cm_queue^0 = 9 } } NOT = { check_variable = { cm_queue^1 = 9 } } cwic_merc_d_crew_free = yes has_tech = early_helicopter }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^9 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b9
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_9
 			hidden_effect = {
@@ -704,8 +743,12 @@ CM_compound = {
 	CM_build_10 = {
 		icon = oppression
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^10 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 10 } } NOT = { check_variable = { cm_queue^1 = 10 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_10 set_temp_variable = { cmt_c = cm_bcost^10 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^10 < 5 } NOT = { check_variable = { cm_queue^0 = 10 } } NOT = { check_variable = { cm_queue^1 = 10 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^10 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b10
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_10
 			hidden_effect = {
@@ -718,8 +761,12 @@ CM_compound = {
 	CM_build_11 = {
 		icon = generic_construction
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^11 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 11 } } NOT = { check_variable = { cm_queue^1 = 11 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_11 set_temp_variable = { cmt_c = cm_bcost^11 } NOT = { check_variable = { cm_funds < cmt_c } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^11 < 5 } NOT = { check_variable = { cm_queue^0 = 11 } } NOT = { check_variable = { cm_queue^1 = 11 } } cwic_merc_d_crew_free = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^11 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b11
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_11
 			hidden_effect = {
@@ -732,8 +779,12 @@ CM_compound = {
 	CM_build_12 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_building^12 < 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_build_once_tt NOT = { check_variable = { cm_queue^0 = 12 } } NOT = { check_variable = { cm_queue^1 = 12 } } } custom_trigger_tooltip = { tooltip = CM_crew_tt cwic_merc_d_crew_free = yes } custom_trigger_tooltip = { tooltip = CM_build_funds_tt_12 set_temp_variable = { cmt_c = cm_bcost^12 } NOT = { check_variable = { cm_funds < cmt_c } } } custom_trigger_tooltip = { tooltip = CM_class5_tt check_variable = { cm_level = 5 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^12 < 5 } NOT = { check_variable = { cm_queue^0 = 12 } } NOT = { check_variable = { cm_queue^1 = 12 } } cwic_merc_d_crew_free = yes check_variable = { cm_level = 5 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_bcost^12 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_b12
 		complete_effect = {
 			custom_effect_tooltip = CM_build_tt_12
 			hidden_effect = {
@@ -746,8 +797,7 @@ CM_compound = {
 	CM_squad_1 = {
 		icon = generic_military
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
 		complete_effect = {
 			custom_effect_tooltip = CM_squad_plan_tt
 			hidden_effect = {
@@ -760,8 +810,7 @@ CM_compound = {
 	CM_squad_2 = {
 		icon = generic_tank
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes OR = { check_variable = { cm_building^8 > 0 } check_variable = { cm_building^9 > 0 } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_squad_plan_tt
 			hidden_effect = {
@@ -774,8 +823,7 @@ CM_compound = {
 	CM_squad_3 = {
 		icon = hol_draw_up_staff_plans
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
 		complete_effect = {
 			custom_effect_tooltip = CM_squad_plan_tt
 			hidden_effect = {
@@ -788,8 +836,12 @@ CM_compound = {
 	CM_drill = {
 		icon = generic_army_support
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes has_variable = cm_drill_s check_variable = { cm_drill_s > -1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds2_tt NOT = { check_variable = { cm_funds < 2 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes has_variable = cm_drill_s check_variable = { cm_drill_s > -1 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 2 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_2
 		complete_effect = {
 			custom_effect_tooltip = CM_drill_tt
 			hidden_effect = {
@@ -803,8 +855,12 @@ CM_stores = {
 	CM_buy_1 = {
 		icon = generic_merge_plant_materiel
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds1_tt NOT = { check_variable = { cm_funds < 1 } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 1 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_1
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_1
 			hidden_effect = {
@@ -817,8 +873,12 @@ CM_stores = {
 	CM_buy_2 = {
 		icon = generic_merge_plant_materiel
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds2_tt NOT = { check_variable = { cm_funds < 2 } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 2 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_2
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_2
 			hidden_effect = {
@@ -831,8 +891,12 @@ CM_stores = {
 	CM_buy_3 = {
 		icon = generic_trucks
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { check_variable = { cm_funds < 3 } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 3 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_3
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_3
 			hidden_effect = {
@@ -845,8 +909,12 @@ CM_stores = {
 	CM_buy_4 = {
 		icon = generic_trucks
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { check_variable = { cm_funds < 3 } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 3 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_3
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_3
 			hidden_effect = {
@@ -859,8 +927,12 @@ CM_stores = {
 	CM_buy_5 = {
 		icon = generic_merge_plant_tank
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds5_tt NOT = { check_variable = { cm_funds < 5 } } } custom_trigger_tooltip = { tooltip = CM_motor_tt check_variable = { cm_building^8 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^8 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 5 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_5
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_5
 			hidden_effect = {
@@ -873,8 +945,12 @@ CM_stores = {
 	CM_buy_6 = {
 		icon = generic_merge_plant_tank
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds7_tt NOT = { check_variable = { cm_funds < 7 } } } custom_trigger_tooltip = { tooltip = CM_motor_tt check_variable = { cm_building^8 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^8 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 7 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_7
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_7
 			hidden_effect = {
@@ -887,8 +963,12 @@ CM_stores = {
 	CM_buy_7 = {
 		icon = generic_tank
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds12_tt NOT = { check_variable = { cm_funds < 12 } } } custom_trigger_tooltip = { tooltip = CM_motor_tt check_variable = { cm_building^8 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^8 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 12 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_12
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_12
 			hidden_effect = {
@@ -901,8 +981,12 @@ CM_stores = {
 	CM_buy_8 = {
 		icon = generic_merge_plant_aircraft
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds10_tt NOT = { check_variable = { cm_funds < 10 } } } custom_trigger_tooltip = { tooltip = CM_air_tt check_variable = { cm_building^9 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^9 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 10 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_10
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_10
 			hidden_effect = {
@@ -915,8 +999,12 @@ CM_stores = {
 	CM_buy_9 = {
 		icon = generic_air
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds14_tt NOT = { check_variable = { cm_funds < 14 } } } custom_trigger_tooltip = { tooltip = CM_air_tt check_variable = { cm_building^9 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^9 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 14 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_14
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_14
 			hidden_effect = {
@@ -929,8 +1017,12 @@ CM_stores = {
 	CM_buy_10 = {
 		icon = generic_merge_plant_aircraft
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds9_tt NOT = { check_variable = { cm_funds < 9 } } } custom_trigger_tooltip = { tooltip = CM_air_tt check_variable = { cm_building^9 > 0 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_building^9 > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 9 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_9
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_9
 			hidden_effect = {
@@ -943,8 +1035,12 @@ CM_stores = {
 	CM_buy_11 = {
 		icon = generic_electricity
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_funds2_tt NOT = { check_variable = { cm_funds < 2 } } }  }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 2 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_2
 		complete_effect = {
 			custom_effect_tooltip = CM_buy_tt_2
 			hidden_effect = {
@@ -957,8 +1053,12 @@ CM_stores = {
 	CM_repair = {
 		icon = generic_factory
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_fix_kit > 0 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_repair_funds_tt NOT = { check_variable = { cm_funds < cm_fix_cost } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_fix_kit > 0 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = cm_fix_cost }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_fix
 		complete_effect = {
 			custom_effect_tooltip = CM_repair_tt
 			hidden_effect = {
@@ -970,8 +1070,8 @@ CM_stores = {
 	CM_rifles = {
 		icon = generic_merge_plant_materiel
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_rifles_stock_tt has_equipment = { infantry_equipment_1 > 99 } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes }
+		available = { custom_trigger_tooltip = { tooltip = CM_rifles_stock_tt has_equipment = { infantry_equipment_1 > 99 } } }
 		complete_effect = {
 			custom_effect_tooltip = CM_rifles_tt
 			hidden_effect = {
@@ -983,8 +1083,12 @@ CM_stores = {
 	CM_fund_1 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^1 = 0 } NOT = { check_variable = { cm_project = 1 } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_support  custom_trigger_tooltip = { tooltip = CM_funds6_tt NOT = { check_variable = { cm_funds < 6 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^1 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_support }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_6
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_6
 			hidden_effect = {
@@ -997,8 +1101,12 @@ CM_stores = {
 	CM_fund_2 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^2 = 0 } NOT = { check_variable = { cm_project = 2 } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_logistics_company  custom_trigger_tooltip = { tooltip = CM_funds6_tt NOT = { check_variable = { cm_funds < 6 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^2 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_logistics_company }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_6
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_6
 			hidden_effect = {
@@ -1011,8 +1119,12 @@ CM_stores = {
 	CM_fund_3 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^3 = 0 } NOT = { check_variable = { cm_project = 3 } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = ww_pc  custom_trigger_tooltip = { tooltip = CM_funds6_tt NOT = { check_variable = { cm_funds < 6 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^3 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = ww_pc }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_6
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_6
 			hidden_effect = {
@@ -1025,8 +1137,12 @@ CM_stores = {
 	CM_fund_4 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^4 = 0 } NOT = { check_variable = { cm_project = 4 } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_support  custom_trigger_tooltip = { tooltip = CM_funds6_tt NOT = { check_variable = { cm_funds < 6 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^4 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_support }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_6
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_6
 			hidden_effect = {
@@ -1039,8 +1155,12 @@ CM_stores = {
 	CM_fund_5 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^5 = 0 } NOT = { check_variable = { cm_project = 5 } } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = early_helicopter  custom_trigger_tooltip = { tooltip = CM_funds6_tt NOT = { check_variable = { cm_funds < 6 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^5 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = early_helicopter }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 6 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_6
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_6
 			hidden_effect = {
@@ -1053,8 +1173,12 @@ CM_stores = {
 	CM_fund_6 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^6 = 0 } NOT = { check_variable = { cm_project = 6 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_logistics_company3 custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^6 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_logistics_company3 check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1067,8 +1191,12 @@ CM_stores = {
 	CM_fund_7 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^7 = 0 } NOT = { check_variable = { cm_project = 7 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = utility_helicopter_1 custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^7 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = utility_helicopter_1 check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1081,8 +1209,12 @@ CM_stores = {
 	CM_fund_8 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^8 = 0 } NOT = { check_variable = { cm_project = 8 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_logistics_company2 custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^8 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_logistics_company2 check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1095,8 +1227,12 @@ CM_stores = {
 	CM_fund_9 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^9 = 0 } NOT = { check_variable = { cm_project = 9 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = ww_pc custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^9 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = ww_pc check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1109,8 +1245,12 @@ CM_stores = {
 	CM_fund_10 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^10 = 0 } NOT = { check_variable = { cm_project = 10 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_support custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^10 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_support check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1123,8 +1263,12 @@ CM_stores = {
 	CM_fund_11 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_tech^11 = 0 } NOT = { check_variable = { cm_project = 11 } } check_variable = { cm_level = 5 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } custom_trigger_tooltip = { tooltip = CM_fund_idle_tt check_variable = { cm_project = 0 } } custom_trigger_tooltip = { tooltip = CM_fund_staff_tt check_variable = { cm_skill^2 > 0 } } has_tech = tech_logistics_company3 custom_trigger_tooltip = { tooltip = CM_lab_tt check_variable = { cm_building^12 > 0 } } custom_trigger_tooltip = { tooltip = CM_engineers10_tt check_variable = { cm_skill^2 > 9 } } custom_trigger_tooltip = { tooltip = CM_funds35_tt NOT = { check_variable = { cm_funds < 35 } } } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_tech^11 = 0 } check_variable = { cm_project = 0 } check_variable = { cm_skill^2 > 0 } has_tech = tech_logistics_company3 check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+		custom_cost_trigger = {
+			set_temp_variable = { cmt_c = 35 }
+			NOT = { check_variable = { cm_funds < cmt_c } }
+		}
+		custom_cost_text = CM_own_cost_35
 		complete_effect = {
 			custom_effect_tooltip = CM_fund_tt_35
 			hidden_effect = {
@@ -1137,8 +1281,7 @@ CM_stores = {
 	CM_design_1 = {
 		icon = generic_research
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_result = 1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_result = 1 } }
 		complete_effect = {
 			custom_effect_tooltip = CM_design_1_tt
 			hidden_effect = {
@@ -1151,8 +1294,7 @@ CM_stores = {
 	CM_design_2 = {
 		icon = generic_industry
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_result = 1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_result = 1 } }
 		complete_effect = {
 			custom_effect_tooltip = CM_design_2_tt
 			hidden_effect = {
@@ -1165,8 +1307,7 @@ CM_stores = {
 	CM_design_3 = {
 		icon = generic_fundraising
 		fire_only_once = no
-		visible = { cwic_merc_has_company = yes check_variable = { cm_result = 1 } }
-		available = { custom_trigger_tooltip = { tooltip = CM_based_tt cwic_merc_based = yes } }
+		visible = { cwic_merc_has_company = yes cwic_merc_based = yes check_variable = { cm_result = 1 } }
 		complete_effect = {
 			custom_effect_tooltip = CM_design_3_tt
 			hidden_effect = {

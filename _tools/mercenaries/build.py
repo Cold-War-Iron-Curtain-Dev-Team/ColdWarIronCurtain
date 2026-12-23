@@ -4,6 +4,7 @@ import tables
 import words
 import decisions
 import register
+import scenes
 import texts
 from common import *
 
@@ -88,10 +89,12 @@ if __name__ == "__main__":
     texts.staff_names()
     decisions.build()
     register.build()
+    scenes.build()
     write("common/scripted_localisation/CWIC_Mercenaries.txt",join(*SELECTORS))
     lines = ["l_english:"]
     for key,value in LOC.items():
-        assert '"' not in value and "\n" not in value, key
+        # Speech in a scene stands in plain quotation marks: the game reads a line to its last one.
+        assert ('"' not in value or key in scenes.SPOKEN) and "\n" not in value, key
         # A single dollar sign opens a key reference in game text: the mod writes a literal one doubled.
         # The curly apostrophe is outside the game fonts' range.
         value = value.replace("$$", "$").replace("$", "$$").replace("\u2019", "'")

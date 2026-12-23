@@ -6,6 +6,8 @@
 
 **2026-12-22** · That move is made (Stage 1b). The company is run from four decision categories and six papers, the register has six pages, and the old desk with its 95 click actions is out of the build and out of the tools (it stays in git history). M1.1 is fixed. A fault of the engine's own was found on the way: a flag set for a number of days without a value is never set, which had left ten timers in the mercenary scripts dead. The record is under [Results, 2026-12-22, Stage 1b](#results-2026-12-22-stage-1b). Next by the plan: the Congo, 1960 to 1967.
 
+**2026-12-22, night** · The decisions tab is rewritten to the lead's ruling (orders in plain words, firms and towns by name, prices on the line, only what can be ordered) and seen in the game. The first long-form scene, "The Green Ledger" (Katanga, June to August 1961), is in, on two pages. Two faults that kept the Simba rising from starting are repaired in the Congo scripts, not yet seen in play. The record is under [Results, 2026-12-22, the tab and the first scene](#results-2026-12-22-the-tab-and-the-first-scene).
+
 [Maintainer guide and commands](README.md) · [Player guide and content API](../../docs/mercenaries.md) · [Native test checklist](../../docs/mercenaries.md#native-acceptance-still-required)
 
 The goal is to let a country hire, sponsor and export military services in the same campaign. A player should be able to follow a named specialist and squad through recruitment, assignments, recovery and promotion while the national campaign continues. Protect the distinction between the employer's treasury and the company's accounts, the separate Black Operations roster and the consequences of losing control of a company.
@@ -271,6 +273,32 @@ error.log              No line naming a mercenary item in any of the three games
                        install unchanged after each.
 Offline on the same tree: 100 tests; generator comparison 2,758 strings, 82 decisions, 144 sprites;
                        25 intelligence checks; 1,277 register texts fit their boxes.
+```
+
+## Results, 2026-12-22, the tab and the first scene
+
+```text
+Date and revision      2026-12-22, working tree on 56b5d0bf82 (uncommitted)
+Evidence type          native, HOI4 1.20.1, isolated profile, full CWIC, bookmark 1949, window 1600 by 900.
+                       One click run (fixture_ui.py --tag USA --firms; USA, then Britain by the console).
+
+Seen                   The four categories for the USA (Transocean Air Lines, class 3): names from live
+                       values, headings in sentences, every title on one line, the treasury's prices in
+                       green and the firm's in yellow, prices that follow the level of a building (12M for
+                       the operations room, 6M for the barracks, 3M for the airstrip). The same for
+                       Britain in the general wording (Airwork: Stores and Workshops; Buy Six Lorries).
+                       With cm_funds set to 2 the dearer lines turn red and their ticks grey; 2M and 1M
+                       stay open. The stores icon no longer covers its heading.
+                       Event 40 on two pages: the button opens the second at once while paused, quotation
+                       marks print, the tooltip shows the two effects.
+Changed after the run  "Answer the Tender of The Dominion of Canada" (the country's formal name) became
+                       "Answer the Canadian Tender"; the three targeted lines use the adjective now. The
+                       first answer of event 40 was shortened. An idle order's bar says "nothing running".
+                       None of the three has been seen in the game.
+Known                  In a 900-high window the second answer of event 40 lies below the edge.
+Not seen in the game   The list while a crew builds or a headquarters moves (covered offline); event 40
+                       fired by its month rather than the console; the two repairs in the Congo scripts.
+error.log              No line naming a mercenary item. Real profile and install unchanged.
 ```
 
 ## Recording results
