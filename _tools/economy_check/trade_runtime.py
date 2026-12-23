@@ -1,7 +1,8 @@
 """Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea|--inputs], build DIR
 --reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
-RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. --natural and --war have
-no check: read their logs with `trade_settlement.py`. Check --inputs with check --mode inputs GAME.log SAVE_DIR.
+RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. Read the accounts of
+--natural and --war with `trade_settlement.py`, and their consumer goods output with check --mode goods LOG LOG. Check --inputs
+with check --mode inputs GAME.log SAVE_DIR.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -58,7 +59,8 @@ civilian vehicles use. A fixture modifier cancels both countries' own supply of 
 automatic order adds any. June is peaceful, July has threat 1 and the USA embargoes both on day 60. Each shipment is on the
 lines within days and in the recipe at the next close.
 
---natural (Full): the recorder only, one line per money-printing decision, day 20 checkpoint, run to day 410.
+--natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
+checkpoint, run to day 410.
 --war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
 """
 import argparse
@@ -81,6 +83,11 @@ SEA_REQUESTS = (('PAR', 'USA', 5, 10), ('URG', 'USA', 5, 10), ('CHL', 'USA', 5, 
                 ('CUB', 'USA', 5, 4), ('GUA', 'USA', 5, 4), ('ITA', 'SAU', 1, 2), ('TUR', 'FRA', 5, 2))
 INPUT_ORDERS = (('ISR', 'USA', 5, 8, 'steel'), ('FRA', 'USA', 1, 2, 'oil'))
 INPUT_SAVES, INPUT_DONE = {13: '1949_6_5', 43: '1949_7_5', 74: '1949_8_5'}, 106
+CATEGORIES = {'basic': 'cg_basic', 'durable': 'cg_durable', 'vehicles': 'cg_vehicles', 'elec': 'cg_consumer_electronics'}
+MATERIALS = ('steel', 'aluminium', 'oil', 'tungsten')
+GOODS_LOG = ([f'units_{c}_test2' for c in CATEGORIES] + [f'{v}_produced_this_month' for v in CATEGORIES.values()]
+             + [f'{v}_demand' for v in CATEGORIES.values()] + [f'{v}_coverage' for v in CATEGORIES.values()]
+             + [f'cwic_cg_need_{m}' for m in MATERIALS] + [f'resource@{m}' for m in MATERIALS] + ['cg_crisis_severity'])
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
 PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
@@ -389,13 +396,17 @@ def build_natural(directory, start, war=False):
         text = head + name + tail.replace(line, log + line, 1)
     (out / PRINTING).parent.mkdir(parents=True)
     (out / PRINTING).write_bytes(text.encode('utf-8'))
+    last = WAR_DONE if war else NATURAL_DONE
+    goods = ' '.join(f'check_variable = {{ global.trr_day = {day} }}' for day in range(75, last, 30))
+    fields = ';'.join(f'[?{v}|.3]' for v in GOODS_LOG)
     write_actions(out, f'''on_actions = {{
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
+  if = {{ limit = {{ OR = {{ {goods} }} }} every_country = {{ log = "{MARK}goods;[?global.trr_day|.0];[THIS.GetTag];{fields}" }} }}
   {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
   {at(3, 'USA = { declare_war_on = { target = SOV type = annex_everything } }') if war else ''}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
-  {at(WAR_DONE if war else NATURAL_DONE, f'log = "{MARK}done"')}
+  {at(last, f'log = "{MARK}done"')}
  }} }}
 }}
 ''')
@@ -882,6 +893,29 @@ def line_inputs(save, tag, good):
     return sum(a for _, a, _ in lots), sum(n for _, _, n in lots), [(a, n, v) for v, a, n in lots]
 
 
+def summarise_goods(rows):
+    """World averages per sampled day from the GOODS_LOG rows of one natural run."""
+    days = {}
+    for l in rows:
+        if f'{MARK}goods;' in l:
+            day, _, *v = l.split(f'{MARK}goods;', 1)[1].strip().split(';')
+            days.setdefault(int(day), []).append(dict(zip(GOODS_LOG, (float(x or 0) for x in v))))
+    if not days:
+        raise ValueError('no goods rows in the log')
+    mean = lambda f: sum(map(f, days.values())) / len(days)
+    out = {'samples': len(days)}
+    for c, v in CATEGORIES.items():
+        out[c] = {'planned': round(mean(lambda d: sum(r[f'units_{c}_test2'] for r in d))),
+                  'made': round(mean(lambda d: sum(r[f'{v}_produced_this_month'] for r in d))),
+                  'coverage %': round(100 * mean(lambda d: sum(min(1, r[f'{v}_coverage']) * r[f'{v}_demand'] for r in d)
+                                                 / max(1, sum(r[f'{v}_demand'] for r in d))), 1)}
+    out['inputs needed'] = {m: round(mean(lambda d: sum(r[f'cwic_cg_need_{m}'] for r in d))) for m in MATERIALS}
+    out['countries short of an input'] = {m: round(mean(lambda d: sum(r[f'resource@{m}'] < r[f'cwic_cg_need_{m}'] for r in d)), 1)
+                                          for m in MATERIALS}
+    out['countries in goods crisis 2+'] = round(mean(lambda d: sum(r['cg_crisis_severity'] >= 2 for r in d)), 1)
+    return out
+
+
 def check_inputs(log, saves):
     rows = lines(log)
     failures = [] if any(f'{MARK}mode;inputs' in l for l in rows) else ['log is not the inputs fixture']
@@ -910,6 +944,8 @@ def check_inputs(log, saves):
         if v[6] != min(v[4], cap):
             failures.append(f'{name}: FRA built {v[6]} vehicles from {pool} oil, expected {min(v[4], cap)}')
         i = day[close, 'ISR']
+        if day[close - 1, 'ISR'][2] <= 0 and i[9]:
+            failures.append(f'{name}: ISR planned {i[9]} basic goods from steel its lines already use')
         print(f'{name}: ISR steel {supply:g} supplied, {used} on lines, {short} lacking, (held, lacking, speed) {lots}; '
               f'basic goods {i[8]:g} planned, {i[9]:g} after steel, {i[10]:g} made; '
               f'FRA oil {pool:g}, vehicles {v[3]:g} planned, {v[6]:g} built')
@@ -928,6 +964,12 @@ def check(paths, mode):
         return check_sea(paths)
     if mode == 'inputs':
         return check_inputs(*paths)
+    if mode == 'goods':
+        for path in paths:
+            print(path)
+            for key, value in summarise_goods(lines(path)).items():
+                print(f'  {key}: {value}')
+        return 0
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -1024,7 +1066,7 @@ def main():
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'inputs', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()

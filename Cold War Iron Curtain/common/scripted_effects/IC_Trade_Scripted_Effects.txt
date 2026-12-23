@@ -102,6 +102,7 @@ cwic_build_native_seller_list_oil = {
 			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@oil }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_oil }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.oilBasePrice }
 		if = {
@@ -121,6 +122,7 @@ cwic_build_native_seller_list_aluminium = {
 			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@aluminium }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_aluminium }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.aluminiumBasePrice }
 		if = {
@@ -167,6 +169,7 @@ cwic_build_native_seller_list_rareEarth = {
 			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@tungsten }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_tungsten }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.rareEarthBasePrice }
 		if = {
@@ -186,6 +189,7 @@ cwic_build_native_seller_list_steel = {
 			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@steel }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_steel }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.steelBasePrice }
 		if = {
@@ -226,7 +230,8 @@ cwic_build_native_seller_list_chromium = {
 # UNS scope, monthly, immediately before cwic_trade_deliver_world: the single raw-material purchasing owner.
 # Automatic raw orders (source 1) of AI countries and humans with trade_automation = 2 are re-matched every month:
 # their open rows drop to zero quantity (they close short, unbilled, at the owner's next close) and new rows replace
-# them. Each buyer's need per item is its deficit without trade less expected deliveries of its other open rows;
+# them. Each buyer's need per item is its deficit without trade plus what its consumer goods recipes take
+# (cwic_cg_need_<item>, set by the monthly goods plan), less expected deliveries of its other open rows;
 # under scarcity every buyer orders the same share (capacity / demand) of its need. Orders go to up to ten allowed
 # sellers, largest uncommitted surplus first. New rows start at age 0 so their first allocation is billed.
 # Strict cash and reserves: each order's bill must stay below both, less what the buyer's other open rows hold.
@@ -341,7 +346,7 @@ cwic_trade_purchase_need = {
 }
 
 # UNS scope. Uncommitted raw surplus per seller, cwic_tpu_<item>: the allocation basis (resource plus its own signed
-# delivery, floored at zero, food and nuclear at the export-law share) less every open request expected to stay open
+# delivery less its consumer goods inputs, floored at zero, food and nuclear at the export-law share) less every open request expected to stay open
 # (not short with age >= 0, not aging out, access intact). Automatic raw rows of re-matched buyers are zeroed first.
 cwic_trade_purchase_ledger = {
 	every_country = {
@@ -370,9 +375,11 @@ cwic_trade_purchase_ledger = {
 		cwic_trade_export_rates = yes
 		set_variable = { cwic_tpu_oil = resource@oil }
 		add_to_variable = { cwic_tpu_oil = cwic_td_oil }
+		subtract_from_variable = { cwic_tpu_oil = cwic_cg_need_oil }
 		clamp_variable = { var = cwic_tpu_oil min = 0 }
 		set_variable = { cwic_tpu_aluminium = resource@aluminium }
 		add_to_variable = { cwic_tpu_aluminium = cwic_td_aluminium }
+		subtract_from_variable = { cwic_tpu_aluminium = cwic_cg_need_aluminium }
 		clamp_variable = { var = cwic_tpu_aluminium min = 0 }
 		set_variable = { cwic_tpu_rubber = resource@rubber }
 		add_to_variable = { cwic_tpu_rubber = cwic_td_rubber }
@@ -380,9 +387,11 @@ cwic_trade_purchase_ledger = {
 		multiply_variable = { cwic_tpu_rubber = cwic_food_rate }
 		set_variable = { cwic_tpu_tungsten = resource@tungsten }
 		add_to_variable = { cwic_tpu_tungsten = cwic_td_tungsten }
+		subtract_from_variable = { cwic_tpu_tungsten = cwic_cg_need_tungsten }
 		clamp_variable = { var = cwic_tpu_tungsten min = 0 }
 		set_variable = { cwic_tpu_steel = resource@steel }
 		add_to_variable = { cwic_tpu_steel = cwic_td_steel }
+		subtract_from_variable = { cwic_tpu_steel = cwic_cg_need_steel }
 		clamp_variable = { var = cwic_tpu_steel min = 0 }
 		set_variable = { cwic_tpu_chromium = resource@chromium }
 		add_to_variable = { cwic_tpu_chromium = cwic_td_chromium }
@@ -474,18 +483,20 @@ cwic_trade_purchase_avail = {
 	round_temp_variable = cwic_tp_v
 }
 
-# Buyer scope: balance of raw item cwic_tp_k without any signed trade delivery into cwic_tp_bal.
+# Buyer scope: balance of raw item cwic_tp_k without any signed trade delivery, less consumer goods inputs, into cwic_tp_bal.
 cwic_trade_purchase_balance = {
 	set_temp_variable = { cwic_tp_bal = 0 }
 	if = {
 		limit = { check_variable = { cwic_tp_k = 1 } }
 		set_temp_variable = { cwic_tp_bal = resource@oil }
 		add_to_temp_variable = { cwic_tp_bal = cwic_td_oil }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_oil }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_tp_k = 2 } }
 		set_temp_variable = { cwic_tp_bal = resource@aluminium }
 		add_to_temp_variable = { cwic_tp_bal = cwic_td_aluminium }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_aluminium }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_tp_k = 3 } }
@@ -496,11 +507,13 @@ cwic_trade_purchase_balance = {
 		limit = { check_variable = { cwic_tp_k = 4 } }
 		set_temp_variable = { cwic_tp_bal = resource@tungsten }
 		add_to_temp_variable = { cwic_tp_bal = cwic_td_tungsten }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_tungsten }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_tp_k = 5 } }
 		set_temp_variable = { cwic_tp_bal = resource@steel }
 		add_to_temp_variable = { cwic_tp_bal = cwic_td_steel }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_steel }
 	}
 	else_if = {
 		limit = { check_variable = { cwic_tp_k = 6 } }
@@ -2326,12 +2339,14 @@ cwic_trade_open_allocation = {
 	set_variable = { cwic_tdp_oil = cwic_td_oil }
 	set_variable = { cwic_tfree_oil = resource@oil }
 	add_to_variable = { cwic_tfree_oil = cwic_td_oil }
+	subtract_from_variable = { cwic_tfree_oil = cwic_cg_need_oil }
 	clamp_variable = { var = cwic_tfree_oil min = 0 }
 	add_to_variable = { global.cwic_tdo_oil = cwic_tfree_oil }
 	set_variable = { cwic_td_oil = 0 }
 	set_variable = { cwic_tdp_aluminium = cwic_td_aluminium }
 	set_variable = { cwic_tfree_aluminium = resource@aluminium }
 	add_to_variable = { cwic_tfree_aluminium = cwic_td_aluminium }
+	subtract_from_variable = { cwic_tfree_aluminium = cwic_cg_need_aluminium }
 	clamp_variable = { var = cwic_tfree_aluminium min = 0 }
 	add_to_variable = { global.cwic_tdo_aluminium = cwic_tfree_aluminium }
 	set_variable = { cwic_td_aluminium = 0 }
@@ -2345,12 +2360,14 @@ cwic_trade_open_allocation = {
 	set_variable = { cwic_tdp_tungsten = cwic_td_tungsten }
 	set_variable = { cwic_tfree_tungsten = resource@tungsten }
 	add_to_variable = { cwic_tfree_tungsten = cwic_td_tungsten }
+	subtract_from_variable = { cwic_tfree_tungsten = cwic_cg_need_tungsten }
 	clamp_variable = { var = cwic_tfree_tungsten min = 0 }
 	add_to_variable = { global.cwic_tdo_tungsten = cwic_tfree_tungsten }
 	set_variable = { cwic_td_tungsten = 0 }
 	set_variable = { cwic_tdp_steel = cwic_td_steel }
 	set_variable = { cwic_tfree_steel = resource@steel }
 	add_to_variable = { cwic_tfree_steel = cwic_td_steel }
+	subtract_from_variable = { cwic_tfree_steel = cwic_cg_need_steel }
 	clamp_variable = { var = cwic_tfree_steel min = 0 }
 	add_to_variable = { global.cwic_tdo_steel = cwic_tfree_steel }
 	set_variable = { cwic_td_steel = 0 }

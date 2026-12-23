@@ -97,19 +97,19 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
- 'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'ef7a08f2f9492e120314b033678fba8b59e37bd40f559589ad18101c71356b52',
+ 'common/scripted_effects/IC_Consumer_Goods.txt': 'ad15de550efd1bcf8816022a87166b01f986ceb549919b21251fd7dd7fb887ba',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '77bfd52ca98f40e0ae88024986687a89141a93ee3c880d41976011ef62329868',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
  'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
  'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
- 'common/scripted_guis/Trade_Tab.txt': 'bf9bfa1e2c2ad634687318312cfac12e8e0a0713115d0fdf775b078fdd860df2',
+ 'common/scripted_guis/Trade_Tab.txt': '287cf96cf7eed8c9ba3b2fbd3bd5a5a8c727940b6904822170e509cdef89d878',
  'common/scripted_localisation/IC_localisation.txt': 'a41a33bbfd2262e45e00872ad2c87da83e254bf5670ca9c2d792b53df5fa5851',
  'events/IC_Influence_events.txt': '9501ec83775e7ce34cc59b0dd477cc96442aec79663baae30b7a2f12b314d0c4',
  'events/_Decolonization.txt': 'bdc4c88e716e4157b5f8fe27140737fddc8a5ddccd2c8689201d4c25e7094276',
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': '001e0a2b2800653135338e12911d8bc9c5186e48def4d37e9435614b407941b8'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': '4e0256aabc78599d7496ab2d35cdd147dafff292d3e70bb702dc2ba40ef7d1d9'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {

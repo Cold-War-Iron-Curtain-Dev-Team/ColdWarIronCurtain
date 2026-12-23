@@ -2866,6 +2866,18 @@ Build step 3, and the approved extension of the Suez rule.
 
 **Natural 1980, 410 days.** On the same rules: 6,333 orders, 30.82 D paid, every payment reconciled and no unexplained foreign exchange movement. No threat, no losses and no lost port. 17 orders refused, all Vietnam's (VIN).
 
+## Consumer goods use and order leftover supply, 2026-12-23
+
+**Status: built, not yet run in the game.** Approved after the [trial](#trial-consumer-goods-from-leftover-supply-2026-12-23) below, which describes the reasons and the expected numbers.
+
+- **Recipes** read `resource@` for steel, aluminium, oil and tungsten: what production lines and exports leave over. Electricity and the 50% minimum for basic and durable goods are unchanged.
+- **Needs.** The monthly goods plan stores the inputs of its full plan in `cwic_cg_need_<item>`, rounded up. Rare earth relief lowers the tungsten need.
+- **Orders.** Automatic purchasing adds the need to the production-line deficit. The purchasing ledger, the monthly allocation and the list of sellers for manual orders all keep a seller's own need back.
+- **Electronics** are planned from total rare earths, so a country with none left over still plans and orders them. This differs from the trial.
+- **Trade tab.** A line under the order rows shows the monthly need of each material, red when less is left over. Its tooltip shows both numbers.
+- **Economy disabled.** Its single startup calculation keeps the old total supply, so the frozen baseline does not change.
+- **Known limit.** The need covers the full plan. Where electricity holds output to half, a country orders more than it uses.
+
 ## Trial: consumer goods from leftover supply, 2026-12-23
 
 Recipes that read only what production lines leave over, on `e8f00f1644` with throwaway overlays. **No game code changed.** One hands-off run of 410 days per arm and start. The 50% minimum for basic and durable goods stayed in every arm.
