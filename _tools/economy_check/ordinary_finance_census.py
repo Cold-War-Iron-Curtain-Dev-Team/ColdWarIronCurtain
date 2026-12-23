@@ -2862,6 +2862,23 @@ def focus_definitions(items):
             yield first(item[2], 'id'), item
 
 
+# Approved 2026-12-22: {(file, focus): (oracle amount, amount)} of content loans resized to their historical scale.
+FOCUS_LOAN_AMOUNTS = {(FOCUS_FILE_SWE, 'SWE_Increased_Marshall_Plan_Aid'): ('250', '2.8')}
+
+
+def resized_loan(items, before, after):
+    """Return (items, replacements) with the loan amount changed at any depth."""
+    out, count = [], 0
+    for item in items:
+        if isinstance(item[2], list):
+            body, n = resized_loan(item[2], before, after)
+            item, count = (item[0], item[1], body, item[3]), count + n
+        elif item[0] == 'purchase_amount_temp' and item[2] == before:
+            item, count = (item[0], item[1], after, item[3]), count + 1
+        out.append(item)
+    return out, count
+
+
 def expected_focus_file(old, path):
     paid = {f: v for f, v in FOCUS_PAID.items() if v[0] == path}
     tips = {f: key for (p, f), key in FOCUS_TIP_REMOVALS.items() if p == path}
@@ -2872,6 +2889,11 @@ def expected_focus_file(old, path):
         for item in items:
             if item[0] in ('focus', 'shared_focus') and isinstance(item[2], list):
                 focus = first(item[2], 'id')
+                if (path, focus) in FOCUS_LOAN_AMOUNTS:
+                    body, count = resized_loan(item[2], *FOCUS_LOAN_AMOUNTS[path, focus])
+                    if count != 1:
+                        raise ValueError(f'{focus}: oracle loan amount not found once')
+                    item = (item[0], item[1], body, item[3])
                 if focus in paid:
                     item = (item[0], item[1], expected_paid_focus(focus, item[2], paid[focus][1], paid[focus][2]), item[3])
                     found.add(focus)

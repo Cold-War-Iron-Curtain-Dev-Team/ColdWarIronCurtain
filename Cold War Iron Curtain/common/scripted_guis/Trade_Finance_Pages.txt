@@ -1,0 +1,63 @@
+scripted_gui = {
+	cwic_fx_page = {
+		context_type = player_context
+		parent_scripted_gui = "Finance_tab_menu"
+		window_name = "cwic_fx_page"
+		visible = { check_variable = { show_current_exchange = 1 } }
+	}
+	cwic_trade_orders_toggle = {
+		context_type = player_context
+		parent_window_name = "countrytradeview"
+		window_name = "cwic_trade_orders_toggle"
+		visible = { cwic_economy_enabled = yes }
+		effects = {
+			cwic_tov_toggle_click = {
+				if = {
+					limit = { check_variable = { cwic_tov_open = 1 } }
+					set_variable = { cwic_tov_open = 0 }
+				}
+				else = {
+					cwic_fx_page_refresh = yes
+					set_variable = { cwic_tov_open = 1 }
+				}
+			}
+		}
+	}
+	cwic_trade_orders_page = {
+		context_type = player_context
+		parent_window_name = "countrytradeview"
+		window_name = "cwic_trade_orders_page"
+		visible = {
+			cwic_economy_enabled = yes
+			check_variable = { cwic_tov_open = 1 }
+		}
+		triggers = {
+			cwic_tov_empty_visible = { NOT = { check_variable = { cwic_tov_n > 0 } } }
+		}
+	}
+	cwic_trade_orders_grid = {
+		context_type = player_context
+		parent_window_name = "countrytradeview"
+		window_name = "cwic_trade_orders_grid"
+		visible = {
+			cwic_economy_enabled = yes
+			check_variable = { cwic_tov_open = 1 }
+			check_variable = { cwic_tov_n > 0 }
+		}
+		dynamic_lists = {
+			cwic_tov_grid = {
+				array = cwic_tov_item
+				change_scope = no
+				entry_container = cwic_trade_order_entry
+			}
+		}
+		properties = {
+			cwic_tov_raw = { frame = cwic_tov_item^i }
+			cwic_tov_cg = { frame = cwic_tov_cgf^i }
+		}
+		triggers = {
+			cwic_tov_raw_visible = { check_variable = { cwic_tov_item^i < 7 } }
+			cwic_tov_cg_visible = { check_variable = { cwic_tov_item^i > 6 } }
+		}
+	}
+}

@@ -26,6 +26,27 @@ cwic_fx_post = {
 	add_to_variable = { cwic_fx_liability = cwic_fx_dlia }
 }
 
+# Country scope, after its own monthly close, once GDP is known. A released country has no startup reserves: its first
+# close raises them to the private import target (2% of GDP, at least 5 X). Annexation clears the flag.
+cwic_fx_open_reserves = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = cwic_fx_opened }
+			check_variable = { grossdomesticproduct > 0 }
+		}
+		set_country_flag = cwic_fx_opened
+		set_temp_variable = { cwic_fx_amt = { value = grossdomesticproduct multiply = 0.02 max = 5 subtract = CWIC_fx_reserves max = 0 } }
+		if = {
+			limit = { check_variable = { cwic_fx_amt > 0 } }
+			cwic_fx_post = yes
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];opening;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+			}
+		}
+	}
+}
+
 # Country scope, after its own monthly close: commercial trade billed and collected in that close.
 cwic_fx_settle_trade = {
 	set_variable = { cwic_fx_last_trade = { value = cwic_trade_settled_income_x subtract = cwic_trade_settled_cost_x } }
@@ -38,6 +59,9 @@ cwic_fx_settle_trade = {
 			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];trade;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
 		}
 	}
+	set_variable = { cwic_fx_last_freight = { value = cwic_trade_freight_income_x subtract = cwic_trade_freight_paid_x } }
+	set_variable = { cwic_trade_freight_income_x = 0 }
+	set_variable = { cwic_trade_freight_paid_x = 0 }
 	set_variable = { cwic_trade_settled_income_x = 0 }
 	set_variable = { cwic_trade_settled_cost_x = 0 }
 }
@@ -135,6 +159,10 @@ cwic_fx_private_pools = {
 	if = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
 		log = "CWIC_M1;CARRY;[GetYear];[GetMonth];[?global.cwic_fx_world_carry|.5];[?global.cwic_fx_bloc_carry|.5]"
+	}
+	every_country = {
+		limit = { is_ai = no }
+		cwic_fx_page_refresh = yes
 	}
 }
 
@@ -295,6 +323,10 @@ cwic_fx_settle_loans = {
 	}
 	set_variable = { cwic_fx_last_loans = cwic_fx_loans_month }
 	set_variable = { cwic_fx_loans_month = 0 }
+	if = {
+		limit = { is_ai = no }
+		cwic_fx_page_refresh = yes
+	}
 }
 
 # UNS scope, monthly to June 1952: Marshall aid, a twelfth of each US fiscal year's obligations in X.
@@ -366,4 +398,55 @@ cwic_fx_post_aid = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
 		log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];aid;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
 	}
+}
+
+# Country scope, display only (Finance reserves page, Trade order list): balances, last month by cause, payments due at the
+# next close and a copy of the open orders. Changes no account. Payments due exclude money still to come in.
+cwic_fx_page_refresh = {
+	cwic_trade_held = yes
+	set_variable = { cwic_fxv_held_d = cwic_trq_held }
+	set_variable = { cwic_fxv_held = cwic_trq_held_x }
+	set_variable = { cwic_fxv_free_d = { value = currentMoney subtract = cwic_trq_held } }
+	set_variable = { cwic_fxv_free = { value = CWIC_fx_reserves subtract = cwic_trq_held_x } }
+	cwic_fx_bloc_shares = yes
+	cwic_fx_private_terms = yes
+	set_variable = { cwic_fxv_target = cwic_fxp_target }
+	set_variable = { cwic_fxv_run = { value = CWIC_fx_reserves subtract = cwic_fx_liability divide = cwic_fxp_target max = 0 min = 2 multiply = 100 } }
+	set_variable = { cwic_fxv_due_trade = { value = cwic_trq_held_fx subtract = cwic_trq_held_x } }
+	set_variable = { cwic_fxv_due_freight = { value = cwic_trq_held_fx multiply = -1 } }
+	set_variable = { cwic_fxv_last_trade = { value = cwic_fx_last_trade subtract = cwic_fx_last_freight } }
+	set_variable = { cwic_fxv_due_private = { value = cwic_fxp_pay multiply = -1 } }
+	set_variable = { cwic_fxv_due_loans = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		index = i
+		if = {
+			limit = {
+				check_variable = { debtTotalsArray^i > 0 }
+				NOT = { check_variable = { debtOwnerDomesticStatusArray^i > 1900 } }
+			}
+			set_temp_variable = { cwic_fxl_bank = debtOwnerDomesticStatusArray^i }
+			set_variable = { cwic_fxl_owner = debtOwnerArray^i }
+			cwic_fx_classify_lender = yes
+			if = {
+				limit = { check_variable = { cwic_fxl_foreign = 1 } }
+				set_temp_variable = { cwic_fxv_p = { value = debtPaymentArray^i min = debtTotalsArray^i } }
+				subtract_from_variable = { cwic_fxv_due_loans = cwic_fxv_p }
+				subtract_from_variable = { cwic_fxv_due_loans = { value = debtTotalsArray^i subtract = cwic_fxv_p multiply = debtInterestArray^i divide = 12 } }
+			}
+		}
+	}
+	set_variable = { cwic_fxv_peg = 0 }
+	if = {
+		limit = { has_variable = cwic_fx_intervention_paid }
+		set_variable = { cwic_fxv_peg = { value = cwic_fx_intervention_paid multiply = -1 } }
+	}
+	set_variable = { cwic_fxv_last = { value = cwic_fx_last_trade add = cwic_fx_last_private add = cwic_fx_last_loans add = cwic_fx_last_aid add = cwic_fxv_peg } }
+	set_variable = { cwic_fxv_due = { value = cwic_fxv_due_trade add = cwic_fxv_due_freight add = cwic_fxv_due_private add = cwic_fxv_due_loans add = cwic_fxv_peg } }
+	set_variable = { cwic_fxv_cover = 999 }
+	if = {
+		limit = { check_variable = { cwic_fxv_due < -0.001 } }
+		set_variable = { cwic_fxv_cover = { value = cwic_fxv_free divide = cwic_fxv_due multiply = -1 max = 0 min = 999 } }
+	}
+	cwic_trade_page_orders = yes
 }

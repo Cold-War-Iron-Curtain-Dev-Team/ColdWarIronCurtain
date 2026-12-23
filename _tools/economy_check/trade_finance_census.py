@@ -49,8 +49,8 @@ EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balan
            'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
            'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer', 'cwic_trade_succession',
            'cwic_trade_succession_sold', 'cwic_trade_succession_bought', 'cwic_trade_succession_row',
-           'cwic_trade_row_stop', 'cwic_trade_succession_sweep')
-FORBIDDEN = ('cwic_change_money', 'CWIC_fx_reserves', 'create_import', 'resource_imported@', 'cwic_tn_',
+           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_orders')
+FORBIDDEN = ('cwic_change_money', 'create_import', 'resource_imported@', 'cwic_tn_',
              'add_offsite_building', 'add_money_with_tooltip_effect', 'IncomeTotal')
 T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf533898723792f7d95b20b8873a45cd258da1ce782f913d2',
  'common/autonomous_states/Crown_Domain.txt': '06004f7f9a3f0439997325b4ff6afa18f3421ae18fff6bd3f85c1e00ea27b39d',
@@ -93,23 +93,23 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
  'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
  'common/national_focus/VIE_50s_Diplo.txt': '07397f5c2bee212dea028aeea52e6756ea1cc7d2b7f146a5657f96c6720c0083',
- 'common/on_actions/00_on_actions.txt': 'e09c30cb50fa6d7cac5d3920d51eabc0ca6f5c08f86283371bfdb64a6e6c0e0a',
+ 'common/on_actions/00_on_actions.txt': '2b2a347cfc5ebf967da149e398f0593c9bcdba3515d13dfe1d61fe40eaf0a84a',
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
- 'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '9d5886bb5888a65dd7f79ef3f90e4fa7c0cc582776c259b7e6c4a113fe30b5eb',
- 'common/scripted_effects/IC_scripted_effects.txt': 'f4999cefb4e1dd85850ff01ed33736d9c5a88c95ccfb597c51b3f5f12723a67f',
- 'common/scripted_effects/IncomeGenerator.txt': 'a47d10f134bb15eecf0925ced92f6b3d9fa143cc3abc06ff17892b4cb4d2ea06',
- 'common/scripted_guis/Finance_Tab.txt': '548c23ddc1a09d1e3e056a44ca5c3f29294c9953aa3d0fb347fe8a59d3da15ad',
- 'common/scripted_guis/Trade_Tab.txt': 'c8f814047e4ee007a89dfd7cd10d800013ea96d3020d39483cf85a76d67827ea',
- 'common/scripted_localisation/IC_localisation.txt': 'ad4b20c253be28cbe6c62a593df6512089d5fd98ee0f892f7fdc816153d18c14',
+ 'common/scripted_effects/IC_Consumer_Goods.txt': 'ad15de550efd1bcf8816022a87166b01f986ceb549919b21251fd7dd7fb887ba',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '77bfd52ca98f40e0ae88024986687a89141a93ee3c880d41976011ef62329868',
+ 'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
+ 'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
+ 'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
+ 'common/scripted_guis/Trade_Tab.txt': '287cf96cf7eed8c9ba3b2fbd3bd5a5a8c727940b6904822170e509cdef89d878',
+ 'common/scripted_localisation/IC_localisation.txt': 'a41a33bbfd2262e45e00872ad2c87da83e254bf5670ca9c2d792b53df5fa5851',
  'events/IC_Influence_events.txt': '9501ec83775e7ce34cc59b0dd477cc96442aec79663baae30b7a2f12b314d0c4',
  'events/_Decolonization.txt': 'bdc4c88e716e4157b5f8fe27140737fddc8a5ddccd2c8689201d4c25e7094276',
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': '313c4e6be6ea88f9a62857046afe2cb3371dbd6ae61508fc3894d9c94fb8da8e'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': '4e0256aabc78599d7496ab2d35cdd147dafff292d3e70bb702dc2ba40ef7d1d9'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {
@@ -275,9 +275,10 @@ def check_settlement(settle):
     for token in FORBIDDEN:
         if token in code:
             failures.append(f'settlement block must not touch {token}')
-    if (re.search(r'\bcurrentMoney\s*=', code)
-            or re.search(r'(?:set|add_to|subtract_from|multiply|divide|clamp|round)_(?:temp_)?variable\s*=\s*\{\s*var\s*=\s*currentMoney\b', code)):
-        failures.append('settlement block must not write currentMoney')
+    for stock in ('currentMoney', 'CWIC_fx_reserves'):
+        if (re.search(rf'\b{stock}\s*=', code)
+                or re.search(rf'(?:set|add_to|subtract_from|multiply|divide|clamp|round)_(?:temp_)?variable\s*=\s*\{{\s*var\s*=\s*{stock}\b', code)):
+            failures.append(f'settlement block must not write {stock}')
     buyer = block(code, 'cwic_trade_settle_buyer') or ''
     legs = (('buyer debit', r'add_to_variable = \{ cwic_trade_settled_cost = cwic_trq_post \}'),
             ('seller receivable', r'add_to_variable = \{ cwic_trade_receivable = cwic_trq_post \}'))
@@ -300,8 +301,9 @@ def check_settlement(settle):
     deliver = block(code, 'cwic_trade_deliver_world') or ''
     if 'clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }' not in deliver:
         failures.append('delivery must be capped by seller free surplus')
-    if 'add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_got }' not in deliver:
-        failures.append('each allocation must add to the unbilled quantity')
+    if ('add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_arr }' not in deliver
+            or 'add_to_variable = { cwic_trq_dsp^cwic_trq_i = cwic_trq_got }' not in deliver):
+        failures.append('each allocation must add what arrived and what was dispatched to the unbilled quantities')
     if 'remove_from_array = { array = cwic_trq_due index = cwic_trq_i }' not in (block(code, 'cwic_trade_close_row') or ''):
         failures.append('closing a request must remove its unbilled quantity')
     failures += check_succession(code)
@@ -315,11 +317,14 @@ def check_settlement(settle):
         failures.append('requests submitted inside a close must wait for the next close')
     if 'add_to_array = { cwic_trq_dlv = -1 }' not in record or 'add_to_array = { cwic_trq_due = 0 }' not in record:
         failures.append('requests must start with unallocated delivery and nothing unbilled')
-    if not 0 <= record.find('cwic_trade_held = yes') < record.find('check_variable = { cwic_trq_avail > cwic_trq_bill }') \
+    if not 0 <= record.find('cwic_trade_held = yes') < record.find('NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } }') \
             or 'check_variable = { cwic_trq_in_src = 5 }' not in record:
         failures.append('automatic and manual requests must fit the cash not held for other bills')
+    if ('NOT = { check_variable = { CWIC_reserve_currency > 0 } }' not in record
+            or 'NOT = { check_variable = { cwic_trq_avail_x > cwic_trq_bill } }' not in record):
+        failures.append('requests must fit the reserves not held for other bills unless the buyer issues a reserve currency')
     reduce = block(code, 'cwic_trade_manual_sub') or ''
-    if not 0 <= reduce.find('check_variable = { cwic_trq_due^cwic_trq_i > 0 }') < reduce.find('cwic_trade_row_stop = yes') \
+    if not 0 <= reduce.find('check_variable = { cwic_trq_dsp^cwic_trq_i > 0 }') < reduce.find('cwic_trade_row_stop = yes') \
             < reduce.find('cwic_trade_close_row = yes'):
         failures.append('cancelling a delivered manual order must leave its unbilled quantity to bill')
     return failures
@@ -438,8 +443,9 @@ def check_purchasing(texts):
     ledger = block(code, 'cwic_trade_purchase_ledger') or ''
     if 'set_variable = { cwic_trq_qty^cwic_tp_j = 0 }' not in ledger:
         failures.append('automatic raw rows must be re-matched monthly')
-    if 'cwic_trade_held = yes' not in (block(code, 'cwic_trade_purchase_buyer') or ''):
-        failures.append('raw purchases must use the cash not held for other bills')
+    buyer = block(code, 'cwic_trade_purchase_buyer') or ''
+    if 'cwic_trade_held = yes' not in buyer or 'set_temp_variable = { cwic_tp_free = cwic_tp_free_x }' not in buyer:
+        failures.append('raw purchases must use the cash and reserves not held for other bills')
     promises = re.findall(r'cwic_trade_record_request = yes\s+if = \{\s+limit = \{ check_variable = \{ cwic_trq_rejected = 0 \} \}\s+'
                           r'var:currentPurchaser = \{ add_to_variable = \{ cg_\w+_promised', code)
     if len(promises) != 4 or code.count('_promised = PREV.purchase_amount') != 4:
