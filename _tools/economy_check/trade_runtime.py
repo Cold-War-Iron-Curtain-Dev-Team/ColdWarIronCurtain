@@ -1,7 +1,7 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea], build DIR
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea|--inputs], build DIR
 --reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
 RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. --natural and --war have
-no check: read their logs with `trade_settlement.py`.
+no check: read their logs with `trade_settlement.py`. Check --inputs with check --mode inputs GAME.log SAVE_DIR.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -52,10 +52,17 @@ replaced by SEA_THREAT, everything else is live. Day 2 records SEA_REQUESTS. Day
 surcharge, TUR's French steel does not. Day 21 CUB loses its naval bases after the June delivery: July moves nothing and day
 45 gives it one back. GUA never had one.
 
+--inputs (Full only, run with -force_text_save to day 106): a full, a half-lost and an absent shipment, followed into production
+lines and a consumer goods recipe. INPUT_ORDERS are ISR's steel, read from its lines in the saves, and FRA's oil, which only its
+civilian vehicles use. A fixture modifier cancels both countries' own supply of that good and their reserves are held at -50 X, so no
+automatic order adds any. June is peaceful, July has threat 1 and the USA embargoes both on day 60. Each shipment is on the
+lines within days and in the recipe at the next close.
+
 --natural (Full): the recorder only, one line per money-printing decision, day 20 checkpoint, run to day 410.
 --war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -72,6 +79,8 @@ CUBAN_PORTS = (7622, 13295, 1550, 7546, 16227, 16228)   # Havana first
 SEA_REQUESTS = (('PAR', 'USA', 5, 10), ('URG', 'USA', 5, 10), ('CHL', 'USA', 5, 10), ('COL', 'USA', 5, 10), ('PER', 'USA', 5, 10),
                 ('MEX', 'USA', 5, 10), ('DOM', 'CAN', 5, 5), ('SGP', 'USA', 5, 1, 5), ('SGP', 'KUW', 1, 5), ('HON', 'USA', 5, 10),
                 ('CUB', 'USA', 5, 4), ('GUA', 'USA', 5, 4), ('ITA', 'SAU', 1, 2), ('TUR', 'FRA', 5, 2))
+INPUT_ORDERS = (('ISR', 'USA', 5, 8, 'steel'), ('FRA', 'USA', 1, 2, 'oil'))
+INPUT_SAVES, INPUT_DONE = {13: '1949_6_5', 43: '1949_7_5', 74: '1949_8_5'}, 106
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
 PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
@@ -294,12 +303,7 @@ def build_reserves(directory, start, disabled):
 def build_sea(directory):
     out = Path(directory)
     skeleton(out, False)
-    text = (MOD / SEA_SOURCE).read_bytes()
-    live = b'set_variable = { cwic_sea_threat = convoy_threat }'
-    if text.count(live) != 1:
-        raise ValueError('convoy threat reader not found')
-    (out / SEA_SOURCE).parent.mkdir(parents=True)
-    (out / SEA_SOURCE).write_bytes(text.replace(live, b'set_variable = { cwic_sea_threat = trr_threat }'))
+    threatened_source(out)
     steel = ' '.join(f'{tag} = {{ log = "{MARK}steel;[?global.trr_day|.0];{tag};[?resource@steel|.3];[?cwic_td_steel|.3]" }}'
                      for tag in ('COL', 'PER'))
     ports = f'CUB = {{ log = "{MARK}port;[?global.trr_day|.0];CUB;[?cwic_sea_port|.0];[?cwic_trq_id^num|.0]" }}'
@@ -322,6 +326,51 @@ def build_sea(directory):
   {' '.join(at(day, steel) for day in (9, 11, 12))}
   {' '.join(at(day, ports) for day in (12, 44, 72))}
   {at(DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def threatened_source(out):
+    """Copy the trade effects with the engine's convoy threat replaced by the fixture's trr_threat."""
+    text = (MOD / SEA_SOURCE).read_bytes()
+    live = b'set_variable = { cwic_sea_threat = convoy_threat }'
+    if text.count(live) != 1:
+        raise ValueError('convoy threat reader not found')
+    (out / SEA_SOURCE).parent.mkdir(parents=True)
+    (out / SEA_SOURCE).write_bytes(text.replace(live, b'set_variable = { cwic_sea_threat = trr_threat }'))
+
+
+def build_inputs(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    threatened_source(out)
+    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { ' + ' '.join(
+        f'trr_day_{day} = {{ success = {{ always = no }} fail = {{ check_variable = {{ global.trr_day > {day - 1} }} }} }}'
+        for day in INPUT_SAVES) + ' }\n')
+    (out / 'common/dynamic_modifiers').mkdir(parents=True)
+    (out / 'common/dynamic_modifiers/zz_trr.txt').write_text(
+        'trr_native = { enable = { always = yes } country_resource_cost_steel = trr_native_steel country_resource_cost_oil = trr_native_oil }\n')
+    # A write shows in resource_produced@ one day later, so the correction waits for both.
+    cancel = ' '.join(f'{b} = {{ add_to_variable = {{ trr_native_{good} = resource_produced@{good} }} '
+                      f'add_to_variable = {{ trr_native_{good} = cwic_td_{good} }} }}' for b, _, _, _, good in INPUT_ORDERS)
+    events = {2: ' '.join(f'{b} = {{ set_variable = {{ trr_native_{good} = 0 }} add_dynamic_modifier = {{ modifier = trr_native }} }} '
+                          + request(b, s, i, q) for b, s, i, q, good in INPUT_ORDERS),
+              20: ' '.join(f'{r[0]} = {{ set_variable = {{ trr_threat = 1 }} }}' for r in INPUT_ORDERS),
+              60: ' '.join(f'add_to_array = {{ cwic_embargoes = {r[0]}.id }}' for r in INPUT_ORDERS)}
+    rows = ' '.join(f'{b} = {{ set_variable = {{ CWIC_fx_reserves = -50 }} log = "{MARK}input;[?global.trr_day|.0];{b};'
+                    f'[?resource_produced@{good}|.3];[?cwic_td_{good}|.3];[?resource@{good}|.3];[?units_vehicles_test2|.3];'
+                    '[?units_vehicles_test4|.3];[?units_vehicles_test5|.3];[?cg_vehicles_produced_this_month|.3];'
+                    '[?cg_vehicles_producible_tier|.3];[?units_basic_test2|.3];[?units_basic_test3|.3];[?units_basic_test5|.3]" }'
+                    for b, _, _, _, good in INPUT_ORDERS)
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;inputs"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {' '.join(at(day, cancel) for start in (4, 13, 43, 74) for day in range(start, start + (6 if start == 4 else 27), 3))}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 1 }} }} {rows} }}
+  {at(INPUT_DONE, f'log = "{MARK}done"')}
  }} }}
 }}
 ''')
@@ -823,6 +872,51 @@ def check_reserves(paths, disabled):
     return bool(failures)
 
 
+def line_inputs(save, tag, good):
+    """(on lines, still needed, [(on it, needed, speed)]) of one good on a country's production lines in a plaintext save."""
+    text = Path(save).read_text(errors='replace')
+    start = text.index(f'\n\t{tag}={{', text.index('\ncountries={'))
+    lots = [(float(speed), int(amount), int(need)) for speed, body in re.findall(
+        r'\n\t\t\t(?:military|naval)_lines=\{.*?\n\t\t\t\tspeed=([\d.]+)(.*?)\n\t\t\t\}', text[start:text.index('\n\t}', start)], re.S)
+        for amount, need in re.findall(rf'resource={good}\s+amount=(-?\d+)\s+need=(-?\d+)', body)]
+    return sum(a for _, a, _ in lots), sum(n for _, _, n in lots), [(a, n, v) for v, a, n in lots]
+
+
+def check_inputs(log, saves):
+    rows = lines(log)
+    failures = [] if any(f'{MARK}mode;inputs' in l for l in rows) else ['log is not the inputs fixture']
+    if not any(f'{MARK}done' in l for l in rows):
+        failures.append('no completion marker')
+    failures += ts.check([log])[1]
+    day = {}
+    for l in rows:
+        if f'{MARK}input;' in l:
+            v = l.split(f'{MARK}input;', 1)[1].strip().split(';')
+            day[int(v[0]), v[1]] = [float(x or 0) for x in v[2:]]
+    # Input row: 0 produced, 1 delivery (negative = received), 2 stock, 3 vehicles planned, 4 after metals, 5 after oil, 6 built,
+    # 7 tier, 8 basic goods planned, 9 after steel, 10 made. The close reads the day before it.
+    for (name, share), at_save, close in zip((('full', 1), ('half lost', .5), ('none', 0)), INPUT_SAVES, (40, 71, 102)):
+        for buyer, _, _, units, good in INPUT_ORDERS:
+            if day[at_save, buyer][1] != -units * share:
+                failures.append(f'{name}: {buyer} received {-day[at_save, buyer][1]} {good}, expected {units * share}')
+            if day[close - 1, buyer][0] != units * share:
+                failures.append(f'{name}: {buyer} had {day[close - 1, buyer][0]} {good} before the close, expected {units * share}')
+        used, short, lots = line_inputs(next(Path(saves).glob(f'*_{INPUT_SAVES[at_save]}.hoi4')), 'ISR', 'steel')
+        supply = day[at_save, 'ISR'][0]
+        if used != min(supply, used + short):
+            failures.append(f'{name}: ISR lines hold {used} steel and lack {short} with {supply} supplied')
+        pool, v = day[close - 1, 'FRA'][0], day[close, 'FRA']
+        cap = max(0, int(pool / (.06 + .01 * v[7]) - .49 + .5))
+        if v[6] != min(v[4], cap):
+            failures.append(f'{name}: FRA built {v[6]} vehicles from {pool} oil, expected {min(v[4], cap)}')
+        i = day[close, 'ISR']
+        print(f'{name}: ISR steel {supply:g} supplied, {used} on lines, {short} lacking, (held, lacking, speed) {lots}; '
+              f'basic goods {i[8]:g} planned, {i[9]:g} after steel, {i[10]:g} made; '
+              f'FRA oil {pool:g}, vehicles {v[3]:g} planned, {v[6]:g} built')
+    print('\n'.join(failures) or 'check OK (inputs)')
+    return bool(failures)
+
+
 def check(paths, mode):
     if mode.startswith('reserves'):
         return check_reserves(paths, mode.endswith('disabled'))
@@ -832,6 +926,8 @@ def check(paths, mode):
         return check_commitments(paths)
     if mode == 'sea':
         return check_sea(paths)
+    if mode == 'inputs':
+        return check_inputs(*paths)
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -922,18 +1018,18 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'sea', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'inputs', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.sea or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural):
             parser.error('--start applies to --reserves and --natural')
@@ -943,6 +1039,8 @@ def main():
             build_natural(args.dir, args.start, args.war)
         elif args.sea:
             build_sea(args.dir)
+        elif args.inputs:
+            build_inputs(args.dir)
         elif args.succession:
             build_succession(args.dir)
         elif args.commitments:
