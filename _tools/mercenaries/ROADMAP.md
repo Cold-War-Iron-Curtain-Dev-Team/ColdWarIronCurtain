@@ -8,6 +8,8 @@
 
 **2026-12-22, night** · The decisions tab is rewritten to the lead's ruling (orders in plain words, firms and towns by name, prices on the line, only what can be ordered) and seen in the game. The first long-form scene, "The Green Ledger" (Katanga, June to August 1961), is in, on two pages. Two faults that kept the Simba rising from starting are repaired in the Congo scripts, not yet seen in play. The record is under [Results, 2026-12-22, the tab and the first scene](#results-2026-12-22-the-tab-and-the-first-scene).
 
+**2026-12-23** · The campaigns are a table (`CAMPAIGNS` in the catalogue) and the script is generated from it; Malaya, the Congo of 1964 and Saudi Arabia are picked exactly as before (M1.2, offline). Katanga is told in eight scenes, February 1961 to November 1962, with its foreign officers as characters and Captain Schramme's battalion as a formation under its own name. The engine under them was proved in the game the same night, and scenes 45 to 47 were read on the screen; scenes 41 to 44 have not been opened in the game. The records are under [Results, 2026-12-23, the campaign table and Katanga](#results-2026-12-23-the-campaign-table-and-katanga) and [Results, 2026-12-23, Katanga in the game](#results-2026-12-23-katanga-in-the-game).
+
 [Maintainer guide and commands](README.md) · [Player guide and content API](../../docs/mercenaries.md) · [Native test checklist](../../docs/mercenaries.md#native-acceptance-still-required)
 
 The goal is to let a country hire, sponsor and export military services in the same campaign. A player should be able to follow a named specialist and squad through recruitment, assignments, recovery and promotion while the national campaign continues. Protect the distinction between the employer's treasury and the company's accounts, the separate Black Operations roster and the consequences of losing control of a company.
@@ -29,7 +31,7 @@ The current scope includes one employer order, one to four sponsor slots, one fo
 ## M1 · Correctness work that can run offline
 
 - [x] **M1.1 — Separate prototype rewards.** Fixed 2026-12-22: only a kept design (status 1) changes a job's cost, odds or risks; a licence gives one research bonus and a sale pays $50M once (`test_only_a_kept_design_serves_the_company`, `test_design_board_three_courses`, and in the game the design board's first course by `fixture_company.py`). The task as first written: Reproduce the issue below. Extend the tests for programs 6–11 across all four statuses. Apply internal bonuses only to retained designs. Verify that a license grants one research bonus and a sale pays $50M once. Repeat each action after settlement to test duplicate rewards. Update the warning in the [development guide](../../docs/mercenaries.md#stores-and-workshops) after the fix (done: the warning is gone and the three courses are a table there).
-- [ ] **M1.2 — Exercise each regional sequence.** Cover the four [campaign hooks](../../docs/mercenaries.md#independent-firms-and-campaign-hooks) in the offline fixtures. Verify stage progression only on success, the 180-day offer interval, Katanga's peace fallback, termination when a conflict ends and the absence of a fourth stage. Record which event options still require the engine.
+- [x] **M1.2 — Exercise each regional sequence.** Done offline 2026-12-23 (class `Campaigns` and class `Katanga` in the tests): stage progression only on success, the 180-day wait, no fourth stage, a field formation that ends with the war and a garrison that does not. Katanga's three-stage hook with its peace fallback is replaced by two dated stages asked by scenes. Still for the engine: the characters and their command, a unit under its own name, a scene's arrival on its day, `add_resource` with a negative amount. The task as first written: Cover the four [campaign hooks](../../docs/mercenaries.md#independent-firms-and-campaign-hooks) in the offline fixtures. Verify stage progression only on success, the 180-day offer interval, Katanga's peace fallback, termination when a conflict ends and the absence of a fourth stage. Record which event options still require the engine.
 - [ ] **M1.3 — Check continuity across state changes.** Exercise outstanding invitations, two simultaneous sponsor slots and domestic service across a change in employer eligibility. Confirm one refund, one return of each stored asset, no stale board entry and no duplicate report. Include a check for a company becoming dormant and returning.
 
 ### Reproducing M1.1
@@ -299,6 +301,95 @@ Known                  In a 900-high window the second answer of event 40 lies b
 Not seen in the game   The list while a crew builds or a headquarters moves (covered offline); event 40
                        fired by its month rather than the console; the two repairs in the Congo scripts.
 error.log              No line naming a mercenary item. Real profile and install unchanged.
+```
+
+## Results, 2026-12-23, the campaign table and Katanga
+
+```text
+Date and revision      2026-12-23, working tree on d2a4d721c7 (uncommitted)
+Evidence type          offline only: test_mercenaries.py (131 tests), build.py --check, check_merge.py,
+                       lint_fit.py on the register, sources_index.py --check. Nothing was run in the game.
+
+Built                  CAMPAIGNS, COMMANDERS and UNITS in catalogue.py; tables.py writes the campaign
+                       effects, triggers and characters from them. A plain campaign is generated in the
+                       old form; campaigns_before.txt is the hand-kept effect, and the branches of MAL,
+                       DOC and SAU are compared with it. New: stages with dates asked once by a scene, a
+                       formation under its own name, a commander who comes and goes with it, a garrison
+                       that stays at peace. Paper 14 is out of the build.
+                       Scenes 41 to 47 (Katanga): the first volunteers after Teheran (February 1961),
+                       Trinquier or Faulques (March 1961), the round-up (28 August 1961), Jadotville
+                       (17 September 1961, only where the officers went to ground), the list of 89
+                       (February 1962; Bataillon Leopard under Schramme), the mined works (28 November
+                       1962) and the train for Dilolo (the day after).
+Found on the way       The game's script ends Katanga at the month's check of 1 December 1962 (the
+                       engine compares hours, so "date > 1962.12.01" is true that day), not in January
+                       1963 as the history has it. Scenes 46 and 47 are read in the three days before,
+                       and a test fails if that script's day changes. The annexation hands Katanga's
+                       divisions to the Congo: scene 47 ends any contract first.
+Planted faults         10 of 10 caught (window opened, the script's day misread, too much ore taken, a
+                       command kept after Kolwezi, the return without Tshombe, the border scene too late,
+                       the list of February read in June, an overflowing paragraph, the ledger's cost on
+                       the wrong answer, a commander promised and not given).
+Design values          Mine, for the lead's word: the commanders' skills; grade 3 for the battalion; half
+                       of Lualaba's three ores lost if the dams go; 2,000 men and 10 army experience when
+                       Tshombe comes back with the men from Angola; the weights and small effects of the
+                       answers.
+Not seen in the game   (Most of this was proved the same night: see the next record.)
+                       All of it: the characters file and the recruits in Katanga's history file,
+                       add_corps_commander_role and remove_unit_leader_role, the named unit, a scene's
+                       arrival on its day, the seven scenes on the screen, a tooltip with a value in it,
+                       add_resource with a negative amount. Also still unseen from 2026-12-22: the two
+                       repairs in the Congo scripts.
+Limits                 The last two scenes need a historical game at war; elsewhere Katanga's end has no
+                       scene. The return from Angola is an effect without a scene of its own until the
+                       rebellion of 1964 is written.
+```
+
+## Results, 2026-12-23, Katanga in the game
+
+```text
+Date and revision      2026-12-23, working tree on d2a4d721c7 (uncommitted)
+Game and start         1.20.1 isolated copy with CWIC; new game from the 1949 bookmark (it begins on
+                       23 May 1949) as the USA, speed 5; mods CWIC_Merc_Base + CWIC_Merc_Katanga
+                       ("Active Mod Count: 2"). fixture_katanga.py; the mercenary scripts believed it
+                       was 15 November 1962.
+Evidence type          the fixture's lines in game.log (first day, Katanga's scope, the answers' own
+                       effects taken from the generated events), then clicks as Katanga (console
+                       "tag KAG") on scenes 45, 46 and 47, eight captures. Logs kept in
+                       G:\cwic-hoi4-probe\runs\katanga-2026-12-23.
+Machine                2.6 GiB of memory free at the start: 254 s to the first day's checks, 49 to
+                       65 s a game day afterwards. Stopped after 10 minutes; real profile and install
+                       unchanged against the copies taken before.
+
+Officers               has_character is true for KAG_cm_trinquier, _faulques and _schramme before
+                       Katanga exists on the map (recruited in the history file). No line of
+                       error.log names the characters file, the history file or any mercenary script.
+Commands               cwic_merc_lead_* gives a corps command (is_corps_commander, any_army_leader and
+                       army_leaders^num agree: 0, then 2 for Trinquier and Faulques, then 0 after
+                       cwic_merc_unlead_*). A character without a portrait (Faulques) takes one too.
+Scene 45, first answer phase 0 to 2, firm 4, 180 days, $54M taken from 5000.000 (4999.946), one
+                       division where there was none, template "CWIC - Contract Mobile", Schramme in
+                       command and his flag set. The same by hand on the screen as Katanga.
+Scene 46, second answer state 1430: chromium 233 to 117, aluminium 53 to 27, steel 42 to 21
+                       (add_resource with a negative amount), flag cm_kolwezi_blown.
+Scene 47, first answer phase 0, no division, template gone, firm 4 free, no command left, flag
+                       cm_kat_angola. The player then gets the report on the closed contract (paper 1,
+                       "ended by recall"), still in the paperwork voice.
+Pages                  45, 46 and 47 printed for Katanga with every figure filled in and the paragraph
+                       of scene 47 in both readings (dams blown, works standing); no bracket, key or
+                       stray dollar sign left. On the screen in a 939-high window: second pages end at
+                       863 (45), 917 (46) and 881 (47) of 931, both answers inside. The tooltip of 45
+                       reads "...Bataillon Leopard is engaged for 180 days at $54M from the treasury."
+An AI country          Katanga under the AI received scene 47 one game day after the answer on scene 46
+                       (24:00 on 23 May to 24:00 on 24 May), read both pages in that hour and took
+                       the first answer of each.
+
+Not seen               Scenes 41 to 44 on the screen. A scene sent by the month's call arriving on its
+                       day (the first call of a 1949 game is on 1 June; the delay itself is the one
+                       proved above). Schramme's and Trinquier's portraits. The battalion in a fight.
+                       The two repairs in the Congo scripts (2026-12-22).
+For the lead           After scene 47 the old report on a closed contract still follows: suppress it
+                       for a contract a scene ends, or leave it until the 29 papers are rewritten.
 ```
 
 ## Recording results

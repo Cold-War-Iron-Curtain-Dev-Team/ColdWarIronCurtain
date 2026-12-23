@@ -69,8 +69,9 @@ def case(n, stage, job, paper):
 
 
 # The work asked for at each stage of a case (CWIC_Mercenaries_management.txt, cwic_merc_campaigns).
-CASE_JOBS = {1: (3, 6, 5), 2: (7, 7, 5), 3: (10, 5, 4), 4: (1, 1, 1)}
-CASE_PAPER = {1: 13, 2: 14, 3: 15, 4: 16}
+# Katanga (case 2) is told by scenes and has no papers.
+CASE_JOBS = {1: (3, 6, 5), 3: (10, 5, 4), 4: (1, 1, 1)}
+CASE_PAPER = {1: 13, 3: 15, 4: 16}
 
 # A company two classes up, with money, works, tours served and a damaged lot: what the papers of the
 # company's own business (30 to 35) and the decisions of the compound and the stores have to show.

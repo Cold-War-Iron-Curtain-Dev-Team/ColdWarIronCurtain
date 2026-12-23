@@ -192,16 +192,29 @@ Every firm is one of the historical record, with its sources in [the catalog](..
 | 27 | Security Advisory Services | ENG | 1975–1976 | 10 |
 | 28+ | Breakaway companies | | Created through a split under the open market rule | Standard eligibility |
 
-The monthly regional check offers a brief to an idle employer. Each offer starts a 180-day wait before another brief. Success advances one stage. The following numbers are order IDs from the table above.
+The monthly regional check offers a brief to an idle employer. Each offer starts a 180-day wait before another brief. Success advances one stage. The following numbers are order IDs from the table above. The table is `CAMPAIGNS` in [the catalog](../_tools/mercenaries/catalogue.py); the script is generated from it.
 
-| Employer | Starting condition | Three assignments | Follow-up event |
+| Employer | Starting condition | Assignments | Follow-up event |
 |---|---|---|---|
 | MAL | Malayan Emergency contest active | 3 → 6 → 5 | `cwic_merc.13` |
-| KAG | Katanga seceded and still separate | 7 → 11 at war or 7 at peace → 5 | `cwic_merc.14` |
+| KAG | Katanga seceded and still separate | 7 in February or March 1961; 10 in February 1962, at war (Bataillon Leopard under Jean Schramme) | None: asked by scenes `cwic_merc.41` and `cwic_merc.45` |
 | DOC | From 1964, at war with COG | 10 → 5 → 4 | `cwic_merc.15` |
 | SAU | From 1975, including the 1980 start | 1 → 1 → 1 | `cwic_merc.16` |
 
-The player's briefing is `cwic_merc.11`. The third success also triggers `cwic_merc.12`. Malaya uses the existing emergency momentum effect. East Germany has a separate route through `create_GDR_communist_mercenary_group` and the **Authorize the Kahle Brigade** decision. Its civilian solidarity event remains separate.
+The player's briefing is `cwic_merc.11`. The third success also triggers `cwic_merc.12`. Katanga has neither: its story is told in scenes, long-form events of two pages (`cwic_merc.40` to `cwic_merc.47`, the second page at the number plus 100).
+
+| Scene | Read by KAG | What the answers decide |
+|---|---|---|
+| 41 A Stop at Teheran | February or March 1961 | Engage the first volunteers (order 7), or keep to the Belgian officers |
+| 42 The Colonel from Nice | 1 March 1961 | Roger Trinquier or Roger Faulques as a general (`cm_kat_trinquier`, `cm_kat_faulques`) |
+| 40 The Green Ledger | June to August 1961 | The list of foreign officers sent or denied (`cm_ledger_sent`, `cm_ledger_denied`) |
+| 43 Before Breakfast | 28 August 1961 | Every officer home (`cm_kat_bowed`), or the French gone to ground (`cm_kat_hid`) |
+| 44 Major Irlandais | 17 September 1961, after `cm_kat_hid` | The Irish company held or let go (`cm_jadot_held`, `cm_jadot_freed`) |
+| 45 The Eighty-Nine | February 1962, at war | The volunteers back in civilian clothes (order 10, Bataillon Leopard), or gone |
+| 46 Whether I Am Here or Not | 28 November 1962, historical game at war | The charges lifted, or the dams blown: state 1430 loses half its resources (global flag `cm_kolwezi_blown`) |
+| 47 The Train for Dilolo | A day after 46 | The men kept in Angola (`cm_kat_angola`: 2,000 men and army experience for DOC once `DOC_PM_Tshombe` is done) or paid off (`cm_kat_paid`); both end the foreign officers' service |
+
+The game's own script ends Katanga at the first monthly check of December 1962, so the last two scenes are read in the days before it. Malaya uses the existing emergency momentum effect. East Germany has a separate route through `create_GDR_communist_mercenary_group` and the **Authorize the Kahle Brigade** decision. Its civilian solidarity event remains separate.
 
 ## Maintenance and acceptance
 

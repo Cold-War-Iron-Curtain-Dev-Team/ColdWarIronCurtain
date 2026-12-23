@@ -1,0 +1,257 @@
+# Written by _tools/mercenaries/tables.py from catalogue.CAMPAIGNS, COMMANDERS and UNITS.
+# Which contract of its campaign a country is asked for this month. Called once a month.
+cwic_merc_campaigns = {
+	if = {
+		limit = { check_variable = { cm_case > 0 } check_variable = { cm_phase = 0 } cwic_merc_job_valid = no }
+		set_variable = { cm_case = 0 }
+	}
+	if = {
+		limit = { OR = { tag = MAL tag = KAG tag = DOC tag = SAU } NOT = { has_country_flag = cm_wait } }
+		cwic_merc_setup = yes
+		if = {
+			limit = { check_variable = { cm_phase = 0 } check_variable = { cm_case = 0 } }
+			set_variable = { cm_unit = 0 }
+			set_variable = { cm_garrison = 0 }
+			set_variable = { cm_offer = 0 }
+			if = {
+				limit = { tag = MAL MAL_emergency_contest_active = yes check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 1 }
+				set_variable = { cm_job = 3 }
+				if = {
+					limit = { check_variable = { cm_campaign_stage = 1 } }
+					set_variable = { cm_job = 6 }
+				}
+				if = {
+					limit = { check_variable = { cm_campaign_stage = 2 } }
+					set_variable = { cm_job = 5 }
+				}
+			}
+			else_if = {
+				limit = { tag = KAG has_global_flag = katanga_seceded NOT = { has_global_flag = katanga_reintegrated } }
+				if = {
+					limit = { date > 1961.1.31 date < 1961.4.1 NOT = { has_country_flag = cm_scene_41 } }
+					set_variable = { cm_case = 2 }
+					set_variable = { cm_job = 7 }
+					set_variable = { cm_unit = 0 }
+					set_variable = { cm_garrison = 0 }
+					set_variable = { cm_offer = 41 }
+					set_variable = { cm_stage_id = 200 }
+					set_country_flag = cm_scene_41
+				}
+				else_if = {
+					limit = { date > 1962.1.31 date < 1962.3.1 has_war = yes NOT = { has_country_flag = cm_scene_45 } }
+					set_variable = { cm_case = 2 }
+					set_variable = { cm_job = 10 }
+					set_variable = { cm_grade = 3 }
+					set_variable = { cm_unit = 1 }
+					set_variable = { cm_garrison = 0 }
+					set_variable = { cm_offer = 45 }
+					set_variable = { cm_stage_id = 201 }
+					set_country_flag = cm_scene_45
+				}
+			}
+			else_if = {
+				limit = { tag = DOC date > 1963.12.31 has_war_with = COG check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 3 }
+				set_variable = { cm_job = 10 }
+				if = {
+					limit = { check_variable = { cm_campaign_stage = 1 } }
+					set_variable = { cm_job = 5 }
+				}
+				if = {
+					limit = { check_variable = { cm_campaign_stage = 2 } }
+					set_variable = { cm_job = 4 }
+				}
+			}
+			else_if = {
+				limit = { tag = SAU date > 1974.12.31 check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 4 }
+				set_variable = { cm_job = 1 }
+			}
+			if = {
+				limit = { check_variable = { cm_case > 0 } }
+				cwic_merc_quote = yes
+				set_country_flag = { flag = cm_wait days = 180 value = 1 }
+				set_variable = { cm_doc_case = cm_case }
+				if = {
+					limit = { check_variable = { cm_offer > 0 } }
+					if = {
+						limit = { check_variable = { cm_offer = 41 } }
+						country_event = { id = cwic_merc.41 }
+					}
+					else_if = {
+						limit = { check_variable = { cm_offer = 45 } }
+						country_event = { id = cwic_merc.45 }
+					}
+				}
+				else_if = {
+					limit = { is_ai = no }
+					country_event = { id = cwic_merc.11 }
+				}
+				else = {
+					cwic_merc_ai_budget = yes
+				}
+				if = {
+					limit = { check_variable = { cm_phase = 0 } is_ai = yes check_variable = { cm_offer = 0 } }
+					set_variable = { cm_case = 0 }
+				}
+			}
+		}
+	}
+}
+# A scene's answer: the stage it names (cm_take) is engaged at once from the formation of the case.
+cwic_merc_case_hire = {
+	if = {
+		limit = { check_variable = { cm_phase = 0 } }
+		if = {
+			limit = { check_variable = { cm_take = 200 } }
+			set_variable = { cm_case = 2 }
+			set_variable = { cm_job = 7 }
+			set_variable = { cm_unit = 0 }
+			set_variable = { cm_garrison = 0 }
+			set_variable = { cm_offer = 41 }
+			set_variable = { cm_stage_id = 200 }
+		}
+		else_if = {
+			limit = { check_variable = { cm_take = 201 } }
+			set_variable = { cm_case = 2 }
+			set_variable = { cm_job = 10 }
+			set_variable = { cm_grade = 3 }
+			set_variable = { cm_unit = 1 }
+			set_variable = { cm_garrison = 0 }
+			set_variable = { cm_offer = 45 }
+			set_variable = { cm_stage_id = 201 }
+		}
+		cwic_merc_quote = yes
+		cwic_merc_offer_contract = yes
+		if = {
+			limit = { check_variable = { cm_phase = 1 } }
+			cwic_merc_d_shortlist = yes
+			set_variable = { cm_firm = cm_short1 }
+			cwic_merc_case_firm = yes
+			cwic_merc_hire_firm = yes
+		}
+		if = {
+			limit = { check_variable = { cm_phase = 0 } }
+			set_variable = { cm_case = 0 }
+		}
+	}
+}
+# The formation a case names, in place of the best on the list.
+cwic_merc_case_firm = {
+	if = {
+		limit = { check_variable = { cm_case = 2 } }
+		set_variable = { cm_firm = 4 }
+	}
+	if = {
+		limit = { check_variable = { cm_case = 3 } }
+		set_variable = { cm_firm = 5 }
+	}
+	if = {
+		limit = { check_variable = { cm_case = 4 } }
+		set_variable = { cm_firm = 7 }
+	}
+}
+# A contract of a case has been carried out: the count, and the paper that reports it.
+cwic_merc_case_result = {
+	if = {
+		limit = { check_variable = { cm_case > 0 } }
+		add_to_variable = { cm_campaign_stage = 1 }
+		# The papers of the case read cm_doc_case: cm_case is cleared when the contract ends, before they are read.
+		set_variable = { cm_doc_case = cm_case }
+		if = {
+			limit = { check_variable = { cm_case = 1 } }
+			country_event = { id = cwic_merc.13 }
+		}
+		if = {
+			limit = { check_variable = { cm_case = 3 } }
+			country_event = { id = cwic_merc.15 }
+		}
+		if = {
+			limit = { check_variable = { cm_case = 4 } }
+			country_event = { id = cwic_merc.16 }
+		}
+		if = {
+			limit = { check_variable = { cm_case = 1 } check_variable = { cm_campaign_stage = 3 } }
+			country_event = { id = cwic_merc.12 }
+		}
+		if = {
+			limit = { check_variable = { cm_case = 3 } check_variable = { cm_campaign_stage = 3 } }
+			country_event = { id = cwic_merc.12 }
+		}
+		if = {
+			limit = { check_variable = { cm_case = 4 } check_variable = { cm_campaign_stage = 3 } }
+			country_event = { id = cwic_merc.12 }
+		}
+	}
+}
+# A foreign officer takes a command, and gives it up. He was recruited in the country's history file.
+cwic_merc_lead_trinquier = {
+	if = {
+		limit = { tag = KAG NOT = { has_country_flag = cm_lead_trinquier } }
+		set_country_flag = cm_lead_trinquier
+		add_corps_commander_role = {
+			character = KAG_cm_trinquier
+			traits = { }
+			skill = 4
+			attack_skill = 3
+			defense_skill = 3
+			planning_skill = 4
+			logistics_skill = 2
+			legacy_id = -1
+		}
+	}
+}
+cwic_merc_unlead_trinquier = {
+	if = {
+		limit = { tag = KAG has_country_flag = cm_lead_trinquier }
+		clr_country_flag = cm_lead_trinquier
+		remove_unit_leader_role = { character = KAG_cm_trinquier }
+	}
+}
+cwic_merc_lead_faulques = {
+	if = {
+		limit = { tag = KAG NOT = { has_country_flag = cm_lead_faulques } }
+		set_country_flag = cm_lead_faulques
+		add_corps_commander_role = {
+			character = KAG_cm_faulques
+			traits = { }
+			skill = 3
+			attack_skill = 4
+			defense_skill = 3
+			planning_skill = 2
+			logistics_skill = 1
+			legacy_id = -1
+		}
+	}
+}
+cwic_merc_unlead_faulques = {
+	if = {
+		limit = { tag = KAG has_country_flag = cm_lead_faulques }
+		clr_country_flag = cm_lead_faulques
+		remove_unit_leader_role = { character = KAG_cm_faulques }
+	}
+}
+cwic_merc_lead_schramme = {
+	if = {
+		limit = { tag = KAG NOT = { has_country_flag = cm_lead_schramme } }
+		set_country_flag = cm_lead_schramme
+		add_corps_commander_role = {
+			character = KAG_cm_schramme
+			traits = { }
+			skill = 2
+			attack_skill = 2
+			defense_skill = 3
+			planning_skill = 2
+			logistics_skill = 1
+			legacy_id = -1
+		}
+	}
+}
+cwic_merc_unlead_schramme = {
+	if = {
+		limit = { tag = KAG has_country_flag = cm_lead_schramme }
+		clr_country_flag = cm_lead_schramme
+		remove_unit_leader_role = { character = KAG_cm_schramme }
+	}
+}

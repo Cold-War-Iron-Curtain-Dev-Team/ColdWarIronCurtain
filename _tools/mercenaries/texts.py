@@ -1460,8 +1460,9 @@ Head of Operations"""),
 }, {1: "Noted."}, SRC_FORMS_US + SRC_OFFICES_US + [OWN_NOTE])
 
 
-# --- The four cases: Malaya, Katanga, the Congo, Saudi Arabia ---------------------------------
-# Each is read by one country (MAL, KAG, DOC, SAU), so the papers are in that government's own form
+# --- The cases told by papers: Malaya, the Congo, Saudi Arabia -------------------------------
+# (Katanga, case 2, is told by scenes: scenes.py.)
+# Each is read by one country (MAL, DOC, SAU), so the papers are in that government's own form
 # and there is one version. cm_doc_case is the case (cm_case as it stood when the paper was sent: the
 # contract's end clears cm_case before a closing paper is read), cm_campaign_stage the contracts completed.
 
@@ -1489,29 +1490,6 @@ SRC_MALAYA = [
     "(The paper is invented. The committees, the road rules, the places and the guards paid for by estates and mines "
     "are from the sources above. No contract escort of this kind is recorded: the game's contractor stands where the "
     "special and auxiliary police stood. The heading is not from a facsimile.)"]
-SRC_KATANGA = [
-    "United Nations, Security Council, S/4940, September 1961. "
-    "https://digitallibrary.un.org/record/631731/files/S_4940-EN.pdf Supports: resolution 161 of 21 February 1961, "
-    "paragraph A-2; Ordinance No. 70 of 24 August 1961; 273 repatriated, 65 waiting and 104 missing by 9 September",
-    "United Nations, Security Council, S/4790, 1961. https://digitallibrary.un.org/record/631148/files/S_4790-EN.pdf "
-    "Supports: recruiting at Johannesburg and Bulawayo; six-month contracts at 100 to 180 pounds a month; contracts "
-    "latterly issued only in Elisabethville",
-    "United Nations, Security Council, S/5053/Add.12, 1962. "
-    "https://digitallibrary.un.org/record/540502/files/S_5053_Add.12-EN.pdf Supports: the joint commissions' request "
-    "for 'lists of all mercenaries in Katanga with details of their location, regiment, and termination pay'; their "
-    "visits to Jadotville, Kipushi and Kolwezi in February 1962; Mr. Gardiner's letter of 26 September 1962, 'copies "
-    "of the mercenaries' payrolls, signed or initialled by them'",
-    "Yearbook of the United Nations 1961, the situation in the Congo. "
-    "https://static.un.org/depts/dhl/dag/docs/congo61.pdf Supports: 510 foreign officers and NCOs against 142 "
-    "Congolese cadres in June 1961; the Union Miniere and 'the high wages of the mercenaries'",
-    "Chambre des representants de Belgique, Enquete parlementaire (Lumumba), DOC 50 0312/007, 2001. "
-    "https://www.dekamer.be/FLWB/PDF/50/0312/50K0312007.pdf Supports: the ministers Munongo, Kibwe and Kimba; Joseph "
-    "Yav, Secretary of State for National Defence from October 1960",
-    "Time, 'World: Who Are the Mercenaries?', 22 December 1961. "
-    "https://time.com/archive/6623294/world-who-are-the-mercenaries Supports: about 300 dollars a month, two-thirds of "
-    "it paid into a bank in Brussels",
-    "(The paper is invented, and so is what Mr. Yav, Mr. Kimba, Mr. Kibwe and Mr. Munongo say in it. The requests of "
-    "the United Nations, the offices and the figures are from the sources above; the heading is not from a facsimile.)"]
 SRC_CONGO = [
     "Maj. T. P. Odom, Dragon Operations: Hostage Rescues in the Congo, 1964-1965, Leavenworth Papers No. 14, 1988. "
     "https://www.stanleyville.be/arr64/_media/dragon-operations.pdf Supports: Colonel Logiest's Belgian mission; the "
@@ -1563,18 +1541,16 @@ BRIGGS = "date < 1950.6.1"
 by_case("case_head", [
     (1, BRIGGS, "FEDERATION OF MALAYA\\nOffice of the British Adviser, Perak"),
     (1, None, "FEDERATION OF MALAYA\\nPerak State War Executive Committee"),
-    (2, None, "STATE OF KATANGA\\nSecretariat of State for National Defence"),
     (3, None, "ARMEE NATIONALE CONGOLAISE\\nHeadquarters"),
     (4, None, "SAUDI ARABIAN NATIONAL GUARD\\nJoint Coordinating Committee")], "MINISTRY OF DEFENCE")
-by_case("case_place", [(1, None, "Ipoh"), (2, None, "Elisabethville"),
+by_case("case_place", [(1, None, "Ipoh"),
                        (3, None, "[Root.Capital.GetCapitalVictoryPointName]"), (4, None, "Riyadh")], "The capital")
 by_case("case_to", [(1, BRIGGS, "the Chief Secretary"), (1, None, "the Director of Operations"),
-                    (2, None, "the President"), (3, None, "the Prime Minister"),
+                    (3, None, "the Prime Minister"),
                     (4, None, "His Royal Highness the Commander")], "the Minister")
 by_case("case_sign", [(1, BRIGGS, "British Adviser"), (1, None, "Secretary to the Committee"),
-                      (2, None, "J. YAV\\nSecretary of State for National Defence"),
                       (3, None, "Chief of Staff"), (4, None, "Secretary to the Committee")], "Head of Department")
-by_case("case_title", [(1, None, "Estate Roads in Perak"), (2, None, "Foreign Cadres for the Gendarmerie"),
+by_case("case_title", [(1, None, "Estate Roads in Perak"),
                        (3, None, "The Rebellion in the East"), (4, None, "Training of the National Guard")],
         "Request for a Contract")
 
@@ -1597,22 +1573,6 @@ by_case("case_note", [
      "1. The outlying estate lines above Chemor are being closed and their labour moved inside the wire of the new villages. Eleven managers' and conductors' families and the staff of two mines are still on the upper roads.\\n"
      "2. The next heavy rains will close those roads. The police have no transport for them and no escort to spare from the villages.\\n"
      "3. We ask for a contract party with armoured transport to bring them in. The planters ask that the estate books and the pay safes come out by the same lorries."),
-    (2, stage(0),
-     "1. The Gendarmerie is to be brought to full strength this year. It has Katangese cadres for a fraction of its companies and no staff trained above the battalion.\\n"
-     "2. Belgium will lend no more regular officers, and those here are to be withdrawn under the resolution of the Security Council.\\n"
-     "3. Recruiting offices can be opened in Johannesburg and Bulawayo and officers engaged for six months at 100 to 180 pounds a month. Every arrival at Luano will be noted by the United Nations."),
-    (2, stage(1) + " " + check("cm_job = 11"),
-     "1. The Gendarmerie has no reserve behind Jadotville and Kolwezi. If the mines and the railway are lost, the State has no revenue.\\n"
-     "2. The staff asks for a mobile formation on contract, to stand behind the two towns.\\n"
-     "3. The contractors' agents will embark nobody until the fee is lodged in Brussels in Belgian francs. The Minister of Finance, Mr. Kibwe, can find it only from the advance of the Union Miniere."),
-    (2, stage(1),
-     "1. The advisers of the first contract leave at the end of their term. The battalions they staffed will be back under their sergeants within the month.\\n"
-     "2. Belgium has again refused regular officers. This Secretariat asks for a second contract on the terms of the first.\\n"
-     "3. The Minister of Finance, Mr. Kibwe, asks that the contracts be signed this time in Elisabethville only, so that no copy can be found abroad."),
-    (2, stage(2),
-     "1. The families of foreign officers and of the Union Miniere's staff are still at Kipushi and Kolwezi. The road to the Rhodesian frontier may not stay open.\\n"
-     "2. The Gendarmerie can spare neither lorries nor an escort. A contractor's party with aircraft could bring them out.\\n"
-     "3. The Minister of the Interior, Mr. Munongo, objects. In his view an evacuation tells the whole province that the State expects to fall."),
     (3, stage(0),
      "1. The rebellion holds the east, and the garrisons sent against it have given up their posts. The General Staff does not expect the ANC to retake the ground this year under its own officers.\\n"
      "2. It asks for a column of foreign volunteers on contract, under our command, to lead the advance from Kamina.\\n"
@@ -1649,7 +1609,7 @@ To: [CM_case_to]
 
 [CM_case_sign]"""),
       {1: "See the contractors' bids.", 2: "Put the work to open tender.", 3: "Do it with our own forces."},
-      SRC_MALAYA[:-1] + SRC_KATANGA[:-1] + SRC_CONGO[:-1] + SRC_SAUDI[:-1] +
+      SRC_MALAYA[:-1] + SRC_CONGO[:-1] + SRC_SAUDI[:-1] +
       ["(The papers are invented, one for each country and stage. What the named ministers and officers say in them is "
        "invented; the offices, places, terms and figures are from the sources above. The headings are not from "
        "facsimiles, and no contract escort is recorded for Malaya.)"])
@@ -1687,27 +1647,6 @@ Subject: Use of the armoured vehicles
 
 [CM_case_sign]"""),
       {1: "Send the vehicles up with rice and mail.", 2: "Keep them at the road block."}, SRC_MALAYA)
-
-selector("c14_incident", [
-    (stage(2), "The joint commission visited Jadotville and Kipushi on Friday. At each it asked the paymaster for the pay sheets of the foreign volunteers. Both refused and telephoned this Secretariat."),
-    (stage(3), "The United Nations now say that they hold copies of pay sheets signed or initialled by the volunteers themselves. They ask that the ledger be produced so that the two can be compared.")],
-    "The representative of the United Nations wrote on Monday under the resolution of the Security Council. He asks for a list of every foreign officer and volunteer with the Gendarmerie, with his unit, his station and his pay.")
-paper(14, "The Volunteers' Pay Ledger", doc("""
-STATE OF KATANGA
-Secretariat of State for National Defence
-Elisabethville, [DATE]
-To: the President
-Subject: The pay ledger of the foreign volunteers
-
-1. [CM_c14_incident]
-2. The ledger is kept at the Ministry of Finance. It gives each volunteer's name, his contract, his pay in francs, his danger money and the bank in Brussels to which the greater part is sent.
-3. The Minister of Foreign Affairs, Mr. Kimba, advises that it be shown. A refusal will be in New York within the week and will be read to the Security Council as proof that its resolution is defied.
-4. I advise against. Every name in it is one the United Nations may arrest and deport. The Gendarmerie still has more foreign officers and NCOs than Katangese.
-5. The volunteers have been told nothing. Their own complaint is of pay in arrears, which the ledger would also show.
-
-J. YAV
-Secretary of State for National Defence"""),
-      {1: "Show the ledger to the United Nations.", 2: "Refuse, and keep the volunteers."}, SRC_KATANGA)
 
 # The Commander-in-Chief of the ANC: General Mobutu until the coup of 25 November 1965, then General Bobozo.
 selector("c15_cinc", [("date < 1965.11.25",

@@ -453,3 +453,46 @@ NAMES = NAMES + [FIRMS[i - 1] for i in OWN_FIRMS]
 
 def own_name(firm_id):
     return 8 + OWN_FIRMS.index(firm_id)
+
+
+# --- The campaigns of the record ----------------------------------------------------------------
+# One country each (tables.campaigns writes the script). A stage is one contract: the kind of work,
+# and, where the stage is gated, the days it can be asked for, what else must hold and the scene that
+# asks (scenes.py). A stage without a gate follows the one before it and is asked by paper 11.
+
+def stage(job, first=None, last=None, test="", scene=0, grade=0, unit=0, garrison=False):
+    """unit: a formation with a name of its own (UNITS, from 1). garrison: it stays when peace comes."""
+    return dict(job=job, first=first, last=last, test=test, scene=scene, grade=grade, unit=unit, garrison=garrison)
+
+
+KATANGA = "has_global_flag = katanga_seceded NOT = { has_global_flag = katanga_reintegrated }"
+# case: cm_case. live: when the country is asked. valid: what must hold while a contract of the case runs.
+# firm: the formation the case names (0: none, the best on the list). after: the paper when a contract
+# has been carried out, close: the paper when the last one has (0: none, the scenes tell it).
+CAMPAIGNS = [
+    dict(case=1, tag="MAL", live="MAL_emergency_contest_active = yes", valid="MAL_emergency_contest_active = yes",
+         firm=0, after=13, close=12, stages=[stage(3), stage(6), stage(5)]),
+    dict(case=2, tag="KAG", live=KATANGA, valid="country_exists = KAG " + KATANGA, firm=4, after=0, close=0,
+         stages=[stage(7, "1961.2.1", "1961.3.31", scene=41),
+                 stage(10, "1962.2.1", "1962.2.28", "has_war = yes", scene=45, grade=3, unit=1)]),
+    dict(case=3, tag="DOC", live="date > 1963.12.31 has_war_with = COG", valid="has_war_with = COG",
+         firm=5, after=15, close=12, stages=[stage(10), stage(5), stage(4)]),
+    dict(case=4, tag="SAU", live="date > 1974.12.31", valid="", firm=7, after=16, close=12,
+         stages=[stage(1), stage(1), stage(1)]),
+]
+
+# A foreign officer who commands for the country that engaged him. He is recruited in that country's
+# history file (team practice: recruiting from an event floods error.log) and is given his command and
+# loses it by effect. skill: over-all, attack, defence, planning, logistics.
+COMMANDERS = {
+    "trinquier": dict(tag="KAG", name="Roger Trinquier", picture="gfx/leaders/FRE/GENERALS/Roger_Trinquier.dds",
+                      skill=(4, 3, 3, 4, 2)),
+    "faulques": dict(tag="KAG", name="Roger Faulques", picture=None, skill=(3, 4, 3, 2, 1)),
+    "schramme": dict(tag="KAG", name="Jean Schramme", picture="gfx/leaders/PMC/Schramme.dds", skill=(2, 2, 3, 2, 1)),
+}
+# A formation's own name, and who leads it while it serves.
+UNITS = [("Bataillon Leopard", "schramme")]
+
+
+def commander_id(key):
+    return COMMANDERS[key]["tag"] + "_cm_" + key

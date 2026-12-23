@@ -32,9 +32,14 @@ class Game:
         self.draw=0
         self.trace=[]
         self.events=[]
+        # The days an event was sent ahead, by (country, id), where it was.
+        self.delays={}
         self.frm=None
         # A test's own answer to a random draw, by the variable drawn into.
         self.rolls={}
+        # A historical game, and what an effect took from or added to a state's resources.
+        self.historical=True
+        self.resources=[]
     @property
     def d(self):
         return self.db[self.stack[-1]]
@@ -176,8 +181,14 @@ class Game:
         if k in ("is_ai","has_capitulated","CWIC_has_exceeded_maximum_divisions",
                  "CWIC_indochina_wartime_cap_active","cwic_esp_has_service","cwic_esp_network_at_least"):
             return not yes
-        if k in ("has_template","country_exists"):
+        if k=="country_exists":
+            return any(isinstance(d,dict) and d.get("tag")==v for d in self.db.values())
+        if k=="has_template":
             return False
+        if k=="is_historical_focus_on":
+            return self.historical==yes
+        if k=="has_completed_focus":
+            return v in self.d.get("focuses",())
         if k.endswith("_temp_variable"):
             self.execute([(k,o,v)])
             return True
@@ -248,9 +259,18 @@ class Game:
                         self.execute(code)
                     if stop and self.tmp.get(stop):
                         break
-            elif k in ("country_event","random","random_list","add_opinion_modifier","army_experience","division_template","create_unit","add_dynamic_modifier","add_stability","add_war_support","add_equipment_to_stockpile","add_tech_bonus","add_manpower"):
+            elif k=="hidden_effect":
+                self.execute(v)
+            elif k in ("country_event","random","random_list","add_opinion_modifier","army_experience","division_template","create_unit","add_dynamic_modifier","add_stability","add_war_support","add_equipment_to_stockpile","add_tech_bonus","add_manpower",
+                       "add_corps_commander_role","remove_unit_leader_role","custom_effect_tooltip","damage_building","news_event","add_resource"):
                 self.trace.append(k)
+                if k=="add_resource":
+                    held=dict((a,b) for a,_,b in v)
+                    self.resources.append((held["type"],float(held["amount"]),int(held["state"])))
                 if k=="country_event":
-                    self.events.append((self.stack[-1],dict((a,b) for a,_,b in v)["id"]))
+                    held=dict((a,b) for a,_,b in v)
+                    self.events.append((self.stack[-1],held["id"]))
+                    if "days" in held:
+                        self.delays[(self.stack[-1],held["id"])]=int(held["days"])
             else:
                 raise ValueError(("effect",k))

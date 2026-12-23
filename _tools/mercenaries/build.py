@@ -24,6 +24,7 @@ def content():
             opts.append(block("option","name = "+option,*extra,reward))
         out.append(join(texts.sources(n),block("country_event","id = "+k,*texts.head(n,k,title,description),
                          "is_triggered_only = yes","trigger = { cwic_merc_enabled = yes }",texts.day_line(n),*opts)))
+    # Katanga (case 2) has no paper of its own: scenes.py tells it.
     # 1 to 10 and 26 are papers: their titles, texts and labels are in texts.py.
     event(1,"","",
           ("",join(put("cm_reg_page",2),call("d_open_register")),"trigger = { cwic_merc_has_company = yes }","ai_chance = { factor = 0 }"),("",""))
@@ -65,9 +66,6 @@ def content():
     event(13,"","",
           ("","add_stability = 0.005"),
           ("", "if = { limit = { MAL_emergency_contest_active = yes } set_temp_variable = { emergency_momentum_shift = -2 } MLA_shift_emergency_momentum = yes }"))
-    event(14,"","",
-          ("","add_political_power = -10 add_stability = 0.005"),
-          ("","add_to_variable = { badboy = 0.5 } cwic_merc_contacts = yes"))
     event(15,"","",
           ("","army_experience = 5"),
           ("","set_country_flag = cm_displaced_staff cwic_merc_contacts = yes"))
@@ -80,6 +78,7 @@ if __name__ == "__main__":
     tables.tables()
     tables.units()
     tables.firms()
+    tables.campaigns()
     register.art()
     art.art()
     content()

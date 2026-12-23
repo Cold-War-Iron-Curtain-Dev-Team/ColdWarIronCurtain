@@ -3,7 +3,8 @@ import copy
 import re
 import textwrap
 import unittest
-from catalogue import JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS, POOLS
+from catalogue import (JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS, POOLS, CAMPAIGNS,
+                       COMMANDERS, UNITS, commander_id)
 import common
 import print_tab
 import scenes
@@ -460,7 +461,8 @@ class Sources(unittest.TestCase):
         self.assertNotIn("Private Military Contractors",field)
         self.assertNotIn("disband = yes",field)
         for i in range(1,5):
-            self.assertEqual(field.count("id = "+str(881900+i)),3)
+            # One to stand down, and two to raise (seasoned or not) under each name it can come by.
+            self.assertEqual(field.count("id = "+str(881900+i)),3+2*len(UNITS))
             self.assertIn("num_battalions_with_type@cm_detachment_"+str(i),field)
         self.assertEqual(field.count('is_locked = yes'),4)
 
@@ -2048,6 +2050,369 @@ class Tab(unittest.TestCase):
             self.assertAlmostEqual(before - g.db[1]["cm_funds"], asked, msg=name)
 
 
+class Campaigns(unittest.TestCase):
+    """The campaigns of the record (catalogue.CAMPAIGNS) as the built script runs them."""
+
+    def country(self, tag, date, *flags, war=False):
+        g = Game()
+        g.db[1]["tag"] = tag
+        g.date = date
+        for flag in flags:
+            g.db[0][flag] = 1
+        if war:
+            g.wars.add(frozenset((1, 3)))
+        return g
+
+    def branches(self, body):
+        """The branch of each country in cwic_merc_campaigns: what picks its contract."""
+        found = {}
+        def walk(rows):
+            for key, _, value in rows:
+                if isinstance(value, list):
+                    limit = [v for k, _, v in value if k == "limit"]
+                    tags = [v for k, _, v in limit[0] if k == "tag"] if limit else []
+                    if key in ("if", "else_if") and len(tags) == 1:
+                        found[tags[0]] = value
+                    else:
+                        walk(value)
+        walk(body)
+        return found
+
+    def test_malaya_the_congo_and_saudi_arabia_are_picked_as_before_the_table(self):
+        # campaigns_before.txt is the effect as it was kept by hand until 2026-12-23.
+        before = self.branches(parse((MOD.parent / "_tools/mercenaries/campaigns_before.txt").read_text(encoding="utf-8")))
+        after = self.branches(DEFS["cwic_merc_campaigns"])
+        self.assertEqual(set(before), {"MAL", "KAG", "DOC", "SAU"})
+        for tag in ("MAL", "DOC", "SAU"):
+            self.assertEqual(before[tag], after[tag], tag)
+        self.assertNotEqual(before["KAG"], after["KAG"])
+
+    def test_a_plain_campaign_is_asked_by_paper_11_and_counts_to_its_last_paper(self):
+        g = self.country("SAU", (1975, 2, 1))
+        g.run(1, "campaigns")
+        self.assertEqual((g.db[1]["cm_case"], g.db[1]["cm_job"], g.db[1]["cm_offer"]), (4, 1, 0))
+        self.assertEqual(g.events, [(1, "cwic_merc.11")])
+        # Each brief starts a wait of 180 days before the next.
+        self.assertIn("cm_wait", g.db[1])
+        g.events.clear()
+        g.db[1]["cm_case"] = 0
+        g.run(1, "campaigns")
+        self.assertEqual((g.db[1]["cm_case"], g.events), (0, []))
+        for done in (1, 2, 3):
+            g.events.clear()
+            g.db[1]["cm_case"] = 4
+            g.run(1, "case_result")
+            self.assertEqual(g.db[1]["cm_campaign_stage"], done)
+            self.assertEqual(g.events, [(1, "cwic_merc.16")] + [(1, "cwic_merc.12")] * (done == 3))
+        g.db[1].pop("cm_wait")
+        g.db[1]["cm_case"] = 0
+        g.events.clear()
+        g.run(1, "campaigns")
+        self.assertEqual((g.db[1]["cm_case"], g.events), (0, []))    # three contracts, and no fourth
+
+    def test_a_gated_stage_is_asked_once_by_its_scene_and_only_in_its_days(self):
+        for case in CAMPAIGNS:
+            for k, held in enumerate(case["stages"]):
+                if not held["scene"]:
+                    continue
+                flags = re.findall(r"has_global_flag = (\w+)", re.sub(r"NOT = \{[^}]*\}", "", case["live"]))
+                asked = []
+                for date in (tables.day(held["first"], -1), held["first"], held["last"], tables.day(held["last"], 1)):
+                    g = self.country(case["tag"], tuple(map(int, date.split("."))), *flags, war=True)
+                    g.run(1, "campaigns")
+                    asked.append((1, f"cwic_merc.{held['scene']}") in g.events)
+                    if asked[-1]:
+                        self.assertEqual((g.db[1]["cm_case"], g.db[1]["cm_job"], g.db[1]["cm_unit"]),
+                                         (case["case"], held["job"], held["unit"]))
+                        g.db[1].pop("cm_wait")
+                        g.db[1]["cm_case"] = 0
+                        g.events.clear()
+                        g.run(1, "campaigns")
+                        self.assertNotIn((1, f"cwic_merc.{held['scene']}"), g.events)    # never twice
+                self.assertEqual(asked, [False, True, True, False], held["scene"])
+
+    def katanga(self, date, take):
+        g = self.country("KAG", date, "katanga_seceded", war=True)
+        g.run(1, "campaigns")
+        g.db[1]["cm_take"] = take
+        g.run(1, "case_hire")
+        return g
+
+    def test_a_scene_engages_the_formation_of_the_case_and_nothing_is_reported_by_paper(self):
+        g = self.katanga((1961, 2, 1), 200)
+        home = g.db[1]
+        self.assertEqual((home["cm_phase"], home["cm_vendor"], home["cm_job"], home["cm_case"]), (2, 4, 7, 2))
+        self.assertEqual(g.db[0]["cm_busy"][4], 1)
+        self.assertAlmostEqual(home["currentMoney"], 2 - home["cm_quote"] / 1000)
+        g.events.clear()
+        while home["cm_phase"] == 2:
+            g.run(1, "tick")
+        self.assertEqual((home["cm_outcome"], home["cm_campaign_stage"], home["cm_case"]), (1, 1, 0))
+        self.assertEqual([e for e in g.events if e[1] in ("cwic_merc.11", "cwic_merc.12", "cwic_merc.14")], [])
+        # Work that was not carried out is not counted.
+        g = self.katanga((1961, 2, 1), 200)
+        g.draw = 99
+        while g.db[1]["cm_phase"] == 2:
+            g.run(1, "tick")
+        self.assertEqual((g.db[1]["cm_outcome"], g.db[1].get("cm_campaign_stage", 0)), (2, 0))
+
+    def test_a_named_formation_comes_with_its_commander_and_he_leaves_with_it(self):
+        g = self.katanga((1962, 2, 1), 201)
+        home = g.db[1]
+        self.assertEqual((home["cm_phase"], home["cm_job"], home["cm_grade"], home["cm_unit"]), (2, 10, 3, 1))
+        self.assertEqual(g.trace.count("create_unit"), 1)
+        title, who = UNITS[0]
+        self.assertIn(f"cm_lead_{who}", home)
+        self.assertEqual(g.trace.count("add_corps_commander_role"), 1)
+        field = (MOD / "common/scripted_effects/CWIC_Mercenaries_field.txt").read_text(encoding="utf-8")
+        self.assertEqual(field.count(f'name = \\"{title}\\"'), 8)    # four grades, seasoned or not
+        home["num_battalions_with_type@cm_detachment_3"] = 5
+        g.wars.clear()    # the war ends, and with it a formation that is no garrison
+        g.run(1, "tick")
+        self.assertEqual((home["cm_phase"], home["cm_unit"]), (0, 0))
+        self.assertNotIn(f"cm_lead_{who}", home)
+        self.assertEqual(g.trace.count("remove_unit_leader_role"), 1)
+
+    def test_any_other_formation_keeps_its_grade_name_and_brings_nobody(self):
+        t = Transactions()
+        t.setUp()
+        t.g.wars.add(frozenset((2, 3)))
+        t.home["cm_level"] = 3
+        t.client["cm_unit"] = 1    # left over from a campaign: without a case it names nothing
+        t.launch(10, 3)
+        self.assertEqual(t.g.trace.count("create_unit"), 1)
+        self.assertEqual(t.g.trace.count("add_corps_commander_role"), 0)
+
+    def test_a_garrison_stays_when_peace_comes(self):
+        for garrison in (0, 1):
+            t = Transactions()
+            t.setUp()
+            t.g.wars.add(frozenset((2, 3)))
+            t.home["cm_level"] = 3
+            t.launch(10)
+            t.client.update(cm_case=4, cm_garrison=garrison)
+            t.client["num_battalions_with_type@cm_detachment_1"] = 3
+            t.g.wars.clear()
+            t.run_fx(2, "tick")
+            self.assertEqual(t.client["cm_phase"], 2 if garrison else 0, garrison)
+        peace = (MOD / "common/on_actions/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
+        self.assertIn("has_war = no cwic_merc_is_field = yes cwic_merc_garrison = no", peace)
+
+    def test_a_commander_is_recruited_in_his_country_history_file(self):
+        people = (MOD / "common/characters/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
+        for key, held in COMMANDERS.items():
+            history = [p for p in (MOD / "history/countries").glob(held["tag"] + " - *.txt")]
+            self.assertEqual(len(history), 1, key)
+            self.assertIn(f"recruit_character = {commander_id(key)}", history[0].read_text(encoding="utf-8-sig"))
+            self.assertIn(commander_id(key) + " = {", people)
+            if held["picture"]:
+                self.assertTrue((MOD / held["picture"]).exists(), held["picture"])
+        # Dead clean-up code in IC_scripted_effects.txt acts on these: none of ours may answer to it.
+        for p in (MOD / "common").glob("*/CWIC_Mercenaries*.txt"):
+            text = p.read_text(encoding="utf-8-sig")
+            self.assertNotIn("hired_", text, p.name)
+            self.assertIsNone(re.search(r"\b90(0\d|1[01])\b", text), p.name)
+        self.assertNotIn("recruit_character", "".join(
+            p.read_text(encoding="utf-8-sig") for sub in ("events", "common/scripted_effects")
+            for p in (MOD / sub).glob("CWIC_Mercenaries*.txt")))
+
+
+class Katanga(unittest.TestCase):
+    """The scenes of Katanga, 1961 to 1962, as the built events and effects run them."""
+
+    def setUp(self):
+        self.pages = {dict((k, v) for k, _, v in body)["id"]: body
+                      for key, _, body in print_tab.read(MOD / "events/CWIC_Mercenaries_scenes.txt") if key == "country_event"}
+
+    def country(self, date, tag="KAG", war=True):
+        g = Game()
+        g.db[1]["tag"] = tag
+        g.date = date
+        g.db[0]["katanga_seceded"] = 1
+        if war:
+            g.wars.add(frozenset((1, 3)))
+        return g
+
+    def answer(self, g, n, j):
+        """The country takes answer j of a scene's last page. Returns whether the answer was on offer."""
+        options = [v for k, _, v in self.pages[f"cwic_merc.{n + 100}"] if k == "option"]
+        g.stack, g.frm = [1], None
+        g.tmp.clear()
+        offered = all(g.truth(v) for k, _, v in options[j] if k == "trigger")
+        g.execute([row for row in options[j] if row[0] not in ("name", "trigger", "ai_chance")])
+        return offered
+
+    def test_the_first_volunteers_are_asked_for_after_teheran(self):
+        g = self.country((1961, 1, 1))
+        g.run(1, "campaigns")
+        self.assertEqual(g.events, [])    # the 58 were recognised on 19 January 1961
+        g = self.country((1961, 2, 1))
+        g.run(1, "campaigns")
+        self.assertEqual(g.events, [(1, "cwic_merc.41")])
+        self.assertTrue(self.answer(g, 41, 0))
+        self.assertEqual((g.db[1]["cm_phase"], g.db[1]["cm_job"], g.db[1]["cm_vendor"]), (2, 7, 4))
+        g = self.country((1961, 2, 1))
+        g.run(1, "campaigns")
+        self.answer(g, 41, 1)
+        self.assertEqual((g.db[1]["cm_phase"], g.db[1]["cm_case"]), (0, 0))
+
+    def test_the_eighty_nine_come_back_as_schramme_s_battalion_or_stay_gone(self):
+        self.assertEqual(UNITS, [("Bataillon Leopard", "schramme")])
+        g = self.country((1962, 3, 1))
+        g.run(1, "campaigns")
+        self.assertEqual(g.events, [])    # the list leaves on 8 February 1962: asked in that month only
+        g = self.country((1962, 2, 1))
+        g.run(1, "campaigns")
+        self.assertEqual(g.events, [(1, "cwic_merc.45")])
+        self.assertTrue(self.answer(g, 45, 0))
+        home = g.db[1]
+        self.assertEqual((home["cm_phase"], home["cm_job"], home["cm_grade"], home["cm_unit"], home["cm_vendor"]), (2, 10, 3, 1, 4))
+        self.assertEqual((g.trace.count("create_unit"), g.trace.count("add_corps_commander_role")), (1, 1))
+        self.assertIn("cm_lead_schramme", home)
+        # The treasury cannot meet the fee: the answer is not on offer.
+        g = self.country((1962, 2, 1))
+        g.run(1, "campaigns")
+        g.db[1]["currentMoney"] = 0
+        options = [v for k, _, v in self.pages["cwic_merc.145"] if k == "option"]
+        self.assertFalse(all(g.truth(v) for k, _, v in options[0] if k == "trigger"))
+        self.assertFalse(any(k == "trigger" for k, _, v in options[1]))
+        self.answer(g, 45, 1)
+        self.assertEqual((g.db[1]["cm_phase"], g.db[1]["cm_case"], g.trace.count("create_unit")), (0, 0, 0))
+
+    def test_the_colonel_or_the_commandant_takes_command_and_never_both(self):
+        for j, (comes, flag) in enumerate([("trinquier", "cm_kat_trinquier"), ("faulques", "cm_kat_faulques")]):
+            g = self.country((1961, 3, 1))
+            self.answer(g, 42, j)
+            self.assertEqual([k for k in g.db[1] if k.startswith("cm_lead_")], ["cm_lead_" + comes])
+            self.assertIn(flag, g.db[1])
+            self.assertEqual(g.trace.count("add_corps_commander_role"), 1)
+
+    def test_the_round_up_reads_the_ledger_and_sends_the_officers_home_or_to_ground(self):
+        told = (MOD / "common/scripted_localisation/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
+        lists = told[told.index("name = CM_s43_lists"):]
+        lists = lists[:lists.index("\n}")]
+        self.assertIn("has_country_flag = cm_ledger_sent", lists)
+        self.assertIn("has_country_flag = cm_ledger_denied", lists)
+        # Every one of them: a contract of the case ends and whoever commanded goes.
+        g = self.country((1961, 2, 1))
+        g.run(1, "campaigns")
+        self.answer(g, 41, 0)
+        self.answer(g, 42, 1)
+        self.assertEqual(g.db[1]["cm_phase"], 2)
+        self.answer(g, 43, 0)
+        self.assertEqual(g.db[1]["cm_phase"], 0)
+        self.assertEqual([k for k in g.db[1] if k.startswith("cm_lead_")], [])
+        self.assertIn("cm_kat_bowed", g.db[1])
+        # Lose the French by eleven: they stay, and it costs more where the United Nations has the names.
+        for sent in (False, True):
+            g = self.country((1961, 8, 28))
+            self.answer(g, 42, 1)
+            if sent:
+                g.db[1]["cm_ledger_sent"] = 1
+            g.trace.clear()
+            self.answer(g, 43, 1)
+            self.assertIn("cm_lead_faulques", g.db[1])
+            self.assertIn("cm_kat_hid", g.db[1])
+            self.assertEqual(g.trace.count("army_experience"), int(sent))
+
+    def test_jadotville_is_read_only_where_the_officers_went_to_ground(self):
+        for hid in (False, True):
+            g = self.country((1961, 9, 1))
+            if hid:
+                g.db[1]["cm_kat_hid"] = 1
+            g.run(1, "scenes")
+            self.assertEqual((1, "cwic_merc.44") in g.events, hid)
+        self.assertEqual(g.delays[(1, "cwic_merc.44")], 16)    # 17 September 1961
+
+    def test_the_last_scenes_are_read_before_the_script_ends_katanga(self):
+        # Another author's script annexes Katanga at the first month's check after this day.
+        script = (MOD / "common/scripted_effects/IC_scripted_effects.txt").read_text(encoding="utf-8-sig")
+        script = script[script.index("ic_historical_fallbacks_monthly = {"):]
+        script = script[:script.index("country_event = congo.19")]
+        self.assertLess(len(script), 400)
+        year, month, dom = map(int, scenes.KATANGA_ENDS.split("."))
+        self.assertIn(f"date > {year}.{month:02d}.{dom:02d}\n", script)
+        self.assertEqual((scenes.SCENES[46]["first"], scenes.SCENES[46]["last"]), ("1962.11.28", "1962.11.30"))
+        self.assertIsNone(scenes.SCENES[47]["who"])
+        for historical, war, read in ((True, True, True), (False, True, False), (True, False, False)):
+            g = self.country((1962, 11, 1), war=war)
+            g.historical = historical
+            g.run(1, "scenes")
+            self.assertEqual((1, "cwic_merc.46") in g.events, read, (historical, war))
+        g = self.country((1962, 11, 1))
+        g.run(1, "scenes")
+        self.assertEqual(g.delays[(1, "cwic_merc.46")], 27)    # the day the President spoke to the consul
+        for j in (0, 1):
+            g.events.clear()
+            self.answer(g, 46, j)
+            self.assertEqual(g.events, [(1, "cwic_merc.47")])
+            # Read on the 29th when answered at once: two clear days before the script acts.
+            self.assertEqual(g.delays[(1, "cwic_merc.47")], 1)
+
+    def test_lifting_the_charges_spares_the_works_and_the_plunger_does_not(self):
+        g = self.country((1962, 11, 28))
+        self.answer(g, 46, 0)
+        self.assertEqual(g.resources, [])
+        self.assertNotIn("cm_kolwezi_blown", g.db[0])
+        g = self.country((1962, 11, 28))
+        self.answer(g, 46, 1)
+        self.assertIn("cm_kolwezi_blown", g.db[0])
+        state = (MOD / "history/states/1430-Lualaba.txt").read_text(encoding="utf-8-sig")
+        held = dict((k, float(v)) for k, v in re.findall(r"(\w+) = ([\d.]+)", state[state.index("resources"):state.index("}", state.index("resources"))]))
+        self.assertEqual({r[0] for r in g.resources}, set(held))
+        for kind, amount, where in g.resources:
+            self.assertEqual(where, 1430)
+            # Half of what the state yields, and never more than it has.
+            self.assertAlmostEqual(-amount, held[kind] / 2, delta=1)
+        # The terms at Kolwezi no longer speak of charges to be lifted.
+        told = (MOD / "common/scripted_localisation/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
+        self.assertIn("has_global_flag = cm_kolwezi_blown", told[told.index("name = CM_s47_terms"):][:300])
+
+    def test_both_roads_out_of_kolwezi_end_the_foreign_service(self):
+        for j, (flag, other) in enumerate([("cm_kat_angola", "cm_kat_paid"), ("cm_kat_paid", "cm_kat_angola")]):
+            g = self.country((1962, 2, 1))
+            g.run(1, "campaigns")
+            self.answer(g, 45, 0)
+            self.answer(g, 42, 1)
+            home = g.db[1]
+            self.assertEqual((home["cm_phase"], sorted(k for k in home if k.startswith("cm_lead_"))),
+                             (2, ["cm_lead_faulques", "cm_lead_schramme"]))
+            g.date = (1962, 11, 29)
+            self.answer(g, 47, j)
+            self.assertEqual((home["cm_phase"], home["cm_unit"]), (0, 0))
+            self.assertEqual([k for k in home if k.startswith("cm_lead_")], [])
+            self.assertEqual(g.trace.count("remove_unit_leader_role"), 2)
+            self.assertIn(flag, g.db[0])
+            self.assertNotIn(other, g.db[0])
+            # With nobody engaged the answer still stands.
+            g = self.country((1962, 11, 29))
+            self.answer(g, 47, j)
+            self.assertIn(flag, g.db[0])
+
+    def test_the_men_kept_in_angola_come_back_with_tshombe_once(self):
+        for flag, premier, back in (("cm_kat_angola", True, 1), ("cm_kat_angola", False, 0), ("cm_kat_paid", True, 0)):
+            g = self.country((1964, 8, 1), tag="DOC", war=False)
+            g.db[0][flag] = 1
+            if premier:
+                g.db[1]["focuses"] = ("DOC_PM_Tshombe",)
+            g.run(1, "scenes")
+            g.run(1, "scenes")
+            self.assertEqual(g.trace.count("add_manpower"), back, (flag, premier))
+            self.assertEqual("cm_kat_returned" in g.db[1], bool(back))
+        g = self.country((1964, 8, 1), tag="COG", war=False)
+        g.db[0]["cm_kat_angola"] = 1
+        g.db[1]["focuses"] = ("DOC_PM_Tshombe",)
+        g.run(1, "scenes")
+        self.assertEqual(g.trace.count("add_manpower"), 0)
+        self.assertTrue(any("id = DOC_PM_Tshombe" in p.read_text(encoding="utf-8-sig")
+                            for p in (MOD / "common/national_focus").glob("*.txt")))
+
+    def test_every_commander_recruited_has_a_command_to_take(self):
+        answers = " ".join(o[1] for held in scenes.SCENES.values() for o in held["options"])
+        for key in COMMANDERS:
+            self.assertTrue(key in [who for _title, who in UNITS] or f"cwic_merc_lead_{key} = yes" in answers, key)
+
+
 class Scenes(unittest.TestCase):
     """The long-form events (scenes.py) as the built files hold them."""
 
@@ -2055,16 +2420,29 @@ class Scenes(unittest.TestCase):
         return {dict((k, v) for k, _, v in body)["id"]: body
                 for key, _, body in print_tab.read(MOD / "events/CWIC_Mercenaries_scenes.txt") if key == "country_event"}
 
+    def longest(self, text):
+        """The text with each varying paragraph ([CM_...]) at its longest reading."""
+        def reading(found):
+            held = [v for k, v in print_tab.LOC.items() if re.fullmatch(re.escape(found.group(1)) + r"_(\d+|other)", k)]
+            self.assertTrue(held, found.group(0))
+            return max(held, key=len)
+        return re.sub(r"\[(CM_\w+)\]", reading, text)
+
     def test_every_page_fits_the_window(self):
+        varying = 0
         for key, body in self.events().items():
             options = sum(k == "option" for k, _, _v in body)
-            lines = sum(max(1, len(textwrap.wrap(p, PAGE_CHARS))) for p in print_tab.LOC[key + ".d"].split("\\n"))
+            text = self.longest(print_tab.LOC[key + ".d"])
+            varying += text != print_tab.LOC[key + ".d"]
+            self.assertNotIn("[CM_", text, key)
+            lines = sum(max(1, len(textwrap.wrap(p, PAGE_CHARS))) for p in text.split("\\n"))
             self.assertLessEqual(lines, scenes.PAGE_LINES[options], key)
             for k, _, v in body:
                 if k == "option":
                     label = print_tab.LOC[dict((a, b) for a, _, b in v)["name"]]
                     # One of 49 characters filled its button from edge to edge in the game (2026-12-22).
                     self.assertLessEqual(len(label), 44, (key, label))
+        self.assertGreaterEqual(varying, 2)    # the round-up and the terms at Kolwezi
 
     def test_every_page_is_reached_and_the_last_one_decides(self):
         events = self.events()
@@ -2095,23 +2473,50 @@ class Scenes(unittest.TestCase):
                 self.assertEqual(text.count('"') % 2, 0, text)
                 self.assertNotIn("  ", text)
 
+    def test_every_scene_a_campaign_or_an_answer_names_exists_and_is_called(self):
+        named = {held["scene"] for case in CAMPAIGNS for held in case["stages"] if held["scene"]}
+        named |= {int(n) for held in scenes.SCENES.values() for o in held["options"]
+                  for n in re.findall(r"id = cwic_merc\.(\d+)", o[1])}
+        called = {n for n, held in scenes.SCENES.items() if not held["who"]}
+        self.assertEqual(named, called)
+        events = self.events()
+        for n in named:
+            self.assertIn(f"cwic_merc.{n}", events)
+
     def test_a_scene_is_read_once_in_its_months_by_its_country(self):
+        called = (MOD / "common/scripted_effects/CWIC_Mercenaries_campaigns.txt").read_text(encoding="utf-8")
+        answers = " ".join(o[1] for held in scenes.SCENES.values() for o in held["options"])
         for n, held in scenes.SCENES.items():
+            if not held["who"]:
+                # Called by a stage of a campaign or by the answer to another scene, and by nothing else.
+                self.assertNotIn(f"cm_scene_{n} ", str(DEFS["cwic_merc_scenes"]), n)
+                self.assertIn(f"id = cwic_merc.{n} ", called + " " + answers, n)
+                continue
             g = Game()
             g.db[1]["tag"] = held["who"]
-            for flag in re.findall(r"has_global_flag = (\w+)", re.sub(r"NOT = \{[^}]*\}", "", held["test"])):
+            needs = re.sub(r"NOT = \{[^}]*\}", "", held["test"])
+            for flag in re.findall(r"has_global_flag = (\w+)", needs):
                 g.db[0][flag] = 1
+            for flag in re.findall(r"has_country_flag = (\w+)", needs):
+                g.db[1][flag] = 1
+            if "has_war = yes" in needs:
+                g.wars.add(frozenset((1, 3)))
+            year, month, dom = map(int, held["first"].split("."))
+            check = f"{year}.{month}.1"    # the month's check comes on its first day
             read_on = []
-            for date in (tables.day(held["first"], -1), held["first"], held["last"], tables.day(held["last"], 1)):
+            for date in (tables.day(check, -1), check, held["first"], held["last"], tables.day(held["last"], 1)):
                 g.date = tuple(map(int, date.split(".")))
                 g.db[1].pop(f"cm_scene_{n}", None)
                 g.events.clear()
+                g.delays.clear()
                 g.run(1, "scenes")
                 read_on.append((1, f"cwic_merc.{n}") in g.events)
+                # Sent ahead from the first of the month, it arrives on its own day.
+                self.assertEqual(g.delays.get((1, f"cwic_merc.{n}"), 0), dom - 1 if date == check and dom > 1 else 0, n)
                 g.events.clear()
                 g.run(1, "scenes")
                 self.assertEqual(g.events, [], n)    # never twice
-            self.assertEqual(read_on, [False, True, True, False], n)
+            self.assertEqual(read_on, [False, True, True, True, False], n)
             g.db[1]["tag"] = "XXX"
             g.date = tuple(map(int, held["first"].split(".")))
             g.db[1].pop(f"cm_scene_{n}", None)

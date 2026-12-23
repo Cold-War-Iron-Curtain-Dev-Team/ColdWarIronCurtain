@@ -95,12 +95,16 @@ def units():
             "need = { infantry_equipment = 60"+(" motorized_equipment = 10" if i==3 else "")+" }",
             f"defense = {0.04*i:.2f}", f"soft_attack = {0.03*i:.2f}"))
         reg = [f"{key} = {{ x = {j//3} y = {j%3} }}" for j in range(i+2)]
-        def unit(xp):
+        def unit(xp, title):
             return block("create_unit", 'owner = PREV', f"id = {881900+i}",
-                'division = "name = \\"'+grade+' Expeditionary Group\\" division_template = \\"'+name+'\\" start_experience_factor = '+xp+'"')
+                'division = "name = \\"'+title+'\\" division_template = \\"'+name+'\\" start_experience_factor = '+xp+'"')
+        def muster(title):
+            return join(cond(check("PREV.cm_veteran > 49"), unit("0.70", title)), block("else", unit("0.30", title)))
+        # A campaign's formation comes under its own name (catalogue.UNITS); any other under its grade's.
+        named = [cond(serving(k, "PREV."), muster(title), alt=k > 1) for k, (title, _) in seq(UNITS)]
         spawn[i] = join(block("division_template", f'name = "{name}"', "is_locked = yes", block("regiments", *reg)),
-                        block("capital_scope", cond(check("PREV.cm_veteran > 49"),unit("0.70")),
-                              block("else", unit("0.30"))), put("cm_expected", i+2))
+                        block("capital_scope", *named, block("else", muster(grade + " Expeditionary Group"))),
+                        put("cm_expected", i+2))
         cleanup.append(cond(check(f"cm_grade = {i}")+f' has_template = "{name}"',
                     f'delete_unit = {{ id = {881900+i} division_template = "{name}" disband = no }}',
                     f'delete_unit_template_and_units = {{ division_template = "{name}" disband = no }}'))
@@ -112,7 +116,122 @@ def units():
           join("# Contract battalion types counted by num_battalions_with_type. Written by _tools/mercenaries.",
                *[f"cm_detachment_{i}" for i,_ in seq(GRADES)]))
     write("common/scripted_effects/CWIC_Mercenaries_field.txt",
-          join(effect("deploy",switch("cm_grade", spawn)),effect("withdraw",*cleanup),effect("count_field",*counts)))
+          join(effect("deploy", switch("cm_grade", spawn),
+                      *(cond(serving(k), call("lead_" + who)) for k, (_, who) in seq(UNITS) if who)),
+               effect("withdraw", *cleanup,
+                      *(cond(serving(k), call("unlead_" + who)) for k, (_, who) in seq(UNITS) if who)),
+               effect("count_field", *counts)))
+
+
+def serving(k, scope=""):
+    """The contract in hand is a campaign's, and its formation is number k of catalogue.UNITS."""
+    return check(f"{scope}cm_case > 0") + " " + check(f"{scope}cm_unit = {k}")
+
+
+# --- The campaigns ----------------------------------------------------------------------------
+
+def gated(stage):
+    return bool(stage["first"] or stage["last"] or stage["test"] or stage["scene"])
+
+
+def once(case, k, stage):
+    """The flag that says a gated stage has been asked: a scene's own, or the stage's."""
+    return f"cm_scene_{stage['scene']}" if stage["scene"] else f"cm_stage_{case['case']}_{k}"
+
+
+def settings(case, k, stage):
+    """What a gated stage writes: the work, the formation's grade and name, how it is asked."""
+    return join(put("cm_case", case["case"]), put("cm_job", stage["job"]),
+                put("cm_grade", stage["grade"]) if stage["grade"] else "",
+                put("cm_unit", stage["unit"]), put("cm_garrison", int(stage["garrison"])),
+                put("cm_offer", stage["scene"]), put("cm_stage_id", case["case"] * 100 + k))
+
+
+def campaigns():
+    picks, takes, asks = [], {}, {}
+    for case in CAMPAIGNS:
+        stages = case["stages"]
+        who = f"tag = {case['tag']} {case['live']}"
+        if not any(gated(s) for s in stages):
+            # One contract after another, each asked when the last has been carried out.
+            first = stages[0]["job"]
+            picks.append(cond(who + " " + check(f"cm_campaign_stage < {len(stages)}"),
+                              put("cm_case", case["case"]), put("cm_job", first),
+                              *(cond(check(f"cm_campaign_stage = {k}"), put("cm_job", s["job"]))
+                                for k, s in enumerate(stages) if k and s["job"] != first), alt=bool(picks)))
+            continue
+        assert all(gated(s) for s in stages), case["tag"]
+        rows = []
+        for k, s in enumerate(stages):
+            test = join(between(s["first"], s["last"]), s["test"], f"NOT = {{ has_country_flag = {once(case, k, s)} }}")
+            rows.append(cond(test.replace("\n", " "), settings(case, k, s), f"set_country_flag = {once(case, k, s)}",
+                             alt=bool(rows)))
+            takes[case["case"] * 100 + k] = settings(case, k, s)
+            if s["scene"]:
+                asks[s["scene"]] = f"country_event = {{ id = cwic_merc.{s['scene']} }}"
+        picks.append(cond(who, *rows, alt=bool(picks)))
+    tags = " ".join("tag = " + case["tag"] for case in CAMPAIGNS)
+    ask = block("if", "limit = { " + check("cm_case > 0") + " }",
+                call("quote"),
+                "set_country_flag = { flag = cm_wait days = 180 value = 1 }",
+                put("cm_doc_case", "cm_case"),
+                # A scene asks the person and the AI alike, and its answer engages the formation.
+                cond(check("cm_offer > 0"), switch("cm_offer", asks)),
+                cond("is_ai = no", "country_event = { id = cwic_merc.11 }", alt=True),
+                block("else", call("ai_budget")),
+                cond(check("cm_phase = 0") + " is_ai = yes " + check("cm_offer = 0"), put("cm_case", 0)))
+    write("common/scripted_effects/CWIC_Mercenaries_campaigns.txt", join(
+        "# Written by _tools/mercenaries/tables.py from catalogue.CAMPAIGNS, COMMANDERS and UNITS.",
+        "# Which contract of its campaign a country is asked for this month. Called once a month.",
+        effect("campaigns",
+               cond(check("cm_case > 0") + " " + check("cm_phase = 0") + " cwic_merc_job_valid = no", put("cm_case", 0)),
+               cond("OR = { " + tags + " } NOT = { has_country_flag = cm_wait }",
+                    call("setup"),
+                    cond(check("cm_phase = 0") + " " + check("cm_case = 0"),
+                         put("cm_unit", 0), put("cm_garrison", 0), put("cm_offer", 0), *picks, ask))),
+        "# A scene's answer: the stage it names (cm_take) is engaged at once from the formation of the case.",
+        effect("case_hire",
+               cond(check("cm_phase = 0"), switch("cm_take", takes), call("quote"), call("offer_contract"),
+                    cond(check("cm_phase = 1"), call("d_shortlist"), put("cm_firm", "cm_short1"), call("case_firm"),
+                         call("hire_firm")),
+                    cond(check("cm_phase = 0"), put("cm_case", 0)))),
+        "# The formation a case names, in place of the best on the list.",
+        effect("case_firm", *(cond(check(f"cm_case = {case['case']}"), put("cm_firm", case["firm"]))
+                              for case in CAMPAIGNS if case["firm"])),
+        "# A contract of a case has been carried out: the count, and the paper that reports it.",
+        effect("case_result",
+               cond(check("cm_case > 0"),
+                    add("cm_campaign_stage", 1),
+                    "# The papers of the case read cm_doc_case: cm_case is cleared when the contract ends, before they are read.",
+                    put("cm_doc_case", "cm_case"),
+                    *(cond(check(f"cm_case = {case['case']}"), f"country_event = {{ id = cwic_merc.{case['after']} }}")
+                      for case in CAMPAIGNS if case["after"]),
+                    *(cond(check(f"cm_case = {case['case']}") + " " + check(f"cm_campaign_stage = {len(case['stages'])}"),
+                           f"country_event = {{ id = cwic_merc.{case['close']} }}")
+                      for case in CAMPAIGNS if case["close"]))),
+        "# A foreign officer takes a command, and gives it up. He was recruited in the country's history file.",
+        *(join(effect("lead_" + key, cond(
+                   f"tag = {held['tag']} NOT = {{ has_country_flag = cm_lead_{key} }}", f"set_country_flag = cm_lead_{key}",
+                   block("add_corps_commander_role", "character = " + commander_id(key), "traits = { }",
+                         *(f"{part} = {n}" for part, n in zip(("skill", "attack_skill", "defense_skill", "planning_skill",
+                                                               "logistics_skill"), held["skill"])), "legacy_id = -1"))),
+               effect("unlead_" + key, cond(
+                   f"tag = {held['tag']} has_country_flag = cm_lead_{key}", f"clr_country_flag = cm_lead_{key}",
+                   f"remove_unit_leader_role = {{ character = {commander_id(key)} }}")))
+          for key, held in COMMANDERS.items())))
+    write("common/scripted_triggers/CWIC_Mercenaries_campaigns.txt", join(
+        "# Written by _tools/mercenaries/tables.py from catalogue.CAMPAIGNS.",
+        "# What must hold while a contract of a case is on offer or runs.",
+        effect("case_valid", *(cond(check(f"cm_case = {case['case']}"), case["valid"])
+                               for case in CAMPAIGNS if case["valid"])),
+        "# A campaign's formation that stays when peace comes.",
+        effect("garrison", check("cm_case > 0"), check("cm_garrison = 1"))))
+    write("common/characters/CWIC_Mercenaries.txt", join(
+        "# Written by _tools/mercenaries/tables.py from catalogue.COMMANDERS.",
+        block("characters", *(block(commander_id(key), f'name = "{held["name"]}"',
+                                    block("portraits", block("army", f'large = "{held["picture"]}"'))
+                                    if held["picture"] else "")
+                              for key, held in COMMANDERS.items()))))
 
 
 # --- The firms for hire -----------------------------------------------------------------------
@@ -204,9 +323,9 @@ def firms():
             jobs = [check(f"cm_job = {job}") for job in row["known"]]
             known.append("AND = { " + check(f"cm_firm = {i}") + " " +
                          (jobs[0] if len(jobs) == 1 else "OR = { " + " ".join(jobs) + " }") + " }")
-    # The Katanga and Congo cases name their own formations.
-    known += ["AND = { " + check("cm_firm = 4") + " " + check("cm_case = 2") + " }",
-              "AND = { " + check("cm_firm = 5") + " " + check("cm_case = 3") + " }"]
+    # A case that names a formation of its own (one that serves a single country).
+    known += ["AND = { " + check(f"cm_firm = {case['firm']}") + " " + check(f"cm_case = {case['case']}") + " }"
+              for case in CAMPAIGNS if case["firm"] and FIRM_TABLE[case["firm"] - 1]["only"]]
     write("common/scripted_triggers/CWIC_Mercenaries_firms.txt", join(
         "# Written by _tools/mercenaries/tables.py from catalogue.FIRM_TABLE.",
         "# The work a firm accepts and whom it will serve. A company that broke away from a sponsor takes any work.",

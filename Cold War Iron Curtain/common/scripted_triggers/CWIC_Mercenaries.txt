@@ -90,7 +90,8 @@ cwic_merc_job_valid = {
 	check_variable = { cm_job < 13 }
 	if = {
 		limit = { cwic_merc_is_field = yes }
-		has_war = yes
+		# A campaign's garrison stays when peace comes.
+		OR = { has_war = yes cwic_merc_garrison = yes }
 		if = { limit = { check_variable = { cm_phase < 2 } }
 			NOT = { CWIC_has_exceeded_maximum_divisions = yes }
 			if = { limit = { CWIC_indochina_wartime_cap_active = yes } check_variable = { num_divisions < CWIC_max_divisions } }
@@ -103,9 +104,8 @@ cwic_merc_job_valid = {
 	}
 	if = { limit = { check_variable = { cm_job = 8 } } OR = { insurgency_check = yes AND = { tag = MAL MAL_emergency_contest_active = yes } has_war = yes } }
 	if = { limit = { check_variable = { cm_job = 12 } } cwic_esp_has_service = yes }
-	if = { limit = { check_variable = { cm_case = 1 } } MAL_emergency_contest_active = yes }
-	if = { limit = { check_variable = { cm_case = 2 } } country_exists = KAG has_global_flag = katanga_seceded NOT = { has_global_flag = katanga_reintegrated } }
-	if = { limit = { check_variable = { cm_case = 3 } } has_war_with = COG }
+	# What a campaign's contract needs (CWIC_Mercenaries_campaigns.txt).
+	cwic_merc_case_valid = yes
 }
 # cm_employer is a country reference. Always check the live offer again at signature.
 cwic_merc_can_sign = {
