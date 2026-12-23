@@ -97,7 +97,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
- 'common/scripted_effects/IC_Consumer_Goods.txt': 'ad15de550efd1bcf8816022a87166b01f986ceb549919b21251fd7dd7fb887ba',
+ 'common/scripted_effects/IC_Consumer_Goods.txt': '436b942e1ec934e70673c4ddeed25983245ef5904a7ec78c1bfcaee5c576edc7',
  'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '77bfd52ca98f40e0ae88024986687a89141a93ee3c880d41976011ef62329868',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
  'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',

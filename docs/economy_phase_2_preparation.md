@@ -2871,12 +2871,11 @@ Build step 3, and the approved extension of the Suez rule.
 **Status: live, run in the game on 2026-12-23** ([results](#game-results-2026-12-23)). Approved after the [trial](#trial-consumer-goods-from-leftover-supply-2026-12-23) below, which describes the reasons and the expected numbers.
 
 - **Recipes** read `resource@` for steel, aluminium, oil and tungsten: what production lines and exports leave over. Electricity and the 50% minimum for basic and durable goods are unchanged.
-- **Needs.** The monthly goods plan stores the inputs of its full plan in `cwic_cg_need_<item>`, rounded up. Rare earth relief lowers the tungsten need.
+- **Needs.** The monthly goods plan stores in `cwic_cg_need_<item>`, rounded up, the inputs of what electricity allows: each good's plan is first cut to its coal cap, never below the output kept without inputs (the 50% minimum for basic and durable goods, half the plan for vehicles and electronics). Rare earth relief lowers the tungsten need.
 - **Orders.** Automatic purchasing adds the need to the production-line deficit. The purchasing ledger, the monthly allocation and the list of sellers for manual orders all keep a seller's own need back.
 - **Electronics** are planned from total rare earths, so a country with none left over still plans and orders them. This differs from the trial.
 - **Trade tab.** A line under the order rows shows the monthly need of each material, red when less is left over. Its tooltip shows both numbers.
 - **Economy disabled.** Its single startup calculation keeps the old total supply, so the frozen baseline does not change.
-- **Known limit.** The need covers the full plan. Where electricity holds output to half, a country orders more than it uses.
 
 ### Game results, 2026-12-23
 
@@ -2897,13 +2896,22 @@ Natural runs of 410 days, monthly world averages from day 75 on:
 | 1980 live (trial) | 5,384 | 988 | 203 | 237 | 88.0% | 18 | 30.8 |
 | 1980 leftovers and orders (trial) | 5,474 | 1,008 | 237 | 211 | 88.3% | 1 | 33.6 |
 | 1980 built | 5,455 | 1,003 | 226 | 242 | 88.4% | 1.2 | 33.8 |
+| 1949 need after electricity | 6,015 | 1,066 | 253 | 249 | 81.0% | 1.7 | 29.3 |
+| 1980 need after electricity | 5,396 | 1,000 | 224 | 241 | 88.3% | 1.5 | 33.6 |
 
 - **Electronics.** Britain plans 18 to 23 a month in 1980 and makes most of them; France makes 14 to 18. World output is back at the live level.
 - **Accounts.** `trade_settlement.py check` reconciles both runs. `commitments` finds one shortfall: Nicaragua's September 1949 bill of 0.012 D on an empty treasury, covered by its automatic draw. Orders refused: 10 for Pakistan (1949) and 14 for Vietnam (1980), all for reserves.
 - **Countries at crisis level 2 or worse:** 14.9 (1949) and 52.5 (1980), against 12.8 and 53.2 in the trial arm.
 - **The 50% minimum.** Basic goods made above what the metals allow: 50 a month in 1949 (17 countries at some point) and 10 in 1980 (8). Durable goods: 29 and 19. Without orders the trial put this at 890 to 970 basic goods a month.
 
-**Over-ordering.** Electricity holds basic or durable goods below what the metals allow in 88 countries a month in 1949 and 83 in 1980, most of the world. Their need is 208 (1949) and 191 (1980) steel a month, of which the output electricity allows does not use 78 and 70. These countries received 320 and 365 steel a month in all, for lines and recipes, so at most 36 and 41 steel a month was bought and not used: under 9% of world steel deliveries and about 1.5% of trade bills. Aluminium: at most 6 a month. Not changed. A fix would compute the need from the plan after the electricity cap; the floor then still keeps half of the plan.
+**Over-ordering.** Electricity holds basic or durable goods below what the metals allow in 88 countries a month in 1949 and 83 in 1980, most of the world. Their need is 208 (1949) and 191 (1980) steel a month, of which the output electricity allows does not use 78 and 70. These countries received 320 and 365 steel a month in all, for lines and recipes, so at most 36 and 41 steel a month was bought and not used: under 9% of world steel deliveries and about 1.5% of trade bills. Aluminium: at most 6 a month.
+
+**Need after electricity, 2026-12-23.** The need is now computed from the plan after the coal cap (see Needs above); the 50% minimum is kept. Rerun of both natural starts and `--inputs`:
+
+- Steel needed by the electricity-held countries (86 a month in 1949, 83 in 1980): 208 to 142 in 1949, 191 to 137 in 1980. They received 286 and 334 steel a month for lines and recipes, against 320 and 365 before.
+- Steel those countries still need beyond what their output uses: 42 (1949) and 41 (1980), under half a unit each. This is the round-up of each need to whole units, not electricity.
+- Output is unchanged within run-to-run noise (rows above). Countries short of steel for their plan: 1.7 and 1.5. Crisis level 2 or worse: 14.3 and 50.7.
+- `trade_settlement.py check` reconciles both runs; `commitments` again finds only Nicaragua's 0.012 D bill of September 1949, covered by its draw. `--inputs` passes unchanged: Israel's lines hold 8, 4 and 0 steel, France builds 33, 16 and 0 vehicles.
 
 **Trade tab, 1280x720.** Checked as the USA (1949, 1980), North Korea (short of steel), Vietnam (short of light metals and petrochemicals), Uruguay and Guatemala. The needs line, its tooltip, red numbers, the tighter order rows, Open Orders and a refusal for reserves under the needs line all show correctly. Two defects were fixed:
 

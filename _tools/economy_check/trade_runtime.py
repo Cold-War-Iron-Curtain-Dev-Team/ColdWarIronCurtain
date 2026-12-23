@@ -88,8 +88,9 @@ MATERIALS = ('steel', 'aluminium', 'oil', 'tungsten')
 GOODS_LOG = ([f'units_{c}_test2' for c in CATEGORIES] + [f'{v}_produced_this_month' for v in CATEGORIES.values()]
              + [f'{v}_demand' for v in CATEGORIES.values()] + [f'{v}_coverage' for v in CATEGORIES.values()]
              + [f'cwic_cg_need_{m}' for m in MATERIALS] + [f'resource@{m}' for m in MATERIALS] + ['cg_crisis_severity']
-             + ['units_basic_test3', 'units_basic_test5', 'units_durable_test3', 'units_durable_test4', 'units_durable_test5']
-             + [f'{v}_producible_tier' for v in ('cg_basic', 'cg_durable')] + [f'cwic_td_{m}' for m in MATERIALS])
+             + ['units_basic_test3', 'units_basic_test5', 'units_durable_test3', 'units_durable_test4', 'units_durable_test5',
+                'units_vehicles_test6']
+             + [f'{v}_producible_tier' for v in ('cg_basic', 'cg_durable', 'cg_vehicles')] + [f'cwic_td_{m}' for m in MATERIALS])
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
 PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
@@ -915,14 +916,19 @@ def summarise_goods(rows):
     out['countries short of an input'] = {m: round(mean(lambda d: sum(r[f'resource@{m}'] < r[f'cwic_cg_need_{m}'] for r in d)), 1)
                                           for m in MATERIALS}
     out['countries in goods crisis 2+'] = round(mean(lambda d: sum(r['cg_crisis_severity'] >= 2 for r in d)), 1)
-    # Electricity holds basic or durable goods below what the metals allow, while the need covers the full plan.
+    # Electricity holds basic or durable goods below what the metals allow.
     held = lambda r: r['units_basic_test5'] < r['units_basic_test3'] or r['units_durable_test5'] < r['units_durable_test4']
-    unused = lambda r: max(0, (r['units_basic_test2'] - r['units_basic_test5']) * (.03 + .01 * r['cg_basic_producible_tier'])
-                           + (r['units_durable_test2'] - r['units_durable_test5']) * (.10 + .015 * r['cg_durable_producible_tier']))
+    unplanned = lambda r: max(0, (r['units_basic_test2'] - r['units_basic_test5']) * (.03 + .01 * r['cg_basic_producible_tier'])
+                              + (r['units_durable_test2'] - r['units_durable_test5']) * (.10 + .015 * r['cg_durable_producible_tier']))
+    used = lambda r: (r['units_basic_test5'] * (.03 + .01 * r['cg_basic_producible_tier'])
+                      + r['units_durable_test5'] * (.10 + .015 * r['cg_durable_producible_tier'])
+                      + r['units_vehicles_test6'] * (.20 + .02 * r['cg_vehicles_producible_tier']))
     out['held by electricity'] = {
         'countries': round(mean(lambda d: sum(map(held, d))), 1),
         'steel needed': round(mean(lambda d: sum(r['cwic_cg_need_steel'] for r in d if held(r)))),
-        'steel the held output does not use': round(mean(lambda d: sum(unused(r) for r in d if held(r)))),
+        'steel of the plan the held output does not use': round(mean(lambda d: sum(unplanned(r) for r in d if held(r)))),
+        'steel needed beyond what the output uses': round(mean(lambda d: sum(max(0, r['cwic_cg_need_steel'] - used(r))
+                                                                          for r in d if held(r)))),
         'steel received': round(mean(lambda d: sum(max(0, -r['cwic_td_steel']) for r in d if held(r)))),
         'steel received, world': round(mean(lambda d: sum(max(0, -r['cwic_td_steel']) for r in d)))}
     return out

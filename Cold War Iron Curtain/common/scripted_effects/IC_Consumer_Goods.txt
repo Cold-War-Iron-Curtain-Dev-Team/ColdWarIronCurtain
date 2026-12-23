@@ -934,7 +934,7 @@ cwic_cg_monthly_production_and_allotment = {
 
     # ============================================================
     # 8) Resource caps + resource consumption (USING WRITABLE POOLS)
-    # cg_need_*: inputs of the full plan, before any cap. Trade orders them and keeps them from export.
+    # cg_need_*: inputs of the plan the coal pool allows, before metal caps. Trade orders them and keeps them from export.
     # ============================================================
     set_temp_variable = { cg_need_steel = 0 }
     set_temp_variable = { cg_need_aluminium = 0 }
@@ -955,15 +955,18 @@ cwic_cg_monthly_production_and_allotment = {
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.03 }
 
-    set_temp_variable = { cg_tmp = units_basic }
-    multiply_temp_variable = { cg_tmp = steel_u }
-    add_to_temp_variable = { cg_need_steel = cg_tmp }
-
     set_temp_variable = { cg_floor_units = modifier@cg_input_floor }
     add_to_temp_variable = { cg_floor_units = 0.5 }
     clamp_temp_variable = { var = cg_floor_units min = 0.5 max = 1 }
     multiply_temp_variable = { cg_floor_units = units_basic }
     round_temp_variable = cg_floor_units
+
+    set_temp_variable = { cg_need_units = units_basic }
+    set_temp_variable = { cg_need_min = cg_floor_units }
+    cwic_cg_need_units_after_coal = yes
+    set_temp_variable = { cg_tmp = cg_need_units }
+    multiply_temp_variable = { cg_tmp = steel_u }
+    add_to_temp_variable = { cg_need_steel = cg_tmp }
     # Cap by STEEL pool
     set_temp_variable = { cap_units = ROOT.cwic_res_steel_pool }
     divide_temp_variable = { cap_units = steel_u }
@@ -1028,18 +1031,22 @@ cwic_cg_monthly_production_and_allotment = {
     set_temp_variable = { coal_u = ROOT.cg_durable_producible_tier }
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.10 }
-    set_temp_variable = { cg_tmp = units_durable }
-    multiply_temp_variable = { cg_tmp = steel_u }
-    add_to_temp_variable = { cg_need_steel = cg_tmp }
-    set_temp_variable = { cg_tmp = units_durable }
-    multiply_temp_variable = { cg_tmp = alum_u }
-    add_to_temp_variable = { cg_need_aluminium = cg_tmp }
 
     set_temp_variable = { cg_floor_durable = modifier@cg_input_floor }
     add_to_temp_variable = { cg_floor_durable = 0.5 }
     clamp_temp_variable = { var = cg_floor_durable min = 0.5 max = 1 }
     multiply_temp_variable = { cg_floor_durable = units_durable }
     round_temp_variable = cg_floor_durable
+
+    set_temp_variable = { cg_need_units = units_durable }
+    set_temp_variable = { cg_need_min = cg_floor_durable }
+    cwic_cg_need_units_after_coal = yes
+    set_temp_variable = { cg_tmp = cg_need_units }
+    multiply_temp_variable = { cg_tmp = steel_u }
+    add_to_temp_variable = { cg_need_steel = cg_tmp }
+    set_temp_variable = { cg_tmp = cg_need_units }
+    multiply_temp_variable = { cg_tmp = alum_u }
+    add_to_temp_variable = { cg_need_aluminium = cg_tmp }
 
     # Cap by STEEL
     set_temp_variable = { cap_units = ROOT.cwic_res_steel_pool }
@@ -1126,13 +1133,17 @@ cwic_cg_monthly_production_and_allotment = {
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.12 }
 
-    set_temp_variable = { cg_tmp = units_vehicles }
+    set_temp_variable = { cg_need_units = units_vehicles }
+    set_temp_variable = { cg_need_min = units_vehicles }
+    multiply_temp_variable = { cg_need_min = 0.5 }
+    cwic_cg_need_units_after_coal = yes
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = steel_u }
     add_to_temp_variable = { cg_need_steel = cg_tmp }
-    set_temp_variable = { cg_tmp = units_vehicles }
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = alum_u }
     add_to_temp_variable = { cg_need_aluminium = cg_tmp }
-    set_temp_variable = { cg_tmp = units_vehicles }
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = oil_u }
     add_to_temp_variable = { cg_need_oil = cg_tmp }
 
@@ -1234,17 +1245,21 @@ cwic_cg_monthly_production_and_allotment = {
     multiply_temp_variable = { oil_u = 0.005 }
     add_to_temp_variable = { oil_u = 0.04 }
 
-    set_temp_variable = { cg_tmp = units_elec }
+    set_temp_variable = { cg_need_units = units_elec }
+    set_temp_variable = { cg_need_min = units_elec }
+    multiply_temp_variable = { cg_need_min = 0.5 }
+    cwic_cg_need_units_after_coal = yes
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = alum_u }
     add_to_temp_variable = { cg_need_aluminium = cg_tmp }
-    set_temp_variable = { cg_tmp = units_elec }
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = oil_u }
     add_to_temp_variable = { cg_need_oil = cg_tmp }
     # Rare earth relief stands in for up to 16 units, as in the tungsten cap below
     set_temp_variable = { cg_need_tungsten = modifier@cg_rare_earth_relief }
     clamp_temp_variable = { var = cg_need_tungsten min = 0 max = 1 }
     multiply_temp_variable = { cg_need_tungsten = -16 }
-    set_temp_variable = { cg_tmp = units_elec }
+    set_temp_variable = { cg_tmp = cg_need_units }
     multiply_temp_variable = { cg_tmp = tung_u }
     add_to_temp_variable = { cg_need_tungsten = cg_tmp }
     clamp_temp_variable = { var = cg_need_tungsten min = 0 }
@@ -1397,6 +1412,16 @@ cwic_cg_monthly_production_and_allotment = {
 
 	
 }
+# In: cg_need_units (plan), cg_need_min (output kept without inputs), coal_u. Out: cg_need_units after the coal cap.
+cwic_cg_need_units_after_coal = {
+    set_temp_variable = { cg_need_cap = ROOT.cwic_res_coal_pool }
+    divide_temp_variable = { cg_need_cap = coal_u }
+    subtract_from_temp_variable = { cg_need_cap = 0.49 }
+    round_temp_variable = cg_need_cap
+    if = { limit = { check_variable = { cg_need_cap < cg_need_min } } set_temp_variable = { cg_need_cap = cg_need_min } }
+    if = { limit = { check_variable = { cg_need_units > cg_need_cap } } set_temp_variable = { cg_need_units = cg_need_cap } }
+}
+
 cwic_cg_sync_trade_display = {
 	set_variable = { cg_basic_imports = cwic_td_cg_basic }
 	multiply_variable = { cg_basic_imports = -1 }
