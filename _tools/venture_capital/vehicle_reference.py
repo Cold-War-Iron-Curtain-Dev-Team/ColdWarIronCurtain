@@ -6,8 +6,9 @@ decision from its record date and is one of four kinds:
   licensed    private managers; the state lends (the United States' small business investment companies). The
               state's money is what the sponsor's ledger lends that year; the loan's terms, repayment and losses
               stay in that ledger, so the vehicle's proceeds all go to the private side;
-  partner     the state puts in a minority share beside private money; the managers may buy that share out at
-              cost and a little interest (the Yozma pattern);
+  partner     the state puts in a minority share beside private money; where the terms give the managers an
+              option on that share (the Yozma pattern), they buy it out at cost and a little interest at the
+              settlement of the option's last year;
   guarantee   private money only; the state covers a share of what is lost on each stake;
   state body  the state owns it and a board the government appoints picks (the National Enterprise Board
               pattern). Its picks weigh home more and the visible signal less.
@@ -17,7 +18,8 @@ quarter the managers pick companies from the open deal board inside the mandate 
 two sectors, home only or abroad, at most once a year). A stake enters the venture module's positions tagged
 with its vehicle; the module runs the company and its exit unchanged. When a stake closes, the state's share
 of what comes back (after the managers' carry) returns to the treasury, or a guarantee pays its share of the
-loss.
+loss. A partnership formed in a year of data/vintages.json is the exception: that exit is multiplied by the
+year's design factor, and the fee and the carry are not taken again. The Cambridge multiple is already net of both.
 
 All sums are thousandths of a treasury unit, as the venture module keeps its positions; a vehicle's yearly sum
 is written in million dollars of the day and turned into thousandths with the module's scale (cwic_vc_k). The
@@ -37,6 +39,7 @@ sys.path.insert(0, str(HERE.parent / "stock_market"))
 import fixedpoint as fp  # noqa: E402
 
 DATA = HERE / "data" / "vehicles.json"
+VINTAGES = HERE / "data" / "vintages.json"
 ONE = fp.SCALE
 KINDS = ("licensed", "partner", "guarantee", "state_body")     # the script knows them as 1 to 4
 LICENSED, PARTNER, GUARANTEE, STATE_BODY = 1, 2, 3, 4
@@ -54,6 +57,19 @@ DESC_MAX = 75
 
 def load(path=DATA):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def vintage_rows(path=VINTAGES):
+    return json.loads(Path(path).read_text(encoding="utf-8"))["rows"]
+
+
+def vintage_factors(path=VINTAGES):
+    """Year a partnership was formed -> the design factor on a finished exit, in the game's fixed point.
+
+    A year that is not in the table, and every vehicle that is not a partnership, scales by nothing: the
+    caller keeps the fee and the carry. The pooled multiple is not here.
+    """
+    return {int(row["year"]): raw(row["factor"]["value"]) for row in vintage_rows(path)}
 
 
 def day(text):
@@ -86,7 +102,13 @@ class Vehicle:
         self.share = value(entry.get("state_share"), 1 if self.code == STATE_BODY else 0)
         self.match = value(entry.get("match"))
         self.guarantee = value(entry.get("guarantee_share"))
+        self.option = int(entry.get("buyout", {}).get("value", 0))      # years the managers' option runs; 0: none
         self.flows = sorted((row["from_year"], raw(row["value"])) for row in entry.get("yearly_usd_m", []))
+        # One commitment in place of yearly sums: called in equal yearly parts over the first years after the
+        # vehicle is set up, whenever that is (design.commitment.years).
+        self.commitment = raw(entry["commitment"]["value"]) if entry.get("commitment") else 0
+        self.calls = int(design["commitment"]["years"])
+        self.part = raw(entry["commitment"]["value"] / self.calls) if entry.get("commitment") else 0
         self.sponsor = entry.get("sponsor_measure")
         fees = design["fee"]
         self.fee = raw(fees.get(self.kind, fees["value"]))
@@ -132,18 +154,30 @@ class Fund:
         for cell in self.CELLS:
             setattr(self, cell, [0] * n)
         self.money, self.carry = money, 0
+        self.trade_held = 0       # cash the economy holds for trade bills: no payment may use it
         self.picked = []          # (vehicle slot, deal uid, ticket) in the order the script enters them
+        self.vintages = vintage_factors()
+
+    def vintage_scale(self, slot):
+        """The design factor for a partnership formed in a measured vintage year, else 0."""
+        if self.vehicles[slot].code != PARTNER:
+            return 0
+        return self.vintages.get(self.since[slot] // ONE, 0)
 
     # --- the treasury ----------------------------------------------------------------------------------------
+    def free(self):
+        """The treasury less the cash the economy holds for trade bills, as cwic_fin_free_cash reads it."""
+        return self.money - self.trade_held
+
     def pay(self, amount):
-        """Thousandths from the treasury, never below what it holds. True if paid."""
+        """Thousandths from the treasury, never from the cash held for trade bills. True if paid."""
         need = fp.subtract(amount, self.carry)
         whole = 0
         if need > 0:
             part = fp.mod(need, ONE)
             whole = need - part + (ONE if part > 0 else 0)
         cash = fp.divide(whole, 1000 * ONE)
-        if whole > 0 and not (self.money > 0 and cash <= self.money):
+        if whole > 0 and not (self.free() > 0 and cash <= self.free()):
             return False
         self.money -= cash
         self.carry = whole - need
@@ -172,6 +206,12 @@ class Fund:
         if self.state[slot] != ONE:
             return False
         self.state[slot] = WINDING * ONE
+        # The unspent money goes back to those who put it in: the state's share of it to the treasury.
+        left = fp.multiply(self.cash[slot], self.share[slot])
+        self.cash[slot] = 0
+        if left > 0:
+            self.credit(left)
+            self.back[slot] += left
         return True
 
     def top_up(self, slot):
@@ -189,6 +229,33 @@ class Fund:
         self.set_year[slot] = year * ONE
         return True
 
+    def sum_for(self, s, year):
+        """Million dollars the settlement of year may bring vehicle s at most: its yearly sum for that year, or
+        one part of its commitment in each of the first years after it was set up."""
+        v = self.vehicles[s]
+        if v.commitment:
+            age = year * ONE - self.since[s]
+            return v.part if 0 < age < (v.calls + 1) * ONE else 0
+        return v.flow(year)
+
+    def call(self, s, full, match, k):
+        """What vehicle s calls of a year's sum (thousandths): only what it lacks. The money it holds uninvested
+        has a ceiling: the year's sum with its private match, or design.call.floor_usd_m where that is more (a
+        small vehicle can still save for a dear company). Cash left from earlier years counts against it."""
+        cash = self.cash[s]
+        if full <= 0 or cash <= 0:
+            return full
+        whole = fp.add(fp.multiply(full, match), full)
+        room = fp.multiply(raw(self.design["call"]["floor_usd_m"]), k)
+        if room < whole:
+            room = whole
+        room = fp.subtract(room, cash)
+        if room >= whole:
+            return full
+        if room <= 0:
+            return 0
+        return fp.multiply(full, fp.divide(room, whole))
+
     def settle(self, year, k, lent=0):
         """The settlement of a year that has ended. lent: thousandths the sponsor's ledger lent this year (licensed)."""
         for v in self.vehicles:
@@ -196,9 +263,13 @@ class Fund:
             state = self.state[s] // ONE
             if state == NONE:
                 continue
+            # The managers' option on the state's share, taken up in its last year before that year's money goes in.
+            if v.option > 0 and year * ONE - self.since[s] >= v.option * ONE and self.buy_out(s, year):
+                state = BOUGHT
             if state == ACTIVE and year * ONE > self.since[s]:
+                called = self.call(s, fp.multiply(fp.multiply(self.sum_for(s, year), self.level[s]), k), v.match, k)
                 if v.code == LICENSED:
-                    due = lent if v.sponsor else fp.multiply(fp.multiply(v.flow(year), self.level[s]), k)
+                    due = lent if v.sponsor else called
                     if due > 0:
                         self.paid[s] += due
                         self.cash[s] += due
@@ -206,11 +277,10 @@ class Fund:
                         self.raised[s] += extra
                         self.cash[s] += extra
                 elif v.code == GUARANTEE:
-                    drawn = fp.multiply(fp.multiply(v.flow(year), self.level[s]), k)
-                    self.raised[s] += drawn
-                    self.cash[s] += drawn
+                    self.raised[s] += called
+                    self.cash[s] += called
                 else:
-                    due = fp.multiply(fp.multiply(v.flow(year), self.level[s]), k)
+                    due = called
                     if due > 0:
                         if self.pay(due):
                             self.unpaid[s] = 0
@@ -221,8 +291,9 @@ class Fund:
                             self.cash[s] += extra
                         else:
                             self.unpaid[s] = ONE
-            # The managers' fee on what the vehicle holds, out of its cash.
-            fee = fp.multiply(fp.add(self.cash[s], self.work[s]), v.fee)
+            # The managers' fee on what the vehicle holds, out of its cash. A measured vintage is already net of it.
+            fee_rate = 0 if self.vintage_scale(s) else v.fee
+            fee = fp.multiply(fp.add(self.cash[s], self.work[s]), fee_rate)
             fee = min(fee, self.cash[s])
             self.cash[s] -= fee
             self.fees[s] += fee
@@ -274,14 +345,20 @@ class Fund:
         return entered
 
     def close(self, slot, payout, cost):
-        """A stake of vehicle slot closed for payout thousandths (0 when written off) against its cost."""
+        """A stake of vehicle slot closed for payout thousandths (0 when written off) against its cost.
+
+        For a partnership of a measured vintage the payout is scaled first, and the carry is not taken: the
+        factor is aimed at a multiple that is already net. The caller's payout figure is not rewritten.
+        """
         v = self.vehicles[slot]
+        scale = self.vintage_scale(slot)
+        paid = fp.multiply(payout, scale) if scale else payout
         self.work[slot] = max(0, self.work[slot] - cost)
         self.count[slot] = max(0, self.count[slot] - ONE)
         if v.code in (PARTNER, STATE_BODY):
-            gain = max(0, payout - cost)
-            carry = fp.multiply(gain, v.carry)
-            net = payout - carry
+            gain = max(0, paid - cost)
+            carry = fp.multiply(gain, 0 if scale else v.carry)
+            net = paid - carry
             part = fp.multiply(net, self.share[slot])
             if part > 0:
                 self.credit(part)
@@ -310,6 +387,31 @@ class Fund:
         self.share[slot] = 0
         self.state[slot] = BOUGHT * ONE
         return True
+
+
+def vintage_problems(path=VINTAGES):
+    """What is wrong with the vintage table. The pooled multiple must be present and must not be the factor."""
+    out = []
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    sources = data.get("sources", {})
+    rows = data.get("rows", [])
+    years = [row.get("year") for row in rows]
+    if years != list(range(1981, 2001)):
+        out.append(f"vintage years {years} are not 1981 through 2000")
+    for row in rows:
+        year = row.get("year")
+        for key in ("median_tvpi", "pooled_tvpi"):
+            node = row.get(key, {})
+            if node.get("basis") != "sourced" or node.get("source") not in sources or not node.get("quote"):
+                out.append(f"{year}.{key}: a sourced median or pooled multiple needs its source and quotation")
+        factor = row.get("factor", {})
+        if factor.get("basis") != "design" or not factor.get("value", 0) > 0:
+            out.append(f"{year}.factor: the scale is a design value above zero")
+        if factor.get("value") == row.get("pooled_tvpi", {}).get("value"):
+            out.append(f"{year}: the factor is the pooled multiple")
+        if len(literal(factor.get("value", 0)).partition(".")[2]) > 5:
+            out.append(f"{year}.factor: more than five decimals")
+    return out
 
 
 def problems(pack):
@@ -342,14 +444,27 @@ def problems(pack):
         enacted = entry["enacted"]
         if enacted.get("source") not in sources or not enacted.get("quote"):
             out.append(f"{where}: the date it was enacted has no source and quotation")
-        for key in ("state_share", "match", "guarantee_share"):
+        for key in ("state_share", "match", "guarantee_share", "buyout", "commitment"):
             check(f"{where}.{key}", entry.get(key))
+        if entry.get("commitment") is not None:
+            if entry["kind"] not in ("partner", "state_body"):
+                out.append(f"{where}: a commitment is the state's own money: only a partner or a state body has one")
+            if entry.get("yearly_usd_m") or entry.get("sponsor_measure"):
+                out.append(f"{where}: one commitment, or yearly sums, or a sponsor measure")
+            if not entry["commitment"].get("value", 0) > 0:
+                out.append(f"{where}: the commitment is not above zero")
+        option = entry.get("buyout")
+        if option is not None:
+            if entry["kind"] != "partner":
+                out.append(f"{where}: only a partner vehicle has a buy-out option")
+            if not isinstance(option.get("value"), int) or option["value"] < 1:
+                out.append(f"{where}: the buy-out option runs a whole number of years")
         for row in entry.get("yearly_usd_m", []):
             check(f"{where}.yearly_usd_m.{row['from_year']}", row)
         if entry["kind"] == "licensed" and not entry.get("sponsor_measure") and not entry.get("yearly_usd_m"):
             out.append(f"{where}: a licensed vehicle needs a sponsor measure or yearly sums")
-        if entry["kind"] in ("partner", "guarantee") and not entry.get("yearly_usd_m"):
-            out.append(f"{where}: no yearly sums")
+        if entry["kind"] in ("partner", "guarantee") and not entry.get("yearly_usd_m") and not entry.get("commitment"):
+            out.append(f"{where}: no yearly sums and no commitment")
         text = entry.get("text", {})
         if len(text.get("title", "")) > TITLE_MAX:
             out.append(f"{where}: title longer than {TITLE_MAX}")

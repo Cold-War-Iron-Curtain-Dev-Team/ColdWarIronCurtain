@@ -635,7 +635,8 @@ def fill_order(unit, lots, rate, carry, cash):
     """Settle a signed number of lots at a price per lot. The treasury moves in whole thousandths; the rest is carried.
 
     carry is what the country has already paid beyond its costs (below one
-    thousandth after any order). cash is the treasury in its own units.
+    thousandth after any order). cash is what the country may spend, in the
+    treasury's units: the treasury less the cash held for trade bills.
     The venue, the size of the order and the caps are checked by the caller.
     """
     count = abs(lots) * ONE
@@ -674,11 +675,13 @@ class Portfolio:
     """One country's holdings, settled as cwic_stock_execute_order settles them.
 
     cash is the treasury in its own units; cost, carry, realised and fees are
-    thousandths of a treasury unit.
+    thousandths of a treasury unit. trade_held is the cash the economy holds
+    for trade bills (cwic_fin_free_cash): no purchase may use it.
     """
 
     def __init__(self, cash, slots):
         self.cash = cash
+        self.trade_held = 0
         self.lots, self.cost = [0] * slots, [0] * slots
         self.carry = self.cost_total = self.realised = self.fees = 0
         self.options = []
@@ -704,7 +707,7 @@ class Portfolio:
         unit = unit_price(price, k)
         if fp.multiply(unit, count * ONE) > LARGEST_GROSS:
             return TOO_LARGE, None
-        fill = fill_order(unit, lots, rate, self.carry, self.cash)
+        fill = fill_order(unit, lots, rate, self.carry, fp.subtract(self.cash, self.trade_held))
         if lots > 0:
             cost = fp.add(fill.gross, fill.fee)
             if gdp_limit is not None and fp.add(fp.add(self.cost_total, self.opt_cost_total), cost) > gdp_limit:
@@ -800,7 +803,7 @@ class Portfolio:
         unit = unit_price(premium, k)
         if fp.multiply(unit, contracts * ONE) > LARGEST_GROSS:
             return TOO_LARGE, None
-        fill = fill_order(unit, contracts, rate, self.carry, self.cash)
+        fill = fill_order(unit, contracts, rate, self.carry, fp.subtract(self.cash, self.trade_held))
         cost = fp.add(fill.gross, fill.fee)
         if gdp_limit is not None and fp.add(fp.add(self.cost_total, self.opt_cost_total), cost) > gdp_limit:
             return OVER_GDP_CAP, None

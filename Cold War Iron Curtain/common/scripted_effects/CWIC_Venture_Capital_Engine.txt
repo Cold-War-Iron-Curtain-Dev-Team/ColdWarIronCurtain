@@ -693,6 +693,8 @@ cwic_vc_fill_procedural_deals = {
 
 # Costs and carry are in treasury thousandths. Round only the cash transfer
 # up to a whole thousandth. Commit the unused change only on success.
+# Also sets cwic_fin_free, the cash that is free of trade bills (CWIC_Finance_Cash.txt): the caller tests
+# its cash against that figure, never against the whole treasury.
 cwic_vc_price_debit = {
 	set_temp_variable = { cwic_vc_whole = 0 }
 	if = {
@@ -702,6 +704,7 @@ cwic_vc_price_debit = {
 		if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
 	}
 	set_temp_variable = { cwic_vc_cash = { value = cwic_vc_whole divide = 1000 } }
+	cwic_fin_free_cash = yes
 }
 
 # Read country's 3% of GDP VC allocation limit (+ active Venture Credit) in treasury thousandths -> cwic_vc_cap_limit.
@@ -786,7 +789,7 @@ cwic_vc_price_investment = {
 		else_if = {
 			limit = {
 				check_variable = { cwic_vc_p_whole > 0 }
-				OR = { check_variable = { cwic_vc_p_cash > currentMoney } NOT = { check_variable = { currentMoney > 0 } } }
+				OR = { check_variable = { cwic_vc_p_cash > cwic_fin_free } NOT = { check_variable = { cwic_fin_free > 0 } } }
 			}
 			set_temp_variable = { cwic_vc_p_result = 2 }
 		}
@@ -911,7 +914,7 @@ cwic_vc_execute_follow_on = {
 				set_variable = { cwic_vc_last_result = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { cwic_vc_whole > 0 } OR = { check_variable = { cwic_vc_cash > currentMoney } NOT = { check_variable = { currentMoney > 0 } } } }
+				limit = { check_variable = { cwic_vc_whole > 0 } OR = { check_variable = { cwic_vc_cash > cwic_fin_free } NOT = { check_variable = { cwic_fin_free > 0 } } } }
 				set_variable = { cwic_vc_last_result = 2 }
 			}
 			else = {
@@ -1233,7 +1236,7 @@ cwic_vc_dil_bridge_lead = {
 				limit = {
 					cwic_vc_can_invest = yes
 					check_variable = { grossdomesticproduct > 0 }
-					NOT = { check_variable = { cwic_vc_cash > currentMoney } }
+					NOT = { check_variable = { cwic_vc_cash > cwic_fin_free } }
 					NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } }
 				}
 				set_variable = { cwic_vc_dil_uid = 0 }
@@ -1267,7 +1270,7 @@ cwic_vc_dil_bridge_cram = {
 				limit = {
 					cwic_vc_can_invest = yes
 					check_variable = { grossdomesticproduct > 0 }
-					NOT = { check_variable = { cwic_vc_cash > currentMoney } }
+					NOT = { check_variable = { cwic_vc_cash > cwic_fin_free } }
 					NOT = { check_variable = { cwic_vc_br_total > cwic_vc_cap_limit } }
 				}
 				set_variable = { cwic_vc_dil_uid = 0 }
@@ -1337,12 +1340,13 @@ cwic_vc_dil_reject_buyout = {
 }
 
 cwic_vc_dil_patent_fight = {
+	cwic_fin_free_cash = yes
 	if = {
-		limit = { cwic_vc_dilemma_valid = yes has_political_power > 14.9 NOT = { check_variable = { currentMoney < 0.15 } } cwic_vc_can_invest = yes }
+		limit = { cwic_vc_dilemma_valid = yes has_political_power > 14.9 NOT = { check_variable = { cwic_fin_free < 0.15 } } cwic_vc_can_invest = yes }
 		set_variable = { cwic_vc_dil_uid = 0 }
 		add_political_power = -15
 		if = {
-			limit = { NOT = { check_variable = { currentMoney < 0.15 } } }
+			limit = { NOT = { check_variable = { cwic_fin_free < 0.15 } } }
 			set_temp_variable = { money_change_temp = -0.15 }
 			cwic_change_money = yes
 		}
@@ -1368,12 +1372,13 @@ cwic_vc_dil_patent_settle = {
 }
 
 cwic_vc_dil_prop_shell = {
+	cwic_fin_free_cash = yes
 	if = {
-		limit = { cwic_vc_dilemma_valid = yes has_political_power > 29.9 NOT = { check_variable = { currentMoney < 0.10 } } cwic_vc_can_invest = yes }
+		limit = { cwic_vc_dilemma_valid = yes has_political_power > 29.9 NOT = { check_variable = { cwic_fin_free < 0.10 } } cwic_vc_can_invest = yes }
 		set_variable = { cwic_vc_dil_uid = 0 }
 		add_political_power = -30
 		if = {
-			limit = { NOT = { check_variable = { currentMoney < 0.10 } } }
+			limit = { NOT = { check_variable = { cwic_fin_free < 0.10 } } }
 			set_temp_variable = { money_change_temp = -0.10 }
 			cwic_change_money = yes
 		}

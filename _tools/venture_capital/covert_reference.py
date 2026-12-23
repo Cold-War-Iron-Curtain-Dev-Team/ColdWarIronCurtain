@@ -347,10 +347,15 @@ class Book:
         self.last_strike = 0
         self.exposures = exposures(book)
         self.money, self.carry, self.exposure = money, carry, exposure
+        self.trade_held = 0        # cash the economy holds for trade bills: no payment may use it
         self.retain_from, self.return_from = book["rules"]["retain_from_year"], book["rules"]["return_from_year"]
         self.decay = decay(book)
 
     # --- money -----------------------------------------------------------------------------------------------
+    def free(self):
+        """The treasury less the cash the economy holds for trade bills, as cwic_fin_free_cash reads it."""
+        return self.money - self.trade_held
+
     def due(self, amount, k):
         """(need in thousandths after the carry, whole thousandths the treasury pays) for a sum in million dollars."""
         need = fp.subtract(fp.multiply(amount, k), self.carry)
@@ -366,12 +371,12 @@ class Book:
             return False
         need = fp.subtract(fp.multiply(amount, k), self.carry)
         cash = fp.divide(need + ONE, 1000 * ONE)
-        return need <= 0 or (self.money > 0 and cash <= self.money)
+        return need <= 0 or (self.free() > 0 and cash <= self.free())
 
     def pay(self, amount, k, tech=False):
         need, whole = self.due(amount, k)
         cash = fp.divide(whole, 1000 * ONE)
-        if whole > 0 and not (self.money > 0 and cash <= self.money):
+        if whole > 0 and not (self.free() > 0 and cash <= self.free()):
             return False
         self.money -= cash
         self.carry = whole - need

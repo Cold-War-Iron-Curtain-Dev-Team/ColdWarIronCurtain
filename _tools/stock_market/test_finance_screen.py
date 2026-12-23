@@ -25,6 +25,29 @@ def script(path):
     return parse((MOD / path).read_text(encoding="utf-8-sig"))
 
 
+def finance_hooks_missing(text):
+    """What the economy's Finance window lacks of the stock market's three hooks in it (an empty list: none).
+
+    The window's file belongs to the economy. A merge that takes the economy's side of it drops the hooks without
+    a conflict in any file of the market: the merge of 2026-12-20 did, and from then until 2026-12-23 the Stock
+    Market button did nothing and a stock screen opened by decision lay under the Finance window."""
+    missing = []
+    gui = get(get(parse(text), "scripted_gui", []), "Finance_tab_menu")
+    if gui is None or str(get(gui, "window_name")).strip('"') != "countryfinanceview":
+        return ["the Finance window itself"]
+    either = get(get(gui, "visible", []), "OR", [])
+    hidden = {(key, value) for _, _, inner in either for key, _, value in (inner if isinstance(inner, list) else [])}
+    if [key for key, _, _ in either] != ["NOT", "NOT"] or hidden != {("has_country_flag", "cwic_stock_screen_open"), ("cwic_stock_enabled", "yes")}:
+        missing.append("the window is hidden while the stock screen is open")
+    shown = get(get(gui, "triggers", []), "cwic_stock_screen_open_visible")
+    if not shown or get(shown, "cwic_stock_screen_available") != "yes":
+        missing.append("the Stock Market button shows when the screen is available")
+    click = get(get(get(gui, "effects", []), "cwic_stock_screen_open_click", []), "if", [])
+    if get(get(click, "limit", []), "cwic_stock_screen_available") != "yes" or get(click, "cwic_stock_open_screen") != "yes":
+        missing.append("the Stock Market button opens the screen")
+    return missing
+
+
 class FinanceScreenTest(unittest.TestCase):
     def test_stock_decision_icons_have_sprites_and_textures(self):
         # A GFX_decision_category_* sprite alone cannot supply a decision icon.
@@ -140,6 +163,37 @@ class FinanceScreenTest(unittest.TestCase):
         for key in ("CWIC_stock_open", "CWIC_stock_review_history"):
             action = get(get(get(decisions, key), "complete_effect"), "hidden_effect")
             self.assertEqual(get(action, "cwic_stock_open_finance_screen"), "yes")
+
+    def test_the_finance_window_keeps_the_stock_markets_hooks(self):
+        path = MOD / "common/scripted_guis/Finance_Tab.txt"
+        text = path.read_text(encoding="utf-8-sig")
+        self.assertEqual(finance_hooks_missing(text), [])
+        # The button the hooks belong to is in the window, and each look of the stock screen asks for the flag
+        # that hides the Finance window, so one of the two is drawn and never both.
+        window = (MOD / "interface/Finance_Tab.gui").read_text(encoding="utf-8-sig", errors="replace")
+        self.assertEqual(len(re.findall(r'name\s*=\s*"cwic_stock_screen_open"', window)), 1)
+        looks = {"cwic_stock_screen": "CWIC_Stock_Market_Screen.txt", "cwic_stock_mf": "CWIC_Stock_Market_Mainframe.txt",
+                 "cwic_stock_wb1": "CWIC_Stock_Market_Workbench.txt", "cwic_stock_wb2": "CWIC_Stock_Market_Workbench.txt"}
+        for name, file in looks.items():
+            with self.subTest(look=name):
+                visible = get(get(get(script("common/scripted_guis/" + file), "scripted_gui"), name), "visible")
+                self.assertEqual(get(visible, "has_country_flag"), "cwic_stock_screen_open")
+                self.assertEqual(get(get(visible, "check_variable"), "show_finance"), "1")
+        self.assertIsNotNone(get(script("common/scripted_triggers/CWIC_Stock_Market_Screen.txt"), "cwic_stock_screen_available"))
+        self.assertIsNotNone(get(script("common/scripted_effects/CWIC_Stock_Market_Screen.txt"), "cwic_stock_open_screen"))
+        # Each hook taken out is named, and so is the economy's own side of the merge (no hook at all).
+        cuts = {"the window is hidden while the stock screen is open": r"\t\t\tOR = \{\r?\n\t\t\t\tNOT = \{ has_country_flag = cwic_stock_screen_open \}\r?\n\t\t\t\tNOT = \{ cwic_stock_enabled = yes \}\r?\n\t\t\t\}\r?\n",
+                "the Stock Market button shows when the screen is available": r"\t\t\tcwic_stock_screen_open_visible = \{[^\n]*\n",
+                "the Stock Market button opens the screen": r"\t\t\tcwic_stock_screen_open_click = \{.*?\n\t\t\t\}\r?\n"}
+        bare = text
+        for what, pattern in cuts.items():
+            with self.subTest(cut=what):
+                spoiled, n = re.subn(pattern, "", text, count=1, flags=re.S)
+                self.assertEqual(n, 1)
+                self.assertEqual(finance_hooks_missing(spoiled), [what])
+                bare = re.sub(pattern, "", bare, count=1, flags=re.S)
+        self.assertNotIn("cwic_stock", bare)
+        self.assertEqual(finance_hooks_missing(bare), list(cuts))
 
     def test_options_tab_gui_and_scripted_loc_bindings(self):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")

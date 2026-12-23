@@ -4,7 +4,7 @@
 
 Open **Finance → Venture** in either Workbench style. The **Venture Capital** decision opens the same terminal from the ledger. Both entry points share a portfolio.
 
-## The government as sponsor (sample: United States and United Kingdom)
+## The government as sponsor (ten hosts so far)
 
 Since 2026-12-18 a government does not buy shares in companies. It sponsors **vehicles**, funds whose managers pick the companies. This follows the record that batch k collected: governments licensed and lent, co-invested as a minority partner, guaranteed losses or set up a state body. Those that picked companies themselves did worse than those behind a private lead. [vehicles.json](data/vehicles.json) holds the vehicles, with sources. [build_vehicles.py](build_vehicles.py) compiles them. The hand-written steps live in `common/scripted_effects/CWIC_Venture_Capital_Vehicles.txt`. [vehicle_reference.py](vehicle_reference.py) is its twin in exact fixed point, and [test_vehicles.py](test_vehicles.py) compares the two.
 
@@ -13,14 +13,31 @@ Since 2026-12-18 a government does not buy shares in companies. It sponsors **ve
 | Small business investment companies | USA | licensed | the lending law (Sponsor's Ledger) | what the law lends each year |
 | National Enterprise Board | UK | state body | 12 November 1975, to 19 July 1979 | £50 million a year (design: no series of its spending was found), at the year's average rate |
 | UK High Technology Fund | UK | partner | 10 November 1999 | a 15.86 per cent share |
+| Deutsche Wagnisfinanzierungsgesellschaft | West Germany | guarantee | 9 June 1975, to 31 December 1984 | none; the state pays 75 per cent of each loss (sourced as "up to 75") |
+| Inbal-guaranteed funds | Israel | guarantee | 1 January 1992 | none; the state pays 70 per cent of each loss (derived). Its private money is design: 10 million dollars a year for three years |
+| Yozma | Israel | partner | 1 January 1993 | one commitment of 100 million dollars for a 40 per cent share; the managers may buy the state out after five years |
+| Korea Technology Development Corporation | South Korea | partner | 1 May 1981 | a 30 per cent share; 2.6 to 3.1 million dollars a year, 1982 to 1985 |
+| Small Business Investment Companies (Tokyo, Nagoya, Osaka) | Japan | partner | 15 November 1963 | one commitment of 1.66 million dollars for a 10 per cent share (the law's ceiling for three companies) |
+| Federal Business Development Bank | Canada | state body | 2 October 1975 | its venture investments by fiscal year, 1976 to 2003, at the year's average rate: 1.6 to 81.4 million dollars a year. Eight years are carried from a neighbour (design) |
+| Fonds public pour le capital-risque | France | partner | 1998 (the day was not found) | one commitment of 101.7 million dollars (600 million francs) for a 9.7 per cent share (derived) |
+| Development Fund venture programmes | Taiwan | partner | 17 September 1985 | a 19.5 per cent share (derived). What the Fund put into each venture company it still held at the end of 2006, by year of entry: 1.4 to 74.6 million dollars a year, at the year's average rate |
+| BNDE share companies (Fibase, Embramec and Ibrasa; BNDESPAR from 1982) | Brazil | state body | 1974 (the year only) | what the three paid out from 1974 to 1981, at the Central Bank's yearly rate: 197 to 447 million dollars a year, the first three years in one sum. For 1982 to 1985, 126.55 million a year (BNDESPAR's new investments in four equal parts: design). None after 1985: no figure was found |
 
 - **Money.** The Treasury pays the yearly sum at the January settlement. Exits flow back into the vehicle. The state's share of what comes back returns to the Treasury. Private managers take a 2 per cent fee and a 20 per cent carry (sourced). A state body takes a 1 per cent fee (design).
+- **Settlement.** The year Y is settled in January Y+1, and only a whole year after the set-up is paid. A vehicle set up on 1 January 1993 gets its first money in January 1995.
+- **A vehicle calls only what it lacks** (design, 2026-12-23). The year's sum is the most a settlement calls. The money a vehicle still holds uninvested counts against a ceiling: the year's sum with its private match, or 50 million dollars where that is more (`design.call.floor_usd_m`; the floor lets a small vehicle save for a dear company). A vehicle that holds the ceiling calls nothing, and one that holds part of it calls the same part less. The private match and a guarantee's private money shrink with it. Without this rule the Canadian bank drew 664 million dollars and left 352 idle.
+- **One commitment.** A vehicle has either yearly sums (`yearly_usd_m`) or one `commitment`. A commitment is called in four equal yearly parts (`design.commitment.years`, design), at the settlements of the first four whole years in force, so a vehicle set up later than the record still gets its money. Each part is a ceiling like any year's sum. A part the Treasury cannot pay, or the vehicle does not need, is not called later.
+- **Guarantee.** The Treasury puts no money in. The vehicle draws private money each year. When a holding closes at a loss, the Treasury pays its guaranteed share of the loss, also while the vehicle is winding down. A claim the Treasury cannot pay is lost to the vehicle.
+- **The managers' option.** A partner vehicle may carry a `buyout` in years. At the settlement where that many years have passed since the set-up, the managers buy the state's share for what the state paid in and has not had back, with 5 per cent interest a year (design; the source says 5 to 7). After that the state gets nothing more from the vehicle and pays nothing more.
+- **Winding down.** A vehicle that is wound down makes no new picks and gets no more money. The state's share of its unspent cash returns to the Treasury on the day. Its holdings run off.
 - **Picking.** Each quarter a vehicle's managers make up to two picks from the open board, inside its mandate. They rank offers by home and the visible signal, never the hidden quality, and pick only above their bar. Private managers count home 1 and signal 1, above 2. A board the government appoints counts home 3 and signal 0.5, above 1, so it takes weak home companies that private managers pass over (design).
 - **Mandate.** Set on the Funds page, at most once a year. It covers the stage (any, first rounds or second rounds), up to two sectors, and home only or abroad allowed.
 - **Questions.** A human player is asked about a vehicle's stake at three points. A foreign buyer may bid (consent, or keep it home for less money and a research bonus). A state body's company may be ready to float (float now, or wait a quarter). A state body's company may fail (take it over at half its cost, or let it fail). An unanswered question takes the first answer when the next quarter begins.
-- **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates.
+- **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates. A vehicle is not offered once its record's yearly sums have ended, since it would never be paid. An AI country does not set one up after the record's end. The top-up is hidden once no settlement can pay it. Each host has its own category and header (`CWIC_fv_decisions_<TAG>`, `CWIC_fv_header_<TAG>`), so a header lists that country's vehicles and no other's. A vehicle that opens with a law of the Sponsor's Ledger has no decision here; a host with only such vehicles has no category, and the Funds page names the law.
 
-The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. Stakes held before the change stay in the country's own book until they exit. Nothing new enters it. The other 13 hosts wait for the user's verdict on this sample.
+The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. Stakes held before the change stay in the country's own book until they exit. Nothing new enters it. Five hosts are still to come: India, Singapore, Sweden, Finland and China. France's Sofinnova (1972) is not built: no state share or guarantee was found for it, only a tax advantage for buyers of its shares.
+
+In the decision list the category sits between Economic Decisions and the Angolan War of Independence (priority 57), not at the end.
 
 ## The Venture view
 
@@ -210,6 +227,7 @@ The test mod lifts the date gates of the decisions, so that every decision can b
 - [stories.json](data/stories.json) holds the 15 national paths, 12 recurring dilemmas and nine news reports. [build_stories.py](build_stories.py) selects 24 companies for dedicated hearings. All 48 have tailored decisions in the terminal. [boardroom.json](data/boardroom.json) supplies its English copy.
 - [build_vc.py](build_vc.py) compiles the catalogue, events, host decisions, selectors and English text. The hand-written engine, syndicates and screen effects live in the mod's `common/scripted_effects` directory. The Workbench generator lives in [the stock market tools](../stock_market/build_workbench.py).
 - Schema 2 extends the hub arrays and preserves the old cost, age, mark and realised totals. When several legacy positions in a named firm disagree, the oldest supplies the shared operating history on the next pulse. Legacy costs include fees because separate voting principal was unavailable. Legacy generated stakes receive separate serials. Old generated offers expire and refresh. The detailed closed history starts with the upgrade.
+- No payment of the venture module, the vehicles, the covert books or the sponsor's ledger spends cash the economy holds for trade bills: each tests its sum against free cash. See [Cash that is held for trade bills](../stock_market/README.md#cash-that-is-held-for-trade-bills). The old fixed-price decisions (hub steps, the Soviet bureaus and Line X) charge through `cwic_fin_charge`.
 - The review fixture interprets selected scripted effects with a synthetic clock, treasury and countries. Fixed-point rounding, flag expiry, native event handling and save serialisation require engine checks.
 
 ## Reproduce the checks
@@ -239,6 +257,26 @@ Omit `--check` to regenerate after changing an input. Preview scenarios are `emp
 | 1980, UK | 2.273x (2.81) | 1.775x (2.32) | 2.609x (3.28) | 2.525x (3.10) |
 
 A state body picks worse companies in every row. It returns less in most rows. In three US home-only rows it returns about as much: 1949 first rounds (3.046x against 3.015x), 1949 second rounds (1.470x against 1.471x) and 1980 second rounds (1.308x against 1.274x). There, the historical US winners carry both. Second-round mandates return much less than first rounds (1.27x to 2.06x against 1.81x to 3.50x). The UK does better abroad than at home, and the USA better at home.
+
+`vehicle_runs.py --courses` prints each vehicle's own course on the record's dates, with the mandate it starts with (500 seeds, million dollars of the day, means, 2026-12-23). Net is what came back, plus the state's share of what is still held at the end of 2004, less what the state paid in and paid on claims.
+
+| Vehicle | Host | State in | Claims paid | Private money | Picks | Back | Net | Net, lowest tenth | Net, highest tenth |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| National Enterprise Board | UK | 173.80 | 0 | 0 | 7.3 | 172.22 | -1.58 | -73.89 | 153.18 |
+| UK High Technology Fund | UK | 30.31 | 0 | 160.64 | 3.9 | 11.45 (and 26.30 held) | 7.44 | -15.80 | 44.93 |
+| Deutsche Wagnisfinanzierungsgesellschaft | West Germany | 0 | 7.04 | 29.19 | 6.7 | 0 | -7.04 | -12.80 | -1.80 |
+| Inbal-guaranteed funds | Israel | 0 | 8.94 | 30.00 | 2.3 | 0 | -8.94 | -16.80 | 0.00 |
+| Yozma | Israel | 65.74 | 0 | 98.61 | 5.1 | 118.12 | 52.38 | 4.20 | 156.62 |
+| Korea Technology Development Corporation | South Korea | 11.34 | 0 | 26.45 | 2.1 | 16.08 (and 1.35 held) | 6.09 | -10.91 | 40.05 |
+| Small Business Investment Companies | Japan | 1.66 | 0 | 14.94 | 14.9 | 1.76 (and 0.02 held) | 0.12 | -0.71 | 0.98 |
+| Federal Business Development Bank | Canada | 340.49 | 0 | 0 | 31.5 | 363.28 (and 87.01 held) | 109.81 | -57.92 | 317.83 |
+| Fonds public pour le capital-risque | France | 27.57 | 0 | 256.23 | 3.6 | 1.08 (and 25.18 held) | -1.31 | -3.51 | 0.58 |
+| Development Fund venture programmes | Taiwan | 110.55 | 0 | 457.37 | 14.2 | 62.98 (and 72.66 held) | 25.08 | -16.70 | 81.38 |
+| BNDE share companies | Brazil | 457.30 | 0 | 0 | 32.3 | 684.68 (and 17.71 held) | 245.09 | -161.18 | 746.76 |
+
+What is held is the state's share of the companies still open and of the cash not placed. A partnership formed in 1981 to 2000 pays what a finished exit brings times that year's factor, and does not take the fee or the carry again. The Korean vehicle makes no pick before 1997, when Seoul's hub opens in the catalogue; its cash waits out those years. The Canadian bank likewise waits for Toronto's hub (1979). The National Enterprise Board's yearly sums (design) are more than it can place, so it calls about two thirds of them. Yozma calls about 66 of its 100 million dollars and the French fund 28 of 102, because their boards offer fewer companies than the record's funds found; the French fund's first part with its private match is 262 million dollars, and most of it stays idle to the end of the catalogue. The Brazilian companies wait for São Paulo's hub (1979) and call 457 of the record's 2,493 million dollars: their sums were for heavy industry, far more than the board's young firms can take. Taiwan's Fund calls 111 of the record's 218 million; the large sums of 2002 to 2004 arrive too late to be placed before the catalogue ends. `--hosts` prints the mandate comparison for each host with a hub.
+
+The game fixture (`vehicle_fixture.py`) has a part G for the guarantee and for Yozma's commitment and option: a part lost to an empty treasury, the next called at a larger sum, a later one called only as far as the fund lacks money. It passed 25 of 25 in the game on 2026-12-23, before and after the rule that a vehicle calls only what it lacks.
 
 ### Reference runs: the old fund
 

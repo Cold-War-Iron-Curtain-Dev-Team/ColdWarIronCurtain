@@ -1,16 +1,19 @@
 # CWIC covert book triggers. The steps are in common/scripted_effects/CWIC_Covert_Book.txt.
 
-# Can the treasury pay cwic_cb_due million dollars? Never looser than cwic_cb_pay: it asks for one
-# thousandth of a unit more, so a decision this lets through always goes through.
+# Can the treasury pay cwic_cb_due million dollars from cash that is free? Never looser than cwic_cb_pay on
+# the same figures: it asks for one thousandth of a unit more. The held cash it reads can be a day old;
+# cwic_cb_pay tests the figure of its own moment.
 cwic_cb_can_pay = {
 	check_variable = { global.cwic_cb_k > 0 }
 	set_temp_variable = { cwic_cb_t_need = { value = cwic_cb_due multiply = global.cwic_cb_k subtract = cwic_vc_carry } }
 	set_temp_variable = { cwic_cb_t_cash = { value = cwic_cb_t_need add = 1 divide = 1000 } }
+	# The treasury less the cash held for trade bills, as CWIC_Finance_Cash_Triggers.txt reads it.
+	set_temp_variable = { cwic_fin_free = { value = currentMoney subtract = cwic_fin_held } }
 	OR = {
 		NOT = { check_variable = { cwic_cb_t_need > 0 } }
 		AND = {
-			check_variable = { currentMoney > 0 }
-			NOT = { check_variable = { cwic_cb_t_cash > currentMoney } }
+			check_variable = { cwic_fin_free > 0 }
+			NOT = { check_variable = { cwic_cb_t_cash > cwic_fin_free } }
 		}
 	}
 }

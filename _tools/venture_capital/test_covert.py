@@ -177,6 +177,10 @@ class Pair:
     def money(self, text):
         self.country.saved["currentMoney"] = self.twin.money = fp.raw(text)
 
+    def trade_held(self, sum_):
+        """The cash the economy holds for trade bills (text, or a count): no payment may use it."""
+        self.country.trade_held = self.twin.trade_held = fp.raw(sum_) if isinstance(sum_, str) else sum_
+
     def meter(self, value):
         """A change the venture module's events make to the meter, outside the book."""
         self.country.saved["cwic_vc_covert_exposure"] = self.twin.exposure = fp.clamp(value, 0, 100 * ONE)
@@ -507,6 +511,40 @@ class Steps(unittest.TestCase):
             self.assertEqual(pair.country.logs, [])
             self.assertFalse(pair.country.can_pay(HOLDING["insurance"].open_usd))
 
+    def test_cash_held_for_trade_bills_opens_nothing(self):
+        slot, sum_ = SLOT["insurance"], HOLDING["insurance"].open_usd      # 4 million dollars: 80 thousandths
+        for held, opens in (("9.92", True), ("9.92001", False), ("10", False), ("14", False)):
+            pair = Pair(self, money="10", k="20")
+            pair.trade_held(held)
+            self.assertTrue(pair.country.can_pay(sum_), "nothing kept yet: the decision's test is a day behind")
+            self.assertEqual(pair.open(slot, 1962), opens, held)
+            self.assertEqual(pair.twin.money, fp.raw("9.92" if opens else "10"), "the held cash is not spent")
+            self.assertEqual(pair.twin.state[slot], ONE if opens else 0)
+            self.assertFalse(pair.country.can_pay(sum_), "the step kept the figure: the decision knows at once")
+
+    def test_with_cash_held_the_decision_is_still_never_looser_than_the_step(self):
+        looser = tighter = 0
+        holding = HOLDING["insurance"]
+        for k in ("20", "3.98451"):
+            cost = fp.multiply(holding.open_usd, fp.raw(k))
+            for held in ("0.5", "7.25003"):
+                for thousandths in range(-2, 4):
+                    for carry in ("0", "0.99999"):
+                        pair = Pair(self, k=k)
+                        pair.trade_held(held)
+                        money = fp.raw(held) + fp.divide(cost, 1000 * ONE) + thousandths * fp.raw("0.001")
+                        pair.country.saved["currentMoney"] = pair.twin.money = money
+                        pair.country.saved["cwic_vc_carry"] = pair.twin.carry = fp.raw(carry)
+                        pair.country.run("cwic_fin_keep_held")                  # the day's refresh
+                        offered = pair.country.can_pay(holding.open_usd)
+                        self.assertEqual(offered, pair.twin.can_pay(holding.open_usd, pair.k))
+                        done = pair.open(holding.slot, 1960)
+                        looser += offered and not done
+                        tighter += done and not offered
+                        self.assertGreaterEqual(pair.twin.money, fp.raw(held) if done else money)
+        self.assertEqual(looser, 0)
+        self.assertGreater(tighter, 0, "the sweep meets the edge of one thousandth")
+
     def test_the_decision_is_never_offered_when_the_step_would_refuse(self):
         looser = tighter = 0
         for holding in cr.holdings(BOOK):
@@ -729,6 +767,23 @@ class Programmes(unittest.TestCase):
         pair.settle(1962)
         self.assertEqual(pair.twin.served[harvest], 1963 * ONE, "a year later than the record's 1962")
         self.assertEqual(pair.country.saved["cwic_cb_mod_decryption_factor"], fp.raw("0.1"))
+
+    def test_a_year_free_cash_cannot_pay_is_a_year_lost(self):
+        pair = Pair(self, money="10", k="20")
+        harvest = SLOT["harvest"]                       # three stages of 5 million dollars: 100 thousandths each
+        pair.open(harvest, 1958)
+        pair.settle(1959)
+        money = pair.twin.money
+        self.assertGreater(money, fp.raw("9"), "the treasury could pay the stage many times over")
+        pair.trade_held(money - fp.raw("0.05"))         # all but a twentieth of a unit is set aside for trade bills
+        pair.settle(1960)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest]), (ONE, ONE))
+        self.assertEqual(pair.twin.money, money, "an unpaid stage takes nothing, and the held cash stays")
+        pair.trade_held("0")
+        pair.settle(1961)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest], pair.twin.served[harvest]), (2 * ONE, 0, 0))
+        pair.settle(1962)
+        self.assertEqual(pair.twin.served[harvest], 1963 * ONE, "a year later than the record's 1962")
 
     def test_a_programme_signed_late_takes_as_long(self):
         pair = Pair(self, money="100", k="20")

@@ -202,11 +202,12 @@ cwic_stock_record_priced_order = {
 	}
 	else_if = {
 		limit = { check_variable = { cwic_stock_result = 2 } }
-		set_variable = { cwic_stock_order_amount^cwic_stock_asset = { value = currentMoney max = 0 multiply = -1000 add = cwic_stock_whole } }
+		set_variable = { cwic_stock_order_amount^cwic_stock_asset = { value = cwic_fin_free max = 0 multiply = -1000 add = cwic_stock_whole } }
 	}
 }
 
 cwic_stock_price_purchase = {
+	cwic_fin_free_cash = yes # The cash that is free of trade bills (CWIC_Finance_Cash.txt) -> cwic_fin_free.
 	set_temp_variable = { cwic_stock_cost_now = { value = cwic_stock_gross add = cwic_stock_fee } }
 	set_temp_variable = { cwic_stock_cost_after = { value = cwic_stock_cost_total add = cwic_opt_cost_total add = cwic_stock_cost_now } }
 	set_temp_variable = { cwic_stock_out_after = { value = global.cwic_stock_lots_out^cwic_stock_asset add = cwic_stock_count } }
@@ -245,8 +246,8 @@ cwic_stock_price_purchase = {
 		limit = {
 			check_variable = { cwic_stock_whole > 0 }
 			OR = {
-				check_variable = { cwic_stock_whole_billions > currentMoney }
-				NOT = { check_variable = { currentMoney > 0 } }
+				check_variable = { cwic_stock_whole_billions > cwic_fin_free }
+				NOT = { check_variable = { cwic_fin_free > 0 } }
 			}
 		}
 		set_temp_variable = { cwic_stock_result = 2 }
@@ -371,7 +372,7 @@ cwic_stock_ai_trade = {
 		}
 	}
 	else_if = {
-		limit = { check_variable = { currentMoney > 0 } check_variable = { grossdomesticproduct > 0 } }
+		limit = { cwic_fin_has_free_cash = yes check_variable = { grossdomesticproduct > 0 } }
 		set_temp_variable = { cwic_stock_ai_has_position = 0 }
 		for_loop_effect = {
 			end = cwic_stock_lots^num
@@ -390,7 +391,8 @@ cwic_stock_ai_trade = {
 }
 
 cwic_stock_ai_choose_purchase = {
-	set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney min = 10000 multiply = 100 } } # 10% of cash, in treasury thousandths.
+	cwic_fin_free_cash = yes
+	set_temp_variable = { cwic_stock_ai_budget = { value = cwic_fin_free min = 10000 multiply = 100 } } # 10% of free cash, in treasury thousandths.
 	set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_listed_slots^num } }
 	# The slot must be a whole number (see cwic_stock_execute_order).
 	set_temp_variable = { cwic_stock_ai_part = { value = cwic_stock_ai_pick mod = 1 } }

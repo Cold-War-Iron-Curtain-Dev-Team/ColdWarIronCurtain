@@ -101,6 +101,16 @@ Each order covers 1 to 1,000 whole lots. The game prices one lot in treasury tho
 
 The conversion factor multiplies CWIC's productivity scale (42.04 / 15.24) by the 2011 US GDP deflator divided by the historical price level. The quarterly BEA series supplies the fitted price-level knots. The fidelity report compares the result with USA bookmark GDP divided by nominal US GDP.
 
+### Cash that is held for trade bills
+
+The economy sets cash aside for trade bills that are not yet paid (`cwic_trade_held` in `IC_Trade_Scripted_Effects.txt`). No purchase, yearly payment or decision of the market, the venture module or the ledgers may spend it (ruling of 2026-12-23). [CWIC_Finance_Cash.txt](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Finance_Cash.txt) is the one file that names the economy's routine:
+
+- `cwic_fin_free_cash` sets the temporary `cwic_fin_free`, the treasury less the held cash. It only reads, so a price or a preview may call it. Every step that prices or pays tests its sum against `cwic_fin_free`, never against `currentMoney`.
+- `cwic_fin_keep_held` does the same and keeps the held sum in `cwic_fin_held`. Triggers cannot run the economy's loop, so a decision's condition (`cwic_fin_can_spend`, `cwic_fin_has_free_cash`) reads that kept figure. It is refreshed once a day for a player and for every country that keeps a book, a ledger or a vehicle, and by every step that pays. A condition can therefore be a day behind; the step that pays always tests the figure of its own moment.
+- `cwic_fin_charge` takes a fixed sum for a decision already taken: what free cash covers at once, the rest owed (`cwic_fin_owed`) and collected from free cash on later days. Held cash is never spent and no loan is opened.
+
+In the reference models the held cash is `trade_held` (zero unless a test sets it); in the offline fixtures `cwic_trade_held` is a stand-in that returns it. [test_finance_cash.py](test_finance_cash.py) holds the steps' tests and a guard that fails if any script of the market, the venture module or the ledgers reads `currentMoney` except to take the held cash from it.
+
 A country can invest up to 10% of GDP at cost. Governments together can hold up to 2% of an asset's sourced market value where a figure exists. Engine 3 converts an existing position at its saved value, refunds the fraction left after buying whole new lots, and cancels pending orders. A position preceding a revised listing date is paid out in full. Archived quotes and asset slot numbers survive the change.
 
 ## Options
