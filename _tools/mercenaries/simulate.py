@@ -15,6 +15,13 @@ def read(path):
 
 DEFS={k:v for sub in ("scripted_effects","scripted_triggers")
       for p in (MOD/"common"/sub).glob("*Mercenaries*.txt") for k,_,v in read(p)}
+# The national spending rule is run as shipped, so a test sees the same refusal as the game.
+NATIONAL={"scripted_effects/IC_Economic_Scripted_Effects.txt":("cwic_try_elective_spend","cwic_post_funded_spend"),
+          "scripted_triggers/IC_Economic_System_Triggers.txt":("cwic_can_afford_elective",)}
+for source,wanted in NATIONAL.items():
+    found={k:v for k,_,v in read(MOD/"common"/source) if k in wanted}
+    assert set(found)==set(wanted),source
+    DEFS.update(found)
 CMP={"=":operator.eq,"<":operator.lt,">":operator.gt}
 
 class Game:
@@ -209,7 +216,13 @@ class Game:
                 # The only use is a scope for an effect that writes global arrays.
                 self.nested(1,[e for e in v if e[0]!="limit"],self.execute)
             elif k=="cwic_change_money":
-                self.d["currentMoney"]+=self.val("money_change_temp")
+                # As the national effect: a debit the cash does not cover empties it and borrows the rest.
+                change=self.val("money_change_temp")
+                if change<0 and -change>self.d["currentMoney"]:
+                    self.d["borrowed"]=round(self.d.get("borrowed",0)-change-self.d["currentMoney"],5)
+                    self.d["currentMoney"]=0
+                else:
+                    self.d["currentMoney"]=round(self.d["currentMoney"]+change,5)
             elif k=="add_political_power":
                 self.d["political_power"]+=self.val(v)
             elif k=="set_variable_to_random":
@@ -242,7 +255,9 @@ class Game:
             elif k.endswith("_variable"):
                 a,_,b=v[0]
                 x,y=self.val(a),self.val(b)
-                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y,"divide":x/y if y else 0,"modulo":math.fmod(x,y) if y else 0}[k.split("_")[0]],"temp" in k)
+                y={"set":y,"add":x+y,"subtract":x-y,"multiply":x*y,"divide":x/y if y else 0,"modulo":math.fmod(x,y) if y else 0}[k.split("_")[0]]
+                # The game keeps five decimals. Without this a price of 0.009 would not equal nine thousandths.
+                self.assign(a,round(y,5) if isinstance(y,float) else y,"temp" in k)
             elif k in ("for_loop_effect","for_each_loop","for_each_scope_loop"):
                 args={a:b for a,_,b in v}
                 code=[e for e in v if e[0] not in ("array","index","value","start","end","break")]

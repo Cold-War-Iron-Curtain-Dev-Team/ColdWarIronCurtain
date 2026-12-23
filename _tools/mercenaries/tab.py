@@ -591,7 +591,7 @@ TIPS = {
     "CM_renew_tt": "[?cm_term|0] more days for §R$[?cm_quote|0]M§!.",
     "CM_quiet_on_tt": "Later orders are §Ydiscreet§!: fee +$3M, contractor's standing 20 or more, risk of exposure +6.",
     "CM_quiet_off_tt": "Later orders are §Ypublic§!.",
-    "CM_charter_pp_tt": "§Y25§! political power and $25M (§Y50§! political power where the national economy is "
+    "CM_charter_pp_tt": "§Y25§! political power and more than $25M (§Y50§! political power where the national economy is "
                         "switched off), and the capital in our hands.",
     "CM_charter_tt": "Opens the founding papers. Political power and money are spent on signature.",
     "CM_revive_tt": "[CM_short_cap] works again.",

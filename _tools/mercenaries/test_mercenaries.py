@@ -1370,8 +1370,6 @@ class Decisions(unittest.TestCase):
         # Every decision of the three company categories calls one effect of the orders file.
         for category,_,group in read(MOD/"common/decisions/CWIC_Mercenaries.txt"):
             for key,_,body in group:
-                if key=="CM_kahle":
-                    continue
                 effect=dict((k,v) for k,_,v in body)["complete_effect"]
                 hidden=[v for k,_,v in effect if k=="hidden_effect"]
                 calls=[k for part in hidden for k,_,v in part if k.startswith("cwic_merc_")]
@@ -1401,6 +1399,223 @@ class Decisions(unittest.TestCase):
             self.assertGreaterEqual(len(shown),1,n)
             # The way out is always there.
             self.assertEqual(shown[-1],max(texts.DOCS[n]["o"]),n)
+
+class Treasury(unittest.TestCase):
+    """What a country chooses to buy: paid in full from cash in hand, or not bought and nothing changed."""
+    # The last digit the game keeps of a variable.
+    LAST=0.00001
+
+    def game(self,economy=True):
+        g=Game()
+        g.economy=economy
+        g.run(1,"establish_company")
+        return g
+
+    def options(self,number,file="CWIC_Mercenaries"):
+        for k,_,body in read(MOD/f"events/{file}.txt"):
+            if k=="country_event" and ("id","=",f"cwic_merc.{number}") in body:
+                return [v for k,_,v in body if k=="option"]
+        self.fail(number)
+
+    def may(self,g,i,body):
+        g.tmp.clear()
+        g.stack=[i]
+        return g.truth(body)
+
+    def choose(self,g,i,option):
+        # The option's effects, whatever its trigger says: a paper can lie on the desk while the money goes.
+        g.tmp.clear()
+        g.stack=[i]
+        g.execute([e for e in option if e[0] not in ("name","trigger","ai_chance")])
+
+    def trigger(self,option):
+        return next(v for k,_,v in option if k=="trigger")
+
+    def decision(self,name):
+        for _,_,group in read(MOD/"common/decisions/CWIC_Mercenaries.txt"):
+            for key,_,body in group:
+                if key==name:
+                    return {k:v for k,_,v in body}
+        self.fail(name)
+
+    def orders(self):
+        """Every order for the treasury's money: name, country, price in millions, its preparation, its gate,
+        the order itself, and whether it was filled."""
+        def draft(g):
+            g.run(2,"setup")
+            g.db[2]["cm_job"]=3
+            g.run(2,"quote")
+        def renewing(g):
+            draft(g)
+            g.db[2].update(cm_job=11,cm_grade=2)
+            g.wars.add(frozenset((2,3)))
+            g.run(2,"offer_contract")
+            g.db[1]["cm_level"]=3
+            g.db[2].update(cm_phase=2,cm_days=20,cm_vendor=1,cm_escrow=0,cm_signed_serial=1,cm_renewal_notice=1)
+            g.db[0].setdefault("cm_balance",[0]*30)
+        def broke(g):
+            g.db[1]["cm_funds"]=2
+        def kahle(g):
+            g.db[2]["cm_kahle_permitted"]=1
+            g.rule="HISTORICAL"
+        decide=lambda name,part="available":lambda g,i:self.may(g,i,self.decision(name)[part])
+        def take(name):
+            return lambda g,i:self.choose(g,i,self.decision(name)["complete_effect"])
+        late=self.options(2)[0]
+        again=self.options(7)[0]
+        return (
+            ("charter",2,25,lambda g:g.run(2,"d_charter"),lambda g,i:self.may(g,i,[("cwic_merc_can_found","=","yes")]) and
+             self.may(g,i,self.decision("CM_charter")["available"]) and self.may(g,i,self.decision("CM_charter")["custom_cost_trigger"]),
+             lambda g,i:(g.db[i].update(cm_pick=2),g.run(i,"d_found")),lambda g:"cm_company" in g.db[2]),
+            ("kahle",2,25,kahle,decide("CM_kahle"),take("CM_kahle"),lambda g:"cm_company" in g.db[2]),
+            ("tender",2,8,draft,lambda g,i:self.may(g,i,[("cwic_merc_can_afford_contract","=","yes")]) and
+             self.may(g,i,self.decision("CM_order_3")["custom_cost_trigger"]),
+             lambda g,i:g.run(i,"d_tender"),lambda g:g.db[2]["cm_phase"]==1),
+            ("renewal decision",2,36,renewing,decide("CM_renew"),take("CM_renew"),lambda g:g.db[2]["cm_days"]>20),
+            ("renewal paper",2,36,renewing,lambda g,i:self.may(g,i,self.trigger(again)),
+             lambda g,i:self.choose(g,i,again),lambda g:g.db[2]["cm_days"]>20),
+            ("subsidy",1,10,broke,decide("CM_subsidy","custom_cost_trigger"),take("CM_subsidy"),lambda g:g.db[1]["cm_funds"]==12),
+            ("advance",1,10,broke,lambda g,i:self.may(g,i,self.trigger(late)),
+             lambda g,i:self.choose(g,i,late),lambda g:g.db[1]["cm_funds"]==12))
+
+    def ledger(self,g):
+        """All that is stored, less what a refused order may leave behind: the choices of the menu and the
+        count of the headers' refreshes."""
+        db=copy.deepcopy(g.db)
+        for i in (1,2,3):
+            for key in ("cm_pick","cm_charter","cm_name","cm_emblem","cm_site","cm_director","cm_revision"):
+                db[i].pop(key,None)
+        return db
+
+    def test_paid_short_and_exact(self):
+        for name,who,price,ready,gate,order,filled in self.orders():
+            for spare,bought in ((1,True),(self.LAST,True),(0,False),(-self.LAST,False),(-0.0005,False)):
+                with self.subTest(order=name,spare=spare):
+                    g=self.game()
+                    ready(g)
+                    cash=round(price/1000+spare,5)
+                    g.db[who]["currentMoney"]=cash
+                    g.run(who,"setup")
+                    g.run(who,"d_bars")
+                    pp=g.db[who]["political_power"]
+                    before=self.ledger(g)
+                    self.assertEqual(gate(g,who),bought)
+                    order(g,who)
+                    self.assertNotIn("borrowed",g.db[who])
+                    self.assertEqual(filled(g),bought)
+                    if bought:
+                        # Once, in billions, and downwards.
+                        self.assertAlmostEqual(g.db[who]["currentMoney"],cash-price/1000,places=6)
+                        self.assertEqual(g.db[who]["political_power"],pp-(25 if name in ("charter","kahle") else 0))
+                    else:
+                        self.assertEqual(self.ledger(g),before)
+
+    def test_economy_off_pays_political_power(self):
+        # The gates of the time before the national rule: the last of the power may go on a contract, and a
+        # subsidy or a charter asks for one more than nine or forty-nine.
+        for name,who,price,ready,gate,order,filled in self.orders():
+            whole=50 if name in ("charter","kahle") else price
+            for power,bought in ((whole,True),(whole+30,True),(whole-1,False)):
+                with self.subTest(order=name,power=power):
+                    g=self.game(False)
+                    ready(g)
+                    # Cash is frozen with the economy off: it neither opens a gate nor closes one.
+                    g.db[who].update(currentMoney=0,political_power=power)
+                    self.assertEqual(gate(g,who),bought)
+                    order(g,who)
+                    self.assertEqual(filled(g),bought)
+                    self.assertEqual(g.db[who]["political_power"],power-whole if bought else power)
+                    self.assertEqual(g.db[who]["currentMoney"],0)
+                    self.assertNotIn("borrowed",g.db[who])
+
+    def test_receipts_are_not_purchases(self):
+        for economy,key,unit in ((True,"currentMoney",1000),(False,"political_power",1)):
+            g=self.game(economy)
+            g.db[1][key]=0
+            g.run(1,"d_dividend")
+            self.assertAlmostEqual(g.db[1][key],5/unit)
+            g.run(2,"setup")
+            g.db[2]["cm_job"]=3
+            start=g.db[2][key]
+            g.run(2,"offer_contract")
+            self.assertAlmostEqual(g.db[2][key],start-8/unit)
+            g.run(2,"end_contract")
+            self.assertAlmostEqual(g.db[2][key],start)
+
+    def test_the_ai_buys_by_the_same_rule(self):
+        for economy in (True,False):
+            # A contract: a tenth of the cash at most, and never more than the shared rule allows.
+            for cash,posted in ((0.08,True),(0.07999,False),(0.008,False)):
+                with self.subTest(buy="contract",cash=cash,economy=economy):
+                    g=self.game(economy)
+                    g.run(2,"setup")
+                    g.db[2].update(cm_job=3,currentMoney=cash,political_power=8 if posted else 7)
+                    g.db[2]["display_balance"]=0
+                    DEFS["cwic_can_afford_upkeep"]=[("always","=","yes")]
+                    try:
+                        g.run(2,"ai_budget")
+                    finally:
+                        del DEFS["cwic_can_afford_upkeep"]
+                    self.assertEqual(g.db[2]["cm_phase"]==1,posted)
+                    if not posted:
+                        self.assertEqual((g.db[2]["currentMoney"],g.db[2]["political_power"],g.db[2]["cm_serial"]),(cash,7,0))
+        # The call the month makes for a company short of money, at the price and just above it.
+        for cash,paid in ((0.01001,True),(0.01,False),(0.00999,False),(0,False)):
+            with self.subTest(buy="subsidy",cash=cash):
+                g=self.game()
+                g.db[1].update(cm_funds=2,currentMoney=cash)
+                g.run(1,"subsidize")
+                self.assertEqual(g.db[1]["cm_funds"],12 if paid else 2)
+                self.assertAlmostEqual(g.db[1]["currentMoney"],cash-0.01 if paid else cash)
+                self.assertNotIn("borrowed",g.db[1])
+        # The month's script goes through that call and through the founding all orders use.
+        month=(MOD/"common/scripted_effects/CWIC_Mercenaries_ai.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("cwic_merc_d_can_subsidize = yes",month)
+        self.assertIn("cwic_merc_subsidize = yes",month)
+        self.assertNotIn("cwic_merc_national",month)
+
+    def test_a_named_firm_and_a_scene_give_nothing_unpaid(self):
+        # The firm is told only after the fee is set aside.
+        g=self.game()
+        g.run(1,"registry")
+        g.run(2,"setup")
+        g.db[2]["cm_pick"]=5
+        g.run(2,"d_order")
+        self.assertGreater(g.db[2]["cm_short1"],0)
+        price=g.db[2]["cm_quote"]/1000
+        g.db[2].update(currentMoney=price,cm_pick=1)
+        g.run(2,"d_engage")
+        self.assertEqual((g.db[2]["cm_phase"],g.db[2]["currentMoney"]),(0,price))
+        self.assertFalse(any(g.db[0]["cm_busy"]))
+        # The company at home is not asked for a proposal.
+        g.db[1].update(cm_job=1,currentMoney=0.008)
+        g.events.clear()
+        g.run(1,"d_own")
+        self.assertEqual((g.db[1]["cm_phase"],g.events),(0,[]))
+        # A scene's answer engages nobody and drops its case.
+        g=self.game()
+        g.run(1,"registry")
+        g.run(2,"setup")
+        g.db[2].update(currentMoney=0.014,cm_take=200)
+        g.run(2,"case_hire")
+        self.assertEqual((g.db[2]["cm_quote"],g.db[2]["cm_phase"],g.db[2]["cm_case"],g.db[2]["currentMoney"]),(14,0,0,0.014))
+        self.assertFalse(any(g.db[0]["cm_busy"]))
+
+    def test_every_debit_uses_the_spending_call(self):
+        """cwic_merc_national is for receipts: no script passes it a price, and no gate reads the cash alone."""
+        folders=("common/scripted_effects","common/scripted_triggers","common/decisions","events")
+        calls=[]
+        for folder in folders:
+            for path in (MOD/folder).glob("*Mercenaries*.txt"):
+                lines=path.read_text(encoding="utf-8-sig").splitlines()
+                for i,line in enumerate(lines):
+                    if "currentMoney" in line:
+                        self.assertEqual(path.name,"CWIC_Mercenaries_ai.txt",line)
+                    if "cwic_merc_national = yes" in line:
+                        calls.append(path.name)
+                        self.assertRegex(" ".join(lines[max(0,i-1):i+1]),r"cm_transfer = (5|cm_escrow) ")
+        self.assertEqual(sorted(calls),["CWIC_Mercenaries_orders.txt","CWIC_Mercenaries_results.txt"])
+
 
 class Interface(unittest.TestCase):
     """The decision files and the register windows as written: every name one file uses is defined in another."""

@@ -29,8 +29,7 @@ def content():
     event(1,"","",
           ("",join(put("cm_reg_page",2),call("d_open_register")),"trigger = { cwic_merc_has_company = yes }","ai_chance = { factor = 0 }"),("",""))
     event(2,"","",
-          ("",join(tmp("cm_transfer",-10),call("national"),tmp("cm_delta",10),call("change_funds")),
-           "trigger = { OR = { AND = { cwic_economy_enabled = yes check_variable = { currentMoney > 0.009 } } AND = { cwic_economy_disabled = yes has_political_power > 9 } } }"),
+          ("",call("d_subsidy"),"trigger = { cwic_merc_d_can_subsidize = yes }"),
           ("",add("cm_loyalty",-3)))
     event(3,"","",
           ("",join("add_political_power = -30",tmp("cm_delta",25),call("change_loyalty")),"trigger = { has_political_power > 29 }"),

@@ -1,14 +1,27 @@
 # Triggers of the decision layer (effects in scripted_effects/CWIC_Mercenaries_orders.txt).
 
-# The treasury can meet a bill of cmt_bill millions; with the economy off, the same in political power.
+# The treasury can meet a bill of cmt_bill millions and keep something: the national rule for optional
+# spending, the same one cwic_merc_spend pays by. Every gate on the treasury's money asks this trigger.
+# With the economy off, the bill is in political power and may take the last of it.
 cwic_merc_d_can_pay = {
 	if = {
 		limit = { cwic_economy_enabled = yes }
-		set_temp_variable = { cmt_need = cmt_bill }
-		multiply_temp_variable = { cmt_need = 0.001 }
-		NOT = { check_variable = { currentMoney < cmt_need } }
+		set_temp_variable = { cwic_elective_cost = cmt_bill }
+		multiply_temp_variable = { cwic_elective_cost = 0.001 }
+		cwic_can_afford_elective = yes
 	}
 	else = { NOT = { check_variable = { political_power < cmt_bill } } }
+}
+
+# Founding a company: 25 political power and twenty-five million; with the economy off, 50 in all.
+cwic_merc_d_can_pay_founding = {
+	has_political_power > 24
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_temp_variable = { cmt_bill = 25 }
+		cwic_merc_d_can_pay = yes
+	}
+	else = { has_political_power > 49 }
 }
 
 # The firm in cm_firm is known for the work in hand (the same list as in cwic_merc_hire_firm).
@@ -39,7 +52,8 @@ cwic_merc_d_unrest = {
 cwic_merc_d_can_subsidize = {
 	if = {
 		limit = { cwic_economy_enabled = yes }
-		NOT = { check_variable = { currentMoney < 0.01 } }
+		set_temp_variable = { cmt_bill = 10 }
+		cwic_merc_d_can_pay = yes
 	}
 	else = { has_political_power > 9 }
 }
@@ -121,8 +135,6 @@ cwic_merc_d_can_charter = {
 	NOT = { has_country_flag = cm_company }
 	NOT = { has_country_flag = cm_dormant }
 	cwic_merc_full = yes
-	has_political_power > 24
-	if = { limit = { cwic_economy_enabled = yes } NOT = { check_variable = { currentMoney < 0.025 } } }
-	else = { has_political_power > 49 }
+	cwic_merc_d_can_pay_founding = yes
 	capital_scope = { is_owned_by = PREV is_controlled_by = PREV }
 }

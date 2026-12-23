@@ -397,10 +397,10 @@ def decisions():
     kahle = block(
         "CM_kahle", "icon = mercenary cost = 0 fire_only_once = yes",
         "visible = { has_country_flag = cm_kahle_permitted cwic_merc_enabled = yes NOT = { has_country_flag = cm_company } }",
-        "available = { cwic_merc_eligible = yes has_political_power > 24 OR = { AND = { cwic_economy_enabled = yes "
-        "NOT = { check_variable = { currentMoney < 0.025 } } } AND = { cwic_economy_disabled = yes has_political_power > 49 } } }",
-        "complete_effect = { cwic_merc_setup = yes set_variable = { cm_site = capital } set_country_flag = cm_kahle "
-        "set_variable = { cm_name = 7 } set_variable = { cm_charter = 3 } cwic_merc_establish_company = yes }",
+        # What cwic_merc_can_found asks, so that the one chance is never spent on a refusal.
+        "available = { cwic_merc_eligible = yes NOT = { has_country_flag = cm_dormant } "
+        "cwic_merc_d_can_pay_founding = yes capital_scope = { is_owned_by = PREV is_controlled_by = PREV } }",
+        block("complete_effect", tip("CM_found_cost_tt"), run(call("d_kahle"))),
         "ai_will_do = { factor = 0 }")
     write("common/decisions/CWIC_Mercenaries.txt", join(
         "# Written by _tools/mercenaries/decisions.py. Effects: common/scripted_effects/CWIC_Mercenaries_orders.txt.",
