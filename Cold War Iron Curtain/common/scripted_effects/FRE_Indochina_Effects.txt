@@ -5934,6 +5934,69 @@ fre_cefeo_pro_remove = {
 	}
 }
 
+# Keep the name chosen in FRE_CEFEO.21/.22. The plain cosmetic tags use the
+# ruling party's flag once the interim government hands over power.
+fre_cefeo_refresh_flag = {
+	if = {
+		limit = { fre_cefeo_has_permanent_government = yes }
+		clr_country_flag = FRE_CEFEO_Interim_Tam
+		clr_country_flag = FRE_CEFEO_Interim_Chan
+	}
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Victory_Flag_Adopted }
+		if = {
+			limit = { has_cosmetic_tag = FRE_EOR }
+			set_cosmetic_tag = FRE_EOR_VICTORY
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_DVR }
+			set_cosmetic_tag = FRE_DVR_VICTORY
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_FVS }
+			set_cosmetic_tag = FRE_FVS_VICTORY
+		}
+		else_if = {
+			limit = { NOT = { has_completed_focus = FRE_CEFEO_Propose_Quoc_Gia_Solution } }
+			set_cosmetic_tag = FRE_VICTORY
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_country_flag = FRE_CEFEO_Interim_Tam
+				has_country_flag = FRE_CEFEO_Interim_Chan
+			}
+		}
+		if = {
+			limit = { has_cosmetic_tag = FRE_EOR }
+			set_cosmetic_tag = FRE_EOR_INTERIM
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_DVR }
+			set_cosmetic_tag = FRE_DVR_INTERIM
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_FVS }
+			set_cosmetic_tag = FRE_FVS_INTERIM
+		}
+	}
+	else = {
+		if = {
+			limit = { has_cosmetic_tag = FRE_EOR_INTERIM }
+			set_cosmetic_tag = FRE_EOR
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_DVR_INTERIM }
+			set_cosmetic_tag = FRE_DVR
+		}
+		else_if = {
+			limit = { has_cosmetic_tag = FRE_FVS_INTERIM }
+			set_cosmetic_tag = FRE_FVS
+		}
+	}
+}
+
 fre_cefeo_install_interim_leader = {
 	if = {
 		limit = {
@@ -5959,6 +6022,7 @@ fre_cefeo_install_interim_leader = {
 					ideology = military_junta
 				}
 			}
+			fre_cefeo_refresh_flag = yes
 		}
 	}
 	else_if = {
@@ -5969,6 +6033,7 @@ fre_cefeo_install_interim_leader = {
 		custom_effect_tooltip = FRE_CEFEO_interim_chan_tt
 		hidden_effect = {
 			fre_cefeo_install_interim_chan = yes
+			fre_cefeo_refresh_flag = yes
 		}
 	}
 }
@@ -6006,7 +6071,11 @@ fre_cefeo_recall_tam_to_saigon = {
 			if = {
 				limit = { has_country_flag = FRE_CEFEO_Interim_Tam }
 				clr_country_flag = FRE_CEFEO_Interim_Tam
-				fre_cefeo_install_interim_chan = yes
+				if = {
+					limit = { fre_cefeo_has_permanent_government = no }
+					fre_cefeo_install_interim_chan = yes
+				}
+				fre_cefeo_refresh_flag = yes
 			}
 			VIE_PM_Nguyen_Van_Tam = { set_nationality = VIE }
 			country_event = { id = FRE_CEFEO.81 days = 1 }
@@ -6073,6 +6142,7 @@ fre_cefeo_install_tri = {
 		limit = { has_completed_focus = FRE_CEFEO_Promote_Dai_Viet_Comrades }
 		fre_cefeo_recruit_dai_viet_generals = yes
 	}
+	hidden_effect = { fre_cefeo_refresh_flag = yes }
 	mark_focus_tree_layout_dirty = yes
 }
 
@@ -6115,6 +6185,7 @@ fre_cefeo_install_tam = {
 		limit = { has_completed_focus = FRE_CEFEO_Promote_Dai_Viet_Comrades }
 		fre_cefeo_recruit_viet_quoc_generals = yes
 	}
+	hidden_effect = { fre_cefeo_refresh_flag = yes }
 	mark_focus_tree_layout_dirty = yes
 }
 
@@ -6137,6 +6208,7 @@ fre_cefeo_install_han = {
 			ideology = national_democrat
 		}
 	}
+	hidden_effect = { fre_cefeo_refresh_flag = yes }
 	mark_focus_tree_layout_dirty = yes
 }
 
@@ -6159,6 +6231,7 @@ fre_cefeo_install_ha = {
 			ideology = democratic_socialist
 		}
 	}
+	hidden_effect = { fre_cefeo_refresh_flag = yes }
 	mark_focus_tree_layout_dirty = yes
 }
 

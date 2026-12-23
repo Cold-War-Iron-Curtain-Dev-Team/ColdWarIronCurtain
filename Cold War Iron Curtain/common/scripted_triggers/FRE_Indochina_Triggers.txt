@@ -593,3 +593,46 @@ fre_cefeo_republic_can_survive = {
 	}
 	NOT = { has_global_flag = FRE_Defeat_in_Indochina }
 }
+
+fre_cefeo_has_permanent_government = {
+	OR = {
+		has_country_flag = FRE_CEFEO_Leader_Tri
+		has_country_flag = FRE_CEFEO_Leader_Tam
+		has_country_flag = FRE_CEFEO_Leader_Han
+		has_country_flag = FRE_CEFEO_Leader_Ha
+	}
+}
+
+fre_cefeo_can_adopt_victory_flag = {
+	tag = FRE
+	country_exists = FRE
+	has_capitulated = no
+	has_global_flag = Indochina_War_Over
+	NOT = { has_country_flag = FRE_CEFEO_Victory_Flag_Adopted }
+	NOT = { has_country_flag = FRE_Last_Stand_Pending }
+	NOT = { has_country_flag = FRE_Last_Stand }
+	# A republic must finish its election or appointment before changing the flag.
+	OR = {
+		NOT = { has_completed_focus = FRE_CEFEO_Propose_Quoc_Gia_Solution }
+		fre_cefeo_has_permanent_government = yes
+	}
+	OR = {
+		# The corps can win its last stand after the original settlement recorded defeat.
+		has_country_flag = FRE_Last_Stand_Won
+		AND = {
+			NOT = { has_global_flag = FRE_Defeat_in_Indochina }
+			NOT = { has_global_flag = Indochina_Ending_Failed_State }
+			OR = {
+				has_country_flag = FRE_CEFEO_Republic_Survived
+				fre_cefeo_republic_can_survive = yes
+			}
+			OR = {
+				has_global_flag = FRE_Victory_in_Indochina
+				AND = {
+					country_exists = FRA
+					FRA = { has_completed_focus = FRA_Total_Victory }
+				}
+			}
+		}
+	}
+}
