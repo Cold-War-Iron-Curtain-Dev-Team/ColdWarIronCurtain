@@ -109,7 +109,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': '4e0256aabc78599d7496ab2d35cdd147dafff292d3e70bb702dc2ba40ef7d1d9'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': 'f890d0fb3431a1d19f8f347128ef4bf7213032f26c30709aeae01e58eabab259'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {
