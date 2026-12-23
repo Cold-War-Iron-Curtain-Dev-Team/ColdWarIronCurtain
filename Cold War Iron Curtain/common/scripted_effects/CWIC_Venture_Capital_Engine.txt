@@ -25,7 +25,7 @@ cwic_vc_init = {
 	if = {
 		limit = { NOT = { has_global_flag = cwic_vc_ready } }
 		set_global_flag = cwic_vc_ready
-		set_variable = { global.cwic_vc_schema = 4 }
+		set_variable = { global.cwic_vc_schema = 5 }
 		set_variable = { global.cwic_vc_serial = 1000 }
 		set_global_flag = cwic_vc_ui_mounted
 		set_variable = { global.cwic_vc_era = 1 }
@@ -119,6 +119,8 @@ cwic_vc_pulse = {
 			cwic_vc_update_climate = yes
 			if = { limit = { has_global_flag = cwic_stock_ready } cwic_ipo_windows = yes }
 			cwic_vc_campaign_calendar = yes
+			# Era 4 and later: each country's own desk is a ten-year fund (CWIC_Venture_Capital_Syndicates.txt).
+			cwic_vc_fund_clock = yes
 			cwic_vc_resolve_syndicates = yes
 			cwic_vc_phase3_quarter = yes
 			cwic_vc_expire_board = yes
@@ -806,7 +808,22 @@ cwic_vc_execute_invest = {
 }
 
 cwic_vc_subscribe = {
+	# A click on the desk, never a vehicle's pick (that path is cwic_vc_enter_fund_stake).
+	set_temp_variable = { cwic_vc_via = 0 }
 	cwic_vc_price_investment = yes
+	# Five investing years, counting the raise year. The sixth year refuses a new company. No fund yet: the book is unchanged.
+	if = {
+		limit = {
+			check_variable = { cwic_vc_p_result = 1 }
+			check_variable = { cwic_vc_fund_year > 0 }
+		}
+		set_temp_variable = { cwic_vc_invest_end = cwic_vc_fund_year }
+		add_to_temp_variable = { cwic_vc_invest_end = 5 }
+		if = {
+			limit = { NOT = { check_variable = { global.year < cwic_vc_invest_end } } }
+			set_temp_variable = { cwic_vc_p_result = 28 }
+		}
+	}
 	set_variable = { cwic_vc_last_result = cwic_vc_p_result }
 	if = {
 		limit = { check_variable = { cwic_vc_p_result = 1 } }
@@ -904,6 +921,22 @@ cwic_vc_execute_follow_on = {
 			set_variable = { cwic_vc_last_result = 3 }
 		}
 		else = {
+			# A follow-on is open while this stake's fund is still the current one and its life, including extra years, has not ended.
+			# A stake opened with no fund (cwic_vc_pos_raised is 0) keeps the old rule. A vehicle's stake is not followed on here.
+			set_temp_variable = { cwic_vc_fo_life = cwic_vc_fund_year }
+			add_to_temp_variable = { cwic_vc_fo_life = 10 }
+			add_to_temp_variable = { cwic_vc_fo_life = cwic_vc_fund_extra }
+			if = {
+				limit = {
+					check_variable = { cwic_vc_pos_raised^cwic_vc_pidx > 0 }
+					OR = {
+						NOT = { check_variable = { cwic_vc_pos_raised^cwic_vc_pidx = cwic_vc_fund_year } }
+						NOT = { check_variable = { global.year < cwic_vc_fo_life } }
+					}
+				}
+				set_variable = { cwic_vc_last_result = 29 }
+			}
+			else = {
 			set_temp_variable = { cwic_vc_fo_cost = { value = cwic_vc_pos_cost^cwic_vc_pidx multiply = 0.5 } }
 			cwic_vc_read_cap_limit = yes
 			set_temp_variable = { cwic_vc_after = { value = cwic_vc_active_cost_total add = cwic_vc_fo_cost } }
@@ -931,6 +964,7 @@ cwic_vc_execute_follow_on = {
 				set_variable = { cwic_vc_pos_followon^cwic_vc_pidx = 0 }
 				set_variable = { cwic_vc_last_cash = cwic_vc_cash }
 				set_variable = { cwic_vc_last_result = 9 }
+			}
 			}
 		}
 	}
@@ -976,6 +1010,7 @@ cwic_vc_remove_position = {
 	remove_from_array = { array = cwic_vc_pos_issue index = cwic_vc_rem_idx }
 	remove_from_array = { array = cwic_vc_pos_reg index = cwic_vc_rem_idx }
 	remove_from_array = { array = cwic_vc_pos_fund index = cwic_vc_rem_idx }
+	remove_from_array = { array = cwic_vc_pos_raised index = cwic_vc_rem_idx }
 	if = {
 		limit = { NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } } }
 		clr_country_flag = cwic_vc_has_positions

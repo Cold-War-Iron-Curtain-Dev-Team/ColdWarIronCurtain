@@ -11,6 +11,16 @@ cwic_vc_extend_stake = {
 	add_to_array = { cwic_vc_pos_reg = 0 }
 	# 0: the country's own stake (the legacy book); n: held by its sponsored vehicle n - 1 (CWIC_Venture_Capital_Vehicles.txt).
 	add_to_array = { cwic_vc_pos_fund = cwic_vc_via }
+	# The raise year of the player's fund that opened this stake. A vehicle's stake, and a stake opened with no fund, stores 0.
+	set_temp_variable = { cwic_vc_raised_now = 0 }
+	if = {
+		limit = {
+			NOT = { check_variable = { cwic_vc_via > 0 } }
+			check_variable = { cwic_vc_fund_year > 0 }
+		}
+		set_temp_variable = { cwic_vc_raised_now = cwic_vc_fund_year }
+	}
+	add_to_array = { cwic_vc_pos_raised = cwic_vc_raised_now }
 }
 
 cwic_vc_migrate = {
@@ -79,6 +89,75 @@ cwic_vc_migrate = {
 			}
 		}
 		set_variable = { global.cwic_vc_schema = 4 }
+	}
+	# Schema 5: each stake keeps the raise year of the fund that opened it. A stake already held is not given one.
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 5 } }
+		every_country = {
+			limit = { has_country_flag = cwic_vc_has_positions }
+			for_loop_effect = {
+				end = cwic_vc_pos_deal_id^num
+				value = i
+				if = { limit = { NOT = { check_variable = { i < cwic_vc_pos_raised^num } } } add_to_array = { cwic_vc_pos_raised = 0 } }
+			}
+		}
+		set_variable = { global.cwic_vc_schema = 5 }
+	}
+}
+
+# Era 4 and later (the partnership instrument, from 26 June 1979) give each country its own ten-year fund.
+# It is raised on the first such quarter, and again on the first quarter after the life ends. The life is ten
+# years counting the raise year, plus cwic_vc_fund_extra (up to three, taken one at a time in the last year).
+# New companies are a separate gate, in cwic_vc_subscribe: five years, and an extra year does not reopen them.
+cwic_vc_fund_clock = {
+	if = {
+		limit = { check_variable = { global.cwic_vc_era > 3 } }
+		every_country = {
+			limit = { has_capitulated = no }
+			set_temp_variable = { cwic_vc_life = cwic_vc_fund_year }
+			add_to_temp_variable = { cwic_vc_life = 10 }
+			add_to_temp_variable = { cwic_vc_life = cwic_vc_fund_extra }
+			if = {
+				limit = {
+					OR = {
+						NOT = { check_variable = { cwic_vc_fund_year > 0 } }
+						NOT = { check_variable = { global.year < cwic_vc_life } }
+					}
+				}
+				set_variable = { cwic_vc_fund_year = global.year }
+				set_variable = { cwic_vc_fund_extra = 0 }
+			}
+			if = {
+				limit = { check_variable = { cwic_vc_fund_year > 0 } }
+				cwic_vc_fund_dates = yes
+			}
+		}
+	}
+}
+
+# The years the holdings line shows, and the design factor when this fund's raise year is a measured vintage.
+cwic_vc_fund_dates = {
+	set_variable = { cwic_vc_fund_open_until = cwic_vc_fund_year }
+	add_to_variable = { cwic_vc_fund_open_until = 4 }
+	set_variable = { cwic_vc_fund_life_until = cwic_vc_fund_year }
+	add_to_variable = { cwic_vc_fund_life_until = 9 }
+	add_to_variable = { cwic_vc_fund_life_until = cwic_vc_fund_extra }
+	set_temp_variable = { cwic_vc_raised_y = cwic_vc_fund_year }
+	cwic_vc_read_player_vintage = yes
+	set_variable = { cwic_vc_fund_factor = cwic_vc_player_vintage }
+}
+
+# One extra year on the current fund. No cash cost and no political power. It extends harvest and follow-ons only.
+cwic_vc_extend_fund = {
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { cwic_vc_fund_year > 0 }
+			check_variable = { cwic_vc_fund_extra < 3 }
+			cwic_vc_fund_in_last_year = yes
+		}
+		add_to_variable = { cwic_vc_fund_extra = 1 }
+		cwic_vc_fund_dates = yes
 	}
 }
 
@@ -469,7 +548,19 @@ cwic_vc_settle_cash = {
 	if = { limit = { NOT = { check_variable = { cwic_vc_multiple < 5 } } } set_temp_variable = { cwic_vc_spill_unicorn = 1 } }
 	if = { limit = { check_variable = { cwic_vc_choice = 1 } } multiply_temp_variable = { cwic_vc_payout_th = 0.80 } }
 	set_temp_variable = { cwic_vc_p_fund = cwic_vc_pos_fund^cwic_vc_pi }
-	if = { limit = { check_variable = { cwic_vc_p_fund = 0 } } cwic_vc_credit_payout = yes }
+	if = {
+		limit = { check_variable = { cwic_vc_p_fund = 0 } }
+		# A finished exit of the player's own stake, after the accept-or-decline haircut. A measured raise year
+		# multiplies by that year's factor. The factor is already net of the usual fee and carry. A vehicle's
+		# stake is not scaled here: its close does that, and scaling both would count the factor twice.
+		set_temp_variable = { cwic_vc_raised_y = cwic_vc_pos_raised^cwic_vc_pi }
+		cwic_vc_read_player_vintage = yes
+		if = {
+			limit = { check_variable = { cwic_vc_player_vintage > 0 } }
+			multiply_temp_variable = { cwic_vc_payout_th = cwic_vc_player_vintage }
+		}
+		cwic_vc_credit_payout = yes
+	}
 	set_variable = { cwic_vc_last_result = 16 }
 	if = { limit = { check_variable = { cwic_vc_choice = 1 } } set_variable = { cwic_vc_last_result = 17 } }
 	else_if = { limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi > 10 } } set_variable = { cwic_vc_last_result = 19 } }

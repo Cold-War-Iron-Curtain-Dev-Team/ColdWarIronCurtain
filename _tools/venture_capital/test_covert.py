@@ -151,6 +151,12 @@ class BookCountry(ch.Country):
         return self.limit(CHECKS["cwic_cb_can_pay"])
 
 
+def pages_of(book):
+    """The pages a book has, in the order of the events file: its questions', then its costly exposures' two each."""
+    return ([bc.page_id(book, question) for question in cr.questions(book)]
+            + [bc.notice_id(book, exposure, severe) for exposure in cr.exposures(book) if exposure.pages for severe in (False, True)])
+
+
 def k_of(year):
     """A money scale that changes every year and never lands on a round figure."""
     return fp.raw("24.61357") - (year - 1950) * fp.raw("0.31729")
@@ -278,6 +284,11 @@ class Pair:
         # Every line the script logs beside those of the book has its like in the twin, in order.
         logged = [line.split(";")[1:-1] for line in country.logs if line.split(";")[1] in ("deliver", "yield", "strike", "answer")]
         case.assertEqual(logged, [[str(field) for field in event] for event in twin.events], f"{where}: deliveries, results, exposures and answers")
+        # An exposure that costs the government something shows its page, and no other exposure does.
+        asked = {bc.page_id(self.book, question) for question in twin.questions}
+        costly = {exposure.number: exposure for exposure in twin.exposures}
+        case.assertEqual([page for page in country.pages if page not in asked],
+                         [bc.notice_id(self.book, costly[number], severe) for number, severe in twin.notices], f"{where}: the pages of the exposures")
 
 
 class Pack(unittest.TestCase):
@@ -495,10 +506,12 @@ class Files(unittest.TestCase):
         used |= set(re.findall(r'text = "(\w+)"', bc.GUI.read_text(encoding="utf-8")))
         used |= set(re.findall(r"tooltip = (\w+)", bc.DECISIONS.read_text(encoding="utf-8")))
         used |= set(re.findall(r"add_tech_bonus = \{ name = (\w+)", bc.TABLES.read_text(encoding="utf-8")))
-        # The pages of the questions: title, text, and each answer with its tooltip.
+        # The pages of this book's questions: title, text, and each answer with its tooltip. The file holds every
+        # book's pages; another book's are written in its own text file.
         pages = bc.EVENTS.read_text(encoding="utf-8")
-        used |= set(re.findall(r"(?:title|desc|name|custom_effect_tooltip) = ([\w.]+)", pages))
-        self.assertEqual(len(re.findall(r"^country_event = \{", pages, flags=re.MULTILINE)), sum(len(cr.questions(book)) for book in BOOKS))
+        mine = tuple(bc.page_id(BOOK, question) + "." for question in QUESTIONS)
+        used |= {key for key in re.findall(r"(?:title|desc|name|custom_effect_tooltip) = ([\w.]+)", pages) if key.startswith(mine)}
+        self.assertEqual(len(re.findall(r"^country_event = \{", pages, flags=re.MULTILINE)), sum(len(pages_of(book)) for book in BOOKS))
         for category in (bc.CATEGORY, bc.TECH_CATEGORY):
             for name, _, _ in get(parse(bc.DECISIONS.read_text(encoding="utf-8")), category):
                 used |= {name, name + "_desc"}
@@ -1291,7 +1304,8 @@ class Questions(unittest.TestCase):
 
     def test_the_page_gives_the_answer_of_the_record_first_and_each_answer_its_own_step(self):
         pages = [row for key, _, row in parse(bc.EVENTS.read_text(encoding="utf-8")) if key == "country_event"]
-        self.assertEqual([get(page, "id") for page in pages], [self.PAGE])
+        self.assertEqual([get(page, "id") for page in pages], [page for book in BOOKS for page in pages_of(book)])
+        self.assertEqual(get(pages[0], "id"), self.PAGE)
         page = pages[0]
         self.assertEqual(get(page, "is_triggered_only"), "yes")
         options = [row for key, _, row in page if key == "option"]

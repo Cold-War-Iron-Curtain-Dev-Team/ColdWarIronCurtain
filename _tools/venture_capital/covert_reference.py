@@ -7,7 +7,8 @@ programme is paid for in stages, one at each yearly settlement after the year of
 service with the last: only then does it give its effects, and it hands one research bonus on to the country.
 A holding in service may also hand on dated results of the record (yields), each in the settlement of its
 year. A dated exposure of the record strikes the holdings it names, if they are held: they give nothing for
-some years, more of them when the meter stands high. A dated question of the record is put once to a book that
+some years, more of them when the meter stands high, and it may cost the government something on a page of its
+own (pages). A dated question of the record is put once to a book that
 holds in service what it names: it has two answers, one of them the record's, and a holding may be open only to
 a book that gave one of them. Sums in a book are million dollars of the day; the treasury is paid and credited
 in thousandths of a treasury unit through the venture module's carry, so no fraction of a thousandth is lost or
@@ -15,11 +16,12 @@ made.
 
 There is one pack a service (PACKS); every country that keeps a book keeps the book of one service, on the
 same steps. Book is the twin: the same steps as the script, in the game's fixed-point arithmetic
-(fixedpoint.py). test_covert.py and test_covert_sov.py run the script itself through the offline interpreter
-and compare every value with it.
+(fixedpoint.py). test_covert.py, test_covert_sov.py, test_covert_ddr.py and test_covert_saf.py run the script
+itself through the offline interpreter and compare every value with it.
 """
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,7 +32,8 @@ import fixedpoint as fp  # noqa: E402
 
 DATA = HERE / "data" / "covert_book.json"
 # One pack a service. A country's cwic_cb_service holds the place of its service in this order: never reorder.
-PACKS = {"usa": DATA, "sov": HERE / "data" / "covert_book_sov.json"}
+PACKS = {"usa": DATA, "sov": HERE / "data" / "covert_book_sov.json", "ddr": HERE / "data" / "covert_book_ddr.json",
+         "saf": HERE / "data" / "covert_book_saf.json"}
 SERVICES = tuple(PACKS)
 ONE = fp.SCALE
 KINDS = ("proprietary", "conduit", "programme", "venture", "service")
@@ -42,6 +45,10 @@ DESC_MAX = 75       # words: a decision's text stays a short paragraph
 QUESTION_MAX = 150  # words: a question's page is read in one look
 ANSWER_MAX = 50     # characters: an answer is one line of the page
 LEDGERS = ("book", "tech")     # the ledger a question's payment is counted in
+# An exposure may cost the government something: a page for the mild case and one for the severe, each with one
+# line to press and what that line takes. One of the two is the course of the record.
+PAGE_CASES = ("mild", "severe")
+PAGE_COSTS = {"political_power": (-300, 0), "stability": (-0.2, 0)}     # the least and the most a page may give
 # The modifiers a holding may give, each checked against documentation/modifiers_documentation.md of the game,
 # with the words the decision's tooltip uses for it.
 MODIFIERS = {
@@ -140,6 +147,8 @@ class Holding:
         self.later = entry.get("later_name")
         self.order = entry.get("order", self.slot)     # its place in the ledger and among the decisions
         self.open_day = day(entry["open"]["date"])
+        # The first day it can no longer be opened (what it buys was sold to another), or None.
+        self.until_day = day(entry["open"]["until"]["date"]) if entry["open"].get("until") else None
         self.open_usd = raw(entry["open_usd_m"]["value"])
         self.flows = sorted((row["from_year"], raw(row["value"])) for row in entry["yearly_usd_m"])
         self.stages = [raw(row["value"]) for row in entry.get("stages_usd_m", [])]
@@ -153,6 +162,8 @@ class Holding:
         self.end_usd = raw(entry["end"]["proceeds_usd_m"])
         self.end_sourced = entry["end"]["basis"] == "sourced"
         self.record_end = day(entry["end"]["record"]) if entry["end"].get("record") else None
+        # True where the decision to end it opens only once it is in service (what it returns was paid for by then).
+        self.end_needs_service = bool(entry["end"].get("needs_service"))
         self.weight = raw(design["exposure_per_year"][key])
         self.relief = raw(design["exposure_relief_on_end"][key])
         self.sold_on_ban = key in design["sold_on_ban"]["keys"]
@@ -215,6 +226,7 @@ class Exposure:
         self.mild, self.severe = entry["dark_years"]["mild"], entry["dark_years"]["severe"]
         self.slots = [slots[key] for key in entry["hits"]]
         self.needs = [slots[key] for key in entry.get("needs", [])]
+        self.pages = entry.get("pages")      # {"mild": page, "severe": page}, or None: the strike shows no page
         self.entry = entry
 
 
@@ -236,6 +248,11 @@ def cited(node, path="book"):
             yield from cited(value, f"{path}[{index}]")
 
 
+# What a pack says about its sources and never shows in the game: a quotation in the language of the paper, its
+# rendering, a note, a source's title, a fact. Everything else is written into game files and must be ASCII.
+DOCUMENTATION = re.compile(r"\.(quote|english|note|read)$|^book\.sources\.[^.]+\.title$|\.facts\[\d+\]\.text$|^book\.design\.left_out\.")
+
+
 def strings(node, path="book"):
     if isinstance(node, str):
         yield path, node
@@ -245,6 +262,45 @@ def strings(node, path="book"):
     elif isinstance(node, list):
         for index, value in enumerate(node):
             yield from strings(value, f"{path}[{index}]")
+
+
+def offers_until(book):
+    """The first day on which a book takes up nothing new, or None. What it holds then is kept until it is ended."""
+    until = book["service"].get("offers_until")
+    return day(until["date"]) if until else None
+
+
+def offered_until(book, holding):
+    """The first day a holding is no longer offered: its own last day or the book's, whichever comes first; or None."""
+    ends = [end for end in (holding.until_day, offers_until(book)) if end]
+    return min(ends) if ends else None
+
+
+def page_problems(row, where):
+    """What is wrong with the two pages of an exposure that costs the government something."""
+    found = []
+    pages = row["pages"]
+    if set(pages) != set(PAGE_CASES):
+        return [f"{where}.pages: one for each of {PAGE_CASES}"]
+    if sum(1 for page in pages.values() if page.get("record")) != 1:
+        found.append(f"{where}.pages: one of the two, and only one, is the course of the record")
+    for case, page in pages.items():
+        spot = f"{where}.pages.{case}"
+        text = page.get("text", [])
+        if not text or not isinstance(text, list) or any(bad_text(part) for part in text):
+            found.append(f"{spot}.text: paragraphs, without a character the text files cannot carry")
+        elif sum(len(part.split()) for part in text) > QUESTION_MAX:
+            found.append(f"{spot}.text: longer than {QUESTION_MAX} words")
+        if not page.get("option") or bad_text(page["option"]) or len(page["option"]) > ANSWER_MAX:
+            found.append(f"{spot}.option: missing, too long, or a character the text files cannot carry")
+        costs = page.get("costs", {})
+        if not costs:
+            found.append(f"{spot}.costs: a page takes something")
+        for name, value in costs.items():
+            low, high = PAGE_COSTS.get(name, (1, 0))
+            if not low <= value < high or abs(float(value) - float(literal(value))) > 1e-9:
+                found.append(f"{spot}.costs: {name} {value} is not a cost a page may have")
+    return found
 
 
 def question_problems(book):
@@ -314,7 +370,7 @@ def problems(book):
     """Everything wrong with the pack, as sentences. An empty list means it may be built."""
     found = []
     for where, text in strings(book):
-        if not text.isascii():
+        if not text.isascii() and not DOCUMENTATION.search(where):
             found.append(f"{where}: not ASCII")
     for where, node in cited(book):
         if node.get("source") not in book["sources"]:
@@ -344,6 +400,9 @@ def problems(book):
         for part in ("open_usd_m", "end"):
             if entry[part].get("basis") not in BASES:
                 found.append(f"{where}.{part}: basis must be one of {BASES}")
+        gap = entry["end"].get("record_gap")
+        if gap and (entry["end"]["basis"] != "design" or not entry["end"].get("record") or not entry["end"].get("source") or bad_text(gap)):
+            found.append(f"{where}.end.record_gap: for a step of the record, with its date and source, whose sum alone is design")
         years = [row["from_year"] for row in entry["yearly_usd_m"]]
         if years != sorted(set(years)):
             found.append(f"{where}: yearly rows out of order")
@@ -355,6 +414,8 @@ def problems(book):
         stages = entry.get("stages_usd_m", [])
         if stages and entry["kind"] != "programme":
             found.append(f"{where}: only a programme is paid for in stages")
+        if entry["end"].get("needs_service") and not stages:
+            found.append(f"{where}: only a programme in stages can wait for service before it is ended")
         for row in stages:
             if row.get("basis") not in BASES:
                 found.append(f"{where}: a stage has no basis")
@@ -426,8 +487,27 @@ def problems(book):
         if key not in design["handover"]["category"] or not 0 < share <= 1 or abs(float(share) - float(literal(share))) > 1e-9:
             found.append(f"design.handover.bonus_of: {key} must hand something on, a share of 1 of at most five decimals")
     rules = book["rules"]
-    if not rules["retain_from_year"] < rules["return_from_year"]:
+    # The same year twice: profits are never kept, each is paid over in its year.
+    if rules["retain_from_year"] > rules["return_from_year"]:
         found.append("rules: profits are kept before they are returned")
+    until = offers_until(book)
+    if until:
+        if not book["service"]["offers_until"].get("source"):
+            found.append("service.offers_until: no source")
+        for entry in entries:
+            if day(entry["open"]["date"]) >= until:
+                found.append(f"holdings.{entry['key']}: it opens after the book has stopped taking up anything new")
+    for entry in entries:
+        last = entry["open"].get("until")
+        if last is None:
+            continue
+        if not last.get("source"):
+            found.append(f"holdings.{entry['key']}.open.until: no source")
+        if not day(entry["open"]["date"]) < day(last["date"]) or (until and day(last["date"]) >= until):
+            found.append(f"holdings.{entry['key']}.open.until: after its first day, and before the book's own last day")
+    offered = book["service"].get("offers_while")
+    if offered and not (offered.get("trigger") and offered.get("reason") and offered["trigger"].count("{") == offered["trigger"].count("}")):
+        found.append("service.offers_while: one trigger of the script, and the reason for it")
     if book["service"].get("key") not in SERVICES:
         found.append(f"service.key: {book['service'].get('key')!r} is not one of {SERVICES}")
     listed = book.get("exposures", [])
@@ -449,6 +529,8 @@ def problems(book):
                 found.append(f"{where}: {number} has more than five decimals")
         if not row.get("source"):
             found.append(f"{where}: no source")
+        if "pages" in row:
+            found += page_problems(row, where)
         for name in ("name", "text"):
             text = row.get(name, "")
             if not text or "$" in text or '"' in text or "\n" in text or "[" in text:
@@ -473,6 +555,11 @@ def books(book, tech):
     return sorted((h for h in holdings(book) if h.tech == tech), key=lambda h: (h.order, h.slot))
 
 
+def ledgers(book):
+    """The ledgers a book shows: the book proper, and the second one only if something stands in it."""
+    return tuple(tech for tech in (False, True) if not tech or books(book, tech))
+
+
 def lines_of_record(book, tech):
     """How many holdings of a ledger a book can hold at once: one that only an answer the record did not give
     opens stands in place of the record's own."""
@@ -493,6 +580,7 @@ class Book:
         # ("yield", year settled, slot), ("strike", year settled, number of the exposure, 1 if severe, holdings hit),
         # ("answer", number of the question, number of the answer, 1 if its payment was made).
         self.events = []
+        self.notices = []          # (number of the exposure, 1 if severe) of every page a strike has put, in order
         self.last_strike = 0
         self.exposures = exposures(book)
         self.questions = questions(book)
@@ -670,6 +758,8 @@ class Book:
                 self.exposure = fp.clamp(self.exposure - exposure.takes, 0, 100 * ONE)
                 self.last_strike = exposure.number * ONE
                 self.events.append(("strike", year, exposure.number, int(severe), hits))
+                if exposure.pages:
+                    self.notices.append((exposure.number, int(severe)))
 
     # --- what the country gets -------------------------------------------------------------------------------
     def held(self):

@@ -364,6 +364,44 @@ class VentureCapitalTest(unittest.TestCase):
         self.assertEqual(cfg["eras"][0]["tail"], 1)
         self.assertEqual(cfg["eras"][6]["tail"], 1)
 
+    def test_the_players_own_fund_raises_harvests_and_scales(self):
+        self.assertEqual(vcr.raise_player_fund(1978, 0, 0, 3), (0, 0))
+        self.assertEqual(vcr.raise_player_fund(1979, 0, 0, 4), (1979, 0))
+        self.assertEqual(vcr.raise_player_fund(1983, 1979, 0, 4), (1979, 0))
+        self.assertEqual(vcr.raise_player_fund(1988, 1979, 0, 4), (1979, 0))
+        self.assertEqual(vcr.raise_player_fund(1989, 1979, 0, 4), (1989, 0))
+        self.assertEqual(vcr.raise_player_fund(1989, 1979, 1, 4), (1979, 1))
+        self.assertEqual(vcr.raise_player_fund(1990, 1979, 1, 4), (1990, 0))
+        self.assertTrue(vcr.player_investing(1983, 1979))
+        self.assertFalse(vcr.player_investing(1984, 1979))
+        self.assertTrue(vcr.player_investing(1970, 0))
+        factor = vcr.vehicles.vintage_factors()[1999]
+        self.assertEqual(vcr.player_exit_scale(1999), factor)
+        self.assertEqual(vcr.player_exit_scale(1979), 0)
+        self.assertEqual(vcr.player_exit_scale(0), 0)
+        self.assertEqual(vcr.scale_player_exit(0, 1999), 0)
+        self.assertAlmostEqual(vcr.scale_player_exit(1000, 1999), 1000 * factor / vcr.fp.SCALE)
+
+        cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
+        eras = [(vcr.date_to_week(e["start"]), e) for e in cfg["eras"]]
+
+        def era_id(week):
+            return next(e for start, e in reversed(eras) if start <= week)["id"]
+
+        def raise_years(start, count):
+            fund_year = extra = 0
+            seen = []
+            for week, _, _ in vcr.schedule(cfg, start):
+                fund_year, extra = vcr.raise_player_fund(vcr.quarter_year(week), fund_year, extra, era_id(week))
+                if fund_year and (not seen or seen[-1] != fund_year):
+                    seen.append(fund_year)
+                if len(seen) == count:
+                    break
+            return seen
+
+        self.assertEqual(raise_years("1949-05-23", 3), [1979, 1989, 1999])
+        self.assertEqual(raise_years("1980-01-01", 1), [1980])
+
     def test_monte_carlo_1949_2004_balance(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
         results = [vcr.simulate_campaign(s, cfg) for s in range(1, 201)]
@@ -371,7 +409,8 @@ class VentureCapitalTest(unittest.TestCase):
         mean_wo = statistics.mean(r["wo_rate"] for r in results)
         mean_ipo = statistics.mean(r["ipo_rate"] for r in results)
         mean_crash_wo = statistics.mean(r["crash_wo"] for r in results)
-        self.assertTrue(1.40 <= mean_moic <= 3.00, f"MOIC out of range: {mean_moic:.2f}")
+        # 1.378 on seeds 1..200. The old band [1.40, 3.00] was an unlimited book: it bought every quarter and did not scale an exit.
+        self.assertAlmostEqual(mean_moic, 1.378, places=3)
         self.assertTrue(0.35 <= mean_wo <= 0.62, f"Write-off rate out of range: {mean_wo:.3f}")
         self.assertTrue(0.10 <= mean_ipo <= 0.25, f"IPO rate out of range: {mean_ipo:.3f}")
         self.assertGreater(mean_crash_wo, 3.0, f"Crash write-offs too low: {mean_crash_wo:.2f}")

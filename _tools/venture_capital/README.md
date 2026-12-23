@@ -35,7 +35,7 @@ Since 2026-12-18 a government does not buy shares in companies. It sponsors **ve
 - **Questions.** A human player is asked about a vehicle's stake at three points. A foreign buyer may bid (consent, or keep it home for less money and a research bonus). A state body's company may be ready to float (float now, or wait a quarter). A state body's company may fail (take it over at half its cost, or let it fail). An unanswered question takes the first answer when the next quarter begins.
 - **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates. A vehicle is not offered once its record's yearly sums have ended, since it would never be paid. An AI country does not set one up after the record's end. The top-up is hidden once no settlement can pay it. Each host has its own category and header (`CWIC_fv_decisions_<TAG>`, `CWIC_fv_header_<TAG>`), so a header lists that country's vehicles and no other's. A vehicle that opens with a law of the Sponsor's Ledger has no decision here; a host with only such vehicles has no category, and the Funds page names the law.
 
-The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. Stakes held before the change stay in the country's own book until they exit. Nothing new enters it. Five hosts are still to come: India, Singapore, Sweden, Finland and China. France's Sofinnova (1972) is not built: no state share or guarantee was found for it, only a tax advantage for buyers of its shares.
+The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. From 1979 each country's own desk is a ten-year partnership. It may take new companies for five years, counting the raise year, and after that only follow-ons until the life ends. In the last year the player may add one year, up to three times, at no money or political-power cost. An extra year does not reopen new companies. The next fund is raised the first quarter after the life ends. Old stakes keep the year they were bought and run off on the company engine. A finished exit whose fund was raised in a year in vintages.json is multiplied by that year's factor, already net of the usual fee and carry. The one-time entry fee stays. A write-off pays nothing. Any other raise year pays the company engine's figure. The Workbench deals page has no invest control, so a live game does not open these stakes from the screen. The subscription effect is the contract. Five hosts are still to come: India, Singapore, Sweden, Finland and China. France's Sofinnova (1972) is not built: no state share or guarantee was found for it, only a tax advantage for buyers of its shares.
 
 In the decision list the category sits between Economic Decisions and the Angolan War of Independence (priority 57), not at the end.
 
@@ -178,6 +178,72 @@ py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service sov
 
 The Soviet test mod works as the American one does and ends with the log line `CWIC_CBFS;after`. `check <game.log> --service sov` reads only the lines of its own service, so both test mods can be loaded in one game and each checked on the same log. A test mod lifts the date gates, and a keeper run by the AI then opens holdings at once (in the proving run, thirteen game hours after its test mod ran). If it does so before the next day's settlement, that test mod's last check finds a book that is no longer empty and fails. Play the keeper whose result matters, or load one test mod a game.
 
+### The third service: Commercial Coordination (German Democratic Republic)
+
+The country with the tag `DDR` keeps the book of the unit Commercial Coordination (Bereich Kommerzielle Koordinierung), 1966 to 1990. Its ledgers are headed Commercial Coordination and Embargoed Technology. The sums are from the final report of the Bundestag's committee of inquiry (Drucksache 12/7600, 1994) and the papers beside it. What differs from the other two books:
+
+- **Nothing is kept.** The two years of the profit rule are the same year (`retain_from_year` equals `return_from_year`), so every sum a line returns goes to the state budget in its year. The header shows no sum kept.
+- **A year table.** Four lines pay over what the report's table of p. 333 shows for each year from 1967 to 1989: the trading firms, the shops, the special payments tied to the state reserve, and western tourism. Every sum is in marks in the source and in dollars in the data, at the year's average rate (Federal Reserve H.10 from 1971, the Federal Reserve Bulletin of December 1971 for 1967 to 1970), so every yearly sum is `derived`. Each row's note gives the marks and the rate. A tooltip says a table of more than six later sums by its first, largest and last.
+- **An end that waits for the delivery.** The agreement on the 256-kilobit circuit returns 7.8 million dollars when its papers are destroyed before witnesses. The decision opens only once the agreement is in service (`end.needs_service` in the data; the builder writes the test of `cwic_cb_served` into the decision).
+- **A question that opens a body paid by the year.** On 29 January 1986 the unit undertakes to provide 1.05 billion currency marks beyond the plan, or does not. Only the record's answer lets Handelsbereich 4 be formed.
+- **German quotations.** A quotation, its rendering, a note, a source's title and a fact may hold letters outside ASCII (`DOCUMENTATION` in `covert_reference.py`). Everything the game shows is still ASCII, and a title in a game file's comment is written without its marks.
+
+| File | Role |
+| --- | --- |
+| [covert_book_ddr.json](data/covert_book_ddr.json) | The data: nine holdings (six of the book, three in the second ledger), one question, three exposures, the rules, the words of its ledgers, the sources with links and quotations, the design values and what was left out (`design.left_out`) |
+| [test_covert_ddr.py](test_covert_ddr.py) | The East German book against the model, the three books settled in one pass, and its test mod |
+
+What is `design` or `derived` in the East German data, and so a proposal for play:
+
+- **Sums.** The division of the 1.05 billion marks into four equal yearly parts; the buying offices' cost (one million dollars a year before 1985, then the 203 million marks account 0528 paid for western computers, in six equal parts, linked to the offices by me); the 0.7 million dollars at the agreement (the first payments of 8.5 million less the sham contract's 7.8 million); that the 7.8 million dollars were in fact transferred back.
+- **Bookings.** All special payments stand on the line of the state reserve. A line keeps paying its sum of 1989 for as long as it is held. What the unit paid from its own means is charged to the state budget, since this book keeps no cash.
+- **Dates.** The shops enter with the founding order's date; the state reserve with 1 January 1976 (the report gives the year); the end of most lines is the unit's own, 31 March 1990. The buying offices end on 26 January 1990, when their imports were stopped by order.
+- **Links.** That the fifty VAX machines of 1986 came through the ministry's buying offices, and that the results of 1988 and 1989 came of Handelsbereich 4's imports, is no source's statement; the notes in the data say what speaks against the first.
+- **Exposures.** The marks, the years of silence and the fall of the meter. The record's own course meets all three above their marks.
+- **Everything under `design`**: the exposure weights, the relief on ending, the effects, and the field and size of each research bonus.
+
+Left out on purpose, each with its reason in `design.left_out`: the payments for the release of prisoners (account 0628), the art and antiques firm, the arms trade, the waste imports, the bank credits of 1983 and 1984, and the reserve the unit held at the end. The first two stay out so that no line of play is paid by imprisonment or by what was taken from collectors. Traces of both stand behind sums that are in: the art firm's planned payments (24.2, 28.4 and 33.0 million marks from 1986 to 1988) are inside the trading firms' line of the report's table, and the special payment of 1978 (200 million marks) was made from the account of the prisoner payments.
+
+```powershell
+py -3.9 -B -m unittest _tools/venture_capital/test_covert_ddr.py
+py -3.9 -B _tools/venture_capital/covert_reference.py ddr
+py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service ddr
+```
+
+The East German test mod ends with the log line `CWIC_CBFD;after`. Its part X looks at the flight of 1981, whose holding no other exposure strikes. A game closed on one test mod's last line may end before another country's line of the day after is written.
+
+### The fourth service: the Department of Information (South Africa)
+
+The country with the tag `SAF` keeps the book of the Department of Information's secret projects, 1973 to 1979: advertisements and offices abroad, a news magazine, shares in foreign press and film firms, and a daily newspaper founded with the state's money. The record ends in the exposure of 1978, and so does the book. No shown text names a person. What differs from the other three books:
+
+- **One ledger.** A data file whose holdings all stand in the first ledger gets one category, one header and no page for a second (`ledgers()` in `covert_reference.py`).
+- **Offers that end.** `service.offers_until` gives the last day a holding can be opened (15 June 1978, the day the department was dissolved). `service.offers_while` gives a condition for opening one and its reason: here, that apartheid stands (`apartheidValue` above 0, the variable the reforms and the United Nations content use). What is already held can still be ended after either. A single line can have a last day of its own (`open.until`): the loan for The Washington Star is not offered once another buyer has the paper (February 1978), nor the publisher's shares once they are all sold (October 1977).
+- **Pages for an exposure.** An exposure may carry two pages, `mild` and `severe`, each with its text, one option and its costs in political power and stability. The settlement shows a player the page that fits; an AI country pays the same costs. The scandal of 1978 is the first (ids `cwic_cb.355` and `cwic_cb.356`: service number x 100 + 50 + two ids for each exposure).
+- **A step on record, a sum that is not.** Where the record has a sale and no sum, `end.record_gap` says so beside the year, in place of the mark for a step the record did not take.
+- **A question that founds a newspaper.** On 4 December 1975 the department founds a daily and hides who pays, or leaves the newspapers alone. Only the first answer, the record's, opens The Citizen.
+
+| File | Role |
+| --- | --- |
+| [covert_book_saf.json](data/covert_book_saf.json) | The data: eight holdings in one ledger, one question, three exposures (one with its two pages), the rules, the words, the sources with links and quotations, the design values and what was left out (`design.left_out`) |
+| [test_covert_saf.py](test_covert_saf.py) | The South African book against the model, the four books settled in one pass, the pages and their costs, the closing of the offers, and its test mod |
+
+What is `design` or `derived` in the South African data, and so a proposal for play:
+
+- **Sums.** Three sums are given in dollars by the source: the Club of Ten's, the loan for the Washington paper and the share in UPITN. The others are in rand there and in dollars in the data, at the year's average rate, and so `derived`. The notes say where a total for several years was divided. A line goes on costing the last yearly sum of the record for as long as it is held.
+- **Costs of the scandal.** Forty points of political power when the meter stands at or below the mark; 150 points and five per cent of stability above it.
+- **Exposures.** The marks, the years of silence and the fall of the meter. The record's own course meets 1974 at or below its mark, and 1977 and 1978 above theirs. With the record's dates but without the newspaper all three are met at or below the mark; a large book held past the record's dates can still stand above it.
+- **Everything under `design`**: the exposure weights, the relief on ending, and the effects, which are small and touch only opinion, propaganda and the drift of ideology.
+
+Left out on purpose, each with its reason in `design.left_out`: the Civil Cooperation Bureau, whose fronts served killings; four claims that the sources report as allegations; the politicians said to have been paid abroad; and projects without a sum or a date.
+
+```powershell
+py -3.9 -B -m unittest _tools/venture_capital/test_covert_saf.py
+py -3.9 -B _tools/venture_capital/covert_reference.py saf
+py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service saf
+```
+
+The South African test mod ends with the log line `CWIC_CBFP;after`. It shows a player the scandal's severe page once in its part A and both pages in its part X.
+
 ## The sponsor's ledger (sample: United States)
 
 A third ledger, in one decision category, for the United States only, once the venture module is ready. In it the government picks no company: it makes measures, and private managers do the rest. It stands beside the fund and the covert book. Nothing of the older play has been taken out or changed for it.
@@ -287,6 +353,8 @@ What is held is the state's share of the companies still open and of the cash no
 The game fixture (`vehicle_fixture.py`) has a part G for the guarantee and for Yozma's commitment and option: a part lost to an empty treasury, the next called at a larger sum, a later one called only as far as the fund lacks money. It passed 25 of 25 in the game on 2026-12-23, before and after the rule that a vehicle calls only what it lacks.
 
 ### Reference runs: the old fund
+
+These means are the unlimited book, measured on 2026-12-23 before the ten-year life. That book buys every quarter and does not scale an exit. The live comparison raises a fund in 1979, skips new companies in the harvest years, and scales a finished exit by the vintage factor. The numbers below were not re-run.
 
 Mean gross proceeds plus remaining marks divided by invested cost, with 500 seeds for each strategy and start. The automatic and managed strategies buy new named offers and up to one generated offer per quarter, subject to available seats. Management chooses patient or growth policies using market climate. Domestic restricts the model fund to the US. Diversified limits exposure to four concurrent stakes per hub.
 

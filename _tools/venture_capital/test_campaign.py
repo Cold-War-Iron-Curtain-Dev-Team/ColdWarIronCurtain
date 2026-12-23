@@ -679,15 +679,17 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(len(CFG["procedural_archetypes"]), 24)
         self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,251)))
 
-    def test_phase3_schema2_to_schema4_migration(self):
+    def test_phase3_schema2_migration_pads_who_holds_the_stake_and_its_raise_year(self):
         f, a = self.fx, self.a
         f.offer()
         f.buy(a)
         f.st.gvars["cwic_vc_schema"] = 2
         a.arrays.pop("cwic_vc_pos_fund")        # a save from before the sponsored vehicles
+        a.arrays.pop("cwic_vc_pos_raised")       # and from before a stake remembered its fund
         f.run("migrate")
-        self.assertEqual(f.st.gvars["cwic_vc_schema"], 4)
+        self.assertEqual(f.st.gvars["cwic_vc_schema"], 5)
         self.assertEqual(a.arrays["cwic_vc_pos_fund"], [0])   # the country's own stake: the legacy book
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [0])  # already held: not given a vintage after the fact
         self.assertEqual(len(f.st.arrays["cwic_vc_bureau_level"]), 5)
         self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 0)
         self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [])
@@ -972,6 +974,166 @@ class CampaignTests(unittest.TestCase):
         f.execute(EFFECTS["cwic_vc_dil_patent_fight"], a)
         self.assertAlmostEqual(a.vars["currentMoney"], 0.85)
         self.assertEqual(a.vars["cwic_vc_dil_uid"], 0, "with the cash free the same answer is taken")
+
+    def _stake_for_exit(self, year, fund_year):
+        f, a = self.fx, self.a
+        f.st.gvars["year"] = year
+        a.vars["cwic_vc_fund_year"] = fund_year
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        a.arrays["cwic_vc_pos_offer"][0] = 2000
+        a.arrays["cwic_vc_pos_cost"][0] = 1000
+        a.arrays["cwic_vc_pos_pending"][0] = 3
+        a.vars.update(cwic_vc_pi=0, cwic_vc_choice=0, cwic_vc_carry=0)
+        return a.vars["currentMoney"]
+
+    def test_a_1999_exit_pays_the_vintage_factor_and_a_1979_exit_does_not(self):
+        f, a = self.fx, self.a
+        before = self._stake_for_exit(1999, 1999)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1999])
+        f.run("settle_cash", a)
+        self.assertAlmostEqual(a.vars["cwic_vc_player_vintage"], 0.75592)
+        self.assertAlmostEqual(a.vars["currentMoney"], before + 1.511)
+        self.assertAlmostEqual(a.vars["cwic_vc_last_exit_mult"], 1.51184)
+        self.assertAlmostEqual(a.arrays["cwic_vc_record_mult"][0], 1.51184)
+
+        f2 = Fixture()
+        self.fx, self.a = f2, f2.people[0]
+        before = self._stake_for_exit(1979, 1979)
+        a = self.a
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+        f2.run("settle_cash", a)
+        self.assertEqual(a.vars["cwic_vc_player_vintage"], 0)
+        self.assertAlmostEqual(a.vars["currentMoney"], before + 2.0)
+        self.assertAlmostEqual(a.vars["cwic_vc_last_exit_mult"], 2.0)
+        self.fx, self.a = f, f.people[0]
+
+    def test_a_write_off_of_a_1999_stake_credits_nothing(self):
+        f, a = self.fx, self.a
+        f.st.gvars["year"] = 1999
+        a.vars["cwic_vc_fund_year"] = 1999
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1999])
+        for name in ("cwic_vc_reg_roll", "cwic_vc_reg_age", "cwic_vc_reg_stage", "cwic_vc_reg_quality",
+                     "cwic_vc_reg_tag", "cwic_vc_reg_bubble"):
+            f.st.arrays[name] = [0]
+        f.st.arrays["cwic_vc_reg_out"] = [1]
+        a.vars["cwic_vc_pi"] = 0
+        money = a.vars["currentMoney"]
+        cost = a.arrays["cwic_vc_pos_cost"][0]
+        f.run("apply_company", a)
+        self.assertEqual(a.vars["currentMoney"], money)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 20)
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [])
+        self.assertAlmostEqual(a.vars["cwic_vc_realised_total"], -cost)
+
+    def test_a_vehicle_stake_is_not_scaled_in_the_player_settlement(self):
+        f, a = self.fx, self.a
+        saved = EFFECTS["cwic_fv_close_stake"], EFFECTS["cwic_fv_sync"]
+        EFFECTS["cwic_fv_close_stake"] = [("set_variable", "=", [("cwic_fv_seen_payout", "=", "cwic_vc_payout_th")])]
+        EFFECTS["cwic_fv_sync"] = []
+        try:
+            f.offer()
+            a.vars.update(cwic_vc_via=3, cwic_vc_fund_year=1999, cwic_vc_slot=0, cwic_vc_fund_cost=1000)
+            f.run("enter_fund_stake", a)
+            self.assertEqual(a.arrays["cwic_vc_pos_fund"], [3])
+            self.assertEqual(a.arrays["cwic_vc_pos_raised"], [0])
+            a.arrays["cwic_vc_pos_raised"][0] = 1999
+            a.arrays["cwic_vc_pos_offer"][0] = 2000
+            a.arrays["cwic_vc_pos_pending"][0] = 3
+            a.vars.update(cwic_vc_pi=0, cwic_vc_choice=0, cwic_vc_carry=0)
+            money = a.vars["currentMoney"]
+            f.run("settle_cash", a)
+            self.assertEqual(a.vars["currentMoney"], money)
+            self.assertAlmostEqual(a.vars["cwic_fv_seen_payout"], 2000)
+        finally:
+            EFFECTS["cwic_fv_close_stake"], EFFECTS["cwic_fv_sync"] = saved
+
+    def test_new_companies_stop_in_the_sixth_year_and_a_vehicle_stake_stores_no_raise_year(self):
+        f, a = self.fx, self.a
+        a.vars["cwic_vc_fund_year"] = 1979
+        f.st.gvars["year"] = 1984
+        f.offer()
+        self.assertEqual(f.buy(a), 28)
+        self.assertEqual(a.arrays.get("cwic_vc_pos_uid", []), [])
+        f.st.gvars["year"] = 1983
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+
+    def test_the_fund_clock_raises_harvests_and_extends_one_country(self):
+        f, a, b = self.fx, self.a, self.b
+        a.vars["grossdomesticproduct"] = 100000
+        f.st.gvars.update(cwic_vc_era=3, year=1978)
+        f.run("fund_clock")
+        self.assertEqual(a.vars.get("cwic_vc_fund_year", 0), 0)
+        self.assertEqual(b.vars.get("cwic_vc_fund_year", 0), 0)
+
+        f.st.gvars.update(cwic_vc_era=4, year=1979)
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 0)
+        self.assertEqual(a.vars["cwic_vc_fund_open_until"], 1983)
+        self.assertEqual(a.vars["cwic_vc_fund_life_until"], 1988)
+        self.assertEqual(a.vars["cwic_vc_fund_factor"], 0)
+        self.assertEqual(b.vars["cwic_vc_fund_year"], 1979)
+
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+
+        f.st.gvars["year"] = 1988
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars["cwic_vc_pidx"] = 0
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 9)
+
+        f.ai.add("ENG")
+        f.run("extend_fund", b)
+        self.assertEqual(b.vars["cwic_vc_fund_extra"], 0)
+        f.ai.discard("ENG")
+        f.run("extend_fund", a)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 1)
+        self.assertEqual(a.vars["cwic_vc_fund_life_until"], 1989)
+        self.assertEqual(a.vars["cwic_vc_fund_open_until"], 1983)
+        f.offer(202)
+        self.assertEqual(f.buy(a, slot=1), 28)
+        self.assertEqual(len(a.arrays["cwic_vc_pos_uid"]), 1)
+
+        f.st.gvars["year"] = 1989
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 9)
+        self.assertEqual(f.buy(a, slot=1), 28)
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 1)
+        self.assertEqual(b.vars["cwic_vc_fund_year"], 1989)
+        self.assertEqual(b.vars["cwic_vc_fund_extra"], 0)
+        self.assertAlmostEqual(b.vars["cwic_vc_fund_factor"], 0.67565)
+
+        f.st.gvars["year"] = 1990
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1990)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 0)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 29)
+
+    def test_a_follow_on_in_the_eleventh_year_is_refused_before_the_next_fund(self):
+        f, a = self.fx, self.a
+        a.vars.update(cwic_vc_fund_year=1979, cwic_vc_fund_extra=0, grossdomesticproduct=100000)
+        f.st.gvars["year"] = 1979
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        f.st.gvars["year"] = 1989
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars["cwic_vc_pidx"] = 0
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 29)
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [1])
 
 
 if __name__ == "__main__":

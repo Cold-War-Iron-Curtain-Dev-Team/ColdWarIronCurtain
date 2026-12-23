@@ -154,7 +154,7 @@ class Files(unittest.TestCase):
         for book in tc.BOOKS:
             names, place = bc.names(book), cr.service(book)[1]
             categories = parse(names.categories.read_text(encoding="utf-8"))
-            self.assertEqual([name for name, _, _ in categories], [names.category, names.tech_category])
+            self.assertEqual([name for name, _, _ in categories], [names.category, names.tech_category][:len(cr.ledgers(book))])
             for _, _, category in categories:
                 self.assertIn(("check_variable", "=", [("cwic_cb_service", "=", str(place))]), get(category, "visible"))
                 self.assertIn(("has_country_flag", "=", "cwic_cb_has_book"), get(category, "visible"))

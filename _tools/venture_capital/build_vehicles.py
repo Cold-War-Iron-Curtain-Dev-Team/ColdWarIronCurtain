@@ -272,6 +272,17 @@ def vintage_block():
         out.append(f"\t\t{word} = {{ limit = {{ check_variable = {{ cwic_fv_since^cwic_fv_s = {row['year']} }} }} "
                    f"set_temp_variable = {{ cwic_fv_vintage = {vr.literal(row['factor']['value'])} }} }}")
     out += ["\t}", "}", ""]
+    # The same literals, keyed on the year a stake of the player's own fund was opened. 0 when that year is not listed.
+    out += ["",
+            "# The player's own fund: cwic_vc_player_vintage is the design factor for the raise year cwic_vc_raised_y,",
+            "# or 0 when that year is not a measured vintage. The pooled multiple is not written.",
+            "cwic_vc_read_player_vintage = {",
+            "\tset_temp_variable = { cwic_vc_player_vintage = 0 }"]
+    for index, row in enumerate(rows):
+        word = "if" if index == 0 else "else_if"
+        out.append(f"\t{word} = {{ limit = {{ check_variable = {{ cwic_vc_raised_y = {row['year']} }} }} "
+                   f"set_temp_variable = {{ cwic_vc_player_vintage = {vr.literal(row['factor']['value'])} }} }}")
+    out += ["}", ""]
     return out
 
 
@@ -563,7 +574,7 @@ def view_text(pack):
         ("CWIC_fv_next_none", "No vehicle is in force. One is set up by decision from its date in the record, or opens with its law."),
         ("CWIC_fv_next_quiet", "Nothing is waiting. The managers pick at the start of each quarter, and the Treasury settles each January."),
         ("CWIC_fv_offers_note", "Picked by your vehicles' managers each quarter. Million dollars."),
-        ("CWIC_fv_co_summary", "Companies your vehicles hold: §Y[?cwic_fv_ui_n_fund|0]§!. The state's own holdings, from before the vehicles or taken over: §Y[?cwic_fv_ui_n_own|0]§!."),
+        ("CWIC_fv_co_summary", "[GetCWICVCHoldings]"),
         ("CWIC_fv_co_empty", "No company is held. Your vehicles' managers pick from the companies on offer each quarter."),
         ("CWIC_fv_co_legend", "Marks: rising, near cost, falling, exit offered, question waiting."),
         ("CWIC_fv_co_legend_tip", "Cost and mark in million dollars. Rising: marked more than a tenth above what it cost. Falling: marked below seven tenths of it. An exit offered: a flotation or a sale is pending. A question waiting: the government is asked about it (Decisions page)."),

@@ -144,6 +144,7 @@ class MainframeTest(unittest.TestCase):
         for path in ("common/scripted_guis/CWIC_Stock_Market_Mainframe.txt",
                      "common/scripted_guis/CWIC_Stock_Market_Workbench.txt",
                      "common/scripted_guis/CWIC_Covert_Book.txt", "common/scripted_guis/CWIC_Covert_Book_Sov.txt",
+                     "common/scripted_guis/CWIC_Covert_Book_Ddr.txt", "common/scripted_guis/CWIC_Covert_Book_Saf.txt",
                      "common/scripted_guis/CWIC_Sponsor.txt", "common/scripted_triggers/CWIC_Stock_Market_Screen.txt"):
             walk(script(path), path)
 

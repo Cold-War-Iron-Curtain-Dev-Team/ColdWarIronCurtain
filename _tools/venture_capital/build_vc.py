@@ -574,6 +574,8 @@ def build_scripted_loc(cfg: dict) -> str:
         (25, "CWIC_vc_rcpt_sec_bought"),
         (26, "CWIC_vc_rcpt_sec_pool_full"),
         (27, "CWIC_vc_rcpt_sec_no_lot"),
+        (28, "CWIC_vc_rcpt_harvest"),
+        (29, "CWIC_vc_rcpt_fund_closed"),
     ]
     for code, key in receipt_map:
         lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_last_result = {code} }} }} localization_key = {key} }}")
@@ -619,6 +621,15 @@ def build_scripted_loc(cfg: dict) -> str:
     for did, key in all_deals:
         lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_last_exit_id = {did} }} }} localization_key = {key} }}")
     lines.append("\ttext = { localization_key = CWIC_vc_no_exit_yet }")
+    lines.append("}")
+    lines.append("")
+
+    # Holdings header. A measured raise year adds the net-of-fee sentence. Before a fund, the old line.
+    lines.append("defined_text = {")
+    lines.append("\tname = GetCWICVCHoldings")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_fund_year > 0 } check_variable = { cwic_vc_fund_factor > 0 } } localization_key = CWIC_vc_hold_net }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_fund_year > 0 } } localization_key = CWIC_vc_hold_fund }")
+    lines.append("\ttext = { localization_key = CWIC_vc_hold_legacy }")
     lines.append("}")
     lines.append("")
 
@@ -714,6 +725,9 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_exp_banned", "§RChurch Committee ban§!"),
         ("CWIC_vc_exp_inqtel", "In-Q-Tel"),
         # Holdings
+        ("CWIC_vc_hold_legacy", "Companies your vehicles hold: §Y[?cwic_fv_ui_n_fund|0]§!. The state's own holdings, from before the vehicles or taken over: §Y[?cwic_fv_ui_n_own|0]§!."),
+        ("CWIC_vc_hold_fund", "Fund of [?cwic_vc_fund_year|0]. New companies through [?cwic_vc_fund_open_until|0]. The life runs to [?cwic_vc_fund_life_until|0]. Vehicles [?cwic_fv_ui_n_fund|0], own book [?cwic_fv_ui_n_own|0]."),
+        ("CWIC_vc_hold_net", "Fund of [?cwic_vc_fund_year|0]. New companies through [?cwic_vc_fund_open_until|0]. The life runs to [?cwic_vc_fund_life_until|0]. The multiple is already net of the usual fee and carry."),
         ("CWIC_vc_port_summary", "Active cost: [?cwic_vc_sum_cost|3] m   Mark: [?cwic_vc_sum_mark|3] m ([?cwic_vc_sum_moic|2]x)\\n§GRealised: [?cwic_vc_sum_realised|3] m§!   IPO [?cwic_vc_cnt_ipo|0]   M&A [?cwic_vc_cnt_ma|0]   Written off [?cwic_vc_cnt_wo|0]"),
         ("CWIC_vc_col_startup", "Startup"),
         ("CWIC_vc_col_cost", "Cost"),
@@ -777,6 +791,8 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_rcpt_sec_bought", "§GAcquired Secondary Auction lot for [?cwic_vc_last_cash|3] units.§!"),
         ("CWIC_vc_rcpt_sec_pool_full", "§RSecondary Auction Board is full (4/4 open lots).§!"),
         ("CWIC_vc_rcpt_sec_no_lot", "§RNo eligible Secondary Auction lot available to acquire.§!"),
+        ("CWIC_vc_rcpt_harvest", "This fund is past its investing years. A new company waits for the next fund."),
+        ("CWIC_vc_rcpt_fund_closed", "This fund's life is over. It takes no further money."),
     ]
 
     for era in cfg["eras"]:
