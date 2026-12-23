@@ -2203,7 +2203,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. |
-| Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). Demonstrate supplier and price components, requested versus delivered amounts, commitments, free balances, projected reserve coverage, payments, receipts and actionable shortfall reasons in Trade and Finance. Log reason codes alone do not satisfy this. |
+| Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Freight and other price components wait for the transport model; closed orders leave no history. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
 Decide units and settlement terms first, then the transport and reservation contract. Reuse the existing order identity and one posting path. Equipment procurement, new aid and credit agreements belong to Phase 3; the full commodity catalogue and bloc system are not Phase 2 prerequisites.
@@ -2621,7 +2621,7 @@ The Disabled runs include a first release, an annexation and second release, con
 Both approved 2026-12-22.
 
 - `SWE_Increased_Marshall_Plan_Aid` lends 2.8 D from the USA instead of 250 D, on the same terms. The monthly Marshall aid still pays Sweden separately.
-- An IMF programme pays 2% of annual GDP at the start and 1% in each of three tranches, 5% in all. The tranche is fixed when the programme starts (`CWIC_imf_tranche`) and cleared when it ends. The 2:1:1:1 split is unchanged and there is still no debt. The old 8 D and 4 D match a GDP of 400. There is no cap, so countries above that now receive more than before.
+- An IMF programme pays 2% of annual GDP at the start and 1% in each of three tranches, 5% in all. The tranche is fixed when the programme starts (`CWIC_imf_tranche`) and cleared when it ends. The 2:1:1:1 split is unchanged and there is still no debt. The old 8 D and 4 D match a GDP of 400. A cap at the old 8 and 4 followed the same day ([below](#imf-cap-working-balance-and-player-views-2026-12-22)).
 
 **Engine** (1949, Full, no DLC, day 12; the test called the start and payout effects directly):
 
@@ -2633,3 +2633,30 @@ Both approved 2026-12-22.
 | KNN | 0.02 | 0.0004 | 0.0002 | 0.001 |
 
 D and X rose by the same amounts. A payout inside the 90-day wait paid nothing, the third tranche ended the programme, and a programme started at zero GDP paid nothing. The Swedish focus moved 2.8 D from the USA and gave Sweden 2.8 D and 2.8 X. A natural campaign has not been repeated.
+
+## IMF cap, working balance and player views, 2026-12-22
+
+The developer delegated both open rules and approved prototype Draft 06.
+
+**IMF cap.** The opening payment is at most 8 D and each tranche at most 4 D, the amounts paid before scaling. Countries with a GDP above 400 receive 20 D in all; smaller ones stay at 5% of GDP. No country receives more than before.
+
+**Working balance.** An empty treasury was a side effect of borrowing exactly the deficit, not a decision to stop imports. When a government borrows automatically it now also borrows 0.02% of annual GDP, at least 0.05 D, before the lender is chosen. It borrows only when it has a deficit, so the balance does not build up. Reserves are still required for every order. Austerity and default checks still use the deficit alone.
+
+**Evidence, natural 1949 run to July 1950** (hands-off, no DLC, one run each):
+
+| | Before | After |
+|---|---:|---:|
+| Refusals logged for cash | 154 | 4 (NIC, October 1949) |
+| Refusals logged for reserves | 0 | 0 |
+| Orders placed | 4,354 | 4,320 |
+
+`trade_settlement.py ledger` reconciles the run. The `--commitments` fixture still passes 30 of 30 cases, fresh and after binary reload; in the same run ITA (GDP 582) received 8 D with 4 D tranches, and BRM (GDP 20.3) 0.41 D with 0.20 D tranches. NIC spent its balance on something else before ordering.
+
+**Player views.** Additions only; no native window or control was removed.
+
+- Finance has a sixth tab, **Reserves**: reserves and treasury with held and free amounts, sums owed by buyers, the private import target and rate, last month by cause, payments due at the next close, months of cover, and what happens when reserves run out. The six tab buttons are narrower to fit.
+- Trade has an **Open orders** button. It replaces the country list with one row per order: good, seller, delivered and ordered units, locked price, next bill, state, and whether it was placed by hand or automatically.
+- `cwic_fx_page_refresh` and `cwic_trade_page_orders` build the display values. They change no account and run for human players after each close and pool payment, after `+1` and `-1`, and when either page opens.
+- Payments due leave out money still to come in, and repeat last month's peg support. The page makes no forecast; the prototype's two-year graph is not implemented.
+
+Checked in the game at 1280x720 as Britain, loaded from a day-50 binary save: both pages, all state values except access lost, list scrolling, `+1`, `-1` on a delivered order, closing the list, and returning to Overview. Causes and payments sum to their totals in the log on days 6, 15 and 48. Not checked: other resolutions, a reserve currency issuer, a Soviet bloc country, and the 1980 start.

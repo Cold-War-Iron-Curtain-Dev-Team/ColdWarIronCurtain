@@ -300,7 +300,7 @@ CONTRACTS = {
     ),
     'common/scripted_effects/IMF_effects.txt': (
         (495, 495, 'programme payment and recorder',
-            'set_variable = { CWIC_imf_tranche = { value = grossdomesticproduct multiply = 0.01 max = 0 } } '
+            'set_variable = { CWIC_imf_tranche = { value = grossdomesticproduct multiply = 0.01 max = 0 min = 4 } } '
             'set_temp_variable = { cwic_imf_opening = { value = CWIC_imf_tranche multiply = 2 } } '
             'set_temp_variable = { money_change_temp = cwic_imf_opening } cwic_change_money = yes '
             'set_temp_variable = { cwic_fxl_amt = cwic_imf_opening } set_temp_variable = { cwic_fxl_bank = 9 } cwic_fx_loan_flow = yes '
@@ -357,11 +357,16 @@ CONTRACTS = {
     ),
 }
 
-# Files the oracle does not have, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
+# Files the oracle lacks or that only gained a reserves-page hook, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
-    'common/scripted_effects/IC_FX_Effects.txt': '17962855f09a426bb1b228f5deb480f72d7ec6f7f2c9ba66b0d061078e98d09e',
+    'common/scripted_effects/IC_FX_Effects.txt': 'c375ac91a871b09af980a71daec0fa1cb1aa34e5ef3de3cdcedccdb442aa1a57',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
+    'common/scripted_guis/Trade_Finance_Pages.txt': 'b87533556883a16d8bfaa235c895759f89b02957130f050744cc607fcdd8f5a0',
+    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'f093fdde93be1e99b229e1157eb14d80953094cb34744532f3106158fa319218',
+    'interface/Trade_Finance_Pages.gui': '1288f23d8b2a034fe3957d376e2c5806c2efe8e522652b55e43fc7c4d3ac97c8',
+    'localisation/english/trade_finance_pages_l_english.yml': 'baa6c5aaae12ae62dddd16bf774ac0f23a7065f7da041e3b097bdfeb50d02bde',
+    'common/scripted_guis/CWIC_crisis_alert_gui.txt': '8564389da1316c66210035ef5a99f676b4ed41b18489cc0b6127aa04d6a85489',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)
 # Trade tab text owned by the T4 trade contract (signed delivery, manual request rows).
@@ -370,6 +375,23 @@ T4_TRADE_KEYS = re.compile(r'\s*(RSS_TRADE_TT|CON_TRADE_TT|CWIC_TRADE_MONEY_BOX|
 
 def tokens(text):
     return TOKEN.findall(re.sub(r'#[^\n]*', '', text))
+
+
+def with_reserves_tab(text):
+    """Approved 2026-12-22: six narrower tab buttons, the last one opening the reserves page."""
+    for at, (tab, x) in enumerate((('Overview', 22), ('Fiscal', 138), ('Economy', 254), ('Borrowing', 370), ('Debts', 486))):
+        head = f'\t\t\tname = "{tab}_Button"\n\t\t\tposition = {{ x = %d y = 325 }}\n\t\t\tquadTextureSprite ="GFX_button_%s"'
+        text = text.replace(head % (x, '110x34'), head % (18 + 97 * at, '94x31'))
+    policy = '\t\tcontainerWindowType = {\n\t\t\tname = "policy_tab"\n'
+    return text.replace(policy, """\t\tbuttonType = {
+\t\t\tname = "Exchange_Button"
+\t\t\tposition = { x = 503 y = 325 }
+\t\t\tquadTextureSprite ="GFX_button_94x31"
+\t\t\tbuttonFont = "hoi_16mbs"
+\t\t\tbuttonText = "cwic_fxp_tab"
+\t\t\tpdx_tooltip = "cwic_fxp_tab_tt"
+\t\t}
+""" + policy)
 
 
 def compare_file(path, original, actual):
@@ -382,6 +404,8 @@ def compare_file(path, original, actual):
             ('[?.purchase_amount]', '[?.cwic_quote_amount|2]'),
         ):
             expected = expected.replace(before, after)
+        if path == GUI:
+            expected = with_reserves_tab(expected)
         if path == PROMPT:
             expected, actual = (''.join(l for l in t.splitlines(True) if not T4_TRADE_KEYS.match(l)) for t in (expected, actual))
         return [] if expected == actual else [f'{path}: quote reader or preserved content changed']
@@ -408,8 +432,9 @@ def compare(old, new, read_many):
     failures = []
     for path in sorted(FILES - set(PINNED)):
         failures.extend(compare_file(path, old.texts[path], new.texts.get(path, '')))
+    pinned = read_many(new.rev, PINNED)
     for path, digest in PINNED.items():
-        if hashlib.sha256(new.texts.get(path, '').encode('utf-8')).hexdigest() != digest:
+        if hashlib.sha256(pinned.get(path, '').encode('utf-8')).hexdigest() != digest:
             failures.append(f'{path}: differs from the approved live FX rules')
     before, after = read_many(old.rev, READERS), read_many(new.rev, READERS)
     for path in READERS:

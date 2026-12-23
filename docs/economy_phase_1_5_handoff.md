@@ -2,7 +2,7 @@
 
 [Design specification](economy_industrial_capacity_spec.md) · [Draft 06](economy_prototype.html) · [Phase 1 source and save audit](economy_phase_1_audit.md)
 
-The owner liked Draft 04. Draft 06 (2026-12-22) restores the five live Finance tabs, docks windows on the left as the game does and follows the live trade and FX rules; other developers are still reviewing it. This is the implementation proposal for review, not approval to replace a native window. Source baseline: `econ-ic-rework` at `909e2da8d6`. Game paths below start at `Cold War Iron Curtain/`. No game scripts, bookmarks or browser controls changed in this audit.
+The owner liked Draft 04. Draft 06 (2026-12-22) restores the five live Finance tabs, docks windows on the left as the game does and follows the live trade and FX rules; the owner approved it on 2026-12-22. Pages are added to the native windows; replacing one still needs approval. Source baseline: `econ-ic-rework` at `909e2da8d6`. Game paths below start at `Cold War Iron Curtain/`. No game scripts, bookmarks or browser controls changed in this audit.
 
 ## 1. Native compatibility
 

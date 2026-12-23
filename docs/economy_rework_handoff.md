@@ -1,12 +1,12 @@
 # Economy rework: Phase 2 Finance and Trade
 
-Stay on `econ-ic-rework`. **Current through `ee3b9c49bd`, 2026-12-22.** T4 replaced native delivery and compensation with signed deliveries and settlement in domestic money. Native trade stays closed in Full and Disabled. The economy rule remains live. The [current contract and caller map](economy_finance_trade_inventory.md#current-trade-contract) supersede the native instructions in the historical experiments and the spec's baseline description.
+Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12-22.** T4 replaced native delivery and compensation with signed deliveries and settlement in domestic money. Native trade stays closed in Full and Disabled. The economy rule remains live. The [current contract and caller map](economy_finance_trade_inventory.md#current-trade-contract) supersede the native instructions in the historical experiments and the spec's baseline description.
 
 **Save policy (approved 2026-12-16): fresh campaigns only.** Saves from earlier economy implementations are unsupported. Do not write migration shims, compatibility aliases or reconstruction for them, and mark breaking commits with `!`. Saving, reloading and continuing a new campaign must still work without duplication, lost balances or corrupted schedules; keep binary reload checks in every runtime fixture.
 
 ## Start here
 
-**Next session.** Continue Phase 2. The reserve limit, opening reserves and private import rule are approved and tested at both starts, in Full and Disabled; do not reopen them without new evidence. Read the [latest evidence](economy_phase_2_preparation.md#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22) and the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). Work after `ee3b9c49bd` is uncommitted unless `git log` says otherwise. Ask before changing a gameplay rule or starting a run of several years.
+**Next session.** Continue Phase 2. The reserve limit, opening reserves and private import rule are approved and tested at both starts, in Full and Disabled; do not reopen them without new evidence. Read the [latest evidence](economy_phase_2_preparation.md#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22) and the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). Work after `77594f2881` is uncommitted unless `git log` says otherwise. Ask before changing a gameplay rule or starting a run of several years.
 
 ### Done on 2026-12-22
 
@@ -15,15 +15,11 @@ Stay on `econ-ic-rework`. **Current through `ee3b9c49bd`, 2026-12-22.** T4 repla
 - Natural 1949 campaigns to July 1950, without and with DLC: no order refused for reserves, no country below 0 X.
 - Money printing by released countries and the cause of cash refusals are both confirmed.
 - The Swedish Marshall loan is 2.8 D instead of 250. IMF programmes pay 2% of annual GDP at the start and 1% in each of three tranches ([evidence](economy_phase_2_preparation.md#swedish-loan-and-imf-programme-size-2026-12-22)).
-
-### Decisions needed from the developer
-
-1. **Countries at 0 D.** They borrow only their deficit, so they can never pay for an order until they print money. Decide whether that is intended.
-2. **Prototype.** [Draft 06](economy_prototype.html) awaits review. It is not approval to replace a native window.
+- IMF programmes are capped at 20 D. A government that borrows automatically also takes a small working balance, so an empty treasury no longer refuses every order. Prototype Draft 06 is approved; its Reserves page and order list are in the game ([rules and evidence](economy_phase_2_preparation.md#imf-cap-working-balance-and-player-views-2026-12-22)).
 
 ### Still open
 
-- Phase 2 exit needs the transport model, firm reservations and resource rights, both player views and calibration. Do not start Phase 3.
+- Phase 2 exit needs the transport model, firm reservations and resource rights, and calibration. Next: write the transport proposal (signals, disruption, freight and who bears losses) for approval. The player views still need other resolutions, a reserve issuer, a bloc country and 1980 checked. Do not start Phase 3.
 - Not run on this revision: the default and `--succession` fixtures. Not run at all: a natural 1980 campaign. The full economy suite was not completed.
 
 ### Standing constraints

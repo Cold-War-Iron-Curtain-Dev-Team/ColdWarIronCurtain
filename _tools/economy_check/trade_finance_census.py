@@ -49,7 +49,7 @@ EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balan
            'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
            'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer', 'cwic_trade_succession',
            'cwic_trade_succession_sold', 'cwic_trade_succession_bought', 'cwic_trade_succession_row',
-           'cwic_trade_row_stop', 'cwic_trade_succession_sweep')
+           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_orders')
 FORBIDDEN = ('cwic_change_money', 'create_import', 'resource_imported@', 'cwic_tn_',
              'add_offsite_building', 'add_money_with_tooltip_effect', 'IncomeTotal')
 T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf533898723792f7d95b20b8873a45cd258da1ce782f913d2',
@@ -98,10 +98,10 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'e760ade64600969c46c2c03ebae4426644947ab7f3946e6811e6263c67d1d5ff',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '0ca0e96eeade7a479dec8c273c3eb528f61901804bc7876042d96f031991f6d9',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
- 'common/scripted_effects/IncomeGenerator.txt': 'a47d10f134bb15eecf0925ced92f6b3d9fa143cc3abc06ff17892b4cb4d2ea06',
- 'common/scripted_guis/Finance_Tab.txt': '548c23ddc1a09d1e3e056a44ca5c3f29294c9953aa3d0fb347fe8a59d3da15ad',
+ 'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
+ 'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
  'common/scripted_guis/Trade_Tab.txt': 'bf9bfa1e2c2ad634687318312cfac12e8e0a0713115d0fdf775b078fdd860df2',
  'common/scripted_localisation/IC_localisation.txt': 'c4a2b286c9eef77cd542d93ed0add71a8ee67bde2587b4709f76ee6a20974aff',
  'events/IC_Influence_events.txt': '9501ec83775e7ce34cc59b0dd477cc96442aec79663baae30b7a2f12b314d0c4',
