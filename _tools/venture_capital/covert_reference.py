@@ -7,9 +7,11 @@ programme is paid for in stages, one at each yearly settlement after the year of
 service with the last: only then does it give its effects, and it hands one research bonus on to the country.
 A holding in service may also hand on dated results of the record (yields), each in the settlement of its
 year. A dated exposure of the record strikes the holdings it names, if they are held: they give nothing for
-some years, more of them when the meter stands high. Sums in a book are million dollars of the day; the
-treasury is paid and credited in thousandths of a treasury unit through the venture module's carry, so no
-fraction of a thousandth is lost or made.
+some years, more of them when the meter stands high. A dated question of the record is put once to a book that
+holds in service what it names: it has two answers, one of them the record's, and a holding may be open only to
+a book that gave one of them. Sums in a book are million dollars of the day; the treasury is paid and credited
+in thousandths of a treasury unit through the venture module's carry, so no fraction of a thousandth is lost or
+made.
 
 There is one pack a service (PACKS); every country that keeps a book keeps the book of one service, on the
 same steps. Book is the twin: the same steps as the script, in the game's fixed-point arithmetic
@@ -37,6 +39,9 @@ BASES = ("sourced", "derived", "design")
 TEXTS = ("open_title", "open_desc", "end_title", "end_desc", "effect")
 TITLE_MAX = 40      # characters: a decision's name is one line of the list
 DESC_MAX = 75       # words: a decision's text stays a short paragraph
+QUESTION_MAX = 150  # words: a question's page is read in one look
+ANSWER_MAX = 50     # characters: an answer is one line of the page
+LEDGERS = ("book", "tech")     # the ledger a question's payment is counted in
 # The modifiers a holding may give, each checked against documentation/modifiers_documentation.md of the game,
 # with the words the decision's tooltip uses for it.
 MODIFIERS = {
@@ -65,6 +70,7 @@ CATEGORIES = {
     "transistor_tech": "transistors",
     "radar_tech": "radar",
     "submarine_tech": "submarines",
+    "electronics": "electronics",
 }
 
 
@@ -98,16 +104,49 @@ def raw(value):
     return fp.raw(literal(value))
 
 
+def bad_text(text):
+    """True for words the text files cannot carry: a dollar sign opens a nested key, a bracket a script call."""
+    return "$" in text or '"' in text or "\n" in text or "[" in text
+
+
+def record_answer(entry):
+    """The number (from 1) of the answer the record gave to a question."""
+    return 1 + next(index for index, answer in enumerate(entry["answers"]) if answer.get("record"))
+
+
+def gates(book):
+    """{key of a holding an answer opens: (place of the question from 0, number of the answer from 1)}."""
+    asked = {entry["key"]: (index, [answer["key"] for answer in entry["answers"]])
+             for index, entry in enumerate(book.get("questions", []))}
+    found = {}
+    for entry in book["holdings"]:
+        gate = entry.get("opens_on")
+        if gate:
+            index, keys = asked[gate["question"]]
+            found[entry["key"]] = (index, 1 + keys.index(gate["answer"]))
+    return found
+
+
+def off_record(book, entry):
+    """True for a holding that only an answer the record did not give opens: it has no dates of the record."""
+    gate = gates(book).get(entry["key"])
+    return gate is not None and record_answer(book["questions"][gate[0]]) != gate[1]
+
+
 class Holding:
-    def __init__(self, entry, design):
+    def __init__(self, entry, design, gate=None, off=False):
         key = entry["key"]
         self.key, self.slot, self.kind, self.name = key, entry["slot"], entry["kind"], entry["name"]
         self.later = entry.get("later_name")
+        self.order = entry.get("order", self.slot)     # its place in the ledger and among the decisions
         self.open_day = day(entry["open"]["date"])
         self.open_usd = raw(entry["open_usd_m"]["value"])
         self.flows = sorted((row["from_year"], raw(row["value"])) for row in entry["yearly_usd_m"])
         self.stages = [raw(row["value"]) for row in entry.get("stages_usd_m", [])]
         self.service_day = day(entry["service"]["record"]) if entry.get("service") else None
+        # The answer that opens it: (place of the question from 0, number of the answer from 1), or None.
+        self.gate, self.off_record = gate, off
+        self.passed = entry["opens_on"]["else"] if gate else None    # the ledger's words when the answer was the other
         self.contractor = entry.get("contractor")
         self.tech = self.kind in TECH
         self.end_day = max(day(entry["end"]["from"]), self.open_day)
@@ -121,6 +160,8 @@ class Holding:
         self.needs_authority = design["needs_authority"][self.kind]
         self.closed_by_inquiry = design["closed_by_inquiry"][self.kind]
         self.handover = design["handover"]["category"].get(key)
+        # The size of the bonus it hands on: the book's, unless the design gives this holding its own.
+        self.handover_bonus = raw(design["handover"].get("bonus_of", {}).get(key, design["handover"]["bonus"]))
         # Dated results of the record, handed on in the settlement of their year: {year: technology category}.
         self.yields = {row["year"]: row["category"] for row in entry.get("yields", [])}
         self.text = entry["text"]
@@ -136,7 +177,31 @@ class Holding:
 
 
 def holdings(book):
-    return sorted((Holding(entry, book["design"]) for entry in book["holdings"]), key=lambda h: h.slot)
+    """The holdings in the order of their slots: holdings(book)[slot] is the holding of that slot."""
+    gated = gates(book)
+    return sorted((Holding(entry, book["design"], gated.get(entry["key"]), off_record(book, entry)) for entry in book["holdings"]),
+                  key=lambda h: h.slot)
+
+
+class Question:
+    """A dated question of the record. It is put once, on or after its day, to a book that holds in service
+    what it names (needs). It has two answers, numbered 1 and 2; one is the record's. An answer may carry one
+    payment, counted in the ledger the question belongs to."""
+
+    def __init__(self, number, entry, slots):
+        self.number, self.key, self.day, self.name = number, entry["key"], day(entry["date"]), entry["name"]
+        self.needs = [slots[key] for key in entry.get("needs", [])]
+        self.answers = entry["answers"]
+        self.record = record_answer(entry)
+        self.pays = [raw(answer["pays_usd_m"]["value"]) if "pays_usd_m" in answer else 0 for answer in self.answers]
+        self.tech = entry["ledger"] == "tech"
+        self.entry = entry
+
+
+def questions(book):
+    """The pack's questions in the order of the pack, numbered from 1."""
+    slots = {entry["key"]: entry["slot"] for entry in book["holdings"]}
+    return [Question(index + 1, entry, slots) for index, entry in enumerate(book.get("questions", []))]
 
 
 class Exposure:
@@ -182,6 +247,69 @@ def strings(node, path="book"):
             yield from strings(value, f"{path}[{index}]")
 
 
+def question_problems(book):
+    """What is wrong with the pack's questions and with the holdings their answers open."""
+    found = []
+    listed = book.get("questions", [])
+    known = {entry["key"]: entry for entry in book["holdings"]}
+    if len({row.get("key") for row in listed}) != len(listed):
+        found.append("questions: each under its own key")
+    for row in listed:
+        where = f"questions.{row.get('key')}"
+        answers = row.get("answers", [])
+        if len(answers) != 2 or len({answer.get("key") for answer in answers}) != 2:
+            found.append(f"{where}: it has two answers, each under its own key")
+            continue
+        if sum(1 for answer in answers if answer.get("record")) != 1:
+            found.append(f"{where}: one answer, and only one, is the record's")
+        try:
+            day(row["date"])
+        except (KeyError, ValueError):
+            found.append(f"{where}: no day")
+        if row.get("ledger") not in LEDGERS:
+            found.append(f"{where}: ledger must be one of {LEDGERS}")
+        if not set(row.get("needs", [])) <= set(known):
+            found.append(f"{where}: what it needs must be a holding of this book")
+        if not row.get("source"):
+            found.append(f"{where}: no source")
+        name, text = row.get("name", ""), row.get("text", [])
+        if not name or len(name) > ANSWER_MAX or bad_text(name):
+            found.append(f"{where}.name: missing, longer than {ANSWER_MAX} characters, or a character the text files cannot carry")
+        if not text or not isinstance(text, list) or any(bad_text(part) for part in text):
+            found.append(f"{where}.text: paragraphs, without a character the text files cannot carry")
+        elif sum(len(part.split()) for part in text) > QUESTION_MAX:
+            found.append(f"{where}.text: longer than {QUESTION_MAX} words")
+        for answer in answers:
+            spot = f"{where}.{answer['key']}"
+            for part in ("name", "tip"):
+                words = answer.get(part, "")
+                if not words or bad_text(words) or (part == "name" and len(words) > ANSWER_MAX):
+                    found.append(f"{spot}.{part}: missing, too long, or a character the text files cannot carry")
+            if "pays_usd_m" in answer:
+                sum_ = answer["pays_usd_m"]
+                if sum_.get("basis") not in BASES or not sum_.get("value", 0) > 0:
+                    found.append(f"{spot}: a payment has a basis and is above zero")
+                elif abs(float(sum_["value"]) - float(literal(sum_["value"]))) > 1e-9:
+                    found.append(f"{spot}: {sum_['value']} has more than five decimals")
+                if not sum_.get("to") or bad_text(sum_["to"]):
+                    found.append(f"{spot}: a payment says to whom and for what, in words the text files can carry")
+    asked = {row.get("key"): row for row in listed if len(row.get("answers", [])) == 2}
+    for key, entry in known.items():
+        gate = entry.get("opens_on")
+        if gate is None:
+            continue
+        where = f"holdings.{key}"
+        row = asked.get(gate.get("question"))
+        if row is None or gate.get("answer") not in [answer.get("key") for answer in row["answers"]]:
+            found.append(f"{where}: it opens on an answer no question of this book has")
+            continue
+        if not gate.get("else") or bad_text(gate["else"]):
+            found.append(f"{where}: it opens on an answer and needs the ledger's words for the other")
+        if "date" in row and day(entry["open"]["date"]) < day(row["date"]):
+            found.append(f"{where}: it opens on an answer and cannot open before the question")
+    return found
+
+
 def problems(book):
     """Everything wrong with the pack, as sentences. An empty list means it may be built."""
     found = []
@@ -202,11 +330,17 @@ def problems(book):
     if len({entry["key"] for entry in entries}) != len(entries):
         found.append("holdings: a key is used twice")
     design = book["design"]
+    found += question_problems(book)
+    if any(line.startswith("questions") or ": it opens on" in line for line in found):
+        return found                    # the holdings below are read through the questions
     for entry in entries:
         key = entry["key"]
         where = f"holdings.{key}"
+        off = off_record(book, entry)
         if entry["kind"] not in KINDS:
             found.append(f"{where}: kind {entry['kind']!r}")
+        if not isinstance(entry.get("order", 0), (int, float)):
+            found.append(f"{where}: its place in the ledger is a number")
         for part in ("open_usd_m", "end"):
             if entry[part].get("basis") not in BASES:
                 found.append(f"{where}.{part}: basis must be one of {BASES}")
@@ -227,9 +361,13 @@ def problems(book):
             if not row["value"] > 0:
                 found.append(f"{where}: a stage must cost something")
         if stages:
-            # On the record's dates the programme serves from the January after its last stage year.
+            # On the record's dates the programme serves from the January after its last stage year. A programme
+            # that only an answer the record did not give opens has no such day.
             served = day(entry["open"]["date"]).year + len(stages) + 1
-            if "service" not in entry:
+            if off:
+                if "service" in entry:
+                    found.append(f"{where}: the record has no day of service for a step it did not take")
+            elif "service" not in entry:
                 found.append(f"{where}: a programme in stages needs the record's first day of service")
             elif not 0 <= served - day(entry["service"]["record"]).year <= 1:
                 found.append(f"{where}: {len(stages)} stages put it in service in {served}, not within a year of the record")
@@ -284,6 +422,9 @@ def problems(book):
     for part in ("handover", "yields"):
         if part in design and (not 0 < design[part]["bonus"] <= 1 or design[part]["uses"] < 1):
             found.append(f"design.{part}: the bonus is a share of 1 and is used at least once")
+    for key, share in design["handover"].get("bonus_of", {}).items():
+        if key not in design["handover"]["category"] or not 0 < share <= 1 or abs(float(share) - float(literal(share))) > 1e-9:
+            found.append(f"design.handover.bonus_of: {key} must hand something on, a share of 1 of at most five decimals")
     rules = book["rules"]
     if not rules["retain_from_year"] < rules["return_from_year"]:
         found.append("rules: profits are kept before they are returned")
@@ -327,8 +468,15 @@ def decay(book):
 
 
 def books(book, tech):
-    """The holdings of one of the two ledgers: the covert book proper, or the technical programmes."""
-    return [h for h in holdings(book) if h.tech == tech]
+    """The holdings of one of the two ledgers, in the order the ledger shows them: the covert book proper, or
+    the technical programmes."""
+    return sorted((h for h in holdings(book) if h.tech == tech), key=lambda h: (h.order, h.slot))
+
+
+def lines_of_record(book, tech):
+    """How many holdings of a ledger a book can hold at once: one that only an answer the record did not give
+    opens stands in place of the record's own."""
+    return sum(1 for h in books(book, tech) if not h.off_record)
 
 
 class Book:
@@ -342,10 +490,14 @@ class Book:
         self.retained = self.paid = self.paid_tech = self.returned = 0
         self.delivered = []        # (slot, technology category) of every research bonus handed on, in order
         # What the script logs beside its lines of the book, in order: ("deliver", year of service, slot),
-        # ("yield", year settled, slot), ("strike", year settled, number of the exposure, 1 if severe, holdings hit).
+        # ("yield", year settled, slot), ("strike", year settled, number of the exposure, 1 if severe, holdings hit),
+        # ("answer", number of the question, number of the answer, 1 if its payment was made).
         self.events = []
         self.last_strike = 0
         self.exposures = exposures(book)
+        self.questions = questions(book)
+        # By the place of a question: 1 once it was put, and the number of the answer given (0 none yet).
+        self.asked, self.answered = [0] * len(self.questions), [0] * len(self.questions)
         self.money, self.carry, self.exposure = money, carry, exposure
         self.trade_held = 0        # cash the economy holds for trade bills: no payment may use it
         self.retain_from, self.return_from = book["rules"]["retain_from_year"], book["rules"]["return_from_year"]
@@ -405,6 +557,9 @@ class Book:
     # --- steps -----------------------------------------------------------------------------------------------
     def open(self, slot, year, k):
         holding = self.holdings[slot]
+        # A holding an answer opens is open only to a book that gave that answer.
+        if holding.gate is not None and self.answered[holding.gate[0]] != holding.gate[1] * ONE:
+            return False
         if self.state[slot] != 0 or not self.pay(holding.open_usd, k, holding.tech):
             return False
         self.state[slot], self.since[slot], self.unpaid[slot] = ONE, year * ONE, 0
@@ -425,8 +580,37 @@ class Book:
             self.retained = 0
         return True
 
+    def ask(self, number, today, k, human=True):
+        """The daily step for one question: on or after its day it is put once to a book that holds in service
+        what it names. A person is shown the page ("page"); another country takes the record's answer at once
+        ("answer"). None when nothing is put."""
+        question = self.questions[number - 1]
+        if self.asked[number - 1] != 0 or today < question.day or not all(self.in_service(slot) for slot in question.needs):
+            return None
+        self.asked[number - 1] = ONE
+        if human:
+            return "page"
+        self.answer(number, question.record, k)
+        return "answer"
+
+    def answer(self, number, choice, k):
+        """An answer to a question, taken once: the first given stands. Its payment is made if the treasury can
+        make it, and the answer stands either way."""
+        if not 1 <= number <= len(self.questions) or choice not in (1, 2) or self.answered[number - 1] != 0:
+            return False
+        question = self.questions[number - 1]
+        self.asked[number - 1], self.answered[number - 1] = ONE, choice * ONE
+        sum_ = question.pays[choice - 1]
+        paid = sum_ > 0 and self.pay(sum_, k, question.tech)
+        self.events.append(("answer", number, choice, int(paid)))
+        return True
+
     def settle(self, year, k, ban=False, module_decays=False):
         """The yearly pass, run in January of year + 1 for the year that has ended."""
+        # A question put and still unanswered when the year is settled takes the record's answer.
+        for question in self.questions:
+            if self.asked[question.number - 1] == ONE and self.answered[question.number - 1] == 0:
+                self.answer(question.number, question.record, k)
         any_held = False
         for holding in self.holdings:
             slot = holding.slot
@@ -519,18 +703,31 @@ LEAVE_YEAR, LEAVE_ADDS = 1950, 12                      # the module's event cwic
 PRESS_YEAR, PRESS_ABOVE, PRESS_TAKES = 1967, 39, 15    # the module's event cwic_vc.5 of 1 March 1967
 
 
-def course_steps(book):
+def chosen_answers(book, answers=None):
+    """The number of the answer given to each question, in the order of the pack: the record's, unless answers
+    ({key of a question: key of an answer}) names another."""
+    answers = answers or {}
+    return [1 + [answer["key"] for answer in entry["answers"]].index(answers[entry["key"]]) if entry["key"] in answers
+            else record_answer(entry) for entry in book.get("questions", [])]
+
+
+def course_steps(book, answers=None):
     """The record as steps, in order: ("settle", year settled, companies banned), ("leave", year),
-    ("open", slot, year), ("close", slot, year) and ("press", year).
+    ("answer", number of the question, number of the answer, year), ("open", slot, year), ("close", slot, year)
+    and ("press", year).
 
     Every holding is opened in its year and ended in the year the record ends it; one whose end is not in the
     record stays. The ban of 1975 sells the companies it names at the next settlement and closes the book to new
     companies and conduits; programmes and the venture body are entered after it as before. "leave" is the 12
     the module's event of 1 August 1950 puts on the meter with the President's leave to own companies; "press"
-    is the 15 its event of 1 March 1967 takes from a meter above 39. The course runs two years past its last
-    dated step.
+    is the 15 its event of 1 March 1967 takes from a meter above 39. A question is answered in its year as the
+    record answered it, and a holding an answer opens is entered only if that answer was given; answers
+    ({key of a question: key of an answer}) takes the course off the record at a question. The course runs two
+    years past its last dated step.
     """
     listed = holdings(book)
+    asked = questions(book)
+    chosen = chosen_answers(book, answers)
     first = min(h.open_day.year for h in listed)
     # Only a book with a ban on record has one, and only the book of the United States meets the venture
     # module's two events.
@@ -538,6 +735,7 @@ def course_steps(book):
     module = book["service"]["key"] == "usa"
     dated = [h.open_day.year for h in listed] + [h.record_end.year for h in listed if h.record_end]
     dated += [year for h in listed for year in h.yields] + [e.year for e in exposures(book)]
+    dated += [question.day.year for question in asked]
     last = max(dated + ([ban_year] if ban_year else []))
     for year in range(first, last + 3):
         banned = ban_year is not None and year - 1 >= ban_year
@@ -545,7 +743,12 @@ def course_steps(book):
             yield ("settle", year - 1, banned)
         if module and year == LEAVE_YEAR:
             yield ("leave", year)
+        for question in asked:
+            if question.day.year == year:
+                yield ("answer", question.number, chosen[question.number - 1], year)
         for holding in listed:
+            if holding.gate is not None and chosen[holding.gate[0]] != holding.gate[1]:
+                continue
             if holding.open_day.year == year and not (holding.closed_by_inquiry and ban_year is not None and year >= ban_year):
                 yield ("open", holding.slot, year)
             if holding.record_end and holding.record_end.year == year:
@@ -554,18 +757,20 @@ def course_steps(book):
             yield ("press", year)
 
 
-def historical_course(book, k=None, money=None):
-    """The twin after the record's course, and one line a year."""
+def historical_course(book, k=None, money=None, answers=None):
+    """The twin after the record's course, and one line a year. answers: as for course_steps."""
     k = raw(20) if k is None else k
     twin = Book(book, raw(1000) if money is None else money)
     lines = {}
-    for step in course_steps(book):
+    for step in course_steps(book, answers):
         if step[0] == "settle":
             twin.settle(step[1], k, ban=step[2])
         elif step[0] == "open":
             twin.open(step[1], step[2], k)
         elif step[0] == "close":
             twin.close(step[1], step[2], k)
+        elif step[0] == "answer":
+            twin.answer(step[1], step[2], k)
         elif step[0] == "leave":
             twin.exposure += raw(LEAVE_ADDS)
         elif twin.exposure > raw(PRESS_ABOVE):
@@ -583,11 +788,21 @@ def main():
         print("PROBLEM", line)
     if found:
         return 1
-    _, lines = historical_course(book)
-    print("year  held  building  serving  kept in the book  paid for the book  for programmes  returned  meter")
-    for year, held, building, serving, retained, paid, tech, returned, exposure in lines:
-        print(f"{year}  {held:>4}  {building:>8}  {serving:>7}  {fp.show(retained, 2):>16}  {fp.show(paid, 2):>17}  "
-              f"{fp.show(tech, 2):>14}  {fp.show(returned, 2):>8}  {fp.show(exposure, 1):>5}")
+    # The record's course, then one course for each answer the record did not give.
+    courses = [("The course of the record", None)]
+    for entry in book.get("questions", []):
+        courses += [(f"The course with '{entry['name']}' answered: {answer['name']}", {entry["key"]: answer["key"]})
+                    for answer in entry["answers"] if not answer.get("record")]
+    for title, answers in courses:
+        twin, lines = historical_course(book, answers=answers)
+        print(title)
+        print("year  held  building  serving  kept in the book  paid for the book  for programmes  returned  meter")
+        for year, held, building, serving, retained, paid, tech, returned, exposure in lines:
+            print(f"{year}  {held:>4}  {building:>8}  {serving:>7}  {fp.show(retained, 2):>16}  {fp.show(paid, 2):>17}  "
+                  f"{fp.show(tech, 2):>14}  {fp.show(returned, 2):>8}  {fp.show(exposure, 1):>5}")
+        served = ", ".join(f"{h.name} {twin.served[h.slot] // ONE}" for h in twin.holdings if h.stages and twin.served[h.slot])
+        print(f"In service from: {served}." if served else "No programme came into service.")
+        print()
     return 0
 
 

@@ -328,6 +328,8 @@ class Steps(unittest.TestCase):
                             self.assertTrue(both.open(step[1], step[2]))
                         elif step[0] == "close":
                             both.close(step[1], step[2])
+                        elif step[0] == "answer":
+                            self.assertTrue(both.answer(step[1], step[2]))
                         elif step[0] == "leave":
                             both.meter(both.twin.exposure + fp.raw(cr.LEAVE_ADDS))
                         else:
@@ -338,7 +340,8 @@ class Steps(unittest.TestCase):
             self.assertGreater(carried, 400, "the second book met the first one's leavings year after year")
             for both, book in zip(pairs, (first_book, second_book)):
                 self.assertEqual(len(events(both.twin, "strike")), len(cr.exposures(book)))
-                self.assertEqual(len(events(both.twin, "deliver")), sum(1 for h in cr.holdings(book) if h.stages))
+                self.assertEqual(len(events(both.twin, "deliver")), sum(1 for h in cr.holdings(book) if h.stages and not h.off_record))
+                self.assertEqual(len(events(both.twin, "answer")), len(cr.questions(book)))
 
     def test_the_reference_course_is_the_same_course(self):
         both = pair(self, money="1000", k="20")

@@ -16,11 +16,16 @@
 #   cwic_cb_paid_tech  the part of cwic_cb_paid that went to the second ledger
 #   cwic_cb_dark^s     yearly settlements still to pass before a holding struck by an exposure gives anything
 #   cwic_cb_last_strike  the number of the last exposure that struck the book (0 none)
+#   cwic_cb_asked^q    1 once question q (from 0) was put      cwic_cb_answered^q  the answer given, 1 or 2 (0 none yet)
 # A programme is paid for in stages, one at each yearly pass after the year of its contract. It gives its
 # effects, and hands its research bonus on, only when the last stage is paid.
 # A holding in service that was paid and not silenced hands on the dated results of the record (cwic_cb_yield).
 # A dated exposure strikes the holdings it names that are held (cwic_cb_strike): they give nothing for some
 # years, more of them when the meter stands above the exposure's mark, and the meter falls.
+# A dated question of the record is put once, on or after its day, to a book that holds in service what the
+# question names (cwic_cb_ask): a person is shown its page (events/CWIC_Covert_Book_Events.txt), any other
+# country takes the record's answer at once. The first answer given stands (cwic_cb_answer), and a holding an
+# answer opens is open only to a book that gave it (cwic_cb_open).
 # Sums in the book are million dollars of the day. The treasury moves in whole thousandths of a unit; the
 # fraction waits in the venture module's carry (cwic_vc_carry), so nothing is lost or made by rounding.
 # The meter of exposure is the venture module's cwic_vc_covert_exposure (0 to 100).
@@ -45,10 +50,58 @@ cwic_cb_pulse = {
 		}
 		set_variable = { global.cwic_cb_year = global.year }
 	}
+	# The questions of the record whose day has come, each put once to a book that holds what it names.
+	every_country = {
+		limit = { has_country_flag = cwic_cb_has_book }
+		cwic_cb_maybe_ask = yes
+	}
+}
+
+# The questions of the country's own book: its arrays first, since a book kept before a question was added has
+# no place for it yet.
+cwic_cb_maybe_ask = {
+	cwic_cb_ensure = yes
+	cwic_cb_ask = yes
+}
+
+# Question cwic_cb_question (from 1) is answered with cwic_cb_choice (1 or 2). The first answer given stands:
+# a second is not taken. The answer's payment is made if the treasury can make it, and the answer stands
+# either way.
+cwic_cb_answer = {
+	cwic_cb_ensure = yes
+	cwic_cb_read_answer = yes
+	set_temp_variable = { cwic_cb_q = { value = cwic_cb_question subtract = 1 } }
+	# Only a question and an answer the book has (cwic_cb_answer_ok) reach the arrays.
+	set_temp_variable = { cwic_cb_take = 0 }
+	if = {
+		limit = { check_variable = { cwic_cb_answer_ok = 1 } }
+		if = {
+			limit = { check_variable = { cwic_cb_answered^cwic_cb_q = 0 } }
+			set_temp_variable = { cwic_cb_take = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_cb_take = 1 } }
+		set_variable = { cwic_cb_asked^cwic_cb_q = 1 }
+		set_variable = { cwic_cb_answered^cwic_cb_q = cwic_cb_choice }
+		set_temp_variable = { cwic_cb_paid_ok = 0 }
+		if = {
+			limit = { check_variable = { cwic_cb_answer_usd > 0 } }
+			set_temp_variable = { cwic_cb_due = cwic_cb_answer_usd }
+			cwic_cb_pay = yes
+		}
+		cwic_cb_sync = yes
+		set_variable = { global.cwic_cb_log_slot = cwic_cb_question }
+		set_variable = { global.cwic_cb_log_choice = cwic_cb_choice }
+		set_variable = { global.cwic_cb_log_hits = cwic_cb_paid_ok }
+		set_variable = { global.cwic_cb_log_service = cwic_cb_service }
+		log = "CWIC_COVERT;answer;[?global.cwic_cb_log_slot|0];[?global.cwic_cb_log_choice|0];[?global.cwic_cb_log_hits|0];[?global.cwic_cb_log_service|0]"
+	}
 }
 
 # Pay cwic_cb_due million dollars from the treasury -> cwic_cb_paid_ok. cwic_cb_tech = 1 (from
-# cwic_cb_read_holding) counts the sum among the programmes' as well.
+# cwic_cb_read_holding, or from cwic_cb_read_answer for an answer's payment) counts the sum among the
+# programmes' as well.
 # The treasury is never taken below what it holds, so this opens no loan.
 cwic_cb_pay = {
 	set_temp_variable = { cwic_cb_paid_ok = 0 }
@@ -129,12 +182,27 @@ cwic_cb_sync = {
 	}
 }
 
-# A decision opens holding cwic_cb_slot in the year cwic_cb_open_year.
+# A decision opens holding cwic_cb_slot in the year cwic_cb_open_year. A holding that an answer opens
+# (cwic_cb_gate_q, the question's place from 0, and cwic_cb_gate_a, the answer, from cwic_cb_read_holding) is
+# open only to a book that gave that answer.
 cwic_cb_open = {
 	cwic_cb_ensure = yes
+	set_temp_variable = { cwic_cb_gate_q = -1 }
+	set_temp_variable = { cwic_cb_gate_a = 0 }
+	cwic_cb_read_holding = yes
+	set_temp_variable = { cwic_cb_gate_ok = 1 }
 	if = {
-		limit = { check_variable = { cwic_cb_state^cwic_cb_slot = 0 } }
-		cwic_cb_read_holding = yes
+		limit = { check_variable = { cwic_cb_gate_q > -1 } }
+		if = {
+			limit = { NOT = { check_variable = { cwic_cb_answered^cwic_cb_gate_q = cwic_cb_gate_a } } }
+			set_temp_variable = { cwic_cb_gate_ok = 0 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_cb_state^cwic_cb_slot = 0 }
+			check_variable = { cwic_cb_gate_ok = 1 }
+		}
 		set_temp_variable = { cwic_cb_due = cwic_cb_open_usd }
 		cwic_cb_pay = yes
 		if = {
@@ -208,8 +276,10 @@ cwic_cb_end = {
 # Once the companies are banned, those the ban names are sold.
 # The meter then falls by the year's share, unless the venture module's quarterly step already lowers it.
 # Last comes the exposure the record dates to the year: it finds the meter as the year has left it.
+# Before all of it, a question put and still unanswered takes the record's answer (cwic_cb_lapse).
 cwic_cb_settle_year = {
 	cwic_cb_ensure = yes
+	cwic_cb_lapse = yes
 	cwic_cb_read_rules = yes
 	set_variable = { global.cwic_cb_log_service = cwic_cb_service }
 	set_temp_variable = { cwic_cb_close_year = { value = cwic_cb_year add = 1 } }

@@ -89,11 +89,11 @@ Backing Fairchild reduces the audit cost for National Semiconductor, Intel and A
 A second ledger beside the fund, in two decision categories, for the United States only, once the venture module is ready. It is separate from the fund's own proprietary deals, which are unchanged.
 
 - **The Covert Book**: the companies the Central Intelligence Agency owned and the bodies it paid for, 1949 to 1976, each with its dates and sums from the record.
-- **Technical Programmes**: the secret contracts with private firms (ATLAS, the U-2, CORONA, HARVEST, OXCART) and the venture body of 1999 (In-Q-Tel). No page read shows a technology firm the Agency owned before 1999, so these are contracts, not holdings of shares.
+- **Technical Programmes**: the secret contracts with private firms (ATLAS, the U-2, CORONA, HARVEST, OXCART, HEXAGON) and the venture body of 1999 (In-Q-Tel). No page read shows a technology firm the Agency owned before 1999, so these are contracts, not holdings of shares. Itek is such a contractor and has no line of its own: its record stands among CORONA's facts, and the question of 1965 decides who builds HEXAGON.
 
 How the book works:
 
-- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The three companies need the President's leave (the module's event of 1 August 1950). The four conduits do not. The 1975 ban closes the book to new entries, and the two airlines are sold at the next yearly settlement.
+- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The four companies need the President's leave (the module's event of 1 August 1950). The four conduits do not. The 1975 ban closes the book to new entries, and the two airlines and Intermountain Aviation are sold at the next yearly settlement.
 - **Money.** The book is settled once a year. Subsidies come from the Treasury. Profits and sale proceeds stay in the book from 1958 and go to the Treasury from 1975. A holding whose subsidy the Treasury cannot pay keeps its place but gives no effect that year.
 - **Effects.** The holdings that are held and paid for add up to one national spirit, "The Covert Book".
 - **Exposure.** Every holding adds to the module's exposure meter each year, and ending one takes some off. The meter decides the module's press event of 1967 and its Senate event of 1975.
@@ -103,20 +103,28 @@ How a programme differs:
 - **Stages.** A programme is paid for at the yearly settlement, one payment for each full year after the year of its contract. A year the Treasury cannot pay is a year lost. A programme signed later than in the record takes as long.
 - **Service.** With the last payment the programme comes into service. Only then does it add its effects to the national spirit.
 - **Hand-over.** On delivery the country gets one research bonus, used once, in the programme's field (for example reconnaissance aircraft for the U-2).
+- **Dated results.** CORONA in service hands on one smaller bonus in the year each of Itek's camera generations first flew (1961, 1962, 1963 and 1967; `yields` in the data, as in the Soviet book). A camera that flew before the programme served, or after it was ended, is lost.
 - **The inquiry.** The 1975 ban does not close the programmes, and they add nothing to the exposure meter.
 - **In-Q-Tel** is not paid in stages: it serves from its charter and is paid its contract every year.
 
+How a question works (the first is Itek's withdrawal from the FULCRUM camera, 24 February 1965):
+
+- **Asked once.** The data file's `questions` list gives each question its day, the holdings it needs in service, two answers and its sources. On or after the day, the book's daily step puts it once to a book that holds what it names. A player is shown a page (`events/CWIC_Covert_Book_Events.txt`, ids `cwic_cb.<service number x 100 + question number>`). An AI country takes the record's answer at once.
+- **Answered once.** The first answer stands. A question still unanswered at the next yearly settlement takes the record's answer. An answer may carry one payment: it is made if the Treasury can make it, and the answer stands either way.
+- **What an answer opens.** A holding with `opens_on` is offered only to a book that gave that answer, and its ledger row says so when the other answer was given. HEXAGON has two such lines: Perkin-Elmer's from the record's date, and Itek's, which the record did not take. A line that only an answer off the record opens has no service date of the record and is marked "This step is not taken from the record."
+- **Order.** `order` places a holding in its ledger without changing its slot, so a new holding never moves the stored state of an old one.
+
 | File | Role |
 | --- | --- |
-| [covert_book.json](data/covert_book.json) | The data: thirteen holdings (seven of the book, six programmes), the rules, the sources with links and quotations, and the design values |
-| [covert_reference.py](covert_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year |
-| [build_covert.py](build_covert.py) | Writes the tables, decisions, the two categories, national spirit, the two ledger headers and English text |
+| [covert_book.json](data/covert_book.json) | The data: sixteen holdings (eight of the book, eight lines in the second ledger, of which the two HEXAGON lines stand for one programme), one question, the rules, the sources with links and quotations, and the design values |
+| [covert_reference.py](covert_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year, and then one course for each answer the record did not give |
+| [build_covert.py](build_covert.py) | Writes the tables, decisions, the two categories, national spirit, the two ledger headers and English text, and one events file with the question pages of every service |
 | [test_covert.py](test_covert.py) | Runs the game's script files through the offline interpreter and compares every step with the model |
-| [covert_fixture.py](covert_fixture.py) | `write <folder>` makes a test mod that takes a programme through its stages and replays the record inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_CBFX;after` |
+| [covert_fixture.py](covert_fixture.py) | `write <folder>` makes a test mod that takes a programme through its stages, replays the record and takes each question through both answers inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_CBFX;after` |
 
 The hand-written engine is `CWIC_Covert_Book.txt` under the mod's `common/scripted_effects`, with one trigger file and one on_actions file of the same name. A change to it needs the same change in `covert_reference.py`. The book's pulse runs once a day by the market's own day number (`global.cwic_stock_day`). The game's date variable moves every hour, so it cannot mark a day.
 
-Each date and sum names its source in the data file. A sum marked `derived` is worked out from a sourced total. A sum marked `design`, and everything under `design` (the exposure weights, the relief on ending, the effects, the list of companies sold by the ban, the research field and size of each hand-over, the choice to keep programmes off the meter), is a proposal for play and does not come from the record. The stage payments of CORONA and HARVEST are `design`: no page that could be opened gives what they cost.
+Each date and sum names its source in the data file. A sum marked `derived` is worked out from a sourced total. A sum marked `design`, and everything under `design` (the exposure weights, the relief on ending, the effects, the list of companies sold by the ban, the research field and size of each hand-over, the choice to keep programmes off the meter), is a proposal for play and does not come from the record. The stage payments of HARVEST are `design`: no page that could be opened gives what it cost. CORONA's two payments are the sums approved in October 1958 and April 1959. HEXAGON's are the cost to its first launch, 899 million dollars, as the camera contract's first 30 million and four equal parts of the rest; the yearly sums are deleted in the releases, and the whole programme's 3,262 million is recorded and not charged. The line Itek would have built carries the same sums as `design`.
 
 ```powershell
 py -3.9 -B _tools/venture_capital/build_covert.py --check
@@ -124,7 +132,7 @@ py -3.9 -B -m unittest _tools/venture_capital/test_covert.py
 py -3.9 -B _tools/venture_capital/covert_reference.py
 ```
 
-The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
+The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It carries a copy of the tables with the day of each question lifted too: once CORONA is in service the question's page comes on the next day, by the book's own daily step. The test mod itself shows a player no page. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
 
 ## The covert book of a second service (sample: Soviet Union)
 
