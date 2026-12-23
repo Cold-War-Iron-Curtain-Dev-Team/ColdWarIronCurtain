@@ -143,6 +143,7 @@ class Log(unittest.TestCase):
         self.assertEqual(out['fx_by_cause']['peg_adoption'], -2)
         for old, new in (('3;0;.003;.0045', '3;0;.003;.005'),                 # full order held after a partial delivery
                          ('2;0;.003;.0045', '2;0;.003;.0035'),                # delivered goods cancelled free
+                         ('SGP;3;1;1\n', 'SGP;3;1;1;.5;.5;USA\n'),            # goods lost in peace
                          (';0;6;.002;0', ';0;6;.003;0'),                      # refusal holding the wrong reserves
                          ('7;7;5;1;5;2;', '7;7;1;1;5;2;'),                    # refused an order it could pay
                          ('1;3;.0035;.003', '1;3;.003;.003'),                 # manual order beyond the available cash
@@ -239,10 +240,29 @@ class Log(unittest.TestCase):
                          ('RCV;1949;July;USA;.00206', 'RCV;1949;July;USA;.002')):  # land freight not collected
             self.assertIn(old, good)
             self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))])[1], [], old)
-        order = dict(qty=D(2), due=D(3), price=D(1), resid=D(0), rte=3, frt=D('.1'), frs=D('.004'))
+        order = dict(qty=D(2), due=D(3), dsp=D(3), prm=D(0), price=D(1), resid=D(0), rte=3, frt=D('.1'), frs=D('.004'))
         self.assertEqual((ts.hold(order), ts.hold(order, True), ts.hold({**order, 'rte': 2}, True)),
                          (D('.0033'), D('.00345'), D('.0033')))
         self.assertEqual(ts.freight(3, 1, '.0333', '.0002'), (D('.0001'), D('.0001')))
+
+    def test_losses(self):
+        # Ten units at threat .68: 6.6 arrive, the premium is 17% of them, freight is due on all ten.
+        calm, war, shut = (D(0), 1), (D('.68'), 1), (D(0), 2)
+        self.assertEqual(ts.at_sea(D(10), calm, war), (D('6.6'), D('.34'), D('1.122')))
+        self.assertEqual(ts.at_sea(D(10), (D('.04999'), 1), calm), (10, 0, 0))
+        self.assertEqual(ts.at_sea(D(10), (D('.05'), 1), calm)[:2], (D('9.75'), D('.025')))
+        self.assertEqual(ts.at_sea(D(0), war, shut), (0, -1, 0))
+        good = line('REQ', 'COL', 1, 7, 5, 10, 10, 0, 3, 0, 2, '.1') + line('SEA', 'COL', '.68', 1)
+        leg = line('LEG', 'COL', 'USA', 1, 5, '6.6', '.07722', 0, 0, 0, '.1', '.01', 0, 10, '1.122', period=('1949', 'July'))
+        self.assertEqual(ts.check([self.write(good + leg)])[1], [])
+        for old, new in (('6.6;.07722', '10;.1'),                             # billed for lost goods
+                         ('.01;0;10;', '.0066;0;10;'),                        # freight only on arrivals
+                         ('1.122', '3'), ('.07722', '.066')):                 # premium above a quarter, or not paid
+            self.assertIn(old, leg)
+            self.assertNotEqual(ts.check([self.write(good + leg.replace(old, new, 1))])[1], [], old)
+        order = dict(qty=D(10), due=D('6.6'), dsp=D(10), prm=D('1.122'), price=D(10), resid=D(0), rte=2, frt=D('.1'), frs=D(0))
+        self.assertEqual(ts.hold(order), D('.08722'))
+        self.assertLess(ts.hold(order), ts.hold({**order, 'dsp': D(0)}))      # an order's full bill covers any loss
 
     def test_reconciles(self):
         summary, failures = ts.check([self.write(self.good())])

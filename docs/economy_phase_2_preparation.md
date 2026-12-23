@@ -2202,7 +2202,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
 | Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
-| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done. [Freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22) are live; losses, the war-risk premium and lost ports are not. |
+| Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. Trace signed inputs to a consuming production line and CG recipe without double counting. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done. [Freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22) and [losses, the war-risk premium and lost ports](#losses-the-war-risk-premium-and-lost-ports-2026-12-22) are live. |
 | Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Orders show their route and freight rate; closed orders leave no history. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
 
@@ -2663,7 +2663,7 @@ Checked in the game at 1280x720 as Britain, loaded from a day-50 binary save: bo
 
 ## Transport proposal, 2026-12-22
 
-**Status: approved on 2026-12-22, all five decisions as recommended. Build steps 1 and 2 are done ([freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22)).** The [logging run](#transport-logging-run-2026-12-22) led to two approved corrections to rules 1 and 2. This section describes the aggregate model that the [exit assessment](#phase-2-exit-assessment) allows. It cannot follow a ship or a route, and it is not native interception.
+**Status: approved on 2026-12-22, all five decisions as recommended. Build steps 1 to 3 are done ([freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22), [losses and ports](#losses-the-war-risk-premium-and-lost-ports-2026-12-22)).** The [logging run](#transport-logging-run-2026-12-22) led to two approved corrections to rules 1 and 2. This section describes the aggregate model that the [exit assessment](#phase-2-exit-assessment) allows. It cannot follow a ship or a route, and it is not native interception.
 
 ### What the engine can tell us
 
@@ -2793,7 +2793,7 @@ The route is stored with the order when it is placed and is not checked again. O
 
 ## Freight and the convoy pool, 2026-12-22
 
-Build step 2. Losses, the war-risk premium and lost ports are not built.
+Build step 2.
 
 ### How it works
 
@@ -2820,5 +2820,33 @@ Build step 2. Losses, the war-risk premium and lost ports are not built.
 ### Limits
 
 - The seller is only chosen when the order is placed, so the tooltip gives both rates rather than a quote.
-- Gulf oil to Europe pays no Suez surcharge: the approved rule names Europe, Asia and Oceania, and the game puts the Gulf in a separate Middle East continent.
+- Gulf oil to Europe paid no Suez surcharge in this version. The next section adds it.
 - The 1949 comparison is one run against one run. Natural games differ, so the extra refusals are not proven to come from freight alone.
+
+## Losses, the war-risk premium and lost ports, 2026-12-22
+
+Build step 3, and the approved extension of the Suez rule.
+
+### How it works
+
+- `cwic_trade_sea_world` runs once a month before purchasing. It stores each country's `convoy_threat` and whether its ports are open: a country that had a naval base and lost its last one is cut off while it owns a coast. A country that never had one, or that no longer owns a coast, is not.
+- **Losses.** Half of the higher threat of buyer and seller is lost at sea; below 0.05 nothing is. The seller gives up every unit dispatched and the buyer gets those that arrive (`cwic_trq_snt` and `cwic_trq_dlv`).
+- **Bill.** The buyer pays for arrivals, a premium of half the share lost on them, and freight on every unit dispatched. Goods and premium are one payment to the seller.
+- **Holds.** An order still holds its full price with freight. With a share L lost, goods and premium cost (1 - L)(1 + L/2) of the price, which is never more, so no extra hold is needed.
+- **Lost ports.** Sea orders of either side wait, deliver nothing, bill nothing and still expire after 12 closes. They keep their hold. New orders skip sellers that can only be reached by sea. Content and aid orders are still placed and wait.
+- **Suez.** The surcharge now also covers trade between Europe and the Middle East. Turkey, Syria, Lebanon, Israel, Palestine and the Caucasus states are left out, because they ship from the Mediterranean or the Black Sea.
+
+### Results
+
+- **Fixture.** `trade_runtime.py build DIR --sea` replaces the threat with fixed values. All 19 cases pass fresh and after a reload, with about 2,000 held balances matching the game: threats of 0, 0.04, 0.05, 0.68 and 1; land under threat; a threatened seller; cancellation in the same month; buyer and seller annexed with goods under way; ports lost and rebuilt; a country without ports; Suez for Saudi oil and for French steel to Turkey.
+- **Real war.** `--war` sets the USA against the USSR in 1949. The USSR's own threat rose from 0.07 in July to 0.88 in February. 283 of 16,895 units sent from July to February were lost, all on Soviet trade, and premiums came to 0.027 D. The USA and its allies showed no threat.
+- **Natural 1949, 14 months.** No threat, no losses and no lost port. 8 orders refused, all Pakistan's for lack of cash.
+- **Accounts.** Every payment reconciles in all of these runs and no foreign exchange movement is unexplained.
+- **Interface.** Checked as Colombia: "Lost at sea: 34%" and "No port open. Waiting, and nothing is billed." appear in Open Orders.
+
+### Limits
+
+- The engine shows stocks in whole units, so 6.6 units raise a stock by 7. A one-unit order still raises it by one after losses, although only the arrivals are billed.
+- Threat belongs to a whole country: raids in the Pacific also cost its Baltic trade.
+- The AI does not prefer a land or safe seller. In the war run the USSR kept ordering by sea.
+- Not run with these rules: a natural 1980 campaign.

@@ -7,6 +7,9 @@ written off or cancelled once, and its uncollected receivables move to the succe
 A REJ row names why an automatic or manual order was refused: cash first, else reserves.
 Freight is a second leg on the same units with its own carry: by land the seller earns it, by sea the world pool, which
 FRT rows pay out by convoy stock and FRC closes.
+At sea half the higher convoy threat of buyer and seller is lost (nothing below 0.05). The seller gives up what it
+dispatched, the buyer pays for what arrived plus half the share lost on it, and freight on everything dispatched. SEA rows
+give each month's threats and lost ports; an order by sea waits while either side has lost its last port.
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
 nothing is unbilled, with freight. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
@@ -18,7 +21,7 @@ import json
 import check_snapshots as ft
 from collections import defaultdict
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_DOWN
+from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 import sys
 
 TICK = Decimal('.00001')
@@ -57,10 +60,25 @@ def rate_now(req, canal):
 
 def hold(req, canal=False):
     """D the next close bills for one open request."""
-    got = req['due'] if req['due'] > 0 else req['qty']
-    if got <= 0:
+    sent, paid = req['dsp'], req['due'] + req['prm']
+    if sent <= 0:
+        sent = paid = req['qty']
+    if sent <= 0:
         return Decimal(0)
-    return bill(got, req['price'], req['resid'])[0] + freight(got, req['price'], rate_now(req, canal), req['frs'])[0]
+    return bill(paid, req['price'], req['resid'])[0] + freight(sent, req['price'], rate_now(req, canal), req['frs'])[0]
+
+
+def at_sea(sent, buyer, seller):
+    """(units that arrive, share lost, premium in units) of `sent` units between two countries' (threat, port state)."""
+    if 2 in (buyer[1], seller[1]):
+        return Decimal(0), Decimal(-1), Decimal(0)
+    threat = max(buyer[0], seller[0])
+    if not sent or threat < Decimal('.05'):
+        return sent, Decimal(0), Decimal(0)
+    share = trunc(threat / 2)
+    left = sent - trunc(sent * share)
+    left = max(Decimal(0), (left * 100 - Decimal('.499')).quantize(Decimal(1), rounding=ROUND_HALF_UP) / 100)
+    return left, share, trunc(trunc(left * share) / 2)
 
 
 @dataclass
@@ -318,6 +336,7 @@ def check(paths, allow_unseen=False, ledger=None):
     pools, moves, carry = [], {}, (Decimal(0), Decimal(0))
     sea, payout = (Decimal(0), Decimal(0)), []
     heir = dead = None
+    danger, danger_month = {}, ''
     written_x = aid_x = lent_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
         if shadow and kind in ('settle', 'reserves', 'flows', 'gap', 'close'):
@@ -420,13 +439,26 @@ def check(paths, allow_unseen=False, ledger=None):
                     raise LogError(f'{where}: non-manual reduction')
                 req['qty'] -= 1
                 if req['qty'] <= 0:
-                    if req['due'] > 0:
+                    if req['dsp'] > 0:
                         req['cancelled'] = True
                     else:
                         del accounts[buyer].orders[rid]
                         closed.add(rid)
             else:
-                qty, got = map(Decimal, amounts)
+                qty, got, arrived, lost = map(Decimal, amounts[:4] if len(amounts) > 2 else (*amounts, amounts[1], 0))
+                if len(amounts) > 2:
+                    calm = (Decimal(0), 1)
+                    sides = [danger.get(tag, calm) if danger_month == period else calm for tag in (buyer, amounts[4])]
+                    want = at_sea(got, *sides) if req['rte'] > 1 else (got, Decimal(0), Decimal(0))
+                    if want[1] == -1 and lost != -1 and not got:
+                        want = got, lost, Decimal(0)              # closed for access before the port mattered
+                    if (arrived, lost) != want[:2] or lost == -1 and got:
+                        failures.append(f'{where}: request {rid} sent {got}, arrived {arrived}, lost {lost}, expected {want}')
+                    premium = want[2]
+                    summary['lost_at_sea'] += got - arrived
+                    summary['stopped_without_port'] += lost == -1
+                else:
+                    premium = Decimal(0)
                 if req['src'] == 1 and not qty:
                     req['qty'] = qty
                 if qty != req['qty'] or not 0 <= got <= qty:
@@ -434,8 +466,10 @@ def check(paths, allow_unseen=False, ledger=None):
                 if got and rid in allocated:
                     failures.append(f'{where}: request {rid} allocated again before billing')
                 if got:
-                    allocated[rid] = (buyer, period, got)
-                    req['due'] += got
+                    allocated[rid] = (buyer, period, arrived)
+                    req['due'] += arrived
+                    req['dsp'] += got
+                    req['prm'] += premium
             continue
         if kind == 'SUC':
             act, *v = v
@@ -476,8 +510,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 if amount:
                     successions.append(dict(country=dead, period=period, receivable=amount, heir=heir))
             elif act == 'ROW':
-                code, buyer, seller, rid, item, due, resid, released = v
+                code, buyer, seller, rid, item, due, resid, released, *sea_terms = v
                 code, rid, due = int(Decimal(code)), int(Decimal(rid)), Decimal(due)
+                sent, premium = map(Decimal, sea_terms or (due, 0))
                 resid, released = Decimal(resid), Decimal(released)
                 req = requests.get(rid)
                 if code not in SUCCESSION or req is None:
@@ -485,7 +520,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 name = SUCCESSION[code]
                 if buyer != req['buyer'] or int(Decimal(item)) != req['item'] or resid != req['resid']:
                     failures.append(f'{where}: succession of request {rid} changed its terms')
-                if dead not in (buyer, seller) or (code == 1) != (due == 0) or (code == 5 and heir) \
+                if dead not in (buyer, seller) or (code == 1) != (sent == 0) or (code == 5 and heir) \
                         or (code in (2, 3, 4) and not heir) \
                         or (code == 2 and (buyer != dead or seller == heir)) or (code == 3 and (seller != dead or buyer == heir)) \
                         or (code == 4 and heir not in (buyer, seller)):
@@ -495,15 +530,15 @@ def check(paths, allow_unseen=False, ledger=None):
                 req['prom'] -= released
                 if shadow:
                     unbilled = allocated.get(rid, (None, None, Decimal(0)))[2]
-                    if due != unbilled or due != req['due']:
+                    if due != unbilled or (due, sent, premium) != (req['due'], req['dsp'], req['prm']):
                         failures.append(f'{where}: request {rid} succeeded with {due} unbilled, allocated {unbilled}')
-                value = bill(due, req['price'], req['resid'])[0] if due else Decimal(0)
+                value = bill(due + premium, req['price'], req['resid'])[0] if sent else Decimal(0)
                 summary[name] += 1
                 summary[name + '_d'] += value
                 successions.append(dict(country=buyer, period=period, request=rid, succession=name, seller=seller,
                                         quantity=due, value_d=value, heir=heir))
                 if code in (2, 3):
-                    req['qty'], req['due'] = Decimal(0), due
+                    req['qty'], req['due'], req['dsp'], req['prm'] = Decimal(0), due, sent, premium
                     if code == 2:
                         req['buyer'] = heir
                         if shadow:
@@ -513,11 +548,17 @@ def check(paths, allow_unseen=False, ledger=None):
                 else:
                     closed.add(rid)
                     allocated.pop(rid, None)
-                    req['due'] = Decimal(0)
+                    req['due'] = req['dsp'] = req['prm'] = Decimal(0)
                     if shadow:
                         accounts[buyer].orders.pop(rid, None)
             else:
                 failures.append(f'{where}: unknown succession row {act}')
+            continue
+        if kind == 'SEA':
+            if danger_month != period:
+                danger, danger_month = {}, period
+            danger[v[0]] = Decimal(v[1]), int(v[2])
+            summary['countries_threatened'] += Decimal(v[1]) > 0
             continue
         if kind == 'FRT':
             tag, d, x, convoys = v
@@ -539,7 +580,7 @@ def check(paths, allow_unseen=False, ledger=None):
             if rid in requests or rid in closed:
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
-                                 prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), rte=int(terms[0]) if terms else 2,
+                                 prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), dsp=Decimal(0), prm=Decimal(0), rte=int(terms[0]) if terms else 2,
                                  frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0))
             if terms:
                 summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
@@ -551,9 +592,10 @@ def check(paths, allow_unseen=False, ledger=None):
                 accounts[buyer].orders[rid] = requests[rid]
         elif kind == 'LEG':
             buyer, seller, rid, item, got, post, resid, released, reason, *terms = v
-            rate, carried, frs = map(Decimal, terms or (0, 0, 0))
+            rate, carried, frs = map(Decimal, terms[:3] or (0, 0, 0))
             land = False
             rid, got, post, resid = int(Decimal(rid)), Decimal(got), Decimal(post), Decimal(resid)
+            sent, premium = map(Decimal, terms[3:] or (got, 0))
             released, reason = Decimal(released), int(Decimal(reason))
             if rid in closed:
                 failures.append(f'{where}: request {rid} settled after it closed')
@@ -567,12 +609,14 @@ def check(paths, allow_unseen=False, ledger=None):
             else:
                 if buyer != req['buyer'] or int(Decimal(item)) != req['item']:
                     failures.append(f'{where}: request {rid} buyer or item changed')
-                if not 0 <= got <= (req['qty'] or req['due']):
-                    failures.append(f'{where}: attributed {got} outside 0..{req["qty"] or req["due"]}')
-                want = bill(got, req['price'], req['resid']) if got > 0 else (Decimal(0), req['resid'])
+                if not 0 <= got <= sent <= (req['qty'] or req['dsp']) or not 0 <= premium <= got / 4 or premium and req['rte'] == 1:
+                    failures.append(f'{where}: attributed {got} of {sent} with premium {premium} outside 0..{req["qty"] or req["dsp"]}')
+                if shadow and sent and (sent, premium) != (req['dsp'], req['prm']):
+                    failures.append(f'{where}: billed {sent} dispatched with premium {premium}, allocated {req["dsp"]} and {req["prm"]}')
+                want = bill(got + premium, req['price'], req['resid']) if sent > 0 else (Decimal(0), req['resid'])
                 if (post, resid) != want:
                     failures.append(f'{where}: posted {post} carry {resid}, expected {want[0]} carry {want[1]}')
-                want = freight(got, req['price'], rate, req['frs']) if got > 0 else (Decimal(0), req['frs'])
+                want = freight(sent, req['price'], rate, req['frs']) if sent > 0 else (Decimal(0), req['frs'])
                 if (carried, frs) != want or rate not in (req['frt'], rate_now(req, True)):
                     failures.append(f'{where}: freight {carried} carry {frs} at {rate}, expected {want[0]} carry {want[1]} at {req["frt"]}')
                 req['resid'], req['frs'] = resid, frs
@@ -582,12 +626,13 @@ def check(paths, allow_unseen=False, ledger=None):
                 req['prom'] -= released
                 if reason and req['prom'] > 0:
                     failures.append(f'{where}: request {rid} closed holding promise {req["prom"]}')
-                req['due'] = Decimal(0)
+                req['due'] = req['dsp'] = req['prm'] = Decimal(0)
+                summary['premium_d_x_1000'] += premium * req['price']
             if reason not in REASONS:
                 failures.append(f'{where}: unknown close reason {reason}')
-            if reason == 2 and got:
+            if reason == 2 and sent:
                 failures.append(f'{where}: closed for no receipt after receiving {got}')
-            if reason == 4 and (not got or req and req['qty']):
+            if reason == 4 and (not sent or req and req['qty']):
                 failures.append(f'{where}: terminal close of an open order or without billing')
             if shadow and reason and req and req.get('cancelled'):
                 events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post + carried,
@@ -605,7 +650,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 account = accounts[buyer]
                 account.cost += post + carried
                 delivered = allocated.pop(rid, None)
-                if delivered and reason in (1, 5) and not got:
+                if delivered and reason in (1, 5) and not sent:
                     interrupted.append(dict(country=buyer, period=delivered[1], request=rid, unbilled=delivered[2],
                                             **{'access_lost' if reason == 1 else 'seller_gone': period}))
                 elif got != (delivered[2] if delivered else 0):

@@ -93,12 +93,12 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
  'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
  'common/national_focus/VIE_50s_Diplo.txt': '07397f5c2bee212dea028aeea52e6756ea1cc7d2b7f146a5657f96c6720c0083',
- 'common/on_actions/00_on_actions.txt': 'e18341ec2afd6a3efac7507bb56d81e07260a891ee04e659375920070d0b5327',
+ 'common/on_actions/00_on_actions.txt': '2b2a347cfc5ebf967da149e398f0593c9bcdba3515d13dfe1d61fe40eaf0a84a',
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '9bc3e3ae238726d7a05a88d6fdb07c6d64344eec7fe35f5387a9e82e64f7b939',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '81eeb1d3b2f22ddef9c41358e10caa79143d5b813b46971a017532cc3587eb23',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'ef7a08f2f9492e120314b033678fba8b59e37bd40f559589ad18101c71356b52',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
  'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
  'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
@@ -109,7 +109,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
  'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
- 'localisation/english/custom_trade_stuff_l_english.yml': '984a546737e9af857f9d6f09b94682608e741df138ba978be3d55e3b6f517aa1'}
+ 'localisation/english/custom_trade_stuff_l_english.yml': '001e0a2b2800653135338e12911d8bc9c5186e48def4d37e9435614b407941b8'}
 
 TRIGGER = '''
 cwic_trade_route_allowed = {
@@ -301,8 +301,9 @@ def check_settlement(settle):
     deliver = block(code, 'cwic_trade_deliver_world') or ''
     if 'clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }' not in deliver:
         failures.append('delivery must be capped by seller free surplus')
-    if 'add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_got }' not in deliver:
-        failures.append('each allocation must add to the unbilled quantity')
+    if ('add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_arr }' not in deliver
+            or 'add_to_variable = { cwic_trq_dsp^cwic_trq_i = cwic_trq_got }' not in deliver):
+        failures.append('each allocation must add what arrived and what was dispatched to the unbilled quantities')
     if 'remove_from_array = { array = cwic_trq_due index = cwic_trq_i }' not in (block(code, 'cwic_trade_close_row') or ''):
         failures.append('closing a request must remove its unbilled quantity')
     failures += check_succession(code)
@@ -323,7 +324,7 @@ def check_settlement(settle):
             or 'NOT = { check_variable = { cwic_trq_avail_x > cwic_trq_bill } }' not in record):
         failures.append('requests must fit the reserves not held for other bills unless the buyer issues a reserve currency')
     reduce = block(code, 'cwic_trade_manual_sub') or ''
-    if not 0 <= reduce.find('check_variable = { cwic_trq_due^cwic_trq_i > 0 }') < reduce.find('cwic_trade_row_stop = yes') \
+    if not 0 <= reduce.find('check_variable = { cwic_trq_dsp^cwic_trq_i > 0 }') < reduce.find('cwic_trade_row_stop = yes') \
             < reduce.find('cwic_trade_close_row = yes'):
         failures.append('cancelling a delivered manual order must leave its unbilled quantity to bill')
     return failures

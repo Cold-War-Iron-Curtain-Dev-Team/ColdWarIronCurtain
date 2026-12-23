@@ -99,6 +99,7 @@ cwic_build_native_seller_list_oil = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@oil }
 		round_variable = cwicSellAvail
@@ -117,6 +118,7 @@ cwic_build_native_seller_list_aluminium = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@aluminium }
 		round_variable = cwicSellAvail
@@ -135,6 +137,7 @@ cwic_build_native_seller_list_food = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		cwic_trade_export_rates = yes
 		set_variable = { cwicSellAvail = resource@rubber }
@@ -161,6 +164,7 @@ cwic_build_native_seller_list_rareEarth = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@tungsten }
 		round_variable = cwicSellAvail
@@ -179,6 +183,7 @@ cwic_build_native_seller_list_steel = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@steel }
 		round_variable = cwicSellAvail
@@ -197,6 +202,7 @@ cwic_build_native_seller_list_chromium = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		cwic_trade_export_rates = yes
 		set_variable = { cwicSellAvail = resource@chromium }
@@ -396,6 +402,7 @@ cwic_trade_purchase_ledger = {
 					check_variable = { cwic_trq_age^cwic_tp_j < 11 }
 					OR = {
 						NOT = { check_variable = { cwic_trq_dlv^cwic_tp_j = 0 } }
+						check_variable = { cwic_trq_snt^cwic_tp_j > 0 }
 						check_variable = { cwic_trq_age^cwic_tp_j < 0 }
 					}
 					var:cwic_tp_seller = { exists = yes cwic_trade_route_allowed = yes }
@@ -526,7 +533,7 @@ cwic_trade_purchase_item = {
 			clear_array = cwic_tp_val
 			set_temp_variable = { cwic_tp_acc = 0 }
 			every_other_country = {
-				limit = { cwic_trade_route_allowed = yes }
+				limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
 				cwic_trade_purchase_avail = yes
 				if = {
 					limit = { check_variable = { cwic_tp_v > 0 } }
@@ -1322,6 +1329,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					cwic_trade_route_allowed = yes
+					cwic_trade_port_open = yes
 					NOT = { is_in_array = { array = ROOT.cg_basic_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_basic_offer_applied }
@@ -1371,6 +1379,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					cwic_trade_route_allowed = yes
+					cwic_trade_port_open = yes
 					NOT = { is_in_array = { array = ROOT.cg_durable_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_durable_offer_applied }
@@ -1421,6 +1430,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					cwic_trade_route_allowed = yes
+					cwic_trade_port_open = yes
 					NOT = { is_in_array = { array = ROOT.cg_vehicles_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_vehicles_offer_applied }
@@ -1471,6 +1481,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					cwic_trade_route_allowed = yes
+					cwic_trade_port_open = yes
 					NOT = { is_in_array = { array = ROOT.cg_electronics_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_consumer_electronics_offer_applied }
@@ -1548,9 +1559,76 @@ cwic_trade_classify = {
 	}
 }
 
-# Buyer scope, variable cwic_trq_cur_seller. Output temp cwic_frt_r: 1 land, 2 sea, 3 sea between Europe and Asia or
-# Oceania (Suez). Land needs capitals joined by rail between neighbours or on one continent, or a neighbour without a
-# coast. The rail check depends on its direction and crosses water, hence both directions and the exceptions.
+# UNS scope, once a month before purchasing. Danger at sea per country and the state of its ports: cwic_sea_threat (0 to 1,
+# the engine's convoy threat) and cwic_sea_port (0 never had a naval base or owns no coast, 1 open, 2 lost its last one).
+cwic_trade_sea_world = {
+	every_country = {
+		set_variable = { cwic_frt_cap = capital }
+		set_variable = { cwic_sea_threat = convoy_threat }
+		clamp_variable = { var = cwic_sea_threat min = 0 max = 1 }
+		if = {
+			limit = {
+				any_controlled_state = {
+					any_province_building_level = {
+						province = { all_provinces = yes limit_to_naval_base = yes }
+						building = naval_base
+						level > 0
+					}
+				}
+			}
+			set_variable = { cwic_sea_port = 1 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_sea_port > 0 }
+				any_owned_state = { is_coastal = yes }
+			}
+			set_variable = { cwic_sea_port = 2 }
+		}
+		else = {
+			set_variable = { cwic_sea_port = 0 }
+		}
+		if = {
+			limit = {
+				has_global_flag = cwic_ft_obs_enabled
+				OR = {
+					check_variable = { cwic_sea_threat > 0 }
+					check_variable = { cwic_sea_port = 2 }
+				}
+			}
+			log = "CWIC_TR1;SEA;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_sea_threat|.5];[?cwic_sea_port|.0]"
+		}
+	}
+}
+
+# Buyer scope, temps cwic_trq_got (units dispatched by sea) and variable cwic_trq_cur_seller. Half the higher threat of the
+# two countries is lost, nothing below 0.05: temps cwic_trq_lsh (share lost) and cwic_trq_arr (units that arrive).
+cwic_trade_sea_loss = {
+	set_temp_variable = { cwic_trq_lsh = cwic_sea_threat }
+	var:cwic_trq_cur_seller = { set_temp_variable = { cwic_trq_thr = cwic_sea_threat } }
+	if = {
+		limit = { check_variable = { cwic_trq_thr > cwic_trq_lsh } }
+		set_temp_variable = { cwic_trq_lsh = cwic_trq_thr }
+	}
+	if = {
+		limit = { check_variable = { cwic_trq_lsh < 0.05 } }
+		set_temp_variable = { cwic_trq_lsh = 0 }
+	}
+	else = {
+		multiply_temp_variable = { cwic_trq_lsh = 0.5 }
+		set_temp_variable = { cwic_trq_gone = cwic_trq_got }
+		multiply_temp_variable = { cwic_trq_gone = cwic_trq_lsh }
+		subtract_from_temp_variable = { cwic_trq_arr = cwic_trq_gone }
+		multiply_temp_variable = { cwic_trq_arr = 100 }
+		subtract_from_temp_variable = { cwic_trq_arr = 0.499 }
+		round_temp_variable = cwic_trq_arr
+		divide_temp_variable = { cwic_trq_arr = 100 }
+		clamp_temp_variable = { var = cwic_trq_arr min = 0 }
+	}
+}
+
+# Buyer scope, variable cwic_trq_cur_seller. Output temp cwic_frt_r: 1 land, 2 sea, 3 sea between Europe and countries
+# beyond Suez (cwic_trade_by_land, cwic_trade_beyond_suez).
 cwic_trade_route_type = {
 	set_temp_variable = { cwic_frt_r = 2 }
 	set_variable = { cwic_frt_cap = capital }
@@ -1559,43 +1637,18 @@ cwic_trade_route_type = {
 		var:cwic_trq_cur_seller = {
 			set_variable = { cwic_frt_cap = capital }
 			if = {
-				limit = { cwic_trade_always_sea = no }
-				if = {
-					limit = {
-						is_neighbor_of = PREV
-						OR = {
-							NOT = { any_controlled_state = { is_coastal = yes } }
-							PREV = { NOT = { any_controlled_state = { is_coastal = yes } } }
-							AND = { tag = RAJ PREV = { tag = BAN } }
-							AND = { tag = BAN PREV = { tag = RAJ } }
-						}
-					}
-					set_temp_variable = { cwic_frt_r = 1 }
-				}
-				else_if = {
-					limit = {
-						OR = {
-							is_neighbor_of = PREV
-							cwic_trade_same_continent = yes
-						}
-						OR = {
-							has_railway_connection = { start_state = var:THIS.cwic_frt_cap target_state = var:PREV.cwic_frt_cap }
-							has_railway_connection = { start_state = var:PREV.cwic_frt_cap target_state = var:THIS.cwic_frt_cap }
-						}
-					}
-					set_temp_variable = { cwic_frt_r = 1 }
-				}
+				limit = { cwic_trade_by_land = yes }
+				set_temp_variable = { cwic_frt_r = 1 }
 			}
-			if = {
+			else_if = {
 				limit = {
-					check_variable = { cwic_frt_r = 2 }
 					OR = {
 						AND = {
 							capital_scope = { is_on_continent = europe }
-							PREV = { capital_scope = { OR = { is_on_continent = asia is_on_continent = australia } } }
+							PREV = { cwic_trade_beyond_suez = yes }
 						}
 						AND = {
-							capital_scope = { OR = { is_on_continent = asia is_on_continent = australia } }
+							cwic_trade_beyond_suez = yes
 							PREV = { capital_scope = { is_on_continent = europe } }
 						}
 					}
@@ -1645,13 +1698,14 @@ cwic_trade_freight_bill = {
 	add_to_temp_variable = { cwic_frb = cwic_frb_f }
 }
 
-# Buyer scope, inside cwic_trade_settle_buyer after the goods of row cwic_trq_i are posted. Freight on cwic_trq_got units:
+# Buyer scope, inside cwic_trade_settle_buyer after the goods of row cwic_trq_i are posted. Freight on the cwic_trq_fgt units
+# dispatched, lost ones included:
 # one buyer debit, credited to the seller by land and to the world pool by sea. Aid (source 4) moves no reserves.
 cwic_trade_post_freight = {
 	set_temp_variable = { cwic_frt_r = cwic_trq_rte^cwic_trq_i }
 	set_temp_variable = { cwic_frt_l = cwic_trq_frt^cwic_trq_i }
 	cwic_trade_freight_rate = yes
-	set_temp_variable = { cwic_frt_acc = cwic_trq_got }
+	set_temp_variable = { cwic_frt_acc = cwic_trq_fgt }
 	multiply_temp_variable = { cwic_frt_acc = cwic_trq_price^cwic_trq_i }
 	multiply_temp_variable = { cwic_frt_acc = cwic_frt_e }
 	add_to_temp_variable = { cwic_frt_acc = cwic_trq_frs^cwic_trq_i }
@@ -1741,8 +1795,10 @@ cwic_trade_freight_pool = {
 # cwic_trq_id, _seller (country id), _item (1 oil, 2 aluminium, 3 rubber, 4 tungsten, 5 steel, 6 chromium,
 # 7-10 CG basic/durable/vehicles/electronics), _qty (unit-month), _price (BasePrice at request), _prom (CG promise held),
 # _resid (sub-tick carry, D x 1000), _src (1 raw auto, 2 CG auto, 3 content vehicles, 4 PRC aid focus, 5 human manual),
-# _age (closes seen), _class (1 subject, 2 targeted, 3 ordinary), _dlv (quantity allocated by the last world allocation, -1 before it),
-# _due (allocated quantity not yet billed: added at each allocation, cleared by the next close or by succession),
+# _age (closes seen), _class (1 subject, 2 targeted, 3 ordinary), _dlv (quantity that arrived from the last world allocation, -1 before it),
+# _snt (quantity the seller dispatched in it), _los (share lost at sea in it, -1 when a lost port stopped it),
+# _due (arrived), _dsp (dispatched) and _prm (war-risk premium in units: arrived x half the share lost): not yet billed, added
+# at each allocation, cleared by the next close or by succession,
 # _rte (1 land, 2 sea, 3 sea through Suez), _frt (freight rate locked with the order), _frs (freight carry, D x 1000).
 # Delivery: country variable cwic_td_<item> is the net signed cost carried by cwic_trade_delivery
 # (outgoing deliveries as seller minus incoming deliveries as buyer). UNS reallocates every request monthly.
@@ -1750,6 +1806,7 @@ cwic_trade_freight_pool = {
 # Automatic and manual sources (1, 2, 5) need strictly more available cash (currentMoney less cwic_trade_held) than the
 # bill with freight, and unless the buyer issues a reserve currency strictly more available reserves (CWIC_fx_reserves less
 # cwic_trq_held_x) too; otherwise temp cwic_trq_rejected = 1 (cash) or 2 (reserves only) and nothing is recorded.
+# The bill assumes full delivery: with a share L lost, goods and premium cost (1 - L)(1 + L / 2) of that, never more.
 # Content and aid (3, 4) are compulsory.
 cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_rejected = 0 }
@@ -1814,6 +1871,10 @@ cwic_trade_record_request = {
 		add_to_array = { cwic_trq_class = cwic_trq_cls }
 		add_to_array = { cwic_trq_dlv = -1 }
 		add_to_array = { cwic_trq_due = 0 }
+		add_to_array = { cwic_trq_snt = 0 }
+		add_to_array = { cwic_trq_dsp = 0 }
+		add_to_array = { cwic_trq_prm = 0 }
+		add_to_array = { cwic_trq_los = 0 }
 		add_to_array = { cwic_trq_rte = cwic_trq_rt }
 		add_to_array = { cwic_trq_frt = cwic_trq_fr }
 		add_to_array = { cwic_trq_frs = 0 }
@@ -1851,13 +1912,17 @@ cwic_trade_held = {
 	while_loop_effect = {
 		limit = { check_variable = { cwic_thd_i < cwic_trq_id^num } }
 		set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
+		add_to_temp_variable = { cwic_thd_v = cwic_trq_prm^cwic_thd_i }
+		set_temp_variable = { cwic_thd_f = cwic_trq_dsp^cwic_thd_i }
 		if = {
-			limit = { NOT = { check_variable = { cwic_thd_v > 0 } } }
+			limit = { NOT = { check_variable = { cwic_thd_f > 0 } } }
 			set_temp_variable = { cwic_thd_v = cwic_trq_qty^cwic_thd_i }
+			set_temp_variable = { cwic_thd_f = cwic_thd_v }
 		}
 		if = {
-			limit = { check_variable = { cwic_thd_v > 0 } }
+			limit = { check_variable = { cwic_thd_f > 0 } }
 			multiply_temp_variable = { cwic_thd_v = cwic_trq_price^cwic_thd_i }
+			multiply_temp_variable = { cwic_thd_f = cwic_trq_price^cwic_thd_i }
 			set_temp_variable = { cwic_thd_r = cwic_trq_frt^cwic_thd_i }
 			if = {
 				limit = {
@@ -1866,7 +1931,6 @@ cwic_trade_held = {
 				}
 				multiply_temp_variable = { cwic_thd_r = 1.5 }
 			}
-			set_temp_variable = { cwic_thd_f = cwic_thd_v }
 			multiply_temp_variable = { cwic_thd_f = cwic_thd_r }
 			add_to_temp_variable = { cwic_thd_f = cwic_trq_frs^cwic_thd_i }
 			divide_temp_variable = { cwic_thd_f = 1000 }
@@ -2350,7 +2414,8 @@ cwic_trade_reset_item_legs = {
 
 # UNS scope, once a month from UNS's own on_monthly. Reallocates every open request from the sellers' free surplus,
 # subject requests first, then targeted, then ordinary; within a class in country and request order.
-# Each allocation is capped at the seller's remaining free surplus; routes that lost access get 0.
+# Each allocation is capped at the seller's remaining free surplus; routes that lost access get 0. By sea nothing leaves
+# while either side has lost its last port, and the seller gives up every unit dispatched while the buyer gets those that arrive.
 cwic_trade_deliver_world = {
 	set_variable = { global.cwic_tdw_oil = 0 }
 	set_variable = { global.cwic_tdo_oil = 0 }
@@ -2399,7 +2464,15 @@ cwic_trade_deliver_world = {
 					set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 					set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 					set_temp_variable = { cwic_trq_got = 0 }
+					set_temp_variable = { cwic_trq_lsh = 0 }
 					if = {
+						limit = {
+							check_variable = { cwic_trq_rte^cwic_trq_i > 1 }
+							var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes cwic_trade_port_shut = yes }
+						}
+						set_temp_variable = { cwic_trq_lsh = -1 }
+					}
+					else_if = {
 						limit = { var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes } }
 						var:cwic_trq_cur_seller = { cwic_trade_item_free_read = yes }
 						set_temp_variable = { cwic_trq_got = cwic_trq_qty^cwic_trq_i }
@@ -2410,21 +2483,38 @@ cwic_trade_deliver_world = {
 						divide_temp_variable = { cwic_trq_got = 100 }
 						clamp_temp_variable = { var = cwic_trq_got min = 0 }
 					}
+					set_temp_variable = { cwic_trq_arr = cwic_trq_got }
 					if = {
 						limit = { check_variable = { cwic_trq_got > 0 } }
+						if = {
+							limit = { check_variable = { cwic_trq_rte^cwic_trq_i > 1 } }
+							cwic_trade_sea_loss = yes
+						}
 						set_temp_variable = { cwic_trq_tdd = cwic_trq_got }
 						var:cwic_trq_cur_seller = {
 							cwic_trade_item_free_take = yes
 							cwic_trade_item_td_add = yes
 						}
+						set_temp_variable = { cwic_trq_tdd = cwic_trq_arr }
 						multiply_temp_variable = { cwic_trq_tdd = -1 }
 						cwic_trade_item_td_add = yes
+						set_temp_variable = { cwic_trq_pgt = cwic_trq_arr }
+						multiply_temp_variable = { cwic_trq_pgt = cwic_trq_lsh }
+						multiply_temp_variable = { cwic_trq_pgt = 0.5 }
+						add_to_variable = { cwic_trq_prm^cwic_trq_i = cwic_trq_pgt }
 					}
-					set_variable = { cwic_trq_dlv^cwic_trq_i = cwic_trq_got }
-					add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_got }
+					set_variable = { cwic_trq_dlv^cwic_trq_i = cwic_trq_arr }
+					set_variable = { cwic_trq_snt^cwic_trq_i = cwic_trq_got }
+					set_variable = { cwic_trq_los^cwic_trq_i = cwic_trq_lsh }
+					add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_arr }
+					add_to_variable = { cwic_trq_dsp^cwic_trq_i = cwic_trq_got }
 					if = {
 						limit = { has_global_flag = cwic_ft_obs_enabled }
-						log = "CWIC_M1;ALLOC;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_id^cwic_trq_i|.0];[?cwic_trq_qty^cwic_trq_i|.5];[?cwic_trq_got|.5]"
+						set_temp_variable = { cwic_trq_rid = cwic_trq_id^cwic_trq_i }
+						set_temp_variable = { cwic_trq_rq = cwic_trq_qty^cwic_trq_i }
+						var:cwic_trq_cur_seller = {
+							log = "CWIC_M1;ALLOC;[GetYear];[GetMonth];[PREV.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_rq|.5];[?cwic_trq_got|.5];[?cwic_trq_arr|.5];[?cwic_trq_lsh|.5];[THIS.GetTag]"
+						}
 					}
 				}
 				add_to_temp_variable = { cwic_trq_i = 1 }
@@ -2456,10 +2546,11 @@ cwic_trade_close_row = {
 	set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 	set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 	if = {
-		limit = { check_variable = { cwic_trq_dlv^cwic_trq_i > 0 } }
+		limit = { check_variable = { cwic_trq_snt^cwic_trq_i > 0 } }
 		set_temp_variable = { cwic_trq_tdd = cwic_trq_dlv^cwic_trq_i }
 		cwic_trade_item_td_add = yes
 		force_update_dynamic_modifier = yes
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_snt^cwic_trq_i }
 		multiply_temp_variable = { cwic_trq_tdd = -1 }
 		if = {
 			limit = { var:cwic_trq_cur_seller = { exists = yes } }
@@ -2487,6 +2578,10 @@ cwic_trade_close_row = {
 	remove_from_array = { array = cwic_trq_class index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_dlv index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_due index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_snt index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_dsp index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_prm index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_los index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_rte index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_frt index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_frs index = cwic_trq_i }
@@ -2576,7 +2671,7 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
 			set_temp_variable = { cg_free = cg_basic_offer_applied }
 			multiply_temp_variable = { cg_free = 0.8 }
 			subtract_from_temp_variable = { cg_free = cg_basic_promised }
@@ -2600,7 +2695,7 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
 			set_temp_variable = { cg_free = cg_durable_offer_applied }
 			multiply_temp_variable = { cg_free = 0.8 }
 			subtract_from_temp_variable = { cg_free = cg_durable_promised }
@@ -2624,7 +2719,7 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
 			set_temp_variable = { cg_free = cg_vehicles_offer_applied }
 			multiply_temp_variable = { cg_free = 0.8 }
 			subtract_from_temp_variable = { cg_free = cg_vehicles_promised }
@@ -2648,7 +2743,7 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
 			set_temp_variable = { cg_free = cg_consumer_electronics_offer_applied }
 			multiply_temp_variable = { cg_free = 0.8 }
 			subtract_from_temp_variable = { cg_free = cg_consumer_electronics_promised }
@@ -2727,7 +2822,7 @@ cwic_trade_manual_sub = {
 			cwic_trade_item_trm_add = yes
 		}
 		else_if = {
-			limit = { check_variable = { cwic_trq_due^cwic_trq_i > 0 } }
+			limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
 			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 			cwic_trade_row_stop = yes
 		}
@@ -2785,10 +2880,11 @@ cwic_trade_collect_receipts = {
 	}
 }
 
-# Buyer scope, inside its own armed close. Bill each request's unbilled allocation (cwic_trq_due) at the locked price and freight,
+# Buyer scope, inside its own armed close. Bill each request's unbilled arrivals (cwic_trq_due) with their war-risk premium
+# (cwic_trq_prm) at the locked price, and freight on the units dispatched (cwic_trq_dsp),
 # queue the identical amount for the seller, then close (1 access lost, 2 short, 3 aged, 4 terminal after succession,
 # 5 seller ceased to exist) or age the request. Rows not yet allocated (cwic_trq_dlv < 0) are neither billed nor closed
-# as short. A lost route or seller writes the unbilled allocation off.
+# as short, nor are orders waiting for a lost port. A lost route or seller writes the unbilled allocation off.
 cwic_trade_settle_buyer = {
 	if = {
 		limit = {
@@ -2810,6 +2906,8 @@ cwic_trade_settle_buyer = {
 				set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 				set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 				set_temp_variable = { cwic_trq_got = 0 }
+				set_temp_variable = { cwic_trq_fgt = 0 }
+				set_temp_variable = { cwic_trq_pgt = 0 }
 				set_temp_variable = { cwic_trq_post = 0 }
 				set_temp_variable = { cwic_trq_ok = 0 }
 				set_temp_variable = { cwic_frt_post = 0 }
@@ -2818,11 +2916,16 @@ cwic_trade_settle_buyer = {
 					set_temp_variable = { cwic_trq_ok = 1 }
 					set_temp_variable = { cwic_trq_got = cwic_trq_due^cwic_trq_i }
 					clamp_temp_variable = { var = cwic_trq_got min = 0 }
+					set_temp_variable = { cwic_trq_fgt = cwic_trq_dsp^cwic_trq_i }
+					set_temp_variable = { cwic_trq_pgt = cwic_trq_prm^cwic_trq_i }
 				}
 				set_variable = { cwic_trq_due^cwic_trq_i = 0 }
+				set_variable = { cwic_trq_dsp^cwic_trq_i = 0 }
+				set_variable = { cwic_trq_prm^cwic_trq_i = 0 }
 				if = {
-					limit = { check_variable = { cwic_trq_got > 0 } }
+					limit = { check_variable = { cwic_trq_fgt > 0 } }
 					set_temp_variable = { cwic_trq_acc = cwic_trq_got }
+					add_to_temp_variable = { cwic_trq_acc = cwic_trq_pgt }
 					multiply_temp_variable = { cwic_trq_acc = cwic_trq_price^cwic_trq_i }
 					add_to_temp_variable = { cwic_trq_acc = cwic_trq_resid^cwic_trq_i }
 					set_temp_variable = { cwic_trq_post = cwic_trq_acc }
@@ -2855,10 +2958,17 @@ cwic_trade_settle_buyer = {
 					}
 				}
 				else_if = {
-					limit = { check_variable = { cwic_trq_dlv^cwic_trq_i = 0 } }
+					limit = {
+						check_variable = { cwic_trq_dlv^cwic_trq_i = 0 }
+						check_variable = { cwic_trq_snt^cwic_trq_i = 0 }
+						OR = {
+							check_variable = { cwic_trq_los^cwic_trq_i > -1 }
+							check_variable = { cwic_trq_qty^cwic_trq_i = 0 }
+						}
+					}
 					set_temp_variable = { cwic_trq_reason = 2 }
 					if = {
-						limit = { check_variable = { cwic_trq_got > 0 } }
+						limit = { check_variable = { cwic_trq_fgt > 0 } }
 						set_temp_variable = { cwic_trq_reason = 4 }
 					}
 				}
@@ -2890,7 +3000,7 @@ cwic_trade_settle_buyer = {
 					set_temp_variable = { cwic_frt_l = cwic_trq_frt^cwic_trq_i }
 					cwic_trade_freight_rate = yes
 					var:cwic_trq_cur_seller = {
-						log = "CWIC_TR1;LEG;[GetYear];[GetMonth];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_post|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_reason|.0];[?cwic_frt_e|.5];[?cwic_frt_post|.5];[?cwic_frt_left|.5]"
+						log = "CWIC_TR1;LEG;[GetYear];[GetMonth];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_post|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_reason|.0];[?cwic_frt_e|.5];[?cwic_frt_post|.5];[?cwic_frt_left|.5];[?cwic_trq_fgt|.5];[?cwic_trq_pgt|.5]"
 					}
 				}
 				if = {
@@ -2964,6 +3074,7 @@ cwic_trade_succession = {
 			add_to_variable = { cwic_trv_cg_electronics = PREV.cwic_trv_cg_electronics }
 		}
 	}
+	set_variable = { cwic_sea_port = 0 }
 	set_variable = { cwic_trade_receivable = 0 }
 	set_variable = { cwic_trade_rcv_raw = 0 }
 	set_variable = { cwic_trade_receivable_x = 0 }
@@ -3016,7 +3127,7 @@ cwic_trade_succession_sold = {
 			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_act = 1 }
 			if = {
-				limit = { check_variable = { cwic_trq_due^cwic_trq_i > 0 } }
+				limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
 				if = {
 					limit = { check_variable = { cwic_tsc_h = 0 } }
 					set_temp_variable = { cwic_tsc_act = 5 }
@@ -3055,7 +3166,7 @@ cwic_trade_succession_bought = {
 		set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 		set_temp_variable = { cwic_tsc_act = 1 }
 		if = {
-			limit = { check_variable = { cwic_trq_due^cwic_trq_i > 0 } }
+			limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
 			if = {
 				limit = { check_variable = { cwic_tsc_h = 0 } }
 				set_temp_variable = { cwic_tsc_act = 5 }
@@ -3079,6 +3190,8 @@ cwic_trade_succession_bought = {
 			set_temp_variable = { cwic_tsc_v_src = cwic_trq_src^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_class = cwic_trq_class^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_due = cwic_trq_due^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_dsp = cwic_trq_dsp^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_prm = cwic_trq_prm^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_rte = cwic_trq_rte^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_frt = cwic_trq_frt^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_frs = cwic_trq_frs^cwic_trq_i }
@@ -3095,6 +3208,10 @@ cwic_trade_succession_bought = {
 				add_to_array = { cwic_trq_dlv = 0 }
 				add_to_array = { cwic_trq_age = 0 }
 				add_to_array = { cwic_trq_due = cwic_tsc_v_due }
+				add_to_array = { cwic_trq_dsp = cwic_tsc_v_dsp }
+				add_to_array = { cwic_trq_prm = cwic_tsc_v_prm }
+				add_to_array = { cwic_trq_snt = 0 }
+				add_to_array = { cwic_trq_los = 0 }
 				add_to_array = { cwic_trq_rte = cwic_tsc_v_rte }
 				add_to_array = { cwic_trq_frt = cwic_tsc_v_frt }
 				add_to_array = { cwic_trq_frs = cwic_tsc_v_frs }
@@ -3121,22 +3238,25 @@ cwic_trade_succession_row = {
 		set_temp_variable = { cwic_trq_rid = cwic_trq_id^cwic_trq_i }
 		set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 		set_temp_variable = { cwic_trq_got = cwic_trq_due^cwic_trq_i }
+		set_temp_variable = { cwic_trq_fgt = cwic_trq_dsp^cwic_trq_i }
+		set_temp_variable = { cwic_trq_pgt = cwic_trq_prm^cwic_trq_i }
 		set_temp_variable = { cwic_trq_left = cwic_trq_resid^cwic_trq_i }
 		var:cwic_trq_cur_seller = {
-			log = "CWIC_TR1;SUC;[GetYear];[GetMonth];ROW;[?cwic_tsc_act|.0];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5]"
+			log = "CWIC_TR1;SUC;[GetYear];[GetMonth];ROW;[?cwic_tsc_act|.0];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_fgt|.5];[?cwic_trq_pgt|.5]"
 		}
 	}
 }
 
 # Buyer scope, temp cwic_trq_i, cwic_trq_cur_seller: make row i terminal. Its flow stops at once, the manual
-# quantity leaves the Trade tab, and only its unbilled quantity (cwic_trq_due) remains to bill.
+# quantity leaves the Trade tab, and only its unbilled quantity (cwic_trq_due, _dsp, _prm) remains to bill.
 cwic_trade_row_stop = {
 	set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 	if = {
-		limit = { check_variable = { cwic_trq_dlv^cwic_trq_i > 0 } }
+		limit = { check_variable = { cwic_trq_snt^cwic_trq_i > 0 } }
 		set_temp_variable = { cwic_trq_tdd = cwic_trq_dlv^cwic_trq_i }
 		cwic_trade_item_td_add = yes
 		force_update_dynamic_modifier = yes
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_snt^cwic_trq_i }
 		multiply_temp_variable = { cwic_trq_tdd = -1 }
 		var:cwic_trq_cur_seller = { cwic_trade_item_td_add = yes }
 	}
@@ -3148,6 +3268,8 @@ cwic_trade_row_stop = {
 	}
 	set_variable = { cwic_trq_qty^cwic_trq_i = 0 }
 	set_variable = { cwic_trq_dlv^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_snt^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_los^cwic_trq_i = 0 }
 	set_variable = { cwic_trq_age^cwic_trq_i = 0 }
 }
 
@@ -3178,8 +3300,8 @@ cwic_trade_succession_sweep = {
 }
 
 # Display copy of the open orders for the Trade order list. State: 1 waiting for a first delivery, 2 delivered in full,
-# 3 part delivered, 4 stopped with a last bill, 5 access lost, 6 nothing delivered. Unit price and bill with freight in
-# millions, freight rate in percent.
+# 3 part delivered, 4 stopped with a last bill, 5 access lost, 6 nothing delivered, 7 waiting for a lost port, 8 part lost at
+# sea. Unit price and bill with premium and freight in millions, freight rate and share lost in percent.
 cwic_trade_page_orders = {
 	clear_array = cwic_tov_item
 	clear_array = cwic_tov_seller
@@ -3192,6 +3314,7 @@ cwic_trade_page_orders = {
 	clear_array = cwic_tov_cgf
 	clear_array = cwic_tov_rte
 	clear_array = cwic_tov_frt
+	clear_array = cwic_tov_los
 	set_temp_variable = { cwic_tov_i = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tov_i < cwic_trq_id^num } }
@@ -3209,6 +3332,14 @@ cwic_trade_page_orders = {
 		else_if = {
 			limit = { check_variable = { cwic_trq_dlv^cwic_tov_i < 0 } }
 			set_temp_variable = { cwic_tov_s = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_los^cwic_tov_i < 0 } }
+			set_temp_variable = { cwic_tov_s = 7 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_los^cwic_tov_i > 0 } }
+			set_temp_variable = { cwic_tov_s = 8 }
 		}
 		else_if = {
 			limit = { check_variable = { cwic_trq_dlv^cwic_tov_i = 0 } }
@@ -3229,11 +3360,14 @@ cwic_trade_page_orders = {
 		add_to_array = { cwic_tov_rte = cwic_frt_r }
 		set_temp_variable = { cwic_tov_f = { value = cwic_frt_e multiply = 100 } }
 		add_to_array = { cwic_tov_frt = cwic_tov_f }
+		set_temp_variable = { cwic_tov_f = { value = cwic_trq_los^cwic_tov_i multiply = 100 } }
+		add_to_array = { cwic_tov_los = cwic_tov_f }
 		set_temp_variable = { cwic_tov_b = 0 }
 		if = {
 			limit = { NOT = { check_variable = { cwic_tov_s = 5 } } }
-			set_temp_variable = { cwic_tov_b = { value = cwic_trq_due^cwic_tov_i max = 0 multiply = cwic_trq_price^cwic_tov_i } }
-			multiply_temp_variable = { cwic_frt_e = cwic_tov_b }
+			set_temp_variable = { cwic_tov_b = { value = cwic_trq_due^cwic_tov_i add = cwic_trq_prm^cwic_tov_i multiply = cwic_trq_price^cwic_tov_i } }
+			set_temp_variable = { cwic_tov_f = { value = cwic_trq_dsp^cwic_tov_i multiply = cwic_trq_price^cwic_tov_i } }
+			multiply_temp_variable = { cwic_frt_e = cwic_tov_f }
 			add_to_temp_variable = { cwic_tov_b = cwic_frt_e }
 		}
 		add_to_array = { cwic_tov_bill = cwic_tov_b }

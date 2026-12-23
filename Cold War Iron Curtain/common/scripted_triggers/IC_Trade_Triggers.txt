@@ -23,6 +23,85 @@ cwic_trade_always_sea = {
 	}
 }
 
+# Seller scope, PREV = buyer. Land needs capitals joined by rail between neighbours or on one continent, or a neighbour
+# without a coast. The rail check depends on its direction and crosses water, hence both directions and the exceptions.
+# Reads each side's capital from cwic_frt_cap.
+cwic_trade_by_land = {
+	cwic_trade_always_sea = no
+	OR = {
+		AND = {
+			is_neighbor_of = PREV
+			OR = {
+				NOT = { any_controlled_state = { is_coastal = yes } }
+				PREV = { NOT = { any_controlled_state = { is_coastal = yes } } }
+				AND = { tag = RAJ PREV = { tag = BAN } }
+				AND = { tag = BAN PREV = { tag = RAJ } }
+			}
+		}
+		AND = {
+			OR = {
+				is_neighbor_of = PREV
+				cwic_trade_same_continent = yes
+			}
+			OR = {
+				has_railway_connection = { start_state = var:THIS.cwic_frt_cap target_state = var:PREV.cwic_frt_cap }
+				has_railway_connection = { start_state = var:PREV.cwic_frt_cap target_state = var:THIS.cwic_frt_cap }
+			}
+		}
+	}
+}
+
+# Seller scope, PREV = buyer: one of them has lost its last naval base, so nothing moves by sea.
+cwic_trade_port_shut = {
+	OR = {
+		check_variable = { cwic_sea_port = 2 }
+		check_variable = { PREV.cwic_sea_port = 2 }
+	}
+}
+
+# Seller scope, PREV = buyer: goods can move between them, by sea or by land.
+cwic_trade_port_open = {
+	OR = {
+		cwic_trade_port_shut = no
+		cwic_trade_by_land = yes
+	}
+}
+
+# Country scope: its sea trade with Europe uses the canal. The Levant, Turkey and the Caucasus ship from the Mediterranean
+# or the Black Sea.
+cwic_trade_beyond_suez = {
+	OR = {
+		capital_scope = { is_on_continent = asia }
+		capital_scope = { is_on_continent = australia }
+		AND = {
+			capital_scope = { is_on_continent = middle_east }
+			NOT = {
+				OR = {
+					tag = TUR
+					tag = SRT
+					tag = KRD
+					tag = SYR
+					tag = ALW
+					tag = LEB
+					tag = ISR
+					tag = PAL
+					tag = GEO
+					tag = ARM
+					tag = AZR
+					tag = ADJ
+					tag = ING
+					tag = JAV
+					tag = NAK
+					tag = NGK
+					tag = NOS
+					tag = SOS
+					tag = TLM
+				}
+			}
+		}
+	}
+}
+
 # Seller scope, PREV = buyer: both capitals on one continent.
 cwic_trade_same_continent = {
 	OR = {

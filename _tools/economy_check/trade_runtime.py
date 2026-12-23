@@ -1,7 +1,7 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments], build DIR
---reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], or check --mode MODE FRESH.log RELOAD.log
-with MODE enabled, disabled, succession, commitments, reserves or reserves-disabled. --natural has no check: read its log
-with `trade_settlement.py`.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea], build DIR
+--reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
+RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. --natural and --war have
+no check: read their logs with `trade_settlement.py`.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -46,7 +46,14 @@ cases of --commitments alone. FIRST_RELEASE is released for the first time on da
 releases and annexation run with a peg, a printed 15 D and a foreign loan and its payoff added, and no country may move
 any X after day 3.
 
+--sea (Full only, day 20 checkpoint, run to day 75): losses, the war-risk premium and lost ports. The mod's convoy threat is
+replaced by SEA_THREAT, everything else is live. Day 2 records SEA_REQUESTS. Day 14 MEX annexes HON (buyer) and SAU annexes KUW
+(seller) with goods under way; day 15 SGP cancels its manual order. Day 5 to 45 Suez is closed: ITA's Gulf oil pays the
+surcharge, TUR's French steel does not. Day 21 CUB loses its naval bases after the June delivery: July moves nothing and day
+45 gives it one back. GUA never had one.
+
 --natural (Full): the recorder only, one line per money-printing decision, day 20 checkpoint, run to day 410.
+--war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
 """
 import argparse
 import sys
@@ -57,7 +64,14 @@ import trade_settlement as ts
 
 MARK = 'TRR;'
 CHECKPOINT, DONE = 20, 75
-RESERVES_DONE, NATURAL_DONE = 95, 410
+RESERVES_DONE, NATURAL_DONE, WAR_DONE = 95, 410, 260
+SEA_SOURCE = 'common/scripted_effects/IC_Trade_Scripted_Effects.txt'
+SEA_THREAT = {'URG': '0.04', 'CHL': '0.05', 'COL': '0.68', 'PER': '1', 'MEX': '1', 'CAN': '0.68', 'SGP': '0.68', 'HON': '0.68'}
+CUBAN_PORTS = (7622, 13295, 1550, 7546, 16227, 16228)   # Havana first
+# Compulsory orders of (buyer, seller, item, units), except SGP's manual one.
+SEA_REQUESTS = (('PAR', 'USA', 5, 10), ('URG', 'USA', 5, 10), ('CHL', 'USA', 5, 10), ('COL', 'USA', 5, 10), ('PER', 'USA', 5, 10),
+                ('MEX', 'USA', 5, 10), ('DOM', 'CAN', 5, 5), ('SGP', 'USA', 5, 1, 5), ('SGP', 'KUW', 1, 5), ('HON', 'USA', 5, 10),
+                ('CUB', 'USA', 5, 4), ('GUA', 'USA', 5, 4), ('ITA', 'SAU', 1, 2), ('TUR', 'FRA', 5, 2))
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
 PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
@@ -277,7 +291,43 @@ def build_reserves(directory, start, disabled):
 ''')
 
 
-def build_natural(directory, start):
+def build_sea(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    text = (MOD / SEA_SOURCE).read_bytes()
+    live = b'set_variable = { cwic_sea_threat = convoy_threat }'
+    if text.count(live) != 1:
+        raise ValueError('convoy threat reader not found')
+    (out / SEA_SOURCE).parent.mkdir(parents=True)
+    (out / SEA_SOURCE).write_bytes(text.replace(live, b'set_variable = { cwic_sea_threat = trr_threat }'))
+    steel = ' '.join(f'{tag} = {{ log = "{MARK}steel;[?global.trr_day|.0];{tag};[?resource@steel|.3];[?cwic_td_steel|.3]" }}'
+                     for tag in ('COL', 'PER'))
+    ports = f'CUB = {{ log = "{MARK}port;[?global.trr_day|.0];CUB;[?cwic_sea_port|.0];[?cwic_trq_id^num|.0]" }}'
+    events = {2: (' '.join(f'{tag} = {{ set_variable = {{ trr_threat = {threat} }} }}' for tag, threat in SEA_THREAT.items()) + ' '
+                  + 'SGP = { set_variable = { currentMoney = 5 } set_variable = { CWIC_fx_reserves = 5 } } '
+                  + ' '.join(request(*r) for r in SEA_REQUESTS)),
+              5: 'set_global_flag = SUEZ_CANAL_BLOCKED',
+              14: ('MEX = { annex_country = { target = HON transfer_troops = yes } } '
+                   'SAU = { annex_country = { target = KUW transfer_troops = yes } }'),
+              15: 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }',
+              21: 'CUB = { ' + ' '.join(f'remove_building = {{ type = naval_base level = 10 province = {p} }}' for p in CUBAN_PORTS) + ' }',
+              45: ('clr_global_flag = SUEZ_CANAL_BLOCKED 315 = { add_building_construction = { type = naval_base level = 1 '
+                   f'province = {CUBAN_PORTS[0]} instant_build = yes }} }}')}
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;sea"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {' '.join(at(day, steel) for day in (9, 11, 12))}
+  {' '.join(at(day, ports) for day in (12, 44, 72))}
+  {at(DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def build_natural(directory, start, war=False):
     out = Path(directory)
     skeleton(out, False, start, f'{int(start) + 2}.1.1')
     text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
@@ -294,8 +344,9 @@ def build_natural(directory, start):
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
   {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
+  {at(3, 'USA = { declare_war_on = { target = SOV type = annex_everything } }') if war else ''}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
-  {at(NATURAL_DONE, f'log = "{MARK}done"')}
+  {at(WAR_DONE if war else NATURAL_DONE, f'log = "{MARK}done"')}
  }} }}
 }}
 ''')
@@ -609,6 +660,84 @@ def freight_cases(rows):
     }
 
 
+def sea_cases(log):
+    """Outcome of each controlled order at sea, from one lineage's rows."""
+    cut = lambda kind, tag='CWIC_TR1': [l.split(f'{tag};{kind};', 1)[1].strip().split(';') for l in log if f'{tag};{kind};' in l]
+    keys = {(r[0], r[2]): r for r in SEA_REQUESTS}
+    mine = {}
+    for v in cut('REQ'):
+        key = keys.get((v[2], int(v[5])))
+        if key and v[9] in ('3', '5') and v[1] == 'May' and key[:3] not in mine:
+            mine[key[:3]] = v[3], v[11]
+    allocs = {(v[3], v[1]): v for v in cut('ALLOC', 'CWIC_M1')}
+    legs = {(v[4], v[1]): v for v in cut('LEG')}
+
+    def sent(buyer, seller, item=5, month='June'):
+        v = allocs[mine[buyer, seller, item][0], month]
+        return tuple(float(x) for x in v[5:8])
+
+    def leg(buyer, seller, item=5, month='July'):
+        return legs[mine[buyer, seller, item][0], month]
+
+    rate = lambda *a, **k: leg(*a, **k)[11]
+    paid = leg('COL', 'USA')
+    price = float(next(v[7] for v in cut('REQ') if v[3] == mine['COL', 'USA', 5][0]))
+    steel = {(int(v[0]), v[1]): tuple(map(float, v[2:])) for v in cut('steel', 'TRR')}
+    ports = {int(v[0]): v[2] for v in cut('port', 'TRR')}
+    cuba, cuba_leg = mine['CUB', 'USA', 5][0], leg('CUB', 'USA', month='August')
+    heir, seller = leg('HON', 'USA'), leg('SGP', 'KUW', 1)
+    return {
+        'peace loses nothing': sent('PAR', 'USA') == (10, 10, 0),
+        'threat below 0.05 loses nothing': sent('URG', 'USA') == (10, 10, 0),
+        'threat 0.05 loses 2.5%': sent('CHL', 'USA') == (10, 9.75, .025),
+        'threat 0.68 loses 34%': sent('COL', 'USA') == (10, 6.6, .34),
+        'threat 1 loses half': sent('PER', 'USA') == (10, 5, .5),
+        'land loses nothing under threat': mine['MEX', 'USA', 5][1] == '1' and sent('MEX', 'USA') == (10, 10, 0),
+        "the seller's threat counts": sent('DOM', 'CAN') == (5, 3.3, .34),
+        'the buyer pays arrivals, premium and full freight': abs(float(paid[7]) * 1000 - 6.6 * 1.17 * price) < .02
+                                                              and abs(float(paid[12]) * 1000 - 10 * .1 * price) < .02,
+        # The engine shows the stock in whole units, rounded to the nearest.
+        'only arrivals enter the stock': all(abs((steel[12, t][0] - steel[9, t][0]) + (steel[12, t][1] - steel[9, t][1])) <= .5
+                                             and steel[12, t][1] < steel[9, t][1] for t in ('COL', 'PER')),
+        'a cancelled order bills what arrived': leg('SGP', 'USA')[10] == '4' and float(leg('SGP', 'USA')[6]) == .66,
+        'the heir pays the inherited loss': heir[2] == 'MEX' and heir[10] == '4' and float(heir[6]) == 6.6 and float(heir[14]) == 10,
+        "the seller's heir is paid": seller[3] == 'SAU' and seller[10] == '4' and float(seller[7]) > 0,
+        'a country without ports trades': sent('GUA', 'USA')[1] == 4,
+        'a lost port stops the order': ports.get(44) == '2' and allocs[cuba, 'July'][5:8] == ['0.00000', '0.00000', '-1.00000'],
+        'the order waits unbilled': float(cuba_leg[7]) == 0 and cuba_leg[10] == '0',
+        'a new port resumes it': ports.get(72) == '1' and sent('CUB', 'USA', month='August')[1] > 0,
+        'nothing is ordered by sea without a port': not any(v[2] == 'CUB' and v[1] == 'July' and v[11] != '1' for v in cut('REQ')),
+        'Gulf oil to Europe pays the Suez surcharge': (rate('ITA', 'SAU', 1), rate('ITA', 'SAU', 1, month='August')) == ('0.15000', '0.10000'),
+        'the Mediterranean does not': mine['TUR', 'FRA', 5][1] == '2' and rate('TUR', 'FRA') == '0.10000',
+    }
+
+
+def check_sea(paths):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = [] if any(f'{MARK}mode;sea' in l for l in fresh) else ['fresh log is not the sea fixture']
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger, summary = [], {}
+            try:
+                summary, errors = ts.check(logs, ledger=ledger)
+                cases = sea_cases([l for p in logs for l in lines(p)])
+            except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
+                errors, cases = [repr(exc)], {}
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+            print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases,', f'{summary.get("lost_at_sea")} units lost,',
+                  sum('event' in r and 'held_d' in r for r in ledger), 'balances compared with the game')
+    print('\n'.join(failures) or 'check OK (sea)')
+    return bool(failures)
+
+
 def check_commitments(paths):
     import tempfile
     fresh, reload = (lines(p) for p in paths)
@@ -701,6 +830,8 @@ def check(paths, mode):
         return check_succession(paths)
     if mode == 'commitments':
         return check_commitments(paths)
+    if mode == 'sea':
+        return check_sea(paths)
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -791,25 +922,27 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'reserves', 'natural'):
+    for name in ('succession', 'commitments', 'sea', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.natural):
+        if args.disabled and (args.succession or args.commitments or args.sea or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural):
             parser.error('--start applies to --reserves and --natural')
         if args.reserves:
             build_reserves(args.dir, args.start, args.disabled)
-        elif args.natural:
-            build_natural(args.dir, args.start)
+        elif args.natural or args.war:
+            build_natural(args.dir, args.start, args.war)
+        elif args.sea:
+            build_sea(args.dir)
         elif args.succession:
             build_succession(args.dir)
         elif args.commitments:
