@@ -33,6 +33,8 @@ class Game:
         self.trace=[]
         self.events=[]
         self.frm=None
+        # A test's own answer to a random draw, by the variable drawn into.
+        self.rolls={}
     @property
     def d(self):
         return self.db[self.stack[-1]]
@@ -110,6 +112,8 @@ class Game:
         yes=v=="yes"
         if k in ("AND","limit"):
             return self.truth(v)
+        if k=="custom_trigger_tooltip":
+            return self.truth([e for e in v if e[0]!="tooltip"])
         if k=="NOT":
             return not self.truth(v)
         if k=="OR":
@@ -151,12 +155,23 @@ class Game:
         if k in ("is_owned_by","is_controlled_by","tag"):
             return v=="PREV" and self.ref(v)==self.d.get({"is_owned_by":"owner","is_controlled_by":"controller","tag":"id"}[k],self.stack[-1])
         if k in ("num_of_controlled_states","industrial_complex","air_base","infrastructure"):
-            return CMP[o](3,self.val(v))
+            # A state's own figure where a test gives it one.
+            return CMP[o](self.d.get(k,3),self.val(v))
+        if k=="has_state_flag":
+            return v in self.d
+        if k=="is_coastal":
+            return bool(self.d.get("coastal"))==yes
+        if k=="has_tech":
+            return v not in self.d.get("no_tech",())
+        if k=="has_manpower":
+            return CMP[o](self.d.get("manpower",1000),self.val(v))
+        if k=="has_equipment":
+            return all(CMP[c](self.d.get(a,0),float(b)) for a,c,b in v)
         if k=="has_political_power":
             return CMP[o](self.val("political_power"),self.val(v))
         if k in ("always","exists","insurgency_check","has_government"):
             return yes
-        if k in ("is_coastal","is_ai","has_capitulated","CWIC_has_exceeded_maximum_divisions",
+        if k in ("is_ai","has_capitulated","CWIC_has_exceeded_maximum_divisions",
                  "CWIC_indochina_wartime_cap_active","cwic_esp_has_service","cwic_esp_network_at_least"):
             return not yes
         if k in ("has_template","country_exists"):
@@ -186,7 +201,8 @@ class Game:
                 self.d["political_power"]+=self.val(v)
             elif k=="set_variable_to_random":
                 args={a:b for a,_,b in v}
-                self.assign(args["var"],self.draw if args["var"]=="cm_draw" else self.val(args.get("min",0)))
+                low=self.draw if args["var"]=="cm_draw" else self.val(args.get("min",0))
+                self.assign(args["var"],self.rolls.get(args["var"],low))
             elif k in ("add_to_array","remove_from_array"):
                 a,_,b=v[0]
                 d,key,_=self.field(a)
@@ -202,14 +218,18 @@ class Game:
             elif k.startswith("clamp_"):
                 args={a:b for a,_,b in v}
                 self.assign(args["var"],max(self.val(args["min"]),min(self.val(args["max"]),self.val(args["var"]))),"temp" in k)
-            elif k in ("clear_variable","clr_country_flag"):
+            elif k in ("clear_variable","clr_country_flag","clr_state_flag"):
                 self.d.pop(v,None)
-            elif k in ("set_country_flag","set_global_flag"):
-                (self.d if k=="set_country_flag" else self.db[0])[v if isinstance(v,str) else v[0][2]]=1
+            elif k in ("set_country_flag","set_global_flag","set_state_flag"):
+                # Seen in the game on 2026-12-22 (fixture_company.py): a flag written with days and no
+                # value is not set at all; has_country_flag stays false. With value = 1 it is set.
+                held={a:b for a,_,b in v} if not isinstance(v,str) else {"flag":v,"value":1}
+                if self.val(held.get("value",0 if "days" in held else 1))>0:
+                    (self.db[0] if k=="set_global_flag" else self.d)[held["flag"]]=1
             elif k.endswith("_variable"):
                 a,_,b=v[0]
                 x,y=self.val(a),self.val(b)
-                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y,"divide":x/y if y else 0}[k.split("_")[0]],"temp" in k)
+                self.assign(a,{"set":y,"add":x+y,"subtract":x-y,"multiply":x*y,"divide":x/y if y else 0,"modulo":math.fmod(x,y) if y else 0}[k.split("_")[0]],"temp" in k)
             elif k in ("for_loop_effect","for_each_loop","for_each_scope_loop"):
                 args={a:b for a,_,b in v}
                 code=[e for e in v if e[0] not in ("array","index","value","start","end","break")]

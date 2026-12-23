@@ -7,7 +7,7 @@ Not part of the mod. It depends on the isolated copy of CWIC (see fixture.py) an
     political power to charter with and a treasury of at least a billion, and has Mexico and
     Canada post one tender each, so the company has something to answer;
   - every day it writes that country's ledger to game.log (lines starting CWIC_MERCUI);
-  - it lists the two decision categories first, so they need no scrolling to find. Only their
+  - it lists the four decision categories first, so they need no scrolling to find. Only their
     priority differs from the mod's own file.
 Enable mod/CWIC_Merc_Base.mod and mod/CWIC_Merc_UI.mod; system.log must say "Active Mod Count: 2".
 """
@@ -73,7 +73,7 @@ if __name__ == "__main__":
                + indent(daily, 4) + "\n\t\t\t}\n\t\t}\n\t}\n}\n")
     categories = (MOD / "common/decisions/categories/CWIC_Mercenaries.txt").read_text(encoding="utf-8-sig")
     raised, count = re.subn(r"priority = (\d+)", lambda m: "priority = " + str(9900 + int(m.group(1))), categories)
-    assert count == 2, count
+    assert count == 4, count
     files = {
         "common/on_actions/zz_cwic_merc_ui_on_actions.txt": actions,
         "common/decisions/categories/CWIC_Mercenaries.txt": raised,

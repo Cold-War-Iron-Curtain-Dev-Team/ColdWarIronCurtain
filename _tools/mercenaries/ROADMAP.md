@@ -4,6 +4,8 @@
 
 **Later the same day** · An authorized isolated playtest ran on the working tree after that revision. It found and fixed four engine faults, and the core loop was rebuilt as decisions and events with a read-only register (see [Decisions first](README.md#decisions-first)). The results are under [Results, 2026-12-21](#results-2026-12-21). The old desk named in M2.1 is being retired, so its ten tabs are no longer an acceptance target. The rest of the company's business (buildings, recruitment, squads, stores, programmes) moves into decisions next.
 
+**2026-12-22** · That move is made (Stage 1b). The company is run from four decision categories and six papers, the register has six pages, and the old desk with its 95 click actions is out of the build and out of the tools (it stays in git history). M1.1 is fixed. A fault of the engine's own was found on the way: a flag set for a number of days without a value is never set, which had left ten timers in the mercenary scripts dead. The record is under [Results, 2026-12-22, Stage 1b](#results-2026-12-22-stage-1b). Next by the plan: the Congo, 1960 to 1967.
+
 [Maintainer guide and commands](README.md) · [Player guide and content API](../../docs/mercenaries.md) · [Native test checklist](../../docs/mercenaries.md#native-acceptance-still-required)
 
 The goal is to let a country hire, sponsor and export military services in the same campaign. A player should be able to follow a named specialist and squad through recruitment, assignments, recovery and promotion while the national campaign continues. Protect the distinction between the employer's treasury and the company's accounts, the separate Black Operations roster and the consequences of losing control of a company.
@@ -24,11 +26,13 @@ The current scope includes one employer order, one to four sponsor slots, one fo
 
 ## M1 · Correctness work that can run offline
 
-- [ ] **M1.1 — Separate prototype rewards.** Reproduce the issue below. Extend the tests for programs 6–11 across all four statuses. Apply internal bonuses only to retained designs. Verify that a license grants one research bonus and a sale pays $50M once. Repeat each action after settlement to test duplicate rewards. Update the warning in the [development guide](../../docs/mercenaries.md#development) after the fix.
+- [x] **M1.1 — Separate prototype rewards.** Fixed 2026-12-22: only a kept design (status 1) changes a job's cost, odds or risks; a licence gives one research bonus and a sale pays $50M once (`test_only_a_kept_design_serves_the_company`, `test_design_board_three_courses`, and in the game the design board's first course by `fixture_company.py`). The task as first written: Reproduce the issue below. Extend the tests for programs 6–11 across all four statuses. Apply internal bonuses only to retained designs. Verify that a license grants one research bonus and a sale pays $50M once. Repeat each action after settlement to test duplicate rewards. Update the warning in the [development guide](../../docs/mercenaries.md#stores-and-workshops) after the fix (done: the warning is gone and the three courses are a table there).
 - [ ] **M1.2 — Exercise each regional sequence.** Cover the four [campaign hooks](../../docs/mercenaries.md#independent-firms-and-campaign-hooks) in the offline fixtures. Verify stage progression only on success, the 180-day offer interval, Katanga's peace fallback, termination when a conflict ends and the absence of a fourth stage. Record which event options still require the engine.
 - [ ] **M1.3 — Check continuity across state changes.** Exercise outstanding invitations, two simultaneous sponsor slots and domestic service across a change in employer eligibility. Confirm one refund, one return of each stored asset, no stale board entry and no duplicate report. Include a check for a company becoming dormant and returning.
 
 ### Reproducing M1.1
+
+This describes the tree before the fix of 2026-12-22 and is kept as the record of the fault.
 
 The interface stores program status as 0 available, 1 retained, 2 licensed or 3 commercialized. In [the market script](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_market.txt), several checks accept every positive status. The deployment cost calculation subtracts the numeric status of program 8. [The results script](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Mercenaries_results.txt) also checks program 10 during fatigue recovery. The existing license test counts research awards. It does not check whether internal benefits leak into the other outcomes.
 
@@ -66,7 +70,7 @@ Use comparisons against the baseline in regression tests so future price changes
 
 Use an authorized isolated profile and disposable saves. Confirm the loaded mod directory, revision, game version and bookmark before collecting results. Keep the two starts separate in the evidence record.
 
-- [ ] **M2.1 — Open the office in 1949 and 1980.** Check the startup log, decisions, all ten tabs, founding, closing and reopening at 1366×768 and 1920×1080. Test hiring without a company. Verify the default, historical and disabled rules, plus economy-off and espionage-off behavior. Capture any failing button and its trigger.
+- [ ] **M2.1 — Open the office in 1949 and 1980.** The ten tabs are gone with the old desk; the target is now the four decision categories and the register's six pages, seen at 1600 by 900 in the 1949 start (results of 2026-12-22, Stage 1b). The task as first written: Check the startup log, decisions, all ten tabs, founding, closing and reopening at 1366×768 and 1920×1080. Test hiring without a company. Verify the default, historical and disabled rules, plus economy-off and espionage-off behavior. Capture any failing button and its trigger.
 - [ ] **M2.2 — Follow one contract from each side.** Use the [worked training example](../../docs/mercenaries.md#a-first-assignment-without-a-foreign-bidder) and a foreign employer. Compare treasury, company balance, escrow, personnel, lot and report before posting, after signing and after closure. Ensure domestic work cannot farm foreign wins or standing.
 - [ ] **M2.3 — Save and reload.** Cover an open invitation, an active deployment, two sponsor slots, construction, screening, wound recovery and a field trial. Compare identifiers, amounts, remaining days, locks and reports before and after reload. Check that loading an older save initializes data once without duplicating start-up funds.
 
@@ -131,6 +135,142 @@ M2.1 superseded        The decision layer was checked instead, in two click runs
                        default, economy off, espionage off, other screen sizes, save and reload.
 Offline on the same tree: 59 tests; generator comparison 1,459 strings, 95 actions, 130 sprites;
                        25 intelligence checks; 302 and 778 texts fit their boxes.
+```
+
+## Results, 2026-12-22
+
+```text
+Date and revision      2026-12-22, working tree on d687685715 (uncommitted)
+Evidence type          native, HOI4 1.20.1, isolated profile, full CWIC, bookmark 1949, window 1600 by 900;
+                       fixture_papers.py --tag=USA --date=1976.3.3, played as USA and (console) as Britain
+
+The papers (events 1, 2, 10, 20, 22, 23, 26 as documents; see README, "Writing"). Two runs.
+First run, found:      [GetDateText] prints the hour; the frame already prints the title and a CONFIDENTIAL
+                       stamp; a paper of 24 to 25 lines with five options ran below a 900-high window;
+                       the report of a hired firm named a squad and an outlay; an option of 50 characters
+                       broke into two lines; an invented paymaster bore the drawn director's name; a
+                       client's formal name stood where an embassy's place belongs.
+Fixed and seen again   Date line by cwic_merc_today ("24 May 1949" on 24 May, global.num_days 711528);
+in the second run:     classification lines and repeated subject lines removed; the order paper with
+                       three sources and five options (21 lines, USA; 22, Britain), the founding paper
+                       with five options and the staff plan with four all stand inside the 900-high
+                       window; the firm's report names "the contractor's own staff" and no outlay;
+                       "AmEmbassy Mexico" and "FROM Mexico TO FOREIGN AND COMMONWEALTH OFFICE" by
+                       GetNonIdeologyName; real firms by date (Vinnell Corporation and KMS Limited as
+                       own companies of 1976, Airwork Services Limited and COFRAS on the training order).
+Measured               Triggered title and desc blocks work. Page: about 80 characters a line, 18 px a
+                       line, 41 px an option, 381 px of frame with five options, top 310 px above the
+                       middle of the screen. A capital city cannot be reached from a variable
+                       ("invalid scope for var" in error.log, from the fixture's test line only).
+Not seen in the game   Periods a and c after the header change; any paper on a 1080 screen; the papers of
+                       a country of the general form; the day of the month on any other day (the month
+                       table is tested offline for all 365).
+error.log              No line naming a mercenary file from the mod itself in either run.
+Offline on the same tree: 74 tests; generator comparison 2,110 strings, 95 actions, 146 sprites;
+                       25 intelligence checks; bibliography rebuilt (622 events, 1,360 source entries).
+```
+
+## Results, 2026-12-22, closing runs of the writing
+
+```text
+Date and revision      2026-12-22, working tree on d687685715 (uncommitted)
+Evidence type          native, HOI4 1.20.1, isolated profile, full CWIC, window 1600 by 900, three games:
+                       1949 start as on 1949.5.23 (USA, then Malaya by the console command tag);
+                       1949 start as on 1976.3.3 (USSR, France); 1980 start as on 1980.1.1 (Britain,
+                       France, the Congo). fixture_papers.py; papers opened from the console.
+
+All 23 events as papers, 116 pages photographed and closed.
+Seen                   The 17 papers any country can receive in the American form of 1949, the general
+                       form (Malaya, 1949), the Soviet form (offices of 1976), the British form of 1980
+                       and the French form of 1980 (and its press telegram in the form before 1980).
+                       The four cases: every brief (three stages, Katanga's second in both readings),
+                       every incident paper at its three stages, the four closing papers. Malaya's were
+                       read as Malaya, the Congo's as the Congo (Kinshasa in the heading), Katanga's and
+                       Saudi Arabia's as France.
+                       The two decision categories with their texts and headers (France, 1980).
+Proved                 A scripted text as an event title (the case brief). The case papers keep their
+                       heading after the contract's end (cm_doc_case). A country's own company by date:
+                       Transocean Air Lines (USA 1949), COFRAS (France 1980). -start_tag begins in 1980
+                       when the 1949 bookmark is empty.
+Fit                    Every page stands inside the 900-high window except the five-option pages of 24
+                       lines or more (the American founding paper of 1949, the Soviet and French order
+                       and founding papers, the British formation paper of 1980): their fifth option
+                       lies half below the window. The page is placed from the middle of the screen, so
+                       a screen 1080 high has about 75 px more; none of these was seen on one.
+Found and fixed        British, general, French and Soviet papers printed the American spelling
+                       "Emergency Defense" (now [CM_job_gb]; fixed after the runs, not seen again).
+Found, not changed     The Soviet order paper of 1976 offers Airwork and Vinnell: no firm is limited to
+                       a bloc. The brief of a case shows one option when no order of the case is open
+                       (fixture state). A founding paper opened without the charter decision names no
+                       director.
+Not seen in the game   The general form after 1959; the British and American forms of 1960 to 1979 for
+                       the papers written since the first runs; any paper on a 1080 screen; tooltips of
+                       the new decision texts; the register.
+error.log              No line naming a mercenary file in any of the three games. Real profile and
+                       install unchanged after each.
+Offline on the same tree: 80 tests; generator comparison 2,517 strings, 95 actions, 146 sprites;
+                       25 intelligence checks; bibliography current (638 events, 1,360 source entries);
+                       512 and 1,202 texts fit their boxes.
+```
+
+## Results, 2026-12-22, Stage 1b
+
+```text
+Date and revision      2026-12-22, working tree on d687685715 (uncommitted)
+Evidence type          native, HOI4 1.20.1, isolated profile, full CWIC, bookmark 1949, window 1600 by 900.
+                       One click run (fixture_papers.py; USA, then France and the USSR by the console
+                       command tag) and two runs with no hand on the game (fixture_company.py; the
+                       player is Canada; USA, Mexico, France, the USSR and Britain each run a company).
+
+Built                  Categories CM_company, CM_compound and CM_stores beside CM_affairs, each with a
+                       header. Papers 30 to 35: the recruiting board, the promotion board, the survey of
+                       sites, the change of form, the choice of a director, the squads; each in the
+                       American, French, Soviet and general forms (Britain reads the general one). The
+                       register's six pages: staff, squads, stores, compound, reports, memorial.
+                       Out of the build: the ten-tab desk, its scripted window and its two pictures.
+
+Click run, seen        Papers 30 to 35 and 9 in the American, French and Soviet forms. The four
+                       categories and their headers (company: name, form, class, bars, funds, payroll,
+                       contracts 0 of 3, ready 7 of 7, register button; compound: site, class, works in
+                       hand, squads 3 of 8, staff 7 of 48; stores: funds, vehicles, programme). Tooltips
+                       with the price and one line for each condition. By click: Works: Barracks (funds
+                       68 to 62, "Barracks (2 mo), second crew free"), Stores: Infantry Small Arms (62
+                       to 61), Programme: Field Recovery Winches (61 to 55, "work left 36", the other
+                       programmes leave the list). The register's six pages.
+
+Hands-off run          Every effect of the three categories, one log line after each, for five countries.
+                       USA: funds 120, hire 118, promotion 116, new squad 111 (3 squads), drill 109,
+                       barracks 103, small arms 102, repair 101 (no lot damaged after), programme 95
+                       (work 36), design kept, director 92 (loyalty +4), change of form 84 (loyalty -10),
+                       move 79 (Philadelphia). The other four countries print the same figures.
+                       Papers 30 to 35 and 9 printed whole into game.log with live values for all five
+                       (a log line naming a defined_text whose key is the event's desc), 35 papers read.
+
+Found and fixed        1. A flag set with days and no value is never set. Log, on the day it was set and
+                          the day after: days=0, days_value=1, plain=1; the same for a global flag.
+                          In play this showed as every decision still open after a headquarters move.
+                          Ten settings of eight flags in the mercenary scripts were dead (the move, the
+                          wait between regional briefs, the grace before a split, procurement contacts,
+                          the AI's pause between tenders, the year between changes of form, the board's
+                          thirty days, demobilization after a war). All carry value = 1 now.
+                          Same run before the fix: moving=0, based=1, board_sat=0, reformed=0, and a
+                          building could be ordered during the move. After: moving=1, based=0,
+                          board_sat=1, reformed=1, the building refused; the same on the second day.
+                       2. The stores category named a 110 by 100 picture as its icon; it covered the
+                          heading. Changed to generic_industry; the test measures category pictures now.
+                          Not seen in the game since the change.
+Found, not changed     On a five-option paper of 24 lines or more the fifth option lies below a 900-high
+                       window (American papers 32 and 33, French 33, Soviet 31 to 33). Known since the
+                       closing runs of the writing; a 1080 screen has about 75 px more.
+                       A decision just taken stays in its category, hatched, until the daily refresh.
+Not seen in the game   Papers 30 to 35 on a 1080 screen; the British (general) form as a page, only as
+                       printed text; ransom, discharge, the design board's licence and sale, rifles from
+                       the army, the four standing orders on postings (all covered offline); save and
+                       reload; the 1980 start.
+error.log              No line naming a mercenary item in any of the three games. Real profile and
+                       install unchanged after each.
+Offline on the same tree: 100 tests; generator comparison 2,758 strings, 82 decisions, 144 sprites;
+                       25 intelligence checks; 1,277 register texts fit their boxes.
 ```
 
 ## Recording results

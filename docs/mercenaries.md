@@ -1,55 +1,101 @@
 # Private Military Affairs
 
-**Decisions → Private Military Affairs → Open the military contracting office** is the entry point for the 1949 and 1980 bookmarks. This guide describes the scripted design. In-game verification is pending. Contributors can find the [source map and test commands](../_tools/mercenaries/README.md) and the [roadmap and acceptance record](../_tools/mercenaries/ROADMAP.md) alongside the development tools.
+The feature is played from the **Decisions** screen, in both the 1949 and the 1980 start. There is no desk window any more: a decision opens a paper from your own ministry or from the company's office, the paper offers up to five answers, and one read-only window, the **company register**, shows the files. What has been seen in the game and what has not is recorded in the [roadmap](../_tools/mercenaries/ROADMAP.md). Contributors can find the [source map and test commands](../_tools/mercenaries/README.md) alongside the development tools.
 
-You play a country. Use **World market** to buy services, **Contracts** to take work and **Deployments** to manage both sides. A government can do all three during the same campaign. A company has its own payroll, people and equipment. Its sponsor pays for start-up costs, can provide subsidies and bears political risk if a client relationship becomes public.
+You play a country. As an employer you buy a service; as a sponsor you own a company that sells one. A government can do both in the same campaign. A company has its own account, payroll, staff and stores. Its sponsor pays to found it, can subsidize it and carries the political risk if a client relationship becomes public.
 
 | Game rule | What is available |
 |---|---|
-| International market | Sponsored companies, original independent firms, dated historical outfits and breakaways |
-| Historical companies only | Dated outfits and the explicitly authorized East German charter. An early start can have no firms available. |
-| Disabled | The contracting desk is hidden. Existing national formations remain in play. |
+| Open International Market (default) | Countries found companies of their own, hire firms and answer each other's tenders |
+| Historical Contractors Only | Only firms of the historical record can be hired. No country founds a company except through its own content, such as the Kahle Brigade. An early start can have few firms on the list. |
+| Disabled | No contracts and no companies. Formations already in a country's history remain. |
 
-## First contract
+## The four categories
 
-1. A government can hire without founding a company. Open **World market**, choose an assignment and press **Hire independent**, **Post tender** or **Invite sponsor**. An independent must be free and eligible. Invitations reserve the job for one sponsor.
-2. To manage a company, choose a name, charter, director, emblem and headquarters state. The national cost is 25 political power and $25M. The company receives $20M. Its initial roster includes six specialists and two squads. The selected director adds two points to the corresponding department in roster order.
-3. Open **Contracts**. Select a squad, officer and serviceable lot. For a second specialist, select their file, press **Attach specialist**, then select a different officer to lead. **Find eligible job** checks availability with the current selection. Signing checks the employer and offer number again. Outstanding employer orders can be canceled under **Deployments**.
-4. After a tour, check **Archives** and **Personnel**. Wounded staff recover over time. Missing or captured staff can be returned for a fee. Locked assignments survive automatic placement. A specialist in the field stops contributing at headquarters.
-5. For domestic work, select your own sponsored company in **World market**, invite it and sign the offer under **Contracts**. The sponsor pays the normal fee. Domestic victories earn experience but do not advance foreign wins or standing.
+| Category | Who sees it | What it holds |
+|---|---|---|
+| **Private Military Affairs** | Every eligible country | The twelve orders (**Contract: ...**), offering a tender by name, withdrawing it, ending or renewing a contract, placing orders through agents, the charter |
+| **The Company** (shown under the company's name) | Sponsors | Tenders to answer, recalls, subsidy, dividend, the staff's claims, the security review, the recruiting and promotion boards, postings, the company's form, director and site, the register |
+| **The Compound** | Sponsors | The twelve works, the squads, the training ground |
+| **Stores and Workshops** | Sponsors | The eleven lots of equipment, repairs, rifles from army stocks, the five programmes and six prototypes, the design board |
 
-The sponsor must own and control the headquarters state. Occupation suspends development and new deployments. Relocation takes 30 days and costs $5M. The evacuation event can move the compound to the capital on credit. Level III command opens the second construction lane. Company promotion also needs standing, foreign successes, combat staff and $10M on hand.
+Each category has a header with the figures that matter there: funds, payroll, contracts in hand, works in progress, squads and staff against the establishment, the programme being worked on. A decision that costs the company money shows the price in its tooltip, with one line for each condition, so a greyed decision says what is missing. A decision just taken stays in the list, hatched, until the next day.
+
+## Buying a service
+
+1. Take one of the **Contract** decisions. For foreign combat service and emergency defense a first paper asks which grade of formation you want.
+2. The order paper names who could do the work: your own company if you have one, the firms on the list for that date and kind of work, or an open tender. Choose one. Money for the fee is set aside at once.
+3. An open tender waits thirty days for a sponsor. **Offer the Tender to ...** puts it before one country's company by name. **Withdraw the Tender** releases the money.
+4. **End the Contract Early** closes a running contract on notice; instalments already paid stay with the contractor. **Renew the Formation's Contract** appears in the last thirty days of a field formation's term.
+5. **Place Orders Through Agents** makes every later order discreet at $3M more; **Place Orders in the Ministry's Name** ends it.
+
+A government can hire without owning a company. A named firm must be free, inside its years and willing to take that kind of work; see the [firm table](#independent-firms-and-campaign-hooks).
+
+## Founding a company
+
+**Charter a Military Company** costs 25 political power and $25M and opens the founding paper, which asks for one of five legal forms. The company starts with $20M, six staff, two squads and an office in the capital. The form decides its first director and what it is good at.
+
+Where the record has a real company for the country and the date, yours takes that name and that firm leaves your hire list: Transocean Air Lines, Dynalectron, Vinnell or MPRI for the United States (Civil Air Transport or Air America for a company chartered as an intelligence front), Airwork, WatchGuard, KMS or Defence Systems Limited for Britain, Aigle Azur or COFRAS for France, Safair or Executive Outcomes for South Africa, Levdan for Israel. Every other country gets a plain official title.
+
+## Running the company
+
+The staff proposes and you choose. You no longer pick one officer, one squad and one vehicle by hand, lock a member of staff to a post or name a squad's leader.
+
+- **Answer the Tender of ...** appears a day after a client's tender reaches the board. The staff put up three teams with their cost and risk; choose one or decline. **Recall the Squad from ...** brings a team home early.
+- **Convene the Recruiting Board** sits once in thirty days and has three candidates with their age, country, record and trade. A hire costs $2M. A candidate marked for examination does no work for two months.
+- **Convene the Promotion Board** lists up to four staff who have completed a tour since their last promotion. A promotion costs $2M.
+- **Buy Back ...** returns a missing or captured member of staff for $4M; he is fit for duty two months later. **Retire ...** makes room when the establishment is full.
+- **Postings** are standing orders: evenly, the squads first, the workshops first or the office first. Only the next in turn is offered.
+- **Vote a Subsidy** moves $10M from the treasury to the company. **Take a Dividend** moves $5M the other way, needs a balance of $10M and costs six loyalty. **Settle the Staff's Claims** costs the company $3M and returns ten loyalty. **Order a Security Review** lowers exposure.
+- **Change the Company's Form** costs $8M and ten loyalty and can be done once in twelve months. **Appoint a New Director** costs $3M; three retired officers are named, each favoring one department. **Move the Headquarters** costs $5M after a survey of four sites; for thirty days the company can build nothing, buy nothing and sign no contract.
+- **Open the Company Register** shows six pages: staff, squads, stores, compound, reports of closed contracts and the memorial. The same window opens from the header and from the Black Operations tab.
+
+### The compound
+
+Twelve works of five levels each, built a level at a time for $3M times the level; the tooltip names what the level gives. Air Operations needs helicopters among the country's own technologies, and the Development Lab a company of class 5. One crew builds at a time, and a second from Command level III. The sponsor must own and control the headquarters state: occupation suspends works and new contracts, and an evacuation paper can move the compound to the capital on credit.
+
+A squad decision (infantry; armour, scouts and air; advisers and services) brings a proposal from Operations: a further squad for $5M while the establishment allows one, otherwise a change of trade for an existing squad for $3M. An armoured detachment needs the Motor Pool and an aviation detachment Air Operations. **Send Squad ... to the Training Ground** costs $2M and gives the least experienced squad a fortnight on the range, at the price of some fatigue.
+
+### Stores and workshops
+
+Eleven lots can be bought, from small arms to aircraft. Armoured cars, carriers and tanks need the Motor Pool, and aircraft need Air Operations; weapons, trucks, light vehicles and radios need neither. Ordinary arms are pooled; vehicle lots have callsigns, service records, repairs and write-offs. **Repair the Damaged ...** returns a lot to issue. **Draw Rifles from Army Stocks** turns 100 units of `infantry_equipment_1` from the national stockpile into one lot of small arms.
+
+One programme is worked on at a time. Five standard programmes improve the company directly. Six prototypes are offered to a company of class 5 with a development lab, ten engineering points and the relevant technology. A prototype must then be proved on one kind of contract: the armored car on a convoy escort, the field hospital on an evacuation, the support truck on a relief contract, the radio suite on a reconnaissance, the tropical kit on a counterinsurgency contract and the scout car on a recovery. A failed trial means rework, a partial success leaves the trial open, and a success brings the report of the field test and the **Design Board** decisions:
+
+| Course | Result |
+|---|---|
+| Keep the pattern | The company keeps the benefit named in the programme |
+| License it to the State | One national 25% research bonus; the company no longer uses the design |
+| Sell the rights | $50M to the company; the company no longer uses the design |
+
+No course grants national technology or bypasses the national special-project system.
 
 ### A first assignment without a foreign bidder
 
-With the international market enabled, found a company and post a **Military training** invitation to your own sponsor. Select the adviser squad, a ready officer and rifle sets. Check the estimated cost and risks, sign, then review both entries under **Deployments**. The standard public job lasts 60 days. The client reserves $8M at posting, pays $2M from that reserve at mobilization and holds $6M. A success pays the remaining $6M. A partial success pays $3M and refunds $3M. A recall returns the full unearned $6M. Company expenses are separate. These figures assume no procurement discount.
+With the open market rule, charter a company, then take **Contract: Military Training** and give the order to your own company in the order paper. The staff put up three teams; choose one. The standard public job lasts 60 days. The client reserves $8M at the order, pays $2M from that reserve at mobilization and holds $6M. A success pays the remaining $6M. A partial success pays $3M and refunds $3M. A recall returns the full unearned $6M. Company expenses are separate. These figures assume no procurement discount. Work for your own government earns experience but does not advance foreign wins or standing.
 
-### When a control is unavailable
+### When a decision is greyed or missing
 
 | Symptom | What to check |
 |---|---|
-| Cannot sign the charter | Check the rule, ownership and control of the site, 25 political power and $25M. With the economy off, allow 50 political power in total. Capitulation, an embargo or a country restriction can also block founding. |
-| Cannot post another job | An employer has one order at a time. Check **Deployments** for a tender or active tour. Release a regional brief to choose a different job. |
-| Cannot select an independent | Check the date, client, job type and whether another employer has the firm under contract. Covert work requires a sponsor. |
-| Cannot sign a tender | Refresh the board. Check the invitation, sponsor's available slots, headquarters, loyalty of at least 20, squad strength of at least 60%, fatigue below 70%, a free lead officer, a distinct free aide if attached, equipment and company funds. Opposing employers cannot share a sponsor. |
-| Cannot deploy a formation | Jobs 10 and 11 need an employer at war with a controlled capital and room under the division limits. Sponsored companies need level III. Check for an existing contract template. |
-| Research stalls | Check the lab, funding, prerequisite technology and engineers still at headquarters. A deployed engineer stops contributing. Once a prototype needs testing, complete the specified assignment. |
+| No charter decision | The game rule, and whether a company already exists or lies dormant (**Reopen the Company**). Capitulation, an embargo or a country restriction can also block founding. |
+| Charter greyed | 25 political power and $25M. With the economy off, allow 50 political power in total. |
+| No **Contract** decisions | An employer has one order at a time. Withdraw the tender or end the contract first. Release a regional brief to choose a different job. |
+| A firm is missing from the order paper | The date, the kind of work and whether another employer has the firm under contract. Covert work requires a sponsor. |
+| No tender to answer | A tender appears a day after it is posted. Check the sponsor's free contract slots, the headquarters, loyalty of at least 20, a squad at 60% strength with fatigue below 70%, a free lead officer, equipment and company funds. Opposing employers cannot share a sponsor. |
+| Cannot order a formation | Jobs 10 and 11 need an employer at war with a controlled capital and room under the division limits. A sponsored company needs class 3. |
+| Works, squads, purchases and programmes are greyed | The headquarters is moving (thirty days) or its state is occupied. |
+| A programme stalls | The lab, funding, the prerequisite technology and engineers still at headquarters. A deployed engineer stops contributing. A prototype that needs testing waits for its kind of contract. |
 
 ### Accounts and risk
 
-Company balances and offers use millions. National cash uses billions and passes through `cwic_change_money`. With the economy disabled, national transfers use one political power per million. Subsidies cost $10M. A $5M dividend requires a $10M balance and costs six loyalty. Monthly arrears, resignations and exposure are distinct. At less than 40 loyalty the sponsor gets a warning. Below 20 after the grace period, available veterans may leave and register a rival. The registry admits up to 48 such rivals.
+Company balances and offers use millions. National cash uses billions and passes through `cwic_change_money`. With the economy disabled, national transfers use one political power per million. Monthly arrears, resignations and exposure are distinct. At less than 40 loyalty the sponsor gets a warning. Below 20 after the grace period, available veterans may leave and register a rival. The registry admits up to 48 such rivals.
 
 The client holds one pending or active order. Each sponsor has one to four concurrent slots. An open offer expires after 30 days. A quarter of the quoted fee, rounded to whole millions, is due at mobilization. Field tours pay additional installments at 120 and 60 days remaining. Completion transfers all remaining money, partial success pays half of the outstanding amount, failure and recall return the unearned balance. Renewal prepays a new term and settles the previous one. Closing is idempotent.
 
-The company roster models individuals and readiness. Ordinary arms are pooled. Vehicle lots have individual callsigns, service records, repairs and write-offs. **Transfer rifles** consumes 100 units of `infantry_equipment_1`. A contract formation is a separate locked client template. Its supply and reinforcement use normal engine behavior. The reported battalion count uses the company's dedicated subunit type. Individual injury, equipment damage and squad-strength changes are estimates.
+After a tour, read the report in the register. Wounded staff recover over time. A specialist in the field stops contributing at headquarters. A contract formation is a separate locked client template. Its supply and reinforcement use normal engine behavior. The reported battalion count uses the company's dedicated subunit type. Individual injury, equipment damage and squad-strength changes are estimates. Company promotion to a higher class needs standing, foreign successes, combat staff and $10M on hand.
 
-Discreet orders pay $3M more and require 20 standing. Covert assignments require 30 standing, Black Operations services and a 40% sponsor network in the client. Network access is read through the existing espionage API. A public assignment remains possible without espionage. An international volunteer charter checks ideology or alliance. Level III is required to supply a field formation.
-
-### Development
-
-Five standard programs grant internal improvements. Six prototypes require level V, a development lab, ten engineering points and a relevant technology. Each has one qualifying assignment. A failed trial creates rework, partial success leaves the trial open and success unlocks disposition. Retention gives the company benefit. Licensing spends the design on one national 25% research bonus. Commercialization pays $50M. No path grants national technology or bypasses the national special-project system.
-
-**Known issue in the initial implementation.** Some licensed or sold prototypes still affect the company's mission estimates. In an offline convoy test, selling the support truck reduced deployment costs by $3M compared with $1M for retaining it. See [the reproduction and intended outcomes](../_tools/mercenaries/ROADMAP.md#reproducing-m11).
+Discreet orders pay $3M more and require 20 standing. Covert assignments require 30 standing, Black Operations services and a 40% sponsor network in the client. Network access is read through the existing espionage API. A public assignment remains possible without espionage. An international volunteer charter checks ideology or alliance. Class 3 is required to supply a field formation.
 
 ## Content author API
 
@@ -59,14 +105,14 @@ Use country scope. Inputs are temporary variables set immediately before the cal
 |---|---|
 | `cwic_merc_setup` | Initialize a country once. It does not purchase a charter. |
 | `cwic_merc_establish_company` | Sponsor. Uses the selected founding papers or defaults and charges the normal cost if eligible. |
-| `cwic_merc_unlock_company` | Set `cm_unlock` to 4–8. This explicitly overrides the availability date. Client restrictions still apply. |
-| `cwic_merc_add_specialist` | Sponsor. Set `cm_expert` to 1–6 for combat, engineering, intelligence, medicine, logistics or administration. The ordinary hiring interface separately enforces payment and recruitment source. |
+| `cwic_merc_unlock_company` | Set `cm_unlock` to a firm's number from the [firm table](#independent-firms-and-campaign-hooks). This explicitly overrides the availability date. Client restrictions still apply. |
+| `cwic_merc_add_specialist` | Sponsor. Set `cm_expert` to 1–6 for combat, engineering, intelligence, medicine, logistics or administration. The recruiting board separately enforces payment and the candidates' origins. |
 | `cwic_merc_add_experience` | Set `cm_delta` to the signed amount. Applies to the selected squad. |
 | `cwic_merc_change_loyalty`, `cwic_merc_change_reputation` | Set `cm_delta` to the signed point change. Values are clamped to 0–100. |
 | `cwic_merc_change_funds` | Set `cm_delta` in millions. A company award does not implicitly deduct from a government. |
 | `cwic_merc_add_equipment` | Set `cm_type` to 1–11 and `cm_delta` to a positive integer quantity. This is an award. Charge a separate source before making a transfer. |
 | `cwic_merc_offer_contract` | Client. Set `cm_order` to 1–12 and `cm_package` to 1–4. Omit both to use the current selection. National funds are reserved on success. |
-| `cwic_merc_start_contract` | Sponsor. Sign the current board selection with the current squad, officer, optional specialist and equipment. The preview must have been populated by `cwic_merc_read_offer`. |
+| `cwic_merc_start_contract` | Sponsor. Sign the current board selection with the team in the working variables (the decisions fill them from the package the player chose). The preview must have been populated by `cwic_merc_read_offer`. |
 | `cwic_merc_end_contract` | Client. Cancel its pending or active order. Returns reserved assets and unearned funds. |
 | `cwic_merc_has_company`, `cwic_merc_has_active_contract` | Country checks. The latter includes either side of an active contract. |
 | `cwic_merc_company_available`, `cwic_merc_can_afford_contract` | Client checks for the selected independent firm and current quote. |
@@ -113,17 +159,38 @@ These are base prices in millions from [the catalog](../_tools/mercenaries/catal
 
 ### Independent firms and campaign hooks
 
-The dates below are gameplay conditions. Availability also depends on game rules, existing commitments and job eligibility. A scripted unlock for IDs 4–8 overrides the registry opening condition. The client and assignment restrictions still apply.
+Every firm is one of the historical record, with its sources in [the catalog](../_tools/mercenaries/catalogue.py). The years below are gameplay conditions. Availability also depends on game rules, existing commitments and the kind of work: the last column gives the order IDs from the table above that a firm accepts. No firm is limited to a bloc. A country's own company can carry one of these names (see [Founding a company](#founding-a-company)); that firm is then off that country's list. A scripted unlock overrides the opening condition. The client and assignment restrictions still apply.
 
-| ID | Firm | Registry condition | Additional restriction |
-|---|---|---|---|
-| 1–3 | Harbor Guard, Continental Field Services, Equator Transport | International market | Standard eligibility |
-| 4 | Les Affreux | From 1960 while Katanga exists, has seceded and has yet to reintegrate | KAG only |
-| 5 | 5 Commando | From 1964 during war between DOC and COG | DOC only |
-| 6 | WatchGuard International | 1967–1972 | Excludes foreign combat service |
-| 7 | Vinnell Corporation | From 1975 | Military training only |
-| 8 | Executive Outcomes | 1989–1998 | Standard eligibility |
-| 9+ | Breakaway companies | Created through a split in the international market | Standard eligibility |
+| ID | Firm | Home | On the list | Orders taken |
+|---:|---|---|---|---|
+| 1 | Civil Air Transport | USA | To 1959 | 5, 6, 9 |
+| 2 | Airwork Limited, later Airwork Services Limited | ENG | To 1993 | 1, 4, 7, 8 |
+| 3 | Transocean Air Lines | USA | To 1960 | 1, 5, 9 |
+| 4 | Les Affreux | none | From 1960 while Katanga exists, has seceded and has yet to reintegrate | 1, 5, 7, 8, 10, 11; KAG only |
+| 5 | 5 Commando | none | From 1964 during war between DOC and COG | 4, 5, 8, 10, 11; DOC only |
+| 6 | WatchGuard International | ENG | 1967–1972 | 1, 2, 7 |
+| 7 | Vinnell Corporation | USA | From 1975 | 1, 2, 7 |
+| 8 | Executive Outcomes | SAF | 1989–1998 | 1, 2, 4, 8, 10, 11 |
+| 9 | Aigle Azur | FRA | To 1955 | 5, 9 |
+| 10 | California Eastern Airways, later Dynalectron Corporation, later DynCorp | USA | Throughout | 4, 9 |
+| 11 | Flying Tiger Line | USA | To 1989 | 5, 9 |
+| 12 | Southern Air Transport | USA | To 1998 | 5, 9 |
+| 13 | Air America | USA | 1959–1976 | 5, 6, 9 |
+| 14 | Intermountain Aviation | USA | 1961–1975 | 5, 6 |
+| 15 | COFRAS | FRA | From 1972 | 1, 7 |
+| 16 | KMS Limited | ENG | 1975–1988 | 1, 2, 7, 8 |
+| 17 | Control Risks | ENG | From 1975 | 5, 6 |
+| 18 | Safair Freighters | SAF | From 1970 | 9 |
+| 19 | Defence Systems Limited | ENG | From 1981 | 2, 3, 5 |
+| 20 | Gurkha Security Guards | ENG | From 1990 | 1, 2 |
+| 21 | MPRI | USA | From 1987 | 1, 7 |
+| 22 | Sandline International | ENG | From 1996 | 1, 4, 8, 10 |
+| 23 | Saladin Security | ENG | From 1978 | 1, 2 |
+| 24 | Levdan | ISR | From 1993 | 1, 2, 7 |
+| 25 | Spearhead Limited | ISR | 1988–1989 | 1 |
+| 26 | SECRETS | FRA | From 1988 | 2, 7 |
+| 27 | Security Advisory Services | ENG | 1975–1976 | 10 |
+| 28+ | Breakaway companies | | Created through a split under the open market rule | Standard eligibility |
 
 The monthly regional check offers a brief to an idle employer. Each offer starts a 180-day wait before another brief. Success advances one stage. The following numbers are order IDs from the table above.
 
@@ -134,7 +201,7 @@ The monthly regional check offers a brief to an idle employer. Each offer starts
 | DOC | From 1964, at war with COG | 10 → 5 → 4 | `cwic_merc.15` |
 | SAU | From 1975, including the 1980 start | 1 → 1 → 1 | `cwic_merc.16` |
 
-The human briefing is `cwic_merc.11`. The third success also triggers `cwic_merc.12`. Malaya uses the existing emergency momentum effect. East Germany has a separate route through `create_GDR_communist_mercenary_group` and the **Authorize the Kahle Brigade** decision. Its civilian solidarity event remains separate.
+The player's briefing is `cwic_merc.11`. The third success also triggers `cwic_merc.12`. Malaya uses the existing emergency momentum effect. East Germany has a separate route through `create_GDR_communist_mercenary_group` and the **Authorize the Kahle Brigade** decision. Its civilian solidarity event remains separate.
 
 ## Maintenance and acceptance
 
@@ -144,7 +211,7 @@ The game reads the checked-in mod files. See the [maintainer guide](../_tools/me
 
 Use a separately authorized isolated profile and disposable saves. Preserve the normal playset, settings and saves. Confirm the loaded mod path and bookmark before testing. Record the tested revision, dates, options, relevant log lines, screenshots and before/after treasury, roster, battalion and inventory counts.
 
-1. Launch 1949 with a sponsor and a minor employer. Open each page at 1366×768 and 1920×1080. Check the decision reappears after closing, eligibility tooltips, moving the window, and navigation after accepting the first order.
+1. Launch 1949 with a sponsor and a minor employer. Open the four decision categories and the register's six pages at 1366×768 and 1920×1080. Check the eligibility tooltips, the papers with five options (on the longest the fifth lies below a window 900 high) and the register after accepting the first order.
 2. Repeat with historical only, disabled, economy off and espionage off. Confirm no duplicate startup funding on an older save. Save and reload during construction, screening, an open tender, simultaneous contracts, wound recovery and a prototype field trial.
 3. For each field grade, check deployment at the client capital, template lock, engine reinforcement costs, destruction, renewal, peace, civil war, annexation, and sponsor withdrawal. Verify legacy Simba, Malayan and Dominican units survive. Watch for manpower or stockpile gains from removal. Inspect the Indochina cap.
 4. Exercise each regional sequence and its early termination. Confirm 1980 availability without retroactive Katanga offers. Occupy and recapture a headquarters, run down payroll, resolve a split, return a vehicle and compare all ledger entries.

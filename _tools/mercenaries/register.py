@@ -1,5 +1,5 @@
-"""What the player is shown: a header on each decision category, the company register and its
-folder tab on the Black Operations panel.
+"""What the player is shown: a header on each of the four decision categories, the company register
+(six pages) and its folder tab on the Black Operations panel.
 
 None of it changes the game. The only buttons open, close and turn the pages of the register;
 every order is a decision (decisions.py). The pattern is the mod's own (USA_MKUltra_gui.txt):
@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 
 import art as artwork
 from catalogue import *
+import texts
 from common import *
 
 GUI = []          # the windows of interface/CWIC_Mercenaries_register.gui
@@ -74,8 +75,8 @@ def bar(name, row, label, value, tooltip):
 # --- scripted text that reads the row of a list -----------------------------------------------
 
 def mirror(new, old, held):
-    """A copy of the selector CM_<old> that reads the list row instead of the file picked in the
-    old desk: its tests look at ^cm_rv where the original looks at ^<held>. The texts are shared."""
+    """A copy of the selector CM_<old> that reads the list row instead of the file in hand: its
+    tests look at ^cm_rv where the original looks at ^<held>. The texts are shared."""
     head = "defined_text = {\n\tname = CM_" + old + "\n"
     found = [s for s in SELECTORS if s.startswith(head)]
     assert len(found) == 1, old
@@ -159,7 +160,7 @@ def headers():
         (check("cm_phase = 2") + " has_variable = cm_provider",
          "Active: §Y[CM_job]§! - [?cm_provider.GetNameDef] contractor"),
         (check("cm_phase = 2"), "Active: §Y[CM_job]§!")], "No active contract or open tender.")
-    choices("hdr_firm", "cm_vendor", FIRMS, "Veterans of [?global.cm_founder^cm_vendor.GetName]")
+    choices("hdr_firm", "cm_vendor", FIRMS, "[?global.cm_founder^cm_vendor.GetAdjective] Veterans")
     selector("hdr_days", [(check("cm_phase = 1"), "[?cm_days|0] days left on board"),
                           (check("cm_phase = 2"), "[?cm_days|0] / [?cm_term|0] days left")], "-")
     selector("hdr_policy", [("has_country_flag = cm_quiet", "Policy: §YDiscreet§!")],
@@ -167,9 +168,8 @@ def headers():
     window("cm_affairs_header_window", 0, 0, WIDTH, 102,
            text("order", 14, 10, 482, 18, "[CM_hdr_order]"),
            bar("days", 1, "Time Left", "[CM_hdr_days]",
-               "Open tenders remain on the international board for 30 days. Active contracts run for their full term, "
-               "and combat formations may be renewed during their final 30 days."),
-           text("money", 14, 58, 482, 18, "Escrow: §Y$[?cm_escrow|0]M§!   Disbursed: §Y$[?cm_paid|0]M§!   "
+               texts.TIPS["days_bar"]),
+           text("money", 14, 58, 482, 18, "Set aside: §Y$[?cm_escrow|0]M§!   Paid: §Y$[?cm_paid|0]M§!   "
                 "[CM_hdr_policy]"),
            text("world", 14, 78, 482, 18, "Open Tenders: §Y[?global.cm_board^num|0]§!     "
                 "Available Firms: §Y[?cm_firms_free|0]§!"),
@@ -180,17 +180,13 @@ def headers():
     window("cm_company_header_window", 0, 0, WIDTH, 176,
            text("name", 14, 10, 482, 18, "§Y[CM_company]§!  |  [CM_charter] (Lv. [?cm_level|0])"),
            bar("rep", 1, "Standing", "[?cm_rep|0]  (20+ discreet)",
-               "International reputation among foreign ministries and defense brokers. Rises on completed contracts and "
-               "falls on failures. Discreet tenders require 20 Standing; covert work requires 30."),
+               texts.TIPS["rep_bar"]),
            bar("loyalty", 2, "Loyalty", "[?cm_loyalty|0]  (20+ to bid)",
-               "Trust between the company's cadres and its sponsor government. Below 20 the company refuses new tenders; "
-               "missed payroll and heavy dividends erode it."),
+               texts.TIPS["loyalty_bar"]),
            bar("morale", 3, "Morale", "[?cm_morale|0]",
-               "Cohesion and readiness across the compound. Casualties and failed missions erode morale; timely payroll "
-               "and facilities restore it."),
+               texts.TIPS["morale_bar"]),
            bar("exposure", 4, "Exposure", "[?cm_exposure|0]  (60+ scandal)",
-               "Foreign intelligence and press awareness of state sponsorship. Each leaked operation adds 15 Exposure; "
-               "at 60 or higher, further leaks trigger diplomatic scandals."),
+               texts.TIPS["exposure_bar"]),
            text("funds", 14, 132, 300, 18, "Funds: §Y$[?cm_funds|1]M§!   [CM_hdr_payroll]"),
            text("work", 14, 152, 300, 18, "Contracts: §Y[?cm_clients^num|0]§!/[?cm_slots|0]   "
                 "Ready: §Y[?cm_ready_staff|0]§!/[?cm_staff|0]"),
@@ -199,18 +195,50 @@ def headers():
            extra="moveable = no\nclipping = no")
 
 
+    # The compound: where it is, what the crews are building, how full the establishment is.
+    selector("hdr_work0", [(check("cm_queue^0 > 0"), "§Y[CM_work0]§! ([?cm_left^0|0] mo)")], "first crew free")
+    selector("hdr_work1", [(check("cm_queue^1 > 0"), ", §Y[CM_work1]§! ([?cm_left^1|0] mo)"),
+                           (check("cm_building^1 > 2"), ", second crew free")], "")
+    selector("hdr_site", [("cwic_merc_based = yes", "§Y[?cm_base.GetName]§!"),
+                          ("has_country_flag = cm_moving", "§Y[?cm_base.GetName]§! (§Rmoving in§!)")],
+             "§RHeadquarters lost§!")
+    window("cm_compound_header_window", 0, 0, WIDTH, 78,
+           text("hdr_site", 14, 10, 482, 18, "[CM_hdr_site]   |   Class [?cm_level|0]   |   Funds: §Y$[?cm_funds|1]M§!"),
+           text("hdr_works", 14, 30, 482, 18, "Works: [CM_hdr_work0][CM_hdr_work1]"),
+           text("hdr_strength", 14, 50, 482, 18, "Squads: §Y[?cm_srole^num|0]§!/[?cm_squad_cap|0]     "
+                "Staff: §Y[?cm_staff|0]§!/[?cm_staff_cap|0]     Ready: §Y[?cm_ready_staff|0]§!"),
+           extra="moveable = no\nclipping = no")
+    selector("hdr_project", [
+        (check("cm_result = 1"), "§Y[CM_project]§! has passed its trial"),
+        (check("cm_trial > 0"), "§Y[CM_project]§!, to be proved on [CM_trial]"),
+        (check("cm_project > 0"), "§Y[CM_project]§!, work left [?cm_work|0]")], "none in hand")
+    window("cm_stores_header_window", 0, 0, WIDTH, 58,
+           text("hdr_stock", 14, 10, 482, 18, "Funds: §Y$[?cm_funds|1]M§!     Vehicles on the books: §Y[?cm_machine^num|0]§!"),
+           text("hdr_project", 14, 30, 482, 18, "Programme: [CM_hdr_project]"),
+           extra="moveable = no\nclipping = no")
+
+
 # --- the register ------------------------------------------------------------------------------
 
+# The pages in the order of their tabs: (number kept in cm_reg_page, title).
+PAGES = [(1, "Staff"), (3, "Squads"), (4, "Stores"), (5, "Compound"), (2, "Reports"), (6, "Memorial")]
+TOP = 156         # the lists start under the line that counts them
+TALL = 430
+
+
 def register():
-    pages = ["Personnel Roster", "Contract Archive"]
     marks = []
-    for n, title in seq(pages):
-        x = 20 + 184 * (n - 1)
+    for place, (n, title) in enumerate(PAGES):
+        x = 20 + 123 * place
         marks.append(button(f"page{n}_on", x, 89, "GFX_cm_current", title))
         marks.append(button(f"page{n}_off", x, 89, "GFX_cm_tab", title))
     selector("reg_count", [
-        (check("cm_reg_page = 1"), "[?cm_staff|0]/[?cm_staff_cap|0] Active Staff ([?cm_ready_staff|0] Ready)"),
-        (check("cm_log_job^num > 0"), "Closed Contracts: [?cm_log_job^num|0] (Newest First)")],
+        (check("cm_reg_page = 1"), "Staff: [?cm_staff|0] of [?cm_staff_cap|0] ([?cm_ready_staff|0] ready)"),
+        (check("cm_reg_page = 3"), "Squads: [?cm_srole^num|0] of [?cm_squad_cap|0]"),
+        (check("cm_reg_page = 4"), "Vehicles on the books: [?cm_machine^num|0]"),
+        (check("cm_reg_page = 5"), "Class [?cm_level|0] of 5"),
+        (check("cm_reg_page = 6"), "Names on the roll: [?cm_reg_gone^num|0]"),
+        (check("cm_log_job^num > 0"), "Closed contracts: [?cm_log_job^num|0] (newest first)")],
         "No closed contracts on record.")
     GUI.append(block(
         "containerWindowType", 'name = "cm_register_window"', at(0, 0), "size = { width = 780 height = 600 }",
@@ -221,16 +249,22 @@ def register():
         text("title", 92, 20, 620, 24, "§Y[CM_company]§!", "hoi_24header"),
         text("subtitle", 92, 50, 620, 18, "[CM_charter]  |  Director: [CM_director]  |  HQ: [?cm_base.GetName]"),
         *marks,
-        text("count", 400, 99, 350, 18, "[CM_reg_count]", align="right")))
+        text("count", 28, 134, 720, 18, "[CM_reg_count]")))
 
     # One scripted window for each page. A child with a plain position sits at that offset from
     # the top left corner of its parent.
-    window("cm_register_staff_window", 14, 134, 752, 452, scroll("cm_staff", 0, 0, LIST_W, 450, ROW))
-    mirror("rfirst", "first", "cm_p")
-    mirror("rlast", "last", "cm_p")
-    family_first = "OR = { " + " ".join(check(f"cm_origin_id^cm_rv = {i}") for i, (c, *_) in seq(POOLS)
-                                        if c in FAMILY_FIRST) + " }"
-    name = "§Y" + selector("rperson", [(family_first, "[CM_rlast] [CM_rfirst]")], "[CM_rfirst] [CM_rlast]") + "§!"
+    def person(prefix, origin, first, last, blank=None):
+        """The name in a row, from the row's own arrays."""
+        texts.copied(prefix + "first", "first", [("cm_origin_id^cm_p", origin), ("cm_first^cm_p", first)])
+        texts.copied(prefix + "last", "last", [("cm_origin_id^cm_p", origin), ("cm_last^cm_p", last)])
+        family_first = "OR = { " + " ".join(check(f"{origin} = {i}") for i, (c, *_) in seq(POOLS)
+                                            if c in FAMILY_FIRST) + " }"
+        rows = [(check(f"{origin} = 0"), blank)] if blank else []
+        return selector(prefix + "person", rows + [(family_first, f"[CM_{prefix}last] [CM_{prefix}first]")],
+                        f"[CM_{prefix}first] [CM_{prefix}last]")
+
+    window("cm_register_staff_window", 14, TOP, 752, TALL, scroll("cm_staff", 0, 0, LIST_W, TALL - 2, ROW))
+    name = "§Y" + person("r", "cm_origin_id^cm_rv", "cm_first^cm_rv", "cm_last^cm_rv") + "§!"
     grades = [mirror(f"rgrade{i}", f"grade{i}", "cm_p") for i in range(1, 7)]
     choices("rface", "cm_face^cm_rv", [f"GFX_cm_face{i}" for i in range(1, len(POOLS) * 8 + 1)], "GFX_cm_face1")
     window("cm_staff_row", 0, 0, LIST_W, ROW - 2,
@@ -245,7 +279,7 @@ def register():
            text("grades2", 480, 27, 250, 18, f"Intelligence §Y{grades[2]}§!     Medical §Y{grades[3]}§!"),
            text("grades3", 480, 49, 250, 18, f"Logistics §Y{grades[4]}§!     Leadership §Y{grades[5]}§!"))
 
-    window("cm_register_reports_window", 14, 134, 752, 452, scroll("cm_report", 0, 0, LIST_W, 450, ROW))
+    window("cm_register_reports_window", 14, TOP, 752, TALL, scroll("cm_report", 0, 0, LIST_W, TALL - 2, ROW))
     for old in ("injury", "damage", "disclosed"):
         mirror("r" + old, old, "cm_log")
     selector("rdetail", [(check("cm_log_s^cm_rv > -1"),
@@ -259,6 +293,68 @@ def register():
                 "Battalions Lost: [?cm_log_loss^cm_rv|0]   |   " + mirror("rsquad", "log_squad", "cm_log")),
            text("detail", 14, 49, 708, 18, "[CM_rdetail]"))
 
+    # The squads: the row's value is the squad's own number. Its leader's name is copied beside it
+    # by cwic_merc_d_register_lists, because a row cannot look another file up.
+    window("cm_register_squads_window", 14, TOP, 752, TALL, scroll("cm_squad", 0, 0, LIST_W, TALL - 2, ROW))
+    texts.copied("rsquad_name", "squad_name", [("cm_s ", "cm_rv ")])
+    leader = person("sql_", "cm_sql_origin^cm_rv", "cm_sql_first^cm_rv", "cm_sql_last^cm_rv", "none appointed")
+    window("cm_squad_row", 0, 0, LIST_W, ROW - 2,
+           picture("squad_bg", 0, 0, "report"),
+           text("squad", 14, 5, 708, 18, "§YSquad [CM_rsquad_name]§!   |   " + mirror("rteam", "team", "cm_s") +
+                "   |   " + mirror("raway", "away", "cm_s")),
+           text("squad_state", 14, 27, 708, 18, "Strength: [?cm_strength^cm_rv|0]%   Fatigue: [?cm_fatigue^cm_rv|0]   "
+                "Experience: [?cm_xp^cm_rv|0]   Citations: [?cm_decorations^cm_rv|0]"),
+           text("squad_lead", 14, 49, 708, 18, "Leader: " + leader))
+
+    # Stores: every class of lot on one sheet, and under it the vehicles the company keeps a file on.
+    lots = []
+    for i, (kit, _price) in seq(KIT):
+        lots.append(text(f"lot{i}", 14 + 368 * ((i - 1) // 6), 6 + 21 * ((i - 1) % 6), 350, 18,
+                         f"§Y{kit}§!: [?cm_gear^{i}|0] fit, [?cm_damage^{i}|0] damaged"))
+    window("cm_register_stores_window", 14, TOP, 752, TALL, *lots,
+           text("fleet_head", 14, 138, 708, 18, "Vehicles and aircraft on the books (a lot fit for issue goes out first):"),
+           scroll("cm_fleet", 0, 162, LIST_W, TALL - 164, ROW))
+    window("cm_fleet_row", 0, 0, LIST_W, ROW - 2,
+           picture("fleet_bg", 0, 0, "report"),
+           text("hull", 14, 5, 708, 18, "§Y" + mirror("rcallsign", "callsign", "cm_vehicle") + "-[?cm_rv|0]§!   |   " +
+                mirror("rhull", "hull", "cm_vehicle") + "   |   " + mirror("rcondition", "condition", "cm_vehicle")),
+           text("hull_file", 14, 27, 708, 18, "Tours: [?cm_tours^cm_rv|0]   Repairs: [?cm_repairs^cm_rv|0]"))
+
+    # The compound: the twelve buildings as Codex drew them, each at its level.
+    plan = [picture("plan", 0, 0, "map")]
+    for i, (facility, _old) in seq(FACILITIES):
+        x, y = 12 + 134 * ((i - 1) % 4), 3 + 95 * ((i - 1) // 4)
+        plan.extend(picture(f"b{i}_{level}", x, y, f"b{i}_{level}") for level in range(1, 6))
+        plan.append(text(f"fac{i}", x - 7, y + 74, 136, 18, f"{facility} [?cm_building^{i}|0]", align="center"))
+    selector("reg_work0", [(check("cm_queue^0 > 0"), "[CM_work0]: [?cm_left^0|0] mo")], "First crew free")
+    selector("reg_work1", [(check("cm_queue^1 > 0"), "[CM_work1]: [?cm_left^1|0] mo"),
+                           (check("cm_building^1 > 2"), "Second crew free")], "Second crew: Command 3")
+    selector("reg_project", [
+        (check("cm_result = 1"), "[CM_project]\\nPassed its trial"),
+        (check("cm_trial > 0"), "[CM_project]\\nTo be proved on:\\n[CM_trial]"),
+        (check("cm_project > 0"), "[CM_project]\\nWork left: [?cm_work|0]")], "None in hand")
+    selector("reg_site", [("cwic_merc_based = yes", "The compound is in our hands.")],
+             "§RThe headquarters is lost or on the move: nothing can be built, bought or signed.§!")
+    window("cm_register_compound_window", 14, TOP, 752, TALL, *plan,
+           text("works", 558, 4, 186, 110, "§YWorks in hand§!\\n[CM_reg_work0]\\n[CM_reg_work1]"),
+           text("project", 558, 120, 186, 150, "§YProgramme§!\\n[CM_reg_project]"),
+           text("next", 8, 300, 736, 18, "Next class:   Standing [?cm_rep|0]/[?cm_need_rep|0]   Contracts won "
+                "[?cm_wins|0]/[?cm_need_wins|0]   Combat [?cm_skill^1|0]/[?cm_need_skill|0]   Funds $10M   "
+                "Command above the class"),
+           text("strengths", 8, 324, 736, 18, "Departments:   Combat [?cm_skill^1|0]   Engineering [?cm_skill^2|0]   "
+                "Intelligence [?cm_skill^3|0]   Medical [?cm_skill^4|0]   Logistics [?cm_skill^5|0]   "
+                "Administration [?cm_skill^6|0]"),
+           text("site", 8, 348, 736, 18, "[CM_reg_site]"))
+
+    # Those who left the books: the dead, the retired and those who went to another company.
+    window("cm_register_gone_window", 14, TOP, 752, TALL, scroll("cm_gone", 0, 0, LIST_W, TALL - 2, ROW))
+    window("cm_gone_row", 0, 0, LIST_W, ROW - 2,
+           picture("gone_bg", 0, 0, "report"),
+           picture("gone_face", 10, 4, "face1", scale=0.32),
+           text("gone_who", 72, 5, 650, 18, "§Y[CM_rperson]§!   |   [CM_rplace], Age [?cm_age^cm_rv|0]"),
+           text("gone_file", 72, 27, 650, 18, "[CM_rstatus]   |   [CM_rsource]   |   [CM_rtrait]"),
+           text("gone_duty", 72, 49, 650, 18, "Dept: [CM_rtask]   Tours: [?cm_duty^cm_rv|0]"))
+
     # The Black Operations panel is 550 wide; its folder tabs sit four pixels under the right edge.
     # A country's own tab (MKULTRA on the American panel) is at y 74 and 190 tall: ours goes below it.
     window("cm_blackops_tab_window", 546, 270, 46, 150,
@@ -269,16 +365,23 @@ def register():
 def scripted():
     shown = "is_ai = no cwic_merc_has_company = yes " + check("cm_reg_open = 1")
     common = join("context_type = player_context", "dirty = cm_revision", "ai_enabled = { always = no }")
-
-    def page(n):
-        return block(f"cm_reg_page{n}_off_click", put("cm_pick", n), call("d_page"))
+    numbers = [n for n, _title in PAGES]
 
     def gui(name, *body):
         return block(name, *body)
 
+    def page(name, n, *body):
+        return gui(f"cm_register_{name}_gui", common, f'window_name = "cm_register_{name}_window"',
+                   'parent_scripted_gui = "cm_register_gui"',
+                   "visible = { " + shown + " " + check(f"cm_reg_page = {n}") + " }", *body)
+
     def rows(grid, array, entry):
         return block("dynamic_lists", block(grid, "array = " + array, "change_scope = no", "entry_container = " + entry,
                                             "index = cm_ri", "value = cm_rv"))
+
+    def header(name, *body):
+        return gui(f"cm_{name}_header_gui", "context_type = decision_category",
+                   f'window_name = "cm_{name}_header_window"', "ai_enabled = { always = no }", *body)
     out = [
         "# Written by _tools/mercenaries/register.py. These windows only show: every order is a decision.",
         "# The file name sorts after IC_Espionage_Expansion.txt, which defines the Black Operations panel.",
@@ -290,27 +393,28 @@ def scripted():
         gui("cm_register_gui", common, 'window_name = "cm_register_window"', "visible = { " + shown + " }",
             block("triggers",
                   *[block(f"cm_reg_crest{i}_visible", check(f"cm_emblem = {i}")) for i in (1, 2, 3)],
-                  *[block(f"cm_reg_page{n}_on_visible", check(f"cm_reg_page = {n}")) for n in (1, 2)],
-                  *[block(f"cm_reg_page{n}_off_visible", "NOT = { " + check(f"cm_reg_page = {n}") + " }") for n in (1, 2)]),
-            block("effects", block("cm_reg_close_click", call("d_close_register")), page(1), page(2))),
-        gui("cm_register_staff_gui", common, 'window_name = "cm_register_staff_window"',
-            'parent_scripted_gui = "cm_register_gui"',
-            "visible = { " + shown + " " + check("cm_reg_page = 1") + " }",
-            rows("cm_staff_grid", "cm_reg_staff", "cm_staff_row"),
-            block("properties", block("cm_reg_face", 'image = "[CM_rface]"'))),
-        gui("cm_register_reports_gui", common, 'window_name = "cm_register_reports_window"',
-            'parent_scripted_gui = "cm_register_gui"',
-            "visible = { " + shown + " " + check("cm_reg_page = 2") + " }",
-            rows("cm_report_grid", "cm_reg_reports", "cm_report_row")),
-        "# The headers of the two decision categories (the same pattern as USA_MKUltra_header_gui).",
-        gui("cm_affairs_header_gui", "context_type = decision_category", 'window_name = "cm_affairs_header_window"',
-            "ai_enabled = { always = no }",
-            block("properties", block("cm_reg_days_bar", "frame = ROOT.cm_bar_days"))),
-        gui("cm_company_header_gui", "context_type = decision_category", 'window_name = "cm_company_header_window"',
-            "ai_enabled = { always = no }",
-            block("properties", *[block(f"cm_reg_{k}_bar", f"frame = ROOT.cm_bar_{k}")
-                                  for k in ("rep", "loyalty", "morale", "exposure")]),
-            block("effects", block("cm_reg_open_click", call("d_toggle_register")))),
+                  *[block(f"cm_reg_page{n}_on_visible", check(f"cm_reg_page = {n}")) for n in numbers],
+                  *[block(f"cm_reg_page{n}_off_visible", "NOT = { " + check(f"cm_reg_page = {n}") + " }") for n in numbers]),
+            block("effects", block("cm_reg_close_click", call("d_close_register")),
+                  *[block(f"cm_reg_page{n}_off_click", put("cm_pick", n), call("d_page")) for n in numbers])),
+        page("staff", 1, rows("cm_staff_grid", "cm_reg_staff", "cm_staff_row"),
+             block("properties", block("cm_reg_face", 'image = "[CM_rface]"'))),
+        page("reports", 2, rows("cm_report_grid", "cm_reg_reports", "cm_report_row")),
+        page("squads", 3, rows("cm_squad_grid", "cm_reg_squads", "cm_squad_row")),
+        page("stores", 4, rows("cm_fleet_grid", "cm_reg_fleet", "cm_fleet_row")),
+        page("compound", 5,
+             block("triggers", *[block(f"cm_reg_b{i}_{level}_visible", check(f"cm_building^{i} = {level}"))
+                                 for i in range(1, len(FACILITIES) + 1) for level in range(1, 6)])),
+        page("gone", 6, rows("cm_gone_grid", "cm_reg_gone", "cm_gone_row"),
+             block("properties", block("cm_reg_gone_face", 'image = "[CM_rface]"'))),
+        "# The headers of the four decision categories (the same pattern as USA_MKUltra_header_gui).",
+        header("affairs", block("properties", block("cm_reg_days_bar", "frame = ROOT.cm_bar_days"))),
+        header("company",
+               block("properties", *[block(f"cm_reg_{k}_bar", f"frame = ROOT.cm_bar_{k}")
+                                     for k in ("rep", "loyalty", "morale", "exposure")]),
+               block("effects", block("cm_reg_open_click", call("d_toggle_register")))),
+        header("compound"),
+        header("stores"),
     ]
     write("common/scripted_guis/Mercenaries_register.txt", block("scripted_gui", *out))
 

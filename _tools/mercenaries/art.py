@@ -1,6 +1,5 @@
-"""Draw original desk and compound pieces from primitives."""
+"""Draw the register's pieces and the compound's buildings from primitives."""
 from io import BytesIO
-import random
 import sys
 from PIL import Image, ImageDraw
 from common import MOD, DIFF, block, write
@@ -28,28 +27,9 @@ def roof(d,x,y,w,h,color,side):
     d.line([(x,y),(x+w,y-w//2),(x+w+h,y-w//2+h//2)],side)
 
 def art():
-    random.seed(1701)
-    bg = Image.new("RGBA",(1056,654),"#141d21")
-    d = ImageDraw.Draw(bg)
-    for inset,tone in [(0,"#080d10"),(2,"#9c916f"),(5,"#49504b"),(9,"#232d30")]:
-        d.rectangle((inset,inset,1055-inset,653-inset),outline=tone)
-    d.rectangle((14,13,1041,77),"#273336")
-    d.rectangle((14,78,1041,80),"#c29c5e")
-    d.rectangle((14,87,210,635),"#192326")
-    d.rectangle((219,87,1041,635),"#233034",outline="#475554")
-    d.rectangle((221,89,1039,130),"#303f41")
-    for i in range(24000):
-        x,y = random.randrange(16,1040), random.randrange(15,634)
-        p = bg.getpixel((x,y))
-        a=random.randrange(-4,5)
-        d.point((x,y),tuple(c+a for c in p[:3]))
-    for x in (11,1044):
-        for y in (11,642):
-            d.ellipse((x-4,y-4,x+4,y+4),"#525957",outline="#0c1111")
-            d.line((x-2,y+2,x+2,y-2),"#131b1b")
-    asset("desk",bg)
-    for name,w,h,fill,edge in [("button",183,35,"#36494c","#687674"),("tab",178,40,"#253537","#4e5a53"),
-                                 ("current",178,40,"#605139","#bc9e68"),("action",183,35,"#625237","#caa65e")]:
+    # The register's six page tabs and the one button of the company's header.
+    for name,w,h,fill,edge in [("tab",120,40,"#253537","#4e5a53"),("current",120,40,"#605139","#bc9e68"),
+                                 ("action",183,35,"#625237","#caa65e")]:
         im=Image.new("RGBA",(w,h),fill)
         d=ImageDraw.Draw(im)
         d.rectangle((0,0,w-1,h-1),outline="#10191b")

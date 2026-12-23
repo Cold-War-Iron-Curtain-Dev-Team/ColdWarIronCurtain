@@ -1,34 +1,3 @@
-cwic_merc_refresh = {
-	if = {
-		limit = { check_variable = { cm_tab = 10 } check_variable = { cm_log_job^num > 0 } }
-		set_variable = { cm_report = { value = cm_log add = 1 } }
-	}
-	if = {
-		limit = { cwic_merc_has_company = yes }
-		cwic_merc_recalculate = yes
-		cwic_merc_preview = yes
-	}
-	clamp_variable = { var = cm_loyalty min = 0 max = 100 }
-	clamp_variable = { var = cm_morale min = 0 max = 100 }
-	cwic_merc_dirty = yes
-}
-cwic_merc_open = {
-	cwic_merc_setup = yes
-	cwic_merc_registry = yes
-	if = {
-		limit = { has_country_flag = cm_dormant cwic_merc_eligible = yes }
-		clr_country_flag = cm_dormant
-		set_country_flag = cm_company
-		add_to_array = { global.cm_sponsors = THIS.id }
-		if = { limit = { has_country_flag = cm_ai_founder } add_to_variable = { global.cm_ai_count = 1 } }
-	}
-	set_variable = { cm_open_ui = 1 }
-	set_variable = { cm_tab = 1 }
-	set_variable = { cm_row = 0 }
-	if = { limit = { check_variable = { cm_phase = 0 } } cwic_merc_quote = yes }
-	cwic_merc_read_offer = yes
-	cwic_merc_refresh = yes
-}
 cwic_merc_next_site = {
 	clear_array = cm_sites
 	for_each_scope_loop = {
@@ -46,7 +15,7 @@ cwic_merc_move = {
 	if = {
 		limit = { cwic_merc_has_company = yes cwic_merc_site_ok = yes }
 		set_variable = { cm_base = cm_site }
-		set_country_flag = { flag = cm_moving days = 30 }
+		set_country_flag = { flag = cm_moving days = 30 value = 1 }
 		clr_country_flag = cm_displaced
 		set_temp_variable = { cm_delta = -5 } cwic_merc_change_funds = yes
 	}
@@ -146,7 +115,8 @@ cwic_merc_campaigns = {
 			if = {
 				limit = { check_variable = { cm_case > 0 } }
 				cwic_merc_quote = yes
-				set_country_flag = { flag = cm_wait days = 180 }
+				set_country_flag = { flag = cm_wait days = 180 value = 1 }
+				set_variable = { cm_doc_case = cm_case }
 				if = { limit = { is_ai = no } country_event = { id = cwic_merc.11 } }
 				else = { cwic_merc_ai_budget = yes }
 				if = { limit = { check_variable = { cm_phase = 0 } is_ai = yes } set_variable = { cm_case = 0 } }

@@ -3,6 +3,11 @@ from catalogue import *
 from common import *
 
 
+# What is kept of each of the three candidates before the recruiting board, one array each.
+CANDIDATE = ["cm_c_origin", "cm_c_first", "cm_c_last", "cm_c_age", "cm_c_trust", "cm_c_face", "cm_c_src", "cm_c_dept",
+             "cm_c_open", "cm_c_top"] + [f"cm_c_g{i}" for i in range(1, 7)]
+
+
 def tables():
     rules = []
     rules.append(effect("quote", switch("cm_job", {
@@ -40,6 +45,16 @@ def tables():
         i: join("add_tech_bonus = { name = "+loc("CM_bonus_"+str(i), name)+" bonus = 0.25 uses = 1 category = "+cat+" }",
                 put("cm_tech^cm_project", 2), put("cm_project", 0), put("cm_result", 0))
         for i,(name,_,cat,_,_) in seq(PROGRAMS) if cat})))
+    # A candidate before the recruiting board (cwic_merc_d_roll_candidate): the same draws as
+    # roll_grades makes, kept beside his name until he is engaged. cmt_k is his place, cmt_dept his trade.
+    rules.append(effect("clear_candidates", *(join("clear_array = " + name, *[push(name, 0)] * 3) for name in CANDIDATE)))
+    rules.append(effect("roll_candidate_grades", *(join(
+        "set_variable_to_random = { var = cm_roll min = 1 max = 5 integer = yes }",
+        cond(check(f"cmt_dept = {i}"), "set_variable_to_random = { var = cm_roll min = 4 max = 6 integer = yes }",
+             "random = { chance = 4 set_variable = { cm_roll = 6 } }", put("cm_c_top^cmt_k", "cm_roll")),
+        put(f"cm_c_g{i}^cmt_k", "cm_roll")) for i in range(1, 7))))
+    rules.append(effect("enlist_candidate_grades", *(join(
+        tmp("cmt_v", f"cm_c_g{i}^cmt_k"), push(f"cm_grade{i}", "cmt_v")) for i in range(1, 7))))
     # The name list of the sponsor's own country (0: none, and staff come from every list).
     rules.append(effect("home_pool", put("cm_home", 0),
                         *(cond("tag = " + tag, put("cm_home", pool)) for tag, pool in HOME.items())))
@@ -132,6 +147,17 @@ def dated(name, rows, default="-"):
     return selector(name, [(f"date < {day(last, 1)}", text) for last, text in rows[:-1]], rows[-1][1])
 
 
+def today():
+    """The day of the month, for the date line of a paper. The game prints its date only with the
+    hour, and gives the year and the month by name but not the day (seen in the game, 2026-12-22).
+    global.num_days is 365 times the year plus the day of the year, counted from 0."""
+    starts = [sum(MONTHS[:m]) for m in range(1, 12)]
+    months = [cond(check(f"cm_day > {start - 1}"), op("subtract_from_temp_variable", "cm_day", start), alt=bool(i))
+              for i, start in enumerate(reversed(starts))]
+    return effect("today", tmp("cm_day", "global.num_days"), op("modulo_temp_variable", "cm_day", 365), *months,
+                  op("add_to_temp_variable", "cm_day", 1), put("global.cm_dd", "cm_day"))
+
+
 def firms():
     count = len(FIRM_TABLE) + 1  # the arrays are read by firm number, and number 0 is no firm
     start = block("if", "limit = { NOT = { has_global_flag = cm_registry_1 } }", "set_global_flag = cm_registry_1",
@@ -162,7 +188,9 @@ def firms():
         "# Which firms are on the hire list today. Run before the list is read.",
         effect("registry", start, *doors, forced),
         "# The real name a new company takes, where its country and date have one. The firm of that name closes.",
-        effect("own_name", *names)))
+        effect("own_name", *names),
+        "# The day of the month into global.cm_dd. Run by every event that is a dated paper.",
+        today()))
     serves, known = [], []
     for i, row in seq(FIRM_TABLE):
         rules = [("OR = { " + " ".join(check(f"cm_job = {job}") for job in row["takes"]) + " }") if len(row["takes"]) > 1

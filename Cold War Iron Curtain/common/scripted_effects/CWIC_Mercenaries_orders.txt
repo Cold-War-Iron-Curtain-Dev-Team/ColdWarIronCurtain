@@ -461,6 +461,663 @@ cwic_merc_d_spokesman = {
 	}
 }
 
+# --- The compound ---------------------------------------------------------------------------
+
+# cm_pick is the building (1 to 12). One level a time; the work takes as many months as the level.
+cwic_merc_d_build = {
+	set_temp_variable = { cmt_fac = cm_pick }
+	if = {
+		limit = { cwic_merc_d_can_build = yes }
+		set_variable = { cm_fac = cm_pick }
+		cwic_merc_costs = yes
+		cwic_merc_construct = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# The staff's survey of sites for the headquarters: up to four states the country owns and holds,
+# the best placed first (a coast, factories and an airfield each count one; poor roads take one off).
+cwic_merc_d_survey = {
+	clear_array = cm_sv
+	clear_array = cm_sv_c
+	clear_array = cm_sv_i
+	clear_array = cm_sv_a
+	clear_array = cm_sv_r
+	if = {
+		limit = { cwic_merc_has_company = yes has_variable = cm_base }
+		var:cm_base = { set_state_flag = cm_present_site }
+		for_loop_effect = {
+			end = 5 value = cmt_pass
+			set_temp_variable = { cmt_want = 3 }
+			subtract_from_temp_variable = { cmt_want = cmt_pass }
+			for_each_scope_loop = {
+				array = owned_states
+				if = {
+					limit = {
+						is_controlled_by = PREV
+						NOT = { has_state_flag = cm_present_site }
+						check_variable = { PREV.cm_sv^num < 4 }
+					}
+					set_temp_variable = { cmt_sc = 0 }
+					set_temp_variable = { cmt_c = 0 }
+					set_temp_variable = { cmt_in = 0 }
+					set_temp_variable = { cmt_a = 0 }
+					set_temp_variable = { cmt_r = 0 }
+					if = { limit = { is_coastal = yes } set_temp_variable = { cmt_c = 1 } add_to_temp_variable = { cmt_sc = 1 } }
+					if = { limit = { industrial_complex > 1 } set_temp_variable = { cmt_in = 1 } add_to_temp_variable = { cmt_sc = 1 } }
+					if = { limit = { air_base > 0 } set_temp_variable = { cmt_a = 1 } add_to_temp_variable = { cmt_sc = 1 } }
+					if = { limit = { infrastructure < 3 } set_temp_variable = { cmt_r = 1 } subtract_from_temp_variable = { cmt_sc = 1 } }
+					if = {
+						limit = { check_variable = { cmt_sc = cmt_want } }
+						add_to_array = { PREV.cm_sv = THIS }
+						add_to_array = { PREV.cm_sv_c = cmt_c }
+						add_to_array = { PREV.cm_sv_i = cmt_in }
+						add_to_array = { PREV.cm_sv_a = cmt_a }
+						add_to_array = { PREV.cm_sv_r = cmt_r }
+					}
+				}
+			}
+		}
+		var:cm_base = { clr_state_flag = cm_present_site }
+	}
+	# The paper names a site from a plain variable.
+	if = { limit = { check_variable = { cm_sv^num > 0 } } set_variable = { cm_sv1 = cm_sv^0 } }
+	if = { limit = { check_variable = { cm_sv^num > 1 } } set_variable = { cm_sv2 = cm_sv^1 } }
+	if = { limit = { check_variable = { cm_sv^num > 2 } } set_variable = { cm_sv3 = cm_sv^2 } }
+	if = { limit = { check_variable = { cm_sv^num > 3 } } set_variable = { cm_sv4 = cm_sv^3 } }
+}
+cwic_merc_d_ask_move = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		cwic_merc_d_survey = yes
+		country_event = { id = cwic_merc.32 }
+	}
+}
+
+# cm_pick is the site's place in the survey (1 to 4). Five million and thirty days without an office.
+cwic_merc_d_move = {
+	set_temp_variable = { cmt_k = cm_pick }
+	subtract_from_temp_variable = { cmt_k = 1 }
+	if = {
+		limit = {
+			cwic_merc_has_company = yes
+			check_variable = { cm_pick > 0 }
+			check_variable = { cmt_k < cm_sv^num }
+			NOT = { check_variable = { cm_funds < 5 } }
+			NOT = { has_country_flag = cm_moving }
+		}
+		set_variable = { cm_site = cm_sv^cmt_k }
+		if = {
+			limit = { cwic_merc_site_ok = yes }
+			cwic_merc_move = yes
+			cwic_merc_recalculate = yes
+		}
+		# cm_site is also where an order's work is done: the capital, as before the survey.
+		set_variable = { cm_site = capital }
+	}
+	cwic_merc_d_bars = yes
+}
+
+# --- The direction of the company -----------------------------------------------------------
+
+cwic_merc_d_ask_reform = {
+	if = { limit = { cwic_merc_has_company = yes } country_event = { id = cwic_merc.33 } }
+}
+
+# cm_pick is the new form of company (1 to 5). Eight million, ten of loyalty, once a year.
+cwic_merc_d_reform = {
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_pick > 0 }
+			check_variable = { cm_pick < 6 }
+			NOT = { check_variable = { cm_pick = cm_charter } }
+			NOT = { check_variable = { cm_funds < 8 } }
+			NOT = { has_country_flag = cm_reform }
+			NOT = { has_country_flag = cm_kahle }
+		}
+		set_variable = { cm_charter = cm_pick }
+		set_temp_variable = { cm_delta = -8 }
+		cwic_merc_change_funds = yes
+		set_temp_variable = { cm_delta = -10 }
+		cwic_merc_change_loyalty = yes
+		set_country_flag = { flag = cm_reform days = 365 value = 1 }
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# Three of the five other directors on the list are put forward. A director adds to the department
+# he comes from (his number is the department's).
+cwic_merc_d_ask_director = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		# The upper bound of a random draw is not itself drawn: 0 to 4.
+		set_variable_to_random = { var = cm_dc_r min = 0 max = 5 integer = yes }
+		set_temp_variable = { cmt_step = cm_dc_r }
+		modulo_temp_variable = { cmt_step = 5 }
+		set_variable = { cm_dc1 = cm_director }
+		add_to_variable = { cm_dc1 = cmt_step }
+		modulo_variable = { cm_dc1 = 6 }
+		add_to_variable = { cm_dc1 = 1 }
+		add_to_temp_variable = { cmt_step = 1 }
+		modulo_temp_variable = { cmt_step = 5 }
+		set_variable = { cm_dc2 = cm_director }
+		add_to_variable = { cm_dc2 = cmt_step }
+		modulo_variable = { cm_dc2 = 6 }
+		add_to_variable = { cm_dc2 = 1 }
+		add_to_temp_variable = { cmt_step = 1 }
+		modulo_temp_variable = { cmt_step = 5 }
+		set_variable = { cm_dc3 = cm_director }
+		add_to_variable = { cm_dc3 = cmt_step }
+		modulo_variable = { cm_dc3 = 6 }
+		add_to_variable = { cm_dc3 = 1 }
+		country_event = { id = cwic_merc.34 }
+	}
+}
+
+# cm_pick is the candidate (1 to 3). Three million; the staff takes a new man at the head well.
+cwic_merc_d_appoint = {
+	set_temp_variable = { cmt_new = 0 }
+	if = { limit = { check_variable = { cm_pick = 1 } } set_temp_variable = { cmt_new = cm_dc1 } }
+	if = { limit = { check_variable = { cm_pick = 2 } } set_temp_variable = { cmt_new = cm_dc2 } }
+	if = { limit = { check_variable = { cm_pick = 3 } } set_temp_variable = { cmt_new = cm_dc3 } }
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cmt_new > 0 }
+			check_variable = { cmt_new < 7 }
+			NOT = { check_variable = { cmt_new = cm_director } }
+			NOT = { check_variable = { cm_funds < 3 } }
+		}
+		set_variable = { cm_director = cmt_new }
+		set_temp_variable = { cm_delta = -3 }
+		cwic_merc_change_funds = yes
+		set_temp_variable = { cm_delta = 4 }
+		cwic_merc_change_loyalty = yes
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# cm_pick is the standing order on postings (1 evenly, 2 the squads first, 3 the workshops, 4 the office).
+# Every free member of staff is posted again under it.
+cwic_merc_d_postings = {
+	if = {
+		limit = { cwic_merc_has_company = yes check_variable = { cm_pick > 0 } check_variable = { cm_pick < 5 } }
+		set_variable = { cm_policy = cm_pick }
+		cwic_merc_auto = yes
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# --- The staff ------------------------------------------------------------------------------
+
+# The recruiting board sits once in thirty days and has three candidates before it. Taking the
+# decision again within the thirty days shows the same three, less those engaged.
+cwic_merc_d_board = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		if = {
+			limit = { NOT = { has_country_flag = cm_board_sat } }
+			cwic_merc_d_candidates = yes
+			set_country_flag = { flag = cm_board_sat days = 30 value = 1 }
+		}
+		cwic_merc_costs = yes
+		country_event = { id = cwic_merc.30 }
+	}
+}
+
+# Three candidates: one for the weakest department and two for others, no two for the same.
+cwic_merc_d_candidates = {
+	cwic_merc_recalculate = yes
+	cwic_merc_clear_candidates = yes
+	set_temp_variable = { cmt_d0 = 1 }
+	set_temp_variable = { cmt_low = cm_skill^1 }
+	for_loop_effect = {
+		start = 2 end = 7 value = cmt_d
+		if = {
+			limit = { check_variable = { cm_skill^cmt_d < cmt_low } }
+			set_temp_variable = { cmt_d0 = cmt_d }
+			set_temp_variable = { cmt_low = cm_skill^cmt_d }
+		}
+	}
+	# 1 to 5: how far round the six departments the second candidate's lies.
+	set_variable_to_random = { var = cm_c_r min = 1 max = 6 integer = yes }
+	for_loop_effect = {
+		end = 3 value = cmt_k
+		set_temp_variable = { cmt_dept = cmt_d0 }
+		if = {
+			limit = { check_variable = { cmt_k > 0 } }
+			set_temp_variable = { cmt_step = cm_c_r }
+			if = {
+				limit = { check_variable = { cmt_k = 2 } }
+				modulo_temp_variable = { cmt_step = 5 }
+				add_to_temp_variable = { cmt_step = 1 }
+			}
+			subtract_from_temp_variable = { cmt_dept = 1 }
+			add_to_temp_variable = { cmt_dept = cmt_step }
+			modulo_temp_variable = { cmt_dept = 6 }
+			add_to_temp_variable = { cmt_dept = 1 }
+		}
+		cwic_merc_d_roll_candidate = yes
+	}
+	set_variable = { cm_c_left = 3 }
+}
+
+# One candidate, in place cmt_k (0 to 2), for department cmt_dept. Drawn as cwic_merc_add_specialist draws.
+cwic_merc_d_roll_candidate = {
+	# A veteran, a volunteer or a defector; a soldier on transfer where the army has men to spare,
+	# a man the service vouches for where there is a service.
+	set_variable_to_random = { var = cm_roll min = 1 max = 6 integer = yes }
+	set_temp_variable = { cmt_src = cm_roll }
+	if = {
+		limit = { check_variable = { cm_roll = 4 } }
+		set_temp_variable = { cmt_src = 1 }
+		if = { limit = { has_manpower > 0 } set_temp_variable = { cmt_src = 5 } }
+	}
+	if = {
+		limit = { check_variable = { cm_roll = 5 } }
+		set_temp_variable = { cmt_src = 2 }
+		if = { limit = { cwic_esp_has_service = yes } set_temp_variable = { cmt_src = 6 } }
+	}
+	# The third place goes to a man brought out by an evacuation, or to one who left another company.
+	if = {
+		limit = { check_variable = { cmt_k = 2 } }
+		if = { limit = { has_country_flag = cm_rescue } set_temp_variable = { cmt_src = 4 } }
+		else_if = { limit = { has_country_flag = cm_displaced_staff } set_temp_variable = { cmt_src = 7 } }
+	}
+	set_variable_to_random = { var = cm_origin min = 1 max = 10 integer = yes }
+	if = { limit = { check_variable = { cmt_src = 5 } check_variable = { cm_home > 0 } } set_variable = { cm_origin = cm_home } }
+	set_variable_to_random = { var = cm_first_pick min = 1 max = 17 integer = yes }
+	set_variable_to_random = { var = cm_last_pick min = 1 max = 17 integer = yes }
+	set_variable_to_random = { var = cm_age_pick min = 22 max = 46 integer = yes }
+	set_variable_to_random = { var = cm_trust_pick min = 45 max = 91 integer = yes }
+	if = { limit = { check_variable = { cmt_src = 5 } } add_to_variable = { cm_trust_pick = 8 } }
+	set_variable_to_random = { var = cm_face_pick min = 1 max = 9 integer = yes }
+	set_temp_variable = { cm_face_offset = { value = cm_origin subtract = 1 multiply = 8 } }
+	add_to_variable = { cm_face_pick = cm_face_offset }
+	set_variable = { cm_c_origin^cmt_k = cm_origin }
+	set_variable = { cm_c_first^cmt_k = cm_first_pick }
+	set_variable = { cm_c_last^cmt_k = cm_last_pick }
+	set_variable = { cm_c_age^cmt_k = cm_age_pick }
+	set_variable = { cm_c_trust^cmt_k = cm_trust_pick }
+	set_variable = { cm_c_face^cmt_k = cm_face_pick }
+	set_variable = { cm_c_src^cmt_k = cmt_src }
+	set_variable = { cm_c_dept^cmt_k = cmt_dept }
+	set_variable = { cm_c_open^cmt_k = 1 }
+	cwic_merc_roll_candidate_grades = yes
+}
+
+# cm_pick is the candidate engaged (1 to 3). His file joins the staff's, row for row with theirs.
+cwic_merc_d_hire = {
+	set_temp_variable = { cmt_k = cm_pick }
+	subtract_from_temp_variable = { cmt_k = 1 }
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_pick > 0 }
+			check_variable = { cm_pick < 4 }
+			check_variable = { cm_c_open^num = 3 }
+			check_variable = { cm_c_open^cmt_k = 1 }
+			check_variable = { cm_staff < cm_staff_cap }
+			NOT = { check_variable = { cm_funds < cm_tuition } }
+		}
+		set_temp_variable = { cm_delta = cm_tuition }
+		multiply_temp_variable = { cm_delta = -1 }
+		cwic_merc_change_funds = yes
+		set_variable = { cm_new = cm_status^num }
+		set_temp_variable = { cmt_src = cm_c_src^cmt_k }
+		set_temp_variable = { cmt_dept = cm_c_dept^cmt_k }
+		set_temp_variable = { cmt_v = cm_c_first^cmt_k }
+		add_to_array = { cm_first = cmt_v }
+		set_temp_variable = { cmt_v = cm_c_last^cmt_k }
+		add_to_array = { cm_last = cmt_v }
+		set_temp_variable = { cmt_v = cm_c_origin^cmt_k }
+		add_to_array = { cm_origin_id = cmt_v }
+		set_temp_variable = { cmt_v = cm_c_age^cmt_k }
+		add_to_array = { cm_age = cmt_v }
+		set_temp_variable = { cmt_v = cm_c_trust^cmt_k }
+		add_to_array = { cm_trust = cmt_v }
+		set_temp_variable = { cmt_v = cm_c_face^cmt_k }
+		add_to_array = { cm_face = cmt_v }
+		add_to_array = { cm_background = cmt_src }
+		add_to_array = { cm_trait = cmt_dept }
+		add_to_array = { cm_task = cmt_dept }
+		add_to_array = { cm_status = 0 }
+		add_to_array = { cm_lock = 0 }
+		add_to_array = { cm_spirit = cm_morale }
+		add_to_array = { cm_duty = 0 }
+		add_to_array = { cm_rank = 0 }
+		add_to_array = { cm_rest = 0 }
+		add_to_variable = { cm_staff = 1 }
+		cwic_merc_enlist_candidate_grades = yes
+		# Defectors, men brought out and men the service sends are examined for two months first.
+		if = {
+			limit = { OR = { check_variable = { cmt_src = 3 } check_variable = { cmt_src = 4 } check_variable = { cmt_src = 6 } } }
+			set_variable = { cm_status^cm_new = 6 }
+			set_variable = { cm_rest^cm_new = 2 }
+		}
+		if = { limit = { check_variable = { cmt_src = 4 } } clr_country_flag = cm_rescue }
+		if = { limit = { check_variable = { cmt_src = 5 } } add_manpower = -1 }
+		if = { limit = { check_variable = { cmt_src = 7 } } clr_country_flag = cm_displaced_staff }
+		set_variable = { cm_c_open^cmt_k = 0 }
+		subtract_from_variable = { cm_c_left = 1 }
+		cwic_merc_auto = yes
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# Up to four of the staff due a step: free, a tour served since the last step, not yet at the third.
+# cm_prN is the file, cm_prgN the grade held in the department served.
+cwic_merc_d_promotions = {
+	set_variable = { cm_pr1 = -1 }
+	set_variable = { cm_pr2 = -1 }
+	set_variable = { cm_pr3 = -1 }
+	set_variable = { cm_pr4 = -1 }
+	set_temp_variable = { cmt_n = 0 }
+	for_each_loop = {
+		array = cm_status index = cmt_i value = cmt_s
+		set_temp_variable = { cmt_rk = cm_rank^cmt_i }
+		if = {
+			limit = {
+				check_variable = { cmt_s = 0 }
+				check_variable = { cmt_n < 4 }
+				check_variable = { cmt_rk < 3 }
+				check_variable = { cm_duty^cmt_i > cmt_rk }
+			}
+			add_to_temp_variable = { cmt_n = 1 }
+			set_temp_variable = { cm_i = cmt_i }
+			set_temp_variable = { cm_assignment = cm_task^cmt_i }
+			cwic_merc_measure = yes
+			if = { limit = { check_variable = { cmt_n = 1 } } set_variable = { cm_pr1 = cmt_i } set_variable = { cm_prg1 = cm_points } }
+			if = { limit = { check_variable = { cmt_n = 2 } } set_variable = { cm_pr2 = cmt_i } set_variable = { cm_prg2 = cm_points } }
+			if = { limit = { check_variable = { cmt_n = 3 } } set_variable = { cm_pr3 = cmt_i } set_variable = { cm_prg3 = cm_points } }
+			if = { limit = { check_variable = { cmt_n = 4 } } set_variable = { cm_pr4 = cmt_i } set_variable = { cm_prg4 = cm_points } }
+		}
+	}
+}
+cwic_merc_d_ask_promotions = {
+	if = {
+		limit = { cwic_merc_has_company = yes }
+		cwic_merc_d_promotions = yes
+		if = { limit = { check_variable = { cm_pr1 > -1 } } country_event = { id = cwic_merc.31 } }
+	}
+}
+
+# cm_pick is the place on the board's list (1 to 4). Two million; one grade in the department served.
+cwic_merc_d_promote = {
+	set_temp_variable = { cmt_who = -1 }
+	if = { limit = { check_variable = { cm_pick = 1 } } set_temp_variable = { cmt_who = cm_pr1 } }
+	if = { limit = { check_variable = { cm_pick = 2 } } set_temp_variable = { cmt_who = cm_pr2 } }
+	if = { limit = { check_variable = { cm_pick = 3 } } set_temp_variable = { cmt_who = cm_pr3 } }
+	if = { limit = { check_variable = { cm_pick = 4 } } set_temp_variable = { cmt_who = cm_pr4 } }
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cmt_who > -1 }
+			check_variable = { cmt_who < cm_status^num }
+			NOT = { check_variable = { cm_funds < 2 } }
+		}
+		set_temp_variable = { cmt_rk = cm_rank^cmt_who }
+		if = {
+			limit = {
+				check_variable = { cm_status^cmt_who = 0 }
+				check_variable = { cmt_rk < 3 }
+				check_variable = { cm_duty^cmt_who > cmt_rk }
+			}
+			set_variable = { cm_p = cmt_who }
+			cwic_merc_promote = yes
+			set_temp_variable = { cm_delta = -2 }
+			cwic_merc_change_funds = yes
+			cwic_merc_recalculate = yes
+		}
+	}
+	cwic_merc_d_bars = yes
+}
+
+# The missing or captured member of staff longest on the books is bought back: four million, and
+# two months before he is fit.
+cwic_merc_d_ransom = {
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_lost_p > -1 }
+			check_variable = { cm_lost_p < cm_status^num }
+			NOT = { check_variable = { cm_funds < 4 } }
+			OR = { check_variable = { cm_status^cm_lost_p = 3 } check_variable = { cm_status^cm_lost_p = 7 } }
+		}
+		set_variable = { cm_status^cm_lost_p = 2 }
+		set_variable = { cm_rest^cm_lost_p = 2 }
+		set_temp_variable = { cm_delta = -4 }
+		cwic_merc_change_funds = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# The free member of staff weakest in his own trade is retired. His file stays in the register.
+cwic_merc_d_discharge = {
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_weak_p > -1 }
+			check_variable = { cm_weak_p < cm_status^num }
+			check_variable = { cm_status^cm_weak_p = 0 }
+			check_variable = { cm_staff > 2 }
+		}
+		set_variable = { cm_status^cm_weak_p = 5 }
+		subtract_from_variable = { cm_staff = 1 }
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# --- The squads -----------------------------------------------------------------------------
+
+# cm_pick is the arm (1 infantry, 2 armour, scouts and air, 3 advisers and services). Below the
+# establishment the staff proposes a new squad under the free man best at command (mode 1); at
+# the establishment, a change of trade for the squad at home with the least experience (mode 2).
+cwic_merc_d_squad_plan = {
+	if = {
+		limit = { cwic_merc_has_company = yes check_variable = { cm_pick > 0 } check_variable = { cm_pick < 4 } }
+		set_variable = { cm_arm = cm_pick }
+		set_variable = { cm_sq_mode = 0 }
+		set_variable = { cm_sq_p = -1 }
+		set_variable = { cm_sq_s = -1 }
+		if = {
+			limit = { check_variable = { cm_srole^num < cm_squad_cap } }
+			set_temp_variable = { cmt_best = -1 }
+			for_each_loop = {
+				array = cm_status index = cmt_i value = cmt_s
+				set_temp_variable = { cmt_g = cm_grade6^cmt_i }
+				if = {
+					limit = { check_variable = { cmt_s = 0 } check_variable = { cmt_g > cmt_best } }
+					set_temp_variable = { cmt_best = cmt_g }
+					set_variable = { cm_sq_p = cmt_i }
+				}
+			}
+			if = { limit = { check_variable = { cm_sq_p > -1 } } set_variable = { cm_sq_mode = 1 } }
+		}
+		else = {
+			set_temp_variable = { cmt_dx = 999 }
+			for_each_loop = {
+				array = cm_out index = cmt_i value = cmt_o
+				set_temp_variable = { cmt_x = cm_xp^cmt_i }
+				if = {
+					limit = { check_variable = { cmt_o = 0 } check_variable = { cmt_x < cmt_dx } }
+					set_temp_variable = { cmt_dx = cmt_x }
+					set_variable = { cm_sq_s = cmt_i }
+				}
+			}
+			if = { limit = { check_variable = { cm_sq_s > -1 } } set_variable = { cm_sq_mode = 2 } }
+		}
+		country_event = { id = cwic_merc.35 }
+	}
+}
+
+# cm_pick is the trade (1 to 10). A new squad costs five million, a change of trade three and
+# twenty-five of fatigue.
+cwic_merc_d_squad = {
+	set_temp_variable = { cmt_trade = cm_pick }
+	if = {
+		limit = { check_variable = { cm_pick > 0 } check_variable = { cm_pick < 11 } cwic_merc_d_trade_offered = yes }
+		if = {
+			limit = {
+				check_variable = { cm_sq_mode = 1 }
+				check_variable = { cm_srole^num < cm_squad_cap }
+				check_variable = { cm_sq_p > -1 }
+				check_variable = { cm_sq_p < cm_status^num }
+				check_variable = { cm_status^cm_sq_p = 0 }
+			}
+			set_variable = { cm_role = cm_pick }
+			set_variable = { cm_p = cm_sq_p }
+			cwic_merc_form_squad = yes
+			set_temp_variable = { cm_delta = -5 }
+			cwic_merc_change_funds = yes
+		}
+		else_if = {
+			limit = {
+				check_variable = { cm_sq_mode = 2 }
+				check_variable = { cm_sq_s > -1 }
+				check_variable = { cm_sq_s < cm_srole^num }
+				check_variable = { cm_out^cm_sq_s = 0 }
+			}
+			set_variable = { cm_srole^cm_sq_s = cm_pick }
+			add_to_variable = { cm_fatigue^cm_sq_s = 25 }
+			clamp_variable = { var = cm_fatigue^cm_sq_s min = 0 max = 100 }
+			set_temp_variable = { cm_delta = -3 }
+			cwic_merc_change_funds = yes
+		}
+		set_variable = { cm_sq_mode = 0 }
+		cwic_merc_recalculate = yes
+	}
+	cwic_merc_d_bars = yes
+}
+
+# The squad at home with the least experience goes out on the training ground: two million,
+# twenty of fatigue.
+cwic_merc_d_drill = {
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_drill_s > -1 }
+			check_variable = { cm_drill_s < cm_srole^num }
+			check_variable = { cm_out^cm_drill_s = 0 }
+			check_variable = { cm_fatigue^cm_drill_s < 70 }
+			NOT = { check_variable = { cm_funds < 2 } }
+		}
+		set_variable = { cm_s = cm_drill_s }
+		set_temp_variable = { cm_delta = -2 }
+		cwic_merc_change_funds = yes
+		set_temp_variable = { cm_delta = 3 }
+		add_to_temp_variable = { cm_delta = cm_building^3 }
+		add_to_temp_variable = { cm_delta = cm_skill^1 }
+		cwic_merc_add_experience = yes
+		add_to_variable = { cm_fatigue^cm_s = 20 }
+		clamp_variable = { var = cm_fatigue^cm_s min = 0 max = 100 }
+	}
+	cwic_merc_d_bars = yes
+}
+
+# --- Stores and workshops -------------------------------------------------------------------
+
+# cm_pick is the class of stores (1 to 11). One lot at the list price.
+cwic_merc_d_buy = {
+	set_temp_variable = { cmt_kit = cm_pick }
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_pick > 0 }
+			check_variable = { cm_pick < 12 }
+			cwic_merc_d_can_hold = yes
+		}
+		set_variable = { cm_kit = cm_pick }
+		cwic_merc_costs = yes
+		if = {
+			limit = { NOT = { check_variable = { cm_funds < cm_price } } }
+			set_temp_variable = { cm_delta = cm_price }
+			multiply_temp_variable = { cm_delta = -1 }
+			cwic_merc_change_funds = yes
+			set_temp_variable = { cm_delta = 1 }
+			set_temp_variable = { cm_type = cm_kit }
+			cwic_merc_add_equipment = yes
+		}
+	}
+	cwic_merc_d_bars = yes
+}
+
+# The first damaged lot on the list goes through the workshop.
+cwic_merc_d_repair = {
+	if = {
+		limit = {
+			cwic_merc_based = yes
+			check_variable = { cm_fix_kit > 0 }
+			check_variable = { cm_fix_kit < 12 }
+			check_variable = { cm_damage^cm_fix_kit > 0 }
+		}
+		set_variable = { cm_kit = cm_fix_kit }
+		cwic_merc_costs = yes
+		if = { limit = { NOT = { check_variable = { cm_funds < cm_repair } } } cwic_merc_repair_lot = yes }
+	}
+	cwic_merc_d_bars = yes
+}
+
+# A hundred rifles from the army's stocks make one lot of small arms.
+cwic_merc_d_rifles = {
+	if = {
+		limit = { cwic_merc_based = yes has_equipment = { infantry_equipment_1 > 99 } }
+		add_equipment_to_stockpile = { type = infantry_equipment_1 amount = -100 }
+		add_to_variable = { cm_gear^1 = 1 }
+	}
+	cwic_merc_d_bars = yes
+}
+
+# cm_pick is the programme (1 to 11). One at a time.
+cwic_merc_d_fund = {
+	if = {
+		limit = { cwic_merc_has_company = yes check_variable = { cm_pick > 0 } check_variable = { cm_pick < 12 } }
+		set_variable = { cm_program = cm_pick }
+		cwic_merc_costs = yes
+		if = {
+			limit = { cwic_merc_d_can_fund = yes NOT = { check_variable = { cm_funds < cm_research_fee } } }
+			set_temp_variable = { cm_delta = cm_research_fee }
+			multiply_temp_variable = { cm_delta = -1 }
+			cwic_merc_change_funds = yes
+			set_variable = { cm_project = cm_program }
+			set_variable = { cm_work = 36 }
+			if = { limit = { check_variable = { cm_project > 5 } } set_variable = { cm_work = 120 } }
+			set_variable = { cm_test_job = cm_proposed_test }
+		}
+	}
+	cwic_merc_d_bars = yes
+}
+
+# What becomes of a pattern that has passed its trial. cm_pick: 1 kept for the company's own
+# squads, 2 licensed to the State's arsenals, 3 sold abroad for fifty million.
+cwic_merc_d_design = {
+	if = {
+		limit = { cwic_merc_based = yes check_variable = { cm_result = 1 } check_variable = { cm_project > 0 } }
+		if = {
+			limit = { check_variable = { cm_pick = 1 } }
+			set_variable = { cm_tech^cm_project = 1 }
+			set_variable = { cm_project = 0 }
+			set_variable = { cm_result = 0 }
+		}
+		else_if = { limit = { check_variable = { cm_pick = 2 } } cwic_merc_license = yes }
+		else_if = {
+			limit = { check_variable = { cm_pick = 3 } }
+			set_variable = { cm_tech^cm_project = 3 }
+			set_variable = { cm_project = 0 }
+			set_variable = { cm_result = 0 }
+			set_temp_variable = { cm_delta = 50 }
+			cwic_merc_change_funds = yes
+		}
+	}
+	cwic_merc_d_bars = yes
+}
+
 # --- What the headers and the register show -------------------------------------------------
 
 # Bar lengths (0 to 100) and counts for the two decision headers. Called after every change made
@@ -503,15 +1160,98 @@ cwic_merc_d_bars = {
 			array = cm_status value = cmt_st
 			if = { limit = { check_variable = { cmt_st = 0 } } add_to_variable = { cm_ready_staff = 1 } }
 		}
+		cwic_merc_d_staff_work = yes
 	}
 	if = { limit = { check_variable = { cm_reg_open = 1 } } cwic_merc_d_register_lists = yes }
 	cwic_merc_dirty = yes
 }
 
-# The register is a window that only shows. Its two lists are made here: the files of those still
-# on the books, and the reports of closed contracts with the newest first.
+# What the staff would put forward today: the files and figures the company's decisions name.
+# Part of cwic_merc_d_bars.
+cwic_merc_d_staff_work = {
+	cwic_merc_d_promotions = yes
+	set_variable = { cm_lost_p = -1 }
+	set_variable = { cm_weak_p = -1 }
+	set_temp_variable = { cmt_wv = 99 }
+	set_temp_variable = { cmt_wa = 0 }
+	for_each_loop = {
+		array = cm_status index = cmt_i value = cmt_s
+		if = {
+			limit = { check_variable = { cm_lost_p < 0 } OR = { check_variable = { cmt_s = 3 } check_variable = { cmt_s = 7 } } }
+			set_variable = { cm_lost_p = cmt_i }
+		}
+		if = {
+			limit = { check_variable = { cmt_s = 0 } }
+			set_temp_variable = { cm_i = cmt_i }
+			set_temp_variable = { cm_assignment = cm_trait^cmt_i }
+			cwic_merc_measure = yes
+			set_temp_variable = { cmt_age = cm_age^cmt_i }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { cm_points < cmt_wv }
+						AND = { check_variable = { cm_points = cmt_wv } check_variable = { cmt_age > cmt_wa } }
+					}
+				}
+				set_temp_variable = { cmt_wv = cm_points }
+				set_temp_variable = { cmt_wa = cmt_age }
+				set_variable = { cm_weak_p = cmt_i }
+			}
+		}
+	}
+	set_variable = { cm_drill_s = -1 }
+	set_temp_variable = { cmt_dx = 999 }
+	for_each_loop = {
+		array = cm_out index = cmt_i value = cmt_o
+		set_temp_variable = { cmt_x = cm_xp^cmt_i }
+		if = {
+			limit = { check_variable = { cmt_o = 0 } check_variable = { cm_fatigue^cmt_i < 70 } check_variable = { cmt_x < cmt_dx } }
+			set_temp_variable = { cmt_dx = cmt_x }
+			set_variable = { cm_drill_s = cmt_i }
+		}
+	}
+	# The first damaged lot and what the workshop asks for it.
+	set_variable = { cm_fix_kit = 0 }
+	set_variable = { cm_fix_cost = 0 }
+	for_loop_effect = {
+		start = 1 end = 12 value = cmt_ki
+		if = {
+			limit = { check_variable = { cm_fix_kit = 0 } check_variable = { cm_damage^cmt_ki > 0 } }
+			set_variable = { cm_fix_kit = cmt_ki }
+		}
+	}
+	if = {
+		limit = { check_variable = { cm_fix_kit > 0 } }
+		set_temp_variable = { cmt_keep = cm_kit }
+		set_variable = { cm_kit = cm_fix_kit }
+		cwic_merc_costs = yes
+		set_variable = { cm_fix_cost = cm_repair }
+		set_variable = { cm_kit = cmt_keep }
+	}
+	cwic_merc_costs = yes
+	# What a fortnight on the training ground is worth today.
+	set_variable = { cm_drill_gain = 3 }
+	add_to_variable = { cm_drill_gain = cm_building^3 }
+	add_to_variable = { cm_drill_gain = cm_skill^1 }
+	# What the next level of each building costs (three million a level) and the level itself.
+	clear_array = cm_bcost
+	clear_array = cm_bnext
+	for_loop_effect = {
+		end = 13 value = cmt_bi
+		set_temp_variable = { cmt_bn = cm_building^cmt_bi }
+		add_to_temp_variable = { cmt_bn = 1 }
+		add_to_array = { cm_bnext = cmt_bn }
+		multiply_temp_variable = { cmt_bn = 3 }
+		add_to_array = { cm_bcost = cmt_bn }
+	}
+}
+
+# The register is a window that only shows. Its lists are made here: the files of those still on
+# the books and of those who have left them, the squads with their leaders' names, the vehicles,
+# and the reports of closed contracts with the newest first.
 cwic_merc_d_register_lists = {
 	clear_array = cm_reg_staff
+	clear_array = cm_reg_gone
 	for_each_loop = {
 		array = cm_status index = cmt_ri value = cmt_rs
 		if = {
@@ -522,6 +1262,34 @@ cwic_merc_d_register_lists = {
 			}
 			add_to_array = { cm_reg_staff = cmt_ri }
 		}
+		else = { add_to_array = { cm_reg_gone = cmt_ri } }
+	}
+	# A row of a list cannot look a leader's file up, so his name is copied beside his squad.
+	clear_array = cm_reg_squads
+	clear_array = cm_sql_origin
+	clear_array = cm_sql_first
+	clear_array = cm_sql_last
+	for_each_loop = {
+		array = cm_srole index = cmt_ri value = cmt_rs
+		add_to_array = { cm_reg_squads = cmt_ri }
+		set_temp_variable = { cmt_lead = cm_lead^cmt_ri }
+		set_temp_variable = { cmt_lo = 0 }
+		set_temp_variable = { cmt_lf = 0 }
+		set_temp_variable = { cmt_ll = 0 }
+		if = {
+			limit = { check_variable = { cmt_lead > -1 } check_variable = { cmt_lead < cm_status^num } }
+			set_temp_variable = { cmt_lo = cm_origin_id^cmt_lead }
+			set_temp_variable = { cmt_lf = cm_first^cmt_lead }
+			set_temp_variable = { cmt_ll = cm_last^cmt_lead }
+		}
+		add_to_array = { cm_sql_origin = cmt_lo }
+		add_to_array = { cm_sql_first = cmt_lf }
+		add_to_array = { cm_sql_last = cmt_ll }
+	}
+	clear_array = cm_reg_fleet
+	for_each_loop = {
+		array = cm_machine index = cmt_ri value = cmt_rs
+		add_to_array = { cm_reg_fleet = cmt_ri }
 	}
 	clear_array = cm_reg_reports
 	for_each_loop = {
@@ -546,10 +1314,10 @@ cwic_merc_d_toggle_register = {
 	if = { limit = { check_variable = { cm_reg_open = 1 } } cwic_merc_d_close_register = yes }
 	else = { cwic_merc_d_open_register = yes }
 }
-# cm_pick is the page turned to (1 staff, 2 reports).
+# cm_pick is the page turned to (1 staff, 2 reports, 3 squads, 4 stores, 5 the compound, 6 those who left).
 cwic_merc_d_page = {
 	if = {
-		limit = { check_variable = { cm_pick > 0 } check_variable = { cm_pick < 3 } }
+		limit = { check_variable = { cm_pick > 0 } check_variable = { cm_pick < 7 } }
 		set_variable = { cm_reg_page = cm_pick }
 		cwic_merc_dirty = yes
 	}

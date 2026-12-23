@@ -53,6 +53,68 @@ cwic_merc_d_own_ready = {
 	NOT = { check_variable = { cm_job = 12 } }
 }
 
+# A building crew is free: one crew, and a second from the third level of the command building.
+cwic_merc_d_crew_free = {
+	OR = {
+		check_variable = { cm_queue^0 = 0 }
+		AND = { check_variable = { cm_building^1 > 2 } check_variable = { cm_queue^1 = 0 } }
+	}
+}
+
+# The next level of building cmt_fac (1 to 12) can be put in hand today.
+cwic_merc_d_can_build = {
+	cwic_merc_based = yes
+	check_variable = { cmt_fac > 0 }
+	check_variable = { cmt_fac < 13 }
+	check_variable = { cm_building^cmt_fac < 5 }
+	NOT = { check_variable = { cm_queue^0 = cmt_fac } }
+	NOT = { check_variable = { cm_queue^1 = cmt_fac } }
+	cwic_merc_d_crew_free = yes
+	set_temp_variable = { cmt_cost = cm_building^cmt_fac }
+	add_to_temp_variable = { cmt_cost = 1 }
+	multiply_temp_variable = { cmt_cost = 3 }
+	NOT = { check_variable = { cm_funds < cmt_cost } }
+	OR = { NOT = { check_variable = { cmt_fac = 9 } } has_tech = early_helicopter }
+	OR = { NOT = { check_variable = { cmt_fac = 12 } } check_variable = { cm_level = 5 } }
+}
+
+# The compound can hold stores of class cmt_kit: armour needs the motor pool, aircraft the air station.
+cwic_merc_d_can_hold = {
+	OR = { check_variable = { cmt_kit < 5 } check_variable = { cmt_kit > 7 } check_variable = { cm_building^8 > 0 } }
+	OR = { check_variable = { cmt_kit < 8 } check_variable = { cmt_kit > 10 } check_variable = { cm_building^9 > 0 } }
+}
+
+# The trade cmt_trade (1 to 10) is one the staff's plan for a squad can offer today (cm_sq_mode:
+# 1 a new squad, 2 a change of trade for the squad cm_sq_s).
+cwic_merc_d_trade_offered = {
+	cwic_merc_based = yes
+	OR = { NOT = { check_variable = { cmt_trade = 4 } } check_variable = { cm_building^8 > 0 } }
+	OR = { NOT = { check_variable = { cmt_trade = 8 } } check_variable = { cm_building^9 > 0 } }
+	if = {
+		limit = { check_variable = { cm_sq_mode = 1 } }
+		NOT = { check_variable = { cm_funds < 5 } }
+	}
+	else_if = {
+		limit = { check_variable = { cm_sq_mode = 2 } }
+		NOT = { check_variable = { cm_funds < 3 } }
+		NOT = { check_variable = { cm_srole^cm_sq_s = cmt_trade } }
+	}
+	else = { always = no }
+}
+
+# The programme in cm_program can be put in hand (the fee apart).
+cwic_merc_d_can_fund = {
+	cwic_merc_based = yes
+	check_variable = { cm_project = 0 }
+	check_variable = { cm_tech^cm_program = 0 }
+	check_variable = { cm_skill^2 > 0 }
+	cwic_merc_has_design = yes
+	OR = {
+		check_variable = { cm_program < 6 }
+		AND = { check_variable = { cm_level = 5 } check_variable = { cm_building^12 > 0 } check_variable = { cm_skill^2 > 9 } }
+	}
+}
+
 # Charter terms: what cwic_merc_can_found asks, less the site (the decision sets it to the capital).
 cwic_merc_d_can_charter = {
 	cwic_merc_eligible = yes

@@ -43,6 +43,8 @@ cwic_merc_reward = {
 	if = {
 		limit = { check_variable = { cm_case > 0 } }
 		add_to_variable = { cm_campaign_stage = 1 }
+		# The papers of the case read cm_doc_case: cm_case is cleared when the contract ends, before they are read.
+		set_variable = { cm_doc_case = cm_case }
 		if = { limit = { check_variable = { cm_case = 1 } } country_event = { id = cwic_merc.13 } }
 		else_if = { limit = { check_variable = { cm_case = 2 } } country_event = { id = cwic_merc.14 } }
 		else_if = { limit = { check_variable = { cm_case = 3 } } country_event = { id = cwic_merc.15 } }
@@ -71,9 +73,26 @@ cwic_merc_risks = {
 	set_variable_to_random = { var = cm_draw max = 100 integer = yes }
 	if = { limit = { check_variable = { cm_draw < cm_trace } } set_variable = { cm_detected = 1 } }
 }
+cwic_merc_pad_log = {
+	if = {
+		limit = { check_variable = { cm_log_by^num < cm_log_job^num } }
+		for_loop_effect = {
+			start = cm_log_by^num
+			end = cm_log_job^num
+			value = cmt_pad
+			add_to_array = { cm_log_by = 0 }
+			add_to_array = { cm_log_firm = 0 }
+			add_to_array = { cm_log_prov = 0 }
+			add_to_array = { cm_log_first = 0 }
+			add_to_array = { cm_log_last = 0 }
+			add_to_array = { cm_log_origin = 0 }
+		}
+	}
+}
 cwic_merc_archive = {
 	if = {
 		limit = { is_ai = no }
+		cwic_merc_pad_log = yes
 		add_to_array = { cm_log_job = cm_job }
 		add_to_array = { cm_log_result = cm_outcome }
 		add_to_array = { cm_log_paid = cm_paid }
@@ -146,7 +165,7 @@ cwic_merc_return = {
 		add_to_variable = { cm_xp^cm_team = 6 }
 		clamp_variable = { var = cm_xp^cm_team min = 0 max = 100 }
 		add_to_variable = { cm_fatigue^cm_team = 35 }
-		if = { limit = { check_variable = { cm_tech^10 > 0 } } subtract_from_variable = { cm_fatigue^cm_team = 10 } }
+		if = { limit = { check_variable = { cm_tech^10 = 1 } } subtract_from_variable = { cm_fatigue^cm_team = 10 } }
 		set_variable = { cm_region^cm_team = PREV.id }
 		if = { limit = { check_variable = { PREV.cm_hurt > 0 } } subtract_from_variable = { cm_strength^cm_team = 20 } }
 		if = { limit = { check_variable = { PREV.cm_missing > 0 } } subtract_from_variable = { cm_strength^cm_team = 50 } }
@@ -187,6 +206,7 @@ cwic_merc_return = {
 	}
 	if = {
 		limit = { is_ai = no NOT = { tag = PREV } }
+		cwic_merc_pad_log = yes
 		add_to_array = { cm_log_job = PREV.cm_job }
 		add_to_array = { cm_log_result = PREV.cm_outcome }
 		add_to_array = { cm_log_paid = PREV.cm_paid }

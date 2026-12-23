@@ -1,12 +1,13 @@
 """Source checks and state transitions against the shipped scripts."""
 import copy
 import re
+import textwrap
 import unittest
-from catalogue import JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS
+from catalogue import JOBS, FIRM_TABLE, FIRMS, NAMES, OWN_NAMES, own_name, FAMILIES, PERIODS, POOLS
 import common
 import tables
 import texts
-from simulate import Game, DEFS, MOD, read
+from simulate import Game, DEFS, MOD, parse, read
 
 class Transactions(unittest.TestCase):
     def setUp(self):
@@ -422,27 +423,34 @@ class Sources(unittest.TestCase):
 
     def test_rendering_contract(self):
         gfx=MOD/"interface/CWIC_Mercenaries.gfx"
-        gui=MOD/"interface/CWIC_Mercenaries.gui"
         self.assertTrue(read(gfx))
-        self.assertTrue(read(gui))
         sprites=gfx.read_text(encoding="utf8")
-        layout=gui.read_text(encoding="utf8")
+        pictures=(MOD/"gfx/interface/cwic_mercenaries").is_dir()
         for t in re.findall(r'texturefile = "([^"]+)"',sprites):
-            self.assertTrue((MOD/t).is_file(),t)
-        for name in re.findall(r'spriteType = "(GFX_cm_\w+)"',layout):
-            self.assertIn(f'name = "{name}"',sprites)
-        ctrl=(MOD/"common/scripted_guis/CWIC_Mercenaries.txt").read_text(encoding="utf8")
-        for key in re.findall(r'name = "(cm_btn_\w+|cm_exit)"',layout):
-            self.assertEqual(ctrl.count(key+"_click = {"),1,key)
+            if pictures or not t.startswith("gfx/interface/cwic_mercenaries/"):
+                self.assertTrue((MOD/t).is_file() or not pictures,t)
+        # The ten-tab desk is gone: its window, its click actions and its two pictures.
+        for old in ("interface/CWIC_Mercenaries.gui","common/scripted_guis/CWIC_Mercenaries.txt",
+                    "gfx/interface/cwic_mercenaries/desk.dds","gfx/interface/cwic_mercenaries/button.dds"):
+            self.assertFalse((MOD/old).exists(),old)
+        for name in ("desk","button"):
+            self.assertNotIn(f'name = "GFX_cm_{name}"',sprites)
         loc=(MOD/"localisation/english/CWIC_Mercenaries_l_english.yml").read_bytes()
         self.assertTrue(loc.startswith(b"\xef\xbb\xbf"))
         keys=re.findall(r"^ ([\w.]+):0 ",loc.decode("utf-8-sig"),re.M)
         self.assertEqual(len(keys),len(set(keys)))
         sloc=(MOD/"common/scripted_localisation/CWIC_Mercenaries.txt").read_text(encoding="utf8")
-        for name in re.findall(r"\[(CM_\w+)\]",loc.decode("utf8")):
-            self.assertIn("name = "+name+"\n",sloc)
-        for key in re.findall(r'localization_key = (\w+)',sloc)+re.findall(r'(?:text|buttonText|pdx_tooltip) = "(\w+)"',layout):
+        names=re.findall(r"^\tname = (CM_\w+)$",sloc,re.M)
+        self.assertEqual(len(names),len(set(names)))
+        for name in re.findall(r"\[(?:\w+\.)?(CM_\w+)\]",loc.decode("utf8")):
+            self.assertIn(name,names)
+        for key in re.findall(r'localization_key = (\w+)',sloc):
             self.assertIn(key,keys)
+        # No script of the feature still reads what only the desk kept.
+        for p in list((MOD/"common").glob("*/*Mercenaries*.txt"))+list((MOD/"events").glob("CWIC_Mercenaries*.txt")):
+            text=p.read_text(encoding="utf-8-sig")
+            for gone in ("cm_open_ui","cm_tab","cwic_merc_open ","cwic_merc_refresh"):
+                self.assertNotIn(gone,text,(p.name,gone))
 
     def test_legacy_units_isolated(self):
         field=(MOD/"common/scripted_effects/CWIC_Mercenaries_field.txt").read_text(encoding="utf8")
@@ -489,6 +497,29 @@ class NativeFaults(unittest.TestCase):
                     if opened and opened[-1][1]==depth:
                         opened.pop()
                     depth-=1
+
+    def test_a_flag_set_for_days_has_a_value(self):
+        # Seen in the game on 2026-12-22 (fixture_company.py): after set_country_flag = { flag = x days = 30 }
+        # has_country_flag = x is false, that day and the next; with value = 1 it is true. Thirty days
+        # without an office, one change of form a year and the board's thirty days all hung on such flags.
+        files=self.scripts()+[MOD/"events/CWIC_Mercenaries.txt",MOD/"events/CWIC_Mercenaries_orders.txt",
+                              MOD/"common/decisions/CWIC_Mercenaries.txt"]
+        seen=0
+        for p in files:
+            for found in re.findall(r"set_(?:country|global|state)_flag\s*=\s*\{[^}]*\}",p.read_text(encoding="utf-8-sig")):
+                if "days" in found:
+                    seen+=1
+                    self.assertRegex(found,r"\bvalue\s*=\s*[1-9]",(p.name,found))
+        self.assertGreater(seen,8)
+        # The interpreter keeps the engine's rule, so a test of the behaviour fails as the game would.
+        game=Game()
+        game.stack=[1]
+        game.execute(parse("set_country_flag = { flag = t_days days = 30 }\n"
+                           "set_country_flag = { flag = t_days_value days = 30 value = 1 }\n"
+                           "set_country_flag = t_plain\n"))
+        self.assertNotIn("t_days",game.db[1])
+        self.assertIn("t_days_value",game.db[1])
+        self.assertIn("t_plain",game.db[1])
 
     def test_counted_unit_types_are_synchronized(self):
         # error.log: Token cm_detachment_N is a dynamic token, this can cause OOS.
@@ -726,7 +757,7 @@ class Decisions(unittest.TestCase):
 
     def offered(self,i,n):
         # Which options of event n country i would see now, as a list of option numbers.
-        events=read(MOD/"events/CWIC_Mercenaries_orders.txt")
+        events=read(MOD/"events/CWIC_Mercenaries_orders.txt")+read(MOD/"events/CWIC_Mercenaries.txt")
         body=next(v for k,_,v in events if k=="country_event" and ("id","=",f"cwic_merc.{n}") in v)
         self.g.tmp.clear()
         self.g.stack=[i]
@@ -842,7 +873,7 @@ class Decisions(unittest.TestCase):
         self.assertEqual((h["cm_reg_staff"],h["cm_reg_reports"]),([0,2,4],[2,1,0]))
         self.pick(1,2,"d_page")
         self.assertEqual(h["cm_reg_page"],2)
-        self.pick(1,3,"d_page")
+        self.pick(1,7,"d_page")
         self.assertEqual(h["cm_reg_page"],2)
         revision=h["cm_revision"]
         self.g.run(1,"d_toggle_register")
@@ -850,6 +881,505 @@ class Decisions(unittest.TestCase):
         self.assertGreater(h["cm_revision"],revision)
         self.g.run(1,"d_toggle_register")
         self.assertEqual((h["cm_reg_open"],h["cm_reg_page"]),(1,2))
+
+    # --- The company's own business (Stage 1b): works, staff, squads, stores, programmes -----------
+
+    PERSON=["cm_first","cm_last","cm_origin_id","cm_age","cm_trust","cm_face","cm_background","cm_trait","cm_task",
+            "cm_status","cm_lock","cm_spirit","cm_duty","cm_rank","cm_rest"]+[f"cm_grade{i}" for i in range(1,7)]
+
+    def test_works_one_level_one_crew(self):
+        h=self.home
+        self.pick(1,2,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_left"][0],h["cm_funds"]),([2,0],2,14))
+        # The same building twice, and a second work with one crew: refused.
+        self.pick(1,2,"d_build")
+        self.pick(1,3,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([2,0],14))
+        # A command building of the third level has a second crew.
+        h["cm_building"][1]=3
+        self.pick(1,3,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([2,3],8))
+        h["cm_queue"][:]=[0,0]
+        # The air station needs helicopters, the laboratory a company of the fifth class.
+        h["no_tech"]=("early_helicopter",)
+        self.pick(1,9,"d_build")
+        self.pick(1,12,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([0,0],8))
+        del h["no_tech"]
+        self.pick(1,9,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([9,0],5))
+        h["cm_queue"][:]=[0,0]
+        h["cm_level"]=5
+        h["cm_funds"]=2
+        self.pick(1,12,"d_build")
+        self.assertEqual(h["cm_queue"],[0,0])
+        h["cm_funds"]=3
+        self.pick(1,12,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([12,0],0))
+        # A fifth level is the last; a lost headquarters builds nothing.
+        h["cm_queue"][:]=[0,0]
+        h.update(cm_funds=50)
+        h["cm_building"][4]=5
+        self.pick(1,4,"d_build")
+        self.g.db[101]["controller"]=2
+        self.pick(1,5,"d_build")
+        self.assertEqual((h["cm_queue"],h["cm_funds"]),([0,0],50))
+        # What the decisions quote: three million a level.
+        self.g.db[101]["controller"]=1
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_bcost"][2],h["cm_bnext"][2],h["cm_bcost"][9],len(h["cm_bcost"])),(6,2,3,13))
+
+    def survey(self):
+        self.home["owned_states"]=[101,104,105,106,107,108]
+        self.g.db[104]=dict(owner=1,controller=1,coastal=1)
+        self.g.db[105]=dict(owner=1,controller=1)
+        self.g.db[106]=dict(owner=1,controller=1,infrastructure=1)
+        self.g.db[107]=dict(owner=1,controller=1,infrastructure=1,industrial_complex=0,air_base=0)
+        self.g.db[108]=dict(owner=1,controller=2,coastal=1)
+
+    def test_site_survey_and_move(self):
+        h=self.home
+        self.survey()
+        self.g.run(1,"d_ask_move")
+        self.assertEqual(self.g.events,[(1,"cwic_merc.32")])
+        # The best placed first; the present site and a state in other hands are left out.
+        self.assertEqual(h["cm_sv"],[104,105,106,107])
+        self.assertEqual((h["cm_sv_c"],h["cm_sv_i"],h["cm_sv_a"],h["cm_sv_r"]),([1,0,0,0],[1,1,1,0],[1,1,1,0],[0,0,1,1]))
+        self.assertEqual((h["cm_sv1"],h["cm_sv4"]),(104,107))
+        self.assertNotIn("cm_present_site",self.g.db[101])
+        self.assertEqual(self.offered(1,32),[1,2,3,4,5])
+        self.pick(1,5,"d_move")
+        self.assertEqual((h["cm_base"],h["cm_funds"]),(101,20))
+        self.pick(1,1,"d_move")
+        self.assertEqual((h["cm_base"],h["cm_funds"],h["cm_site"]),(104,15,101))
+        self.assertIn("cm_moving",h)
+        # Until the office is open the new site gives nothing.
+        self.assertEqual((h["cm_coast"],h["cm_industry"]),(0,0))
+        # On the move: no second move, no works, and the paper offers only to stay.
+        self.pick(1,2,"d_move")
+        self.pick(1,2,"d_build")
+        self.assertEqual((h["cm_base"],h["cm_funds"],h["cm_queue"]),(104,15,[0,0]))
+        self.assertEqual(self.offered(1,32),[5])
+        del h["cm_moving"]
+        self.g.run(1,"recalculate")
+        self.assertEqual((h["cm_coast"],h["cm_industry"]),(1,1))
+        # One state and no other: the survey is empty and the paper says so.
+        h["owned_states"]=[104]
+        self.g.run(1,"d_survey")
+        self.assertEqual((h["cm_sv"],self.offered(1,32)),([],[5]))
+
+    def test_change_of_form(self):
+        h=self.home
+        self.g.run(1,"d_ask_reform")
+        self.assertEqual(self.g.events,[(1,"cwic_merc.33")])
+        self.assertEqual(self.offered(1,33),[2,3,4,5,6])
+        self.pick(1,1,"d_reform")
+        self.assertEqual((h["cm_charter"],h["cm_funds"]),(1,20))
+        self.pick(1,5,"d_reform")
+        self.assertEqual((h["cm_charter"],h["cm_funds"],h["cm_loyalty"]),(5,12,70))
+        # Once in a year.
+        self.pick(1,2,"d_reform")
+        self.assertEqual((h["cm_charter"],h["cm_funds"]),(5,12))
+        self.assertEqual(self.offered(1,33),[6])
+        del h["cm_reform"]
+        h["cm_funds"]=7
+        self.pick(1,2,"d_reform")
+        self.assertEqual(h["cm_charter"],5)
+        # The Kahle Brigade keeps the form it was given.
+        h.update(cm_funds=20,cm_kahle=1)
+        self.pick(1,2,"d_reform")
+        self.assertEqual(h["cm_charter"],5)
+
+    def test_new_director(self):
+        h=self.home
+        # Whoever directs and whatever the draw: three candidates, all different, none the man in post.
+        for director in range(1,7):
+            for draw in range(5):
+                h["cm_director"]=director
+                self.g.rolls={"cm_dc_r":draw}
+                self.g.run(1,"d_ask_director")
+                names=[h["cm_dc1"],h["cm_dc2"],h["cm_dc3"]]
+                self.assertEqual(len(set(names)),3,(director,draw,names))
+                self.assertTrue(all(1<=n<=6 and n!=director for n in names),(director,draw,names))
+        self.assertEqual(self.g.events[-1],(1,"cwic_merc.34"))
+        self.assertEqual(self.offered(1,34),[1,2,3,4])
+        h["cm_director"]=1
+        self.g.rolls={}
+        self.g.run(1,"d_ask_director")
+        combat=h["cm_skill"][1]
+        self.pick(1,2,"d_appoint")
+        self.assertEqual((h["cm_director"],h["cm_funds"],h["cm_loyalty"]),(3,17,84))
+        # He favours the department he comes from; the old director's loses what he gave it.
+        self.assertEqual((h["cm_skill"][1],h["cm_skill"][3]),(combat-2,8))
+        self.pick(1,4,"d_appoint")
+        h["cm_funds"]=2
+        self.pick(1,1,"d_appoint")
+        self.assertEqual((h["cm_director"],h["cm_funds"]),(3,2))
+        self.assertEqual(self.offered(1,34),[4])
+
+    def test_standing_order_on_postings(self):
+        h=self.home
+        self.pick(1,3,"d_postings")
+        self.assertEqual(h["cm_policy"],3)
+        self.pick(1,5,"d_postings")
+        self.pick(1,0,"d_postings")
+        self.assertEqual(h["cm_policy"],3)
+
+    def test_recruiting_board_and_engagement(self):
+        h=self.home
+        self.g.run(1,"d_board")
+        self.assertEqual(self.g.events,[(1,"cwic_merc.30")])
+        # One candidate for the weakest department (Engineering here) and two for others.
+        self.assertEqual((h["cm_c_dept"],h["cm_c_open"],h["cm_c_left"],h["cm_c_top"]),([2,3,4],[1,1,1],3,[4,4,4]))
+        self.assertEqual(self.offered(1,30),[1,2,3,4])
+        # Within thirty days the board has the same three before it.
+        h["cm_c_first"][0]=9
+        self.g.run(1,"d_board")
+        self.assertEqual((h["cm_c_first"][0],len(self.g.events)),(9,2))
+        self.pick(1,1,"d_hire")
+        self.assertEqual((h["cm_staff"],h["cm_funds"],h["cm_c_open"],h["cm_c_left"]),(7,18,[0,1,1],2))
+        self.assertEqual((h["cm_first"][-1],h["cm_trait"][-1],h["cm_grade2"][-1],h["cm_grade1"][-1],h["cm_status"][-1]),(9,2,4,1,0))
+        for name in self.PERSON:
+            self.assertEqual(len(h[name]),7,name)
+        # Not the same man twice; a defector is examined first; an evacuee uses up the evacuation.
+        self.pick(1,1,"d_hire")
+        self.assertEqual((h["cm_staff"],self.offered(1,30)),(7,[2,3,4]))
+        h["cm_c_src"][1]=3
+        self.pick(1,2,"d_hire")
+        self.assertEqual((h["cm_staff"],h["cm_status"][-1],h["cm_rest"][-1],h["cm_background"][-1]),(8,6,2,3))
+        h.update(cm_rescue=1)
+        h["cm_c_src"][2]=4
+        self.pick(1,3,"d_hire")
+        self.assertEqual((h["cm_staff"],h["cm_c_left"]),(9,0))
+        self.assertNotIn("cm_rescue",h)
+        for name in self.PERSON:
+            self.assertEqual(len(h[name]),9,name)
+        self.assertEqual(self.offered(1,30),[4])
+
+    def test_board_draws_three_departments_and_special_sources(self):
+        h=self.home
+        for weakest in range(1,7):
+            for draw in range(1,6):
+                h["cm_skill"][1:7]=[9]*6
+                h["cm_grade%d"%weakest][:]=[1]*6
+                self.g.rolls={"cm_c_r":draw}
+                h.pop("cm_board_sat",None)
+                self.g.run(1,"d_board")
+                self.assertEqual(len(set(h["cm_c_dept"])),3,(weakest,draw,h["cm_c_dept"]))
+                self.assertTrue(all(1<=d<=6 for d in h["cm_c_dept"]))
+                h["cm_grade%d"%weakest][weakest-1]=4
+        # The third place goes to a man brought out by an evacuation, else to one who left another company.
+        self.g.rolls={}
+        h.pop("cm_board_sat")
+        h.update(cm_rescue=1,cm_displaced_staff=1)
+        self.g.run(1,"d_board")
+        self.assertEqual(h["cm_c_src"],[1,1,4])
+        h.pop("cm_board_sat")
+        del h["cm_rescue"]
+        self.g.run(1,"d_board")
+        self.assertEqual(h["cm_c_src"],[1,1,7])
+        # A full establishment engages no one.
+        h["cm_staff"]=h["cm_staff_cap"]
+        self.pick(1,1,"d_hire")
+        self.assertEqual((len(h["cm_status"]),self.offered(1,30)),(6,[4]))
+
+    def test_promotion_board(self):
+        h=self.home
+        self.g.run(1,"d_ask_promotions")
+        self.assertEqual((self.g.events,h["cm_pr1"]),([],-1))
+        h["cm_duty"][2]=1
+        h["cm_duty"][4]=2
+        self.g.run(1,"d_ask_promotions")
+        self.assertEqual(self.g.events,[(1,"cwic_merc.31")])
+        self.assertEqual((h["cm_pr1"],h["cm_pr2"],h["cm_pr3"],h["cm_prg1"]),(2,4,-1,4))
+        self.assertEqual(self.offered(1,31),[1,2,5])
+        self.pick(1,1,"d_promote")
+        self.assertEqual((h["cm_grade3"][2],h["cm_rank"][2],h["cm_funds"]),(5,1,18))
+        # One step for one tour: the list is drawn up again without him.
+        self.assertEqual((h["cm_pr1"],h["cm_pr2"]),(4,-1))
+        self.pick(1,2,"d_promote")
+        h["cm_funds"]=1
+        self.pick(1,1,"d_promote")
+        self.assertEqual((h["cm_rank"][4],h["cm_funds"]),(0,1))
+        self.assertEqual(self.offered(1,31),[5])
+
+    def test_ransom_and_discharge(self):
+        h=self.home
+        h["cm_status"][3]=3
+        h["cm_grade6"][5]=2
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_lost_p"],h["cm_weak_p"]),(3,5))
+        self.g.run(1,"d_ransom")
+        self.assertEqual((h["cm_status"][3],h["cm_rest"][3],h["cm_funds"],h["cm_lost_p"]),(2,2,16,-1))
+        self.g.run(1,"d_ransom")
+        self.assertEqual(h["cm_funds"],16)
+        self.g.run(1,"d_discharge")
+        self.assertEqual((h["cm_status"][5],h["cm_staff"]),(5,5))
+        # The staff never falls below two.
+        h["cm_staff"]=2
+        self.g.run(1,"d_discharge")
+        self.assertEqual((h["cm_staff"],h["cm_status"].count(5)),(2,1))
+
+    def test_squad_plan_change_of_trade_and_new_squad(self):
+        h=self.home
+        # At the establishment: a change of trade for the squad at home with the least experience.
+        h["cm_xp"][1]=4
+        self.pick(1,1,"d_squad_plan")
+        self.assertEqual(self.g.events,[(1,"cwic_merc.35")])
+        self.assertEqual((h["cm_arm"],h["cm_sq_mode"],h["cm_sq_s"]),(1,2,1))
+        self.assertEqual(self.offered(1,35),[1,2,3,10,11])
+        self.pick(1,3,"d_squad")
+        self.assertEqual((h["cm_srole"],h["cm_fatigue"][1],h["cm_funds"],h["cm_sq_mode"],h["cm_xp"][1]),([1,3],25,17,0,4))
+        # The paper is spent: a second answer does nothing.
+        self.pick(1,2,"d_squad")
+        self.assertEqual((h["cm_srole"],h["cm_funds"]),([1,3],17))
+        self.assertEqual(self.offered(1,35),[11])
+        # Below the establishment: a new squad under the free man best at command.
+        h["cm_level"]=2
+        self.g.run(1,"recalculate")
+        self.pick(1,2,"d_squad_plan")
+        self.assertEqual((h["cm_sq_mode"],h["cm_sq_p"]),(1,5))
+        # No motor pool and no air station: of the second arm only the scouts.
+        self.assertEqual(self.offered(1,35),[5,11])
+        self.pick(1,4,"d_squad")
+        self.assertEqual(len(h["cm_srole"]),2)
+        self.pick(1,5,"d_squad")
+        self.assertEqual((h["cm_srole"],h["cm_lead"][2],h["cm_funds"]),([1,3,5],5,12))
+        for name in ("cm_strength","cm_fatigue","cm_out","cm_xp","cm_decorations","cm_lead","cm_region"):
+            self.assertEqual(len(h[name]),3,name)
+        h["cm_building"][8]=1
+        h["cm_building"][9]=1
+        self.pick(1,2,"d_squad_plan")
+        self.assertEqual(self.offered(1,35),[4,5,8,11])
+        h["cm_funds"]=4
+        self.assertEqual(self.offered(1,35),[11])
+        # No one free to lead, or every squad away: the paper says so and offers nothing.
+        h["cm_status"][:]=[1]*6
+        self.pick(1,3,"d_squad_plan")
+        self.assertEqual((h["cm_sq_mode"],self.offered(1,35)),(0,[11]))
+
+    def test_training_ground(self):
+        h=self.home
+        h["cm_xp"][0]=30
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_drill_s"],h["cm_drill_gain"]),(1,12))
+        self.g.run(1,"d_drill")
+        self.assertEqual((h["cm_xp"],h["cm_fatigue"],h["cm_funds"]),([30,22],[0,20],18))
+        # A tired squad is not sent again; the next in line is.
+        h["cm_fatigue"][1]=70
+        self.g.run(1,"d_bars")
+        self.assertEqual(h["cm_drill_s"],0)
+        h["cm_out"][0]=1
+        self.g.run(1,"d_bars")
+        self.assertEqual(h["cm_drill_s"],-1)
+        self.g.run(1,"d_drill")
+        self.assertEqual(h["cm_funds"],18)
+
+    def test_stores_lots_repairs_and_rifles(self):
+        h=self.home
+        self.pick(1,3,"d_buy")
+        self.assertEqual((h["cm_gear"][3],h["cm_funds"]),(2,17))
+        # Armour needs the motor pool, aircraft the air station.
+        self.pick(1,5,"d_buy")
+        self.pick(1,8,"d_buy")
+        self.assertEqual((h["cm_gear"][5],h["cm_gear"][8],h["cm_funds"]),(0,0,17))
+        h["cm_building"][8]=1
+        self.pick(1,5,"d_buy")
+        self.assertEqual((h["cm_gear"][5],h["cm_funds"],len(h["cm_machine"])),(1,12,1))
+        h["cm_funds"]=11
+        self.pick(1,7,"d_buy")
+        self.pick(1,12,"d_buy")
+        self.assertEqual((h["cm_gear"][7],h["cm_funds"]),(0,11))
+        # The first damaged lot goes through the workshop at the price the decision quoted.
+        h["cm_damage"][3]=1
+        h["cm_gear"][3]=1
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_fix_kit"],h["cm_fix_cost"]),(3,1))
+        self.g.run(1,"d_repair")
+        self.assertEqual((h["cm_gear"][3],h["cm_damage"][3],h["cm_funds"],h["cm_fix_kit"]),(2,0,10,0))
+        self.g.run(1,"d_repair")
+        self.assertEqual(h["cm_funds"],10)
+        # A hundred rifles from the army's stocks.
+        self.g.run(1,"d_rifles")
+        self.assertEqual(h["cm_gear"][1],3)
+        h["infantry_equipment_1"]=100
+        self.g.run(1,"d_rifles")
+        self.assertEqual((h["cm_gear"][1],self.g.trace.count("add_equipment_to_stockpile")),(4,1))
+
+    def test_programmes_one_at_a_time(self):
+        h=self.home
+        self.pick(1,2,"d_fund")
+        self.assertEqual((h["cm_project"],h["cm_work"],h["cm_funds"]),(2,36,14))
+        self.pick(1,3,"d_fund")
+        self.assertEqual((h["cm_project"],h["cm_funds"]),(2,14))
+        # A prototype: the fifth class, a laboratory, engineers of strength ten and thirty-five million.
+        h.update(cm_project=0,cm_funds=40)
+        self.pick(1,6,"d_fund")
+        self.assertEqual(h["cm_project"],0)
+        h["cm_level"]=5
+        h["cm_building"][12]=1
+        h["cm_grade2"][:]=[6]*6
+        h["cm_task"][:]=[2]*6
+        self.g.run(1,"recalculate")
+        self.assertGreater(h["cm_skill"][2],9)
+        self.pick(1,6,"d_fund")
+        self.assertEqual((h["cm_project"],h["cm_work"],h["cm_funds"],h["cm_test_job"]),(6,120,5,3))
+        # Not twice the same work, not without its technology.
+        h.update(cm_project=0,cm_funds=40)
+        h["cm_tech"][2]=1
+        self.pick(1,2,"d_fund")
+        h["no_tech"]=("ww_pc",)
+        self.pick(1,3,"d_fund")
+        self.assertEqual((h["cm_project"],h["cm_funds"]),(0,40))
+
+    def test_design_board_three_courses(self):
+        # ROADMAP M1.1: a design serves the company only while the company keeps it.
+        for course,(state,funds,bonus) in {1:(1,20,0),2:(2,20,1),3:(3,70,0)}.items():
+            self.setUp()
+            h=self.home
+            h.update(cm_project=8,cm_result=1)
+            self.pick(1,course,"d_design")
+            self.assertEqual((h["cm_tech"][8],h["cm_project"],h["cm_result"],h["cm_funds"]),(state,0,0,funds),course)
+            self.assertEqual(self.g.trace.count("add_tech_bonus"),bonus,course)
+            # Asked again, the board has nothing before it.
+            self.pick(1,3,"d_design")
+            self.assertEqual(h["cm_funds"],funds,course)
+        # Nothing has passed its trial: nothing to decide.
+        self.setUp()
+        self.home.update(cm_project=8,cm_result=0)
+        self.pick(1,3,"d_design")
+        self.assertEqual((self.home["cm_tech"][8],self.home["cm_funds"]),(0,20))
+        self.assertEqual(self.offered(1,9),[4])
+        self.home["cm_result"]=1
+        self.assertEqual(self.offered(1,9),[1,2,3,4])
+
+    def test_only_a_kept_design_serves_the_company(self):
+        # The estimates of a convoy escort (programmes 6 and 8), of a recovery (11) and of any work (7, 9).
+        def estimate(program,state,job):
+            self.setUp()
+            self.home["cm_tech"][program]=state
+            self.tender(2,job)
+            self.g.run(1,"d_answer",2)
+            return {k:self.home[k] for k in ("cm_cost","cm_odds","cm_injury")}
+        for program,job,key,gain in ((6,3,"cm_odds",12),(8,3,"cm_cost",-1),(11,4,"cm_odds",12),(7,3,"cm_injury",-6),(9,3,"cm_odds",5)):
+            base=estimate(program,0,job)
+            kept=estimate(program,1,job)
+            self.assertEqual(kept[key]-base[key],gain,(program,key))
+            for state in (2,3):
+                self.assertEqual(estimate(program,state,job),base,(program,state))
+
+    def test_register_has_six_pages(self):
+        h=self.home
+        self.g.run(1,"d_open_register")
+        h["cm_status"][:]=[0,4,2,5,3,8]
+        h["cm_lead"][1]=9
+        self.g.run(1,"d_bars")
+        self.assertEqual((h["cm_reg_staff"],h["cm_reg_gone"],h["cm_reg_squads"],h["cm_reg_fleet"]),([0,2,4],[1,3,5],[0,1],[]))
+        # A squad's leader is named from his own file; a file that is not there leaves the name blank.
+        self.assertEqual((h["cm_sql_origin"],h["cm_sql_first"],h["cm_sql_last"]),([1,0],[1,0],[1,0]))
+        for page in range(1,7):
+            self.pick(1,page,"d_page")
+            self.assertEqual(h["cm_reg_page"],page)
+        self.pick(1,7,"d_page")
+        self.pick(1,0,"d_page")
+        self.assertEqual(h["cm_reg_page"],6)
+
+    def decision(self,name):
+        for _category,_,group in read(MOD/"common/decisions/CWIC_Mercenaries.txt"):
+            for key,_,body in group:
+                if key==name:
+                    return dict((k,v) for k,_,v in body)
+        raise KeyError(name)
+
+    def can(self,name,field="available"):
+        self.g.tmp.clear()
+        self.g.stack=[1]
+        return self.g.truth(self.decision(name).get(field,[]))
+
+    def test_decisions_show_and_open_as_their_effects_allow(self):
+        h=self.home
+        self.g.run(1,"d_bars")
+        # Shown: what a new company can do. Hidden: what has no file to name.
+        for name in ("CM_board","CM_reform","CM_director","CM_move","CM_build_1","CM_build_9","CM_squad_1","CM_drill",
+                     "CM_buy_1","CM_buy_7","CM_rifles","CM_fund_1","CM_postings_2"):
+            self.assertTrue(self.can(name,"visible"),name)
+        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_1","CM_fund_6","CM_postings_1",
+                     "CM_postings_3"):
+            self.assertFalse(self.can(name,"visible"),name)
+        for name in ("CM_board","CM_reform","CM_director","CM_move","CM_build_2","CM_build_9","CM_squad_1","CM_drill",
+                     "CM_buy_1","CM_fund_1"):
+            self.assertTrue(self.can(name),name)
+        # Each decision is open exactly when its effect would act.
+        for name in ("CM_build_12","CM_buy_5","CM_buy_8","CM_buy_7","CM_rifles"):
+            self.assertFalse(self.can(name),name)
+        h["cm_funds"]=2
+        self.g.run(1,"d_bars")
+        for name in ("CM_reform","CM_director","CM_move","CM_build_2","CM_buy_3","CM_fund_1"):
+            self.assertFalse(self.can(name),name)
+        self.assertTrue(self.can("CM_buy_1"))
+        self.assertTrue(self.can("CM_drill"))
+        # The headquarters lost: only the move is left.
+        h["cm_funds"]=20
+        self.g.db[101]["controller"]=2
+        for name in ("CM_board","CM_build_2","CM_squad_1","CM_drill","CM_buy_1","CM_fund_1","CM_director"):
+            self.assertFalse(self.can(name),name)
+        self.assertTrue(self.can("CM_move"))
+        self.g.db[101]["controller"]=1
+        # The board has sat and has no one left: closed until the thirty days are out.
+        self.g.run(1,"d_board")
+        self.assertTrue(self.can("CM_board"))
+        h["cm_c_left"]=0
+        self.assertFalse(self.can("CM_board"))
+        # A programme in hand closes the others and hides itself.
+        self.pick(1,1,"d_fund")
+        self.assertFalse(self.can("CM_fund_1","visible"))
+        self.assertFalse(self.can("CM_fund_2"))
+        # The files the staff names open their decisions.
+        h["cm_status"][3]=3
+        h["cm_duty"][0]=1
+        h["cm_damage"][3]=1
+        h["cm_staff"]=h["cm_staff_cap"]
+        h["cm_result"]=1
+        h["cm_level"]=5
+        self.g.run(1,"d_bars")
+        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_1","CM_design_3","CM_fund_6"):
+            self.assertTrue(self.can(name,"visible"),name)
+        for name in ("CM_promotions","CM_ransom","CM_discharge","CM_repair","CM_design_2"):
+            self.assertTrue(self.can(name),name)
+        # Every decision of the three company categories calls one effect of the orders file.
+        for category,_,group in read(MOD/"common/decisions/CWIC_Mercenaries.txt"):
+            for key,_,body in group:
+                if key=="CM_kahle":
+                    continue
+                effect=dict((k,v) for k,_,v in body)["complete_effect"]
+                hidden=[v for k,_,v in effect if k=="hidden_effect"]
+                calls=[k for part in hidden for k,_,v in part if k.startswith("cwic_merc_")]
+                if category=="CM_affairs" and not hidden:
+                    continue    # the two switches of the discreet policy set a flag and nothing else
+                self.assertEqual(len(calls),1,key)
+                self.assertTrue(calls[0].startswith("cwic_merc_d_"),key)
+
+    def test_new_papers_offer_five_options_at_most(self):
+        self.survey()
+        h=self.home
+        h["cm_duty"][:]=[1]*6
+        for effect in ("d_board","d_ask_promotions","d_ask_move","d_ask_reform","d_ask_director"):
+            self.g.run(1,effect)
+        for arm in (1,2,3):
+            for mode_level in (1,2):
+                h["cm_level"]=mode_level
+                h["cm_building"][8]=h["cm_building"][9]=1
+                self.g.run(1,"recalculate")
+                self.pick(1,arm,"d_squad_plan")
+                shown=self.offered(1,35)
+                self.assertLessEqual(len(shown),5,(arm,mode_level,shown))
+                self.assertEqual(shown[-1],11)
+        for n in (9,30,31,32,33,34):
+            shown=self.offered(1,n)
+            self.assertLessEqual(len(shown),5,(n,shown))
+            self.assertGreaterEqual(len(shown),1,n)
+            # The way out is always there.
+            self.assertEqual(shown[-1],max(texts.DOCS[n]["o"]),n)
 
 class Interface(unittest.TestCase):
     """The decision files and the register windows as written: every name one file uses is defined in another."""
@@ -972,6 +1502,24 @@ class Interface(unittest.TestCase):
         if (MOD/"gfx/interface/decisions/mercenary.dds").is_file():
             self.assertGreater(measured,0)
 
+    def test_every_icon_is_one_the_mod_defines(self):
+        # The mod has its own interface/decisions.gfx, so an icon only the base game's file names is not there.
+        sprites=" ".join(p.read_text(encoding="utf-8-sig",errors="replace") for p in (MOD/"interface").glob("*.gfx"))
+        for icon in set(re.findall(r"\bicon = (\w+)",self.text("common/decisions/CWIC_Mercenaries.txt"))):
+            self.assertRegex(sprites,r'(?i)name\s*=\s*"GFX_decision_'+icon+'"',icon)
+        categories=self.text("common/decisions/categories/CWIC_Mercenaries.txt")
+        self.assertEqual(len(re.findall(r"\bicon = (\w+)",categories)),4)
+        for icon in re.findall(r"\bicon = (\w+)",categories):
+            self.assertRegex(sprites,r'(?i)name\s*=\s*"GFX_decision_category_'+icon+'"',icon)
+            # Seen in the game on 2026-12-22: the mod's own equipment_purchasing is a picture of 110 by 100,
+            # and the game drew all of it over the category's heading. An icon is about 52 by 40. A sprite
+            # whose picture is the base game's is not in the mod's folders and cannot be measured here.
+            named=re.search(r'(?i)name\s*=\s*"GFX_decision_category_'+icon+r'"\s*texturefile\s*=\s*"([^"]+)"',sprites)
+            picture=MOD/named.group(1)
+            if picture.exists():
+                width=int.from_bytes(picture.read_bytes()[16:20],"little")
+                self.assertLessEqual(width,64,(icon,width))
+
     def test_child_windows_load_after_their_parents(self):
         # A scripted window that names a parent must be read after it; files are read in name order.
         self.assertGreater("Mercenaries_register.txt".lower(),"IC_Espionage_Expansion.txt".lower())
@@ -1000,14 +1548,25 @@ OFFICE_WORDS = {"Secretary of State": [("1964.4.1", None)], "S of S": [("1964.4.
                 "FOREIGN AND COMMONWEALTH OFFICE": [("1968.10.17", None)],
                 "Foreign Office": [(None, "1968.10.16")], "FOREIGN OFFICE": [(None, "1968.10.16")],
                 "D/DS6": [("1964.4.1", "1985.1.1")],
-                "International Security Affairs": [("1953.6.30", "1993.7.5"), ("1994.4.12", None)],
-                "Regional Security Affairs": [("1993.7.6", "1994.4.11")],
+                "International Security Affairs": [("1953.6.30", "1993.7.5"), ("1994.4.11", None)],
+                "Regional Security Affairs": [("1993.7.6", "1994.4.10")],
+                "Defense Attache": [("1965.7.1", None)], "Army Attache": [(None, "1965.6.30")],
                 "Senator Church": [("1975.1.27", "1976.4.29")]}
 # What a paper kept for one period may say outright, with the days on which it is true.
 PAPER_WORDS = {"Under Secretary of Defense for Policy": ("1978.8.14", None), "ASD (ISA)": ("1953.6.30", "1993.7.5"),
                "Senator Church": ("1975.1.27", "1976.4.29"), "FOREIGN OFFICE": (None, "1968.10.16")}
-# The longest a paper may run in words. To be set from the game run on a 1080 screen.
-PAPER_WORDS_MOST = 300
+# The event page as measured in the game on 2026-12-22 (Poynter 14 on the house frame): about 80
+# characters to a line, 18 pixels a line and 41 an option, 381 for the frame around a paper with
+# five options, the top of the page 310 above the middle of the screen. On a screen 1080 high that
+# leaves 674 pixels for lines and options together: 26 lines with five options, 32 with two.
+PAGE_CHARS = 80
+PAGE_LINE = 18
+PAGE_OPTION = 41
+PAGE_ROOM = 674
+# The longest label that stayed on one line of an option in that run was 40 characters; one of 50 broke.
+OPTION_CHARS = 42
+# The most options each paper can show at once (the simulator proves the two that hide some).
+OPTIONS_SHOWN = {20: 5, 22: 5, 33: 5, 35: 5}
 SPAN = {"a": ("1949.1.1", "1959.12.31"), "b": ("1960.1.1", "1979.12.31"), "c": ("1980.1.1", "1999.12.31")}
 BANNED = [r"\bnot (?:\w+ ){1,5}but\b", r"\bthe men\b", r"\bnot only\b", r"\bno mere\b", r"\bmore than (?:a|an|just) \w+[,;] (?:it|he|they)\b"]
 
@@ -1068,7 +1627,8 @@ class Papers(unittest.TestCase):
                 self.assertIn("gen", table, (n, field))
                 served = texts.cover(table)
                 self.assertEqual(sum(len(cells) for cells in served.values()), len(texts.CELLS), n)
-            self.assertLessEqual(len(paper["o"]), 6, n)
+            # The squad paper holds ten trades and offers those of one arm (OPTIONS_SHOWN).
+            self.assertLessEqual(len(paper["o"]), 11 if n == 35 else 6, n)
             for j, label in paper["o"].items():
                 if not isinstance(label, str):
                     self.assertIn("gen", label, (n, j))
@@ -1110,38 +1670,118 @@ class Papers(unittest.TestCase):
             for turn in BANNED:
                 self.assertNotRegex(text.lower(), turn, where)
 
-    def longest(self, text, held, strings, depth=0):
-        """The text with every scripted text at its longest reading and a likely value for every figure."""
+    def longest(self, text, held, strings, family=None, depth=0):
+        """The text with every scripted text at its longest reading and a likely value for every figure.
+        With a family, only the readings a country of that family can be shown."""
         def fill(found):
-            keys = held.get(found.group(1))
-            if not keys or depth > 6:
+            rows = held.get(found.group(1))
+            if not rows or depth > 6:
                 return found.group(0)
-            return max((self.longest(strings[key].replace("$$", "$"), held, strings, depth + 1) for key in keys), key=len)
+            keys = [key for test, key in rows
+                    if not family or all(who == family for who in re.findall(r"cwic_merc_fam_(\w+) = yes", test))]
+            return max((self.longest(strings[key].replace("$$", "$"), held, strings, family, depth + 1) for key in keys),
+                       key=len)
         text = re.sub(r"\[(CM_\w+)\]", fill, text)
         text = re.sub(r"\[\?[^\]]*\|\d\]", "88", text)
         text = re.sub(r"\[[^\]]*Get\w*Name\w*\]", "the Federal Republic of Germany", text)
-        return text.replace("[GetDateText]", "12 September 1976")
+        text = re.sub(r"\[[^\]]*GetAdjective\]", "Equatorial Guinean", text)
+        return text.replace(texts.DATE, "12 September 1976")
 
-    def test_papers_keep_to_length(self):
-        # As the game would show them at their longest. The approved sample runs 130 to 200 words;
-        # the order paper is longer by the lines of three firms.
+    def built(self):
+        """The strings and the scripted texts as the game files hold them."""
         yml = (MOD / "localisation/english/CWIC_Mercenaries_l_english.yml").read_text(encoding="utf-8-sig")
         strings = dict(re.findall(r'^ (\S+?):0 "(.*)"$', yml, re.M))
         script = (MOD / "common/scripted_localisation/CWIC_Mercenaries.txt").read_text(encoding="utf-8")
-        held = {name: re.findall(r"localization_key = (\S+)", body)
+        held = {name: [(test or "", key) for test, key in
+                       re.findall(r"text = \{ (?:trigger = \{ (.*) \} )?localization_key = (\S+) \}", body)]
                 for name, body in re.findall(r"defined_text = \{\n\tname = (\w+)\n(.*?)\n\}", script, re.S)}
+        return strings, held
+
+    def test_papers_fit_the_page(self):
+        # As the game would show them at their longest: every scripted text at its longest reading.
+        # A paper with its options has to stand on a screen 1080 high without being dragged.
+        strings, held = self.built()
         seen = 0
         for key, text in strings.items():
-            found = re.match(r"cwic_merc\.(\d+)\.d", key)
+            found = re.match(r"cwic_merc\.(\d+)\.d(?:_([a-z]+))?", key)
+            if not found or int(found.group(1)) not in texts.DOCS:
+                continue
+            seen += 1
+            n = int(found.group(1))
+            full = self.longest(text.replace("$$", "$"), held, strings, found.group(2) or "gen")
+            self.assertNotIn("[CM_", full, key)
+            self.assertGreater(len(full.replace("\\n", " ").split()), 100, key)
+            lines = sum(max(1, len(textwrap.wrap(line, PAGE_CHARS))) for line in full.split("\\n"))
+            options = OPTIONS_SHOWN.get(n, len(texts.DOCS[n]["o"]))
+            self.assertLessEqual(options, 5, key)
+            self.assertLessEqual(lines * PAGE_LINE + options * PAGE_OPTION, PAGE_ROOM, (key, lines, options))
+        self.assertGreaterEqual(seen, len(texts.DOCS))
+
+    def test_a_firm_line_is_short_enough_for_the_order_paper(self):
+        for row in FIRM_TABLE:
+            for _last, line in ([(None, row["line"])] if isinstance(row["line"], str) else row["line"]):
+                self.assertLessEqual(len(line), texts.FIRM_LINE_MOST, line)
+
+    def test_option_labels_stay_on_one_line(self):
+        strings, held = self.built()
+        seen = 0
+        for key, text in strings.items():
+            found = re.match(r"cwic_merc\.(\d+)\.(?:[a-c]|o\d)$", key)
             if not found or int(found.group(1)) not in texts.DOCS:
                 continue
             seen += 1
             full = self.longest(text.replace("$$", "$"), held, strings)
-            words = len(full.replace("\\n", " ").split())
-            self.assertGreater(words, 110, key)
-            self.assertLess(words, PAPER_WORDS_MOST, key)
-            self.assertNotIn("[CM_", full, key)
-        self.assertGreaterEqual(seen, len(texts.DOCS))
+            self.assertLessEqual(len(full), OPTION_CHARS, (key, full))
+        self.assertGreater(seen, 20)
+
+    def test_the_date_line_is_the_day_the_month_and_the_year(self):
+        # [GetDateText] prints the hour ("23:00, 24 May, 1949"); the day comes from cwic_merc_today.
+        strings, _held = self.built()
+        for key, text in strings.items():
+            self.assertNotIn("[GetDateText]", text, key)
+            self.assertNotIn("[DATE]", text, key)
+        events = (MOD / "events/CWIC_Mercenaries.txt").read_text(encoding="utf-8") + \
+            (MOD / "events/CWIC_Mercenaries_orders.txt").read_text(encoding="utf-8")
+        for n, paper in texts.DOCS.items():
+            body = events.split(f"id = cwic_merc.{n}\n", 1)[1].split("\ncountry_event", 1)[0]
+            versions = paper["d"].values() if not isinstance(paper["d"], str) else [paper["d"]]
+            if any(texts.DATE in version for version in versions):
+                self.assertIn("cwic_merc_today = yes", body, n)
+        effects = (MOD / "common/scripted_effects/CWIC_Mercenaries_firms.txt").read_text(encoding="utf-8")
+        body = effects.split("cwic_merc_today = {", 1)[1]
+        # The effect as the game would run it, for every day of a year of 365 days.
+        steps = [(int(over), int(less)) for over, less in re.findall(
+            r"check_variable = \{ cm_day > (\d+) \} \}\n\t\tsubtract_from_temp_variable = \{ cm_day = (\d+) \}", body)]
+        self.assertEqual(len(steps), 11)
+        calendar = [(month, day) for month, length in enumerate(tables.MONTHS, 1) for day in range(1, length + 1)]
+        self.assertEqual(len(calendar), 365)
+        for of_year, (month, day) in enumerate(calendar):
+            left = (1949 * 365 + of_year) % 365
+            for over, less in steps:
+                if left > over:
+                    left -= less
+                    break
+            self.assertEqual(left + 1, day, (month, day))
+        # 23:00 on 24 May 1949 read global.num_days = 711528 in the game (2026-12-22).
+        self.assertEqual(1949 * 365 + calendar.index((5, 24)), 711528)
+
+    def test_invented_staff_are_not_in_the_name_pools(self):
+        # A paper's invented clerk must never be the company's own director or one of its staff.
+        family_names = {name.lower() for _tag, _given, family in POOLS for name in family}
+        papers = " ".join(text for where, text in self.written() if where.startswith("paper "))
+        # A name that changes with the period is in a scripted text, not in the paper itself.
+        dated = " ".join(text for _where, text in self.written())
+        for person in texts.INVENTED:
+            self.assertTrue(person in papers or person in dated, person)
+            self.assertNotIn(person.split()[-1].lower(), family_names, person)
+        for tag, given, family in POOLS:
+            if tag not in ("USA", "ENG"):
+                continue
+            for name in family:
+                # A family name of the pool as a signature (capitals), or after a first name of the pool.
+                self.assertFalse(re.search(rf"\b{name.upper()}\b", papers), name)
+                for first in given:
+                    self.assertFalse(f"{first} {name}" in papers, f"{first} {name}")
 
     def test_no_single_dollar_sign_reaches_the_game(self):
         # One dollar sign opens a key reference; the game prints a doubled one as a dollar sign.
@@ -1150,7 +1790,7 @@ class Papers(unittest.TestCase):
 
     def test_a_firm_is_named_only_in_its_years(self):
         held = self.selectors()
-        for name in ("rival", "precedent", "brochures", "like_private", "like_front"):
+        for name in ("rival", "precedent", "brochures", "like_private", "like_front", "cia_pattern", "uk_private"):
             rows, default = held[name]
             for family in (*FAMILIES, "gen"):
                 for date in self.days(rows):
@@ -1166,7 +1806,7 @@ class Papers(unittest.TestCase):
     def test_an_office_is_named_only_in_its_years(self):
         held = self.selectors()
         for name in ("uk_minister", "uk_minister_cap", "uk_to", "uk_ps", "uk_pus", "uk_fo", "uk_fo_caps", "uk_ref",
-                     "us_isa", "gc_reason"):
+                     "us_isa", "us_isa_short", "us_isa_sign", "us_attache", "gc_reason"):
             rows, default = held[name]
             for date in self.days(rows):
                 for text in self.readings(rows, default, "gen", date):
@@ -1201,6 +1841,73 @@ class Papers(unittest.TestCase):
             if paper["sources"]:
                 # The bibliography reads the comment directly above the event.
                 self.assertRegex(events, rf"# Sources:\n(#   .*\n)+country_event = \{{\n\tid = cwic_merc\.{n}\n", n)
+
+    def test_own_names_stay_inside_firm_windows(self):
+        # Every real own-company name must sit within its firm's active window; SAT was sold by CIA on 31 Dec 1973.
+        for tag, first, last, forms, firm in OWN_NAMES:
+            row = FIRM_TABLE[firm - 1]
+            if row["opens"]:
+                self.assertIsNotNone(first, (tag, firm))
+                self.assertGreaterEqual(number(first), number(row["opens"]), (tag, firm, first, row["opens"]))
+            if row["closes"]:
+                self.assertIsNotNone(last, (tag, firm))
+                self.assertLessEqual(number(last), number(row["closes"]), (tag, firm, last, row["closes"]))
+            if firm == 12 and forms and 5 in forms:
+                self.assertLessEqual(number(last or "9999.12.31"), number("1973.12.31"), (tag, firm, last))
+
+    def test_firm_lines_have_no_future_years(self):
+        # No firm line may cite a calendar year later than the start of its active date window.
+        for i, row in enumerate(FIRM_TABLE, 1):
+            start = row["opens"] or "1949.1.1"
+            lines = [(None, row["line"])] if isinstance(row["line"], str) else row["line"]
+            for last, line in lines:
+                start_year = int(start.split(".")[0])
+                for year in map(int, re.findall(r"\b(19\d\d)\b", line)):
+                    self.assertLessEqual(year, start_year, (i, row["name"], start, year, line))
+                if last:
+                    start = tables.day(last, 1)
+
+    def test_us_and_uk_have_native_papers_in_every_period(self):
+        for n in (1, 2, 10, 20, 22, 23):
+            for field in ("t", "d"):
+                table = texts.DOCS[n][field]
+                for family in ("us", "uk"):
+                    for period in PERIODS:
+                        resolved = texts.resolve(table, family, period)
+                        self.assertTrue(resolved.startswith(family), (n, field, family, period, resolved))
+
+    def test_french_and_soviet_families_have_every_general_paper(self):
+        # The 23 papers any country can receive. The papers of the four cases have one client and one version.
+        for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33, 34, 35):
+            for field in ("t", "d"):
+                for family in ("fr", "sov"):
+                    for period in PERIODS:
+                        resolved = texts.resolve(texts.DOCS[n][field], family, period)
+                        self.assertTrue(resolved.startswith(family), (n, field, family, period, resolved))
+
+    def test_a_family_paper_names_only_its_own_offices(self):
+        # [CM_fr_ministry] in an American paper would print a French ministry over an American signature.
+        for n, held in texts.DOCS.items():
+            for field in ("t", "d", "o"):
+                tables = [held[field]] if field != "o" else list(held["o"].values())
+                for table in tables:
+                    if isinstance(table, str):
+                        table = {"gen": table}
+                    for name, text in table.items():
+                        own = name.split("_")[0]
+                        for family in texts.FAMILIES:
+                            if family != own:
+                                self.assertNotIn(f"[CM_{family}_", text, (n, field, name))
+
+    def test_soviet_family_gets_no_western_brochures_or_precedents(self):
+        held = self.selectors()
+        for sel in ("brochures", "precedent", "rival"):
+            rows, default = held[sel]
+            for date in ("1949.5.23", "1965.1.1", "1980.1.1", "1991.1.1"):
+                shown = self.readings(rows, default, "sov", date)
+                for text in shown:
+                    for word in FIRM_WORDS:
+                        self.assertNotIn(word, text, (sel, date, word, text))
 
 
 if __name__=="__main__":

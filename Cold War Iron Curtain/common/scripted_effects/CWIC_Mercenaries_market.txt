@@ -73,7 +73,10 @@ cwic_merc_preview = {
 	if = {
 		limit = { cwic_merc_has_company = yes }
 		cwic_merc_check_loadout = yes
-		set_variable = { cm_cost = { value = 3 add = cm_protection add = cm_remote subtract = cm_coast subtract = cm_tech^5 subtract = cm_tech^8 } }
+		# A design serves the company only while the company keeps it (1): not licensed (2), not sold (3).
+		set_temp_variable = { cmt_truck = 0 }
+		if = { limit = { check_variable = { cm_tech^8 = 1 } } set_temp_variable = { cmt_truck = 1 } }
+		set_variable = { cm_cost = { value = 3 add = cm_protection add = cm_remote subtract = cm_coast subtract = cm_tech^5 subtract = cmt_truck } }
 		if = { limit = { check_variable = { cm_building^7 > 1 } } subtract_from_variable = { cm_cost = 1 } }
 		if = { limit = { check_variable = { cm_skill^5 > 7 } } subtract_from_variable = { cm_cost = 1 } }
 		clamp_variable = { var = cm_cost min = 1 max = 12 }
@@ -87,8 +90,8 @@ cwic_merc_preview = {
 		if = { limit = { check_variable = { cm_load = cm_preferred } } add_to_variable = { cm_odds = 8 } }
 		if = { limit = { has_variable = cm_employer check_variable = { cm_region^cm_s = cm_employer } } add_to_variable = { cm_odds = 5 } }
 		if = { limit = { check_variable = { cm_tech^1 = 1 } } add_to_variable = { cm_odds = 5 } }
-		if = { limit = { check_variable = { cm_tech^6 > 0 } check_variable = { cm_brief = 3 } } add_to_variable = { cm_odds = 12 } }
-		if = { limit = { check_variable = { cm_tech^11 > 0 } check_variable = { cm_brief = 4 } } add_to_variable = { cm_odds = 12 } }
+		if = { limit = { check_variable = { cm_tech^6 = 1 } check_variable = { cm_brief = 3 } } add_to_variable = { cm_odds = 12 } }
+		if = { limit = { check_variable = { cm_tech^11 = 1 } check_variable = { cm_brief = 4 } } add_to_variable = { cm_odds = 12 } }
 		set_variable = { cm_injury = { value = cm_risk add = cm_fatigue^cm_s subtract = cm_skill^4 subtract = cm_building^6 subtract = cm_air } }
 		set_variable = { cm_loss = { value = cm_risk multiply = 0.6 subtract = cm_building^8 } }
 		set_variable = { cm_leak = { value = cm_risk multiply = 0.5 subtract = cm_skill^3 subtract = cm_remote subtract = cm_building^10 } }
@@ -104,8 +107,8 @@ cwic_merc_preview = {
 		if = { limit = { check_variable = { cm_tech^2 > 0 } } subtract_from_variable = { cm_loss = 8 } }
 		if = { limit = { check_variable = { cm_tech^3 > 0 } } subtract_from_variable = { cm_leak = 8 } }
 		if = { limit = { check_variable = { cm_tech^4 > 0 } } subtract_from_variable = { cm_injury = 8 } }
-		if = { limit = { check_variable = { cm_tech^7 > 0 } } subtract_from_variable = { cm_injury = 6 } }
-		if = { limit = { check_variable = { cm_tech^9 > 0 } } add_to_variable = { cm_odds = 5 } }
+		if = { limit = { check_variable = { cm_tech^7 = 1 } } subtract_from_variable = { cm_injury = 6 } }
+		if = { limit = { check_variable = { cm_tech^9 = 1 } } add_to_variable = { cm_odds = 5 } }
 		if = { limit = { cwic_merc_network = yes } add_to_variable = { cm_odds = 8 } subtract_from_variable = { cm_leak = 8 } }
 		if = {
 			limit = { has_variable = cm_support check_variable = { cm_status^cm_support = 0 } NOT = { check_variable = { cm_support = cm_p } } }
@@ -272,11 +275,9 @@ cwic_merc_tick = {
 				if = {
 					limit = { has_variable = cm_recall_target check_variable = { cm_recall_target = PREV.id } }
 					set_variable = { cm_active_days = PREV.cm_days }
-					if = { limit = { check_variable = { cm_open_ui = 1 } } cwic_merc_dirty = yes }
 				}
 			}
 		}
-		if = { limit = { check_variable = { cm_open_ui = 1 } } cwic_merc_dirty = yes }
 	}
 }
 cwic_merc_renew = {

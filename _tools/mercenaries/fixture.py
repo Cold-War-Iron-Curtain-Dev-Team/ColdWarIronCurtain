@@ -396,8 +396,8 @@ if __name__ == "__main__":
             shutil.rmtree(TARGET)
         sources = list((MOD / "common").glob("*/*Mercenaries*.txt"))
         sources += [MOD / "common/decisions/categories/CWIC_Mercenaries.txt", MOD / "events/CWIC_Mercenaries.txt",
-                    MOD / "interface/CWIC_Mercenaries.gui", MOD / "interface/CWIC_Mercenaries.gfx",
-                    MOD / "localisation/english/CWIC_Mercenaries_l_english.yml"]
+                    MOD / "events/CWIC_Mercenaries_orders.txt", MOD / "interface/CWIC_Mercenaries_register.gui",
+                    MOD / "interface/CWIC_Mercenaries.gfx", MOD / "localisation/english/CWIC_Mercenaries_l_english.yml"]
         sources += list((MOD / "gfx/interface/cwic_mercenaries").glob("*.dds"))
         for source in sources:
             dest = TARGET / source.relative_to(MOD)

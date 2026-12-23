@@ -1,4 +1,4 @@
-"""The decision layer: two decision categories, their decisions and the events they open.
+"""The decision layer: four decision categories, their decisions and the events they open.
 
 Play happens here. Every decision and every event option calls one effect of
 common/scripted_effects/CWIC_Mercenaries_orders.txt (hand-kept), so the tests can run it.
@@ -9,20 +9,50 @@ from common import *
 import texts
 
 EVENTS = ["add_namespace = cwic_merc"]
+COUNT = [0]       # decisions written, for the build's last line
 
 # Icon of the order decision for each kind of work, in the order of JOBS.
 JOB_ICONS = ["hol_draw_up_staff_plans", "generic_construction", "generic_trucks", "generic_merge_plant_materiel",
-             "generic_air", "infiltrate_state", "generic_army_support", "generic_police_action", "generic_welfare",
+             "generic_air", "infiltrate_state", "generic_army_support", "generic_police_action", "generic_civil_support",
              "generic_military", "generic_tank", "generic_operation"]
 FIELD = (10, 11)
+# Icons of the works (the order of FACILITIES), the stores (KIT) and the arms of the squads.
+BUILD_ICONS = ["generic_military", "generic_construction", "generic_army_support", "generic_factory", "infiltrate_state",
+               "generic_civil_support", "generic_merge_plant_materiel", "generic_tank", "generic_air", "oppression",
+               "generic_construction", "generic_research"]
+KIT_ICONS = ["generic_merge_plant_materiel", "generic_merge_plant_materiel", "generic_trucks", "generic_trucks",
+             "generic_merge_plant_tank", "generic_merge_plant_tank", "generic_tank", "generic_merge_plant_aircraft",
+             "generic_air", "generic_merge_plant_aircraft", "generic_electricity"]
+ARM_ICONS = ["generic_military", "generic_tank", "hol_draw_up_staff_plans"]
 
 
-def tip(key, text):
-    return "custom_effect_tooltip = " + loc(key, text)
+def tip(key, text=None):
+    """The tooltip's words are in texts.TIPS."""
+    return "custom_effect_tooltip = " + loc(key, texts.TIPS[key] if text is None else text)
 
 
 def run(*lines):
     return block("hidden_effect", *lines)
+
+
+def need(key, test, text=None):
+    """A condition with a line of its own in the decision's tooltip. The words are in texts.TIPS."""
+    return ("custom_trigger_tooltip = { tooltip = " + loc(key, texts.TIPS[key] if text is None else text) + " " +
+            test + " }")
+
+
+def funds(n):
+    """The company's own account holds n million."""
+    return need(f"CM_funds{n}_tt", "NOT = { " + check(f"cm_funds < {n}") + " }", texts.TIPS["CM_funds_tt"].format(n=n))
+
+
+def based():
+    return need("CM_based_tt", "cwic_merc_based = yes")
+
+
+def known(var):
+    """The staff has named a file (cwic_merc_d_staff_work): the variable is set and is not -1."""
+    return f"has_variable = {var} " + check(f"{var} > -1")
 
 
 def cost(millions):
@@ -36,6 +66,7 @@ def cost(millions):
 def decision(key, title, desc, *body):
     loc(key, title)
     loc(key + "_desc", desc)
+    COUNT[0] += 1
     return block(key, *body, "ai_will_do = { factor = 0 }")
 
 
@@ -46,7 +77,7 @@ def event(n, title, desc, picture, *options, extra=""):
         # Not .a, .b, .c: the fourth letter would be the key of the description.
         opts.append(block("option", "name = " + loc(f"{key}.o{j + 1}", texts.option(n, j + 1, text)), *body))
     EVENTS.append(join(texts.sources(n), block("country_event", "id = " + key, *texts.head(n, key, title, desc),
-                       "picture = " + picture, "is_triggered_only = yes", extra, *opts)))
+                       "picture = " + picture, "is_triggered_only = yes", texts.day_line(n), extra, *opts)))
 
 
 def pick(n, effect_name):
@@ -54,27 +85,29 @@ def pick(n, effect_name):
 
 
 def categories():
-    loc("CM_affairs", "Private Military Affairs")
-    loc("CM_affairs_desc", "From quiet advisory missions to full combat battalions, defense services can be bought on the open market. "
-        "Use this office to commission overseas contractors, hire independent firms directly, or charter a state-backed private military company. "
-        "Posted tenders hold the full contract fee in escrow for 30 days.")
-    loc("CM_company", "The Company")
-    loc("CM_company_desc", "Oversight desk for our state-backed private military company: bid on foreign tenders, manage active deployments, "
-        "and handle treasury transfers, pay disputes, and security reviews. Review personnel files and closed reports in the Company Register.")
+    for key, (title, desc) in texts.CATEGORIES.items():
+        loc(key, title)
+        loc(key + "_desc", desc)
     write("common/decisions/categories/CWIC_Mercenaries.txt", join(
         "# Written by _tools/mercenaries/decisions.py. The headers are in interface/CWIC_Mercenaries_register.gui.",
         block("CM_affairs", "icon = infiltration", "priority = 59", "allowed = { always = yes }",
               "visible = { cwic_merc_enabled = yes is_ai = no NOT = { tag = UNS } }",
               "scripted_gui = cm_affairs_header_gui"),
-        block("CM_company", "icon = generic_military", "priority = 58", "allowed = { always = yes }",
+        block("CM_company", "icon = generic_arms_trade", "priority = 58", "allowed = { always = yes }",
               "visible = { cwic_merc_has_company = yes is_ai = no }",
-              "scripted_gui = cm_company_header_gui")))
+              "scripted_gui = cm_company_header_gui"),
+        block("CM_compound", "icon = construction", "priority = 57", "allowed = { always = yes }",
+              "visible = { cwic_merc_has_company = yes is_ai = no }",
+              "scripted_gui = cm_compound_header_gui"),
+        block("CM_stores", "icon = generic_industry", "priority = 56", "allowed = { always = yes }",
+              "visible = { cwic_merc_has_company = yes is_ai = no }",
+              "scripted_gui = cm_stores_header_gui")))
 
 
 def employer():
     out = []
     idle = "cwic_merc_eligible = yes " + check("cm_phase = 0")
-    loc("CM_order_tt", "Drafts the contract brief and opens contractor selection. No funds are spent until an option is authorized.")
+    loc("CM_order_tt", texts.TIPS["CM_order_tt"])
     for i, (title, days, fee, threat, *_rest) in seq(JOBS):
         shown = fee + 6 if i in FIELD else fee
         seen = idle
@@ -94,60 +127,48 @@ def employer():
                             cost(shown),
                             block("complete_effect", "custom_effect_tooltip = CM_order_tt", pick(i, "d_order"))))
     out.append(decision(
-        "CM_invite", "Invite [From.GetNameDef]'s Company",
-        "Our tender is currently posted on the international market. Issuing a direct invitation reserves the contract "
-        "exclusively for the company sponsored by [From.GetNameDef] and notifies its government. If they decline or let "
-        "the 30-day window expire, the tender lapses and escrow returns in full.",
+        "CM_invite", *texts.DECISIONS["CM_invite"],
         "icon = generic_political_discourse", "fire_only_once = no",
         "target_root_trigger = { is_ai = no " + check("cm_phase = 1") + " NOT = { has_variable = cm_invite } }",
         "target_array = global.cm_sponsors",
         "target_trigger = { FROM = { cwic_merc_has_company = yes NOT = { tag = ROOT } NOT = { has_war_with = ROOT } } }",
         "available = { FROM = { cwic_merc_based = yes } }",
-        block("complete_effect", tip("CM_invite_tt", "Reserves the open tender exclusively for [From.GetNameDef]'s company."),
+        block("complete_effect", tip("CM_invite_tt"),
               run(call("d_invite")))))
     out.append(decision(
-        "CM_withdraw", "Withdraw Open Tender",
-        "No contractor has signed this tender yet. Pulling it off the market cancels the solicitation and releases the entire escrow back to the treasury.",
+        "CM_withdraw", *texts.DECISIONS["CM_withdraw"],
         "icon = generic_break_treaty", "fire_only_once = no",
         "visible = { " + check("cm_phase = 1") + " }",
-        block("complete_effect", tip("CM_withdraw_tt", "Cancels the open tender and refunds §G$[?cm_escrow|0]M§! to the treasury."),
+        block("complete_effect", tip("CM_withdraw_tt"),
               run(call("d_cancel")))))
     out.append(decision(
-        "CM_terminate", "Terminate Active Contract",
-        "End the contract immediately. Installments already disbursed remain with the contractor, while any unearned balance "
-        "still held in escrow returns to our treasury. Deployed combat formations stand down and exit the front at once.",
+        "CM_terminate", *texts.DECISIONS["CM_terminate"],
         "icon = generic_break_treaty", "fire_only_once = no",
         "visible = { " + check("cm_phase = 2") + " }",
-        block("complete_effect", tip("CM_terminate_tt", "Terminates the active contract early. §G$[?cm_escrow|0]M§! in unearned escrow returns to the treasury."),
+        block("complete_effect", tip("CM_terminate_tt"),
               run(call("d_cancel")))))
-    loc("CM_renew_days_tt", "Contract formation is within its final 30 days of service.")
+    loc("CM_renew_days_tt", texts.TIPS["CM_renew_days_tt"])
     out.append(decision(
-        "CM_renew", "Renew Field Formation Contract",
-        "Within the final thirty days of a combat tour, we can extend the engagement for another full term. Renewal "
-        "disburses the remaining balance of the current contract and places a new full-term fee into escrow.",
+        "CM_renew", *texts.DECISIONS["CM_renew"],
         "icon = generic_military", "fire_only_once = no",
         "visible = { " + check("cm_phase = 2") + " cwic_merc_is_field = yes }",
         "available = { custom_trigger_tooltip = { tooltip = CM_renew_days_tt " + check("cm_days < 31") + " } "
         "cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes }",
-        block("complete_effect", tip("CM_renew_tt", "Extends service by [?cm_term|0] days for §R$[?cm_quote|0]M§!."),
+        block("complete_effect", tip("CM_renew_tt"),
               run(call("d_renew")))))
     out.append(decision(
-        "CM_quiet_on", "Switch to Discreet Contracting",
-        "Route future defense tenders through commercial cut-outs and offshore intermediaries instead of open ministry "
-        "announcements. Discreet contracts carry a $3M broker surcharge, require contractors with at least 20 Standing, "
-        "and add 6% exposure risk on completion.",
+        "CM_quiet_on", *texts.DECISIONS["CM_quiet_on"],
         "icon = generic_operation", "fire_only_once = no",
         "visible = { cwic_merc_eligible = yes NOT = { has_country_flag = cm_quiet } }",
-        block("complete_effect", tip("CM_quiet_on_tt", "Future tenders will be posted as §YDiscreet§! (+$3M fee, requires 20 Standing, +6% exposure risk)."),
+        block("complete_effect", tip("CM_quiet_on_tt"),
               "set_country_flag = cm_quiet")))
     out.append(decision(
-        "CM_quiet_off", "Restore Public Contracting",
-        "Dismiss the commercial intermediaries and post future defense tenders openly under official ministry auspices.",
+        "CM_quiet_off", *texts.DECISIONS["CM_quiet_off"],
         "icon = generic_political_discourse", "fire_only_once = no",
         "visible = { has_country_flag = cm_quiet }",
-        block("complete_effect", tip("CM_quiet_off_tt", "Future tenders will be posted as §YPublic§! contracts."),
+        block("complete_effect", tip("CM_quiet_off_tt"),
               "clr_country_flag = cm_quiet")))
-    loc("CM_charter_pp_tt", "Chartering requires §Y25§! Political Power plus the $25M outlay (with the national economy disabled: §Y50§! Political Power total).")
+    loc("CM_charter_pp_tt", texts.TIPS["CM_charter_pp_tt"])
     out.append(decision(
         "CM_charter", *texts.DECISIONS["CM_charter"],
         "icon = generic_prepare_civil_war", "fire_only_once = no",
@@ -155,15 +176,13 @@ def employer():
         "NOT = { has_country_flag = cm_dormant } }",
         "available = { custom_trigger_tooltip = { tooltip = CM_charter_pp_tt cwic_merc_d_can_charter = yes } }",
         cost(25),
-        block("complete_effect", tip("CM_charter_tt", "Opens the Articles of Incorporation to select a corporate charter. Political Power and funds are spent upon signing."), run(call("d_charter")))))
+        block("complete_effect", tip("CM_charter_tt"), run(call("d_charter")))))
     out.append(decision(
-        "CM_revive", "Reactivate Suspended Company",
-        "Our state-backed contractor was placed on inactive status when conditions prevented active operations. Its "
-        "corporate charter, surviving equipment stores, and remaining personnel dossiers are ready to return to active duty.",
+        "CM_revive", *texts.DECISIONS["CM_revive"],
         "icon = generic_prepare_civil_war", "fire_only_once = no",
         "visible = { has_country_flag = cm_dormant cwic_merc_enabled = yes }",
         "available = { cwic_merc_eligible = yes }",
-        block("complete_effect", tip("CM_revive_tt", "Restores the company to active operational status."), run(call("d_revive")))))
+        block("complete_effect", tip("CM_revive_tt"), run(call("d_revive")))))
     return out
 
 
@@ -177,74 +196,197 @@ def company():
         "target_trigger = { FROM = { " + check("cm_phase = 1") + " NOT = { has_war_with = ROOT } "
         "OR = { NOT = { has_variable = cm_invite } " + check("cm_invite = ROOT.id") + " } } }",
         "available = { cwic_merc_based = yes custom_trigger_tooltip = { tooltip = " +
-        loc("CM_answer_slot_tt", "At least one deployment slot is free ([?cm_clients^num|0] of [?cm_slots|0] in use).") + " " +
+        loc("CM_answer_slot_tt", texts.TIPS["CM_answer_slot_tt"]) + " " +
         check("cm_clients^num < cm_slots") + " } custom_trigger_tooltip = { tooltip = " +
-        loc("CM_answer_loyal_tt", "Company Loyalty is at least 20.") + " " + check("cm_loyalty > 19") + " } }",
-        block("complete_effect", tip("CM_answer_tt", "Operations staff prepares a deployment proposal for review."), run(call("d_answer")))))
+        loc("CM_answer_loyal_tt", texts.TIPS["CM_answer_loyal_tt"]) + " " + check("cm_loyalty > 19") + " } }",
+        block("complete_effect", tip("CM_answer_tt"), run(call("d_answer")))))
     out.append(decision(
-        "CM_recall", "Recall Detachment from [From.GetNameDef]",
-        "Order our deployed squad back to headquarters immediately. The client keeps all unearned escrow, and the "
-        "aborted contract is logged in the after-action archive as a sponsor withdrawal.",
+        "CM_recall", *texts.DECISIONS["CM_recall"],
         "icon = generic_break_treaty", "fire_only_once = no",
         "target_root_trigger = { is_ai = no cwic_merc_has_company = yes " + check("cm_clients^num > 0") + " }",
         "target_array = cm_clients",
         "target_trigger = { FROM = { " + check("cm_phase = 2") + " has_variable = cm_provider " +
         check("cm_provider = ROOT.id") + " } }",
-        block("complete_effect", tip("CM_recall_tt", "Ends service with [From.GetNameDef] immediately, forfeiting §R$[?From.cm_escrow|0]M§! in unearned escrow."), run(call("d_recall")))))
+        block("complete_effect", tip("CM_recall_tt"), run(call("d_recall")))))
     out.append(decision(
         "CM_subsidy", *texts.DECISIONS["CM_subsidy"],
         "icon = generic_fundraising", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }", cost(10),
-        block("complete_effect", tip("CM_subsidy_tt", "Transfers §G$10M§! into the company's operating account."), run(call("d_subsidy")))))
-    loc("CM_funds10_tt", "Company holds at least $10M in operating funds.")
-    loc("CM_funds3_tt", "Company holds at least $3M in operating funds.")
+        block("complete_effect", tip("CM_subsidy_tt"), run(call("d_subsidy")))))
     out.append(decision(
-        "CM_dividend", "Extract Corporate Dividend",
-        "Remit $5M of accumulated contract profits from the company's accounts back to the national treasury. Senior "
-        "cadres resent watching hard-earned field revenue siphoned off by the ministry.",
+        "CM_dividend", *texts.DECISIONS["CM_dividend"],
         "icon = generic_industry", "fire_only_once = no", "days_re_enable = 30",
         "visible = { cwic_merc_has_company = yes }",
-        "available = { custom_trigger_tooltip = { tooltip = CM_funds10_tt NOT = { " + check("cm_funds < 10") + " } } }",
-        block("complete_effect", tip("CM_dividend_tt", "Transfers §G$5M§! to the national treasury. Loyalty §R-6§!."),
+        "available = { " + funds(10) + " }",
+        block("complete_effect", tip("CM_dividend_tt"),
               run(call("d_dividend")))))
     out.append(decision(
-        "CM_settlement", "Settle Pay & Benefit Claims",
-        "Disburse $3M directly from company reserves to clear overdue field bonuses, family allowances, and outstanding "
-        "personnel claims across the roster.",
+        "CM_settlement", *texts.DECISIONS["CM_settlement"],
         "icon = eng_trade_unions_support", "fire_only_once = no", "days_re_enable = 30",
         "visible = { cwic_merc_has_company = yes }",
-        "available = { custom_trigger_tooltip = { tooltip = CM_funds3_tt NOT = { " + check("cm_funds < 3") + " } } }",
-        block("complete_effect", tip("CM_settlement_tt", "Spends §R$3M§! from company funds. Loyalty §G+10§!, Morale §G+5§!."),
+        "available = { " + funds(3) + " }",
+        block("complete_effect", tip("CM_settlement_tt"),
               run(call("d_settlement")))))
-    loc("CM_exposure10_tt", "Company Exposure is at least 10.")
+    loc("CM_exposure10_tt", texts.TIPS["CM_exposure10_tt"])
     out.append(decision(
         "CM_security", *texts.DECISIONS["CM_security"],
         "icon = oppression", "fire_only_once = no", "days_re_enable = 30", "cost = 15",
         "visible = { cwic_merc_has_company = yes }",
         "available = { custom_trigger_tooltip = { tooltip = CM_exposure10_tt " + check("cm_exposure > 9") + " } }",
-        block("complete_effect", tip("CM_security_tt", "Company Exposure §G-10§!."), run(call("d_security")))))
+        block("complete_effect", tip("CM_security_tt"), run(call("d_security")))))
     out.append(decision(
-        "CM_open_register", "Open Company Register",
-        "Review the company's active personnel roster, individual specialist ratings, and archived after-action reports.",
+        "CM_open_register", *texts.DECISIONS["CM_open_register"],
         "icon = generic_research", "fire_only_once = no",
         "visible = { cwic_merc_has_company = yes " + check("cm_reg_open = 0") + " }",
         block("complete_effect", run(call("d_open_register")))))
     return out
 
 
-def decisions(old_desk=True):
+def staff():
+    """The company's own people and its direction (the CM_company category)."""
+    out = []
+    out.append(decision(
+        "CM_board", *texts.DECISIONS["CM_board"],
+        "icon = generic_civil_support", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+        "available = { " + based() + " " + need("CM_board_room_tt", check("cm_staff < cm_staff_cap")) + " " +
+        need("CM_board_left_tt", "OR = { NOT = { has_country_flag = cm_board_sat } " + check("cm_c_left > 0") + " }") + " }",
+        block("complete_effect", tip("CM_board_tt"), run(call("d_board")))))
+    out.append(decision(
+        "CM_promotions", *texts.DECISIONS["CM_promotions"],
+        "icon = hol_draw_up_staff_plans", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes " + known("cm_pr1") + " }",
+        "available = { " + based() + " " + funds(2) + " }",
+        block("complete_effect", tip("CM_promotions_tt"), run(call("d_ask_promotions")))))
+    out.append(decision(
+        "CM_ransom", *texts.DECISIONS["CM_ransom"],
+        "icon = generic_arrest", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes " + known("cm_lost_p") + " }",
+        "available = { " + based() + " " + funds(4) + " }",
+        block("complete_effect", tip("CM_ransom_tt"), run(call("d_ransom")))))
+    out.append(decision(
+        "CM_discharge", *texts.DECISIONS["CM_discharge"],
+        "icon = generic_break_treaty", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes " + known("cm_weak_p") + " NOT = { " + check("cm_staff < cm_staff_cap") + " } }",
+        "available = { " + based() + " " + need("CM_staff2_tt", check("cm_staff > 2")) + " }",
+        block("complete_effect", tip("CM_discharge_tt"), run(call("d_discharge")))))
+    # The four standing orders on postings: only the next in turn is shown, so the list keeps one line.
+    for i, (title, meaning) in seq(texts.POSTINGS):
+        before = 4 if i == 1 else i - 1
+        out.append(decision(
+            f"CM_postings_{i}", title, texts.POSTING_NOTE + meaning,
+            "icon = generic_political_discourse", "fire_only_once = no",
+            "visible = { cwic_merc_has_company = yes " + check(f"cm_policy = {before}") + " }",
+            block("complete_effect", tip("CM_postings_tt"), pick(i, "d_postings"))))
+    out.append(decision(
+        "CM_reform", *texts.DECISIONS["CM_reform"],
+        "icon = generic_speech", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes NOT = { has_country_flag = cm_kahle } }",
+        "available = { " + based() + " " + need("CM_reform_year_tt", "NOT = { has_country_flag = cm_reform }") + " " +
+        funds(8) + " }",
+        block("complete_effect", tip("CM_reform_tt"), run(call("d_ask_reform")))))
+    out.append(decision(
+        "CM_director", *texts.DECISIONS["CM_director"],
+        "icon = generic_political_rally", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+        "available = { " + based() + " " + funds(3) + " }",
+        block("complete_effect", tip("CM_director_tt"), run(call("d_ask_director")))))
+    out.append(decision(
+        "CM_move", *texts.DECISIONS["CM_move"],
+        "icon = generic_trucks", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+        "available = { " + need("CM_not_moving_tt", "NOT = { has_country_flag = cm_moving }") + " " + funds(5) + " }",
+        block("complete_effect", tip("CM_move_tt"), run(call("d_ask_move")))))
+    return out
+
+
+def compound():
+    """Works and squads (the CM_compound category)."""
+    out = []
+    for i, ((name, _old), (note, gain)) in seq(zip(FACILITIES, texts.BUILD_NOTES)):
+        gate = ""
+        if i == 9:
+            gate = "has_tech = early_helicopter"
+        if i == 12:
+            gate = need("CM_class5_tt", check("cm_level = 5"))
+        out.append(decision(
+            f"CM_build_{i}", "Works: " + name, note + "\\n\\n" + gain + texts.BUILD_TERMS.format(i=i),
+            "icon = " + BUILD_ICONS[i - 1], "fire_only_once = no",
+            "visible = { cwic_merc_has_company = yes " + check(f"cm_building^{i} < 5") + " }",
+            "available = { " + based() + " " +
+            need("CM_build_once_tt", "NOT = { " + check(f"cm_queue^0 = {i}") + " } NOT = { " + check(f"cm_queue^1 = {i}") + " }") +
+            " " + need("CM_crew_tt", "cwic_merc_d_crew_free = yes") + " " +
+            need(f"CM_build_funds_tt_{i}", tmp("cmt_c", f"cm_bcost^{i}") + " NOT = { " + check("cm_funds < cmt_c") + " }",
+                 texts.TIPS["CM_build_funds_tt"].format(i=i)) + " " + gate + " }",
+            block("complete_effect", tip(f"CM_build_tt_{i}", texts.TIPS["CM_build_tt"].format(i=i)), pick(i, "d_build"))))
+    for arm, (title, line) in seq(texts.SQUAD_DECISIONS):
+        out.append(decision(
+            f"CM_squad_{arm}", title, texts.SQUAD_NOTE + line,
+            "icon = " + ARM_ICONS[arm - 1], "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+            "available = { " + based() + " }",
+            block("complete_effect", tip("CM_squad_plan_tt"), pick(arm, "d_squad_plan"))))
+    out.append(decision(
+        "CM_drill", *texts.DECISIONS["CM_drill"],
+        "icon = generic_army_support", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes " + known("cm_drill_s") + " }",
+        "available = { " + based() + " " + funds(2) + " }",
+        block("complete_effect", tip("CM_drill_tt"), run(call("d_drill")))))
+    return out
+
+
+def stores():
+    """Lots, repairs and the engineers' programmes (the CM_stores category)."""
+    out = []
+    for i, ((name, price), note) in seq(zip(KIT, texts.KIT_NOTES)):
+        gate = ""
+        if 5 <= i <= 7:
+            gate = need("CM_motor_tt", check("cm_building^8 > 0"))
+        if 8 <= i <= 10:
+            gate = need("CM_air_tt", check("cm_building^9 > 0"))
+        out.append(decision(
+            f"CM_buy_{i}", "Stores: " + name, note + texts.KIT_TERMS.format(i=i, price=price),
+            "icon = " + KIT_ICONS[i - 1], "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+            "available = { " + based() + " " + funds(price) + " " + gate + " }",
+            block("complete_effect", tip(f"CM_buy_tt_{price}", texts.TIPS["CM_buy_tt"].format(price=price)),
+                  pick(i, "d_buy"))))
+    out.append(decision(
+        "CM_repair", *texts.DECISIONS["CM_repair"],
+        "icon = generic_factory", "fire_only_once = no",
+        "visible = { cwic_merc_has_company = yes " + check("cm_fix_kit > 0") + " }",
+        "available = { " + based() + " " + need("CM_repair_funds_tt", "NOT = { " + check("cm_funds < cm_fix_cost") + " }") + " }",
+        block("complete_effect", tip("CM_repair_tt"), run(call("d_repair")))))
+    out.append(decision(
+        "CM_rifles", *texts.DECISIONS["CM_rifles"],
+        "icon = generic_merge_plant_materiel", "fire_only_once = no", "visible = { cwic_merc_has_company = yes }",
+        "available = { " + based() + " " + need("CM_rifles_stock_tt", "has_equipment = { infantry_equipment_1 > 99 }") + " }",
+        block("complete_effect", tip("CM_rifles_tt"), run(call("d_rifles")))))
+    for i, ((name, tech, _field, _job, _old), (note, gain)) in seq(zip(PROGRAMS, texts.PROGRAM_NOTES)):
+        proto = i > 5
+        fee = 35 if proto else 6
+        seen = "cwic_merc_has_company = yes " + check(f"cm_tech^{i} = 0") + " NOT = { " + check(f"cm_project = {i}") + " }"
+        gate = ""
+        if proto:
+            seen += " " + check("cm_level = 5")
+            gate = (need("CM_lab_tt", check("cm_building^12 > 0")) + " " +
+                    need("CM_engineers10_tt", check("cm_skill^2 > 9")))
+        out.append(decision(
+            f"CM_fund_{i}", ("Prototype: " if proto else "Programme: ") + name,
+            note + "\\n\\n" + gain + texts.PROGRAM_TERMS[proto],
+            "icon = generic_research", "fire_only_once = no", "visible = { " + seen + " }",
+            "available = { " + based() + " " + need("CM_fund_idle_tt", check("cm_project = 0")) + " " +
+            need("CM_fund_staff_tt", check("cm_skill^2 > 0")) + " has_tech = " + tech + " " + gate + " " + funds(fee) + " }",
+            block("complete_effect", tip(f"CM_fund_tt_{fee}", texts.TIPS["CM_fund_tt"].format(fee=fee)), pick(i, "d_fund"))))
+    for k, icon in seq(["generic_research", "generic_industry", "generic_fundraising"]):
+        out.append(decision(
+            f"CM_design_{k}", *texts.DECISIONS[f"CM_design_{k}"],
+            "icon = " + icon, "fire_only_once = no",
+            "visible = { cwic_merc_has_company = yes " + check("cm_result = 1") + " }",
+            "available = { " + based() + " }",
+            block("complete_effect", tip(f"CM_design_{k}_tt"), pick(k, "d_design"))))
+    return out
+
+
+def decisions():
     out = employer()
-    kept = []
-    if old_desk:
-        # Codex's desk stays reachable until buildings, recruitment, stores and programmes are decisions too.
-        loc("CM_register", "Open Operations Desk")
-        loc("CM_register_desc", "Access the full headquarters operations desk to oversee compound construction, "
-            "specialist recruitment, squad training, ordnance procurement, and R&D field trials.")
-        kept.append(block("CM_register", "icon = generic_research cost = 0 fire_only_once = no",
-                          "visible = { is_ai = no cwic_merc_has_company = yes NOT = { check_variable = { cm_open_ui = 1 } } }",
-                          "complete_effect = { hidden_effect = { cwic_merc_open = yes } }", "ai_will_do = { factor = 0 }"))
-    loc("CM_kahle", "Authorize the Kahle Brigade")
-    loc("CM_kahle_desc", "Charter an independent military expeditionary formation under an international volunteer "
-        "mandate. East Germany's civilian solidarity program continues operating alongside it.")
+    loc("CM_kahle", texts.DECISIONS["CM_kahle"][0])
+    loc("CM_kahle_desc", texts.DECISIONS["CM_kahle"][1])
+    COUNT[0] += 1
     kahle = block(
         "CM_kahle", "icon = mercenary cost = 0 fire_only_once = yes",
         "visible = { has_country_flag = cm_kahle_permitted cwic_merc_enabled = yes NOT = { has_country_flag = cm_company } }",
@@ -255,62 +397,42 @@ def decisions(old_desk=True):
         "ai_will_do = { factor = 0 }")
     write("common/decisions/CWIC_Mercenaries.txt", join(
         "# Written by _tools/mercenaries/decisions.py. Effects: common/scripted_effects/CWIC_Mercenaries_orders.txt.",
-        block("CM_affairs", *out, kahle), block("CM_company", *company(), *kept)))
+        block("CM_affairs", *out, kahle), block("CM_company", *company(), *staff()),
+        block("CM_compound", *compound()), block("CM_stores", *stores())))
 
 
 def events():
-    data = ("§Y[CM_job]§! ([CM_privacy])\\n[CM_scope]\\nFee: $[?cm_quote|0]M  |  Duration: [?cm_term|0] Days  |  "
-            "Risk: [?cm_threat|0]%")
     selector("order_grade", [("cwic_merc_is_field = yes", " Grade of formation: [CM_package].")], "")
     afford = "cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes"
     firms = []
     for k in (1, 2, 3):
-        name = choices(f"short{k}", f"cm_short{k}", FIRMS, f"Veterans of [?global.cm_founder^cm_short{k}.GetName]")
+        name = choices(f"short{k}", f"cm_short{k}", FIRMS, f"[?global.cm_founder^cm_short{k}.GetAdjective] Veterans")
         # The event frame holds five options (seen in the game run of 2026-12-21): the third firm is offered
         # only when the country's own company is not.
         third = " NOT = { cwic_merc_d_own_ready = yes }" if k == 3 else ""
         firms.append(("",
                       "trigger = { " + check(f"cm_short{k} > 0") + " " + afford + third + " }",
-                      tip(f"CM_engage_tt_{k}", "Places the full fee in escrow and disburses 25% immediately. The contractor mobilizes today."), pick(k, "d_engage")))
+                      tip(f"CM_engage_tt_{k}", texts.TIPS["CM_engage_tt"]), pick(k, "d_engage")))
     event(20, "", "",
           "GFX_report_event_generic_read_write",
           ("", "trigger = { " + afford + " }",
-           tip("CM_tender_tt", "Places the full fee in escrow for 30 days. Unfilled tenders refund in full."),
+           tip("CM_tender_tt"),
            run(call("d_tender"))),
           *firms,
           ("", "trigger = { cwic_merc_has_company = yes cwic_merc_d_own_ready = yes " + afford + " }",
-           tip("CM_own_tt", "Reserves the contract for our own company and opens the staff deployment proposal."),
+           tip("CM_own_tt"),
            run(call("d_own"))),
           ("", run(call("d_drop"))))
-    sizes = ["Militia Package (3 Battalions)", "Light Infantry Package (4 Battalions)",
-             "Mobile Infantry Package (5 Motorized Battalions)", "Professional Package (6 Veteran Battalions)"]
-    event(21, "Contract Combat Formation",
-          "The general staff is requesting combat-ready manpower that does not have to be drafted, trained, and equipped "
-          "from scratch. A contracted expeditionary formation fights under our theater command for its agreed term before "
-          "standing down - or immediately if escrow lapses or the capital falls.\\n\\nPayment is structured in four "
-          "installments with 25% due at mobilization. Heavier grades deliver stronger combat power at a higher escrow "
-          "commitment, and no broker will dispatch troops to an army already exceeding its national division ceiling.\\n\\n"
-          "§Y[CM_job]§!  |  Duration: [?cm_term|0] Days  |  Risk: [?cm_threat|0]%",
+    event(21, "", "",
           "GFX_report_event_military_planning",
-          *[(sizes[g - 1] + f" - $[?cm_fg{g}|0]M",
-             "trigger = { " + tmp("cmt_bill", f"cm_fg{g}") + " " + call("d_can_pay") + " }",
+          *[("", "trigger = { " + tmp("cmt_bill", f"cm_fg{g}") + " " + call("d_can_pay") + " }",
              pick(g, "d_grade")) for g in (1, 2, 3, 4)],
-          ("Cancel the request.", run(call("d_drop"))))
-    terms = [("State Defense Corporation", "Ministry-appointed directors keep tight oversight over morale and Loyalty, "
-              "but state ties are hard to conceal: §R+10%§! exposure risk on every contract."),
-             ("Private Military Company", "A commercial defense firm answering to a single quiet shareholder. Cuts "
-              "deployment overhead by §G$1M§! per mission, though missed payroll hits Loyalty hard."),
-             ("International Volunteer Corps", "Ideologically motivated cadres recruited cheaply. May only accept "
-              "contracts from aligned governments, allies, or our own ministry."),
-             ("Veterans' Association", "Demobilized career soldiers running their own syndicate. Starts with stronger "
-              "veteran experience and lowers recruitment and payroll costs."),
-             ("Intelligence Front", "Incorporated overseas as a commercial trading and aviation shell. Cuts operational "
-              "exposure risk by §G-10%§! on every contract.")]
-    loc("CM_found_cost_tt", "Costs §R$25M§! and §R25§! Political Power. Opens with $20M operating capital, 6 specialists, and 2 squads in [?cm_site.GetName].")
+          ("", run(call("d_drop"))))
+    loc("CM_found_cost_tt", texts.TIPS["CM_found_cost_tt"])
     event(22, "", "",
           "GFX_report_event_generic_sign_treaty1",
           *[("", "trigger = { cwic_merc_can_found = yes }", "custom_effect_tooltip = CM_found_cost_tt",
-             tip(f"CM_found_tt_{i}", text), pick(i, "d_found")) for i, (name, text) in seq(terms)],
+             tip(f"CM_found_tt_{i}", form), pick(i, "d_found")) for i, form in seq(texts.FORMS)],
           # Five forms fill the frame. This one is there only so the event can never be without an option.
           ("", "trigger = { NOT = { cwic_merc_can_found = yes } }"))
     for k in (1, 3):
@@ -327,25 +449,55 @@ def events():
           ("", "trigger = { " + check("cm_pk2_ok = 1") + " }", pick(2, "d_send")),
           ("", "trigger = { " + ok3 + " }", pick(3, "d_send")),
           ("", run(call("d_decline"))))
-    event(24, "Direct Contract Invitation",
-          "A diplomatic cable from the [From.GetAdjective] defense ministry confirms they have posted a tender on the "
-          "international board and reserved bidding rights exclusively for our company.\\n\\nNo rival contractor may sign "
-          "while the invitation holds. The reservation runs for thirty days from posting, and our board remains free to "
-          "accept or let the window lapse.\\n\\n"
-          "§Y[From.CM_job]§!  |  Fee: $[?From.cm_quote|0]M  |  Duration: [?From.cm_term|0] Days",
+    event(24, "", "",
           "GFX_report_event_generic_read_write",
-          ("Forward the cable to the company board.",
-           tip("CM_named_tt", "The reserved tender can be reviewed and answered under The Company decisions.")))
-    event(25, "Contract Filing Unsuccessful",
-          "Our signed contract dossier came back unexecuted from the international board. Either a competing firm closed "
-          "the tender first, the thirty-day solicitation window expired, or part of our designated detachment ceased to be "
-          "available before mobilization cleared.\\n\\nNo operating funds were deducted and no personnel departed the compound.",
-          "GFX_report_event_generic_read_write", ("Understood.",))
+          ("", tip("CM_named_tt")))
+    event(25, "", "",
+          "GFX_report_event_generic_read_write", ("",))
+    own_business()
     write("events/CWIC_Mercenaries_orders.txt", join(
         "# Written by _tools/mercenaries/decisions.py: the events the decisions open (ids 20 and up).", *EVENTS))
 
 
-def build(old_desk=True):
+def own_business():
+    """The papers of the company's own business (30 to 35). The staff proposes; an option chooses."""
+    based = "cwic_merc_based = yes"
+
+    def holds(n):
+        return "NOT = { " + check(f"cm_funds < {n}") + " }"
+    loc("CM_hire_exam_tt", texts.TIPS["CM_hire_exam_tt"])
+    event(30, "", "", "GFX_report_event_generic_read_write",
+          *[("", "trigger = { " + based + " " + check(f"cm_c_open^{k - 1} = 1") + " " + check("cm_staff < cm_staff_cap") +
+             " NOT = { " + check("cm_funds < cm_tuition") + " } }", tip("CM_hire_tt"),
+             cond("OR = { " + " ".join(check(f"cm_c_src^{k - 1} = {src}") for src in (3, 4, 6)) + " }",
+                  "custom_effect_tooltip = CM_hire_exam_tt"),
+             pick(k, "d_hire")) for k in (1, 2, 3)],
+          ("",))
+    event(31, "", "", "GFX_report_event_military_planning",
+          *[("", "trigger = { " + based + " " + check(f"cm_pr{k} > -1") + " " + holds(2) + " }", tip("CM_promote_tt"),
+             pick(k, "d_promote")) for k in (1, 2, 3, 4)],
+          ("",))
+    event(32, "", "", "GFX_report_event_generic_read_write",
+          *[("", "trigger = { " + check(f"cm_sv^num > {k - 1}") + " " + holds(5) + " NOT = { has_country_flag = cm_moving } }",
+             tip("CM_move_cost_tt"), pick(k, "d_move")) for k in (1, 2, 3, 4)],
+          ("",))
+    event(33, "", "", "GFX_report_event_generic_sign_treaty1",
+          *[("", "trigger = { " + based + " NOT = { " + check(f"cm_charter = {i}") + " } " + holds(8) +
+             " NOT = { has_country_flag = cm_reform } NOT = { has_country_flag = cm_kahle } }",
+             tip("CM_reform_cost_tt"), tip(f"CM_found_tt_{i}", form), pick(i, "d_reform")) for i, form in seq(texts.FORMS)],
+          ("",))
+    event(34, "", "", "GFX_report_event_generic_read_write",
+          *[("", "trigger = { " + based + " " + holds(3) + " }", tip("CM_appoint_tt"), pick(k, "d_appoint"))
+            for k in (1, 2, 3)],
+          ("",))
+    trades = {trade: arm for arm, listed in texts.ARMS_OF_SQUADS.items() for trade in listed}
+    event(35, "", "", "GFX_report_event_military_planning",
+          *[("", "trigger = { " + check(f"cm_arm = {trades[t]}") + " " + tmp("cmt_trade", t) + " " +
+             call("d_trade_offered") + " }", tip("CM_squad_tt"), pick(t, "d_squad")) for t in range(1, 11)],
+          ("",))
+
+
+def build():
     categories()
-    decisions(old_desk)
+    decisions()
     events()
