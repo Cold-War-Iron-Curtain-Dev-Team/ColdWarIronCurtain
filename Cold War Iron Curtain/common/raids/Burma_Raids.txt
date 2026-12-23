@@ -1,0 +1,1622 @@
+types = {
+	BUR_raid_base_areas = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 30
+		command_power = 10
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 10 }
+			modifier = { factor = 0 surrender_progress > 0 }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+			modifier = { factor = 2 BUR_route_bamar = yes }
+			modifier = { factor = 0.5 BUR_route_federal = yes }
+		}
+
+		allowed = { }
+		visible = { tag = BRM check_variable = { global.BUR_struggle_active = 1 } }
+		available = { any_country = { BUR_is_active_group_tag = yes has_war_with = BRM } }
+		launchable = { }
+		show_target = {
+			FROM = {
+				BUR_is_active_group_tag = yes
+				has_war_with = ROOT
+			}
+		}
+		target_type = {
+			state = {
+				controller = { BUR_is_active_group_tag = yes has_war_with = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_base_areas_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 10 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_base_areas_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -15 }
+							set_temp_variable = { BUR_d_burm = 1 }
+							set_temp_variable = { BUR_d_friend = -2 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_base_areas_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -30 }
+							set_temp_variable = { BUR_d_burm = 2 }
+							set_temp_variable = { BUR_d_friend = -3 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_base_areas_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -50 }
+							set_temp_variable = { BUR_d_burm = 3 }
+							set_temp_variable = { BUR_d_friend = -4 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_caches = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 60
+		command_power = 10
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 10 }
+			modifier = { factor = 0 surrender_progress > 0 }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+			modifier = { factor = 2 BUR_route_bamar = yes }
+			modifier = { factor = 0.5 BUR_route_federal = yes }
+		}
+
+		allowed = { }
+		visible = { tag = BRM check_variable = { global.BUR_struggle_active = 1 } }
+		available = { any_country = { BUR_is_active_group_tag = yes has_war_with = BRM } }
+		launchable = { }
+		show_target = {
+			FROM = {
+				BUR_is_active_group_tag = yes
+				has_war_with = ROOT
+				set_temp_variable = { BUR_min = 149 }
+				BUR_tag_strength_above = yes
+			}
+		}
+		target_type = {
+			state = {
+				controller = { BUR_is_active_group_tag = yes has_war_with = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_caches_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 5 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_caches_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -10 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = -2 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 100 }
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_caches_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -20 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = -3 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 250 }
+						if = { limit = { var:victim_country = { OR = { tag = SHA tag = KOK tag = KAC tag = PAO } } } add_political_power = 25 }
+					}
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_caches_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -30 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = -4 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 400 }
+						if = { limit = { var:victim_country = { OR = { tag = SHA tag = KOK tag = KAC tag = PAO } } } add_political_power = 50 }
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_secure_roads = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 30
+		command_power = 5
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 5 }
+			modifier = { factor = 0 surrender_progress > 0 }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+			modifier = { factor = 2 BUR_route_bamar = yes }
+			modifier = { factor = 0.5 BUR_route_federal = yes }
+		}
+
+		allowed = { }
+		visible = { tag = BRM check_variable = { global.BUR_struggle_active = 1 } }
+		available = { any_country = { BUR_is_active_group_tag = yes has_war_with = BRM } }
+		launchable = { }
+		show_target = {
+			FROM = {
+				BUR_is_active_group_tag = yes
+				has_war_with = ROOT
+			}
+		}
+		target_type = {
+			state = {
+				controller = { BUR_is_active_group_tag = yes has_war_with = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_secure_roads_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 0 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_secure_roads_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -5 }
+							set_temp_variable = { BUR_d_burm = 2 }
+							set_temp_variable = { BUR_d_friend = -1 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_secure_roads_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -10 }
+							set_temp_variable = { BUR_d_burm = 3 }
+							set_temp_variable = { BUR_d_friend = -1 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						add_stability = 0.01
+					}
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_secure_roads_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -15 }
+							set_temp_variable = { BUR_d_burm = 4 }
+							set_temp_variable = { BUR_d_friend = -1 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						add_stability = 0.02
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_punitive_strike = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 90
+		command_power = 20
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 20 }
+			modifier = { factor = 0 surrender_progress > 0 }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+			modifier = { factor = 2 BUR_route_bamar = yes }
+			modifier = { factor = 0.5 BUR_route_federal = yes }
+		}
+
+		allowed = { }
+		visible = { tag = BRM check_variable = { global.BUR_struggle_active = 1 } }
+		available = { any_country = { BUR_is_active_group_tag = yes has_war_with = BRM } }
+		launchable = { }
+		show_target = {
+			FROM = {
+				BUR_is_active_group_tag = yes
+				has_war_with = ROOT
+				set_temp_variable = { BUR_min = 299 }
+				BUR_tag_strength_above = yes
+			}
+		}
+		target_type = {
+			state = {
+				controller = { BUR_is_active_group_tag = yes has_war_with = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_punitive_strike_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 15 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = -5 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_punitive_strike_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -30 }
+							set_temp_variable = { BUR_d_burm = 3 }
+							set_temp_variable = { BUR_d_friend = -6 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_punitive_strike_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -60 }
+							set_temp_variable = { BUR_d_burm = 5 }
+							set_temp_variable = { BUR_d_friend = -8 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						custom_effect_tooltip = BUR_raid_punitive_strike_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -90 }
+							set_temp_variable = { BUR_d_burm = 6 }
+							set_temp_variable = { BUR_d_friend = -10 }
+							BUR_apply_group_delta = yes
+						}
+					}
+				}
+				actor_effects = {
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_ambush_convoy = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 30
+		command_power = 5
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 5 }
+			modifier = { factor = 0 surrender_progress > 0 }
+		}
+
+		allowed = { }
+		visible = { BUR_is_active_group_tag = yes }
+		available = {
+			BUR_is_active_group_tag = yes
+			has_war_with = BRM
+		}
+		launchable = { }
+		show_target = { FROM = { tag = BRM } }
+		target_type = {
+			state = {
+				controller = { tag = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_ambush_convoy_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -10 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_ambush_convoy_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 5 }
+							set_temp_variable = { BUR_d_burm = -1 }
+							set_temp_variable = { BUR_d_friend = -1 }
+							BUR_apply_group_delta = yes
+						}
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 100 }
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_ambush_convoy_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 10 }
+							set_temp_variable = { BUR_d_burm = -1 }
+							set_temp_variable = { BUR_d_friend = -2 }
+							BUR_apply_group_delta = yes
+						}
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 200 }
+					}
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_ambush_convoy_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 15 }
+							set_temp_variable = { BUR_d_burm = -2 }
+							set_temp_variable = { BUR_d_friend = -3 }
+							BUR_apply_group_delta = yes
+						}
+						add_equipment_to_stockpile = { type = infantry_equipment amount = 300 }
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_hit_outpost = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 45
+		command_power = 10
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 10 }
+			modifier = { factor = 0 surrender_progress > 0 }
+		}
+
+		allowed = { }
+		visible = { BUR_is_active_group_tag = yes }
+		available = {
+			BUR_is_active_group_tag = yes
+			has_war_with = BRM
+			set_temp_variable = { BUR_min = 199 }
+			BUR_tag_strength_above = yes
+		}
+		launchable = { }
+		show_target = { FROM = { tag = BRM } }
+		target_type = {
+			state = {
+				controller = { tag = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_hit_outpost_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -15 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_hit_outpost_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 10 }
+							set_temp_variable = { BUR_d_burm = -1 }
+							set_temp_variable = { BUR_d_friend = -2 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						add_stability = -0.01
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_hit_outpost_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 20 }
+							set_temp_variable = { BUR_d_burm = -2 }
+							set_temp_variable = { BUR_d_friend = -3 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						add_stability = -0.02
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_hit_outpost_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 30 }
+							set_temp_variable = { BUR_d_burm = -3 }
+							set_temp_variable = { BUR_d_friend = -4 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+
+	BUR_raid_raid_town = {
+		category = insurgency_raids_state
+		days_to_prepare = 14
+		days_re_enable = 90
+		command_power = 20
+
+		custom_map_icon = GFX_raid_type_icon_other_raid
+		target_icon = GFX_other_target_icon
+
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 command_power < 20 }
+			modifier = { factor = 0 surrender_progress > 0 }
+		}
+
+		allowed = { }
+		visible = { BUR_is_active_group_tag = yes }
+		available = {
+			BUR_is_active_group_tag = yes
+			has_war_with = BRM
+			set_temp_variable = { BUR_min = 399 }
+			BUR_tag_strength_above = yes
+		}
+		launchable = { }
+		show_target = { FROM = { tag = BRM } }
+		target_type = {
+			state = {
+				controller = { tag = BRM }
+			}
+		}
+
+		arrow = { type = land }
+		essential_equipment = { infantry_equipment = 50 }
+		unit_requirements = {
+			battalion_types = { infantry = { min = 2 } }
+		}
+		unit_requirements = {
+			battalion_types = { militia = { min = 2 } }
+		}
+		starting_point = {
+			building_types = { supply_node naval_base }
+			allow_faction_buildings = yes
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_raid_town_failure_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = -25 }
+							set_temp_variable = { BUR_d_burm = 0 }
+							set_temp_variable = { BUR_d_friend = 0 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 30
+						str_damage = 10
+					}
+					raid_add_unit_experience = 0.05
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 50
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_raid_town_limited_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 15 }
+							set_temp_variable = { BUR_d_burm = -2 }
+							set_temp_variable = { BUR_d_friend = -3 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 5
+					}
+					raid_add_unit_experience = 0.1
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 100
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				victim_effects = {
+					var:victim_country = {
+						add_stability = -0.02
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_raid_town_success_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 30 }
+							set_temp_variable = { BUR_d_burm = -3 }
+							set_temp_variable = { BUR_d_friend = -5 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 25
+						str_damage = 2
+					}
+					raid_add_unit_experience = 0.2
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 250
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				victim_effects = {
+					var:victim_country = {
+						add_stability = -0.03
+					}
+				}
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = BUR_raid_raid_town_critical_tt
+						hidden_effect = {
+							BUR_set_idx_from_tag = yes
+							set_temp_variable = { BUR_d_str = 45 }
+							set_temp_variable = { BUR_d_burm = -4 }
+							set_temp_variable = { BUR_d_friend = -6 }
+							BUR_apply_group_delta = yes
+						}
+					}
+					add_to_variable = { global.BUR_escalation = 10 }
+					BUR_clamp_meters = yes
+					raid_damage_units = {
+						org_damage = 20
+						str_damage = 0
+					}
+					raid_add_unit_experience = 0.35
+					add_raid_history_entry = yes
+				}
+				division_effects = {
+					add_divisional_commander_xp = 500
+				}
+				visual_effect = {
+					entity = "air_raids_paradrop_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+
+		success_factors = {
+			disaster = {
+				base = 0.05
+			}
+			success = {
+				base = 0.2
+
+				# Raiding unit modifiers
+				experience = {
+					weight = 0.1
+					start_weight = -0.05
+					reference = 0.5
+				}
+				organisation = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 100
+				}
+				strength = {
+					weight = 0.05
+					start_weight = -0.05
+					reference = 1
+				}
+				recon = {
+					weight = 0.08
+					reference = 10
+				}
+
+				### Target Modifiers
+				resistance = {
+					reference = 100
+					start_reference = 20 # Resistance below 20 doesn't help
+					weight = 0.4
+				}
+				air_superiority = {
+					reference = 1
+					weight = 0.25
+					start_weight = -0.25
+				}
+				anti_air = {
+					reference = 0
+					weight = 0
+				}
+				interception = {
+					reference = 0
+					weight = 0
+				}
+				enemy_units = {
+					reference = 2 # More than 2 DIVs in the target Province shouldn't make any difference
+					weight = -0.5
+				}
+				intel = {
+					weight = 0.2
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+	}
+}
