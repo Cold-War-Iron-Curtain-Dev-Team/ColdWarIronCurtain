@@ -1,0 +1,74 @@
+# Demographic game-balance layer, separate from healthcare demand and disability.
+# Reuses the existing abstract life expectancy impact profile as a proxy, not a
+# real-world mortality rate. Exceptional records are assigned to one path only.
+cwic_disease_add_demographic_contribution = {
+	set_temp_variable = { cwic_disease_demographic_record_points = { value = cwic_state_disease_contribution multiply = -25 max = 0 min = 100 } }
+	set_temp_variable = { cwic_disease_demographic_is_acute = $ACUTE$ }
+	if = {
+		limit = { check_variable = { cwic_disease_demographic_is_acute = 1 } }
+		cwic_disease_add_acute_disruption_record = { BURDEN = $BURDEN$ }
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_disease_demographic_is_acute = 1 }
+			NOT = { check_variable = { $BURDEN$ < 75 } }
+		}
+		# Only exceptional acute records take the direct demographic path.
+		add_to_temp_variable = { cwic_disease_exceptional_state_score = cwic_disease_demographic_record_points }
+	}
+	else = {
+		add_to_temp_variable = { cwic_disease_demographic_state_score = cwic_disease_demographic_record_points }
+	}
+}
+
+# State scope, after the other state rollups but before leaving the shared pass.
+cwic_disease_rollup_state_demographics = {
+	clamp_temp_variable = { var = cwic_disease_demographic_state_score min = 0 max = 100 }
+	clamp_temp_variable = { var = cwic_disease_exceptional_state_score min = 0 max = 100 }
+
+	# Use pre-loss population for both contributions, matching the country denominator.
+	set_temp_variable = { cwic_disease_weighted_demographic = { value = cwic_disease_demographic_state_score multiply = state_population_k } }
+	add_to_variable = { PREV.CWIC_disease_demographic_burden = cwic_disease_weighted_demographic }
+	set_temp_variable = { cwic_disease_weighted_demographic = { value = cwic_disease_exceptional_state_score multiply = state_population_k } }
+	add_to_variable = { PREV.CWIC_disease_exceptional_demographic_burden = cwic_disease_weighted_demographic }
+
+	# Clear stale reporting but keep the state-owned month stamp. A change of
+	# owner or a non-advancing refresh cannot charge the same loss again.
+	if = {
+		limit = {
+			has_variable = CWIC_disease_state_monthly_population_loss
+			NOT = { check_variable = { CWIC_disease_last_demographic_loss_month = global.CWIC_influenza_calendar_month } }
+		}
+		clear_variable = CWIC_disease_state_monthly_population_loss
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			check_variable = { cwic_disease_exceptional_state_score > 0 }
+			state_population_k > 0
+			NOT = {
+				AND = {
+					has_variable = CWIC_disease_last_demographic_loss_month
+					check_variable = { CWIC_disease_last_demographic_loss_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		# Abstract game balance: at the capped score, at most one person per
+		# thousand state population before rounding. Not an epidemiological rate.
+		set_temp_variable = { cwic_disease_population_loss = { value = state_population_k multiply = cwic_disease_exceptional_state_score divide = 100 round = yes } }
+		if = {
+			limit = { check_variable = { cwic_disease_population_loss > 0 } }
+			set_variable = { CWIC_disease_last_demographic_loss_month = global.CWIC_influenza_calendar_month }
+			set_variable = { CWIC_disease_state_monthly_population_loss = cwic_disease_population_loss }
+			multiply_temp_variable = { cwic_disease_population_loss = -1 }
+			add_manpower = var:cwic_disease_population_loss
+		}
+	}
+	if = {
+		limit = {
+			has_variable = CWIC_disease_state_monthly_population_loss
+			check_variable = { CWIC_disease_last_demographic_loss_month = global.CWIC_influenza_calendar_month }
+		}
+		add_to_variable = { PREV.CWIC_disease_national_direct_population_loss = CWIC_disease_state_monthly_population_loss }
+	}
+}

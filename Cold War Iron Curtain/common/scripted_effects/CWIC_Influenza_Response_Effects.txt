@@ -1,6 +1,5 @@
 cwic_influenza_prepare_country_response = {
 	set_temp_variable = { cwic_influenza_country_new_month = 0 }
-	set_temp_variable = { cwic_influenza_school_population_k = 0 }
 	set_temp_variable = { cwic_influenza_vaccine_factor = 1 }
 	set_temp_variable = { cwic_influenza_epidemic_care_factor = CWIC_healthcare_effective_capacity }
 	multiply_temp_variable = { cwic_influenza_epidemic_care_factor = -0.003 }
@@ -83,22 +82,14 @@ cwic_influenza_finish_country_response = {
 			country_event = { id = cwic_influenza.4 }
 		}
 	}
+	# School disruption now applies only to affected states; retire the old
+	# nationwide penalty on existing saves to avoid double-counting.
 	if = {
-		limit = {
-			check_variable = { cwic_influenza_school_population_k > 0 }
-			check_variable = { cwic_disease_rollup_population_k > 0 }
-		}
-		set_variable = { CWIC_influenza_education_penalty = cwic_influenza_school_population_k }
-		divide_variable = { CWIC_influenza_education_penalty = cwic_disease_rollup_population_k }
-		multiply_variable = { CWIC_influenza_education_penalty = -0.15 }
-		if = {
-			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_influenza_school_disruption } } }
-			add_dynamic_modifier = { modifier = cwic_influenza_school_disruption }
-		}
-	}
-	else_if = {
 		limit = { has_dynamic_modifier = { modifier = cwic_influenza_school_disruption } }
 		remove_dynamic_modifier = { modifier = cwic_influenza_school_disruption }
+	}
+	if = {
+		limit = { has_variable = CWIC_influenza_education_penalty }
 		clear_variable = CWIC_influenza_education_penalty
 	}
 }

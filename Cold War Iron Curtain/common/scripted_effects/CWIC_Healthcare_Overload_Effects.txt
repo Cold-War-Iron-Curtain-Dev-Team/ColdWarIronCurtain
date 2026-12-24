@@ -1,0 +1,75 @@
+# Country scope. Called after all national demand is rolled up, including incident demand.
+# No additional state pass or disease-specific lifecycle changes.
+cwic_disease_update_healthcare_overload = {
+	# Capacity not available to ordinary services is reported separately from unmet demand.
+	set_variable = { CWIC_healthcare_unmet_demand = { value = CWIC_disease_healthcare_demand subtract = CWIC_healthcare_effective_capacity max = 0 } }
+	set_variable = { CWIC_healthcare_demand_coverage = 1 }
+	if = {
+		limit = { check_variable = { CWIC_disease_healthcare_demand > 0 } }
+		set_variable = { CWIC_healthcare_demand_coverage = { value = CWIC_healthcare_effective_capacity divide = CWIC_disease_healthcare_demand min = 1 max = 0 } }
+	}
+
+	# Tier zero leaves the health system's normal policy effects untouched.
+	set_variable = { CWIC_healthcare_pressure_tier = 0 }
+	set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0 }
+	set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0 }
+	set_variable = { CWIC_healthcare_routine_service_loss = 0 }
+	if = {
+		limit = { NOT = { check_variable = { CWIC_disease_healthcare_pressure < 2 } } }
+		set_variable = { CWIC_healthcare_pressure_tier = 5 }
+		set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0.25 }
+		set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0.1 }
+		set_variable = { CWIC_healthcare_routine_service_loss = 0.6 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { CWIC_disease_healthcare_pressure < 1.5 } } }
+		set_variable = { CWIC_healthcare_pressure_tier = 4 }
+		set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0.175 }
+		set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0.05 }
+		set_variable = { CWIC_healthcare_routine_service_loss = 0.4 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { CWIC_disease_healthcare_pressure < 1 } } }
+		set_variable = { CWIC_healthcare_pressure_tier = 3 }
+		set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0.1 }
+		set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0.025 }
+		set_variable = { CWIC_healthcare_routine_service_loss = 0.25 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { CWIC_disease_healthcare_pressure < 0.8 } } }
+		set_variable = { CWIC_healthcare_pressure_tier = 2 }
+		set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0.05 }
+		set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0.01 }
+		set_variable = { CWIC_healthcare_routine_service_loss = 0.1 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { CWIC_disease_healthcare_pressure < 0.5 } } }
+		set_variable = { CWIC_healthcare_pressure_tier = 1 }
+		set_variable = { CWIC_healthcare_overload_healthcare_surcharge = 0.025 }
+		set_variable = { CWIC_healthcare_overload_welfare_surcharge = 0 }
+		set_variable = { CWIC_healthcare_routine_service_loss = 0.05 }
+	}
+	set_variable = { CWIC_healthcare_routine_service_factor = { value = 1 subtract = CWIC_healthcare_routine_service_loss } }
+
+	# Reconcile all five markers so recovery, save migration and repeat refreshes
+	# can never leave multiple healthcare pressure modifiers active.
+	cwic_disease_sync_healthcare_pressure_modifier = { TIER = 1 MODIFIER = cwic_healthcare_pressure_elevated }
+	cwic_disease_sync_healthcare_pressure_modifier = { TIER = 2 MODIFIER = cwic_healthcare_pressure_strained }
+	cwic_disease_sync_healthcare_pressure_modifier = { TIER = 3 MODIFIER = cwic_healthcare_pressure_overloaded }
+	cwic_disease_sync_healthcare_pressure_modifier = { TIER = 4 MODIFIER = cwic_healthcare_pressure_severe }
+	cwic_disease_sync_healthcare_pressure_modifier = { TIER = 5 MODIFIER = cwic_healthcare_pressure_crisis }
+}
+
+cwic_disease_sync_healthcare_pressure_modifier = {
+	if = {
+		limit = { check_variable = { CWIC_healthcare_pressure_tier = $TIER$ } }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = $MODIFIER$ } } }
+			add_dynamic_modifier = { modifier = $MODIFIER$ }
+		}
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = $MODIFIER$ } }
+		remove_dynamic_modifier = { modifier = $MODIFIER$ }
+	}
+}

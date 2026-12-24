@@ -7,6 +7,7 @@
 # 2. Update contributions from persistent disease records.
 # 3. Reset and rebuild national totals from disease-record contributions.
 # 4. Calculate available healthcare capacity and healthcare pressure.
+# 5. Reconcile healthcare pressure tiers, systemic disruption and national disease modifiers.
 #
 # CONTRACT FOR FUTURE DISEASE MODULES
 # Each disease behavior module owns its persistent contribution variables.
@@ -40,6 +41,8 @@ cwic_disease_refresh = {
 	cwic_disease_aggregate_national_burden = yes
 	cwic_disease_apply_incident_healthcare_demand = yes
 	cwic_disease_calculate_healthcare_pressure = yes
+	cwic_disease_update_healthcare_overload = yes
+	cwic_disease_update_national_disruption = yes
 	cwic_disease_update_national_modifier = yes
 }
 
@@ -87,6 +90,11 @@ cwic_disease_calculate_healthcare_capacity = {
 
 cwic_disease_update_records = {
 	cwic_disease_reset_additional_rollups = yes
+	set_variable = { CWIC_disease_demographic_burden = 0 }
+	set_variable = { CWIC_disease_exceptional_demographic_burden = 0 }
+	set_variable = { CWIC_disease_national_direct_population_loss = 0 }
+	set_variable = { CWIC_disease_national_acute_burden = 0 }
+	set_variable = { CWIC_disease_national_acute_affected_share = 0 }
 	cwic_tb_prepare_country = yes
 	set_variable = { CWIC_polio_national_disability = 0 }
 	if = {
@@ -147,11 +155,12 @@ cwic_disease_update_records = {
 			cwic_measles_prepare_month = yes
 		}
 		set_temp_variable = { cwic_disease_rollup_population_k = 0 }
-		set_temp_variable = { cwic_crop_rust_rollup_agriculture = 0 }
-		set_temp_variable = { cwic_brucellosis_rollup_agriculture = 0 }
+		set_temp_variable = { cwic_disease_rollup_agriculture = 0 }
 		every_owned_state = {
 			# All owned states belong in the denominator, including zero-burden states.
 			add_to_temp_variable = { cwic_disease_rollup_population_k = state_population_k }
+			# All three agricultural disease rollups use the same capacity denominator.
+			add_to_temp_variable = { cwic_disease_rollup_agriculture = building_level@agri_industrial_complex }
 			cwic_crop_rust_update_and_rollup_state = yes
 			cwic_brucellosis_update_and_rollup_state = yes
 			if = {
@@ -210,6 +219,8 @@ cwic_disease_update_records = {
 				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_tularemia_burden DEMAND = CWIC_tularemia_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_tularemia_national_burden NATIONAL_DEMAND = PREV.CWIC_tularemia_national_demand }
 				cwic_disease_sync_state_severity = yes
 				cwic_disease_update_state_life_expectancy = yes
+				cwic_disease_rollup_state_acute_disruption = yes
+				cwic_disease_rollup_state_demographics = yes
 			}
 		}
 		if = {
@@ -217,15 +228,17 @@ cwic_disease_update_records = {
 			divide_variable = { CWIC_malaria_national_burden = cwic_disease_rollup_population_k }
 			divide_variable = { CWIC_malaria_national_demand = cwic_disease_rollup_population_k }
 			divide_variable = { CWIC_polio_national_disability = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_disease_demographic_burden = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_disease_exceptional_demographic_burden = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_disease_national_acute_burden = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_disease_national_acute_affected_share = cwic_disease_rollup_population_k }
 			cwic_disease_normalize_additional_rollups = yes
 		}
 		if = {
-			limit = { check_variable = { cwic_crop_rust_rollup_agriculture > 0 } }
-			divide_variable = { CWIC_crop_rust_national_burden = cwic_crop_rust_rollup_agriculture }
-		}
-		if = {
-			limit = { check_variable = { cwic_brucellosis_rollup_agriculture > 0 } }
-			divide_variable = { CWIC_brucellosis_national_livestock_burden = cwic_brucellosis_rollup_agriculture }
+			limit = { check_variable = { cwic_disease_rollup_agriculture > 0 } }
+			divide_variable = { CWIC_rinderpest_national_burden = cwic_disease_rollup_agriculture }
+			divide_variable = { CWIC_crop_rust_national_burden = cwic_disease_rollup_agriculture }
+			divide_variable = { CWIC_brucellosis_national_livestock_burden = cwic_disease_rollup_agriculture }
 		}
 	}
 	cwic_guinea_worm_refresh_country_status = yes
@@ -303,29 +316,32 @@ cwic_malaria_apply_campaign_to_state = {
 # These are provisional game-balance values in years per state burden point.
 cwic_disease_update_state_life_expectancy = {
 	set_temp_variable = { cwic_state_disease_years = 0 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_malaria_burden RATE = -0.020 }
+	set_temp_variable = { cwic_disease_demographic_state_score = 0 }
+	set_temp_variable = { cwic_disease_exceptional_state_score = 0 }
+	set_temp_variable = { cwic_disease_acute_state_score = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_malaria_burden RATE = -0.020 ACUTE = 0 }
 	clamp_temp_variable = { var = cwic_state_disease_years min = -2 max = 0 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tb_burden RATE = -0.025 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_measles_burden RATE = -0.015 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_influenza_burden RATE = -0.010 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_polio_burden RATE = -0.005 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_cholera_burden RATE = -0.020 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_typhoid_burden RATE = -0.012 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_smallpox_burden RATE = -0.035 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_hiv_aids_burden RATE = -0.050 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_schistosomiasis_burden RATE = -0.006 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_sleeping_sickness_burden RATE = -0.020 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tb_burden RATE = -0.025 ACUTE = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_measles_burden RATE = -0.015 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_influenza_burden RATE = -0.010 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_polio_burden RATE = -0.005 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_cholera_burden RATE = -0.020 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_typhoid_burden RATE = -0.012 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_smallpox_burden RATE = -0.035 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_hiv_aids_burden RATE = -0.050 ACUTE = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_schistosomiasis_burden RATE = -0.006 ACUTE = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_sleeping_sickness_burden RATE = -0.020 ACUTE = 0 }
 	cwic_leishmaniasis_update_life_expectancy = yes
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_brucellosis_burden RATE = -0.002 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_plague_burden RATE = -0.030 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_anthrax_burden RATE = -0.020 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tularemia_burden RATE = -0.005 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_bundibugyo_burden RATE = -0.030 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_marburg_burden RATE = -0.035 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_zaire_burden RATE = -0.040 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_dengue_burden RATE = -0.005 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_yellow_fever_burden RATE = -0.020 }
-	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_chikungunya_burden RATE = -0.002 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_brucellosis_burden RATE = -0.002 ACUTE = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_plague_burden RATE = -0.030 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_anthrax_burden RATE = -0.020 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tularemia_burden RATE = -0.005 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_bundibugyo_burden RATE = -0.030 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_marburg_burden RATE = -0.035 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_zaire_burden RATE = -0.040 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_dengue_burden RATE = -0.005 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_yellow_fever_burden RATE = -0.020 ACUTE = 1 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_chikungunya_burden RATE = -0.002 ACUTE = 1 }
 	if = {
 		limit = { check_variable = { cwic_state_disease_years < 0 } }
 		set_variable = { CWIC_disease_life_expectancy_adjustment = cwic_state_disease_years }
@@ -345,40 +361,20 @@ cwic_disease_add_state_life_expectancy = {
 		clamp_temp_variable = { var = cwic_state_disease_contribution min = 0 max = 100 }
 		multiply_temp_variable = { cwic_state_disease_contribution = $RATE$ }
 		add_to_temp_variable = { cwic_state_disease_years = cwic_state_disease_contribution }
+		cwic_disease_add_demographic_contribution = { BURDEN = $BURDEN$ ACUTE = $ACUTE$ }
 	}
 }
 
 cwic_malaria_update_state_impact = {
-	# State burden points are on the same scale as the historical seeds.
+	# Old saves may still have the pre-tier construction modifier. Remove it;
+	# the severity tier now supplies construction and workforce effects.
 	if = {
-		limit = {
-			OR = {
-				NOT = { has_variable = CWIC_malaria_burden }
-				check_variable = { CWIC_malaria_burden < 10 }
-			}
-		}
-		if = {
-			limit = { has_dynamic_modifier = { modifier = cwic_malaria_state_impact } }
-			remove_dynamic_modifier = { modifier = cwic_malaria_state_impact }
-			clear_variable = CWIC_malaria_local_construction_penalty
-		}
+		limit = { has_dynamic_modifier = { modifier = cwic_malaria_state_impact } }
+		remove_dynamic_modifier = { modifier = cwic_malaria_state_impact }
 	}
-	else = {
-		if = {
-			limit = { NOT = { check_variable = { CWIC_malaria_burden < 50 } } }
-			set_variable = { CWIC_malaria_local_construction_penalty = -0.10 }
-		}
-		else_if = {
-			limit = { NOT = { check_variable = { CWIC_malaria_burden < 25 } } }
-			set_variable = { CWIC_malaria_local_construction_penalty = -0.05 }
-		}
-		else = {
-			set_variable = { CWIC_malaria_local_construction_penalty = -0.02 }
-		}
-		if = {
-			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_malaria_state_impact } } }
-			add_dynamic_modifier = { modifier = cwic_malaria_state_impact }
-		}
+	if = {
+		limit = { has_variable = CWIC_malaria_local_construction_penalty }
+		clear_variable = CWIC_malaria_local_construction_penalty
 	}
 }
 
@@ -454,6 +450,10 @@ cwic_disease_update_national_modifier = {
 	# Agriculture and disability producers supply separate 0-100 national scores.
 	# Disability burden is incremental to general burden and demand.
 	set_temp_variable = { cwic_disease_disability = 0 }
+	# Population growth is penalized by ordinary demographic burden only.
+	clamp_variable = { var = CWIC_disease_demographic_burden min = 0 max = 100 }
+	clamp_variable = { var = CWIC_disease_exceptional_demographic_burden min = 0 max = 100 }
+	set_variable = { CWIC_disease_monthly_population_modifier = { value = CWIC_disease_demographic_burden multiply = -0.002 } }
 	if = {
 		limit = { has_variable = CWIC_disease_disability_burden }
 		set_temp_variable = { cwic_disease_disability = CWIC_disease_disability_burden }
@@ -482,7 +482,7 @@ cwic_disease_update_national_modifier = {
 	set_variable = { CWIC_disease_welfare_spending_modifier = cwic_disease_disability }
 	multiply_variable = { CWIC_disease_welfare_spending_modifier = 0.002 }
 
-	# Optional 0-100 disruption scores from disease modules.
+	# 0-100 national disruption scores generated by the systemic disruption module.
 	set_variable = { CWIC_disease_construction_modifier = 0 }
 	if = {
 		limit = { has_variable = CWIC_disease_construction_disruption }
@@ -502,6 +502,7 @@ cwic_disease_update_national_modifier = {
 		limit = {
 			OR = {
 				check_variable = { CWIC_disease_agriculture_modifier < 0 }
+				check_variable = { CWIC_disease_monthly_population_modifier < 0 }
 				check_variable = { CWIC_disease_workforce_modifier < 0 }
 				check_variable = { CWIC_disease_healthcare_spending_modifier > 0 }
 				check_variable = { CWIC_disease_construction_modifier < 0 }

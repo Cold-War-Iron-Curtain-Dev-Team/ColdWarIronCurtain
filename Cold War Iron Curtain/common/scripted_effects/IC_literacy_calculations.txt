@@ -32,6 +32,11 @@ literacy_calculation = {
 		#extra calculations
 
 		add_to_variable = { THIS.func_value = PREV.cwic_edu_penalty }
+		# Disease interruptions reduce positive learning gains, not existing attainment.
+		if = {
+			limit = { check_variable = { THIS.func_value > 0 } }
+			multiply_variable = { THIS.func_value = cwic_local_education_multiplier }
+		}
 
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
@@ -83,6 +88,11 @@ primary_calculation = {
 			THIS.func_value = prior_edu_adjustment
 		}
 		add_to_variable = { THIS.func_value = PREV.cwic_edu_penalty }
+		# Disease interruptions reduce positive learning gains, not existing attainment.
+		if = {
+			limit = { check_variable = { THIS.func_value > 0 } }
+			multiply_variable = { THIS.func_value = cwic_local_education_multiplier }
+		}
 
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
@@ -136,6 +146,11 @@ secondary_calculation = {
 			THIS.func_value = prior_edu_adjustment
 		}
 		add_to_variable = { THIS.func_value = PREV.cwic_edu_penalty }
+		# Disease interruptions reduce positive learning gains, not existing attainment.
+		if = {
+			limit = { check_variable = { THIS.func_value > 0 } }
+			multiply_variable = { THIS.func_value = cwic_local_education_multiplier }
+		}
 
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
@@ -187,6 +202,11 @@ college_calculation = {
 			THIS.func_value = prior_edu_adjustment
 		}
 		add_to_variable = { THIS.func_value = PREV.cwic_edu_penalty }
+		# Disease interruptions reduce positive learning gains, not existing attainment.
+		if = {
+			limit = { check_variable = { THIS.func_value > 0 } }
+			multiply_variable = { THIS.func_value = cwic_local_education_multiplier }
+		}
 
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
@@ -261,6 +281,7 @@ monthly_education_pulse = {
 
 		religious_drift_national = yes
 		every_owned_state = {
+			set_temp_variable = { cwic_local_education_multiplier = { value = 1 subtract = modifier@cwic_disease_local_education_loss max = 0.55 min = 1 } }
 			literacy_calculation = yes
 			primary_calculation = yes
 			secondary_calculation = yes

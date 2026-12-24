@@ -240,11 +240,23 @@ calc_welfare_expenditure = {
 }
 calc_healthcare_expenditure = {
 	set_temp_variable = { cwic_soc_m = modifier@healthcare_spending_modifier }
-	# Record policy spending for disease efficacy before applying the disease surcharge.
+	# Exclude both disease costs and pressure surcharges from capacity-building policy spending.
 	if = {
-		limit = { has_dynamic_modifier = { modifier = cwic_national_disease_impact } }
+		limit = {
+			OR = {
+				has_dynamic_modifier = { modifier = cwic_national_disease_impact }
+				check_variable = { modifier@cwic_healthcare_routine_service_loss > 0 }
+			}
+		}
 		set_temp_variable = { cwic_healthcare_policy_rate = cwic_soc_m }
-		subtract_from_temp_variable = { cwic_healthcare_policy_rate = CWIC_disease_healthcare_spending_modifier }
+		if = {
+			limit = { has_dynamic_modifier = { modifier = cwic_national_disease_impact } }
+			subtract_from_temp_variable = { cwic_healthcare_policy_rate = CWIC_disease_healthcare_spending_modifier }
+		}
+		if = {
+			limit = { check_variable = { modifier@cwic_healthcare_routine_service_loss > 0 } }
+			subtract_from_temp_variable = { cwic_healthcare_policy_rate = CWIC_healthcare_overload_healthcare_surcharge }
+		}
 		clamp_temp_variable = { var = cwic_healthcare_policy_rate min = 0.001 }
 		set_variable = { CWIC_disease_policy_healthcare_expenditure = cwic_gdp_monthly }
 		multiply_variable = { CWIC_disease_policy_healthcare_expenditure = cwic_healthcare_policy_rate }
@@ -678,6 +690,15 @@ calculate_state_hdi = {
 	set_variable = { le_from_literacy = { value = literate_educated multiply = 0.21 } }
 	set_variable = { le_from_year = { value = ROOT.cwic_year_offset multiply = 0.18 } }
 	set_variable = { le_from_healthcare = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 } }
+	# Pressure diverts routine services; reduce only the positive policy benefit.
+	# Existing negative policy effects and disease-specific adjustments stay separate.
+	if = {
+		limit = {
+			check_variable = { le_from_healthcare > 0 }
+			ROOT = { has_variable = CWIC_healthcare_routine_service_factor }
+		}
+		multiply_variable = { le_from_healthcare = ROOT.CWIC_healthcare_routine_service_factor }
+	}
 	set_variable = {
 		state_life_expectancy = {
 			value = le_from_income
