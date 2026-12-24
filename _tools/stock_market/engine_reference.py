@@ -242,8 +242,10 @@ def game_days(start, end):
 
 
 class Asset:
-    def __init__(self, path, listed_from, host, base=None):
+    def __init__(self, path, listed_from, host, base=None, listed_until=None, paid=True):
         self.path, self.slot, self.listed_from, self.host = path, path.slot, listed_from, host
+        # The first day the share is no longer listed (None: it stays), and whether its holders are paid then.
+        self.listed_until, self.paid = listed_until, paid
         self.base = base  # a company share: the asset whose level its ratio multiplies
         self.quote = self.prior_close = self.open_quote = self.target_close = 0
         self.rng_a = self.rng_b = self.rng_d = 0
@@ -251,6 +253,9 @@ class Asset:
         self.persistent = ONE
         self.next_add, self.next_mult = 0, ONE
         self.segment = None
+
+    def listed(self, day):
+        return self.listed_from <= day and (self.listed_until is None or day < self.listed_until)
 
 
 class Engine:
@@ -268,13 +273,21 @@ class Engine:
         self.shock_table = engine["shocks"]
         self.fixed_seed, self.seeds, self.wiggle = fixed_seed, seeds or {}, wiggle
         self.shocks = shocks or {}  # {(week, slot): [shock names]}; slot None is every asset
-        self.assets = []
+        # assets: with issuers, one for each slot, in slot order. Without them, the securities with a record only.
+        # listing_order is the order of the game's list: those securities first, then the issuers.
+        self.assets, self.by_slot = [], {}
         for key, definition in sorted(market.assets.items(), key=lambda pair: pair[1]["slot"]):
             listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
             host = market.catalog["venues"][listing["venue"]]["host"]
             base = definition.get("relative", {}).get("base")
-            self.assets.append(Asset(market.path(key), game_day(iso_date(listing["from"])), host,
-                                     None if base is None else self.assets[market.assets[base]["slot"]]))
+            asset = Asset(market.path(key), game_day(iso_date(listing["from"])), host,
+                          None if base is None else self.by_slot[market.assets[base]["slot"]],
+                          game_day(iso_date(listing["until"])) if "until" in listing else None,
+                          listing.get("ending", {}).get("paid", True))
+            self.assets.append(asset)
+            self.by_slot[asset.slot] = asset
+        self.listing_order = list(self.assets)
+        self.endings = []  # (week, slot, last price, whether the holders are paid): the CWIC_MKT_END lines
         # The economy's side (CWIC_Stock_Market_Links.txt). economy holds what a campaign shows of each host:
         # {host: {"year_index": the economy's count of yearly rolls, "growth": its yearly figure as a count,
         # "conditions": see links.HostLinks.week}}; world holds the conditions that belong to no host.
@@ -283,12 +296,15 @@ class Engine:
         if with_issuers:
             for x in issuers():
                 slot = x["slot"]
-                base = self.assets[x["base"]]
+                base = self.by_slot[x["base"]]
                 first = 0 if x["before_start"] else game_day(iso_date(x["first"])) if x["first"] else 9999999
                 asset = Asset(SimpleNamespace(slot=slot, name=x["name"]), first, base.host, base)
                 asset.segment = SimpleNamespace(anchor=0, sigma=fp.raw(str(x["sigma"])))
                 self.assets.append(asset)
+                self.by_slot[slot] = asset
+                self.listing_order.append(asset)
                 self.issuer_slots[slot] = x
+            self.assets.sort(key=lambda asset: asset.slot)
         self.host_order = market.hosts()
         self.link_config = links.settings(market.catalog)
         self.links = {host: links.HostLinks(self.link_config) for host in self.host_order}
@@ -330,7 +346,7 @@ class Engine:
         self.week = (self.day - self.weekday - EPOCH_GAME_DAY) // 7
         self.k = self.read_k(self.week)
         for asset in self.assets:
-            if asset.slot not in self.issuer_slots and asset.quote == 0 and self.day >= asset.listed_from:
+            if asset.slot not in self.issuer_slots and asset.quote == 0 and asset.listed(self.day):
                 self.open_listing(asset)
         self.market_day()
 
@@ -352,7 +368,7 @@ class Engine:
             self.k_records.append((week, self.k))
             self.hosts_week()
             for asset in self.assets:
-                if asset.quote == 0 and self.day + 4 >= asset.listed_from:
+                if asset.quote == 0 and (asset.listed(self.day) or asset.listed(self.day + 4)):
                     self.open_listing(asset)
                 if asset.quote > 0:
                     if asset.listed_from <= self.day:
@@ -360,6 +376,7 @@ class Engine:
                     asset.quote = asset.target_close
                     self.last_session_day = self.day + 4
                     self.archive(asset)
+            self.end_listings(self.day + 5)
         return self.records
 
     # --- cwic_stock_read_k ----------------------------------------------------
@@ -441,11 +458,11 @@ class Engine:
             if new_week:
                 self.hosts_week()
             for slot in self.issuer_slots:
-                asset = self.assets[slot]
+                asset = self.by_slot[slot]
                 if (not asset.quote and self.day >= asset.listed_from and slot not in self.backed
                         and not self.links[asset.host].closed and asset.base.quote):
                     self.open_listing(asset)
-            for asset in self.assets:
+            for asset in self.listing_order:
                 if asset.quote > 0:
                     if new_week:
                         self.week_step(asset)
@@ -453,11 +470,21 @@ class Engine:
             self.last_session_day = self.day
         elif self.week_active:
             self.week_active = False
-            for asset in self.assets:
+            for asset in self.listing_order:
                 if asset.quote > 0:
                     asset.quote = asset.target_close  # a week cut short by 29 February still closes
                     self.archive(asset)
             self.k_records.append((self.week, self.k))
+            self.end_listings(self.day)
+
+    # --- cwic_stock_find_endings and cwic_stock_end_listings --------------------
+    def end_listings(self, day):
+        """After the week is archived: a share whose last trading day has passed is quoted no more."""
+        for asset in self.assets:
+            if asset.quote > 0 and asset.listed_until is not None and day >= asset.listed_until:
+                self.endings.append((self.week, asset.slot, asset.quote, asset.paid))
+                asset.quote = asset.prior_close = asset.open_quote = asset.target_close = 0
+                asset.next_add, asset.next_mult = 0, ONE
 
     # --- cwic_stock_links_week --------------------------------------------------
     def hosts_week(self):
@@ -736,6 +763,28 @@ class Portfolio:
         self.realised = fp.add(self.realised, fp.subtract(fp.subtract(fill.gross, fill.fee), basis))
         self.fees = fp.add(self.fees, fill.fee)
         return SOLD, fill
+
+    # --- cwic_stock_pay_out (one share) ---------------------------------------
+    def pay_out(self, slot, price, k):
+        """The listing ended: every lot goes at this price (0: for nothing), without commission or limit on size."""
+        count = self.lots[slot]
+        gross = fp.multiply(fp.multiply(fp.divide(price, LOT_DIVISOR), k), count * ONE)
+        due = fp.add(gross, self.carry)
+        part = fp.mod(due, ONE)
+        whole = fp.subtract(due, part)
+        self.cash = fp.add(self.cash, fp.divide(whole, THOUSAND))
+        self.carry = part
+        self.realised = fp.add(self.realised, fp.subtract(gross, self.cost[slot]))
+        self.cost_total = fp.subtract(self.cost_total, self.cost[slot])
+        self.lots[slot] = self.cost[slot] = 0
+        return whole
+
+    # --- cwic_stock_end_options (one share) -----------------------------------
+    def end_options(self, slot, week):
+        """Contracts on a share that stops trading expire with it."""
+        for pos in self.options:
+            if pos.slot == slot:
+                pos.expiry = week
 
     # --- cwic_stock_migrate_lots (one country) --------------------------------
     def migrate_lots(self, quotes, k, unlisted=()):

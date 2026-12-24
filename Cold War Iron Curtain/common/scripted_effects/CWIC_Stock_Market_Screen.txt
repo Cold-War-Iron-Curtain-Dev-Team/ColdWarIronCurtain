@@ -1,11 +1,26 @@
 # Display indices are separate from save slots. A suspended venue keeps its quote and row.
+# The exchanges' own securities come first, wherever their slots are, then the issuers (deal > 0).
 cwic_stock_list_tradable_slots = {
 	clear_array = global.cwic_stock_listed_slots
 	for_loop_effect = {
 		end = global.cwic_stock_quote^num
 		value = cwic_stock_slot
 		if = {
-			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 } }
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 }
+				check_variable = { global.cwic_ipo_deal^cwic_stock_slot = 0 }
+			}
+			add_to_array = { global.cwic_stock_listed_slots = cwic_stock_slot }
+		}
+	}
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_slot
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 }
+				check_variable = { global.cwic_ipo_deal^cwic_stock_slot > 0 }
+			}
 			add_to_array = { global.cwic_stock_listed_slots = cwic_stock_slot }
 		}
 	}
@@ -59,8 +74,9 @@ cwic_stock_screen_read_week = {
 		end = global.cwic_stock_archive_first^num
 		value = cwic_stock_asset
 		# Keep the legacy comparison rows, but never disclose a private company.
+		# A share whose listing ended still shows the weeks it was recorded in.
 		if = {
-			limit = { OR = { check_variable = { cwic_stock_asset < 9 } check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } } }
+			limit = { OR = { check_variable = { global.cwic_ipo_deal^cwic_stock_asset = 0 } check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } } }
 			cwic_stock_read_asset_at_week = yes
 			if = {
 				limit = { OR = { check_variable = { cwic_stock_asset < 9 } check_variable = { cwic_stock_record_close > 0 } } }

@@ -188,10 +188,10 @@ class FinanceScreenTest(unittest.TestCase):
         bare = text
         for what, pattern in cuts.items():
             with self.subTest(cut=what):
-                spoiled, n = re.subn(pattern, "", text, count=1, flags=re.S)
+                spoiled, n = re.subn(pattern, "", text, count=1, flags=re.DOTALL)
                 self.assertEqual(n, 1)
                 self.assertEqual(finance_hooks_missing(spoiled), [what])
-                bare = re.sub(pattern, "", bare, count=1, flags=re.S)
+                bare = re.sub(pattern, "", bare, count=1, flags=re.DOTALL)
         self.assertNotIn("cwic_stock", bare)
         self.assertEqual(finance_hooks_missing(bare), list(cuts))
 
@@ -274,6 +274,26 @@ class FinanceScreenTest(unittest.TestCase):
         selectors = {get(block, "name"): getall(block, "text") for block in blocks}
         self.assertEqual(len(selectors["GetCWICStockWire"]), 10)
         self.assertEqual(len(selectors["GetCWICWbWindowTitle"]), 5)
+
+    def test_a_sideways_grid_starts_where_it_is_placed(self):
+        """Seen in the game on 2026-12-23: a grid that fills sideways and names no format starts at the middle of its
+        own width, so a chart 520 wide drew its line from the middle of the box out past the frame."""
+        def grids(body):
+            for key, _, value in body:
+                if isinstance(value, list):
+                    if key.lower() == "gridboxtype":
+                        yield value
+                    yield from grids(value)
+
+        def misplaced(text):
+            return [str(get(grid, "name")).strip('"') for grid in grids(parse(text))
+                    if get(grid, "add_horizontal") == "yes" and get(grid, "format") is None and str(get(get(grid, "size"), "width")) != "0"]
+
+        for name, charts in (("Screen", 1), ("Workbench", 2)):
+            text = (MOD / f"interface/CWIC_Stock_Market_{name}.gui").read_text(encoding="utf-8-sig")
+            self.assertEqual(text.count("add_horizontal = yes"), charts)
+            self.assertEqual(misplaced(text), [])
+            self.assertEqual(len(misplaced(re.sub(r"width = 0 ", "width = 520 ", text))), charts)
 
     def test_the_date_or_the_look_gadget_picks_one_look(self):
         class Triggers:

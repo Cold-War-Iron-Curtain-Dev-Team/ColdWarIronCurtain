@@ -27,6 +27,16 @@ Set arguments directly before use. An effect and its caller share temporary vari
 | `constant:cwic_stock_id.bombay` | Bombay exchange basket | RAJ |
 | `constant:cwic_stock_id.johannesburg` | Johannesburg exchange basket | SAF |
 | `constant:cwic_stock_id.saopaulo` | Sao Paulo exchange basket | BRA |
+| `constant:cwic_stock_id.ge` | General Electric common stock | USA |
+| `constant:cwic_stock_id.ford` | Ford common stock (from 1956) | USA |
+| `constant:cwic_stock_id.gm` | General Motors common stock | USA |
+| `constant:cwic_stock_id.exxon` | Standard Oil (N.J.), from November 1972 Exxon | USA |
+| `constant:cwic_stock_id.chrysler` | Chrysler common stock | USA |
+| `constant:cwic_stock_id.panam` | Pan American common stock (to September 1991) | USA |
+| `constant:cwic_stock_id.unitedfruit` | United Fruit common stock (to June 1970) | USA |
+| `constant:cwic_stock_id.anaconda` | Anaconda common stock (to January 1977) | USA |
+
+A share whose listing has ended answers like one that has not opened: result 16, unlisted.
 
 - IDs start at 1. Zero is invalid. The compiler maps each ID to its stable save slot plus one. A screen row can change as listings open.
 - Money uses CWIC treasury **billions**, the same unit as `currentMoney`. A negative cash change is a payment. A positive change is a receipt. Totals use full internal precision before conversion, so displayed parts can differ slightly from a displayed total.
@@ -134,7 +144,7 @@ Use `constant:cwic_stock_result.` followed by the name below. Codes 11 and 12 be
 
 ## Market interventions
 
-Use `cwic_stock_api_shock_asset` with `asset` for one listing, `cwic_stock_api_shock_host` for all listings hosted by the scoped country, or `cwic_stock_api_shock_global` for every quoted asset. The result `affected` counts the selected listings at call time. A US host intervention includes both the NYSE basket and IBM. A later listing receives no earlier intervention.
+Use `cwic_stock_api_shock_asset` with `asset` for one listing, `cwic_stock_api_shock_host` for all listings hosted by the scoped country, or `cwic_stock_api_shock_global` for every quoted asset. The result `affected` counts the selected listings at call time. A US host intervention includes the NYSE basket and every New York share. A later listing receives no earlier intervention.
 
 Each call takes `temporary_change` from -0.9 through 9 and `lasting_change` from -0.95 through 19. The former adds to the passing factor. The latter multiplies the lasting factor by one plus the change. Both can be negative or positive. These are inputs to pricing, never a promise of an exact percentage change in today's quote.
 

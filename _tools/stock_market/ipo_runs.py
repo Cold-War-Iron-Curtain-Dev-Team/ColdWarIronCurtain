@@ -51,7 +51,7 @@ def stress(market):
     for variant in ("original", "calendar", "all"):
         engine = er.Engine(market, fixed_seed=931, with_issuers=variant != "original")
         if variant == "all":
-            for asset in engine.assets[9:]:
+            for asset in map(engine.by_slot.get, engine.issuer_slots):
                 asset.listed_from = 0
         clock = perf_counter()
         records = engine.run(start, start + timedelta(days=363))

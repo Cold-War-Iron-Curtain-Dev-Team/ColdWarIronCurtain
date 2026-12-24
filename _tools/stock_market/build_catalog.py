@@ -6,7 +6,7 @@ from pathlib import Path
 
 from engine_reference import generator
 from history_path import game_day
-from issuers import CORE, issuer_entries, render_registry, render_ui
+from issuers import issuer_entries, render_registry, render_ui
 from market_data import iso_date
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -24,16 +24,30 @@ def game_name(text):
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
+def dated_name(ui, asset):
+    """A firm that changed its name goes through a scripted text: (what the entry prints, the selector, its keys)."""
+    changes = asset.get("names", [])
+    if not changes:
+        return game_name(asset["name"]), "", ""
+    key = f"CWIC_stock_{ui.lower()}_called"
+    lines = ["defined_text = {", f"\tname = GetCWICStock{ui}Name"]
+    for index, change in reversed(list(enumerate(changes, 1))):
+        lines += ["\ttext = {", f"\t\ttrigger = {{ check_variable = {{ global.cwic_stock_day > {game_day(iso_date(change['from'])) - 1} }} }}",
+                  f"\t\tlocalization_key = {key}_{index}", "\t}"]
+    lines += [f"\ttext = {{ localization_key = {key}_0 }}", "}", ""]
+    called = [asset["name"], *(change["name"] for change in changes)]
+    return (f"[GetCWICStock{ui}Name]", "\n".join(lines),
+            "".join(f' {key}_{index}:0 "{game_name(name)}"\n' for index, name in enumerate(called)))
+
+
 def game_entries(market):
     entries = []
     ui_keys = set()
     for key, asset in sorted(market.assets.items(), key=lambda pair: pair[1]["slot"]):
         listings = [row for row in market.catalog["listings"] if row["asset"] == key]
-        if len(listings) != 1 or "until" in listings[0]:
+        if len(listings) != 1:
             raise ValueError(f"The game needs a venue lifecycle for {key}.")
         listing = listings[0]
-        if asset["slot"] != len(entries):
-            raise ValueError(f"Game slots must be consecutive at {key}.")
         ui = asset["ui_key"]
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", ui) or ui.lower() in ui_keys:
             raise ValueError(f"Invalid or duplicate game UI key for {key}: {ui}")
@@ -43,15 +57,26 @@ def game_entries(market):
         if type(asset["initial_points"]) is not int or asset["initial_points"] <= 0:
             raise ValueError(f"Missing positive opening quote for {key}.")
 
-        entries.append({
+        name, selector, names = dated_name(ui, asset)
+        entry = {
             "public_id": str(asset["slot"] + 1),
-            "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": game_name(asset["name"]),
+            "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": name,
             "host": market.catalog["venues"][listing["venue"]]["host"],
             "venue_name": game_name(market.catalog["venues"][listing["venue"]]["name"]),
             "basket": str(int(asset["kind"] == "basket")),
             "from": listing["from"],
             "before_listing": str(game_day(iso_date(listing["from"])) - 1),
-        })
+            "name_selector": selector, "name_keys": names, "still_listed": "", "not_ended": "",
+        }
+        if "until" in listing:
+            ending = listing["ending"]
+            last = game_day(iso_date(listing["until"])) - 1
+            condition = f"NOT = {{ check_variable = {{ global.cwic_stock_day > {last} }} }}"
+            entry.update({
+                "last_day": str(last), "pays": str(int(ending["paid"])), "ending": game_name(ending["text"]),
+                "still_listed": " " + condition, "not_ended": f"\t\t\t{condition} # Until {listing['until']}.\n",
+            })
+        entries.append(entry)
     return entries
 
 
@@ -70,11 +95,12 @@ def scalars(market, entries):
 
 
 def render_catalog(market, mod):
-    core = game_entries(market)
-    if len(core) != CORE:
-        raise ValueError("Existing issuer slots are reserved. Append new securities in issuers.csv.")
-    entries = core + list(issuer_entries(market))
+    record = game_entries(market)
+    ended = [entry for entry in record if "last_day" in entry]
+    entries = sorted(record + list(issuer_entries(market)), key=lambda entry: int(entry["slot"]))
     keys = [x["id"] for x in entries]
+    if [int(entry["slot"]) for entry in entries] != list(range(len(entries))):
+        raise ValueError("Game slots must be consecutive. Append new securities behind the last one.")
     if len(set(keys)) != len(keys) or not all(re.fullmatch(r"[a-z][a-z0-9_]*", key) for key in keys):
         raise ValueError("Every stock constant must be unique and script-safe")
     labels, english = render_ui()
@@ -86,7 +112,8 @@ def render_catalog(market, mod):
 
     for template, destination in FILES.items():
         source = (TEMPLATES / template).read_text(encoding="utf-8")
-        source = re.sub(r"@core_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, core), source, flags=re.DOTALL)
+        source = re.sub(r"@core_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, record), source, flags=re.DOTALL)
+        source = re.sub(r"@ended_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, ended), source, flags=re.DOTALL)
         if template == "scripted_loc.txt.in":
             source += labels
         if template == "english.yml.in":

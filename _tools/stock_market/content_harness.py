@@ -44,7 +44,7 @@ def scripts(folder, names):
     return blocks
 
 
-EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Options Quotes Random Tables History Screen")
+EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Options Quotes Endings Random Tables History Screen")
 EFFECTS["cwic_vc_read_k"] = parse((COMMON / "scripted_effects/CWIC_Venture_Capital_Catalog.txt").read_text(encoding="utf-8").split("cwic_vc_read_k = {", 1)[1].split("\n}", 1)[0])
 TRIGGERS = scripts("scripted_triggers", "API Triggers")
 # The free-cash steps every payment calls, for any country built on this fixture, whatever its own scripts.
@@ -67,6 +67,7 @@ class Country:
         self.flags, self.global_flags = set(), {"cwic_stock_ready"}
         self.ai, self.economy, self.rules = False, True, {}
         self.closed, self.refresh, self.tips = set(), [], []
+        self.events = []
         self.tags = {tag: (i + 1) * ONE for i, tag in enumerate(sorted(
             {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"} | {x["home"] for x in issuers()}))}
         self.saved.update(self.tags)
@@ -76,7 +77,7 @@ class Country:
         self.run("cwic_stock_sync_catalog")
         for key, asset in market.assets.items():
             listing = next(x for x in market.catalog["listings"] if x["asset"] == key)
-            if day.isoformat() >= listing["from"]:
+            if listing["from"] <= day.isoformat() < listing.get("until", "9999"):
                 slot = asset["slot"]
                 self.array("quote")[slot] = self.array("prior_close")[slot] = fp.raw(asset["initial_points"])
         self.run("cwic_stock_list_tradable_slots")
@@ -240,6 +241,11 @@ class Country:
             elif key == "add_to_array":
                 name, _, val = arg[0]
                 self.arrays.setdefault(name, []).append(self.value(val))
+            elif key == "remove_from_array":
+                index = self.value(get(arg, "index"))
+                array = self.arrays[get(arg, "array")]
+                assert index % ONE == 0 and 0 <= index // ONE < len(array), arg
+                del array[index // ONE]
             elif key.endswith("_variable"):
                 name, _, val = arg[0]
                 if key.startswith("clamp"):
@@ -274,13 +280,14 @@ class Country:
             elif key in ("cwic_stock_screen_refresh", "cwic_stock_screen_refresh_options"):
                 self.refresh.append(key)
             elif key == "log":
-                self.logs.append(re.sub(r"\[\?(\w+\.\w+)\|5\]", lambda m: fp.show(self.value(m[1]), 5), arg))
+                self.logs.append(re.sub(r"\[\?(\w+\.\w+)\|(\d)\]", lambda m: fp.show(self.value(m[1]), int(m[2])), arg))
             elif key in ("set_global_flag", "clr_global_flag"):
                 (self.global_flags.add if key.startswith("set") else self.global_flags.discard)(arg)
             elif key == "custom_effect_tooltip":
                 self.tips.append(arg)
             elif key == "country_event":
-                assert get(arg, "id") == "cwic_stock_market.1"
+                assert get(arg, "id") in ("cwic_stock_market.1", "cwic_stock_market.3", "cwic_stock_market.4")
+                self.events.append(int(get(arg, "id").rsplit(".", 1)[1]))
             elif key in ("cwic_stock_check_era_milestones", "cwic_stock_links_week"):
                 continue
             elif key in self.effects:

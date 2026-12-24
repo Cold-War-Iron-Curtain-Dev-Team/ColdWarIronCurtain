@@ -72,6 +72,23 @@ cwic_stock_sync_catalog = {
 	}
 }
 
+# The shares that had their last trading day in the week just archived, and whether the holders are paid
+# (1: at the last price; 0: the shares were cancelled). cwic_stock_end_listings closes them.
+cwic_stock_find_endings = {
+	clear_array = global.cwic_stock_ending
+	clear_array = global.cwic_stock_ending_pays
+@ended_asset@
+	if = {
+		limit = {
+			check_variable = { global.cwic_stock_quote^@slot@ > 0 }
+			check_variable = { global.cwic_stock_day > @last_day@ }
+		}
+		add_to_array = { global.cwic_stock_ending = @slot@ }
+		add_to_array = { global.cwic_stock_ending_pays = @pays@ }
+	}
+@end_asset@
+}
+
 # A listing opens on its catalogued day at the historical level of the last close before it.
 cwic_stock_activate_core = {
 	set_temp_variable = { cwic_stock_list_changed = 0 }
@@ -80,12 +97,18 @@ cwic_stock_activate_core = {
 		limit = {
 			check_variable = { global.cwic_stock_quote^@slot@ = 0 }
 			check_variable = { global.cwic_stock_day > @before_listing@ } # From @from@.
-		}
+@not_ended@		}
 		set_temp_variable = { cwic_stock_asset = @slot@ }
 		cwic_stock_open_listing = yes
 		set_temp_variable = { cwic_stock_list_changed = 1 }
 	}
 @end_asset@
+	# At once, because no weekday step follows an opening at a weekend.
+	if = {
+		limit = { check_variable = { cwic_stock_list_changed = 1 } }
+		cwic_stock_list_tradable_slots = yes
+		set_temp_variable = { cwic_stock_list_changed = 0 }
+	}
 }
 
 # The host pass must update closures before any IPO can open this session.
@@ -102,7 +125,7 @@ cwic_stock_read_listing_date = {
 	set_temp_variable = { cwic_stock_is_listed = 0 }
 @core_asset@
 	if = {
-		limit = { check_variable = { cwic_stock_asset = @slot@ } check_variable = { global.cwic_stock_day > @before_listing@ } }
+		limit = { check_variable = { cwic_stock_asset = @slot@ } check_variable = { global.cwic_stock_day > @before_listing@ }@still_listed@ }
 		set_temp_variable = { cwic_stock_is_listed = 1 }
 	}
 @end_asset@

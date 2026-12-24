@@ -54,7 +54,7 @@ class ContentAPI(unittest.TestCase):
         pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=len(ids))
         listing = next(x for x in pack.catalog["listings"] if x["asset"] == "ibm-common")
         pack.catalog["listings"].append(dict(listing, asset="example"))
-        with self.assertRaisesRegex(ValueError, "reserved"):
+        with self.assertRaisesRegex(ValueError, "consecutive"):
             dict(build_catalog.render_catalog(pack, COMMON.parent))
 
     def test_id_validation_precedes_every_array_access(self):
@@ -407,13 +407,13 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.call("shock_host", temporary_change=0.1, lasting_change=0), 23)
         c.saved["THIS.id"] = c.tags["USA"]
         self.assertEqual(c.call("shock_host", temporary_change=-0.1, lasting_change=0.1), 0)
-        self.assertEqual(c.out("affected"), 3 * ONE)  # the basket, IBM and General Electric; Ford is not listed yet
+        self.assertEqual(c.out("affected"), 9 * ONE)  # the basket, IBM, General Electric, six more; Ford is not listed yet
         self.assertEqual(c.call("shock_asset", asset=IBM, temporary_change=0.05, lasting_change=-0.1), 0)
         self.assertEqual(c.out("affected"), ONE)
         self.assertEqual(c.call("shock_global", temporary_change=0.02, lasting_change=0), 0)
-        self.assertEqual(c.out("affected"), 7 * ONE)
-        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123)
-        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123)
+        self.assertEqual(c.out("affected"), 13 * ONE)
+        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123 + [fp.raw("-0.08")] * 6)
+        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123 + [fp.raw("1.1")] * 6)
         for name, values in before[1].items():
             if "next_" not in name:
                 self.assertEqual(c.arrays[name], values, name)
@@ -451,14 +451,14 @@ class ContentAPI(unittest.TestCase):
         control = plain.run(START, end)
         hit = er.Engine(MARKET, fixed_seed=42)
         hit.run_day(START)
-        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 3)
+        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 9)
         self.assertEqual(hit.queue_shock(0, fp.raw("-0.1"), slot=2), 1)
         self.assertEqual(hit.queue_shock(ONE, 0, slot=6), 0)
         hit.run(START + timedelta(days=1), end)
         self.assertEqual(len(control), len(hit.records))
         for a, b in zip(control, hit.records):
             self.assertEqual((a.rng_a, a.rng_b, a.deviation), (b.rng_a, b.rng_b, b.deviation))
-            if a.slot not in (0, 2, 7) or a.week == week_of(START):  # New York's basket, IBM, General Electric
+            if a.slot in (1, 3, 4, 5) or a.week == week_of(START):  # Tokyo, London, Bombay and Johannesburg
                 self.assertEqual(a, b)
             else:
                 self.assertEqual(b.persistent, fp.raw("0.99" if a.slot == 2 else "1.1"))
@@ -509,7 +509,7 @@ class ContentAPI(unittest.TestCase):
         self.assertIn("example_stake_acquired", c.flags)
         c.execute(examples[3])
         self.assertEqual(c.arrays["cwic_stock_lots"][2], 7 * ONE)
-        for i, count in [(4, 1), (5, 1), (6, 7)]:
+        for i, count in [(4, 1), (5, 1), (6, 13)]:
             c.execute(examples[i])
             self.assertEqual(c.out("affected"), count * ONE)
         self.assertEqual(c.array("next_add")[1], fp.raw("-0.17"))

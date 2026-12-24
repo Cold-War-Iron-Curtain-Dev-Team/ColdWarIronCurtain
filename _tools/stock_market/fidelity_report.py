@@ -259,7 +259,9 @@ def terms(market):
              "   asset                 quote points: 1949     highest (year)        lots all governments may hold"]
     for key in keys(market):
         path = market.path(key)
-        levels = [(path.level(week), week) for week in range(week_of(START), week_of(market.coverage_end) + 1)]
+        weeks = range(week_of(START), week_of(market.coverage_end) + 1)
+        levels = [(path.level(week), week) for week in weeks
+                  if market.listings(monday(week), key) or market.listings(monday(week) + timedelta(days=4), key)]
         top, week = max(levels)
         cap = er.float_lots(market, key)
         opening = f"{path.level(week_of(START)) / ONE:.3f}" if market.listings(START, key) else "unlisted"

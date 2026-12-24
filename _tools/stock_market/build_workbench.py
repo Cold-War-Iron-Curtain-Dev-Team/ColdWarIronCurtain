@@ -767,7 +767,8 @@ def quotes_view():
         text("wb_axis_top", 532, 180, 56, "CWIC_stock_axis_top", visible=points),
         text("wb_axis_bottom", 532, 270, 56, "CWIC_stock_axis_bottom", visible=points),
         text("wb_chart_empty", 120, 226, 320, "CWIC_stock_chart_empty", visible=f"NOT = {{ {points} }}"),
-        grid("wb_chart", 4, 180, 520, 108, (10, 108), "cwic_stock_chart_offsets", "_chart_segment",
+        # Width 0: a sideways grid without a format starts at the middle of its own width.
+        grid("wb_chart", 4, 180, 0, 108, (10, 108), "cwic_stock_chart_offsets", "_chart_segment",
              index="cwic_stock_seg", across=52),
         button("wb_minus", 4, 298, 24, 22, "CWIC_wb_minus", click="cwic_stock_click_minus",
                shift="cwic_stock_click_minus_shift", tip="CWIC_stock_quantity_tip"),

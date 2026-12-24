@@ -130,6 +130,7 @@ cwic_ipo_windows = {
 }
 
 # Read-only metadata also works while private. Public ID is always slot + 1.
+# Only an issuer has a deal; the exchanges' own securities have deal 0.
 cwic_stock_api_read_issuer = {
 	cwic_stock_content_begin = yes
 	set_temp_variable = { cwic_stock_api_deal = 0 }
@@ -143,8 +144,11 @@ cwic_stock_api_read_issuer = {
 	if = {
 		limit = { check_variable = { cwic_stock_api_ok = 1 } }
 		if = {
-			limit = { cwic_stock_content_valid_id = yes check_variable = { cwic_stock_api_asset > 9 } }
-			set_temp_variable = { cwic_stock_asset = { value = cwic_stock_api_asset subtract = 1 } }
+			limit = {
+				cwic_stock_content_valid_id = yes
+				set_temp_variable = { cwic_stock_asset = { value = cwic_stock_api_asset subtract = 1 } }
+				check_variable = { global.cwic_ipo_deal^cwic_stock_asset > 0 }
+			}
 			set_temp_variable = { cwic_ip_base = global.cwic_ipo_base^cwic_stock_asset }
 			set_temp_variable = { cwic_stock_api_home = global.cwic_ipo_home^cwic_stock_asset }
 			set_temp_variable = { cwic_stock_api_host = global.cwic_stock_host^cwic_stock_asset }

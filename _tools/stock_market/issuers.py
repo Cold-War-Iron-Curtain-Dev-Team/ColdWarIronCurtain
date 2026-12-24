@@ -3,18 +3,19 @@ import csv
 import json
 from datetime import date
 from functools import lru_cache
+from itertools import count
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VC = HERE.parent / "venture_capital/data/deals.json"
 REGISTRY = HERE / "data/issuers.csv"
+CATALOG = HERE / "data/catalog.json"
 # Hub order is serialized. The first entry is the exchange basket's permanent slot.
 HUB_BASES = (0, 3, 3, 1, 0, 1, 1, 3, 3, 4, 1, 0, 3, 1, 6)
 VENUES = {0: "nyse", 1: "tokyo", 3: "london", 4: "bombay", 5: "johannesburg", 6: "sao-paulo"}
 # US listings outside a domestic basket. The game uses its New York basket for Nasdaq too.
 US_LISTINGS = {40, 82, 208, 210, 211, 212, 224, 237, 242, 243}
 EXCLUDED = {10: "fund", 78: "network", 83: "Ericsson programme (issuer 77)"}
-CORE = 9
 END = "2004-12-31"
 SIGMA = 0.03
 
@@ -25,16 +26,26 @@ def venture():
 
 
 @lru_cache(None)
+def record_slots():
+    """Slots of the securities with a price record of their own: 0 to 8, and 132 to 137 behind the issuers.
+
+    A slot belongs to the saves that hold it, so neither kind ever moves for the other.
+    """
+    return frozenset(x["slot"] for x in json.loads(CATALOG.read_text(encoding="utf-8"))["assets"].values())
+
+
+@lru_cache(None)
 def issuers():
     cfg = venture()
     deals = {d["id"]: d for d in cfg["historical_deals"]}
     expected = {i for i, d in deals.items() if d["tag"] != 2} - set(EXCLUDED)
     rows, keys = [], set()
+    free = (slot for slot in count() if slot not in record_slots())
     with REGISTRY.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             slot, did = int(row["slot"]), int(row["deal"])
             key, dt, evidence = row["key"], row["record"], row["evidence"]
-            if slot != CORE + len(rows) or key.lower() in keys or did not in expected:
+            if slot != next(free) or key.lower() in keys or did not in expected:
                 raise ValueError(f"Duplicate, ineligible or out of order: {row}")
             if row["route"] not in ("project", "venture") or not row["source"].startswith("https://"):
                 raise ValueError(f"Check route and source for {key}")
@@ -61,9 +72,10 @@ def issuers():
 
 
 def runtime_assets(catalog):
-    """Append conditional securities to game-facing views, never to historical observations."""
-    return [*sorted(catalog["assets"].values(), key=lambda x: x["slot"]),
-            *({"ui_key": x["key"], "slot": x["slot"], "name": x["name"]} for x in issuers())]
+    """Add conditional securities to game-facing views, never to historical observations. In slot order."""
+    return sorted([*catalog["assets"].values(),
+                   *({"ui_key": x["key"], "slot": x["slot"], "name": x["name"]} for x in issuers())],
+                  key=lambda x: x["slot"])
 
 
 def issuer_entries(market):
@@ -76,27 +88,33 @@ def issuer_entries(market):
 def render_registry(market):
     """Generate dense per-slot lookup arrays, a direct deal map and a sorted issue calendar."""
     rows = issuers()
-    base = {market.assets[r["asset"]]["slot"]: next(s for s, v in VENUES.items() if v == r["venue"])
-            for r in market.catalog["listings"]}
+    # A security with a price record has no deal behind it: deal 0 is how the scripts tell it from an issuer.
+    record = {}
+    for listing in market.catalog["listings"]:
+        base = next(s for s, v in VENUES.items() if v == listing["venue"])
+        record[market.assets[listing["asset"]]["slot"]] = {
+            "base": base, "home": market.catalog["venues"][listing["venue"]]["host"], "sector": -1,
+            "deal": 0, "initial": 0, "project": 0, "sigma": 0}
+    slots = dict(sorted({**record, **{x["slot"]: {
+        "base": x["base"], "home": x["home"], "sector": x["sector"], "deal": x["deal"],
+        "initial": date.fromisoformat(x["first"]).toordinal()-1 if x["first"] else 0,
+        "project": int(x["route"] == "project"), "sigma": x["sigma"]} for x in rows}}.items()))
+    if list(slots) != list(range(len(slots))) or len(slots) != len(record) + len(rows):
+        raise ValueError("Every slot needs one owner: a security with a record or an issuer.")
     by_id = {x["deal"]: x["slot"] for x in rows}
     by_id[83] = by_id[77]
     schedule = sorted((0 if x["before_start"] else date.fromisoformat(x["first"]).toordinal()-1, x["slot"])
                       for x in rows if x["before_start"] or x["first"])
     fields = {
-        "base": [base[i] for i in range(CORE)] + [x["base"] for x in rows],
-        "home": [market.catalog["venues"][VENUES[base[i]]]["host"] for i in range(CORE)] + [x["home"] for x in rows],
-        "sector": [-1]*CORE + [x["sector"] for x in rows],
-        "deal": [0]*CORE + [x["deal"] for x in rows],
-        "initial": [0]*CORE + [date.fromisoformat(x["first"]).toordinal()-1 if x["first"] else 0 for x in rows],
-        "project": [0]*CORE + [int(x["route"] == "project") for x in rows],
-        "sigma": [0]*CORE + [x["sigma"] for x in rows],
+        **{field: [x[field] for x in slots.values()]
+           for field in ("base", "home", "sector", "deal", "initial", "project", "sigma")},
         "date": [a for a, b in schedule], "issue": [b for a, b in schedule],
         "by_deal": [by_id.get(i, -1) for i in range(max(by_id)+1)],
         "hub": HUB_BASES, "exchanges": list(VENUES),
     }
     lines = ["# Generated from issuers.csv. The state and opening prices live in the save.",
              "cwic_ipo_sync = {", "\tif = {",
-             f"\t\tlimit = {{ check_variable = {{ global.cwic_ipo_base^num < {CORE + len(rows)} }} }}"]
+             f"\t\tlimit = {{ check_variable = {{ global.cwic_ipo_base^num < {len(slots)} }} }}"]
     for field, values in fields.items():
         lines.append(f"\t\tclear_array = global.cwic_ipo_{field}")
         lines.extend(f"\t\tadd_to_array = {{ global.cwic_ipo_{field} = {v} }}" for v in values)

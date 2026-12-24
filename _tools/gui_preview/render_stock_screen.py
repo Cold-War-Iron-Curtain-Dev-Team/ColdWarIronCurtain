@@ -356,7 +356,7 @@ def main():
                    "cwic_opt_asset": [0, 0], "cwic_opt_type": [1, -1], "cwic_opt_strike": [strikes[2], strikes[1]],
                    "cwic_opt_contracts": [2, 3], "cwic_opt_pos_wks": [11, 5],
                    "cwic_opt_mark": [price(strikes[2], er.OPT_CALL, days - 5), price(strikes[1], er.OPT_PUT, 25)]})
-    arrays = {"global.cwic_stock_listed_slots": [asset.slot for asset in engine.assets if asset.quote > 0], "cwic_stock_lots": lots, "cwic_stock_quote": quotes,
+    arrays = {"global.cwic_stock_listed_slots": [asset.slot for asset in engine.listing_order if asset.quote > 0], "cwic_stock_lots": lots, "cwic_stock_quote": quotes,
               "cwic_stock_positions": [i for i,n in enumerate(lots) if n], "cwic_stock_position_costs": [c/1000 for c in cost],
               "cwic_stock_position_values": values, "cwic_stock_position_gains": [v-c/1000 for v,c in zip(values,cost)],
               "cwic_stock_pending": [0]*len(quotes), "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
@@ -371,9 +371,9 @@ def main():
     gvars.update(vc_gvars)
     # By default the list is shown one row down, so both of its arrows are drawn.
     listed = arrays["global.cwic_stock_listed_slots"]
-    history = [s for s, q in enumerate(quotes) if s < 9 or q]
+    history = [s for s, q in enumerate(quotes) if s < 9 or q and s in engine.issuer_slots]
     by_id = {x["deal"]: x for x in issuers()}
-    recent = sorted([s for s in listed if s >= 9 and engine.assets[s].listed_from >= end.toordinal() - 91],
+    recent = sorted([s for s in listed if s in engine.issuer_slots and engine.assets[s].listed_from >= end.toordinal() - 91],
                     key=lambda s: engine.assets[s].listed_from, reverse=True)
     variables.update(cwic_ipo_recent=len(recent), cwic_stock_filter=0, cwic_ipo_notice_age=0 if recent else 99)
     if recent:

@@ -9,11 +9,11 @@ py -3.9 -m unittest discover -s _tools/stock_market      # about 40 seconds
 py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
 ```
 
-Pack 3.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
+Pack 4.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and nine New York shares (IBM, General Electric, Ford, General Motors, Standard Oil (New Jersey), later Exxon, Chrysler, Pan American, United Fruit and Anaconda), from 28 March 1949 to the end of 1992. Slots are fixed: campaign saves store portfolios by slot.
 
 ## VC companies and IPOs
 
-See [Venture IPOs](VENTURE_IPOS.md) for issuer coverage, campaign outcomes, market windows, player controls, benchmark results and remaining native checks. The original nine securities occupy slots 0–8. The conditional issuer registry currently occupies slots 9–131. Use the VC and market generators together after changing a deal identity.
+See [Venture IPOs](VENTURE_IPOS.md) for issuer coverage, campaign outcomes, market windows, player controls, benchmark results and remaining native checks. The first nine securities with a price record occupy slots 0–8, the conditional issuer registry slots 9–131, and the six shares added after it slots 132–137. The scripts tell the two kinds apart by the deal, never by the slot: `global.cwic_ipo_deal^slot` is 0 for a security with a record. Use the VC and market generators together after changing a deal identity.
 
 ## Linting the stock market
 
@@ -70,7 +70,7 @@ Not built yet: holdings of a closed exchange still count at their quote on the P
 
 ### Company shares
 
-A company share (General Electric, Ford) has no path of its own. Its level is its exchange's historical level times a ratio:
+A company share (every New York share but IBM) has no path of its own. Its level is its exchange's historical level times a ratio:
 
 ```text
 level(share, week) = level(exchange, week) x ratio(week) / 1000
@@ -83,6 +83,22 @@ Closes are per share of their day and are restated by the company's splits (`cor
 `data/share_closes.csv` and `data/share_ranges.csv` hold the figures, each with its source, the place in it and how well it could be read. To add a company: its closes and ranges there, an asset with `relative: {base, volatility_scale}` and its split table in the catalogue, a listing at its exchange's venue, the next free slot. A share needs a base with an earlier slot and the same currency, and it cannot be the base of another.
 
 Engine 4 adds only this; a campaign of engine 3 keeps every stored value and gains the new slots as unlisted assets that open at their record.
+
+A firm that changed its name lists the later ones under `names` in the catalogue, each with its date and source. The compiler writes a scripted text that reads the market's day, so Standard Oil (N.J.) becomes Exxon on 1 November 1972 wherever the share is named.
+
+### Listings that end
+
+A listing with `until` in the catalogue (the first day the share was no longer traded) closes at the end of the week of its last trading day, after the week is archived. The market has one price a week, so the week's close is the published last price and the days after the last trading day still show a quote. `ending` says what became of the share, in a sentence for the player with its source, and whether the holders are paid.
+
+`cwic_stock_find_endings` (generated) lists the slots. `CWIC_Stock_Market_Endings.txt` then settles every option on the share at its intrinsic value, takes every lot from its holders without commission, clears the quote, moves an open screen to another asset and writes a `CWIC_MKT_END` line. A player who held lots gets the report `cwic_stock_market.4`. The archive keeps the weeks in which the share was held. No later start or save opens the listing again. The twins are `Engine.end_listings`, `Portfolio.end_options` and `Portfolio.pay_out`.
+
+| Share | Last trading day | Holders |
+| --- | --- | --- |
+| United Fruit | 30 June 1970 | paid the last close, 36 1/2: the merger gave United Brands shares worth 35.2 to 36.6 dollars the next day |
+| Anaconda | 12 January 1977 | paid the last close, 32 3/8: the merger gave half an Atlantic Richfield share and 6 dollars, 33.19 that day |
+| Pan American | 24 September 1991 | paid nothing: the company said that its shares would be cancelled |
+
+Paying the last close in cash, in place of the merger's shares, is a design choice.
 
 ### What "follows history" means here
 
@@ -174,7 +190,7 @@ A Teletext screen stood between the ledger and the Workbench screen for a few da
 | `export_history.py` | Exports a campaign's weekly archive from an HOI4 text save as CSV |
 | `api.py` | The pack as JSON on localhost |
 
-Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_History.txt`, `_Migration.txt`, `_Calendar.txt`, `_Links.txt`) hold the engine. Each step in them has a twin in `engine_reference.py` (for `_Links.txt`, in `links.py` as well) with the same operations in the same order: change both together.
+Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_History.txt`, `_Endings.txt`, `_Migration.txt`, `_Calendar.txt`, `_Links.txt`) hold the engine. Each step in them has a twin in `engine_reference.py` (for `_Links.txt`, in `links.py` as well) with the same operations in the same order: change both together.
 
 ## Testing in the game
 
@@ -185,7 +201,7 @@ py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --bookmark 1949  # al
 py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --style wb1      # or wb2; the ledger without --style
 ```
 
-Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Part H checks list navigation. Part I compares the content API's preview, purchase, archived close, weekend sale and shocks with the reference. Part J plays the economy by hand (`fixture_links.py`): it sets growth figures, crisis tiers and the other conditions on the hosts over 119 weeks from January 1989, and the checker compares every `CWIC_LINK` line, every weekly close and the ideas left on the hosts with the reference. Use a disposable campaign for this fixture.
+Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Part H checks list navigation. Part I compares the content API's preview, purchase, archived close, weekend sale and shocks with the reference. Part J plays the economy by hand (`fixture_links.py`): it sets growth figures, crisis tiers and the other conditions on the hosts over 119 weeks from January 1989, and the checker compares every `CWIC_LINK` line, every weekly close and the ideas left on the hosts with the reference. Part K tests the issuers at both bookmarks. Part L holds lots and options of United Fruit and Pan American into the end of their listings. Use a disposable campaign for this fixture.
 
 For the market-off run, use the same fixture with the market or economy disabled and run its checker with `check-disabled <game.log>`.
 For save persistence, generate a separate mod with `write-reload <folder>`. Follow the [save and reload procedure](CONTENT_API.md#verification) before running `check-reload <game.log>`.
@@ -194,7 +210,7 @@ For offline previews, set `HOI4_DIR` to the directory containing `hoi4.exe` so t
 
 ## Adding to the pack
 
-Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before (a company share has no chain: see [Company shares](#company-shares)). Keep existing slots. The next free slot is after the entire conditional registry. New historical series on existing assets still use this pack. Adding another historical asset now requires an explicit slot map in the compiler to preserve saved issuer IDs. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
+Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before (a company share has no chain: see [Company shares](#company-shares)). Keep existing slots. The next free slot is behind the last one of either kind (now 138), whether it goes to a security with a record or to an issuer; the compiler refuses a gap and a slot with two owners. New historical series on existing assets still use this pack. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
 
 ## Local API
 
@@ -222,6 +238,8 @@ The Sao Paulo basket opens on 2 February 1968, the first weekly grid point of th
 
 London models buyer stamp duty. Tokyo models customer sales tax from August 1953. The available schedules exclude full broker charges in both venues. For New York in 1964–74 the model divides the exchange-wide effective commission between both sides. Other New York years, Tokyo before August 1953, Bombay, Johannesburg and Sao Paulo use the provisional rates marked in the catalogue.
 
-General Electric and Ford follow New York between their own year-end closes: 1948 to 1984 and 29 November 1985 from the *Bank and Quotation Record* on FRASER, 1985 to 1992 from the first *Financial Times* or *International Herald Tribune* of the following year. Neither has a close for the end of 1965 (the issue prints only the last day's range), so 1964 to 1966 is one stretch. Four of Ford's closes are marked uncertain by a fraction of a point. Ford's listing day was not found in the pages read: the pack uses 12 March 1956, the earliest day of sale in the yearly table. Neither share has a sourced market value, so neither has a cap of its own yet. The newspaper ranges of 1986 to 1991 are twelve-month ranges, taken as restated for the year's splits by the newspaper.
+General Electric and Ford follow New York between their own year-end closes: 1948 to 1984 and 29 November 1985 from the *Bank and Quotation Record* on FRASER, 1985 to 1992 from the first *Financial Times* or *International Herald Tribune* of the following year. Neither has a close for the end of 1965 (the issue prints only the last day's range), so 1964 to 1966 is one stretch. Four of Ford's closes are marked uncertain by a fraction of a point. Ford's listing day was not found in the pages read: the pack uses 12 March 1956, the earliest day of sale in the yearly table. No company share but IBM has a sourced market value, so none of them has a cap of its own yet. The newspaper ranges of 1986 to 1991 are twelve-month ranges, taken as restated for the year's splits by the newspaper.
+
+The six shares of pack 4.0 follow the same sources. No close was found for the end of 1965 for any of them. These closes are read from blurred or doubtful print: General Motors 1982, 1985 and 1987, Exxon 1988, Chrysler 1988, Pan American 1984, 1985, 1989 and 24 September 1991 (5/8; 3/8 cannot be ruled out), Anaconda 1958 (60 3/4 or 60 3/8). United Fruit's close for 1951 is printed as 53 5/8, against the issue's own range; 63 5/8 is used. The day of Pan American's split of 1967 is inferred. Exxon's rights of November 1957, worth about 0.3 percent, are left out, and so are its ranges of 1976 and 1981, which mix old and new shares. Small stock dividends after 1961 were looked for and not found, which does not prove there were none. The clause of Pan American's final plan on the common stock was not found.
 
 The alternate-history shock sizes remain proposals. Source and rights notes are recorded in the catalogue.
