@@ -590,13 +590,18 @@ def effects():
         effect(f"cwic_stfx_play_{tag}", player(tag, list(tapes.values())), f"Play the course that stands in global.cwic_stfx_tape on the ledger of {tag}.")
         body = [line for name, numbers in tapes.items() for line in script(tag, name, numbers)]
         if tag == "ENG":
-            # What refusing costs outside the ledger, and where the tree's own ladder stands before and after.
+            # What refusing costs outside the ledger, and where the tree's own ladder stands before and after. The game
+            # reckons a country's stability from what the effect changes and more, so the cost is measured against the
+            # same effect done by hand, well above the floor.
             step = PACK.step["refuse_leyland"]
+            cost = PACK.design["let_go"]["leyland"]["stability"]
             body = [*ladder(), put("global.cwic_stfx_ladder", "cwic_stfx_level"), *body, 'log = "CWIC_STFX;begin;ENG;stability"', "cwic_stfx_empty = yes",
                     put("global.cwic_stock_day", game_day(step.start)), put("global.cwic_stfx_year", step.start.year), "cwic_stfx_open = yes",
-                    put("global.cwic_stfx_0", "stability"), f"set_temp_variable = {{ {A} = {step.id} }}", *move_lines("do"), put("global.cwic_stfx_1", "stability"), *ladder(),
-                    put("global.cwic_stfx_2", "global.cwic_stfx_ladder"), put("global.cwic_stfx_3", "cwic_stfx_level"),
-                    'log = "CWIC_STFX;outside;[?global.cwic_stfx_0|5];[?global.cwic_stfx_1|5];[?global.cwic_stfx_2|0];[?global.cwic_stfx_3|0]"', 'log = "CWIC_STFX;end;ENG;stability"',
+                    "add_stability = 0.2", put("global.cwic_stfx_0", "stability"), f"add_stability = {cost}", put("global.cwic_stfx_1", "stability"),
+                    f"set_temp_variable = {{ {A} = {step.id} }}", *move_lines("do"), put("global.cwic_stfx_2", "stability"), *ladder(),
+                    put("global.cwic_stfx_3", "global.cwic_stfx_ladder"), put("global.cwic_stfx_4", "cwic_stfx_level"),
+                    'log = "CWIC_STFX;outside;' + ";".join(f"[?global.cwic_stfx_{n}|{5 if n < 3 else 0}]" for n in range(5)) + '"',
+                    'log = "CWIC_STFX;end;ENG;stability"', "add_stability = -0.2",
                     *(f"if = {{ limit = {{ has_idea = {idea} }} remove_ideas = {idea} }}" for idea in LEVELS),
                     *(if_is("global.cwic_stfx_ladder", n, f"add_ideas = {idea}") for n, idea in enumerate(LEVELS)), "clear_variable = cwic_stfx_level"]
         effect(f"cwic_stfx_courses_{tag}", [
@@ -783,14 +788,14 @@ def check(parts):
             report.add(f"{tag} {name}", logged and not wrong, wrong or f"{count} figures over {sum(move[0] in LOGGED for move in play.tape)} moves")
     outside = next((fields[2:] for fields in parts.get(("ENG", "stability"), []) if fields[1] == "outside"), None)
     if outside:
-        before, after = map(fp.raw, outside[:2])
-        want = fp.raw(PACK.design["let_go"]["leyland"]["stability"])
-        report.add("ENG refusing British Leyland costs stability", abs(after - before - want) <= 10, f"{outside[0]} to {outside[1]}, {fp.show(want, 2)} asked for")
+        start, by_hand, refused = map(fp.raw, outside[:3])
+        report.add("ENG refusing British Leyland costs stability", by_hand < start and abs((refused - by_hand) - (by_hand - start)) <= 10,
+                   f"{outside[1]} to {outside[2]}, and {outside[0]} to {outside[1]} by hand")
         steps = [event[1] for play in courses("ENG").values() for event in play.twin.events if event[0] == "tree"]
-        level = int(outside[2])
+        level = int(outside[3])
         for step in steps if level >= 0 else ():
             level = min(level + 1, 6) if step == "ENG_privatise_economy" else max(level - 1, 0)
-        report.add("ENG the tree's own ladder moved with every sale and purchase", level == int(outside[3]), f"from {outside[2]} to {outside[3]} by {len(steps)} steps")
+        report.add("ENG the tree's own ladder moved with every sale and purchase", level == int(outside[4]), f"from {outside[3]} to {outside[4]} by {len(steps)} steps")
     else:
         report.add("ENG what a step does outside the ledger", False, "not in the log")
     for tag, (where, lines, state) in settled.items():
