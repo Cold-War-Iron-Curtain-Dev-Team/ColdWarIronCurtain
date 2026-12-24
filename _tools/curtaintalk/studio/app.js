@@ -6,16 +6,78 @@
   let stack,path,now=0,state,playing=false,base=0,raf=0,valid=true,issue,dirty=false,debounce,toastTimer;
   let docKind='stack',refDoc=null,pubDoc=null,pubMount=null,refState={date:null,bloc:'west'};
   const clocks=v=>(v/1000).toFixed(2);
-  let vm,scriptMode=false,selection,lastTick,undo=[],redo=[],eol='\n',bom='';
+  let vm,mode='browse',selection,lastTick,undo=[],redo=[],eol='\n',bom='';
+  function modes(){
+    for(const [id,name] of [['browse','browse'],['editMode','edit'],['scriptMode','script']])
+      $(id).setAttribute('aria-pressed',String(mode===name));
+    // The link controls stand in for the transport, so the card keeps its place.
+    $('transport').hidden=mode==='edit';
+    $('linkBar').hidden=mode!=='edit';
+  }
+  function leads(type,target){
+    return {go:'goes to '+target,open:'opens Finance / '+target,close:'closes the stack',
+      script:'runs a script'}[type]||'has no action yet';
+  }
+  // Edit offers whatever a reader can press. Only an inline GO TO can be changed here.
+  function links(c){
+    return ScriptEdit.objects(c).map(o=>({o,type:ScriptEdit.handler(c,o)?'script':o.action?.type||'none'}))
+      .filter(({o,type})=>o.kind!=='field'||type==='script');
+  }
+  function linkBar(info){
+    const c=state?.card,go=info?.type==='go';
+    $('linkName').textContent=info?info.object.text||info.object.name:'';
+    $('linkNote').textContent=!valid?'Fix the source to go on editing.'
+      :go?(info.cards.length>1?'on '+info.cards.length+' cards ':'')+'goes to'
+      :info?leads(info.type,info.object.action?.target)+'. Change that in Script.'
+      :c?.next?c.name+' '+leads(c.next.type,c.next.target)+' by itself. Change that in Script.'
+      :c&&links(c).length?'Select an outlined button to change where it goes.':'This card has no buttons.';
+    $('linkTo').hidden=$('linkApply').hidden=!go;
+    $('linkName').hidden=$('linkCancel').hidden=!info;
+    $('linkApply').disabled=true;
+    if(!go)return;
+    $('linkTo').replaceChildren();
+    for(const {name} of stack.cards){
+      const option=document.createElement('option');
+      option.value=name;option.textContent=name===c.name?name+' (this card)':name;
+      $('linkTo').append(option);
+    }
+    $('linkTo').value=info.target;
+    $('linkTo').onchange=()=>{$('linkApply').disabled=$('linkTo').value===info.target;};
+  }
+  function pickLink(line){
+    const chosen={source:code.value,card:state.card.name,line};
+    let info;
+    try{info=ScriptEdit.link(code.value,chosen);}
+    catch(e){return notify(e.message);}
+    selection=chosen;
+    for(const b of $('actions').children)b.setAttribute('aria-pressed',String(+b.dataset.line===line));
+    linkBar(info);goLine(line,false);
+    $(info.type==='go'?'linkTo':'linkCancel').focus({preventScroll:true});
+  }
+  function cancelLink(){
+    const line=selection?.line;
+    selection=null;linkBar();
+    for(const b of $('actions').children){
+      b.setAttribute('aria-pressed','false');
+      if(+b.dataset.line===line)b.focus({preventScroll:true});
+    }
+  }
   function picks(){
     selection=null;$('addHandler').disabled=true;
-    $('browse').setAttribute('aria-pressed',String(!scriptMode));
-    $('scriptMode').setAttribute('aria-pressed',String(scriptMode));
+    modes();linkBar();
     $('undoEdit').disabled=!valid||!undo.length;
     $('redoEdit').disabled=!valid||!redo.length;
-    if(!scriptMode||!valid||!state)return;
+    if(mode==='browse'||!valid||!state)return;
     $('actions').replaceChildren();
     const c=state.card;
+    if(mode==='edit'){
+      for(const {o,type} of links(c)){
+        const el=hit(o,()=>pickLink(o.line),'Edit · ',' · '+leads(type,o.action?.target));
+        el.dataset.line=o.line;
+        if(type!=='go')el.className+=' fixed';
+      }
+      return;
+    }
     for(const o of ScriptEdit.objects(c)){
       const h=ScriptEdit.handler(c,o);
       hit(o,()=>{
@@ -24,18 +86,19 @@
         $('addHandler').disabled=!!h;
         goLine(h?.line||o.line);
         $('cardInfo').textContent=c.name+' · '+(o.name||o.text)+' · line '+(h?.line||o.line);
-      },true);
+      },'Script · ');
     }
   }
-  function hit(o,handler,pick=false){
+  function hit(o,handler,pick='',note=''){
     const el=document.createElement('button');
-    const label=(pick?'Script · ':'')+(o.text||o.name||o.key);
+    const label=pick+(o.text||o.name||o.key)+note;
     el.setAttribute('aria-label',label);el.title=label;
     if(pick)el.className='pick';
     Object.assign(el.style,{left:100*o.x/stack.width+'%',top:100*o.y/stack.height+'%',
       width:100*o.w/stack.width+'%',height:100*o.h/stack.height+'%'});
     el.onclick=()=>{if(valid&&!debounce)handler();};
     $('actions').append(el);
+    return el;
   }
   function attempt(fn){
     try{fn();}
@@ -60,7 +123,7 @@
       if(!info.action)for(const o of c.buttons)hit(o,()=>attempt(()=>{
         vm.click(o.key);playProgram();
       }));
-      else if(!scriptMode)navigate(info.action,true);
+      else if(mode==='browse')navigate(info.action,true);
     }
     playUI();picks();
   }
@@ -78,17 +141,23 @@
     if(playing)raf=requestAnimationFrame(frame);
   }
   function setMode(value){
-    if(docKind!=='stack')return;
     if(debounce)compile();
-    if(!valid)return;
-    stop();hideExit();scriptMode=value;
+    if(!valid||docKind!=='stack')return;
+    stop();hideExit();mode=value;
+    if(mode==='edit'&&(vm?vm.busy:!state.done)){
+      // Settle a card caught mid-sequence. Its buttons are only drawn at the end.
+      const {name}=state.card;
+      if(!vm)state=null;
+      return selectCard(name);
+    }
     if(vm)attempt(displayProgram);
     else{state=null;paint();picks();}
   }
-  $('browse').onclick=()=>setMode(false);
-  $('scriptMode').onclick=()=>setMode(true);
+  $('browse').onclick=()=>setMode('browse');
+  $('editMode').onclick=()=>setMode('edit');
+  $('scriptMode').onclick=()=>setMode('script');
   $('stopRun').onclick=()=>{
-    stop();vm?.stop();hideExit();scriptMode=true;
+    stop();vm?.stop();hideExit();mode='script';
     if(valid){playUI();picks();}
   };
   $('inspect').onclick=()=>{
@@ -103,7 +172,10 @@
   function applyPoint(point){
     code.value=point.source;dirty=true;compile();
     if(valid&&state.card.name!==point.card)selectCard(point.card);
-    picks();goLine(point.line);
+    picks();
+    if(mode!=='edit')return goLine(point.line);
+    if(links(state.card).some(({o})=>o.line===point.line))pickLink(point.line);
+    else goLine(point.line,false);
   }
   $('addHandler').onclick=()=>{
     if(!valid||!selection||debounce)return;
@@ -112,6 +184,15 @@
       undo.push(savePoint());redo=[];applyPoint(change);
     }catch(e){notify(e.message);}
   };
+  $('linkApply').onclick=()=>{
+    if(!valid||!selection||debounce)return;
+    try{
+      const change=ScriptEdit.retarget(code.value,selection,$('linkTo').value);
+      if(!change)return;
+      undo.push(savePoint());redo=[];applyPoint(change);
+    }catch(e){notify(e.message);}
+  };
+  $('linkCancel').onclick=cancelLink;
   function restore(from,to){
     if(!valid||!from.length||debounce)return;
     to.push(savePoint());applyPoint(from.pop());
@@ -183,7 +264,7 @@
   }
   function selectCard(name,run=false,lead=null) {
     stop(); hideExit();
-    if(run)scriptMode=false;
+    if(run)mode='browse';
     if(stack.version===2){
       return attempt(()=>{
         vm=Runtime.create(stack).start(name);
@@ -225,14 +306,14 @@
   function restart() {
     if (debounce) compile();
     if (docKind!=='stack') { if (valid && pubMount) pubMount.render(); return; }
-    scriptMode=false;
+    mode='browse';
     if (valid) selectCard(stack.cards[0].name,true);
   }
   $('play').onclick=()=>{
     if (debounce) compile();
     if (!valid || docKind!=='stack') return;
     if (playing) {stop();playUI();}
-    else if(vm?.busy){scriptMode=false;attempt(playProgram);}
+    else if(vm?.busy){mode='browse';attempt(playProgram);}
     else if (now===path.duration) restart();
     else resume();
   };
@@ -353,10 +434,11 @@
     $('exportCwic').hidden=docKind!=='stack';
     $('exportFrames').hidden=docKind!=='stack';
     $('exportOffline').hidden=docKind==='stack';
-    for (const id of ['palette','restart','play','browse','scriptMode','inspect']) $(id).disabled=!valid||docKind!=='stack';
+    for (const id of ['palette','restart','play','browse','editMode','scriptMode','inspect']) $(id).disabled=!valid||docKind!=='stack';
     $('time').disabled=true;
     highlight();
-    if (!valid) {selection=null;$('addHandler').disabled=true;if(docKind==='stack')playUI();return;}
+    if (!valid) {selection=null;$('addHandler').disabled=true;linkBar();if(docKind==='stack')playUI();return;}
+    if (docKind!=='stack') {mode='browse';selection=null;modes();}
 
     if (docKind==='reference') {
       clearPubStage();
@@ -420,7 +502,7 @@
   }
   $('feedback').onclick=()=>issue?goLine(issue.line):compile();
   code.onscroll=sync;
-  code.oninput=()=>{undo=[];redo=[];selection=null;$('addHandler').disabled=true;dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
+  code.oninput=()=>{undo=[];redo=[];selection=null;$('addHandler').disabled=true;linkBar();dirty=true;stop();highlight();clearTimeout(debounce);debounce=setTimeout(()=>compile(),140);};
   document.addEventListener('selectionchange',cursor);
   code.addEventListener('keydown',e=>{
     if (e.key==='Tab'&&!e.shiftKey) {
@@ -438,7 +520,7 @@
   };
   function loadSource(s) {
     if (dirty&&!confirm('Replace unsaved source? Save a copy first if you want to keep it.')) return;
-    undo=[];redo=[];scriptMode=false;eol=s.match(/\r\n?|\n/)?.[0]||'\n';bom=s.startsWith('\uFEFF')?'\uFEFF':'';
+    undo=[];redo=[];mode='browse';eol=s.match(/\r\n?|\n/)?.[0]||'\n';bom=s.startsWith('\uFEFF')?'\uFEFF':'';
     code.value=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'); code.scrollTop=0; code.scrollLeft=0;
     code.setSelectionRange(0,0);
     dirty=false;compile(true);
@@ -510,7 +592,7 @@
   $('dismiss').onclick=()=>$('help').close();
   document.addEventListener('keydown',e=>{
     if ($('help').open) return;
-    if (e.key==='Escape') {menus();hideExit();}
+    if (e.key==='Escape') {menus();hideExit();if(mode==='edit'&&selection)cancelLink();}
     if (e.ctrlKey||e.metaKey) {
       if (e.key==='Enter') { e.preventDefault();restart(); }
       if (e.key.toLowerCase()==='s') {e.preventDefault();$('save').click();}

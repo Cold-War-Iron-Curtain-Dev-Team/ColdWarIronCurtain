@@ -42,6 +42,33 @@ const ScriptEdit=((L,P)=>{
     const card=L.compile(result).cards.find(d=>d.name===c.name);
     return {source:result,card:c.name,line:handler(card,{name}).line+1};
   }
-  return {objects,handler,add};
+  // Where an object leads. An inline GO TO also gives the source span of its
+  // destination, as offsets into this exact text. Never keep them for a later revision.
+  function link(source,selection){
+    if(selection.source!==source)throw Error('Source changed. Select the object again.');
+    const s=L.compile(source),c=s.cards.find(c=>c.name===selection.card);
+    const o=c&&objects(c).find(o=>o.line===selection.line);
+    if(!o)throw Error('Select an object on the card.');
+    const info={object:o,type:handler(c,o)?'script':o.action?.type||'none',
+      cards:s.cards.filter(d=>objects(d).some(x=>x.line===o.line)).map(d=>d.name)};
+    if(info.type!=='go')return info;
+    const breaks=/\r\n?|\n/g;
+    let at=0;
+    for(let n=1;n<o.line;n++){breaks.exec(source);at=breaks.lastIndex;}
+    const token=P.tokens(source.slice(at).split(/[\r\n]/,1)[0],o.line,L).at(-1);
+    return {...info,target:o.action.target,start:at+token.start,end:at+token.end};
+  }
+  // Point a link at another card. Nothing but the destination token changes.
+  // Returns null when the link already goes there.
+  function retarget(source,selection,target){
+    const at=link(source,selection);
+    if(at.type!=='go')throw Error('Select a button with a GO TO link.');
+    if(!L.compile(source).cards.some(c=>c.name===target))throw Error('Choose a card in this stack.');
+    if(target===at.target)return null;
+    const result=source.slice(0,at.start)+target+source.slice(at.end);
+    L.compile(result);
+    return {source:result,card:selection.card,line:selection.line};
+  }
+  return {objects,handler,add,link,retarget};
 })(typeof module==='undefined'?Language:require('./language'),typeof module==='undefined'?Program:require('./program'));
 if(typeof module!=='undefined')module.exports=ScriptEdit;

@@ -15,7 +15,13 @@ A writer should be able to follow a button from one historical exhibit to anothe
 1. Check `git status --short --branch` and the current task. The experimental branch is `curtaintalk-dev`, originally based on `stock-market-dev`. Preserve local work. For this experiment, the [root branch exception](../../CLAUDE.md#curtaintalk-experiments-on-curtaintalk-dev) applies. Keep any requested push on the selected experimental branch.
 2. Read [DESIGN.md](DESIGN.md) for the authoring model and [README.md](README.md) for the commands that work today. [ROADMAP.md](ROADMAP.md) separates proposed work from the checked-in implementation. Use [CWIC_TESTING.md](CWIC_TESTING.md) when testing a game package.
 3. Check the actual files before choosing the next unfinished step. The 0.1 starting point is [736c76f3](https://github.com/Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain/commit/736c76f3efa06962138ff2d51e0dbe713d255223). Later commits may have completed part of the plan.
-4. Run the baseline below from the repository root. The tool runs offline with Node.js 18 or newer and no npm dependencies. A code-only checkout is enough for these tests.
+4. Run the baseline below from the repository root. The tool runs offline with Node.js 18 or newer and no npm dependencies. A code-only checkout also needs the few binaries that the ship and font checks read:
+
+```sh
+git sparse-checkout add '/_tools/curtaintalk/**' '/Cold War Iron Curtain/gfx/interface/curtaintalk/**' '/Cold War Iron Curtain/gfx/interface/hcp_computer_room/**' '/Cold War Iron Curtain/sound/events/hcp_computer_room*' '/Cold War Iron Curtain/gfx/fonts/cwic_topaz_16.dds'
+```
+
+`tools/ship-room.js --check` and its test depend on the FFmpeg build. With 6.1.1 they report `s2.png` as stale on an untouched checkout. The photographs decode to the same pixels, but the check compares filtered PNG rows. Two film strips and two sound clips decode differently. Do not republish the museum to clear this.
 
 ```sh
 cd _tools/curtaintalk
@@ -33,13 +39,13 @@ node cli.js check examples/room/computer_room.ct
 node cli.js check examples/reference.ctp
 ```
 
-The suite currently runs **136 tests** in Node (run from `_tools/curtaintalk/` because test fixtures resolve relative to that directory). Its Computer room study stack has four cards and a 240 ms opening fade. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
+The suite currently runs **146 tests** in Node (run from `_tools/curtaintalk/` because test fixtures resolve relative to that directory). Its Computer room study stack has four cards and a 240 ms opening fade. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
 
 ## What exists
 
 | State | Contents |
 | --- | --- |
-| **Stacks (0.1–0.3) & Motion** | v1/v2 compilers, interpreter, raster preview, `HyperCurtain.html` script selection/handler conversion, static & motion exports (`readyEntry`, `padFilms`, `bindRoutes`), and Finance start-up sequences shipped via [ship.js](ship.js). |
+| **Stacks (0.1–0.3) & Motion** | v1/v2 compilers, interpreter, raster preview, `HyperCurtain.html` link editing (**Edit**) and script selection/handler conversion (**Script**), static & motion exports (`readyEntry`, `padFilms`, `bindRoutes`), and Finance start-up sequences shipped via [ship.js](ship.js). |
 | **Multimedia Publications (`hcp_*`)** | 800 × 476 `PUBLICATION id "Title"` format (`src/publication.js`), FFmpeg/FFprobe media pipeline (`src/media.js`), native read-only receipt exporter (`src/native.js`), portable/offline publisher (`src/publisher.js`), and the **Computer Room** museum shipped via [tools/ship-room.js](tools/ship-room.js) (pixel-based PNG verification). |
 | **Dated Reference Publications (`.ctp`)** | `PUBLICATION name` grammar (`src/reference.js`) with `INCLUDE`, West/East `EDITION` spans, chronological `REVISION`s, anti-anachronism link checks, `^source` citations, `RETIRED` permanent IDs, optional `PHOTO`/`AUDIO`/`MOVIE`/`CHAPTER`/`MEDIA`, `src/reference_reader.js`, `src/reference_cwic.js` (flat per-edition GUIs, index/section/source localisation, 6-slot back history, tours, `TAG` quick-open, optional media/fonts), `src/font.js` (BDF-to-DDS + `parseFnt`), and `src/reference_cli.js` (`check`, `run`, `json`, `publish`, `font`). |
 | **Authoring Surfaces** | Standalone `HyperCurtain.html` (all 3 document types + offline HTML/JSON export) and Antigravity **HyperCurtain Studio** extension `0.6.0` (`antigravity/` + `studio/workbench.js`, `.ct`/`.ctp` custom editor, Templates, `THEME`/`RECEIPT`/`REQUIRE`, keyboard nudging, Score playhead/timeline, Message Box, worker `publishRef`). |
@@ -54,17 +60,17 @@ The suite currently runs **136 tests** in Node (run from `_tools/curtaintalk/` b
 - [src/publication.js](src/publication.js), [src/media.js](src/media.js), [src/native.js](src/native.js), [src/publisher.js](src/publisher.js), and [src/publication-cli.js](src/publication-cli.js) handle multimedia publications (`PUBLICATION id "Title"`) and the `hcp_*` exporter.
 - [src/reference.js](src/reference.js), [src/reference_reader.js](src/reference_reader.js), [src/reference_cwic.js](src/reference_cwic.js), [src/reference_cli.js](src/reference_cli.js), and [src/font.js](src/font.js) handle dated `.ctp` publications, offline HTML readers, flat per-edition HOI4 exports, and BDF-to-DDS bitmap fonts.
 - [build.js](build.js) assembles [HyperCurtain.html](HyperCurtain.html) (embedding `Publication`, `Reference`, `ReferenceReader`, `Reader`, and `OFFLINE_CORE`) and [CWIC-Reference.html](CWIC-Reference.html).
-- [test/core.test.js](test/core.test.js), [test/program.test.js](test/program.test.js), [test/motion.test.js](test/motion.test.js), [test/publication.test.js](test/publication.test.js), [test/font.test.js](test/font.test.js), [test/reference.test.js](test/reference.test.js), [test/reference_cwic.test.js](test/reference_cwic.test.js), [test/cli_reference.test.js](test/cli_reference.test.js), and [test/studio.test.js](test/studio.test.js) cover compilers, exports, CLI, fonts, and DOM-simulated studio behavior. A passing DOM simulation does not establish browser layout, live IDE webview UX, actual downloads, or HOI4 behavior.
+- [test/core.test.js](test/core.test.js), [test/program.test.js](test/program.test.js), [test/editing.test.js](test/editing.test.js), [test/motion.test.js](test/motion.test.js), [test/publication.test.js](test/publication.test.js), [test/font.test.js](test/font.test.js), [test/reference.test.js](test/reference.test.js), [test/reference_cwic.test.js](test/reference_cwic.test.js), [test/cli_reference.test.js](test/cli_reference.test.js), and [test/studio.test.js](test/studio.test.js) cover compilers, exports, CLI, fonts, and DOM-simulated studio behavior. A passing DOM simulation does not establish browser layout, live IDE webview UX, actual downloads, or HOI4 behavior.
 
 The study has its own [interface](study/ui.html), [interaction logic](study/runtime.js), [source edits](study/editing.js) and [tests](study/card-study.test.js). Both editors bundle the same four `src/` modules. After changing shared code, run `node build.js` and `node study/build.js` and review both outputs.
 
-## First implementation assignment
+## Next implementation assignment
 
-When asked to begin 0.2, start with [0.2A](ROADMAP.md#02a-edit-a-link-in-place). Give the author a way to select an existing GO TO button, choose a destination, apply the edit, undo it and follow the new link. Preserve comments, whitespace, quoting, unrelated commands and the ability to open the file in 0.1.
+[0.2A](ROADMAP.md#02a-edit-a-link-in-place) is done. **Edit** in the main editor selects a GO TO button, changes its destination and nothing else, and supports undo and redo. `ScriptEdit.link` and `ScriptEdit.retarget` in [src/editing.js](src/editing.js) are the pure functions. `links`, `linkBar`, `pickLink` and `cancelLink` in [studio/app.js](studio/app.js) are the controls.
 
-Use the study as an interaction reference. Its patcher can rewrite the whole action and its loader normalizes line endings. For the main editor, target the destination token in the current source revision and test the [commented example](DESIGN.md#try-the-link-experiment) as well as the [full stack](study/computer_room.ct).
+Continue with [0.2B](ROADMAP.md#complete-the-02-editor): select and drag local TEXT and BUTTON objects. Use the study as an interaction reference. Its patcher can rewrite a whole action and its loader normalizes line endings, so follow `retarget` instead: find the tokens in the current source revision, replace only those and compile the result before accepting it.
 
-Keep this first change inside the tool. It needs no game assets, new language syntax, changes to Finance or changes to the museum events. Do not let an archive reader re-fire a gameplay event to display its content.
+Keep these changes inside the tool. It needs no game assets, new language syntax, changes to Finance or changes to the museum events. Do not let an archive reader re-fire a gameplay event to display its content.
 
 ## Finish a task
 

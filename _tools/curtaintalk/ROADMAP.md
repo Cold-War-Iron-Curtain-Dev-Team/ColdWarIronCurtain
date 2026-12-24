@@ -4,7 +4,7 @@
 
 **Current preview** · At **0.6**, [CurtainTalk](LANGUAGE.md) supports three document types in one toolchain: **Stacks** (`STACK name`, `.ct`, with v1/v2 event handlers, commands, functions, bounded loops, and `motion.js` `readyEntry`/`padFilms`/`bindRoutes`), **Multimedia Publications** (`PUBLICATION id "Title"`, `.ct`, with shared templates, FFmpeg media, `hcp_*` native export, and the shipped **Computer Room** museum), and **Dated Reference Publications** (`PUBLICATION name`, `.ctp`, with West/East editions, revisions, citations, tours, optional media, `src/font.js` BDF-to-DDS fonts, and `src/reference_cwic.js`). All three open in [HyperCurtain.html](HyperCurtain.html), the Antigravity **HyperCurtain Studio** extension (`0.6.0`), and [cli.js](cli.js). Remaining live checks include desktop browser layout, running the packaged VSIX inside Antigravity/VS Code, `mediaBase` FFmpeg exports for `.ctp`, and in-game HOI4 verification of exported `.ctp` / `hcp_*` packages.
 
-The historical sequence below still tracks the separate 0.2 visual editing work. Its proposed syntax is superseded by the language reference. Direct link picking, dragging, audio import and the live campaign museum remain separate work.
+The historical sequence below still tracks the separate 0.2 visual editing work. Its proposed syntax is superseded by the language reference. Link editing in place (0.2A) is implemented. Dragging, linked-card creation, audio import and the live campaign museum remain separate work.
 
 This plan is a sequence of independently testable changes. The milestone numbers express order, not release dates. Read [the handoff](CLAUDE.md) and [the design](DESIGN.md) before implementing a step.
 
@@ -12,9 +12,11 @@ The [runnable study](study/README.md) demonstrates the authoring gestures for 0.
 
 ## Ready-to-use Claude task
 
-> Work on `curtaintalk-dev` in `_tools/curtaintalk`. Read the local CLAUDE.md, DESIGN.md and this plan. Try the link edit in study/HyperCurtain-Card-Study.html or run `node --test study/card-study.test.js` to see its expected behavior. Implement **0.2A only**. Add Browse and Edit behavior for an existing GO TO button. Preserve the source except for the selected destination, support undo and redo, and test reloading the result. Keep the 0.1 language and CWIC export behavior compatible. Update the guide, rebuild HyperCurtain.html and report the tests you actually ran. Keep game files and other branches unchanged.
+> Work on `curtaintalk-dev` in `_tools/curtaintalk`. Read the local CLAUDE.md, DESIGN.md and this plan. Try dragging in study/HyperCurtain-Card-Study.html or run `node --test study/card-study.test.js` to see its expected behavior. Implement **0.2B only**. In Edit, select and drag local TEXT and BUTTON objects, with keyboard movement and direct entry. Preserve the source except for the moved coordinates, make one drag one undo entry, and test reloading the result. Keep the 0.1 language and CWIC export behavior compatible. Update the guide, rebuild HyperCurtain.html and report the tests you actually ran. Keep game files and other branches unchanged.
 
 ## 0.2A Edit a link in place
+
+**Implemented 24 December 2026.** Choose **Edit**, select an outlined button and pick a card under **goes to**. Every row of the acceptance table is covered in [test/editing.test.js](test/editing.test.js) and [test/studio.test.js](test/studio.test.js). The edit, the downloaded CRLF file, reopening it, keyboard use and the layout at 1440, 1024 and 390 pixels were also checked in Chromium. It works for inline GO TO links in programmable stacks as well, including HOTSPOTs and controls shared by a BACKGROUND. Limits: a GO TO inside a click script, an automatic exit, OPEN and CLOSE are named in Edit and changed in Script. A manual source edit still starts a new undo history.
 
 **User story.** A writer follows **HyperCard → Follow the link → Quadra**. On returning to HyperCard, the writer points the button at Windows 95 and immediately tries it. There is no need to locate a line or type a coordinate.
 
@@ -41,7 +43,7 @@ The [runnable study](study/README.md) demonstrates the authoring gestures for 0.
 | Undo, redo, save, reopen | Undo restores Quadra. Redo restores Windows 95. The reopened file compiles in 0.1 and follows the new link. |
 | Try OPEN, CLOSE and a timed automatic card | The existing playback and game handoff behavior is preserved. Unsupported visual targets are clearly identified. |
 
-**Stop point.** One successful end-to-end link edit is the milestone. Defer drag tools, new language constructs, media, game integration and the standalone design study’s other controls to later steps.
+**Stop point.** One successful end-to-end link edit was the milestone. Defer drag tools, new language constructs, media, game integration and the standalone design study’s other controls to later steps.
 
 ## Complete the 0.2 editor
 

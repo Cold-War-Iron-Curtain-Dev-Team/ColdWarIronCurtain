@@ -39,8 +39,9 @@ Open [HyperCurtain.html](HyperCurtain.html) from your local checkout in a curren
 1. The editor opens on the encyclopedia index. Choose **Factions**, follow **See: Treaties**, then click **< Index** and **Resume: Treaties**. For the older market tour below, choose **Market Workbench** in the filename menu and press **Run**.
 2. Choose **Archive >**, then **Weekly record**. The player shows the Finance effects this action would invoke. Use **Back to preview** to continue.
 3. Select **boot** in Cards. Change the last `WAIT 460` to `WAIT 960`. Press Ctrl+Enter. The total should change from 2.50 to 3.00 seconds.
-4. Change the palette to Phosphor. This edits the source. Try a typo in a command to see the line diagnostic, then fix it.
-5. **Save .ct** downloads your source. Use the filename menu to load **Museum terminal**, **New stack**, **The Computer Room** (multimedia `.ct` with templates, tours and offline HTML export), or **Cold War Reference Library** (dated `.ctp` with Date and West/East bloc controls and offline HTML export). **Open** reads a saved `.ct` or `.ctp` file (up to 512 KiB). Keep the source file for future edits. The editor has no autosave.
+4. Choose **Edit** and select **Archive >** on the desk card. Pick `boot` under **goes to** and press **Apply**. One word changes in the source. **Undo** puts it back. **Browse** follows the link as a reader would.
+5. Change the palette to Phosphor. This edits the source. Try a typo in a command to see the line diagnostic, then fix it.
+6. **Save .ct** downloads your source. Use the filename menu to load **Museum terminal**, **New stack**, **The Computer Room** (multimedia `.ct` with templates, tours and offline HTML export), or **Cold War Reference Library** (dated `.ctp` with Date and West/East bloc controls and offline HTML export). **Open** reads a saved `.ct` or `.ctp` file (up to 512 KiB). Keep the source file for future edits. The editor has no autosave.
 
 The chart uses sample data. Nothing in the browser reads campaign state.
 
@@ -276,7 +277,7 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | [src/program.js](src/program.js) | Tokenize extended source, parse scripts and validate references. |
 | [src/runtime.js](src/runtime.js) | Dispatch events and advance the virtual clock. |
 | [src/targets.js](src/targets.js) | Explore finite interactions and prepare ordinary cards for export. |
-| [src/editing.js](src/editing.js) | Convert inline actions into source-preserving click handlers. |
+| [src/editing.js](src/editing.js) | Convert inline actions into source-preserving click handlers. Find the destination of a GO TO link in the source and point it at another card. |
 | [src/raster.js](src/raster.js) | Draw the bitmap font, layers, buttons and dithered fades at a given millisecond. |
 | [src/export.js](src/export.js) | Translate compiled cards into frame sequences or static CWIC files. This is where the Finance effects and the live values' names are mapped. |
 | [src/motion.js](src/motion.js) | Compile each way into a card into a pile of strips, play the pile offline, and write the CWIC motion package (`readyEntry`, `padFilms`, `bindRoutes`). Not part of the editor bundle. |
@@ -306,4 +307,4 @@ The tests cover syntax, errors, timing boundaries, click paths, raster samples, 
 
 ## Next work
 
-Stack editing in `HyperCurtain.html` supports script selection and handler insertion; dragging, link picking and linked-card creation for v1 stacks remain in the [visual study](study/README.md). Multimedia publications and `.ctp` reference publications are verified in Node (including CLI, worker and DOM-simulated studio tests). Remaining live checks include interactive desktop browser rendering, running the packaged VSIX inside Antigravity/VS Code, running `package.py` end-to-end, testing `reference_cwic.build(..., {mediaBase})` against real media files, and loading exported `.ctp` / `hcp_*` packages in HOI4 ([CWIC_TESTING.md](CWIC_TESTING.md)).
+Stack editing in `HyperCurtain.html` supports changing a link in place, script selection and handler insertion. Dragging, label edits and linked-card creation for v1 stacks remain in the [visual study](study/README.md) and are [next in the plan](ROADMAP.md#complete-the-02-editor). Multimedia publications and `.ctp` reference publications are verified in Node (including CLI, worker and DOM-simulated studio tests). Remaining live checks include interactive desktop browser rendering, running the packaged VSIX inside Antigravity/VS Code, running `package.py` end-to-end, testing `reference_cwic.build(..., {mediaBase})` against real media files, and loading exported `.ctp` / `hcp_*` packages in HOI4 ([CWIC_TESTING.md](CWIC_TESTING.md)).

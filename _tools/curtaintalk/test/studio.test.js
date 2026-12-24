@@ -33,10 +33,12 @@ function start(example='market') {
   document.createElement=()=>new Element();
   const callbacks=new Map();
   let seq=0,clock=0;
+  const saved=[];
   const ctx=vm.createContext({document,window:new Element(),getComputedStyle:()=>({padding:'20px'}),
     ResizeObserver:class{observe(){}},ImageData:class{constructor(data,w,h){assert.equal(data.length,w*h*4);this.data=data;}},
     requestAnimationFrame:f=>{callbacks.set(++seq,f);return seq;},cancelAnimationFrame:i=>callbacks.delete(i),
-    setTimeout,clearTimeout,performance:{now:()=>clock},TextEncoder,Blob,URL,confirm:()=>true});
+    setTimeout:(f,ms)=>setTimeout(f,ms).unref(),clearTimeout,performance:{now:()=>clock},TextEncoder,TextDecoder,Blob,confirm:()=>true,
+    URL:{createObjectURL(blob){saved.push(blob);return 'blob:studio';},revokeObjectURL(){}}});
   for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(js,ctx);
   function advance(ms){
     clock+=ms;
@@ -47,7 +49,15 @@ function start(example='market') {
     document.listeners.click({target:elements.file});
     delete elements.file.dataset.example;
   }
-  return {el:elements,advance,document};
+  // Open a file through the picker, and press an overlay control by its label.
+  const open=text=>{elements.picker.files=[new Blob([text])];return elements.picker.onchange();};
+  const labels=()=>elements.actions.children.map(b=>b.attrs['aria-label']);
+  const press=label=>{
+    const b=elements.actions.children.find(b=>b.attrs['aria-label']===label);
+    assert.ok(b,label+' is not among '+labels().join(' | '));
+    b.click();
+  };
+  return {el:elements,advance,document,open,labels,press,saved};
 }
 test('bundled studio runs, pauses, resumes, navigates, and previews a handoff',()=>{
   const {el,advance}=start();
@@ -118,6 +128,147 @@ test('the studio stop control cancels a pending handler',()=>{
   assert.equal(el.screen.image,picture);
   assert.equal(el.scriptMode.attrs['aria-pressed'],'true');
   el.restart.click();assert.equal(el.actions.children.length,1);
+});
+// The commented example in the design guide is the pinned fixture for link editing.
+const room=fs.readFileSync('DESIGN.md','utf8').replace(/\r\n?/g,'\n').match(/```ct\n([\s\S]*?)```/)[1];
+const moved=room.replace('"Follow the link" GO TO quadra','"Follow the link" GO TO windows');
+const followed='Edit · Follow the link · goes to quadra';
+async function atHypercard(){
+  const s=start();
+  await s.open(room);
+  s.press('HyperCard');s.advance(320);
+  assert.equal(s.el.cardInfo.textContent,'hypercard · interactive');
+  return s;
+}
+test('a link is followed in Browse, repointed in Edit and followed again',async()=>{
+  const {el,advance,press,labels}=await atHypercard();
+  press('Follow the link');advance(320);
+  assert.equal(el.cardInfo.textContent,'quadra · interactive');
+  press('HyperCard');advance(320);
+  const image=el.screen.image.data.slice();
+  el.editMode.click();
+  assert.deepEqual([el.editMode,el.browse,el.scriptMode].map(b=>b.attrs['aria-pressed']),['true','false','false']);
+  assert.equal(el.transport.hidden,true);assert.equal(el.linkBar.hidden,false);
+  assert.deepEqual(labels(),[followed,'Edit · Catalog · goes to catalog']);
+  // Selecting does not navigate, hand off or start a clock.
+  press(followed);advance(1000);
+  assert.equal(el.cardInfo.textContent,'hypercard · interactive');assert.equal(el.handoff.hidden,true);
+  assert.deepEqual([...el.screen.image.data],[...image]);
+  assert.equal(el.actions.children[0].attrs['aria-pressed'],'true');
+  assert.equal(el.linkName.textContent,'Follow the link');
+  assert.deepEqual(el.linkTo.children.map(o=>o.value),['catalog','hypercard','quadra','windows']);
+  assert.equal(el.linkTo.value,'quadra');assert.equal(el.linkApply.disabled,true);
+  el.linkTo.value='windows';el.linkTo.onchange();
+  assert.equal(el.linkApply.disabled,false);
+  el.linkApply.click();
+  assert.equal(el.code.value,moved);
+  assert.match(el.filename.textContent,/ \*$/);
+  assert.equal(el.cardInfo.textContent,'hypercard · interactive');
+  assert.equal(el.linkTo.value,'windows','the edited button stays selected');
+  el.browse.click();
+  assert.equal(el.transport.hidden,false);assert.equal(el.linkBar.hidden,true);
+  press('Follow the link');advance(320);
+  assert.equal(el.cardInfo.textContent,'windows · interactive');
+  press('Catalog');press('Quadra 840AV');
+  assert.equal(el.cardInfo.textContent,'quadra · interactive','the catalog link still works');
+});
+test('a repointed link undoes, redoes, saves and reopens',async()=>{
+  const s=await atHypercard(),{el}=s;
+  el.editMode.click();s.press(followed);
+  el.linkTo.value='windows';el.linkTo.onchange();el.linkApply.click();
+  el.strip.children[0].click();
+  assert.equal(el.cardInfo.textContent,'catalog · interactive');
+  el.undoEdit.click();
+  assert.equal(el.code.value,room);
+  assert.equal(el.cardInfo.textContent,'hypercard · interactive','undo returns to the edited card');
+  assert.equal(el.linkTo.value,'quadra');
+  assert.equal(el.undoEdit.disabled,true);
+  el.redoEdit.click();assert.equal(el.code.value,moved);
+  for(const eol of ['\n','\r\n']){
+    const t=start();
+    await t.open(room.replace(/\n/g,eol));
+    t.el.strip.children[1].click();t.el.editMode.click();t.press(followed);
+    t.el.linkTo.value='windows';t.el.linkTo.onchange();t.el.linkApply.click();
+    t.el.save.click();
+    const text=await t.saved.at(-1).text();
+    assert.equal(text,moved.replace(/\n/g,eol));
+    const again=start();
+    await again.open(text);
+    assert.equal(again.el.undoEdit.disabled,true);
+    again.press('HyperCard');again.advance(320);again.press('Follow the link');
+    assert.equal(again.el.cardInfo.textContent,'windows · interactive');
+  }
+});
+test('cancel, an unchanged link and a stale or broken source leave no edit behind',async()=>{
+  const {el,press,labels,document}=await atHypercard();
+  el.editMode.click();press(followed);
+  el.linkTo.value='windows';el.linkTo.onchange();el.linkCancel.click();
+  assert.equal(el.code.value,room);assert.equal(el.undoEdit.disabled,true);
+  assert.equal(el.linkTo.hidden,true);assert.equal(el.cardInfo.textContent,'hypercard · interactive');
+  press(followed);
+  document.listeners.keydown({key:'Escape'});
+  assert.equal(el.linkTo.hidden,true,'Escape cancels too');
+  press(followed);el.linkApply.click();
+  assert.equal(el.code.value,room);assert.equal(el.undoEdit.disabled,true);
+  // Lines inserted above the open button close it. Nothing is written until it is picked again.
+  const longer=room.replace('CARD catalog','# A new note\n\nCARD catalog');
+  el.linkTo.value='windows';el.linkTo.onchange();
+  el.code.value=longer;el.code.oninput();
+  assert.equal(el.linkApply.hidden,true);
+  el.linkApply.click();assert.equal(el.code.value,longer);
+  el.editMode.click();press(followed);
+  el.linkTo.value='windows';el.linkTo.onchange();el.linkApply.click();
+  assert.equal(el.code.value,longer.replace('"Follow the link" GO TO quadra','"Follow the link" GO TO windows'));
+  // A broken command keeps the last picture and blocks edits and exports.
+  const good=el.code.value,image=el.screen.image;
+  el.code.value=good+'\nBOGUS';el.code.oninput();el.editMode.click();
+  assert.equal(el.stale.hidden,false);assert.equal(el.screen.image,image);
+  assert.equal(el.actions.inert,true);assert.equal(el.export.disabled,true);assert.equal(el.linkApply.hidden,true);
+  el.linkApply.click();assert.equal(el.code.value,good+'\nBOGUS');
+  el.code.value=good;el.code.oninput();el.editMode.click();
+  assert.equal(el.stale.hidden,true);
+  assert.equal(labels()[0],'Edit · Follow the link · goes to windows');
+});
+test('Edit names what it cannot change and settles a timed card without leaving it',()=>{
+  const {el,advance,press,labels,document}=start();
+  el.editMode.click();
+  assert.deepEqual(labels(),['Edit · Quotes · opens Finance / quotes','Edit · Portfolio · opens Finance / portfolio','Edit · Archive > · goes to archive']);
+  press('Edit · Quotes · opens Finance / quotes');
+  assert.equal(el.handoff.hidden,true);
+  assert.equal(el.linkTo.hidden,true);assert.equal(el.linkApply.hidden,true);
+  assert.match(el.linkNote.textContent,/opens Finance \/ quotes. Change that in Script/);
+  // Edit pressed during the introduction stops on that card, short of its exit.
+  el.restart.click();advance(600);
+  assert.equal(el.cardInfo.textContent,'boot · timed');
+  el.editMode.click();advance(5000);
+  assert.match(el.cardInfo.textContent,/^boot · /);
+  assert.deepEqual(labels(),[]);
+  assert.match(el.linkNote.textContent,/boot goes to desk by itself/);
+  el.restart.click();advance(2500);
+  assert.equal(el.cardInfo.textContent,'desk · interactive');
+  press('Quotes');assert.equal(el.handoff.hidden,false);
+  // A publication has its own reader. Edit does not follow the author into it.
+  el.editMode.click();
+  el.file.dataset.example='reference';
+  document.listeners.click({target:el.file});
+  assert.equal(el.linkBar.hidden,true);assert.equal(el.transport.hidden,false);assert.equal(el.editMode.disabled,true);
+});
+test('a shared link in a programmable stack says how many cards it is on',()=>{
+  const {el,press,labels}=start('encyclopedia');
+  assert(!labels().some(l=>/^Edit/.test(l)));
+  el.editMode.click();
+  assert(labels().includes('Edit · Select an article above · runs a script'));
+  assert(labels().includes('Edit · Quit · closes the stack'));
+  el.strip.children[2].click();
+  assert.equal(el.cardInfo.textContent,'starts · interactive');
+  press('Edit · < Index · goes to index');
+  assert.equal(el.linkNote.textContent,'on 12 cards goes to');
+  const before=el.code.value;
+  el.linkTo.value='factions';el.linkTo.onchange();el.linkApply.click();
+  assert.equal(el.code.value.length-before.length,'factions'.length-'index'.length);
+  assert.equal(el.cardInfo.textContent,'starts · interactive');
+  el.strip.children[4].click();
+  assert(labels().includes('Edit · < Index · goes to factions'),'one edit reaches every card');
 });
 test('invalid builds retain the previous image, disable export and recover',()=>{
   const {el}=start();

@@ -30,8 +30,9 @@ END CARD
 
 1. Click **Visit** twice. The first click says “Welcome!” and the next says “Visit 2”.
 2. Open **Variables & log** to find the count and the handler that ran. Close the inspector and press **Run** to reset the counter.
-3. Choose **Script**, then select the button. The editor selects its handler in the source. Select a field without a handler and choose **Add handler**. Undo restores the source. A manual source change starts a new visual undo history.
-4. Save the source and reopen it. The compiled program and running state are separate. A save includes the script and its initial values. The next run starts fresh.
+3. To change where a plain link goes, choose **Edit**, select the button and pick a card. This works on a `BUTTON` or `HOTSPOT` with an inline `GO TO`. A control on a `BACKGROUND` shows how many cards share it. Buttons that run a script, open Finance or close the stack are named there and changed in Script.
+4. Choose **Script**, then select the button. The editor selects its handler in the source. Select a field without a handler and choose **Add handler**. Undo restores the source. A manual source change starts a new visual undo history.
+5. Save the source and reopen it. The compiled program and running state are separate. A save includes the script and its initial values. The next run starts fresh.
 
 An unlimited visit counter eventually exceeds the 32-state export limit. To try a portable example, open [Conditional navigation](examples/choice.ct), which has only two possible values for its power switch.
 
