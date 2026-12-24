@@ -1,5 +1,6 @@
 """The 620 x 476 card sits between two control strips on the colour machines."""
 from extract import HERE,MOD,ASSETS,Image,ImageDraw
+import win95
 from PIL import ImageFont,ImageOps
 import os,math,json
 from functools import lru_cache
@@ -15,7 +16,8 @@ GOLD='#f6d08c'
 @lru_cache(None)
 def font(n,k='sans'):
     family={'sans':'Sans','b':'Sans-Bold','serif':'Serif','sb':'Serif-Bold','mono':'SansMono','italic':'Serif-Italic'}[k]
-    return ImageFont.truetype('DejaVu'+family+'.ttf',n)
+    # Basic layout gives the same letter spacing whether or not Raqm is installed.
+    return ImageFont.truetype('DejaVu'+family+'.ttf',n,layout_engine=ImageFont.Layout.BASIC)
 def label(d,x,y,s,n=14,c=INK,k='sans',anchor='lt',limit=None):
     if limit:
         while len(s)>1 and font(n,k).getlength(s)>limit:s=s[:-2]+'…'
@@ -54,15 +56,15 @@ def emblem(im,x,y,s):
 def frame(os):
     if os=='mac8':return
     w,h=860,594
-    base='#e3e0ce' if os=='win98' else '#c4d9db'
-    im=gradient(w,h,base,'#827d72' if os=='win98' else '#638c9b')
+    base='#e3e0ce' if os=='win95' else '#c4d9db'
+    im=gradient(w,h,base,'#827d72' if os=='win95' else '#638c9b')
     d=ImageDraw.Draw(im)
     for i,c in enumerate(['#494741','#f8f8ed',base,'#a39f97','#383832','#0d151b']):
         m=[0,2,5,15,20,25][i]
         d.rounded_rectangle((m,m,859-m,538-m//2),27-m//2,fill=c)
     d.rounded_rectangle((26,31,834,515),6,fill='black')
     for x in (30,740):
-        rect(d,x,35,90,476,'#b6bec7' if os=='win98' else '#d8d9de')
+        rect(d,x,35,90,476,'#c0c0c0' if os=='win95' else '#d8d9de')
     for x in (30,740):
         for j in range(14):rect(d,x+6+5*j,490,2,11,'#687077')
     rect(d,120,35,620,476,'#070809')
@@ -94,49 +96,38 @@ def home(p):
     save(im,'home',256)
     return im
 def desktop(os):
-    win=os=='win98';im=Image.new('RGB',(620,476),'#008282') if win else gradient(620,476,'#243e7a','#719cb0')
-    d=ImageDraw.Draw(im)
-    if not win:
+    if os=='win95':im=win95.desktop()
+    else:
+        im=gradient(620,476,'#243e7a','#719cb0');d=ImageDraw.Draw(im)
         for y in range(22,476,3): d.line((0,y,620,y),'#496693')
         rect(d,0,0,620,23,'#eeeded');label(d,10,5,'◆   File    Edit    View    Special    Help',13,'#14151a','b')
         label(d,553,5,'Finder',14,'black','b')
-    else:
-        bevel(d,0,444,620,32);bevel(d,3,447,82,26);label(d,14,453,'▣  Start',14,'black','b')
-        bevel(d,94,447,174,26,down=True);label(d,104,453,'World Factbook 98',14,'black')
-        label(d,558,453,'12:00',14,'black')
-    for i,name in enumerate(['Factbook','World Atlas','Media','Preferences']):
-        x=48 if win else 565;y=58+92*i
-        if i==1:emblem(im,x-22,y-18,45)
-        else:
-            bevel(d,x-22,y-18,45,38,'#e6e4d8')
-            rect(d,x-17,y-13,34,6,'#0f3d88')
-            if i==0:
-                for j in range(3):rect(d,x-14,y+j*5,26,2,'#34395d')
-            if i==2:d.polygon([(x-6,y-5),(x-6,y+13),(x+10,y+4)],'#305ba4')
-            if i==3:
-                for j in range(3):
-                    rect(d,x-12+11*j,y-4,2,17,'black');bevel(d,x-14+11*j,y-2+j*4,8,6)
-        label(d,x,y+30,name,13,'#08162c','b','mt')
-        label(d,x-1,y+29,name,13,'white','b','mt')
+        for i,name in enumerate(['Factbook','World Atlas','Media','Preferences']):
+            x=565;y=58+92*i
+            if i==1:emblem(im,x-22,y-18,45)
+            else:
+                bevel(d,x-22,y-18,45,38,'#e6e4d8')
+                rect(d,x-17,y-13,34,6,'#0f3d88')
+                if i==0:
+                    for j in range(3):rect(d,x-14,y+j*5,26,2,'#34395d')
+                if i==2:d.polygon([(x-6,y-5),(x-6,y+13),(x+10,y+4)],'#305ba4')
+                if i==3:
+                    for j in range(3):
+                        rect(d,x-12+11*j,y-4,2,17,'black');bevel(d,x-14+11*j,y-2+j*4,8,6)
+            label(d,x,y+30,name,13,'#08162c','b','mt')
+            label(d,x-1,y+29,name,13,'white','b','mt')
     save(im,'desktop_'+os)
     return im
 def startup(os,i):
-    win=os=='win98'
+    win=os=='win95'
     im=Image.new('RGB',(620,476),'#080a0c' if win else '#a4a5aa');d=ImageDraw.Draw(im)
     if i<1:return Image.new('RGB',im.size,'#08090b')
     if win:
         if i<4:
-            for j,s in enumerate(['CWIC  Multimedia PC   /   BIOS  4.51','Pentium II   350 MHz','Memory test:  65536K  OK','Primary master     IDE Hard Disk','Secondary master   ATAPI CD-ROM','Starting Windows 98...'][:2*i]):
+            for j,s in enumerate(['CWIC  Multimedia PC   /   BIOS  4.51','Pentium   100 MHz','Memory test:  16384K  OK','Primary master     IDE Hard Disk','Secondary master   ATAPI CD-ROM','Starting Windows 95...'][:2*i]):
                 label(d,20,28+22*j,s,15,'#d8d9d6','mono')
             return im
-        im=gradient(620,476,'#5d9bc7','#e1f3f9'); d=ImageDraw.Draw(im)
-        for x in range(-200,920,38):d.line((310,214,x,468),'#cfe6f6',2)
-        emblem(im,211,44,198)
-        label(d,310,266,'Windows',54,'#0b171e','b','mt')
-        label(d,462,266,'98',54,'#193856','serif')
-        label(d,310,345,'C O L D   W A R    •    M U L T I M E D I A',12,INK,'b','mt')
-        rect(d,0,452,620,24,'#1a377c')
-        for j in range(7):rect(d,((i-4)*79+j*11)%620,454,8,18,'#b3e1ff')
+        return win95.startup((i-4)*3)
     else:
         if i<4:
             bevel(d,289,210,42,51);rect(d,295,216,30,24,'#edf0ff','black')
@@ -152,7 +143,7 @@ def startup(os,i):
     return im
 def assets(p):
     h=home(p)
-    for os in ['win98','mac9','mac8']:
+    for os in ['win95','mac9','mac8']:
         frame(os);desk=desktop(os)
         if os=='mac8':
             classic(desk).save(UI/'desktop_mac8.png');classic(h).save(UI/'home_mac8.png');continue
@@ -161,10 +152,12 @@ def assets(p):
             im=startup(os,i) if i<14 else desk.copy()
             if i>=15:
                 w=[130,340,558][i-15];th=round(w*.74)
-                im.paste(h.resize((w,th),Image.Resampling.LANCZOS),((620-w)//2,(476-th)//2))
+                pic=h.resize((w,th),Image.Resampling.LANCZOS)
+                if os=='win95':pic=win95.window(pic,'World Factbook 98')
+                im.paste(pic,((620-pic.width)//2,(476-pic.height)//2))
             frames.append(im)
         sheet=Image.new('RGBA',(624*19,476))
-        for i,im in enumerate(frames):sheet.paste(indexed(im,128).convert('RGB'),(i*624,0))
+        for i,im in enumerate(frames):sheet.paste((win95.palette(im) if os=='win95' else indexed(im,128)).convert('RGB'),(i*624,0))
         sheet.save(UI/('startup_'+os+'.png'),optimize=True)
 if __name__=='__main__':
     assets(json.loads((HERE/'catalogue.js').read_text(encoding='utf8').split('=',1)[1].strip(';\n')))

@@ -10,7 +10,8 @@ def make(batch):
     strip=Image.new('RGB',(620*8,476),PAPER)
     for j,pg in enumerate(items):strip.paste(pg.image,(620*j,0))
     file=OUT/('%03d.png'%num)
-    store(indexed(strip,128),file)
+    # The first sheet holds the three desktops and the cover. A shared palette would dull their icons.
+    store(indexed(strip,128) if num else strip,file)
     store(classic(strip),OUT/('%03dc.png'%num))
 def batches(out):
     batch=[]

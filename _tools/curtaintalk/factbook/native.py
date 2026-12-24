@@ -3,7 +3,7 @@ from pages import *
 import sys,hashlib
 layout=json.loads((HERE/'layout.json').read_text(encoding='utf8'))
 ids={key:i+1 for i,key in enumerate(layout)}
-themes=['win98','mac8','mac9']
+themes=['win95','mac8','mac9']
 actions=['desktop','restart','resume','mode','play1','play2','cc','replay',*themes]
 tags=['self']+[r['tag'] for r in ART.values() if r['id'].startswith('country.')]
 filmkeys=list(FILMS)
@@ -133,7 +133,7 @@ def resources():
         bevel(d,0,0,72,30,'#dddcd6');label(d,36,14,name,12,INK,'b','mm')
         im.save(UI/('button_'+k+'.png'))
         sprite('button_'+k,'ui/button_'+k)
-    for os in ['win98','mac9']:
+    for os in ['win95','mac9']:
         sprite(os,'ui/case_'+os)
         for alt in ['a','b']:sprite('startup_'+os+alt,'ui/startup_'+os,19,2)
     for key in FILMS:
@@ -238,7 +238,7 @@ def main():
     resources()
     emit_effects()
     for p in ['m','c']:window(p)
-    context('finance','player_context visible = { check_variable = { show_finance = 1 } }',615,86,'budget')
+    context('finance','player_context visible = { check_variable = { show_finance = 1 } NOT = { has_country_flag = cwic_bank_screen_open } }',615,86,'budget')
     context('country','selected_country_context parent_window_token = selected_country_view_diplomacy visible = { always = yes }',432,168,'country')
     context('museum','player_context parent_scripted_gui = "CWIC_News_Window" visible = { has_country_flag = CWIC_News_Open }',10,13,'museum')
     def put(f,buf,wrap='',bom=False):

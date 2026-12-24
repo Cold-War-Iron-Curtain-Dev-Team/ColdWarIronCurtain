@@ -13,7 +13,7 @@ def build(out):
     art={a['image'] for a in book['articles'] if a.get('image')}
     art.update('sound/events/'+t['boot']+'.wav' for t in book['themes'])
     art.add('gfx/interface/curtaintalk/encyclopedia_terminal/monitor.png')
-    for k in ['case_mac9','case_win98','desktop_mac9','desktop_mac8','desktop_win98','home','home_mac8','startup_mac9','startup_win98']:
+    for k in ['case_mac9','case_win95','desktop_mac9','desktop_mac8','desktop_win95','home','home_mac8','startup_mac9','startup_win95']:
         art.add('gfx/interface/cwic_factbook/ui/'+k+'.png')
     with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for f in files:

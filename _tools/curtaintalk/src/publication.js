@@ -76,7 +76,7 @@ const Publication=(()=>{
   function session(p,saved={}){
     const {byId}=index(p);
     const pane=()=>({id:null,offset:0,back:[],next:[]});
-    const s={edition:'win98',booted:[],favorites:[],recent:[],transition:'normal',main:pane(),compare:pane(),...saved};
+    const s={edition:'win95',booted:[],favorites:[],recent:[],transition:'normal',main:pane(),compare:pane(),...saved};
     if(!p.themes.some(t=>t.id===s.edition))s.edition=p.themes[0].id;
     for(const slot of ['main','compare'])if(!byId.has(s[slot]?.id))s[slot]=pane();
     function open(id,slot='compare'){

@@ -36,7 +36,7 @@ function check(update=false){
  }
  const entries=files(),manifest={};
  for(const file of entries)manifest[file]=checksum(path.join(mod,file));
- for(const file of ['world.ct','films.json','media.json','records.json','layout.json','render.py','native.py','pages.py','art.py','compile.js','atlas.py','extract.py','media.py','../src/publication.js',...fs.readdirSync(path.join(__dirname,'assets'),{recursive:true}).filter(f=>f!=='atlas').map(f=>'assets/'+f)]){
+ for(const file of ['world.ct','films.json','media.json','records.json','layout.json','render.py','native.py','pages.py','art.py','win95.py','compile.js','atlas.py','extract.py','media.py','../src/publication.js',...fs.readdirSync(path.join(__dirname,'assets'),{recursive:true}).filter(f=>fs.statSync(path.join(__dirname,'assets',f)).isFile()).map(f=>'assets/'+f)]){
    manifest['source/'+file.replaceAll('\\','/')]=checksum(path.join(__dirname,file));
  }
  if(update)fs.writeFileSync(receipt,JSON.stringify(manifest,null,2)+'\n');

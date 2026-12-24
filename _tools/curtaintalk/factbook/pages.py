@@ -152,10 +152,15 @@ def atlas():
 
 def special():
     # The application state remembers the target article behind a desktop or settings visit.
-    for k in ('win98','mac8','mac9'):
+    for k in ('win95','mac8','mac9'):
         pg=Page('desk.'+k,image=Image.open(UI/('desktop_'+k+'.png')).convert('RGB'))
-        for j,to in enumerate(['home','atlas.1949','media','preferences']):pg.hit('icon',0 if k=='win98' else 515,36+j*92,to)
-        if k=='win98':pg.hit('tap',92,447,'home');pg.hit('key',1,447,'preferences')
+        if k=='win95':
+            for j,(_,_,to) in enumerate(win95.PROGRAMS):
+                if to:pg.hit('icon',0,2+win95.STEP*j,to)
+            pg.hit('tap',61,450,'home')
+            for x in (2,25):pg.hit('word',x,454,'preferences')
+        else:
+            for j,to in enumerate(['home','atlas.1949','media','preferences']):pg.hit('icon',515,36+j*92,to)
         yield pg
     pg=Page('home',image=Image.open(UI/'home.png').convert('RGB'))
     for j,to in enumerate(['index','atlas.1949','media','tour','timeline','list.Museum']):
