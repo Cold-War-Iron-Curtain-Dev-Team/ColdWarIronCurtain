@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session.** Continue Phase 2. The reserve limit, opening reserves and private import rule are approved and tested at both starts, in Full and Disabled; do not reopen them without new evidence. Read the [latest evidence](economy_phase_2_preparation.md#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22) and the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). Work after `77594f2881` is uncommitted unless `git log` says otherwise. Ask before changing a gameplay rule or starting a run of several years.
+**Next session (after 2026-12-23).** First find why SGP grows 27.5% a year from 1980 (75 to 153 GDP in three years). Then propose, without implementing, fixes for consumer goods shortages and cash hoarding, using the [calibration findings](economy_phase_2_preparation.md#calibration-measure-only-2026-12-23). Ask before changing any rule; rerun calibration with `./sandbox.sh calibration` only after an approved change. The reserve limit, opening reserves and private import rule are approved and tested at both starts, in Full and Disabled; do not reopen them without new evidence. Read the [latest evidence](economy_phase_2_preparation.md#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22) and the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). Work after `77594f2881` is uncommitted unless `git log` says otherwise. Ask before changing a gameplay rule or starting a run of several years.
 
 ### Done on 2026-12-22
 
