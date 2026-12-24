@@ -100,10 +100,13 @@ def listing(rev, prefixes=('common/', 'events/')):
     return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
 
 
-# Resource-rights registration and the dropped no-op removals (2026-12-23): a worktree file with exactly these contents
+# Resource-rights registration and the dropped no-op removals (2026-12-23), and the 1980 gate on the first Singapore and
+# Hong Kong industry decisions (2026-12-24): a worktree file with exactly these contents
 # reads as its RIGHTS_ORACLE text, so the ordinary migrations keep comparing against the contents they approved.
 RIGHTS_ORACLE = '3180bee5c1'
-RIGHTS_SHA256 = {'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
+RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f12587728a57f1075d3ef6e805b9fc5527d',
+                 'common/decisions/SGP.txt': '224a3e5046cb751971fd94159d15f047334f638f7b1a9c219502706844985c7f',
+                 'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
                  'common/national_focus/50s_NGA.txt': '382918eaa1ad09cb29ae3d541d79bdff037df84535f616b9cb21861663781d4c',
                  'common/national_focus/50s_PER.txt': 'ad6e21c0de536c3bfab21fac90732d655380a6c47d962ac634f205b60ff3d239',
                  'common/national_focus/60s_LBA.txt': 'eb93855ea65b976e217de6455d8409de630592a0656adf8983d4c31e91e9f01c',
