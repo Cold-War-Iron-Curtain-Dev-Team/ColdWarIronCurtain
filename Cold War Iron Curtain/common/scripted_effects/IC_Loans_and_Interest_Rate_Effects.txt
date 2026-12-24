@@ -237,6 +237,15 @@ cwic_apply_domestic_capacity = {
 			multiply_variable = { outcrowding_limit = cwic_bank_capacity_factor }
 		}
 		clamp_variable = { var = outcrowding_limit min = 1 }
+		# The bank's outstanding share occupies part of its normal credit line.
+		# Principal releases room, and the normal domestic pulse replenishes it.
+		if = {
+			limit = { check_variable = { cwic_bl_private > 0 } }
+			set_temp_variable = { cwic_bl_reserved = cwic_bl_private }
+			divide_temp_variable = { cwic_bl_reserved = 1000 }
+			subtract_from_variable = { outcrowding_limit = cwic_bl_reserved }
+			clamp_variable = { var = outcrowding_limit min = 0 }
+		}
 		clamp_variable = { var = available_liquidity min = 0 max = outcrowding_limit }
 	}
 }

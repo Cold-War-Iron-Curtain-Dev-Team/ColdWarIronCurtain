@@ -1,0 +1,137 @@
+# The Treasury lends to firms alongside a local bank. All loan amounts are in
+# millions. Only cash, bank capital and available_liquidity use billions.
+cwic_bank_click_lending = {
+	set_variable = { cwic_bank_page = 4 }
+}
+
+# Called only by the validated A/B funding effects in CWIC_Banking_Tables.
+# The booking never enters the sovereign debt arrays.
+cwic_bl_sign = {
+	set_temp_variable = { cwic_elective_cost = cwic_bl_q_public }
+	divide_temp_variable = { cwic_elective_cost = 1000 }
+	cwic_try_elective_spend = yes
+	if = {
+		limit = { check_variable = { cwic_elective_paid = 1 } }
+		set_variable = { cwic_bl_case = cwic_bl_q_case }
+		set_variable = { cwic_bl_left = cwic_bl_q_term }
+		set_variable = { cwic_bl_apr = cwic_bl_q_apr }
+		set_variable = { cwic_bl_balance = cwic_bl_q_public }
+		set_variable = { cwic_bl_private = cwic_bl_q_private }
+		set_variable = { cwic_bl_build = cwic_bl_q_build }
+		set_variable = { cwic_bl_output = cwic_bl_q_output }
+		set_variable = { cwic_bl_paid = 0 }
+		set_variable = { cwic_bl_earned = 0 }
+		set_variable = { cwic_bl_lost = 0 }
+		set_variable = { cwic_bl_bank_loss = 0 }
+		set_variable = { cwic_bl_receipt = 0 }
+		set_variable = { cwic_bl_last_day = global.num_days }
+		set_temp_variable = { cwic_bl_draw = cwic_bl_private }
+		divide_temp_variable = { cwic_bl_draw = 1000 }
+		subtract_from_variable = { available_liquidity = cwic_bl_draw }
+		cwic_bank_sync_stress_and_modifiers = yes
+	}
+}
+
+# Equal principal on the remaining term. The final payment takes the rounding
+# residue. A troubled borrower pays no interest and both investors take losses.
+cwic_bl_service = {
+	set_variable = { cwic_bl_last_day = global.num_days }
+	set_temp_variable = { cwic_bl_due = cwic_bl_balance }
+	divide_temp_variable = { cwic_bl_due = cwic_bl_left }
+	set_temp_variable = { cwic_bl_bank_due = cwic_bl_private }
+	divide_temp_variable = { cwic_bl_bank_due = cwic_bl_left }
+	set_temp_variable = { cwic_bl_interest = 0 }
+	set_temp_variable = { cwic_bl_loss = 0 }
+	set_temp_variable = { cwic_bl_private_loss = 0 }
+	if = {
+		limit = { cwic_bl_impaired = yes }
+		set_temp_variable = { cwic_bl_haircut = 0.2 }
+		if = {
+			limit = {
+				OR = {
+					has_civil_war = yes
+					has_country_flag = CWIC_DEFAULTED
+					cwic_bank_in_crisis = yes
+				}
+			}
+			set_temp_variable = { cwic_bl_haircut = 0.5 }
+		}
+		set_temp_variable = { cwic_bl_loss = cwic_bl_due }
+		multiply_temp_variable = { cwic_bl_loss = cwic_bl_haircut }
+		set_temp_variable = { cwic_bl_private_loss = cwic_bl_bank_due }
+		multiply_temp_variable = { cwic_bl_private_loss = cwic_bl_haircut }
+		add_to_variable = { cwic_bl_bank_loss = cwic_bl_private_loss }
+		add_to_variable = { cwic_bl_lost = cwic_bl_loss }
+		add_to_variable = { cwic_bl_loss_carry = cwic_bl_private_loss }
+		set_temp_variable = { cwic_bl_write_down = cwic_bl_loss_carry }
+		divide_temp_variable = { cwic_bl_write_down = 1000 }
+		subtract_from_variable = { cwic_bank_capital = cwic_bl_write_down }
+		multiply_temp_variable = { cwic_bl_write_down = 1000 }
+		subtract_from_variable = { cwic_bl_loss_carry = cwic_bl_write_down }
+		clamp_variable = { var = cwic_bank_capital min = 0.001 }
+	}
+	else = {
+		set_temp_variable = { cwic_bl_interest = cwic_bl_balance }
+		multiply_temp_variable = { cwic_bl_interest = cwic_bl_apr }
+		divide_temp_variable = { cwic_bl_interest = 1200 }
+	}
+	subtract_from_variable = { cwic_bl_balance = cwic_bl_due }
+	subtract_from_variable = { cwic_bl_private = cwic_bl_bank_due }
+	subtract_from_variable = { cwic_bl_left = 1 }
+	subtract_from_temp_variable = { cwic_bl_due = cwic_bl_loss }
+	add_to_variable = { cwic_bl_paid = cwic_bl_due }
+	add_to_variable = { cwic_bl_earned = cwic_bl_interest }
+	set_variable = { cwic_bl_receipt = cwic_bl_due }
+	add_to_variable = { cwic_bl_receipt = cwic_bl_interest }
+
+	# Carry sub-tick receipts across instalments and programmes. Otherwise
+	# small-country interest disappears in the conversion to Treasury units.
+	add_to_variable = { cwic_bl_cash_carry = cwic_bl_receipt }
+	set_temp_variable = { money_change_temp = cwic_bl_cash_carry }
+	divide_temp_variable = { money_change_temp = 1000 }
+	set_temp_variable = { cwic_bl_posted = money_change_temp }
+	multiply_temp_variable = { cwic_bl_posted = 1000 }
+	subtract_from_variable = { cwic_bl_cash_carry = cwic_bl_posted }
+	cwic_change_money = yes
+	set_temp_variable = { money_change_temp = 0 }
+	set_temp_variable = { money_change_temp_mil = 0 }
+	# Reprice capacity, remove the benefit at maturity and reflect any capital loss.
+	cwic_bank_sync_stress_and_modifiers = yes
+}
+
+# Use the existing financial close, including months with cached AI inputs.
+# Neither a second call on the same day nor a loan just opened can pay twice.
+cwic_bl_close_month = {
+	if = {
+		limit = { cwic_bank_enabled = yes cwic_bank_ready = yes }
+		if = {
+			limit = {
+				check_variable = { cwic_bl_left > 0 }
+				check_variable = { cwic_bl_last_day < global.num_days }
+			}
+			cwic_bl_service = yes
+		}
+		else_if = {
+			limit = {
+				is_ai = yes
+				cwic_bl_open = yes
+				cwic_bank_is_healthy = yes
+				check_variable = { currentMoney > 0.5 }
+				check_variable = { available_liquidity > 0.25 }
+				check_variable = { cwic_bl_ai_year < global.year }
+				check_variable = { cwic_bl_last_day < global.num_days }
+			}
+			set_variable = { cwic_bl_ai_year = global.year }
+			if = {
+				limit = { cwic_bl_can_fund_a = yes NOT = { has_country_flag = cwic_bl_last_a } }
+				cwic_bl_fund_a = yes
+				set_country_flag = cwic_bl_last_a
+			}
+			else_if = {
+				limit = { cwic_bl_can_fund_b = yes }
+				cwic_bl_fund_b = yes
+				clr_country_flag = cwic_bl_last_a
+			}
+		}
+	}
+}

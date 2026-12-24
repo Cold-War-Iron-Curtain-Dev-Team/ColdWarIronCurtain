@@ -4,7 +4,7 @@ The confirmed delivery order is central banking followed by overseas project fin
 
 ## 1. Central banking
 
-Open **Finance → Banking → Central Bank**. Japan sees the Bank of Japan, the USA the Federal Reserve System and the UK the Bank of England. Other countries see National Monetary Authority. These are national names for a shared rule set. A country changing regimes keeps its chosen policy settings.
+Open **Finance → Banking → Central Bank**. Japan sees the Bank of Japan, the USA the Federal Reserve System and the UK the Bank of England. France, West Germany and Switzerland have named authorities as well. Other countries see National Monetary Authority. These are national names for a shared rule set. A country changing regimes keeps its chosen policy settings.
 
 | Regime | Economic axes | Normal rate | Normal reserves | Transmission |
 | --- | --- | ---: | ---: | ---: |
@@ -57,6 +57,10 @@ AI hosts consider opinion (above −25) and room for development. Each healthy, 
 ### Japan and the shared quote
 
 Japan keeps all 30 JRD missions, original interface, firms, host assessment, output bonuses, spending rules, 365-day refresh and original supply modifier. Only the arithmetic inside `jrd_quote` calls the general temporary-variable helper. Japan may still quote zero partners and use the helper with the economy disabled. General projects use their own slots, deadlines, outcome and modifier. The syndicate spread is informational. Neither a general project nor its quote creates a loan.
+
+## 3. Domestic lending
+
+Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. The Treasury and a partner institution lend to domestic firms. The U.S., U.K., Japan, France, West Germany and Switzerland each have two national programmes. Other countries have two general options. The screen tracks repayments, interest, losses and time to maturity. See [Domestic lending](LENDING.md) for the catalogue, historical sources, settlement rules, content hooks and test plan.
 
 ## Content author guide
 
@@ -140,7 +144,7 @@ The sponsor's daily hook compares absolute deadlines against `global.num_days`. 
 
 ## Files, generation and verification
 
-- [banking.json](data/banking.json) holds names, defaults, regimes, thresholds, modifiers and the institution catalog. [build_banking.py](build_banking.py) writes the tables, modifier, startup hook, scripted localization and English text. Edit these sources and regenerate them together.
+- [banking.json](data/banking.json) holds names, defaults, regimes, thresholds, modifiers and the institution catalog. [build_banking.py](build_banking.py) writes the tables, modifier, startup hook, lending triggers and decisions, scripted localization and English text. Edit these sources and regenerate them together.
 - [Banking engine](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Banking_Engine.txt) owns the monthly simulation, policy and syndicate math. [API](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Banking_API.txt) exposes sector reads, shocks, support and standalone quotes.
 - [Project effects](../../Cold%20War%20Iron%20Curtain/common/scripted_effects/CWIC_Banking_Projects.txt) own the project API, project sizes, lifecycle, AI and buttons. Matching files under `scripted_triggers`, `dynamic_modifiers` and `on_actions` gate the work and supply. The window is in `interface/CWIC_Banking_Screen.gui` and `common/scripted_guis/CWIC_Banking_Screen.txt`.
 - [banking_reference.py](banking_reference.py) models banking in hundred-thousandths with truncation toward zero. [test_banking.py](test_banking.py) runs the shipped scripts against it. [test_projects.py](test_projects.py) exercises scripted effects with simulated country and map scopes, controlled rolls and a copy of persistent state. The Japan comparison covers 30 projects × 5 partner counts × 4 host scores.
@@ -158,7 +162,7 @@ py -3.9 -B _tools/gui_preview/lint_fit.py CWIC_Banking_Screen.gui
 ### Native acceptance still required
 
 1. Check the error log at startup and after two financial closes. Compare a fresh game with a pre-change save. Check that one close updates the banking simulation once, including months with cached AI inputs.
-2. Open the three named authorities and a generic one. Verify Banking, Stock Market and Finance window switching at different UI scales. Verify that a rate change between quote and confirmation requires review and that an existing installment stays fixed.
+2. Open the six named authorities and a generic one. Verify Banking, Stock Market and Finance window switching at different UI scales. Verify that a rate change between quote and confirmation requires review and that an existing installment stays fixed.
 3. Test a small country sending a four-partner food project and receiving an offer at the same time. Verify state-button placement, host notification and expiry. Try war, embargo, occupation, annexation, insufficient funds and a decline. Confirm neither treasury acquires debt.
 4. Save and reload pending, funded and delivering projects. Verify one spend, one roll, one development gain and removal of only the temporary supply. Run a Japan mission in parallel and check company selection, original supply and refresh.
 5. Repeat with the economy disabled and debug skipping enabled. Check AI frequency and world tick cost over several years. Offline fixtures cannot validate engine scope resolution, native rendering, multiplayer synchronization, save serialization or campaign balance.
