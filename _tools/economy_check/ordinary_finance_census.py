@@ -105,13 +105,13 @@ def listing(rev, prefixes=('common/', 'events/')):
 RIGHTS_ORACLE = '3180bee5c1'
 RIGHTS_SHA256 = {'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
                  'common/national_focus/50s_NGA.txt': '382918eaa1ad09cb29ae3d541d79bdff037df84535f616b9cb21861663781d4c',
-                 'common/national_focus/50s_PER.txt': '5dc226e9d05eba197fc3d09c307ee2ab2fd63e1ffbfab392d3a2e30b731c6493',
+                 'common/national_focus/50s_PER.txt': 'ad6e21c0de536c3bfab21fac90732d655380a6c47d962ac634f205b60ff3d239',
                  'common/national_focus/60s_LBA.txt': 'eb93855ea65b976e217de6455d8409de630592a0656adf8983d4c31e91e9f01c',
                  'common/national_focus/COG_60s.txt': 'f9f2878c6b87a49db36226ae3bbfa071a15c9cc2d2e12c8777a6ab0bdd743c76',
                  'common/national_focus/IRQ_Qasim.txt': '25857283455d512516367dabe5b86e708adec3339ef1ace2a14acc8c6add5d98',
                  'common/national_focus/SOV_Stalin_tree.txt': 'aa6d6b7c294f009bd4465a94aa45256248fef710af02c0305916f49dbdc22994',
                  'common/national_focus/SOV_Ustinov.txt': '0c5eb3d9bad4a1a3f6623e024701bef8e52f9b186c0301e4f772dc896600d7c9',
-                 'common/scripted_effects/WAR_on_actions_scripted_effects.txt': '87458ceb4912c85760486600cc7c608e2fc4addcbbe879b1d484aecbb5e373d7',
+                 'common/scripted_effects/WAR_on_actions_scripted_effects.txt': '30099385ba54ac7bc7ad071e347324f67303c662ca5e2d3abd95f361140c2a92',
                  'events/KMT_China_Events.txt': '3155e8a2b15e051ab28498512cb43dbcbc826968a1a8d0c20b4657537f202645',
                  'events/SWK_events.txt': '65065fd896b43454c3a995c8fed49bd0b56c23821675ff12251975433bc1626f'}
 

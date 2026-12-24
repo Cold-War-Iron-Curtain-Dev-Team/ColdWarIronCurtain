@@ -3022,7 +3022,7 @@ Four grants are on states with no resources: PER to the USA on 411 and 412 (oil)
 - `cwic_trade_rights_register` runs after each live grant and records holder entries (`cwic_rr_st`, `cwic_rr_own`, `cwic_rr_k`, `cwic_rr_rid`).
 - `cwic_trade_rights_unregister` runs after each removal.
 - `cwic_trade_rights_world` runs in the UNS tick, after purchasing and before the allocation.
-- `PER_Nationalize_the_AIOC` now removes the USA's rights on 411 and 412. The no-op removals were dropped: the NGA, LBA, COG and IRQ focuses, and the five French blocks in `ic_pulse`.
+- `PER_Nationalize_the_AIOC` now removes the USA's right on 413. The no-op removals were dropped: the NGA, LBA, COG and IRQ focuses, and the five French blocks in `ic_pulse`.
 - `ordinary_finance_census.py` reads the 11 changed content files at `3180bee5c1` while their contents match `RIGHTS_SHA256`.
 
 **Game test.** In the same probe, a register call opened oil (185.93 at 0.75) and rubber (1 at 0.25) rows on 2 June, and they were billed 0.139 D and 0.00025 D on 1 July.
@@ -3031,4 +3031,4 @@ Four grants are on states with no resources: PER to the USA on 411 and 412 (oil)
 - Moving the state to IRQ dropped the entries. The last allocation was billed, and the rows then closed with reason 2.
 - `trade_settlement.py check` reconciles every run.
 
-**Open.** The Trade tab lists royalty rows as automatic orders. The PER to USA grants on 411 and 412 move nothing; the oil is in 413.
+**Trade tab.** Royalty rows say "Royalty on resource rights, at half the world price." (`cwic_tov_auto` 2). The PER to USA peace grant (`USA_Persian_War_Ends`) now gives Khuzestan, 413, instead of 411 and 412, which have no oil.
