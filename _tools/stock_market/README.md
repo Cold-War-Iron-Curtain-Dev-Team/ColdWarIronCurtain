@@ -35,12 +35,12 @@ The local HTTP API below serves the historical data pack separately.
 
 ## The screen in Finance
 
-Open **Finance → Overview → Stock Market**, or use **Open stock market** in Decisions. Few governments dealt in shares, so the screen only shows: there is no order to place.
+Open **Finance → Overview → Stock Market**, or use **Open stock market** in Decisions. The screen only shows: there is no order to place.
 
 - **Markets** lists the quotes and charts one year, five years or the whole archive of the selected listing. Below the chart stand its exchange and host, whether it trades, what a purchase and a sale pay there, the week's change, how far the quote stands from the historical record, what the state funds of all countries hold of it, and what the State's ledger says about it.
 - **Record** is the weekly record, with a date, signed returns and a jump to the latest week. Every listed share is archived. Unsampled or unrecorded closes do not create price observations.
 - **The State** is the country's ledger, [The State and the Market](#the-state-and-the-market). The screen shows what `cwic_st_view_refresh` puts in `cwic_st_view_rows` and `cwic_st_view_notes`. Only the two Workbench looks have this view.
-- **Fund** shows the holdings of a state fund, with paid cost, current value, gains and commissions. A country without a fund reads why it has none.
+- **Fund** shows the holdings of a state fund, with paid cost, current value, gains and commissions, and with its mandate. In every look a country without a fund reads that it keeps none and sees no figures.
 - **Venture** is the venture capital module's panel, also in the Workbench looks only.
 
 ## How a price is made
@@ -125,18 +125,18 @@ A ledger in one decision category, for the United Kingdom, the United States and
 | `guarantee` | The Treasury answers for a firm's loans and takes a fee | Lockheed, Chrysler |
 | `support` | Falling banks or a falling share are caught, at the record's cost | The lifeboat of 1973, the floor under the BP shares, the Federal Reserve in October 1987 |
 | `rule` | A rule under which an exchange deals | Stamp duty, exchange control, margin requirements, the Interest Equalization Tax, fixed commissions |
-| `fund` | A state fund with a mandate | The Kuwait Investment Board |
+| `fund` | A state fund with a mandate | The Kuwait Investment Board, from 1965 the Kuwait Investment Office |
 
 How the ledger works:
 
 - **Steps.** A player takes an entry, refuses it, sells a tranche, ends a rule, sets a mode, steadies a falling market or draws on the fund. Each step is one decision, open from its own date, for political power. An entry with a last day that nobody took by then lapses, and that costs what refusing it costs.
 - **The record.** An AI country takes the record's steps on the record's days. A campaign that begins later finds them taken, and no money moves for them.
 - **Settlement.** Once a year, in January, for the year that has ended. A holding gets its year's money, or gives nothing until a later year is paid. Fees and taxes come in, losses are paid or owed (`cwic_fin_owed`), and the later instalments of past sales arrive.
-- **Sales.** A sale brings the record's sum times the quote of its listing over the record's own level in the week of the record's sale, between a tenth and five times. Sold into a fall, a holding brings less. What the state's own stamp duty has done to London's prices is taken out, a change of the same week included: that one still waits in the market's queue. A fixed sum (Rover, to British Aerospace) stays as it is, and the Chrysler warrants are worth what the share stands above their price.
-- **Guarantees.** At a settlement a guarantee is called if the firm's own share stands under half the record's level while its loans are out. Refusing Chrysler sends its share down for good and lengthens the corporation's shock timer.
+- **Sales.** A sale brings the record's sum times the quote of its listing over the record's own level in the week of the record's sale, between a tenth and five times. Sold into a fall, a holding brings less. What the state's own stamp duty has done to London's prices is taken out, a change of the same week included: that one still waits in the market's queue. A fixed sum (Rover, to British Aerospace) stays as it is. The Chrysler warrants, rights to buy at 13 dollars, move faster than the share and bring nothing at 38 percent of the record's share price.
+- **Guarantees.** At a settlement a guarantee is called if the firm's own share stands under half the record's level while its loans are out. Lockheed has no listing here, so only Chrysler's can be called. Refusing Chrysler sends its share down for good and lengthens the corporation's shock timer.
 - **Support.** Not given, it sends the host's prices down for a time. A market can be steadied only while the country carries Market Tremor or Financial Panic.
 - **Rules.** The market reads three country variables, set only while a rule differs from the record: `cwic_st_swing` scales the weekly moves of the host's listings, and `cwic_st_fee_buy` and `cwic_st_fee_sell` replace its charges. A change of the stamp duty also moves every London price once and changes the yield, by the elasticities of an Institute for Fiscal Studies paper.
-- **The fund.** Each January its cash earns interest and takes in a tenth of the year's revenue. Every thirteenth week, at the close, its managers bring three baskets (London, New York, Tokyo) back to the mandate: sales first, then purchases, each only where a basket stands more than five percent of the fund away from its share. The Treasury can draw a quarter of the fund at a time. Shares at cost and cash together stay under a tenth of the national product, which keeps the fund far below the record's size.
+- **The fund.** Each January its cash earns interest, and the Treasury pays in a tenth of the year's revenue, but never more than half of its free cash. Every thirteenth week, at the close, its managers bring three baskets (London, New York, Tokyo) back to the mandate: sales first, then purchases, each only where a basket stands more than five percent of the fund away from its share. The Treasury can draw a quarter of the fund at a time. Shares at cost and cash together stay under a tenth of the national product, which keeps the fund far below the record's size.
 - **Effects.** The entries that are in force and paid add up to one national spirit, "The State and the Market".
 - **The focus tree.** Taking and selling British companies steps the tree's own `Privatisation_Level` through the tree's effects, so that tree and ledger agree.
 
@@ -152,14 +152,20 @@ The hand-written engine is `CWIC_State_Market.txt` under `common/scripted_effect
 
 A sum marked `sourced` stands in its source. A sum marked `derived` is worked out from the source's figures, and its note says how. Everything under `design` (political power, effects, what refusing costs, the price moves, the fund's interest and shares) is a proposal for play, except where the entry there names a source.
 
-To add an entry, give it the next slot in `entries`, its decisions in `steps` and its sizes in `design`, run `build_state.py`, and let `test_state.py` say what is missing. Keep the slots, the ids of the sales and the order of the steps, because saves and the journal hold them; arrays of an older save grow by themselves (`cwic_st_ensure`). A new country also needs its tag in `ledgers` and its titles in `build_state.py`.
+To add an entry, give it the next slot in `entries`, its decisions in `steps` and its sizes in `design`, run `build_state.py`, and let `test_state.py` say what is missing. An entry that costs money says what the money is for in `paying`, a later name goes in `renamed`, and a step whose source gives no day says so in `record_words`. Keep the slots, the ids of the sales and the order of the steps, because saves and the journal hold them; arrays of an older save grow by themselves (`cwic_st_ensure`). A new country also needs its tag in `ledgers` and its titles in `build_state.py`.
 
 Not found in the sources read so far:
 
 - What the state paid for the British Leyland shares it bought at ten pence, up to 65 million pounds. It is not charged.
-- The years in which the instalments of the 1993 sale of British Telecom came in. All of it is booked in the year of the sale.
+- What the state held of Anglo-Iranian Oil and BP before 1975. The row says "held in part" until the sale of 1977.
+- Who owned the telephones in 1949. "Wholly the state's" is a design entry.
 - Chrysler's fees year by year. They are derived from the total.
 - What became of the BP shares the Bank of England bought under its floor.
+- The lifeboat's final loss. The Bank's yearly provisions are charged, and it took some of them back later.
+- What refusing Chrysler would have done to its share and its plants. Both sizes are design.
+- The day in 1974 on which Kuwait's managers turned to shares. The game uses 1 July and prints the year.
+
+Every text the player reads was checked against the saved sources on 24 December 2026, in a review separate from the writing.
 
 ```powershell
 py -3.9 -B _tools/stock_market/build_state.py --check

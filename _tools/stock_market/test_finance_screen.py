@@ -271,6 +271,20 @@ class FinanceScreenTest(unittest.TestCase):
             for view, want in ((None, quotes), ("state", quotes), ("venture", quotes), ("history", record), ("portfolio", holdings)):
                 self.assertEqual(shown(*look, [VIEW_FLAGS[view]] if view else [], both), {want}, (look, view))
 
+    def test_the_older_looks_give_figures_only_to_a_country_with_a_fund(self):
+        """The Workbench has a window for each case. On the Holdings page of the ledger and of the 650 every text asks:
+        without a fund the page is one sentence, and no line of zeros."""
+        keeps = [("cwic_st_keeps_fund", "=", "yes")]
+        for stem, window, none in (("CWIC_Stock_Market_Screen", "cwic_stock_screen_portfolio", "stock_fund_none"),
+                                   ("CWIC_Stock_Market_Mainframe", "cwic_stock_mf_holdings", "mf_fund_none")):
+            page = next(box for _, _, box in get(script(f"interface/{stem}.gui"), "guiTypes") if isinstance(box, list) and get(box, "name") == window)
+            texts = {get(box, "name"): get(box, "text") for key, _, box in page if key.lower() == "instanttextboxtype"}
+            self.assertEqual(texts[none], "CWIC_st_fund_none")
+            self.assertTrue({"CWIC_st_fund_line_1", "CWIC_st_fund_line_2", "CWIC_st_fund_line_3", "CWIC_stock_summary"} <= set(texts.values()), window)
+            triggers = get(get(get(script(f"common/scripted_guis/{stem}.txt"), "scripted_gui"), window), "triggers")
+            for name in texts:
+                self.assertEqual(get(triggers, name + "_visible"), [("NOT", "=", keeps)] if name == none else keeps, name)
+
     def test_a_click_on_a_view_leaves_every_other_view(self):
         effects = {name: body for name, _, body in script("common/scripted_effects/CWIC_Stock_Market_Screen.txt")}
 

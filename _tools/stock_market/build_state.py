@@ -88,6 +88,12 @@ def temp(name, value):
     return f"set_temp_variable = {{ cwic_st_{name} = {value} }}"
 
 
+def names(entry):
+    """What an entry is called while it is held, as (script condition or "", key, name), the latest name first."""
+    later = [(day_from(sr.day(row["from"])), f"CWIC_st_name_{entry.slot}_from_{row['from'][:4]}", row["name"]) for row in reversed(entry.node.get("renamed", []))]
+    return [*later, ("", f"CWIC_st_name_{entry.slot}_held", entry.name)]
+
+
 def slot_is(slot):
     return f"check_variable = {{ cwic_st_slot = {slot} }}"
 
@@ -560,9 +566,10 @@ def build_sloc(pack):
            "# stock market screen, whose row holds the slot in v."]
     for entry in pack.entries:
         out += defined(f"GetCWICStRow{entry.slot}", [(condition, f"CWIC_st_row_{entry.slot}_{suffix}") for suffix, condition, _, _ in row_texts(pack, entry)])
-        out += defined(f"GetCWICStName{entry.slot}", [(f"check_variable = {{ cwic_st_ui_state_{entry.slot} = 1 }}", f"CWIC_st_name_{entry.slot}_held"),
+        out += defined(f"GetCWICStName{entry.slot}", [*[(f"check_variable = {{ cwic_st_ui_state_{entry.slot} = 1 }} {condition}".strip(), key) for condition, key, _ in names(entry)],
                                                       (None, f"CWIC_st_name_{entry.slot}_none")])
-    out += defined("GetCWICStViewName", [*[(f"check_variable = {{ v = {e.slot} }}", f"CWIC_st_name_{e.slot}_held") for e in pack.entries], (None, "CWIC_st_blank")])
+    out += defined("GetCWICStViewName", [*[(f"check_variable = {{ v = {e.slot} }} {condition}".strip(), key) for e in pack.entries for condition, key, _ in names(e)],
+                                         (None, "CWIC_st_blank")])
     rows = []
     for e in pack.entries:
         rows += [(f"check_variable = {{ v = {e.slot} }}" + (f" {condition}" if condition else ""), f"CWIC_st_view_{e.slot}_{suffix}") for suffix, condition, _, _ in row_texts(pack, e)]
@@ -585,6 +592,7 @@ def build_sloc(pack):
         out += defined(f"GetCWICStViewLine{n}", [(f"original_tag = KUW", f"CWIC_st_view_fund_{n}"), (None, f"CWIC_st_view_sums_{n}")])
     out += defined("GetCWICStViewTitle", [(f"original_tag = {tag}", f"CWIC_st_view_title_{tag}") for tag in tags] + [(None, "CWIC_st_blank")])
     fund = next(e for e in pack.entries if e.kind == "fund")
+    out += defined("GetCWICStFundName", [(condition or None, key) for condition, key, _ in names(fund)])
     out += defined("GetCWICStMandate", [*[(f"check_variable = {{ cwic_st_mode^{fund.slot} = {n} }}", f"CWIC_st_mandate_{n}") for n in range(len(fund.modes))], (None, "CWIC_st_blank")])
     out.append("# What the ledgers say about the listing chosen on the screen.")
     chrysler = pack.by_key["chrysler"]
@@ -671,25 +679,29 @@ def exchange(entry):
     return {"ENG": "London", "USA": "New York"}[entry.tag]
 
 
+def paying_words(entry):
+    """The pack's own sentence on what the entry costs: the first year's money and the sum of every year's."""
+    years = sorted(entry.pays)
+    return entry.node["paying"].format(first=f"§Y{million(entry.pays[years[0]])}§!", year=years[0], all=f"§Y{million(sum(entry.pays.values()))}§!", last=years[-1])
+
+
 def take_words(pack, step):
     entry, design = step.entry, pack.design
     lines = [f"§Y{entry.name}§!: " + {"stake": "the state buys in.", "guarantee": "given.", "support": "given.", "rule": "in force.", "fund": "set up, and empty."}[entry.kind]]
     if entry.kind == "stake":
-        years = sorted(entry.pays)
-        lines += [f"Each January the Treasury puts in the money of the year before: §Y{million(entry.pays[years[0]])}§! for {years[0]}, and §Y{million(sum(entry.pays.values()))}§! in all by {years[-1]}.",
-                  "After a year it cannot pay, the holding gives nothing until it pays again."]
+        lines += [paying_words(entry), "After a year it cannot pay, the holding gives nothing until it pays again."]
     elif entry.kind == "guarantee":
         lines.append(f"The Treasury pays nothing today and takes a fee: §G{million(sum(entry.earns.values()))}§! in all by {entry.ends}.")
         if entry.owed:
             most = max(value for _, value in entry.owed)
             lines.append(f"If the share stands below §Y{percent(sr.raw(design['call']['mark']), sign=False)}§! of the record's price in January while loans are out, the Treasury pays the lenders: §R{million(most)}§! at the most.")
     elif entry.kind == "support":
-        lines.append(f"It costs the Treasury §Y{million(sum(entry.pays.values()))}§! in all by {entry.ends}." if entry.pays else "It costs the Treasury nothing.")
+        lines.append(paying_words(entry) if entry.pays else "It costs the Treasury nothing.")
         fall = sr.raw(design["let_go"][entry.key]["host_passing"])
         lines.append(f"If it is not given by {spoken(step.closes)}, prices in {exchange(entry)} fall by another §R{percent(fall, sign=False)}§! for a time.")
     elif entry.kind == "rule":
         years = sorted(entry.earns)
-        lines.append(f"It earns the Treasury §G{million(entry.earns[years[0]])}§! for {years[0]}, and §G{million(max(entry.earns.values()))}§! in its best year.")
+        lines.append(f"The record's yield: §G{million(entry.earns[years[0]])}§! in the first year, and §G{million(max(entry.earns.values()))}§! in the best.")
     else:
         size = design["fund"]
         lines += [f"Each January it takes in §Y{percent(sr.raw(size['pay_in']['value']), sign=False)}§! of the year's revenue, at most half of the Treasury's free cash, until cash and shares at cost make a tenth of the national product.",
@@ -718,13 +730,15 @@ def sell_words(pack, step):
     if t.fixed:
         lines = [f"The Treasury pays §R{million(sums[0])}§! now, and owes what it cannot pay at once. It receives §G{million(sums[1])}§! with the settlement of the next year.", "These sums are fixed."]
     elif t.strike:
-        lines = [f"The record's price: §G{million(sums[0])}§!, with the share at 34.6 dollars.", "It moves with the share. At 13 dollars or less the warrants bring nothing."]
+        share, price = t.strike["share_usd"], t.strike["value"]
+        lines = [f"The record's price: §G{million(sums[0])}§!, or {share - price:.1f} dollars a warrant.",
+                 f"It moves faster than the share. With the share at {price / share * 100:.0f}% of the record's price for that week, or lower, the warrants bring nothing."]
     else:
         later = {1: "a year later", 2: "the year after that"}
         parts = [f"§G{million(sums[0])}§! now"] + [f"§G{million(value).replace(' million dollars', '')}§! {later[n]}" for n, value in enumerate(sums) if n]
         lines = ["The record's money: " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + ".",
                  "It moves with London: a sale brings as much more or less than the record's as London stands above or below its record price of that week."]
-    if t.last and entry.effects:
+    if t.last and entry.effects and entry.kind == "stake":        # the sale of a guarantee's warrants does not end the guarantee
         lines.append("What the holding gives ends with it.")
     return [f"§Y{entry.name}§!: sold." if t.last and entry.kind == "stake" else f"§Y{entry.name}§!:", *lines, *tree_words(step)]
 
@@ -783,7 +797,7 @@ def step_words(pack, step):
     else:
         lines = [f"At the close of the week §Y{percent(sr.raw(design['fund']['draw']), sign=False)}§! of the fund's cash, and as much of every holding, go to the Treasury."]
     if step.record:
-        lines.append(f"§gThe record takes this step on {spoken(step.record)}.§!")
+        lines.append(f"§g{step.node.get('record_words') or f'The record takes this step on {spoken(step.record)}.'}§!")
     elif step.action in ("refuse", "mode"):
         lines.append(f"§g{design['counterfactual_note']}§!")
     return lines
@@ -829,20 +843,22 @@ def build_yml(pack):
         ("CWIC_st_view_none", ("This country keeps no such ledger. The State and the Market records what governments did about companies and markets: "
                                "firms taken over and sold, loans guaranteed, falling markets steadied, and the rules of an exchange. "
                                "The United Kingdom, the United States and Kuwait keep one so far.")),
-        ("CWIC_st_fund_line_1", "Kuwait Investment Board: [?cwic_st_ui_fund|1] million dollars in all"),
+        ("CWIC_st_fund_line_1", "[GetCWICStFundName]: [?cwic_st_ui_fund|1] million dollars in all"),
         ("CWIC_st_fund_line_2", "Cash at interest: [?cwic_st_ui_cash|1] million. Shares: [?cwic_st_ui_shares|1] million"),
         ("CWIC_st_fund_line_3", "Mandate: [GetCWICStMandate]. The managers deal once a quarter."),
-        ("CWIC_st_fund_none", ("This country keeps no state fund. Few governments of the time dealt in shares. Kuwait set up an investment board in London in February 1953, "
+        ("CWIC_st_fund_none", ("This country keeps no state fund. Kuwait set up an investment board in London in February 1953, "
                                "and is the only one that keeps a fund here so far.")),
         ("CWIC_st_market_line", "[GetCWICStMarketLine]"),
         ("CWIC_st_market_margin", "Margin: [?global.cwic_st_margin|0]% down, as the Board set it"),
         ("CWIC_st_market_margin_own", "Margin: [?global.cwic_st_margin|0]% down (the Board: [?global.cwic_st_board|0]%)"),
         ("CWIC_st_market_duty", "Stamp duty: [?global.cwic_st_duty|1]% on a purchase"), ("CWIC_st_market_duty_none", "Stamp duty: abolished"),
-        ("CWIC_st_market_guarantee", "Its loans are guaranteed by the Treasury"), ("CWIC_st_market_refused", "The Treasury has refused it a guarantee"),
+        ("CWIC_st_market_guarantee", "Its loans are guaranteed by the state"), ("CWIC_st_market_refused", "It has been refused a guarantee"),
         # The report a country gets when engine 5 closes the book of an older campaign (event cwic_stock_market.5).
-        ("CWIC_st_closed_book_title", "The State Leaves the Market"),
-        ("CWIC_st_closed_book_desc", ("Governments no longer deal in shares. Every share the state held has been paid out at the week's price, without commission, and every open option at what it was worth. "
-                                      "The money is in the Treasury. What a government does about companies and markets is now in the ledger called The State and the Market."))]
+        ("CWIC_st_closed_book_title", "The Share Account Is Closed"),
+        ("CWIC_st_closed_book_desc", ("The state's share account is closed. Every share it held has been paid out at the week's price, without commission, and every open option at what it was worth.\\n\\n"
+                                      "Positions closed: §Y[?cwic_stock_closed_positions|0]§!\\nPaid into the treasury: §Y[?cwic_stock_closed_cash|3]§! treasury units\\n\\n"
+                                      "What a government does about companies and markets is now kept in a ledger, The State and the Market. "
+                                      "The United Kingdom, the United States and Kuwait have one so far."))]
     rows += [(f"CWIC_st_view_line_{n}", f"[GetCWICStViewLine{n}]") for n in range(1, LINES + 1)]
     rows += [(f"CWIC_st_header_note_{n}", f"[GetCWICStLine{n}]") for n in range(sr.NOTES)]
     rows += [(f"CWIC_st_journal_{n}", f"§Y[?cwic_st_note_years^{n}|0]§!  [GetCWICStNote{n}]") for n in range(sr.NOTES)]
@@ -852,7 +868,7 @@ def build_yml(pack):
     rows += [(f"CWIC_st_mandate_{n}", mode["name"]) for n, mode in enumerate(fund.modes)]
     for entry in pack.entries:
         s = entry.slot
-        rows += [(f"CWIC_st_name_{s}", f"[GetCWICStName{s}]"), (f"CWIC_st_name_{s}_held", entry.name), (f"CWIC_st_name_{s}_none", f"§g{entry.name}§!"), (f"CWIC_st_row_{s}", f"[GetCWICStRow{s}]")]
+        rows += [(f"CWIC_st_name_{s}", f"[GetCWICStName{s}]"), *[(key, name) for _, key, name in names(entry)], (f"CWIC_st_name_{s}_none", f"§g{entry.name}§!"), (f"CWIC_st_row_{s}", f"[GetCWICStRow{s}]")]
         for suffix, _, words, pen in row_texts(pack, entry):
             rows += [(f"CWIC_st_row_{s}_{suffix}", penned(words, pen)), (f"CWIC_st_view_{s}_{suffix}", penned(words, "R" if pen == "R" else ""))]
     for step in pack.steps:

@@ -18,6 +18,7 @@ test_state.py runs the script itself through the offline interpreter and compare
 """
 import datetime as dt
 import json
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -355,6 +356,14 @@ def problems(data):
             found.append(f"{where}: a stake pays and a guarantee earns")
         if kind in ("guarantee", "support") and not entry.get("ends"):
             found.append(f"{where}: needs the year it ends in")
+        # What a payment is for is the pack's own sentence: the first year's sum, that year, the sum of all, the last year.
+        costs = bool(entry.get("pays")) and kind in ("stake", "support")
+        words = entry.get("paying", "")
+        if costs != bool(words) or words and ("{all}" not in words or bad_text(words) or set(re.findall(r"\{(\w*)\}", words)) - {"first", "year", "all", "last"}):
+            found.append(f"{where}.paying: a sentence with {{all}} for what costs money, and for nothing else")
+        renamed = entry.get("renamed", [])
+        if [row["from"] for row in renamed] != sorted(row["from"] for row in renamed) or any(len(row["name"]) > NAME_MAX or bad_text(row["name"]) for row in renamed):
+            found.append(f"{where}.renamed: out of order, or a name that is too long or carries a character the text files cannot")
         if bool(entry.get("owed")) != ("share" in entry):
             found.append(f"{where}: a guarantee that can be called needs both the share it is called on and what is owed")
         dates = [day(t["record"]) for t in entry.get("tranches", [])]
@@ -405,6 +414,8 @@ def problems(data):
         start, record, closes = (day(step[key]) if step.get(key) else None for key in ("from", "record", "closes"))
         if record and record < start or closes and closes < (record or start):
             found.append(f"{where}: its days are out of order")
+        if step.get("record_words") and (not record or bad_text(step["record_words"])):
+            found.append(f"{where}.record_words: only for a step of the record, and without a character the text files cannot carry")
         if record and "dated" not in step:
             found.append(f"{where}: a step of the record needs a source for its day")
         if action == "sell" and record != day(next(t for t in entry["tranches"] if t["key"] == step["arg"])["record"]):

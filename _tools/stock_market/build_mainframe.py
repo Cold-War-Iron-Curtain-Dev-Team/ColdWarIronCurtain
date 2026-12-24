@@ -102,6 +102,7 @@ LIST_VIEW = ("NOT = { has_country_flag = cwic_stock_screen_history } "
              "NOT = { has_country_flag = cwic_stock_screen_portfolio }")
 RECORD_VIEW = "has_country_flag = cwic_stock_screen_history"
 HOLDINGS_VIEW = "has_country_flag = cwic_stock_screen_portfolio"      # its click clears the record's flag
+KEEPS_FUND = "cwic_st_keeps_fund = yes"
 SELECTED = "check_variable = { v = cwic_stock_screen_slot }"
 
 # print columns: (x from the margin, width)
@@ -370,17 +371,23 @@ def record_view():
 
 
 def holdings_view():
+    """What the country's state fund holds, or one text where the country keeps none."""
     m = TEXT_X
     els = [
-        text("mf_summary", m, paper_at(0), 560, "CWIC_stock_summary", h=4 * LINE, font=""),
-        *[print_line("mf_pos_hdr_" + n, m + col[0], paper_at(5 * LINE), col[1], key_text, fmt=fmt)
+        *[print_line(f"mf_fund_line_{n + 1}", m, paper_at(n * LINE), 560, f"CWIC_st_fund_line_{n + 1}") for n in range(3)],
+        text("mf_summary", m, paper_at(4 * LINE), 560, "CWIC_stock_summary", h=4 * LINE, font=""),
+        *[print_line("mf_pos_hdr_" + n, m + col[0], paper_at(9 * LINE), col[1], key_text, fmt=fmt)
           for n, col, key_text, fmt in (("name", P_NAME, "CWIC_wb_col_holdings", "left"),
                                         ("lots", P_LOTS, "CWIC_wb_col_lots", "right"),
                                         ("cost", P_COST, "CWIC_wb_col_cost", "right"),
                                         ("value", P_VALUE, "CWIC_wb_col_value", "right"),
                                         ("gain", P_GAIN, "CWIC_wb_col_gain", "right"))],
-        grid("mf_positions", m, paper_at(7 * LINE), 560, 12 * LINE, (560, LINE), "cwic_stock_positions", "_mf_pos_row"),
     ]
+    for el in els:
+        el["visible"] = KEEPS_FUND
+    # A country without a fund holds nothing, so the list of holdings prints nothing for it.
+    els += [grid("mf_positions", m, paper_at(11 * LINE), 560, 9 * LINE, (560, LINE), "cwic_stock_positions", "_mf_pos_row"),
+            text("mf_fund_none", m, paper_at(0), 560, "CWIC_st_fund_none", h=6 * LINE, font="", visible=f"NOT = {{ {KEEPS_FUND} }}")]
     row = {"suffix": "_mf_pos_row", "w": 560, "h": LINE, "elements": [
         button("mf_pos_select", -18, 0, 578, LINE, click="cwic_stock_click_select", tip="CWIC_stock_screen_select_tt",
                sprite="blank"),

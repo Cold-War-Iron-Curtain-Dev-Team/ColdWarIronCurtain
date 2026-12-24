@@ -667,13 +667,15 @@ class Record(unittest.TestCase):
         self.assertEqual(twin.events, [], "nothing happens outside the ledger, and no money moves")
         self.assertEqual((twin.money, twin.paid, twin.received), (fp.raw("1000"), 0, 0))
         states = {entry.key: twin.state[entry.slot] // ONE for entry in twin.entries}
-        self.assertEqual(states, {"rolls_royce": sr.HELD, "leyland": sr.HELD, "bp": sr.HELD, "telecom": sr.HELD, "lifeboat": sr.ENDED, "bp_floor": sr.NONE,
+        self.assertEqual(states, {"rolls_royce": sr.HELD, "leyland": sr.HELD, "bp": sr.HELD, "telecom": sr.HELD, "lifeboat": sr.HELD, "bp_floor": sr.NONE,
                                   "stamp_duty": sr.HELD, "exchange_control": sr.ENDED})
         self.assertEqual(twin.sold[PACK.by_key["bp"].slot], 2 * ONE)
-        self.assertEqual(twin.until[PACK.by_key["lifeboat"].slot], 1977 * ONE)
+        self.assertEqual(twin.since[PACK.by_key["lifeboat"].slot], 1973 * ONE)
+        twin, lockheed = Pair("USA", dt.date(1980, 1, 1)).twin, PACK.by_key["lockheed"].slot
+        self.assertEqual((twin.state[lockheed], twin.until[lockheed]), (sr.ENDED * ONE, 1977 * ONE))
         pair = Pair("KUW", dt.date(1980, 1, 1))
         self.assertIn("cwic_st_has_fund", pair.country.flags)
-        self.assertEqual(pair.twin.mode[PACK.by_key["fund"].slot], ONE, "since 1976 the record holds shares in three markets")
+        self.assertEqual(pair.twin.mode[PACK.by_key["fund"].slot], ONE, "since 1974 the record holds shares in three markets")
 
     def test_a_ledger_kept_before_an_entry_or_a_sale_was_added_grows_to_fit(self):
         pair = Pair("ENG", dt.date(1980, 1, 1))
@@ -766,7 +768,7 @@ class Screen(unittest.TestCase):
             self.assertIsNone(pair.difference)
 
     def test_every_entry_says_what_state_it_is_in(self):
-        said = {}
+        said, names = {}, set()
 
         def look(pair):
             c, t = pair.country, pair.twin
@@ -776,12 +778,17 @@ class Screen(unittest.TestCase):
                 self.assertTrue(row.strip(), f"{entry.key} in state {state} on {pair.date} says nothing")
                 c.temp["v"] = entry.slot * ONE
                 self.assertEqual(self.texts.plain(c, "CWIC_st_view_status"), row, "the screen says what the ledger says")
-                self.assertEqual(self.texts.plain(c, "CWIC_st_view_name"), entry.name)
-                self.assertEqual(self.texts.plain(c, f"CWIC_st_name_{entry.slot}"), entry.name)
+                name = ([entry.name] + [row["name"] for row in entry.node.get("renamed", []) if dt.date.fromisoformat(row["from"]) <= pair.date])[-1]
+                names.add(name)
+                self.assertEqual(self.texts.plain(c, "CWIC_st_view_name"), name)
+                self.assertEqual(self.texts.plain(c, f"CWIC_st_name_{entry.slot}"), name if state == sr.HELD else entry.name)
+                if entry.kind == "fund":
+                    self.assertTrue(self.texts.plain(c, "CWIC_st_fund_line_1").startswith(name + ": "))
                 said.setdefault((entry.key, state, t.unpaid[entry.slot] // ONE), set()).add(re.sub(r"\d", "0", row))
         for tag in DATA["ledgers"]:
             self.seen(tag, (1, 2, 3), look)
         look(fs.a_lean_treasury(Pair))
+        self.assertTrue({"Kuwait Investment Board", "Kuwait Investment Office"} <= names, "a later name takes the place of the first on its day")
         self.assertEqual(said["leyland", sr.HELD, 1], {"the year's money was not paid"})
         self.assertEqual({len(words) for (key, state, _), words in said.items() if state in (sr.ENDED, sr.CALLED)}, {1})
         longest = max((len(words), words, key) for (key, _, _), rows in said.items() for words in rows)
@@ -820,6 +827,11 @@ class Screen(unittest.TestCase):
             limit = {**limits, **fund, "note": bs.VIEW_LINE, "header": header}[key]
             self.assertLessEqual(length, limit, f"{key}: {words!r}")
 
+    def test_the_report_of_a_closed_share_account_prints_what_was_paid(self):
+        country = StateCountry("CAN")
+        country.saved.update(cwic_stock_closed_positions=7 * ONE, cwic_stock_closed_cash=fp.raw("1.093"))
+        self.assertIn(r"Positions closed: 7\nPaid into the treasury: 1.093 treasury units", self.texts.plain(country, "CWIC_st_closed_book_desc"))
+
     def test_the_screen_marks_text_with_its_own_pens_only(self):
         for key, text in self.texts.loc.items():
             if key.startswith(("CWIC_st_view_", "CWIC_st_fund_line_", "CWIC_st_fund_none", "CWIC_st_market_")):
@@ -847,8 +859,8 @@ class Screen(unittest.TestCase):
         self.assertEqual(line("ENG", may, 3, "duty_none"), "Stamp duty: abolished")
         self.assertEqual(line("ENG", may, 1).strip(), "", "nothing is known of Tokyo")
         share = PACK.by_key["chrysler"].share
-        self.assertEqual(line("USA", dt.date(1980, 6, 2), share, "take_chrysler"), "Its loans are guaranteed by the Treasury")
-        self.assertEqual(line("USA", dt.date(1980, 5, 1), share, "refuse_chrysler"), "The Treasury has refused it a guarantee")
+        self.assertEqual(line("USA", dt.date(1980, 6, 2), share, "take_chrysler"), "Its loans are guaranteed by the state")
+        self.assertEqual(line("USA", dt.date(1980, 5, 1), share, "refuse_chrysler"), "It has been refused a guarantee")
 
 
 class ThePack(unittest.TestCase):
@@ -867,6 +879,11 @@ class ThePack(unittest.TestCase):
         entries["bp"]["name"] = "x" * (sr.NAME_MAX + 1)
         entries["bp"]["holding"].pop()
         entries["telecom"]["tranches"][0]["sums"][1]["after"] = 5
+        entries["leyland"]["paying"] = "Each January the Treasury pays {much}."
+        entries["bp"]["paying"] = "The Treasury pays {all}."
+        entries["lifeboat"].pop("paying")
+        entries["fund"]["renamed"].append({"from": "1960-01-01", "name": "Office"})
+        steps["fund_newyork"]["record_words"] = "The record never did."
         entries["chrysler"].pop("share")
         entries["iet"]["rule"] = "tariff"
         entries["fund"]["modes"][1]["weights"]["nyse-basket"] = 0.9
@@ -885,6 +902,8 @@ class ThePack(unittest.TestCase):
         found = "\n".join(sr.problems(broken))
         for part in ("source 'nowhere' is not in the list of sources", "no quotation from the source", "a sum above zero with at most five decimals",
                      f"the name is longer than {sr.NAME_MAX} characters", "one line for each sale still to come", "the sums run from the day of the sale, one a year",
+                     "entries.leyland.paying: a sentence with {all}", "entries.bp.paying: a sentence with {all}", "entries.lifeboat.paying: a sentence with {all}",
+                     "entries.fund.renamed: out of order", "steps.fund_newyork.record_words: only for a step of the record",
                      "needs both the share it is called on and what is owed", "a rule names which rule it is", "weights are shares of the fund",
                      "steps.take_lifeboat: a character the text files cannot carry", "steps.take_lifeboat: its days are out of order",
                      "steps.sell_leyland: the record's day is not that of the sale", "steps.duty_none: no such mode", "steps.take_fund: title over",
