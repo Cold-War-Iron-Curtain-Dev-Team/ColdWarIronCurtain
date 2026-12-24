@@ -2918,6 +2918,40 @@ Natural runs of 410 days, monthly world averages from day 75 on:
 - The USA's line ran past the panel and cut off the steel need. The label is now "Goods inputs:".
 - A need of 0 showed red when production lines already ran a deficit. A number is now red only when something is needed.
 
+## Firm reservations, 2026-12-23
+
+**Status: live, run in the game on 2026-12-23.** Approved after the measurement below. Raw automatic orders were already firm: they are re-matched every month against a ledger of uncommitted surplus and were never short. Every shortfall was a consumer-goods order.
+
+### Measurement before the change
+
+Natural runs of 410 days from both starts, read from `CWIC_M1;ALLOC`:
+
+- Consumer-goods orders asked for 3,273 units a month in 1949 and got 2,301; in 1980 they asked for 3,816 and got 3,120. Basic goods were 760 of the 972 units missing in 1949. About 52 rows a month were short, and 30 to 40 got nothing.
+- The cause was acceptance. A CG order was accepted against `cg_*_offer_applied x 0.8 - promised`, a share of gross output before the seller's own consumption, while delivery uses the surplus left after it. The USA took orders for 159 basic goods a month in 1949 and delivered 23; Britain took 58 and delivered 0. The promise was also released after two months while the row stayed open.
+- Older rows lost supply to newer ones through country order for only 30 (1949) and 16 (1980) units a month.
+
+### Rules
+
+- **Acceptance.** `cwic_trade_cg_free` gives what a seller can still accept: its surplus now plus what it already sends (`resource@cg_<good> + cwic_td_cg_<good>`, the quantity the allocation uses), within 80% of its output as before, less the CG units it has promised. Automatic orders and the Trade tab both choose sellers with it.
+- **Promises.** `cwic_trade_record_request` holds every accepted CG row's quantity at the seller (all sources). The hold lasts as long as the row and is released when it closes, stops or is reduced by hand.
+- **Delivery order.** A row that received something in the last allocation is firm. Firm rows are served before new ones; within each, subject, then targeted, then ordinary rows. Each of the six groups shares a seller's free surplus of an item in proportion to what its rows ask, in hundredths; a final pass in the same order hands out what rounding left. Country order no longer decides who goes short.
+- **Release.** A row closes for zero delivery (reason 2) only after two allocations in a row in which nothing was sent to it (`cwic_trq_zer`), so a firm row survives one bad month. Rows waiting for a lost port do not count.
+
+### Results
+
+Same runs after the change (fixtures fresh and after reload: default, `--sea`, `--commitments`, `--succession` all pass):
+
+| Start | Arm | CG asked | CG delivered | Short | Of which got nothing | Basic coverage | Crisis 2+ | Trade bills, D |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1949 | before | 3,273 | 2,301 | 972 | 684 | 81.0% | 14.3 | 29.3 |
+| 1949 | firm | 3,323 | 2,567 | 756 | 201 | 83.6% | 11.2 | 29.6 |
+| 1980 | before | 3,816 | 3,120 | 697 | n/a | 88.3% | 50.7 | 33.6 |
+| 1980 | firm | 4,092 | 3,426 | 666 | 128 | 91.8% | 49.9 | 34.0 |
+
+- Deliveries rose by 266 (1949) and 306 (1980) units a month. Units on rows that got nothing fell from 684 to 201 a month in 1949. What remains short is mostly shared pro rata.
+- Accounts reconcile in both runs; `commitments` finds only Nicaragua's 0.012 D bill of September 1949, covered by its draw. No error from the changed files.
+- **Remaining shortfall.** Seller output swings from month to month. In a 70-day trace the USA made 1,826 basic goods at the start, then 616, 566 and 931, so a surplus accepted in one month was gone in the next. The allocation runs on the 1st, before sellers' monthly goods production, so it delivers against the previous month's surplus: the USA sent 400 units while its own balance fell to -503. A trial that accepted only the lesser of this month's and last month's surplus cut the shortfall to 474 (1949) and 535 (1980) but delivered less (2,400 and 3,377) and left more countries in crisis (15.9 in 1949), so it was not kept. Moving the allocation after production, or limiting sellers to the surplus after their own consumption, is open.
+
 ## Trial: consumer goods from leftover supply, 2026-12-23
 
 Recipes that read only what production lines leave over, on `e8f00f1644` with throwaway overlays. **No game code changed.** One hands-off run of 410 days per arm and start. The 50% minimum for basic and durable goods stayed in every arm.

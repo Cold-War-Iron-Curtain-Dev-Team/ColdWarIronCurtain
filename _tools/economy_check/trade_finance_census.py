@@ -44,7 +44,8 @@ RECORD = 'cwic_trade_record_request = yes'
 EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balance', 'cwic_trade_log_rejection',
            'cwic_trade_item_price', 'cwic_trade_item_td_add',
            'cwic_trade_item_free_read', 'cwic_trade_item_free_take', 'cwic_trade_item_trm_add',
-           'cwic_trade_item_post_cost', 'cwic_trade_item_post_income', 'cwic_trade_item_release_promise',
+           'cwic_trade_item_post_cost', 'cwic_trade_item_post_income', 'cwic_trade_cg_free',
+           'cwic_trade_item_add_promise', 'cwic_trade_item_release_promise',
            'cwic_trade_open_allocation', 'cwic_trade_reset_item_legs', 'cwic_trade_deliver_world',
            'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
            'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer', 'cwic_trade_succession',
@@ -98,7 +99,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '436b942e1ec934e70673c4ddeed25983245ef5904a7ec78c1bfcaee5c576edc7',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '77bfd52ca98f40e0ae88024986687a89141a93ee3c880d41976011ef62329868',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'f77366091ef3ff1b6dec1b29449daa9d0990f79b89ce4febff307c2789a76032',
  'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
  'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
  'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
@@ -446,10 +447,17 @@ def check_purchasing(texts):
     buyer = block(code, 'cwic_trade_purchase_buyer') or ''
     if 'cwic_trade_held = yes' not in buyer or 'set_temp_variable = { cwic_tp_free = cwic_tp_free_x }' not in buyer:
         failures.append('raw purchases must use the cash and reserves not held for other bills')
-    promises = re.findall(r'cwic_trade_record_request = yes\s+if = \{\s+limit = \{ check_variable = \{ cwic_trq_rejected = 0 \} \}\s+'
-                          r'var:currentPurchaser = \{ add_to_variable = \{ cg_\w+_promised', code)
-    if len(promises) != 4 or code.count('_promised = PREV.purchase_amount') != 4:
-        failures.append('a consumer-goods promise must follow its accepted request')
+    record = block(code, 'cwic_trade_record_request') or ''
+    if ('var:cwic_trq_cur_seller = { cwic_trade_item_add_promise = yes }' not in record
+            or 'set_temp_variable = { cwic_trq_in_prom = cwic_trq_in_qty }' not in record
+            or code.count('cwic_trade_item_add_promise = yes') != 1 or '_promised = PREV.purchase_amount' in code):
+        failures.append('every accepted consumer-goods request must hold its quantity at the seller, once')
+    if code.count('cwic_trade_cg_free = yes') != 8 or '_offer_applied }' in re.sub(r'cwic_trade_cg_free = \{.*?\n\}', '', code, flags=re.S):
+        failures.append('consumer-goods sellers must be chosen by cwic_trade_cg_free alone')
+    deliver = block(code, 'cwic_trade_deliver_world') or ''
+    if ('add_to_temp_variable = { cwic_trq_g = 3 }' not in deliver or 'divide_temp_variable = { cwic_trq_r = cwic_tpd^cwic_trq_k }' not in deliver
+            or deliver.count('cwic_trade_item_free_take = yes') != 2):
+        failures.append('allocation must serve firm rows first and share each group pro rata')
     item = block(code, 'cwic_trade_purchase_item') or ''
     if ('cwic_trade_purchase_commit = yes' not in item or 'cwic_trade_route_allowed = yes' not in item
             or 'global.cwic_tp_cap^cwic_tp_k' not in item):

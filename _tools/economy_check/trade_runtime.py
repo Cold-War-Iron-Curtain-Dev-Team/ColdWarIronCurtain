@@ -418,10 +418,10 @@ def build_natural(directory, start, war=False):
 def build_commitments(directory):
     out = Path(directory)
     skeleton(out, False)
-    promised = f'ENG = {{ log = "{MARK}promise;[?global.trr_day|.0];ENG;[?cg_basic_promised|.5]" }}'
+    promised = ('set_temp_variable = { trr_p = 0 } every_country = { add_to_temp_variable = { trr_p = cg_basic_promised } } '
+                f'log = "{MARK}promise;[?global.trr_day|.0];ALL;[?trr_p|.5]"')
     buy = ('clr_country_flag = cg_import_cd_basic clear_array = cg_basic_tried_sellers '
-           'set_variable = { cg_basic_monthly_balance = -20 } ENG = { set_variable = { cg_basic_offer_applied = 1000000 } } '
-           'cwic_cg_auto_import = yes ' + promised)
+           'set_variable = { cg_basic_monthly_balance = -20 } cwic_cg_auto_import = yes ' + promised)
     cancel = 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }'
     loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
             'set_temp_variable = { loan_interest_temp = 3 } USA = { save_event_target_as = cwic_loan_lender } ')
@@ -455,10 +455,9 @@ def build_commitments(directory):
                    'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
                    'add_to_array = { cwic_embargoes = NIC.id } } }'),
               13: ('USA = { set_temp_variable = { trr_cash = currentMoney } set_temp_variable = { trr_bal = cg_basic_monthly_balance } '
-                   'set_temp_variable = { trr_offer = ENG.cg_basic_offer_applied } set_variable = { currentMoney = 0 } '
+                   'set_variable = { currentMoney = 0 } '
                    f'{promised} {buy} set_variable = {{ currentMoney = trr_cash }} {buy} '
-                   'set_variable = { cg_basic_monthly_balance = trr_bal } '
-                   'ENG = { set_variable = { cg_basic_offer_applied = trr_offer } } }'),
+                   'set_variable = { cg_basic_monthly_balance = trr_bal } }'),
               14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
               6: ('CAN = { set_temp_variable = { trr_r = CWIC_reserve_currency } set_temp_variable = { trr_t = CWIC_reserve_trust } '
                   'set_temp_variable = { trr_f = CWIC_inflation_mom } set_variable = { CWIC_reserve_currency = 1 } '
