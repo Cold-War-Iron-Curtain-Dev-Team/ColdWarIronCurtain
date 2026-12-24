@@ -369,6 +369,10 @@ class BankingBuildAndFormatTests(unittest.TestCase):
         self.assertIn("cwic_bank_screen_open_visible", finance_sgui)
         self.assertIn("cwic_bank_screen_open_click", finance_sgui)
         self.assertIn("clr_country_flag = cwic_bank_screen_open", finance_sgui)
+        # Banking and the Stock Market share one spot beside Finance.
+        stock = (MOD / "common" / "scripted_effects" / "CWIC_Stock_Market_Screen.txt").read_text(encoding="utf-8-sig")
+        stock_open = stock.split("cwic_stock_open_screen = {", 1)[1].split("\n}", 1)[0]
+        self.assertIn("clr_country_flag = cwic_bank_screen_open", stock_open)
 
 
     def test_banking_closes_once_and_project_tick_is_separate(self):
