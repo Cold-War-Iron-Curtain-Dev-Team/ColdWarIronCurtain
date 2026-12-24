@@ -15,7 +15,6 @@ from content_harness import COMMON, ONE, Country, get, parse
 from market_data import MarketData
 
 MARKET = MarketData()
-NYSE = "constant:cwic_stock_id.nyse"
 DEBT = ("debtTotalsArray", "debtPaymentArray", "debtOwnerArray",
         "debtOwnerDomesticStatusArray", "debtInterestArray")
 
@@ -259,52 +258,25 @@ class Accounts(unittest.TestCase):
         self.assertEqual(c.arrays["pie_chart_3"], [ONE]*17 + [2*ONE]*16 + [3*ONE]*17 + [4*ONE]*50)
         self.assertEqual(c.arrays["pie_chart_4"], [3*ONE]*50 + [4*ONE]*50)
 
-    def test_no_output_blocks_new_risk_but_allows_sales(self):
+    def test_a_state_fund_buys_nothing_without_output_but_may_sell(self):
         c = self.c
-        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 1)
+        c.saved["cwic_st_fund_cash"] = 1000*ONE
+
+        def order(lots):
+            c.temp.clear()
+            c.temp.update(cwic_stock_asset=0, cwic_stock_order=lots*ONE)
+            c.run("cwic_stock_execute_order")
+            return c.arrays["cwic_stock_order_result"][0] // ONE
+
+        self.assertEqual(order(1), 1)
         c.saved.pop("grossdomesticproduct")
         for gdp in (None, 0, -ONE):
             if gdp is not None:
                 c.saved["grossdomesticproduct"] = gdp
             c.call("read_portfolio")
             self.assertEqual((c.out("gdp_limit"), c.out("gdp_room")), (0, 0))
-            self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 7)
-        self.assertEqual(c.call("submit_order", lots=-1), 6)
-
-    def test_option_premiums_share_the_equity_limit_and_can_be_sold_at_zero_gdp(self):
-        c = self.c
-        c.run("cwic_stock_fill_tables")
-        c.temp.update(cwic_stock_asset=0, cwic_opt_type_in=ONE, cwic_opt_strike_in=92*ONE,
-                      cwic_opt_expiry_in=226*ONE, cwic_opt_qty=ONE)
-        c.saved["grossdomesticproduct"] = 0
-        c.run("cwic_opt_buy_contract")
-        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
-        self.assertEqual(c.value("currentMoney"), 100*ONE)
-        premium = c.value("cwic_opt_cost_now")
-        self.assertGreater(premium, 0)
-        # 1B GDP allows 100 thousandths at cost, including commissions.
-        c.saved.update(grossdomesticproduct=ONE, cwic_stock_cost_total=100*ONE-premium+1)
-        c.run("cwic_opt_buy_contract")
-        self.assertEqual(c.value("cwic_opt_last_result"), 7*ONE)
-        c.saved["cwic_stock_cost_total"] -= 1
-        c.run("cwic_opt_buy_contract")
-        self.assertEqual(c.value("cwic_opt_last_result"), ONE)
-        self.assertEqual(c.value("cwic_opt_cost_total") + c.value("cwic_stock_cost_total"), 100*ONE)
-        c.saved["grossdomesticproduct"] = 0
-        c.temp["cwic_opt_index"] = 0
-        c.run("cwic_opt_sell_contract")
-        self.assertEqual(c.value("cwic_opt_last_result"), 6*ONE)
-        self.assertEqual(c.value("cwic_opt_cost_total"), 0)
-
-    def test_queued_purchase_rechecks_gdp(self):
-        c = self.c
-        c.market(weekday=6)
-        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 19)
-        c.temp.clear()
-        c.saved["grossdomesticproduct"] = 0
-        c.market(weekday=0)
-        c.run("cwic_stock_settle_weekend_orders")
-        self.assertEqual(c.call("read_order", asset=NYSE), 7)
+            self.assertEqual(order(1), 7)
+        self.assertEqual(order(-1), 6)
         self.assertEqual(c.value("currentMoney"), 100*ONE)
 
 

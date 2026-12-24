@@ -4,9 +4,9 @@
 
 In Finance, the left heading on the quote list cycles through all venues, recent issues and the six exchanges. The **IPOs** button shows the last 13 market weeks, newest first. Click again to restore the full list. A plus sign marks news in the past seven days. The tooltip names the latest company and the number of issues in its session. Workbench also prints the notice on the wire.
 
-Select a company for its home, sector and assigned exchange. The selected-name tooltip gives the listing date and origin. On the IBM 650 use the display tooltip. Its printer remains read-only. An empty filter leaves the existing ticket selected. Check its name before placing an order.
+Select a company for its home, sector and assigned exchange. The selected-name tooltip gives the listing date and origin. On the IBM 650 use the display tooltip. Its printer remains read-only. An empty filter leaves the listing chosen before it on the screen.
 
-In either Workbench look, **Venture → Funds** shows the recent total and the New York and London windows. Hover over a name in **Companies** for its intended venue. **Hubs** shows the default venue for each hub. **Decisions** shows the terms of a pending government sale. A marked exit in **Record** opens the quote for that company. The Venture tab returns to the Record. A stock bought from that ticket is a separate treasury investment.
+In either Workbench look, **Venture → Funds** shows the recent total and the New York and London windows. Hover over a name in **Companies** for its intended venue. **Hubs** shows the default venue for each hub. **Decisions** shows the terms of a pending government sale. A marked exit in **Record** opens the quote for that company. The Venture tab returns to the Record. The screen only shows the quote: a government buys no shares there.
 
 ## Coverage and evidence
 
@@ -90,7 +90,7 @@ py -3.9 -B _tools/stock_market/fixture.py write _local/ipo-fixture
 
 ## Prioritized next checks
 
-1. **Native acceptance.** Use disposable fresh campaigns for an authorized playtest. The fixture rewrites campaign state. Part K exercises both bookmark dates and repeated sale callbacks. Run the fixture checker on the game log. Separately try one historical opening, a closed exchange, a campaign sale, a second sponsor waiting, a weekend buy, a sale and options. Save before the first sale and again after it. Reload each and verify the issuer cursor, quote, opening date, history offset, order queue and number of cash credits. Old saves lack reliable records of earlier VC failures.
+1. **Native acceptance.** Use disposable fresh campaigns for an authorized playtest. The fixture rewrites campaign state. Part K exercises both bookmark dates and repeated sale callbacks. Run the fixture checker on the game log. Separately try one historical opening, a closed exchange, a campaign sale, and a second sponsor waiting. Save before the first sale and again after it. Reload each and verify the issuer cursor, quote, opening date, history offset and number of cash credits. Old saves lack reliable records of earlier VC failures.
 2. **UI and cost.** Inspect the four looks at supported resolutions, the VC Record round trip and long lists. Compare daily tick time, weekly game-log size and save growth in 1949, 1980 and 2004. Offline previews use sample VC holdings and cannot establish native click handling.
 3. **Source work.** Resolve incomplete IPO dates, distinguish first trades from offer days and verify pre-campaign status before changing any route. Keep each row’s citation with its evidence.
-4. **Separate corporate actions.** Define treatment of open orders, options, holdings, cash, archival prices and competing campaign outcomes before adding mergers or delistings.
+4. **Separate corporate actions.** Define treatment of a fund's holdings, cash, archival prices and competing campaign outcomes before adding mergers or delistings.
