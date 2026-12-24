@@ -325,7 +325,8 @@ STYLES = {
         prefix="mf_", rows=18, gflags=(), chart=(None, None, None),
         views={"list": ("_list", (), "cwic_stock_screen_rows"),
                "record": ("_record", ("cwic_stock_screen_history",), LISTED),
-               "holdings": ("_holdings", ("cwic_stock_screen_portfolio",), "cwic_stock_positions")}),
+               "holdings": ("_holdings", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+               "holdings_none": ("_holdings", ("cwic_stock_screen_portfolio",), "cwic_stock_positions")}),
 }
 
 
@@ -444,7 +445,9 @@ def main():
             continue
         if view.startswith("venture"):
             flags = (*flags, *VC_FLAGS)
-        state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays, flags=flags, gflags=style["gflags"])
+        # a country without a fund has no positions to list
+        held = {"cwic_stock_positions": []} if view.endswith("_none") else {}
+        state = G.State(vars=dict(variables), gvars=gvars, arrays={**arrays, **held}, flags=flags, gflags=style["gflags"])
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
         state.names = {"cwic_stock_fact_host": HOSTS.get(selected.host, selected.host)}
         state.keeps = () if view.endswith("_none") else KEEPS

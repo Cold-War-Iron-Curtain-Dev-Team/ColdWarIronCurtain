@@ -115,8 +115,8 @@ class MainframeTest(unittest.TestCase):
                     self.assertEqual(value, "yes")
         self.assertEqual(buttons, clicks)
         self.assertEqual(shift_clicks, {"mf_feed_up", "mf_feed_down"})
-        # no way into a view this look has not: the State's and the Venture view
-        self.assertIsNone(re.search(r"click_(state|venture)|CWIC_st_", layout + str(guis)))
+        # no way into a view this look has not, the State's and the Venture view: of the ledger's texts it has the fund's only
+        self.assertIsNone(re.search(r"click_(state|venture)|CWIC_st_(?!fund_)", layout + str(guis)))
         root = get(guis, "cwic_stock_mf")
         self.assertEqual(get(get(root, "visible"), "cwic_stock_look_mf"), "yes")
         root_triggers = {name for name, _, _ in get(root, "triggers", [])}
@@ -134,7 +134,7 @@ class MainframeTest(unittest.TestCase):
 
     def test_every_text_key_exists(self):
         keys = set()
-        for name in ("CWIC_Stock_Market_l_english.yml",):
+        for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_State_Market_l_english.yml"):
             text = (MOD / "localisation/english" / name).read_text(encoding="utf-8-sig")
             keys |= set(re.findall(r'^ ([\w.]+):\d* "', text, re.MULTILINE))
         layout = (MOD / "interface/CWIC_Stock_Market_Mainframe.gui").read_text(encoding="utf-8")

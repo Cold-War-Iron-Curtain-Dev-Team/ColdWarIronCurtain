@@ -2,9 +2,10 @@
 
 The script is not imitated here: StateCountry runs the game files themselves through the offline interpreter
 (content_harness.Country), in the game's fixed-point arithmetic, and every value it leaves is compared with
-state_reference.Ledger after every step. Random courses take the steps of the three ledgers in any order, with
-prices, treasuries, warnings and seasons of their own, so that every branch is met; planted faults show that the
-comparison sees a wrong step.
+state_reference.Ledger after every step. The courses are those of fixture_state.py, which the game plays too: they
+take the steps of the three ledgers in any order, with prices, treasuries, warnings and seasons of their own, so that
+every branch is met. Planted faults show that the comparison sees a wrong step. The test mod itself is run here as
+well (GameFixture), so that a run of the game is not spent on a slip in it.
 """
 import copy
 import datetime as dt
@@ -12,12 +13,13 @@ import random
 import re
 import sys
 import unittest
+from functools import lru_cache, partial
 from pathlib import Path
 
 import build_state as bs
 import content_harness as ch
-import engine_reference as er
 import fixedpoint as fp
+import fixture_state as fs
 import state_reference as sr
 from history_path import game_day
 
@@ -26,24 +28,18 @@ from guirender import get, parse  # noqa: E402
 
 ONE = fp.SCALE
 MOD = bs.MOD
-DATA = sr.load()
-PACK = sr.Pack(DATA)
+DATA, PACK, START, TIMER, LOOKED_AT = fs.DATA, fs.PACK, fs.START, fs.TIMER, fs.LOOKED_AT
 ENGINE = MOD / "common" / "scripted_effects" / "CWIC_State_Market.txt"
 TRIGGER_FILE = MOD / "common" / "scripted_triggers" / "CWIC_State_Market_Triggers.txt"
 ON_ACTIONS = MOD / "common" / "on_actions" / "CWIC_State_Market_on_actions.txt"
 HAND_WRITTEN = (ENGINE, TRIGGER_FILE, ON_ACTIONS)
 VC_ENGINE = MOD / "common" / "scripted_effects" / "CWIC_Venture_Capital_Engine.txt"
-START = dt.date(1949, 5, 23)
-TIMER = "global.CWIC_CORP_chrysler_shock_timer"
+TREE_FILE = MOD / "common" / "scripted_effects" / "ENG_scripted_effects.txt"
 SHOCKS = ("cwic_stock_api_shock_host", "cwic_stock_api_shock_asset")
 MARKS = re.compile("\u00a7.")              # the text files' colour marks
 SPECIAL = ("add_dynamic_modifier", "remove_dynamic_modifier", "force_update_dynamic_modifier", "add_stability", "add_timed_idea",
-           "remove_ideas", *sr.TREE, *SHOCKS)
+           "add_ideas", "remove_ideas", "swap_ideas", *sr.TREE, *SHOCKS)
 CELLS = (*bs.ENTRY_ARRAYS, *bs.SALE_ARRAYS, *bs.NOTE_ARRAYS)
-# The listings the ledgers look at: the three baskets and the share a guarantee is called on.
-LOOKED_AT = sorted({t.asset for t in PACK.tranches} | {e.share for e in PACK.entries if e.share is not None}
-                   | {sr.market().assets[key]["slot"] for key in sr.FUND_ASSETS})
-KEY_OF = {asset["slot"]: key for key, asset in sr.market().assets.items()}
 
 
 def as_blocks(text, where, only=None):
@@ -63,20 +59,20 @@ def read(path):
 
 TEXTS = {"engine": read(ENGINE), "tables": read(bs.TABLES)}
 EFFECTS = {**as_blocks(TEXTS["engine"], ENGINE), **as_blocks(TEXTS["tables"], bs.TABLES),
-           **as_blocks(read(VC_ENGINE), VC_ENGINE, only=("cwic_vc_credit_payout",))}
+           **as_blocks(read(VC_ENGINE), VC_ENGINE, only=("cwic_vc_credit_payout",)), **as_blocks(read(TREE_FILE), TREE_FILE, only=sr.TREE)}
 TRIGGERS = as_blocks(read(TRIGGER_FILE), TRIGGER_FILE)
 DECISIONS = as_blocks(read(bs.DECISIONS), bs.DECISIONS)
 DECISION = {name[len("CWIC_st_"):]: block for rows in DECISIONS.values() for name, _, block in rows}
 
 
 class StateCountry(ch.Country):
-    """One country for the ledger's scripts. Stand-ins: the dynamic modifier is a switch, the two warnings are a set,
-    and what a step does outside the ledger is kept in the twin's words."""
+    """One country for the ledger's scripts. Stand-ins: the dynamic modifier is a switch, the ideas are a set, and
+    stability is a number. What a step does outside the ledger is also kept in the twin's words."""
 
     def __init__(self, tag, day=START, effects=None):
         super().__init__(sr.market(), day)
         self.tags = {**self.tags, "KUW": 999 * ONE}
-        self.saved.update({"KUW": 999 * ONE, "THIS.id": self.tags[tag]})
+        self.saved.update({"KUW": 999 * ONE, "THIS.id": self.tags[tag], "stability": fp.raw("0.6")})
         self.effects = {**self.effects, **(EFFECTS if effects is None else effects)}
         self.arrays.setdefault("global.cwic_stock_level", [0] * len(self.array("quote")))
         self.ideas, self.outside = set(), []
@@ -86,26 +82,31 @@ class StateCountry(ch.Country):
     def execute(self, block):
         ordinary = []
         for row in block:
-            if row[0] not in SPECIAL or row[0] in SHOCKS and "real shocks" in self.flags:
+            if row[0] not in SPECIAL:
                 ordinary.append(row)
                 continue
             super().execute(ordinary)
             ordinary = []
             key, _, arg = row
             if key in SHOCKS:
-                passing, lasting = (self.temp[f"cwic_stock_api_{name}_change"] for name in ("temporary", "lasting"))
+                passing, lasting = (self.value(f"cwic_stock_api_{name}_change") for name in ("temporary", "lasting"))
                 self.outside.append(("host", passing, lasting) if key == SHOCKS[0] else
                                     ("asset", self.temp["cwic_stock_api_asset"] // ONE, passing, lasting))
+                super().execute([row])                  # and the market's own steps put it in the queue
             elif key in sr.TREE:
                 self.outside.append(("tree", key))
+                super().execute([row])
             elif key == "add_stability":
                 self.outside.append(("stability", self.value(arg)))
+                self.saved["stability"] += self.value(arg)
             elif key == "add_timed_idea":
                 assert int(get(arg, "days")) in (180, 365)
                 self.ideas.add(get(arg, "idea"))
-            elif key == "remove_ideas":
-                assert arg in self.ideas, "took away an idea the country does not have"
-                self.ideas.discard(arg)
+            elif key in ("add_ideas", "remove_ideas", "swap_ideas"):
+                old, new = {"add_ideas": (None, arg), "remove_ideas": (arg, None)}.get(key) or (get(arg, "remove_idea"), get(arg, "add_idea"))
+                assert old is None or old in self.ideas, "took away an idea the country does not have"
+                assert new is None or new not in self.ideas, "gave an idea the country has"
+                self.ideas = (self.ideas - {old}) | ({new} if new else set())
             elif key == "force_update_dynamic_modifier":
                 assert self.modifier, "updated a modifier the country does not have"
                 self.updates += 1
@@ -164,77 +165,71 @@ class Texts:
         return MARKS.sub("", self.read(country, key))
 
 
-class Pair:
-    """The script and the twin, taken through the same steps. difference holds the first cell in which they part."""
+@lru_cache(maxsize=None)
+def condition_of(expression):
+    return parse(expression)
+
+
+class Pair(fs.Play):
+    """A course made in the shipped script as well. difference holds the first figure in which the two part."""
 
     def __init__(self, tag, day=START, money="1000", k="20", effects=None, seated=True):
-        self.tag = tag
-        self.country = StateCountry(tag, day, effects)
-        self.country.saved.update({"currentMoney": fp.raw(money), "global.cwic_st_k": fp.raw(k), "global.year": day.year * ONE,
-                                   "display_income": 0, "grossdomesticproduct": 0})
-        self.twin = sr.Ledger(PACK, tag, fp.raw(money), game_day(day), day.year)
-        self.twin.k = fp.raw(k)
-        self.date, self.difference, self.done, self.others = day, None, set(), {}
-        for slot in LOOKED_AT:
-            self.price(slot, 0, 0)                      # no quote until a test gives one
-        self.rates()
+        c = self.country = StateCountry(tag, day, effects)
+        c.saved.update({"currentMoney": fp.raw(money), "global.cwic_st_k": fp.raw(k), "global.cwic_stock_k": fp.raw(k), "global.year": day.year * ONE,
+                        "display_income": 0, "grossdomesticproduct": 0})
+        for slot in LOOKED_AT:                          # no quote until the course gives one
+            c.array("quote")[slot] = c.array("level")[slot] = 0
+        self.read = self.told = 0                       # lines of the script's log and of the twin's that were compared
+        super().__init__(tag, day, money, k)
         if seated:
-            self.country.step("cwic_st_seat")
+            c.step("cwic_st_seat")
             self.compare("seat")
 
     # --- the world both see --------------------------------------------------------------------------------------
     def now(self, day):
-        self.date = self.country.date = day
+        self.country.date = day
         self.country.market(day=game_day(day))
         self.country.saved["global.year"] = day.year * ONE
-        self.twin.now = game_day(day)
-        self.rates()
+        super().now(day)
 
-    def rates(self):
-        """What the venues charge the fund this week, and the lots their caps leave it."""
+    def refresh(self):
+        super().refresh()
         fund = self.twin.fund
-        if fund:
-            for slot in fund.slots:
-                key = KEY_OF[slot]
-                for buying in (True, False):
-                    fund.rates[slot, buying] = er.fee_rate(sr.market(), key, game_day(self.date), buying)
-                cap = er.float_lots(sr.market(), key)
-                fund.room[slot] = None if cap is None else cap - self.others.get(slot, 0)
-                self.country.array("lots_out")[slot] = (self.others.get(slot, 0) + fund.book.lots[slot]) * ONE
-
-    def others_hold(self, slot, lots):
-        self.others[slot] = lots
-        self.rates()
-
-    def shut(self, slot, closed=True):
-        """The host of a basket has fallen: nothing is bought or sold there."""
-        host = self.country.array("host")[slot]
-        (self.country.closed.add if closed else self.country.closed.discard)(host)
-        (self.twin.fund.shut.add if closed else self.twin.fund.shut.discard)(slot)
-
-    def cash(self, amount):
-        """The fund's cash, as if earlier years had left it so."""
-        self.country.saved["cwic_st_fund_cash"] = self.twin.fund.book.cash = amount
+        for slot in fund.slots if fund else ():
+            self.country.array("lots_out")[slot] = (self.others.get(slot, 0) + fund.book.lots[slot]) * ONE
 
     def scale(self, k):
-        self.country.saved["global.cwic_st_k"] = self.twin.k = k
+        super().scale(k)
+        self.country.saved["global.cwic_st_k"] = k
 
     def money(self, amount, held=0):
-        self.country.saved["currentMoney"] = self.twin.money = amount
-        self.country.trade_held = self.twin.trade_held = held
-
-    def price(self, slot, quote, level, queued=ONE):
-        self.country.array("quote")[slot] = self.twin.quotes[slot] = quote
-        self.country.array("level")[slot] = self.twin.levels[slot] = level
-        self.country.array("next_mult")[slot] = self.twin.queued[slot] = queued
-
-    def warn(self, *ideas):
-        self.country.ideas, self.twin.ideas = set(ideas), set(ideas)
+        super().money(amount, held)
+        self.country.saved["currentMoney"], self.country.trade_held = amount, self.twin.trade_held
 
     def economy(self, gdp, income):
+        super().economy(gdp, income)
         self.country.saved.update({"grossdomesticproduct": gdp, "display_income": income})
-        if self.twin.fund:
-            self.twin.fund.gdp, self.twin.fund.income = gdp, income
+
+    def price(self, slot, quote, level, queued=ONE):
+        super().price(slot, quote, level, queued)
+        for name, value in (("quote", quote), ("level", level), ("next_mult", queued), ("next_add", 0)):
+            self.country.array(name)[slot] = value
+
+    def warn(self, *ideas):
+        super().warn(*ideas)
+        self.country.ideas = set(ideas)
+
+    def default(self, on):
+        super().default(on)
+        (self.country.flags.add if on else self.country.flags.discard)("CWIC_DEFAULTED")
+
+    def shut(self, slot, closed=True):
+        super().shut(slot, closed)
+        (self.country.closed.add if closed else self.country.closed.discard)(self.country.array("host")[slot])
+
+    def cash(self, amount):
+        super().cash(amount)
+        self.country.saved["cwic_st_fund_cash"] = amount
 
     # --- the steps -----------------------------------------------------------------------------------------------
     def offered(self, key):
@@ -248,15 +243,12 @@ class Pair:
         return seen
 
     def do(self, key):
-        step = PACK.step[key]
         if self.offered(key):                           # the player's way; else the step itself, on a day of its own
             self.country.temp.clear()
             self.country.execute(get(DECISION[key], "complete_effect"))
         else:
-            self.country.step("cwic_st_do", step=step.id, year=self.date.year, silent=0)
-        done = self.twin.do(step, self.date.year)
-        if done:
-            self.done.add(step.action)
+            self.country.step("cwic_st_do", step=PACK.step[key].id, year=self.date.year, silent=0)
+        done = super().do(key)
         self.compare(f"{key} on {self.date}", fresh=done)
         return done
 
@@ -275,245 +267,56 @@ class Pair:
     def day(self, ai=False):
         self.country.ai = ai
         self.country.step("cwic_st_day")
-        self.twin.day(self.date.year, ai)
+        super().day(ai)
         self.compare(f"the day {self.date}" + (", an AI's" if ai else ""))
 
     def settle(self, year):
         self.country.step("cwic_st_settle_year", year=year)
-        self.twin.settle(year)
+        super().settle(year)
         self.compare(f"settle {year}", fresh=True)
 
     def week(self, week, k):
-        self.country.market(week=week)
-        self.country.saved["global.cwic_stock_k"] = k
-        self.country.step("cwic_st_fund_week")
-        if self.twin.fund:
-            self.twin.fund.week(week, k)
-        self.compare(f"week {week}", fresh=True)
+        c = self.country
+        c.market(week=week)
+        c.saved["global.cwic_stock_k"] = k
+        if "cwic_st_has_fund" in c.flags:               # as the market's weekly step does
+            c.step("cwic_st_fund_week")
+        super().week(week, k)
+        self.compare(f"week {week}", fresh=k > 0)
 
     # --- the comparison -------------------------------------------------------------------------------------------
-    def cells(self, fresh):
-        """Every value both keep, as (name, the script's, the twin's). fresh: a step has just refreshed the printed sums."""
+    def figure(self, expression):
+        """What the script keeps for a figure: a condition counts 1 or 0, and a cell that is not there 0, as in the game."""
+        c = self.country
+        if " = " in expression:
+            return c.limit(condition_of(expression)) * ONE
+        return c.value(expression) if "^" not in expression or expression.split("^")[0] in c.arrays else 0
+
+    def apart(self, fresh):
+        """The first thing in which the script and the twin part, in words: the log, whole arrays (the cells of other
+        countries' entries stay empty), what happened outside the ledger, then every figure the fixture logs."""
         c, t = self.country, self.twin
-        saved = c.saved
-        for name in CELLS:
-            yield name, c.arrays["cwic_st_" + name], getattr(t, name)
-        for name, value in (("cwic_st_paid", t.paid), ("cwic_st_received", t.received), ("cwic_st_c_paid", t.c_paid),
-                            ("cwic_st_c_received", t.c_received), ("cwic_st_y_year", t.y_year), ("cwic_st_y_paid", t.y_paid),
-                            ("cwic_st_y_received", t.y_received), ("cwic_st_duty_factor", t.duty_factor), ("currentMoney", t.money),
-                            ("cwic_vc_carry", t.carry), ("cwic_fin_owed", t.owed), ("cwic_st_in_force", t.in_force() * ONE),
-                            ("cwic_st_giving", len(t.giving()) * ONE)):
-            yield name, saved.get(name, 0), value
-        for name, value in (("cwic_st_swing", t.swing), ("cwic_st_fee_buy", t.fee_buy), ("cwic_st_fee_sell", t.fee_sell)):
-            yield name, saved.get(name), value
-        shown = {"USA": ("margin", "board"), "ENG": ("duty", "law")}.get(self.tag, ())
-        for name in shown:
-            yield name, saved.get("global.cwic_st_" + name, 0), getattr(t, name)
-        for token, value in t.effects().items():
-            yield token, saved.get("cwic_st_mod_" + token, 0), value
-        yield "the modifier", c.modifier, bool(t.giving())
-        yield "the warnings", c.ideas, t.ideas
-        yield "what happened outside", c.outside, [event for event in t.events if event[0] != "corporation"]
-        yield "the corporation's timer", saved.get(TIMER, 0), min(120 * ONE, sum(event[2] for event in t.events if event[0] == "corporation"))
-        for entry in t.entries:
-            for name in bs.ui_names(entry):
-                yield f"ledger copy {name} {entry.key}", saved[f"cwic_st_ui_{name}_{entry.slot}"], getattr(t, name)[entry.slot]
-            state = t.state[entry.slot] // ONE
-            frame = 4 if state == sr.HELD and t.unpaid[entry.slot] else {sr.NONE: 1, sr.HELD: 2, sr.ENDED: 6, sr.REFUSED: 5, sr.CALLED: 4}[state]
-            yield f"status icon {entry.key}", saved[f"cwic_st_ui_icon_{entry.slot}"], frame * ONE
-            if bs.pips(entry):
-                yield f"pips {entry.key}", saved[f"cwic_st_ui_pips_{entry.slot}"], t.sold[entry.slot] + ONE
+        logged, due = [line.split(";") for line in c.logs[self.read:] if line.startswith("CWIC_STATE;")], t.lines[self.told:]
+        self.read, self.told = len(c.logs), len(t.lines)
+        if len(logged) != len(due) or not all(map(fs.same_line, logged, due)):
+            return f"the script logged {logged}, the twin {due}"
+        wholes = [(name, c.arrays["cwic_st_" + name], getattr(t, name)) for name in CELLS]
+        wholes.append(("what happened outside", c.outside, [event for event in t.events if event[0] != "corporation"]))
         if t.fund:
-            book = t.fund.book
-            yield "the fund's flag", "cwic_st_has_fund" in c.flags, t.fund.set_up
-            for name, value in (("cwic_st_fund_cash", book.cash), ("cwic_stock_cost_total", book.cost_total), ("cwic_stock_realised", book.realised),
-                                ("cwic_stock_fees_paid", book.fees), ("cwic_st_fund_interest", t.fund.interest),
-                                ("cwic_st_fund_draw", t.fund.drawing * ONE), ("cwic_st_fund_fill", t.fund.filling * ONE)):
-                yield name, saved.get(name, 0), value
-            yield "the week they dealt", saved.get("cwic_st_fund_dealt_week"), None if t.fund.dealt_week is None else t.fund.dealt_week * ONE
-            if fresh and t.fund.set_up:
-                scale = saved["global.cwic_stock_k"]
-                cash, shares, interest = (fp.divide(value, t.k) for value in (book.cash, t.fund.value(scale), t.fund.interest))
-                for name, value in (("cash", cash), ("shares", shares), ("fund", cash + shares), ("interest", interest)):
-                    yield "printed " + name, saved["cwic_st_ui_" + name], value
-            lots = c.arrays.get("cwic_stock_lots") or [0] * len(book.lots)
-            yield "lots", lots[:len(book.lots)], [n * ONE for n in book.lots]
+            lots = c.arrays.get("cwic_stock_lots") or [0] * len(t.fund.book.lots)
+            wholes.append(("lots", lots[:len(t.fund.book.lots)], [n * ONE for n in t.fund.book.lots]))
+        cells = ((expression, self.figure(expression), want) for _, expression, want in fs.figures(self, fresh) if want is not None)
+        return next((f"{name}: the script has {got}, the twin {want}" for rows in (wholes, cells) for name, got, want in rows if got != want), None)
 
     def compare(self, where, fresh=False):
         if self.difference is None:
-            for name, got, want in self.cells(fresh):
-                if got != want:
-                    self.difference = f"{where}: {name}: the script has {got}, the twin {want}"
-                    break
+            found = self.apart(fresh)
+            self.difference = found and f"{where}: {found}"
 
 
-# --- random courses -----------------------------------------------------------------------------------------------
-def a_day_of(rng, year):
-    return dt.date(year, 1, 1) + dt.timedelta(rng.randrange(365))
-
-
-def course(tag, seed, effects=None, stops=3, look=None):
-    """A campaign of its own for one ledger: steps in any order, prices that stray from the record, treasuries that run
-    dry. Returns the pair, stopped at its first difference. look, if given, sees the pair at every stop."""
-    rng = random.Random(f"{tag} {seed}")
-    start = START if seed % 3 else a_day_of(rng, rng.randrange(1955, 1990))
-    pair = Pair(tag, start, effects=effects)
-    pair.met = set()
-    steps = PACK.steps_of(tag)
-    week = 220
-    # The fund's rules do not hang on the calendar, and its weeks are the slow part: a dozen years are enough.
-    for year in range(start.year, min(1997, start.year + (12 if tag == "KUW" else 60))):
-        days = sorted(day for day in (a_day_of(rng, year) for _ in range(stops)) if day > start)
-        for day in [dt.date(year, 1, 1)] * (year > start.year) + days:
-            pair.now(day)
-            pair.scale(fp.raw(f"{rng.uniform(4, 25):.5f}"))
-            pair.money(fp.raw(f"{rng.choice((rng.uniform(-2, 0.4), rng.uniform(0, 30), rng.uniform(100, 3000))):.5f}"),
-                       held=fp.raw(f"{rng.uniform(0, 12):.5f}") if rng.random() < 0.3 else 0)
-            pair.economy(fp.raw(f"{rng.choice((0, rng.uniform(1, 40), rng.uniform(40, 900))):.5f}"), fp.raw(f"{rng.uniform(0, 3):.5f}"))
-            for slot in LOOKED_AT:
-                level = fp.raw(f"{rng.uniform(40, 900):.5f}")
-                away = rng.choice((1, rng.uniform(0.02, 0.6), rng.uniform(0.5, 1.6), rng.uniform(3, 8)))
-                pair.price(slot, 0 if rng.random() < 0.08 else fp.multiply(level, fp.raw(f"{away:.5f}")), 0 if rng.random() < 0.02 else level,
-                           fp.raw(f"{rng.uniform(0.5, 1.5):.5f}") if rng.random() < 0.2 else ONE)
-            pair.warn(*rng.choice(((), (), ("cwic_stock_market_tremor",), ("cwic_stock_financial_panic",),
-                                   ("cwic_stock_market_tremor", "cwic_stock_financial_panic"))))
-            if day.month == 1 and day.day == 1:
-                pair.settle(year - 1)
-            pair.day(ai=rng.random() < 0.12)
-            for _ in range(rng.randrange(3)):
-                # Mostly a step that is open that day, now and then one the ledger is ready for, now and then any.
-                luck, able = rng.random(), [step for step in steps if pair.twin.may(step)]
-                due = [step for step in able if step.start <= day and (step.closes is None or day <= step.closes)]
-                choice = due if luck < 0.8 else able if luck < 0.9 else steps
-                if choice:
-                    pair.do(rng.choice(choice).key)
-            if tag == "KUW":
-                default = rng.random() < 0.05
-                (pair.country.flags.add if default else pair.country.flags.discard)("CWIC_DEFAULTED")
-                pair.twin.fund.in_default = default
-                for slot in pair.twin.fund.slots:
-                    cap = er.float_lots(sr.market(), KEY_OF[slot])
-                    if cap is not None and rng.random() < 0.3:
-                        pair.others_hold(slot, cap - rng.choice((0, rng.randrange(40), cap)))
-                    pair.shut(slot, rng.random() < 0.08)
-                if pair.twin.fund.set_up and rng.random() < 0.15:
-                    pair.cash(fp.raw(f"{rng.choice((0, rng.uniform(0, 300), rng.uniform(0, 9000))):.5f}"))
-                for _ in range(rng.randrange(1, 4)):
-                    week += rng.choice((1, 3, 13 - week % 13))
-                    pair.week(week, 0 if rng.random() < 0.03 else fp.raw(f"{rng.uniform(4, 25):.5f}"))
-            pair.met |= {(entry.kind, pair.twin.state[entry.slot] // ONE) for entry in pair.twin.entries}
-            pair.met |= {("note", code // ONE // 20 * 20) for code in pair.twin.notes if code >= 100 * ONE}
-            if any(pair.twin.unpaid):
-                pair.met.add("unpaid")
-            if pair.twin.owed:
-                pair.met.add("owed")
-            if look:
-                look(pair)
-            if pair.difference:
-                return pair
-    return pair
-
-
-def worthless_warrants(effects=None):
-    """A guarantee whose warrants are sold with the share under their price, and one sold a little above it."""
-    pair = Pair("USA", dt.date(1980, 6, 2), effects=effects)
-    pair.do("take_chrysler")
-    share = PACK.by_key["chrysler"].share
-    level = PACK.by_key["chrysler"].tranches[0].level
-    pair.price(share, fp.multiply(level, fp.raw("0.3")), level)
-    pair.do("sell_chrysler_warrants")
-    return pair
-
-
-def guaranteed(effects=None, share="1"):
-    """The Treasury has guaranteed Chrysler, whose share stands at this part of the record's level at the year's end."""
-    pair = Pair("USA", dt.date(1980, 6, 2), effects=effects)
-    pair.do("take_chrysler")
-    level = fp.raw("8")
-    pair.price(PACK.by_key["chrysler"].share, fp.multiply(level, fp.raw(share)), level)
-    pair.settle(1980)
-    return pair
-
-
-def a_guarantee_called(effects=None):
-    return guaranteed(effects, "0.45")
-
-
-def a_share_not_quoted(effects=None):
-    return guaranteed(effects, "0")
-
-
-def a_year_for_the_fund(effects=None):
-    """Kuwait's treasury holds a hundred, of which sixty wait for trade bills: the fund gets half of the rest."""
-    pair = Pair("KUW", dt.date(1961, 1, 2), effects=effects)
-    pair.money(fp.raw("100"), fp.raw("60"))
-    pair.economy(fp.raw("5000"), fp.raw("400"))
-    pair.settle(1960)
-    return pair
-
-
-def held_back(effects=None, cash="1000", gdp="300"):
-    """A fund that wants half its value in New York and cannot sell what it holds in London and Tokyo."""
-    pair = Pair("KUW", dt.date(1980, 1, 1), effects=effects)
-    pair.economy(fp.raw("300"), 0)
-    for slot in pair.twin.fund.slots:
-        pair.price(slot, fp.raw("200"), fp.raw("200"))
-    pair.week(12, fp.raw("12"))
-    pair.do("fund_wide")
-    pair.week(13, fp.raw("12"))
-    london, _, tokyo = pair.twin.fund.slots
-    pair.shut(london)
-    pair.shut(tokyo)
-    pair.cash(fp.raw(cash))
-    pair.economy(fp.raw(gdp), 0)
-    pair.do("fund_newyork")
-    pair.week(26, fp.raw("12"))
-    return pair
-
-
-def with_little_cash(effects=None):
-    return held_back(effects)
-
-
-def with_little_room(effects=None):
-    """The country's product has shrunk, and with it the cap on what the fund may hold."""
-    return held_back(effects, cash="13500", gdp="180")
-
-
-def left_alone(tag, effects=None):
-    """Nobody takes a step: what can lapse lapses, and no money moves but what the entries held from the start bring."""
-    pair = Pair(tag, dt.date(1960, 1, 1), effects=effects)
-    for year in range(1961, 1996):
-        for day in (dt.date(year, 1, 1), dt.date(year, 7, 1)):
-            pair.now(day)
-            if day.month == 1:
-                pair.settle(year - 1)
-            pair.day()
-    return pair
-
-
-def london_left_alone(effects=None):
-    return left_alone("ENG", effects)
-
-
-def newyork_left_alone(effects=None):
-    return left_alone("USA", effects)
-
-
-def a_lean_treasury(effects=None):
-    """British Leyland in a year the treasury can pay and in one it cannot."""
-    pair = Pair("ENG", dt.date(1975, 8, 12), effects=effects)
-    pair.now(dt.date(1976, 1, 1))
-    pair.settle(1975)
-    pair.now(dt.date(1978, 1, 1))
-    pair.money(fp.raw("3"))
-    pair.settle(1977)
-    return pair
-
-
-SCENES = {"USA": (worthless_warrants, a_guarantee_called, a_share_not_quoted, newyork_left_alone),
-          "KUW": (a_year_for_the_fund, with_little_cash, with_little_room),
-          "ENG": (a_lean_treasury, london_left_alone)}
+def played(tag, seed, effects=None, look=None):
+    """A course of chance in both, stopped at the first difference."""
+    return fs.course(tag, seed, partial(Pair, effects=effects), look=look)
 
 
 # --- a fault each, planted into the shipped text ------------------------------------------------------------------
@@ -569,6 +372,9 @@ FAULTS = (
     ("engine", "subtract = global.cwic_stock_lots_out^cwic_st_basket } }", "} }", "KUW"),
     ("engine", "add = cwic_st_fund_cash subtract = cwic_st_before } }", "} }", "KUW"),
     ("engine", "set_variable = { cwic_st_fund_draw = 0 }", "", "KUW"),
+    ("engine", "set_variable = { global.cwic_st_log_mark = cwic_stock_mark_total }", "set_variable = { global.cwic_st_log_mark = cwic_stock_cost_total }", "KUW"),
+    ("engine", "set_variable = { global.cwic_st_log_owed = cwic_fin_owed }", "set_variable = { global.cwic_st_log_owed = 0 }", "ENG"),
+    ("engine", "set_temp_variable = { cwic_stock_api_temporary_change = 0 }", "set_temp_variable = { cwic_stock_api_temporary_change = 0.01 }", "ENG"),
     ("tables", "set_variable = { cwic_st_state^3 = 1 }", "", "ENG"),
     ("tables", "set_temp_variable = { cwic_st_cost = 444.62 }", "set_temp_variable = { cwic_st_cost = 444.61 }", "ENG"),
     ("tables", "add_stability = -0.03", "add_stability = -0.02", "ENG"),
@@ -576,6 +382,16 @@ FAULTS = (
     ("tables", "set_temp_variable = { cwic_st_new_swing = 0.95 }", "", "ENG"),
     ("tables", "add_to_variable = { cwic_st_mod_industrial_capacity_factory = 0.01 }", "", "ENG USA"),
 )
+
+
+def crowded(rows, where):
+    """Every NOT that holds more than one condition. The game reads NOT = { a b } as "neither a nor b"; with one
+    condition inside, no reading is in doubt."""
+    for key, _, value in rows:
+        if isinstance(value, list):
+            if key and key.upper() == "NOT" and len(value) != 1:
+                yield f"{where}: NOT = {{ {' '.join(row[0] for row in value)} }}"
+            yield from crowded(value, where)
 
 
 def planted(file, old, new):
@@ -591,16 +407,17 @@ class Courses(unittest.TestCase):
         met, done = set(), set()
         for tag in DATA["ledgers"]:
             for seed in range(9 if tag == "KUW" else 14):
-                pair = course(tag, seed)
+                pair = played(tag, seed)
                 self.assertIsNone(pair.difference, f"{tag}, course {seed}")
                 met |= pair.met
                 done |= pair.done
         self.assertEqual(done, set(sr.ACTIONS), "every kind of step was taken")
-        for scenes in SCENES.values():
+        for scenes in fs.SCENES.values():
             for scene in scenes:
-                pair = scene()
+                pair = scene(Pair)
                 self.assertIsNone(pair.difference, scene.__name__)
-                met |= {(entry.kind, pair.twin.state[entry.slot] // ONE) for entry in pair.twin.entries}
+                pair.note_what_was_met()
+                met |= pair.met
         wanted = {("stake", state) for state in (sr.NONE, sr.HELD, sr.ENDED, sr.REFUSED)}
         wanted |= {("guarantee", state) for state in range(5)} | {("support", state) for state in range(4)}
         wanted |= {("rule", state) for state in range(4)} | {("fund", sr.NONE), ("fund", sr.HELD), "unpaid", "owed"}
@@ -614,8 +431,8 @@ class Courses(unittest.TestCase):
         for file, old, new, tags in FAULTS:
             if tags.split()[0] == tag:
                 effects = planted(file, old, new)
-                if not any(self.fails(scene, effects) for scene in SCENES[tag]) and not any(
-                        self.fails(course, other, seed, effects) for seed in range(1, 9) for other in tags.split()):
+                if not any(self.fails(scene, partial(Pair, effects=effects)) for scene in fs.SCENES[tag]) and not any(
+                        self.fails(played, other, seed, effects) for seed in range(1, 9) for other in tags.split()):
                     missed.append(old)
         self.assertEqual(missed, [], "faults the comparison does not see")
 
@@ -725,20 +542,20 @@ class TheFund(unittest.TestCase):
         self.assertIsNone(pair.difference)
 
     def test_a_fund_that_cannot_sell_buys_with_what_cash_and_room_it_has(self):
-        pair = with_little_cash()
+        pair = fs.with_little_cash(Pair)
         fund = pair.twin.fund
         london, newyork, _ = fund.slots
         self.assertGreater(fund.book.lots[london], 0, "London is shut: its shares are kept")
         self.assertTrue(0 < fund.book.cash < 100 * ONE, "nearly all the cash is spent, and none is owed")
         self.assertEqual(fund.dealt_week, 26)
-        pair = with_little_room()
+        pair = fs.with_little_room(Pair)
         fund = pair.twin.fund
         self.assertTrue(0 < fund.limit() - fund.book.cost_total < 100 * ONE, "nearly at the cap, and not over it")
 
 
 class Holdings(unittest.TestCase):
     def test_a_year_the_treasury_cannot_pay_gives_nothing_and_is_not_made_up_later(self):
-        pair = a_lean_treasury()
+        pair = fs.a_lean_treasury(Pair)
         twin, slot = pair.twin, PACK.by_key["leyland"].slot
         self.assertIsNone(pair.difference)
         self.assertEqual(twin.unpaid[slot], ONE)
@@ -759,7 +576,7 @@ class Guarantees(unittest.TestCase):
         slot = chrysler.slot
         borrowed = next(amount for first, amount in reversed(chrysler.owed) if first <= 1980)
         for share, state in (("0.45", sr.CALLED), ("0.5", sr.HELD), ("0", sr.HELD), ("1", sr.HELD)):
-            pair = guaranteed(share=share)
+            pair = fs.guaranteed(Pair, share)
             self.assertIsNone(pair.difference, share)
             self.assertEqual(pair.twin.state[slot], state * ONE, share)
             if state == sr.CALLED:
@@ -772,7 +589,7 @@ class Guarantees(unittest.TestCase):
 
 class Payments(unittest.TestCase):
     def test_the_fund_gets_no_more_than_half_of_what_the_treasury_may_spend(self):
-        pair = a_year_for_the_fund()
+        pair = fs.a_year_for_the_fund(Pair)
         self.assertIsNone(pair.difference)
         self.assertEqual(pair.twin.money, fp.raw("80"), "half of the forty that no trade bill waits for")
         self.assertEqual(pair.twin.fund.book.cash, fp.raw("20000"))
@@ -782,7 +599,7 @@ class LeftAlone(unittest.TestCase):
     """What a ledger does if nobody takes a decision."""
 
     def test_what_can_lapse_lapses_and_costs_what_the_pack_says(self):
-        pair = left_alone("ENG")
+        pair = fs.left_alone("ENG", Pair)
         twin = pair.twin
         self.assertIsNone(pair.difference)
         states = {entry.key: twin.state[entry.slot] // ONE for entry in twin.entries}
@@ -792,7 +609,7 @@ class LeftAlone(unittest.TestCase):
         self.assertEqual((twin.paid, twin.received, twin.money), (0, 0, fp.raw("1000")))
         self.assertEqual(twin.swing, fp.raw(DATA["design"]["control_kept_swing"]), "exchange control is still there after 1979")
         self.assertEqual(twin.events, [("stability", fp.raw("-0.02")), ("host", fp.raw("-0.1"), 0), ("stability", fp.raw("-0.03"))])
-        pair = left_alone("USA")
+        pair = fs.left_alone("USA", Pair)
         twin = pair.twin
         self.assertIsNone(pair.difference)
         states = {entry.key: twin.state[entry.slot] // ONE for entry in twin.entries}
@@ -850,13 +667,15 @@ class Record(unittest.TestCase):
         self.assertEqual(twin.events, [], "nothing happens outside the ledger, and no money moves")
         self.assertEqual((twin.money, twin.paid, twin.received), (fp.raw("1000"), 0, 0))
         states = {entry.key: twin.state[entry.slot] // ONE for entry in twin.entries}
-        self.assertEqual(states, {"rolls_royce": sr.HELD, "leyland": sr.HELD, "bp": sr.HELD, "telecom": sr.HELD, "lifeboat": sr.ENDED, "bp_floor": sr.NONE,
+        self.assertEqual(states, {"rolls_royce": sr.HELD, "leyland": sr.HELD, "bp": sr.HELD, "telecom": sr.HELD, "lifeboat": sr.HELD, "bp_floor": sr.NONE,
                                   "stamp_duty": sr.HELD, "exchange_control": sr.ENDED})
         self.assertEqual(twin.sold[PACK.by_key["bp"].slot], 2 * ONE)
-        self.assertEqual(twin.until[PACK.by_key["lifeboat"].slot], 1977 * ONE)
+        self.assertEqual(twin.since[PACK.by_key["lifeboat"].slot], 1973 * ONE)
+        twin, lockheed = Pair("USA", dt.date(1980, 1, 1)).twin, PACK.by_key["lockheed"].slot
+        self.assertEqual((twin.state[lockheed], twin.until[lockheed]), (sr.ENDED * ONE, 1977 * ONE))
         pair = Pair("KUW", dt.date(1980, 1, 1))
         self.assertIn("cwic_st_has_fund", pair.country.flags)
-        self.assertEqual(pair.twin.mode[PACK.by_key["fund"].slot], ONE, "since 1976 the record holds shares in three markets")
+        self.assertEqual(pair.twin.mode[PACK.by_key["fund"].slot], ONE, "since 1974 the record holds shares in three markets")
 
     def test_a_ledger_kept_before_an_entry_or_a_sale_was_added_grows_to_fit(self):
         pair = Pair("ENG", dt.date(1980, 1, 1))
@@ -869,12 +688,11 @@ class Record(unittest.TestCase):
 
 
 class RealShocks(unittest.TestCase):
-    """What the ledger sends to the market, with the market's own steps in place of the stand-ins."""
+    """What the ledger sends to the market, as the market's own steps put it in the queue, for every listing."""
 
     def moved(self, tag, day, play):
         pair = Pair(tag, day)
         c = pair.country
-        c.flags.add("real shocks")
         for slot in LOOKED_AT:
             pair.price(slot, 100 * ONE, 100 * ONE)
         for slot in range(len(c.array("quote"))):
@@ -926,15 +744,12 @@ class RealShocks(unittest.TestCase):
         brought = {}
         for change in ((), ("duty_higher",), ("duty_none",)):
             pair = Pair("ENG", dt.date(1977, 6, 13))
-            c = pair.country
-            c.flags.add("real shocks")
             level = PACK.by_key["bp"].tranches[0].level
             pair.price(3, level, level)
             for key in (*change, "sell_bp_1977"):
-                c.temp.clear()
-                c.temp.update(cwic_st_step=PACK.step[key].id * ONE, cwic_st_year=1977 * ONE, cwic_st_silent=0)
-                c.run("cwic_st_do")
-            brought[change] = c.saved["cwic_st_received"] / ONE
+                self.assertTrue(pair.do(key))
+            self.assertIsNone(pair.difference)
+            brought[change] = pair.twin.received / ONE
         self.assertAlmostEqual(brought[()], 977.424, places=3)
         for change, amount in brought.items():
             self.assertAlmostEqual(amount, brought[()], delta=0.05, msg=change)
@@ -949,11 +764,11 @@ class Screen(unittest.TestCase):
 
     def seen(self, tag, seeds, look):
         for seed in seeds:
-            pair = course(tag, seed, look=look)
+            pair = played(tag, seed, look=look)
             self.assertIsNone(pair.difference)
 
     def test_every_entry_says_what_state_it_is_in(self):
-        said = {}
+        said, names = {}, set()
 
         def look(pair):
             c, t = pair.country, pair.twin
@@ -963,12 +778,17 @@ class Screen(unittest.TestCase):
                 self.assertTrue(row.strip(), f"{entry.key} in state {state} on {pair.date} says nothing")
                 c.temp["v"] = entry.slot * ONE
                 self.assertEqual(self.texts.plain(c, "CWIC_st_view_status"), row, "the screen says what the ledger says")
-                self.assertEqual(self.texts.plain(c, "CWIC_st_view_name"), entry.name)
-                self.assertEqual(self.texts.plain(c, f"CWIC_st_name_{entry.slot}"), entry.name)
+                name = ([entry.name] + [row["name"] for row in entry.node.get("renamed", []) if dt.date.fromisoformat(row["from"]) <= pair.date])[-1]
+                names.add(name)
+                self.assertEqual(self.texts.plain(c, "CWIC_st_view_name"), name)
+                self.assertEqual(self.texts.plain(c, f"CWIC_st_name_{entry.slot}"), name if state == sr.HELD else entry.name)
+                if entry.kind == "fund":
+                    self.assertTrue(self.texts.plain(c, "CWIC_st_fund_line_1").startswith(name + ": "))
                 said.setdefault((entry.key, state, t.unpaid[entry.slot] // ONE), set()).add(re.sub(r"\d", "0", row))
         for tag in DATA["ledgers"]:
             self.seen(tag, (1, 2, 3), look)
-        look(a_lean_treasury())
+        look(fs.a_lean_treasury(Pair))
+        self.assertTrue({"Kuwait Investment Board", "Kuwait Investment Office"} <= names, "a later name takes the place of the first on its day")
         self.assertEqual(said["leyland", sr.HELD, 1], {"the year's money was not paid"})
         self.assertEqual({len(words) for (key, state, _), words in said.items() if state in (sr.ENDED, sr.CALLED)}, {1})
         longest = max((len(words), words, key) for (key, _, _), rows in said.items() for words in rows)
@@ -1007,6 +827,11 @@ class Screen(unittest.TestCase):
             limit = {**limits, **fund, "note": bs.VIEW_LINE, "header": header}[key]
             self.assertLessEqual(length, limit, f"{key}: {words!r}")
 
+    def test_the_report_of_a_closed_share_account_prints_what_was_paid(self):
+        country = StateCountry("CAN")
+        country.saved.update(cwic_stock_closed_positions=7 * ONE, cwic_stock_closed_cash=fp.raw("1.093"))
+        self.assertIn(r"Positions closed: 7\nPaid into the treasury: 1.093 treasury units", self.texts.plain(country, "CWIC_st_closed_book_desc"))
+
     def test_the_screen_marks_text_with_its_own_pens_only(self):
         for key, text in self.texts.loc.items():
             if key.startswith(("CWIC_st_view_", "CWIC_st_fund_line_", "CWIC_st_fund_none", "CWIC_st_market_")):
@@ -1034,8 +859,8 @@ class Screen(unittest.TestCase):
         self.assertEqual(line("ENG", may, 3, "duty_none"), "Stamp duty: abolished")
         self.assertEqual(line("ENG", may, 1).strip(), "", "nothing is known of Tokyo")
         share = PACK.by_key["chrysler"].share
-        self.assertEqual(line("USA", dt.date(1980, 6, 2), share, "take_chrysler"), "Its loans are guaranteed by the Treasury")
-        self.assertEqual(line("USA", dt.date(1980, 5, 1), share, "refuse_chrysler"), "The Treasury has refused it a guarantee")
+        self.assertEqual(line("USA", dt.date(1980, 6, 2), share, "take_chrysler"), "Its loans are guaranteed by the state")
+        self.assertEqual(line("USA", dt.date(1980, 5, 1), share, "refuse_chrysler"), "It has been refused a guarantee")
 
 
 class ThePack(unittest.TestCase):
@@ -1054,6 +879,11 @@ class ThePack(unittest.TestCase):
         entries["bp"]["name"] = "x" * (sr.NAME_MAX + 1)
         entries["bp"]["holding"].pop()
         entries["telecom"]["tranches"][0]["sums"][1]["after"] = 5
+        entries["leyland"]["paying"] = "Each January the Treasury pays {much}."
+        entries["bp"]["paying"] = "The Treasury pays {all}."
+        entries["lifeboat"].pop("paying")
+        entries["fund"]["renamed"].append({"from": "1960-01-01", "name": "Office"})
+        steps["fund_newyork"]["record_words"] = "The record never did."
         entries["chrysler"].pop("share")
         entries["iet"]["rule"] = "tariff"
         entries["fund"]["modes"][1]["weights"]["nyse-basket"] = 0.9
@@ -1072,6 +902,8 @@ class ThePack(unittest.TestCase):
         found = "\n".join(sr.problems(broken))
         for part in ("source 'nowhere' is not in the list of sources", "no quotation from the source", "a sum above zero with at most five decimals",
                      f"the name is longer than {sr.NAME_MAX} characters", "one line for each sale still to come", "the sums run from the day of the sale, one a year",
+                     "entries.leyland.paying: a sentence with {all}", "entries.bp.paying: a sentence with {all}", "entries.lifeboat.paying: a sentence with {all}",
+                     "entries.fund.renamed: out of order", "steps.fund_newyork.record_words: only for a step of the record",
                      "needs both the share it is called on and what is owed", "a rule names which rule it is", "weights are shares of the fund",
                      "steps.take_lifeboat: a character the text files cannot carry", "steps.take_lifeboat: its days are out of order",
                      "steps.sell_leyland: the record's day is not that of the sale", "steps.duty_none: no such mode", "steps.take_fund: title over",
@@ -1135,13 +967,6 @@ class Files(unittest.TestCase):
                 self.assertTrue(fp.decimals_ok(number), f"{path.name}: {number}")
 
     def test_every_not_holds_one_condition(self):
-        # The game reads NOT = { a b } as "neither a nor b"; with one condition inside, no reading is in doubt.
-        def crowded(rows, where):
-            for key, _, value in rows:
-                if isinstance(value, list):
-                    if key and key.upper() == "NOT" and len(value) != 1:
-                        yield f"{where}: NOT = {{ {' '.join(row[0] for row in value)} }}"
-                    yield from crowded(value, where)
         scripts = [path for path in HAND_WRITTEN] + [path for path, _, _ in bs.outputs(PACK) if path.suffix == ".txt"]
         self.assertGreater(sum(read(path).count("NOT = {") for path in scripts), 40)
         self.assertEqual([line for path in scripts for line in crowded(parse(read(path)), path.name)], [])
@@ -1240,6 +1065,149 @@ class Files(unittest.TestCase):
         self.assertIn("cwic_st_pulse", block)
         self.assertIn("global.cwic_st_last_day", block)
         self.assertIn(bs.FLAG, read(MOD / "common" / "on_actions" / "CWIC_Finance_Cash_on_actions.txt"))
+
+
+class FixtureCountry(StateCountry):
+    """A country of the test mod. The other ledgers' countries are not here, so what is done in their scope is left out,
+    except that an exchange is closed there or opened again."""
+
+    def __init__(self, tag, day, effects):
+        super().__init__(tag, day, effects)
+        self.tag = tag
+
+    def execute(self, block):
+        rows = []
+        for key, op, arg in block:
+            if key in fs.HOSTS and arg[0][2] == "cwic_stock_exchange_closed":
+                assert len(arg) == 1, "a host's scope that does more than close its exchange"
+                (self.closed.add if arg[0][0] == "set_country_flag" else self.closed.discard)(self.tags[key])
+            elif key in DATA["ledgers"]:
+                rows += arg if key == self.tag else []
+            else:
+                rows.append((key, op, arg))
+        super().execute(rows)
+
+
+@lru_cache(maxsize=1)
+def fixture_files():
+    return fs.render()
+
+
+@lru_cache(maxsize=1)
+def fixture_effects():
+    return as_blocks(fixture_files()["common/scripted_effects/zz_cwic_state_fixture_effects.txt"], "the fixture")
+
+
+def three_days(tag, start, effects=EFFECTS, ai=True, held="3.25"):
+    """The log of the test mod's three days for one country."""
+    c = FixtureCountry(tag, start, {**effects, **fixture_effects()})
+    c.trade_held, c.ai = fp.raw(held), ai
+    c.saved.update({"grossdomesticproduct": fp.raw("28"), "display_income": fp.raw("0.9"), "currentMoney": fp.raw("12.5"), "global.cwic_stock_k": fp.raw("20")})
+    if tag == "ENG":
+        c.ideas = {"Privatisation_Level2"}
+    for day, name in enumerate(("first", "second", "third")):
+        c.date = start + dt.timedelta(day)
+        c.market(day=game_day(c.date))
+        c.saved["global.year"] = c.date.year * ONE
+        c.step("cwic_st_pulse")
+        if name == "first":
+            before = {key: list(value) for key, value in c.arrays.items() if key.startswith("global.cwic_stock_")}
+            kept = {key: c.saved[key] for key in (*fs.KEPT[:3], "global.cwic_stock_day", "global.cwic_stock_k", "global.cwic_st_k")}
+        c.step("cwic_stfx_" + name)
+        if name == "first":
+            assert before == {key: value for key, value in c.arrays.items() if key in before}, "the courses leave the market as it was"
+            assert kept == {key: c.saved[key] for key in kept}, "and the treasury"
+    return c.logs
+
+
+def one_log(logs):
+    """The three countries' logs as one: a part of the run after another."""
+    parts = [fs.read_log(log) for log in logs]
+    return {key: [line for part in parts for line in part.get(key, [])] for key in {key for part in parts for key in part}}
+
+
+class GameFixture(unittest.TestCase):
+    """The test mod for the game, run here first."""
+
+    def test_the_run_passes_its_own_check(self):
+        for start in (START, dt.date(1980, 1, 1)):
+            parts = one_log([three_days(tag, start, ai=tag != "USA") for tag in DATA["ledgers"]])
+            report = fs.check(parts)
+            self.assertEqual([row for row in report.rows if not row[1]], [], start)
+            self.assertEqual(len(report.rows), 1 + 1 + 6 + sum(3 + len(fs.SCENES[tag]) for tag in DATA["ledgers"]) + 2 + 3 + 1)
+
+    def test_a_wrong_line_a_missing_line_and_a_faulty_step_are_seen(self):
+        log = three_days("USA", START)
+        name = "guaranteed" if ("USA", "guaranteed") in fs.read_log(log) else "a_guarantee_called"
+
+        def verdict(log):
+            return {row[0]: row[1] for row in fs.check(one_log([log])).rows}[f"USA {name}"]
+        self.assertTrue(verdict(log))
+        first = log.index(f"CWIC_STFX;begin;USA;{name}")
+        line = next(n for n in range(first, len(log)) if log[n].startswith("CWIC_STFX;ledger;sums;"))
+        fields = log[line].split(";")
+        wrong = ";".join([*fields[:3], fp.show(fp.raw(fields[3]) + 1, 5), *fields[4:]])
+        self.assertFalse(verdict([*log[:line], wrong, *log[line + 1:]]), "one hundred-thousandth more")
+        self.assertFalse(verdict([*log[:line], *log[line + 1:]]), "a line that is not there")
+        faulty = planted("engine", "multiply = cwic_st_size_mark } }", "multiply = 0.4 } }")
+        self.assertFalse(verdict(three_days("USA", START, faulty)), "a guarantee called too late")
+
+    def test_each_day_has_its_stage_and_no_day_two(self):
+        effect = get(get(get(parse(fixture_files()["common/on_actions/zz_cwic_state_fixture_on_actions.txt"]), "on_actions"), "on_daily"), "effect")
+        ran = []
+
+        class Day(StateCountry):
+            def run(self, name):
+                if name.startswith("cwic_stfx_"):
+                    ran.append((self.saved["global.cwic_stock_day"] // ONE - 719000, name))
+                else:
+                    super().run(name)
+        c = Day("USA", START, {f"cwic_stfx_{name}": [] for name in ("first", "second", "third")})
+        c.saved["global.cwic_st_k"] = 20 * ONE
+        for day, pulsed in ((719000, False), (719001, False), (719001, True), (719001, True), (719002, False), (719002, True), (719003, True), (719004, True), (719005, True)):
+            c.market(day=day)
+            if pulsed:
+                c.flags.add(bs.FLAG)
+                c.saved["global.cwic_st_last_day"] = c.saved["global.cwic_stock_day"]
+            c.execute(effect)
+        self.assertEqual(ran, [(1, "cwic_stfx_first"), (2, "cwic_stfx_second"), (3, "cwic_stfx_third")])
+        other = Day("ENG", START, c.effects)
+        ran.clear()
+        other.saved.update({"global.cwic_st_k": 20 * ONE, "global.cwic_st_last_day": other.saved["global.cwic_stock_day"]})
+        other.flags.add(bs.FLAG)
+        other.execute(effect)
+        self.assertEqual(ran, [], "one country keeps the fixture's days")
+
+    def test_the_files_keep_the_games_rules(self):
+        files = fixture_files()
+        for name, text in files.items():
+            self.assertTrue(text.isascii(), name)
+            self.assertNotIn("$", text, name)
+            if name.endswith(".txt"):
+                body = re.sub(r'#[^\n]*|"[^"]*"', "", text)
+                self.assertEqual(body.count("{"), body.count("}"), name)
+                self.assertEqual(list(crowded(parse(text), name)), [])
+                self.assertEqual([number for number in re.findall(r"-?\d+\.\d+", body) if name.startswith("common/scripted") and not fp.decimals_ok(number)], [])
+                for loop in re.findall(r"\tvalue = (\w+)\n", text):
+                    self.assertEqual(loop, loop.lower(), name)
+        ends = [int(end) for end in re.findall(r"end = (\d+)", files["common/scripted_effects/zz_cwic_state_fixture_effects.txt"])]
+        self.assertLessEqual(max(ends), 1001, "a loop of the game goes no further")
+
+    def test_the_tape_carries_every_move(self):
+        for tag in DATA["ledgers"]:
+            for name, numbers in fs.tapes_of(tag).items():
+                self.assertEqual(len(numbers), 5 * (len(fs.courses(tag)[name].tape) + 1), name)
+                self.assertTrue(all(isinstance(number, int) for number in numbers), name)
+                self.assertLess(max(map(abs, numbers)), 2 ** 31 * ONE, name)
+
+    def test_the_lifted_decisions_differ_in_their_dates_only(self):
+        shipped, lifted = (bs.build_decisions(PACK, lift_dates=lift) for lift in (False, True))
+        self.assertEqual(lifted, fixture_files()["common/decisions/" + bs.DECISIONS.name])
+
+        def undated(text):
+            return [line for line in text.splitlines() if not line.strip().startswith("date ")]
+        self.assertEqual(undated(shipped), undated(lifted))
+        self.assertNotIn(bs.DECISIONS.name, " ".join(fs.render(dates=True)), "--dates keeps the mod's own file")
 
 
 if __name__ == "__main__":
