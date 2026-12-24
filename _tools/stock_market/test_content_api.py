@@ -24,6 +24,7 @@ from content_harness import (
     scripts,
 )
 from history_path import game_day, week_of
+from issuers import runtime_assets
 from market_data import MarketData
 
 MARKET = MarketData()
@@ -47,21 +48,20 @@ class ContentAPI(unittest.TestCase):
         assets = scripts("script_constants", "API")["cwic_stock_id"]
         self.assertCountEqual(
             [(name, value) for name, _, value in assets if name != "schema"],
-            [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in MARKET.assets.values()],
+            [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in runtime_assets(MARKET.catalog)],
         )
         pack = deepcopy(MARKET)
         pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=len(ids))
         listing = next(x for x in pack.catalog["listings"] if x["asset"] == "ibm-common")
         pack.catalog["listings"].append(dict(listing, asset="example"))
-        files = dict(build_catalog.render_catalog(pack, COMMON.parent))
-        self.assertIn(b"example = %d" % (len(ids) + 1), files[COMMON / "script_constants/CWIC_Stock_Market_API.txt"])
-        self.assertIn(b"CWIC_stock_example_name", files[COMMON / "scripted_localisation/CWIC_Stock_Market_Loc.txt"])
+        with self.assertRaisesRegex(ValueError, "consecutive"):
+            dict(build_catalog.render_catalog(pack, COMMON.parent))
 
     def test_id_validation_precedes_every_array_access(self):
         c = self.c
         before = snapshot(c)
         self.assertEqual(c.call("submit_order", lots=1), 15)
-        for asset in (0, -1, 1.5, 7.1, len(MARKET.assets) + 1, 400):
+        for asset in (0, -1, 1.5, 7.1, len(runtime_assets(MARKET.catalog)) + 1, 400):
             c.inputs(asset=asset, temporary_change=-0.1)
             for effect in ("read_asset", "read_order", "read_position", "read_history", "preview_order",
                            "submit_order", "shock_asset"):
@@ -227,10 +227,10 @@ class ContentAPI(unittest.TestCase):
             c = Country(MARKET)
             c.ai = True
             c.saved["grossdomesticproduct"] = fp.raw(cap)
-            n = len(c.array("quote"))
+            n = len(c.array("listed_slots"))
             first = (c.value("THIS.id") + c.value("global.cwic_stock_day")) // ONE % n
-            slot = (first + 1) % n
-            c.array("quote")[first] = 0
+            slot = c.array("listed_slots")[(first + 1) % n] // ONE
+            c.array("quote")[c.array("listed_slots")[first] // ONE] = 0
             c.array("quote")[slot] = 100 * ONE
             c.run = Mock(wraps=c.run)
             c.run("cwic_stock_ai_trade")
@@ -407,13 +407,13 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.call("shock_host", temporary_change=0.1, lasting_change=0), 23)
         c.saved["THIS.id"] = c.tags["USA"]
         self.assertEqual(c.call("shock_host", temporary_change=-0.1, lasting_change=0.1), 0)
-        self.assertEqual(c.out("affected"), 3 * ONE)  # the basket, IBM and General Electric; Ford is not listed yet
+        self.assertEqual(c.out("affected"), 9 * ONE)  # the basket, IBM, General Electric, six more; Ford is not listed yet
         self.assertEqual(c.call("shock_asset", asset=IBM, temporary_change=0.05, lasting_change=-0.1), 0)
         self.assertEqual(c.out("affected"), ONE)
         self.assertEqual(c.call("shock_global", temporary_change=0.02, lasting_change=0), 0)
-        self.assertEqual(c.out("affected"), 7 * ONE)
-        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)])
-        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)])
+        self.assertEqual(c.out("affected"), 13 * ONE)
+        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123 + [fp.raw("-0.08")] * 6)
+        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123 + [fp.raw("1.1")] * 6)
         for name, values in before[1].items():
             if "next_" not in name:
                 self.assertEqual(c.arrays[name], values, name)
@@ -451,14 +451,14 @@ class ContentAPI(unittest.TestCase):
         control = plain.run(START, end)
         hit = er.Engine(MARKET, fixed_seed=42)
         hit.run_day(START)
-        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 3)
+        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 9)
         self.assertEqual(hit.queue_shock(0, fp.raw("-0.1"), slot=2), 1)
         self.assertEqual(hit.queue_shock(ONE, 0, slot=6), 0)
         hit.run(START + timedelta(days=1), end)
         self.assertEqual(len(control), len(hit.records))
         for a, b in zip(control, hit.records):
             self.assertEqual((a.rng_a, a.rng_b, a.deviation), (b.rng_a, b.rng_b, b.deviation))
-            if a.slot not in (0, 2, 7) or a.week == week_of(START):  # New York's basket, IBM, General Electric
+            if a.slot in (1, 3, 4, 5) or a.week == week_of(START):  # Tokyo, London, Bombay and Johannesburg
                 self.assertEqual(a, b)
             else:
                 self.assertEqual(b.persistent, fp.raw("0.99" if a.slot == 2 else "1.1"))
@@ -509,7 +509,7 @@ class ContentAPI(unittest.TestCase):
         self.assertIn("example_stake_acquired", c.flags)
         c.execute(examples[3])
         self.assertEqual(c.arrays["cwic_stock_lots"][2], 7 * ONE)
-        for i, count in [(4, 1), (5, 1), (6, 7)]:
+        for i, count in [(4, 1), (5, 1), (6, 13)]:
             c.execute(examples[i])
             self.assertEqual(c.out("affected"), count * ONE)
         self.assertEqual(c.array("next_add")[1], fp.raw("-0.17"))
@@ -546,8 +546,8 @@ class ContentAPI(unittest.TestCase):
             sim.effects.update(knots)
             sim.global_flags.add("cwic_stock_ai_paused")
             sim.market(fixed_seed=12345)
-            sim.array("quote")[:] = [0] * len(MARKET.assets)
-            ref = er.Engine(MARKET, fixed_seed=12345)
+            sim.array("quote")[:] = [0] * len(sim.array("quote"))
+            ref = er.Engine(MARKET, fixed_seed=12345, with_issuers=True)
             for day in er.game_days(start, start + timedelta(days=15)):
                 sim.market(day=game_day(day), weekday=day.weekday())
                 sim.run("cwic_stock_run_day")

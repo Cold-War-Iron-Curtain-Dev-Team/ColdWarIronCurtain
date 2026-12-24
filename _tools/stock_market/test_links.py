@@ -394,6 +394,11 @@ class HostWeek(unittest.TestCase):
         self.assertEqual([s[1:4] for s in self.look(2, nuclear_strike=True)], [(raw("-0.2"), raw("-0.25"), raw("-0.4"))])
 
 
+def quoted(engine):
+    """The listings still on their exchange: two shares have left New York by 1989."""
+    return [asset for asset in engine.assets if asset.quote]
+
+
 class EngineLinks(unittest.TestCase):
     """Engine.hosts_week: the pass inside the weekly step."""
 
@@ -438,7 +443,7 @@ class EngineLinks(unittest.TestCase):
             beta = struck.betas[(struck.host_order[number - 1], "USA")]
             self.assertEqual(entry[4:6], links.reach(raw("-0.4"), beta))
         before, after = self.closes(calm, 1), self.closes(struck, 1)
-        for asset in struck.assets:
+        for asset in quoted(struck):
             self.assertLess(after[asset.slot].close, before[asset.slot].close, asset.host)
             lasting = raw("0.75") if asset.host == "USA" else SCALE
             self.assertEqual(after[asset.slot].persistent, lasting, asset.host)
@@ -457,7 +462,7 @@ class EngineLinks(unittest.TestCase):
         self.assertEqual(moved.links["USA"].growth["factor"], raw("0.1"))     # five points of pace: ten percent
         self.assertEqual(level.links["USA"].growth["factor"], 0)
         a, b = self.closes(level, 66), self.closes(moved, 66)
-        for asset in moved.assets:
+        for asset in quoted(moved):
             ratio = b[asset.slot].close / a[asset.slot].close
             self.assertAlmostEqual(ratio, 1.1 if asset.host == "USA" else 1.0, places=4, msg=asset.host)
         moved.wiggle = False
@@ -471,7 +476,7 @@ class EngineLinks(unittest.TestCase):
         engine.world["first_nuclear_use"] = True
         self.weeks(engine, 1, 3)
         world = [entry for entry in engine.link_log if entry[0] == "world"]
-        self.assertEqual([entry[2:] for entry in world], [(8, raw("-0.15"), 0, len(engine.assets))])
+        self.assertEqual([entry[2:] for entry in world], [(8, raw("-0.15"), 0, len(quoted(engine)))])
 
     def test_a_world_that_begins_after_first_use_has_no_news(self):
         engine = self.engine()

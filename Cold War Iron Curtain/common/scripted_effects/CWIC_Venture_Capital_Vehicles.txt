@@ -59,11 +59,12 @@ cwic_fv_pay = {
 		if = { limit = { check_variable = { cwic_fv_part > 0 } } add_to_temp_variable = { cwic_fv_whole = 1 } }
 	}
 	set_temp_variable = { cwic_fv_spend = { value = cwic_fv_whole divide = 1000 } }
+	cwic_fin_keep_held = yes # The cash that is free of trade bills (CWIC_Finance_Cash.txt) -> cwic_fin_free.
 	if = {
 		limit = {
 			OR = {
 				NOT = { check_variable = { cwic_fv_whole > 0 } }
-				AND = { check_variable = { currentMoney > 0 } NOT = { check_variable = { cwic_fv_spend > currentMoney } } }
+				AND = { check_variable = { cwic_fin_free > 0 } NOT = { check_variable = { cwic_fv_spend > cwic_fin_free } } }
 			}
 		}
 		set_temp_variable = { cwic_fv_paid_ok = 1 }
@@ -108,6 +109,17 @@ cwic_fv_wind_down = {
 	if = {
 		limit = { check_variable = { cwic_fv_state^cwic_fv_s = 1 } }
 		set_variable = { cwic_fv_state^cwic_fv_s = 2 }
+		# Its unspent money goes back to those who put it in: the state's share of it to the treasury, the rest
+		# to the private side. (Until 2026-12-23 it stayed in a vehicle that could no longer place it.)
+		set_temp_variable = { cwic_fv_left = cwic_fv_cash^cwic_fv_s }
+		multiply_temp_variable = { cwic_fv_left = cwic_fv_share^cwic_fv_s }
+		set_variable = { cwic_fv_cash^cwic_fv_s = 0 }
+		if = {
+			limit = { check_variable = { cwic_fv_left > 0 } }
+			set_temp_variable = { cwic_vc_payout_th = cwic_fv_left }
+			cwic_vc_credit_payout = yes
+			add_to_variable = { cwic_fv_back^cwic_fv_s = cwic_fv_left }
+		}
 		cwic_fv_sync = yes
 	}
 }
@@ -158,8 +170,42 @@ cwic_fv_settle_year = {
 		if = {
 			limit = { check_variable = { cwic_fv_state^cwic_fv_s > 0 } }
 			cwic_fv_read_vehicle = yes
+			# The managers of a partner vehicle may hold an option on the state's share for cwic_fv_option years
+			# (the Yozma term). They take it up at the settlement of the option's last year, before that year's
+			# money goes in: a fund they have bought takes no more. cwic_fv_buy_out does nothing unless the
+			# vehicle is a partner in force.
+			if = {
+				limit = { check_variable = { cwic_fv_option > 0 } }
+				set_temp_variable = { cwic_fv_age = cwic_fv_year }
+				subtract_from_temp_variable = { cwic_fv_age = cwic_fv_since^cwic_fv_s }
+				if = {
+					limit = { NOT = { check_variable = { cwic_fv_age < cwic_fv_option } } }
+					cwic_fv_buy_out = yes
+				}
+			}
 			set_temp_variable = { cwic_fv_lvl = cwic_fv_level^cwic_fv_s }
 			set_temp_variable = { cwic_fv_flowed = { value = cwic_fv_flow multiply = cwic_fv_lvl multiply = global.cwic_fv_k } }
+			# A vehicle calls only what it lacks. The money it holds uninvested has a ceiling: the year's sum with
+			# its private match, or global.cwic_fv_call_floor million dollars where that is more (so that a small
+			# vehicle can still save for a dear company). Cash left from earlier years counts against the ceiling.
+			# (Until 2026-12-23 the whole sum was drawn every year, and a vehicle with few companies to pick sat
+			# on the Treasury's money.)
+			if = {
+				limit = { check_variable = { cwic_fv_flowed > 0 } check_variable = { cwic_fv_cash^cwic_fv_s > 0 } }
+				set_temp_variable = { cwic_fv_all = { value = cwic_fv_flowed multiply = cwic_fv_match add = cwic_fv_flowed } }
+				set_temp_variable = { cwic_fv_room = { value = global.cwic_fv_call_floor multiply = global.cwic_fv_k } }
+				if = { limit = { check_variable = { cwic_fv_room < cwic_fv_all } } set_temp_variable = { cwic_fv_room = cwic_fv_all } }
+				subtract_from_temp_variable = { cwic_fv_room = cwic_fv_cash^cwic_fv_s }
+				if = {
+					limit = { check_variable = { cwic_fv_room < cwic_fv_all } }
+					if = {
+						limit = { check_variable = { cwic_fv_room > 0 } }
+						divide_temp_variable = { cwic_fv_room = cwic_fv_all }
+						multiply_temp_variable = { cwic_fv_flowed = cwic_fv_room }
+					}
+					else = { set_temp_variable = { cwic_fv_flowed = 0 } }
+				}
+			}
 			set_temp_variable = { cwic_fv_full = 0 }
 			if = {
 				limit = { check_variable = { cwic_fv_state^cwic_fv_s = 1 } check_variable = { cwic_fv_year > cwic_fv_since^cwic_fv_s } }
@@ -187,7 +233,14 @@ cwic_fv_settle_year = {
 				}
 				else = { set_variable = { cwic_fv_unpaid^cwic_fv_s = 1 } }
 			}
-			# The managers' fee on what the vehicle holds, out of its cash.
+			# The managers' fee on what the vehicle holds, out of its cash. A partnership formed in a measured
+			# vintage is already net of that fee. The buy-out above reads the vehicle again and puts the
+			# table's rate back, so the rate is cleared here, after that read.
+			cwic_fv_read_vintage = yes
+			if = {
+				limit = { check_variable = { cwic_fv_vintage > 0 } }
+				set_temp_variable = { cwic_fv_fee_rate = 0 }
+			}
 			set_temp_variable = { cwic_fv_held = cwic_fv_cash^cwic_fv_s }
 			set_temp_variable = { cwic_fv_busy = cwic_fv_work^cwic_fv_s }
 			set_temp_variable = { cwic_fv_fee = { value = cwic_fv_held add = cwic_fv_busy } }
@@ -302,16 +355,26 @@ cwic_fv_close_stake = {
 	set_temp_variable = { cwic_fv_year = global.year }
 	cwic_fv_read_vehicle = yes
 	set_temp_variable = { cwic_fv_got = cwic_vc_payout_th }
+	# cwic_fv_scaled is what the vehicle receives. For a measured vintage it is the company payout times that
+	# year's factor, and the carry rate is cleared: the multiple is already net. cwic_fv_got stays the payout
+	# the module handed in, and is restored at the end of this effect.
+	set_temp_variable = { cwic_fv_scaled = cwic_fv_got }
+	cwic_fv_read_vintage = yes
+	if = {
+		limit = { check_variable = { cwic_fv_vintage > 0 } }
+		multiply_temp_variable = { cwic_fv_scaled = cwic_fv_vintage }
+		set_temp_variable = { cwic_fv_carry_rate = 0 }
+	}
 	subtract_from_variable = { cwic_fv_work^cwic_fv_s = cwic_fv_cost }
 	clamp_variable = { var = cwic_fv_work^cwic_fv_s min = 0 }
 	subtract_from_variable = { cwic_fv_count^cwic_fv_s = 1 }
 	clamp_variable = { var = cwic_fv_count^cwic_fv_s min = 0 }
 	if = {
 		limit = { OR = { check_variable = { cwic_fv_kind = 2 } check_variable = { cwic_fv_kind = 4 } } }
-		set_temp_variable = { cwic_fv_gain = { value = cwic_fv_got subtract = cwic_fv_cost } }
+		set_temp_variable = { cwic_fv_gain = { value = cwic_fv_scaled subtract = cwic_fv_cost } }
 		clamp_temp_variable = { var = cwic_fv_gain min = 0 }
 		multiply_temp_variable = { cwic_fv_gain = cwic_fv_carry_rate }
-		set_temp_variable = { cwic_fv_net = { value = cwic_fv_got subtract = cwic_fv_gain } }
+		set_temp_variable = { cwic_fv_net = { value = cwic_fv_scaled subtract = cwic_fv_gain } }
 		set_temp_variable = { cwic_fv_part_share = cwic_fv_share^cwic_fv_s }
 		multiply_temp_variable = { cwic_fv_net = cwic_fv_part_share }
 		if = {
@@ -519,6 +582,15 @@ cwic_fv_rescue = {
 		set_variable = { cwic_vc_pos_cost^cwic_vc_pi = cwic_fv_due }
 		set_variable = { cwic_vc_pos_principal^cwic_vc_pi = cwic_fv_due }
 		set_variable = { cwic_vc_pos_mark^cwic_vc_pi = cwic_fv_due }
+		set_temp_variable = { cwic_ip_id = cwic_vc_pos_uid^cwic_vc_pi }
+		cwic_vc_ipo_lookup = yes
+		if = {
+			limit = { check_variable = { cwic_ip_asset > 8 } }
+			if = {
+				limit = { check_variable = { global.cwic_ipo_state^cwic_ip_asset = 5 } }
+				set_variable = { global.cwic_ipo_state^cwic_ip_asset = 1 }
+			}
+		}
 		add_to_variable = { cwic_fv_rescued = 1 }
 	}
 	else = { cwic_fv_let_fail = yes }

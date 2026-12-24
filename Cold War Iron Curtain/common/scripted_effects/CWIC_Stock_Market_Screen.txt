@@ -1,17 +1,33 @@
 # Display indices are separate from save slots. A suspended venue keeps its quote and row.
+# The exchanges' own securities come first, wherever their slots are, then the issuers (deal > 0).
 cwic_stock_list_tradable_slots = {
 	clear_array = global.cwic_stock_listed_slots
 	for_loop_effect = {
 		end = global.cwic_stock_quote^num
 		value = cwic_stock_slot
 		if = {
-			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 } }
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 }
+				check_variable = { global.cwic_ipo_deal^cwic_stock_slot = 0 }
+			}
+			add_to_array = { global.cwic_stock_listed_slots = cwic_stock_slot }
+		}
+	}
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_slot
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 }
+				check_variable = { global.cwic_ipo_deal^cwic_stock_slot > 0 }
+			}
 			add_to_array = { global.cwic_stock_listed_slots = cwic_stock_slot }
 		}
 	}
 }
 
 cwic_stock_open_screen = {
+	set_variable = { cwic_stock_filter = 0 }
 	cwic_stock_init_portfolio = yes
 	cwic_stock_list_tradable_slots = yes
 	if = {
@@ -51,15 +67,25 @@ cwic_stock_screen_read_week = {
 	set_temp_variable = { cwic_stock_history_index = cwic_stock_screen_week }
 	cwic_stock_read_week_date = yes
 	set_variable = { cwic_stock_screen_date = cwic_stock_record_date }
+	clear_array = cwic_stock_screen_history_ids
 	clear_array = cwic_stock_screen_closes
 	clear_array = cwic_stock_screen_returns
 	set_temp_variable = { cwic_stock_requested_week = cwic_stock_screen_week }
 	for_loop_effect = {
 		end = global.cwic_stock_archive_first^num
 		value = cwic_stock_asset
-		cwic_stock_read_asset_at_week = yes
-		add_to_array = { cwic_stock_screen_closes = cwic_stock_record_close }
-		add_to_array = { cwic_stock_screen_returns = cwic_stock_record_return }
+		# Keep the legacy comparison rows, but never disclose a private company.
+		# A share whose listing ended still shows the weeks it was recorded in.
+		if = {
+			limit = { OR = { check_variable = { global.cwic_ipo_deal^cwic_stock_asset = 0 } check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } } }
+			cwic_stock_read_asset_at_week = yes
+			if = {
+				limit = { OR = { check_variable = { cwic_stock_asset < 9 } check_variable = { cwic_stock_record_close > 0 } } }
+				add_to_array = { cwic_stock_screen_history_ids = cwic_stock_asset }
+				add_to_array = { cwic_stock_screen_closes = cwic_stock_record_close }
+				add_to_array = { cwic_stock_screen_returns = cwic_stock_record_return }
+			}
+		}
 	}
 }
 
@@ -78,7 +104,84 @@ cwic_stock_open_finance_screen = {
 # The asset list shows a page of rows from cwic_stock_screen_top: five on the classic ledger, six on the
 # Workbench screen, whose scroll knob is then put in its place. The engine's scrollbar arrows move a list about a pixel a click, so the screen pages the
 # list itself: an arrow moves one row, shift-click a page.
+# Filters belong to the viewer. Orders, history, options and AI always see all live assets.
+cwic_stock_filter_rows = {
+	clear_array = cwic_stock_filtered
+	set_variable = { cwic_ipo_recent = 0 }
+	set_temp_variable = { cwic_ip_stop = 0 }
+	set_temp_variable = { cwic_ip_since = { value = global.cwic_stock_week subtract = 13 } }
+	for_loop_effect = {
+		end = global.cwic_ipo_tape^num
+		value = cwic_ip_i
+		break = cwic_ip_stop
+		set_temp_variable = { cwic_ip_rev = { value = global.cwic_ipo_tape^num subtract = 1 subtract = cwic_ip_i } }
+		set_temp_variable = { cwic_ip_row = global.cwic_ipo_tape^cwic_ip_rev }
+		if = {
+			limit = { check_variable = { global.cwic_ipo_week^cwic_ip_row > cwic_ip_since } }
+			add_to_variable = { cwic_ipo_recent = 1 }
+			if = {
+				limit = { check_variable = { cwic_stock_filter = 1 } }
+				add_to_array = { cwic_stock_filtered = cwic_ip_row }
+			}
+		}
+		else = { set_temp_variable = { cwic_ip_stop = 1 } }
+	}
+	set_variable = { cwic_ipo_notice_age = { value = global.cwic_stock_day subtract = global.cwic_ipo_notice_day } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_stock_filter = 1 } } }
+		if = {
+			limit = { check_variable = { cwic_stock_filter > 1 } }
+			set_temp_variable = { cwic_ip_ix = { value = cwic_stock_filter subtract = 2 } }
+			set_temp_variable = { cwic_ip_filter = global.cwic_ipo_exchanges^cwic_ip_ix }
+		}
+		for_loop_effect = {
+			end = global.cwic_stock_listed_slots^num
+			value = cwic_ip_i
+			set_temp_variable = { cwic_ip_row = global.cwic_stock_listed_slots^cwic_ip_i }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { cwic_stock_filter = 0 }
+						check_variable = { global.cwic_ipo_base^cwic_ip_row = cwic_ip_filter }
+					}
+				}
+				add_to_array = { cwic_stock_filtered = cwic_ip_row }
+			}
+		}
+	}
+}
+
+cwic_stock_click_filter = {
+	add_to_variable = { cwic_stock_filter = 1 }
+	if = {
+		limit = { check_variable = { cwic_stock_filter > 7 } }
+		set_variable = { cwic_stock_filter = 0 }
+	}
+	cwic_stock_show_filter = yes
+}
+
+cwic_stock_click_recent = {
+	if = {
+		limit = { check_variable = { cwic_stock_filter = 1 } }
+		set_variable = { cwic_stock_filter = 0 }
+	}
+	else = { set_variable = { cwic_stock_filter = 1 } }
+	cwic_stock_show_filter = yes
+}
+
+cwic_stock_show_filter = {
+	set_variable = { cwic_stock_screen_top = 0 }
+	cwic_stock_filter_rows = yes
+	if = {
+		limit = { check_variable = { cwic_stock_filtered^num > 0 } }
+		set_variable = { cwic_stock_screen_slot = cwic_stock_filtered^0 }
+	}
+	cwic_stock_screen_refresh = yes
+	cwic_stock_screen_build_chart = yes
+}
+
 cwic_stock_screen_build_rows = {
+	cwic_stock_filter_rows = yes
 	clear_array = cwic_stock_screen_rows
 	set_variable = { cwic_stock_screen_page = 5 }
 	if = {
@@ -89,7 +192,7 @@ cwic_stock_screen_build_rows = {
 		limit = { cwic_stock_look_mf = yes }
 		set_variable = { cwic_stock_screen_page = 18 }
 	}
-	set_temp_variable = { cwic_stock_rows_last = global.cwic_stock_listed_slots^num }
+	set_temp_variable = { cwic_stock_rows_last = cwic_stock_filtered^num }
 	subtract_from_temp_variable = { cwic_stock_rows_last = cwic_stock_screen_page }
 	if = {
 		limit = { check_variable = { cwic_stock_screen_top > cwic_stock_rows_last } }
@@ -102,8 +205,8 @@ cwic_stock_screen_build_rows = {
 	set_temp_variable = { cwic_stock_rows_end = cwic_stock_screen_top }
 	add_to_temp_variable = { cwic_stock_rows_end = cwic_stock_screen_page }
 	if = {
-		limit = { check_variable = { cwic_stock_rows_end > global.cwic_stock_listed_slots^num } }
-		set_temp_variable = { cwic_stock_rows_end = global.cwic_stock_listed_slots^num }
+		limit = { check_variable = { cwic_stock_rows_end > cwic_stock_filtered^num } }
+		set_temp_variable = { cwic_stock_rows_end = cwic_stock_filtered^num }
 	}
 	set_temp_variable = { cwic_stock_rows_count = cwic_stock_rows_end }
 	subtract_from_temp_variable = { cwic_stock_rows_count = cwic_stock_screen_top }
@@ -112,9 +215,9 @@ cwic_stock_screen_build_rows = {
 		value = cwic_stock_row_i
 		set_temp_variable = { cwic_stock_row_at = cwic_stock_screen_top }
 		add_to_temp_variable = { cwic_stock_row_at = cwic_stock_row_i }
-		add_to_array = { cwic_stock_screen_rows = global.cwic_stock_listed_slots^cwic_stock_row_at }
+		add_to_array = { cwic_stock_screen_rows = cwic_stock_filtered^cwic_stock_row_at }
 	}
-	set_variable = { cwic_stock_screen_rows_below = global.cwic_stock_listed_slots^num }
+	set_variable = { cwic_stock_screen_rows_below = cwic_stock_filtered^num }
 	subtract_from_variable = { cwic_stock_screen_rows_below = cwic_stock_rows_end }
 	cwic_stock_wb_place_knob = yes
 	if = {
@@ -125,6 +228,7 @@ cwic_stock_screen_build_rows = {
 
 cwic_stock_screen_refresh = {
 	cwic_stock_screen_build_rows = yes
+	set_variable = { cwic_ipo_display_date = global.cwic_ipo_stamp^cwic_stock_screen_slot }
 	cwic_stock_begin_valuation = yes
 	clear_array = cwic_stock_positions
 	clear_array = cwic_stock_week_changes

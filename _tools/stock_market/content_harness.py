@@ -1,6 +1,8 @@
 """Offline country fixture for the stock content scripts, using the game's fixed-point arithmetic.
 
-The host countries, cash transfer, UI, era news and notifications are stand-ins. So is the market's weekly
+The host countries, cash transfer, UI, era news and notifications are stand-ins. So is the economy's sum of
+the cash held for trade bills (cwic_trade_held): it gives the country's trade_held figure, nothing unless a
+test sets one. The steps that read it (CWIC_Finance_Cash.txt) run as they stand. So is the market's weekly
 look at the economy (cwic_stock_links_week): this fixture has one country and no economy, and an idle economy
 changes no price (test_links.EngineLinks; part J of the game fixture compares the pass itself). No host holds
 capital controls here, so no sale pays their extra charge.
@@ -15,6 +17,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 from history_path import game_day
+from issuers import issuers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
 from guirender import get, parse
@@ -41,14 +44,22 @@ def scripts(folder, names):
     return blocks
 
 
-EFFECTS = scripts("scripted_effects", "API Catalog Orders Options Quotes Random Tables History Screen")
+EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Options Quotes Endings Random Tables History Screen")
+EFFECTS["cwic_vc_read_k"] = parse((COMMON / "scripted_effects/CWIC_Venture_Capital_Catalog.txt").read_text(encoding="utf-8").split("cwic_vc_read_k = {", 1)[1].split("\n}", 1)[0])
 TRIGGERS = scripts("scripted_triggers", "API Triggers")
+# The free-cash steps every payment calls, for any country built on this fixture, whatever its own scripts.
+FINANCE = {key: value for key, _, value in parse(
+    (COMMON / "scripted_effects/CWIC_Finance_Cash.txt").read_text(encoding="utf-8"))}
+FINANCE_CHECKS = {key: value for key, _, value in parse(
+    (COMMON / "scripted_triggers/CWIC_Finance_Cash_Triggers.txt").read_text(encoding="utf-8"))}
 CONSTANTS = {"constant:" + category + "." + name: fp.raw(value)
              for category, entries in scripts("script_constants", "API").items()
              for name, _, value in entries if name != "schema"}
 
 
 class Country:
+    trade_held = 0  # The cash the economy holds for trade bills, in fixed point: what cwic_trade_held gives.
+
     def __init__(self, market, day=date(1949, 5, 23)):
         self.effects = EFFECTS.copy()
         self.temp, self.arrays, self.saved = {}, {}, {}
@@ -56,8 +67,9 @@ class Country:
         self.flags, self.global_flags = set(), {"cwic_stock_ready"}
         self.ai, self.economy, self.rules = False, True, {}
         self.closed, self.refresh, self.tips = set(), [], []
+        self.events = []
         self.tags = {tag: (i + 1) * ONE for i, tag in enumerate(sorted(
-            {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"}))}
+            {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"} | {x["home"] for x in issuers()}))}
         self.saved.update(self.tags)
         self.saved["THIS.id"] = self.tags["USA"]
         self.saved.update({"global.date": 900 * ONE, "currentMoney": 100 * ONE, "grossdomesticproduct": 500 * ONE})
@@ -65,7 +77,7 @@ class Country:
         self.run("cwic_stock_sync_catalog")
         for key, asset in market.assets.items():
             listing = next(x for x in market.catalog["listings"] if x["asset"] == key)
-            if day.isoformat() >= listing["from"]:
+            if listing["from"] <= day.isoformat() < listing.get("until", "9999"):
                 slot = asset["slot"]
                 self.array("quote")[slot] = self.array("prior_close")[slot] = fp.raw(asset["initial_points"])
         self.run("cwic_stock_list_tradable_slots")
@@ -160,8 +172,10 @@ class Country:
             return (self.saved["THIS.id"] in self.closed) == (arg == "yes")
         if key in TRIGGERS:
             return self.limit(TRIGGERS[key]) == (arg == "yes")
+        if key in FINANCE_CHECKS:
+            return self.limit(FINANCE_CHECKS[key]) == (arg == "yes")
         return {"is_ai": self.ai, "always": True, "cwic_economy_enabled": self.economy,
-                "cwic_stock_links_controlled_sale": False}[key] == (arg == "yes")
+                "cwic_stock_links_controlled_sale": False, "cwic_suez_closed": False}[key] == (arg == "yes")
 
     def limit(self, block):
         taken = False
@@ -178,7 +192,7 @@ class Country:
         return True
 
     def run(self, name):
-        self.execute(self.effects[name])
+        self.execute(self.effects[name] if name in self.effects else FINANCE[name])
 
     def execute(self, block):
         taken = False
@@ -227,6 +241,11 @@ class Country:
             elif key == "add_to_array":
                 name, _, val = arg[0]
                 self.arrays.setdefault(name, []).append(self.value(val))
+            elif key == "remove_from_array":
+                index = self.value(get(arg, "index"))
+                array = self.arrays[get(arg, "array")]
+                assert index % ONE == 0 and 0 <= index // ONE < len(array), arg
+                del array[index // ONE]
             elif key.endswith("_variable"):
                 name, _, val = arg[0]
                 if key.startswith("clamp"):
@@ -247,19 +266,33 @@ class Country:
                     (self.temp if "_temp_" in key else self.saved)[name] = result
             elif key == "cwic_change_money":
                 self.saved["currentMoney"] += self.temp["money_change_temp"]
+            elif key == "cwic_trade_held" and key not in self.effects:
+                # A test may load the economy's own routine into its effects; then that runs instead.
+                self.temp["cwic_trq_held"] = self.trade_held
+            elif key == "while_loop_effect":
+                body = [row for row in arg if row[0] != "limit"]
+                for _ in range(1000):                   # the game's own cap on a loop
+                    if not self.limit(get(arg, "limit")):
+                        break
+                    self.execute(body)
+                else:
+                    raise AssertionError("A while loop that does not end")
             elif key in ("cwic_stock_screen_refresh", "cwic_stock_screen_refresh_options"):
                 self.refresh.append(key)
             elif key == "log":
-                self.logs.append(re.sub(r"\[\?(\w+\.\w+)\|5\]", lambda m: fp.show(self.value(m[1]), 5), arg))
+                self.logs.append(re.sub(r"\[\?(\w+\.\w+)\|(\d)\]", lambda m: fp.show(self.value(m[1]), int(m[2])), arg))
             elif key in ("set_global_flag", "clr_global_flag"):
                 (self.global_flags.add if key.startswith("set") else self.global_flags.discard)(arg)
             elif key == "custom_effect_tooltip":
                 self.tips.append(arg)
             elif key == "country_event":
-                assert get(arg, "id") == "cwic_stock_market.1"
+                assert get(arg, "id") in ("cwic_stock_market.1", "cwic_stock_market.3", "cwic_stock_market.4")
+                self.events.append(int(get(arg, "id").rsplit(".", 1)[1]))
             elif key in ("cwic_stock_check_era_milestones", "cwic_stock_links_week"):
                 continue
             elif key in self.effects:
                 self.run(key)
+            elif key in FINANCE:
+                self.execute(FINANCE[key])
             else:
                 raise AssertionError(f"Unknown effect {key}")

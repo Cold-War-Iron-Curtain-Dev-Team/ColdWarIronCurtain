@@ -4,9 +4,9 @@
   vehicle_fixture.py check <game.log>    compare the game's lines with vehicle_reference.Fund
 
 The test mod runs once, on the first day the vehicles' book exists, in the scope of the United States. The steps
-do not ask whose vehicle is whose (the script does not either), so all three vehicles of the pack run in that one
-country. After every step it logs every cell of every vehicle (vehicle_reference.Fund.CELLS), the treasury and the
-module's carry:
+do not ask whose vehicle is whose (the script does not either), so the vehicles it uses (SLOTS: the first sample's
+three, West Germany's guarantee and Israel's Yozma) run in that one country. After every step it logs every cell of
+each of them (vehicle_reference.Fund.CELLS), the treasury and the module's carry:
   A  enacting, and the yearly settlement with a money scale that changes every year and is never round: a licensed
      vehicle takes what the sponsor's ledger lent, a year the treasury cannot pay leaves a state body unpaid,
      top-ups up to the most, a partner's first full year;
@@ -17,7 +17,23 @@ module's carry:
   C  stakes closed at a gain and at a loss, straight through the vehicles' step;
   R  the decision points without their events: a failing company taken over, a takeover the treasury cannot pay
      (it fails), and two companies let fail, through the module's own archive;
-  W  a vehicle wound down, and the settlements after.
+  H  cash held for trade bills: one trade order is planted in the country's own order arrays, so that the
+     economy's own routine (cwic_trade_held) finds nearly the whole treasury held; the free cash and the two
+     triggers are logged, a year the treasury could pay many times over is left unpaid, a charge is paid as far
+     as the free cash goes and the rest owed; the order is taken out again, the rest is collected and the year
+     is paid. The planted order never outlives the fixture's own step;
+  W  a vehicle wound down, its unspent money back in the treasury, and the settlements after;
+  G  the two other kinds. A guarantee: private money drawn at the settlements with no charge on the treasury, a
+     larger sum, a loss the treasury pays its share of, a gain that costs nothing, a loss it cannot pay, the
+     wind-down (none of the unspent money is the state's) and a loss paid while it runs off. A partner with
+     one commitment whose managers hold an option: the year it is set up pays nothing, a year the treasury
+     cannot pay loses that year's part, a larger commitment is asked for and its next part called, and the
+     parts after it only as far as the fund lacks money (every settlement calls only what a vehicle lacks); a
+     stake closed at a gain, the years the option runs, and the settlement of its last year, when the managers buy the state's share at
+     cost and interest before any money goes in; after that a gain brings the state nothing, the fund still
+     takes a mandate and picks from a third planted board, and cannot be wound down.
+What the economy already held for the country's real trade bills is read first (the seat line) and given to the
+reference, so the comparison is exact whatever the campaign holds.
 The real deal board, the hubs' openings, the money scale, the sponsor's lent year, the treasury and the carry are
 put back afterwards, and the planted positions removed through the module's own step (their lines stay in the
 module's record: a test mod's leavings). Then:
@@ -46,8 +62,16 @@ WEEK = 100                 # any week of a campaign: planted offers stand until 
 HUBS, CLOSED = 15, 3       # the hubs' openings while the board is planted: hub 3 is closed
 DEAL_ARRAYS = ("uid", "until", "id", "hub", "sector", "tag", "stage", "quality", "signal", "bubble", "usd")
 SAVED = ("global.cwic_stock_k", "global.cwic_fv_k", "currentMoney", "cwic_vc_carry", "cwic_sp_y_year", "cwic_sp_y_lent",
-         "cwic_vc_active_cost_total", "cwic_vc_cnt_wo", "cwic_vc_closed_count", "cwic_vc_last_result")
+         "cwic_vc_active_cost_total", "cwic_vc_cnt_wo", "cwic_vc_closed_count", "cwic_vc_last_result", "cwic_fin_owed")
 T_CASH = "1234.56789"
+# One trade order as the economy keeps it (IC_Trade_Scripted_Effects.txt appends and removes these arrays together).
+# Not yet dispatched, no freight: cwic_trade_held holds quantity x price / 1000 for it. At a price of 1,000 that is
+# the quantity, and the quantity planted is all the treasury's free cash but the short sum, whatever the campaign
+# already holds for its own bills.
+TRQ_ARRAYS = ("id", "seller", "item", "qty", "price", "prom", "resid", "src", "class", "dlv", "due", "snt", "dsp", "prm",
+              "los", "rte", "frt", "frs", "age")
+HELD_PRICE = "1000"
+TRQ_VALUES = {"id": 99999999, "qty": "cwic_vffx_q", "price": HELD_PRICE, "dlv": -1}
 
 
 def scale(year):
@@ -76,7 +100,16 @@ BOARD_TWO = (
     (13, 113, 1, 4, 0, 2, "3", "1.1", 99999),
     (14, 114, 0, 0, 0, 1, "1", "0.6", 99999),
 )
-BOARDS = {"one": BOARD_ONE, "two": BOARD_TWO}
+BOARD_THREE = (
+    (21, 115, 0, 2, 0, 1, "3", "40", 99999),      # home, strong and dear
+    (22, 116, 1, 3, 0, 2, "3", "1.4", 99999),     # abroad, strong
+    (23, 117, 0, 4, 0, 1, "2", "0.8", 99999),     # home, middling
+)
+BOARDS = {"one": BOARD_ONE, "two": BOARD_TWO, "three": BOARD_THREE}
+# The vehicles the fixture uses, by slot, and what each must be in the pack.
+SLOTS = (0, 1, 2, 3, 5)
+USES = {0: ("sbic", "licensed"), 1: ("neb", "state_body"), 2: ("ukhtf", "partner"), 3: ("wfg", "guarantee"), 5: ("yozma", "partner")}
+GUAR, OPTION = 3, 5
 
 
 def deals(name):
@@ -87,7 +120,8 @@ def deals(name):
 # --- The parts, as steps ------------------------------------------------------------------------------------------
 # ("cash", text) ("scale", raw) ("lent", year, text) ("enact", slot, year) ("settle", year) ("top", slot)
 # ("wind", slot) ("mandate", slot, year, stage, sec_a, sec_b, abroad) ("board", name) ("pick",)
-# ("close", slot, payout text, cost text) ("rescue", fund) ("fail", fund). Every step is followed by its lines.
+# ("close", slot, payout text, cost text) ("rescue", fund) ("fail", fund) ("hold",) ("unhold",) ("free", cost text)
+# ("charge", cost text) ("collect",). Every step is followed by its lines.
 
 def part_a():
     return [("cash", COURSE_CASH), ("scale", scale(1976)),
@@ -118,19 +152,46 @@ def part_r():
     return [("rescue", 2), ("cash", SHORT), ("rescue", 2), ("cash", COURSE_CASH), ("fail", 3), ("fail", 1), ("fail", 2)]
 
 
+def part_h():
+    return [("hold",), ("free", "0.5"), ("settle", 1980), ("charge", "0.4"),
+            ("unhold",), ("free", "0.5"), ("collect",), ("settle", 1980)]
+
+
 def part_w():
     return [("wind", 1), ("wind", 1), ("scale", scale(1981)), ("settle", 1981), ("scale", scale(2001)), ("settle", 2001)]
 
 
-PARTS = (("A", part_a), ("M", part_m), ("P", part_p), ("C", part_c), ("R", part_r), ("W", part_w))
+def part_g():
+    return [("cash", COURSE_CASH), ("scale", scale(1976)),
+            ("enact", GUAR, 1975), ("settle", 1975), ("settle", 1976),
+            ("scale", scale(1977)), ("top", GUAR), ("settle", 1977),
+            ("close", GUAR, "1.5", "9.25"), ("close", GUAR, "12", "4"),
+            ("cash", SHORT), ("close", GUAR, "0", "800"), ("cash", COURSE_CASH),
+            ("wind", GUAR), ("close", GUAR, "0", "2.5"),
+            ("scale", scale(1994)), ("enact", OPTION, 1993), ("settle", 1993),
+            ("cash", SHORT), ("settle", 1994), ("cash", COURSE_CASH), ("top", OPTION),
+            ("scale", scale(1995)), ("settle", 1995),
+            # A dearer dollar (any scale above the last will do): the part makes good the fee and the rise, no more.
+            ("scale", scale(1993)), ("settle", 1996), ("close", OPTION, "300", "100"),
+            ("scale", scale(1997)), ("settle", 1997), ("scale", scale(1998)), ("settle", 1998),     # flush with the gain: nothing called
+            ("close", OPTION, "500", "100"), ("mandate", OPTION, 1999, 0, 0, 0, 1),
+            ("board", "three"), ("pick",), ("wind", OPTION)]
+
+
+PARTS = (("A", part_a), ("M", part_m), ("P", part_p), ("C", part_c), ("R", part_r), ("H", part_h), ("W", part_w), ("G", part_g))
 TITLES = {
     "A": "A: enacting, and the yearly settlement: lent money, an unpaid year, top-ups, a partner's first year",
     "M": "M: a mandate is set once a year: stage, sectors, abroad",
     "P": "P: two quarters of picks from a planted board, each as it entered the module's positions",
     "C": "C: stakes closed at a gain and at a loss",
     "R": "R: a company taken over, a takeover the treasury cannot pay, companies let fail",
+    "H": "H: cash held for trade bills is not spent: free cash, the triggers, an unpaid year, a charge owed and collected",
     "W": "W: a vehicle wound down, and the settlements after",
+    "G": "G: a guarantee (private money, claims paid and unpaid, wound down) and the managers' option on a partner",
 }
+
+
+QUIET = ("cash", "scale", "lent", "board", "hold", "unhold", "free")     # steps that are not followed by every cell
 
 
 # --- The steps as script ------------------------------------------------------------------------------------------
@@ -236,15 +297,40 @@ def script(steps, slots):
                       '\tlog = "CWIC_VFFX;fail;1;[?global.cwic_vffx_uid|0]"',
                       "}",
                       'else = { log = "CWIC_VFFX;fail;0" }']
+        elif kind == "hold":
+            lines += ["set_variable = { global.cwic_vffx_trq = cwic_trq_id^num }",
+                      f"set_temp_variable = {{ cwic_vffx_q = {{ value = currentMoney subtract = global.cwic_vffx_h subtract = {SHORT} }} }}"]
+            lines += [f"add_to_array = {{ cwic_trq_{name} = {TRQ_VALUES.get(name, 0)} }}" for name in TRQ_ARRAYS]
+        elif kind == "unhold":
+            lines += [f"remove_from_array = {{ array = cwic_trq_{name} index = global.cwic_vffx_trq }}" for name in TRQ_ARRAYS]
+        elif kind == "free":
+            lines += ["cwic_fin_keep_held = yes",
+                      "set_variable = { global.cwic_vffx_0 = cwic_fin_held }",
+                      "set_variable = { global.cwic_vffx_1 = cwic_fin_free }",
+                      f"set_temp_variable = {{ cwic_fin_cost = {step[1]} }}",
+                      "set_variable = { global.cwic_vffx_2 = 0 }",
+                      "if = { limit = { cwic_fin_can_spend = yes } set_variable = { global.cwic_vffx_2 = 1 } }",
+                      "set_variable = { global.cwic_vffx_3 = 0 }",
+                      "if = { limit = { cwic_fin_has_free_cash = yes } set_variable = { global.cwic_vffx_3 = 1 } }",
+                      'log = "CWIC_VFFX;free;[?global.cwic_vffx_0|5];[?global.cwic_vffx_1|5];[?global.cwic_vffx_2|0];[?global.cwic_vffx_3|0]"']
+        elif kind in ("charge", "collect"):
+            if kind == "charge":
+                lines += [f"set_temp_variable = {{ cwic_fin_cost = {step[1]} }}", "cwic_fin_charge = yes"]
+            else:
+                lines.append("cwic_fin_collect = yes")
+            lines += ["set_variable = { global.cwic_vffx_0 = cwic_fin_owed }", 'log = "CWIC_VFFX;owed;[?global.cwic_vffx_0|5]"']
         else:
             raise ValueError(kind)
-        if kind not in ("cash", "scale", "lent", "board"):
+        if kind not in QUIET:
             lines += state_lines(slots)
     return lines
 
 
 def render(pack):
-    slots = [v.slot for v in vr.vehicles(pack)]
+    found = {v.slot: (v.key, v.kind) for v in vr.vehicles(pack)}
+    assert all(found.get(slot) == USES[slot] for slot in SLOTS), "the fixture's vehicles are not where it expects them"
+    assert found and vr.vehicles(pack)[OPTION].option > 0, "the fixture's partner has no option"
+    slots = list(SLOTS)
     cells = [f"cwic_fv_{cell}" for cell in vr.Fund.CELLS]
     effects = [
         "# Generated by _tools/venture_capital/vehicle_fixture.py. A test fixture: not part of the mod.",
@@ -293,7 +379,10 @@ def render(pack):
                     "\tfor_loop_effect = {", f"\t\tend = global.{name}^num", "\t\tvalue = i",
                     f"\t\tset_temp_variable = {{ cwic_vffx_x = global.{name}^i }}",
                     f"\t\tadd_to_array = {{ global.cwic_vffx_keep_{name} = cwic_vffx_x }}", "\t}"]
-    effects += ['\tlog = "CWIC_VFFX;seat;[?global.cwic_stock_k|5];[?global.cwic_fv_k|5];[?currentMoney|5];[?global.year|0];[?cwic_vc_carry|5]"',
+    effects += ["\t# What the economy holds for the country's own trade bills, for the reference.",
+                "\tcwic_fin_keep_held = yes",
+                "\tset_variable = { global.cwic_vffx_h = cwic_fin_held }",
+                '\tlog = "CWIC_VFFX;seat;[?global.cwic_stock_k|5];[?global.cwic_fv_k|5];[?currentMoney|5];[?global.year|0];[?cwic_vc_carry|5];[?global.cwic_vffx_h|5]"',
                 "\tset_variable = { cwic_vc_carry = 0 }", ""]
     effects += ['\tlog = "CWIC_VFFX;begin;0"', "\tcwic_vffx_reset = yes", *("\t" + line for line in state_lines(slots)), '\tlog = "CWIC_VFFX;end;0"', ""]
     for name, part in PARTS:
@@ -371,15 +460,17 @@ def cells_line(twin, slot):
 
 
 def state(twin):
-    return [*(cells_line(twin, v.slot) for v in twin.vehicles), ["CWIC_VFFX", "purse", fp.show(twin.money, 5), fp.show(twin.carry, 5)]]
+    return [*(cells_line(twin, slot) for slot in SLOTS), ["CWIC_VFFX", "purse", fp.show(twin.money, 5), fp.show(twin.carry, 5)]]
 
 
 class Course:
     """The twin and what the module would hold: the planted stakes in the order they entered, and the record."""
 
-    def __init__(self, pack, money=0):
+    def __init__(self, pack, money=0, held=0):
         self.pack = pack
         self.twin = vr.Fund(pack, money)
+        self.twin.trade_held = self.held = held      # what the economy holds for the campaign's own trade bills
+        self.owed = 0                                # cwic_fin_owed: what a charge could not take from free cash
         self.k = 0
         self.lent = (None, 0)
         self.board = []
@@ -447,15 +538,35 @@ class Course:
                     self.stakes.remove(stake)
                     self.record.add(stake[1])
                     out.append(["CWIC_VFFX", "fail", "1", str(stake[1])])
-            if kind not in ("cash", "scale", "lent", "board"):
+            elif kind == "hold":
+                # cwic_trade_held, for an order not yet dispatched and without freight: quantity x price / 1000.
+                planted = twin.money - self.held - fp.raw(SHORT)
+                twin.trade_held = self.held + fp.divide(fp.multiply(planted, fp.raw(HELD_PRICE)), 1000 * ONE)
+            elif kind == "unhold":
+                twin.trade_held = self.held
+            elif kind == "free":
+                free = twin.free()
+                out.append(["CWIC_VFFX", "free", fp.show(twin.trade_held, 5), fp.show(free, 5),
+                            "1" if free > fp.raw(step[1]) else "0", "1" if free > 0 else "0"])
+            elif kind in ("charge", "collect"):
+                # cwic_fin_charge and cwic_fin_collect: what is owed is paid as far as the free cash goes.
+                if kind == "charge":
+                    self.owed += fp.raw(step[1])
+                take = min(self.owed, twin.free())
+                if self.owed > 0 and take > 0:
+                    twin.money -= take
+                    self.owed -= take
+                out.append(["CWIC_VFFX", "owed", fp.show(self.owed, 5)])
+            if kind not in QUIET:
                 out += state(twin)
         return out
 
 
-def expect(pack, money=0):
+def expect(pack, money=0, held=0):
     """{part: lines} for the whole run, the parts in turn on one twin; '0' is the empty start, with the campaign's
-    treasury (money, from the seat line) and no carry: the fixture sets the carry aside and puts it back after."""
-    course = Course(pack, money)
+    treasury (money, from the seat line) and no carry: the fixture sets the carry aside and puts it back after.
+    held is the cash the economy held for the campaign's own trade bills (the seat line)."""
+    course = Course(pack, money, held)
     wanted = {"0": state(course.twin)}
     for name, part in PARTS:
         wanted[name] = course.lines(part())
@@ -532,7 +643,10 @@ def check(path):
     report.add("the fixture ran, with the market's scale read", seat is not None and fp.raw(seat[2]) > 0,
                f"scale {seat[2]}, vehicles' scale {seat[3]}, treasury {seat[4]}, year {seat[5]}" if seat else "no line")
     report.add("the fixture ran to its end", any(fields[:2] == ["CWIC_VFFX", "complete"] for fields in outside))
-    course, wanted = expect(pack, fp.raw(seat[4]) if seat else 0)
+    held = fp.raw(seat[7]) if seat and len(seat) > 7 else 0
+    report.add("the economy's sum of the cash held for trade bills was read", seat is not None and len(seat) > 7 and held >= 0,
+               f"held for the campaign's own bills: {seat[7]}" if seat and len(seat) > 7 else "no figure")
+    course, wanted = expect(pack, fp.raw(seat[4]) if seat else 0, held)
     passed, detail = same_lines(parts.get("0", []), wanted["0"])
     report.add("0: every vehicle starts empty", passed, detail)
     for name, _ in PARTS:
@@ -540,7 +654,7 @@ def check(path):
         report.add(TITLES[name], passed, detail)
     # What the reference course itself must show, so that a pass means the branches were taken.
     lines = [line for name, _ in PARTS for line in wanted[name]]
-    picks = [line for line in lines if line[1] == "pick"]
+    picks = [line for line in wanted["P"] if line[1] == "pick"]
     report.add("P: the reference has every vehicle pick", {line[3] for line in picks} == {"1", "2", "3"}, f"{len(picks)} picks")
     outcomes = [";".join(line[1:]) for line in lines if line[1] in ("rescue", "fail")]
     report.add("R: the reference has a takeover paid, one unpaid and companies let fail",
@@ -549,6 +663,55 @@ def check(path):
                and sum(1 for o in outcomes if o.startswith("fail;1")) >= 2, "; ".join(outcomes))
     unpaid = [line for line in wanted["A"] if line[1] == "cells" and line[2] == "1" and fp.raw(line[3 + vr.Fund.CELLS.index("unpaid")]) == ONE]
     report.add("A: the reference has a year the state body is not paid", bool(unpaid))
+    # H. The branches of the held cash: nearly all held, a year unpaid with a full treasury, a charge owed, then paid.
+    part = wanted["H"]
+    frees = [line for line in part if line[1] == "free"]
+    owed = [fp.raw(line[2]) for line in part if line[1] == "owed"]
+    purses = [fp.raw(line[2]) for line in part if line[1] == "purse"]
+    late = [fp.raw(line[3 + vr.Fund.CELLS.index("unpaid")]) for line in part if line[1] == "cells" and line[2] == "1"]
+    report.add("H: the reference has the treasury held but for a short sum, then free again",
+               len(frees) == 2 and frees[0][4:] == ["0", "1"] and frees[1][4:] == ["1", "1"] and fp.raw(frees[0][2]) > fp.raw(frees[1][2]),
+               "; ".join(";".join(line[2:]) for line in frees))
+    report.add("H: the reference has a year left unpaid with a treasury that could pay it, and paid once the cash is free",
+               bool(late) and late[0] == ONE and late[-1] == 0 and bool(purses) and purses[0] > 1000 * ONE,
+               f"treasury {fp.show(purses[0], 5) if purses else '-'}")
+    # The treasury after the unpaid year, the charge, the collection and the paid year.
+    charge = fp.raw(next(step[1] for step in part_h() if step[0] == "charge"))
+    report.add("H: the reference has a charge owed in part and then collected in full, the held cash untouched",
+               len(owed) == 2 and len(purses) == 4 and 0 < owed[0] < charge and owed[1] == 0
+               and purses[0] - purses[1] == charge - owed[0] and purses[0] - purses[2] == charge,
+               "owed " + "; ".join(fp.show(x, 5) for x in owed))
+
+    # G. The branches of the two other kinds.
+    part = wanted["G"]
+
+    def cell(slot, name):
+        return [fp.raw(line[3 + vr.Fund.CELLS.index(name)]) for line in part if line[1] == "cells" and line[2] == str(slot)]
+
+    purses = [fp.raw(line[2]) for line in part if line[1] == "purse"]
+    raised, paid, unpaid, cash = (cell(GUAR, name) for name in ("raised", "paid", "unpaid", "cash"))
+    drawn = next((i for i, x in enumerate(raised) if x > 0), None)
+    report.add("G: the reference has a guarantee draw private money with no charge on the treasury",
+               drawn is not None and paid[drawn] == 0 and purses[drawn] == purses[drawn - 1],
+               f"private money {fp.show(raised[-1], 5)}" if raised else "no line")
+    report.add("G: the reference has a claim paid, one the treasury cannot pay, and nothing left in the vehicle once wound down",
+               bool(paid) and paid[-1] > 0 and ONE in unpaid and cash[-1] == 0 and max(cash) > 0,
+               f"claims paid {fp.show(paid[-1], 5)}" if paid else "no line")
+    owing, sums = cell(OPTION, "unpaid"), cell(OPTION, "paid")
+    first = next((i for i, x in enumerate(sums) if x > 0), None)
+    report.add("G: the reference has a part of the commitment lost to an empty treasury, the next called at a larger sum, the later ones only as far as the fund lacks money",
+               first is not None and ONE in owing[:first] and owing[first] == 0 and cell(OPTION, "level")[first] > ONE
+               and all(a <= b for a, b in zip(sums[first:], sums[first + 1:])) and sums[first] < sums[-1] < 2 * sums[first],
+               f"first part {fp.show(sums[first], 5)}, paid in all {fp.show(sums[-1], 5)}" if first is not None else "no line")
+    states, shares, back = (cell(OPTION, name) for name in ("state", "share", "back"))
+    bought = next((i for i, x in enumerate(states) if x == vr.BOUGHT * ONE), None)
+    report.add("G: the reference has the managers buy the state's share at the settlement of the option's last year, and not before",
+               bought is not None and states[bought - 1] == ONE and shares[bought] == 0 and shares[bought - 1] > 0
+               and back[bought] > back[bought - 1] and purses[bought] > purses[bought - 1] and states[-1] == vr.BOUGHT * ONE,
+               f"bought at line {bought}, the state has had {fp.show(back[-1], 5)}" if bought is not None else "never bought")
+    late = [line for line in part if line[1] == "pick" and line[3] == str(OPTION + 1)]
+    report.add("G: the reference has the bought fund pick again, and a gain after the purchase bring the state nothing",
+               bool(late) and bought is not None and back[-1] == back[bought], f"{len(late)} picks")
 
     # T. Between the fixture's last line and the line of the day after, the game's own pulse has settled once.
     before = next((fields for fields in outside if fields[:2] == ["CWIC_VFFX", "before"]), None)

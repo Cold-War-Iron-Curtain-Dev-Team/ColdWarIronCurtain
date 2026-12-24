@@ -5,6 +5,8 @@ of the stock tools (content_harness.Country), in the game's fixed-point arithmet
 is compared with covert_reference.Book. This file holds the book of the United States; BookCountry and Pair
 take any service's pack, and test_covert_sov.py uses them for the Soviet book.
 """
+import datetime
+import json
 import re
 import sys
 import unittest
@@ -33,10 +35,16 @@ ON_ACTIONS = MOD / "common" / "on_actions" / "CWIC_Covert_Book_on_actions.txt"
 HAND_WRITTEN = (ENGINE, TRIGGERS, ON_ACTIONS)
 VC_ENGINE = MOD / "common" / "scripted_effects" / "CWIC_Venture_Capital_Engine.txt"
 VC_CATALOG = MOD / "common" / "scripted_effects" / "CWIC_Venture_Capital_Catalog.txt"
-SPECIAL = ("add_dynamic_modifier", "remove_dynamic_modifier", "force_update_dynamic_modifier", "log", "add_tech_bonus")
+SPECIAL = ("add_dynamic_modifier", "remove_dynamic_modifier", "force_update_dynamic_modifier", "log", "add_tech_bonus", "country_event")
 BOOK_KEYS = [holding.key for holding in cr.books(BOOK, False)]
 TECH_KEYS = [holding.key for holding in cr.books(BOOK, True)]
 STAGED = [holding for holding in cr.holdings(BOOK) if holding.stages]
+# The programmes of the record: one that only an answer the record did not give opens is not among them.
+ON_RECORD = [holding for holding in STAGED if not holding.off_record]
+# On the record's course: the state of HEXAGON when the course ends (ended: its last launch was on 18 April 1986), and
+# the meter the inquiry of 1975 finds.
+HEXAGON_AT_THE_END, METER_AT_THE_INQUIRY = 2, "25.5"
+QUESTIONS = cr.questions(BOOK)
 
 
 def blocks(path, only=None):
@@ -63,7 +71,8 @@ TAGS = {cr.tag(_book): (cr.service(_book)[1] + 1) * ONE for _book in BOOKS}
 
 class BookCountry(ch.Country):
     """One country for the book's scripts. Stand-ins: the dynamic modifier is a switch, the log keeps its lines,
-    and a research bonus is kept as (slot it was given for, technology category)."""
+    a research bonus is kept as (slot it was given for, technology category), a page shown to the country is
+    kept by its id (pages), and the day is today (the first of January of the year, unless set)."""
 
     def __init__(self, money, k, year=1950, book=None):
         self.book = BOOK if book is None else book
@@ -76,6 +85,7 @@ class BookCountry(ch.Country):
         self.tags = TAGS
         self.saved.update({"THIS.id": TAGS[cr.tag(self.book)], "currentMoney": money, "global.cwic_cb_k": k, "global.year": year * ONE})
         self.modifier, self.updates, self.bonuses = False, 0, []
+        self.pages, self.today = [], datetime.date(year, 1, 1)
 
     def execute(self, block):
         ordinary = []
@@ -86,7 +96,9 @@ class BookCountry(ch.Country):
             super().execute(ordinary)
             ordinary = []
             key, _, arg = row
-            if key == "log":
+            if key == "country_event":
+                self.pages.append(get(arg, "id"))
+            elif key == "log":
                 self.logs.append(re.sub(r"\[\?([\w.^]+)\|(\d)\]", lambda m: fp.show(self.value(m[1]), int(m[2])), arg))
             elif key == "force_update_dynamic_modifier":
                 assert self.modifier, "updated a modifier the country does not have"
@@ -98,10 +110,12 @@ class BookCountry(ch.Country):
                 year = self.temp.get("cwic_cb_year", 0) // ONE
                 if get(arg, "name") == f"{self.names.loc}_handover_{holding.key}":
                     design = self.book["design"]["handover"]
+                    bonus = bc.num(holding.handover_bonus)
                 else:
                     assert get(arg, "name") == f"{self.names.loc}_yield_{holding.key}_{year}", get(arg, "name")
                     design = self.book["design"]["yields"]
-                assert (get(arg, "bonus"), get(arg, "uses")) == (cr.literal(design["bonus"]), str(design["uses"]))
+                    bonus = cr.literal(design["bonus"])
+                assert (get(arg, "bonus"), get(arg, "uses")) == (bonus, str(design["uses"]))
                 self.bonuses.append((slot, get(arg, "category")))
             else:
                 assert get(arg, "modifier") == self.names.modifier
@@ -118,6 +132,11 @@ class BookCountry(ch.Country):
             return any(category == get(arg, "category") for _, category in self.bonuses)
         if key == "original_tag":
             return self.saved["THIS.id"] == self.tags[arg]
+        if key == "date":
+            # The game's own reading (seen in game, 2026-12-23): "date > D" holds from the day D itself.
+            day = datetime.date(*(int(part) for part in arg.split(".")))
+            assert op in (">", "<"), op
+            return self.today >= day if op == ">" else self.today < day
         return super().condition(key, op, arg)
 
     def step(self, name, **inputs):
@@ -130,6 +149,12 @@ class BookCountry(ch.Country):
         self.temp.clear()
         self.temp["cwic_cb_due"] = amount
         return self.limit(CHECKS["cwic_cb_can_pay"])
+
+
+def pages_of(book):
+    """The pages a book has, in the order of the events file: its questions', then its costly exposures' two each."""
+    return ([bc.page_id(book, question) for question in cr.questions(book)]
+            + [bc.notice_id(book, exposure, severe) for exposure in cr.exposures(book) if exposure.pages for severe in (False, True)])
 
 
 def k_of(year):
@@ -177,6 +202,10 @@ class Pair:
     def money(self, text):
         self.country.saved["currentMoney"] = self.twin.money = fp.raw(text)
 
+    def trade_held(self, sum_):
+        """The cash the economy holds for trade bills (text, or a count): no payment may use it."""
+        self.country.trade_held = self.twin.trade_held = fp.raw(sum_) if isinstance(sum_, str) else sum_
+
     def meter(self, value):
         """A change the venture module's events make to the meter, outside the book."""
         self.country.saved["cwic_vc_covert_exposure"] = self.twin.exposure = fp.clamp(value, 0, 100 * ONE)
@@ -191,6 +220,23 @@ class Pair:
         self.country.step("cwic_cb_end", slot=slot, close_year=year)
         done = self.twin.close(slot, year, self.k)
         self.same(f"end {slot} in {year}", changed=done)
+
+    def ask(self, today, human=True):
+        """The daily step for the questions, on a given day. The pages shown and the questions the twin put."""
+        self.country.today, self.country.ai = today, not human
+        shown = len(self.country.pages)
+        self.country.step("cwic_cb_maybe_ask")
+        put = [question.number for question in self.twin.questions if self.twin.ask(question.number, today, self.k, human)]
+        pages = [bc.page_id(self.book, self.twin.questions[number - 1]) for number in put] if human else []
+        self.case.assertEqual(self.country.pages[shown:], pages, f"ask on {today}: the pages shown")
+        self.same(f"ask on {today}", changed=bool(put) and not human)
+        return put
+
+    def answer(self, number, choice):
+        self.country.step("cwic_cb_answer", question=number, choice=choice)
+        done = self.twin.answer(number, choice, self.k)
+        self.same(f"answer {choice} to question {number}", changed=done)
+        return done
 
     def settle(self, year, ban=False, module_decays=False):
         for flag, wanted, flags in (("cwic_vc_church_committee_ban", ban, self.country.global_flags),
@@ -207,7 +253,7 @@ class Pair:
         if changed and twin.held() > 0:
             case.assertGreater(country.updates, self.updates, f"{where}: the modifier is refreshed")
         self.updates = country.updates
-        for name in bc.ARRAYS:
+        for name in bc.ARRAYS + (bc.QUESTION_ARRAYS if twin.questions else ()):
             case.assertEqual(country.arrays["cwic_cb_" + name], getattr(twin, name), f"{where}: {name}")
         for name, value in (("cwic_cb_retained", twin.retained), ("cwic_cb_paid", twin.paid),
                             ("cwic_cb_paid_tech", twin.paid_tech), ("cwic_cb_ui_paid_book", twin.paid - twin.paid_tech),
@@ -229,11 +275,20 @@ class Pair:
             case.assertEqual(saved[f"cwic_cb_ui_icon_{holding.slot}"], icon_frame(twin, holding, self.struck) * ONE, f"{where}: status icon")
             if holding.stages:
                 case.assertEqual(saved[f"cwic_cb_ui_pips_{holding.slot}"], twin.built[holding.slot] + ONE, f"{where}: pips")
+            if holding.gate is not None:
+                given = twin.answered[holding.gate[0]]
+                passed = given != 0 and given != holding.gate[1] * ONE
+                case.assertEqual(saved[f"cwic_cb_ui_passed_{holding.slot}"], ONE if passed else 0, f"{where}: the line not taken")
         case.assertEqual(saved["cwic_cb_ui_meter"], (fp.clamp(twin.exposure, 0, 100 * ONE) // (5 * ONE) + 1) * ONE, f"{where}: meter frame")
         case.assertEqual(saved["cwic_cb_ui_next"], saved.get("global.year", 0) + ONE, f"{where}: next settlement")
         # Every line the script logs beside those of the book has its like in the twin, in order.
-        logged = [line.split(";")[1:-1] for line in country.logs if line.split(";")[1] in ("deliver", "yield", "strike")]
-        case.assertEqual(logged, [[str(field) for field in event] for event in twin.events], f"{where}: deliveries, results and exposures")
+        logged = [line.split(";")[1:-1] for line in country.logs if line.split(";")[1] in ("deliver", "yield", "strike", "answer")]
+        case.assertEqual(logged, [[str(field) for field in event] for event in twin.events], f"{where}: deliveries, results, exposures and answers")
+        # An exposure that costs the government something shows its page, and no other exposure does.
+        asked = {bc.page_id(self.book, question) for question in twin.questions}
+        costly = {exposure.number: exposure for exposure in twin.exposures}
+        case.assertEqual([page for page in country.pages if page not in asked],
+                         [bc.notice_id(self.book, costly[number], severe) for number, severe in twin.notices], f"{where}: the pages of the exposures")
 
 
 class Pack(unittest.TestCase):
@@ -259,22 +314,62 @@ class Pack(unittest.TestCase):
 
     def test_the_stages_of_a_programme_add_up_to_the_sums_the_sources_give(self):
         total = {holding.key: sum(holding.stages) / ONE for holding in STAGED}
-        self.assertEqual(sorted(total), ["atlas", "corona", "harvest", "oxcart", "u2"])
+        self.assertEqual(sorted(total), ["atlas", "corona", "harvest", "hexagon", "hexagon_itek", "oxcart", "u2"])
         self.assertAlmostEqual(total["atlas"], 0.95)                                   # "cost about $950,000"
         self.assertAlmostEqual(total["u2"] + HOLDING["u2"].open_usd / ONE, 35)         # the 35 million authorised
         self.assertAlmostEqual(total["oxcart"], 400 + 300)                             # spent by late 1963, and still needed
         self.assertAlmostEqual(sum(HOLDING["oxcart"].stages[:3]) / ONE, 400)
+        # CORONA: the cost as revised on 1 October 1958 (129 million of ARPA's money and 11 of the Agency's), then
+        # the 20 million drawn from the President's reserve on 1 April 1959. Each stage quotes its sum.
+        entry = next(entry for entry in BOOK["holdings"] if entry["key"] == "corona")
+        self.assertEqual([row["value"] for row in entry["stages_usd_m"]], [129 + 11, 20])
+        self.assertEqual({row["basis"] for row in entry["stages_usd_m"]}, {"derived"})
+        first, second = (row["quote"] for row in entry["stages_usd_m"])
+        self.assertTrue("$129,000,000" in first and "$11,000,000" in first and "$20 million" in second, (first, second))
+        self.assertEqual(entry["open_usd_m"]["value"], 0, "the plan of April 1958 is inside the revised sum")
+        # HEXAGON: the cost to the first launch, 899 million dollars, as the camera contract's first money (30 million,
+        # quoted) and the rest in four equal parts; the whole programme's 3,262 million is recorded and not charged.
+        entry = next(entry for entry in BOOK["holdings"] if entry["key"] == "hexagon")
+        self.assertAlmostEqual(total["hexagon"] + HOLDING["hexagon"].open_usd / ONE, 899)
+        self.assertEqual((entry["open_usd_m"]["value"], entry["open_usd_m"]["basis"]), (30, "sourced"))
+        self.assertIn("$30 million", entry["open_usd_m"]["quote"])
+        self.assertEqual([row["value"] for row in entry["stages_usd_m"]], [217.25] * 4)
+        self.assertEqual({row["basis"] for row in entry["stages_usd_m"]}, {"derived"})
+        self.assertTrue(all("0.899" in row["quote"] for row in entry["stages_usd_m"]))
+        self.assertEqual((entry["cost"]["to_first_launch"]["usd_m"], entry["cost"]["total"]["usd_m"]), (899, 3262))
+        self.assertEqual((entry["service"]["record"], entry["end"]["record"], entry["end"]["basis"]), ("1971-06-15", "1986-04-18", "sourced"))
+        self.assertTrue("15 June 1971" in entry["service"]["quote"] and "18 April 1986" in entry["end"]["quote"])
         # Where no source gives a sum, every stage says so.
-        for key in ("corona", "harvest"):
+        for key in ("harvest", "hexagon_itek"):
             entry = next(entry for entry in BOOK["holdings"] if entry["key"] == key)
             self.assertEqual({row["basis"] for row in entry["stages_usd_m"]}, {"design"}, key)
+        # The line the record did not take is priced as the record's own: no paper prices Itek's camera.
+        self.assertEqual(HOLDING["hexagon_itek"].stages, HOLDING["hexagon"].stages)
+        self.assertEqual(HOLDING["hexagon_itek"].open_usd, HOLDING["hexagon"].open_usd)
+        self.assertEqual((entry["open_usd_m"]["basis"], entry["end"]["basis"]), ("design", "design"))
+        self.assertNotIn("PROVISIONAL", json.dumps(BOOK), "nothing in the pack waits for research")
 
     def test_a_programme_serves_within_a_year_of_the_record(self):
         twin, _ = cr.historical_course(BOOK)
-        served = {holding.key: (twin.served[holding.slot] // ONE, holding.service_day.year) for holding in STAGED}
+        served = {holding.key: (twin.served[holding.slot] // ONE, holding.service_day.year) for holding in ON_RECORD}
         self.assertEqual(served, {"atlas": (1951, 1950), "u2": (1957, 1956), "corona": (1961, 1960), "harvest": (1962, 1962),
-                                  "oxcart": (1966, 1965)})
-        self.assertEqual([slot for slot, _ in twin.delivered], [SLOT[key] for key in ("atlas", "u2", "corona", "harvest", "oxcart")])
+                                  "oxcart": (1966, 1965), "hexagon": (1971, 1971)})
+        delivered = [event[2] for event in twin.events if event[0] == "deliver"]
+        self.assertEqual(delivered, [SLOT[key] for key in ("atlas", "u2", "corona", "harvest", "oxcart", "hexagon")])
+        self.assertEqual(twin.state[SLOT["hexagon_itek"]], 0, "the record's course never holds the line the record did not take")
+
+    def test_the_course_off_the_record_holds_the_other_line(self):
+        twin, _ = cr.historical_course(BOOK, answers={"itek_1965": "keep"})
+        itek, record = SLOT["hexagon_itek"], SLOT["hexagon"]
+        self.assertEqual(twin.state[record], 0)
+        self.assertGreater(twin.served[itek], 0)
+        self.assertLess(twin.served[itek], cr.historical_course(BOOK)[0].served[record], "without the second competition it serves sooner")
+        self.assertIn((itek, "air_recon"), twin.delivered)
+        self.assertIn(("answer", 1, 2, 0), twin.events, "the answer the record did not give carries no payment")
+        self.assertTrue(HOLDING["hexagon_itek"].off_record and not HOLDING["hexagon"].off_record)
+        self.assertLess(HOLDING["hexagon_itek"].handover_bonus, HOLDING["hexagon"].handover_bonus)
+        # The ledgers count a line of the record once, whichever answer was given.
+        self.assertEqual((cr.lines_of_record(BOOK, False), cr.lines_of_record(BOOK, True)), (len(BOOK_KEYS), len(TECH_KEYS) - 1))
 
     def test_the_programmes_are_off_the_meter(self):
         for key in TECH_KEYS:
@@ -301,12 +396,50 @@ class Pack(unittest.TestCase):
         by_key["inqtel"]["stages_usd_m"] = [{"value": 1, "basis": "design"}]
         broken["design"]["handover"]["category"]["corona"] = "nuclear"
         del broken["design"]["closed_by_inquiry"]["venture"]
+        by_key["hexagon_itek"]["service"] = {"record": "1970-01-01"}
         found = "\n".join(cr.problems(broken))
         for part in ("'nowhere' is not in the list of sources", "a character the text files cannot carry", "operation_risk is not a modifier",
                      "holdings.u2: 3 stages put it in service in 1958, not within a year of the record", "holdings.harvest: a stage must cost something",
                      "holdings.inqtel: only a programme is paid for in stages", "nuclear is not a category this book may use",
                      "design.closed_by_inquiry: no yes or no for venture"):
             self.assertIn(part, found)
+        self.assertIn("hexagon_itek", found)
+
+    def test_a_problem_in_a_question_is_found(self):
+        import copy
+
+        def found(change):
+            broken = copy.deepcopy(BOOK)
+            change(broken, broken["questions"][0], {entry["key"]: entry for entry in broken["holdings"]})
+            return "\n".join(cr.problems(broken))
+
+        def two_records(book, question, by_key):
+            question["answers"][1]["record"] = True
+
+        def no_record(book, question, by_key):
+            del question["answers"][0]["record"]
+
+        def unknown_need(book, question, by_key):
+            question["needs"] = ["nothing"]
+
+        def unknown_gate(book, question, by_key):
+            by_key["hexagon"]["opens_on"]["answer"] = "sell"
+
+        def early_line(book, question, by_key):
+            by_key["hexagon_itek"]["open"]["date"] = "1965-02-01"
+
+        def no_source(book, question, by_key):
+            question["source"] = "nowhere"
+
+        def long_text(book, question, by_key):
+            question["text"].append("word " * 60)
+
+        def payment_without_basis(book, question, by_key):
+            del question["answers"][0]["pays_usd_m"]["basis"]
+
+        for change in (two_records, no_record, unknown_need, unknown_gate, early_line, no_source, long_text, payment_without_basis):
+            self.assertTrue(found(change), change.__name__)
+        self.assertEqual(found(lambda book, question, by_key: None), "")
 
 
 class Files(unittest.TestCase):
@@ -373,6 +506,12 @@ class Files(unittest.TestCase):
         used |= set(re.findall(r'text = "(\w+)"', bc.GUI.read_text(encoding="utf-8")))
         used |= set(re.findall(r"tooltip = (\w+)", bc.DECISIONS.read_text(encoding="utf-8")))
         used |= set(re.findall(r"add_tech_bonus = \{ name = (\w+)", bc.TABLES.read_text(encoding="utf-8")))
+        # The pages of this book's questions: title, text, and each answer with its tooltip. The file holds every
+        # book's pages; another book's are written in its own text file.
+        pages = bc.EVENTS.read_text(encoding="utf-8")
+        mine = tuple(bc.page_id(BOOK, question) + "." for question in QUESTIONS)
+        used |= {key for key in re.findall(r"(?:title|desc|name|custom_effect_tooltip) = ([\w.]+)", pages) if key.startswith(mine)}
+        self.assertEqual(len(re.findall(r"^country_event = \{", pages, flags=re.MULTILINE)), sum(len(pages_of(book)) for book in BOOKS))
         for category in (bc.CATEGORY, bc.TECH_CATEGORY):
             for name, _, _ in get(parse(bc.DECISIONS.read_text(encoding="utf-8")), category):
                 used |= {name, name + "_desc"}
@@ -507,6 +646,40 @@ class Steps(unittest.TestCase):
             self.assertEqual(pair.country.logs, [])
             self.assertFalse(pair.country.can_pay(HOLDING["insurance"].open_usd))
 
+    def test_cash_held_for_trade_bills_opens_nothing(self):
+        slot, sum_ = SLOT["insurance"], HOLDING["insurance"].open_usd      # 4 million dollars: 80 thousandths
+        for held, opens in (("9.92", True), ("9.92001", False), ("10", False), ("14", False)):
+            pair = Pair(self, money="10", k="20")
+            pair.trade_held(held)
+            self.assertTrue(pair.country.can_pay(sum_), "nothing kept yet: the decision's test is a day behind")
+            self.assertEqual(pair.open(slot, 1962), opens, held)
+            self.assertEqual(pair.twin.money, fp.raw("9.92" if opens else "10"), "the held cash is not spent")
+            self.assertEqual(pair.twin.state[slot], ONE if opens else 0)
+            self.assertFalse(pair.country.can_pay(sum_), "the step kept the figure: the decision knows at once")
+
+    def test_with_cash_held_the_decision_is_still_never_looser_than_the_step(self):
+        looser = tighter = 0
+        holding = HOLDING["insurance"]
+        for k in ("20", "3.98451"):
+            cost = fp.multiply(holding.open_usd, fp.raw(k))
+            for held in ("0.5", "7.25003"):
+                for thousandths in range(-2, 4):
+                    for carry in ("0", "0.99999"):
+                        pair = Pair(self, k=k)
+                        pair.trade_held(held)
+                        money = fp.raw(held) + fp.divide(cost, 1000 * ONE) + thousandths * fp.raw("0.001")
+                        pair.country.saved["currentMoney"] = pair.twin.money = money
+                        pair.country.saved["cwic_vc_carry"] = pair.twin.carry = fp.raw(carry)
+                        pair.country.run("cwic_fin_keep_held")                  # the day's refresh
+                        offered = pair.country.can_pay(holding.open_usd)
+                        self.assertEqual(offered, pair.twin.can_pay(holding.open_usd, pair.k))
+                        done = pair.open(holding.slot, 1960)
+                        looser += offered and not done
+                        tighter += done and not offered
+                        self.assertGreaterEqual(pair.twin.money, fp.raw(held) if done else money)
+        self.assertEqual(looser, 0)
+        self.assertGreater(tighter, 0, "the sweep meets the edge of one thousandth")
+
     def test_the_decision_is_never_offered_when_the_step_would_refuse(self):
         looser = tighter = 0
         for holding in cr.holdings(BOOK):
@@ -516,6 +689,10 @@ class Steps(unittest.TestCase):
                     for carry in ("0", "0.4", "0.99999"):
                         money = fp.divide(cost, 1000 * ONE) + thousandths * fp.raw("0.001")
                         pair = Pair(self, k=k)
+                        if holding.gate is not None:
+                            # A line an answer opens is offered only once that answer was given.
+                            self.assertFalse(pair.open(holding.slot, 1960))
+                            self.assertTrue(pair.answer(holding.gate[0] + 1, holding.gate[1]))
                         pair.country.saved["currentMoney"] = pair.twin.money = money
                         pair.country.saved["cwic_vc_carry"] = pair.twin.carry = fp.raw(carry)
                         offered = pair.country.can_pay(holding.open_usd)
@@ -608,7 +785,8 @@ class Steps(unittest.TestCase):
         meter = pair.twin.exposure
         pair.settle(1975, ban=True)
         by_key = {key: pair.twin.state[SLOT[key]] // ONE for key in BOOK_KEYS}
-        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 1, "liberty": 0, "congress": 0, "foundations": 0})
+        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "intermountain": 0, "free_europe": 1, "liberty": 0, "congress": 0,
+                                  "foundations": 0})
         weights = sum(HOLDING[key].weight for key in opened)
         self.assertEqual(pair.twin.exposure, meter + weights - fp.raw("4"), "a forced sale brings no relief")
         self.assertGreater(pair.twin.retained, 0, "the insurance complex is still a company of the book")
@@ -644,23 +822,31 @@ class Steps(unittest.TestCase):
                 self.assertTrue(pair.open(step[1], step[2]))
             elif step[0] == "close":
                 pair.close(step[1], step[2])
+            elif step[0] == "answer":
+                self.assertTrue(pair.answer(step[1], step[2]))
             elif step[0] == "leave":
                 pair.meter(pair.twin.exposure + fp.raw(cr.LEAVE_ADDS))
             else:
                 self.assertGreater(pair.twin.exposure, fp.raw(cr.PRESS_ABOVE), "the record's own course meets the press of 1967 exposed")
                 pair.meter(pair.twin.exposure - fp.raw(cr.PRESS_TAKES))
             seen.append(step[0])
-        self.assertEqual(set(seen), {"settle", "open", "close", "leave", "press"})
+        self.assertEqual(set(seen), {"settle", "open", "close", "leave", "press", "answer"})
         by_key = {key: pair.twin.state[slot] // ONE for key, slot in SLOT.items()}
         self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 2, "liberty": 2, "congress": 2, "foundations": 2,
-                                  "atlas": 2, "u2": 2, "corona": 2, "harvest": 2, "oxcart": 2, "inqtel": 1})
-        self.assertEqual(len(pair.country.logs), sum(1 for kind in seen if kind in ("settle", "open", "close")) + len(STAGED),
-                         "one line a step of the book, and one a delivery")
-        self.assertEqual(sorted(pair.country.bonuses), sorted((holding.slot, holding.handover) for holding in STAGED))
+                                  "atlas": 2, "u2": 2, "corona": 2, "harvest": 2, "oxcart": 2, "inqtel": 1,
+                                  "intermountain": 2, "hexagon": HEXAGON_AT_THE_END, "hexagon_itek": 0})
+        results = [(holding.slot, category) for holding in cr.holdings(BOOK) for category in holding.yields.values()]
+        self.assertEqual(len(pair.country.logs),
+                         sum(1 for kind in seen if kind in ("settle", "open", "close")) + len(ON_RECORD) + len(QUESTIONS) + len(results),
+                         "one line a step of the book, one a delivery, one an answer and one a dated result")
+        self.assertEqual(sorted(pair.country.bonuses), sorted([(holding.slot, holding.handover) for holding in ON_RECORD] + results))
+        self.assertEqual(pair.twin.answered, [question.record * ONE for question in QUESTIONS])
+        self.assertEqual(pair.country.pages, [], "a course of steps shows no page")
         # A book that hands each radio over in 1971, as the record does, has paid the sums the report of 1972 gives.
         radios = sum(-holding.flow(year) for holding in (HOLDING["free_europe"], HOLDING["liberty"]) for year in range(1949, 1971)) / ONE
         self.assertAlmostEqual(radios, 306.849270 + 158.833599, delta=0.05)
-        self.assertEqual(inquiry, fp.raw("18.5"), "on the record's course the inquiry of 1975 finds the book wound down, "
+        self.assertLess(inquiry, fp.raw("29"), "below the mark of the module's event of 1975: the record's course meets the inquiry's milder side")
+        self.assertEqual(inquiry, fp.raw(METER_AT_THE_INQUIRY), "on the record's course the inquiry of 1975 finds the book wound down, "
                                                    "and the programmes have added nothing to the meter")
 
     def test_the_reference_course_is_the_same_course(self):
@@ -673,6 +859,8 @@ class Steps(unittest.TestCase):
                 pair.open(step[1], step[2])
             elif step[0] == "close":
                 pair.close(step[1], step[2])
+            elif step[0] == "answer":
+                self.assertTrue(pair.answer(step[1], step[2]))
             elif step[0] == "leave":
                 pair.meter(pair.twin.exposure + fp.raw(cr.LEAVE_ADDS))
             else:
@@ -730,6 +918,23 @@ class Programmes(unittest.TestCase):
         self.assertEqual(pair.twin.served[harvest], 1963 * ONE, "a year later than the record's 1962")
         self.assertEqual(pair.country.saved["cwic_cb_mod_decryption_factor"], fp.raw("0.1"))
 
+    def test_a_year_free_cash_cannot_pay_is_a_year_lost(self):
+        pair = Pair(self, money="10", k="20")
+        harvest = SLOT["harvest"]                       # three stages of 5 million dollars: 100 thousandths each
+        pair.open(harvest, 1958)
+        pair.settle(1959)
+        money = pair.twin.money
+        self.assertGreater(money, fp.raw("9"), "the treasury could pay the stage many times over")
+        pair.trade_held(money - fp.raw("0.05"))         # all but a twentieth of a unit is set aside for trade bills
+        pair.settle(1960)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest]), (ONE, ONE))
+        self.assertEqual(pair.twin.money, money, "an unpaid stage takes nothing, and the held cash stays")
+        pair.trade_held("0")
+        pair.settle(1961)
+        self.assertEqual((pair.twin.built[harvest], pair.twin.unpaid[harvest], pair.twin.served[harvest]), (2 * ONE, 0, 0))
+        pair.settle(1962)
+        self.assertEqual(pair.twin.served[harvest], 1963 * ONE, "a year later than the record's 1962")
+
     def test_a_programme_signed_late_takes_as_long(self):
         pair = Pair(self, money="100", k="20")
         oxcart = SLOT["oxcart"]
@@ -750,7 +955,7 @@ class Programmes(unittest.TestCase):
         pair.settle(1960)
         pair.settle(1961)
         self.assertEqual(pair.country.bonuses, [])
-        self.assertEqual(pair.twin.paid_tech, fp.raw("30"), "the stage paid is spent")
+        self.assertEqual(pair.twin.paid_tech, fp.raw("140"), "the stage paid is spent")
         self.assertFalse(pair.country.modifier)
 
     def test_the_venture_body_serves_at_once_and_is_paid_by_the_year(self):
@@ -813,6 +1018,390 @@ class Programmes(unittest.TestCase):
                 self.assertEqual(country.temp["cwic_cb_stage_usd"], holding.stages[index] if index < len(holding.stages) else 0)
 
 
+class Cameras(unittest.TestCase):
+    """CORONA's dated results: Itek's camera generations, each handed on in the settlement of the year it first flew."""
+
+    YEARS = (1961, 1962, 1963, 1967)
+
+    def served(self, late=False):
+        """CORONA signed in 1958 and settled to the end of 1960; late: the stage of 1960 could not be paid."""
+        pair = Pair(self, money="1000", k="20")
+        corona = SLOT["corona"]
+        pair.open(corona, 1958)
+        pair.settle(1958)
+        pair.settle(1959)
+        if late:
+            pair.money("0.0001")
+        pair.settle(1960)
+        pair.money("1000")
+        return pair, corona
+
+    def test_the_pack_dates_each_camera_by_its_first_flight(self):
+        entry = next(entry for entry in BOOK["holdings"] if entry["key"] == "corona")
+        self.assertEqual([row["year"] for row in entry["yields"]], list(self.YEARS))
+        for row, flown in zip(entry["yields"], ("30 August 1961", "27 February 1962", "24 August 1963", "15 September 1967")):
+            self.assertIn(flown, row["quote"], row["text"])
+            self.assertIn(row["source"], BOOK["sources"])
+            self.assertTrue(row["text"].startswith("CORONA: the "), row["text"])
+        self.assertEqual(HOLDING["corona"].yields, dict.fromkeys(self.YEARS, "electronics"))
+        self.assertEqual([holding.key for holding in cr.holdings(BOOK) if holding.yields], ["corona"])
+        gift = BOOK["design"]["yields"]
+        self.assertEqual((gift["bonus"], gift["uses"]), (0.3, 1))
+        self.assertLess(gift["bonus"], BOOK["design"]["handover"]["bonus"], "smaller than a delivered programme's")
+        self.assertIn("electronics", gift["category_reason"])
+
+    def test_the_tables_hand_on_what_the_pack_dates(self):
+        names = bc.names(BOOK)
+        found = re.findall(r"name = (\w+) bonus = ([\d.]+) uses = (\d+) category = (\w+)", names.tables.read_text(encoding="utf-8"))
+        self.assertEqual({row for row in found if "_yield_" in row[0]},
+                         {(f"{names.loc}_yield_corona_{year}", "0.3", "1", "electronics") for year in self.YEARS})
+        # Each result has its own name in the text file, so the research screen shows which camera it was.
+        text = bc.names(BOOK).yml.read_text(encoding="utf-8-sig")
+        for year, camera in zip(self.YEARS, ("C''' camera", "MURAL stereo camera", "J-1 camera", "J-3 camera")):
+            self.assertIn(f' {names.loc}_yield_corona_{year}:0 "CORONA: the {camera}"', text)
+
+    def test_each_camera_is_handed_on_in_its_year_and_only_once(self):
+        pair, corona = self.served()
+        self.assertEqual(pair.twin.served[corona], 1961 * ONE)
+        self.assertEqual(pair.country.bonuses, [(corona, "rocketry")], "the programme's own hand-over")
+        for year in range(1961, 1972):
+            pair.settle(year)
+            wanted = sum(1 for flown in self.YEARS if flown <= year)
+            self.assertEqual(pair.country.bonuses[1:], [(corona, "electronics")] * wanted, year)
+        self.assertEqual([event for event in pair.twin.events if event[0] == "yield"], [("yield", year, corona) for year in self.YEARS])
+        for year in self.YEARS:
+            self.assertIn(f"CWIC_COVERT;yield;{year};{corona};{cr.service(BOOK)[1]}", pair.country.logs)
+
+    def test_a_camera_that_flew_before_the_programme_served_is_lost(self):
+        pair, corona = self.served(late=True)
+        self.assertEqual((pair.twin.built[corona], pair.twin.served[corona]), (ONE, 0), "the second stage was not paid")
+        pair.settle(1961)
+        self.assertEqual(pair.twin.served[corona], 1962 * ONE, "a year after the record")
+        self.assertNotIn(("yield", 1961, corona), pair.twin.events, "the year of the first camera went on the last stage")
+        pair.settle(1962)
+        pair.settle(1963)
+        self.assertEqual([event for event in pair.twin.events if event[0] == "yield"], [("yield", 1962, corona), ("yield", 1963, corona)])
+
+    def test_a_programme_that_is_ended_hands_on_no_later_camera(self):
+        pair, corona = self.served()
+        for year in range(1961, 1964):
+            pair.settle(year)
+        pair.close(corona, 1964)
+        for year in range(1964, 1969):
+            pair.settle(year)
+        self.assertEqual([event[1] for event in pair.twin.events if event[0] == "yield"], [1961, 1962, 1963], "the J-3 of 1967 never flies")
+
+    def test_the_course_of_the_record_hands_on_all_four(self):
+        twin, _ = cr.historical_course(BOOK)
+        self.assertEqual([event[1:] for event in twin.events if event[0] == "yield"], [(year, SLOT["corona"]) for year in self.YEARS])
+
+
+class Questions(unittest.TestCase):
+    """The dated questions of the record: put once, answered once, and what each answer opens."""
+
+    DAY = QUESTIONS[0].day                              # 24 February 1965: Itek leaves the FULCRUM camera
+    PAGE = bc.page_id(BOOK, QUESTIONS[0])
+
+    def serving(self, money="1000", effects=None):
+        """A book with CORONA in service, as the question asks."""
+        pair = Pair(self, money=money, k="20")
+        if effects:
+            pair.country.effects = effects
+        corona = SLOT["corona"]
+        pair.open(corona, 1958)
+        for year in (1958, 1959, 1960):
+            pair.settle(year)
+        self.assertTrue(pair.twin.in_service(corona))
+        return pair
+
+    def test_the_question_is_the_one_the_pack_gives(self):
+        question = QUESTIONS[0]
+        self.assertEqual((len(QUESTIONS), question.number, question.day.isoformat()), (1, 1, "1965-02-24"))
+        self.assertEqual(question.needs, [SLOT["corona"]])
+        self.assertEqual((question.record, question.pays, question.tech), (1, [fp.raw("0.25"), 0], True))
+        self.assertEqual(cr.gates(BOOK), {"hexagon": (0, 1), "hexagon_itek": (0, 2)})
+        self.assertEqual(self.PAGE, "cwic_cb.1")
+        # Each service has its own hundred ids.
+        import collections
+        other = collections.namedtuple("Q", "number")(7)
+        self.assertEqual(bc.page_id(BOOKS[1], other), f"cwic_cb.{cr.service(BOOKS[1])[1] * 100 + 7}")
+
+    def test_it_is_put_once_on_its_day_to_a_book_that_holds_in_service_what_it_names(self):
+        day, corona = self.DAY, SLOT["corona"]
+        pair = Pair(self)
+        self.assertEqual(pair.ask(day), [], "an empty book is asked nothing")
+        pair.open(corona, 1958)
+        pair.settle(1958)
+        pair.settle(1959)
+        self.assertEqual(pair.ask(day), [], "under contract is not in service")
+        pair.settle(1960)
+        self.assertEqual(pair.ask(day - datetime.timedelta(days=1)), [], "the day before")
+        self.assertEqual(pair.ask(day), [1])
+        self.assertEqual(pair.country.pages, [self.PAGE])
+        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE], [0]), "put, and a person has still to answer")
+        self.assertEqual(pair.country.logs[-1].split(";")[1], "settle", "putting it logs nothing")
+        for later in (1, 30, 400):
+            self.assertEqual(pair.ask(day + datetime.timedelta(days=later)), [], "it is put once")
+        self.assertEqual(pair.country.pages, [self.PAGE])
+
+    def test_it_comes_late_to_a_book_that_signs_late_and_never_to_one_that_has_ended_the_programme(self):
+        corona = SLOT["corona"]
+        pair = Pair(self)
+        pair.open(corona, 1966)
+        for year in (1966, 1967):
+            pair.settle(year)
+            self.assertEqual(pair.ask(datetime.date(year + 1, 3, 1)), [])
+        pair.settle(1968)
+        self.assertEqual(pair.ask(datetime.date(1969, 3, 1)), [1])
+        ended = self.serving()
+        ended.close(corona, 1964)
+        self.assertEqual(ended.ask(self.DAY), [])
+        self.assertEqual(ended.country.pages, [])
+
+    def test_the_ai_takes_the_answer_of_the_record_on_the_day(self):
+        pair = self.serving()
+        before, money = pair.twin.paid_tech, pair.twin.money
+        self.assertEqual(pair.ask(self.DAY, human=False), [1])
+        self.assertEqual(pair.country.pages, [], "no page for a country the AI plays")
+        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE], [ONE]))
+        self.assertEqual(pair.twin.paid_tech, before + fp.raw("0.25"), "the 250,000 dollars of the hand-over")
+        self.assertEqual(pair.twin.money, money - fp.raw("0.005"), "0.25 million dollars at 20 a million: 5 thousandths")
+        self.assertEqual(pair.country.logs[-1], "CWIC_COVERT;answer;1;1;1;0")
+        self.assertEqual(pair.ask(self.DAY + datetime.timedelta(days=1), human=False), [])
+        # And the AI's own decision then finds the record's line, and not the other.
+        self.assertFalse(pair.open(SLOT["hexagon_itek"], 1966))
+        self.assertTrue(pair.open(SLOT["hexagon"], 1966))
+
+    def test_each_answer_opens_its_own_line_and_closes_the_other(self):
+        decisions = get(parse(bc.DECISIONS.read_text(encoding="utf-8")), bc.TECH_CATEGORY)
+        for choice, own, other in ((1, "hexagon", "hexagon_itek"), (2, "hexagon_itek", "hexagon")):
+            pair = self.serving()
+            for key in (own, other):
+                self.assertFalse(pair.open(SLOT[key], 1965), "before the answer neither line can be contracted for")
+            pair.ask(self.DAY)
+            self.assertEqual(pair.country.saved[f"cwic_cb_ui_passed_{SLOT[other]}"], 0, "nothing is passed by before the answer")
+            self.assertTrue(pair.answer(1, choice))
+            self.assertFalse(pair.open(SLOT[other], 1967))
+            self.assertTrue(pair.open(SLOT[own], 1967))
+            saved = pair.country.saved
+            self.assertEqual((saved[f"cwic_cb_ui_passed_{SLOT[own]}"], saved[f"cwic_cb_ui_passed_{SLOT[other]}"]), (0, ONE))
+            # The decision is offered by the same answer.
+            visible = get(get(decisions, f"CWIC_cb_open_{own}"), "visible")
+            self.assertIn(("check_variable", "=", [("cwic_cb_answered^0", "=", str(choice))]), visible)
+        for key in TECH_KEYS:
+            if HOLDING[key].gate is None:
+                self.assertNotIn("cwic_cb_answered", str(get(get(decisions, f"CWIC_cb_open_{key}"), "visible")), key)
+
+    def test_the_first_answer_stands_and_its_payment_is_made_once(self):
+        pair = self.serving()
+        pair.ask(self.DAY)
+        before = pair.twin.paid_tech
+        self.assertTrue(pair.answer(1, 1))
+        money = pair.twin.money
+        self.assertEqual(pair.twin.paid_tech, before + fp.raw("0.25"))
+        for choice in (1, 2):
+            self.assertFalse(pair.answer(1, choice))
+        self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before + fp.raw("0.25"), money, [ONE]))
+        self.assertEqual(sum(1 for line in pair.country.logs if line.startswith("CWIC_COVERT;answer;")), 1)
+        self.assertEqual(pair.twin.events[-1], ("answer", 1, 1, 1))
+
+    def test_the_other_answer_pays_nothing(self):
+        pair = self.serving()
+        pair.ask(self.DAY)
+        before, money = pair.twin.paid_tech, pair.twin.money
+        self.assertTrue(pair.answer(1, 2))
+        self.assertEqual((pair.twin.paid_tech, pair.twin.money), (before, money))
+        self.assertEqual(pair.country.logs[-1], "CWIC_COVERT;answer;1;2;0;0")
+        self.assertFalse(pair.answer(1, 1), "and the record's answer can no longer be given")
+
+    def test_an_answer_the_book_does_not_have_changes_nothing(self):
+        pair = self.serving()
+        lines = len(pair.country.logs)
+        for number, choice in ((1, 0), (1, 3), (1, -1), (2, 1), (0, 1), (-1, 2)):
+            self.assertFalse(pair.answer(number, choice), (number, choice))
+        self.assertEqual((pair.twin.asked, pair.twin.answered, len(pair.country.logs)), ([0], [0], lines))
+
+    def test_left_unanswered_it_takes_the_answer_of_the_record_at_the_settlement(self):
+        pair = self.serving()
+        pair.settle(1964)
+        self.assertEqual(pair.twin.answered, [0], "a question not yet put is not answered for the book")
+        pair.ask(self.DAY)
+        lines = len(pair.country.logs)
+        pair.settle(1965)
+        self.assertEqual((pair.twin.answered, pair.twin.events[-1]), ([ONE], ("answer", 1, 1, 1)))
+        self.assertEqual([line.split(";")[1] for line in pair.country.logs[lines:]], ["answer", "settle"], "the answer first, then the year")
+        pair.settle(1966)
+        self.assertEqual(sum(1 for event in pair.twin.events if event[0] == "answer"), 1, "it lapses once")
+        self.assertFalse(pair.answer(1, 2), "the page left open answers nothing afterwards")
+        self.assertTrue(pair.open(SLOT["hexagon"], 1966))
+
+    def test_a_payment_the_treasury_cannot_make_leaves_the_answer_standing(self):
+        for held in (None, "999"):
+            pair = self.serving()
+            pair.ask(self.DAY)
+            if held:
+                pair.trade_held(pair.twin.money - fp.raw("0.004"))      # all but 4 thousandths is held for trade bills
+            else:
+                pair.money("0.004")                                      # the hand-over asks 5 thousandths
+            before, money = pair.twin.paid_tech, pair.twin.money
+            self.assertTrue(pair.answer(1, 1))
+            self.assertEqual(pair.twin.events[-1], ("answer", 1, 1, 0))
+            self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before, money, [ONE]))
+            self.assertEqual(pair.country.logs[-1], "CWIC_COVERT;answer;1;1;0;0")
+            pair.trade_held("0")
+            pair.money("100")
+            self.assertTrue(pair.open(SLOT["hexagon"], 1966), "the line is open all the same")
+
+    def test_the_line_the_record_did_not_take_serves_as_the_record_s_and_hands_on_less(self):
+        served = {}
+        for choice, key in ((1, "hexagon"), (2, "hexagon_itek")):
+            pair = self.serving()
+            pair.answer(1, choice)
+            slot = SLOT[key]
+            self.assertTrue(pair.open(slot, 1966))
+            for index in range(len(HOLDING[key].stages) + 1):
+                pair.settle(1966 + index)
+            self.assertTrue(pair.twin.in_service(slot))
+            # BookCountry checks the size of each bonus as it is given: 0.5 for the record's line, 0.3 for Itek's.
+            self.assertEqual(pair.country.bonuses[-1], (slot, HOLDING[key].handover))
+            served[key] = {token: pair.country.saved["cwic_cb_mod_" + token] for token in cr.MODIFIERS}
+        self.assertEqual(served["hexagon"], served["hexagon_itek"], "in service the two lines give the same")
+        self.assertEqual((bc.num(HOLDING["hexagon"].handover_bonus), bc.num(HOLDING["hexagon_itek"].handover_bonus)), ("0.5", "0.3"))
+
+    def test_a_book_kept_before_the_questions_grows_to_fit_and_is_then_asked(self):
+        country = BookCountry(fp.raw("100"), fp.raw("20"), 1965)
+        old, corona = 13, SLOT["corona"]                                 # the holdings before Intermountain and HEXAGON
+        self.assertLess(corona, old)
+        for name in bc.ARRAYS:
+            country.arrays["cwic_cb_" + name] = [0] * old
+        country.arrays["cwic_cb_state"][corona], country.arrays["cwic_cb_since"][corona] = ONE, 1958 * ONE
+        country.arrays["cwic_cb_built"][corona], country.arrays["cwic_cb_served"][corona] = 2 * ONE, 1961 * ONE
+        country.saved["cwic_cb_service"] = 0
+        country.flags.add("cwic_cb_has_book")
+        country.modifier = True
+        country.today = self.DAY
+        country.step("cwic_cb_maybe_ask")
+        for name in bc.ARRAYS:
+            self.assertEqual(len(country.arrays["cwic_cb_" + name]), len(BOOK["holdings"]), name)
+        self.assertEqual((country.arrays["cwic_cb_asked"], country.arrays["cwic_cb_answered"]), ([ONE], [0]))
+        self.assertEqual(country.pages, [self.PAGE])
+
+    def test_the_daily_pulse_asks_every_country_that_keeps_a_book(self):
+        pulse = EFFECTS["cwic_cb_pulse"]
+        every = [row for key, _, row in pulse if key == "every_country"]
+        self.assertEqual(every[-1], [("limit", "=", [("has_country_flag", "=", "cwic_cb_has_book")]), ("cwic_cb_maybe_ask", "=", "yes")])
+        country = BookCountry(fp.raw("100"), 0, 1965)
+        country.saved.update({"global.cwic_stock_k": fp.raw("21.5"), "global.cwic_stock_day": 716000 * ONE})
+        country.run("cwic_cb_pulse")                                    # seats the book
+        corona = SLOT["corona"]
+        country.arrays["cwic_cb_state"][corona], country.arrays["cwic_cb_built"][corona] = ONE, 2 * ONE
+        for today, pages in ((datetime.date(1965, 2, 23), []), (self.DAY, [self.PAGE]), (datetime.date(1965, 2, 25), [self.PAGE])):
+            country.today = today
+            country.saved["global.cwic_stock_day"] += ONE
+            country.temp.clear()
+            country.run("cwic_cb_pulse")
+            self.assertEqual(country.pages, pages, today)
+
+    def test_the_page_gives_the_answer_of_the_record_first_and_each_answer_its_own_step(self):
+        pages = [row for key, _, row in parse(bc.EVENTS.read_text(encoding="utf-8")) if key == "country_event"]
+        self.assertEqual([get(page, "id") for page in pages], [page for book in BOOKS for page in pages_of(book)])
+        self.assertEqual(get(pages[0], "id"), self.PAGE)
+        page = pages[0]
+        self.assertEqual(get(page, "is_triggered_only"), "yes")
+        options = [row for key, _, row in page if key == "option"]
+        question = QUESTIONS[0]
+        order = [question.record] + [number for number in (1, 2) if number != question.record]
+        self.assertEqual(len(options), 2)
+        for option, choice in zip(options, order):
+            hidden = get(option, "hidden_effect")
+            self.assertEqual(hidden, [("set_temp_variable", "=", [("cwic_cb_question", "=", "1")]),
+                                      ("set_temp_variable", "=", [("cwic_cb_choice", "=", str(choice))]), ("cwic_cb_answer", "=", "yes")])
+            self.assertEqual(get(get(option, "ai_chance"), "factor"), "1" if choice == question.record else "0")
+        # What each line of the page says it does is what the step does.
+        text = dict(re.findall(r'^ ([\w.]+):0 "(.*)"$', bc.YML.read_text(encoding="utf-8-sig"), flags=re.MULTILINE))
+        record, other = text[self.PAGE + ".a_tt"], text[self.PAGE + ".b_tt"]
+        self.assertIn("250,000 dollars", record)
+        self.assertIn("HEXAGON (Perkin-Elmer)", record)
+        self.assertNotIn("not taken from the record", record)
+        self.assertNotIn("pays", other)
+        self.assertIn("HEXAGON (Itek)", other)
+        self.assertIn(BOOK["design"]["counterfactual_note"], other)
+        words = len(text[self.PAGE + ".d"].replace("\\n", " ").split())
+        self.assertLessEqual(words, cr.QUESTION_MAX)
+
+    def faulty(self, path, old, new):
+        """The effects with one fault planted in a file's text."""
+        text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        self.assertEqual(text.count(old), 1, old)
+        return {**EFFECTS, **{key: value for key, _, value in parse(text.replace(old, new))}}
+
+    def test_a_planted_fault_is_found(self):
+        corona = f"check_variable = {{ cwic_cb_state^{SLOT['corona']} = 1 }} check_variable = {{ cwic_cb_built^{SLOT['corona']} > 1 }}"
+
+        def asked_without_the_programme(effects):
+            pair = Pair(self)
+            pair.country.effects = effects
+            pair.ask(self.DAY)
+
+        def asked_twice(effects):
+            pair = self.serving(effects=effects)
+            pair.ask(self.DAY)
+            pair.ask(self.DAY + datetime.timedelta(days=1))
+
+        def answered_twice(effects):
+            pair = self.serving(effects=effects)
+            pair.answer(1, 1)
+            pair.answer(1, 2)
+
+        def other_line(effects):
+            pair = self.serving(effects=effects)
+            pair.answer(1, 1)
+            pair.open(SLOT["hexagon_itek"], 1966)
+
+        def lapsed(effects):
+            pair = self.serving(effects=effects)
+            pair.ask(self.DAY)
+            pair.settle(1965)
+
+        def answered(effects):
+            pair = self.serving(effects=effects)
+            pair.answer(1, 1)
+
+        def asked_of_the_ai(effects):
+            pair = self.serving(effects=effects)
+            pair.ask(self.DAY, human=False)
+
+        day = f"{self.DAY.year}.{self.DAY.month}.{self.DAY.day}"
+        faults = (
+            ("the question is put without the programme", bc.TABLES, " " + corona + " }", " }", asked_without_the_programme),
+            ("the question is put again", bc.TABLES, "\t\tset_variable = { cwic_cb_asked^0 = 1 }\n\t\tif = {\n\t\t\tlimit = { is_ai = yes }",
+             "\t\tif = {\n\t\t\tlimit = { is_ai = yes }", asked_twice),
+            ("the question is put a day late", bc.TABLES, f"date > {day}", f"date > {self.DAY.year}.{self.DAY.month}.{self.DAY.day + 1}",
+             lambda effects: self.serving(effects=effects).ask(self.DAY)),
+            ("a second answer is taken", ENGINE, "limit = { check_variable = { cwic_cb_answered^cwic_cb_q = 0 } }",
+             "limit = { check_variable = { cwic_cb_answered^cwic_cb_q > -1 } }", answered_twice),
+            ("the answer opens the other line too", ENGINE, "set_temp_variable = { cwic_cb_gate_ok = 0 }",
+             "set_temp_variable = { cwic_cb_gate_ok = 1 }", other_line),
+            ("the lapse gives the other answer", bc.TABLES,
+             "check_variable = { cwic_cb_answered^0 = 0 } }\n\t\tset_temp_variable = { cwic_cb_question = 1 }\n\t\tset_temp_variable = { cwic_cb_choice = 1 }",
+             "check_variable = { cwic_cb_answered^0 = 0 } }\n\t\tset_temp_variable = { cwic_cb_question = 1 }\n\t\tset_temp_variable = { cwic_cb_choice = 2 }",
+             lapsed),
+            ("nothing lapses", ENGINE, "\tcwic_cb_lapse = yes\n", "", lapsed),
+            ("the hand-over is not paid", bc.TABLES, " set_temp_variable = { cwic_cb_answer_usd = 0.25 }", "", answered),
+            ("the payment is counted in the wrong ledger", bc.TABLES,
+             "limit = { check_variable = { cwic_cb_question = 1 } }\n\t\tset_temp_variable = { cwic_cb_tech = 1 }",
+             "limit = { check_variable = { cwic_cb_question = 1 } }\n\t\tset_temp_variable = { cwic_cb_tech = 0 }", answered),
+            ("the answer is not logged", ENGINE, 'log = "CWIC_COVERT;answer;', 'log = "CWIC_COVERT;asked;', answered),
+            ("the AI is shown the page", bc.TABLES, "limit = { is_ai = yes }\n\t\t\tset_temp_variable = { cwic_cb_question = 1 }",
+             "limit = { is_ai = no }\n\t\t\tset_temp_variable = { cwic_cb_question = 1 }", asked_of_the_ai),
+        )
+        for name, path, old, new, scene in faults:
+            scene(EFFECTS)                                               # the scene itself passes on the files as they are
+            effects = self.faulty(path, old, new)                        # outside the block below: a fault that is not planted fails here
+            with self.assertRaises(AssertionError, msg=name):
+                scene(effects)
+
+
 class Pulse(unittest.TestCase):
     def country(self, year=1950):
         country = BookCountry(fp.raw("100"), 0, year)
@@ -860,14 +1449,19 @@ class Pulse(unittest.TestCase):
 class GameFixture(unittest.TestCase):
     """The test mod for the game, run here first: its script through the interpreter, its log through its own check."""
 
-    def run_fixture(self, spoil=None, day_after=True):
+    def run_fixture(self, spoil=None, day_after=True, ai=False):
         import contextlib
         import io
         import tempfile
         files = fixture.render(BOOK)
         country = BookCountry(fp.raw("37.5"), fp.raw("23.4"), 1949)
+        country.ai = ai
+        country.today = datetime.date(1949, 5, 24)              # the day after the 1949 campaign begins
         country.saved.update({"global.cwic_stock_k": fp.raw("23.4"), "global.cwic_stock_day": 711000 * ONE})
-        country.effects = {**EFFECTS, **{key: value for key, _, value in parse(files["common/scripted_effects/zz_cwic_covert_fixture_effects.txt"])}}
+        # The test mod's own files over the mod's: its steps, and its copy of the tables.
+        country.effects = dict(EFFECTS)
+        for name in ("common/scripted_effects/zz_cwic_covert_fixture_effects.txt", fixture.TABLES_COPY + bc.TABLES.name):
+            country.effects.update({key: value for key, _, value in parse(files[name])})
         if spoil:
             country.effects[spoil] = []
         country.run("cwic_cb_seat_books")
@@ -902,11 +1496,29 @@ class GameFixture(unittest.TestCase):
         self.assertIn("cwic_vc_covert_channel_authorized", country.flags)
         self.assertFalse(country.modifier)
 
+    def test_the_fixture_passes_for_a_country_the_ai_plays(self):
+        country, passed, printed = self.run_fixture(ai=True)
+        self.assertTrue(passed, printed)
+        self.assertIn("the AI's country is asked by the book's own step", printed)
+        self.assertIn(fixture.MARKER.replace("complete", "who;1"), country.logs)
+        self.assertEqual(country.pages, [])
+
+    def test_the_fixture_shows_a_person_no_page(self):
+        country, passed, printed = self.run_fixture()
+        self.assertIn("left unanswered, it takes the record's answer", printed)
+        self.assertEqual(country.pages, [], "the page is met by hand, after the fixture")
+        self.assertEqual(country.arrays["cwic_cb_asked"], [0] * len(QUESTIONS), "and the clean book has still to be asked")
+
     def test_the_check_fails_when_the_game_differs(self):
         for spoil in ("cwic_cb_credit", "cwic_cb_read_flow"):
             _, passed, printed = self.run_fixture(spoil=spoil)
             self.assertFalse(passed, spoil)
             self.assertIn("FAIL", printed)
+        # A step of the questions that does nothing fails part Q, alone or with the course.
+        for spoil in ("cwic_cb_lapse", "cwic_cb_read_answer"):
+            _, passed, printed = self.run_fixture(spoil=spoil)
+            self.assertFalse(passed, spoil)
+            self.assertIn("FAIL  Q", printed, spoil)
 
     def test_the_check_fails_when_the_day_after_brings_no_settlement(self):
         _, passed, printed = self.run_fixture(day_after=False)
@@ -920,6 +1532,13 @@ class GameFixture(unittest.TestCase):
         self.assertEqual(re.sub(r"date > [\d.]+", "date > X", lifted), re.sub(r"date > [\d.]+", "date > X", real))
         self.assertEqual(set(re.findall(r"date > ([\d.]+)", lifted)), {"1949.1.1"})
         self.assertEqual(bc.DECISIONS.read_text(encoding="utf-8"), real, "the mod's own file keeps its dates")
+        # The tables: only the day of each question differs.
+        lifted, real = files[fixture.TABLES_COPY + bc.TABLES.name], bc.build_tables(BOOK)
+        self.assertEqual(re.sub(r"date > [\d.]+", "date > X", lifted), re.sub(r"date > [\d.]+", "date > X", real))
+        self.assertEqual(set(re.findall(r"date > ([\d.]+)", lifted)), {"1949.1.1"})
+        self.assertEqual(re.findall(r"date > ([\d.]+)", real), [f"{q.day.year}.{q.day.month}.{q.day.day}" for q in QUESTIONS],
+                         "the mod's own tables put each question on its day")
+        self.assertEqual(bc.TABLES.read_text(encoding="utf-8"), real)
 
 
 if __name__ == "__main__":

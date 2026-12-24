@@ -1,5 +1,8 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments] or
-check --mode enabled|disabled|succession|commitments FRESH.log RELOAD.log.
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea|--inputs], build DIR
+--reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
+RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. Read the accounts of
+--natural and --war with `trade_settlement.py`, and their consumer goods output with check --mode goods LOG LOG. Check --inputs
+with check --mode inputs GAME.log SAVE_DIR.
 
 Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests through `cwic_trade_record_request` only:
   SGP steel 3 <- USA, JAP steel 2 <- USA (competing buyers), ENG steel 2 <- USA (interrupted),
@@ -27,15 +30,41 @@ their whole debt; every other vanished country passes all its debt to its states
 --commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
 3 steel and places automatic orders of 3 (exactly its cash: rejected), 2 (accepted) and 2 (fits its cash but not what the
 first left: rejected); URG has no cash for a manual order; SGP places three manual orders of 1; NIC, HON and PAR order 2
-steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. SGP cancels one order
+steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. With ample cash, GUA has no reserves and ELS
+exactly one bill of them (both rejected); DOM has 1.5 bills, takes one unit of aid and one manual unit, and is refused
+another; USA orders with reserves at 0; ITA starts at -1000 X, so its automatic buyers stop. CHA is released for the first time
+on day 8; GUA annexes ELS on day 16 and releases it on day 18. Freight: MEX orders steel from USA
+by land, RAJ from ENG by sea through Suez, which is closed from day 5 to 45. SGP cancels one order
 before delivery (day 5, free) and one after delivery but before billing in June (day 15) and in July (day 45), both
 billed at the next close. Day 13 runs USA's consumer-goods buyer against ENG without cash, then with it: only the
 accepted order promises ENG's stock. Day 12 USA embargoes NIC after the allocation.
 Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spent before its July bill. Live FX: day 6
 checks that an issuer owing more than its reserves loses 0.02 trust; day 50 HUN leaves COMECON and becomes free, day 52
 SOV annexes ALB: both lose their clearing balance.
+
+--reserves (either start and rule, day 20 checkpoint, run to day 95, three closes after every change): the reserve
+cases of --commitments alone. FIRST_RELEASE is released for the first time on day 8. With --disabled the same orders,
+releases and annexation run with a peg, a printed 15 D and a foreign loan and its payoff added, and no country may move
+any X after day 3.
+
+--sea (Full only, day 20 checkpoint, run to day 75): losses, the war-risk premium and lost ports. The mod's convoy threat is
+replaced by SEA_THREAT, everything else is live. Day 2 records SEA_REQUESTS. Day 14 MEX annexes HON (buyer) and SAU annexes KUW
+(seller) with goods under way; day 15 SGP cancels its manual order. Day 5 to 45 Suez is closed: ITA's Gulf oil pays the
+surcharge, TUR's French steel does not. Day 21 CUB loses its naval bases after the June delivery: July moves nothing and day
+45 gives it one back. GUA never had one.
+
+--inputs (Full only, run with -force_text_save to day 106): a full, a half-lost and an absent shipment, followed into production
+lines and a consumer goods recipe. INPUT_ORDERS are ISR's steel, read from its lines in the saves, and FRA's oil, which only its
+civilian vehicles use. A fixture modifier cancels both countries' own supply of that good and their reserves are held at -50 X, so no
+automatic order adds any. June is peaceful, July has threat 1 and the USA embargoes both on day 60. Each shipment is on the
+lines within days and in the recipe at the next close.
+
+--natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
+checkpoint, run to day 410.
+--war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -44,6 +73,24 @@ import trade_settlement as ts
 
 MARK = 'TRR;'
 CHECKPOINT, DONE = 20, 75
+RESERVES_DONE, NATURAL_DONE, WAR_DONE = 95, 410, 260
+SEA_SOURCE = 'common/scripted_effects/IC_Trade_Scripted_Effects.txt'
+SEA_THREAT = {'URG': '0.04', 'CHL': '0.05', 'COL': '0.68', 'PER': '1', 'MEX': '1', 'CAN': '0.68', 'SGP': '0.68', 'HON': '0.68'}
+CUBAN_PORTS = (7622, 13295, 1550, 7546, 16227, 16228)   # Havana first
+# Compulsory orders of (buyer, seller, item, units), except SGP's manual one.
+SEA_REQUESTS = (('PAR', 'USA', 5, 10), ('URG', 'USA', 5, 10), ('CHL', 'USA', 5, 10), ('COL', 'USA', 5, 10), ('PER', 'USA', 5, 10),
+                ('MEX', 'USA', 5, 10), ('DOM', 'CAN', 5, 5), ('SGP', 'USA', 5, 1, 5), ('SGP', 'KUW', 1, 5), ('HON', 'USA', 5, 10),
+                ('CUB', 'USA', 5, 4), ('GUA', 'USA', 5, 4), ('ITA', 'SAU', 1, 2), ('TUR', 'FRA', 5, 2))
+INPUT_ORDERS = (('ISR', 'USA', 5, 8, 'steel'), ('FRA', 'USA', 1, 2, 'oil'))
+INPUT_SAVES, INPUT_DONE = {13: '1949_6_5', 43: '1949_7_5', 74: '1949_8_5'}, 106
+CATEGORIES = {'basic': 'cg_basic', 'durable': 'cg_durable', 'vehicles': 'cg_vehicles', 'elec': 'cg_consumer_electronics'}
+MATERIALS = ('steel', 'aluminium', 'oil', 'tungsten')
+GOODS_LOG = ([f'units_{c}_test2' for c in CATEGORIES] + [f'{v}_produced_this_month' for v in CATEGORIES.values()]
+             + [f'{v}_demand' for v in CATEGORIES.values()] + [f'{v}_coverage' for v in CATEGORIES.values()]
+             + [f'cwic_cg_need_{m}' for m in MATERIALS] + [f'resource@{m}' for m in MATERIALS] + ['cg_crisis_severity'])
+BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
+FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
+PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
 REQUESTS = (('SGP', 'USA', 5, 3), ('JAP', 'USA', 5, 2), ('ENG', 'USA', 5, 2),
             ('SGP', 'CAN', 5, 2), ('SGP', 'USA', 7, 5), ('FRA', 'ENG', 5, 1000000))
 BUYERS = ('SGP', 'JAP', 'ENG', 'FRA')
@@ -78,7 +125,11 @@ DEBT_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ has_count
               '[?currentDebt|.5];[?debtTotalsArray^num|.0]"')
 COMMITMENT_REQUESTS = (('PAN', 'USA', 5, 3, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('PAN', 'USA', 5, 2, 2, 0), ('URG', 'USA', 5, 1, 5, 0),
                        *(('SGP', 'USA', 5, 1, 5, 0),) * 3, ('NIC', 'USA', 5, 2, 3, 0), ('HON', 'USA', 5, 2, 3, 0),
-                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0))
+                       ('PAR', 'USA', 5, 2, 3, 0), ('ECU', 'CAN', 2, 1000000, 3, 0),
+                       ('MEX', 'USA', 5, 2, 3, 0), ('RAJ', 'ENG', 5, 2, 3, 0))
+# (buyer, reserves in steel units, requests): cash is ample, so only reserves can refuse these.
+RESERVE_REQUESTS = (('GUA', 0, (('GUA', 'USA', 5, 1, 5, 0),)), ('ELS', 1, (('ELS', 'USA', 5, 1, 5, 0),)),
+                    ('DOM', 1.5, (('DOM', 'USA', 5, 1, 4, 0), ('DOM', 'USA', 5, 1, 5, 0), ('DOM', 'USA', 5, 1, 5, 0))))
 ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
 SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
                     f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
@@ -90,6 +141,13 @@ def request(buyer, seller, item, qty, src=3, prom=0):
             f'set_temp_variable = {{ cwic_trq_in_item = {item} }} set_temp_variable = {{ cwic_trq_in_qty = {qty} }} '
             f'set_temp_variable = {{ cwic_trq_in_src = {src} }} set_temp_variable = {{ cwic_trq_in_prom = {prom} }} '
             'cwic_trade_record_request = yes }')
+
+
+def bill_for(units, seller='USA'):
+    """Fixture effect: temp cwic_frb = D that `units` of steel from `seller` bill in one month, with freight."""
+    return (f'set_temp_variable = {{ cwic_trq_k = 5 }} cwic_trade_item_price = yes set_variable = {{ cwic_trq_cur_seller = {seller}.id }} '
+            f'cwic_trade_freight_quote = yes set_temp_variable = {{ cwic_tp_cost = {{ value = cwic_trq_p multiply = {units} }} }} '
+            'cwic_trade_freight_bill = yes ')
 
 
 SUBJECT = ('random_country = { limit = { is_subject_of = ENG NOT = { tag = SGP tag = JAP tag = FRA } } '
@@ -115,16 +173,18 @@ def at(day, body):
     return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
 
 
-def skeleton(out, disabled):
+def skeleton(out, disabled, start='1949', last='1950.1.1'):
     out.mkdir(parents=True, exist_ok=False)
     for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
         (out / sub).mkdir(parents=True)
-    bookmark = 'common/bookmarks/the_gathering_storm.txt'
+    bookmark = 'common/bookmarks/' + BOOKMARKS[start]
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
     rules = (MOD / RULES).read_bytes()
     (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
-    (out / 'common/defines/zz_trr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
-    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { trr_checkpoint = { success = { always = no } '
+    (out / 'common/defines/zz_trr.lua').write_text(
+        'NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n'
+        + ('NDefines.NGame.START_DATE = "1980.1.1.12"\n' if start == '1980' else ''))
+    (out / 'tests/zz_trr.txt').write_text(f'last_date = {last}\ntests = {{ trr_checkpoint = {{ success = {{ always = no }} '
                                           'fail = { check_variable = { global.trr_ckpt = 1 } } } }\n')
     (out / 'descriptor.mod').write_text('name="Trade Settlement Acceptance"\nsupported_version="1.20.*"\n'
                                         'dependencies={ "Cold War Iron Curtain Dev Build" }\n'
@@ -203,6 +263,155 @@ def build_succession(directory):
         hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
 
 
+def reserve_orders():
+    return (' '.join(f'{tag} = {{ {bill_for(units)} set_variable = {{ currentMoney = 1 }} '
+                     f'set_variable = {{ CWIC_fx_reserves = cwic_frb }} }} '
+                     + ' '.join(request(*r) for r in orders) for tag, units, orders in RESERVE_REQUESTS)
+            + ' USA = { set_temp_variable = { trr_x = CWIC_fx_reserves } set_variable = { CWIC_fx_reserves = 0 } } '
+            + request('USA', 'CAN', 5, 1, 5) + ' USA = { set_variable = { CWIC_fx_reserves = trr_x } } '
+            'ITA = { set_variable = { CWIC_fx_reserves = -1000 } }')
+
+
+def first_release(tag):
+    return f'random_state = {{ limit = {{ is_core_of = {tag} }} owner = {{ release = {tag} }} }}'
+
+
+def build_reserves(directory, start, disabled):
+    out = Path(directory)
+    skeleton(out, disabled, start, f'{int(start) + 1}.1.1')
+    loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
+            'set_temp_variable = { loan_interest_temp = 3 } set_temp_variable = { lender_temp = 10 } '
+            'set_temp_variable = { loan_no_payout_temp = 0 } cwic_take_loan = yes ')
+    events = {2: reserve_orders(), 8: first_release(FIRST_RELEASE[start]),
+              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }', 18: 'GUA = { release = ELS }'}
+    if disabled:
+        events[4] = ('BOL = { add_political_power = 200 cwic_action_adopt_currency_peg = yes } '
+                     'PAR = { cwic_money_print_large = yes } COL = { ' + loan + '} CUB = { ' + loan
+                     + 'set_temp_variable = { i = { value = debtTotalsArray^num subtract = 1 } } '
+                     'if = { limit = { check_variable = { i > -1 } } cwic_fx_loan_payoff = yes } } ' + request('SGP', 'USA', 5, 1))
+    else:
+        events[18] += ' ELS = { cwic_ft_obs_rebase = yes }'
+    snapshot = ('every_country = { log = "' + MARK + 'x;[?global.trr_day|.0];[THIS.GetTag];[?CWIC_fx_reserves|.5];'
+                '[?cwic_fx_liability|.5];[?cwic_fx_clearing|.5];[?cwic_fx_loans_pending|.5];[?CWIC_fx_regime|.0]" }')
+    mode = 'disabled' if disabled else 'enabled'
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_{mode} = yes }} log = "{MARK}mode;reserves-{mode};{start}" }}')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {' '.join(at(day, snapshot) for day in (3, *range(5, RESERVES_DONE + 1, 5)))}
+  {at(RESERVES_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def build_sea(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    threatened_source(out)
+    steel = ' '.join(f'{tag} = {{ log = "{MARK}steel;[?global.trr_day|.0];{tag};[?resource@steel|.3];[?cwic_td_steel|.3]" }}'
+                     for tag in ('COL', 'PER'))
+    ports = f'CUB = {{ log = "{MARK}port;[?global.trr_day|.0];CUB;[?cwic_sea_port|.0];[?cwic_trq_id^num|.0]" }}'
+    events = {2: (' '.join(f'{tag} = {{ set_variable = {{ trr_threat = {threat} }} }}' for tag, threat in SEA_THREAT.items()) + ' '
+                  + 'SGP = { set_variable = { currentMoney = 5 } set_variable = { CWIC_fx_reserves = 5 } } '
+                  + ' '.join(request(*r) for r in SEA_REQUESTS)),
+              5: 'set_global_flag = SUEZ_CANAL_BLOCKED',
+              14: ('MEX = { annex_country = { target = HON transfer_troops = yes } } '
+                   'SAU = { annex_country = { target = KUW transfer_troops = yes } }'),
+              15: 'SGP = { set_temp_variable = { cwic_trq_in_item = 5 } cwic_trade_manual_sub = yes }',
+              21: 'CUB = { ' + ' '.join(f'remove_building = {{ type = naval_base level = 10 province = {p} }}' for p in CUBAN_PORTS) + ' }',
+              45: ('clr_global_flag = SUEZ_CANAL_BLOCKED 315 = { add_building_construction = { type = naval_base level = 1 '
+                   f'province = {CUBAN_PORTS[0]} instant_build = yes }} }}')}
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;sea"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {' '.join(at(day, steel) for day in (9, 11, 12))}
+  {' '.join(at(day, ports) for day in (12, 44, 72))}
+  {at(DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def threatened_source(out):
+    """Copy the trade effects with the engine's convoy threat replaced by the fixture's trr_threat."""
+    text = (MOD / SEA_SOURCE).read_bytes()
+    live = b'set_variable = { cwic_sea_threat = convoy_threat }'
+    if text.count(live) != 1:
+        raise ValueError('convoy threat reader not found')
+    (out / SEA_SOURCE).parent.mkdir(parents=True)
+    (out / SEA_SOURCE).write_bytes(text.replace(live, b'set_variable = { cwic_sea_threat = trr_threat }'))
+
+
+def build_inputs(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    threatened_source(out)
+    (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { ' + ' '.join(
+        f'trr_day_{day} = {{ success = {{ always = no }} fail = {{ check_variable = {{ global.trr_day > {day - 1} }} }} }}'
+        for day in INPUT_SAVES) + ' }\n')
+    (out / 'common/dynamic_modifiers').mkdir(parents=True)
+    (out / 'common/dynamic_modifiers/zz_trr.txt').write_text(
+        'trr_native = { enable = { always = yes } country_resource_cost_steel = trr_native_steel country_resource_cost_oil = trr_native_oil }\n')
+    # A write shows in resource_produced@ one day later, so the correction waits for both.
+    cancel = ' '.join(f'{b} = {{ add_to_variable = {{ trr_native_{good} = resource_produced@{good} }} '
+                      f'add_to_variable = {{ trr_native_{good} = cwic_td_{good} }} }}' for b, _, _, _, good in INPUT_ORDERS)
+    events = {2: ' '.join(f'{b} = {{ set_variable = {{ trr_native_{good} = 0 }} add_dynamic_modifier = {{ modifier = trr_native }} }} '
+                          + request(b, s, i, q) for b, s, i, q, good in INPUT_ORDERS),
+              20: ' '.join(f'{r[0]} = {{ set_variable = {{ trr_threat = 1 }} }}' for r in INPUT_ORDERS),
+              60: ' '.join(f'add_to_array = {{ cwic_embargoes = {r[0]}.id }}' for r in INPUT_ORDERS)}
+    rows = ' '.join(f'{b} = {{ set_variable = {{ CWIC_fx_reserves = -50 }} log = "{MARK}input;[?global.trr_day|.0];{b};'
+                    f'[?resource_produced@{good}|.3];[?cwic_td_{good}|.3];[?resource@{good}|.3];[?units_vehicles_test2|.3];'
+                    '[?units_vehicles_test4|.3];[?units_vehicles_test5|.3];[?cg_vehicles_produced_this_month|.3];'
+                    '[?cg_vehicles_producible_tier|.3];[?units_basic_test2|.3];[?units_basic_test3|.3];[?units_basic_test5|.3]" }'
+                    for b, _, _, _, good in INPUT_ORDERS)
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;inputs"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {' '.join(at(day, cancel) for start in (4, 13, 43, 74) for day in range(start, start + (6 if start == 4 else 27), 3))}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 1 }} }} {rows} }}
+  {at(INPUT_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
+def build_natural(directory, start, war=False):
+    out = Path(directory)
+    skeleton(out, False, start, f'{int(start) + 2}.1.1')
+    text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
+    for size, amount in (('small', 2), ('medium', 6), ('large', 15)):
+        line = f'\t\tadd_to_variable = {{ currentMoney = {amount} }}\r\n'
+        head, name, tail = text.partition(f'cwic_money_print_{size} = {{')
+        if not name or line not in tail[:tail.index('\n}')]:
+            raise ValueError(f'cwic_money_print_{size} body not found')
+        log = f'\t\tlog = "{MARK}print;[?global.trr_day|.0];[THIS.GetTag];{size};[?currentMoney|.5];[?CWIC_inflation_mom|.5]"\r\n'
+        text = head + name + tail.replace(line, log + line, 1)
+    (out / PRINTING).parent.mkdir(parents=True)
+    (out / PRINTING).write_bytes(text.encode('utf-8'))
+    last = WAR_DONE if war else NATURAL_DONE
+    goods = ' '.join(f'check_variable = {{ global.trr_day = {day} }}' for day in range(75, last, 30))
+    fields = ';'.join(f'[?{v}|.3]' for v in GOODS_LOG)
+    write_actions(out, f'''on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  if = {{ limit = {{ OR = {{ {goods} }} }} every_country = {{ log = "{MARK}goods;[?global.trr_day|.0];[THIS.GetTag];{fields}" }} }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
+  {at(3, 'USA = { declare_war_on = { target = SOV type = annex_everything } }') if war else ''}
+  {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(last, f'log = "{MARK}done"')}
+ }} }}
+}}
+''')
+
+
 def build_commitments(directory):
     out = Path(directory)
     skeleton(out, False)
@@ -228,13 +437,16 @@ def build_commitments(directory):
                    'set_temp_variable = { debt_forgive_payer_temp = 0 } cwic_forgive_debt = yes cwic_debt_rebuild_projection = yes }'),
               30: 'NOR = { set_politics = { ruling_party = communism elections_allowed = no } }',
               43: ' '.join(f'{tag} = {{ {canadian} }}' for tag in ('PAN', 'PER', 'MEX', 'ENG')),
-              2: ('PAN = { set_temp_variable = { cwic_trq_k = 5 } cwic_trade_item_price = yes '
-                  'set_temp_variable = { cwic_trq_p = { value = cwic_trq_p multiply = 3 divide = 1000 } } '
-                  'set_variable = { currentMoney = cwic_trq_p } } '
+              2: ('PAN = { ' + bill_for(3) + 'set_variable = { currentMoney = cwic_frb } } '
                   'URG = { set_variable = { currentMoney = 0 } } ECU = { set_variable = { currentMoney = 0 } set_variable = { CWIC_fx_reserves = 0.5 } } '
                   'BOL = { set_variable = { CWIC_fx_reserves = 8 } set_variable = { CWIC_fx_regime = 0 } } '
-                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS)),
-              5: cancel, 15: cancel, 45: cancel,
+                  + ' '.join(request(*r) for r in COMMITMENT_REQUESTS) + ' '
+                  + reserve_orders()),
+              5: cancel + ' set_global_flag = SUEZ_CANAL_BLOCKED', 15: cancel,
+              45: cancel + ' clr_global_flag = SUEZ_CANAL_BLOCKED',
+              8: first_release('CHA'),
+              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }',
+              18: 'GUA = { release = ELS } ELS = { cwic_ft_obs_rebase = yes }',
               12: ('NIC = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = USA.id } } } '
                    'add_to_array = { cwic_embargoes = USA.id } } } '
                    'USA = { if = { limit = { NOT = { is_in_array = { array = cwic_embargoes value = NIC.id } } } '
@@ -296,7 +508,7 @@ def controlled(rows):
         if 'CWIC_TR1;LEG;' in line:
             v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
             if (v[2], v[3], int(v[5])) in FIXTURE:
-                out.append(tuple(v[:4] + v[5:]))
+                out.append(tuple(v[:4] + v[5:]))   # freight included
     return out
 
 
@@ -342,7 +554,7 @@ def check_succession(paths):
         if 'CWIC_TR1;REQ;' in line:
             v = line.split('CWIC_TR1;REQ;', 1)[1].strip().split(';')
             key = keys.get((v[2], int(float(v[5]))))
-            if v[-2] == '3' and key and key not in fixture.values():
+            if v[9] == '3' and key and key not in fixture.values():
                 fixture[int(float(v[3]))] = key
     if sorted(fixture.values()) != sorted(SUCCESSION_OUTCOMES):
         failures.append(f'fixture requests logged: {sorted(fixture.values())}')
@@ -367,7 +579,7 @@ def check_succession(paths):
                 v = line.split('CWIC_TR1;LEG;', 1)[1].strip().split(';')
                 rid = int(float(v[4]))
                 if rid in fixture and (acts[rid] or rid in succeeded or not SUCCESSION_OUTCOMES[fixture[rid]][0]):
-                    legs[rid].append(tuple(v[:4] + v[6:8] + v[-1:]))
+                    legs[rid].append(tuple(v[:4] + v[6:8] + v[10:11]))
         return acts, legs, frames
 
     acts, legs, frames = outcomes(fresh)
@@ -419,6 +631,36 @@ def check_succession(paths):
     return bool(failures)
 
 
+def reserve_cases(ledger, released):
+    """Observed outcome of each reserve case, from one replayed lineage."""
+    def events(tag, kind, *sources):
+        return [r for r in ledger if r['country'] == tag and r.get('event') == kind and r['source'] in sources]
+
+    def short_of_x(tag, *sources):
+        return [r for r in events(tag, 'rejected', *sources) if r['reason'] == 'reserves']
+
+    def openings(tag):
+        """Reserves right after each named opening movement."""
+        return [r['opening_x'] - sum(x for cause, x in r['named_x'].items() if cause != 'opening')
+                for r in ledger if r['country'] == tag and 'event' not in r and r.get('named_x', {}).get('opening')]
+
+    def opened_once(tag):
+        reserves = openings(tag)
+        return len(reserves) == 1 and reserves[0] >= 5
+    return {
+        'a new country opens once with 5 X or more': opened_once(released),
+        'a country released again reopens once at 5 X or more': opened_once('ELS'),
+        'countries seeded at the start are not topped up': not any(openings(tag) for tag in ('GUA', 'ECU', 'ITA')),
+        'an order needs reserves': len(short_of_x('GUA', 'manual')) == 1 and not events('GUA', 'order', 'manual'),
+        'exact reserves are rejected': len(short_of_x('ELS', 'manual')) == 1 and not events('ELS', 'order', 'manual'),
+        'held reserves are not available, aid holds none': len(events('DOM', 'order', 'aid')) == len(events('DOM', 'order', 'manual'))
+                                                           == len(short_of_x('DOM', 'manual')) == 1,
+        'an issuer orders without reserves': len(events('USA', 'order', 'manual')) == 1,
+        'automatic raw orders stop without reserves': bool(short_of_x('ITA', 'raw_auto')) and not events('ITA', 'order', 'raw_auto'),
+        'automatic goods orders stop without reserves': bool(short_of_x('ITA', 'cg_auto')) and not events('ITA', 'order', 'cg_auto'),
+    }
+
+
 def commitment_cases(ledger):
     """Observed outcome of each controlled case, from one replayed lineage."""
     def events(tag, kind):
@@ -437,6 +679,7 @@ def commitment_cases(ledger):
     heir = events('MEX', 'succession')
     july = close('PAR', '1949-07')
     return {
+        **reserve_cases(ledger, 'CHA'),
         'first order fits the cash': not pan[0]['overcommitted'],
         'exact cash is rejected': exact['value_d'] == exact['posted_d'] and not exact['held_d'],
         'second order cannot use held cash': second['available_d'] < second['value_d'] < second['posted_d'],
@@ -461,6 +704,98 @@ def commitment_cases(ledger):
         'the issuer pays with liabilities': close('USA', '1949-08')['liability_x'] > 0,
         'spent cash leaves the bill short': july['paid_d'] > 0 and july['shortfall_d'] == july['paid_d'],
     }
+
+
+def freight_cases(rows):
+    """Freight rates of the fixture's own orders by month billed. Orders inherited on annexation keep the first buyer's rate."""
+    legs = [l.split('CWIC_TR1;LEG;', 1)[1].strip().split(';') for l in rows if 'CWIC_TR1;LEG;' in l]
+    rates = lambda buyer, seller: [(v[1], v[11]) for v in legs if v[2] == buyer and v[3] == seller and v[10] == '0' and float(v[7]) > 0]
+    paid = lambda buyer: sum(float(v[12]) for v in legs if v[2] == buyer)
+    suez = dict(rates('RAJ', 'ENG'))
+    return {
+        'land freight is 3%': {r for _, r in rates('MEX', 'USA')} == {'0.03000'} and paid('MEX') > 0,
+        'sea freight is 10%': {r for _, r in rates('PAR', 'USA')} == {'0.10000'} and paid('PAR') > 0,
+        'Suez adds half while it is closed': (suez.get('July'), suez.get('August')) == ('0.15000', '0.10000'),
+        'the pool pays convoy owners': sum('CWIC_TR1;FRT;' in l for l in rows) > 50,
+    }
+
+
+def sea_cases(log):
+    """Outcome of each controlled order at sea, from one lineage's rows."""
+    cut = lambda kind, tag='CWIC_TR1': [l.split(f'{tag};{kind};', 1)[1].strip().split(';') for l in log if f'{tag};{kind};' in l]
+    keys = {(r[0], r[2]): r for r in SEA_REQUESTS}
+    mine = {}
+    for v in cut('REQ'):
+        key = keys.get((v[2], int(v[5])))
+        if key and v[9] in ('3', '5') and v[1] == 'May' and key[:3] not in mine:
+            mine[key[:3]] = v[3], v[11]
+    allocs = {(v[3], v[1]): v for v in cut('ALLOC', 'CWIC_M1')}
+    legs = {(v[4], v[1]): v for v in cut('LEG')}
+
+    def sent(buyer, seller, item=5, month='June'):
+        v = allocs[mine[buyer, seller, item][0], month]
+        return tuple(float(x) for x in v[5:8])
+
+    def leg(buyer, seller, item=5, month='July'):
+        return legs[mine[buyer, seller, item][0], month]
+
+    rate = lambda *a, **k: leg(*a, **k)[11]
+    paid = leg('COL', 'USA')
+    price = float(next(v[7] for v in cut('REQ') if v[3] == mine['COL', 'USA', 5][0]))
+    steel = {(int(v[0]), v[1]): tuple(map(float, v[2:])) for v in cut('steel', 'TRR')}
+    ports = {int(v[0]): v[2] for v in cut('port', 'TRR')}
+    cuba, cuba_leg = mine['CUB', 'USA', 5][0], leg('CUB', 'USA', month='August')
+    heir, seller = leg('HON', 'USA'), leg('SGP', 'KUW', 1)
+    return {
+        'peace loses nothing': sent('PAR', 'USA') == (10, 10, 0),
+        'threat below 0.05 loses nothing': sent('URG', 'USA') == (10, 10, 0),
+        'threat 0.05 loses 2.5%': sent('CHL', 'USA') == (10, 9.75, .025),
+        'threat 0.68 loses 34%': sent('COL', 'USA') == (10, 6.6, .34),
+        'threat 1 loses half': sent('PER', 'USA') == (10, 5, .5),
+        'land loses nothing under threat': mine['MEX', 'USA', 5][1] == '1' and sent('MEX', 'USA') == (10, 10, 0),
+        "the seller's threat counts": sent('DOM', 'CAN') == (5, 3.3, .34),
+        'the buyer pays arrivals, premium and full freight': abs(float(paid[7]) * 1000 - 6.6 * 1.17 * price) < .02
+                                                              and abs(float(paid[12]) * 1000 - 10 * .1 * price) < .02,
+        # The engine shows the stock in whole units, rounded to the nearest.
+        'only arrivals enter the stock': all(abs((steel[12, t][0] - steel[9, t][0]) + (steel[12, t][1] - steel[9, t][1])) <= .5
+                                             and steel[12, t][1] < steel[9, t][1] for t in ('COL', 'PER')),
+        'a cancelled order bills what arrived': leg('SGP', 'USA')[10] == '4' and float(leg('SGP', 'USA')[6]) == .66,
+        'the heir pays the inherited loss': heir[2] == 'MEX' and heir[10] == '4' and float(heir[6]) == 6.6 and float(heir[14]) == 10,
+        "the seller's heir is paid": seller[3] == 'SAU' and seller[10] == '4' and float(seller[7]) > 0,
+        'a country without ports trades': sent('GUA', 'USA')[1] == 4,
+        'a lost port stops the order': ports.get(44) == '2' and allocs[cuba, 'July'][5:8] == ['0.00000', '0.00000', '-1.00000'],
+        'the order waits unbilled': float(cuba_leg[7]) == 0 and cuba_leg[10] == '0',
+        'a new port resumes it': ports.get(72) == '1' and sent('CUB', 'USA', month='August')[1] > 0,
+        'nothing is ordered by sea without a port': not any(v[2] == 'CUB' and v[1] == 'July' and v[11] != '1' for v in cut('REQ')),
+        'Gulf oil to Europe pays the Suez surcharge': (rate('ITA', 'SAU', 1), rate('ITA', 'SAU', 1, month='August')) == ('0.15000', '0.10000'),
+        'the Mediterranean does not': mine['TUR', 'FRA', 5][1] == '2' and rate('TUR', 'FRA') == '0.10000',
+    }
+
+
+def check_sea(paths):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = [] if any(f'{MARK}mode;sea' in l for l in fresh) else ['fresh log is not the sea fixture']
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger, summary = [], {}
+            try:
+                summary, errors = ts.check(logs, ledger=ledger)
+                cases = sea_cases([l for p in logs for l in lines(p)])
+            except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
+                errors, cases = [repr(exc)], {}
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+            print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases,', f'{summary.get("lost_at_sea")} units lost,',
+                  sum('event' in r and 'held_d' in r for r in ledger), 'balances compared with the game')
+    print('\n'.join(failures) or 'check OK (sea)')
+    return bool(failures)
 
 
 def check_commitments(paths):
@@ -491,7 +826,7 @@ def check_commitments(paths):
             ledger = []
             try:
                 errors = ts.check(logs, ledger=ledger)[1]
-                cases = commitment_cases(ledger)
+                cases = {**commitment_cases(ledger), **freight_cases([l for p in logs for l in lines(p)])}
             except (ValueError, ArithmeticError, LookupError, StopIteration) as exc:
                 errors, cases = [repr(exc)], {}
             failures += [f'{name}: {e}' for e in errors]
@@ -503,11 +838,138 @@ def check_commitments(paths):
     return bool(failures)
 
 
+def check_reserves(paths, disabled):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = []
+    head = next((l.split(f'{MARK}mode;', 1)[1].strip().split(';') for l in fresh if f'{MARK}mode;' in l), ('', ''))
+    if head[0] != ('reserves-disabled' if disabled else 'reserves-enabled'):
+        failures.append(f'fresh log is {head}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        if not any(f'{MARK}done' in l for l in rows):
+            failures.append(f'{name}: no completion marker')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    if disabled:
+        for name, rows in (('fresh', fresh), ('reload', fresh[:cut] + reload)):
+            seen, days = {}, set()
+            for day, tag, v in records(rows, 'x'):
+                days.add(day)
+                if seen.setdefault(tag, v) != v:
+                    failures.append(f'{name} day {day} {tag}: X moved from {seen[tag]} to {v}')
+                if any(float(x) for x in v[1:4]):
+                    failures.append(f'{name} day {day} {tag}: liability, clearing or pending loans {v[1:4]}')
+            posted = [l for l in rows if any(f'CWIC_M1;{k};' in l for k in ('FX', 'POOL', 'INST', 'CLR'))]
+            if posted:
+                failures.append(f'{name}: {len(posted)} X postings, first {posted[0].strip()}')
+            if max(days, default=0) != RESERVES_DONE or not {'ELS', FIRST_RELEASE[head[1]]} <= seen.keys():
+                failures.append(f'{name}: snapshots end on day {max(days, default=0)} or lack a released country')
+            print(name, len(seen), 'countries,', sum(float(v[0]) > 0 for v in seen.values()), 'with reserves,', len(days), 'snapshots')
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = Path(tmp) / 'prefix.log'
+            prefix.write_text(''.join(fresh[:cut]))
+            for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+                ledger = []
+                try:
+                    errors = ts.check(logs, ledger=ledger)[1]
+                    cases = reserve_cases(ledger, FIRST_RELEASE[head[1]])
+                except (ValueError, ArithmeticError, LookupError) as exc:
+                    errors, cases = [repr(exc)], {}
+                failures += [f'{name}: {e}' for e in errors]
+                failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+                failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+                print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases')
+    print('\n'.join(failures) or f'check OK ({head})')
+    return bool(failures)
+
+
+def line_inputs(save, tag, good):
+    """(on lines, still needed, [(on it, needed, speed)]) of one good on a country's production lines in a plaintext save."""
+    text = Path(save).read_text(errors='replace')
+    start = text.index(f'\n\t{tag}={{', text.index('\ncountries={'))
+    lots = [(float(speed), int(amount), int(need)) for speed, body in re.findall(
+        r'\n\t\t\t(?:military|naval)_lines=\{.*?\n\t\t\t\tspeed=([\d.]+)(.*?)\n\t\t\t\}', text[start:text.index('\n\t}', start)], re.S)
+        for amount, need in re.findall(rf'resource={good}\s+amount=(-?\d+)\s+need=(-?\d+)', body)]
+    return sum(a for _, a, _ in lots), sum(n for _, _, n in lots), [(a, n, v) for v, a, n in lots]
+
+
+def summarise_goods(rows):
+    """World averages per sampled day from the GOODS_LOG rows of one natural run."""
+    days = {}
+    for l in rows:
+        if f'{MARK}goods;' in l:
+            day, _, *v = l.split(f'{MARK}goods;', 1)[1].strip().split(';')
+            days.setdefault(int(day), []).append(dict(zip(GOODS_LOG, (float(x or 0) for x in v))))
+    if not days:
+        raise ValueError('no goods rows in the log')
+    mean = lambda f: sum(map(f, days.values())) / len(days)
+    out = {'samples': len(days)}
+    for c, v in CATEGORIES.items():
+        out[c] = {'planned': round(mean(lambda d: sum(r[f'units_{c}_test2'] for r in d))),
+                  'made': round(mean(lambda d: sum(r[f'{v}_produced_this_month'] for r in d))),
+                  'coverage %': round(100 * mean(lambda d: sum(min(1, r[f'{v}_coverage']) * r[f'{v}_demand'] for r in d)
+                                                 / max(1, sum(r[f'{v}_demand'] for r in d))), 1)}
+    out['inputs needed'] = {m: round(mean(lambda d: sum(r[f'cwic_cg_need_{m}'] for r in d))) for m in MATERIALS}
+    out['countries short of an input'] = {m: round(mean(lambda d: sum(r[f'resource@{m}'] < r[f'cwic_cg_need_{m}'] for r in d)), 1)
+                                          for m in MATERIALS}
+    out['countries in goods crisis 2+'] = round(mean(lambda d: sum(r['cg_crisis_severity'] >= 2 for r in d)), 1)
+    return out
+
+
+def check_inputs(log, saves):
+    rows = lines(log)
+    failures = [] if any(f'{MARK}mode;inputs' in l for l in rows) else ['log is not the inputs fixture']
+    if not any(f'{MARK}done' in l for l in rows):
+        failures.append('no completion marker')
+    failures += ts.check([log])[1]
+    day = {}
+    for l in rows:
+        if f'{MARK}input;' in l:
+            v = l.split(f'{MARK}input;', 1)[1].strip().split(';')
+            day[int(v[0]), v[1]] = [float(x or 0) for x in v[2:]]
+    # Input row: 0 produced, 1 delivery (negative = received), 2 stock, 3 vehicles planned, 4 after metals, 5 after oil, 6 built,
+    # 7 tier, 8 basic goods planned, 9 after steel, 10 made. The close reads the day before it.
+    for (name, share), at_save, close in zip((('full', 1), ('half lost', .5), ('none', 0)), INPUT_SAVES, (40, 71, 102)):
+        for buyer, _, _, units, good in INPUT_ORDERS:
+            if day[at_save, buyer][1] != -units * share:
+                failures.append(f'{name}: {buyer} received {-day[at_save, buyer][1]} {good}, expected {units * share}')
+            if day[close - 1, buyer][0] != units * share:
+                failures.append(f'{name}: {buyer} had {day[close - 1, buyer][0]} {good} before the close, expected {units * share}')
+        used, short, lots = line_inputs(next(Path(saves).glob(f'*_{INPUT_SAVES[at_save]}.hoi4')), 'ISR', 'steel')
+        supply = day[at_save, 'ISR'][0]
+        if used != min(supply, used + short):
+            failures.append(f'{name}: ISR lines hold {used} steel and lack {short} with {supply} supplied')
+        pool, v = day[close - 1, 'FRA'][0], day[close, 'FRA']
+        cap = max(0, int(pool / (.06 + .01 * v[7]) - .49 + .5))
+        if v[6] != min(v[4], cap):
+            failures.append(f'{name}: FRA built {v[6]} vehicles from {pool} oil, expected {min(v[4], cap)}')
+        i = day[close, 'ISR']
+        if day[close - 1, 'ISR'][2] <= 0 and i[9]:
+            failures.append(f'{name}: ISR planned {i[9]} basic goods from steel its lines already use')
+        print(f'{name}: ISR steel {supply:g} supplied, {used} on lines, {short} lacking, (held, lacking, speed) {lots}; '
+              f'basic goods {i[8]:g} planned, {i[9]:g} after steel, {i[10]:g} made; '
+              f'FRA oil {pool:g}, vehicles {v[3]:g} planned, {v[6]:g} built')
+    print('\n'.join(failures) or 'check OK (inputs)')
+    return bool(failures)
+
+
 def check(paths, mode):
+    if mode.startswith('reserves'):
+        return check_reserves(paths, mode.endswith('disabled'))
     if mode == 'succession':
         return check_succession(paths)
     if mode == 'commitments':
         return check_commitments(paths)
+    if mode == 'sea':
+        return check_sea(paths)
+    if mode == 'inputs':
+        return check_inputs(*paths)
+    if mode == 'goods':
+        for path in paths:
+            print(path)
+            for key, value in summarise_goods(lines(path)).items():
+                print(f'  {key}: {value}')
+        return 0
     fresh, reload = (lines(p) for p in paths)
     failures = []
     full = mode == 'enabled'
@@ -521,7 +983,7 @@ def check(paths, mode):
         failures.append('fresh: no checkpoint marker')
         cut = len(fresh)
     reqs = [l.split('CWIC_TR1;REQ;', 1)[1].split(';') for l in fresh if 'CWIC_TR1;REQ;' in l]
-    mine = [r for r in reqs if r[2] in CONTROLLED and r[-2] == '3']
+    mine = [r for r in reqs if r[2] in CONTROLLED and r[9] == '3']
     if len(mine) != len(REQUESTS):
         failures.append(f'expected {len(REQUESTS)} fixture requests, logged {len(mine)}')
     states = {**records(fresh, 'state'), **{k: v for k, v in records(reload, 'state').items() if k[0] > CHECKPOINT}}
@@ -576,11 +1038,11 @@ def check(paths, mode):
                     failures.append(f'day {d}: ordinary FRA got {k[3]} before subject was filled ({s[3]} of {s[2]})')
         june = [l for l in legs if l[0] == '1949' and l[1] == 'June' and l[2] in CONTROLLED]
         eng = [l for l in legs if l[2] == 'ENG' and l[3] == 'USA']
-        if not eng or eng[0][-1] != '1' or float(eng[0][7]) != 0:
+        if not eng or eng[0][10] != '1' or float(eng[0][7]) != 0:
             failures.append(f'ENG embargoed request did not close unbilled: {eng[:1]}')
         if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and float(l[6]) == 3 and float(l[7]) > 0 for l in legs):
             failures.append(f'no SGP steel leg billed for 3 from USA: {june}')
-        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[-1] == '1' for l in legs):
+        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[10] == '1' for l in legs):
             failures.append('SGP steel <- USA did not close for access after the day-45 embargo')
         late = [s for (d, t), s in states.items() if t == 'SGP' and d >= 72]
         if late and any(abs(s[6] + 2) > 0.001 for s in late):
@@ -598,17 +1060,30 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    kind.add_argument('--disabled', action='store_true')
-    kind.add_argument('--succession', action='store_true')
-    kind.add_argument('--commitments', action='store_true')
+    for name in ('succession', 'commitments', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+        kind.add_argument('--' + name, action='store_true')
+    b.add_argument('--disabled', action='store_true')
+    b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.succession:
+        if args.disabled and (args.succession or args.commitments or args.sea or args.inputs or args.natural or args.war):
+            parser.error('--disabled applies to the default and --reserves fixtures')
+        if args.start != '1949' and not (args.reserves or args.natural):
+            parser.error('--start applies to --reserves and --natural')
+        if args.reserves:
+            build_reserves(args.dir, args.start, args.disabled)
+        elif args.natural or args.war:
+            build_natural(args.dir, args.start, args.war)
+        elif args.sea:
+            build_sea(args.dir)
+        elif args.inputs:
+            build_inputs(args.dir)
+        elif args.succession:
             build_succession(args.dir)
         elif args.commitments:
             build_commitments(args.dir)

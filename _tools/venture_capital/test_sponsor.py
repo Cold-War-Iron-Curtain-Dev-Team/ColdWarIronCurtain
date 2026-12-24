@@ -219,6 +219,10 @@ class Pair:
     def money(self, text):
         self.country.saved["currentMoney"] = self.twin.money = fp.raw(text)
 
+    def trade_held(self, text):
+        """The cash the economy holds for trade bills: no payment may use it."""
+        self.country.trade_held = self.twin.trade_held = fp.raw(text)
+
     def enact(self, key, year):
         slot = self.slot[key]
         self.country.step("cwic_sp_enact", slot=slot, enact_year=year)
@@ -380,6 +384,19 @@ class MadeUp(unittest.TestCase):
         pair.settle(1952)
         self.assertEqual((pair.twin.unpaid[0], pair.twin.out[0]), (0, 10 * ONE))
         self.assertEqual(pair.twin.effects()["research_speed_factor"], fp.raw("0.01"))
+
+    def test_a_year_free_cash_cannot_pay_nothing_is_lent(self):
+        pair = made(self, money="50")
+        pair.enact("lend", 1950)
+        pair.trade_held("49.9")                         # the treasury holds 50; all but a tenth is set aside for trade bills
+        pair.settle(1951)
+        self.assertEqual((pair.twin.unpaid[0], pair.twin.out[0], pair.twin.lent), (ONE, 0, 0))
+        self.assertEqual(pair.twin.money, fp.raw("50"), "the held cash is not lent")
+        self.assertEqual(pair.twin.effects()["research_speed_factor"], 0, "unpaid, it gives nothing")
+        pair.trade_held("49.8")                         # two tenths free: exactly the year's 10 million dollars
+        pair.settle(1952)
+        self.assertEqual((pair.twin.unpaid[0], pair.twin.out[0]), (0, 10 * ONE))
+        self.assertEqual(pair.twin.money, fp.raw("49.8"), "the treasury is left with exactly the held cash")
 
     def test_a_year_with_nothing_to_lend_leaves_the_measure_paid(self):
         pair = made(self)

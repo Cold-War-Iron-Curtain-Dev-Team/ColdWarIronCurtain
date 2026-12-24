@@ -719,19 +719,22 @@ cwic_cg_monthly_production_and_allotment = {
 
 
 	# ============================================================
-	# 2D) Rare Earth gate for Consumer Electronics (resource@tungsten is INTEGER)
+	# 2D) Rare Earth gate for Consumer Electronics (resource_produced@tungsten is INTEGER)
 	# - hard minimum: >= 1 (implemented as = OR >)
 	# - scaling: 16 reaches full gate (1.0)
+	# Reads total supply: with none left over, electronics are still planned and their rare earths ordered.
 	# ============================================================
 	set_temp_variable = { elec_rare_gate = 0 }
+	set_temp_variable = { elec_rare_supply = resource_produced@tungsten }
+	add_to_temp_variable = { elec_rare_supply = resource_imported@tungsten }
 	if = {
 		limit = {
 			OR = {
-				check_variable = { cwic_res_tungsten_pool = 1 }
-				check_variable = { cwic_res_tungsten_pool > 1 }
+				check_variable = { elec_rare_supply = 1 }
+				check_variable = { elec_rare_supply > 1 }
 			}
 		}
-		set_temp_variable = { elec_rare_gate = cwic_res_tungsten_pool }
+		set_temp_variable = { elec_rare_gate = elec_rare_supply }
 		subtract_from_temp_variable = { elec_rare_gate = 1 }        # 0 at 1
 		divide_temp_variable = { elec_rare_gate = 15 }              # 1.0 at 16
 		if = { limit = { check_variable = { elec_rare_gate < 0 } } set_temp_variable = { elec_rare_gate = 0 } }
@@ -931,7 +934,12 @@ cwic_cg_monthly_production_and_allotment = {
 
     # ============================================================
     # 8) Resource caps + resource consumption (USING WRITABLE POOLS)
+    # cg_need_*: inputs of the full plan, before any cap. Trade orders them and keeps them from export.
     # ============================================================
+    set_temp_variable = { cg_need_steel = 0 }
+    set_temp_variable = { cg_need_aluminium = 0 }
+    set_temp_variable = { cg_need_oil = 0 }
+    set_temp_variable = { cg_need_tungsten = 0 }
 
     # ----------------------------
     # BASIC resource costs per unit:
@@ -946,6 +954,10 @@ cwic_cg_monthly_production_and_allotment = {
     set_temp_variable = { coal_u = ROOT.cg_basic_producible_tier }
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.03 }
+
+    set_temp_variable = { cg_tmp = units_basic }
+    multiply_temp_variable = { cg_tmp = steel_u }
+    add_to_temp_variable = { cg_need_steel = cg_tmp }
 
     set_temp_variable = { cg_floor_units = modifier@cg_input_floor }
     add_to_temp_variable = { cg_floor_units = 0.5 }
@@ -1016,6 +1028,13 @@ cwic_cg_monthly_production_and_allotment = {
     set_temp_variable = { coal_u = ROOT.cg_durable_producible_tier }
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.10 }
+    set_temp_variable = { cg_tmp = units_durable }
+    multiply_temp_variable = { cg_tmp = steel_u }
+    add_to_temp_variable = { cg_need_steel = cg_tmp }
+    set_temp_variable = { cg_tmp = units_durable }
+    multiply_temp_variable = { cg_tmp = alum_u }
+    add_to_temp_variable = { cg_need_aluminium = cg_tmp }
+
     set_temp_variable = { cg_floor_durable = modifier@cg_input_floor }
     add_to_temp_variable = { cg_floor_durable = 0.5 }
     clamp_temp_variable = { var = cg_floor_durable min = 0.5 max = 1 }
@@ -1106,6 +1125,16 @@ cwic_cg_monthly_production_and_allotment = {
     set_temp_variable = { coal_u = ROOT.cg_vehicles_producible_tier }
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.12 }
+
+    set_temp_variable = { cg_tmp = units_vehicles }
+    multiply_temp_variable = { cg_tmp = steel_u }
+    add_to_temp_variable = { cg_need_steel = cg_tmp }
+    set_temp_variable = { cg_tmp = units_vehicles }
+    multiply_temp_variable = { cg_tmp = alum_u }
+    add_to_temp_variable = { cg_need_aluminium = cg_tmp }
+    set_temp_variable = { cg_tmp = units_vehicles }
+    multiply_temp_variable = { cg_tmp = oil_u }
+    add_to_temp_variable = { cg_need_oil = cg_tmp }
 
     # Cap by STEEL
     set_temp_variable = { cap_units = ROOT.cwic_res_steel_pool }
@@ -1204,6 +1233,35 @@ cwic_cg_monthly_production_and_allotment = {
     set_temp_variable = { oil_u = ROOT.cg_consumer_electronics_producible_tier }
     multiply_temp_variable = { oil_u = 0.005 }
     add_to_temp_variable = { oil_u = 0.04 }
+
+    set_temp_variable = { cg_tmp = units_elec }
+    multiply_temp_variable = { cg_tmp = alum_u }
+    add_to_temp_variable = { cg_need_aluminium = cg_tmp }
+    set_temp_variable = { cg_tmp = units_elec }
+    multiply_temp_variable = { cg_tmp = oil_u }
+    add_to_temp_variable = { cg_need_oil = cg_tmp }
+    # Rare earth relief stands in for up to 16 units, as in the tungsten cap below
+    set_temp_variable = { cg_need_tungsten = modifier@cg_rare_earth_relief }
+    clamp_temp_variable = { var = cg_need_tungsten min = 0 max = 1 }
+    multiply_temp_variable = { cg_need_tungsten = -16 }
+    set_temp_variable = { cg_tmp = units_elec }
+    multiply_temp_variable = { cg_tmp = tung_u }
+    add_to_temp_variable = { cg_need_tungsten = cg_tmp }
+    clamp_temp_variable = { var = cg_need_tungsten min = 0 }
+
+    # Whole units, rounded up
+    set_variable = { cwic_cg_need_steel = cg_need_steel }
+    add_to_variable = { cwic_cg_need_steel = 0.49 }
+    round_variable = cwic_cg_need_steel
+    set_variable = { cwic_cg_need_aluminium = cg_need_aluminium }
+    add_to_variable = { cwic_cg_need_aluminium = 0.49 }
+    round_variable = cwic_cg_need_aluminium
+    set_variable = { cwic_cg_need_oil = cg_need_oil }
+    add_to_variable = { cwic_cg_need_oil = 0.49 }
+    round_variable = cwic_cg_need_oil
+    set_variable = { cwic_cg_need_tungsten = cg_need_tungsten }
+    add_to_variable = { cwic_cg_need_tungsten = 0.49 }
+    round_variable = cwic_cg_need_tungsten
 
     # Cap by ALUMINIUM
     set_temp_variable = { cap_units = ROOT.cwic_res_aluminium_pool }
@@ -1717,16 +1775,28 @@ cwic_cg_monthly_master_tick = {
 }
 cwic_cg_sync_resource_pools_from_vanilla = {
 
-	set_variable = { cwic_res_steel_pool = resource_produced@steel }
-	add_to_variable = { cwic_res_steel_pool = resource_imported@steel }
-	set_variable = { cwic_res_aluminium_pool = resource_produced@aluminium }
-	add_to_variable = { cwic_res_aluminium_pool = resource_imported@aluminium }
-	set_variable = { cwic_res_oil_pool = resource_produced@oil }
-	add_to_variable = { cwic_res_oil_pool = resource_imported@oil }
+	# Materials: only what production lines and exports leave over. With the economy disabled this runs once, at the
+	# start, and keeps the total supply its frozen baseline was built on.
+	if = {
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		set_variable = { cwic_res_steel_pool = resource@steel }
+		set_variable = { cwic_res_aluminium_pool = resource@aluminium }
+		set_variable = { cwic_res_oil_pool = resource@oil }
+		set_variable = { cwic_res_tungsten_pool = resource@tungsten }
+	}
+	else = {
+		set_variable = { cwic_res_steel_pool = resource_produced@steel }
+		add_to_variable = { cwic_res_steel_pool = resource_imported@steel }
+		set_variable = { cwic_res_aluminium_pool = resource_produced@aluminium }
+		add_to_variable = { cwic_res_aluminium_pool = resource_imported@aluminium }
+		set_variable = { cwic_res_oil_pool = resource_produced@oil }
+		add_to_variable = { cwic_res_oil_pool = resource_imported@oil }
+		set_variable = { cwic_res_tungsten_pool = resource_produced@tungsten }
+		add_to_variable = { cwic_res_tungsten_pool = resource_imported@tungsten }
+	}
+	# Electricity: factories burn it, production lines do not
 	set_variable = { cwic_res_coal_pool = resource_produced@coal }
 	add_to_variable = { cwic_res_coal_pool = resource_imported@coal }
-	set_variable = { cwic_res_tungsten_pool = resource_produced@tungsten }
-	add_to_variable = { cwic_res_tungsten_pool = resource_imported@tungsten }
 
 	# Clamp to >= 0 (safety)
 	if = { limit = { check_variable = { ROOT.cwic_res_steel_pool < 0 } } set_variable = { cwic_res_steel_pool = 0 } }

@@ -11,16 +11,24 @@ The test mod runs once, on the first day the book exists, in the scope of the co
   A  the course of the record, step by step, with a money scale that changes every year: every dated result
      handed on and every exposure of the record among its lines;
   B  a subsidy the treasury cannot pay, and a holding it cannot open;
+  Q  each question of the pack: not put to a book that does not hold in service what it names; put and left
+     unanswered, it takes the record's answer at the yearly settlement (a country the AI plays is asked by the
+     book's own step and answers at once); each answer opens its own line and not the other's; the first answer
+     stands; a payment the treasury cannot make leaves the answer standing. Only where the pack has questions.
+     No page is shown to a person here: the page is met by hand afterwards (see below);
   C  the decision's own test of the treasury, at sums around the edge;
   X  an exposure of the record met with a low meter and with a high one: the years of silence, the effect that
-     stops and comes back, the meter's fall. Only where the pack has exposures;
+     stops and comes back, the meter's fall. Only where the pack has exposures. An exposure with pages shows them
+     to a person here and at the end of A: they stand on the screen afterwards, to be read and pressed by hand;
   S  a clean book (with the President's leave, for the United States), left for a person to look at;
   T  the stored year put one back, so that the next day's pulse, on the game's own clock, meets a new year:
      the day after, the fixture logs what the pulse made of it. A game run waits for that line (AFTER).
 It also carries a copy of the decisions with every date gate set to the start of 1949, so the decisions can be
-seen and pressed in a campaign that begins in May 1949, and one decision of its own in the second ledger that
+seen and pressed in a campaign that begins in May 1949, and one decision of its own in the last ledger that
 runs the yearly settlement for the next year in turn, so a person can see a programme through its stages
-without waiting years. Nothing else differs from the mod's own files.
+without waiting years. Where the pack has questions it carries a copy of the tables too, with each question's
+day set to the start of 1949: a person who brings into service what a question names is shown its page by the
+book's own daily step on the next day. Nothing else differs from the mod's own files.
 """
 import argparse
 import re
@@ -48,6 +56,16 @@ CASTS = {
     "sov": {"label": "CBFS", "paid": (("peace", 1949), ("fund", 1950)), "token": "propaganda_mission_factor",
             "cash": (("0.005", 1951), ("0.15", 1952), ("5", 1953)), "costly": ("wozchod", 1966), "staged": ("machines", 1981),
             "struck": ("paris_1983", "directorate", "research_speed_factor")},
+    # The only holding of this book that costs something to open is the agreement paid for in stages. The exposure
+    # looked at is the one whose holding no other exposure strikes: the buying offices are struck in 1986 and again
+    # in 1989, inside the years part X looks at (seen in the game on 2026-12-23).
+    "ddr": {"label": "CBFD", "paid": (("buying", 1969), ("party", 1971)), "token": "boost_ideology_mission_factor",
+            "cash": (("0.005", 1972), ("0.05", 1973), ("5", 1974)), "costly": ("chip256", 1986), "staged": ("chip256", 1986),
+            "struck": ("asbeck_1981", "fronts", "intel_network_gain_factor")},
+    # Nothing in this book is paid for in stages. The film agency is struck once only, by the scandal.
+    "saf": {"label": "CBFP", "paid": (("club", 1973), ("plan", 1974)), "token": "propaganda_mission_factor",
+            "cash": (("0.001", 1975), ("0.005", 1976), ("5", 1977)), "costly": ("loan", 1974), "staged": None,
+            "struck": ("scandal_1978", "upitn", "propaganda_mission_factor")},
 }
 
 
@@ -77,6 +95,7 @@ class Cast:
 
 
 USA = Cast(cr.load())
+TABLES_COPY = "common/scripted_effects/"
 MARKER, AFTER, DESCRIPTOR, LOOK = USA.marker, USA.after, USA.descriptor, USA.look
 
 
@@ -116,6 +135,8 @@ def part_a(c):
             lines += call("cwic_cb_open", slot=step[1], open_year=step[2])
         elif step[0] == "close":
             lines += call("cwic_cb_end", slot=step[1], close_year=step[2])
+        elif step[0] == "answer":
+            lines += call("cwic_cb_answer", question=step[1], choice=step[2])
         elif step[0] == "leave":
             lines.append(f"add_to_variable = {{ cwic_vc_covert_exposure = {cr.LEAVE_ADDS} }}")
         else:
@@ -205,6 +226,96 @@ def part_p(c):
     return lines
 
 
+def question_steps(c):
+    """Part Q as steps, for each question of the pack in turn:
+    ("reset",), ("cash", sum), ("ask",), ("put", number), ("answer", number, choice), ("open", slot, year),
+    ("settle", year), ("look", number).
+
+    First the record's answer: the question is not put to an empty book; with what it names in service it is put,
+    and the next settlement gives it the record's answer; the record's line can then be contracted for and the
+    other cannot; a second answer changes nothing. Then the other answer, given as the page gives it, and its
+    line; an answer the question does not have changes nothing. Last the record's answer to an empty treasury."""
+    for q in cr.questions(c.book):
+        other = 3 - q.record
+        gated = [h for h in cr.holdings(c.book) if h.gate is not None and h.gate[0] == q.number - 1]
+        needs = [cr.holdings(c.book)[slot] for slot in q.needs]
+        start = max(h.open_day.year for h in needs)
+
+        def in_service():
+            """Sign what the question names and settle until all of it serves -> the year after the last settlement."""
+            for h in needs:
+                yield ("open", h.slot, start)
+            for year in range(start, start + max(len(h.stages) for h in needs) + 1):
+                yield ("settle", year)
+
+        ready = start + max(len(h.stages) for h in needs) + 1
+        yield ("reset",)
+        yield ("cash", COURSE_CASH)
+        yield ("ask",)
+        yield ("look", q.number)
+        yield from in_service()
+        yield ("put", q.number)
+        yield ("look", q.number)
+        yield ("settle", ready)
+        yield ("look", q.number)
+        for h in gated:
+            yield ("open", h.slot, ready + 1)
+        yield ("answer", q.number, other)
+        yield ("look", q.number)
+
+        yield ("reset",)
+        yield ("cash", COURSE_CASH)
+        yield from in_service()
+        yield ("answer", q.number, 3)
+        yield ("answer", q.number, other)
+        yield ("look", q.number)
+        for h in gated:
+            yield ("open", h.slot, ready + 1)
+        yield ("look", q.number)
+
+        yield ("reset",)
+        yield ("cash", COURSE_CASH)
+        yield from in_service()
+        yield ("cash", "0")
+        yield ("answer", q.number, q.record)
+        yield ("look", q.number)
+
+
+def question_look(c, number):
+    """What a look of part Q logs: the question put, its answer, the lines the answers open, the programmes' money."""
+    gated = [h.slot for h in cr.holdings(c.book) if h.gate is not None and h.gate[0] == number - 1]
+    return [f"cwic_cb_asked^{number - 1}", f"cwic_cb_answered^{number - 1}", *(f"cwic_cb_state^{slot}" for slot in gated), "cwic_cb_paid_tech"]
+
+
+def part_q(c):
+    if not cr.questions(c.book):
+        return []
+    lines = [f'log = "{c.label};begin;Q"', *set_scale(fp.raw("20")),
+             f'if = {{ limit = {{ is_ai = yes }} log = "{c.label};who;1" }}', f'else = {{ log = "{c.label};who;0" }}']
+    for step in question_steps(c):
+        if step[0] == "reset":
+            lines.append(f"{c.fx}_reset = yes")
+        elif step[0] == "cash":
+            lines.append(f"set_variable = {{ currentMoney = {step[1]} }}")
+        elif step[0] == "ask":
+            lines.append("cwic_cb_maybe_ask = yes")
+        elif step[0] == "put":
+            # A country the AI plays is asked by the book's own step. A person would be shown the page: here the
+            # mark the step leaves is set by hand, so no page waits on the screen when the fixture is done.
+            lines += ["if = { limit = { is_ai = yes } cwic_cb_maybe_ask = yes }",
+                      f"else = {{ set_variable = {{ cwic_cb_asked^{step[1] - 1} = 1 }} }}"]
+        elif step[0] == "answer":
+            lines += call("cwic_cb_answer", question=step[1], choice=step[2])
+        elif step[0] == "open":
+            lines += call("cwic_cb_open", slot=step[1], open_year=step[2])
+        elif step[0] == "settle":
+            lines += settle(step[1])
+        else:
+            lines += show(c, "asked", question_look(c, step[1]))
+    lines.append(f'log = "{c.label};end;Q"')
+    return lines
+
+
 def part_c(c):
     costly = c.holding[c.cast["costly"][0]]
     lines = [f'log = "{c.label};begin;C"', f"{c.fx}_reset = yes", *set_scale(fp.raw("20"))]
@@ -277,7 +388,7 @@ def render(book):
         "",
         "# An empty book, no carry, a still meter, no ban.",
         f"{fx}_reset = {{",
-        *(f"\tclear_array = cwic_cb_{name}" for name in bc.ARRAYS),
+        *(f"\tclear_array = cwic_cb_{name}" for name in bc.ARRAYS + (bc.QUESTION_ARRAYS if cr.questions(book) else ())),
         "\tset_variable = { cwic_cb_retained = 0 }",
         "\tset_variable = { cwic_cb_paid = 0 }",
         "\tset_variable = { cwic_cb_paid_tech = 0 }",
@@ -301,7 +412,7 @@ def render(book):
         f"\tset_variable = {{ global.{fx}_2 = cwic_cb_service }}",
         f'\tlog = "{label};seat;[?global.{fx}_k|5];[?global.cwic_stock_k|5];[?global.{fx}_money|5];[?global.{fx}_0|0];[?global.{fx}_1|0];[?global.year|0];[?global.{fx}_carry|5];[?global.{fx}_2|0]"',
         "",
-        *("\t" + line for part in (part_p(c), part_a(c), part_b(c), part_c(c), part_x(c)) if part for line in [*part, ""]),
+        *("\t" + line for part in (part_p(c), part_a(c), part_b(c), part_q(c), part_c(c), part_x(c)) if part for line in [*part, ""]),
         "\t# S. A clean book, the treasury and the scale as they were" + (", with the President's leave." if usa else "."),
         f"\t{fx}_reset = yes",
         f"\tset_variable = {{ currentMoney = global.{fx}_money }}",
@@ -358,9 +469,9 @@ def render(book):
     ])
     look = "\n".join([
         "# Generated by _tools/venture_capital/covert_fixture.py. A test fixture: not part of the mod.",
-        "# One more decision in the second ledger: the yearly settlement for the next year in turn, starting with",
+        "# One more decision in the last ledger: the yearly settlement for the next year in turn, starting with",
         "# the year after the campaign's own, so that a programme signed today is paid its first stage at once.",
-        f"{c.names.tech_category} = {{",
+        f"{c.names.ledgers[cr.ledgers(book)[-1]][0]} = {{",
         f"\t{c.look} = {{",
         "\t\ticon = generic_research",
         f"\t\tallowed = {{ original_tag = {c.tag} }}",
@@ -390,7 +501,7 @@ def render(book):
         f' {c.look}_tt:0 "The book is settled for one more year."',
         "",
     ])
-    return {
+    files = {
         "descriptor.mod": c.descriptor,
         f"common/scripted_effects/{c.stem}_effects.txt": "\n".join(effects),
         f"common/on_actions/{c.stem}_on_actions.txt": actions,
@@ -399,6 +510,10 @@ def render(book):
         f"common/decisions/{c.stem}_decisions.txt": look,
         f"localisation/english/{c.stem}_l_english.yml": said,
     }
+    if cr.questions(book):
+        # The tables too, for the day of each question.
+        files[TABLES_COPY + c.names.tables.name] = bc.build_tables(book, lift_dates=True)
+    return files
 
 
 # --- Reading the log ---------------------------------------------------------------------------------------------
@@ -446,7 +561,7 @@ def book_line(c, kind, year, slot, twin):
 
 
 def event_lines(c, events):
-    """The lines the script logs beside those of the book: deliveries, dated results, exposures."""
+    """The lines the script logs beside those of the book: deliveries, dated results, exposures, answers."""
     return [["CWIC_COVERT", *(str(field) for field in event), str(c.index)] for event in events]
 
 
@@ -478,11 +593,57 @@ def expected_course(c):
         elif step[0] == "close":
             twin.close(step[1], step[2], k)
             lines.append(book_line(c, "end", step[2], step[1], twin))
+        elif step[0] == "answer":
+            lines += answered(c, twin, step[1], step[2], k)
         elif step[0] == "leave":
             twin.exposure += fp.raw(cr.LEAVE_ADDS)
         else:
             twin.exposure -= fp.raw(cr.PRESS_TAKES)
     return twin, lines
+
+
+def answered(c, twin, number, choice, k):
+    """Give the twin an answer and give the line the script logs for it, if it took the answer."""
+    before = len(twin.events)
+    twin.answer(number, choice, k)
+    return event_lines(c, twin.events[before:])
+
+
+def expected_questions(c, ai):
+    """The lines of part Q for a country a person plays, or one the AI plays, and what was seen on the way:
+    (lines, the answer that stood at each look, the lines an answer opened by slot)."""
+    k = fp.raw("20")
+    twin, lines, stood, opened = None, [[c.label, "who", "1" if ai else "0"]], [], []
+    for step in question_steps(c):
+        if step[0] == "reset":
+            twin = cr.Book(c.book, 0)
+        elif step[0] == "cash":
+            twin.money = fp.raw(step[1])
+        elif step[0] == "ask":
+            # Any day: nothing the question names is in service.
+            for q in twin.questions:
+                assert twin.ask(q.number, q.day, k, human=not ai) is None
+        elif step[0] == "put":
+            q = twin.questions[step[1] - 1]
+            before = len(twin.events)
+            assert twin.ask(q.number, q.day, k, human=not ai) == ("answer" if ai else "page")
+            lines += event_lines(c, twin.events[before:])
+        elif step[0] == "answer":
+            lines += answered(c, twin, step[1], step[2], k)
+        elif step[0] == "open":
+            if twin.open(step[1], step[2], k):
+                lines.append(book_line(c, "open", step[2], step[1], twin))
+                if twin.holdings[step[1]].gate is not None:
+                    opened.append(step[1])
+        elif step[0] == "settle":
+            lines += settled(c, twin, step[1], k)
+        else:
+            number = step[1]
+            gated = [h.slot for h in twin.holdings if h.gate is not None and h.gate[0] == number - 1]
+            values = (twin.asked[number - 1], twin.answered[number - 1], *(twin.state[slot] for slot in gated), twin.paid_tech)
+            lines.append([c.label, "asked", *(fp.show(value, 5) for value in values)])
+            stood.append(twin.answered[number - 1] // ONE)
+    return lines, stood, opened
 
 
 def expected_unpaid(c):
@@ -558,7 +719,7 @@ def expected_strike(c):
 def same_lines(logged, wanted):
     """(equal, detail) for two lists of log lines; a line of words alone is compared as words."""
     def same(a, b):
-        return a == b if b[1] == "bonus" else same_line(a, b)
+        return a == b if b[1] in ("bonus", "who") else same_line(a, b)
     wrong = [(a, b) for a, b in zip(logged, wanted) if not same(a, b)]
     detail = f"{len(logged)} lines" + (f"; first difference: game {';'.join(wrong[0][0])} / reference {';'.join(wrong[0][1])}" if wrong else "")
     return len(logged) == len(wanted) and not wrong, detail
@@ -583,9 +744,9 @@ def check(path, book=None):
     passed, detail = same_lines(logged, wanted)
     report.add(f"A: the course of the record, {len(wanted)} lines, every figure as the reference has it", passed, detail)
     kinds = [event[0] for event in twin.events]
-    wanted_kinds = {"deliver": sum(1 for h in twin.holdings if h.stages and twin.served[h.slot]), "yield": sum(len(h.yields) for h in twin.holdings),
-                    "strike": len(twin.exposures)}
-    report.add("A: on the record's course every programme is delivered, every dated result handed on and every exposure met",
+    wanted_kinds = {"deliver": sum(1 for h in twin.holdings if h.stages and not h.off_record), "yield": sum(len(h.yields) for h in twin.holdings),
+                    "strike": len(twin.exposures), "answer": len(twin.questions)}
+    report.add("A: on the record's course every programme is delivered, every dated result handed on, every exposure met and every question answered",
                all(kinds.count(kind) == count for kind, count in wanted_kinds.items()) and len(twin.events) == sum(wanted_kinds.values()),
                ", ".join(f"{kinds.count(kind)} of {count} {kind}" for kind, count in wanted_kinds.items()))
     effects = next((fields for fields in parts.get("A", []) if fields[:2] == [c.label, "effects"]), None)
@@ -597,6 +758,19 @@ def check(path, book=None):
 
     passed, detail = same_lines(parts.get("B", []), expected_unpaid(c))
     report.add("B: an unpaid subsidy stops the effect until it is paid, and an empty treasury opens nothing", passed, detail)
+
+    if cr.questions(book):
+        logged = parts.get("Q", [])
+        ai = [c.label, "who", "1"] in logged
+        wanted, stood, opened = expected_questions(c, ai)
+        passed, detail = same_lines(logged, wanted)
+        who = "the AI's country is asked by the book's own step and answers at once" if ai else "left unanswered, it takes the record's answer at the settlement"
+        report.add(f"Q: a question is not put to a book without what it names in service; {who}; the first answer stands", passed, detail)
+        lines_of = {(h.gate[0] + 1, h.gate[1]): h.slot for h in cr.holdings(book) if h.gate is not None}
+        each = all(lines_of.get((q.number, choice)) in opened for q in cr.questions(book) for choice in (1, 2)
+                   if (q.number, choice) in lines_of)
+        report.add("Q: each answer opens its own line and not the other's", each and len(opened) == len(set(opened)) == len(lines_of),
+                   f"answers seen {stood}, lines opened {opened}")
 
     costly = c.holding[c.cast["costly"][0]]
     wanted = []

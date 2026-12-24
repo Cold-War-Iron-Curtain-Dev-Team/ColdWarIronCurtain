@@ -290,6 +290,7 @@ cwic_opt_buy_contract = {
 					set_temp_variable = { cwic_opt_cost_now = { value = cwic_opt_gross add = cwic_opt_fee } }
 					set_temp_variable = { cwic_opt_cost_after = { value = cwic_stock_cost_total add = cwic_opt_cost_total add = cwic_opt_cost_now } }
 					cwic_stock_read_gdp_limit = yes
+					cwic_fin_free_cash = yes
 					set_temp_variable = { cwic_opt_need = { value = cwic_opt_cost_now subtract = cwic_stock_carry } }
 					set_temp_variable = { cwic_opt_whole = 0 }
 					if = {
@@ -315,11 +316,11 @@ cwic_opt_buy_contract = {
 						limit = {
 							check_variable = { cwic_opt_whole > 0 }
 							OR = {
-								check_variable = { cwic_opt_whole_units > currentMoney }
-								NOT = { check_variable = { currentMoney > 0 } }
+								check_variable = { cwic_opt_whole_units > cwic_fin_free }
+								NOT = { check_variable = { cwic_fin_free > 0 } }
 							}
 						}
-						set_variable = { cwic_opt_last_amount = { value = currentMoney max = 0 multiply = -1000 add = cwic_opt_whole } }
+						set_variable = { cwic_opt_last_amount = { value = cwic_fin_free max = 0 multiply = -1000 add = cwic_opt_whole } }
 						set_variable = { cwic_opt_last_result = 2 } # Cash short.
 					}
 					else = {

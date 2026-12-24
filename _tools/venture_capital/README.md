@@ -1,8 +1,10 @@
 # Venture capital, 1949–2004
 
+[Venture IPOs and stock trading](../stock_market/VENTURE_IPOS.md) covers the issuer calendar, quarterly exchange conditions, delayed cash exits, links from the Record and simulation results. Use fresh campaigns to test the joint lifecycle. The standalone vehicle comparisons below use the old neutral window as a baseline.
+
 Open **Finance → Venture** in either Workbench style. The **Venture Capital** decision opens the same terminal from the ledger. Both entry points share a portfolio.
 
-## The government as sponsor (sample: United States and United Kingdom)
+## The government as sponsor (ten hosts so far)
 
 Since 2026-12-18 a government does not buy shares in companies. It sponsors **vehicles**, funds whose managers pick the companies. This follows the record that batch k collected: governments licensed and lent, co-invested as a minority partner, guaranteed losses or set up a state body. Those that picked companies themselves did worse than those behind a private lead. [vehicles.json](data/vehicles.json) holds the vehicles, with sources. [build_vehicles.py](build_vehicles.py) compiles them. The hand-written steps live in `common/scripted_effects/CWIC_Venture_Capital_Vehicles.txt`. [vehicle_reference.py](vehicle_reference.py) is its twin in exact fixed point, and [test_vehicles.py](test_vehicles.py) compares the two.
 
@@ -11,14 +13,31 @@ Since 2026-12-18 a government does not buy shares in companies. It sponsors **ve
 | Small business investment companies | USA | licensed | the lending law (Sponsor's Ledger) | what the law lends each year |
 | National Enterprise Board | UK | state body | 12 November 1975, to 19 July 1979 | £50 million a year (design: no series of its spending was found), at the year's average rate |
 | UK High Technology Fund | UK | partner | 10 November 1999 | a 15.86 per cent share |
+| Deutsche Wagnisfinanzierungsgesellschaft | West Germany | guarantee | 9 June 1975, to 31 December 1984 | none; the state pays 75 per cent of each loss (sourced as "up to 75") |
+| Inbal-guaranteed funds | Israel | guarantee | 1 January 1992 | none; the state pays 70 per cent of each loss (derived). Its private money is design: 10 million dollars a year for three years |
+| Yozma | Israel | partner | 1 January 1993 | one commitment of 100 million dollars for a 40 per cent share; the managers may buy the state out after five years |
+| Korea Technology Development Corporation | South Korea | partner | 1 May 1981 | a 30 per cent share; 2.6 to 3.1 million dollars a year, 1982 to 1985 |
+| Small Business Investment Companies (Tokyo, Nagoya, Osaka) | Japan | partner | 15 November 1963 | one commitment of 1.66 million dollars for a 10 per cent share (the law's ceiling for three companies) |
+| Federal Business Development Bank | Canada | state body | 2 October 1975 | its venture investments by fiscal year, 1976 to 2003, at the year's average rate: 1.6 to 81.4 million dollars a year. Eight years are carried from a neighbour (design) |
+| Fonds public pour le capital-risque | France | partner | 1998 (the day was not found) | one commitment of 101.7 million dollars (600 million francs) for a 9.7 per cent share (derived) |
+| Development Fund venture programmes | Taiwan | partner | 17 September 1985 | a 19.5 per cent share (derived). What the Fund put into each venture company it still held at the end of 2006, by year of entry: 1.4 to 74.6 million dollars a year, at the year's average rate |
+| BNDE share companies (Fibase, Embramec and Ibrasa; BNDESPAR from 1982) | Brazil | state body | 1974 (the year only) | what the three paid out from 1974 to 1981, at the Central Bank's yearly rate: 197 to 447 million dollars a year, the first three years in one sum. For 1982 to 1985, 126.55 million a year (BNDESPAR's new investments in four equal parts: design). None after 1985: no figure was found |
 
 - **Money.** The Treasury pays the yearly sum at the January settlement. Exits flow back into the vehicle. The state's share of what comes back returns to the Treasury. Private managers take a 2 per cent fee and a 20 per cent carry (sourced). A state body takes a 1 per cent fee (design).
+- **Settlement.** The year Y is settled in January Y+1, and only a whole year after the set-up is paid. A vehicle set up on 1 January 1993 gets its first money in January 1995.
+- **A vehicle calls only what it lacks** (design, 2026-12-23). The year's sum is the most a settlement calls. The money a vehicle still holds uninvested counts against a ceiling: the year's sum with its private match, or 50 million dollars where that is more (`design.call.floor_usd_m`; the floor lets a small vehicle save for a dear company). A vehicle that holds the ceiling calls nothing, and one that holds part of it calls the same part less. The private match and a guarantee's private money shrink with it. Without this rule the Canadian bank drew 664 million dollars and left 352 idle.
+- **One commitment.** A vehicle has either yearly sums (`yearly_usd_m`) or one `commitment`. A commitment is called in four equal yearly parts (`design.commitment.years`, design), at the settlements of the first four whole years in force, so a vehicle set up later than the record still gets its money. Each part is a ceiling like any year's sum. A part the Treasury cannot pay, or the vehicle does not need, is not called later.
+- **Guarantee.** The Treasury puts no money in. The vehicle draws private money each year. When a holding closes at a loss, the Treasury pays its guaranteed share of the loss, also while the vehicle is winding down. A claim the Treasury cannot pay is lost to the vehicle.
+- **The managers' option.** A partner vehicle may carry a `buyout` in years. At the settlement where that many years have passed since the set-up, the managers buy the state's share for what the state paid in and has not had back, with 5 per cent interest a year (design; the source says 5 to 7). After that the state gets nothing more from the vehicle and pays nothing more.
+- **Winding down.** A vehicle that is wound down makes no new picks and gets no more money. The state's share of its unspent cash returns to the Treasury on the day. Its holdings run off.
 - **Picking.** Each quarter a vehicle's managers make up to two picks from the open board, inside its mandate. They rank offers by home and the visible signal, never the hidden quality, and pick only above their bar. Private managers count home 1 and signal 1, above 2. A board the government appoints counts home 3 and signal 0.5, above 1, so it takes weak home companies that private managers pass over (design).
 - **Mandate.** Set on the Funds page, at most once a year. It covers the stage (any, first rounds or second rounds), up to two sectors, and home only or abroad allowed.
 - **Questions.** A human player is asked about a vehicle's stake at three points. A foreign buyer may bid (consent, or keep it home for less money and a research bonus). A state body's company may be ready to float (float now, or wait a quarter). A state body's company may fail (take it over at half its cost, or let it fail). An unanswered question takes the first answer when the next quarter begins.
-- **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates.
+- **Decisions.** Setting up, topping up and winding down a vehicle sit in the Sponsored Venture Funds category. An AI country enacts its record's vehicles at the record dates. A vehicle is not offered once its record's yearly sums have ended, since it would never be paid. An AI country does not set one up after the record's end. The top-up is hidden once no settlement can pay it. Each host has its own category and header (`CWIC_fv_decisions_<TAG>`, `CWIC_fv_header_<TAG>`), so a header lists that country's vehicles and no other's. A vehicle that opens with a law of the Sponsor's Ledger has no decision here; a host with only such vehicles has no category, and the Funds page names the law.
 
-The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. Stakes held before the change stay in the country's own book until they exit. Nothing new enters it. The other 13 hosts wait for the user's verdict on this sample.
+The player no longer audits, chooses tickets, votes on boards, draws venture debt or buys on the secondary board. From 1979 each country's own desk is a ten-year partnership. It may take new companies for five years, counting the raise year, and after that only follow-ons until the life ends. In the last year the player may add one year, up to three times, at no money or political-power cost. An extra year does not reopen new companies. The next fund is raised the first quarter after the life ends. Old stakes keep the year they were bought and run off on the company engine. A finished exit whose fund was raised in a year in vintages.json is multiplied by that year's factor, already net of the usual fee and carry. The one-time entry fee stays. A write-off pays nothing. Any other raise year pays the company engine's figure. The Workbench deals page has no invest control, so a live game does not open these stakes from the screen. The subscription effect is the contract. Five hosts are still to come: India, Singapore, Sweden, Finland and China. France's Sofinnova (1972) is not built: no state share or guarantee was found for it, only a tax advantage for buyers of its shares.
+
+In the decision list the category sits between Economic Decisions and the Angolan War of Independence (priority 57), not at the end.
 
 ## The Venture view
 
@@ -70,11 +89,11 @@ Backing Fairchild reduces the audit cost for National Semiconductor, Intel and A
 A second ledger beside the fund, in two decision categories, for the United States only, once the venture module is ready. It is separate from the fund's own proprietary deals, which are unchanged.
 
 - **The Covert Book**: the companies the Central Intelligence Agency owned and the bodies it paid for, 1949 to 1976, each with its dates and sums from the record.
-- **Technical Programmes**: the secret contracts with private firms (ATLAS, the U-2, CORONA, HARVEST, OXCART) and the venture body of 1999 (In-Q-Tel). No page read shows a technology firm the Agency owned before 1999, so these are contracts, not holdings of shares.
+- **Technical Programmes**: the secret contracts with private firms (ATLAS, the U-2, CORONA, HARVEST, OXCART, HEXAGON) and the venture body of 1999 (In-Q-Tel). No page read shows a technology firm the Agency owned before 1999, so these are contracts, not holdings of shares. Itek is such a contractor and has no line of its own: its record stands among CORONA's facts, and the question of 1965 decides who builds HEXAGON.
 
 How the book works:
 
-- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The three companies need the President's leave (the module's event of 1 August 1950). The four conduits do not. The 1975 ban closes the book to new entries, and the two airlines are sold at the next yearly settlement.
+- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The four companies need the President's leave (the module's event of 1 August 1950). The four conduits do not. The 1975 ban closes the book to new entries, and the two airlines and Intermountain Aviation are sold at the next yearly settlement.
 - **Money.** The book is settled once a year. Subsidies come from the Treasury. Profits and sale proceeds stay in the book from 1958 and go to the Treasury from 1975. A holding whose subsidy the Treasury cannot pay keeps its place but gives no effect that year.
 - **Effects.** The holdings that are held and paid for add up to one national spirit, "The Covert Book".
 - **Exposure.** Every holding adds to the module's exposure meter each year, and ending one takes some off. The meter decides the module's press event of 1967 and its Senate event of 1975.
@@ -84,20 +103,28 @@ How a programme differs:
 - **Stages.** A programme is paid for at the yearly settlement, one payment for each full year after the year of its contract. A year the Treasury cannot pay is a year lost. A programme signed later than in the record takes as long.
 - **Service.** With the last payment the programme comes into service. Only then does it add its effects to the national spirit.
 - **Hand-over.** On delivery the country gets one research bonus, used once, in the programme's field (for example reconnaissance aircraft for the U-2).
+- **Dated results.** CORONA in service hands on one smaller bonus in the year each of Itek's camera generations first flew (1961, 1962, 1963 and 1967; `yields` in the data, as in the Soviet book). A camera that flew before the programme served, or after it was ended, is lost.
 - **The inquiry.** The 1975 ban does not close the programmes, and they add nothing to the exposure meter.
 - **In-Q-Tel** is not paid in stages: it serves from its charter and is paid its contract every year.
 
+How a question works (the first is Itek's withdrawal from the FULCRUM camera, 24 February 1965):
+
+- **Asked once.** The data file's `questions` list gives each question its day, the holdings it needs in service, two answers and its sources. On or after the day, the book's daily step puts it once to a book that holds what it names. A player is shown a page (`events/CWIC_Covert_Book_Events.txt`, ids `cwic_cb.<service number x 100 + question number>`). An AI country takes the record's answer at once.
+- **Answered once.** The first answer stands. A question still unanswered at the next yearly settlement takes the record's answer. An answer may carry one payment: it is made if the Treasury can make it, and the answer stands either way.
+- **What an answer opens.** A holding with `opens_on` is offered only to a book that gave that answer, and its ledger row says so when the other answer was given. HEXAGON has two such lines: Perkin-Elmer's from the record's date, and Itek's, which the record did not take. A line that only an answer off the record opens has no service date of the record and is marked "This step is not taken from the record."
+- **Order.** `order` places a holding in its ledger without changing its slot, so a new holding never moves the stored state of an old one.
+
 | File | Role |
 | --- | --- |
-| [covert_book.json](data/covert_book.json) | The data: thirteen holdings (seven of the book, six programmes), the rules, the sources with links and quotations, and the design values |
-| [covert_reference.py](covert_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year |
-| [build_covert.py](build_covert.py) | Writes the tables, decisions, the two categories, national spirit, the two ledger headers and English text |
+| [covert_book.json](data/covert_book.json) | The data: sixteen holdings (eight of the book, eight lines in the second ledger, of which the two HEXAGON lines stand for one programme), one question, the rules, the sources with links and quotations, and the design values |
+| [covert_reference.py](covert_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year, and then one course for each answer the record did not give |
+| [build_covert.py](build_covert.py) | Writes the tables, decisions, the two categories, national spirit, the two ledger headers and English text, and one events file with the question pages of every service |
 | [test_covert.py](test_covert.py) | Runs the game's script files through the offline interpreter and compares every step with the model |
-| [covert_fixture.py](covert_fixture.py) | `write <folder>` makes a test mod that takes a programme through its stages and replays the record inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_CBFX;after` |
+| [covert_fixture.py](covert_fixture.py) | `write <folder>` makes a test mod that takes a programme through its stages, replays the record and takes each question through both answers inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_CBFX;after` |
 
 The hand-written engine is `CWIC_Covert_Book.txt` under the mod's `common/scripted_effects`, with one trigger file and one on_actions file of the same name. A change to it needs the same change in `covert_reference.py`. The book's pulse runs once a day by the market's own day number (`global.cwic_stock_day`). The game's date variable moves every hour, so it cannot mark a day.
 
-Each date and sum names its source in the data file. A sum marked `derived` is worked out from a sourced total. A sum marked `design`, and everything under `design` (the exposure weights, the relief on ending, the effects, the list of companies sold by the ban, the research field and size of each hand-over, the choice to keep programmes off the meter), is a proposal for play and does not come from the record. The stage payments of CORONA and HARVEST are `design`: no page that could be opened gives what they cost.
+Each date and sum names its source in the data file. A sum marked `derived` is worked out from a sourced total. A sum marked `design`, and everything under `design` (the exposure weights, the relief on ending, the effects, the list of companies sold by the ban, the research field and size of each hand-over, the choice to keep programmes off the meter), is a proposal for play and does not come from the record. The stage payments of HARVEST are `design`: no page that could be opened gives what it cost. CORONA's two payments are the sums approved in October 1958 and April 1959. HEXAGON's are the cost to its first launch, 899 million dollars, as the camera contract's first 30 million and four equal parts of the rest; the yearly sums are deleted in the releases, and the whole programme's 3,262 million is recorded and not charged. The line Itek would have built carries the same sums as `design`.
 
 ```powershell
 py -3.9 -B _tools/venture_capital/build_covert.py --check
@@ -105,7 +132,7 @@ py -3.9 -B -m unittest _tools/venture_capital/test_covert.py
 py -3.9 -B _tools/venture_capital/covert_reference.py
 ```
 
-The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
+The test mod lifts the date gates of the decisions and gives the President's leave, so that every decision can be looked at from the first day. It carries a copy of the tables with the day of each question lifted too: once CORONA is in service the question's page comes on the next day, by the book's own daily step. The test mod itself shows a player no page. It adds one decision of its own among the programmes, "TEST MOD: settle the next year", which runs the yearly settlement for one more year each time it is pressed. Its replay of the record also leaves the country every programme's research bonus. Use it only in a separate copy of the game.
 
 ## The covert book of a second service (sample: Soviet Union)
 
@@ -150,6 +177,72 @@ py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service sov
 ```
 
 The Soviet test mod works as the American one does and ends with the log line `CWIC_CBFS;after`. `check <game.log> --service sov` reads only the lines of its own service, so both test mods can be loaded in one game and each checked on the same log. A test mod lifts the date gates, and a keeper run by the AI then opens holdings at once (in the proving run, thirteen game hours after its test mod ran). If it does so before the next day's settlement, that test mod's last check finds a book that is no longer empty and fails. Play the keeper whose result matters, or load one test mod a game.
+
+### The third service: Commercial Coordination (German Democratic Republic)
+
+The country with the tag `DDR` keeps the book of the unit Commercial Coordination (Bereich Kommerzielle Koordinierung), 1966 to 1990. Its ledgers are headed Commercial Coordination and Embargoed Technology. The sums are from the final report of the Bundestag's committee of inquiry (Drucksache 12/7600, 1994) and the papers beside it. What differs from the other two books:
+
+- **Nothing is kept.** The two years of the profit rule are the same year (`retain_from_year` equals `return_from_year`), so every sum a line returns goes to the state budget in its year. The header shows no sum kept.
+- **A year table.** Four lines pay over what the report's table of p. 333 shows for each year from 1967 to 1989: the trading firms, the shops, the special payments tied to the state reserve, and western tourism. Every sum is in marks in the source and in dollars in the data, at the year's average rate (Federal Reserve H.10 from 1971, the Federal Reserve Bulletin of December 1971 for 1967 to 1970), so every yearly sum is `derived`. Each row's note gives the marks and the rate. A tooltip says a table of more than six later sums by its first, largest and last.
+- **An end that waits for the delivery.** The agreement on the 256-kilobit circuit returns 7.8 million dollars when its papers are destroyed before witnesses. The decision opens only once the agreement is in service (`end.needs_service` in the data; the builder writes the test of `cwic_cb_served` into the decision).
+- **A question that opens a body paid by the year.** On 29 January 1986 the unit undertakes to provide 1.05 billion currency marks beyond the plan, or does not. Only the record's answer lets Handelsbereich 4 be formed.
+- **German quotations.** A quotation, its rendering, a note, a source's title and a fact may hold letters outside ASCII (`DOCUMENTATION` in `covert_reference.py`). Everything the game shows is still ASCII, and a title in a game file's comment is written without its marks.
+
+| File | Role |
+| --- | --- |
+| [covert_book_ddr.json](data/covert_book_ddr.json) | The data: nine holdings (six of the book, three in the second ledger), one question, three exposures, the rules, the words of its ledgers, the sources with links and quotations, the design values and what was left out (`design.left_out`) |
+| [test_covert_ddr.py](test_covert_ddr.py) | The East German book against the model, the three books settled in one pass, and its test mod |
+
+What is `design` or `derived` in the East German data, and so a proposal for play:
+
+- **Sums.** The division of the 1.05 billion marks into four equal yearly parts; the buying offices' cost (one million dollars a year before 1985, then the 203 million marks account 0528 paid for western computers, in six equal parts, linked to the offices by me); the 0.7 million dollars at the agreement (the first payments of 8.5 million less the sham contract's 7.8 million); that the 7.8 million dollars were in fact transferred back.
+- **Bookings.** All special payments stand on the line of the state reserve. A line keeps paying its sum of 1989 for as long as it is held. What the unit paid from its own means is charged to the state budget, since this book keeps no cash.
+- **Dates.** The shops enter with the founding order's date; the state reserve with 1 January 1976 (the report gives the year); the end of most lines is the unit's own, 31 March 1990. The buying offices end on 26 January 1990, when their imports were stopped by order.
+- **Links.** That the fifty VAX machines of 1986 came through the ministry's buying offices, and that the results of 1988 and 1989 came of Handelsbereich 4's imports, is no source's statement; the notes in the data say what speaks against the first.
+- **Exposures.** The marks, the years of silence and the fall of the meter. The record's own course meets all three above their marks.
+- **Everything under `design`**: the exposure weights, the relief on ending, the effects, and the field and size of each research bonus.
+
+Left out on purpose, each with its reason in `design.left_out`: the payments for the release of prisoners (account 0628), the art and antiques firm, the arms trade, the waste imports, the bank credits of 1983 and 1984, and the reserve the unit held at the end. The first two stay out so that no line of play is paid by imprisonment or by what was taken from collectors. Traces of both stand behind sums that are in: the art firm's planned payments (24.2, 28.4 and 33.0 million marks from 1986 to 1988) are inside the trading firms' line of the report's table, and the special payment of 1978 (200 million marks) was made from the account of the prisoner payments.
+
+```powershell
+py -3.9 -B -m unittest _tools/venture_capital/test_covert_ddr.py
+py -3.9 -B _tools/venture_capital/covert_reference.py ddr
+py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service ddr
+```
+
+The East German test mod ends with the log line `CWIC_CBFD;after`. Its part X looks at the flight of 1981, whose holding no other exposure strikes. A game closed on one test mod's last line may end before another country's line of the day after is written.
+
+### The fourth service: the Department of Information (South Africa)
+
+The country with the tag `SAF` keeps the book of the Department of Information's secret projects, 1973 to 1979: advertisements and offices abroad, a news magazine, shares in foreign press and film firms, and a daily newspaper founded with the state's money. The record ends in the exposure of 1978, and so does the book. No shown text names a person. What differs from the other three books:
+
+- **One ledger.** A data file whose holdings all stand in the first ledger gets one category, one header and no page for a second (`ledgers()` in `covert_reference.py`).
+- **Offers that end.** `service.offers_until` gives the last day a holding can be opened (15 June 1978, the day the department was dissolved). `service.offers_while` gives a condition for opening one and its reason: here, that apartheid stands (`apartheidValue` above 0, the variable the reforms and the United Nations content use). What is already held can still be ended after either. A single line can have a last day of its own (`open.until`): the loan for The Washington Star is not offered once another buyer has the paper (February 1978), nor the publisher's shares once they are all sold (October 1977).
+- **Pages for an exposure.** An exposure may carry two pages, `mild` and `severe`, each with its text, one option and its costs in political power and stability. The settlement shows a player the page that fits; an AI country pays the same costs. The scandal of 1978 is the first (ids `cwic_cb.355` and `cwic_cb.356`: service number x 100 + 50 + two ids for each exposure).
+- **A step on record, a sum that is not.** Where the record has a sale and no sum, `end.record_gap` says so beside the year, in place of the mark for a step the record did not take.
+- **A question that founds a newspaper.** On 4 December 1975 the department founds a daily and hides who pays, or leaves the newspapers alone. Only the first answer, the record's, opens The Citizen.
+
+| File | Role |
+| --- | --- |
+| [covert_book_saf.json](data/covert_book_saf.json) | The data: eight holdings in one ledger, one question, three exposures (one with its two pages), the rules, the words, the sources with links and quotations, the design values and what was left out (`design.left_out`) |
+| [test_covert_saf.py](test_covert_saf.py) | The South African book against the model, the four books settled in one pass, the pages and their costs, the closing of the offers, and its test mod |
+
+What is `design` or `derived` in the South African data, and so a proposal for play:
+
+- **Sums.** Three sums are given in dollars by the source: the Club of Ten's, the loan for the Washington paper and the share in UPITN. The others are in rand there and in dollars in the data, at the year's average rate, and so `derived`. The notes say where a total for several years was divided. A line goes on costing the last yearly sum of the record for as long as it is held.
+- **Costs of the scandal.** Forty points of political power when the meter stands at or below the mark; 150 points and five per cent of stability above it.
+- **Exposures.** The marks, the years of silence and the fall of the meter. The record's own course meets 1974 at or below its mark, and 1977 and 1978 above theirs. With the record's dates but without the newspaper all three are met at or below the mark; a large book held past the record's dates can still stand above it.
+- **Everything under `design`**: the exposure weights, the relief on ending, and the effects, which are small and touch only opinion, propaganda and the drift of ideology.
+
+Left out on purpose, each with its reason in `design.left_out`: the Civil Cooperation Bureau, whose fronts served killings; four claims that the sources report as allegations; the politicians said to have been paid abroad; and projects without a sum or a date.
+
+```powershell
+py -3.9 -B -m unittest _tools/venture_capital/test_covert_saf.py
+py -3.9 -B _tools/venture_capital/covert_reference.py saf
+py -3.9 -B _tools/venture_capital/covert_fixture.py write <folder> --service saf
+```
+
+The South African test mod ends with the log line `CWIC_CBFP;after`. It shows a player the scandal's severe page once in its part A and both pages in its part X.
 
 ## The sponsor's ledger (sample: United States)
 
@@ -208,6 +301,7 @@ The test mod lifts the date gates of the decisions, so that every decision can b
 - [stories.json](data/stories.json) holds the 15 national paths, 12 recurring dilemmas and nine news reports. [build_stories.py](build_stories.py) selects 24 companies for dedicated hearings. All 48 have tailored decisions in the terminal. [boardroom.json](data/boardroom.json) supplies its English copy.
 - [build_vc.py](build_vc.py) compiles the catalogue, events, host decisions, selectors and English text. The hand-written engine, syndicates and screen effects live in the mod's `common/scripted_effects` directory. The Workbench generator lives in [the stock market tools](../stock_market/build_workbench.py).
 - Schema 2 extends the hub arrays and preserves the old cost, age, mark and realised totals. When several legacy positions in a named firm disagree, the oldest supplies the shared operating history on the next pulse. Legacy costs include fees because separate voting principal was unavailable. Legacy generated stakes receive separate serials. Old generated offers expire and refresh. The detailed closed history starts with the upgrade.
+- No payment of the venture module, the vehicles, the covert books or the sponsor's ledger spends cash the economy holds for trade bills: each tests its sum against free cash. See [Cash that is held for trade bills](../stock_market/README.md#cash-that-is-held-for-trade-bills). The old fixed-price decisions (hub steps, the Soviet bureaus and Line X) charge through `cwic_fin_charge`.
 - The review fixture interprets selected scripted effects with a synthetic clock, treasury and countries. Fixed-point rounding, flag expiry, native event handling and save serialisation require engine checks.
 
 ## Reproduce the checks
@@ -238,7 +332,29 @@ Omit `--check` to regenerate after changing an input. Preview scenarios are `emp
 
 A state body picks worse companies in every row. It returns less in most rows. In three US home-only rows it returns about as much: 1949 first rounds (3.046x against 3.015x), 1949 second rounds (1.470x against 1.471x) and 1980 second rounds (1.308x against 1.274x). There, the historical US winners carry both. Second-round mandates return much less than first rounds (1.27x to 2.06x against 1.81x to 3.50x). The UK does better abroad than at home, and the USA better at home.
 
+`vehicle_runs.py --courses` prints each vehicle's own course on the record's dates, with the mandate it starts with (500 seeds, million dollars of the day, means, 2026-12-23). Net is what came back, plus the state's share of what is still held at the end of 2004, less what the state paid in and paid on claims.
+
+| Vehicle | Host | State in | Claims paid | Private money | Picks | Back | Net | Net, lowest tenth | Net, highest tenth |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| National Enterprise Board | UK | 173.80 | 0 | 0 | 7.3 | 172.22 | -1.58 | -73.89 | 153.18 |
+| UK High Technology Fund | UK | 30.31 | 0 | 160.64 | 3.9 | 11.45 (and 26.30 held) | 7.44 | -15.80 | 44.93 |
+| Deutsche Wagnisfinanzierungsgesellschaft | West Germany | 0 | 7.04 | 29.19 | 6.7 | 0 | -7.04 | -12.80 | -1.80 |
+| Inbal-guaranteed funds | Israel | 0 | 8.94 | 30.00 | 2.3 | 0 | -8.94 | -16.80 | 0.00 |
+| Yozma | Israel | 65.74 | 0 | 98.61 | 5.1 | 118.12 | 52.38 | 4.20 | 156.62 |
+| Korea Technology Development Corporation | South Korea | 11.34 | 0 | 26.45 | 2.1 | 16.08 (and 1.35 held) | 6.09 | -10.91 | 40.05 |
+| Small Business Investment Companies | Japan | 1.66 | 0 | 14.94 | 14.9 | 1.76 (and 0.02 held) | 0.12 | -0.71 | 0.98 |
+| Federal Business Development Bank | Canada | 340.49 | 0 | 0 | 31.5 | 363.28 (and 87.01 held) | 109.81 | -57.92 | 317.83 |
+| Fonds public pour le capital-risque | France | 27.57 | 0 | 256.23 | 3.6 | 1.08 (and 25.18 held) | -1.31 | -3.51 | 0.58 |
+| Development Fund venture programmes | Taiwan | 110.55 | 0 | 457.37 | 14.2 | 62.98 (and 72.66 held) | 25.08 | -16.70 | 81.38 |
+| BNDE share companies | Brazil | 457.30 | 0 | 0 | 32.3 | 684.68 (and 17.71 held) | 245.09 | -161.18 | 746.76 |
+
+What is held is the state's share of the companies still open and of the cash not placed. A partnership formed in 1981 to 2000 pays what a finished exit brings times that year's factor, and does not take the fee or the carry again. The Korean vehicle makes no pick before 1997, when Seoul's hub opens in the catalogue; its cash waits out those years. The Canadian bank likewise waits for Toronto's hub (1979). The National Enterprise Board's yearly sums (design) are more than it can place, so it calls about two thirds of them. Yozma calls about 66 of its 100 million dollars and the French fund 28 of 102, because their boards offer fewer companies than the record's funds found; the French fund's first part with its private match is 262 million dollars, and most of it stays idle to the end of the catalogue. The Brazilian companies wait for São Paulo's hub (1979) and call 457 of the record's 2,493 million dollars: their sums were for heavy industry, far more than the board's young firms can take. Taiwan's Fund calls 111 of the record's 218 million; the large sums of 2002 to 2004 arrive too late to be placed before the catalogue ends. `--hosts` prints the mandate comparison for each host with a hub.
+
+The game fixture (`vehicle_fixture.py`) has a part G for the guarantee and for Yozma's commitment and option: a part lost to an empty treasury, the next called at a larger sum, a later one called only as far as the fund lacks money. It passed 25 of 25 in the game on 2026-12-23, before and after the rule that a vehicle calls only what it lacks.
+
 ### Reference runs: the old fund
+
+These means are the unlimited book, measured on 2026-12-23 before the ten-year life. That book buys every quarter and does not scale an exit. The live comparison raises a fund in 1979, skips new companies in the harvest years, and scales a finished exit by the vintage factor. The numbers below were not re-run.
 
 Mean gross proceeds plus remaining marks divided by invested cost, with 500 seeds for each strategy and start. The automatic and managed strategies buy new named offers and up to one generated offer per quarter, subject to available seats. Management chooses patient or growth policies using market climate. Domestic restricts the model fund to the US. Diversified limits exposure to four concurrent stakes per hub.
 

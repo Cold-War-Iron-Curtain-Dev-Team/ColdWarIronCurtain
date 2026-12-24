@@ -17,7 +17,10 @@ States. On the first day with an economy the fixture, in one go:
   F. drives the trading ticket through the screen's click effects (sizes, buy, sell, weekend queue);
   G. buys, sells and settles options at fixed quotes (merge, refusals, the 26-week bound, expiry);
   H. tests paging in all three screen styles;
-  I. calls the content API for trades, history, portfolio and weekly shocks.
+  I. calls the content API for trades, history, portfolio and weekly shocks,
+  J. compares economic events, closures and capital controls,
+  K. tests both IPO bookmarks and two sales of one issue,
+  L. holds lots and options of two shares into the end of their listings.
 With the market or economy disabled, use check-disabled instead to verify the refusal paths.
 The game logs each result; `check` replays the same steps in engine_reference.py and
 compares every number. The run changes the campaign beyond use: throw it away.
@@ -34,8 +37,11 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 import fixture_content
+import fixture_endings
+import fixture_ipo
 import fixture_links
 from history_path import game_day, week_of
+from issuers import record_slots
 from market_data import MarketData, iso_date
 
 ONE = fp.SCALE
@@ -45,6 +51,7 @@ RUN_START, RUN_END = date(1949, 5, 23), date(1991, 12, 31)
 RUN_SEED, MIGRATION_SEED, LATE_SEED = 12345, 777, 4242
 MIGRATION_DAY, MIGRATION_END = date(1960, 1, 2), date(1960, 3, 5)  # a Saturday, then nine weeks
 LATE_START, LATE_END = date(1980, 1, 1), date(1980, 1, 5)
+OLD_SLOTS = 9  # Parts B and E and the state samples keep to the slots of the first campaigns, 0 to 8.
 LEGACY_LOTS = {0: 42, 2: 11, 6: 3}
 OVER_ANY_CAP = "90000000"  # thousandths of a treasury unit
 AI_TRADER = "CAN"
@@ -87,13 +94,13 @@ FEE_PROBES = [(0, "1949-05-23"), (0, "1975-04-30"), (0, "1975-05-01"), (3, "1973
 
 
 def slot_names(market):
-    return [key for _, key in sorted((definition["slot"], key) for key, definition in market.assets.items())]
+    """{slot: key} of every security with a record, in slot order. The issuers' slots lie between them."""
+    return dict(sorted((definition["slot"], key) for key, definition in market.assets.items()))
 
 
 def host_slots(market, host):
-    names = slot_names(market)
     result = []
-    for slot, key in enumerate(names):
+    for slot, key in slot_names(market).items():
         listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
         if market.catalog["venues"][listing["venue"]]["host"] == host:
             result.append(slot)
@@ -108,7 +115,7 @@ def legacy_quotes(market):
     """Whole-number quotes, as the first engine kept them, a good way off the record."""
     week = week_of(MIGRATION_DAY)
     quotes = []
-    for slot, key in enumerate(slot_names(market)):
+    for slot, key in list(slot_names(market).items())[:OLD_SLOTS]:
         level = market.path(key).level(week) / ONE
         quotes.append(max(5, round(level * (1.25 if slot % 2 == 0 else 0.8))))
     return quotes
@@ -236,10 +243,11 @@ def ticket_cases():
 # look gadget goes round: Workbench 1.x (six rows), the last slot is delisted so the window closes up,
 # Workbench 2.x (six rows), and the classic page returns. A move of "page" or "-page" is one page of the page size in force.
 PAGE_CLICKS = [("rows_up", -1), ("rows_down", 1), ("rows_page_down", "page"), ("rows_down", 1),
+               ("mf", 0), ("rows_page_up", "-page"), ("rows_page_down", "page"), ("rows_up", -1),
                ("wb1", 0), ("rows_page_up", "-page"), ("rows_down", 1), ("rows_down", 1),
                ("delist", 0), ("wb2", 0), ("rows_page_down", "page"), ("rows_up", -1),
                ("classic", 0), ("rows_page_down", "page"), ("rows_up", -1)]
-PAGE_ROWS = {"classic": 5, "wb1": 6, "wb2": 6}      # one press of the look gadget reaches the next
+PAGE_ROWS = {"classic": 5, "mf": 18, "wb1": 6, "wb2": 6}      # one press of the look gadget reaches the next
 
 
 def page_log(rows):
@@ -252,7 +260,7 @@ def page_cases():
     page = PAGE_ROWS["classic"]
     lines = ['log = "CWIC_FX;begin;H"',
              "clr_country_flag = cwic_stock_ui_force_wb1", "clr_country_flag = cwic_stock_ui_force_wb2",
-             "clr_country_flag = cwic_stock_screen_venture", "set_country_flag = cwic_stock_ui_force_classic",
+             "clr_country_flag = cwic_stock_ui_force_mf", "clr_country_flag = cwic_stock_screen_venture", "set_country_flag = cwic_stock_ui_force_classic",
              "for_loop_effect = {", "	end = global.cwic_stock_quote^num", "	value = cwic_fx_s",
              "	set_variable = { global.cwic_stock_quote^cwic_fx_s = 100 }", "}",
              "cwic_stock_open_screen = yes", page_log(page)]
@@ -279,12 +287,12 @@ def expected_pages(slots):
         rows = listed[top:top + page]
         return top, [len(listed), top, len(listed) - top - len(rows), len(rows), page] + rows + [0] * (page - len(rows))
     page = PAGE_ROWS["classic"]
-    listed = list(range(slots))
+    listed = sorted(range(slots), key=lambda slot: (slot not in record_slots(), slot))
     top, state = window(listed, 0, page)
     states = [state]
     for step, move in PAGE_CLICKS:
         if step == "delist":
-            listed = listed[:-1]
+            listed = [slot for slot in listed if slot != slots - 1]
         if step in PAGE_ROWS:
             page = PAGE_ROWS[step]
         move = {"page": page, "-page": -page}.get(move, move)
@@ -384,7 +392,7 @@ def part_e(market):
     """An AI government trades through cwic_stock_ai_trade: refused while every capped asset is full,
     then filled, with the commission, when there is room."""
     names = slot_names(market)
-    capped = [slot for slot, key in enumerate(names) if er.float_lots(market, key) is not None]
+    capped = [slot for slot, key in names.items() if er.float_lots(market, key) is not None]
     lines = [
         "# E. An AI government: the same commission and the same caps.",
         'log = "CWIC_FX;begin;E"',
@@ -405,15 +413,17 @@ def part_e(market):
         lines.append(f"\tset_variable = {{ global.cwic_stock_lots_out^{slot} = {er.float_lots(market, names[slot])} }}")
     lines.extend([
         "\tset_variable = { global.cwic_fx_call = 1 }",
+        "\tcwic_stock_list_tradable_slots = yes",
         "\tcwic_stock_ai_trade = yes",
         "\tcwic_fx_log_ai = yes",
         "\t# Room on every asset: one lot is bought, and the commission is paid.",
     ])
-    for slot in range(len(names)):
+    for slot in range(OLD_SLOTS):
         lines.append(f"\tset_variable = {{ global.cwic_stock_quote^{slot} = {AI_QUOTES[slot]} }}")
         lines.append(f"\tset_variable = {{ global.cwic_stock_lots_out^{slot} = 0 }}")
     lines.extend([
         "\tset_variable = { global.cwic_fx_call = 2 }",
+        "\tcwic_stock_list_tradable_slots = yes",
         "\tcwic_stock_ai_trade = yes",
         "\tcwic_fx_log_ai = yes",
         "}",
@@ -427,7 +437,7 @@ def state_log(tag):
     """Lines that log the engine state of every slot."""
     return [
         "for_loop_effect = {",
-        "\tend = global.cwic_stock_quote^num",
+        f"\tend = {OLD_SLOTS}",
         "\tvalue = cwic_fx_s",
         "\tset_variable = { global.cwic_fx_v0 = cwic_fx_s }",
         "\tset_variable = { global.cwic_fx_v1 = global.cwic_stock_quote^cwic_fx_s }",
@@ -531,15 +541,26 @@ def render(market):
         *("\t" + line for line in page_cases()),
         *("\t" + line for line in fixture_content.cases(year_loops)),
         *("\t" + line for line in fixture_links.cases(year_loops, market)),
+        *("\t" + line for line in fixture_ipo.cases()),
+        *("\t" + line for line in fixture_endings.cases(year_loops)),
         '\tlog = "CWIC_FX;complete"',
         "}",
         "",
         "# No asset quoted, nobody holding anything, no week under way.",
         "cwic_fx_reset = {",
+        # Historical price-path and migration replays keep their original universe.
+        # Parts I and K explicitly rewind the IPO calendar after this reset.
+        "\tclear_array = global.cwic_ipo_due",
+        "\tclear_array = global.cwic_ipo_tape",
+        "\tclear_array = global.cwic_stock_listed_slots",
+        "\tclr_global_flag = cwic_ipo_calendar_ready",
+        "\tset_variable = { global.cwic_ipo_cursor = global.cwic_ipo_date^num }",
         "\tfor_loop_effect = {",
         "\t\tend = global.cwic_stock_quote^num",
         "\t\tvalue = cwic_fx_s",
     ])
+    for field in ("state", "day", "stamp", "week", "origin", "anchor", "signal"):
+        effects.append(f"\t\tset_variable = {{ global.cwic_ipo_{field}^cwic_fx_s = 0 }}")
     for cell in ("quote", "prior_close", "open_quote", "target_close", "lots_out",
                  "was_default", "was_capitulated", "was_world_war"):
         effects.append(f"\t\tset_variable = {{ global.cwic_stock_{cell}^cwic_fx_s = 0 }}")
@@ -569,7 +590,7 @@ def render(market):
         "# The books of an AI government after its turn, slot by slot. global.cwic_fx_call tells the turns apart.",
         "cwic_fx_log_ai = {",
         "\tfor_loop_effect = {",
-        "\t\tend = cwic_stock_lots^num",
+        f"\t\tend = {OLD_SLOTS}",  # Part E sets exactly the nine AI_QUOTES above.
         "\t\tvalue = cwic_fx_s",
         "\t\tset_variable = { global.cwic_fx_v0 = cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v1 = cwic_stock_order_result^cwic_fx_s }",
@@ -675,7 +696,7 @@ def read_log(path):
     parts = {"": []}
     current = ""
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
-        match = re.search(r"(CWIC_(?:FX|CLICK|TICKET|BOOK|LINK|MKT|MKT_K|MKT_SEED|MKT_MIGRATED);.*)$", line)
+        match = re.search(r"(CWIC_(?:FX|CLICK|TICKET|BOOK|LINK|MKT|MKT_K|MKT_END|MKT_SEED|MKT_MIGRATED);.*)$", line)
         if not match:
             continue
         fields = match[1].strip().split(";")
@@ -719,13 +740,20 @@ def compare_weeks(logged, records, name, report):
     return got
 
 
+def compare_endings(logged, endings, name, report):
+    """The CWIC_MKT_END lines: the week, the slot and the last price of every listing that ended."""
+    got = [counts(fields[1:]) for fields in logged if fields[0] == "CWIC_MKT_END"]
+    want = [[week * ONE, slot * ONE, price] for week, slot, price, _paid in endings]
+    report.add(name, bool(want) and got == want, f"game {got}; reference {want}" if got != want else f"{len(got)} endings")
+
+
 def check_orders(market, lines, report):
     names = slot_names(market)
     economy = next(fields for fields in lines if fields[1] == "economy")
     day, gdp, debt = int(economy[2]), fp.raw(economy[3]), fp.raw(economy[4])
     limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else 0
-    book = er.Portfolio(fp.raw(START_CASH), len(names))
-    prices, lots_out, results = {}, [0] * len(names), {}
+    book = er.Portfolio(fp.raw(START_CASH), OLD_SLOTS)
+    prices, lots_out, results = {}, [0] * OLD_SLOTS, {}
     received = [fields for fields in lines if fields[1] == "order"]
     queued = [fields for fields in lines if fields[1] == "queued"]
     in_default, wrong, position = False, [], 0
@@ -807,7 +835,8 @@ def check_migration(market, lines, report):
     engine.day, engine.weekday = game_day(MIGRATION_DAY), MIGRATION_DAY.weekday()
     engine.week = week_of(MIGRATION_DAY)
     quotes = legacy_quotes(market)
-    for asset in engine.assets:
+    old = [asset for asset in engine.assets if asset.slot < OLD_SLOTS]  # The later slots open the same day.
+    for asset in old:
         asset.prior_close = quotes[asset.slot] * ONE
         engine.migrate(asset, quotes[asset.slot] * ONE)
     states = [fields for fields in lines if fields[1] == "migrated"]
@@ -816,11 +845,11 @@ def check_migration(market, lines, report):
         book.lots[slot] = lots
         book.cost[slot] = lots * quotes[slot] * ONE
     book.cost_total = sum(book.cost)
-    unlisted = {a.slot for a in engine.assets if engine.day < a.listed_from}
+    unlisted = {a.slot for a in old if not a.listed(engine.day)}
     book.migrate_lots([q * ONE for q in quotes], engine.read_k(engine.week), unlisted)
     for slot in unlisted:
-        engine.assets[slot].quote = 0
-    expected = [state_fields(asset, book.lots[asset.slot]) for asset in engine.assets]
+        engine.by_slot[slot].quote = 0
+    expected = [state_fields(asset, book.lots[asset.slot]) for asset in old]
     wrong = [(got, want) for got, want in zip(states, expected) if counts(got[2:]) != want]
     costs = {int(fields[2]): fp.raw(fields[3]) for fields in lines if fields[1] == "migrated_cost"}
     total = next((fields for fields in lines if fields[1] == "migrated_cost_total"), ["", "", "-1", "0"])
@@ -835,7 +864,11 @@ def check_migration(market, lines, report):
     if weeks:
         first, last = fp.raw(weeks[0][7]), fp.raw(next(fields for fields in reversed(weeks) if fields[3] == "0")[7])
         report.add("old-save migration: the gap to the record fades", abs(last) < abs(first),
-                   f"passing factor of slot 0 from {weeks[0][7]} to {weeks[-len(engine.assets)][7]}")
+                   f"passing factor of slot 0 from {fp.show(first, 5)} to {fp.show(last, 5)}")
+        report.add("old-save migration: the later slots are quoted from the first Monday",
+                   {int(fields[3]) for fields in weeks} >= set(slot_names(market)) - {
+                       asset.slot for asset in engine.assets if not asset.quote},
+                   f"{len({fields[3] for fields in weeks})} slots")
 
 
 def check_run(market, lines, report):
@@ -856,6 +889,12 @@ def check_run(market, lines, report):
     report.add("weekly treasury conversion equals the reference", bool(factors) and factors == engine.k_records,
                f"{len(factors)} archived conversions")
     weeks = compare_weeks(lines, engine.records, "1949 to 1991: every weekly close equals the reference", report)
+    compare_endings(lines, engine.endings, "1949 to 1991: three listings end, once each, at the reference's last price", report)
+    for asset in engine.assets:
+        if asset.listed_until is not None:
+            last = [int(fields[1]) for fields in weeks if int(fields[3]) == asset.slot][-1:]
+            report.add(f"{names[asset.slot]}: no price after the week of its last trading day",
+                       last == [(asset.listed_until - 1 - er.EPOCH_GAME_DAY) // 7], f"last week {last}")
     seeds = [fields for fields in lines if fields[0] == "CWIC_MKT_SEED"]
     report.add("1949 to 1991: seeds as asked", len(seeds) == len(names) and all(
         counts(fields[3:]) == list(er.fixed_seeds(RUN_SEED, int(fields[2]))) for fields in seeds), f"{len(seeds)} seed lines")
@@ -919,11 +958,11 @@ def check_late_start(market, lines, report):
     engine = er.Engine(market, fixed_seed=LATE_SEED)
     engine.run_day(LATE_START)
     states = [fields for fields in lines if fields[1] == "opened"]
-    expected = [state_fields(asset, 0) for asset in engine.assets]
+    expected = [state_fields(asset, 0) for asset in engine.assets if asset.slot < OLD_SLOTS]
     wrong = [(got, want) for got, want in zip(states, expected) if counts(got[2:]) != want]
     week = week_of(LATE_START) - 1
     at_history = all(fp.raw(fields[14]) == er.round_price(market.path(key).level(week))
-                     for fields, key in zip(states, slot_names(market)))
+                     for fields, key in zip(states, slot_names(market).values()))
     detail = ", ".join(f"{fields[2]}:{fields[14]}" for fields in states)
     if wrong:
         detail = "game " + ";".join(wrong[0][0][2:]) + " reference " + ";".join(fp.show(v, 5) for v in wrong[0][1])
@@ -937,11 +976,11 @@ def check_ai(market, lines, report):
     country = next((fields for fields in lines if fields[1] == "ai_country"), None)
     slots = {call: [fields for fields in lines if fields[1] == "ai_slot" and fields[2] == call] for call in ("1", "2")}
     books = {fields[2]: fields for fields in lines if fields[1] == "ai_books"}
-    if country is None or len(slots["1"]) != len(names) or len(slots["2"]) != len(names) or len(books) != 2:
+    if country is None or len(slots["1"]) != OLD_SLOTS or len(slots["2"]) != OLD_SLOTS or len(books) != 2:
         report.add("AI trading: both turns are in the log", False,
                    f"{len(slots['1'])} and {len(slots['2'])} slot lines, {len(books)} book lines")
         return
-    capped = {slot for slot, key in enumerate(names) if er.float_lots(market, key) is not None}
+    capped = {slot for slot, key in names.items() if er.float_lots(market, key) is not None}
     tried = [fields for fields in slots["1"] if fields[4] != "0"]
     held = [fields for fields in slots["1"] if fields[5] != "0"]
     cash = fp.raw(START_CASH)
@@ -957,7 +996,7 @@ def check_ai(market, lines, report):
     slot = int(bought[0][3])
     gdp = fp.raw(country[4])
     limit = fp.multiply(gdp, er.gdp_limit_factor(market)) if gdp > 0 else 0
-    book = er.Portfolio(cash, len(names))
+    book = er.Portfolio(cash, OLD_SLOTS)
     rate = er.fee_rate(market, names[slot], game_day(RUN_START))
     code, fill = book.order(slot, 1, fp.raw(AI_QUOTES[slot]), rate, fp.raw("20"), limit, er.float_lots(market, names[slot]), 0)
     expected_slot = [slot * ONE, code * ONE, ONE, fill.fee if fill else 0, book.cost[slot], ONE]
@@ -1063,7 +1102,8 @@ def check(path):
     report.add("the fixture ran to its end", ["CWIC_FX", "complete"] in parts.get("", []))
     for name, function in (("A", check_orders), ("B", check_migration), ("C", check_run), ("D", check_late_start),
                            ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages),
-                           ("I", fixture_content.check), ("J", fixture_links.check)):
+                           ("I", fixture_content.check), ("J", fixture_links.check), ("K", fixture_ipo.check),
+                           ("L", fixture_endings.check)):
         if name in parts:
             function(market, parts[name], report)
         else:

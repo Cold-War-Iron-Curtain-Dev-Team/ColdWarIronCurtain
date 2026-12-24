@@ -21,7 +21,9 @@ CFG = json.loads(ref.DATA.read_text(encoding="utf-8"))
 
 
 def scripts(folder):
-    return {k: v for f in (MOD / "common" / folder).glob("CWIC_Venture_Capital*.txt")
+    # The venture module's own files, and the free-cash steps its payments call (CWIC_Finance_Cash*.txt).
+    return {k: v for pattern in ("CWIC_Venture_Capital*.txt", "CWIC_Finance_Cash*.txt")
+            for f in sorted((MOD / "common" / folder).glob(pattern))
             for k, _, v in parse(f.read_text(encoding="utf-8-sig"))}
 
 
@@ -56,6 +58,11 @@ class Fixture(Eval):
         return CHECKS[name]
 
     def one(self, key, op, val, c):
+        if key == "set_temp_variable":
+            # A trigger may set a temporary variable; it is always true.
+            name, _, expr = val[0]
+            self.assign(name, self.var(expr, c), c)
+            return True
         if key == "cwic_stock_enabled":
             return (not self.disabled) == (val == "yes")
         if key == "cwic_stock_ai_trading":
@@ -195,6 +202,9 @@ class Fixture(Eval):
                 self.assign(key, result, c)
             elif k == "cwic_change_money":
                 c.vars["currentMoney"] += c.vars["money_change_temp"]
+            elif k == "cwic_trade_held":
+                # The economy's sum of the cash held for trade bills: nothing unless a test sets trade_held.
+                c.vars["cwic_trq_held"] = c.vars.get("trade_held", 0)
             elif k == "cwic_vc_step_rng" and self.roll is not None:
                 c.vars["cwic_vc_roll"] = self.roll
             elif k in ("country_event", "news_event"):
@@ -667,17 +677,19 @@ class CampaignTests(unittest.TestCase):
         routes = (MOD / "common/scripted_effects/CWIC_Venture_Capital_Stories.txt").read_text()
         self.assertCountEqual(ids, re.findall(r"id = (cwic_founders\.\d+)", routes))
         self.assertEqual(len(CFG["procedural_archetypes"]), 24)
-        self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,249)))
+        self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,251)))
 
-    def test_phase3_schema2_to_schema4_migration(self):
+    def test_phase3_schema2_migration_pads_who_holds_the_stake_and_its_raise_year(self):
         f, a = self.fx, self.a
         f.offer()
         f.buy(a)
         f.st.gvars["cwic_vc_schema"] = 2
         a.arrays.pop("cwic_vc_pos_fund")        # a save from before the sponsored vehicles
+        a.arrays.pop("cwic_vc_pos_raised")       # and from before a stake remembered its fund
         f.run("migrate")
-        self.assertEqual(f.st.gvars["cwic_vc_schema"], 4)
+        self.assertEqual(f.st.gvars["cwic_vc_schema"], 5)
         self.assertEqual(a.arrays["cwic_vc_pos_fund"], [0])   # the country's own stake: the legacy book
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [0])  # already held: not given a vintage after the fact
         self.assertEqual(len(f.st.arrays["cwic_vc_bureau_level"]), 5)
         self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 0)
         self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [])
@@ -874,6 +886,254 @@ class CampaignTests(unittest.TestCase):
         self.assertTrue(f.all([("cwic_vc_economy_eligible", "=", "yes")], sov))
         f.offer(uid=201)
         self.assertEqual(f.buy(sov), 1)
+
+    def test_cash_held_for_trade_bills_buys_no_stake_and_follows_no_round(self):
+        f, a = self.fx, self.a
+        f.offer(uid=201)
+        cash = a.vars["currentMoney"]
+        a.vars["trade_held"] = cash                     # the whole treasury is set aside for trade bills
+        self.assertEqual(f.buy(a), 2, "cash short, though the treasury holds a hundred units")
+        self.assertEqual(a.vars["currentMoney"], cash)
+        self.assertEqual(a.arrays.get("cwic_vc_pos_uid", []), [])
+        a.vars["trade_held"] = 0
+        self.assertEqual(f.buy(a), 1)
+        paid = cash - a.vars["currentMoney"]
+        self.assertGreater(paid, 0)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars.update(cwic_vc_idx=0, cwic_vc_board_uid=201, trade_held=a.vars["currentMoney"])
+        cash = a.vars["currentMoney"]
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 2)
+        self.assertEqual(a.vars["currentMoney"], cash)
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [1])
+
+    def test_a_debt_is_repaid_from_free_cash_only(self):
+        f, a = self.fx, self.a
+        # Sums this fixture's floating point holds exactly; the game's own arithmetic is fixed point.
+        a.vars.update(cwic_vc_credit_drawn=400, currentMoney=10, trade_held=9.875)
+        f.run("repay_credit", a)
+        self.assertAlmostEqual(a.vars["currentMoney"], 9.875, msg="an eighth of a unit was free: 125 thousandths")
+        self.assertAlmostEqual(a.vars["cwic_vc_credit_drawn"], 275)
+        f.run("repay_credit", a)
+        self.assertAlmostEqual(a.vars["currentMoney"], 9.875, msg="nothing is free now")
+        self.assertAlmostEqual(a.vars["cwic_vc_credit_drawn"], 275)
+
+    def test_a_soviet_operation_is_charged_to_free_cash_and_the_rest_is_owed(self):
+        f = Fixture(("SOV", "USA"))
+        sov = f.people[0]
+        sov.vars.update(economic_x_axis=2, economic_y_axis=2, currentMoney=10.0, pp=200.0, trade_held=9.875, cwic_vc_lx_heat=12)
+        f.st.gvars["cwic_vc_schema"] = 3
+        f.run("phase3_init")
+        f.run("run_linex_op", sov)                      # 0.25 units; an eighth is free
+        self.assertAlmostEqual(sov.vars["currentMoney"], 9.875, msg="the held cash is not spent")
+        self.assertAlmostEqual(sov.vars["cwic_fin_owed"], 0.125)
+        self.assertAlmostEqual(sov.vars["pp"], 165.0)
+        self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 12, "the operation itself went ahead")
+        sov.vars["trade_held"] = 0
+        f.execute(EFFECTS["cwic_fin_collect"], sov)     # the next day
+        self.assertAlmostEqual(sov.vars["currentMoney"], 9.75)
+        self.assertAlmostEqual(sov.vars["cwic_fin_owed"], 0)
+
+    def test_the_old_decisions_test_free_cash_and_charge_it(self):
+        for name, conditions, charges in (("CWIC_Venture_Capital_Decisions.txt", 2, 2), ("CWIC_Venture_Capital_Soviet_Decisions.txt", 18, 6)):
+            text = (MOD / "common" / "decisions" / name).read_text(encoding="utf-8-sig")
+            self.assertEqual(len(re.findall(r"custom_trigger_tooltip = \{ tooltip = CWIC_fin_tt_can_spend set_temp_variable = "
+                                            r"\{ cwic_fin_cost = [\d.]+ \} cwic_fin_can_spend = yes \}", text)), conditions, name)
+            pairs = re.findall(r"set_temp_variable = \{ cwic_fin_cost = ([\d.]+) \}\s+cwic_fin_charge = yes", text)
+            self.assertEqual(len(pairs), charges, name)
+            self.assertNotIn("cwic_change_money", text, name)
+            # A decision that charges a sum offers itself only when free cash covers that sum.
+            for block in re.split(r"\n\t(?=CWIC_vc_\w+ = \{)", text)[1:]:
+                charged = re.findall(r"set_temp_variable = \{ cwic_fin_cost = ([\d.]+) \}\s+cwic_fin_charge = yes", block)
+                if charged:
+                    asked = re.findall(r"set_temp_variable = \{ cwic_fin_cost = ([\d.]+) \} cwic_fin_can_spend = yes", block)
+                    self.assertEqual(asked, charged, block[:40])
+
+    def test_a_dilemma_answer_that_costs_money_needs_it_free(self):
+        f, a = self.fx, self.a
+        option = lambda cost: [("set_temp_variable", "=", [("cwic_fin_free", "=", [("value", "=", "currentMoney"), ("subtract", "=", "cwic_fin_held")])]),
+                               ("NOT", "=", [("check_variable", "=", [("cwic_fin_free", "<", cost)])])]
+        a.vars.update(currentMoney=1, cwic_fin_held=0.875)      # an eighth of a unit is free
+        self.assertFalse(f.all(option("0.15"), a))
+        self.assertTrue(f.all(option("0.10"), a))
+        events = (MOD / "events" / "CWIC_Venture_Capital_Events.txt").read_text(encoding="utf-8-sig")
+        for cost in ("0.15", "0.10"):
+            self.assertEqual(events.count("set_temp_variable = { cwic_fin_free = { value = currentMoney subtract = cwic_fin_held } } "
+                                          "NOT = { check_variable = { cwic_fin_free < " + cost + " } }"), 1)
+        # The answer itself, on a stake that has a dilemma open: with the cash held nothing is paid and nothing
+        # is done; with it free the same answer is taken.
+        f.offer(uid=201)
+        self.assertEqual(f.buy(a), 1)
+        a.vars.update(currentMoney=1, trade_held=0.875, cwic_vc_dil_uid=201, cwic_vc_dil_id=201, cwic_vc_dil_idx=0,
+                      cwic_vc_dil_week=f.st.gvars["cwic_vc_last_quarter"])
+        self.assertTrue(f.all([("cwic_vc_dilemma_valid", "=", "yes")], a))
+        f.execute(EFFECTS["cwic_vc_dil_patent_fight"], a)
+        self.assertEqual(a.vars["currentMoney"], 1)
+        self.assertEqual(a.vars["cwic_vc_dil_uid"], 201, "the answer was not taken")
+        a.vars["trade_held"] = 0.5
+        f.execute(EFFECTS["cwic_vc_dil_patent_fight"], a)
+        self.assertAlmostEqual(a.vars["currentMoney"], 0.85)
+        self.assertEqual(a.vars["cwic_vc_dil_uid"], 0, "with the cash free the same answer is taken")
+
+    def _stake_for_exit(self, year, fund_year):
+        f, a = self.fx, self.a
+        f.st.gvars["year"] = year
+        a.vars["cwic_vc_fund_year"] = fund_year
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        a.arrays["cwic_vc_pos_offer"][0] = 2000
+        a.arrays["cwic_vc_pos_cost"][0] = 1000
+        a.arrays["cwic_vc_pos_pending"][0] = 3
+        a.vars.update(cwic_vc_pi=0, cwic_vc_choice=0, cwic_vc_carry=0)
+        return a.vars["currentMoney"]
+
+    def test_a_1999_exit_pays_the_vintage_factor_and_a_1979_exit_does_not(self):
+        f, a = self.fx, self.a
+        before = self._stake_for_exit(1999, 1999)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1999])
+        f.run("settle_cash", a)
+        self.assertAlmostEqual(a.vars["cwic_vc_player_vintage"], 0.75592)
+        self.assertAlmostEqual(a.vars["currentMoney"], before + 1.511)
+        self.assertAlmostEqual(a.vars["cwic_vc_last_exit_mult"], 1.51184)
+        self.assertAlmostEqual(a.arrays["cwic_vc_record_mult"][0], 1.51184)
+
+        f2 = Fixture()
+        self.fx, self.a = f2, f2.people[0]
+        before = self._stake_for_exit(1979, 1979)
+        a = self.a
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+        f2.run("settle_cash", a)
+        self.assertEqual(a.vars["cwic_vc_player_vintage"], 0)
+        self.assertAlmostEqual(a.vars["currentMoney"], before + 2.0)
+        self.assertAlmostEqual(a.vars["cwic_vc_last_exit_mult"], 2.0)
+        self.fx, self.a = f, f.people[0]
+
+    def test_a_write_off_of_a_1999_stake_credits_nothing(self):
+        f, a = self.fx, self.a
+        f.st.gvars["year"] = 1999
+        a.vars["cwic_vc_fund_year"] = 1999
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1999])
+        for name in ("cwic_vc_reg_roll", "cwic_vc_reg_age", "cwic_vc_reg_stage", "cwic_vc_reg_quality",
+                     "cwic_vc_reg_tag", "cwic_vc_reg_bubble"):
+            f.st.arrays[name] = [0]
+        f.st.arrays["cwic_vc_reg_out"] = [1]
+        a.vars["cwic_vc_pi"] = 0
+        money = a.vars["currentMoney"]
+        cost = a.arrays["cwic_vc_pos_cost"][0]
+        f.run("apply_company", a)
+        self.assertEqual(a.vars["currentMoney"], money)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 20)
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [])
+        self.assertAlmostEqual(a.vars["cwic_vc_realised_total"], -cost)
+
+    def test_a_vehicle_stake_is_not_scaled_in_the_player_settlement(self):
+        f, a = self.fx, self.a
+        saved = EFFECTS["cwic_fv_close_stake"], EFFECTS["cwic_fv_sync"]
+        EFFECTS["cwic_fv_close_stake"] = [("set_variable", "=", [("cwic_fv_seen_payout", "=", "cwic_vc_payout_th")])]
+        EFFECTS["cwic_fv_sync"] = []
+        try:
+            f.offer()
+            a.vars.update(cwic_vc_via=3, cwic_vc_fund_year=1999, cwic_vc_slot=0, cwic_vc_fund_cost=1000)
+            f.run("enter_fund_stake", a)
+            self.assertEqual(a.arrays["cwic_vc_pos_fund"], [3])
+            self.assertEqual(a.arrays["cwic_vc_pos_raised"], [0])
+            a.arrays["cwic_vc_pos_raised"][0] = 1999
+            a.arrays["cwic_vc_pos_offer"][0] = 2000
+            a.arrays["cwic_vc_pos_pending"][0] = 3
+            a.vars.update(cwic_vc_pi=0, cwic_vc_choice=0, cwic_vc_carry=0)
+            money = a.vars["currentMoney"]
+            f.run("settle_cash", a)
+            self.assertEqual(a.vars["currentMoney"], money)
+            self.assertAlmostEqual(a.vars["cwic_fv_seen_payout"], 2000)
+        finally:
+            EFFECTS["cwic_fv_close_stake"], EFFECTS["cwic_fv_sync"] = saved
+
+    def test_new_companies_stop_in_the_sixth_year_and_a_vehicle_stake_stores_no_raise_year(self):
+        f, a = self.fx, self.a
+        a.vars["cwic_vc_fund_year"] = 1979
+        f.st.gvars["year"] = 1984
+        f.offer()
+        self.assertEqual(f.buy(a), 28)
+        self.assertEqual(a.arrays.get("cwic_vc_pos_uid", []), [])
+        f.st.gvars["year"] = 1983
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+
+    def test_the_fund_clock_raises_harvests_and_extends_one_country(self):
+        f, a, b = self.fx, self.a, self.b
+        a.vars["grossdomesticproduct"] = 100000
+        f.st.gvars.update(cwic_vc_era=3, year=1978)
+        f.run("fund_clock")
+        self.assertEqual(a.vars.get("cwic_vc_fund_year", 0), 0)
+        self.assertEqual(b.vars.get("cwic_vc_fund_year", 0), 0)
+
+        f.st.gvars.update(cwic_vc_era=4, year=1979)
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 0)
+        self.assertEqual(a.vars["cwic_vc_fund_open_until"], 1983)
+        self.assertEqual(a.vars["cwic_vc_fund_life_until"], 1988)
+        self.assertEqual(a.vars["cwic_vc_fund_factor"], 0)
+        self.assertEqual(b.vars["cwic_vc_fund_year"], 1979)
+
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        self.assertEqual(a.arrays["cwic_vc_pos_raised"], [1979])
+
+        f.st.gvars["year"] = 1988
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars["cwic_vc_pidx"] = 0
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 9)
+
+        f.ai.add("ENG")
+        f.run("extend_fund", b)
+        self.assertEqual(b.vars["cwic_vc_fund_extra"], 0)
+        f.ai.discard("ENG")
+        f.run("extend_fund", a)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 1)
+        self.assertEqual(a.vars["cwic_vc_fund_life_until"], 1989)
+        self.assertEqual(a.vars["cwic_vc_fund_open_until"], 1983)
+        f.offer(202)
+        self.assertEqual(f.buy(a, slot=1), 28)
+        self.assertEqual(len(a.arrays["cwic_vc_pos_uid"]), 1)
+
+        f.st.gvars["year"] = 1989
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 9)
+        self.assertEqual(f.buy(a, slot=1), 28)
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1979)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 1)
+        self.assertEqual(b.vars["cwic_vc_fund_year"], 1989)
+        self.assertEqual(b.vars["cwic_vc_fund_extra"], 0)
+        self.assertAlmostEqual(b.vars["cwic_vc_fund_factor"], 0.67565)
+
+        f.st.gvars["year"] = 1990
+        f.run("fund_clock")
+        self.assertEqual(a.vars["cwic_vc_fund_year"], 1990)
+        self.assertEqual(a.vars["cwic_vc_fund_extra"], 0)
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 29)
+
+    def test_a_follow_on_in_the_eleventh_year_is_refused_before_the_next_fund(self):
+        f, a = self.fx, self.a
+        a.vars.update(cwic_vc_fund_year=1979, cwic_vc_fund_extra=0, grossdomesticproduct=100000)
+        f.st.gvars["year"] = 1979
+        f.offer()
+        self.assertEqual(f.buy(a), 1)
+        f.st.gvars["year"] = 1989
+        a.arrays["cwic_vc_pos_followon"][0] = 1
+        a.vars["cwic_vc_pidx"] = 0
+        f.run("execute_follow_on", a)
+        self.assertEqual(a.vars["cwic_vc_last_result"], 29)
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [1])
 
 
 if __name__ == "__main__":

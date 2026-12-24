@@ -243,7 +243,6 @@ const windows = {finance:['International Finance',['overview','fiscal','economy'
 const $ = id => document.getElementById(id), entries = Object.entries, sum = a => a.reduce((x,y)=>x+y,0), clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 let tag = 'ENG', year = 1949, page = 'overview', open = true, res = '1920x1080', say = ['',false], s;
 const cases = new Map(), ui = {category:'raw',metric:'gdp',down:true,rival:'USA',foreign:null,loan:null,sector:'Industrial districts'};
-const rules = {limit:false};
 
 function loan(name,amount,rate,years,start=0,foreign=true) { return {name,left:amount,rate,pay:amount/years/12,years,start,foreign}; }
 function fresh() {
@@ -295,7 +294,7 @@ function order(s,g,qty,src) {
  qty = Math.min(qty,spare(g,seller,s)-claimed(g,seller,s));
  const bill = qty*priceOf(g,s)/1000, a = free(s);
  if (!(a.cash>bill)) return `Refused: the bill is ${money(bill)} and only ${money(a.cash)} is available after bills already due.`;
- if (rules.limit&&!s.issuer&&!(a.fx>bill)) return `Refused by the proposed exchange limit: the bill is ${money(bill)} and ${money(a.fx)} of reserves is available.`;
+ if (!s.issuer&&!(a.fx>bill)) return `Refused: the bill is ${money(bill)} and only ${money(a.fx)} of reserves is available after bills already due.`;
  const same = s.orders.find(o=>o.g===g&&o.seller===seller&&o.src===src&&o.arrived<0&&!o.stop);
  if (same) same.qty += qty; else s.orders.push({id:s.next++,g,seller,qty,price:priceOf(g,s),src,arrived:-1,due:0,stop:false});
 }
@@ -381,7 +380,7 @@ function runClose(s) {
  const h = s.history; h.cash.push(s.cash); h.fx.push(s.fx); h.debt.push(debtOf(s)/s.gdp*100); h.inflation.push(s.inflation);
  return s;
 }
-const forecast = (months=1,r={}) => { const keep = {...rules}; Object.assign(rules,r); const c = structuredClone(s); for (let i=0;i<months;i++) runClose(c); Object.assign(rules,keep); return c; };
+const forecast = (months=1) => { const c = structuredClone(s); for (let i=0;i<months;i++) runClose(c); return c; };
 
 // ---------------------------------------------------------------- Policies (CWIC_core_l_english.yml)
 const pts = v => `${v>0?'+':'-'}${Math.abs(v)} pts`;
@@ -534,12 +533,11 @@ const views = {
   const label = {trade:'Ordered trade',private:'Private trade',loans:'Foreign loans',aid:'Marshall aid',arms:'Arms contracts',projects:'Projects',peg:'Peg support'}, next = f.last.cause, last = s.last?.cause;
   const shown = Object.keys(label).filter(k=>next[k]||last?.[k]||['trade','private','loans'].includes(k)), max = Math.max(...shown.flatMap(k=>[Math.abs(next[k]),Math.abs(last?.[k]||0)]),.001);
   const out = -sum(Object.values(next).filter(v=>v<0))+p.pay-(next.private<0?-next.private:0), line = forecast(24).history.fx.slice(-25);
-  const tests = [['Rules today','0','0','19','9'],['Also refuse orders','0','0','2','0']];
   return `<div class="grid">`+panel('Reserves',row('Posted',money(s.fx),'','What the country holds now.')+row('Held for orders and contracts',money(-h.all),'','Due at the next close. Not yet paid.')+row('Available',money(a.fx),'total')+row('Covers imports for',`${Math.max(0,a.fx/out).toFixed(1)} months`,'','Available reserves over next month\'s foreign payments.')+(s.liability>.001?row('Owed in own currency',money(s.liability),'','A reserve currency pays abroad by issuing its own money. Later receipts retire this first.'):'')+(tag==='SOV'?row('Bloc clearing balance',money(s.clearing),'','Settles trade inside the bloc. It can never pay for Western goods. This sample has no other bloc member, so it stays at zero.'):''))+
    panel('Private imports',row('Reserve target',money(p.target),'','2% of GDP, at least $5B.')+row('Reserves against target',((s.fx-s.liability)/p.target*100).toFixed(0)+'%')+row('Imports run at',(p.scale*100).toFixed(0)+'% of normal')+`<div class="bar" style="margin:7px 0" ><i style="width:${p.scale*50}%"></i></div><p class="note">Private imports slow as reserves fall and stop when none are left. High reserves speed them up to 200%.</p>`)+
    panel('What moves reserves',`<div class="flow dim"><span></span><span></span><span>Last close</span><span>Next close</span></div>`+shown.map(k=>{const v=next[k],w=Math.abs(v)/max*48;return `<div class="flow"><span>${label[k]}</span><div class="axis"><i style="width:${w}%;${v<0?'right':'left'}:50%;background:${v<0?'#d57970':'#6ebb9c'}"></i></div>${last?delta(last[k]):'<span class="dim">-</span>'}${delta(v)}</div>`}).join('')+`<div class="flow"><span>All causes</span><span></span>${last?delta(sum(Object.values(last))):'<span class="dim">-</span>'}${delta(sum(Object.values(next)))}</div>`+(s.issuer?'<p class="note">Payments abroad raise the amount owed in your own currency instead of lowering reserves.</p>':''),true)+
    panel('Reserves over two years',plot([['Forecast',line]],money,true)+`<p class="note">Repeats current orders and policies. GDP and other countries stay fixed.${aidOf(s,s.n+1)?' Marshall aid falls each July and ends in June 1952.':''}${s.loans.some(l=>l.start>yearOf(s))?' Loans with no payments yet start charging in 1951.':''}</p>`,true)+
-   panel('Decision needed: refuse orders when reserves run out?',`<div class="row"><span>Refuse new orders that reserves cannot cover</span>${button('rule','limit',rules.limit?'On':'Off','',{on:rules.limit})}</div><table style="margin-top:8px"><tr><th>Countries below zero after five years</th><th>1949</th><th>1980</th><th>1949, reserves cut to a tenth</th><th>1980, reserves cut to a tenth</th></tr>${tests.map(([k,...v])=>`<tr><td>${k}</td>${v.map(x=>`<td><b>${x}</b></td>`).join('')}</tr>`).join('')}</table><p class="note">From the recorded projection of every country, not this draft's 11. Refusing orders is not in the game. The switch applies to this draft only.</p>`,true)+`</div>`;
+   panel('When reserves run out',s.issuer?'<p class="note">You pay abroad in your own currency, so orders need only cash.</p>':'<p class="note">Private imports stop and new orders are refused. Loan payments continue and can take reserves below zero.</p>',true)+`</div>`;
  },
  industry() {
   const d = data[year][tag], c = s.mix, e = s.active, bar = m => `<div class="bar" style="height:15px"><i style="width:${m.cg}%;--c:${inks[0]}"></i><i style="width:${100-m.cg-m.mil}%;--c:${inks[2]}"></i><i style="width:${m.mil}%;--c:${inks[3]}"></i></div>`;
@@ -574,7 +572,7 @@ const views = {
   return `<div class="segs" style="margin-bottom:7px">${button('category','raw','Resources','',{on:ui.category==='raw',tip:'Bought by monthly contract. Subjects are served first, then favoured partners, then everyone else.'})}${button('category','cg','Consumer','',{on:ui.category==='cg'})}${button('control','Imports,'+(s.auto==='Automated'?'Manual':'Automated'),(s.auto==='Automated'?'☑':'☐')+' Automated purchasing')}</div><div class="grid">`+
    panel(ui.category==='cg'?'Consumer goods':'Resources',`<div class="scrollx"><table><tr><th>Good</th><th>Price</th><th>Balance</th><th>Ordered a month</th><th>Arriving</th><th class="l">Next unit from</th></tr>${list.map(line).join('')}</table></div>${advisor('Imports')}`,true)+
    panel('Orders',s.orders.length?`<div class="scrollx"><table><tr><th>Good</th><th class="l">Seller</th><th>Asked</th><th>Locked price</th><th>Next bill</th><th class="l">State</th></tr>${s.orders.map(o=>`<tr${tip(`Order ${o.id}, ${o.src==='auto'?'placed automatically':'placed by you'}.\nPriority: ${classNames[classOf(o.seller,s)].toLowerCase()}.`)}><td><span class="name">${icon(o.g)}${goods[o.g][0]}</span></td><td class="l">${flag(o.seller)} ${o.seller}</td><td>${o.stop?0:o.qty}</td><td>$${o.price.toFixed(2)}M</td><td><b>${money(o.arrived<0?0:o.due*o.price/1000)}</b></td><td class="l">${state(o)}</td></tr>`).join('')}</table></div>`:'<p class="note">No open orders. Add a unit above. The seller delivers after the next close and the bill comes one close later.</p>',true)+
-   panel('Can we pay?',`<table><tr><th></th><th>Treasury</th><th>Reserves</th></tr><tr><td>Posted</td><td><b>${money(s.cash)}</b></td><td><b>${money(s.fx)}</b></td></tr><tr><td>Held for trade</td><td>${money(-h.trade)}</td><td>${money(-h.trade)}</td></tr><tr><td>Held elsewhere</td><td>${money(-h.arms-h.project)}</td><td>${money(-h.arms-h.project)}</td></tr><tr><td>Available</td><td><b>${money(a.cash)}</b></td><td><b>${money(a.fx)}</b></td></tr></table><p class="note">New orders need available cash. ${rules.limit?'The proposed reserve check is on.':'Reserves are not checked yet.'}</p>`)+
+   panel('Can we pay?',`<table><tr><th></th><th>Treasury</th><th>Reserves</th></tr><tr><td>Posted</td><td><b>${money(s.cash)}</b></td><td><b>${money(s.fx)}</b></td></tr><tr><td>Held for trade</td><td>${money(-h.trade)}</td><td>${money(-h.trade)}</td></tr><tr><td>Held elsewhere</td><td>${money(-h.arms-h.project)}</td><td>${money(-h.arms-h.project)}</td></tr><tr><td>Available</td><td><b>${money(a.cash)}</b></td><td><b>${money(a.fx)}</b></td></tr></table><p class="note">${s.issuer?'New orders need available cash. You pay abroad in your own currency.':'New orders need both available cash and available reserves.'}</p>`)+
    panel('This month',row('Bills due at next close',money(-f.last.imports))+row('Export receipts, sample',money(f.last.sales,'+'))+row('Net trade',delta(f.last.sales-f.last.imports),'total')+button('page','exchange','Foreign exchange','full'))+
    (s.log.length?panel('Closed orders',s.log.filter(l=>/billed|delivered/.test(l[1])).slice(0,4).map(([d,t])=>row(t,d)).join('')||'<p class="note">None yet.</p>',true):'')+`</div>`;
  },
@@ -609,7 +607,6 @@ const actions = {
  loanopen(a) { ui.loan = {name:a,step:2,term:0}; }, loanstep(a) { ui.loan.step += +a; }, loanterm(a) { ui.loan.term = +a; }, loancancel() { ui.loan = null; },
  loantake() { const q = ui.quote; s.loans.push(loan(q.name,q.amount,q.rate,q.years,0,q.foreign)); s.cash += q.amount; if (q.foreign) s.fx += q.amount; ui.loan = null; page = 'debts'; return [`${money(q.amount)} borrowed from ${q.name}.`]; },
  repay(a) { const l = s.loans[a]; s.cash -= l.left; if (l.foreign) { if (s.issuer) s.liability += l.left; else s.fx -= l.left; } s.loans.splice(a,1); return ['Loan repaid.']; },
- rule(a) { rules[a] = !rules[a]; },
  control(a) { const [k,m] = pair(a); if (k==='Imports') s.auto = m; else s.control[k] = m; },
  accept(a) { const r = advice(a,s), e = r&&r.run(s); return e?[e,true]:['Accepted.']; },
  mix(a) { const [k,d] = pair(a), other = k==='cg'?'mil':'cg'; s.mix[k] = clamp(s.mix[k]+ +d,0,100-s.mix[other]); },
@@ -652,7 +649,7 @@ function desk() {
  <h3>Time</h3><div class="tools">${button('month',1,'Run monthly close','go')}${button('month',12,'Run a year')}</div>
  <h3>Stress tests</h3><div class="tools">${button('test','embargo',`Embargo by ${tag==='USA'?'Canada':'the United States'}`,'',{on:!!T.embargo})}${button('test','supply','Sellers short of stock','',{on:!!T.supply})}${button('test','cash','Empty treasury','',{on:!!T.cash})}${button('test','fx','Reserves at $2.5B','',{on:!!T.fx})}</div>
  <h3>${n} <span class="tag ${st}">${st==='live'?'In the game':'Proposal'}</span></h3><p>${t}</p>
- <h3>What to try</h3><ul><li>As the United Kingdom, cover the Food shortage, then run two closes. The first delivers, the second bills.</li><li>With orders open, embargo the seller and run a close. Nothing is billed.</li><li>As Japan in 1949, check who will sell to you.</li><li>Set reserves to $2.5B, then follow the alert to the rule still under discussion.</li><li>As Singapore, place one order, sign one arms deal and start one project together.</li></ul>
+ <h3>What to try</h3><ul><li>As the United Kingdom, cover the Food shortage, then run two closes. The first delivers, the second bills.</li><li>With orders open, embargo the seller and run a close. Nothing is billed.</li><li>As Japan in 1949, check who will sell to you.</li><li>Set reserves to $2.5B, then follow the alert to see what moves them.</li><li>As Singapore, place one order, sign one arms deal and start one project together.</li></ul>
  <h3>What is real here</h3><ul><li>From the game: opening accounts, 1949 foreign debt and reserves, Marshall aid, base prices, tax bases, policy costs and effects, order, hold and billing rules.</li><li>Samples: who sells what, shortages, loan limits, arms, sector readings, political power.</li><li>Changed from the live window: the GDP and debt graphs no longer sit above the tabs, so tabs and balances stay in view while the page scrolls.</li><li>Simplified: GDP and prices stay fixed. Private trade covers 11 countries and is shared by GDP, not by industry.</li></ul>`;
 }
 function fit() {

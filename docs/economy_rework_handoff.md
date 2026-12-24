@@ -1,17 +1,34 @@
 # Economy rework: Phase 2 Finance and Trade
 
-Stay on `econ-ic-rework`. **Current through `70e4507202`, 2026-12-20.** T4 replaced native delivery and compensation with signed deliveries and settlement in domestic money. Native trade stays closed in Full and Disabled. The economy rule remains live. The [current contract and caller map](economy_finance_trade_inventory.md#current-trade-contract) supersede the native instructions in the historical experiments and the spec's baseline description.
+Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12-22.** T4 replaced native delivery and compensation with signed deliveries and settlement in domestic money. Native trade stays closed in Full and Disabled. The economy rule remains live. The [current contract and caller map](economy_finance_trade_inventory.md#current-trade-contract) supersede the native instructions in the historical experiments and the spec's baseline description.
 
 **Save policy (approved 2026-12-16): fresh campaigns only.** Saves from earlier economy implementations are unsupported. Do not write migration shims, compatibility aliases or reconstruction for them, and mark breaking commits with `!`. Saving, reloading and continuing a new campaign must still work without duplication, lost balances or corrupted schedules; keep binary reload checks in every runtime fixture.
 
 ## Start here
 
+**Next session.** Continue Phase 2. The reserve limit, opening reserves and private import rule are approved and tested at both starts, in Full and Disabled; do not reopen them without new evidence. Read the [latest evidence](economy_phase_2_preparation.md#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22) and the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment). Work after `77594f2881` is uncommitted unless `git log` says otherwise. Ask before changing a gameplay rule or starting a run of several years.
+
+### Done on 2026-12-22
+
+- Reserve cases pass at 1980 Full and move no X in Disabled at either start, fresh and after binary reload.
+- A refused `+1` now shows its cost and the short balance. Real clicks covered refusal for reserves, refusal for cash, acceptance and cancellation.
+- Natural 1949 campaigns to July 1950, without and with DLC: no order refused for reserves, no country below 0 X.
+- Money printing by released countries and the cause of cash refusals are both confirmed.
+- The Swedish Marshall loan is 2.8 D instead of 250. IMF programmes pay 2% of annual GDP at the start and 1% in each of three tranches ([evidence](economy_phase_2_preparation.md#swedish-loan-and-imf-programme-size-2026-12-22)).
+- IMF programmes are capped at 20 D. A government that borrows automatically also takes a small working balance, so an empty treasury no longer refuses every order. Prototype Draft 06 is approved; its Reserves page and order list are in the game ([rules and evidence](economy_phase_2_preparation.md#imf-cap-working-balance-and-player-views-2026-12-22)).
+
+### Still open
+
+- Phase 2 exit needs the transport model, firm reservations and resource rights, and calibration. The [transport proposal](economy_phase_2_preparation.md#transport-proposal-2026-12-22) is approved. Its [logging run](economy_phase_2_preparation.md#transport-logging-run-2026-12-22) is done and led to two approved rule corrections. [Freight and the convoy pool](economy_phase_2_preparation.md#freight-and-the-convoy-pool-2026-12-22) and [losses, the war-risk premium and lost ports](economy_phase_2_preparation.md#losses-the-war-risk-premium-and-lost-ports-2026-12-22) are live. [Inputs are traced](economy_phase_2_preparation.md#delivered-and-lost-inputs-in-production-2026-12-22) into production lines and a recipe. Recipes should use only what production lines leave over; the [trial](economy_phase_2_preparation.md#trial-consumer-goods-from-leftover-supply-2026-12-23) works at both starts once countries also order recipe inputs. It is now [built](economy_phase_2_preparation.md#consumer-goods-use-and-order-leftover-supply-2026-12-23), with the electronics fix and a needs line in the Trade tab, but not yet run in the game. Basic and durable goods keep half their output without inputs for now. The player views still need other resolutions, a reserve issuer, a bloc country and 1980 checked. Do not start Phase 3.
+
+### Standing constraints
+
 - `5e178f944d` cut over delivery and settlement; `d7b729970b` moved manual orders into two columns above the country list; `70e4507202` capped food and nuclear exports and made priority follow live grants. [P0 verification](economy_phase_2_preparation.md#t4-runtime-and-trade-tab-verification) passed on this last revision. The [exploit idea audit](economy_finance_trade_inventory.md#exploit-idea-audit) found no grant path. Leave these ideas dormant.
-- **Phase 2 remains open.** Use the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment) before starting procurement, aid or credit. First agree the monetary units, FX and commitment rules, and transport scope. Do not restore native trade to fill gaps.
+- **Phase 2 remains open.** Use the [exit assessment](economy_phase_2_preparation.md#phase-2-exit-assessment) before starting procurement, aid or credit. Units, FX and commitment rules are agreed and live; the transport model is agreed and live. Do not restore native trade to fill gaps.
 - Trade succession is live (2026-12-21): when a country vanishes, its allocated but unbilled trade passes to the annexer or is written off, receivables move once, and a released country starts clean ([policy and evidence](economy_phase_2_preparation.md#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). `trade_settlement.py ledger` replays shadow D/X positions and flags allocations left unbilled. The `on_annexed` debt and sphere cleanup never fires; it is out of scope and unchanged.
-- AI raw purchasing is live: one UNS monthly owner re-matches rationed orders against a shared seller ledger ([experiments and contract](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)). The [monetary policy](economy_phase_2_preparation.md#monetary-accounting-policy-approved-not-implemented) is approved but not implemented; do not enforce FX.
+- AI raw purchasing is live: one UNS monthly owner re-matches rationed orders against a shared seller ledger ([experiments and contract](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)). The [monetary policy](economy_phase_2_preparation.md#monetary-accounting-policy-approved-not-implemented) is now live: [cash holds](economy_phase_2_preparation.md#commitments-and-balances-stage-2-live-cash-rules-2026-12-21), [trade and private pools](economy_phase_2_preparation.md#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21), [loans and aid](economy_phase_2_preparation.md#fx-earnings-stage-3-loans-and-aid-live-2026-12-21), [AI peg exit](economy_phase_2_preparation.md#ai-leaves-a-peg-when-reserves-run-low-2026-12-22) and the reserve limit. Loan service and content deals stay compulsory, so reserves can still go below zero.
 - Keep country order within each priority class pending a scarcity review. Before a long AFK run, agree duration, bookmarks and repetitions. Sample monthly demand, free supply, deliveries, export caps, price bounds, shortage streaks by class and country, seller deficits, cash, debt, unmatched legs and close time. No long run or allocation change approved.
-- Run `python _tools/economy_check/trade_finance_census.py --compare` and `python _tools/economy_check/ordinary_finance_census.py --compare`. The trade census pins 58 files. Review changes individually before updating any fingerprint; never regenerate the baseline to clear a failure. For engine verification use `trade_runtime.py build DIR [--disabled|--succession]` and `check --mode enabled|disabled|succession FRESH.log RELOAD.log` from `_tools/economy_check/`.
+- Run `python _tools/economy_check/trade_finance_census.py --compare` and `python _tools/economy_check/ordinary_finance_census.py --compare`. The trade census pins 58 files. Review changes individually before updating any fingerprint; never regenerate the baseline to clear a failure. For engine verification use `trade_runtime.py build DIR [--disabled|--succession|--commitments]`, `build DIR --reserves [--start 1980] [--disabled]` or `build DIR --natural [--start 1980]`, and `check --mode enabled|disabled|succession|commitments|reserves|reserves-disabled FRESH.log RELOAD.log` from `_tools/economy_check/`.
 
 ## Finance migration record
 
@@ -126,7 +143,34 @@ At both bookmarks repeat B6 offer and subject suppression, disable the scripted 
 
 ## Rebuilding the test environment
 
-**Current T4 procedure:** recover the archived `run.sh` recipe for disposable bwrap profiles and headless Sway. Never start or stop Steam. Require an existing session, verify the nested display and match the scratch profile inode under `/proc/<pid>/root` before input. Use binary saves, not the older text-save instructions below. Check `HOI4bin`, the restored date and counter. At 1280×720, if the country intro is present, dismiss it with XTEST at (651,627) and press Space to resume. A manual save may reopen without the intro; inspect first. Stop only verified sandbox processes.
+**Current procedure:** use the launcher below with headless Sway. Never start or stop Steam. The game also runs without a Steam session, but then no DLC is active; that is enough for trade and FX fixtures and not for DLC content. Verify the nested display and match the scratch profile inode under `/proc/<pid>/root` before input. Use binary saves, not the older text-save instructions below. Check `HOI4bin`, the restored date and counter. At 1280×720, if the country intro is present, dismiss it with XTEST at (651,627) and press Space to resume. A manual save may reopen without the intro; inspect first. Stop only verified sandbox processes.
+
+Launcher used on 2026-12-22, as `run.sh NAME OVERLAY [hoi4 args]`. It assumes Sway on `:1`; check the socket first.
+
+```bash
+#!/bin/bash
+set -e
+N=$1; O=$2; shift 2
+G="$HOME/.local/share/Steam/steamapps/common/Hearts of Iron IV"
+REAL="$HOME/.local/share/Paradox Interactive/Hearts of Iron IV"
+R=$HOME/b20/$N; mkdir -p $R/{profile/mod,home,rt,cache,tmp}; chmod 700 $R/rt
+if [ ! -e $R/profile/settings.txt ]; then
+  sed -E 's/size=\{ x=[0-9]+ y=[0-9]+ \}/size={ x=1280 y=720 }/;s/gui_scale=[0-9.]+/gui_scale=1.0/;s/fullScreen=\w+/fullScreen=no/;s/vsync=\w+/vsync=no/;s/multi_sampling=[0-9]+/multi_sampling=0/;s/shadows=\w+/shadows=no/;s/save_as_binary=\w+/save_as_binary=yes/' "$REAL/settings.txt" > $R/profile/settings.txt
+  [ -e "$REAL/pdx_settings.txt" ] && sed -E "s/[0-9]+x[0-9]+/1280x720/" "$REAL/pdx_settings.txt" > $R/profile/pdx_settings.txt
+  cp "$REAL/mod/Cold_War_Iron_Curtain.mod" $R/profile/mod/
+  { cat $O/descriptor.mod; echo "path=\"$O\""; } > $R/profile/mod/trr.mod
+  echo '{"enabled_mods":["mod/Cold_War_Iron_Curtain.mod","mod/trr.mod"],"disabled_dlcs":[]}' > $R/profile/dlc_load.json
+fi
+DEV=(); for d in /dev/dri/renderD128 /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm /dev/nvidia-uvm-tools; do DEV+=(--dev-bind $d $d); done
+exec env -i HOME=$R/home XDG_RUNTIME_DIR=$R/rt XDG_CACHE_HOME=$R/cache DISPLAY=:1 SDL_AUDIODRIVER=dummy LD_LIBRARY_PATH="$G" PATH=/usr/bin:/bin LANG=C.UTF-8 __GL_SYNC_TO_VBLANK=0 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  bwrap --ro-bind / / --dev /dev --proc /proc --bind $R $R --bind $R/tmp /tmp --ro-bind /tmp/.X11-unix /tmp/.X11-unix "${DEV[@]}" --bind $R/profile "$REAL" --chdir "$G" --die-with-parent -- "$G/hoi4" "$@"
+```
+
+- **GPU.** `pdx_settings.txt` overrides `settings.txt`; without the rewrite above each game renders at the host resolution. On 2026-12-22 a third game start on the NVIDIA card failed with `NV_ERR_NO_MEMORY`, and every later start crashed in `libnvidia-glcore` before loading the mod. The AMD card still worked: pass only `/dev/dri/renderD129` and `/dev/dri/card0`, with `__GLX_VENDOR_LIBRARY_NAME=mesa` and `vblank_mode=0`. Two games side by side then took about 11 minutes for 410 days.
+- **DLC.** With Steam already logged on, add `--ro-bind $HOME/.steam $R/home/.steam --bind /dev/shm /dev/shm` after `--dev /dev` and expect `Active DLC Count: 36`.
+- **Human control.** `-start_tag` without `-hands_off` never draws the interface. Reload a hands-off checkpoint with `-continuelastsave` and no `-hands_off`; the game starts paused at speed 1. Capture with `grim`; `import` fails on this Xwayland. Headless Sway has no pointer: send clicks through XTEST (`libXtst`), not `swaymsg seat cursor`. `--die-with-parent` ends the game when the launching script exits.
+- Fresh run: `-hands_off -start_tag=USA -start_speed=5`. Reload: `-hands_off -continuelastsave -start_speed=5`, after deleting autosaves and pointing the profile's `continue_game.json` at the checkpoint (`title`, `desc`, `date`, `filename`, `is_remote`).
+- Create Sway's private runtime directory before starting it; it exits otherwise. Copy `game.log` before relaunching. A reload log that starts on day 1 is a fresh start, not a reload.
 
 The previous overlays, logs and saves were disposable and removed. Do not assume shell functions or Python state survived. Use the installed HOI4 1.20 game under `~/.local/share/Steam/steamapps/common/Hearts of Iron IV` and a separate temporary root per run. **`-userdir` and changing HOME alone did not isolate the real profile.**
 

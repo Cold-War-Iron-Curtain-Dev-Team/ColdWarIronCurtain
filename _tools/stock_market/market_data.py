@@ -112,6 +112,11 @@ class MarketData:
             self.share_ranges[key].sort(key=lambda item: item.year)
             if not rows or not self.share_ranges[key]:
                 raise ValueError(f"{key} follows its exchange but has no close or no range of its own.")
+        for listing in self.catalog["listings"]:
+            if "until" in listing:
+                last = iso_date(listing["until"]) - timedelta(days=1)
+                if not self.share_closes.get(listing["asset"]) or self.share_closes[listing["asset"]][-1].day != last:
+                    raise ValueError(f"{listing['asset']} ends with the close of its last trading day, {last}.")
         self._paths = {}
 
     def hosts(self):
@@ -151,6 +156,10 @@ class MarketData:
                 raise ValueError(f"Unknown price series for {key}.")
             if asset["currency"] not in catalog["currencies"]:
                 raise ValueError(f"Unknown currency for {key}.")
+            named = [iso_date(item["from"]) for item in asset.get("names", [])]
+            if named != sorted(named) or any(not item["name"] or item["source"] not in catalog["sources"]
+                                             for item in asset.get("names", [])):
+                raise ValueError(f"Later names of {key} need dates in order and a source.")
             relative = asset.get("relative")
             if relative is not None:
                 # A company share: its level is its exchange's times a ratio (relative_path.py).
@@ -190,6 +199,12 @@ class MarketData:
             start = iso_date(listing["from"])
             if "until" in listing and iso_date(listing["until"]) <= start:
                 raise ValueError(f"Listing must end after it starts: {listing}")
+            ending = listing.get("ending")
+            if ("until" in listing) != (ending is not None) or ending is not None and (
+                    type(ending["paid"]) is not bool or ending["source"] not in catalog["sources"]
+                    or not ending["text"] or set("$[]\"") & set(ending["text"])
+                    or (iso_date(listing["until"]) - timedelta(days=1)).weekday() > 4):
+                raise ValueError(f"A listing that ends needs its last trading day, a weekday, and what became of the share: {listing}")
             relative = self.assets[listing["asset"]].get("relative")
             if relative is not None and not any(
                     row["asset"] == relative["base"] and row["venue"] == listing["venue"] and row["from"] <= listing["from"]

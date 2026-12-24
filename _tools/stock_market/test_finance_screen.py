@@ -6,6 +6,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from issuers import runtime_assets
 from market_data import load_catalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
@@ -22,6 +23,29 @@ VENTURE_PAGES = ("_venture_deals", "_venture_port", "_venture_hubs", "_venture_b
 
 def script(path):
     return parse((MOD / path).read_text(encoding="utf-8-sig"))
+
+
+def finance_hooks_missing(text):
+    """What the economy's Finance window lacks of the stock market's three hooks in it (an empty list: none).
+
+    The window's file belongs to the economy. A merge that takes the economy's side of it drops the hooks without
+    a conflict in any file of the market: the merge of 2026-12-20 did, and from then until 2026-12-23 the Stock
+    Market button did nothing and a stock screen opened by decision lay under the Finance window."""
+    missing = []
+    gui = get(get(parse(text), "scripted_gui", []), "Finance_tab_menu")
+    if gui is None or str(get(gui, "window_name")).strip('"') != "countryfinanceview":
+        return ["the Finance window itself"]
+    either = get(get(gui, "visible", []), "OR", [])
+    hidden = {(key, value) for _, _, inner in either for key, _, value in (inner if isinstance(inner, list) else [])}
+    if [key for key, _, _ in either] != ["NOT", "NOT"] or hidden != {("has_country_flag", "cwic_stock_screen_open"), ("cwic_stock_enabled", "yes")}:
+        missing.append("the window is hidden while the stock screen is open")
+    shown = get(get(gui, "triggers", []), "cwic_stock_screen_open_visible")
+    if not shown or get(shown, "cwic_stock_screen_available") != "yes":
+        missing.append("the Stock Market button shows when the screen is available")
+    click = get(get(get(gui, "effects", []), "cwic_stock_screen_open_click", []), "if", [])
+    if get(get(click, "limit", []), "cwic_stock_screen_available") != "yes" or get(click, "cwic_stock_open_screen") != "yes":
+        missing.append("the Stock Market button opens the screen")
+    return missing
 
 
 class FinanceScreenTest(unittest.TestCase):
@@ -61,7 +85,7 @@ class FinanceScreenTest(unittest.TestCase):
         blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         selector = next(block for block in blocks if get(block, "name") == "GetCWICStockApiAsset")
         expected = {asset["slot"] + 1: "CWIC_stock_" + asset["ui_key"].lower() + "_name"
-                    for asset in load_catalog()["assets"].values()}
+                    for asset in runtime_assets(load_catalog())}
         expected.update({0: "CWIC_stock_empty", len(expected) + 1: "CWIC_stock_empty"})
         state = State()
         evaluator = Eval(None, state)
@@ -96,9 +120,9 @@ class FinanceScreenTest(unittest.TestCase):
             get(block, "name"): block
             for block in getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         }
-        for selector, variable in (("GetCWICScreenRowName", "v"), ("GetCWICScreenHistoryName", "i")):
+        for selector, variable in (("GetCWICScreenRowName", "v"), ("GetCWICScreenHistoryName", "cwic_stock_screen_history_ids^i")):
             # The trading grid contains only listed slots: before Tokyo opens its second row is IBM.
-            # The history grid includes all slots, even when a particular week has no record.
+            # History uses a parallel slot array, including all legacy assets and only opened issuers.
             bindings = {}
             for row in getall(selectors[selector], "text"):
                 condition = get(row, "trigger")
@@ -107,7 +131,7 @@ class FinanceScreenTest(unittest.TestCase):
                     bindings[slot] = get(row, "localization_key")
             self.assertEqual(bindings, {
                 asset["slot"]: "CWIC_stock_" + asset["ui_key"].lower() + "_name"
-                for asset in catalog["assets"].values()
+                for asset in runtime_assets(catalog)
             })
 
     def test_array_appends_use_scalar_values_accepted_by_the_game(self):
@@ -139,6 +163,37 @@ class FinanceScreenTest(unittest.TestCase):
         for key in ("CWIC_stock_open", "CWIC_stock_review_history"):
             action = get(get(get(decisions, key), "complete_effect"), "hidden_effect")
             self.assertEqual(get(action, "cwic_stock_open_finance_screen"), "yes")
+
+    def test_the_finance_window_keeps_the_stock_markets_hooks(self):
+        path = MOD / "common/scripted_guis/Finance_Tab.txt"
+        text = path.read_text(encoding="utf-8-sig")
+        self.assertEqual(finance_hooks_missing(text), [])
+        # The button the hooks belong to is in the window, and each look of the stock screen asks for the flag
+        # that hides the Finance window, so one of the two is drawn and never both.
+        window = (MOD / "interface/Finance_Tab.gui").read_text(encoding="utf-8-sig", errors="replace")
+        self.assertEqual(len(re.findall(r'name\s*=\s*"cwic_stock_screen_open"', window)), 1)
+        looks = {"cwic_stock_screen": "CWIC_Stock_Market_Screen.txt", "cwic_stock_mf": "CWIC_Stock_Market_Mainframe.txt",
+                 "cwic_stock_wb1": "CWIC_Stock_Market_Workbench.txt", "cwic_stock_wb2": "CWIC_Stock_Market_Workbench.txt"}
+        for name, file in looks.items():
+            with self.subTest(look=name):
+                visible = get(get(get(script("common/scripted_guis/" + file), "scripted_gui"), name), "visible")
+                self.assertEqual(get(visible, "has_country_flag"), "cwic_stock_screen_open")
+                self.assertEqual(get(get(visible, "check_variable"), "show_finance"), "1")
+        self.assertIsNotNone(get(script("common/scripted_triggers/CWIC_Stock_Market_Screen.txt"), "cwic_stock_screen_available"))
+        self.assertIsNotNone(get(script("common/scripted_effects/CWIC_Stock_Market_Screen.txt"), "cwic_stock_open_screen"))
+        # Each hook taken out is named, and so is the economy's own side of the merge (no hook at all).
+        cuts = {"the window is hidden while the stock screen is open": r"\t\t\tOR = \{\r?\n\t\t\t\tNOT = \{ has_country_flag = cwic_stock_screen_open \}\r?\n\t\t\t\tNOT = \{ cwic_stock_enabled = yes \}\r?\n\t\t\t\}\r?\n",
+                "the Stock Market button shows when the screen is available": r"\t\t\tcwic_stock_screen_open_visible = \{[^\n]*\n",
+                "the Stock Market button opens the screen": r"\t\t\tcwic_stock_screen_open_click = \{.*?\n\t\t\t\}\r?\n"}
+        bare = text
+        for what, pattern in cuts.items():
+            with self.subTest(cut=what):
+                spoiled, n = re.subn(pattern, "", text, count=1, flags=re.DOTALL)
+                self.assertEqual(n, 1)
+                self.assertEqual(finance_hooks_missing(spoiled), [what])
+                bare = re.sub(pattern, "", bare, count=1, flags=re.DOTALL)
+        self.assertNotIn("cwic_stock", bare)
+        self.assertEqual(finance_hooks_missing(bare), list(cuts))
 
     def test_options_tab_gui_and_scripted_loc_bindings(self):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
@@ -217,8 +272,28 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertEqual(shapes["wb1"], shapes["wb2"])
         blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         selectors = {get(block, "name"): getall(block, "text") for block in blocks}
-        self.assertEqual(len(selectors["GetCWICStockWire"]), 9)
+        self.assertEqual(len(selectors["GetCWICStockWire"]), 10)
         self.assertEqual(len(selectors["GetCWICWbWindowTitle"]), 5)
+
+    def test_a_sideways_grid_starts_where_it_is_placed(self):
+        """Seen in the game on 2026-12-23: a grid that fills sideways and names no format starts at the middle of its
+        own width, so a chart 520 wide drew its line from the middle of the box out past the frame."""
+        def grids(body):
+            for key, _, value in body:
+                if isinstance(value, list):
+                    if key.lower() == "gridboxtype":
+                        yield value
+                    yield from grids(value)
+
+        def misplaced(text):
+            return [str(get(grid, "name")).strip('"') for grid in grids(parse(text))
+                    if get(grid, "add_horizontal") == "yes" and get(grid, "format") is None and str(get(get(grid, "size"), "width")) != "0"]
+
+        for name, charts in (("Screen", 1), ("Workbench", 2)):
+            text = (MOD / f"interface/CWIC_Stock_Market_{name}.gui").read_text(encoding="utf-8-sig")
+            self.assertEqual(text.count("add_horizontal = yes"), charts)
+            self.assertEqual(misplaced(text), [])
+            self.assertEqual(len(misplaced(re.sub(r"width = 0 ", "width = 520 ", text))), charts)
 
     def test_the_date_or_the_look_gadget_picks_one_look(self):
         class Triggers:
@@ -330,7 +405,7 @@ class FinanceScreenTest(unittest.TestCase):
             # No page buys, sells or votes (the sponsor model of 2026-12-18): the five page tabs, the vehicle rows,
             # the mandate's eleven choices, each of these with its filled twin but the rows, apply, the offer
             # list's two arrows, and the open question's two answers.
-            self.assertEqual(len(clicks), 38)
+            self.assertEqual(len(clicks), 39)
             self.assertTrue(all(effect.startswith(("cwic_vc_click_", "cwic_fv_click_")) for effect in clicks.values()))
             for gone in ("invest", "audit", "tier_", "manage", "hearing", "follow_on", "exit_pos", "credit_", "buy_sec", "list_sec"):
                 self.assertFalse(any(gone in effect for effect in clicks.values()), gone)
