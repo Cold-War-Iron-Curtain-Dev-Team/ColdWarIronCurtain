@@ -89,6 +89,13 @@ def record_level(asset, date):
     return value if base is None else er.level_from(_stretch(base, week), value)
 
 
+@lru_cache(maxsize=None)
+def host_slots(tag):
+    """The recorded listings on the exchanges of a country: where a shock to its market arrives."""
+    venues = market().catalog["venues"]
+    return [market().assets[row["asset"]]["slot"] for row in market().catalog["listings"] if venues[row["venue"]]["host"] == tag]
+
+
 def dollars(pack, currency, value, year):
     """A sum of the record in million dollars, as a count."""
     if currency == "gbp":
@@ -451,9 +458,10 @@ def problems(data):
 class Ledger:
     """One country's ledger. Every number is a count of hundred-thousandths, as in the game.
 
-    quotes and levels are the market's: {slot: count}. now is the game's day number. ideas holds the market's two
+    quotes and levels are the market's: {slot: count}; passing and queued are its queue, where a shock waits for
+    Monday (cwic_stock_next_add, cwic_stock_next_mult). now is the game's day number. ideas holds the market's two
     warnings; events is what a step does outside the ledger, in order: shocks, stability, the focus tree, the
-    corporations' timer."""
+    corporations' timer. lines is what the script writes to the log (CWIC_STATE)."""
 
     def __init__(self, pack, tag, money, now, year, carry=0, quotes=None, levels=None):
         self.pack, self.tag = pack, tag
@@ -466,9 +474,9 @@ class Ledger:
         self.y_year = self.y_paid = self.y_received = 0
         self.money, self.carry, self.trade_held, self.owed = money, carry, 0, 0
         self.quotes, self.levels = quotes if quotes is not None else {}, levels if levels is not None else {}
-        self.queued = {}                # {slot: the lasting change that waits for Monday, as a factor}
+        self.passing, self.queued = {}, {}      # {slot: the sum of the passing moves}, {slot: the lasting ones as a factor}
         self.now, self.k = now, raw(20)
-        self.ideas, self.events = set(), []
+        self.ideas, self.events, self.lines, self.timer = set(), [], [], 0
         self.duty_factor = 0
         self.swing = self.fee_buy = self.fee_sell = None         # None: the record's own
         self.margin = self.board = self.duty = self.law = 0      # what the header shows
@@ -519,10 +527,23 @@ class Ledger:
             self.money += fp.divide(need - part, 1000 * ONE)
         self.carry = part
 
-    # --- the journal -----------------------------------------------------------------------------------------
+    # --- the journal and the log --------------------------------------------------------------------------------
     def note(self, code, year):
         self.notes = [code * ONE, *self.notes[:-1]]
         self.note_years = [year * ONE, *self.note_years[:-1]]
+
+    def line(self, kind, year, code):
+        self.lines.append([kind, year * ONE, code * ONE, self.in_force() * ONE, self.paid, self.received, self.owed, self.carry, self.money])
+
+    # --- the market's queue ---------------------------------------------------------------------------------------
+    def shock(self, event):
+        """A passing and a lasting move of prices, of a host's quoted listings or of one (cwic_stock_content_queue_shock)."""
+        self.events.append(event)
+        passing, lasting = event[-2:]
+        for slot in host_slots(self.tag) if event[0] == "host" else [event[1] - 1]:
+            if self.quotes.get(slot, 0) > 0:
+                self.passing[slot] = fp.add(self.passing.get(slot, 0), passing)
+                self.queued[slot] = fp.clamp(fp.multiply(self.queued.get(slot, ONE), fp.add(lasting, ONE)), raw("0.0025"), raw("400"))
 
     # --- opening the book ---------------------------------------------------------------------------------------
     def open(self, year):
@@ -576,6 +597,7 @@ class Ledger:
                     continue
                 self.let_go(entry, year)
                 self.note(LAPSED_NOTE + entry.slot, year)
+                self.line("lapse", year, LAPSED_NOTE + entry.slot)
 
     # --- steps ------------------------------------------------------------------------------------------------
     def do(self, step, year, silent=False):
@@ -604,6 +626,7 @@ class Ledger:
             if step.tree:
                 self.events.append(("tree", step.tree))
             self.market_rules()
+            self.line("step", year, step.id)
         return True
 
     def let_go(self, entry, year):
@@ -612,11 +635,12 @@ class Ledger:
         if "stability" in row:
             self.events.append(("stability", raw(row["stability"])))
         if "host_passing" in row:
-            self.events.append(("host", raw(row["host_passing"]), 0))
+            self.shock(("host", raw(row["host_passing"]), 0))
         if "share_lasting" in row:
-            self.events.append(("asset", entry.share + 1, 0, raw(row["share_lasting"])))
+            self.shock(("asset", entry.share + 1, 0, raw(row["share_lasting"])))
         if "months" in row:
             self.events.append(("corporation", row["corporation"], row["months"] * ONE))
+            self.timer = min(self.timer + row["months"] * ONE, 120 * ONE)
 
     def ratio(self, tranche, silent=False):
         """The share of the record's sum a sale brings today."""
@@ -652,7 +676,7 @@ class Ledger:
             self.ideas = {"cwic_stock_market_tremor"}
         else:
             self.ideas = set()
-        self.events.append(("host", raw(size["passing"]), 0))
+        self.shock(("host", raw(size["passing"]), 0))
 
     # --- the rules of the market ------------------------------------------------------------------------------
     def market_rules(self):
@@ -680,7 +704,7 @@ class Ledger:
                 buy, sell = fp.divide(self.duty, 100 * ONE), 0
                 factor = self.pack.duty_factor[self.law, mode]
             if factor != self.duty_factor:
-                self.events.append(("host", 0, fp.subtract(fp.divide(factor, self.duty_factor), ONE)))
+                self.shock(("host", 0, fp.subtract(fp.divide(factor, self.duty_factor), ONE)))
                 self.duty_factor = factor
             if (self.state[self.pack.by_key["exchange_control"].slot] == HELD * ONE
                     and self.now >= game_day(self.pack.step["end_exchange_control"].record)):
@@ -724,6 +748,7 @@ class Ledger:
             self.fund.settle()
         self.y_year, self.y_paid, self.y_received = year * ONE, self.c_paid, self.c_received
         self.c_paid = self.c_received = 0
+        self.line("settle", year, -1)
 
     def owes(self, entry, year):
         value = 0
@@ -803,10 +828,13 @@ class Fund:
             self.book.cash, self.filling = self.limit(), False
         if k <= 0:
             return
+        told = self.drawing or week % self.sizes["quarter_weeks"] == 0
         if self.drawing:
             self.draw(week, k)
         if week % self.sizes["quarter_weeks"] == 0:
             self.deal(week, k)
+        if told:
+            self.ledger.lines.append(["fund", week * ONE, self.book.cash, self.book.cost_total, self.value(k), self.ledger.money])
 
     def value(self, k):
         return sum(fp.multiply(self.unit(slot, k), lots * ONE) for slot, lots in enumerate(self.book.lots) if lots)
