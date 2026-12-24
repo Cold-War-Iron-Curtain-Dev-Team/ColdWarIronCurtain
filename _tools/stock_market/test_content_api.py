@@ -181,7 +181,7 @@ class ContentAPI(unittest.TestCase):
         c.run("cwic_stock_init_portfolio")
         # Layout and the scrollbar are outside the valuation pass.
         c.effects["cwic_stock_screen_build_rows"] = []
-        c.saved.update(cwic_stock_screen_slot=0, cwic_stock_quantity=ONE)
+        c.saved["cwic_stock_screen_slot"] = 0
         c.market(k="1.23456")
         c.array("quote")[:3] = list(map(fp.raw, ("11.117", "12.009", "0.001")))
         c.arrays["cwic_stock_lots"][:3] = [3 * ONE, 0, 11 * ONE]

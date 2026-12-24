@@ -17,3 +17,32 @@ cwic_cb_can_pay = {
 		}
 	}
 }
+
+# US grants only. The Congress and Committee have an up-front payment. The old aggregate
+# has no recipient history, so acknowledge only the existence of that account.
+cwic_cb_usa_grant_history = {
+	OR = {
+		check_variable = { cwic_cb_state^5 > 0 }
+		check_variable = { cwic_cb_state^6 > 0 }
+		check_variable = { cwic_cb_state^16 > 0 }
+		has_country_flag = cwic_cb_funded_afme
+		has_country_flag = cwic_cb_funded_usnsa
+		has_country_flag = cwic_cb_funded_encounter
+	}
+}
+
+cwic_cb_usa_active_grants = {
+	OR = {
+		check_variable = { cwic_cb_state^5 = 1 }
+		check_variable = { cwic_cb_state^6 = 1 }
+		check_variable = { cwic_cb_state^16 = 1 }
+		check_variable = { cwic_cb_state^17 = 1 }
+		check_variable = { cwic_cb_state^18 = 1 }
+		check_variable = { cwic_cb_state^19 = 1 }
+	}
+}
+
+cwic_cb_usa_review_undecided = {
+	NOT = { has_country_flag = cwic_cb_katzenbach_complied }
+	NOT = { has_country_flag = cwic_cb_katzenbach_continued }
+}

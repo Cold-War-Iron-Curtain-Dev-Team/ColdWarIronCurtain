@@ -17,6 +17,10 @@
 #   Intermountain Aviation: church-i; cia-olc-journal-1975-08-06; csi-leary-1995; fbi-intermountain; gart-2019; globe-1980-evergreen; new-times-1974; oregonian-1988; rockefeller-1975; time-1986-doole
 #   HEXAGON (Perkin-Elmer): afsp-mission-1201; cia-mcmahon-1965; nro-aldridge-1986; nro-costs-first-launch-1983; nro-haines-1997; nro-hexagon-milestones; nro-hexagon-story; nro-hill-1985; nro-perry-iiib
 #   HEXAGON (Itek): land-panel-1965; nro-mcmillan-1965-funding; nro-mcmillan-1965-gamhex; nro-perry-iiib
+#   Committee for Free Asia: dtpillar-1; frus-press; frus-taf; klein-2020; taf-korea
+#   American Friends of the Middle East: frus-press; warner-10; warner-8; warner-9
+#   US National Student Association: frus-press; warner-8
+#   Encounter: warner-10
 #
 #   church-i: U.S. Senate, Select Committee to Study Governmental Operations with Respect to Intelligence Activities, Final Report, Book I: Foreign and Military Intelligence, S. Rep. 94-755 (1976), https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
 #   church-iv: The same report, Book IV: Supplementary Detailed Staff Reports on Foreign and Military Intelligence (History of the Central Intelligence Agency), https://archive.org/stream/finalreportofsel04unit/finalreportofsel04unit_djvu.txt
@@ -78,6 +82,16 @@
 #   new-times-1974: Ronald Ridenhour, article on Intermountain Aviation, New Times, vol. 3 no. 1, 12 July 1974, https://archive.org/details/sim_new-times_1974-07-12_3_1
 #   rockefeller-1975: Report to the President by the Commission on CIA Activities Within the United States (Rockefeller Commission), June 1975 (CIA copy, CIA-RDP80M01133A000900130001-5), https://archive.org/details/cia-readingroom-document-cia-rdp80m01133a000900130001-5
 #   cia-olc-journal-1975-08-06: CIA, Journal, Office of Legislative Counsel, 6 August 1975 (CIA-RDP77M00144R000400010092-9), https://archive.org/details/cia-readingroom-document-cia-rdp77m00144r000400010092-9
+#   warner-8: Michael Warner, Hearts and Minds (1999), ISCAP 2014-090, part 8, https://www.archives.gov/files/declassification/iscap/pdf/2014-090-doc-1-part-8.pdf
+#   warner-9: Michael Warner, Hearts and Minds (1999), ISCAP 2014-090, part 9, https://www.archives.gov/files/declassification/iscap/pdf/2014-090-doc-1-part-9.pdf
+#   warner-10: Michael Warner, Hearts and Minds (1999), ISCAP 2014-090, part 10, https://www.archives.gov/files/declassification/iscap/pdf/2014-090-doc-1-part-10.pdf
+#   dtpillar-1: CIA, Committee for Free Asia, DTPILLAR vol. 1, document 1, https://www.cia.gov/readingroom/docs/DTPILLAR%20%20%20VOL.%201_0001.pdf
+#   klein-2020: Christina Klein, Cold War Cosmopolitanism (University of California Press, 2020), p. 29, https://webfiles.ucpress.edu/oa/9780520968981_WEB.pdf#page=48
+#   taf-korea: The Asia Foundation, A Partner for Change, p. 19, https://asiafoundation.org/wp-content/uploads/2017/06/A-Partner-for-Change.pdf#page=19
+#   rfa-1953: Richard H. Cummings, The CIA and the Committee for Free Asia under Project DTPILLAR, Wilson Center, https://www.wilsoncenter.org/blog-post/cia-and-committee-free-asia-under-project-dtpillar
+#   frus-taf: FRUS 1964-1968, volume X, document 176, CIA to the 303 Committee, 12 April 1967, https://history.state.gov/historicaldocuments/frus1964-68v10/d176
+#   frus-press: FRUS 1964-1968, volume XXXIII, document 260, Ramparts and the review of covert funding, https://history.state.gov/historicaldocuments/frus1964-68v33/d260
+#   frus-review: FRUS 1917-1972, Public Diplomacy VII, document 144, Katzenbach report, https://history.state.gov/historicaldocuments/frus1917-72PubDipv07/d144
 # Quotations, pages and the values that are design and not record: _tools/venture_capital/data/covert_book.json.
 
 CWIC_covert_book_decisions = {
@@ -408,7 +422,9 @@ CWIC_covert_book_decisions = {
 		visible = {
 			has_country_flag = cwic_cb_has_book
 			check_variable = { cwic_cb_state^5 = 0 }
-			date > 1950.4.6
+			date > 1950.4.7
+			date < 1966.9.1
+			NOT = { has_country_flag = cwic_cb_katzenbach_complied }
 			NOT = { has_global_flag = cwic_vc_church_committee_ban }
 		}
 		available = {
@@ -429,18 +445,18 @@ CWIC_covert_book_decisions = {
 		}
 	}
 
-	# The Congress for Cultural Freedom: part from 1966-01-01
+	# The Congress for Cultural Freedom: part from 1950-04-07
 	CWIC_cb_end_congress = {
 		icon = eng_propaganda_campaigns
 		allowed = { original_tag = USA }
 		visible = {
 			has_country_flag = cwic_cb_has_book
 			check_variable = { cwic_cb_state^5 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
 		}
-		available = { date > 1965.12.31 }
 		ai_will_do = {
 			factor = 1
-			modifier = { factor = 0 NOT = { date > 1966.8.31 } }
+			modifier = { factor = 0 NOT = { date > 1966.9.1 } }
 		}
 		complete_effect = {
 			custom_effect_tooltip = CWIC_cb_end_congress_tt
@@ -452,14 +468,71 @@ CWIC_covert_book_decisions = {
 		}
 	}
 
-	# The foundation conduits: open from 1950-04-07
-	CWIC_cb_open_foundations = {
+	# Committee for Free Asia: open from 1951-03-12
+	CWIC_cb_open_free_asia = {
 		icon = eng_propaganda_campaigns
 		allowed = { original_tag = USA }
 		visible = {
 			has_country_flag = cwic_cb_has_book
-			check_variable = { cwic_cb_state^6 = 0 }
-			date > 1950.4.6
+			check_variable = { cwic_cb_state^16 = 0 }
+			date > 1951.3.12
+			date < 1967.2.14
+			NOT = { check_variable = { cwic_cb_state^6 = 1 } }
+			NOT = { has_country_flag = cwic_cb_katzenbach_complied }
+			NOT = { has_global_flag = cwic_vc_church_committee_ban }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0.15 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_free_asia_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 16 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# Committee for Free Asia: end from 1951-03-12
+	CWIC_cb_end_free_asia = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^16 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1967.12.31 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_free_asia_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 16 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# American Friends of the Middle East: open from 1951-05-01
+	CWIC_cb_open_afme = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^17 = 0 }
+			date > 1951.5.1
+			date < 1967.2.14
+			NOT = { check_variable = { cwic_cb_state^6 = 1 } }
+			NOT = { has_country_flag = cwic_cb_katzenbach_complied }
 			NOT = { has_global_flag = cwic_vc_church_committee_ban }
 		}
 		available = {
@@ -471,11 +544,145 @@ CWIC_covert_book_decisions = {
 		}
 		ai_will_do = { factor = 1 }
 		complete_effect = {
-			custom_effect_tooltip = CWIC_cb_open_foundations_tt
+			custom_effect_tooltip = CWIC_cb_open_afme_tt
 			hidden_effect = {
-				set_temp_variable = { cwic_cb_slot = 6 }
+				set_temp_variable = { cwic_cb_slot = 17 }
 				set_temp_variable = { cwic_cb_open_year = global.year }
 				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# American Friends of the Middle East: end from 1951-05-01
+	CWIC_cb_end_afme = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^17 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1967.12.31 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_afme_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 17 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# US National Student Association: open from 1952-01-01
+	CWIC_cb_open_usnsa = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^18 = 0 }
+			date > 1952.1.1
+			date < 1967.2.14
+			NOT = { check_variable = { cwic_cb_state^6 = 1 } }
+			NOT = { has_country_flag = cwic_cb_katzenbach_complied }
+			NOT = { has_global_flag = cwic_vc_church_committee_ban }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_usnsa_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 18 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# US National Student Association: end from 1952-01-01
+	CWIC_cb_end_usnsa = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^18 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1967.1.1 } }
+			modifier = { factor = 0 check_variable = { global.cwic_cb_year < 1967 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_usnsa_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 18 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
+			}
+		}
+	}
+
+	# Encounter: open from 1953-10-01
+	CWIC_cb_open_encounter = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^19 = 0 }
+			date > 1953.10.1
+			date < 1964.1.1
+			check_variable = { cwic_cb_state^5 = 1 }
+			NOT = { check_variable = { cwic_cb_state^6 = 1 } }
+			NOT = { has_country_flag = cwic_cb_katzenbach_complied }
+			NOT = { has_global_flag = cwic_vc_church_committee_ban }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CWIC_cb_tt_can_pay
+				set_temp_variable = { cwic_cb_due = 0 }
+				cwic_cb_can_pay = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_open_encounter_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 19 }
+				set_temp_variable = { cwic_cb_open_year = global.year }
+				cwic_cb_open = yes
+			}
+		}
+	}
+
+	# Encounter: end from 1953-10-01
+	CWIC_cb_end_encounter = {
+		icon = eng_propaganda_campaigns
+		allowed = { original_tag = USA }
+		visible = {
+			has_country_flag = cwic_cb_has_book
+			check_variable = { cwic_cb_state^19 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { date > 1964.1.1 } }
+			modifier = { factor = 0 check_variable = { global.cwic_cb_year < 1964 } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = CWIC_cb_end_encounter_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_cb_slot = 19 }
+				set_temp_variable = { cwic_cb_close_year = global.year }
+				cwic_cb_end = yes
 			}
 		}
 	}
@@ -487,10 +694,11 @@ CWIC_covert_book_decisions = {
 		visible = {
 			has_country_flag = cwic_cb_has_book
 			check_variable = { cwic_cb_state^6 = 1 }
+			NOT = { has_country_flag = cwic_cb_katzenbach_pending }
 		}
 		ai_will_do = {
 			factor = 1
-			modifier = { factor = 0 NOT = { date > 1967.12.30 } }
+			modifier = { factor = 0 NOT = { date > 1967.12.31 } }
 		}
 		complete_effect = {
 			custom_effect_tooltip = CWIC_cb_end_foundations_tt

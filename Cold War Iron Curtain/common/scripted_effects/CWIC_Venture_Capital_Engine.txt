@@ -164,8 +164,14 @@ cwic_vc_check_milestones = {
 		limit = { check_variable = { global.cwic_stock_week > 361 } NOT = { has_global_flag = cwic_vc_ms_wurlitzer_1952 } }
 		set_global_flag = cwic_vc_ms_wurlitzer_1952
 		if = {
-			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA NOT = { has_global_flag = cwic_vc_wisner_refused } }
-			USA = { country_event = { id = cwic_vc.18 } }
+			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA }
+			USA = {
+				cwic_cb_ensure = yes
+				if = {
+					limit = { cwic_cb_usa_active_grants = yes }
+					country_event = { id = cwic_vc.18 }
+				}
+			}
 		}
 	}
 
@@ -243,24 +249,12 @@ cwic_vc_check_milestones = {
 		}
 	}
 
-	# 1967-03-01 (week 1136): The Ramparts Disclosures (CIA foundation conduits exposed)
+	# The Covert Book handles the two US disclosures on their actual days.
+	# On initialisation only, retire dates already past in a later bookmark.
 	if = {
-		limit = { check_variable = { global.cwic_stock_week > 1135 } NOT = { has_global_flag = cwic_vc_ms_ramparts_1967 } }
-		set_global_flag = cwic_vc_ms_ramparts_1967
-		if = {
-			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA }
-			USA = { country_event = { id = cwic_vc.5 } }
-		}
-	}
-
-	# 1967-04-15 (week 1142): Katzenbach Committee Cover-Up Choice
-	if = {
-		limit = { check_variable = { global.cwic_stock_week > 1141 } NOT = { has_global_flag = cwic_vc_ms_katzenbach_1967 } }
-		set_global_flag = cwic_vc_ms_katzenbach_1967
-		if = {
-			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA NOT = { has_global_flag = cwic_vc_wisner_refused } }
-			USA = { country_event = { id = cwic_vc.22 } }
-		}
+		limit = { check_variable = { cwic_vc_notify = 0 } }
+		if = { limit = { date > 1967.2.14 } set_global_flag = cwic_vc_ms_ramparts_1967 }
+		if = { limit = { date > 1967.3.29 } set_global_flag = cwic_vc_ms_katzenbach_1967 }
 	}
 
 	# 1969-09-01 (week 1266): FRA Sophia Antipolis Science Park
@@ -295,8 +289,14 @@ cwic_vc_check_milestones = {
 		limit = { check_variable = { global.cwic_stock_week > 1459 } NOT = { has_global_flag = cwic_vc_ms_jewels_1973 } }
 		set_global_flag = cwic_vc_ms_jewels_1973
 		if = {
-			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA NOT = { has_global_flag = cwic_vc_wisner_refused } }
-			USA = { country_event = { id = cwic_vc.23 } }
+			limit = { check_variable = { cwic_vc_notify = 1 } country_exists = USA }
+			USA = {
+				cwic_cb_ensure = yes
+				if = {
+					limit = { OR = { has_country_flag = cwic_vc_covert_channel_authorized cwic_cb_usa_grant_history = yes has_country_flag = cwic_cb_katzenbach_continued } }
+					country_event = { id = cwic_vc.23 }
+				}
+			}
 		}
 	}
 

@@ -10,23 +10,18 @@ import random
 import re
 import unittest
 from copy import deepcopy
-from datetime import date
 
-import engine_reference as er
 import fixedpoint as fp
 from content_harness import COMMON, FINANCE, FINANCE_CHECKS, ONE, Country
-from history_path import game_day
 from market_data import MarketData
 
 MARKET = MarketData()
 MOD = COMMON.parent
-START = date(1949, 5, 23)
-IBM = "constant:cwic_stock_id.ibm"
-IBM_SLOT = 2
 NEW_FILES = ("common/scripted_effects/CWIC_Finance_Cash.txt", "common/scripted_triggers/CWIC_Finance_Cash_Triggers.txt",
              "common/on_actions/CWIC_Finance_Cash_on_actions.txt", "localisation/english/CWIC_Finance_Cash_l_english.yml")
 # Every script file of the market, the venture module and the ledgers.
-MINE = ("CWIC_Stock_Market", "CWIC_Venture_Capital", "CWIC_Covert_Book", "CWIC_Sponsor", "CWIC_Finance_Cash", "CWIC_Workbench")
+MINE = ("CWIC_Stock_Market", "CWIC_Venture_Capital", "CWIC_Covert_Book", "CWIC_Sponsor", "CWIC_State_Market", "CWIC_Finance_Cash",
+        "CWIC_Workbench")
 
 
 def my_scripts():
@@ -47,7 +42,7 @@ def treasury_reads(code, helper=False):
     """How often a script reads the treasury, apart from the reads that are allowed: a trigger's own free cash,
     a ledger's log line and, in the finance file alone, the step that takes the economy's sum from it."""
     allowed = [r"\{ value = currentMoney subtract = cwic_fin_held \}",
-               r"set_variable = \{ global\.cwic_(cb|sp)_log_money = currentMoney \}"]
+               r"set_variable = \{ global\.cwic_(cb|sp|st)_log_money = currentMoney \}"]
     if helper:
         allowed.append(r"\{ value = currentMoney subtract = cwic_trq_held \}")
     for pattern in allowed:

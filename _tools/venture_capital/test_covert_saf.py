@@ -259,7 +259,10 @@ class Files(unittest.TestCase):
             self.assertEqual(get(get(ended, "ai_will_do"), "factor"), "1", "the record ends every holding of this book")
         self.assertIn(("check_variable", "=", [("cwic_cb_answered^0", "=", "1")]), get(decision("open_citizen"), "visible"))
         for book in tc.BOOKS[:3]:
-            self.assertNotRegex(bc.names(book).decisions.read_text(encoding="utf-8"), r"date < |apartheid", "the other books offer as before")
+            others = bc.names(book).decisions.read_text(encoding="utf-8")
+            self.assertNotIn("apartheid", others)
+            ends = [bc.game_date(cr.offered_until(book, h)) for h in cr.holdings(book) if cr.offered_until(book, h)]
+            self.assertCountEqual(re.findall(r"date < ([\d.]+)", others), ends, "only the pack's own offers expire")
 
     def test_the_two_pages_cost_what_the_pack_says(self):
         pages = {get(row, "id"): row for key, _, row in parse(bc.EVENTS.read_text(encoding="utf-8")) if key == "country_event"}

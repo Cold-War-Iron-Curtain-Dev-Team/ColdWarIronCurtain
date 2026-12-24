@@ -237,8 +237,11 @@ class VentureCapitalTest(unittest.TestCase):
         for kind, _, body in events:
             if kind in ("country_event", "news_event"):
                 for fld in ("title", "desc"):
-                    k = get(body, fld)
-                    self.assertIn(k, ev_keys, f"Missing event loc key {k}")
+                    variants = getall(body, fld)
+                    self.assertTrue(variants, f"Missing {fld} for {get(body, 'id')}")
+                    for value in variants:
+                        k = get(value, "text") if isinstance(value, list) else value
+                        self.assertIn(k, ev_keys, f"Missing event loc key {k}")
                 for opt in getall(body, "option"):
                     ok = get(opt, "name")
                     self.assertIn(ok, ev_keys, f"Missing option loc key {ok}")

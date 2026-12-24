@@ -43,7 +43,7 @@ STAGED = [holding for holding in cr.holdings(BOOK) if holding.stages]
 ON_RECORD = [holding for holding in STAGED if not holding.off_record]
 # On the record's course: the state of HEXAGON when the course ends (ended: its last launch was on 18 April 1986), and
 # the meter the inquiry of 1975 finds.
-HEXAGON_AT_THE_END, METER_AT_THE_INQUIRY = 2, "25.5"
+HEXAGON_AT_THE_END, METER_AT_THE_INQUIRY = 2, "25"
 QUESTIONS = cr.questions(BOOK)
 
 
@@ -519,7 +519,7 @@ class Files(unittest.TestCase):
         used.add(bc.MODIFIER)
         self.assertEqual(used - keys, set())
         self.assertEqual({key for key in keys - used if not re.fullmatch(r"CWIC_cb_row_\d+_\w+", key)}, set())
-        for name in re.findall(r"\[(GetCWICCBRow\d+)\]", bc.YML.read_text(encoding="utf-8-sig")):
+        for name in re.findall(r"\[(GetCWIC(?:CBRow\d+|AsiaGrant))\]", bc.YML.read_text(encoding="utf-8-sig")):
             self.assertIn(f"name = {name}\n", bc.SLOC.read_text(encoding="utf-8"))
 
     def test_the_decisions_stand_as_the_pack_says(self):
@@ -527,11 +527,16 @@ class Files(unittest.TestCase):
         self.assertEqual([name for name, _, _ in parsed], [bc.CATEGORY, bc.TECH_CATEGORY])
         for holding in cr.holdings(BOOK):
             decisions = get(parsed, bc.TECH_CATEGORY if holding.tech else bc.CATEGORY)
-            self.assertEqual(len(decisions), 2 * len(cr.books(BOOK, holding.tech)))
+            self.assertEqual(len(decisions), 2 * len(cr.books(BOOK, holding.tech)) + int(not holding.tech))
+            if holding.legacy:
+                self.assertNotIn(f"CWIC_cb_open_{holding.key}", [key for key, _, _ in decisions])
+                self.assertIn(f"CWIC_cb_end_{holding.key}", [key for key, _, _ in decisions])
+                continue
             opened, ended = get(decisions, f"CWIC_cb_open_{holding.key}"), get(decisions, f"CWIC_cb_end_{holding.key}")
             visible = get(opened, "visible")
             before = holding.open_day.fromordinal(holding.open_day.toordinal() - 1)
-            self.assertIn(("date", ">", f"{before.year}.{before.month}.{before.day}"), visible)
+            start = holding.open_day if holding.key in BOOK["design"]["network"]["review"] else before
+            self.assertIn(("date", ">", f"{start.year}.{start.month}.{start.day}"), visible)
             # A company needs the President's leave of 1950 and is not offered once it was refused.
             refused = ("NOT", "=", [("has_global_flag", "=", "cwic_vc_wisner_refused")]) in visible
             self.assertEqual(refused, holding.kind == "proprietary", holding.key)
@@ -683,12 +688,17 @@ class Steps(unittest.TestCase):
     def test_the_decision_is_never_offered_when_the_step_would_refuse(self):
         looser = tighter = 0
         for holding in cr.holdings(BOOK):
+            if holding.legacy:
+                continue  # no new offer for an old account
             for k in ("20", "3.98451", "24.61357", "0.5"):
                 cost = fp.multiply(holding.open_usd, fp.raw(k))
                 for thousandths in range(-2, 4):
                     for carry in ("0", "0.4", "0.99999"):
                         money = fp.divide(cost, 1000 * ONE) + thousandths * fp.raw("0.001")
                         pair = Pair(self, k=k)
+                        if holding.requires:
+                            self.assertFalse(pair.open(holding.slot, 1960))
+                            self.assertTrue(pair.open(SLOT[holding.requires], 1950))
                         if holding.gate is not None:
                             # A line an answer opens is offered only once that answer was given.
                             self.assertFalse(pair.open(holding.slot, 1960))
@@ -786,21 +796,23 @@ class Steps(unittest.TestCase):
         pair.settle(1975, ban=True)
         by_key = {key: pair.twin.state[SLOT[key]] // ONE for key in BOOK_KEYS}
         self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "intermountain": 0, "free_europe": 1, "liberty": 0, "congress": 0,
-                                  "foundations": 0})
+                                  "free_asia": 0, "afme": 0, "usnsa": 0, "encounter": 0})
         weights = sum(HOLDING[key].weight for key in opened)
         self.assertEqual(pair.twin.exposure, meter + weights - fp.raw("4"), "a forced sale brings no relief")
         self.assertGreater(pair.twin.retained, 0, "the insurance complex is still a company of the book")
 
     def test_the_meter_is_left_to_the_venture_module_where_it_runs(self):
         pair = Pair(self, money="10", k="20", exposure="50")
-        foundations = SLOT["foundations"]              # 2 a year on the meter
-        pair.open(foundations, 1950)
+        # Two live conduits add two a year to the meter.
+        pair.open(SLOT["congress"], 1950)
+        pair.open(SLOT["free_europe"], 1950)
         pair.settle(1951, module_decays=True)
         self.assertEqual(pair.twin.exposure, fp.raw("52"))
         pair.settle(1952)
         self.assertEqual(pair.twin.exposure, fp.raw("50"))
         pair = Pair(self, exposure="99")
-        pair.open(foundations, 1950)
+        pair.open(SLOT["congress"], 1950)
+        pair.open(SLOT["free_europe"], 1950)
         pair.country.saved["cwic_vc_covert_exposure"] = pair.twin.exposure = fp.raw("99.5")
         pair.settle(1951, module_decays=True)
         self.assertEqual(pair.twin.exposure, 100 * ONE)
@@ -832,7 +844,8 @@ class Steps(unittest.TestCase):
             seen.append(step[0])
         self.assertEqual(set(seen), {"settle", "open", "close", "leave", "press", "answer"})
         by_key = {key: pair.twin.state[slot] // ONE for key, slot in SLOT.items()}
-        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 2, "liberty": 2, "congress": 2, "foundations": 2,
+        self.assertEqual(by_key, {"cat": 2, "sat": 2, "insurance": 1, "free_europe": 2, "liberty": 2, "congress": 2, "foundations": 0,
+                                  "free_asia": 2, "afme": 2, "usnsa": 2, "encounter": 2,
                                   "atlas": 2, "u2": 2, "corona": 2, "harvest": 2, "oxcart": 2, "inqtel": 1,
                                   "intermountain": 2, "hexagon": HEXAGON_AT_THE_END, "hexagon_itek": 0})
         results = [(holding.slot, category) for holding in cr.holdings(BOOK) for category in holding.yields.values()]
@@ -985,7 +998,7 @@ class Programmes(unittest.TestCase):
         self.assertEqual((saved["cwic_cb_held"], saved["cwic_cb_held_book"], saved["cwic_cb_serving"], saved["cwic_cb_building"]),
                          (4 * ONE, 2 * ONE, ONE, ONE))
         self.assertEqual(saved["cwic_cb_paid_tech"], fp.raw("0.95") + fp.raw("1.256") + fp.raw("16.872"))
-        self.assertEqual(saved["cwic_cb_ui_paid_book"], fp.raw("0.05") + fp.raw("14.42") + fp.raw("0.5"))
+        self.assertEqual(saved["cwic_cb_ui_paid_book"], fp.raw("0.05") + fp.raw("14.42") + fp.raw("0.46"))
         self.assertEqual(saved["cwic_cb_paid"], saved["cwic_cb_paid_tech"] + saved["cwic_cb_ui_paid_book"])
 
     def test_a_book_kept_before_the_programmes_grows_to_fit(self):
@@ -1116,7 +1129,7 @@ class Questions(unittest.TestCase):
 
     def test_the_question_is_the_one_the_pack_gives(self):
         question = QUESTIONS[0]
-        self.assertEqual((len(QUESTIONS), question.number, question.day.isoformat()), (1, 1, "1965-02-24"))
+        self.assertEqual((len(QUESTIONS), question.number, question.day.isoformat()), (2, 1, "1965-02-24"))
         self.assertEqual(question.needs, [SLOT["corona"]])
         self.assertEqual((question.record, question.pays, question.tech), (1, [fp.raw("0.25"), 0], True))
         self.assertEqual(cr.gates(BOOK), {"hexagon": (0, 1), "hexagon_itek": (0, 2)})
@@ -1138,7 +1151,7 @@ class Questions(unittest.TestCase):
         self.assertEqual(pair.ask(day - datetime.timedelta(days=1)), [], "the day before")
         self.assertEqual(pair.ask(day), [1])
         self.assertEqual(pair.country.pages, [self.PAGE])
-        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE], [0]), "put, and a person has still to answer")
+        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE, 0], [0, 0]), "put, and a person has still to answer")
         self.assertEqual(pair.country.logs[-1].split(";")[1], "settle", "putting it logs nothing")
         for later in (1, 30, 400):
             self.assertEqual(pair.ask(day + datetime.timedelta(days=later)), [], "it is put once")
@@ -1163,7 +1176,7 @@ class Questions(unittest.TestCase):
         before, money = pair.twin.paid_tech, pair.twin.money
         self.assertEqual(pair.ask(self.DAY, human=False), [1])
         self.assertEqual(pair.country.pages, [], "no page for a country the AI plays")
-        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE], [ONE]))
+        self.assertEqual((pair.twin.asked, pair.twin.answered), ([ONE, 0], [ONE, 0]))
         self.assertEqual(pair.twin.paid_tech, before + fp.raw("0.25"), "the 250,000 dollars of the hand-over")
         self.assertEqual(pair.twin.money, money - fp.raw("0.005"), "0.25 million dollars at 20 a million: 5 thousandths")
         self.assertEqual(pair.country.logs[-1], "CWIC_COVERT;answer;1;1;1;0")
@@ -1201,7 +1214,7 @@ class Questions(unittest.TestCase):
         self.assertEqual(pair.twin.paid_tech, before + fp.raw("0.25"))
         for choice in (1, 2):
             self.assertFalse(pair.answer(1, choice))
-        self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before + fp.raw("0.25"), money, [ONE]))
+        self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before + fp.raw("0.25"), money, [ONE, 0]))
         self.assertEqual(sum(1 for line in pair.country.logs if line.startswith("CWIC_COVERT;answer;")), 1)
         self.assertEqual(pair.twin.events[-1], ("answer", 1, 1, 1))
 
@@ -1217,18 +1230,18 @@ class Questions(unittest.TestCase):
     def test_an_answer_the_book_does_not_have_changes_nothing(self):
         pair = self.serving()
         lines = len(pair.country.logs)
-        for number, choice in ((1, 0), (1, 3), (1, -1), (2, 1), (0, 1), (-1, 2)):
+        for number, choice in ((1, 0), (1, 3), (1, -1), (3, 1), (0, 1), (-1, 2)):
             self.assertFalse(pair.answer(number, choice), (number, choice))
-        self.assertEqual((pair.twin.asked, pair.twin.answered, len(pair.country.logs)), ([0], [0], lines))
+        self.assertEqual((pair.twin.asked, pair.twin.answered, len(pair.country.logs)), ([0, 0], [0, 0], lines))
 
     def test_left_unanswered_it_takes_the_answer_of_the_record_at_the_settlement(self):
         pair = self.serving()
         pair.settle(1964)
-        self.assertEqual(pair.twin.answered, [0], "a question not yet put is not answered for the book")
+        self.assertEqual(pair.twin.answered, [0, 0], "a question not yet put is not answered for the book")
         pair.ask(self.DAY)
         lines = len(pair.country.logs)
         pair.settle(1965)
-        self.assertEqual((pair.twin.answered, pair.twin.events[-1]), ([ONE], ("answer", 1, 1, 1)))
+        self.assertEqual((pair.twin.answered, pair.twin.events[-1]), ([ONE, 0], ("answer", 1, 1, 1)))
         self.assertEqual([line.split(";")[1] for line in pair.country.logs[lines:]], ["answer", "settle"], "the answer first, then the year")
         pair.settle(1966)
         self.assertEqual(sum(1 for event in pair.twin.events if event[0] == "answer"), 1, "it lapses once")
@@ -1246,7 +1259,7 @@ class Questions(unittest.TestCase):
             before, money = pair.twin.paid_tech, pair.twin.money
             self.assertTrue(pair.answer(1, 1))
             self.assertEqual(pair.twin.events[-1], ("answer", 1, 1, 0))
-            self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before, money, [ONE]))
+            self.assertEqual((pair.twin.paid_tech, pair.twin.money, pair.twin.answered), (before, money, [ONE, 0]))
             self.assertEqual(pair.country.logs[-1], "CWIC_COVERT;answer;1;1;0;0")
             pair.trade_held("0")
             pair.money("100")
@@ -1283,7 +1296,7 @@ class Questions(unittest.TestCase):
         country.step("cwic_cb_maybe_ask")
         for name in bc.ARRAYS:
             self.assertEqual(len(country.arrays["cwic_cb_" + name]), len(BOOK["holdings"]), name)
-        self.assertEqual((country.arrays["cwic_cb_asked"], country.arrays["cwic_cb_answered"]), ([ONE], [0]))
+        self.assertEqual((country.arrays["cwic_cb_asked"], country.arrays["cwic_cb_answered"]), ([ONE, 0], [0, 0]))
         self.assertEqual(country.pages, [self.PAGE])
 
     def test_the_daily_pulse_asks_every_country_that_keeps_a_book(self):
@@ -1420,7 +1433,7 @@ class Pulse(unittest.TestCase):
     def test_a_new_year_settles_the_year_that_ended_once(self):
         country = self.country()
         country.run("cwic_cb_pulse")
-        country.temp.update({"cwic_cb_slot": SLOT["foundations"] * ONE, "cwic_cb_open_year": 1950 * ONE})
+        country.temp.update({"cwic_cb_slot": SLOT["congress"] * ONE, "cwic_cb_open_year": 1950 * ONE})
         country.run("cwic_cb_open")
         for day in range(3):
             country.saved["global.cwic_stock_day"] += ONE
@@ -1433,7 +1446,7 @@ class Pulse(unittest.TestCase):
             country.temp.clear()
             country.run("cwic_cb_pulse")
         self.assertEqual([line.split(";")[1:3] for line in country.logs], [["open", "1950"], ["settle", "1950"]])
-        self.assertEqual(country.saved["cwic_vc_covert_exposure"], 0, "2 for the foundations, less the year's 4, not below 0")
+        self.assertEqual(country.saved["cwic_vc_covert_exposure"], 0, "1 for the Congress, less the year's 4, not below 0")
 
     def test_the_hook_runs_the_pulse_once_a_day(self):
         hook = get(get(get(parse(ON_ACTIONS.read_text(encoding="utf-8")), "on_actions"), "on_daily"), "effect")
@@ -1529,7 +1542,9 @@ class GameFixture(unittest.TestCase):
         files = fixture.render(BOOK)
         lifted = files["common/decisions/" + bc.DECISIONS.name]
         real = bc.build_decisions(BOOK)
-        self.assertEqual(re.sub(r"date > [\d.]+", "date > X", lifted), re.sub(r"date > [\d.]+", "date > X", real))
+        self.assertNotIn("date <", lifted)
+        without_expiry = re.sub(r"\t+date < [\d.]+\n", "", real)
+        self.assertEqual(re.sub(r"date > [\d.]+", "date > X", lifted), re.sub(r"date > [\d.]+", "date > X", without_expiry))
         self.assertEqual(set(re.findall(r"date > ([\d.]+)", lifted)), {"1949.1.1"})
         self.assertEqual(bc.DECISIONS.read_text(encoding="utf-8"), real, "the mod's own file keeps its dates")
         # The tables: only the day of each question differs.
