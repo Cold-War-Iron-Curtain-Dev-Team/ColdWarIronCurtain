@@ -2995,3 +2995,40 @@ Monthly world averages from the third close on:
 - **Stability and crises.** Average stability moved by at most 0.6 points. Countries at crisis level 2 or worse went from 12.5 to 12.8 (1949) and from 51.8 to 53.2 (1980) with orders.
 - **Accounts.** All eight runs reconcile, and no overlay file produced an error.
 - **Limits.** One run per arm, and AI games diverge, so differences of a percent or two are not proven. Players who buy by hand would have to order recipe inputs themselves, and nothing shows them the need yet.
+
+## Resource rights, 2026-12-23
+
+**Engine behaviour (probes, 1949, PER grants the USA Khuzestan, state 413).**
+- `give_resource_rights` moves the state's output from the owner's pool to the holder's. PER fell from 500 to 249 oil, and the USA rose by 223: each country applies its own resource factor to the state's 185.9.
+- When the state changes owner, the engine drops the right.
+- War ends it for good: PER kept the oil after a white peace.
+- `remove_resource_rights = var:x` works in the holder's scope.
+- There is no trigger that reads a right.
+
+**Live grants before the change.** Only two moved anything:
+- PDG to the SOV: Ipeiros, 185 (8 steel, 2 chromium).
+- BRU to ENG: Brunei, 783 (4 oil).
+
+Four grants are on states with no resources: PER to the USA on 411 and 412 (oil), the KMT event on 1580, and BUL to the SOV on 212 (that focus adds tungsten to 212 first). `sd_complete_effect` has no caller. All 38 removals cleared grants from the commented-out `04_mtg_on_actions.txt`. `PER_Nationalize_the_AIOC` removed ENG's rights and left the USA's.
+
+**Rule (approved).** The holder pays the owner a royalty of half the world price on the state's output. The output is the state's `resource@`, before either country's factor.
+- Each right is a source 6 row: compulsory, no freight, settled, collected and inherited like any other leg, with FX.
+- The allocation books the row's quantity without moving goods, because the engine already moved them.
+- While a third country controls the state, the quantity is 0. A row at 0 closes after its last bill, and a new one opens at the current price once the right flows again. Rows also age out after 12 months and reopen at the new price.
+- War or an embargo between holder and owner ends the right: the tick calls the native removal and drops the entry. An embargo is approved to end it because the engine would keep moving goods under one.
+- An entry whose state has changed owner is dropped.
+
+**Code.**
+- `cwic_trade_rights_register` runs after each live grant and records holder entries (`cwic_rr_st`, `cwic_rr_own`, `cwic_rr_k`, `cwic_rr_rid`).
+- `cwic_trade_rights_unregister` runs after each removal.
+- `cwic_trade_rights_world` runs in the UNS tick, after purchasing and before the allocation.
+- `PER_Nationalize_the_AIOC` now removes the USA's rights on 411 and 412. The no-op removals were dropped: the NGA, LBA, COG and IRQ focuses, and the five French blocks in `ic_pulse`.
+- `ordinary_finance_census.py` reads the 11 changed content files at `3180bee5c1` while their contents match `RIGHTS_SHA256`.
+
+**Game test.** In the same probe, a register call opened oil (185.93 at 0.75) and rubber (1 at 0.25) rows on 2 June, and they were billed 0.139 D and 0.00025 D on 1 July.
+- A war or an embargo closed the rows with reason 1 at the next close. The next tick removed the right: PER went back to 500 oil.
+- A new grant after the embargo was lifted opened new rows.
+- Moving the state to IRQ dropped the entries. The last allocation was billed, and the rows then closed with reason 2.
+- `trade_settlement.py check` reconciles every run.
+
+**Open.** The Trade tab lists royalty rows as automatic orders. The PER to USA grants on 411 and 412 move nothing; the oil is in 413.

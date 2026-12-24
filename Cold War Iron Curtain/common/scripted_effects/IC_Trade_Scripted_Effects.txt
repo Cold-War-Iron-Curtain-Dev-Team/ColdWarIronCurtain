@@ -1807,6 +1807,10 @@ cwic_trade_record_request = {
 	}
 	cwic_trade_item_price = yes
 	if = {
+		limit = { check_variable = { cwic_trq_in_src = 6 } }
+		multiply_temp_variable = { cwic_trq_p = 0.5 }
+	}
+	if = {
 		limit = { NOT = { check_variable = { cwic_frq_known = 1 } } }
 		set_variable = { cwic_trq_cur_seller = cwic_trq_in_seller }
 		cwic_trade_freight_quote = yes
@@ -2527,6 +2531,7 @@ cwic_trade_deliver_world = {
 				cwic_trade_classify = yes
 				set_variable = { cwic_trq_class^cwic_trq_i = cwic_trq_cls }
 				set_temp_variable = { cwic_trq_g = 0 }
+				set_temp_variable = { cwic_trq_a = 0 }
 				if = {
 					limit = {
 						check_variable = { cwic_trq_qty^cwic_trq_i > 0 }
@@ -2545,8 +2550,16 @@ cwic_trade_deliver_world = {
 						add_to_temp_variable = { cwic_trq_g = 3 }
 					}
 				}
+				if = {
+					limit = { check_variable = { cwic_trq_src^cwic_trq_i = 6 } }
+					if = {
+						limit = { check_variable = { cwic_trq_g > 0 } }
+						set_temp_variable = { cwic_trq_a = cwic_trq_qty^cwic_trq_i }
+					}
+					set_temp_variable = { cwic_trq_g = 0 }
+				}
 				add_to_array = { cwic_trq_grp = cwic_trq_g }
-				add_to_array = { cwic_trq_alc = 0 }
+				add_to_array = { cwic_trq_alc = cwic_trq_a }
 				add_to_temp_variable = { cwic_trq_i = 1 }
 			}
 		}
@@ -2671,7 +2684,10 @@ cwic_trade_deliver_world = {
 			}
 			set_temp_variable = { cwic_trq_arr = cwic_trq_got }
 			if = {
-				limit = { check_variable = { cwic_trq_got > 0 } }
+				limit = {
+					check_variable = { cwic_trq_got > 0 }
+					NOT = { check_variable = { cwic_trq_src^cwic_trq_i = 6 } }
+				}
 				if = {
 					limit = { check_variable = { cwic_trq_rte^cwic_trq_i > 1 } }
 					cwic_trade_sea_loss = yes
@@ -3596,4 +3612,179 @@ cwic_trade_page_orders = {
 		add_to_temp_variable = { cwic_tov_i = 1 }
 	}
 	set_variable = { cwic_tov_n = cwic_trq_id^num }
+}
+
+# Resource rights. give_resource_rights moves a state's output to the holder's pool; the engine drops the right when the
+# state changes owner and suspends it while the two are at war. Each grant site calls the register after the native
+# effect, and each removal site the unregister after remove_resource_rights. The holder keeps one entry per state and
+# item: cwic_rr_st (state), cwic_rr_own (owner at the grant), cwic_rr_k (item 1-6) and cwic_rr_rid (its open row or 0).
+# Any scope. Temps cwic_rr_in_holder = holder id, cwic_rr_in_st = state id, cwic_rr_in_k = item 1-6, or 0 for every raw
+# resource. A new grant of the same state replaces the holder's entries for it.
+cwic_trade_rights_register = {
+	var:cwic_rr_in_st = { owner = { set_temp_variable = { cwic_rr_g = THIS.id } } }
+	set_temp_variable = { cwic_rr_j = cwic_rr_in_k }
+	set_temp_variable = { cwic_rr_j1 = cwic_rr_in_k }
+	if = {
+		limit = { check_variable = { cwic_rr_in_k = 0 } }
+		set_temp_variable = { cwic_rr_j = 1 }
+		set_temp_variable = { cwic_rr_j1 = 6 }
+	}
+	var:cwic_rr_in_holder = {
+		cwic_trade_rights_unregister = yes
+		while_loop_effect = {
+			limit = { NOT = { check_variable = { cwic_rr_j > cwic_rr_j1 } } }
+			add_to_array = { cwic_rr_st = cwic_rr_in_st }
+			add_to_array = { cwic_rr_own = cwic_rr_g }
+			add_to_array = { cwic_rr_k = cwic_rr_j }
+			add_to_array = { cwic_rr_rid = 0 }
+			add_to_temp_variable = { cwic_rr_j = 1 }
+		}
+	}
+}
+
+# Holder scope, temp cwic_rr_in_st = state id: forget every entry for the state and stop its royalty rows.
+cwic_trade_rights_unregister = {
+	set_temp_variable = { cwic_rr_x = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_rr_x < cwic_rr_st^num } }
+		if = {
+			limit = { check_variable = { cwic_rr_st^cwic_rr_x = cwic_rr_in_st } }
+			set_temp_variable = { cwic_rr_rid_c = cwic_rr_rid^cwic_rr_x }
+			set_temp_variable = { cwic_rr_u = 0 }
+			cwic_trade_rights_row = yes
+			remove_from_array = { array = cwic_rr_st index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_own index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_k index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_rid index = cwic_rr_x }
+		}
+		else = {
+			add_to_temp_variable = { cwic_rr_x = 1 }
+		}
+	}
+}
+
+# Holder scope, temps cwic_rr_rid_c = request id, cwic_rr_u = quantity: set the quantity of that open row.
+# cwic_rr_found = 1 when the row is still open.
+cwic_trade_rights_row = {
+	set_temp_variable = { cwic_rr_found = 0 }
+	if = {
+		limit = { check_variable = { cwic_rr_rid_c > 0 } }
+		set_temp_variable = { cwic_rr_y = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { cwic_rr_y < cwic_trq_id^num }
+				check_variable = { cwic_rr_found = 0 }
+			}
+			if = {
+				limit = { check_variable = { cwic_trq_id^cwic_rr_y = cwic_rr_rid_c } }
+				set_variable = { cwic_trq_qty^cwic_rr_y = cwic_rr_u }
+				set_temp_variable = { cwic_rr_found = 1 }
+			}
+			add_to_temp_variable = { cwic_rr_y = 1 }
+		}
+	}
+}
+
+# State scope, temp cwic_trq_k = item 1-6: the state's output of it into temp cwic_rr_u.
+cwic_trade_rights_state_read = {
+	set_temp_variable = { cwic_rr_u = 0 }
+	if = {
+		limit = { check_variable = { cwic_trq_k = 1 } }
+		set_temp_variable = { cwic_rr_u = resource@oil }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 2 } }
+		set_temp_variable = { cwic_rr_u = resource@aluminium }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 3 } }
+		set_temp_variable = { cwic_rr_u = resource@rubber }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 4 } }
+		set_temp_variable = { cwic_rr_u = resource@tungsten }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 5 } }
+		set_temp_variable = { cwic_rr_u = resource@steel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 6 } }
+		set_temp_variable = { cwic_rr_u = resource@chromium }
+	}
+}
+
+# UNS scope, Full only, before the allocation. For each right the holder owes the owner a royalty of half the world price
+# on the state's output (source 6 rows, no freight, never refused): the allocation books the row's quantity without moving
+# goods, since the engine already did. The quantity is 0 while a third country controls the state; a row at 0 closes
+# after its last bill and a new one opens, at the current price, when the right flows again. An entry whose state has
+# changed owner is dropped. War between the two ends a right in the engine for good, peace does not restore it; war or
+# an embargo ends it here too, with the native removal, since the engine would keep moving goods under an embargo.
+cwic_trade_rights_world = {
+	every_country = {
+		limit = { check_variable = { cwic_rr_st^num > 0 } }
+		set_temp_variable = { cwic_rr_i = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_rr_i < cwic_rr_st^num } }
+			set_variable = { cwic_rr_cur = cwic_rr_st^cwic_rr_i }
+			set_variable = { cwic_trq_cur_seller = cwic_rr_own^cwic_rr_i }
+			set_temp_variable = { cwic_trq_k = cwic_rr_k^cwic_rr_i }
+			set_temp_variable = { cwic_rr_rid_c = cwic_rr_rid^cwic_rr_i }
+			set_temp_variable = { cwic_rr_oid = -1 }
+			set_temp_variable = { cwic_rr_cid = -1 }
+			var:cwic_rr_cur = {
+				owner = { set_temp_variable = { cwic_rr_oid = THIS.id } }
+				controller = { set_temp_variable = { cwic_rr_cid = THIS.id } }
+				cwic_trade_rights_state_read = yes
+			}
+			if = {
+				limit = {
+					OR = {
+						NOT = { check_variable = { cwic_rr_oid = cwic_trq_cur_seller } }
+						NOT = { var:cwic_trq_cur_seller = { cwic_trade_route_allowed = yes } }
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_rr_oid = cwic_trq_cur_seller } }
+					remove_resource_rights = var:cwic_rr_cur
+				}
+				set_temp_variable = { cwic_rr_u = 0 }
+				cwic_trade_rights_row = yes
+				remove_from_array = { array = cwic_rr_st index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_own index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_k index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_rid index = cwic_rr_i }
+			}
+			else = {
+				if = {
+					limit = {
+						NOT = { check_variable = { cwic_rr_cid = cwic_rr_oid } }
+						NOT = { check_variable = { cwic_rr_cid = THIS.id } }
+					}
+					set_temp_variable = { cwic_rr_u = 0 }
+				}
+				multiply_temp_variable = { cwic_rr_u = 100 }
+				round_temp_variable = cwic_rr_u
+				divide_temp_variable = { cwic_rr_u = 100 }
+				cwic_trade_rights_row = yes
+				if = {
+					limit = { check_variable = { cwic_rr_found = 0 } }
+					set_variable = { cwic_rr_rid^cwic_rr_i = 0 }
+					if = {
+						limit = { check_variable = { cwic_rr_u > 0 } }
+						set_temp_variable = { cwic_trq_in_seller = cwic_trq_cur_seller }
+						set_temp_variable = { cwic_trq_in_item = cwic_trq_k }
+						set_temp_variable = { cwic_trq_in_qty = cwic_rr_u }
+						set_temp_variable = { cwic_trq_in_src = 6 }
+						set_temp_variable = { cwic_frq_known = 1 }
+						set_temp_variable = { cwic_frt_r = 1 }
+						set_temp_variable = { cwic_frt_l = 0 }
+						cwic_trade_record_request = yes
+						set_variable = { cwic_rr_rid^cwic_rr_i = global.cwic_trq_next }
+					}
+				}
+				add_to_temp_variable = { cwic_rr_i = 1 }
+			}
+		}
+	}
 }

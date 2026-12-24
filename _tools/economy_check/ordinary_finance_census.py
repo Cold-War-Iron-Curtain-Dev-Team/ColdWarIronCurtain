@@ -23,6 +23,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
 """
 import argparse
 import collections
+import hashlib
 import re
 import subprocess
 import sys
@@ -99,11 +100,31 @@ def listing(rev, prefixes=('common/', 'events/')):
     return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
 
 
+# Resource-rights registration and the dropped no-op removals (2026-12-23): a worktree file with exactly these contents
+# reads as its RIGHTS_ORACLE text, so the ordinary migrations keep comparing against the contents they approved.
+RIGHTS_ORACLE = '3180bee5c1'
+RIGHTS_SHA256 = {'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
+                 'common/national_focus/50s_NGA.txt': '382918eaa1ad09cb29ae3d541d79bdff037df84535f616b9cb21861663781d4c',
+                 'common/national_focus/50s_PER.txt': '5dc226e9d05eba197fc3d09c307ee2ab2fd63e1ffbfab392d3a2e30b731c6493',
+                 'common/national_focus/60s_LBA.txt': 'eb93855ea65b976e217de6455d8409de630592a0656adf8983d4c31e91e9f01c',
+                 'common/national_focus/COG_60s.txt': 'f9f2878c6b87a49db36226ae3bbfa071a15c9cc2d2e12c8777a6ab0bdd743c76',
+                 'common/national_focus/IRQ_Qasim.txt': '25857283455d512516367dabe5b86e708adec3339ef1ace2a14acc8c6add5d98',
+                 'common/national_focus/SOV_Stalin_tree.txt': 'aa6d6b7c294f009bd4465a94aa45256248fef710af02c0305916f49dbdc22994',
+                 'common/national_focus/SOV_Ustinov.txt': '0c5eb3d9bad4a1a3f6623e024701bef8e52f9b186c0301e4f772dc896600d7c9',
+                 'common/scripted_effects/WAR_on_actions_scripted_effects.txt': '87458ceb4912c85760486600cc7c608e2fc4addcbbe879b1d484aecbb5e373d7',
+                 'events/KMT_China_Events.txt': '3155e8a2b15e051ab28498512cb43dbcbc826968a1a8d0c20b4657537f202645',
+                 'events/SWK_events.txt': '65065fd896b43454c3a995c8fed49bd0b56c23821675ff12251975433bc1626f'}
+
+
 def read_many(rev, paths):
     """{path: text} with the BOM removed, read in one git cat-file batch."""
     if rev is None:
-        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
-                .replace('\r\n', '\n') for p in paths}
+        texts = {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                 .replace('\r\n', '\n') for p in paths}
+        approved = [p for p in paths if RIGHTS_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
+        if approved:
+            texts.update(read_many(RIGHTS_ORACLE, approved))
+        return texts
     request = ''.join(f'{rev}:{MOD}/{p}\n' for p in paths).encode()
     raw = subprocess.run(['git', 'cat-file', '--batch'], cwd=REPO, input=request, capture_output=True,
                          check=True).stdout

@@ -50,7 +50,8 @@ EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balan
            'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
            'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer', 'cwic_trade_succession',
            'cwic_trade_succession_sold', 'cwic_trade_succession_bought', 'cwic_trade_succession_row',
-           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_orders')
+           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_orders', 'cwic_trade_rights_register',
+           'cwic_trade_rights_unregister', 'cwic_trade_rights_row', 'cwic_trade_rights_state_read', 'cwic_trade_rights_world')
 FORBIDDEN = ('cwic_change_money', 'create_import', 'resource_imported@', 'cwic_tn_',
              'add_offsite_building', 'add_money_with_tooltip_effect', 'IncomeTotal')
 T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf533898723792f7d95b20b8873a45cd258da1ce782f913d2',
@@ -94,13 +95,13 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
  'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
  'common/national_focus/VIE_50s_Diplo.txt': '07397f5c2bee212dea028aeea52e6756ea1cc7d2b7f146a5657f96c6720c0083',
- 'common/on_actions/00_on_actions.txt': 'ecd64d75de4624cea8f009d1db3cae941ef3f5f4b357b51df26af37984bd4682',
+ 'common/on_actions/00_on_actions.txt': 'dde61221f894b261d04d6d92a68f044fb60a49298884421d95c10b6b16db3e18',
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '436b942e1ec934e70673c4ddeed25983245ef5904a7ec78c1bfcaee5c576edc7',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'e8cb50f1a322cfdc719e9859245c85707b70ba192f31b8f1975d21c7ec809b10',
- 'common/scripted_effects/IC_scripted_effects.txt': '5ff9b5830a67f825ecdd253cce1fbadd71474b5f2414aa947773b1918bce1654',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '3bd4266fa371a64fc3100ff379e23ba3edac2b609856ef1b29e1371759ddce2c',
+ 'common/scripted_effects/IC_scripted_effects.txt': 'd636953bd405ab57e4bb54dadd0c77f4255e8426a8d4590e6a2bda354ad2e408',
  'common/scripted_effects/IncomeGenerator.txt': '9749a8632531055cb2b600f98eada7869dcb44bec0249288469926b59f768d1f',
  'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
  'common/scripted_guis/Trade_Tab.txt': '287cf96cf7eed8c9ba3b2fbd3bd5a5a8c727940b6904822170e509cdef89d878',

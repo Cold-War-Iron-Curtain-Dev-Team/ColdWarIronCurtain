@@ -27,8 +27,8 @@ import sys
 TICK = Decimal('.00001')
 REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired', 4: 'terminal', 5: 'seller gone'}
 EVENTS = {1: 'order', 2: 'reduction', 3: 'allocation', 4: 'billing', 5: 'succession'}
-SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual'}
-COMPULSORY = (3, 4)
+SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual', 6: 'rights'}
+COMPULSORY = (3, 4, 6)
 SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
 
@@ -586,7 +586,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
             summary['requests'] += 1
             if shadow:
-                if int(src) not in range(1, 6):
+                if int(src) not in range(1, 7):
                     raise LogError(f'{where}: unknown settlement terms {src}')
                 requests[rid]['src'] = int(src)
                 accounts[buyer].orders[rid] = requests[rid]
