@@ -502,7 +502,7 @@ def row_texts(pack, entry):
     take = next((step for step in pack.steps if step.entry is entry and step.action == "take"), None)
     if take:
         early = f"{check('state', 0)} check_variable = {{ global.cwic_stock_day < {game_day(take.start)} }}"
-        rows += [("soon", early, f"not due before {take.start.year}", "g"),
+        rows += [("soon", early, f"not due before {take.start:%B %Y}", "g"),
                  ("open", check("state", 0), "not set up yet" if entry.kind == "fund" else "not adopted yet" if entry.kind == "rule" else "to be decided", "Y")]
     ended = {"stake": "sold in", "guarantee": "ended in", "support": "over since", "rule": "ended in"}
     if entry.kind == "stake":
@@ -718,7 +718,7 @@ def refuse_words(pack, step):
     if "stability" in row:
         lines.append(f"Stability §R{percent(sr.raw(row['stability']))}§!.")
     if "share_lasting" in row:
-        lines.append(f"The share falls by §R{percent(sr.raw(row['share_lasting']), sign=False)}§! and does not come back.")
+        lines.append(f"The share falls by §R{percent(sr.raw(row['share_lasting']), sign=False)}§! in the next week and does not come back.")
     if "months" in row:
         lines.append(f"Its plants invest less for §R{row['months']} months§!.")
     return lines
@@ -743,19 +743,26 @@ def sell_words(pack, step):
     return [f"§Y{entry.name}§!: sold." if t.last and entry.kind == "stake" else f"§Y{entry.name}§!:", *lines, *tree_words(step)]
 
 
+def fading():
+    """How long a passing move lasts, from the market's own weekly decay."""
+    decay = sr.market().catalog["engine"]["transient_decay"]
+    weeks = next(n for n in range(1, 500) if decay ** n <= 0.5)
+    return f"Half of that has worn off after {weeks} weeks."
+
+
 def mode_words(pack, step):
     entry, design = step.entry, pack.design
     if entry.rule == "duty":
         size = [pack.duty_factor[rate, step.arg] for rate in sorted({value for _, value in pack.law})] if step.arg else []
         if step.arg == 1:
             falls = sorted(sr.ONE - value for value in size)
-            return [f"§Y{entry.name}§!: one point above the law.", f"Prices in London fall by §R{falls[0] / sr.ONE * 100:.0f}% to {falls[-1] / sr.ONE * 100:.0f}%§! at once, the more the lower the law's rate.",
+            return [f"§Y{entry.name}§!: one point above the law.", f"Prices in London fall by §R{falls[0] / sr.ONE * 100:.0f}% to {falls[-1] / sr.ONE * 100:.0f}%§! in the next week, the more the lower the law's rate.",
                     "In the first year the Treasury earns more. After that dealing falls off, and the point brings little or costs money."]
         if step.arg == 2:
             gains = sorted(value - sr.ONE for value in size)
-            return [f"§Y{entry.name}§!: abolished.", f"Prices in London rise by §G{gains[0] / sr.ONE * 100:.0f}% to {gains[-1] / sr.ONE * 100:.0f}%§! at once, the more the higher the law's rate.",
+            return [f"§Y{entry.name}§!: abolished.", f"Prices in London rise by §G{gains[0] / sr.ONE * 100:.0f}% to {gains[-1] / sr.ONE * 100:.0f}%§! in the next week, the more the higher the law's rate.",
                     "Each January the Treasury goes without the year's duty."]
-        return [f"§Y{entry.name}§!: as the law has it.", "Prices in London go back to where the law's rate would have them.", "The Treasury earns what the record did."]
+        return [f"§Y{entry.name}§!: as the law has it.", "In the next week prices in London go back to where the law's rate would have them.", "The Treasury earns what the record did."]
     if entry.rule == "margin":
         size = design["margin"]
         if step.arg == 0:
@@ -793,7 +800,7 @@ def step_words(pack, step):
     elif step.action == "steady":
         size = design["steady"]
         city = "London" if step.tag == "ENG" else "New York"
-        lines = [f"Prices in {city} rise by §G{percent(sr.raw(size['passing']), sign=False)}§! for a time.", "A Market Tremor is lifted. A Financial Panic becomes a Market Tremor."]
+        lines = [f"Prices in {city} rise by §G{percent(sr.raw(size['passing']), sign=False)}§! in the next week. {fading()}", "A Market Tremor is lifted. A Financial Panic becomes a Market Tremor."]
     else:
         lines = [f"At the close of the week §Y{percent(sr.raw(design['fund']['draw']), sign=False)}§! of the fund's cash, and as much of every holding, go to the Treasury."]
     if step.record:
