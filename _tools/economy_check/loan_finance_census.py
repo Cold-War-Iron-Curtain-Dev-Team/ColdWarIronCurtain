@@ -283,6 +283,24 @@ CONTRACTS = {
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
         (1978, 1977, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
         (2214, 2213, 'startup reserves are not topped up', 'set_country_flag = cwic_fx_opened'),
+        (2238, 2239, 'AI deficit draws on cash first',
+            'set_temp_variable = { cwic_fr_rich = { value = cwic_fr_gdp multiply = 0.05 } } if = { limit = { '
+            'check_variable = { display_balance < 0 } NOT = { check_variable = { currentMoney > cwic_fr_rich } } }'),
+        (2277, 2312, 'AI surplus funds services, then up to three affordable cuts per tax',
+            'set_temp_variable = { cwic_fr_room = display_balance } '
+            'if = { limit = { check_variable = { cwic_fr_debt_ratio < 0.3 } } ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_level_value < 18 }} }} increase_{level}_rate = yes '
+                f'subtract_from_temp_variable = {{ cwic_fr_room = {{ value = cwic_gdp_monthly multiply = {cost} }} }} }}'
+                for level, cost in (('education', '0.00165'), ('welfare', '0.002475'), ('healthcare', '0.00165'))) +
+            ' } for_loop_effect = { start = 0 end = 3 ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_tax_level_value > 4 }} }} set_temp_variable = {{ cwic_fr_loss = '
+                f'{{ value = cwic_tax_base multiply = cwic_tax_base_{share}_pct divide = 100 }} }} if = {{ limit = {{ '
+                f'check_variable = {{ cwic_fr_room > cwic_fr_loss }} }} subtract_from_temp_variable = {{ cwic_fr_room = '
+                f'cwic_fr_loss }} {effect} = yes }} }}'
+                for level, share, effect in (('upper', 'upper', 'lower_tax_rate'),
+                                             ('corporate', 'corporate', 'decrease_corporate_tax_rate'),
+                                             ('lower_middle', 'middle', 'decrease_lower_middle_tax_rate'),
+                                             ('lower', 'lower', 'decrease_lower_tax_rate'))) + ' }'),
     ),
     'common/on_actions/wars_end_on_actions.txt': (
         (68, 67, 'vanished debtor war state',

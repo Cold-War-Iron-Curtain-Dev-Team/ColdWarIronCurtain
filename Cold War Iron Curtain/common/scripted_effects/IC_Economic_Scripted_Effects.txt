@@ -2237,8 +2237,13 @@ cwic_ai_fiscal_rule = {
 		set_temp_variable = { cwic_fr_tax_cap = 8 }
 	}
 
+	# A deficit draws on cash above 5% of GDP before it raises taxes or cuts services.
+	set_temp_variable = { cwic_fr_rich = { value = cwic_fr_gdp multiply = 0.05 } }
 	if = {
-		limit = { check_variable = { display_balance < 0 } }
+		limit = {
+			check_variable = { display_balance < 0 }
+			NOT = { check_variable = { currentMoney > cwic_fr_rich } }
+		}
 		if = {
 			limit = { check_variable = { upper_tax_level_value < cwic_fr_tax_cap } }
 			increase_tax_rate = yes
@@ -2276,40 +2281,65 @@ cwic_ai_fiscal_rule = {
 			check_variable = { display_balance > cwic_fr_surplus_floor }
 			check_variable = { cwic_fr_debt_ratio < 0.6 }
 		}
-		if = {
-			limit = { check_variable = { upper_tax_level_value > 4 } }
-			lower_tax_rate = yes
-		}
-		set_temp_variable = { cwic_fr_big_surplus = cwic_fr_gdp }
-		multiply_temp_variable = { cwic_fr_big_surplus = 0.0042 }
-		if = {
-			limit = { check_variable = { display_balance > cwic_fr_big_surplus } }
-			if = {
-				limit = { check_variable = { lower_tax_level_value > 4 } }
-				decrease_lower_tax_rate = yes
-			}
-			if = {
-				limit = { check_variable = { lower_middle_tax_level_value > 4 } }
-				decrease_lower_middle_tax_rate = yes
-			}
-			if = {
-				limit = { check_variable = { corporate_tax_level_value > 4 } }
-				decrease_corporate_tax_rate = yes
-			}
-		}
+		# cwic_fr_room: monthly surplus left after each step. One spending level costs 5% of its rate in IC_Econ_2024.
+		set_temp_variable = { cwic_fr_room = display_balance }
 		if = {
 			limit = { check_variable = { cwic_fr_debt_ratio < 0.3 } }
 			if = {
-				limit = { check_variable = { education_level_value < 10 } }
+				limit = { check_variable = { education_level_value < 18 } }
 				increase_education_rate = yes
+				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.00165 } }
 			}
-			else_if = {
-				limit = { check_variable = { welfare_level_value < 8 } }
+			if = {
+				limit = { check_variable = { welfare_level_value < 18 } }
 				increase_welfare_rate = yes
+				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.002475 } }
 			}
-			else_if = {
-				limit = { check_variable = { healthcare_level_value < 8 } }
+			if = {
+				limit = { check_variable = { healthcare_level_value < 18 } }
 				increase_healthcare_rate = yes
+				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.00165 } }
+			}
+		}
+		# Up to three levels off each tax, each only while the surplus covers the revenue it gives up.
+		for_loop_effect = {
+			start = 0
+			end = 3
+			if = {
+				limit = { check_variable = { upper_tax_level_value > 4 } }
+				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_upper_pct divide = 100 } }
+				if = {
+					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
+					subtract_from_temp_variable = { cwic_fr_room = cwic_fr_loss }
+					lower_tax_rate = yes
+				}
+			}
+			if = {
+				limit = { check_variable = { corporate_tax_level_value > 4 } }
+				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_corporate_pct divide = 100 } }
+				if = {
+					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
+					subtract_from_temp_variable = { cwic_fr_room = cwic_fr_loss }
+					decrease_corporate_tax_rate = yes
+				}
+			}
+			if = {
+				limit = { check_variable = { lower_middle_tax_level_value > 4 } }
+				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_middle_pct divide = 100 } }
+				if = {
+					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
+					subtract_from_temp_variable = { cwic_fr_room = cwic_fr_loss }
+					decrease_lower_middle_tax_rate = yes
+				}
+			}
+			if = {
+				limit = { check_variable = { lower_tax_level_value > 4 } }
+				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_lower_pct divide = 100 } }
+				if = {
+					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
+					subtract_from_temp_variable = { cwic_fr_room = cwic_fr_loss }
+					decrease_lower_tax_rate = yes
+				}
 			}
 		}
 	}
