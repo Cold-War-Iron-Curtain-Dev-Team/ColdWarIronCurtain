@@ -92,6 +92,14 @@ GOODS_LOG = ([f'units_{c}_test2' for c in CATEGORIES] + [f'{v}_produced_this_mon
              + ['units_basic_test3', 'units_basic_test5', 'units_durable_test3', 'units_durable_test4', 'units_durable_test5',
                 'units_vehicles_test6']
              + [f'{v}_producible_tier' for v in ('cg_basic', 'cg_durable', 'cg_vehicles')] + [f'cwic_td_{m}' for m in MATERIALS])
+CAL_LOG = (['currentMoney', 'currentDebt', 'currentDebtPayments', 'CWIC_fx_reserves', 'grossdomesticproduct',
+            'num_of_civilian_factories', 'num_of_military_factories', 'num_of_naval_factories', 'cg_crisis_severity']
+           + [f'{v}_{k}' for k in ('demand', 'produced_this_month', 'coverage') for v in CATEGORIES.values()]
+           + [f'cwic_tfree_{m}' for m in ('oil', 'aluminium', 'rubber', 'tungsten', 'steel', 'chromium',
+                                           'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')])
+CAL_CASES = ('USA', 'RAJ', 'KUW', 'SGP', 'SOV', 'KOR', 'JAP', 'EGY', 'BRA', 'ENG', 'GHA')
+CAL_RAW = ('oil', 'aluminium', 'food', 'rareEarth', 'steel', 'chromium')
+CAL_CG = ('cgBasic', 'cgDurable', 'cgVehicles', 'cgElectronics')
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}
 PRINTING = 'common/scripted_effects/IC_Inflation_Effect.txt'
@@ -388,9 +396,21 @@ def build_inputs(directory):
 ''')
 
 
-def build_natural(directory, start, war=False):
+def calibration_rows():
+    """Monthly calibration sample: one CAL row per country, POP rows for the spec cases and one PRICE row."""
+    fields = ';'.join(f'[?{v}|.3]' for v in CAL_LOG)
+    pops = ' '.join(f'{t} = {{ set_temp_variable = {{ trr_p = 0 }} every_owned_state = {{ add_to_temp_variable = '
+                    f'{{ trr_p = state_population_k }} }} log = "{MARK}pop;[?global.trr_day|.0];{t};[?trr_p|.0]" }}'
+                    for t in CAL_CASES)
+    prices = ';'.join(f'[?global.{p}BasePrice|.3];[?global.{p}MinPrice|.3];[?global.{p}MaxPrice|.3]' for p in CAL_RAW)
+    prices += ';' + ';'.join(f'[?global.{p}BasePrice|.3];[?global.{p}StartPrice|.3]' for p in CAL_CG)
+    return (f'every_country = {{ log = "{MARK}cal;[?global.trr_day|.0];[GetYear];[GetMonth];[THIS.GetTag];{fields}" }} '
+            f'{pops} log = "{MARK}price;[?global.trr_day|.0];[GetYear];[GetMonth];{prices}"')
+
+
+def build_natural(directory, start, war=False, years=0):
     out = Path(directory)
-    skeleton(out, False, start, f'{int(start) + 2}.1.1')
+    skeleton(out, False, start, f'{int(start) + (years + 1 if years else 2)}.1.1')
     text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
     for size, amount in (('small', 2), ('medium', 6), ('large', 15)):
         line = f'\t\tadd_to_variable = {{ currentMoney = {amount} }}\r\n'
@@ -401,12 +421,16 @@ def build_natural(directory, start, war=False):
         text = head + name + tail.replace(line, log + line, 1)
     (out / PRINTING).parent.mkdir(parents=True)
     (out / PRINTING).write_bytes(text.encode('utf-8'))
-    last = WAR_DONE if war else NATURAL_DONE
+    last = WAR_DONE if war else years * 365 + 3 if years else NATURAL_DONE
     goods = ' '.join(f'check_variable = {{ global.trr_day = {day} }}' for day in range(75, last, 30))
     fields = ';'.join(f'[?{v}|.3]' for v in GOODS_LOG)
-    write_actions(out, f'''on_actions = {{
+    monthly = (f' on_monthly_UNS = {{ effect = {{ set_global_flag = trr_cal_due }} }}' if years else '')
+    sample = (f'if = {{ limit = {{ has_global_flag = {{ flag = trr_cal_due days > 1 }} }} clr_global_flag = trr_cal_due '
+              f'{calibration_rows()} }} log = "{MARK}tick;[?global.trr_day|.0]"' if years else '')
+    write_actions(out, f'''on_actions = {{{monthly}
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
+  {sample}
   if = {{ limit = {{ OR = {{ {goods} }} }} every_country = {{ log = "{MARK}goods;[?global.trr_day|.0];[THIS.GetTag];{fields}" }} }}
   {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
   {at(3, 'USA = { declare_war_on = { target = SOV type = annex_everything } }') if war else ''}
@@ -1081,6 +1105,7 @@ def main():
     kind = b.add_mutually_exclusive_group()
     for name in ('succession', 'commitments', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
+    kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
@@ -1092,10 +1117,12 @@ def main():
     if args.cmd == 'build':
         if args.disabled and (args.succession or args.commitments or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
-        if args.start != '1949' and not (args.reserves or args.natural):
-            parser.error('--start applies to --reserves and --natural')
+        if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
+            parser.error('--start applies to --reserves, --natural and --calibration')
         if args.reserves:
             build_reserves(args.dir, args.start, args.disabled)
+        elif args.calibration:
+            build_natural(args.dir, args.start, years=args.calibration)
         elif args.natural or args.war:
             build_natural(args.dir, args.start, args.war)
         elif args.sea:

@@ -6,6 +6,7 @@
 #   sandbox.sh reload NAME OVERLAY       continue NAME's latest TEST_FAIL checkpoint as NAME_r until TRR;done
 #   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (default: default sea commitments succession)
 #   sandbox.sh natural                   build and run --natural at 1949 and 1980, then check goods and accounts
+#   sandbox.sh calibration [YEARS] [REPS] run --calibration YEARS (3) REPS times (3) at each bookmark as calSTART_N, check accounts
 # B (default ~/b20) holds every profile, overlay and log; delete it when done. XDISP (default :1) is the nested display.
 set -e
 B=${B:-$HOME/b20}; XDISP=${XDISP:-:1}
@@ -86,9 +87,22 @@ natural_() {
   python3 "$T/trade_runtime.py" check --mode goods "$B/nat1949.game.log" "$B/nat1980.game.log"
 }
 
+calibration_() {
+  local years=${1:-3} reps=${2:-3} starts=${3:-"1949 1980"} s i
+  for s in $starts; do
+    rm -rf "$B/ov_cal$s"
+    python3 "$T/trade_runtime.py" build "$B/ov_cal$s" --calibration "$years" --start $s > /dev/null
+    for i in $(seq 1 "$reps"); do
+      rm -rf "$B/cal${s}_$i"
+      go_ "cal${s}_$i" "$B/ov_cal$s" -hands_off -start_tag=USA -start_speed=5 || true
+      python3 "$T/trade_settlement.py" check "$B/cal${s}_$i.game.log" | tail -1
+    done
+  done
+}
+
 cmd=$1; shift || true
 case $cmd in
   sway) sway_ ;; run) run_ "$@" ;; go) go_ "$@" ;; reload) reload_ "$@" ;;
-  fixtures) fixtures_ "$@" ;; natural) natural_ ;;
+  fixtures) fixtures_ "$@" ;; natural) natural_ ;; calibration) calibration_ "$@" ;;
   *) sed -n '2,9p' "$0"; exit 2 ;;
 esac
