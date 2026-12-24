@@ -1,8 +1,11 @@
-# Portfolio and order arrays follow the stable slots in the stock market catalogue.
-# Per country: cwic_stock_lots, cwic_stock_cost (what the lots held cost, commission included),
-# cwic_stock_pending (signed lots queued at a weekend), and the last receipt per asset
-# (cwic_stock_order_result, _lots, _amount, _fee). Scalars: cwic_stock_cost_total,
-# cwic_stock_realised, cwic_stock_fees_paid, and cwic_stock_carry (see cwic_stock_execute_order).
+# The dealing of a state fund. Governments did not deal in shares, so no player and no AI places an order:
+# only the managers of a fund a country keeps in the record buy and sell, once a quarter
+# (cwic_st_fund_week in CWIC_State_Market.txt), from and into the fund's own cash, never the treasury's.
+# Portfolio arrays follow the stable slots in the stock market catalogue.
+# Per country: cwic_stock_lots, cwic_stock_cost (what the lots held cost, commission included) and the last
+# dealing per asset (cwic_stock_order_result, _lots, _amount, _fee, _cash, _date). Scalars: cwic_stock_cost_total,
+# cwic_stock_realised, cwic_stock_fees_paid, and the fund's cash, cwic_st_fund_cash. Lots are counts; the rest
+# is in thousandths of a treasury unit, but cwic_stock_order_cash in units and cwic_stock_order_amount in points.
 cwic_stock_init_portfolio = {
 	if = {
 		limit = { check_variable = { cwic_stock_lots^num < global.cwic_stock_quote^num } }
@@ -11,7 +14,6 @@ cwic_stock_init_portfolio = {
 			end = cwic_stock_missing_slots
 			value = cwic_stock_slot
 			add_to_array = { cwic_stock_lots = 0 }
-			add_to_array = { cwic_stock_pending = 0 }
 			add_to_array = { cwic_stock_order_result = 0 }
 			add_to_array = { cwic_stock_order_amount = 0 }
 		}
@@ -34,92 +36,17 @@ cwic_stock_init_portfolio = {
 		value = cwic_stock_slot
 		add_to_array = { cwic_stock_order_date = 0 }
 		add_to_array = { cwic_stock_order_cash = 0 }
-		add_to_array = { cwic_stock_report_slot = 0 }
-	}
-}
-
-cwic_stock_submit_order = {
-	if = {
-		limit = { cwic_stock_can_submit_order = yes }
-		if = {
-			limit = { check_variable = { global.cwic_stock_weekday > 4 } }
-			cwic_stock_init_portfolio = yes
-			set_variable = { cwic_stock_pending^cwic_stock_asset = cwic_stock_order }
-			set_country_flag = cwic_stock_pending_orders
-		}
-		else = {
-			cwic_stock_execute_order = yes
-		}
-	}
-}
-
-cwic_stock_cancel_orders = {
-	for_loop_effect = {
-		end = cwic_stock_pending^num
-		value = cwic_stock_asset
-		if = {
-			limit = { NOT = { check_variable = { cwic_stock_pending^cwic_stock_asset = 0 } } }
-			if = {
-				limit = { cwic_stock_content_waiting = yes }
-				set_variable = { cwic_sc_receipt^cwic_stock_asset = 10 }
-				set_variable = { cwic_sc_date^cwic_stock_asset = global.date }
-			}
-			set_variable = { cwic_stock_order_result^cwic_stock_asset = 10 }
-			set_variable = { cwic_stock_order_date^cwic_stock_asset = global.date }
-			set_variable = { cwic_stock_order_cash^cwic_stock_asset = 0 }
-			set_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
-		}
-	}
-	clr_country_flag = cwic_stock_pending_orders
-}
-
-cwic_stock_settle_weekend_orders = {
-	# Remove the order before execution. Failed orders cannot reopen later.
-	clr_country_flag = cwic_stock_pending_orders
-	for_loop_effect = {
-		end = cwic_stock_pending^num
-		value = cwic_stock_asset
-		set_variable = { cwic_stock_report_slot^cwic_stock_asset = 0 }
-		set_temp_variable = { cwic_stock_order = cwic_stock_pending^cwic_stock_asset }
-		if = {
-			limit = { NOT = { check_variable = { cwic_stock_order = 0 } } }
-			set_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
-			set_variable = { cwic_stock_report_slot^cwic_stock_asset = 1 }
-			if = {
-				limit = { cwic_stock_content_waiting = yes NOT = { cwic_stock_content_trader_allowed = yes } }
-				# The player may have left the country while its order was waiting.
-				set_variable = { cwic_sc_receipt^cwic_stock_asset = 18 }
-				set_variable = { cwic_sc_date^cwic_stock_asset = global.date }
-				set_variable = { cwic_stock_order_result^cwic_stock_asset = 10 }
-				set_variable = { cwic_stock_order_date^cwic_stock_asset = global.date }
-				set_variable = { cwic_stock_order_cash^cwic_stock_asset = 0 }
-			}
-			else = {
-				cwic_stock_execute_order = yes
-				if = {
-					limit = { cwic_stock_content_waiting = yes }
-					cwic_stock_content_capture_fill = yes
-				}
-			}
-		}
-	}
-	if = {
-		limit = { is_ai = no }
-		country_event = { id = cwic_stock_market.1 }
 	}
 }
 
 # Country scope. cwic_stock_order is the number of lots of cwic_stock_asset: positive to buy, negative to sell.
-# Called by player decisions, opening settlement and AI. It never borrows.
 #
-# Result in cwic_stock_order_result: 1 bought, 2 cash short, 3 buyer in default, 4 venue shut
-# or the week's k not yet known, 5 lots not held, 6 sold, 7 over the country's cap (shares and
-# option premiums at cost), 8 over the asset's cap, 9 order too large (over 1,000 lots or
-# 9,000 treasury units), 10 a weekend order withdrawn. A sale is never capped.
+# Result in cwic_stock_order_result: 1 bought, 2 the fund's cash is short, 3 the country is in default, 4 venue
+# shut or the week's k not yet known, 5 lots not held, 6 sold, 7 over the country's cap (shares at cost),
+# 8 over the asset's cap, 9 order too large (over 1,000 lots or 9,000 treasury units). A sale is never capped.
 #
-# Quotes are points; the treasury settles in whole thousandths of its own unit.
-# What a purchase overpays, or a sale leaves unpaid, stays in cwic_stock_carry
-# (below one treasury thousandth) and counts toward the next order, so no cash is made or lost by rounding.
+# Quotes are points; a lot costs its quote in ten thousands of dollars, turned into the treasury's unit by the
+# week's k. The fund's cash is kept to the last decimal, so nothing is made or lost by rounding.
 # Twin: Portfolio.order and fill_order in _tools/stock_market/engine_reference.py.
 cwic_stock_price_order = {
 	set_temp_variable = { cwic_stock_part = { value = cwic_stock_asset mod = 1 } }
@@ -133,7 +60,6 @@ cwic_stock_price_order = {
 	set_temp_variable = { cwic_stock_unit = { value = cwic_stock_price divide = 100 multiply = global.cwic_stock_k } }
 	set_temp_variable = { cwic_stock_gross = 0 }
 	set_temp_variable = { cwic_stock_fee = 0 }
-	set_temp_variable = { cwic_stock_whole = 0 }
 	set_temp_variable = { cwic_stock_result = 4 }
 	if = {
 		limit = { check_variable = { cwic_stock_price > 0 } check_variable = { global.cwic_stock_k > 0 } }
@@ -155,7 +81,7 @@ cwic_stock_price_order = {
 					cwic_stock_price_purchase = yes
 				}
 				else = {
-					cwic_stock_price_sale = yes
+					set_temp_variable = { cwic_stock_result = 6 }
 				}
 			}
 		}
@@ -183,8 +109,6 @@ cwic_stock_execute_order = {
 	}
 }
 
-# Only for an immediate fill or refusal in this scope. A queued order must
-# come through cwic_stock_execute_order for a fresh price and eligibility.
 cwic_stock_record_priced_order = {
 	set_variable = { cwic_stock_order_lots^cwic_stock_asset = cwic_stock_count }
 	set_variable = { cwic_stock_order_amount^cwic_stock_asset = cwic_stock_price }
@@ -200,32 +124,14 @@ cwic_stock_record_priced_order = {
 		limit = { check_variable = { cwic_stock_result = 6 } }
 		cwic_stock_fill_sale = yes
 	}
-	else_if = {
-		limit = { check_variable = { cwic_stock_result = 2 } }
-		set_variable = { cwic_stock_order_amount^cwic_stock_asset = { value = cwic_fin_free max = 0 multiply = -1000 add = cwic_stock_whole } }
-	}
 }
 
 cwic_stock_price_purchase = {
-	cwic_fin_free_cash = yes # The cash that is free of trade bills (CWIC_Finance_Cash.txt) -> cwic_fin_free.
 	set_temp_variable = { cwic_stock_cost_now = { value = cwic_stock_gross add = cwic_stock_fee } }
-	set_temp_variable = { cwic_stock_cost_after = { value = cwic_stock_cost_total add = cwic_opt_cost_total add = cwic_stock_cost_now } }
+	set_temp_variable = { cwic_stock_cost_after = { value = cwic_stock_cost_total add = cwic_stock_cost_now } }
 	set_temp_variable = { cwic_stock_out_after = { value = global.cwic_stock_lots_out^cwic_stock_asset add = cwic_stock_count } }
 	cwic_stock_read_gdp_limit = yes
 	cwic_stock_read_float = yes
-	# Whole treasury thousandths to pay now, after what earlier orders overpaid.
-	set_temp_variable = { cwic_stock_need = { value = cwic_stock_cost_now subtract = cwic_stock_carry } }
-	set_temp_variable = { cwic_stock_whole = 0 }
-	if = {
-		limit = { check_variable = { cwic_stock_need > 0 } }
-		set_temp_variable = { cwic_stock_part = { value = cwic_stock_need mod = 1 } }
-		set_temp_variable = { cwic_stock_whole = { value = cwic_stock_need subtract = cwic_stock_part } }
-		if = {
-			limit = { check_variable = { cwic_stock_part > 0 } }
-			add_to_temp_variable = { cwic_stock_whole = 1 }
-		}
-	}
-	set_temp_variable = { cwic_stock_whole_billions = { value = cwic_stock_whole divide = 1000 } }
 	if = {
 		limit = {
 			OR = {
@@ -243,53 +149,27 @@ cwic_stock_price_purchase = {
 		set_temp_variable = { cwic_stock_result = 8 } # Over the asset's cap.
 	}
 	else_if = {
-		limit = {
-			check_variable = { cwic_stock_whole > 0 }
-			OR = {
-				check_variable = { cwic_stock_whole_billions > cwic_fin_free }
-				NOT = { check_variable = { cwic_fin_free > 0 } }
-			}
-		}
+		limit = { check_variable = { cwic_stock_cost_now > cwic_st_fund_cash } }
 		set_temp_variable = { cwic_stock_result = 2 }
 	}
 	else = { set_temp_variable = { cwic_stock_result = 1 } }
 }
 
 cwic_stock_fill_purchase = {
-	set_variable = { cwic_stock_order_cash^cwic_stock_asset = cwic_stock_whole_billions }
-	if = {
-		limit = { check_variable = { cwic_stock_whole > 0 } }
-		set_temp_variable = { money_change_temp = { value = cwic_stock_whole_billions multiply = -1 } }
-		cwic_change_money = yes # Reached only after the full cash check, so it cannot open a loan.
-	}
-	set_variable = { cwic_stock_carry = { value = cwic_stock_whole subtract = cwic_stock_need } }
+	set_variable = { cwic_stock_order_cash^cwic_stock_asset = { value = cwic_stock_cost_now divide = 1000 } }
+	subtract_from_variable = { cwic_st_fund_cash = cwic_stock_cost_now }
 	add_to_variable = { cwic_stock_lots^cwic_stock_asset = cwic_stock_count }
 	add_to_variable = { cwic_stock_cost^cwic_stock_asset = cwic_stock_cost_now }
 	add_to_variable = { cwic_stock_cost_total = cwic_stock_cost_now }
 	add_to_variable = { cwic_stock_fees_paid = cwic_stock_fee }
 	add_to_variable = { global.cwic_stock_lots_out^cwic_stock_asset = cwic_stock_count }
-	# A position bought and sold within the week still qualifies for the record.
-	set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
 	set_variable = { cwic_stock_order_fee^cwic_stock_asset = cwic_stock_fee }
-	set_variable = { cwic_stock_order_result^cwic_stock_asset = 1 }
-}
-
-cwic_stock_price_sale = {
-	# Whole treasury thousandths received now; the fraction waits in the carry.
-	set_temp_variable = { cwic_stock_need = { value = cwic_stock_gross subtract = cwic_stock_fee add = cwic_stock_carry } }
-	set_temp_variable = { cwic_stock_part = { value = cwic_stock_need mod = 1 } }
-	set_temp_variable = { cwic_stock_whole = { value = cwic_stock_need subtract = cwic_stock_part } }
-	set_temp_variable = { cwic_stock_result = 6 }
 }
 
 cwic_stock_fill_sale = {
-	set_variable = { cwic_stock_order_cash^cwic_stock_asset = { value = cwic_stock_whole divide = 1000 } }
-	if = {
-		limit = { check_variable = { cwic_stock_whole > 0 } }
-		set_temp_variable = { money_change_temp = { value = cwic_stock_whole divide = 1000 } }
-		cwic_change_money = yes
-	}
-	set_variable = { cwic_stock_carry = cwic_stock_part }
+	set_temp_variable = { cwic_stock_net = { value = cwic_stock_gross subtract = cwic_stock_fee } }
+	set_variable = { cwic_stock_order_cash^cwic_stock_asset = { value = cwic_stock_net divide = 1000 } }
+	add_to_variable = { cwic_st_fund_cash = cwic_stock_net }
 	# The lots sold leave at the average cost of the position.
 	set_temp_variable = { cwic_stock_basis = cwic_stock_cost^cwic_stock_asset }
 	if = {
@@ -300,11 +180,10 @@ cwic_stock_fill_sale = {
 	subtract_from_variable = { cwic_stock_lots^cwic_stock_asset = cwic_stock_count }
 	subtract_from_variable = { cwic_stock_cost^cwic_stock_asset = cwic_stock_basis }
 	subtract_from_variable = { cwic_stock_cost_total = cwic_stock_basis }
-	add_to_variable = { cwic_stock_realised = { value = cwic_stock_gross subtract = cwic_stock_fee subtract = cwic_stock_basis } }
+	add_to_variable = { cwic_stock_realised = { value = cwic_stock_net subtract = cwic_stock_basis } }
 	add_to_variable = { cwic_stock_fees_paid = cwic_stock_fee }
 	subtract_from_variable = { global.cwic_stock_lots_out^cwic_stock_asset = cwic_stock_count }
 	set_variable = { cwic_stock_order_fee^cwic_stock_asset = cwic_stock_fee }
-	set_variable = { cwic_stock_order_result^cwic_stock_asset = 6 }
 }
 
 # Shared valuation. The public reader never writes the UI and logging caches.
@@ -346,82 +225,4 @@ cwic_stock_store_valuation = {
 cwic_stock_value_portfolio = {
 	cwic_stock_measure_holdings = yes
 	cwic_stock_store_valuation = yes
-}
-
-# AI opens at most one position. It uses the same execution path
-# as players, protects 90% of current cash, and tries to sell in fiscal distress.
-cwic_stock_ai_trade = {
-	if = {
-		limit = {
-			OR = {
-				has_country_flag = CWIC_DEFAULTED
-				check_variable = { cwic_monthly_balance < 0 }
-			}
-		}
-		if = {
-			limit = { has_country_flag = cwic_stock_portfolio_ready }
-			for_loop_effect = {
-				end = cwic_stock_lots^num
-				value = cwic_stock_asset
-				if = {
-					limit = { check_variable = { cwic_stock_lots^cwic_stock_asset > 0 } }
-					set_temp_variable = { cwic_stock_order = -1 }
-					cwic_stock_execute_order = yes
-				}
-			}
-		}
-	}
-	else_if = {
-		limit = { cwic_fin_has_free_cash = yes check_variable = { grossdomesticproduct > 0 } }
-		set_temp_variable = { cwic_stock_ai_has_position = 0 }
-		for_loop_effect = {
-			end = cwic_stock_lots^num
-			value = cwic_stock_slot
-			break = cwic_stock_ai_has_position
-			if = {
-				limit = { check_variable = { cwic_stock_lots^cwic_stock_slot > 0 } }
-				set_temp_variable = { cwic_stock_ai_has_position = 1 }
-			}
-		}
-		if = {
-			limit = { check_variable = { cwic_stock_ai_has_position = 0 } check_variable = { global.cwic_stock_listed_slots^num > 0 } }
-			cwic_stock_ai_choose_purchase = yes
-		}
-	}
-}
-
-cwic_stock_ai_choose_purchase = {
-	cwic_fin_free_cash = yes
-	set_temp_variable = { cwic_stock_ai_budget = { value = cwic_fin_free min = 10000 multiply = 100 } } # 10% of free cash, in treasury thousandths.
-	set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_listed_slots^num } }
-	# The slot must be a whole number (see cwic_stock_execute_order).
-	set_temp_variable = { cwic_stock_ai_part = { value = cwic_stock_ai_pick mod = 1 } }
-	subtract_from_temp_variable = { cwic_stock_ai_pick = cwic_stock_ai_part }
-	set_temp_variable = { cwic_stock_ai_filled = 0 }
-	for_loop_effect = {
-		end = global.cwic_stock_listed_slots^num
-		value = cwic_stock_choice
-		break = cwic_stock_ai_filled
-		set_temp_variable = { cwic_stock_ai_row = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_listed_slots^num } }
-		set_temp_variable = { cwic_stock_asset = global.cwic_stock_listed_slots^cwic_stock_ai_row }
-		if = {
-			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
-			set_temp_variable = { cwic_stock_order = 1 }
-			cwic_stock_price_order = yes
-			if = {
-				limit = {
-					NOT = { check_variable = { cwic_stock_whole > cwic_stock_ai_budget } }
-					cwic_stock_venue_open = yes
-				}
-				# Allocating empty receipt slots cannot change this one-lot quote.
-				# Preserve refusals too: the AI still tries just one affordable venue.
-				if = {
-					limit = { cwic_stock_enabled = yes }
-					cwic_stock_init_portfolio = yes
-					cwic_stock_record_priced_order = yes
-				}
-				set_temp_variable = { cwic_stock_ai_filled = 1 }
-			}
-		}
-	}
 }

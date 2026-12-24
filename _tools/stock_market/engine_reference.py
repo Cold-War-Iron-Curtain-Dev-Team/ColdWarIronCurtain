@@ -21,11 +21,11 @@ Weekly close = H x Dp x (1 + dt) x (1 + g) x (1 + e), rounded to thousandths:
 Money. A quote is in points; one lot is 10,000 dollars of the day a point. The
 treasury of the game is not in those dollars: it pays k thousandths of a treasury
 unit for a million dollars, where k (treasury units per billion dollars) follows
-a sourced price level week by week (history_path.conversion_path). The books of
-a holder are kept in thousandths of a treasury unit.
+a sourced price level week by week (history_path.conversion_path). Only a state
+fund deals in shares (_tools/stock_market/state_reference.py): it buys from and sells
+into its own cash. Its books are kept in thousandths of a treasury unit.
 """
 
-import math
 from collections import namedtuple
 from datetime import date, timedelta
 from statistics import NormalDist
@@ -52,32 +52,14 @@ LARGEST_GROSS = fp.raw("9000000")  # 9,000 treasury units: above any country's c
 LARGEST_K = fp.raw("30")  # treasury units per billion dollars; with the largest price it keeps a lot's price in range
 LARGEST_RATE = fp.raw("0.1")  # a commission as a fraction
 LOT_DIVISOR = 100 * fp.SCALE  # a quote of 100 points is a lot of one million dollars
-ENGINE = 4  # global.cwic_stock_engine once a campaign is on these rules
+ENGINE = 5  # global.cwic_stock_engine once a campaign is on these rules
 
 Record = namedtuple("Record", "week day slot close level deviation transient persistent rng_a rng_b change")
-# unit: the price of one lot. gross, fee, whole, carry and shortfall: thousandths of a treasury unit.
-Fill = namedtuple("Fill", "result lots unit gross fee whole carry shortfall")
+# unit: the price of one lot. cash: what the fund's cash changes by. All in thousandths of a treasury unit.
+Fill = namedtuple("Fill", "result lots unit gross fee cash")
 
 SHOCK_ORDER = ["default", "capitulation", "world_war"]  # the order cwic_stock_campaign_shocks tests them
-(BOUGHT, NO_CASH, IN_DEFAULT, VENUE_SHUT, NO_LOTS, SOLD, OVER_GDP_CAP, OVER_ASSET_CAP, TOO_LARGE,
- WITHDRAWN, MAX_POSITIONS, WEEKEND_CLOSED) = range(1, 13)
-
-OPT_CALL = 1
-OPT_PUT = -1
-OPT_MIN_VOL = fp.raw("0.01")
-OPT_MAX_DAYS = 134  # 26 weeks x 5 trading days, plus the 4 left in the week of a Monday purchase
-OPT_MAX_POSITIONS = 24
-OPT_MAX_CONTRACTS = 100
-OPT_NCDF_STEP_INV = 50 * ONE  # 1 / 0.02
-OPT_NCDF_LIMIT = 4 * ONE
-OPT_LN_MIN = fp.raw("0.4")
-OPT_LN_MAX = fp.raw("2.5")
-OPT_LN_STEP_INV = 100 * ONE  # 1 / 0.01
-OPT_LN_LAST = 210 * ONE
-HALF = fp.raw("0.5")
-
-OptionTables = namedtuple("OptionTables", "ncdf ln sqrt_t disc")
-OptionFill = namedtuple("OptionFill", "result contracts premium unit gross fee whole carry shortfall")
+(BOUGHT, NO_CASH, IN_DEFAULT, VENUE_SHUT, NO_LOTS, SOLD, OVER_GDP_CAP, OVER_ASSET_CAP, TOO_LARGE) = range(1, 10)
 
 
 def generator(definition):
@@ -108,117 +90,6 @@ def normal_table(size):
 def bridge_table(weeks):
     """c(r) = sqrt((r - 1) / r) for r weeks to the anchor; entry 0 is unused."""
     return [0] + [round(((r - 1) / r) ** 0.5 * ONE) for r in range(1, weeks + 1)]
-
-
-def opt_ncdf_table():
-    """Standard normal CDF N(x) for x = 0.00 to 4.00 in steps of 0.02 (201 entries)."""
-    nd = NormalDist()
-    return [round(nd.cdf(i * 0.02) * ONE) for i in range(201)]
-
-
-def opt_ln_table():
-    """Natural logarithm ln(m) for m = 0.40 to 2.50 in steps of 0.01 (211 entries)."""
-    return [round(math.log(0.40 + i * 0.01) * ONE) for i in range(211)]
-
-
-def opt_sqrt_t_table(max_days=OPT_MAX_DAYS):
-    """sqrt(rem_days / 5) for rem_days = 0..max_days."""
-    return [round((d / 5.0) ** 0.5 * ONE) for d in range(max_days + 1)]
-
-
-def opt_disc_table(max_days=OPT_MAX_DAYS, risk_free_annual=0.04):
-    """exp(-r * (rem_days / 5) / 52) for rem_days = 0..max_days."""
-    return [round(math.exp(-risk_free_annual * (d / 5.0) / 52.0) * ONE) for d in range(max_days + 1)]
-
-
-def build_option_tables(engine_config=None):
-    opts = (engine_config or {}).get("options", {})
-    max_days = opts.get("max_tenor_weeks", 26) * SESSIONS + SESSIONS - 1
-    if max_days != OPT_MAX_DAYS:
-        raise ValueError(f"The game clamps the days to expiry at {OPT_MAX_DAYS}; the tables would hold {max_days}.")
-    r_annual = opts.get("risk_free_annual", 0.04)
-    return OptionTables(
-        ncdf=opt_ncdf_table(),
-        ln=opt_ln_table(),
-        sqrt_t=opt_sqrt_t_table(max_days),
-        disc=opt_disc_table(max_days, r_annual),
-    )
-
-
-def opt_lookup_ncdf(x, table):
-    """Linear interpolation on opt_ncdf_table with N(-x) = 1 - N(x)."""
-    neg = x < 0
-    ax = fp.subtract(0, x) if neg else x
-    if ax >= OPT_NCDF_LIMIT:
-        p = ONE
-    else:
-        pos = fp.multiply(ax, OPT_NCDF_STEP_INV)
-        frac = fp.mod(pos, ONE)
-        idx = fp.subtract(pos, frac) // ONE
-        y0, y1 = table[idx], table[idx + 1]
-        p = fp.add(y0, fp.multiply(fp.subtract(y1, y0), frac))
-    return fp.subtract(ONE, p) if neg else p
-
-
-def opt_lookup_ln(m, table):
-    """Linear interpolation on opt_ln_table for m in [0.40, 2.50]."""
-    pos = fp.multiply(fp.subtract(m, OPT_LN_MIN), OPT_LN_STEP_INV)
-    if pos >= OPT_LN_LAST:
-        return table[210]
-    frac = fp.mod(pos, ONE)
-    idx = fp.subtract(pos, frac) // ONE
-    y0, y1 = table[idx], table[idx + 1]
-    return fp.add(y0, fp.multiply(fp.subtract(y1, y0), frac))
-
-
-def opt_remaining_days(expiry_week, current_week, weekday):
-    """Trading days remaining until Friday close of expiry_week."""
-    day_in_week = min(weekday, 4)
-    rem = (expiry_week - current_week) * SESSIONS + (4 - day_in_week)
-    return max(0, min(rem, OPT_MAX_DAYS))
-
-
-def round_price_or_zero(value):
-    """To thousandths of a point, allowing 0 for worthless expiry settlement."""
-    if value <= 0:
-        return 0
-    value = fp.at_most(value, LARGEST_PRICE)
-    return fp.divide(fp.round_whole(fp.multiply(value, THOUSAND)), THOUSAND)
-
-
-def price_option(spot, strike, opt_type, rem_days, sigma_w, tables):
-    """Black-Scholes European option premium in quote points (twin of cwic_opt_price_contract)."""
-    if spot <= 0 or strike <= 0:
-        return 0
-    if opt_type > 0:
-        intrinsic = fp.at_least(fp.subtract(spot, strike), 0)
-    else:
-        intrinsic = fp.at_least(fp.subtract(strike, spot), 0)
-    if rem_days <= 0:
-        return round_price_or_zero(intrinsic)
-    d = min(rem_days, len(tables.sqrt_t) - 1)
-    vol = fp.at_least(sigma_w, OPT_MIN_VOL)
-    v = fp.multiply(vol, tables.sqrt_t[d])
-    disc = tables.disc[d]
-    kpv = fp.multiply(strike, disc)
-    m = fp.divide(spot, kpv)
-    if m <= OPT_LN_MIN or m >= OPT_LN_MAX:
-        if opt_type > 0:
-            val = fp.at_least(fp.subtract(spot, kpv), 0)
-        else:
-            val = fp.at_least(fp.subtract(kpv, spot), 0)
-    else:
-        ln_m = opt_lookup_ln(m, tables.ln)
-        half_v2 = fp.multiply(fp.multiply(v, v), HALF)
-        d1 = fp.divide(fp.add(ln_m, half_v2), v)
-        d2 = fp.subtract(d1, v)
-        nd1 = opt_lookup_ncdf(d1, tables.ncdf)
-        nd2 = opt_lookup_ncdf(d2, tables.ncdf)
-        if opt_type > 0:
-            val = fp.subtract(fp.multiply(spot, nd1), fp.multiply(kpv, nd2))
-        else:
-            val = fp.subtract(fp.multiply(kpv, fp.subtract(ONE, nd2)), fp.multiply(spot, fp.subtract(ONE, nd1)))
-    return round_price(fp.at_least(val, 0))
 
 
 def round_price(value):
@@ -267,12 +138,12 @@ class Engine:
         self.gen_d = generator(engine["generators"]["daily"])
         self.normal = normal_table(engine["normal_table_size"])
         self.bridge = bridge_table(engine["bridge_table_weeks"])
-        self.option_tables = build_option_tables(engine)
         self.longest = engine["bridge_table_weeks"]
         self.decay = fp.raw(str(engine["transient_decay"]))
         self.shock_table = engine["shocks"]
         self.fixed_seed, self.seeds, self.wiggle = fixed_seed, seeds or {}, wiggle
         self.shocks = shocks or {}  # {(week, slot): [shock names]}; slot None is every asset
+        self.swing = {}  # {host: a factor on the size of its listings' own moves}: cwic_st_swing, a rule of the host's
         # assets: with issuers, one for each slot, in slot order. Without them, the securities with a record only.
         # listing_order is the order of the game's list: those securities first, then the issuers.
         self.assets, self.by_slot = [], {}
@@ -539,7 +410,8 @@ class Engine:
             r = min(asset.segment.anchor - self.week + 1, self.longest)
         if self.wiggle:
             pull = fp.divide(asset.deviation, r * ONE)
-            push = fp.multiply(fp.multiply(asset.segment.sigma, z), self.bridge[r])
+            push = fp.multiply(asset.segment.sigma, self.swing.get(asset.host, ONE))
+            push = fp.multiply(fp.multiply(push, z), self.bridge[r])
             # A share of the price, not of the record: the week's change in percent is the same at any distance.
             push = fp.multiply(push, fp.add(asset.deviation, ONE))
             asset.deviation = fp.clamp(fp.add(fp.subtract(asset.deviation, pull), push), *DEVIATION_LIMITS)
@@ -580,7 +452,8 @@ class Engine:
         r = SESSIONS + 1 - step
         if self.wiggle:
             pull = fp.divide(asset.intraweek, r * ONE)
-            push = fp.multiply(fp.multiply(fp.multiply(asset.segment.sigma, DAILY_SHARE), z), self.bridge[r])
+            push = fp.multiply(asset.segment.sigma, self.swing.get(asset.host, ONE))
+            push = fp.multiply(fp.multiply(fp.multiply(push, DAILY_SHARE), z), self.bridge[r])
             asset.intraweek = fp.clamp(fp.add(fp.subtract(asset.intraweek, pull), push), *INTRAWEEK_LIMITS)
         else:
             asset.intraweek = 0
@@ -623,9 +496,10 @@ def fee_rates(market, asset, day):
     return tuple(fp.raw(f"{step[side] / 100:.5f}") for side in ("buy_percent", "sell_percent"))
 
 
-def fee_rate(market, asset, day, buying=True, controlled=False):
-    """The charge on one order. controlled: the seller is not the host, and the host holds heavy capital controls."""
-    rate = fee_rates(market, asset, day)[0 if buying else 1]
+def fee_rate(market, asset, day, buying=True, controlled=False, rule=None):
+    """The charge on one order. controlled: the seller is not the host, and the host holds heavy capital controls.
+    rule: the pair of charges a rule of the host's sets in place of the record's (cwic_st_fee_buy, cwic_st_fee_sell)."""
+    rate = (rule or fee_rates(market, asset, day))[0 if buying else 1]
     if controlled and not buying:
         rate = fp.add(rate, links.controlled_sale_fee(links.settings(market.catalog)))
     return rate
@@ -658,61 +532,33 @@ def unit_price(price, k):
     return fp.multiply(fp.divide(price, LOT_DIVISOR), k)
 
 
-def fill_order(unit, lots, rate, carry, cash):
-    """Settle a signed number of lots at a price per lot. The treasury moves in whole thousandths; the rest is carried.
+def fill_order(unit, lots, rate, cash):
+    """Settle a signed number of lots at a price per lot, from and into the fund's own cash.
 
-    carry is what the country has already paid beyond its costs (below one
-    thousandth after any order). cash is what the country may spend, in the
-    treasury's units: the treasury less the cash held for trade bills.
     The venue, the size of the order and the caps are checked by the caller.
     """
     count = abs(lots) * ONE
     gross = fp.multiply(unit, count)
     fee = fp.divide(fp.round_whole(fp.multiply(fp.multiply(gross, rate), THOUSAND)), THOUSAND)
     if lots > 0:
-        need = fp.subtract(fp.add(gross, fee), carry)
-        if need <= 0:
-            return Fill(BOUGHT, lots, unit, gross, fee, 0, -need, 0)
-        part = fp.mod(need, ONE)
-        whole = fp.subtract(need, part)
-        if part > 0:
-            whole = fp.add(whole, ONE)
-        if fp.divide(whole, THOUSAND) > cash or cash <= 0:
-            shortfall = fp.subtract(whole, fp.multiply(fp.at_least(cash, 0), THOUSAND))
-            return Fill(NO_CASH, 0, unit, gross, fee, 0, carry, shortfall)
-        return Fill(BOUGHT, lots, unit, gross, fee, -whole, fp.subtract(whole, need), 0)
-    total = fp.add(fp.subtract(gross, fee), carry)
-    part = fp.mod(total, ONE)
-    return Fill(SOLD, lots, unit, gross, fee, fp.subtract(total, part), part, 0)
-
-
-class OptionPosition:
-    """One open long option row in a country's portfolio."""
-
-    def __init__(self, slot, opt_type, strike, expiry, contracts, cost):
-        self.slot = slot
-        self.opt_type = opt_type
-        self.strike = strike
-        self.expiry = expiry
-        self.contracts = contracts
-        self.cost = cost
+        cost = fp.add(gross, fee)
+        if cost > cash:
+            return Fill(NO_CASH, 0, unit, gross, fee, 0)
+        return Fill(BOUGHT, lots, unit, gross, fee, -cost)
+    return Fill(SOLD, lots, unit, gross, fee, fp.subtract(gross, fee))
 
 
 class Portfolio:
-    """One country's holdings, settled as cwic_stock_execute_order settles them.
+    """The listed holdings of a country's state fund, settled as cwic_stock_execute_order settles them.
 
-    cash is the treasury in its own units; cost, carry, realised and fees are
-    thousandths of a treasury unit. trade_held is the cash the economy holds
-    for trade bills (cwic_fin_free_cash): no purchase may use it.
+    cash is the fund's own, not the treasury's. It, cost, realised and fees are
+    thousandths of a treasury unit, kept to the last decimal: no rounding, no carry.
     """
 
     def __init__(self, cash, slots):
         self.cash = cash
-        self.trade_held = 0
         self.lots, self.cost = [0] * slots, [0] * slots
-        self.carry = self.cost_total = self.realised = self.fees = 0
-        self.options = []
-        self.opt_cost_total = self.opt_realised = self.opt_fees = 0
+        self.cost_total = self.realised = self.fees = 0
 
     def order(self, slot, lots, price, rate, k, gdp_limit=None, float_lots=None, lots_out=0,
               venue_open=True, in_default=False):
@@ -734,17 +580,16 @@ class Portfolio:
         unit = unit_price(price, k)
         if fp.multiply(unit, count * ONE) > LARGEST_GROSS:
             return TOO_LARGE, None
-        fill = fill_order(unit, lots, rate, self.carry, fp.subtract(self.cash, self.trade_held))
+        fill = fill_order(unit, lots, rate, self.cash)
         if lots > 0:
             cost = fp.add(fill.gross, fill.fee)
-            if gdp_limit is not None and fp.add(fp.add(self.cost_total, self.opt_cost_total), cost) > gdp_limit:
+            if gdp_limit is not None and fp.add(self.cost_total, cost) > gdp_limit:
                 return OVER_GDP_CAP, None
             if float_lots is not None and lots_out + count > float_lots:
                 return OVER_ASSET_CAP, None
             if fill.result == NO_CASH:
                 return NO_CASH, fill
-            self.cash = fp.add(self.cash, fp.divide(fill.whole, THOUSAND))
-            self.carry = fill.carry
+            self.cash = fp.add(self.cash, fill.cash)
             self.lots[slot] += count
             self.cost[slot] = fp.add(self.cost[slot], cost)
             self.cost_total = fp.add(self.cost_total, cost)
@@ -755,8 +600,7 @@ class Portfolio:
         basis = self.cost[slot]
         if count < self.lots[slot]:
             basis = fp.multiply(fp.divide(self.cost[slot], self.lots[slot] * ONE), count * ONE)
-        self.cash = fp.add(self.cash, fp.divide(fill.whole, THOUSAND))
-        self.carry = fill.carry
+        self.cash = fp.add(self.cash, fill.cash)
         self.lots[slot] -= count
         self.cost[slot] = fp.subtract(self.cost[slot], basis)
         self.cost_total = fp.subtract(self.cost_total, basis)
@@ -767,59 +611,12 @@ class Portfolio:
     # --- cwic_stock_pay_out (one share) ---------------------------------------
     def pay_out(self, slot, price, k):
         """The listing ended: every lot goes at this price (0: for nothing), without commission or limit on size."""
-        count = self.lots[slot]
-        gross = fp.multiply(fp.multiply(fp.divide(price, LOT_DIVISOR), k), count * ONE)
-        due = fp.add(gross, self.carry)
-        part = fp.mod(due, ONE)
-        whole = fp.subtract(due, part)
-        self.cash = fp.add(self.cash, fp.divide(whole, THOUSAND))
-        self.carry = part
+        gross = fp.multiply(unit_price(price, k), self.lots[slot] * ONE)
+        self.cash = fp.add(self.cash, gross)
         self.realised = fp.add(self.realised, fp.subtract(gross, self.cost[slot]))
         self.cost_total = fp.subtract(self.cost_total, self.cost[slot])
         self.lots[slot] = self.cost[slot] = 0
-        return whole
-
-    # --- cwic_stock_end_options (one share) -----------------------------------
-    def end_options(self, slot, week):
-        """Contracts on a share that stops trading expire with it."""
-        for pos in self.options:
-            if pos.slot == slot:
-                pos.expiry = week
-
-    # --- cwic_stock_migrate_lots (one country) --------------------------------
-    def migrate_lots(self, quotes, k, unlisted=()):
-        """A campaign of engine 2 moves to these rules.
-
-        Engine 2 held lots a hundred times larger and charged a dollar as a
-        treasury unit. Each holding keeps the value those rules gave it (old
-        lots x quote, in thousandths of a treasury unit): it becomes as many
-        whole new lots as that value buys at the day's quote and k, and what is
-        left over is paid back as a sale without commission. Multiplying the
-        lots by a hundred instead would hand every holder k times the value.
-        Returns the whole thousandths paid to the treasury.
-        """
-        if k <= 0:
-            raise ValueError("The lots are migrated once the week's k is known.")
-        back = self.carry
-        for slot, old in enumerate(self.lots):
-            if old == 0 or quotes[slot] <= 0:
-                continue
-            value = fp.multiply(old * ONE, quotes[slot])
-            unit = unit_price(quotes[slot], k)
-            lots = 0 if slot in unlisted else fp.divide(value, unit)
-            lots = fp.subtract(lots, fp.mod(lots, ONE))
-            refund = fp.subtract(value, fp.multiply(lots, unit))
-            basis = fp.multiply(fp.divide(self.cost[slot], value), refund) if lots else self.cost[slot]
-            self.lots[slot] = lots // ONE
-            self.cost[slot] = fp.subtract(self.cost[slot], basis)
-            self.cost_total = fp.subtract(self.cost_total, basis)
-            self.realised = fp.add(self.realised, fp.subtract(refund, basis))
-            back = fp.add(back, refund)
-        part = fp.mod(back, ONE)
-        whole = fp.subtract(back, part)
-        self.cash = fp.add(self.cash, fp.divide(whole, THOUSAND))
-        self.carry = part
-        return whole
+        return gross
 
     def value(self, quotes, k):
         """The holdings at today's quotes: (thousandths of a treasury unit, millions of dollars)."""
@@ -829,116 +626,60 @@ class Portfolio:
             dollars = fp.add(dollars, fp.multiply(lots * ONE, fp.divide(quote, LOT_DIVISOR)))
         return treasury, dollars
 
-    def buy_option(self, slot, opt_type, strike, expiry, contracts, spot, sigma_w, rate, k,
-                   current_week, weekday, tables, gdp_limit=None, venue_open=True, in_default=False):
-        """Buy-to-open long Call (+1) or Put (-1). Twin of cwic_opt_buy_contract."""
-        if weekday > 4:
-            return WEEKEND_CLOSED, None
-        rem_days = opt_remaining_days(expiry, current_week, weekday)
-        if spot <= 0 or strike <= 0 or k <= 0 or rem_days <= 0 or not venue_open:
-            return VENUE_SHUT, None
-        if in_default:
-            return IN_DEFAULT, None
-        if not 1 <= contracts <= OPT_MAX_CONTRACTS:
-            return TOO_LARGE, None
-        existing = next(
-            (p for p in self.options
-             if p.slot == slot and p.opt_type == opt_type and p.strike == strike and p.expiry == expiry),
-            None,
-        )
-        if existing is None and len(self.options) >= OPT_MAX_POSITIONS:
-            return MAX_POSITIONS, None
-        premium = price_option(spot, strike, opt_type, rem_days, sigma_w, tables)
-        unit = unit_price(premium, k)
-        if fp.multiply(unit, contracts * ONE) > LARGEST_GROSS:
-            return TOO_LARGE, None
-        fill = fill_order(unit, contracts, rate, self.carry, fp.subtract(self.cash, self.trade_held))
-        cost = fp.add(fill.gross, fill.fee)
-        if gdp_limit is not None and fp.add(fp.add(self.cost_total, self.opt_cost_total), cost) > gdp_limit:
-            return OVER_GDP_CAP, None
-        if fill.result == NO_CASH:
-            return NO_CASH, OptionFill(NO_CASH, 0, premium, unit, fill.gross, fill.fee, 0, self.carry, fill.shortfall)
-        self.cash = fp.add(self.cash, fp.divide(fill.whole, THOUSAND))
-        self.carry = fill.carry
-        if existing is not None:
-            existing.contracts += contracts
-            existing.cost = fp.add(existing.cost, cost)
-        else:
-            self.options.append(OptionPosition(slot, opt_type, strike, expiry, contracts, cost))
-        self.opt_cost_total = fp.add(self.opt_cost_total, cost)
-        self.opt_fees = fp.add(self.opt_fees, fill.fee)
-        return BOUGHT, OptionFill(BOUGHT, contracts, premium, unit, fill.gross, fill.fee, fill.whole, fill.carry, 0)
 
-    def sell_option(self, index, contracts, spot, sigma_w, rate, k, current_week, weekday, tables, venue_open=True):
-        """Sell-to-close an open long option at mark-to-market. Twin of cwic_opt_sell_contract."""
-        if weekday > 4:
-            return WEEKEND_CLOSED, None
-        if index < 0 or index >= len(self.options):
-            return NO_LOTS, None
-        pos = self.options[index]
-        if contracts <= 0 or contracts > pos.contracts:
-            return NO_LOTS, None
-        if spot <= 0 or k <= 0 or not venue_open:
-            return VENUE_SHUT, None
-        rem_days = opt_remaining_days(pos.expiry, current_week, weekday)
-        premium = price_option(spot, pos.strike, pos.opt_type, rem_days, sigma_w, tables)
-        unit = unit_price(premium, k)
-        fill = fill_order(unit, -contracts, rate, self.carry, self.cash)
-        basis = pos.cost
-        if contracts < pos.contracts:
-            basis = fp.multiply(fp.divide(pos.cost, pos.contracts * ONE), contracts * ONE)
-        self.cash = fp.add(self.cash, fp.divide(fill.whole, THOUSAND))
-        self.carry = fill.carry
-        pos.contracts -= contracts
-        pos.cost = fp.subtract(pos.cost, basis)
-        self.opt_cost_total = fp.subtract(self.opt_cost_total, basis)
-        pnl = fp.subtract(fp.subtract(fill.gross, fill.fee), basis)
-        self.opt_realised = fp.add(self.opt_realised, pnl)
-        self.opt_fees = fp.add(self.opt_fees, fill.fee)
-        if pos.contracts == 0:
-            self.options.pop(index)
-        return SOLD, OptionFill(SOLD, -contracts, premium, unit, fill.gross, fill.fee, fill.whole, fill.carry, 0)
+# --- Older campaigns (CWIC_Stock_Market_Migration.txt) -------------------------
 
-    def settle_expired_options(self, current_week, quotes, k):
-        """Cash-settle all contracts with expiry <= current_week at intrinsic value (no fee). Twin of cwic_opt_settle_expiries."""
-        settled = 0
-        total_payout = 0
-        total_pnl = 0
-        for index in range(len(self.options) - 1, -1, -1):
-            pos = self.options[index]
-            if pos.expiry > current_week:
-                continue
-            spot = quotes[pos.slot]
-            if pos.opt_type > 0:
-                intrinsic = fp.at_least(fp.subtract(spot, pos.strike), 0)
-            else:
-                intrinsic = fp.at_least(fp.subtract(pos.strike, spot), 0)
-            intrinsic = round_price_or_zero(intrinsic)
-            gross = fp.multiply(unit_price(intrinsic, k), pos.contracts * ONE)
-            if gross > 0:
-                total = fp.add(gross, self.carry)
-                part = fp.mod(total, ONE)
-                whole = fp.subtract(total, part)
-                if whole > 0:
-                    self.cash = fp.add(self.cash, fp.divide(whole, THOUSAND))
-                self.carry = part
-            pnl = fp.subtract(gross, pos.cost)
-            self.opt_cost_total = fp.subtract(self.opt_cost_total, pos.cost)
-            self.opt_realised = fp.add(self.opt_realised, pnl)
-            total_payout = fp.add(total_payout, gross)
-            total_pnl = fp.add(total_pnl, pnl)
-            settled += 1
-            self.options.pop(index)
-        return settled, total_payout, total_pnl
+def migrate_lots(lots, cost, quotes, k, unlisted=(), carry=0):
+    """cwic_stock_migrate_lots: a book of engine 2 moves to the lots of engine 3.
 
-    def value_options(self, quotes, sigmas, k, current_week, weekday, tables):
-        """Mark-to-market value of all open options in thousandths of a treasury unit."""
-        total = 0
-        for pos in self.options:
-            rem_days = opt_remaining_days(pos.expiry, current_week, weekday)
-            prem = price_option(quotes[pos.slot], pos.strike, pos.opt_type, rem_days, sigmas[pos.slot], tables)
-            total = fp.add(total, fp.multiply(unit_price(prem, k), pos.contracts * ONE))
-        return total
+    Engine 2 held lots a hundred times larger and charged a dollar as a
+    treasury unit. Each holding keeps the value those rules gave it (old
+    lots x quote, in thousandths of a treasury unit): it becomes as many
+    whole new lots as that value buys at the day's quote and k, and what is
+    left over is paid back as a sale without commission. Multiplying the
+    lots by a hundred instead would hand every holder k times the value.
+    Returns (lots, cost, realised, whole thousandths paid to the treasury, the fraction carried).
+    """
+    if k <= 0:
+        raise ValueError("The lots are migrated once the week's k is known.")
+    lots, cost, realised, back = list(lots), list(cost), 0, carry
+    for slot, old in enumerate(lots):
+        if old == 0 or quotes[slot] <= 0:
+            continue
+        value = fp.multiply(old * ONE, quotes[slot])
+        unit = unit_price(quotes[slot], k)
+        kept = 0 if slot in unlisted else fp.divide(value, unit)
+        kept = fp.subtract(kept, fp.mod(kept, ONE))
+        refund = fp.subtract(value, fp.multiply(kept, unit))
+        basis = fp.multiply(fp.divide(cost[slot], value), refund) if kept else cost[slot]
+        lots[slot] = kept // ONE
+        cost[slot] = fp.subtract(cost[slot], basis)
+        realised = fp.add(realised, fp.subtract(refund, basis))
+        back = fp.add(back, refund)
+    part = fp.mod(back, ONE)
+    return lots, cost, realised, fp.subtract(back, part), part
+
+
+def close_book(lots, cost, options, quotes, k, carry=0):
+    """cwic_stock_close_book: engine 5 takes governments out of dealing, so a country's whole book is paid out once.
+
+    Every lot goes at the week's quote and every open option contract at what it is worth if used today,
+    without commission. options: (slot, 1 call or -1 put, strike, contracts, cost). The treasury is paid in
+    whole thousandths of its unit; the fraction left, below one, is dropped with the book.
+    Returns (whole thousandths paid, the gain over what the positions cost, positions closed).
+    """
+    due, realised, closed = carry, 0, 0
+    for slot, held in enumerate(lots):
+        if held > 0:
+            gross = fp.multiply(unit_price(quotes[slot], k), held * ONE)
+            due, closed = fp.add(due, gross), closed + 1
+            realised = fp.add(realised, fp.subtract(gross, cost[slot]))
+    for slot, kind, strike, contracts, paid in options:
+        worth = fp.multiply(fp.subtract(quotes[slot], strike), kind * ONE)
+        gross = fp.multiply(unit_price(fp.at_least(worth, 0), k), contracts * ONE)
+        due, closed = fp.add(due, gross), closed + 1
+        realised = fp.add(realised, fp.subtract(gross, paid))
+    return fp.subtract(due, fp.mod(due, ONE)), realised, closed
 
 
 def k_log_line(week, k):

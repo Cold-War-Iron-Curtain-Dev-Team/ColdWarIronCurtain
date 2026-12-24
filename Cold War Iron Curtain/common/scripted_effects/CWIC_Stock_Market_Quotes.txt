@@ -1,4 +1,4 @@
-# Price engine 4. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
+# Price engine 5. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
 #
 # Weekly close = level x lasting factor x (1 + passing factor) x (1 + growth) x (1 + deviation):
 #   level      the historical record, a straight line between two knots (CWIC_Stock_Market_Knots.txt);
@@ -15,7 +15,7 @@
 
 cwic_stock_init = {
 	set_variable = { global.cwic_stock_history_count = 0 }
-	set_variable = { global.cwic_stock_engine = 4 }
+	set_variable = { global.cwic_stock_engine = 5 }
 	set_global_flag = cwic_stock_ready
 }
 
@@ -40,14 +40,10 @@ cwic_stock_pulse = {
 				limit = { check_variable = { global.cwic_stock_weekday = 5 } }
 				cwic_stock_screen_build_chart = yes
 			}
-			if = {
-				limit = { has_country_flag = cwic_stock_screen_options }
-				cwic_stock_screen_refresh_options = yes
-			}
 		}
 	}
 	else_if = {
-		limit = { check_variable = { global.cwic_stock_engine < 4 } }
+		limit = { check_variable = { global.cwic_stock_engine < 5 } }
 		cwic_stock_prepare_day = yes
 	}
 }
@@ -84,6 +80,10 @@ cwic_stock_prepare_day = {
 	if = {
 		limit = { check_variable = { global.cwic_stock_engine = 3 } }
 		cwic_stock_migrate_four = yes
+	}
+	if = {
+		limit = { check_variable = { global.cwic_stock_engine = 4 } }
+		cwic_stock_migrate_five = yes
 	}
 }
 
@@ -222,39 +222,20 @@ cwic_stock_market_day = {
 		}
 		set_variable = { global.cwic_stock_last_session = global.date }
 		set_variable = { global.cwic_stock_last_session_day = global.cwic_stock_day }
-		if = {
-			limit = { check_variable = { cwic_stock_new_week = 1 } }
-			# Quotes are set for every asset before any order can change hands.
-			every_country = {
-				limit = { has_country_flag = cwic_stock_pending_orders }
-				cwic_stock_settle_weekend_orders = yes
-			}
-			set_temp_variable = { cwic_stock_ai_week = { value = global.cwic_stock_week mod = 4 } }
-			if = {
-				limit = {
-					check_variable = { cwic_stock_ai_week = 0 }
-					cwic_stock_ai_trading = yes
-				}
-				every_country = {
-					limit = { is_ai = yes num_of_controlled_states > 0 }
-					cwic_stock_ai_trade = yes
-				}
-			}
-		}
 	}
 	else_if = {
 		limit = { has_global_flag = cwic_stock_week_active }
 		clr_global_flag = cwic_stock_week_active
 		cwic_stock_archive_week = yes
 		cwic_stock_find_endings = yes
-		every_country = {
-			limit = { has_country_flag = cwic_opt_has_positions }
-			cwic_stock_end_options = yes
-			cwic_opt_settle_expiries = yes
-		}
 		if = {
 			limit = { check_variable = { global.cwic_stock_ending^num > 0 } }
 			cwic_stock_end_listings = yes
+		}
+		# The managers of the state funds deal at the week's close, once a quarter (CWIC_State_Market.txt).
+		every_country = {
+			limit = { has_country_flag = cwic_st_has_fund }
+			cwic_st_fund_week = yes
 		}
 	}
 }
@@ -264,12 +245,6 @@ cwic_stock_week_step = {
 	set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
 	set_variable = { global.cwic_stock_open_quote^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
 	set_variable = { global.cwic_stock_intra^cwic_stock_asset = 0 }
-	# A company's week is recorded while any government holds it.
-	set_variable = { global.cwic_stock_held^cwic_stock_asset = 0 }
-	if = {
-		limit = { check_variable = { global.cwic_stock_lots_out^cwic_stock_asset > 0 } }
-		set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
-	}
 
 	set_temp_variable = { cwic_stock_level_week = global.cwic_stock_week }
 	if = {
@@ -302,6 +277,8 @@ cwic_stock_week_step = {
 		limit = { cwic_stock_campaign_paths = yes }
 		set_temp_variable = { cwic_stock_pull = { value = global.cwic_stock_dev^cwic_stock_asset divide = cwic_stock_r } }
 		set_temp_variable = { cwic_stock_push = global.cwic_stock_seg_sigma^cwic_stock_asset }
+		cwic_stock_read_swing = yes
+		multiply_temp_variable = { cwic_stock_push = cwic_stock_swing }
 		multiply_temp_variable = { cwic_stock_push = cwic_stock_z }
 		multiply_temp_variable = { cwic_stock_push = global.cwic_stock_bridge^cwic_stock_r }
 		# The move is a share of the price, not of the record, so a week's change
@@ -353,6 +330,19 @@ cwic_stock_week_step = {
 	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
 	cwic_stock_round_price = yes
 	set_variable = { global.cwic_stock_target_close^cwic_stock_asset = cwic_stock_price }
+}
+
+# How far the listings of a host move by themselves, against the record's volatility, in cwic_stock_swing: 1,
+# unless a market rule of the host's (cwic_st_swing, CWIC_State_Market.txt) makes them calmer or wilder.
+cwic_stock_read_swing = {
+	set_temp_variable = { cwic_stock_swing = 1 }
+	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
+	var:cwic_stock_host_country = {
+		if = {
+			limit = { has_variable = cwic_st_swing }
+			set_temp_variable = { cwic_stock_swing = cwic_st_swing }
+		}
+	}
 }
 
 # What the campaign has done to the host of cwic_stock_asset since last week.
@@ -412,6 +402,8 @@ cwic_stock_quote_session = {
 		limit = { cwic_stock_campaign_paths = yes }
 		set_temp_variable = { cwic_stock_pull = { value = global.cwic_stock_intra^cwic_stock_asset divide = cwic_stock_r } }
 		set_temp_variable = { cwic_stock_push = global.cwic_stock_seg_sigma^cwic_stock_asset }
+		cwic_stock_read_swing = yes
+		multiply_temp_variable = { cwic_stock_push = cwic_stock_swing }
 		multiply_temp_variable = { cwic_stock_push = 0.44721 } # A session carries a fifth of the week's variance.
 		multiply_temp_variable = { cwic_stock_push = cwic_stock_z }
 		multiply_temp_variable = { cwic_stock_push = global.cwic_stock_bridge^cwic_stock_r }

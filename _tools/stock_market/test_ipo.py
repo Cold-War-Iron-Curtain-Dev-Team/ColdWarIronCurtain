@@ -109,7 +109,7 @@ class IPO(unittest.TestCase):
             self.assertEqual(c.array("quote")[APPLE], 0)
             self.assertIn("cwic_vc_simulated_23", c.global_flags)
 
-    def test_first_seller_opens_once_normal_buy_sell_and_options(self):
+    def test_first_seller_opens_once_and_no_seller_reprices_it(self):
         c = market()
         offer(c)
         c.run("cwic_stock_init_portfolio")
@@ -127,28 +127,20 @@ class IPO(unittest.TestCase):
         self.assertEqual(c.arrays["global.cwic_ipo_tape"], [APPLE * ONE])
         self.assertEqual(c.value("global.cwic_vc_hub_ipos^0"), ONE)
         c.closed.clear()
-        self.assertEqual(c.call("submit_order", asset=APPLE+1, lots=2), 1)
-        self.assertEqual(c.arrays["cwic_stock_lots"][APPLE], 2 * ONE)
-        self.assertEqual(c.call("submit_order", asset=APPLE+1, lots=-2), 6)
-        c.run("cwic_stock_fill_tables")
-        c.saved.update(cwic_stock_screen_slot=APPLE * ONE, cwic_opt_screen_tenor=12 * ONE)
-        c.run("cwic_stock_screen_refresh_options")
-        self.assertEqual(c.arrays["cwic_opt_chain_strikes"][2], 102 * ONE)
+        self.assertEqual(c.call("read_asset", asset=APPLE+1), 0)
+        self.assertEqual(c.out("price"), 102 * ONE)
 
-    def test_weekend_order_sync_and_first_archive_offset(self):
+    def test_a_sync_after_a_weekend_and_the_first_archive_offset(self):
         c = market()
         c.market(history_count=7)
         offer(c)
         c.run("cwic_vc_ipo_commit")
         c.market(weekday=5)
-        self.assertEqual(c.call("submit_order", asset=APPLE+1, lots=1), 19)
         c.temp.clear()
         c.run("cwic_stock_sync_catalog")
         self.assertEqual(c.value("global.cwic_ipo_tape^num"), ONE)
         self.assertEqual(c.array("archive_first")[APPLE], 7 * ONE)
         c.market(weekday=0)
-        c.run("cwic_stock_settle_weekend_orders")
-        self.assertEqual(c.arrays["cwic_stock_lots"][APPLE], ONE)
         c.temp.update(cwic_stock_asset=APPLE * ONE, cwic_stock_requested_week=6 * ONE)
         c.run("cwic_stock_read_asset_at_week")
         self.assertEqual(c.value("cwic_stock_record_close"), 0)

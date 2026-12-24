@@ -64,7 +64,6 @@ cwic_stock_migrate_books = {
 	every_country = {
 		limit = { has_country_flag = cwic_stock_portfolio_ready }
 		cwic_stock_init_portfolio = yes
-		cwic_stock_cancel_orders = yes
 		cwic_stock_migrate_lots = yes
 	}
 	for_loop_effect = {
@@ -85,6 +84,115 @@ cwic_stock_migrate_books = {
 # (the weekly look at the economy) starts from nothing.
 cwic_stock_migrate_four = {
 	set_variable = { global.cwic_stock_engine = 4 }
+}
+
+# A campaign of engine 4 moves to engine 5 on its next market day. Governments deal in shares no more, so every
+# country's book is paid out to its treasury once, at the week's quotes and without commission; the old books,
+# the queue of weekend orders and the option contracts are then empty. A fund's book starts after this.
+cwic_stock_migrate_five = {
+	every_country = {
+		limit = { OR = { has_country_flag = cwic_stock_portfolio_ready has_country_flag = cwic_opt_has_positions } }
+		cwic_stock_init_portfolio = yes
+		cwic_stock_close_book = yes
+	}
+	clear_array = global.cwic_stock_held
+	clear_array = global.cwic_stock_opt_ncdf
+	clear_array = global.cwic_stock_opt_ln
+	clear_array = global.cwic_stock_opt_sqrt_t
+	clear_array = global.cwic_stock_opt_disc
+	set_variable = { global.cwic_stock_engine = 5 }
+}
+
+# Country scope. Twin: close_book in _tools/stock_market/engine_reference.py. What was paid, the gain over what
+# the positions cost and their number stay for the report (cwic_stock_market.5).
+cwic_stock_close_book = {
+	set_temp_variable = { cwic_stock_due = cwic_stock_carry }
+	set_temp_variable = { cwic_stock_gain = 0 }
+	set_variable = { cwic_stock_closed_positions = 0 }
+	for_loop_effect = {
+		end = cwic_stock_lots^num
+		value = cwic_stock_asset
+		if = {
+			limit = { check_variable = { cwic_stock_lots^cwic_stock_asset > 0 } }
+			set_temp_variable = { cwic_stock_gross = { value = global.cwic_stock_quote^cwic_stock_asset divide = 100 multiply = global.cwic_stock_k multiply = cwic_stock_lots^cwic_stock_asset } }
+			add_to_temp_variable = { cwic_stock_due = cwic_stock_gross }
+			add_to_temp_variable = { cwic_stock_gain = { value = cwic_stock_gross subtract = cwic_stock_cost^cwic_stock_asset } }
+			add_to_variable = { cwic_stock_closed_positions = 1 }
+			subtract_from_variable = { global.cwic_stock_lots_out^cwic_stock_asset = cwic_stock_lots^cwic_stock_asset }
+			set_variable = { cwic_stock_lots^cwic_stock_asset = 0 }
+			set_variable = { cwic_stock_cost^cwic_stock_asset = 0 }
+		}
+		set_variable = { cwic_stock_order_result^cwic_stock_asset = 0 }
+	}
+	# An open option contract is worth what using it today would bring: a call the quote less the strike, a put
+	# the strike less the quote, or nothing.
+	for_loop_effect = {
+		end = cwic_opt_asset^num
+		value = cwic_opt_row
+		set_temp_variable = { cwic_stock_asset = cwic_opt_asset^cwic_opt_row }
+		set_temp_variable = { cwic_opt_worth = { value = global.cwic_stock_quote^cwic_stock_asset subtract = cwic_opt_strike^cwic_opt_row multiply = cwic_opt_type^cwic_opt_row max = 0 } }
+		set_temp_variable = { cwic_stock_gross = { value = cwic_opt_worth divide = 100 multiply = global.cwic_stock_k multiply = cwic_opt_contracts^cwic_opt_row } }
+		add_to_temp_variable = { cwic_stock_due = cwic_stock_gross }
+		add_to_temp_variable = { cwic_stock_gain = { value = cwic_stock_gross subtract = cwic_opt_cost^cwic_opt_row } }
+		add_to_variable = { cwic_stock_closed_positions = 1 }
+	}
+	set_variable = { cwic_stock_closed_gain = { value = cwic_stock_gain divide = 1000 } }
+	# Whole thousandths of the treasury's unit; the fraction, below one, goes with the book.
+	set_temp_variable = { cwic_stock_part = { value = cwic_stock_due mod = 1 } }
+	set_variable = { cwic_stock_closed_cash = { value = cwic_stock_due subtract = cwic_stock_part divide = 1000 } }
+	if = {
+		limit = { check_variable = { cwic_stock_closed_cash > 0 } }
+		set_temp_variable = { money_change_temp = cwic_stock_closed_cash }
+		cwic_change_money = yes
+	}
+	set_variable = { global.cwic_stock_log_slot = cwic_stock_closed_positions }
+	set_variable = { global.cwic_stock_log_close = cwic_stock_closed_cash }
+	set_variable = { global.cwic_stock_log_gain = cwic_stock_closed_gain }
+	log = "CWIC_MKT_CLOSED;[?global.cwic_stock_week|0];[?global.cwic_stock_log_slot|0];[?global.cwic_stock_log_close|3];[?global.cwic_stock_log_gain|3]"
+	if = {
+		limit = { is_ai = no check_variable = { cwic_stock_closed_positions > 0 } }
+		country_event = { id = cwic_stock_market.5 }
+	}
+	# A fund that starts later keeps its own totals from nothing.
+	set_variable = { cwic_stock_cost_total = 0 }
+	set_variable = { cwic_stock_realised = 0 }
+	set_variable = { cwic_stock_fees_paid = 0 }
+	clear_variable = cwic_stock_carry
+	clear_array = cwic_stock_pending
+	clear_array = cwic_stock_report_slot
+	clr_country_flag = cwic_stock_pending_orders
+	clear_array = cwic_opt_asset
+	clear_array = cwic_opt_type
+	clear_array = cwic_opt_strike
+	clear_array = cwic_opt_expiry
+	clear_array = cwic_opt_contracts
+	clear_array = cwic_opt_cost
+	clear_array = cwic_opt_mark
+	clear_array = cwic_opt_chain_strikes
+	clear_array = cwic_opt_chain_calls
+	clear_array = cwic_opt_chain_puts
+	clear_variable = cwic_opt_cost_total
+	clear_variable = cwic_opt_value
+	clear_variable = cwic_opt_realised
+	clear_variable = cwic_opt_fees_paid
+	clear_variable = cwic_opt_last_result
+	clear_variable = cwic_opt_last_amount
+	clear_variable = cwic_opt_last_fee
+	clear_variable = cwic_opt_last_cash
+	clear_variable = cwic_opt_last_date
+	clear_variable = cwic_opt_expiry_count
+	clear_variable = cwic_opt_expiry_payout
+	clear_variable = cwic_opt_expiry_pnl
+	clear_variable = cwic_opt_screen_tenor
+	clr_country_flag = cwic_opt_has_positions
+	clr_country_flag = cwic_stock_screen_options
+	# The receipts of the content API's order calls, which are gone.
+	clear_array = cwic_sc_receipt
+	clear_array = cwic_sc_date
+	clear_array = cwic_sc_lots
+	clear_array = cwic_sc_price
+	clear_array = cwic_sc_cash
+	clear_array = cwic_sc_fee
 }
 
 cwic_stock_migrate_lots = {

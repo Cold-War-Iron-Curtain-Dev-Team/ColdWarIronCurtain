@@ -8,7 +8,7 @@ Writes, under Cold War Iron Curtain:
   gfx/fonts/cwic_printer_16.fnt and .dds  the printer face (printer_font.py)
 Nothing in them is edited by hand: change the layout or the drawing here and run build_baselines.py.
 
-The look is read-only: no ticket, options or Venture view (the user's ruling of 2026-12-17). It shows the
+The look only shows: no view of the State and no Venture view (the user's ruling of 2026-12-17). It has the
 selected asset's latest close in the console's display lamps, and the quotes, the weekly record or the
 holdings on the paper. Every click is one of the screen's own effects, or one of the two in the effects file
 written here, which step the selection through the listed assets.
@@ -82,12 +82,15 @@ TEXT_X = PAPER[0] + HOLES + 10  # the left margin of the print
 ROWS = 18                       # printed rows of the asset list (cwic_stock_screen_page in the screen's effects)
 
 # The six operating lights under the 650's own labels, in its two rows of three (Manual of Operation, p. 50).
-# What lights each in the game is the mod's choice; its tooltip says. (name, label, trigger, tooltip key)
+# What lights each in the game is the mod's choice; its tooltip says. PUNCH, the light of cards going out, is lit
+# in a week in which the managers of the country's state fund dealt. (name, label, trigger, tooltip key)
 OPERATING = (
     ("data", "DATA ADDRESS", "check_variable = { global.cwic_stock_quote^cwic_stock_screen_slot > 0 }",
      "CWIC_mf_lamp_data_tip"),
     ("program", "PROGRAM", "check_variable = { global.cwic_stock_weekday < 5 }", "CWIC_mf_lamp_program_tip"),
-    ("punch", "PUNCH", "has_country_flag = cwic_stock_pending_orders", "CWIC_mf_lamp_punch_tip"),
+    ("punch", "PUNCH", ("has_variable = cwic_st_fund_dealt_week "
+                        "check_variable = { cwic_st_fund_dealt_week = global.cwic_stock_week }"),
+     "CWIC_mf_lamp_punch_tip"),
     ("instruction", "INSTRUCTION ADDRESS", "check_variable = { global.cwic_stock_weekday > 4 }",
      "CWIC_mf_lamp_instruction_tip"),
     ("accumulator", "ACCUMULATOR", "check_variable = { cwic_stock_lots^cwic_stock_screen_slot > 0 }",
@@ -506,7 +509,7 @@ def mf_element(el, depth):
 
 def render_gui():
     out = ["# The mainframe stock screen: a console over a printer's listing. Written by",
-           "# _tools/stock_market/build_mainframe.py. Read-only: no ticket, options or Venture view.", "guiTypes = {"]
+           "# _tools/stock_market/build_mainframe.py. It only shows: no view of the State, no Venture view.", "guiTypes = {"]
     for window in windows():
         name = f"cwic_stock_mf{window['suffix']}"
         left, top = ORIGIN if window.get("root") else (0, 0)

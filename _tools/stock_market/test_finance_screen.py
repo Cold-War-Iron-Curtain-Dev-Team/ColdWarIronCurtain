@@ -1,4 +1,5 @@
-"""Exercise the Finance screen's catalogue and order bindings against the shipped game scripts."""
+"""Exercise the stock screen in the Finance window against the shipped game scripts: what each view shows and reads,
+and that nothing on it deals."""
 
 import re
 import sys
@@ -6,8 +7,11 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import build_workbench as wb
+import fixedpoint as fp
+from content_harness import Country
 from issuers import runtime_assets
-from market_data import load_catalog
+from market_data import MarketData, load_catalog
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
 from guirender import Eval, State, get, getall, parse
@@ -19,6 +23,32 @@ MOD = TOOLS.parent / "Cold War Iron Curtain"
 # The Venture view is a strip of tabs and five pages, each a scripted window of its own: the game does not
 # hide a window nested inside a scripted window (seen on 1.20.1, where all five pages were drawn at once).
 VENTURE_PAGES = ("_venture_deals", "_venture_port", "_venture_hubs", "_venture_board", "_venture_record")
+
+
+# The State's ledger is a module of its own (CWIC_State_Market.txt). This is all the screen asks of it: these
+# texts with their greatest lengths, one effect that fills its lists, and two questions.
+LEDGER_TEXTS = {"CWIC_st_view_title": 60, **{f"CWIC_st_view_line_{n}": 70 for n in range(1, 5)}, "CWIC_st_view_name": 34,
+                "CWIC_st_view_status": 34, "CWIC_st_view_note": 70, "CWIC_st_view_none": None,
+                **{f"CWIC_st_fund_line_{n}": 70 for n in range(1, 4)}, "CWIC_st_fund_none": None, "CWIC_st_market_line": 44}
+LEDGER_EFFECT, LEDGER_TRIGGERS = "cwic_st_view_refresh", {"cwic_st_keeps_ledger", "cwic_st_keeps_fund"}
+# The view flags; without one of them the screen shows Markets.
+VIEW_FLAGS = {"history": "cwic_stock_screen_history", "state": "cwic_stock_screen_state",
+              "portfolio": "cwic_stock_screen_portfolio", "venture": "cwic_stock_screen_venture"}
+# The files of the screen in its four looks.
+SCREEN_FILES = ("interface/CWIC_Stock_Market_Screen.gui", "interface/CWIC_Stock_Market_Workbench.gui",
+                "interface/CWIC_Stock_Market_Workbench.gfx", "interface/CWIC_Stock_Market_Mainframe.gui",
+                "common/scripted_guis/CWIC_Stock_Market_Screen.txt", "common/scripted_guis/CWIC_Stock_Market_Workbench.txt",
+                "common/scripted_guis/CWIC_Stock_Market_Mainframe.txt", "common/scripted_effects/CWIC_Stock_Market_Screen.txt",
+                "common/scripted_triggers/CWIC_Stock_Market_Screen.txt",
+                "common/scripted_localisation/CWIC_Stock_Market_Loc.txt",
+                "localisation/english/CWIC_Stock_Market_l_english.yml")
+# What the order ticket, the weekend queue, the order receipts and the options view were made of.
+DEALING = re.compile(
+    r"cwic_opt_|CWIC_opt_|GetCWICOpt|cwic_stock_screen_options|_ico_options|_title_options|cwic_stock_pending"
+    r"|cwic_stock_(?:submit|cancel|price|settle)_\w*order|cwic_stock_can_submit|cwic_stock_quantity|cwic_stock_ticket"
+    r"|cwic_stock_(?:buy|sell)_(?:cash|fee|result)|cwic_stock_order_|receipt|cwic_stock_record_click"
+    r"|cwic_stock_click_(?:buy|sell|cancel|plus|minus|step|opt)|screen_can_(?:buy|sell)"
+    r"|(?:stock|wb)_(?:buy|sell|cancel|plus|minus|step\d+|quantity|ticket|room)\b|_row_pending|GetCWICScreen(?:Buy|Sell|Pending)")
 
 
 def script(path):
@@ -155,11 +185,7 @@ class FinanceScreenTest(unittest.TestCase):
                     effect, _, argument = button[0]
                     self.assertEqual(argument, "yes")
                     self.assertIsNotNone(get(effects, effect))
-        for side in ("buy", "sell"):
-            self.assertEqual(get(get(effects, "cwic_stock_click_" + side), "cwic_stock_submit_order"), "yes")
         decisions = get(script("common/decisions/CWIC_Stock_Market_Decisions.txt"), "CWIC_stock_market")
-        self.assertEqual({name for name, _, _ in decisions},
-                         {"CWIC_stock_open", "CWIC_stock_cancel_pending", "CWIC_stock_review_history"})
         for key in ("CWIC_stock_open", "CWIC_stock_review_history"):
             action = get(get(get(decisions, key), "complete_effect"), "hidden_effect")
             self.assertEqual(get(action, "cwic_stock_open_finance_screen"), "yes")
@@ -195,22 +221,200 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertNotIn("cwic_stock", bare)
         self.assertEqual(finance_hooks_missing(bare), list(cuts))
 
-    def test_options_tab_gui_and_scripted_loc_bindings(self):
-        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
-        opt_gui = get(guis, "cwic_stock_screen_options")
-        self.assertIsNotNone(opt_gui)
-        self.assertEqual(get(get(opt_gui, "ai_enabled"), "always"), "no")
-        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
-        selectors = {get(block, "name"): getall(block, "text") for block in blocks}
-        for name in ("GetCWICOptMoneyness", "GetCWICOptPosAsset", "GetCWICOptPosType", "GetCWICOptReceipt"):
-            self.assertIn(name, selectors)
-        # Verify options script exists and is pure ASCII with <=5 decimal literals
-        opt_script = (MOD / "common/scripted_effects/CWIC_Stock_Market_Options.txt").read_text(encoding="utf-8")
-        self.assertTrue(opt_script.isascii())
-        self.assertIn("cwic_opt_price_contract = {", opt_script)
-        self.assertIn("cwic_opt_buy_contract = {", opt_script)
-        self.assertIn("cwic_opt_sell_contract = {", opt_script)
-        self.assertIn("cwic_opt_settle_expiries = {", opt_script)
+    def test_nothing_on_the_screen_deals(self):
+        """A government does not deal in shares (the user's ruling of 2026-12-16, carried out on 2026-12-24): the
+        ticket, the weekend queue, the receipts and the options view are gone from every look, with their texts."""
+        for path in SCREEN_FILES:
+            with self.subTest(file=path):
+                found = DEALING.search((MOD / path).read_text(encoding="utf-8-sig"))
+                self.assertIsNone(found, found)
+        self.assertEqual([p.name for p in (MOD / wb.ART).glob("*options*")], [])
+        # the search finds each of them when it is there
+        for name in ("cwic_stock_click_buy = yes", "wb_ticket", "cwic_stock_click_opt_prev", "GetCWICScreenSellTip",
+                     "cwic_stock_pending^v", "cwic_stock_price_order = yes", 'name = "stock_step10"', "CWIC_stock_screen_receipt"):
+            self.assertIsNotNone(DEALING.search(name), name)
+
+    def test_one_view_shows_at_a_time_and_each_has_its_window(self):
+        """Every look, with each view's flag and with both answers of the State's ledger."""
+        class Triggers:
+            def trigger(self, _):
+                return None
+
+        class Answers(Eval):
+            keeps = ()
+
+            def one(self, key, op, value, ctx):
+                return (key in self.keeps) == (value == "yes") if key in LEDGER_TRIGGERS else Eval.one(self, key, op, value, ctx)
+
+        def shown(root, file, flags, keeps):
+            state = State(flags=set(flags), gflags={"cwic_vc_ui_mounted"}, vars={"cwic_stock_screen_week": 1})
+            evaluator = Answers(Triggers(), state)
+            evaluator.unknown, evaluator.keeps = {}, keeps
+            guis = get(script("common/scripted_guis/" + file), "scripted_gui")
+            return {name[len(root):] for name, _, gui in guis
+                    if get(gui, "parent_scripted_gui") == root and evaluator.all(get(gui, "visible"), state)}
+
+        both = tuple(LEDGER_TRIGGERS)
+        workbench = {None: ("_quotes",), "history": ("_record",), "venture": ("_venture", "_venture_deals")}
+        for skin in ("wb1", "wb2"):
+            look = ("cwic_stock_" + skin, "CWIC_Stock_Market_Workbench.txt")
+            for view, want in workbench.items():
+                for keeps in ((), both):
+                    self.assertEqual(shown(*look, [VIEW_FLAGS[view]] if view else [], keeps), set(want), (skin, view))
+            for view, answer, window in (("state", "cwic_st_keeps_ledger", "_state"), ("portfolio", "cwic_st_keeps_fund", "_portfolio")):
+                self.assertEqual(shown(*look, [VIEW_FLAGS[view]], (answer,)), {window})
+                self.assertEqual(shown(*look, [VIEW_FLAGS[view]], tuple(LEDGER_TRIGGERS - {answer})), {window + "_none"})
+        # The ledger and the 650 have no view of the State or of ventures: such a flag leaves them on the quotes.
+        for look, quotes, record, holdings in (
+                (("cwic_stock_screen", "CWIC_Stock_Market_Screen.txt"), "_trading", "_history", "_portfolio"),
+                (("cwic_stock_mf", "CWIC_Stock_Market_Mainframe.txt"), "_list", "_record", "_holdings")):
+            for view, want in ((None, quotes), ("state", quotes), ("venture", quotes), ("history", record), ("portfolio", holdings)):
+                self.assertEqual(shown(*look, [VIEW_FLAGS[view]] if view else [], both), {want}, (look, view))
+
+    def test_a_click_on_a_view_leaves_every_other_view(self):
+        effects = {name: body for name, _, body in script("common/scripted_effects/CWIC_Stock_Market_Screen.txt")}
+
+        def run(name, flags):
+            for key, _, value in effects[name]:
+                if key == "clr_country_flag":
+                    flags.discard(value)
+                elif key == "set_country_flag":
+                    flags.add(value)
+                elif key in effects and value == "yes":
+                    run(key, flags)
+            return flags
+
+        everything = set(VIEW_FLAGS.values())
+        for click, view in (("trading", None), ("history", "history"), ("latest", "history"), ("state", "state"),
+                            ("portfolio", "portfolio"), ("venture", "venture"), ("select", None)):
+            with self.subTest(click=click):
+                self.assertEqual(run("cwic_stock_click_" + click, set(everything)), {VIEW_FLAGS[view]} if view else set())
+        self.assertEqual(run("cwic_stock_open_screen", set(everything)) & everything, set())
+        # the look gadget: the step to the ledger and the step to the 650 leave the two views those looks lack
+        steps = [body for key, _, body in effects["cwic_stock_click_toggle_ui"] if key in ("if", "else_if", "else")]
+        self.assertEqual(len(steps), 4)
+        for step in steps:
+            to = get(step, "set_country_flag")
+            left = {flag for flag in getall(step, "clr_country_flag") if flag in everything}
+            self.assertEqual(left, {VIEW_FLAGS["state"], VIEW_FLAGS["venture"]}
+                             if to in ("cwic_stock_ui_force_classic", "cwic_stock_ui_force_mf") else set(), to)
+        # the views of the State's ledger are filled when they open and on each daily refresh
+        self.assertEqual(get(effects["cwic_stock_click_state"], LEDGER_EFFECT), "yes")
+        self.assertEqual(get(effects["cwic_stock_click_portfolio"], "cwic_stock_screen_refresh"), "yes")
+        self.assertEqual([key for key, _, _ in effects["cwic_stock_screen_refresh"]][-2:], ["cwic_stock_screen_read_facts", LEDGER_EFFECT])
+
+    def test_the_facts_of_a_listing_are_those_of_its_exchange(self):
+        """cwic_stock_screen_read_facts, run line by line in the game's numbers."""
+        class Desk(Country):
+            """A host can be gone, or have closed its exchange, which the harness's own venue check does not tell apart."""
+            closed_by_flag = frozenset()
+
+            def condition(self, key, op, arg):
+                if key == "var:cwic_stock_host_country":
+                    keep = self.flags, self.saved["THIS.id"]
+                    host = self.saved["THIS.id"] = self.value("cwic_stock_host_country")
+                    self.flags = {"cwic_stock_exchange_closed"} if host in self.closed_by_flag else set()
+                    try:
+                        return self.limit(arg)
+                    finally:
+                        self.flags, self.saved["THIS.id"] = keep
+                if key == "exists":
+                    return (self.saved["THIS.id"] not in self.closed) == (arg == "yes")
+                return Country.condition(self, key, op, arg)
+
+        market = MarketData()
+        desk = Desk(market)
+        slots = {key: asset["slot"] for key, asset in market.assets.items()}
+        issuer = next(slot for slot, deal in enumerate(desk.arrays["global.cwic_ipo_deal"]) if deal)
+
+        def facts(slot, **changes):
+            desk.saved["cwic_stock_screen_slot"] = slot * fp.SCALE
+            for name, value in changes.items():
+                desk.array(name)[slot] = fp.raw(value)
+            desk.run("cwic_stock_screen_read_facts")
+            self.assertEqual(desk.temp["cwic_stock_order"], 0)
+            return {name[len("cwic_stock_fact_"):]: value / fp.SCALE for name, value in desk.saved.items()
+                    if name.startswith("cwic_stock_fact_")}
+
+        nyse, london = slots["nyse-basket"], slots["london-basket"]
+        got = facts(nyse, quote="102.1", level="100")
+        self.assertEqual((got["state"], got["buy"], got["sell"], got["recorded"]), (1, 1, 1, 1))
+        self.assertAlmostEqual(got["gap"], 2.1, places=3)
+        got = facts(nyse, quote="97.5", level="100")
+        self.assertAlmostEqual(got["gap"], -2.5, places=3)
+        self.assertAlmostEqual(got["gap_size"], 2.5, places=3)
+        self.assertEqual(got["host"] * fp.SCALE, desk.tags["USA"])
+        got = facts(london, level="100")
+        self.assertEqual((got["buy"], got["sell"], got["host"] * fp.SCALE), (2, 0, desk.tags["ENG"]))    # stamp duty: a purchase only
+        desk.market(weekday=5)
+        self.assertEqual(facts(nyse)["state"], 2)
+        desk.closed_by_flag = {desk.tags["USA"]}
+        self.assertEqual(facts(nyse)["state"], 3)
+        self.assertEqual(facts(london)["state"], 2)
+        desk.closed = {desk.tags["USA"]}
+        self.assertEqual(facts(nyse)["state"], 4)
+        # a company whose prices are simulated has no record to stand against
+        got = facts(issuer, quote="50", level="100")
+        self.assertEqual((got["recorded"], got["gap"], got["gap_size"]), (0, 0, 0))
+
+        # each state and each side of the record has a text of its own
+        rows = {get(block, "name"): getall(block, "text")
+                for block in getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")}
+
+        def words(selector, **variables):
+            state = State(vars={"cwic_stock_fact_" + k: v for k, v in variables.items()})
+            return next(get(row, "localization_key") for row in rows[selector] if Eval(None, state).all(get(row, "trigger", []), state))
+
+        self.assertEqual([words("GetCWICStockFactState", state=n)[len("CWIC_stock_fact_state_"):] for n in (1, 2, 3, 4)],
+                         ["open", "weekend", "closed", "suspended"])
+        self.assertEqual([words("GetCWICStockFactRecord", recorded=r, gap=g)[len("CWIC_stock_fact_record_"):]
+                          for r, g in ((0, 0), (1, 2.1), (1, -2.5), (1, 0), (1, 0.004))], ["none", "above", "below", "on", "on"])
+
+    def test_the_boxes_of_the_ledger_hold_the_agreed_lengths(self):
+        """The State's ledger writes its own texts, up to the lengths of LEDGER_TEXTS. A text as wide as its box wraps."""
+        boxes = {}
+        for window in wb.windows():
+            for part in (window, *window["entries"]):
+                for el in wb.walk(part["elements"]):
+                    if el["kind"] == "text" and el["key"].startswith("CWIC_st_"):
+                        boxes[el["key"]] = el
+        self.assertEqual(set(boxes), set(LEDGER_TEXTS))
+        for key, length in LEDGER_TEXTS.items():
+            if length:
+                self.assertGreater(boxes[key]["w"], length * wb.GLYPH_W, key)
+        # the rows fit their boxes: 14 of the ledger, 4 notes, and nothing below the view
+        lists = {el["array"]: el for window in wb.windows() for el in wb.walk(window["elements"]) if el["kind"] == "grid"}
+        for array, rows in (("cwic_st_view_rows", 14), ("cwic_st_view_notes", 4)):
+            self.assertEqual(lists[array]["h"], rows * lists[array]["slot"][1])
+            self.assertLessEqual(lists[array]["y"] + lists[array]["h"], wb.CONTENT[3])
+
+    def test_the_workbench_texts_fit_and_use_its_pens(self):
+        """Every fixed text of the stock market's own in its box, 8 pixels a character, and no white on the grey ground."""
+        english = (MOD / "localisation/english/CWIC_Stock_Market_l_english.yml").read_text(encoding="utf-8-sig")
+        texts = dict(re.findall(r'^ (\w+):0 "(.*)"$', english, re.MULTILINE))
+        seen = 0
+        for window in wb.windows():
+            for part in (window, *window["entries"]):
+                for el in wb.walk(part["elements"]):
+                    words = texts.get(el.get("key") or "")
+                    if words is None:
+                        continue
+                    self.assertNotIn("\u00a7W", words, el["name"])
+                    if "[" in words or "$" in words or "\\n" in words:
+                        continue
+                    seen += 1
+                    lines = el["h"] // wb.CELL[1] if el["kind"] == "text" else 1
+                    self.assertLess(len(re.sub("\u00a7.", "", words)) * wb.GLYPH_W, el["w"] * max(1, lines), el["name"])
+        self.assertGreater(seen, 30)
+
+    def test_the_states_ledger_supplies_what_the_screen_asks_of_it(self):
+        """The contract with the State's ledger. It fails only while that module does not exist yet."""
+        texts = "".join(path.read_text(encoding="utf-8-sig") for path in (MOD / "localisation/english").glob("CWIC_St*_l_english.yml"))
+        keys = set(re.findall(r"^ (CWIC_st_\w+):", texts, re.MULTILINE))
+        self.assertEqual(sorted(set(LEDGER_TEXTS) - keys), [])
+        for folder, names in (("scripted_effects", {LEDGER_EFFECT}), ("scripted_triggers", LEDGER_TRIGGERS)):
+            defined = {name for path in (MOD / "common" / folder).glob("CWIC_St*.txt") for name, _, _ in parse(path.read_text(encoding="utf-8-sig"))}
+            self.assertEqual(sorted(names - defined), [])
 
     def test_workbench_skins_share_one_layout_and_bind_to_the_screen_effects(self):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
@@ -238,7 +442,8 @@ class FinanceScreenTest(unittest.TestCase):
         for skin in ("wb1", "wb2"):
             root = "cwic_stock_" + skin
             shape = []
-            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture", *VENTURE_PAGES):
+            for suffix in ("", "_quotes", "_record", "_state", "_state_none", "_portfolio", "_portfolio_none", "_venture",
+                           *VENTURE_PAGES):
                 gui = get(guis, root + suffix)
                 self.assertIsNotNone(gui, root + suffix)
                 self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
@@ -327,7 +532,9 @@ class FinanceScreenTest(unittest.TestCase):
             ((1991, 1, 1), {"cwic_stock_ui_force_wb1"}, {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "wb1"),
             ((1950, 1, 1), {"cwic_stock_ui_force_wb1"}, set(), "wb1"),
             ((1950, 1, 1), {"cwic_stock_ui_force_wb2"}, set(), "wb2"),
-            # the Venture view is one of the Workbench screen's own: it does not change the look
+            # the State and the Venture view are the Workbench screen's own: neither changes the look
+            ((1960, 1, 1), {"cwic_stock_screen_state"}, set(), "mf"),
+            ((1980, 1, 1), {"cwic_stock_screen_state"}, {"cwic_stock_teletext_era"}, "wb1"),
             ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era", "cwic_vc_ui_mounted"}, "wb1"),
             ((1995, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_vc_ui_mounted"}, "wb2"),
             ((1950, 1, 1), {"cwic_stock_screen_venture", "cwic_stock_ui_force_wb1"}, {"cwic_vc_ui_mounted"}, "wb1"),
@@ -390,7 +597,7 @@ class FinanceScreenTest(unittest.TestCase):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         layout = (MOD / "interface/CWIC_Stock_Market_Workbench.gui").read_text(encoding="utf-8")
         for key in set(re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]+)"', layout)):
-            self.assertIn(key, keys | {"CLOSE"})
+            self.assertIn(key, keys | {"CLOSE"} | set(LEDGER_TEXTS))
         for skin in ("wb1", "wb2"):
             views = [get(guis, f"cwic_stock_{skin}{suffix}") for suffix in ("_venture", *VENTURE_PAGES)]
             self.assertEqual([[get(entry, "array") for _, _, entry in get(view, "dynamic_lists", [])] for view in views],

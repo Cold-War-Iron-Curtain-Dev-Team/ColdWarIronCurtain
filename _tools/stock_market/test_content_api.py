@@ -60,18 +60,14 @@ class ContentAPI(unittest.TestCase):
     def test_id_validation_precedes_every_array_access(self):
         c = self.c
         before = snapshot(c)
-        self.assertEqual(c.call("submit_order", lots=1), 15)
+        self.assertEqual(c.call("read_asset"), 15)
         for asset in (0, -1, 1.5, 7.1, len(runtime_assets(MARKET.catalog)) + 1, 400):
             c.inputs(asset=asset, temporary_change=-0.1)
-            for effect in ("read_asset", "read_order", "read_position", "read_history", "preview_order",
-                           "submit_order", "shock_asset"):
+            for effect in ("read_asset", "read_position", "read_history", "shock_asset"):
                 self.assertEqual(c.call(effect), 15, (asset, effect))
             for name in ("has_position", "has_minimum_lots", "is_listed", "venue_open", "trading_open",
-                         "price_above", "price_below", "can_submit_order", "has_pending_order"):
+                         "price_above", "price_below"):
                 self.assertFalse(c.check(name), (asset, name))
-        for qty in (0, 1.1, -0.5, -1001, 1001):
-            self.assertEqual(c.call("submit_order", asset=NYSE, lots=qty), 9)
-            self.assertFalse(c.check("can_submit_order"))
         self.assertEqual(snapshot(c), before)
 
     def test_market_gates_disable_writes_and_clear_results(self):
@@ -85,7 +81,7 @@ class ContentAPI(unittest.TestCase):
                 before = snapshot(c)
             for name in EFFECTS:
                 if name.startswith(API):
-                    self.assertEqual(c.call(name[len(API):], lots=2, temporary_change=0.2), code, name)
+                    self.assertEqual(c.call(name[len(API):], temporary_change=0.2), code, name)
                     self.assertEqual(c.out("ok"), 0)
             self.assertFalse(c.check("ready"))
             self.assertEqual(c.out("price"), 0)
@@ -98,7 +94,6 @@ class ContentAPI(unittest.TestCase):
             early = Country(MARKET, day - timedelta(days=1))
             self.assertEqual(early.call("read_asset", asset=asset), 16)
             self.assertEqual(early.call("shock_asset", temporary_change=0.1), 16)
-            self.assertEqual(early.call("submit_order", lots=1), 16)
             current = Country(MARKET, day)
             self.assertTrue(current.check("is_listed", asset=asset))
             self.assertTrue(current.check("trading_open"))
@@ -111,8 +106,6 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.out("price"), 100 * ONE)
         self.assertFalse(c.check("venue_open"))
         self.assertFalse(c.check("trading_open"))
-        self.assertEqual(c.call("submit_order", lots=1), 4)
-        self.assertEqual(c.call("read_order"), 21)
 
     def test_quotes_directional_fees_and_capacity(self):
         c = Country(MARKET, date(1980, 1, 1))
@@ -152,91 +145,36 @@ class ContentAPI(unittest.TestCase):
             self.assertEqual([c.out(k) for k in ("observed", "date", "close", "return_pct")], [0] * 4)
         self.assertEqual(snapshot(c), before)
 
-    def test_empty_reads_and_preview_allocate_nothing(self):
+    def test_empty_reads_allocate_nothing(self):
         c = self.c
         before = snapshot(c)
         self.assertEqual(c.call("read_position", asset=IBM), 0)
         self.assertEqual(c.call("read_portfolio"), 0)
         self.assertFalse(c.check("has_portfolio"))
-        self.assertFalse(c.check("has_options"))
         self.assertEqual(c.out("total_value"), 0)
-        self.assertEqual(c.call("preview_order", lots=10), er.BOUGHT)
-        self.assertEqual(c.out("executed"), 0)
-        self.assertEqual(c.call("preview_order", lots=-1), er.NO_LOTS)
-        self.assertEqual(c.out("cash_change"), 0)
         self.assertEqual(snapshot(c), before)
 
-    def test_preview_and_fills_match_the_fixed_point_order_book(self):
+    def test_what_a_fund_holds_is_read_in_treasury_units(self):
         c = self.c
-        cash = c.saved["currentMoney"]
-        book = er.Portfolio(cash, 7)
-        c.flags.update(["cwic_stock_screen_open", "cwic_stock_screen_options"])
-        for lots, price in [(11, "50.123"), (4, "49.002"), (-6, "60.811"), (-9, "47.101")]:
-            c.array("quote")[2] = fp.raw(price)
-            rate = er.fee_rate(MARKET, "ibm-common", game_day(START), lots > 0)
-            result, fill = book.order(2, lots, fp.raw(price), rate, 20 * ONE)
-            self.assertTrue(c.check("can_submit_order", asset=IBM, lots=lots))
-            for method in ("preview_order", "submit_order", "read_order"):
-                self.assertEqual(c.call(method), result)
-                self.assertEqual(c.out("order_lots"), lots * ONE)
-                self.assertEqual(c.out("cash_change"), fp.divide(fill.whole, er.THOUSAND))
-                self.assertEqual(c.out("commission"), fp.divide(fill.fee, er.THOUSAND))
-                self.assertEqual(c.out("executed"), 0 if method == "preview_order" else ONE)
-            self.assertEqual(c.saved["currentMoney"], book.cash)
-            self.assertEqual(c.saved["cwic_stock_carry"], book.carry)
-            self.assertEqual(c.saved["cwic_stock_realised"] if lots < 0 else 0, book.realised)
-            self.assertEqual(c.arrays["cwic_stock_lots"][2], book.lots[2] * ONE)
-            self.assertEqual(c.check("has_minimum_lots", min_lots=10), book.lots[2] >= 10)
-            self.assertEqual(c.check("has_portfolio"), bool(book.lots[2]))
-            c.call("read_position")
-            self.assertEqual(c.out("position_cost"), fp.divide(book.cost[2], er.THOUSAND))
-        self.assertEqual(c.refresh, ["cwic_stock_screen_refresh", "cwic_stock_screen_refresh_options"] * 4)
-
-    def test_refusals_default_selling_and_ai_rule(self):
-        c = self.c
-        self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 1)
-        c.flags.add("CWIC_DEFAULTED")
-        self.assertEqual(c.call("submit_order"), 3)
-        self.assertEqual(c.call("submit_order", lots=-2), 5)
-        self.assertEqual(c.call("submit_order", lots=-1), 6)
-        c.flags.clear()
-        c.ai = True
-        c.rules["CWIC_stock_market"] = "NO_AI"
-        self.assertFalse(c.check("can_submit_order", lots=1))
-        self.assertEqual(c.call("submit_order"), 18)
-        c.ai = False
-        c.saved["currentMoney"] = 0
-        self.assertTrue(c.check("can_submit_order"))
-        self.assertEqual(c.call("preview_order"), 2)
-        self.assertEqual(c.call("submit_order"), 2)
-        self.assertEqual(c.out("ok"), 0)
-        self.assertEqual(c.out("cash_change"), 0)
-        self.assertEqual(c.call("read_order"), 2)
-        self.assertEqual(c.out("ok"), ONE)
-        c.saved["currentMoney"] = ONE
-        c.saved["cwic_opt_cost_total"] = 50000 * ONE
-        self.assertEqual(c.call("submit_order"), 7)
-        c.saved["cwic_opt_cost_total"] = 0
-        c.array("lots_out")[0] = 3027 * ONE
-        self.assertEqual(c.call("submit_order"), 8)
-        self.assertEqual(c.saved["currentMoney"], ONE)
-        self.assertEqual(c.arrays["cwic_stock_lots"][0], 0)
-
-    def test_ai_prices_the_first_affordable_listed_slot_once_even_on_refusal(self):
-        for cap, result in ((500, 1), ("0.00001", 7)):
-            c = Country(MARKET)
-            c.ai = True
-            c.saved["grossdomesticproduct"] = fp.raw(cap)
-            n = len(c.array("listed_slots"))
-            first = (c.value("THIS.id") + c.value("global.cwic_stock_day")) // ONE % n
-            slot = c.array("listed_slots")[(first + 1) % n] // ONE
-            c.array("quote")[c.array("listed_slots")[first] // ONE] = 0
-            c.array("quote")[slot] = 100 * ONE
-            c.run = Mock(wraps=c.run)
-            c.run("cwic_stock_ai_trade")
-            self.assertEqual(sum(call.args == ("cwic_stock_price_order",) for call in c.run.call_args_list), 1)
-            self.assertEqual(c.arrays["cwic_stock_order_result"][slot], result * ONE)
-            self.assertEqual(sum(c.arrays["cwic_stock_lots"]), ONE if result == 1 else 0)
+        c.saved["cwic_st_fund_cash"] = 1000 * ONE
+        c.temp.update(cwic_stock_asset=2 * ONE, cwic_stock_order=11 * ONE)
+        c.array("quote")[2] = fp.raw("50.123")
+        c.run("cwic_stock_execute_order")
+        c.array("quote")[2] = fp.raw("60.811")
+        before = snapshot(c)
+        self.assertEqual(c.call("read_position", asset=IBM), 0)
+        cost, worth = c.arrays["cwic_stock_cost"][2], 11 * er.unit_price(fp.raw("60.811"), 20 * ONE)
+        self.assertEqual([c.out(k) for k in ("held", "position_cost", "position_value", "position_gain")],
+                         [11 * ONE, *(fp.divide(v, er.THOUSAND) for v in (cost, worth, worth - cost))])
+        self.assertTrue(c.check("has_position"))
+        self.assertTrue(c.check("has_minimum_lots", min_lots=11))
+        self.assertFalse(c.check("has_minimum_lots", min_lots=12))
+        self.assertTrue(c.check("has_portfolio"))
+        self.assertEqual(c.call("read_portfolio"), 0)
+        self.assertEqual([c.out(k) for k in ("stock_lots", "total_value", "total_cost", "unrealised", "fund_cash")],
+                         [11 * ONE, *(fp.divide(v, er.THOUSAND) for v in (worth, cost, worth - cost, 1000 * ONE - cost))])
+        self.assertEqual(c.out("gdp_room"), fp.divide(50000 * ONE - cost, er.THOUSAND))
+        self.assertEqual(snapshot(c), before)
 
     def test_screen_totals_use_unrounded_marks_and_clear_empty_slots(self):
         c = self.c
@@ -256,145 +194,16 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.arrays["cwic_stock_position_values"][1], 0)
         self.assertNotEqual(sum(c.arrays["cwic_stock_position_values"]) * 1000, expected[0])
 
-    def test_chain_prices_both_sides_with_one_distribution_per_strike(self):
-        c = self.c
-        c.run("cwic_stock_fill_tables")
-        tables = er.build_option_tables()
-        c.saved.update(cwic_stock_screen_slot=0, cwic_opt_screen_tenor=12 * ONE)
-        c.array("quote")[0] = fp.raw("105.123")
-        c.array("seg_sigma")[0] = fp.raw("0.03751")
-        c.run = Mock(wraps=c.run)
-        c.run("cwic_stock_screen_refresh_options")
-        self.assertEqual(sum(call.args == ("cwic_opt_lookup_ncdf",) for call in c.run.call_args_list), 10)
-        self.assertEqual(len(c.arrays["cwic_opt_chain_strikes"]), 5)
-        for side, key in ((1, "calls"), (-1, "puts")):
-            self.assertEqual(c.arrays["cwic_opt_chain_" + key], [
-                er.price_option(c.array("quote")[0], k, side, er.opt_remaining_days(232, 220, 0),
-                                c.array("seg_sigma")[0], tables)
-                for k in c.arrays["cwic_opt_chain_strikes"]])
-
-    def test_single_contract_does_not_reuse_previous_strike_inputs(self):
-        c = self.c
-        c.run("cwic_stock_fill_tables")
-        tables = er.build_option_tables()
-        c.market(weekday=4)
-        for days in (20, 0):
-            for spot, strike in ((100, 99), (10, 100), (1000, 100), (0, 1), (1, 0), (99, 100)):
-                c.array("quote")[0] = spot * ONE
-                for side in (-1, 1):
-                    c.temp.update(cwic_stock_asset=0, cwic_opt_expiry_in=(220 + days // 5) * ONE,
-                                  cwic_opt_strike_in=strike * ONE, cwic_opt_type_in=side * ONE)
-                    c.run("cwic_opt_price_contract")
-                    self.assertEqual(c.value("cwic_opt_price"), er.price_option(
-                        spot * ONE, strike * ONE, side, days, c.array("seg_sigma")[0], tables))
-
-    def test_options_only_and_combined_portfolio_marks_without_cache_writes(self):
-        c = self.c
-        c.run("cwic_stock_fill_tables")
-        book = er.Portfolio(100 * ONE, 7)
-        positions = {
-            "asset": [0, 2], "type": [1, -1], "strike": [100, 52], "expiry": [224, 232],
-            "contracts": [2, 3], "cost": [5, 7], "mark": [901, 902],
-        }
-        for key, values in positions.items():
-            c.arrays["cwic_opt_" + key] = [v * ONE for v in values]
-        c.saved.update(cwic_opt_cost_total=12 * ONE, cwic_opt_value=999 * ONE,
-                       cwic_opt_realised=2 * ONE, cwic_opt_fees_paid=ONE)
-        c.array("seg_sigma")[0] = fp.raw("0.03")
-        book.options = [er.OptionPosition(0, 1, 100 * ONE, 224, 2, 5 * ONE),
-                        er.OptionPosition(2, -1, 52 * ONE, 232, 3, 7 * ONE)]
-        marks = book.value_options(c.array("quote"), c.array("seg_sigma"), 20 * ONE, 220, 0, er.build_option_tables())
-        self.assertTrue(c.check("has_portfolio"))
-        self.assertTrue(c.check("has_options"))
-        for shares in (0, 10):
-            if shares:
-                c.call("submit_order", asset=IBM, lots=shares)
-            before = snapshot(c)
-            c.call("read_portfolio")
-            self.assertEqual(snapshot(c), before)
-            self.assertEqual(c.out("option_contracts"), 5 * ONE)
-            self.assertEqual(c.out("option_value"), fp.divide(marks, er.THOUSAND))
-            cost = 12 * ONE + c.saved.get("cwic_stock_cost_total", 0)
-            value = marks + shares * 10 * ONE
-            self.assertEqual(c.out("total_value"), fp.divide(value, er.THOUSAND))
-            self.assertEqual(c.out("unrealised"), fp.divide(value - cost, er.THOUSAND))
-            self.assertEqual(c.out("realised"), fp.raw("0.002"))
-            self.assertEqual(c.out("gdp_room"), fp.divide(50000 * ONE - cost, er.THOUSAND))
-            self.assertEqual(c.out("fees"), fp.raw("0.002" if shares else "0.001"))
-        c.run("cwic_opt_value_portfolio")
-        c.run("cwic_stock_value_portfolio")
-        self.assertEqual(c.saved["cwic_opt_value"], marks)
-        self.assertEqual(c.saved["cwic_stock_value"], 100 * ONE)
-        self.assertNotEqual(c.arrays["cwic_opt_mark"], [901 * ONE, 902 * ONE])
-
-    def test_weekend_settlement_and_separate_manual_receipt(self):
-        c = self.c
-        c.market(weekday=6)
-        self.assertEqual(c.call("preview_order", asset=IBM, lots=10), 19)
-        self.assertEqual((c.out("will_queue"), c.out("pending"), c.out("quote_result")), (ONE, 0, ONE))
-        self.assertEqual(c.call("submit_order"), 19)
-        self.assertEqual((c.out("pending"), c.out("executed"), c.out("cash_change")), (ONE, 0, 0))
-        self.assertEqual(c.call("submit_order", lots=3), 17)
-        self.assertFalse(c.check("can_submit_order"))
-        self.assertTrue(c.check("has_pending_order"))
-        c.call("read_position")
-        self.assertEqual(c.out("pending_lots"), 10 * ONE)
-        # Discard temporaries as at load. Run the normal catalogue sync and settlement.
-        c.temp.clear()
-        c.run("cwic_stock_sync_catalog")
-        c.market(weekday=0)
-        c.array("quote")[2] = 60 * ONE
-        c.run("cwic_stock_settle_weekend_orders")
-        self.assertEqual(c.call("read_order", asset=IBM), 1)
-        self.assertEqual((c.out("order_price"), c.out("order_lots")), (60 * ONE, 10 * ONE))
-        self.assertEqual(c.out("cash_change"), fp.raw("-0.122"))
-        self.assertFalse(c.check("has_pending_order"))
-        c.temp.update(cwic_stock_asset=2 * ONE, cwic_stock_order=-ONE)
-        c.run("cwic_stock_submit_order")
-        self.assertEqual(c.arrays["cwic_stock_order_result"][2], 6 * ONE)
-        self.assertEqual(c.call("read_order"), 1)
-        self.assertEqual(c.out("order_lots"), 10 * ONE)
-
-    def test_withdrawn_or_denied_weekend_orders_never_show_a_prior_fill(self):
-        for code in (2, 3, 4, 10, 18):
-            c = Country(MARKET)
-            self.assertEqual(c.call("submit_order", asset=NYSE, lots=1), 1)
-            c.market(weekday=5)
-            self.assertEqual(c.call("submit_order"), 19)
-            if code == 10:
-                c.run("cwic_stock_cancel_orders")
-            else:
-                c.market(weekday=0)
-                if code == 2:
-                    c.saved["currentMoney"] = 0
-                if code == 3:
-                    c.flags.add("CWIC_DEFAULTED")
-                if code == 4:
-                    c.closed.add(c.tags["USA"])
-                if code == 18:
-                    c.ai, c.rules["CWIC_stock_market"] = True, "NO_AI"
-                c.run("cwic_stock_settle_weekend_orders")
-            self.assertEqual(c.call("read_order"), code)
-            self.assertEqual([c.out(k) for k in ("executed", "pending", "cash_change", "commission", "order_price")],
-                             [0] * 5)
-            self.assertEqual(c.arrays["cwic_stock_lots"][0], ONE)
-            self.assertNotIn("cwic_stock_pending_orders", c.flags)
-
-    def test_upgrade_without_new_arrays_does_not_reset_positions_history_or_manual_orders(self):
+    def test_upgrade_without_new_arrays_does_not_reset_positions_or_history(self):
         c = self.c
         c.run("cwic_stock_init_portfolio")
         c.arrays["cwic_stock_lots"][0] = 8 * ONE
-        c.arrays["cwic_stock_pending"][1] = 3 * ONE
-        c.flags.add("cwic_stock_pending_orders")
         c.market(history_count=702)
         original = snapshot(c)
         for suffix in ("next_add", "next_mult"):
             del c.arrays["global.cwic_stock_" + suffix]
         c.run("cwic_stock_sync_catalog")
         self.assertEqual(snapshot(c), original)
-        self.assertEqual(c.call("read_order", asset=2), 21)
-        c.run("cwic_stock_cancel_orders")
-        self.assertEqual(c.call("read_order"), 21)
 
     def test_interventions_target_active_listings_only_and_validate_before_writes(self):
         c = self.c
@@ -497,19 +306,14 @@ class ContentAPI(unittest.TestCase):
         guide = (HERE / "CONTENT_API.md").read_text(encoding="utf8")
         examples = [parse(s) for s in re.findall(r"~~~hoi4\n(.*?)~~~", guide, re.DOTALL)]
         trigger, = re.findall(r"~~~hoi4-trigger\n(.*?)~~~", guide, re.DOTALL)
-        self.assertEqual(len(examples), 14)
+        self.assertEqual(len(examples), 9)
         c = self.c
-        c.execute(examples[0])
-        self.assertEqual(c.arrays["cwic_stock_lots"][2], 2 * ONE)
         self.assertFalse(c.limit(parse(trigger)))
-        c.execute(examples[1])
-        self.assertEqual(c.arrays["cwic_stock_lots"][3], 5 * ONE)
-        c.execute(examples[2])
+        c.saved["cwic_st_fund_cash"] = 1000 * ONE
+        c.temp.update(cwic_stock_asset=3 * ONE, cwic_stock_order=10 * ONE)
+        c.run("cwic_stock_execute_order")
         self.assertTrue(c.limit(parse(trigger)))
-        self.assertIn("example_stake_acquired", c.flags)
-        c.execute(examples[3])
-        self.assertEqual(c.arrays["cwic_stock_lots"][2], 7 * ONE)
-        for i, count in [(4, 1), (5, 1), (6, 13)]:
+        for i, count in [(0, 1), (1, 1), (2, 13)]:
             c.execute(examples[i])
             self.assertEqual(c.out("affected"), count * ONE)
         self.assertEqual(c.array("next_add")[1], fp.raw("-0.17"))
@@ -519,25 +323,18 @@ class ContentAPI(unittest.TestCase):
         c.arrays["global.cwic_stock_archive_date_0"] = [ONE, 8 * ONE]
         c.arrays["global.cwic_stock_archive_close_3_0"] = [100 * ONE, 95 * ONE]
         c.arrays["global.cwic_stock_archive_return_3_0"] = [0, -5 * ONE]
-        for i, flag in enumerate(("confidence_crisis", "review_investments", "portfolio_losses", "falling_market"), 7):
+        for i, flag in enumerate(("confidence_crisis", "review_investments", "portfolio_losses", "falling_market"), 3):
             c.temp.clear()
             c.execute(examples[i])
             self.assertIn("example_" + flag, c.flags)
-        c.market(weekday=6)
-        c.execute(examples[11])
-        c.temp.clear()
-        c.execute(examples[12])
-        self.assertIn("example_waiting_bombay", c.flags)
-        self.assertNotIn("example_bombay_filled", c.flags)
-        c.market(weekday=0)
-        c.run("cwic_stock_settle_weekend_orders")
-        c.temp.clear()
-        c.execute(examples[12])
-        self.assertNotIn("example_waiting_bombay", c.flags)
-        self.assertIn("example_bombay_filled", c.flags)
+        c.execute(examples[7])
+        self.assertNotIn("example_non_market_route", c.flags)
         c.economy = False
-        c.execute(examples[13])
+        c.execute(examples[7])
         self.assertIn("example_non_market_route", c.flags)
+        c.economy = True
+        c.execute(examples[8])
+        self.assertIn("example_confident_market", c.flags)
 
     def test_seeded_1949_and_1980_market_days_without_api_calls(self):
         knots = scripts("scripted_effects", "Knots")
@@ -565,7 +362,7 @@ class ContentAPI(unittest.TestCase):
         self.assertIn('log = "CWIC_FX;begin;I"', source)
         self.assertIn("cwic_stock_api_shock_asset = yes", source)
         # Execute generated part I against the shipped effects, including actual knots,
-        # weekly pricing, the normal weekend queue and the archive writer/reader.
+        # weekly pricing and the archive writer/reader.
         sim = Country(MARKET)
         sim.effects.update(scripts("scripted_effects", "Knots"))
         sim.effects.update({k: v for k, _, v in parse(source) if k != "cwic_fx_run"})
@@ -582,12 +379,12 @@ class ContentAPI(unittest.TestCase):
         c.economy = False
         c.execute(parse("\n".join(fixture_content.disabled_case())))
         self.assertEqual([line.split(";")[2] for line in c.logs if ";api;" in line],
-                         ["disabled_order", "disabled_shock"])
+                         ["disabled_read", "disabled_shock"])
         for line in c.logs:
             if ";api;" in line:
                 self.assertEqual(fp.raw(line.split(";")[3]), 13 * ONE)
 
-    def test_native_reload_recipe_and_checker_reject_missing_or_double_settlement(self):
+    def test_native_reload_recipe_and_checker_reject_missing_or_double_shocks(self):
         files = fixture_content.reload_files(fixture.DESCRIPTOR)
         script = next(content for name, content in files.items() if "scripted_effects" in name)
         effect = get(parse(script), "cwic_fx_reload_day")
@@ -606,8 +403,6 @@ class ContentAPI(unittest.TestCase):
             c.temp["cwic_stock_asset"] = 2 * ONE
             c.run("cwic_stock_fade_transient")
             c.run("cwic_stock_content_apply_shocks")
-            if week == 221:
-                c.run("cwic_stock_settle_weekend_orders")
             c.execute(effect)
         for rows, passes in [(c.logs, True), (c.logs[1:], False), (c.logs + c.logs[-1:], False)]:
             path, report = Mock(), fixture.Report()
