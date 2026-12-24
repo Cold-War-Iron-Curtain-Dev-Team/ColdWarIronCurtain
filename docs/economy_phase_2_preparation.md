@@ -2952,6 +2952,21 @@ Same runs after the change (fixtures fresh and after reload: default, `--sea`, `
 - Accounts reconcile in both runs; `commitments` finds only Nicaragua's 0.012 D bill of September 1949, covered by its draw. No error from the changed files.
 - **Remaining shortfall.** Seller output swings from month to month. In a 70-day trace the USA made 1,826 basic goods at the start, then 616, 566 and 931, so a surplus accepted in one month was gone in the next. The allocation runs on the 1st, before sellers' monthly goods production, so it delivers against the previous month's surplus: the USA sent 400 units while its own balance fell to -503. A trial that accepted only the lesser of this month's and last month's surplus cut the shortfall to 474 (1949) and 535 (1980) but delivered less (2,400 and 3,377) and left more countries in crisis (15.9 in 1949), so it was not kept. Moving the allocation after production, or limiting sellers to the surplus after their own consumption, is open.
 
+### Allocation after production, 2026-12-23
+
+A 70-day probe logged every country's `on_monthly`: all 185 fire on the 1st at 01:00, UNS 144th and the USA 61st. Goods production therefore already ran before the allocation, but `resource@` shows the new output only a day later, so the allocation sold last month's surplus. UNS's `on_monthly` now only sets `cwic_trade_tick_due`; `on_daily_UNS` runs the whole world tick (credit work, succession sweep, sea, purchasing, allocation, freight, both markets, Marshall aid and private pools) on the 2nd. Every close now bills the allocation of the 2nd of the previous month; before, countries after UNS billed the same day's.
+
+| Start | CG short a month | On rows that got nothing | Basic coverage | Crisis 2+ | Trade bills, D |
+|---|---:|---:|---:|---:|---:|
+| 1949 firm (above) | 756 | 201 | 83.6% | 11.2 | 29.6 |
+| 1949 after production | 531 | 173 | 83.0% | 10.6 | 28.2 |
+| 1980 firm (above) | 666 | 128 | 91.8% | 49.9 | 34.0 |
+| 1980 after production | 542 | 122 | 92.4% | 48.8 | 33.6 |
+
+Accounts reconcile in both runs; `commitments` again finds only Nicaragua's 0.012 D bill of September 1949.
+
+Three fixture schedules assumed a same-day allocation and were corrected; the game behaved as designed in each. `--sea` logs the port at day 73, after the 2 August sea update. `--succession` annexes ECU on day 73, after the 2 August allocation, and RYU on day 10, before the first one. The RYU annexation had also been silently dropped: the day-10 war events overwrote it in the overlay. Same-day events are now merged. All four fixtures pass fresh and after reload.
+
 ## Trial: consumer goods from leftover supply, 2026-12-23
 
 Recipes that read only what production lines leave over, on `e8f00f1644` with throwaway overlays. **No game code changed.** One hands-off run of 410 days per arm and start. The 50% minimum for basic and durable goods stayed in every arm.

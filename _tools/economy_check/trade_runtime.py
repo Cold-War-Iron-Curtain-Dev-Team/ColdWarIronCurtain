@@ -16,14 +16,15 @@ again unarmed and, in Full, armed (duplicate guard). Day 20 is the binary checkp
 close ends them with reason 1. The reload runs to day 75.
 
 --succession (Full only, day 30 checkpoint, run to day 110): day 2 records SUCCESSION_REQUESTS, then countries
-vanish between allocation and billing. Day 12 MEX annexes PAN (inherits steel, a partial aluminium order and a
-zero-delivery chromium order), PHI annexes RYU (billed on 1 June after UNS: cancelled) and DOM annexes COS (USA
+vanish between allocation and billing. Day 10, after the 1 June closes and before the first allocation, PHI annexes
+RYU (nothing unbilled: cancelled). Day 12 MEX annexes PAN (inherits steel, a partial aluminium order and a
+zero-delivery chromium order) and DOM annexes COS (USA
 embargoes DOM on day 13: closed for access); day 13 repeats PAN's and RYU's succession (no effect). Chains: HON ->
 GUA (14) -> ELS (16); LEB's states to SYR (25) and SYR's to TUR (26), so NEP's SYR oil is owed to TUR. Day 45 SAU
 annexes KUW (SGP's oil repointed, KUW's receivable moved) and TUR annexes IRQ with on_annex suppressed: YEM's IRQ
 oil closes as seller gone and the August UNS sweep writes IRQ off. Day 46-47 RAJ annexes AFG and TUR annexes PER
 (AFG's PER oil inherited, then repointed). Day 50 PAR annexes BOL and NIC, ISR annexes JOR and LIB (same-heir rows
-extinguished). Day 71, after the 1 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
+extinguished). Day 73, after the 2 August allocation, COL annexes ECU. Day 104 MEX releases PAN and TUR releases IRQ,
 both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it capitulate (day 12), which repudiates
 their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
 
@@ -105,9 +106,9 @@ SUCCESSION_REQUESTS = (('PAN', 'USA', 5, 3), ('PAN', 'CAN', 2, 1000000), ('PAN',
                        ('SGP', 'KUW', 1, 2), ('NIC', 'BOL', 2, 2), ('JOR', 'LIB', 5, 2), ('HON', 'USA', 5, 2),
                        ('COS', 'USA', 5, 2), ('LEB', 'USA', 5, 2), ('NEP', 'SYR', 1, 2), ('IRQ', 'USA', 5, 2),
                        ('YEM', 'IRQ', 1, 2), ('ECU', 'USA', 5, 2), ('AFG', 'PER', 1, 2))
-ANNEXATIONS = {12: (('MEX', 'PAN'), ('PHI', 'RYU'), ('DOM', 'COS')), 14: (('GUA', 'HON'),), 16: (('ELS', 'GUA'),),
+ANNEXATIONS = {10: (('PHI', 'RYU'),), 12: (('MEX', 'PAN'), ('DOM', 'COS')), 14: (('GUA', 'HON'),), 16: (('ELS', 'GUA'),),
                45: (('SAU', 'KUW'), ('TUR', 'IRQ')), 46: (('RAJ', 'AFG'),), 47: (('TUR', 'PER'),),
-               50: (('PAR', 'BOL'), ('PAR', 'NIC'), ('ISR', 'JOR'), ('ISR', 'LIB')), 71: (('COL', 'ECU'),)}
+               50: (('PAR', 'BOL'), ('PAR', 'NIC'), ('ISR', 'JOR'), ('ISR', 'LIB')), 73: (('COL', 'ECU'),)}
 # (buyer, seller, item): succession actions in order (1 cancelled, 2 inherited, 3 repointed, 4 extinguished,
 # 5 written off) and the closing leg (payer, payee, reason, billed), or None when no leg follows the succession.
 SUCCESSION_OUTCOMES = {
@@ -238,11 +239,12 @@ def build_succession(directory):
               25: 'LEB = { every_owned_state = { transfer_state_to = SYR } }',
               26: 'SYR = { every_owned_state = { transfer_state_to = TUR } }',
               104: ' '.join(f'{heir} = {{ release = {tag} }}' for heir, tag in RELEASED)}
-    for day, pairs in ANNEXATIONS.items():
-        pairs += CONQUERED if day == 12 else ()
-        events[day] = ' '.join(f'{heir} = {{ annex_country = {{ target = {dead} transfer_troops = yes }} }}' for heir, dead in pairs)
     events[10] = ' '.join(f'{a} = {{ declare_war_on = {{ target = {b} type = annex_everything }} }}' for a, b in (('CUB', 'HAI'), ('BRA', 'PRU')))
     events[11] = 'PRU = { every_owned_state = { set_state_controller_to = BRA } }'
+    for day, pairs in ANNEXATIONS.items():
+        pairs += CONQUERED if day == 12 else ()
+        annex = ' '.join(f'{heir} = {{ annex_country = {{ target = {dead} transfer_troops = yes }} }}' for heir, dead in pairs)
+        events[day] = f'{events[day]} {annex}' if day in events else annex
     debts = ' '.join(f'{tag} = {{ {DEBT_STATE} }}' for tag in VANISHED)
     snapshot = ' '.join(f'{tag} = {{ {SUCCESSION_STATE} }}' for _, tag in RELEASED)
     actions = f'''on_actions = {{
@@ -334,7 +336,7 @@ def build_sea(directory):
   {' '.join(at(day, body) for day, body in sorted(events.items()))}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
   {' '.join(at(day, steel) for day in (9, 11, 12))}
-  {' '.join(at(day, ports) for day in (12, 44, 72))}
+  {' '.join(at(day, ports) for day in (12, 44, 73))}
   {at(DONE, f'log = "{MARK}done"')}
  }} }}
 }}
@@ -767,7 +769,7 @@ def sea_cases(log):
         'a country without ports trades': sent('GUA', 'USA')[1] == 4,
         'a lost port stops the order': ports.get(44) == '2' and allocs[cuba, 'July'][5:8] == ['0.00000', '0.00000', '-1.00000'],
         'the order waits unbilled': float(cuba_leg[7]) == 0 and cuba_leg[10] == '0',
-        'a new port resumes it': ports.get(72) == '1' and sent('CUB', 'USA', month='August')[1] > 0,
+        'a new port resumes it': ports.get(73) == '1' and sent('CUB', 'USA', month='August')[1] > 0,
         'nothing is ordered by sea without a port': not any(v[2] == 'CUB' and v[1] == 'July' and v[11] != '1' for v in cut('REQ')),
         'Gulf oil to Europe pays the Suez surcharge': (rate('ITA', 'SAU', 1), rate('ITA', 'SAU', 1, month='August')) == ('0.15000', '0.10000'),
         'the Mediterranean does not': mine['TUR', 'FRA', 5][1] == '2' and rate('TUR', 'FRA') == '0.10000',
