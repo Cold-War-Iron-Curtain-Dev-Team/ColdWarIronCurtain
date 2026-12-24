@@ -57,7 +57,7 @@ async function capture(browser,edition){
    await act('open:country.USA');await shot('dossier');
    await act('live:USA');assert.match(await pg.locator('#screen').innerText(),/offline reader/);
    await act('preferences','#case');await shot('settings');
-   await act('os:'+(edition==='win98'?'mac9':'win98'));
+   await act('os:'+(edition==='win95'?'mac9':'win95'));
    await pg.locator('#boot').click();await wait(700);
    assert.equal(await pg.evaluate(()=>Reader.state.main.id),'country.USA');
    await act('studio');await actStudio();
@@ -73,6 +73,6 @@ async function capture(browser,edition){
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME,args:['--autoplay-policy=no-user-gesture-required']});
- try{for(const edition of process.argv.length>3?process.argv.slice(3):['win98','mac9','mac8'])await capture(browser,edition)}
+ try{for(const edition of process.argv.length>3?process.argv.slice(3):['win95','mac9','mac8'])await capture(browser,edition)}
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

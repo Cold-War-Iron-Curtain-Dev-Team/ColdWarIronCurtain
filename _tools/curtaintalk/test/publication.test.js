@@ -52,7 +52,7 @@ test('Separate histories restore offsets and survive a switch and round trip',()
   assert.equal(restored.state.main.id,p.tour[0]);assert.equal(restored.state.compare.id,null);
   restored.history('main','back');assert.equal(restored.state.main.id,'country.USA');
   restored.history('main','next');assert.equal(restored.state.main.offset,35);
-  assert.equal(restored.boot('win98'),false);
+  assert.equal(restored.boot('win95'),false);
 });
 test('Malformed references and unsupported visual effects fail during publication',()=>{
   const ct=fs.readFileSync('factbook/world.ct','utf8');

@@ -60,7 +60,8 @@ const Reader=(()=>{
    [50,76,63,3,79,93,99].map((n,i)=>hit('open:museum.'+n,0,28+57*i,58,56,get('museum.'+n).title)).join('');
  }
  function desktop(){
-   return picture(ui+'desktop_'+s.edition+'.png','class="cover"')+['home','atlas','media','preferences'].map((a,i)=>hit(a,s.edition==='win98'?0:511,36+i*92,108,70,['Factbook','World Atlas','Media','Preferences'][i])).join('')+(s.edition==='win98'?hit('preferences',0,445,87,30,'Start')+hit('resume',92,445,180,29,'World Factbook'):'');
+   const win=s.edition==='win95',icons=win?[['preferences','My Computer',2],['countries','Network Neighborhood',75],['home','World Factbook',221],['atlas','World Atlas',294],['media','Media Library',367]]:[['home','Factbook',36],['atlas','World Atlas',128],['media','Media',220],['preferences','Preferences',312]];
+   return picture(ui+'desktop_'+s.edition+'.png','class="cover"')+icons.map(([a,name,y])=>hit(a,win?0:511,y,win?98:108,70,name)).join('')+(win?hit('preferences',2,452,55,22,'Start')+hit('resume',61,452,160,22,'World Factbook'):'');
  }
  function preferences(){
    return banner('Control panel','Preferences')+'<div class="panel"><h2>Computer</h2><p>'+p.themes.map(t=>btn('os:'+t.id,t.system,'',s.edition===t.id)).join(' ')+'</p><p>Switching computers keeps both articles open. Each computer starts up on its first visit.</p><hr><p>Open article links in &nbsp;'+btn('mode',s.same?'This window':'A comparison window')+'</p><p>Transitions &nbsp;'+['normal','fast','off'].map(x=>btn('speed:'+x,x,'',s.transition===x)).join(' ')+'</p><p>'+btn('restart','Restart computer')+' '+btn('resume','Resume reading')+' '+btn('studio','Publication Studio')+'</p><hr><p>'+btn('favorites','Favorites')+' '+btn('recent','Reading history')+' '+btn('home','Home')+'</p><p>HyperCurtain 0.4 &nbsp; • &nbsp; '+p.articles.length+' entries &nbsp; • &nbsp; offline edition</p></div>';
