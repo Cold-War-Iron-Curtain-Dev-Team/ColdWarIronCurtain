@@ -554,6 +554,11 @@ cwic_calculate_consumer_goods_monthly_demand = {
 	subtract_from_variable = { cg_consumer_electronics_readiness = 0.45 }
 	multiply_variable = { cg_consumer_electronics_readiness = 4 }
 	clamp_variable = { var = cg_consumer_electronics_readiness min = 0 max = 1 }
+	if = {
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		multiply_variable = { cg_vehicles_demand_raw = cg_vehicles_readiness }
+		multiply_variable = { cg_consumer_electronics_demand_raw = cg_consumer_electronics_readiness }
+	}
 
 	if = {
 		limit = { has_variable = cg_basic_demand_anchor }
@@ -1950,7 +1955,22 @@ cwic_cg_calibrate_demand = {
 		set_temp_variable = { cg_home = 1 }
 		subtract_from_temp_variable = { cg_home = modifier@consumer_goods_export_rate }
 		clamp_temp_variable = { var = cg_home min = 0.1 max = 1 }
-		multiply_temp_variable = { cg_t = cg_home }
+		# This month's output still counts factories that construction takes within days: size demand on the locked share.
+		# Only vehicles and electronics (cg_modern_t) also leave out the export share.
+		set_temp_variable = { cg_modern_t = 1 }
+		if = {
+			limit = {
+				cwic_economy_enabled = yes # CWIC_economy game rule
+				check_variable = { Actual_Civilian_Factories > 0 }
+			}
+			set_temp_variable = { cg_lock_share = { value = num_of_military_factories add = num_of_civilian_factories } }
+			multiply_temp_variable = { cg_lock_share = { value = modifier@consumer_goods_factor add = 1 multiply = modifier@consumer_goods_expected_value max = 0.1 } }
+			divide_temp_variable = { cg_lock_share = Actual_Civilian_Factories }
+			clamp_temp_variable = { var = cg_lock_share min = 0.25 max = 1 }
+			multiply_temp_variable = { cg_t = cg_lock_share }
+			set_temp_variable = { cg_modern_t = cg_home }
+		}
+		else = { multiply_temp_variable = { cg_t = cg_home } }
 
 		set_variable = { cg_basic_demand_anchor = cg_basic_produced_this_month }
 		multiply_variable = { cg_basic_demand_anchor = cg_t }
@@ -1979,6 +1999,7 @@ cwic_cg_calibrate_demand = {
 			multiply_variable = { cg_vehicles_demand_anchor = cg_t }
 			divide_variable = { cg_vehicles_demand_anchor = cg_vehicles_demand_raw }
 		}
+		multiply_variable = { cg_vehicles_demand_anchor = cg_modern_t }
 
 		set_variable = { cg_consumer_electronics_demand_anchor = cg_basic_demand_anchor }
 		multiply_variable = { cg_consumer_electronics_demand_anchor = 0.35 }
@@ -1991,6 +2012,7 @@ cwic_cg_calibrate_demand = {
 			multiply_variable = { cg_consumer_electronics_demand_anchor = cg_t }
 			divide_variable = { cg_consumer_electronics_demand_anchor = cg_consumer_electronics_demand_raw }
 		}
+		multiply_variable = { cg_consumer_electronics_demand_anchor = cg_modern_t }
 
 		set_variable = { cg_basic_demand = cg_basic_demand_raw }
 		multiply_variable = { cg_basic_demand = cg_basic_demand_anchor }
