@@ -252,11 +252,11 @@
 		icon = GFX_Invade_Laos
 		cost = 10.00
 		prerequisite = {
-			focus = VIN_New_Order_in_Indochina
+			focus = VIN_Support_Lao_Issara_Khmer_Issarak
 		}
 		relative_position_id = VIN_New_Order_in_Indochina
 		x = -4
-		y = 1
+		y = 2
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_FORPOL.101
@@ -419,11 +419,11 @@
 		icon = GFX_Cambodia
 		cost = 10.00
 		prerequisite = {
-			focus = VIN_New_Order_in_Indochina
+			focus = VIN_Support_Lao_Issara_Khmer_Issarak
 		}
 		relative_position_id = VIN_New_Order_in_Indochina
 		x = 5
-		y = 1
+		y = 2
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_FORPOL.115
@@ -779,7 +779,7 @@
 			focus = VIN_Eyes_Upon_the_World
 		}
 		relative_position_id = VIN_Eyes_Upon_the_World
-		x = 29
+		x = 33
 		y = 1
 		bypass = {
 			NOT = {
@@ -824,7 +824,7 @@
 			focus = VIN_Red_Sun_Over_China
 		}
 		relative_position_id = VIN_Red_Sun_Over_China
-		x = -3
+		x = -4
 		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
@@ -892,7 +892,7 @@
 			focus = VIN_Red_Sun_Over_China
 		}
 		relative_position_id = VIN_Red_Sun_Over_China
-		x = 3
+		x = 5
 		y = 1
 		available = {
 			custom_trigger_tooltip = {
@@ -1006,7 +1006,7 @@
 			focus = VIN_Red_Sun_Over_China
 		}
 		relative_position_id = VIN_The_Giant_in_the_North
-		x = 7
+		x = 10
 		y = 1
 		available = {
 			custom_trigger_tooltip = {
@@ -1030,7 +1030,7 @@
 			focus = VIN_Stand_with_Asian_Socialist_Revolution
 		}
 		relative_position_id = VIN_White_Sun_Over_China
-		x = -4
+		x = -5
 		y = 1
 		ai_will_do = { base = 1 }
 		completion_reward = {
@@ -2043,5 +2043,410 @@
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_FORPOL.601
+		}
+	}
+	shared_focus = {
+		id = VIN_Bamboo_Diplomacy
+		icon = GFX_generic_focus_diplomacy_global_hotline
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Eyes_Upon_the_World
+		}
+		relative_position_id = VIN_Eyes_Upon_the_World
+		x = -1
+		y = 1
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = SWF_VIN.13
+		}
+	}
+	shared_focus = {
+		id = VIN_Establish_International_Ties
+		icon = GFX_Generic_Diplomacy_3
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Bamboo_Diplomacy
+		}
+		prerequisite = {
+			focus = VIN_Our_Socialist_Brothers
+		}
+		relative_position_id = VIN_Eyes_Upon_the_World
+		x = 1
+		y = 2
+		completion_reward = {
+			indochina_struggle_vin_focus_major = yes
+		    if = {
+				limit = { has_idea = unrecognized_state }
+				add_ideas = semi_recognized_state
+			}
+			else_if = {
+				limit = { has_idea = semi_recognized_state }
+				add_ideas = un_member
+			}
+			else = {
+				add_political_power = 25
+			}
+		}
+	}
+	shared_focus = {
+		id = VIN_Support_Lao_Issara_Khmer_Issarak
+		icon = GFX_contact_pathet_lao
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_New_Order_in_Indochina
+		}
+		relative_position_id = VIN_New_Order_in_Indochina
+		x = 0
+		y = 1
+		bypass = {
+			has_completed_focus = VIN_One_Union_One_Banner
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_major = yes
+			set_country_flag = VIN_Resistance_Fronts_Coordinated
+			LAO = {
+				add_stability = 0.05
+				add_popularity = {
+					ideology = trotskyism
+					popularity = 0.05
+				}
+			}
+			LOS = {
+				add_stability = 0.05
+				add_popularity = {
+					ideology = trotskyism
+					popularity = 0.05
+				}
+			}
+			CAM = {
+				add_stability = 0.05
+				add_popularity = {
+					ideology = trotskyism
+					popularity = 0.05
+				}
+			}
+		}
+	}
+	shared_focus = {
+		id = VIN_1950_Trip_Beijing_Moscow
+		icon = GFX_moscow_approve
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Red_Sun_Over_China
+		}
+		relative_position_id = VIN_Red_Sun_Over_China
+		x = 0
+		y = 1
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Chinese_PRC_Victory_tt
+				country_exists = PRC
+				has_global_flag = PRC_Victory
+			}
+		}
+		bypass = { NOT = { country_exists = PRC country_exists = CHI } }
+		bypass_effect = {
+			if = {
+				limit = { NOT = { has_variable = VIN_Campaign_Supply } }
+				vin_campaign_initialize = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = SWF_VIN.1 }
+			}
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = { country_event = SWF_VIN.2 }
+			}
+			set_temp_variable = { indochina_phase_amount = 50 }
+			indochina_struggle_escalate = yes
+			vin_campaign_initialize = yes
+			set_temp_variable = { vin_supply_amount = 40 }
+			vin_change_campaign_supply = yes
+		}
+	}
+	shared_focus = {
+		id = VIN_Found_Tong_Cuc_Chinh_Tri
+		icon = GFX_PRC_Denounce_liberalization
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_1950_Trip_Beijing_Moscow
+		}
+		relative_position_id = VIN_Red_Sun_Over_China
+		x = 0
+		y = 2
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = SWF_VIN.5
+			add_popularity = {
+				ideology = communism
+				popularity = 0.05
+			}
+		}
+	}
+	shared_focus = {
+		id = VIN_1950_Trip_Nanking_Moscow
+		icon = GFX_AcademyForStudyOnRevolution
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_White_Sun_Over_China
+		}
+		relative_position_id = VIN_White_Sun_Over_China
+		x = 0
+		y = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Chinese_ROC_Victory_tt
+				country_exists = CHI
+				has_global_flag = ROC_Victory
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = SWF_VIN.3 }
+			}
+			if = {
+				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
+				CHI = { country_event = SWF_VIN.4 }
+			}
+			set_temp_variable = { indochina_phase_amount = 50 }
+			indochina_struggle_escalate = yes
+			vin_campaign_initialize = yes
+			set_temp_variable = { vin_supply_amount = 25 }
+			vin_change_campaign_supply = yes
+		}
+	}
+	shared_focus = {
+		id = VIN_Chinese_Patronage
+		icon = GFX_moscow_approve
+		cost = 5.6
+		mutually_exclusive = {
+			focus = VIN_Soviet_Patronage
+		}
+		prerequisite = {
+			focus = VIN_Found_Tong_Cuc_Chinh_Tri
+		}
+		relative_position_id = VIN_1950_Trip_Beijing_Moscow
+		x = -1
+		y = 2
+		continue_if_invalid = yes
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Chinese_Patronage_availability_tt
+				date > 1950.1.1
+				custom_trigger_tooltip = {
+					tooltip = VIN_Chinese_PRC_Victory_tt
+					has_global_flag = PRC_Victory
+				}
+				NOT = { has_global_flag = Indochina_War_Over }
+				NOT = { has_global_flag = geneva_conference_concluded }
+				check_variable = { global.Indochina_War_Active_Phase < 9 }
+			}
+			OR = {
+				has_completed_focus = VIN_1950_Trip_Beijing_Moscow
+				has_completed_focus = VIN_1950_Trip_Nanking_Moscow
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 100 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			custom_effect_tooltip = VIN_Chinese_Patronage_tt
+			vin_patronage_chinese_complete = yes
+		}
+	}
+	shared_focus = {
+		id = VIN_Soviet_Patronage
+		icon = GFX_Soviet_Loans
+		cost = 5.6
+		mutually_exclusive = {
+			focus = VIN_Chinese_Patronage
+		}
+		prerequisite = {
+			focus = VIN_Found_Tong_Cuc_Chinh_Tri
+		}
+		relative_position_id = VIN_1950_Trip_Beijing_Moscow
+		x = 1
+		y = 2
+		continue_if_invalid = yes
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Soviet_Patronage_availability_tt
+				date > 1950.1.1
+				custom_trigger_tooltip = {
+					tooltip = VIN_Chinese_PRC_Victory_tt
+					has_global_flag = PRC_Victory
+				}
+				NOT = { has_global_flag = Indochina_War_Over }
+				NOT = { has_global_flag = geneva_conference_concluded }
+				check_variable = { global.Indochina_War_Active_Phase < 9 }
+			}
+			OR = {
+				has_completed_focus = VIN_1950_Trip_Beijing_Moscow
+				has_completed_focus = VIN_1950_Trip_Nanking_Moscow
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			custom_effect_tooltip = VIN_Soviet_Patronage_tt
+			vin_patronage_soviet_complete = yes
+		}
+	}
+	shared_focus = {
+		id = VIN_Learn_Dangguo_Model
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_1950_Trip_Nanking_Moscow
+		}
+		relative_position_id = VIN_White_Sun_Over_China
+		x = 0
+		y = 2
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_popularity = { ideology = nationalist popularity = 0.05 }
+			add_to_variable = { VIN_M_P_STB = 0.05 tooltip = stability_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_media_ideas = yes
+		}
+	}
+	shared_focus = {
+		id = VIN_Status_of_American_Friendship
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 3.5
+		relative_position_id = VIN_Our_Position_in_the_New_Order
+		x = 17
+		y = 3
+		prerequisite = {
+			focus = VIN_Eyes_Upon_the_World
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Pol.12
+		}
+	}
+	shared_focus = {
+		id = VIN_Host_the_New_Deer_Team
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 5
+		prerequisite = {
+			focus = VIN_Status_of_American_Friendship
+		}
+		mutually_exclusive = {
+			focus = VIN_Wary_of_American_Imperialism
+		}
+		relative_position_id = VIN_Status_of_American_Friendship
+		x = -1
+		y = 1
+		available = {
+			USA = { has_completed_focus = USA_50s_Reestablish_Deer_Team }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = VIN modifier = medium_increase } }
+			}
+		}
+	}
+	shared_focus = {
+		id = VIN_Wary_of_American_Imperialism
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 5
+		prerequisite = {
+			focus = VIN_Status_of_American_Friendship
+		}
+		mutually_exclusive = {
+			focus = VIN_Host_the_New_Deer_Team
+		}
+		relative_position_id = VIN_Status_of_American_Friendship
+		x = 1
+		y = 1
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_popularity = { ideology = communism popularity = 0.03 }
+		}
+	}
+	shared_focus = {
+		id = VIN_Pursue_Ties_with_Truman
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 5
+		prerequisite = {
+			focus = VIN_Host_the_New_Deer_Team
+		}
+		relative_position_id = VIN_Status_of_American_Friendship
+		x = -1
+		y = 2
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Pol.13
+			if = {
+				limit = { country_exists = USA }
+				USA = { country_event = VIN_Pol.14 }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = VIN modifier = medium_decrease } }
+				every_country = {
+					limit = { is_subject_of = SOV }
+					add_opinion_modifier = { target = VIN modifier = medium_decrease }
+				}
+			}
+		}
+	}
+	shared_focus = {
+		id = VIN_Cement_Ties_Socialist_Bloc
+		icon = GFX_PRC_50s_Promote_Relations_with_Indochina
+		cost = 5
+		prerequisite = {
+			focus = VIN_Wary_of_American_Imperialism
+		}
+		relative_position_id = VIN_Status_of_American_Friendship
+		x = 1
+		y = 2
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = VIN modifier = medium_increase } }
+				every_country = {
+					limit = { is_subject_of = SOV }
+					add_opinion_modifier = { target = VIN modifier = medium_increase }
+				}
+			}
 		}
 	}
