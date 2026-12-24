@@ -61,6 +61,10 @@ cwic_cb_pulse = {
 # no place for it yet.
 cwic_cb_maybe_ask = {
 	cwic_cb_ensure = yes
+	if = {
+		limit = { check_variable = { cwic_cb_service = 0 } }
+		cwic_cb_usa_calendar = yes
+	}
 	cwic_cb_ask = yes
 }
 
@@ -69,6 +73,7 @@ cwic_cb_maybe_ask = {
 # either way.
 cwic_cb_answer = {
 	cwic_cb_ensure = yes
+	set_temp_variable = { cwic_cb_radio_gain = 0 }
 	cwic_cb_read_answer = yes
 	set_temp_variable = { cwic_cb_q = { value = cwic_cb_question subtract = 1 } }
 	# Only a question and an answer the book has (cwic_cb_answer_ok) reach the arrays.
@@ -89,6 +94,12 @@ cwic_cb_answer = {
 			limit = { check_variable = { cwic_cb_answer_usd > 0 } }
 			set_temp_variable = { cwic_cb_due = cwic_cb_answer_usd }
 			cwic_cb_pay = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_cb_radio_gain > 0 } check_variable = { cwic_cb_paid_ok = 1 } }
+			set_country_flag = cwic_cb_rfa_transmitters
+			add_to_variable = { cwic_vc_covert_exposure = cwic_cb_radio_gain }
+			clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
 		}
 		cwic_cb_sync = yes
 		set_variable = { global.cwic_cb_log_slot = cwic_cb_question }
@@ -189,8 +200,8 @@ cwic_cb_open = {
 	cwic_cb_ensure = yes
 	set_temp_variable = { cwic_cb_gate_q = -1 }
 	set_temp_variable = { cwic_cb_gate_a = 0 }
-	cwic_cb_read_holding = yes
 	set_temp_variable = { cwic_cb_gate_ok = 1 }
+	cwic_cb_read_holding = yes
 	if = {
 		limit = { check_variable = { cwic_cb_gate_q > -1 } }
 		if = {
@@ -258,6 +269,10 @@ cwic_cb_end = {
 	if = {
 		limit = { check_variable = { cwic_cb_state^cwic_cb_slot = 1 } }
 		set_temp_variable = { cwic_cb_with_relief = 1 }
+		if = {
+			limit = { check_variable = { cwic_cb_service = 0 } }
+			cwic_cb_usa_close_dependents = yes
+		}
 		cwic_cb_close_slot = yes
 		cwic_cb_sync = yes
 		set_variable = { global.cwic_cb_log_year = cwic_cb_close_year }
@@ -328,6 +343,11 @@ cwic_cb_settle_year = {
 					set_temp_variable = { cwic_cb_due = { value = cwic_cb_flow multiply = -1 } }
 					cwic_cb_pay = yes
 					set_variable = { cwic_cb_unpaid^cwic_cb_i = { value = 1 subtract = cwic_cb_paid_ok } }
+					# A signed agreement without a single payment leaves no grant receipts.
+					if = {
+						limit = { check_variable = { cwic_cb_service = 0 } check_variable = { cwic_cb_paid_ok = 1 } }
+						cwic_cb_usa_record_grant = yes
+					}
 				}
 				else = {
 					set_variable = { cwic_cb_unpaid^cwic_cb_i = 0 }
@@ -382,4 +402,62 @@ cwic_cb_settle_year = {
 	set_variable = { global.cwic_cb_log_slot = -1 }
 	cwic_cb_log_book = yes
 	log = "CWIC_COVERT;settle;[?global.cwic_cb_log_year|0];[?global.cwic_cb_log_slot|0];[?global.cwic_cb_log_held|0];[?global.cwic_cb_log_retained|5];[?global.cwic_cb_log_paid|5];[?global.cwic_cb_log_returned|5];[?global.cwic_cb_log_exposure|5];[?global.cwic_cb_log_carry|5];[?global.cwic_cb_log_money|5];[?global.cwic_cb_log_service|0]"
+}
+
+# Country scope, after the day's settlement. A programme's record survives withdrawal.
+# Keep the old global milestone flags so an existing campaign never sees a second inquiry.
+cwic_cb_usa_calendar = {
+	if = {
+		limit = { date > 1964.1.1 check_variable = { cwic_cb_state^19 = 1 } }
+		set_temp_variable = { cwic_cb_slot = 19 }
+		set_temp_variable = { cwic_cb_close_year = global.year }
+		cwic_cb_end = yes
+	}
+	if = {
+		limit = { tag = USA check_variable = { global.year = 1967 } has_global_flag = cwic_vc_era_booted }
+		if = {
+			limit = { date > 1967.2.14 NOT = { has_global_flag = cwic_vc_ms_ramparts_1967 } }
+			set_global_flag = cwic_vc_ms_ramparts_1967
+			if = {
+				limit = { cwic_cb_usa_grant_history = yes }
+				country_event = { id = cwic_vc.5 }
+			}
+		}
+		if = {
+			limit = { date > 1967.3.29 NOT = { has_global_flag = cwic_vc_ms_katzenbach_1967 } }
+			set_global_flag = cwic_vc_ms_katzenbach_1967
+			if = {
+				limit = { OR = { cwic_cb_usa_grant_history = yes cwic_cb_usa_active_grants = yes } }
+				country_event = { id = cwic_vc.22 }
+			}
+		}
+	}
+	if = {
+		limit = { has_country_flag = cwic_cb_katzenbach_pending date > 1967.12.31 }
+		clr_country_flag = cwic_cb_katzenbach_pending
+		cwic_cb_usa_close_grants = yes
+	}
+}
+
+# Payment and exposure are applied once. Individual withdrawals after compliance do not
+# collect the relief a second time. Closing the grants never sells a proprietary.
+cwic_cb_usa_comply = {
+	if = {
+		limit = { cwic_cb_usa_review_undecided = yes }
+		set_country_flag = cwic_cb_katzenbach_complied
+		set_country_flag = cwic_cb_katzenbach_pending
+		subtract_from_variable = { cwic_vc_covert_exposure = 15 }
+		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		cwic_cb_sync = yes
+	}
+}
+
+cwic_cb_usa_continue = {
+	if = {
+		limit = { cwic_cb_usa_review_undecided = yes cwic_cb_usa_active_grants = yes }
+		set_country_flag = cwic_cb_katzenbach_continued
+		add_to_variable = { cwic_vc_covert_exposure = 15 }
+		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		cwic_cb_sync = yes
+	}
 }

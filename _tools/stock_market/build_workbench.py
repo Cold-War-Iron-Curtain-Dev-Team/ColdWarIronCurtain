@@ -11,6 +11,11 @@ Nothing in them is edited by hand: change the layout or the drawing here and run
 An element's font is fixed in a .gui file and the two skins need different text colours, so each skin has
 its own windows (cwic_stock_wb1*, cwic_stock_wb2*). Both come from the one layout below and bind to the same
 click effects as the ledger. The Venture view binds to the venture capital module's effects and triggers.
+
+The five views, in the order of their icons: Markets (quotes, chart and facts of a listing), Record, The State,
+Fund and Venture. No view deals: a government does not trade in shares. The State and the Fund read the State's
+ledger (common/scripted_effects/CWIC_State_Market.txt): its lists, its texts (CWIC_st_*) and the two triggers
+that say whether a country keeps a ledger and a fund.
 """
 
 from __future__ import annotations
@@ -494,40 +499,40 @@ ICON_ART = {
         "......kkkkkkkkkk......",
         "......................",
     ],
-    "options": [
+    "state": [
         "......................",
-        ".kkkkkkkkk..kkkkkkkkk.",
-        ".kwwwwwwwk..kwwwwwwwk.",
-        ".kwwwoowwk..kwwwwwwwk.",
-        ".kwwoooowk..kwkkkkkwk.",
-        ".kwoooooow..kwkkkkkwk.",
-        ".kwwwoowwk..kwwkkkwwk.",
-        ".kwwwoowwk..kwwkkkwwk.",
-        ".kwwwoowwk..kwwkkkwwk.",
-        ".kwwwoowwk..kwkkkkkkk.",
-        ".kwwwoowwk..kwwkkkkwk.",
-        ".kwwwoowwk..kwwwkkwwk.",
-        ".kwwwwwwwk..kwwwwwwwk.",
-        ".kkkkkkkkk..kkkkkkkkk.",
-        "......................",
-        "......................",
+        "..........kk..........",
+        "........kkwwkk........",
+        "......kkwwoowwkk......",
+        "....kkwwwwoowwwwkk....",
+        "..kkkkkkkkkkkkkkkkkk..",
+        "...kwwwwwwwwwwwwwwk...",
+        "...kkkkkkkkkkkkkkkk...",
+        "....kwwk.kwwk.kwwk....",
+        "....kwwk.kwwk.kwwk....",
+        "....kwwk.kwwk.kwwk....",
+        "....kwwk.kwwk.kwwk....",
+        "....kwwk.kwwk.kwwk....",
+        "...kkkkkkkkkkkkkkkk...",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kkkkkkkkkkkkkkkkkk..",
     ],
     "portfolio": [
         "......................",
         "......................",
-        ".kkkkkkkkkkkkkkkkkkkk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kwwwwwkkkkkkkkwwwwwk.",
-        ".kwwwwwkooooookwwwwwk.",
-        ".kwwwwwkkkkkkkkwwwwwk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kkkkkkkkkkkkkkkkkkkk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kwwwwwwkkkkkkwwwwwwk.",
-        ".kwwwwwwwwwwwwwwwwwwk.",
-        ".kkkkkkkkkkkkkkkkkkkk.",
+        "..kkkkkkkkkkkkkkkkkk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kwwwwkkkkkkkkwwwwk..",
+        "..kwwwwkooooookwwwwk..",
+        "..kwwwwkkkkkkkkwwwwk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kkkkkkkkkkkkkkkkkk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kwwwwwkkkkkkwwwwwk..",
+        "..kwwwwwwwwwwwwwwwwk..",
+        "..kkkkkkkkkkkkkkkkkk..",
         "......................",
     ],
     "record": [
@@ -567,7 +572,9 @@ ICON_ART = {
         "..........oo..........",
     ],
 }
-VIEWS = ("quotes", "options", "portfolio", "record", "venture")
+# The views in the order of their icons. "quotes" is Markets and "portfolio" the Fund: the keys are older than
+# the names on the screen.
+VIEWS = ("quotes", "record", "state", "portfolio", "venture")
 # The Companies page's status marks, one frame each (cwic_fv_ui_status): up, flat, down, an exit offered,
 # a question waiting for the government.
 STATUS_ART = (
@@ -654,20 +661,33 @@ def scroll(name, x, y, w, h, rows):
 
 
 IS = "check_variable = { %s = %s }"
-NO_VIEW = ("NOT = { has_country_flag = cwic_stock_screen_history } "
-           "NOT = { has_country_flag = cwic_stock_screen_portfolio } "
-           "NOT = { has_country_flag = cwic_stock_screen_options } "
-           "NOT = { has_country_flag = cwic_stock_screen_venture }")
+SHOWN = {"record": "has_country_flag = cwic_stock_screen_history",
+         "state": "has_country_flag = cwic_stock_screen_state",
+         "portfolio": "has_country_flag = cwic_stock_screen_portfolio",
+         "venture": "has_country_flag = cwic_stock_screen_venture"}
+SHOWN["quotes"] = " ".join(f"NOT = {{ {flag} }}" for flag in SHOWN.values())     # no view's flag: Markets
+KEEPS_LEDGER, KEEPS_FUND = "cwic_st_keeps_ledger = yes", "cwic_st_keeps_fund = yes"
 VC = "has_global_flag = cwic_vc_ui_mounted"
-VENTURE = "has_country_flag = cwic_stock_screen_venture"
+VENTURE = SHOWN["venture"]
 VC_STRIP_H = 28                 # the Venture view's row of page buttons; its pages fill the view below it
 SELECTED_ROW = IS % ("v", "cwic_stock_screen_slot")
 # list columns: (x in the row, width)
-NAME, QUOTE, CHANGE, HELD, PENDING = (6, 276), (284, 80), (366, 64), (432, 40), (474, 88)
+NAME, QUOTE, CHANGE, HELD = (6, 276), (290, 92), (390, 84), (482, 80)
 P_LOTS, P_COST, P_VALUE, P_GAIN = (284, 40), (326, 78), (406, 78), (486, 78)
 W_CLOSE, W_RETURN = (290, 100), (400, 112)
-O_SPEC, O_WKS, O_QTY, O_MARK, O_SELL = (284, 88), (374, 32), (408, 32), (442, 72), (518, 48)
-C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 104), (116, 80), (200, 96), (304, 64), (376, 96), (480, 64)
+# the State's ledger: 14 rows of a name and how it stands, 4 lines of notes. The module never writes more.
+S_NAME, S_STATUS = (6, 282), (296, 284)
+STATE_ROWS, STATE_NOTES, STATE_LINES, FUND_LINES = 14, 4, 4, 3
+FUND_ROWS = 15                  # visible holdings, scroll for the rest
+# the facts below the chart: (name, label, value, what the label and the value say in full)
+FACTS = (("exchange", "CWIC_stock_fact_l_exchange", "CWIC_stock_fact_exchange", None),
+         ("host", "CWIC_stock_fact_l_host", "CWIC_stock_fact_host", None),
+         ("state", "CWIC_stock_fact_l_state", "CWIC_stock_fact_state", None),
+         ("charge", "CWIC_stock_fact_l_charge", "CWIC_stock_fact_charge", "CWIC_stock_fact_charge_tip"),
+         ("week", "CWIC_stock_fact_l_week", "CWIC_stock_fact_week", None),
+         ("record", "CWIC_stock_fact_l_record", "CWIC_stock_fact_record", "CWIC_stock_fact_record_tip"),
+         ("held", "CWIC_stock_fact_l_held", "CWIC_stock_fact_held", "CWIC_stock_fact_held_tip"))
+FACT_LABEL, FACT_VALUE = (8, 124), (136, 446)
 # the Venture view: open deals, the stakes held, the hubs
 V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 56), (306, 72), (382, 90), (474, 88)
 # the vehicles (Funds) and the companies they hold (Companies; x 4 is the status mark)
@@ -706,28 +726,21 @@ def root_window():
         button("wb_close", fx, fy, 24, TITLE_H, click="cwic_stock_click_close", tip="CLOSE", sprite="close",
                shortcut="ESCAPE"),
     ]
-    shown = {"quotes": NO_VIEW, "options": "has_country_flag = cwic_stock_screen_options",
-             "portfolio": "has_country_flag = cwic_stock_screen_portfolio",
-             "record": "has_country_flag = cwic_stock_screen_history",
-             "venture": "has_country_flag = cwic_stock_screen_venture"}
     widths = title_widths()
-    els += [icon("wb_title_patch_" + view, fx + 26, fy, "patch", widths[view] + 12, TITLE_H, visible=shown[view])
+    els += [icon("wb_title_patch_" + view, fx + 26, fy, "patch", widths[view] + 12, TITLE_H, visible=SHOWN[view])
             for view in VIEWS]
     # one glyph of slack: a title exactly as wide as its box would wrap
     els.append(text("wb_window_title", fx + 32, fy + 3, max(widths.values()) + GLYPH_W, "CWIC_wb_window_title"))
-    clicks = {"quotes": "trading", "options": "options", "portfolio": "portfolio", "record": "history",
+    clicks = {"quotes": "trading", "record": "history", "state": "state", "portfolio": "portfolio",
               "venture": "venture"}
-    tips = {"quotes": "CWIC_stock_screen_trading", "options": "CWIC_stock_screen_options_tip",
-            "portfolio": "CWIC_stock_screen_portfolio", "record": "CWIC_stock_screen_history",
-            "venture": "CWIC_wb_ico_venture_tip"}
     for n, view in enumerate(VIEWS):
         x = 5 + n * ICON_SLOT
         gate = VC if view == "venture" else None
         els += [
             button("wb_ico_" + view, x, ICONS_Y, *ICON, click="cwic_stock_click_" + clicks[view],
-                   tip=tips[view], sprite="ico_" + view, visible=gate),
+                   tip=f"CWIC_wb_ico_{view}_tip", sprite="ico_" + view, visible=gate),
             icon("wb_ico_" + view + "_sel", x, ICONS_Y, "ico_" + view + "_sel",
-                 visible=f"{gate} {shown[view]}" if gate else shown[view]),
+                 visible=f"{gate} {SHOWN[view]}" if gate else SHOWN[view]),
             # the label's box runs to the next icon: a text exactly as wide as its box wraps in the game
             text("wb_ico_" + view + "_label", x + ICON[0] + 4, ICONS_Y + 8, ICON_SLOT - ICON[0] - 4,
                  "CWIC_wb_ico_" + view, visible=gate),
@@ -736,6 +749,7 @@ def root_window():
 
 
 def quotes_view():
+    """Markets: the listings, the chart of the selected one and what is known about it. Read only."""
     list_h = ROWS * ROW_H + 4
     gadget_x = LIST_W + 6
     els = [band("wb_hdr", 0, LIST_W + 4),
@@ -743,8 +757,7 @@ def quotes_view():
            button("wb_recent", 142, 0, 138, 20, "CWIC_ipo_recent", click="cwic_stock_click_recent", tip="CWIC_ipo_notice_tip")]
     els += [heading("wb_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
         ("quote", QUOTE, "CWIC_wb_col_quote", "right"),
-        ("change", CHANGE, "CWIC_wb_col_change", "right"), ("lots", HELD, "CWIC_wb_col_held", "right"),
-        ("pending", PENDING, "CWIC_wb_col_pending", "right"))]
+        ("change", CHANGE, "CWIC_wb_col_change", "right"), ("lots", HELD, "CWIC_wb_col_held", "right"))]
     els += [
         icon("wb_rows_box", 0, 20, "box", LIST_W + 4, list_h),
         grid("wb_rows", 2, 22, LIST_W, ROWS * ROW_H, (LIST_W, ROW_H), "cwic_stock_screen_rows", "_quote_row"),
@@ -754,12 +767,14 @@ def quotes_view():
         icon("wb_knob", gadget_x + 2, KNOB_Y, "knob", *KNOB, prop="y = cwic_stock_wb_knob_y"),
         button("wb_rows_down", gadget_x, 20 + list_h - 16, 16, 16, click="cwic_stock_click_rows_down",
                shift="cwic_stock_click_rows_page_down", tip="CWIC_stock_rows_down_tip", sprite="arrow_down"),
-        text("wb_selected", 4, 152, 436, "CWIC_wb_selected", tip="CWIC_ipo_detail_tip"),
+        # two boxes: a long name and a new company's home, sector and exchange do not fit one line together
+        text("wb_selected", 4, 153, 274, "CWIC_wb_selected", tip="CWIC_ipo_detail_tip"),
+        text("wb_selected_detail", 279, 153, 178, "CWIC_wb_selected_detail", tip="CWIC_ipo_detail_tip"),
     ]
     for n, (name, key, span) in enumerate((("year", "CWIC_stock_year", 52), ("five", "CWIC_stock_five", 260),
                                            ("all", "CWIC_stock_all", 0))):
-        x = 448 + n * 48
-        els += toggle("wb_" + name, x, 150, 44, 22, key, "cwic_stock_click_" + name,
+        x = 458 + n * 44
+        els += toggle("wb_" + name, x, 150, 42, 22, key, "cwic_stock_click_" + name,
                       IS % ("cwic_stock_chart_span", span))
     points = "check_variable = { cwic_stock_chart_points > 0 }"
     els += [
@@ -770,27 +785,15 @@ def quotes_view():
         # Width 0: a sideways grid without a format starts at the middle of its own width.
         grid("wb_chart", 4, 180, 0, 108, (10, 108), "cwic_stock_chart_offsets", "_chart_segment",
              index="cwic_stock_seg", across=52),
-        button("wb_minus", 4, 298, 24, 22, "CWIC_wb_minus", click="cwic_stock_click_minus",
-               shift="cwic_stock_click_minus_shift", tip="CWIC_stock_quantity_tip"),
-        icon("wb_quantity_box", 30, 298, "box", 44, 22),
-        text("wb_quantity", 32, 301, 40, "CWIC_stock_quantity", fmt="center"),
-        button("wb_plus", 76, 298, 24, 22, "CWIC_wb_plus", click="cwic_stock_click_plus",
-               shift="cwic_stock_click_plus_shift", tip="CWIC_stock_quantity_tip"),
+        band("wb_fact_hdr_row", 297),
+        heading("wb_fact_hdr", 2 + NAME[0], 297, 560, "CWIC_stock_fact_hdr"),
+        icon("wb_fact_box", 0, 317, "box", 590, (len(FACTS) + 1) * ROW_H + 8),
     ]
-    for name, x, w, step in (("step1", 110, 28, 1), ("step10", 140, 36, 10), ("step100", 178, 44, 100)):
-        els += toggle("wb_" + name, x, 298, w, 22, "CWIC_stock_" + name, "cwic_stock_click_" + name,
-                      IS % ("cwic_stock_ticket_step", step))
-    els += [
-        button("wb_buy", 250, 298, 104, 22, "CWIC_stock_screen_buy", click="cwic_stock_click_buy",
-               enabled="cwic_stock_screen_can_buy = yes", tip="CWIC_stock_screen_buy_tip"),
-        button("wb_sell", 360, 298, 104, 22, "CWIC_stock_screen_sell", click="cwic_stock_click_sell",
-               enabled="cwic_stock_screen_can_sell = yes", tip="CWIC_stock_screen_sell_tip"),
-        button("wb_cancel", 470, 298, 116, 22, "CWIC_stock_screen_cancel", click="cwic_stock_click_cancel",
-               enabled="has_country_flag = cwic_stock_pending_orders", tip="CWIC_stock_screen_cancel_tip"),
-        # one line of what the order pays and returns; its fees and the room under the caps are in the tooltip
-        text("wb_ticket", 4, 328, 582, "CWIC_wb_ticket", tip="CWIC_wb_ticket_tip"),
-        text("wb_receipt", 4, 352, 582, "CWIC_stock_screen_receipt", h=66),
-    ]
+    for n, (name, label, value, tip) in enumerate(FACTS):
+        els += [text("wb_fact_l_" + name, FACT_LABEL[0], 321 + n * ROW_H, FACT_LABEL[1], label, tip=tip),
+                text("wb_fact_" + name, FACT_VALUE[0], 321 + n * ROW_H, FACT_VALUE[1], value, tip=tip)]
+    # what the State's own ledger holds on this listing; the module leaves it empty when there is nothing
+    els.append(text("wb_fact_market", FACT_LABEL[0], 321 + len(FACTS) * ROW_H, 574, "CWIC_st_market_line"))
     row = {"suffix": "_quote_row", "w": LIST_W, "h": ROW_H, "elements": [
         button("wb_select", 0, 0, LIST_W, ROW_H, click="cwic_stock_click_select", tip="CWIC_stock_screen_select_tt",
                sprite="row"),
@@ -799,91 +802,58 @@ def quotes_view():
         text("wb_row_quote", QUOTE[0], 2, QUOTE[1], "CWIC_wb_row_quote", fmt="right"),
         text("wb_row_change", CHANGE[0], 2, CHANGE[1], "CWIC_wb_row_change", fmt="right"),
         text("wb_row_lots", HELD[0], 2, HELD[1], "CWIC_wb_row_lots", fmt="right"),
-        text("wb_row_pending", PENDING[0], 2, PENDING[1], "CWIC_wb_row_pending", fmt="right"),
     ]}
     segment = {"suffix": "_chart_segment", "w": 10, "h": 200, "elements": [
         dict(icon("stock_segment", 0, 0, "line", visible="check_variable = { cwic_stock_chart_samples^cwic_stock_seg > 0 }",
                   prop="y = cwic_stock_chart_offsets^cwic_stock_seg frame = cwic_stock_chart_slopes^cwic_stock_seg"),
              frame=57)]}
-    return {"suffix": "_quotes", "visible": NO_VIEW, "elements": els, "entries": [row, segment]}
+    return {"suffix": "_quotes", "visible": SHOWN["quotes"], "elements": els, "entries": [row, segment]}
 
 
-def options_view():
-    els = [
-        button("wb_opt_prev", 4, 0, 24, 22, "CWIC_wb_back", click="cwic_stock_click_opt_prev",
-               tip="CWIC_opt_asset_prev_tip"),
-        text("wb_opt_asset", 32, 3, 372, "CWIC_opt_asset_label", fmt="center"),
-        button("wb_opt_next", 408, 0, 24, 22, "CWIC_wb_fwd", click="cwic_stock_click_opt_next",
-               tip="CWIC_opt_asset_next_tip"),
-    ]
-    for name, x, w, weeks in (("4", 4, 40, 4), ("12", 48, 44, 12), ("26", 96, 44, 26)):
-        els += toggle("wb_opt_tenor_" + name, x, 28, w, 22, "CWIC_opt_tenor_" + name,
-                      "cwic_stock_click_opt_tenor_" + name, IS % ("cwic_opt_screen_tenor", weeks),
-                      tip=f"CWIC_opt_tenor_{name}_tip")
+def with_none(view, keeps, words):
+    """A view of the State's ledger is two windows: the ledger, or one text where the country keeps none."""
+    none = {"suffix": view["suffix"] + "_none", "visible": f"{view['visible']} NOT = {{ {keeps} }}", "entries": [],
+            "elements": [text(f"wb{view['suffix']}_none", 4, 4, 582, words, h=120)]}
+    return [dict(view, visible=f"{view['visible']} {keeps}"), none]
+
+
+def state_view():
+    """The State and the Market: what the State holds, guarantees, supports and rules. The ledger's own module
+    keeps the two lists and writes every text of this window but the two headings; its decisions act on it."""
+    els = [band("wb_state_title_row", 0),
+           heading("wb_state_title", 2 + S_NAME[0], 0, 576, "CWIC_st_view_title")]
+    els += [text(f"wb_state_line_{n + 1}", 4, 22 + n * 18, 582, f"CWIC_st_view_line_{n + 1}") for n in range(STATE_LINES)]
     els += [
-        text("wb_opt_qty_label", 160, 31, 88, "CWIC_wb_opt_contracts", fmt="right"),
-        button("wb_opt_qty_minus", 254, 28, 24, 22, "CWIC_wb_minus", click="cwic_stock_click_opt_qty_minus",
-               tip="CWIC_opt_qty_tip"),
-        icon("wb_opt_qty_box", 280, 28, "box", 36, 22),
-        text("wb_opt_qty", 282, 31, 32, "CWIC_opt_qty_text", fmt="center"),
-        button("wb_opt_qty_plus", 318, 28, 24, 22, "CWIC_wb_plus", click="cwic_stock_click_opt_qty_plus",
-               tip="CWIC_opt_qty_tip"),
-        band("wb_opt_hdr_row", 58),
-        heading("wb_opt_hdr_strike", 2 + C_STRIKE[0], 58, C_STRIKE[1], "CWIC_opt_col_strike"),
-        heading("wb_opt_hdr_spot", 2 + C_SPOT[0], 58, C_SPOT[1], "CWIC_opt_col_moneyness", fmt="center"),
-        heading("wb_opt_hdr_call", 2 + C_CALL[0], 58, C_CALL[1], "CWIC_opt_col_call", fmt="right"),
-        heading("wb_opt_hdr_put", 2 + C_PUT[0], 58, C_PUT[1], "CWIC_opt_col_put", fmt="right"),
-        icon("wb_opt_chain_box", 0, 78, "box", 590, 5 * 26 + 4),
-        grid("wb_opt_chain", 2, 80, 586, 5 * 26, (586, 26), "cwic_opt_chain_strikes", "_opt_chain_row"),
-        band("wb_opt_pos_hdr_row", 220),
-        heading("wb_opt_pos_hdr_asset", 2 + NAME[0], 220, NAME[1], "CWIC_opt_pos_hdr_asset"),
-        heading("wb_opt_pos_hdr_spec", 2 + O_SPEC[0], 220, O_SPEC[1], "CWIC_wb_opt_pos_hdr_spec"),
-        heading("wb_opt_pos_hdr_wks", 2 + O_WKS[0], 220, O_WKS[1], "CWIC_opt_pos_hdr_wks", fmt="right"),
-        heading("wb_opt_pos_hdr_qty", 2 + O_QTY[0], 220, O_QTY[1], "CWIC_opt_pos_hdr_qty", fmt="right"),
-        heading("wb_opt_pos_hdr_mark", 2 + O_MARK[0], 220, O_MARK[1], "CWIC_wb_opt_pos_hdr_mark", fmt="right"),
-        *scroll("wb_opt_pos", 0, 240, 590, 5 * 26 + 4,
-                grid("wb_opt_pos", 0, 0, 0, 0, (LIST_W, 26), "cwic_opt_asset", "_opt_pos_row")),
-        text("wb_opt_pos_empty", 10, 250, 560, "CWIC_opt_pos_empty", h=34,
-             visible="NOT = { check_variable = { cwic_opt_asset^num > 0 } }"),
-        text("wb_opt_summary", 4, 382, 582, "CWIC_opt_summary", h=34),
-        text("wb_opt_receipt", 4, 420, 582, "CWIC_opt_receipt", h=66),
+        band("wb_state_hdr_row", 97),
+        heading("wb_state_hdr_name", 2 + S_NAME[0], 97, S_NAME[1], "CWIC_wb_col_state_name"),
+        heading("wb_state_hdr_status", 2 + S_STATUS[0], 97, S_STATUS[1], "CWIC_wb_col_state_status"),
+        icon("wb_state_box", 0, 117, "box", 590, STATE_ROWS * ROW_H + 4),
+        grid("wb_state_rows", 2, 119, 586, STATE_ROWS * ROW_H, (586, ROW_H), "cwic_st_view_rows", "_state_row"),
+        grid("wb_state_notes", 2, 408, 586, STATE_NOTES * ROW_H, (586, ROW_H), "cwic_st_view_notes", "_state_note"),
     ]
-    can_buy = "cwic_stock_screen_can_buy_opt = yes"
-    chain = {"suffix": "_opt_chain_row", "w": 586, "h": 26, "elements": [
-        text("wb_chain_strike", C_STRIKE[0], 5, C_STRIKE[1], "CWIC_opt_chain_strike"),
-        text("wb_chain_spot", C_SPOT[0], 5, C_SPOT[1], "CWIC_opt_chain_moneyness", fmt="center"),
-        text("wb_chain_call", C_CALL[0], 5, C_CALL[1], "CWIC_opt_chain_call", fmt="right"),
-        button("wb_buy_call", C_BUYC[0], 2, C_BUYC[1], 22, "CWIC_opt_buy_call", click="cwic_stock_click_opt_buy_call",
-               enabled=can_buy, tip="CWIC_opt_buy_call_tip"),
-        text("wb_chain_put", C_PUT[0], 5, C_PUT[1], "CWIC_opt_chain_put", fmt="right"),
-        button("wb_buy_put", C_BUYP[0], 2, C_BUYP[1], 22, "CWIC_opt_buy_put", click="cwic_stock_click_opt_buy_put",
-               enabled=can_buy, tip="CWIC_opt_buy_put_tip"),
-    ]}
-    held = {"suffix": "_opt_pos_row", "w": LIST_W, "h": 26, "elements": [
-        text("wb_pos_asset", NAME[0], 5, NAME[1], "CWIC_opt_pos_asset"),
-        text("wb_pos_spec", O_SPEC[0], 5, O_SPEC[1], "CWIC_opt_pos_spec"),
-        text("wb_pos_wks", O_WKS[0], 5, O_WKS[1], "CWIC_opt_pos_wks", fmt="right"),
-        text("wb_pos_qty", O_QTY[0], 5, O_QTY[1], "CWIC_opt_pos_qty", fmt="right"),
-        text("wb_pos_mark", O_MARK[0], 5, O_MARK[1], "CWIC_opt_pos_mark", fmt="right"),
-        button("wb_sell_pos", O_SELL[0], 2, O_SELL[1], 22, "CWIC_opt_sell_pos", click="cwic_stock_click_opt_sell_pos",
-               enabled="cwic_stock_screen_can_sell_opt = yes", tip="CWIC_opt_sell_pos_tip"),
-    ]}
-    return {"suffix": "_options", "visible": "has_country_flag = cwic_stock_screen_options", "elements": els,
-            "entries": [chain, held]}
+    row = {"suffix": "_state_row", "w": 586, "h": ROW_H, "elements": [
+        text("wb_state_name", S_NAME[0], 2, S_NAME[1], "CWIC_st_view_name"),
+        text("wb_state_status", S_STATUS[0], 2, S_STATUS[1], "CWIC_st_view_status")]}
+    note = {"suffix": "_state_note", "w": 586, "h": ROW_H, "elements": [
+        text("wb_state_note", 2, 2, 582, "CWIC_st_view_note")]}
+    return with_none({"suffix": "_state", "visible": SHOWN["state"], "elements": els, "entries": [row, note]},
+                     KEEPS_LEDGER, "CWIC_st_view_none")
 
 
 def portfolio_view():
-    els = [
-        text("wb_summary", 4, 0, 582, "CWIC_stock_summary", h=68),
-        band("wb_pos_hdr_row", 76),
-        heading("wb_pos_hdr_name", 2 + NAME[0], 76, NAME[1], "CWIC_wb_col_holdings"),
-        heading("wb_pos_hdr_lots", 2 + P_LOTS[0], 76, P_LOTS[1], "CWIC_wb_col_lots", fmt="right"),
-        heading("wb_pos_hdr_cost", 2 + P_COST[0], 76, P_COST[1], "CWIC_wb_col_cost", fmt="right"),
-        heading("wb_pos_hdr_value", 2 + P_VALUE[0], 76, P_VALUE[1], "CWIC_wb_col_value", fmt="right"),
-        heading("wb_pos_hdr_gain", 2 + P_GAIN[0], 76, P_GAIN[1], "CWIC_wb_col_gain", fmt="right"),
-        *scroll("wb_positions", 0, 96, 590, 18 * ROW_H + 4,
+    """The Fund: the holdings of the state fund, whose managers deal by themselves under the government's mandate."""
+    els = [text(f"wb_fund_line_{n + 1}", 4, n * 18, 582, f"CWIC_st_fund_line_{n + 1}") for n in range(FUND_LINES)]
+    els += [
+        text("wb_summary", 4, 60, 582, "CWIC_stock_summary", h=68),
+        band("wb_pos_hdr_row", 134),
+        heading("wb_pos_hdr_name", 2 + NAME[0], 134, NAME[1], "CWIC_wb_col_holdings"),
+        heading("wb_pos_hdr_lots", 2 + P_LOTS[0], 134, P_LOTS[1], "CWIC_wb_col_lots", fmt="right"),
+        heading("wb_pos_hdr_cost", 2 + P_COST[0], 134, P_COST[1], "CWIC_wb_col_cost", fmt="right"),
+        heading("wb_pos_hdr_value", 2 + P_VALUE[0], 134, P_VALUE[1], "CWIC_wb_col_value", fmt="right"),
+        heading("wb_pos_hdr_gain", 2 + P_GAIN[0], 134, P_GAIN[1], "CWIC_wb_col_gain", fmt="right"),
+        *scroll("wb_positions", 0, 154, 590, FUND_ROWS * ROW_H + 4,
                 grid("wb_positions", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_stock_positions", "_position_row")),
-        text("wb_positions_note", 4, 468, 582, "CWIC_wb_positions_note"),
+        text("wb_positions_note", 4, 466, 582, "CWIC_wb_positions_note"),
     ]
     row = {"suffix": "_position_row", "w": LIST_W, "h": ROW_H, "elements": [
         button("wb_pos_select", 0, 0, LIST_W, ROW_H, click="cwic_stock_click_select",
@@ -895,8 +865,8 @@ def portfolio_view():
         text("wb_position_value", P_VALUE[0], 2, P_VALUE[1], "CWIC_wb_pos_value", fmt="right"),
         text("wb_position_gain", P_GAIN[0], 2, P_GAIN[1], "CWIC_wb_pos_gain", fmt="right"),
     ]}
-    return {"suffix": "_portfolio", "visible": "has_country_flag = cwic_stock_screen_portfolio", "elements": els,
-            "entries": [row]}
+    return with_none({"suffix": "_portfolio", "visible": SHOWN["portfolio"], "elements": els, "entries": [row]},
+                     KEEPS_FUND, "CWIC_st_fund_none")
 
 
 def record_view():
@@ -922,8 +892,7 @@ def record_view():
         text("wb_week_close", W_CLOSE[0], 2, W_CLOSE[1], "CWIC_stock_screen_week_close", fmt="right"),
         text("wb_week_return", W_RETURN[0], 2, W_RETURN[1], "CWIC_stock_screen_week_return", fmt="right"),
     ]}
-    return {"suffix": "_record", "visible": "has_country_flag = cwic_stock_screen_history", "elements": els,
-            "entries": [row]}
+    return {"suffix": "_record", "visible": SHOWN["record"], "elements": els, "entries": [row]}
 
 
 def venture_view():
@@ -1108,7 +1077,7 @@ def venture_view():
 
 
 def windows():
-    return [root_window(), quotes_view(), options_view(), portfolio_view(), record_view(), *venture_view()]
+    return [root_window(), quotes_view(), record_view(), *state_view(), *portfolio_view(), *venture_view()]
 
 
 def walk(elements):
@@ -1284,6 +1253,7 @@ def render_gui():
     out = ["# The Workbench stock screen, in two skins: cwic_stock_wb1 (Workbench 1.x) and cwic_stock_wb2",
            "# (Workbench 2.x). Written by _tools/stock_market/build_workbench.py from one layout; the two differ",
            f"# only in fonts and sprites. Every view sits at x = {x}, y = {y}, {width} x {height} inside its skin's window.",
+           "# The State and the Fund are two windows each: the ledger, or a text where the country keeps none.",
            "# The Venture view (elements vc_*) shows on country flag cwic_stock_screen_venture; its icon stays",
            "# hidden until the venture capital module sets global flag cwic_vc_ui_mounted. It is a row of page",
            f"# buttons ({VC_STRIP_H} high) and one window for each page below it, because a window nested in a",

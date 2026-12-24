@@ -4,6 +4,8 @@ cwic_stock_enabled = {
 	NOT = { has_game_rule = { rule = CWIC_stock_market option = DISABLED } }
 }
 
+# Whether AI governments make venture purchases (CWIC_Venture_Capital_Syndicates.txt, _Phase3.txt). In shares
+# no government deals, AI or not.
 cwic_stock_ai_trading = {
 	NOT = { has_game_rule = { rule = CWIC_stock_market option = NO_AI } }
 	NOT = { has_global_flag = cwic_stock_ai_paused }
@@ -15,7 +17,7 @@ cwic_stock_campaign_paths = {
 	NOT = { has_global_flag = cwic_stock_historical_only }
 }
 
-# All orders use the canonical asset quote. The pilot has one venue per asset.
+# Whether the exchange of cwic_stock_asset is open. An asset has one venue.
 cwic_stock_venue_open = {
 	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
 	var:cwic_stock_host_country = {
@@ -23,34 +25,5 @@ cwic_stock_venue_open = {
 		has_capitulated = no
 		# Shut while the host is outside the market economy (CWIC_Stock_Market_Links.txt).
 		NOT = { has_country_flag = cwic_stock_exchange_closed }
-	}
-}
-
-# This trigger reads the asset ID and the signed number of lots set by the decision.
-# The commission and the two caps are checked when the order is carried out.
-cwic_stock_can_submit_order = {
-	cwic_stock_enabled = yes
-	has_global_flag = cwic_stock_ready
-	check_variable = { global.cwic_stock_engine = 4 }
-	check_variable = { global.cwic_stock_k > 0 }
-	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
-	OR = {
-		NOT = { has_country_flag = cwic_stock_pending_orders }
-		check_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
-	}
-	OR = {
-		check_variable = { global.cwic_stock_weekday > 4 }
-		cwic_stock_venue_open = yes
-	}
-	if = {
-		limit = { check_variable = { cwic_stock_order > 0 } }
-		NOT = { has_country_flag = CWIC_DEFAULTED }
-		check_variable = { grossdomesticproduct > 0 }
-	}
-	else = {
-		has_country_flag = cwic_stock_portfolio_ready
-		set_temp_variable = { cwic_stock_lots_required = { value = cwic_stock_order multiply = -1 } }
-		NOT = { check_variable = { cwic_stock_lots^cwic_stock_asset < cwic_stock_lots_required } }
-		check_variable = { cwic_stock_lots^cwic_stock_asset > 0 }
 	}
 }

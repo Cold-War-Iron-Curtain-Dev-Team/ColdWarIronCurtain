@@ -3,7 +3,7 @@
 cwic_stock_api_ready = {
 	cwic_stock_enabled = yes
 	has_global_flag = cwic_stock_ready
-	check_variable = { global.cwic_stock_engine = 4 }
+	check_variable = { global.cwic_stock_engine = 5 }
 	check_variable = { global.cwic_stock_quote^num > 0 }
 	check_variable = { global.cwic_stock_k > 0 }
 }
@@ -63,62 +63,14 @@ cwic_stock_api_has_minimum_lots = {
 	else = { always = no }
 }
 
-cwic_stock_api_has_options = {
-	cwic_stock_api_ready = yes
-	check_variable = { cwic_opt_asset^num > 0 }
-}
-
 cwic_stock_api_has_portfolio = {
 	cwic_stock_api_ready = yes
-	OR = {
-		check_variable = { cwic_opt_asset^num > 0 }
-		any_of = {
-			array = cwic_stock_lots
-			index = cwic_sc_held_slot
-			value = cwic_sc_held
-			check_variable = { cwic_sc_held > 0 }
-		}
+	any_of = {
+		array = cwic_stock_lots
+		index = cwic_sc_held_slot
+		value = cwic_sc_held
+		check_variable = { cwic_sc_held > 0 }
 	}
-}
-
-cwic_stock_api_has_pending_order = {
-	if = {
-		limit = {
-			cwic_stock_api_is_listed = yes
-			NOT = { check_variable = { cwic_stock_api_asset > cwic_stock_pending^num } }
-		}
-		set_temp_variable = { cwic_sc_index = { value = cwic_stock_api_asset subtract = 1 } }
-		NOT = { check_variable = { cwic_stock_pending^cwic_sc_index = 0 } }
-	}
-	else = { always = no }
-}
-
-cwic_stock_content_valid_lots = {
-	set_temp_variable = { cwic_sc_part = { value = cwic_stock_api_lots mod = 1 } }
-	check_variable = { cwic_sc_part = 0 }
-	NOT = { check_variable = { cwic_stock_api_lots = 0 } }
-	check_variable = { cwic_stock_api_lots > -1001 }
-	check_variable = { cwic_stock_api_lots < 1001 }
-}
-
-cwic_stock_content_trader_allowed = {
-	OR = { is_ai = no cwic_stock_ai_trading = yes }
-}
-
-# Eligibility only. The preview also checks today's cash, commissions and caps.
-cwic_stock_api_can_submit_order = {
-	if = {
-		limit = {
-			cwic_stock_api_is_listed = yes
-			cwic_stock_content_valid_lots = yes
-			cwic_stock_content_trader_allowed = yes
-			OR = { check_variable = { cwic_stock_api_lots > 0 } cwic_stock_api_has_position = yes }
-		}
-		set_temp_variable = { cwic_stock_asset = { value = cwic_stock_api_asset subtract = 1 } }
-		set_temp_variable = { cwic_stock_order = cwic_stock_api_lots }
-		cwic_stock_can_submit_order = yes
-	}
-	else = { always = no }
 }
 
 cwic_stock_api_host_has_listings = {
@@ -146,15 +98,6 @@ cwic_stock_api_price_below = {
 		limit = { cwic_stock_api_is_listed = yes }
 		set_temp_variable = { cwic_sc_index = { value = cwic_stock_api_asset subtract = 1 } }
 		check_variable = { global.cwic_stock_quote^cwic_sc_index < cwic_stock_api_threshold }
-	}
-	else = { always = no }
-}
-
-# A queued content receipt owns this slot only until it settles or is withdrawn.
-cwic_stock_content_waiting = {
-	if = {
-		limit = { check_variable = { cwic_sc_receipt^num > cwic_stock_asset } }
-		check_variable = { cwic_sc_receipt^cwic_stock_asset = 19 }
 	}
 	else = { always = no }
 }

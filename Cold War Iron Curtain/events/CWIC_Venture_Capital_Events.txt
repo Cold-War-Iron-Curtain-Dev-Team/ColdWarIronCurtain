@@ -26,7 +26,7 @@ country_event = {
 		custom_effect_tooltip = cwic_vc.1.a.tt
 	}
 
-	# Restrict federal backing to overt dual-use defense technology only
+	# Refuse company ownership. Grants and procurement are decided separately.
 	option = {
 		name = cwic_vc.1.b
 		set_global_flag = cwic_vc_wisner_refused
@@ -113,14 +113,19 @@ country_event = {
 country_event = {
 	id = cwic_vc.5
 	title = cwic_vc.5.t
-	desc = cwic_vc.5.d
+	desc = { trigger = { has_country_flag = cwic_cb_funded_usnsa } text = cwic_vc.5.d }
+	desc = { trigger = { NOT = { has_country_flag = cwic_cb_funded_usnsa } } text = cwic_vc.5.d_grants }
 	picture = GFX_report_event_generic_read_write
 	is_triggered_only = yes
 
+	# Preserve the exposure at publication while a player is reading the page.
+	immediate = {
+		set_variable = { cwic_cb_press_exposure = cwic_vc_covert_exposure }
+	}
 	# Damage control when covert exposure is high
 	option = {
 		name = cwic_vc.5.a
-		trigger = { check_variable = { cwic_vc_covert_exposure > 39 } }
+		trigger = { check_variable = { cwic_cb_press_exposure > 39 } }
 		add_political_power = -65
 		add_stability = -0.03
 		add_timed_idea = {
@@ -129,12 +134,13 @@ country_event = {
 		}
 		subtract_from_variable = { cwic_vc_covert_exposure = 15 }
 		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		if = { limit = { has_country_flag = cwic_cb_has_book } cwic_cb_sync = yes }
 	}
 
 	# Clean record / modest exposure
 	option = {
 		name = cwic_vc.5.b
-		trigger = { NOT = { check_variable = { cwic_vc_covert_exposure > 39 } } }
+		trigger = { NOT = { check_variable = { cwic_cb_press_exposure > 39 } } }
 		add_political_power = -15
 	}
 }
@@ -179,6 +185,12 @@ country_event = {
 			days = 540
 		}
 		cwic_vc_force_church_divestiture = yes
+		hidden_effect = {
+			if = {
+				limit = { has_country_flag = cwic_cb_has_book }
+				cwic_cb_usa_close_grants = yes
+			}
+		}
 		custom_effect_tooltip = cwic_vc.7.tt
 	}
 
@@ -188,6 +200,12 @@ country_event = {
 		trigger = { NOT = { check_variable = { cwic_vc_covert_exposure > 29 } } }
 		add_political_power = -20
 		cwic_vc_force_church_divestiture = yes
+		hidden_effect = {
+			if = {
+				limit = { has_country_flag = cwic_cb_has_book }
+				cwic_cb_usa_close_grants = yes
+			}
+		}
 		custom_effect_tooltip = cwic_vc.7.tt
 	}
 }
@@ -452,6 +470,7 @@ country_event = {
 			uses = 1
 			category = decryption_tech
 		}
+		cwic_cb_sync = yes
 		custom_effect_tooltip = cwic_vc.18.a.tt
 	}
 
@@ -460,6 +479,8 @@ country_event = {
 		add_political_power = 15
 		add_to_variable = { cwic_vc_covert_exposure = 5 }
 		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		cwic_cb_sync = yes
+		custom_effect_tooltip = cwic_vc.18.b.tt
 	}
 }
 
@@ -530,28 +551,37 @@ country_event = {
 	}
 }
 
-# 1967: The Katzenbach Committee Cover-Up Choice
+# 29 March 1967. A decision on grants to voluntary organisations, independent of company ownership.
 country_event = {
 	id = cwic_vc.22
 	title = cwic_vc.22.t
-	desc = cwic_vc.22.d
+	desc = { trigger = { cwic_cb_usa_active_grants = yes } text = cwic_vc.22.d }
+	desc = { trigger = { cwic_cb_usa_active_grants = no } text = cwic_vc.22.d_ended }
 	picture = GFX_report_event_generic_read_write
 	is_triggered_only = yes
 
 	option = {
 		name = cwic_vc.22.a
+		trigger = { cwic_cb_usa_active_grants = yes }
+		ai_chance = { factor = 1 }
 		add_political_power = -25
-		subtract_from_variable = { cwic_vc_covert_exposure = 15 }
-		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		hidden_effect = { cwic_cb_usa_comply = yes }
 		custom_effect_tooltip = cwic_vc.22.a.tt
 	}
 
 	option = {
 		name = cwic_vc.22.b
+		trigger = { cwic_cb_usa_active_grants = yes }
+		ai_chance = { factor = 0 }
 		add_political_power = 20
-		add_to_variable = { cwic_vc_covert_exposure = 15 }
-		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		hidden_effect = { cwic_cb_usa_continue = yes }
 		custom_effect_tooltip = cwic_vc.22.b.tt
+	}
+
+	option = {
+		name = cwic_vc.22.c
+		trigger = { cwic_cb_usa_active_grants = no }
+		hidden_effect = { set_country_flag = cwic_cb_katzenbach_complied }
 	}
 }
 

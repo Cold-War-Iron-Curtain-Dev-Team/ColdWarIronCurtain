@@ -217,8 +217,7 @@ class Endings(unittest.TestCase):
         c, failed = self.play()
         self.assertEqual(failed, [])
         self.assertEqual(c.events.count(4), 2)  # one report for each share held, none after
-        self.assertEqual(c.events.count(3), 2)  # its options, each time in one report
-        for name in ("quote", "open_quote", "prior_close", "target_close", "lots_out", "held"):
+        for name in ("quote", "open_quote", "prior_close", "target_close", "lots_out"):
             self.assertEqual(c.array(name)[PAN_AM], 0, name)
 
     def test_planted_faults_are_seen(self):
@@ -234,7 +233,7 @@ class Endings(unittest.TestCase):
             "holders not paid": cut("cwic_stock_end_listings", "cwic_stock_pay_out = yes"),
             "cancelled shares paid": cut("cwic_stock_pay_out", " multiply = global.cwic_stock_ending_pays^cwic_stock_end_row"),
             "a commission kept": cut("cwic_stock_pay_out", "cwic_stock_fee = 0", "cwic_stock_fee = 0.1"),
-            "options run on": cut("cwic_stock_end_options", "set_variable = { cwic_opt_expiry^cwic_opt_idx = global.cwic_stock_week }"),
+            "the lots stay": cut("cwic_stock_pay_out", "cwic_stock_record_priced_order = yes"),
             "the quote stays": cut("cwic_stock_end_listings", "set_variable = { global.cwic_stock_quote^cwic_stock_asset = 0 }"),
             "the screen stays": cut("cwic_stock_end_listings", "set_variable = { cwic_stock_screen_slot = global.cwic_stock_listed_slots^0 }"),
         }
@@ -246,6 +245,7 @@ class Endings(unittest.TestCase):
         c, engine = empty_market(), er.Engine(pack(), fixed_seed=970)
         run_days(c, engine, date(1970, 6, 15), date(1970, 6, 17))
         c.temp.clear()
+        c.saved["cwic_st_fund_cash"] = 50000 * ONE
         c.temp.update({"cwic_stock_asset": UNITED_FRUIT * ONE, "cwic_stock_order": 2 * ONE})
         c.run("cwic_stock_execute_order")
         run_days(c, engine, date(1970, 6, 18), date(1970, 7, 19))
@@ -257,7 +257,7 @@ class Endings(unittest.TestCase):
             c.run("cwic_stock_screen_read_week")
             rows = dict(zip([slot // ONE for slot in c.arrays["cwic_stock_screen_history_ids"]], c.arrays["cwic_stock_screen_closes"]))
             shown[first + index] = rows.get(UNITED_FRUIT)
-            self.assertEqual({slot for slot in LATE if slot in rows}, {UNITED_FRUIT} if index < 3 else set())
+            self.assertEqual({slot for slot in LATE if slot in rows}, set(LATE) - ({UNITED_FRUIT} if index > 2 else set()))
         self.assertEqual(shown, {first + i: closes.get((first + i, UNITED_FRUIT)) for i in range(5)})
         self.assertEqual([shown[first + i] is None for i in range(5)], [False, False, False, True, True])
         self.assertEqual([row for row in c.events if row == 4], [4])

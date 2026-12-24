@@ -89,7 +89,6 @@ def scalars(market, entries):
         values.update({f"{letter}_modulus": str(modulus), f"{letter}_multiplier": str(multiplier),
                        f"{letter}_quotient": str(quotient), f"{letter}_remainder": str(remainder),
                        f"{letter}_last": str(modulus - 1)})
-    values["orders"] = "".join(f"[GetCWICStock{e['ui']}Report]" for e in entries)
     values["history"] = r"\n".join(f"[GetCWICStock{e['ui']}History]" for e in entries)
     return values
 

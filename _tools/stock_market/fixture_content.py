@@ -30,27 +30,21 @@ def cases(year_loops):
         "set_variable = { global.cwic_ipo_cursor = 0 }",
         "set_global_flag = cwic_stock_historical_only",
         f"set_variable = {{ global.cwic_stock_fixed_seed = {SEED} }}",
-        "set_variable = { currentMoney = 100 }",
-        "cwic_stock_cancel_orders = yes",
+        "set_variable = { cwic_st_fund_cash = 100 }",
         "for_loop_effect = { end = cwic_stock_lots^num value = cwic_fx_s",
         "    set_variable = { cwic_stock_lots^cwic_fx_s = 0 }",
         "    set_variable = { cwic_stock_cost^cwic_fx_s = 0 }",
         "}",
-        "clr_country_flag = cwic_opt_has_positions",
-        *["clear_array = cwic_opt_" + key for key in ["asset", "type", "strike", "expiry", "contracts", "cost", "mark"]],
-        *["set_variable = { " + key + " = 0 }" for key in ("cwic_stock_carry", "cwic_stock_cost_total",
-                                                            "cwic_opt_cost_total")],
+        "set_variable = { cwic_stock_cost_total = 0 }",
         *days(0, 4),
         "set_temp_variable = { cwic_stock_api_asset = constant:cwic_stock_id.ibm }",
         "cwic_stock_api_read_asset = yes",
         *sample("friday", "result", "price", "week_change_pct"),
-        "set_temp_variable = { cwic_stock_api_lots = 2 }",
-        "cwic_stock_api_preview_order = yes",
-        *sample("preview", "result", "cash_change", "commission", "executed", "currentMoney"),
-        "cwic_stock_api_submit_order = yes",
-        *sample("bought", "result", "cash_change", "commission", "executed", "currentMoney"),
+        "set_temp_variable = { cwic_stock_asset = 2 }",
+        "set_temp_variable = { cwic_stock_order = 2 }",
+        "cwic_stock_execute_order = yes",
         "cwic_stock_api_read_portfolio = yes",
-        *sample("portfolio", "stock_lots", "total_cost", "total_value", "unrealised"),
+        *sample("portfolio", "stock_lots", "total_cost", "total_value", "unrealised", "fund_cash"),
         "set_temp_variable = { cwic_stock_api_temporary_change = -0.1 }",
         "set_temp_variable = { cwic_stock_api_lasting_change = 0.05 }",
         "cwic_stock_api_shock_host = yes",
@@ -67,12 +61,7 @@ def cases(year_loops):
         "set_temp_variable = { cwic_stock_api_weeks_ago = 0 }",
         "cwic_stock_api_read_history = yes",
         *sample("archive", "observed", "close", "return_pct"),
-        "set_temp_variable = { cwic_stock_api_lots = -1 }",
-        "cwic_stock_api_submit_order = yes",
-        *sample("sunday", "result", "pending", "executed", "currentMoney"),
         *days(7, 7),
-        "cwic_stock_api_read_order = yes",
-        *sample("settled", "result", "pending", "executed", "order_lots", "order_price", "cash_change", "currentMoney"),
         "cwic_stock_api_read_position = yes",
         *sample("position", "held", "position_value", "position_cost"),
         *sample("applied", "global.cwic_stock_alt_p^2", "global.cwic_stock_alt_t^2",
@@ -90,32 +79,23 @@ def expected(market):
     ibm = engine.assets[2]
     book = er.Portfolio(100 * ONE, len(engine.assets))
 
-    def trade(lots):
-        rate = er.fee_rate(market, "ibm-common", engine.day, lots > 0)
-        return book.order(2, lots, ibm.quote, rate, engine.k)[1]
-
     def billions(amount):
         return fp.divide(amount, er.THOUSAND)
 
     engine.run(START, START + timedelta(days=4))
     change = fp.divide(fp.multiply(ibm.quote - ibm.prior_close, 100 * ONE), ibm.prior_close)
     yield "friday", [0, ibm.quote, change]
-    bought = trade(2)
-    costs = [ONE, billions(bought.whole), billions(bought.fee)]
-    yield "preview", costs + [0, 100 * ONE]
-    yield "bought", costs + [ONE, book.cash]
+    result, _ = book.order(2, 2, ibm.quote, er.fee_rate(market, "ibm-common", engine.day), engine.k)
+    assert result == er.BOUGHT, result
     value = book.value([a.quote for a in engine.assets], engine.k)[0]
-    yield "portfolio", [2 * ONE, billions(book.cost_total), billions(value), billions(value - book.cost_total)]
+    yield "portfolio", [2 * ONE, billions(book.cost_total), billions(value), billions(value - book.cost_total), billions(book.cash)]
     yield "host", [0, ONE * engine.queue_shock(fp.raw("-0.1"), fp.raw("0.05"), host="USA")]
     yield "asset", [0, ONE * engine.queue_shock(fp.raw("0.02"), fp.raw("-0.1"), slot=2)]
     yield "global", [0, ONE * engine.queue_shock(fp.raw("-0.03"), 0), ibm.quote]
     engine.run(START + timedelta(days=5), START + timedelta(days=6))
     yield "archive", [ONE, ibm.quote, change]
-    yield "sunday", [19 * ONE, ONE, 0, book.cash]
     engine.run_day(START + timedelta(days=7))
-    sold = trade(-1)
-    yield "settled", [6 * ONE, 0, ONE, -ONE, ibm.quote, billions(sold.whole), book.cash]
-    yield "position", [ONE, billions(er.unit_price(ibm.quote, engine.k)), billions(book.cost_total)]
+    yield "position", [2 * ONE, billions(fp.multiply(er.unit_price(ibm.quote, engine.k), 2 * ONE)), billions(book.cost_total)]
     yield "applied", [ibm.persistent, ibm.transient, ONE, 0]
     engine.run(START + timedelta(days=8), START + timedelta(days=14))
     yield "decayed", [ibm.persistent, ibm.transient]
@@ -140,9 +120,8 @@ def disabled_case():
         "    set_global_flag = cwic_fx_disabled_done",
         '    log = "CWIC_FX;begin;disabled"',
         "    set_temp_variable = { cwic_stock_api_asset = constant:cwic_stock_id.ibm }",
-        "    set_temp_variable = { cwic_stock_api_lots = 1 }",
-        "    cwic_stock_api_submit_order = yes",
-        *sample("disabled_order", "result", "ok", "executed", "pending"),
+        "    cwic_stock_api_read_asset = yes",
+        *sample("disabled_read", "result", "ok", "price"),
         "    set_temp_variable = { cwic_stock_api_temporary_change = -0.1 }",
         "    cwic_stock_api_shock_global = yes",
         *sample("disabled_shock", "result", "ok", "affected"),
@@ -153,8 +132,7 @@ def disabled_case():
 def reload_files(descriptor):
     """Separate real-calendar fixture. Save on Saturday and reload before Sunday's tick."""
     def marker(label):
-        variables = ["global.cwic_stock_week", "cwic_stock_api_result", "cwic_stock_api_pending",
-                     "cwic_stock_api_executed", "cwic_fx_before", "cwic_fx_held", "cwic_fx_p", "cwic_fx_t",
+        variables = ["global.cwic_stock_week", "cwic_fx_p", "cwic_fx_t",
                      "global.cwic_stock_alt_p^2", "global.cwic_stock_alt_t^2",
                      "global.cwic_stock_next_mult^2", "global.cwic_stock_next_add^2"]
         copies = [f"set_variable = {{ global.cwic_fx_v{i} = {name} }}" for i, name in enumerate(variables)]
@@ -163,26 +141,20 @@ def reload_files(descriptor):
 
     body = """cwic_fx_reload_day = {
     set_temp_variable = { cwic_stock_api_asset = constant:cwic_stock_id.ibm }
-    cwic_stock_api_read_position = yes
-    set_variable = { cwic_fx_held = cwic_stock_api_held }
     if = {
         limit = {
             NOT = { has_country_flag = cwic_fx_started }
             check_variable = { global.cwic_stock_weekday = 5 }
             cwic_stock_api_is_listed = yes
-            NOT = { cwic_stock_api_has_pending_order = yes }
             check_variable = { global.cwic_stock_next_add^2 = 0 }
             check_variable = { global.cwic_stock_next_mult^2 = 1 }
         }
         set_country_flag = cwic_fx_started
-        set_variable = { cwic_fx_before = cwic_fx_held }
         set_variable = { cwic_fx_p = global.cwic_stock_alt_p^2 }
         set_variable = { cwic_fx_t = global.cwic_stock_alt_t^2 }
         set_temp_variable = { cwic_stock_api_temporary_change = -0.1 }
         set_temp_variable = { cwic_stock_api_lasting_change = 0.05 }
         cwic_stock_api_shock_asset = yes
-        set_temp_variable = { cwic_stock_api_lots = 1 }
-        cwic_stock_api_submit_order = yes
         @queued@
     }
     else_if = {
@@ -192,12 +164,10 @@ def reload_files(descriptor):
             check_variable = { global.cwic_stock_weekday = 6 }
         }
         set_country_flag = cwic_fx_checked
-        cwic_stock_api_read_order = yes
         @pending@
     }
     else_if = {
         limit = { has_country_flag = cwic_fx_checked check_variable = { global.cwic_stock_weekday = 0 } }
-        cwic_stock_api_read_order = yes
         if = {
             limit = { NOT = { has_country_flag = cwic_fx_settled } }
             set_country_flag = cwic_fx_settled
@@ -243,20 +213,20 @@ def check_reload(path, report, decay):
             _, name, *values = line[line.index("CWIC_API_RELOAD;"):].strip().split(";")
             rows.append((name, [fp.raw(v) for v in values]))
     labels = [key for key, _ in rows]
-    valid = labels == ["pending", "settled", "following"] and all(len(row) == 12 for _, row in rows)
+    valid = labels == ["pending", "settled", "following"] and all(len(row) == 7 for _, row in rows)
     report.add("post-load log contains Sunday and both Mondays only", valid, str(labels))
     if not valid:
         return
-    week, _, _, _, lots, _, p, t, *_ = rows[0][1]
+    week, p, t, *_ = rows[0][1]
     for i, (name, values) in enumerate(rows):
         if i == 0:
-            expected = [week, 19 * ONE, ONE, 0, lots, lots, p, t, p, t, fp.raw("1.05"), fp.raw("-0.1")]
+            expected = [week, p, t, p, t, fp.raw("1.05"), fp.raw("-0.1")]
         else:
             if i == 1:
                 new_p = fp.clamp(fp.multiply(p, fp.raw("1.05")), *er.PERSISTENT_LIMITS)
                 new_t = fp.clamp(fp.add(fp.multiply(t, decay), fp.raw("-0.1")), *er.DEVIATION_LIMITS)
             else:
                 new_t = fp.multiply(new_t, decay)
-            expected = [week + i * ONE, ONE, 0, ONE, lots, lots + ONE, p, t, new_p, new_t, ONE, 0]
+            expected = [week + i * ONE, p, t, new_p, new_t, ONE, 0]
         report.add("reload: " + name, values == expected, "" if values == expected else
                    f"expected {expected}, saw {values}")

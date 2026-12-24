@@ -1,23 +1,7 @@
 # Listings that end. A share whose last trading day has passed (catalogue: "until") closes at that week's end,
 # after the week is archived. The week's close is the last price of the record.
 # cwic_stock_find_endings (CWIC_Stock_Market_Catalog.txt) lists the slots and whether their holders are paid.
-# Twins in _tools/stock_market/engine_reference.py: Engine.end_listings, Portfolio.end_options and Portfolio.pay_out.
-
-# Country scope. Contracts on a share that stops trading expire with it, at the last price.
-cwic_stock_end_options = {
-	for_loop_effect = {
-		end = global.cwic_stock_ending^num
-		value = cwic_stock_end_row
-		for_loop_effect = {
-			end = cwic_opt_asset^num
-			value = cwic_opt_idx
-			if = {
-				limit = { check_variable = { cwic_opt_asset^cwic_opt_idx = global.cwic_stock_ending^cwic_stock_end_row } }
-				set_variable = { cwic_opt_expiry^cwic_opt_idx = global.cwic_stock_week }
-			}
-		}
-	}
-}
+# Twins in _tools/stock_market/engine_reference.py: Engine.end_listings and Portfolio.pay_out.
 
 cwic_stock_end_listings = {
 	every_country = {
@@ -35,7 +19,6 @@ cwic_stock_end_listings = {
 		set_variable = { global.cwic_stock_open_quote^cwic_stock_asset = 0 }
 		set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = 0 }
 		set_variable = { global.cwic_stock_target_close^cwic_stock_asset = 0 }
-		set_variable = { global.cwic_stock_held^cwic_stock_asset = 0 }
 		set_variable = { global.cwic_stock_lots_out^cwic_stock_asset = 0 }
 		set_variable = { global.cwic_stock_next_add^cwic_stock_asset = 0 }
 		set_variable = { global.cwic_stock_next_mult^cwic_stock_asset = 1 }
@@ -53,7 +36,8 @@ cwic_stock_end_listings = {
 	clear_array = global.cwic_stock_ending_pays
 }
 
-# Country scope. The holders give up every lot, without commission: at the last price, or for nothing.
+# Country scope. The fund gives up every lot, without commission: at the last price, or for nothing. No mandate
+# buys a single share today (the funds deal in exchange baskets, which do not end), so this waits for one that does.
 cwic_stock_pay_out = {
 	for_loop_effect = {
 		end = global.cwic_stock_ending^num
@@ -65,7 +49,7 @@ cwic_stock_pay_out = {
 			set_temp_variable = { cwic_stock_price = { value = global.cwic_stock_quote^cwic_stock_asset multiply = global.cwic_stock_ending_pays^cwic_stock_end_row } }
 			set_temp_variable = { cwic_stock_gross = { value = cwic_stock_price divide = 100 multiply = global.cwic_stock_k multiply = cwic_stock_count } }
 			set_temp_variable = { cwic_stock_fee = 0 }
-			cwic_stock_price_sale = yes
+			set_temp_variable = { cwic_stock_result = 6 }
 			cwic_stock_record_priced_order = yes
 			if = {
 				limit = { is_ai = no }

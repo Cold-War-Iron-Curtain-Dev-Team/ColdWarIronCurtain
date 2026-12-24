@@ -1,6 +1,7 @@
 """Render the stock-market views with shipped sprites, fonts, layouts and localisation.
 Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY [--bookmark 1949|1980] [--style ledger|wb1|wb2|mf]
-The example uses recorded weekly levels and an illustrative treasury portfolio.
+The example uses recorded weekly levels and an illustrative state fund. The texts of the State's ledger
+(CWIC_st_*) need a running campaign, so SAMPLES stands in for them, at the greatest lengths their boxes allow.
 """
 import os
 import re
@@ -26,7 +27,43 @@ def game_date(day):
     return date.fromordinal(int(day) + 1)
 
 
+# The State's ledger writes these texts itself (common/scripted_effects/CWIC_State_Market.txt). A list gives one
+# text for each entry value v of its rows. The first of each is as long as its box allows.
+SAMPLES = {
+    'CWIC_st_view_title': 'The State and the Market: the books of the country in 1980',
+    'CWIC_st_view_line_1': 'Shares held through its agencies are worth 1,234.567 million dollars.',
+    'CWIC_st_view_line_2': 'Guarantees in force: 3, for 402.500 million dollars in all.',
+    'CWIC_st_view_line_3': 'Support bought: 88.250 million dollars, of which 12.500 is sold again.',
+    'CWIC_st_view_line_4': 'The rules of the exchange were last changed in May 1975.',
+    'CWIC_st_view_name': ['An aircraft maker, loan guaranteed', 'A railway, all its common shares',
+                          'A bank, preferred shares', 'Margin rule on purchases', 'A car maker, asks for a guarantee'],
+    'CWIC_st_view_status': ['In force to 1983, 250.000 million.', 'Held since 1976, worth 2.100', 'Sold in 1978',
+                            '50 percent since 1974', '§HWaits for our answer§!'],
+    'CWIC_st_view_note': ['A guarantee costs nothing until the company fails. Then the State pays',
+                          'A share taken in a rescue may be sold when its price has recovered.',
+                          'Two rules can be in force on one exchange at a time.',
+                          'Sample text: the ledger writes its own.'],
+    'CWIC_st_view_none': 'This country keeps no ledger of the State. It has no exchange of its own, and the record '
+                         'names no share it held, no guarantee and no rule.',
+    'CWIC_st_fund_line_1': 'The reserve fund of the State, set up in 1976. Its managers are abroad',
+    'CWIC_st_fund_line_2': 'Mandate: exchange baskets of New York and London, half and half.',
+    'CWIC_st_fund_line_3': 'The managers deal next at the close of the first week of April.',
+    'CWIC_st_fund_none': 'This country keeps no state fund. Its government holds no shares.',
+    'CWIC_st_market_line': 'The State has held 12.50 percent since 1976.',
+}
+# The full names of the exchanges' hosts, for the facts below the chart.
+HOSTS = {'USA': 'United States of America', 'ENG': 'United Kingdom of Great Britain and Northern Ireland', 'JAP': 'Japan',
+         'BRA': 'Republic of Brazil', 'RAJ': 'Republic of India', 'SAF': 'Republic of South Africa'}
+# The two questions the screen asks of the State's ledger; a preview answers them itself.
+KEEPS = ('cwic_st_keeps_ledger', 'cwic_st_keeps_fund')
+
+
 class Ev(G.Eval):
+    def one(self, k, op, v, ctx):
+        if k in KEEPS:
+            return (k in self.st.keeps) == (v == 'yes')
+        return G.Eval.one(self, k, op, v, ctx)
+
     def var(self, name, ctx):
         name = str(name)
         if name.upper().startswith(('ROOT.', 'THIS.')):
@@ -39,7 +76,13 @@ class Ev(G.Eval):
         return G.Eval.var(self, name, ctx)
 
     def text(self, key, ctx, literal=False):
+        if key in SAMPLES:
+            words = SAMPLES[key]
+            return words if isinstance(words, str) else words[int(ctx.vars.get('v', 0)) % len(words)]
         s = key if literal else self.data.loc.get(key)
+        if s is not None and '.GetName]' in s:
+            s = re.sub(r'\[\?([\w.]+)\.GetName\]', lambda m: getattr(self.st, 'names', {}).get(m.group(1), '?'), s)
+            return G.Eval.text(self, s, ctx, literal=True)
         if s is not None and 'GetDateString' in s:
             s = re.sub(r'\[\?([\w.]+?)\.GetDateStringNoHourLong\]',
                        lambda m: long_date(getattr(self.st, 'dates', {}).get(m.group(1))), s)
@@ -245,11 +288,13 @@ def workbench(skin):
     return dict(
         gui="CWIC_Stock_Market_Workbench.gui", sgui="CWIC_Stock_Market_Workbench.txt", root="cwic_stock_" + skin,
         prefix=skin + "_", rows=6, gflags=("cwic_vc_ui_mounted", "cwic_vc_ready"), knob=(38, 68),
-        chart=("quotes", "wb_chart", "cwic_stock_" + skin + "_chart_segment"),
-        views={"quotes": ("_quotes", (), "cwic_stock_screen_rows"),
-               "options": ("_options", ("cwic_stock_screen_options",), LISTED),
-               "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+        chart=("markets", "wb_chart", "cwic_stock_" + skin + "_chart_segment"),
+        views={"markets": ("_quotes", (), "cwic_stock_screen_rows"),
                "record": ("_record", ("cwic_stock_screen_history",), LISTED),
+               "state": ("_state", ("cwic_stock_screen_state",), None),
+               "state_none": ("_state_none", ("cwic_stock_screen_state",), None),
+               "fund": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+               "fund_none": ("_portfolio_none", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
                # the Venture view: its strip of tabs and one of its five pages, each a scripted window of its own
                # (the game does not hide a window nested in a scripted window); each of its lists gives v itself
                # since 2026-12-18 the pages are Funds, Companies, Decisions, Hubs and Record (old suffixes kept)
@@ -267,13 +312,14 @@ def workbench(skin):
 STYLES = {
     "ledger": dict(
         gui="CWIC_Stock_Market_Screen.gui", sgui="CWIC_Stock_Market_Screen.txt", root="cwic_stock_screen",
-        prefix="", rows=5, gflags=(), chart=("trading", "stock_chart", "cwic_stock_chart_segment"),
+        prefix="ledger_", rows=5, gflags=(), chart=("trading", "stock_chart", "cwic_stock_chart_segment"),
         views={"trading": ("_trading", (), "cwic_stock_screen_rows"),
-               "portfolio": ("_portfolio", (), "cwic_stock_positions"),
-               "history": ("_history", (), LISTED), "options": ("_options", (), LISTED)}),
+               "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+               "portfolio_none": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+               "history": ("_history", ("cwic_stock_screen_history",), LISTED)}),
     "wb1": workbench("wb1"),
     "wb2": workbench("wb2"),
-    # the IBM 650 console: read-only, its paper shows the list, the record or the holdings
+    # the IBM 650 console: its paper shows the list, the record or the holdings
     "mf": dict(
         gui="CWIC_Stock_Market_Mainframe.gui", sgui="CWIC_Stock_Market_Mainframe.txt", root="cwic_stock_mf",
         prefix="mf_", rows=18, gflags=(), chart=(None, None, None),
@@ -301,6 +347,7 @@ def main():
     parser.add_argument("--vc-scenario", choices=("empty", "full", "managed", "offer", "ipo"), default="managed")
     parser.add_argument("--vc-year", type=int, help="Override the illustrative venture year only")
     parser.add_argument("--vc-host", choices=("USA", "ENG"), default="USA", help="Whose vehicles the Funds page shows")
+    parser.add_argument("--select", type=int, default=0, help="slot of the selected listing")
     args = parser.parse_args()
     style = STYLES[args.style]
     output = args.output
@@ -313,58 +360,46 @@ def main():
     engine = er.Engine(market, fixed_seed=args.bookmark, with_issuers=True)
     records = engine.run(start, end)
     quotes = [asset.quote / fp.SCALE for asset in engine.assets]
-    chart = [r.close / fp.SCALE for r in records if r.slot == 0]
+    shown = args.select
+    chart = [r.close / fp.SCALE for r in records if r.slot == shown][-52:]
     offsets, slopes, ys, bottom, top = build_segments(chart)
     lots = [11, 0, 2, 0, 3, 0, 0] + [0] * (len(quotes) - 7)
     k = market.conversion().level(week_of(end))
-    # Illustrative holdings bought at a 10 percent lower quote.
+    # Illustrative holdings of a fund, bought at a 10 percent lower quote.
     cost = [0.9 * q / 100 * k / fp.SCALE * n for q, n in zip(quotes, lots)]
     values = [q / 100 * k / fp.SCALE * n / 1000 for q, n in zip(quotes, lots)]
-    ticket = er.fill_order(er.unit_price(engine.assets[0].quote, k), 11,
-                           er.fee_rate(market, "nyse-basket", end.toordinal()-1), 0, fp.raw("123"))
     changes = [0.0] * len(quotes)
     for record in records:
         if record.week == week_of(end):
             changes[record.slot] = record.change / fp.SCALE
-    gvars = {"cwic_stock_k": k / fp.SCALE, "cwic_stock_weekday": 5, "cwic_stock_history_count": len(chart)}
-    variables = {"currentMoney": 123, "cwic_stock_quantity": 11, "cwic_stock_ticket_step": 10,
-                 "cwic_stock_screen_slot": 0, "cwic_stock_chart_points": len(chart), "cwic_stock_chart_span": 52,
+    gvars = {"cwic_stock_k": k / fp.SCALE, "cwic_stock_weekday": 5, "cwic_stock_history_count": len(chart),
+             "cwic_stock_week": week_of(end)}
+    # the facts of the selected listing, as cwic_stock_screen_read_facts keeps them
+    selected = engine.assets[shown]
+    keys = {**{x["slot"]: key for key, x in market.assets.items()}, **{x["slot"]: x["key"] for x in issuers()}}
+    charges = [100 * rate / fp.SCALE for rate in er.fee_rates(market, keys[shown], end.toordinal() - 1)]
+    gap = 0 if shown in engine.issuer_slots else 100 * (selected.quote / selected.level - 1)
+    variables = {"currentMoney": 123, "grossdomesticproduct": 1, "cwic_stock_fact_state": 2, "cwic_stock_fact_buy": charges[0],
+                 "cwic_stock_fact_sell": charges[1], "cwic_stock_fact_gap": gap, "cwic_stock_fact_gap_size": abs(gap),
+                 "cwic_stock_fact_recorded": int(shown not in engine.issuer_slots),
+                 "cwic_st_fund_dealt_week": week_of(end),
+                 "cwic_stock_screen_slot": shown, "cwic_stock_chart_points": len(chart), "cwic_stock_chart_span": 52,
                  "cwic_stock_axis_bottom": bottom, "cwic_stock_axis_top": top,
-                 "cwic_stock_ticket_usd": 11 * quotes[0] / 100, "cwic_stock_ticket_gross": ticket.gross / fp.SCALE / 1000,
-                 "cwic_stock_buy_fee": ticket.fee / fp.SCALE / 1000, "cwic_stock_sell_fee": ticket.fee / fp.SCALE / 1000,
-                 "cwic_stock_buy_cash": -ticket.whole / fp.SCALE / 1000,
-                 "cwic_stock_sell_cash": int((ticket.gross-ticket.fee) / fp.SCALE) / 1000,
                  "cwic_stock_summary_value": sum(values), "cwic_stock_summary_cost": sum(cost)/1000,
                  "cwic_stock_summary_gain": sum(values)-sum(cost)/1000,
                  "cwic_stock_value_usd": sum(n*q/100 for n,q in zip(lots, quotes)),
                  "cwic_stock_gain_usd": (sum(values)-sum(cost)/1000)*1000/(k/fp.SCALE),
                  "cwic_stock_float_room": 2400, "cwic_stock_gdp_room": 650, "cwic_stock_screen_week": len(chart) - 1,
                  "cwic_stock_gdp_used": sum(cost) / 1000 / (sum(cost) / 1000 + 650) * 100}
-    # Options view: the chain of the selected asset at 12 weeks, and two illustrative open contracts.
-    tables = er.build_option_tables(market.catalog["engine"])
-    sigma = fp.raw("0.03")
-    strikes = [round(quotes[0] * m, 3) for m in (0.9, 0.95, 1, 1.05, 1.1)]
-    days = 12 * er.SESSIONS + 4 - min(end.weekday(), 4)
-    price = lambda s, kind, d: er.price_option(engine.assets[0].quote, fp.raw(str(s)), kind, d, sigma, tables) / fp.SCALE
-    variables.update({"cwic_opt_screen_tenor": 12, "cwic_opt_screen_qty": 2, "cwic_opt_last_result": 1,
-                      "cwic_opt_last_amount": price(strikes[2], er.OPT_CALL, days), "cwic_opt_last_cash": 1.234,
-                      "cwic_opt_last_fee_units": 0.008, "cwic_opt_summary_value": 2.5, "cwic_opt_summary_cost": 2.1,
-                      "cwic_opt_summary_realised": 0.3})
-    opt_arrays = dict({"cwic_opt_chain_strikes": strikes,
-                   "cwic_opt_chain_calls": [price(s, er.OPT_CALL, days) for s in strikes],
-                   "cwic_opt_chain_puts": [price(s, er.OPT_PUT, days) for s in strikes],
-                   "cwic_opt_asset": [0, 0], "cwic_opt_type": [1, -1], "cwic_opt_strike": [strikes[2], strikes[1]],
-                   "cwic_opt_contracts": [2, 3], "cwic_opt_pos_wks": [11, 5],
-                   "cwic_opt_mark": [price(strikes[2], er.OPT_CALL, days - 5), price(strikes[1], er.OPT_PUT, 25)]})
     arrays = {"global.cwic_stock_listed_slots": [asset.slot for asset in engine.listing_order if asset.quote > 0], "cwic_stock_lots": lots, "cwic_stock_quote": quotes,
               "cwic_stock_positions": [i for i,n in enumerate(lots) if n], "cwic_stock_position_costs": [c/1000 for c in cost],
               "cwic_stock_position_values": values, "cwic_stock_position_gains": [v-c/1000 for v,c in zip(values,cost)],
-              "cwic_stock_pending": [0]*len(quotes), "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
+              "cwic_stock_lots_out": [3 * n for n in lots], "cwic_st_view_rows": list(range(14)),
+              "cwic_st_view_notes": list(range(4)), "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
               "cwic_stock_chart_offsets": offsets, "cwic_stock_chart_slopes": slopes,
               "cwic_stock_screen_returns": changes}
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
-    arrays.update(opt_arrays)
     vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, "offer" if args.vc_scenario == "ipo" else args.vc_scenario, args.vc_host)
     variables.update(vc_variables)
     arrays.update(vc_arrays)
@@ -397,9 +432,9 @@ def main():
     variables.update({"cwic_stock_screen_top": top, "cwic_stock_screen_page": page,
                       "cwic_stock_screen_rows_below": max(0, len(listed) - page - top)})
     # the 650's lamps: the selected close as ten digits, the slot as four; a frame is the digit plus one
-    word = min(round(quotes[0] * 1000), 899999999)
+    word = min(round(quotes[shown] * 1000), 899999999)
     variables.update({f"cwic_stock_mf_d{n}": word // 10 ** n % 10 + 1 for n in range(10)})
-    variables.update({f"cwic_stock_mf_a{n}": 1 for n in range(4)}, cwic_stock_mf_sign=1)
+    variables.update({f"cwic_stock_mf_a{n}": shown // 10 ** n % 10 + 1 for n in range(4)}, cwic_stock_mf_sign=1)
     if "knob" in style:
         base, travel = style["knob"]
         hidden = len(listed) - page
@@ -411,6 +446,8 @@ def main():
             flags = (*flags, *VC_FLAGS)
         state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays, flags=flags, gflags=style["gflags"])
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
+        state.names = {"cwic_stock_fact_host": HOSTS.get(selected.host, selected.host)}
+        state.keeps = () if view.endswith("_none") else KEEPS
         renderer = R(data, state, style["gui"], style["sgui"])
         renderer.ev.row_array = row_array
         renderer.scroll = {}

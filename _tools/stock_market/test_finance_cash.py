@@ -2,30 +2,26 @@
 
 The economy sets cash aside for trade bills that are not yet paid; nothing of the market's or the venture
 module's may spend it (the user's ruling of 2026-12-23). Here the shipped steps run in the fixed-point country
-fixture, where the economy's own sum is a stand-in (content_harness.Country.trade_held), and the market's
-orders are compared with the reference model. Each ledger's own test file carries its own cases.
+fixture, where the economy's own sum is a stand-in (content_harness.Country.trade_held). The market itself
+spends nothing of the treasury's: a state fund deals from its own cash (test_fund_book.py). Each ledger's own
+test file carries its own cases.
 """
 import random
 import re
 import unittest
 from copy import deepcopy
-from datetime import date
 
-import engine_reference as er
 import fixedpoint as fp
 from content_harness import COMMON, FINANCE, FINANCE_CHECKS, ONE, Country
-from history_path import game_day
 from market_data import MarketData
 
 MARKET = MarketData()
 MOD = COMMON.parent
-START = date(1949, 5, 23)
-IBM = "constant:cwic_stock_id.ibm"
-IBM_SLOT = 2
 NEW_FILES = ("common/scripted_effects/CWIC_Finance_Cash.txt", "common/scripted_triggers/CWIC_Finance_Cash_Triggers.txt",
              "common/on_actions/CWIC_Finance_Cash_on_actions.txt", "localisation/english/CWIC_Finance_Cash_l_english.yml")
 # Every script file of the market, the venture module and the ledgers.
-MINE = ("CWIC_Stock_Market", "CWIC_Venture_Capital", "CWIC_Covert_Book", "CWIC_Sponsor", "CWIC_Finance_Cash", "CWIC_Workbench")
+MINE = ("CWIC_Stock_Market", "CWIC_Venture_Capital", "CWIC_Covert_Book", "CWIC_Sponsor", "CWIC_State_Market", "CWIC_Finance_Cash",
+        "CWIC_Workbench")
 
 
 def my_scripts():
@@ -46,7 +42,7 @@ def treasury_reads(code, helper=False):
     """How often a script reads the treasury, apart from the reads that are allowed: a trigger's own free cash,
     a ledger's log line and, in the finance file alone, the step that takes the economy's sum from it."""
     allowed = [r"\{ value = currentMoney subtract = cwic_fin_held \}",
-               r"set_variable = \{ global\.cwic_(cb|sp)_log_money = currentMoney \}"]
+               r"set_variable = \{ global\.cwic_(cb|sp|st)_log_money = currentMoney \}"]
     if helper:
         allowed.append(r"\{ value = currentMoney subtract = cwic_trq_held \}")
     for pattern in allowed:
@@ -164,92 +160,6 @@ class FreeCash(unittest.TestCase):
                     self.assertEqual(after, money, "nothing free, nothing paid")
                 self.assertGreaterEqual(c.saved.get("cwic_fin_owed", 0), 0)
                 self.assertEqual(paid + c.saved.get("cwic_fin_owed", 0), charged, "every unit charged is paid or owed, once")
-
-
-class Orders(unittest.TestCase):
-    """The market's order steps: a purchase is tested against the free cash, and the model agrees."""
-
-    def rate(self, lots):
-        return er.fee_rate(MARKET, "ibm-common", game_day(START), lots > 0)
-
-    def test_a_purchase_the_treasury_could_pay_is_refused_when_the_cash_is_held(self):
-        c = Country(MARKET)
-        c.array("quote")[IBM_SLOT] = fp.raw("50.123")
-        money = c.saved["currentMoney"]
-        self.assertEqual(c.call("preview_order", asset=IBM, lots=10), er.BOUGHT)
-        cost = -c.out("cash_change")
-        self.assertGreater(cost, 0)
-        c.trade_held = money - cost + fp.raw("0.001")   # one thousandth short of free
-        before = snapshot(c)
-        self.assertEqual(c.call("preview_order", asset=IBM, lots=10), er.NO_CASH)
-        self.assertEqual(snapshot(c), before, "the preview writes nothing")
-        self.assertEqual(c.call("submit_order", asset=IBM, lots=10), er.NO_CASH)
-        self.assertEqual(c.saved["currentMoney"], money)
-        self.assertEqual(c.arrays["cwic_stock_lots"][IBM_SLOT], 0)
-        self.assertEqual(c.arrays["cwic_stock_order_amount"][IBM_SLOT], ONE, "short by one thousandth of a unit")
-        c.trade_held = money - cost
-        self.assertEqual(c.call("submit_order", asset=IBM, lots=10), er.BOUGHT)
-        self.assertEqual(c.saved["currentMoney"], money - cost, "the treasury is left with exactly the held cash")
-
-    def test_orders_match_the_model_whatever_is_held(self):
-        rng = random.Random(1987)
-        c = Country(MARKET)
-        book = er.Portfolio(c.saved["currentMoney"], len(c.array("quote")))
-        seen = set()
-        for _ in range(120):
-            price = fp.raw(f"{rng.uniform(20, 90):.3f}")
-            c.array("quote")[IBM_SLOT] = price
-            lots = rng.randint(1, 12)
-            if book.lots[IBM_SLOT] and rng.random() < 0.35:
-                lots = -rng.randint(1, book.lots[IBM_SLOT])
-            c.trade_held = book.trade_held = fp.raw(f"{rng.choice((0, 0.2, 0.9, 0.999, 1, 1.3)) * book.cash / ONE:.5f}")
-            result, fill = book.order(IBM_SLOT, lots, price, self.rate(lots), 20 * ONE)
-            self.assertEqual(c.call("submit_order", asset=IBM, lots=lots), result)
-            self.assertEqual(c.saved["currentMoney"], book.cash)
-            self.assertEqual(c.saved.get("cwic_stock_carry", 0), book.carry)
-            self.assertEqual(c.arrays["cwic_stock_lots"][IBM_SLOT], book.lots[IBM_SLOT] * ONE)
-            if result == er.NO_CASH:
-                self.assertEqual(c.arrays["cwic_stock_order_amount"][IBM_SLOT], fill.shortfall)
-                self.assertGreater(fill.shortfall, 0)
-            if result == er.BOUGHT:
-                self.assertGreaterEqual(book.cash, book.trade_held, "a purchase never reaches the held cash")
-            seen.add(result)
-        self.assertEqual(seen, {er.BOUGHT, er.SOLD, er.NO_CASH}, "the run met a fill, a sale and a refusal")
-
-    def test_a_sale_is_paid_whatever_is_held(self):
-        c = Country(MARKET)
-        c.array("quote")[IBM_SLOT] = fp.raw("40")
-        self.assertEqual(c.call("submit_order", asset=IBM, lots=5), er.BOUGHT)
-        money = c.saved["currentMoney"]
-        c.trade_held = money * 3
-        self.assertEqual(c.call("submit_order", asset=IBM, lots=-5), er.SOLD)
-        self.assertGreater(c.saved["currentMoney"], money)
-
-    def test_the_ai_spends_a_tenth_of_its_free_cash_and_none_when_none_is_free(self):
-        for held, lots in (("0", 1), ("99.99", 0), ("100", 0), ("250", 0)):
-            c = Country(MARKET)
-            c.ai = True
-            c.trade_held = fp.raw(held)
-            for slot in c.array("listed_slots"):
-                c.array("quote")[slot // ONE] = 100 * ONE
-            c.run("cwic_stock_ai_trade")
-            self.assertEqual(sum(c.arrays.get("cwic_stock_lots", [])), lots * ONE, held)
-            if not lots:
-                self.assertEqual(c.saved["currentMoney"], 100 * ONE)
-
-    def test_an_option_is_bought_from_free_cash_in_the_model(self):
-        # The option steps have no script fixture (test_engine compares the model alone); the guard below
-        # keeps their script from reading the whole treasury.
-        tables = er.build_option_tables(MARKET.catalog["engine"])
-        terms = (0, er.OPT_CALL, fp.raw("100"), 112, 1, fp.raw("100"), fp.raw("0.03"), fp.raw("0.01"), fp.raw("10"), 100, 0, tables)
-        book = er.Portfolio(fp.raw("10"), 1)
-        book.trade_held = fp.raw("10")
-        result, fill = book.buy_option(*terms)
-        self.assertEqual(result, er.NO_CASH)
-        self.assertEqual(book.cash, fp.raw("10"))
-        book.trade_held = fp.subtract(fp.raw("10"), fp.divide(fill.shortfall, er.THOUSAND))
-        self.assertEqual(book.buy_option(*terms)[0], er.BOUGHT, "with exactly the premium free it is bought")
-        self.assertEqual(book.cash, book.trade_held)
 
 
 class Guard(unittest.TestCase):

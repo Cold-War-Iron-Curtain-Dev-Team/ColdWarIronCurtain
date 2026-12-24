@@ -9,7 +9,7 @@ import build_mainframe as mf
 import fixedpoint as fp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
-from guirender import get, getall, parse
+from guirender import Eval, State, get, getall, parse
 
 MOD = Path(__file__).resolve().parents[2] / "Cold War Iron Curtain"
 OPS = {"set": None, "multiply": fp.multiply, "divide": fp.divide, "subtract_from": fp.subtract, "add_to": fp.add}
@@ -115,13 +115,22 @@ class MainframeTest(unittest.TestCase):
                     self.assertEqual(value, "yes")
         self.assertEqual(buttons, clicks)
         self.assertEqual(shift_clicks, {"mf_feed_up", "mf_feed_down"})
-        # nothing of the ticket, the options or the Venture view
-        self.assertIsNone(re.search(r"click_(buy|sell|cancel|plus|minus|step|opt_|venture)", layout + str(guis)))
+        # no way into a view this look has not: the State's and the Venture view
+        self.assertIsNone(re.search(r"click_(state|venture)|CWIC_st_", layout + str(guis)))
         root = get(guis, "cwic_stock_mf")
         self.assertEqual(get(get(root, "visible"), "cwic_stock_look_mf"), "yes")
         root_triggers = {name for name, _, _ in get(root, "triggers", [])}
         self.assertIn("mf_earlier_click_enabled", root_triggers)
         self.assertIn("mf_later_click_enabled", root_triggers)
+
+    def test_the_punch_light_is_lit_in_a_week_the_fund_dealt(self):
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Mainframe.txt"), "scripted_gui")
+        lit = get(get(get(guis, "cwic_stock_mf"), "triggers"), "mf_op_punch_visible")
+        for week, variables, want in ((220, {"cwic_st_fund_dealt_week": 220}, True), (221, {"cwic_st_fund_dealt_week": 220}, False),
+                                      (0, {}, False)):          # a country without a fund in the market's first week
+            state = State(vars=variables, gvars={"cwic_stock_week": week})
+            self.assertEqual(Eval(None, state).all(lit, state), want, (week, variables))
+        self.assertNotIn("pending", str(guis))
 
     def test_every_text_key_exists(self):
         keys = set()
@@ -142,7 +151,7 @@ class MainframeTest(unittest.TestCase):
                         self.assertEqual(len(value), 1, where)
                     walk(value, where)
         for path in ("common/scripted_guis/CWIC_Stock_Market_Mainframe.txt",
-                     "common/scripted_guis/CWIC_Stock_Market_Workbench.txt",
+                     "common/scripted_guis/CWIC_Stock_Market_Workbench.txt", "common/scripted_guis/CWIC_Stock_Market_Screen.txt",
                      "common/scripted_guis/CWIC_Covert_Book.txt", "common/scripted_guis/CWIC_Covert_Book_Sov.txt",
                      "common/scripted_guis/CWIC_Covert_Book_Ddr.txt", "common/scripted_guis/CWIC_Covert_Book_Saf.txt",
                      "common/scripted_guis/CWIC_Sponsor.txt", "common/scripted_triggers/CWIC_Stock_Market_Screen.txt"):

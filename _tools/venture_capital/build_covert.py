@@ -60,10 +60,10 @@ WIDTH, LEFT, TITLE_Y, LINE_Y, LINE_STEP, ROW_GAP = 520, 14, 6, 32, 18, 6
 # by kind are replaced kind by kind ("" is every kind not named).
 WORDS = {
     "category": "The Covert Book",
-    "category_desc": ("Proprietaries are business entities, wholly owned by the Agency, which either actually do business as private firms "
-                      "or appear to do business under commercial guise. Conduits pass its money on to others.\\n\\n"
-                      "The book is settled once a year. Profits are kept in the book from {retain_from_year} and returned to the "
-                      "Treasury from {return_from_year}. Every holding adds to the book's exposure each year."),
+    "category_desc": ("The President decides whether the Agency may own companies. Radio services, student delegations and "
+                      "cultural organisations can receive grants either way. A grant leaves a record even after it ends.\\n\\n"
+                      "The Treasury settles the book each January. An unpaid grant loses its benefits. Holdings add exposure each year. "
+                      "Profits stay in the book from {retain_from_year} and return to the Treasury from {return_from_year}."),
     "tech_category": "Technical Programmes",
     "tech_category_desc": ("Public Law 110 of 20 June 1949 makes the Director of Central Intelligence the only government employee who can "
                            "obligate Federal money without the use of vouchers. With unvouchered funds there is no competitive bidding, and "
@@ -165,7 +165,7 @@ def num(value):
 
 
 def game_date(day, before=False):
-    """A date for the script. With before, the day before it: 'date > X' first holds on the day after X."""
+    """Dates for the script. Older decisions use the previous day. The daily pulse compares hours on the date itself."""
     if before:
         day = day.fromordinal(day.toordinal() - 1)
     return f"{day.year}.{day.month}.{day.day}"
@@ -206,6 +206,21 @@ def in_service(h):
     return held + (f" check_variable = {{ cwic_cb_built^{h.slot} > {len(h.stages) - 1} }}" if h.stages else "")
 
 
+def grant_gates(book, h, blocked=False):
+    """Require every gate for an offer. At payment, any failed gate blocks entry."""
+    def test(condition, required):
+        return condition if required != blocked else f"NOT = {{ {condition} }}"
+
+    slots = {entry["key"]: entry["slot"] for entry in book["holdings"]}
+    network = book["design"].get("network", {})
+    if h.requires:
+        yield test(f"check_variable = {{ cwic_cb_state^{slots[h.requires]} = 1 }}", True)
+    if h.key in network.get("grants", ()):
+        yield test(f"check_variable = {{ cwic_cb_state^{slots[network['legacy']]} = 1 }}", False)
+    if h.key in network.get("review", ()):
+        yield test("has_country_flag = cwic_cb_katzenbach_complied", False)
+
+
 def build_tables(book, lift_dates=False):
     """The tables. lift_dates is for the test mod only: every question's day at the start of 1949, so its page
     can be met in a campaign that begins that May."""
@@ -214,6 +229,7 @@ def build_tables(book, lift_dates=False):
     holdings = cr.holdings(book)
     questions = cr.questions(book)
     count = len(holdings)
+    radio = book["design"].get("transmitters", {})
     struck = struck_slots(book)
     out = [n.head, f"# The holdings of the covert book as tables ({count} holdings). Country scope.",
            "# The hand-written steps reach these through CWIC_Covert_Book_Dispatch.txt (cwic_cb_read_holding and the like).", ""]
@@ -257,6 +273,12 @@ def build_tables(book, lift_dates=False):
                 f"\t\tset_temp_variable = {{ cwic_cb_sold_on_ban = {int(h.sold_on_ban)} }}",
                 f"\t\tset_temp_variable = {{ cwic_cb_stages = {len(h.stages)} }}",
                 f"\t\tset_temp_variable = {{ cwic_cb_tech = {int(h.tech)} }}"]
+        if h.key in book["design"].get("network", {}).get("review", ()):
+            out.append("\t\tif = { limit = { has_country_flag = cwic_cb_katzenbach_complied } set_temp_variable = { cwic_cb_relief = 0 } }")
+        if h.legacy:
+            out.append("\t\tset_temp_variable = { cwic_cb_gate_ok = 0 }")
+        for gate in grant_gates(book, h, blocked=True):
+            out.append(f"\t\tif = {{ limit = {{ {gate} }} set_temp_variable = {{ cwic_cb_gate_ok = 0 }} }}")
         if h.gate is not None:
             out += [f"\t\tset_temp_variable = {{ cwic_cb_gate_q = {h.gate[0]} }}",
                     f"\t\tset_temp_variable = {{ cwic_cb_gate_a = {h.gate[1]} }}"]
@@ -349,6 +371,16 @@ def build_tables(book, lift_dates=False):
         # The game compares hours, and the pulse runs after the first of the day: "date > D" holds on D itself
         # (seen in game, 2026-12-23), so the question is put on its day and not the day before.
         since = "1949.1.1" if lift_dates else game_date(q.day)
+        if q.until:
+            # Resolve any page left open through the end of the review.
+            until = game_date(q.until)
+            needed += f" date < {until}"
+            out += ["\tif = {",
+                    f"\t\tlimit = {{ NOT = {{ date < {until} }} check_variable = {{ cwic_cb_asked^{q.number - 1} = 1 }} check_variable = {{ cwic_cb_answered^{q.number - 1} = 0 }} }}",
+                    f"\t\tset_temp_variable = {{ cwic_cb_question = {q.number} }}",
+                    f"\t\tset_temp_variable = {{ cwic_cb_choice = {q.record} }}",
+                    "\t\tcwic_cb_answer = yes",
+                    "\t}"]
         out += [f"\tif = {{ # {q.name}",
                 f"\t\tlimit = {{ check_variable = {{ cwic_cb_asked^{q.number - 1} = 0 }} date > {since}{needed} }}",
                 f"\t\tset_variable = {{ cwic_cb_asked^{q.number - 1} = 1 }}",
@@ -382,8 +414,13 @@ def build_tables(book, lift_dates=False):
         out += [f"\tif = {{ # {q.name}",
                 f"\t\tlimit = {{ check_variable = {{ cwic_cb_question = {q.number} }} }}",
                 f"\t\tset_temp_variable = {{ cwic_cb_tech = {int(q.tech)} }}"]
+        if q.key == radio.get("question"):
+            purchase = next(i for i, answer in enumerate(q.answers, 1) if answer["key"] == radio["answer"])
+            out.append(f"\t\tif = {{ limit = {{ check_variable = {{ cwic_cb_choice = {purchase} }} NOT = {{ {in_service(by_slot[q.needs[0]])} }} }} set_temp_variable = {{ cwic_cb_choice = {q.record} }} }}")
         for index, sum_ in enumerate(q.pays):
             paid = f" set_temp_variable = {{ cwic_cb_answer_usd = {num(sum_)} }}" if sum_ else ""
+            if q.key == radio.get("question") and q.answers[index]["key"] == radio["answer"]:
+                paid += f" set_temp_variable = {{ cwic_cb_radio_gain = {cr.literal(radio['exposure'])} }}"
             out.append(f"\t\t{'if' if index == 0 else 'else_if'} = {{ limit = {{ check_variable = {{ cwic_cb_choice = {index + 1} }} }} "
                        f"set_temp_variable = {{ cwic_cb_answer_ok = 1 }}{paid} }} # {q.answers[index]['name']}")
         out.append("\t}")
@@ -436,7 +473,8 @@ def build_tables(book, lift_dates=False):
                 f"\t\tlimit = {{ check_variable = {{ cwic_cb_state^{h.slot} = 1 }} }}",
                 "\t\tadd_to_variable = { cwic_cb_held = 1 }"]
         if not h.tech:
-            out.append("\t\tadd_to_variable = { cwic_cb_held_book = 1 }")
+            if not h.legacy:
+                out.append("\t\tadd_to_variable = { cwic_cb_held_book = 1 }")
         elif h.stages:
             out += [f"\t\tif = {{ limit = {{ {served} }} add_to_variable = {{ cwic_cb_serving = 1 }} }}",
                     "\t\telse = { add_to_variable = { cwic_cb_building = 1 } }"]
@@ -448,6 +486,9 @@ def build_tables(book, lift_dates=False):
                 working += f" check_variable = {{ cwic_cb_dark^{h.slot} = 0 }}"
             out += ["\t\tif = {", f"\t\t\tlimit = {{ {working} }}"]
             out += [f"\t\t\tadd_to_variable = {{ cwic_cb_mod_{token} = {num(value)} }}" for token, value in h.effects.items()]
+            if h.key == radio.get("holding"):
+                out.append("\t\t\tif = { limit = { has_country_flag = cwic_cb_rfa_transmitters } "
+                           f"add_to_variable = {{ cwic_cb_mod_propaganda_mission_factor = {cr.literal(radio['propaganda_mission_factor'])} }} }}")
             out.append("\t\t}")
         out.append("\t}")
     out += ["}", ""]
@@ -467,7 +508,34 @@ def build_tables(book, lift_dates=False):
             f"\t\tremove_dynamic_modifier = {{ modifier = {n.modifier} }}",
             "\t}",
             "}", ""]
+    if "network" in book["design"]:
+        out.extend(network_tables(book, holdings))
     return "\n".join(out)
+
+
+def network_tables(book, holdings):
+    """US financial records and withdrawal rules share the same grant list as the decisions."""
+    slots = {h.key: h.slot for h in holdings}
+    network = book["design"]["network"]
+    out = ["# Receipts for the named grants with no initial payment.", "cwic_cb_usa_record_grant = {"]
+    for h in holdings:
+        if h.key in network["grants"] and not h.open_usd:
+            out.append(f"\tif = {{ limit = {{ check_variable = {{ cwic_cb_slot = {h.slot} }} }} set_country_flag = cwic_cb_funded_{h.key} }}")
+    out += ["}", "", "# Close subsidiary grants with their parent.", "cwic_cb_usa_close_dependents = {"]
+    for h in holdings:
+        if h.requires:
+            parent = slots[h.requires]
+            out += ["\tif = {",
+                    f"\t\tlimit = {{ check_variable = {{ cwic_cb_slot = {parent} }} check_variable = {{ cwic_cb_state^{h.slot} = 1 }} }}",
+                    f"\t\tset_temp_variable = {{ cwic_cb_slot = {h.slot} }}",
+                    "\t\tcwic_cb_close_slot = yes",
+                    f"\t\tset_temp_variable = {{ cwic_cb_slot = {parent} }}", "\t}"]
+    out += ["}", "", "# The review has already reduced exposure. Close only its listed accounts.",
+            "cwic_cb_usa_close_grants = {", "\tset_temp_variable = { cwic_cb_with_relief = 0 }",
+            "\tset_temp_variable = { cwic_cb_close_year = global.year }"]
+    for key in network["review"]:
+        out += [f"\tset_temp_variable = {{ cwic_cb_slot = {slots[key]} }} # {key}", "\tcwic_cb_close_slot = yes"]
+    return out + ["\tcwic_cb_sync = yes", "}", ""]
 
 
 def build_dispatch(books):
@@ -524,50 +592,55 @@ def build_decisions(book, lift_dates=False):
     out = [n.head, *sources_comment(book, cr.holdings(book))]
     for tech in cr.ledgers(book):
         out += [f"{n.ledgers[tech][0]} = {{", ""]
-        for h in cr.books(book, tech):
-            until = None if lift_dates else cr.offered_until(book, h)
-            out += [f"\t# {h.name}: open from {h.open_day.isoformat()}",
-                    f"\t{n.loc}_open_{h.key} = {{",
-                    f"\t\ticon = {ICONS[h.kind]}",
-                    f"\t\tallowed = {{ original_tag = {tag} }}",
-                    "\t\tvisible = {",
-                    "\t\t\thas_country_flag = cwic_cb_has_book",
-                    f"\t\t\tcheck_variable = {{ cwic_cb_state^{h.slot} = 0 }}",
-                    f"\t\t\tdate > {gate(h.open_day)}",
-                    # A book may offer only while a condition of the campaign holds, and take up nothing new after its years; a
-                    # line may have a last day of its own.
-                    *([f"\t\t\t{book['service']['offers_while']['trigger']}"] if "offers_while" in book["service"] else []),
-                    *([f"\t\t\tdate < {game_date(until)}"] if until else [])]
-            # A holding an answer opens is offered only to a book that gave that answer.
-            if h.gate is not None:
-                out.append(f"\t\t\tcheck_variable = {{ cwic_cb_answered^{h.gate[0]} = {h.gate[1]} }}")
-            # The inquiry of 1975 closes the book to new companies and conduits, not to contracts.
-            if h.closed_by_inquiry:
-                out.append("\t\t\tNOT = { has_global_flag = cwic_vc_church_committee_ban }")
-            if h.needs_authority:
-                out.append("\t\t\tNOT = { has_global_flag = cwic_vc_wisner_refused }")
-            out += ["\t\t}", "\t\tavailable = {"]
-            if h.needs_authority:
+        legacy = [h for h in cr.holdings(book) if h.legacy and h.tech == tech]
+        for h in cr.books(book, tech) + legacy:
+            reviewed = h.key in book["design"].get("network", {}).get("review", ())
+            if not h.legacy:
+                until = None if lift_dates else cr.offered_until(book, h)
+                start = game_date(h.open_day) if reviewed and not lift_dates else gate(h.open_day)
+                out += [f"\t# {h.name}: open from {h.open_day.isoformat()}",
+                        f"\t{n.loc}_open_{h.key} = {{",
+                        f"\t\ticon = {ICONS[h.kind]}",
+                        f"\t\tallowed = {{ original_tag = {tag} }}",
+                        "\t\tvisible = {",
+                        "\t\t\thas_country_flag = cwic_cb_has_book",
+                        f"\t\t\tcheck_variable = {{ cwic_cb_state^{h.slot} = 0 }}",
+                        f"\t\t\tdate > {start}",
+                        # A book may offer only while a condition of the campaign holds, and take up nothing new after its years; a
+                        # line may have a last day of its own.
+                        *([f"\t\t\t{book['service']['offers_while']['trigger']}"] if "offers_while" in book["service"] else []),
+                        *([f"\t\t\tdate < {game_date(until)}"] if until else [])]
+                out.extend(f"\t\t\t{gate_line}" for gate_line in grant_gates(book, h))
+                # A holding an answer opens is offered only to a book that gave that answer.
+                if h.gate is not None:
+                    out.append(f"\t\t\tcheck_variable = {{ cwic_cb_answered^{h.gate[0]} = {h.gate[1]} }}")
+                # The inquiry of 1975 closes the book to new companies and conduits, not to contracts.
+                if h.closed_by_inquiry:
+                    out.append("\t\t\tNOT = { has_global_flag = cwic_vc_church_committee_ban }")
+                if h.needs_authority:
+                    out.append("\t\t\tNOT = { has_global_flag = cwic_vc_wisner_refused }")
+                out += ["\t\t}", "\t\tavailable = {"]
+                if h.needs_authority:
+                    out += ["\t\t\tcustom_trigger_tooltip = {",
+                            f"\t\t\t\ttooltip = {n.loc}_tt_authorised",
+                            "\t\t\t\thas_country_flag = cwic_vc_covert_channel_authorized",
+                            "\t\t\t}"]
                 out += ["\t\t\tcustom_trigger_tooltip = {",
-                        f"\t\t\t\ttooltip = {n.loc}_tt_authorised",
-                        "\t\t\t\thas_country_flag = cwic_vc_covert_channel_authorized",
-                        "\t\t\t}"]
-            out += ["\t\t\tcustom_trigger_tooltip = {",
-                    f"\t\t\t\ttooltip = {n.loc}_tt_can_pay",
-                    f"\t\t\t\tset_temp_variable = {{ cwic_cb_due = {num(h.open_usd)} }}",
-                    "\t\t\t\tcwic_cb_can_pay = yes",
-                    "\t\t\t}",
-                    "\t\t}",
-                    "\t\tai_will_do = { factor = 1 }",
-                    "\t\tcomplete_effect = {",
-                    f"\t\t\tcustom_effect_tooltip = {n.loc}_open_{h.key}_tt",
-                    "\t\t\thidden_effect = {",
-                    f"\t\t\t\tset_temp_variable = {{ cwic_cb_slot = {h.slot} }}",
-                    "\t\t\t\tset_temp_variable = { cwic_cb_open_year = global.year }",
-                    "\t\t\t\tcwic_cb_open = yes",
-                    "\t\t\t}",
-                    "\t\t}",
-                    "\t}", ""]
+                        f"\t\t\t\ttooltip = {n.loc}_tt_can_pay",
+                        f"\t\t\t\tset_temp_variable = {{ cwic_cb_due = {num(h.open_usd)} }}",
+                        "\t\t\t\tcwic_cb_can_pay = yes",
+                        "\t\t\t}",
+                        "\t\t}",
+                        "\t\tai_will_do = { factor = 1 }",
+                        "\t\tcomplete_effect = {",
+                        f"\t\t\tcustom_effect_tooltip = {n.loc}_open_{h.key}_tt",
+                        "\t\t\thidden_effect = {",
+                        f"\t\t\t\tset_temp_variable = {{ cwic_cb_slot = {h.slot} }}",
+                        "\t\t\t\tset_temp_variable = { cwic_cb_open_year = global.year }",
+                        "\t\t\t\tcwic_cb_open = yes",
+                        "\t\t\t}",
+                        "\t\t}",
+                        "\t}", ""]
             out += [f"\t# {h.name}: {h.entry['end']['label']} from {h.end_day.isoformat()}",
                     f"\t{n.loc}_end_{h.key} = {{",
                     f"\t\ticon = {ICONS[h.kind]}",
@@ -575,6 +648,7 @@ def build_decisions(book, lift_dates=False):
                     "\t\tvisible = {",
                     "\t\t\thas_country_flag = cwic_cb_has_book",
                     f"\t\t\tcheck_variable = {{ cwic_cb_state^{h.slot} = 1 }}",
+                    *(["\t\t\tNOT = { has_country_flag = cwic_cb_katzenbach_pending }"] if reviewed else []),
                     "\t\t}"]
             if h.end_needs_service:
                 # What the end returns was paid for with the last stage: the decision waits for the delivery.
@@ -590,8 +664,13 @@ def build_decisions(book, lift_dates=False):
                 out.append(f"\t\tavailable = {{ date > {gate(h.end_day)} }}")
             # The AI ends a holding on the day the record does, and never where the record has no end.
             if h.record_end:
+                end = game_date(h.record_end) if reviewed and not lift_dates else gate(h.record_end)
+                # On 1 January the preceding year's subsidy must settle before the AI withdraws.
+                settle_first = reviewed and (h.record_end.month, h.record_end.day) == (1, 1)
                 out += ["\t\tai_will_do = {", "\t\t\tfactor = 1",
-                        f"\t\t\tmodifier = {{ factor = 0 NOT = {{ date > {gate(h.record_end)} }} }}", "\t\t}"]
+                        f"\t\t\tmodifier = {{ factor = 0 NOT = {{ date > {end} }} }}",
+                        *([f"\t\t\tmodifier = {{ factor = 0 check_variable = {{ global.cwic_cb_year < {h.record_end.year} }} }}"]
+                          if settle_first else []), "\t\t}"]
             else:
                 out.append("\t\tai_will_do = { factor = 0 }")
             out += ["\t\tcomplete_effect = {",
@@ -653,6 +732,9 @@ def row_texts(book, h):
     else:
         rows += [("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"§R{UNPAID[h.kind]}§!"),
                  ("held", check("state", 1), f"{HELD[h.kind]} [?{var('since')}|0]")]
+        if h.key in book["design"].get("network", {}).get("review", ()):
+            rows.insert(-1, ("ending", f"{check('state', 1)} has_country_flag = cwic_cb_katzenbach_pending",
+                             "ends 31 December 1967"))
     if h.gate is not None:
         rows.append(("passed", check("passed", 1), f"§g{h.passed}§!"))
     rows.append(("none", None, f"§g{words(book)['none'][h.kind]}§!"))
@@ -663,11 +745,16 @@ def name_texts(h):
     """The name cell of one row: plain while held (under its later name from that year), grey otherwise."""
     def check(what, value):
         return f"check_variable = {{ cwic_cb_ui_{what}_{h.slot} = {value} }}"
-    rows = [("n_ended", check("state", 2), f"§g{ended_name(h)}§!")]
+    name = h.entry.get("short_name", h.name)
+    final = name if ended_name(h) == h.name else ended_name(h)
+    rows = [("n_ended", check("state", 2), f"§g{final}§!")]
     if h.later:
         rows.append(("n_later", f"{check('state', 1)} check_variable = {{ global.year > {h.later['from_year'] - 1} }}",
                      h.later["name"]))
-    rows += [("n_held", check("state", 1), h.name), ("n_none", None, f"§g{h.name}§!")]
+        if h.key == "free_asia":
+            rows.append(("n_offer", f"{check('state', 0)} check_variable = {{ global.year > {h.later['from_year'] - 1} }}",
+                         f"§g{h.later['name']}§!"))
+    rows += [("n_held", check("state", 1), name), ("n_none", None, f"§g{name}§!")]
     return rows
 
 
@@ -675,6 +762,8 @@ def build_sloc(book):
     n = names(book)
     out = [n.head, "# One row of a ledger for each holding."]
     for h in cr.holdings(book):
+        if h.legacy:
+            continue
         out += ["defined_text = {", f"\tname = {n.row}{h.slot}"]
         for suffix, condition, _ in row_texts(book, h):
             trigger = f"trigger = {{ {condition} }} " if condition else ""
@@ -684,6 +773,11 @@ def build_sloc(book):
             trigger = f"trigger = {{ {condition} }} " if condition else ""
             out.append(f"\ttext = {{ {trigger}localization_key = {n.loc}_row_{h.slot}_{suffix} }}")
         out += ["}", ""]
+    if "network" in book["design"]:
+        asia = next(h for h in cr.holdings(book) if h.key == "free_asia")
+        out += ["defined_text = {", "\tname = GetCWICAsiaGrant",
+                f"\ttext = {{ trigger = {{ check_variable = {{ global.year > {asia.later['from_year'] - 1} }} }} localization_key = {n.loc}_asia_later }}",
+                f"\ttext = {{ localization_key = {n.loc}_asia_first }}", "}", ""]
     listed = cr.exposures(book)
     if listed:
         out += ["# The last exposure that struck the book.", "defined_text = {", f"\tname = {n.struck}"]
@@ -779,6 +873,8 @@ def flow_words(book, h):
         return (f"Each year {treasury + ' pays' if paid else 'it returns'} the sum of that year: {said(first[1])} for {first[0]}"
                 f"{middle}, {said(last[1])} from {last[0]} on.")
     text = f"Each year {treasury + ' pays' if paid else 'it returns'} {said(first[1])}"
+    if h.key in book["design"].get("network", {}).get("grants", []):
+        text += f" from {first[0]}"
     if later:
         # A later sum of the other sign is said in full: a bank that returned a profit may ask for its losses.
         def turn(amount):
@@ -842,6 +938,8 @@ def record_words(book, h):
     if end.get("record_gap"):
         # The step is the record's; only what it brought is not known.
         return f"§gThe record takes this step in {h.record_end.year}. {end['record_gap']}§!"
+    if end["basis"] == "design" and h.record_end and h.key in book["design"].get("network", {}).get("grants", []):
+        return f"Historical replay ends support in {h.record_end.year}. The precise day is a game convention."
     if end["basis"] == "design":
         return "§g" + book["design"]["counterfactual_note"] + "§!"
     if h.record_end:
@@ -862,8 +960,16 @@ def opened_words(book, h):
     said = words(book)
     first = said["opened"].get(h.kind, said["opened"][""]).format(contractor=h.contractor)
     lines = [f"§Y{h.name}§!: {first}"]
+    if h.key == "free_asia":
+        lines.append(f"From {h.later['from_year']} the account is listed under {h.later['name']}.")
     if h.open_usd > 0:
         lines.append(f"{cap(said['treasury'])} pays §Y{h.entry['open_usd_m'].get('words') or dollars(h.open_usd / cr.ONE)}§! now.")
+    if h.requires:
+        parent = next(entry for entry in book["holdings"] if entry["key"] == h.requires)
+        lines.append(f"Requires continued support for {parent['name']}.")
+    if h.key in book["design"].get("network", {}).get("grants", []):
+        lines.append("Annual grants are estimates." if h.flows and h.entry["yearly_usd_m"][0]["basis"] == "design"
+                     else "Annual grants divide the recorded total into equal payments.")
     lines += stage_words(book, h)
     lines += [line for line in (flow_words(book, h), effect_words(h), handover_words(book, h)) if line]
     lines += yield_words(book, h)
@@ -882,6 +988,10 @@ def answer_words(book, question, index):
     if question.pays[index]:
         sum_ = answer["pays_usd_m"]
         lines.append(f"{cap(said['treasury'])} pays §Y{sum_.get('words') or dollars(question.pays[index] / cr.ONE)}§! {sum_['to']}, if it can.")
+    radio = book["design"].get("transmitters", {})
+    if question.key == radio.get("question") and answer["key"] == radio["answer"]:
+        lines.append(f"If paid, exposure rises by {radio['exposure']} and propaganda missions gain "
+                     f"{percent(cr.raw(radio['propaganda_mission_factor']))} while the committee is funded.")
     for h in cr.holdings(book):
         if h.gate == (question.number - 1, index + 1):
             lines.append(said["may_open"].format(name=f"§Y{h.name}§!", year=h.open_day.year))
@@ -1017,6 +1127,13 @@ def build_yml(book):
     ]
     for h in holdings:
         text = h.text
+        if h.key == "free_asia":
+            rows += [(f"{n.loc}_asia_first", text["open_title"]), (f"{n.loc}_asia_later", "Fund " + h.later["name"])]
+        if h.legacy:
+            rows += [(f"{n.loc}_end_{h.key}", text["end_title"]),
+                     (f"{n.loc}_end_{h.key}_desc", text["end_desc"]),
+                     (f"{n.loc}_end_{h.key}_tt", "\\n".join(ended_words(book, h)))]
+            continue
         rows.append((f"{n.loc}_row_{h.slot}", f"[{n.row}{h.slot}]"))
         rows.append((f"{n.loc}_name_{h.slot}", f"[{n.name_row}{h.slot}]"))
         rows += [(f"{n.loc}_row_{h.slot}_{suffix}", line) for suffix, _, line in row_texts(book, h) + name_texts(h)]
@@ -1024,7 +1141,7 @@ def build_yml(book):
             rows.append((f"{n.loc}_handover_{h.key}", h.name))
         rows += [(f"{n.loc}_yield_{h.key}_{row['year']}", row["text"]) for row in h.entry.get("yields", [])]
         rows += [
-            (f"{n.loc}_open_{h.key}", text["open_title"]),
+            (f"{n.loc}_open_{h.key}", "[GetCWICAsiaGrant]" if h.key == "free_asia" else text["open_title"]),
             (f"{n.loc}_open_{h.key}_desc", text["open_desc"]),
             (f"{n.loc}_open_{h.key}_tt", "\\n".join(opened_words(book, h))),
             (f"{n.loc}_end_{h.key}", text["end_title"]),

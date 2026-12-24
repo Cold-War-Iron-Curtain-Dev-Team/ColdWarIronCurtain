@@ -145,6 +145,8 @@ class Holding:
         key = entry["key"]
         self.key, self.slot, self.kind, self.name = key, entry["slot"], entry["kind"], entry["name"]
         self.later = entry.get("later_name")
+        self.legacy = entry.get("legacy", False)
+        self.requires = entry.get("requires")
         self.order = entry.get("order", self.slot)     # its place in the ledger and among the decisions
         self.open_day = day(entry["open"]["date"])
         # The first day it can no longer be opened (what it buys was sold to another), or None.
@@ -201,6 +203,7 @@ class Question:
 
     def __init__(self, number, entry, slots):
         self.number, self.key, self.day, self.name = number, entry["key"], day(entry["date"]), entry["name"]
+        self.until = day(entry["until"]) if entry.get("until") else None
         self.needs = [slots[key] for key in entry.get("needs", [])]
         self.answers = entry["answers"]
         self.record = record_answer(entry)
@@ -319,7 +322,9 @@ def question_problems(book):
         if sum(1 for answer in answers if answer.get("record")) != 1:
             found.append(f"{where}: one answer, and only one, is the record's")
         try:
-            day(row["date"])
+            start = day(row["date"])
+            if "until" in row and day(row["until"]) <= start:
+                found.append(f"{where}: the question must expire after it opens")
         except (KeyError, ValueError):
             found.append(f"{where}: no day")
         if row.get("ledger") not in LEDGERS:
@@ -386,6 +391,18 @@ def problems(book):
     if len({entry["key"] for entry in entries}) != len(entries):
         found.append("holdings: a key is used twice")
     design = book["design"]
+    known = {entry["key"]: entry for entry in entries}
+    network = design.get("network")
+    if network:
+        if set(network["review"]) != set(network["grants"]) | {"congress", network["legacy"]} or not set(network["review"]) <= known.keys():
+            found.append("design.network: unknown or missing grant in the review")
+        if not known.get(network["legacy"], {}).get("legacy"):
+            found.append("design.network: the former foundations account must be legacy only")
+        radio = design["transmitters"]
+        question = next((q for q in book["questions"] if q["key"] == radio["question"]), {})
+        if (question.get("needs") != [radio["holding"]] or not question.get("until")
+                or not any(a["key"] == radio["answer"] and a.get("pays_usd_m") for a in question.get("answers", []))):
+            found.append("design.transmitters: needs the time-limited committee question and a paid answer")
     found += question_problems(book)
     if any(line.startswith("questions") or ": it opens on" in line for line in found):
         return found                    # the holdings below are read through the questions
@@ -393,6 +410,10 @@ def problems(book):
         key = entry["key"]
         where = f"holdings.{key}"
         off = off_record(book, entry)
+        if "requires" in entry:
+            parent = known.get(entry["requires"], {})
+            if parent.get("kind") != "conduit" or "requires" in parent or entry["kind"] != "conduit":
+                found.append(f"{where}: a dependent grant needs an independent conduit")
         if entry["kind"] not in KINDS:
             found.append(f"{where}: kind {entry['kind']!r}")
         if not isinstance(entry.get("order", 0), (int, float)):
@@ -552,7 +573,7 @@ def decay(book):
 def books(book, tech):
     """The holdings of one of the two ledgers, in the order the ledger shows them: the covert book proper, or
     the technical programmes."""
-    return sorted((h for h in holdings(book) if h.tech == tech), key=lambda h: (h.order, h.slot))
+    return sorted((h for h in holdings(book) if h.tech == tech and not h.legacy), key=lambda h: (h.order, h.slot))
 
 
 def ledgers(book):
@@ -571,6 +592,16 @@ class Book:
 
     def __init__(self, book, money, carry=0, exposure=0):
         self.holdings = holdings(book)
+        self.slots = {h.key: h.slot for h in self.holdings}
+        self.network = book["design"].get("network", {})
+        self.radio = book["design"].get("transmitters", {})
+        self.transmitters = False
+        self.funded = set()
+        self.complied = False
+        self.continued = False
+        self.press_exposure = None
+        self.review_due = False
+        self.reviewed = False
         count = len(self.holdings)
         self.state, self.since, self.unpaid = [0] * count, [0] * count, [0] * count
         self.built, self.served, self.dark = [0] * count, [0] * count, [0] * count
@@ -645,11 +676,19 @@ class Book:
     # --- steps -----------------------------------------------------------------------------------------------
     def open(self, slot, year, k):
         holding = self.holdings[slot]
+        if holding.legacy or (holding.requires and self.state[self.slots[holding.requires]] != ONE):
+            return False
+        if holding.key in self.network.get("grants", ()) and self.state[self.slots[self.network["legacy"]]] == ONE:
+            return False
+        if self.complied and holding.key in self.network.get("review", ()):
+            return False
         # A holding an answer opens is open only to a book that gave that answer.
         if holding.gate is not None and self.answered[holding.gate[0]] != holding.gate[1] * ONE:
             return False
         if self.state[slot] != 0 or not self.pay(holding.open_usd, k, holding.tech):
             return False
+        if holding.open_usd:
+            self.funded.add(holding.key)
         self.state[slot], self.since[slot], self.unpaid[slot] = ONE, year * ONE, 0
         self.built[slot], self.served[slot], self.dark[slot] = 0, 0, 0
         return True
@@ -658,21 +697,61 @@ class Book:
         if self.state[slot] != ONE:
             return False
         holding = self.holdings[slot]
+        for child in self.holdings:
+            if child.requires == holding.key:
+                self.close(child.slot, year, k, relief=relief)
         self.state[slot], self.unpaid[slot] = 2 * ONE, 0
         if holding.end_usd > 0:
             self.receive(holding.end_usd, year, k)
-        if relief:
+        if relief and not (self.complied and holding.key in self.network.get("review", ())):
             self.exposure = fp.clamp(self.exposure - holding.relief, 0, 100 * ONE)
         if self.retained > 0 and not self.companies():
             self.credit(self.retained, k)
             self.retained = 0
         return True
 
+    def review_calendar(self, today, k):
+        """US national events. Distinguish signed offers from receipts, including ended grants."""
+        if not self.network:
+            return []
+        if today >= dt.date(1964, 1, 1):
+            self.close(self.slots["encounter"], today.year, k)
+        pages = []
+        history = self.funded.intersection(self.network["review"]) or self.state[self.slots["foundations"]]
+        if today.year == 1967:
+            if today >= dt.date(1967, 2, 14) and self.press_exposure is None:
+                self.press_exposure = self.exposure
+                if history:
+                    pages.append("cwic_vc.5")
+            if today >= dt.date(1967, 3, 29) and not self.reviewed:
+                self.reviewed = True
+                if history or self.active_grants():
+                    pages.append("cwic_vc.22")
+        if self.review_due and today >= dt.date(1967, 12, 31):
+            self.review_due = False
+            for key in self.network["review"]:
+                self.close(self.slots[key], today.year, k, relief=False)
+        return pages
+
+    def active_grants(self):
+        return any(self.state[self.slots[key]] == ONE for key in self.network.get("review", ()))
+
+    def review(self, comply):
+        if self.complied or self.continued or not self.active_grants():
+            return
+        self.complied = self.review_due = comply
+        self.continued = not comply
+        self.exposure = fp.clamp(self.exposure + raw(-15 if comply else 15), 0, 100 * ONE)
+
     def ask(self, number, today, k, human=True):
         """The daily step for one question: on or after its day it is put once to a book that holds in service
         what it names. A person is shown the page ("page"); another country takes the record's answer at once
         ("answer"). None when nothing is put."""
         question = self.questions[number - 1]
+        if question.until and today >= question.until:
+            if self.asked[number - 1] and not self.answered[number - 1]:
+                self.answer(number, question.record, k)
+            return None
         if self.asked[number - 1] != 0 or today < question.day or not all(self.in_service(slot) for slot in question.needs):
             return None
         self.asked[number - 1] = ONE
@@ -687,9 +766,15 @@ class Book:
         if not 1 <= number <= len(self.questions) or choice not in (1, 2) or self.answered[number - 1] != 0:
             return False
         question = self.questions[number - 1]
+        radio = question.key == self.radio.get("question") and question.answers[choice - 1]["key"] == self.radio["answer"]
+        if radio and not self.in_service(self.slots[self.radio["holding"]]):
+            choice = question.record
         self.asked[number - 1], self.answered[number - 1] = ONE, choice * ONE
         sum_ = question.pays[choice - 1]
         paid = sum_ > 0 and self.pay(sum_, k, question.tech)
+        if radio and paid:
+            self.transmitters = True
+            self.exposure = min(100 * ONE, self.exposure + raw(self.radio["exposure"]))
         self.events.append(("answer", number, choice, int(paid)))
         return True
 
@@ -725,6 +810,8 @@ class Book:
                 flow = holding.flow(year)
                 if flow < 0:
                     self.unpaid[slot] = 0 if self.pay(-flow, k, holding.tech) else ONE
+                    if not self.unpaid[slot]:
+                        self.funded.add(holding.key)
                 else:
                     # A year that asks nothing of the treasury leaves nothing unpaid.
                     self.unpaid[slot] = 0
@@ -769,7 +856,7 @@ class Book:
         return self.state[slot] == ONE and self.built[slot] >= len(self.holdings[slot].stages) * ONE
 
     def held_book(self):
-        return sum(1 for h in self.holdings if not h.tech and self.state[h.slot] == ONE)
+        return sum(1 for h in self.holdings if not h.tech and not h.legacy and self.state[h.slot] == ONE)
 
     def serving(self):
         return sum(1 for h in self.holdings if h.tech and self.in_service(h.slot))
@@ -784,13 +871,15 @@ class Book:
         total = dict.fromkeys(MODIFIERS, 0)
         for holding in self.holdings:
             if self.in_service(holding.slot) and self.unpaid[holding.slot] == 0 and self.dark[holding.slot] == 0:
+                if self.transmitters and holding.key == self.radio["holding"]:
+                    total["propaganda_mission_factor"] += raw(self.radio["propaganda_mission_factor"])
                 for token, value in holding.effects.items():
                     total[token] += value
         return total
 
 
 LEAVE_YEAR, LEAVE_ADDS = 1950, 12                      # the module's event cwic_vc.1 of 1 August 1950
-PRESS_YEAR, PRESS_ABOVE, PRESS_TAKES = 1967, 39, 15    # the module's event cwic_vc.5 of 1 March 1967
+PRESS_YEAR, PRESS_ABOVE, PRESS_TAKES = 1967, 39, 15    # the module's event cwic_vc.5 of 14 February 1967
 
 
 def chosen_answers(book, answers=None):
@@ -810,12 +899,12 @@ def course_steps(book, answers=None):
     record stays. The ban of 1975 sells the companies it names at the next settlement and closes the book to new
     companies and conduits; programmes and the venture body are entered after it as before. "leave" is the 12
     the module's event of 1 August 1950 puts on the meter with the President's leave to own companies; "press"
-    is the 15 its event of 1 March 1967 takes from a meter above 39. A question is answered in its year as the
+    is the 15 its event of 14 February 1967 takes from a meter above 39. A question is answered in its year as the
     record answered it, and a holding an answer opens is entered only if that answer was given; answers
     ({key of a question: key of an answer}) takes the course off the record at a question. The course runs two
     years past its last dated step.
     """
-    listed = holdings(book)
+    listed = [h for h in holdings(book) if not h.legacy]
     asked = questions(book)
     chosen = chosen_answers(book, answers)
     first = min(h.open_day.year for h in listed)
@@ -836,15 +925,20 @@ def course_steps(book, answers=None):
         for question in asked:
             if question.day.year == year:
                 yield ("answer", question.number, chosen[question.number - 1], year)
+        # The student grants have ended when the story breaks. The other withdrawals follow it.
+        if module and year == PRESS_YEAR:
+            for holding in listed:
+                if holding.record_end and holding.record_end.year == year and holding.record_end < dt.date(year, 2, 14):
+                    yield ("close", holding.slot, year)
+            yield ("press", year)
         for holding in listed:
             if holding.gate is not None and chosen[holding.gate[0]] != holding.gate[1]:
                 continue
             if holding.open_day.year == year and not (holding.closed_by_inquiry and ban_year is not None and year >= ban_year):
                 yield ("open", holding.slot, year)
             if holding.record_end and holding.record_end.year == year:
-                yield ("close", holding.slot, year)
-        if module and year == PRESS_YEAR:
-            yield ("press", year)
+                if not (module and year == PRESS_YEAR and holding.record_end < dt.date(year, 2, 14)):
+                    yield ("close", holding.slot, year)
 
 
 def historical_course(book, k=None, money=None, answers=None):

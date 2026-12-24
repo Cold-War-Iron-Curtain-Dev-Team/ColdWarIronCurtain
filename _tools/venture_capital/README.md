@@ -88,15 +88,15 @@ Backing Fairchild reduces the audit cost for National Semiconductor, Intel and A
 
 A second ledger beside the fund, in two decision categories, for the United States only, once the venture module is ready. It is separate from the fund's own proprietary deals, which are unchanged.
 
-- **The Covert Book**: the companies the Central Intelligence Agency owned and the bodies it paid for, 1949 to 1976, each with its dates and sums from the record.
+- **The Covert Book** covers four companies, two European radio networks, the Congress for Cultural Freedom and four named grants. See [Wisner's network](WISNER.md) for the annual costs, the Radio Free Asia decision, the 1967 review, historical sources and save compatibility.
 - **Technical Programmes**: the secret contracts with private firms (ATLAS, the U-2, CORONA, HARVEST, OXCART, HEXAGON) and the venture body of 1999 (In-Q-Tel). No page read shows a technology firm the Agency owned before 1999, so these are contracts, not holdings of shares. Itek is such a contractor and has no line of its own: its record stands among CORONA's facts, and the question of 1965 decides who builds HEXAGON.
 
 How the book works:
 
-- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The four companies need the President's leave (the module's event of 1 August 1950). The four conduits do not. The 1975 ban closes the book to new entries, and the two airlines and Intermountain Aviation are sold at the next yearly settlement.
+- **Opening and ending.** One decision enters each holding from its historical date and one ends it. The four companies need the President's leave (the module's event of 1 August 1950). The broadcasts and grants remain available if the President refuses company ownership. Encounter requires the Congress. New campaigns cannot open the former aggregate foundations account. The 1975 ban closes the book to new entries, and the two airlines and Intermountain Aviation are sold at the next yearly settlement.
 - **Money.** The book is settled once a year. Subsidies come from the Treasury. Profits and sale proceeds stay in the book from 1958 and go to the Treasury from 1975. A holding whose subsidy the Treasury cannot pay keeps its place but gives no effect that year.
 - **Effects.** The holdings that are held and paid for add up to one national spirit, "The Covert Book".
-- **Exposure.** Every holding adds to the module's exposure meter each year, and ending one takes some off. The meter decides the module's press event of 1967 and its Senate event of 1975.
+- **Exposure.** Every holding adds to the module's exposure meter each year, and ending one takes some off. A grant record determines whether the press story runs in 1967. Exposure at publication determines its severity. The 1975 Senate event checks the meter again.
 
 How a programme differs:
 
@@ -107,19 +107,20 @@ How a programme differs:
 - **The inquiry.** The 1975 ban does not close the programmes, and they add nothing to the exposure meter.
 - **In-Q-Tel** is not paid in stages: it serves from its charter and is paid its contract every year.
 
-How a question works (the first is Itek's withdrawal from the FULCRUM camera, 24 February 1965):
+The two questions are numbered in save order. Itek's withdrawal from the FULCRUM camera on 24 February 1965 remains question 1. Radio Free Asia in April 1953 is question 2.
 
 - **Asked once.** The data file's `questions` list gives each question its day, the holdings it needs in service, two answers and its sources. On or after the day, the book's daily step puts it once to a book that holds what it names. A player is shown a page (`events/CWIC_Covert_Book_Events.txt`, ids `cwic_cb.<service number x 100 + question number>`). An AI country takes the record's answer at once.
-- **Answered once.** The first answer stands. A question still unanswered at the next yearly settlement takes the record's answer. An answer may carry one payment: it is made if the Treasury can make it, and the answer stands either way.
+- **Answered once.** The first answer stands. An unanswered question takes the historical answer when its window expires or at the next yearly settlement, whichever comes first. An answer may carry one payment: it is made if the Treasury can make it, and the answer stands either way.
 - **What an answer opens.** A holding with `opens_on` is offered only to a book that gave that answer, and its ledger row says so when the other answer was given. HEXAGON has two such lines: Perkin-Elmer's from the record's date, and Itek's, which the record did not take. A line that only an answer off the record opens has no service date of the record and is marked "This step is not taken from the record."
 - **Order.** `order` places a holding in its ledger without changing its slot, so a new holding never moves the stored state of an old one.
 
 | File | Role |
 | --- | --- |
-| [covert_book.json](data/covert_book.json) | The data: sixteen holdings (eight of the book, eight lines in the second ledger, of which the two HEXAGON lines stand for one programme), one question, the rules, the sources with links and quotations, and the design values |
+| [covert_book.json](data/covert_book.json) | Twenty saved slots, including eleven current holdings, eight technical lines and one reserved account, plus two questions, rules, source notes and design values |
 | [covert_reference.py](covert_reference.py) | Checks the data and models every step in the game's fixed-point arithmetic. Run alone, it prints the record's course, one line a year, and then one course for each answer the record did not give |
 | [build_covert.py](build_covert.py) | Writes the tables, decisions, the two categories, national spirit, the two ledger headers and English text, and one events file with the question pages of every service |
 | [test_covert.py](test_covert.py) | Runs the game's script files through the offline interpreter and compares every step with the model |
+| [test_wisner.py](test_wisner.py) | Checks grant dates, funding, old saves, the two radio answers, disclosure and withdrawal in the generated and handwritten scripts |
 | [covert_fixture.py](covert_fixture.py) | `write <folder>` makes a test mod that takes a programme through its stages, replays the record and takes each question through both answers inside the game and, the day after, makes the game's own daily pulse meet a new year. `check <game.log>` compares its log lines with the model. A game run is finished when the log has the line `CWIC_CBFX;after` |
 
 The hand-written engine is `CWIC_Covert_Book.txt` under the mod's `common/scripted_effects`, with one trigger file and one on_actions file of the same name. A change to it needs the same change in `covert_reference.py`. The book's pulse runs once a day by the market's own day number (`global.cwic_stock_day`). The game's date variable moves every hour, so it cannot mark a day.
@@ -128,7 +129,7 @@ Each date and sum names its source in the data file. A sum marked `derived` is w
 
 ```powershell
 py -3.9 -B _tools/venture_capital/build_covert.py --check
-py -3.9 -B -m unittest _tools/venture_capital/test_covert.py
+py -3.9 -B -m unittest _tools/venture_capital/test_covert.py _tools/venture_capital/test_wisner.py
 py -3.9 -B _tools/venture_capital/covert_reference.py
 ```
 

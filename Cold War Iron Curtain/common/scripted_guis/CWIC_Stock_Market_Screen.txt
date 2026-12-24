@@ -1,3 +1,5 @@
+# The classic ledger: the look of the stock screen until December 1954. It only shows: quotes with a chart and
+# the facts of the selected listing, the weekly record, and the holdings of the state fund.
 scripted_gui = {
 	cwic_stock_screen = {
 		ai_enabled = { always = no }
@@ -11,9 +13,7 @@ scripted_gui = {
 			NOT = { cwic_stock_look_mf = yes }
 		}
 		triggers = {
-			stock_trading_click_enabled = { OR = { has_country_flag = cwic_stock_screen_history has_country_flag = cwic_stock_screen_portfolio has_country_flag = cwic_stock_screen_options has_country_flag = cwic_stock_screen_venture } }
-			stock_options_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_options } }
-			stock_cancel_click_enabled = { has_country_flag = cwic_stock_pending_orders }
+			stock_trading_click_enabled = { OR = { has_country_flag = cwic_stock_screen_history has_country_flag = cwic_stock_screen_portfolio } }
 			stock_portfolio_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_portfolio } }
 			stock_history_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_history } }
 		}
@@ -22,10 +22,8 @@ scripted_gui = {
 			stock_close_click = { cwic_stock_click_close = yes }
 			stock_toggle_ui_click = { cwic_stock_click_toggle_ui = yes }
 			stock_trading_click = { cwic_stock_click_trading = yes }
-			stock_options_click = { cwic_stock_click_options = yes }
 			stock_portfolio_click = { cwic_stock_click_portfolio = yes }
 			stock_history_click = { cwic_stock_click_history = yes }
-			stock_cancel_click = { cwic_stock_click_cancel = yes }
 		}
 	}
 
@@ -34,7 +32,8 @@ scripted_gui = {
 		context_type = player_context
 		parent_scripted_gui = "cwic_stock_screen"
 		window_name = "cwic_stock_screen_trading"
-		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
+		# The ledger has no view of the State and no Venture view: with a flag of theirs it shows the quotes.
+		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } }
 		dynamic_lists = {
 			stock_chart = {
 				array = cwic_stock_chart_offsets
@@ -52,36 +51,21 @@ scripted_gui = {
 			stock_segment = { y = cwic_stock_chart_offsets^cwic_stock_seg frame = cwic_stock_chart_slopes^cwic_stock_seg }
 		}
 		triggers = {
-			stock_buy_click_enabled = { cwic_stock_screen_can_buy = yes }
-			stock_sell_click_enabled = { cwic_stock_screen_can_sell = yes }
 			stock_chart_empty_visible = { NOT = { check_variable = { cwic_stock_chart_points > 0 } } }
 			stock_axis_top_visible = { check_variable = { cwic_stock_chart_points > 0 } }
 			stock_axis_bottom_visible = { check_variable = { cwic_stock_chart_points > 0 } }
 			stock_segment_visible = { check_variable = { cwic_stock_chart_samples^cwic_stock_seg > 0 } }
-			stock_step1_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 1 } } }
-			stock_step10_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 10 } } }
-			stock_step100_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 100 } } }
 			stock_rows_up_visible = { check_variable = { cwic_stock_screen_top > 0 } }
 			stock_rows_down_visible = { check_variable = { cwic_stock_screen_rows_below > 0 } }
-
 		}
 		effects = {
 			stock_select_click = { cwic_stock_click_select = yes }
-			stock_buy_click = { cwic_stock_click_buy = yes }
-			stock_sell_click = { cwic_stock_click_sell = yes }
-			stock_plus_click = { cwic_stock_click_plus = yes }
-			stock_minus_click = { cwic_stock_click_minus = yes }
-			stock_plus_shift_click = { cwic_stock_click_plus_shift = yes }
-			stock_minus_shift_click = { cwic_stock_click_minus_shift = yes }
 			stock_filter_click = { cwic_stock_click_filter = yes }
 			stock_recent_click = { cwic_stock_click_recent = yes }
 			stock_rows_up_click = { cwic_stock_click_rows_up = yes }
 			stock_rows_down_click = { cwic_stock_click_rows_down = yes }
 			stock_rows_up_shift_click = { cwic_stock_click_rows_page_up = yes }
 			stock_rows_down_shift_click = { cwic_stock_click_rows_page_down = yes }
-			stock_step1_click = { cwic_stock_click_step1 = yes }
-			stock_step10_click = { cwic_stock_click_step10 = yes }
-			stock_step100_click = { cwic_stock_click_step100 = yes }
 			stock_year_click = { cwic_stock_click_year = yes }
 			stock_five_click = { cwic_stock_click_five = yes }
 			stock_all_click = { cwic_stock_click_all = yes }
@@ -126,47 +110,12 @@ scripted_gui = {
 		dynamic_lists = {
 			stock_positions = { array = cwic_stock_positions change_scope = no entry_container = cwic_stock_position_row }
 		}
-		effects = { stock_select_click = { cwic_stock_click_select = yes } }
-	}
-
-	cwic_stock_screen_options = {
-		context_type = player_context
-		ai_enabled = { always = no }
-		parent_scripted_gui = "cwic_stock_screen"
-		window_name = "cwic_stock_screen_options"
-		visible = { has_country_flag = cwic_stock_screen_options }
-		dynamic_lists = {
-			stock_opt_chain_rows = {
-				array = cwic_opt_chain_strikes
-				change_scope = no
-				entry_container = cwic_stock_screen_opt_chain_row
-			}
-			stock_opt_pos_rows = {
-				array = cwic_opt_asset
-				change_scope = no
-				entry_container = cwic_stock_screen_opt_pos_row
-			}
-		}
 		triggers = {
-			opt_tenor_4_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 4 } } }
-			opt_tenor_12_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 12 } } }
-			opt_tenor_26_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 26 } } }
-			opt_buy_call_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
-			opt_buy_put_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
-			opt_sell_pos_click_enabled = { cwic_stock_screen_can_sell_opt = yes }
-			opt_pos_empty_visible = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+			stock_fund_line_1_visible = { cwic_st_keeps_fund = yes }
+			stock_fund_line_2_visible = { cwic_st_keeps_fund = yes }
+			stock_fund_line_3_visible = { cwic_st_keeps_fund = yes }
+			stock_fund_none_visible = { NOT = { cwic_st_keeps_fund = yes } }
 		}
-		effects = {
-			opt_asset_prev_click = { cwic_stock_click_opt_prev = yes }
-			opt_asset_next_click = { cwic_stock_click_opt_next = yes }
-			opt_tenor_4_click = { cwic_stock_click_opt_tenor_4 = yes }
-			opt_tenor_12_click = { cwic_stock_click_opt_tenor_12 = yes }
-			opt_tenor_26_click = { cwic_stock_click_opt_tenor_26 = yes }
-			opt_qty_minus_click = { cwic_stock_click_opt_qty_minus = yes }
-			opt_qty_plus_click = { cwic_stock_click_opt_qty_plus = yes }
-			opt_buy_call_click = { cwic_stock_click_opt_buy_call = yes }
-			opt_buy_put_click = { cwic_stock_click_opt_buy_put = yes }
-			opt_sell_pos_click = { cwic_stock_click_opt_sell_pos = yes }
-		}
+		effects = { stock_select_click = { cwic_stock_click_select = yes } }
 	}
 }

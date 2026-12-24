@@ -44,7 +44,7 @@ def scripts(folder, names):
     return blocks
 
 
-EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Options Quotes Endings Random Tables History Screen")
+EFFECTS = scripts("scripted_effects", "API Catalog Issuers IPO Orders Quotes Endings Migration Random Tables History Screen")
 EFFECTS["cwic_vc_read_k"] = parse((COMMON / "scripted_effects/CWIC_Venture_Capital_Catalog.txt").read_text(encoding="utf-8").split("cwic_vc_read_k = {", 1)[1].split("\n}", 1)[0])
 TRIGGERS = scripts("scripted_triggers", "API Triggers")
 # The free-cash steps every payment calls, for any country built on this fixture, whatever its own scripts.
@@ -238,6 +238,8 @@ class Country:
                 (self.flags.add if key.startswith("set") else self.flags.discard)(arg)
             elif key == "clear_array":
                 self.arrays[arg] = []
+            elif key == "clear_variable":
+                self.saved.pop(arg, None)
             elif key == "add_to_array":
                 name, _, val = arg[0]
                 self.arrays.setdefault(name, []).append(self.value(val))
@@ -277,7 +279,7 @@ class Country:
                     self.execute(body)
                 else:
                     raise AssertionError("A while loop that does not end")
-            elif key in ("cwic_stock_screen_refresh", "cwic_stock_screen_refresh_options"):
+            elif key == "cwic_stock_screen_refresh":
                 self.refresh.append(key)
             elif key == "log":
                 self.logs.append(re.sub(r"\[\?(\w+\.\w+)\|(\d)\]", lambda m: fp.show(self.value(m[1]), int(m[2])), arg))
@@ -286,9 +288,10 @@ class Country:
             elif key == "custom_effect_tooltip":
                 self.tips.append(arg)
             elif key == "country_event":
-                assert get(arg, "id") in ("cwic_stock_market.1", "cwic_stock_market.3", "cwic_stock_market.4")
+                assert get(arg, "id") in ("cwic_stock_market.4", "cwic_stock_market.5")
                 self.events.append(int(get(arg, "id").rsplit(".", 1)[1]))
-            elif key in ("cwic_stock_check_era_milestones", "cwic_stock_links_week"):
+            elif key in ("cwic_stock_check_era_milestones", "cwic_stock_links_week") or (
+                    key == "cwic_st_view_refresh" and key not in self.effects):
                 continue
             elif key in self.effects:
                 self.run(key)

@@ -284,7 +284,8 @@ def question_steps(c):
 def question_look(c, number):
     """What a look of part Q logs: the question put, its answer, the lines the answers open, the programmes' money."""
     gated = [h.slot for h in cr.holdings(c.book) if h.gate is not None and h.gate[0] == number - 1]
-    return [f"cwic_cb_asked^{number - 1}", f"cwic_cb_answered^{number - 1}", *(f"cwic_cb_state^{slot}" for slot in gated), "cwic_cb_paid_tech"]
+    return [f"cwic_cb_asked^{number - 1}", f"cwic_cb_answered^{number - 1}", *(f"cwic_cb_state^{slot}" for slot in gated), "cwic_cb_paid_tech",
+            *(["cwic_cb_ui_paid_book", "cwic_vc_covert_exposure", "cwic_cb_mod_propaganda_mission_factor"] if c.key == "usa" else [])]
 
 
 def part_q(c):
@@ -396,6 +397,9 @@ def render(book):
         "\tset_variable = { cwic_cb_last_strike = 0 }",
         "\tset_variable = { cwic_vc_carry = 0 }",
         "\tset_variable = { cwic_vc_covert_exposure = 0 }",
+        *([f"\tclr_country_flag = cwic_cb_{flag}" for flag in
+           ("rfa_transmitters", "funded_afme", "funded_usnsa", "funded_encounter",
+            "katzenbach_pending", "katzenbach_complied", "katzenbach_continued")] if usa else []),
         "\tclr_global_flag = cwic_vc_church_committee_ban",
         "\tcwic_cb_sync = yes",
         "}",
@@ -641,6 +645,8 @@ def expected_questions(c, ai):
             number = step[1]
             gated = [h.slot for h in twin.holdings if h.gate is not None and h.gate[0] == number - 1]
             values = (twin.asked[number - 1], twin.answered[number - 1], *(twin.state[slot] for slot in gated), twin.paid_tech)
+            if c.key == "usa":
+                values += (twin.paid - twin.paid_tech, twin.exposure, twin.effects()["propaganda_mission_factor"])
             lines.append([c.label, "asked", *(fp.show(value, 5) for value in values)])
             stood.append(twin.answered[number - 1] // ONE)
     return lines, stood, opened
