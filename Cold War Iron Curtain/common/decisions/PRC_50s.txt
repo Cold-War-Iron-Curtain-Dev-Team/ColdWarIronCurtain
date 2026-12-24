@@ -28,7 +28,13 @@ PRC_50s_Vietnam_Issue_categories = {
 			original_tag = PRC
 		}
 		visible = {
-            has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Talk_with_Ho_Chi_Minh_decision }
+				AND = {
+					PRC_normal_vietnam = yes
+					has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
+				}
+			}
 		}
 		cost = 10
         priority = 9
@@ -43,10 +49,16 @@ PRC_50s_Vietnam_Issue_categories = {
 			original_tag = PRC
 		}
         visible = {
-			NOT = {
-				has_country_flag = PRC_50s_Denounce_Ngo_Dinh_Diem_decision_flag
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Support_Ngo_Dinh_Diem_decision }
+				AND = {
+					PRC_normal_vietnam = yes
+					NOT = {
+						has_country_flag = PRC_50s_Denounce_Ngo_Dinh_Diem_decision_flag
+					}
+					has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
+				}
 			}
-			has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
 		}
 		cost = 10
         priority = 8
@@ -64,10 +76,16 @@ PRC_50s_Vietnam_Issue_categories = {
 			original_tag = PRC
 		}
 		visible = {
-			NOT = {
-				has_country_flag = PRC_50s_Support_Ngo_Dinh_Diem_decision_flag
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Denounce_Ngo_Dinh_Diem_decision }
+				AND = {
+					PRC_normal_vietnam = yes
+					NOT = {
+						has_country_flag = PRC_50s_Support_Ngo_Dinh_Diem_decision_flag
+					}
+					has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
+				}
 			}
-            has_active_mission = PRC_50s_Negotiate_with_North_and_South_Vietnamese_mission
 		}
 		cost = 10
         priority = 8
@@ -88,10 +106,15 @@ PRC_50s_civilwar_categories = {
 			original_tag = PRC
 		}
         visible = {
-			NOT = {
-				has_global_flag = CCW_Over
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_civilwar_Sending_Liu_Shaoqi_to_Moscow }
+				AND = {
+					NOT = {
+						has_global_flag = CCW_Over
+					}
+				}
 			}
-        }
+		}
         cost = 10
         fire_only_once = yes
         available = {
@@ -120,13 +143,18 @@ PRC_50s_civilwar_categories = {
 			original_tag = PRC
 		}
         visible = {
-			date < 1960.01.01
-			has_completed_focus = PRC_50s_Promote_The_Peaceful_Liberation_of_Sinkiang
-			NOT = {
-				SIK = { has_cosmetic_tag = SIK_PRC_liberation }	
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_Contact_the_three_district_government }
+				AND = {
+					date < 1960.01.01
+					has_completed_focus = PRC_50s_Promote_The_Peaceful_Liberation_of_Sinkiang
+					NOT = {
+						SIK = { has_cosmetic_tag = SIK_PRC_liberation }
+					}
+					country_exists = SIK
+				}
 			}
-			country_exists = SIK
-        }
+		}
         cost = 25
         fire_only_once = yes
         available = {
@@ -154,14 +182,24 @@ PRC_50s_civilwar_categories = {
     }
     PRC_Arrest_KMT_Spies = {#杀国民党间谍
         visible = {
-            check_variable = { CHI.cww_infiltrate > 0 }
-            tag = PRC
-        }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_Arrest_KMT_Spies }
+				AND = {
+					check_variable = { CHI.cww_infiltrate > 0 }
+					tag = PRC
+				}
+			}
+		}
         cost = 50
         available = {
-            tag = PRC
-            check_variable = { CHI.cww_infiltrate > 0 }
-        }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_Arrest_KMT_Spies }
+				AND = {
+					tag = PRC
+					check_variable = { CHI.cww_infiltrate > 0 }
+				}
+			}
+		}
         complete_effect = {
                
         }
@@ -182,33 +220,43 @@ PRC_50s_civilwar_categories = {
 		cost = 5
 
         available = {
-			has_global_flag = ROC_taiwan
-			if = {
-				limit = {
-                    NOT = {
-						is_ai =yes
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Battle_of_Jiangshan_Island }
+				AND = {
+					has_global_flag = ROC_taiwan
+					if = {
+						limit = {
+							NOT = {
+								is_ai =yes
+							}
+							custom_trigger_tooltip = {
+								tooltip = PRC_50s_Battle_of_Jiangshan_Island_trigger
+								check_variable = { num_equipment_in_armies@artillery_equipment > 250 }
+								#check_variable = { num_deployed_planes_with_type@tactical_bomber > 100 }
+							}
+							divisions_in_state = {
+								state = 596
+								size > 2
+							}
+						}
 					}
-					custom_trigger_tooltip = {
-						tooltip = PRC_50s_Battle_of_Jiangshan_Island_trigger
-						check_variable = { num_equipment_in_armies@artillery_equipment > 250 }
-						#check_variable = { num_deployed_planes_with_type@tactical_bomber > 100 }
-					}
-					divisions_in_state = {
-						state = 596
-						size > 2
+					has_equipment = {
+						convoy_1 > 20
 					}
 				}
 			}
-			has_equipment = {
-				convoy_1 > 20
-			}
-        }
+		}
 
 		days_remove = 10
         fire_only_once = yes
 		
 		visible = {
-			has_completed_focus = PRC_50s_Strengthen_The_Defence_of_The_Southeast_Coast
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Battle_of_Jiangshan_Island }
+				AND = {
+					has_completed_focus = PRC_50s_Strengthen_The_Defence_of_The_Southeast_Coast
+				}
+			}
 		}
 
 
@@ -372,8 +420,14 @@ PRC_50s_civilwar_categories = {
 PRC_50s_The_Road_to_Socialism_categories = {
 	PRC_50s_The_Road_to_Socialism_Repairing_war_damaged_facilities = {
 		visible = {
-			has_completed_focus = PRC_50s_Heal_The_Wounds_of_War
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Road_to_Socialism_Repairing_war_damaged_facilities }
+				AND = {
+					PRC_normal_socialism = yes
+					has_completed_focus = PRC_50s_Heal_The_Wounds_of_War
+				}
+			}
+		}
 		modifier = {
 			political_power_gain = -0.05
 			industry_free_repair_factor = 0.25
@@ -416,20 +470,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	#剿匪
 	PRC_50s_Complete_the_bandits_suppression_in_Northeast_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Northeast_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_Northeast_China_trigger
-				716 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Northeast_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_Northeast_China_trigger
+						716 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -448,20 +513,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_bandits_suppression_in_Northwest_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Northwest_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_Northwest_China_trigger
-				283 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Northwest_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_Northwest_China_trigger
+						283 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -480,20 +556,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_bandits_suppression_in_North_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_North_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_North_China_trigger
-				609 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_North_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_North_China_trigger
+						609 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -512,20 +599,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_bandits_suppression_in_Central_South_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Central_South_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_Central_South_China_trigger
-				1569 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Central_South_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_Central_South_China_trigger
+						1569 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -544,20 +642,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_bandits_suppression_in_Southwest_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Southwest_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_Southwest_China_trigger
-				605 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Southwest_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_Southwest_China_trigger
+						605 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -576,20 +685,31 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_bandits_suppression_in_Southeast_China = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Southeast_China }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 20
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_bandits_suppression_in_Southeast_China_trigger
-				598 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_bandits_suppression_in_Southeast_China }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_bandits_suppression_in_Southeast_China_trigger
+						598 = { check_variable = { Suppress_Counterrevolutionaries_Bandit = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -608,25 +728,36 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_Elimination_of_the_Remnants_of_the_Kuomintang = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_Elimination_of_the_Remnants_of_the_Kuomintang }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 15
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_Elimination_of_the_Remnants_of_the_Kuomintang_trigger
-				716 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
-				609 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
-				283 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
-				605 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
-				1569 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
-				598 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_Elimination_of_the_Remnants_of_the_Kuomintang }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_Elimination_of_the_Remnants_of_the_Kuomintang_trigger
+						716 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+						609 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+						283 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+						605 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+						1569 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+						598 = { check_variable = { Suppress_Counterrevolutionaries_Kuomintang = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -644,25 +775,36 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_the_Elimination_of_Huidaomen = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_Elimination_of_Huidaomen }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 10
 	    fire_only_once = yes
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = PRC_50s_Complete_the_Elimination_of_Huidaomen_trigger
-				716 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
-				609 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
-				283 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
-				605 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
-				1569 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
-				598 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_the_Elimination_of_Huidaomen }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_Complete_the_Elimination_of_Huidaomen_trigger
+						716 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+						609 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+						283 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+						605 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+						1569 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+						598 = { check_variable = { Suppress_Counterrevolutionaries_Huidaomen = 0 } }
+					}
+				}
 			}
 		}
 		complete_effect = {
@@ -678,20 +820,26 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_End_Campaign_to_Suppress_Counterrevolutionaries = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_End_Campaign_to_Suppress_Counterrevolutionaries }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 1 }
+						is_ai = yes
+					}
+					716 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					609 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					283 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					605 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					1569 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					598 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
+					has_country_flag = PRC_has_completed_the_elimination_of_the_remnants_of_the_kuomintang
+					has_country_flag = PRC_has_completed_the_elimination_of_huidaomen
+				}
 			}
-			716 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			609 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			283 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			605 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			1569 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			598 = { has_state_flag = PRC_has_completed_the_bandits_suppression }
-			has_country_flag = PRC_has_completed_the_elimination_of_the_remnants_of_the_kuomintang
-			has_country_flag = PRC_has_completed_the_elimination_of_huidaomen
-	   	}
+		}
 		cost = 0
 		days_remove = 0
 		priority = 5
@@ -713,9 +861,15 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Suppress_Counterrevolutionaries_ai_test = {
 		visible = {
-			has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
-			is_ai = yes
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Suppress_Counterrevolutionaries_ai_test }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Campaign_to_Suppress_Counterrevolutionaries_begun
+					is_ai = yes
+				}
+			}
+		}
 		cost = 0
 		days_remove = 0
 		days_re_enable = 30
@@ -765,22 +919,32 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	#土改
 	PRC_50s_Land_Reform_Water_conservancy_construction = {
 		visible = {
-			ROOT = {
-				has_completed_focus = PRC_50s_Promote_Water_Conservancy_Construction
-				OR = {
-					check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-					is_ai = yes
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Water_conservancy_construction }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						has_completed_focus = PRC_50s_Promote_Water_Conservancy_Construction
+						OR = {
+							check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+							is_ai = yes
+						}
+					}
+					FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
 			}
-			
-			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
-	   	}
+		}
 		priority = 50
 		on_map_mode = map_only
 		available = {
-			num_of_civilian_factories_available_for_projects > 1
-			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
-        }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Water_conservancy_construction }
+				AND = {
+					num_of_civilian_factories_available_for_projects > 1
+					FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+			}
+		}
         modifier = {
             civilian_factory_use = 1
         }
@@ -817,12 +981,18 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Land_Reform_Learn_from_the_Soviet_experience_of_land_reform = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Learn_from_the_Soviet_experience_of_land_reform }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		available = {
 		}
 	   	remove_effect = {
@@ -846,12 +1016,18 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	} 
 	PRC_50s_Land_Reform_Organize_peasant_union_activities = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Organize_peasant_union_activities }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		modifier = {
 			political_power_gain = -0.05
         }
@@ -877,13 +1053,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Land_Reform_Classification_of_regional_land_reform_classes = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Redistribution_of_land_throughout_the_country }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Classification_of_regional_land_reform_classes }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Redistribution_of_land_throughout_the_country }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		complete_effect = {
 			set_country_flag = PRC_50s_socialist_transformation_Classification_of_regional_land_reform_classes
 		}
@@ -914,13 +1096,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Land_Reform_Redistribution_of_land_throughout_the_country = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Classification_of_regional_land_reform_classes }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Redistribution_of_land_throughout_the_country }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Classification_of_regional_land_reform_classes }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		complete_effect = {
 			set_country_flag = PRC_50s_socialist_transformation_Redistribution_of_land_throughout_the_country
 		}
@@ -944,13 +1132,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}  
 	PRC_50s_Land_Reform_Relying_on_the_middle_peasants = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Promoting_mutual_aid_groups_in_agriculture }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Relying_on_the_middle_peasants }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Promoting_mutual_aid_groups_in_agriculture }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		complete_effect = {
 			set_country_flag = PRC_50s_socialist_transformation_Relying_on_the_middle_peasants
 		}
@@ -979,13 +1173,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	} 
 	PRC_50s_Land_Reform_Promoting_mutual_aid_groups_in_agriculture = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Relying_on_the_middle_peasants }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Promoting_mutual_aid_groups_in_agriculture }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Relying_on_the_middle_peasants }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		modifier = {
         }
 		complete_effect = {
@@ -1011,13 +1211,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}   
 	PRC_50s_Land_Reform_Set_up_a_target_for_the_rich = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Dig_deeper_into_the_rich_elements }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Set_up_a_target_for_the_rich }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Dig_deeper_into_the_rich_elements }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		complete_effect = {
 			set_country_flag = PRC_50s_socialist_transformation_Set_up_a_target_for_the_rich
 		}
@@ -1040,13 +1246,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}  
 	PRC_50s_Land_Reform_Dig_deeper_into_the_rich_elements = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
-			NOT = { has_country_flag = PRC_50s_socialist_transformation_Set_up_a_target_for_the_rich }
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Dig_deeper_into_the_rich_elements }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					NOT = { has_country_flag = PRC_50s_socialist_transformation_Set_up_a_target_for_the_rich }
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		complete_effect = {
 			set_country_flag = PRC_50s_socialist_transformation_Dig_deeper_into_the_rich_elements
 		}
@@ -1069,13 +1281,19 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Consolidation_of_Land_Reform_in_the_Old_Liberated_Areas = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Consolidation_of_Land_Reform_in_the_Old_Liberated_Areas }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+					has_variable = PRC_50s_Consolidation_of_Land_Reform_in_the_Old_Liberated_Areas
+				}
 			}
-			has_variable = PRC_50s_Consolidation_of_Land_Reform_in_the_Old_Liberated_Areas
-	   	}
+		}
 		available = {
 
         }
@@ -1226,14 +1444,20 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Land_Reform_decison = {
 		visible = {
-			ROOT = {
-				has_country_flag = PRC_Land_Reform_begun
-				OR = {
-					check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-					is_ai = yes
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_decison }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						has_country_flag = PRC_Land_Reform_begun
+						OR = {
+							check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+							is_ai = yes
+						}
+					}
 				}
 			}
-	   	}
+		}
 		available = {
 
         }
@@ -1649,60 +1873,71 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Land_Reform_Triumph_of_Stages = {
 		visible = {
-			has_country_flag = PRC_Land_Reform_begun
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Triumph_of_Stages }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Land_Reform_begun
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 2 }
+						is_ai = yes
+					}
+					has_variable = PRC_Land_Reform_stage
+				}
 			}
-			has_variable = PRC_Land_Reform_stage
-	   	}
+		}
 		available = {
-            if = {
-                limit = {
-					check_variable = { PRC_Land_Reform_stage = 0 }
-				}
-				custom_trigger_tooltip = {
-					tooltip = PRC_Land_Reform_stage_1_trigger
-					check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_1_trigger }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Land_Reform_Triumph_of_Stages }
+				AND = {
+					if = {
+						limit = {
+							check_variable = { PRC_Land_Reform_stage = 0 }
+						}
+						custom_trigger_tooltip = {
+							tooltip = PRC_Land_Reform_stage_1_trigger
+							check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_1_trigger }
+						}
+					}
+					if = {
+						limit = {
+							check_variable = { PRC_Land_Reform_stage = 1 }
+						}
+						custom_trigger_tooltip = {
+							tooltip = PRC_Land_Reform_stage_2_trigger
+							check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_2_trigger }
+						}
+					}
+					if = {
+						limit = {
+							check_variable = { PRC_Land_Reform_stage = 2 }
+						}
+						custom_trigger_tooltip = {
+							tooltip = PRC_Land_Reform_stage_3_trigger
+							check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_3_trigger }
+						}
+					}
+					if = {
+						limit = {
+							check_variable = { PRC_Land_Reform_stage = 3 }
+						}
+						custom_trigger_tooltip = {
+							tooltip = PRC_Land_Reform_stage_4_trigger
+							check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_4_trigger }
+						}
+					}
+					if = {
+						limit = {
+							check_variable = { PRC_Land_Reform_stage = 4 }
+						}
+						custom_trigger_tooltip = {
+							tooltip = PRC_Land_Reform_stage_5_trigger
+							check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_5_trigger }
+						}
+					}
 				}
 			}
-			if = {
-                limit = {
-					check_variable = { PRC_Land_Reform_stage = 1 }
-				}
-				custom_trigger_tooltip = {
-					tooltip = PRC_Land_Reform_stage_2_trigger
-					check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_2_trigger }
-				}
-			}
-			if = {
-                limit = {
-					check_variable = { PRC_Land_Reform_stage = 2 }
-				}
-				custom_trigger_tooltip = {
-					tooltip = PRC_Land_Reform_stage_3_trigger
-					check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_3_trigger }
-				}
-			}
-			if = {
-                limit = {
-					check_variable = { PRC_Land_Reform_stage = 3 }
-				}
-				custom_trigger_tooltip = {
-					tooltip = PRC_Land_Reform_stage_4_trigger
-					check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_4_trigger }
-				}
-			}
-			if = {
-                limit = {
-					check_variable = { PRC_Land_Reform_stage = 4 }
-				}
-				custom_trigger_tooltip = {
-					tooltip = PRC_Land_Reform_stage_5_trigger
-					check_variable = { Land_Reform_average_progress > PRC_Land_Reform_stage_5_trigger }
-				}
-			}
-        }
+		}
 
 		priority = 10
 
@@ -1749,14 +1984,20 @@ PRC_50s_The_Road_to_Socialism_categories = {
     #农业合作化
 	PRC_50s_socialist_transformation_Rural_rectification_work = {
 		visible = {
-			ROOT = {
-				has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
-				OR = {
-					check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-					is_ai = yes
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Rural_rectification_work }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
+						OR = {
+							check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+							is_ai = yes
+						}
+					}
 				}
 			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -1780,14 +2021,20 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Rural_grain_sales_will_be_increased = {
 		visible = {
-			ROOT = {
-				has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
-				OR = {
-					check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-					is_ai = yes
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Rural_grain_sales_will_be_increased }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
+						OR = {
+							check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+							is_ai = yes
+						}
+					}
 				}
 			}
-	   	}
+		}
 		state_target = yes
 		target_array = ROOT.owned_states
 		target_trigger = {
@@ -1825,14 +2072,20 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Educate_farmers_on_the_advantages_of_cooperation = {
 		visible = {
-			ROOT = {
-				has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
-				OR = {
-					check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-					is_ai = yes
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Educate_farmers_on_the_advantages_of_cooperation }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						has_completed_focus = PRC_50s_Co-operative_Transformation_of_Agriculture
+						OR = {
+							check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+							is_ai = yes
+						}
+					}
 				}
 			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -1877,20 +2130,26 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Double_the_index = {
 		visible = {
-            check_variable = {
-                var = PRC_Socialist_Transformation_agriculture_progress_expectation
-                value = 220
-                compare = less_than_or_equals
-            }
 			OR = {
-				has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-				has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Double_the_index }
+				AND = {
+					PRC_normal_socialism = yes
+					check_variable = {
+						var = PRC_Socialist_Transformation_agriculture_progress_expectation
+						value = 220
+						compare = less_than_or_equals
+					}
+					OR = {
+						has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+						has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
+				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -1921,14 +2180,20 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	PRC_50s_socialist_transformation_Find_out_the_local_Deng_Zihui = {
 		visible = {
 			OR = {
-				has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-				has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Find_out_the_local_Deng_Zihui }
+				AND = {
+					PRC_normal_socialism = yes
+					OR = {
+						has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+						has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
+				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -1952,17 +2217,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Advance_the_scheduling = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Advance_the_scheduling }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -1986,17 +2257,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Advanced_cooperatives = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Advanced_cooperatives }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2020,22 +2297,28 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Upgrade_the_indicators_of_cooperation = {
 		visible = {
-            check_variable = {
-                var = PRC_Socialist_Transformation_agriculture_progress_expectation
-                value = 220
-                compare = less_than_or_equals
-            }
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Upgrade_the_indicators_of_cooperation }
+				AND = {
+					PRC_normal_socialism = yes
+					check_variable = {
+						var = PRC_Socialist_Transformation_agriculture_progress_expectation
+						value = 220
+						compare = less_than_or_equals
+					}
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2066,17 +2349,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Amalgamation_of_small_and_medium_sized_cooperatives = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Amalgamation_of_small_and_medium_sized_cooperatives }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2121,22 +2410,28 @@ PRC_50s_The_Road_to_Socialism_categories = {
 
 	PRC_50s_socialist_transformation_Lower_the_target_of_cooperation = {
 		visible = {
-            check_variable = {
-                var = PRC_Socialist_Transformation_agriculture_progress_expectation
-                value = 130
-                compare = greater_than_or_equals
-            }
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Lower_the_target_of_cooperation }
+				AND = {
+					PRC_normal_socialism = yes
+					check_variable = {
+						var = PRC_Socialist_Transformation_agriculture_progress_expectation
+						value = 130
+						compare = greater_than_or_equals
+					}
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2164,17 +2459,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Advocate_conservative_cooperation = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Advocate_conservative_cooperation }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2198,17 +2499,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Cooperative_flexible_schedule = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Cooperative_flexible_schedule }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2231,17 +2538,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_A_good_society_is_better_than_a_large_one = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_A_good_society_is_better_than_a_large_one }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2265,17 +2578,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Slow_down_the_pace_of_cooperation = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Slow_down_the_pace_of_cooperation }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		available = {
         }
         modifier = {
@@ -2299,17 +2618,23 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Reject_excessive_expansion_of_cooperatives = {
 		visible = {
-			ROOT = {
-				OR = {
-					has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
-					has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Reject_excessive_expansion_of_cooperatives }
+				AND = {
+					PRC_normal_socialism = yes
+					ROOT = {
+						OR = {
+							has_completed_focus = PRC_50s_Control_The_Process_of_Co-operation
+							has_completed_focus = PRC_50s_Accelerate_The_Process_of_Co-operation
+						}
+					}
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
 				}
 			}
-			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
-			}
-	   	}
+		}
 		modifier = {
 			political_power_gain = 0.2
 			master_ideology_drift = -0.05
@@ -2331,18 +2656,29 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_socialist_transformation_Ease_the_Three_and_Five_opposition_movements = {
 		visible = {
-			has_country_flag = PRC_50s_socialist_transformation_Ease_the_Three_and_Five_opposition_movements
 			OR = {
-				check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
-				is_ai = yes
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Ease_the_Three_and_Five_opposition_movements }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_50s_socialist_transformation_Ease_the_Three_and_Five_opposition_movements
+					OR = {
+						check_variable = { PRC_Consolidation_of_the_Regime_and_Social_Transformation_gui_var = 3 }
+						is_ai = yes
+					}
+				}
 			}
-	   	}
+		}
 		modifier = {
 			political_power_gain = -0.05
         }
 		available = {
-			has_idea = PRC_50s_three_anti_movement
-			has_idea = PRC_50s_five_anti_movement
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_socialist_transformation_Ease_the_Three_and_Five_opposition_movements }
+				AND = {
+					has_idea = PRC_50s_three_anti_movement
+					has_idea = PRC_50s_five_anti_movement
+				}
+			}
 		}
 	   	remove_effect = {
             custom_effect_tooltip = PRC_little_Transformation_agriculture_progress_tt
@@ -2359,26 +2695,37 @@ PRC_50s_The_Road_to_Socialism_categories = {
 	}
 	PRC_50s_Complete_Socialist_Transformation = {
 		visible = {
-			has_country_flag = PRC_Socialist_Transformation_begun
-			is_ai = yes
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_Socialist_Transformation }
+				AND = {
+					PRC_normal_socialism = yes
+					has_country_flag = PRC_Socialist_Transformation_begun
+					is_ai = yes
+				}
+			}
+		}
 		available = {
-            check_variable = {
-                var = PRC_Socialist_Transformation_agriculture_progress
-                value = PRC_Socialist_Transformation_agriculture_progress_expectation
-                compare = greater_than_or_equals
-            }
-            check_variable = {
-                var = PRC_Socialist_Transformation_industry_progress
-                value = PRC_Socialist_Transformation_industry_progress_expectation
-                compare = greater_than_or_equals
-            }
-            check_variable = {
-                var = PRC_Socialist_Transformation_commerce_progress
-                value = PRC_Socialist_Transformation_commerce_progress_expectation
-                compare = greater_than_or_equals
-            }
-        }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Complete_Socialist_Transformation }
+				AND = {
+					check_variable = {
+						var = PRC_Socialist_Transformation_agriculture_progress
+						value = PRC_Socialist_Transformation_agriculture_progress_expectation
+						compare = greater_than_or_equals
+					}
+					check_variable = {
+						var = PRC_Socialist_Transformation_industry_progress
+						value = PRC_Socialist_Transformation_industry_progress_expectation
+						compare = greater_than_or_equals
+					}
+					check_variable = {
+						var = PRC_Socialist_Transformation_commerce_progress
+						value = PRC_Socialist_Transformation_commerce_progress_expectation
+						compare = greater_than_or_equals
+					}
+				}
+			}
+		}
 
 		priority = 10
 
@@ -2434,9 +2781,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
     PRC_1_FYP_Expand_Coal_Mining_in_Hegang = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_Coal_Mining_in_Hegang }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2463,9 +2815,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Fuxin_Coal_Mining = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Fuxin_Coal_Mining }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2493,9 +2850,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Building_the_Fushun_Resource_Complex = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Building_the_Fushun_Resource_Complex }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2532,9 +2894,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Develop_the_Jiaozuo_Coal_Industry = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Develop_the_Jiaozuo_Coal_Industry }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2562,9 +2929,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Dig_the_Deep_Coal_Seam_of_Datong = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Dig_the_Deep_Coal_Seam_of_Datong }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2592,9 +2964,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_the_Lanzhou_Refinery = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_the_Lanzhou_Refinery }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2622,9 +2999,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_the_Fengman_Hydroelectric_Power_Station = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_the_Fengman_Hydroelectric_Power_Station }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2652,9 +3034,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Thermal_Power_Stations_Throughout_the_Country = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission			
-			
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Thermal_Power_Stations_Throughout_the_Country }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2736,8 +3123,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_the_Construction_of_Thermal_Power_Stations = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_country_flag = PRC_50s_Construct_Thermal_Power_Stations_Throughout_the_Country		
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_the_Construction_of_Thermal_Power_Stations }
+				AND = {
+					PRC_normal_plan = yes
+					has_country_flag = PRC_50s_Construct_Thermal_Power_Stations_Throughout_the_Country
+				}
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2786,8 +3179,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Sanmenxia_Water_Conservancy_Hub_I = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Sanmenxia_Water_Conservancy_Hub_I }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2815,8 +3211,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Establish_Anshan_Iron_and_Steel_Corporation = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Establish_Anshan_Iron_and_Steel_Corporation }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2844,8 +3243,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Establish_Benxi_Iron_and_Steel_Corporation = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Establish_Benxi_Iron_and_Steel_Corporation }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2873,8 +3275,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Furalki_Steel_Complex = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Furalki_Steel_Complex }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2907,8 +3312,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Develop_Jilin_Ferroalloy_Company = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Develop_Jilin_Ferroalloy_Company }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2955,8 +3363,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Baotou_Steel_Complex = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Baotou_Steel_Complex }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -2989,8 +3400,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Establish_Harbin_Aluminium_Processing_Plant = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Establish_Harbin_Aluminium_Processing_Plant }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3017,8 +3431,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Zhuzhou_Cemented_Carbide_Factory = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Zhuzhou_Cemented_Carbide_Factory }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3051,8 +3468,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_Rare_Metal_Mining = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_Rare_Metal_Mining }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3085,8 +3505,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Establish_Baiyin_Non_Ferrous_Metals_Company = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Establish_Baiyin_Non_Ferrous_Metals_Company }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3119,8 +3542,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Taiyuan_Chemical_Plant = {#建设太原化工厂(2民工,1农田水利设施)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Taiyuan_Chemical_Plant }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3154,8 +3580,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_the_Lanzhou_Synthetic_Rubber_Plant = {#发展兰州合成橡胶厂
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_the_Lanzhou_Synthetic_Rubber_Plant }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 50
 	   	fire_only_once = yes
 		priority = 20
@@ -3185,8 +3614,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Develop_the_Northeast_Heavy_Industry = {#发展东北重工业(哈尔滨5厂,长春4厂,沈阳2厂,加工业科技三个25%研究速度,点击后减少电厂建造时间)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Develop_the_Northeast_Heavy_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3241,8 +3673,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Promote_the_Industrialisation_of_the_Northwest_China = {#西北地区工业化(西安4厂,兰州2厂,加工业科技一个25%研究速度,点击后减少电厂建造时间)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Promote_the_Industrialisation_of_the_Northwest_China }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3289,8 +3724,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_the_Industry_in_the_Central_China = {#扩展中部地区工业(武汉3厂,洛阳2厂)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_the_Industry_in_the_Central_China }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3327,8 +3765,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Investment_in_Pharmaceutical_Companies = {#建设制药厂(削减传染病国策效果,加1民工)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Investment_in_Pharmaceutical_Companies }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3357,8 +3798,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Commissioning_of_Jiamusi_Paper_Mill = {#投产佳木斯造纸厂(加1民工,增加10%政治点数)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Commissioning_of_Jiamusi_Paper_Mill }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 25
 	   	fire_only_once = yes
 		priority = 20
@@ -3393,8 +3837,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Investment_in_Harbin_Aviation_Industry = {#投资哈尔滨航空工业(加4军工,空军研发-25%两个)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Investment_in_Harbin_Aviation_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3430,8 +3877,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Shenyang_Liming_Machinery_Factory = {#建设沈阳黎明机械厂(加1军工,减空军研发-50%一个)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Shenyang_Liming_Machinery_Factory }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 50
 	   	fire_only_once = yes
 		priority = 20
@@ -3467,8 +3917,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_Shenyang_Aircraft_Industry = {#扩张沈阳飞机制造业(加2军工,减少轻型和重型飞机制造费用,加全部空军研究速度10%(加到空军修正))
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_Shenyang_Aircraft_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 125
 	   	fire_only_once = yes
 		priority = 20
@@ -3500,8 +3953,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Establish_Jiangxi_Aircraft_Repair_Station = {#建立江西飞机修理厂(加1军工,加空军和导弹研发速度两张-25%)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Establish_Jiangxi_Aircraft_Repair_Station }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3544,8 +4000,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Zhuzhou_Engine_Manufacturer = {#设立株洲发动机制造商(加1军工,减少轻型飞机制造费用(加到空军修正))
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Zhuzhou_Engine_Manufacturer }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3598,8 +4057,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Construct_Supporting_Units_for_the_Aircraft_Industry_in_Shaanxi = {#在陕西建设航空工业配套单位((西安,兴平,宝鸡)加1军工,加1民工,减少轻型和重型飞机制造费用))
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Construct_Supporting_Units_for_the_Aircraft_Industry_in_Shaanxi }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3636,8 +4098,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_Supporting_Units_for_the_Military_Industry_in_Shaanxi = {#扩建陕西军工配套设施(加两个民工,减少步兵装备,支援装备和火炮造价)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			
-	  	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_Supporting_Units_for_the_Military_Industry_in_Shaanxi }
+				PRC_normal_plan = yes
+			}
+		}
 	    cost = 50
 	    fire_only_once = yes
 		priority = 20
@@ -3669,8 +4134,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Expand_the_Electronics_Industry = {#扩展电子工业(北京,陕西,四川,加2民工,减少电子科技研发50%三张)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Expand_the_Electronics_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 100
 	   	fire_only_once = yes
 		priority = 20
@@ -3722,8 +4190,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Develop_the_Shanxi_Military_Industry = {#建设山西军工业(加2个军工,加两个民工,减少大部分陆军装备的造价)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Develop_the_Shanxi_Military_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3757,8 +4228,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Inner_Mongolia_Tank_Production_Base = {#内蒙古坦克生产基地(加4个军工,减少坦克造价)　　
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Inner_Mongolia_Tank_Production_Base }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3799,8 +4273,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Liaoning_Shipbuilding_Complex = {#辽宁造船综合体(加两个船坞,一个民工,减少所有舰船造价)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Liaoning_Shipbuilding_Complex }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -3837,8 +4314,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Develop_the_Aerospace_Industry = {#发展航天工业(北京,沈阳)(两张导弹研发50%卡,加空军经验,加导弹研究速度5%)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Develop_the_Aerospace_Industry }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 50
 	   	fire_only_once = yes
 		priority = 20
@@ -3889,8 +4369,11 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_Marine_Engine_Manufacturers = {#发展船舶发动机制造商(山西,河南)(加2民工)(减少所有船舶和运输船造价)
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-				
-	   	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_Marine_Engine_Manufacturers }
+				PRC_normal_plan = yes
+			}
+		}
 	   	cost = 75
 	   	fire_only_once = yes
 		priority = 20
@@ -4043,9 +4526,15 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 	PRC_1_FYP_develop_wasteland = {
 		icon = GFX_PRC_politic_decision_2
 		visible = {
-			has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
-			has_completed_focus = PRC_50s_Increase_Food_Production
-	  	}
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_1_FYP_develop_wasteland }
+				AND = {
+					PRC_normal_plan = yes
+					has_active_mission = PRC_50s_The_First_Five-year_Plan_mission
+					has_completed_focus = PRC_50s_Increase_Food_Production
+				}
+			}
+		}
 	   	cost = 50
 	   	available = {
 			always = yes
@@ -4314,8 +4803,14 @@ PRC_50s_The_First_Five-year_Plan_categories = {
 PRC_50s_The_Two_Hundred_Policy_categories = {
 	PRC_50s_The_Two_Hundred_Policy_Rewarding_innovative_inventions = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Rewarding_innovative_inventions }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    modifier = {
 	        research_speed_factor = 0.05
@@ -4330,10 +4825,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Rewarding_innovative_inventions }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4346,8 +4846,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Strengthen_the_knowledge_of_party_members = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Strengthen_the_knowledge_of_party_members }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    modifier = {
 	        political_power_factor = 0.1
@@ -4362,10 +4868,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Strengthen_the_knowledge_of_party_members }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4378,8 +4889,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Formalize_civil_servants = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Formalize_civil_servants }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    modifier = {
 	        political_power_gain = 0.5
@@ -4394,10 +4911,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Formalize_civil_servants }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4410,8 +4932,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Stopping_Bureaucracy = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Stopping_Bureaucracy }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 10 }
@@ -4426,10 +4954,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Stopping_Bureaucracy }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4442,8 +4975,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Achievement_is_not_always_the_main_thing = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Achievement_is_not_always_the_main_thing }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 15 }
@@ -4458,10 +4997,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Achievement_is_not_always_the_main_thing }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4474,8 +5018,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Tear_down_the_wall_of_party_cadres = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Tear_down_the_wall_of_party_cadres }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 15 }
@@ -4490,10 +5040,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Tear_down_the_wall_of_party_cadres }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4506,8 +5061,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Abolish_the_secrecy_system = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Abolish_the_secrecy_system }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 15 }
@@ -4522,10 +5083,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Abolish_the_secrecy_system }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4538,8 +5104,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Loosen_publication_control = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Loosen_publication_control }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 15 }
@@ -4554,10 +5126,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Loosen_publication_control }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4570,8 +5147,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Release_news_reports = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Release_news_reports }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 15 }
@@ -4586,10 +5169,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Release_news_reports }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4602,8 +5190,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Practicing_the_Nine_Days_and_Nine_Lands_Theory = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Practicing_the_Nine_Days_and_Nine_Lands_Theory }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4618,10 +5212,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Practicing_the_Nine_Days_and_Nine_Lands_Theory }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4634,8 +5233,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Studying_the_Soviet_Union_is_not_necessarily_good_studying_the_United_States_is_not_necessarily_bad = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Studying_the_Soviet_Union_is_not_necessarily_good_studying_the_United_States_is_not_necessarily_bad }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4651,10 +5256,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Studying_the_Soviet_Union_is_not_necessarily_good_studying_the_United_States_is_not_necessarily_bad }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4667,9 +5277,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Professors_Rule_Schools = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-			has_country_flag = PRC_50s_The_Two_Hundred_Policy_Professors_Rule_Schools
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Professors_Rule_Schools }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					has_country_flag = PRC_50s_The_Two_Hundred_Policy_Professors_Rule_Schools
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4685,10 +5301,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Professors_Rule_Schools }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4701,8 +5322,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Outsiders_cannot_lead_insiders = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Outsiders_cannot_lead_insiders }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4718,10 +5345,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Outsiders_cannot_lead_insiders }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4734,8 +5366,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Withdrawal_of_public_representatives = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Withdrawal_of_public_representatives }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4751,10 +5389,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Withdrawal_of_public_representatives }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4767,8 +5410,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Guaranteed_20_year_fixed_interest_rate = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Guaranteed_20_year_fixed_interest_rate }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 20 }
@@ -4784,10 +5433,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Guaranteed_20_year_fixed_interest_rate }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4800,8 +5454,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Political_Design_Institute = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Political_Design_Institute }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 50 }
@@ -4817,10 +5477,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Political_Design_Institute }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4833,8 +5498,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Change_the_election_system = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Change_the_election_system }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 50 }
@@ -4850,10 +5521,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Change_the_election_system }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4866,8 +5542,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Unite_intellectual_parties = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Unite_intellectual_parties }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 50 }
@@ -4884,10 +5566,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Unite_intellectual_parties }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4900,8 +5587,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Establishment_of_a_vindication_committee = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Establishment_of_a_vindication_committee }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 50 }
@@ -4917,10 +5610,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Establishment_of_a_vindication_committee }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4933,8 +5631,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_China_s_Secret_Report = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_China_s_Secret_Report }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 100 }
@@ -4948,10 +5652,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_China_s_Secret_Report }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4964,8 +5673,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Opposing_the_Party_World = {
 		visible = {
-			has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Opposing_the_Party_World }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Let_The_National_People_s_Congress_Go
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = 100 }
@@ -4979,10 +5694,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Opposing_the_Party_World }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -4995,8 +5715,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Praise_for_the_Communist_Party = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_The_Two_Hundred_Policy
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Praise_for_the_Communist_Party }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Establish_The_Two_Hundred_Policy
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = -5 }
@@ -5010,10 +5736,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Praise_for_the_Communist_Party }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -5026,8 +5757,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Silence_on_key_issues = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_The_Two_Hundred_Policy
-	        NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Silence_on_key_issues }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Establish_The_Two_Hundred_Policy
+					NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+				}
+			}
 		}
 	    complete_effect = {
 	        set_temp_variable = { temp_x = -10 }
@@ -5041,10 +5778,15 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	        PRC_faction_struggle_system_faction_influence_change = yes
 		}
 	    available = {
-	        hidden_trigger = {
-	            NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
-	        }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Silence_on_key_issues }
+				AND = {
+					hidden_trigger = {
+						NOT = { has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries }
+					}
+				}
+			}
+		}
 	    cancel_trigger = {
 	        hidden_trigger = {
 	            has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
@@ -5057,8 +5799,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 
 	PRC_50s_The_Two_Hundred_Policy_Launching_a_struggle_against_intellectuals = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Launching_a_struggle_against_intellectuals }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5075,8 +5823,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Encourage_mutual_reporting = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Encourage_mutual_reporting }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5093,8 +5847,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Establishment_of_Fortnightly_Symposium = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Establishment_of_Fortnightly_Symposium }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5111,8 +5871,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Make_them_spit_out_their_toxins_in_the_press = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Make_them_spit_out_their_toxins_in_the_press }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5129,8 +5895,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Collect_revisionist_remarks = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Collect_revisionist_remarks }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5147,8 +5919,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Catch_the_big_rightist_fish = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Catch_the_big_rightist_fish }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5165,8 +5943,14 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Prepare_expert_symposiums = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Prepare_expert_symposiums }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    modifier = {
@@ -5183,16 +5967,27 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 	}
 	PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League = {
 	    visible = {
-	        has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
-	    }
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League }
+				AND = {
+					PRC_normal_hundred = yes
+					has_completed_focus = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+				}
+			}
+		}
 	    complete_effect = {
 	    }
 	    available = {
-			custom_trigger_tooltip = {
-                tooltip = PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League_TT
-				NOT = { check_variable = { PRC_50s_The_Two_Hundred_Policy_Preparation < 100 } }
-            }
-	    }
+			OR = {
+				hidden_trigger = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League }
+				AND = {
+					custom_trigger_tooltip = {
+						tooltip = PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League_TT
+						NOT = { check_variable = { PRC_50s_The_Two_Hundred_Policy_Preparation < 100 } }
+					}
+				}
+			}
+		}
 	    remove_effect = {
 			country_event = {
 				id = PRC_50s_Rework_event.31
@@ -5208,7 +6003,13 @@ PRC_50s_The_Two_Hundred_Policy_categories = {
 PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	PRC_50s_Chinese_People_s_Liberation_Army_Upgrade_aviation_industry = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Upgrade_aviation_industry }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+				}
+			}
 		}
 	    modifier = {
 	        consumer_goods_factor = 0.05
@@ -5236,7 +6037,13 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	}
 	PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_104 = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_104 }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+				}
+			}
 		}
 	    modifier = {
 	        research_speed_factor = -0.01
@@ -5254,7 +6061,13 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	}
 	PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_107 = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_107 }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+				}
+			}
 		}
 	    modifier = {
 	        research_speed_factor = -0.01
@@ -5272,7 +6085,13 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	}
 	PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_113 = {
 		visible = {
-			has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Dongfeng_113 }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Establish_PLA_Air_Force
+				}
+			}
 		}
 	    modifier = {
 	        research_speed_factor = -0.01
@@ -5290,7 +6109,13 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	}
 	PRC_50s_Chinese_People_s_Liberation_Army_Construction_of_6601_Chengdu_class_frigates = {
 		visible = {
-			has_completed_focus = PRC_50s_Upgrade_Conventional_Fleet
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Construction_of_6601_Chengdu_class_frigates }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Upgrade_Conventional_Fleet
+				}
+			}
 		}
 	    modifier = {
 	        industrial_capacity_dockyard = -0.2
@@ -5342,7 +6167,13 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 	}
 	PRC_50s_Chinese_People_s_Liberation_Army_Construction_of_Type_6603_conventional_submarine = {
 		visible = {
-			has_completed_focus = PRC_50s_Upgrade_Conventional_Fleet
+			OR = {
+				AND = { PRC_debug_player = yes has_country_flag = PRC_dbg_PRC_50s_Chinese_People_s_Liberation_Army_Construction_of_Type_6603_conventional_submarine }
+				AND = {
+					PRC_normal_pla = yes
+					has_completed_focus = PRC_50s_Upgrade_Conventional_Fleet
+				}
+			}
 		}
 	    modifier = {
 	        industrial_capacity_dockyard = -0.2
