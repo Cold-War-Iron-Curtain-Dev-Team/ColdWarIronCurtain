@@ -363,10 +363,10 @@ PINNED = {
     'common/scripted_effects/IC_FX_Effects.txt': '87dbc5bafc9fea4918c81e2522560746bd150d3cb54c1f55313f0f92a609cc35',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
     'common/scripted_triggers/IC_Trade_Triggers.txt': '529340275086992e26d944d8dafaaa5535ff67db7269dc3dca2651c83409ba15',
-    'common/scripted_guis/Trade_Finance_Pages.txt': 'b87533556883a16d8bfaa235c895759f89b02957130f050744cc607fcdd8f5a0',
-    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'b060303ef36e71cdfcbca0bd7c242d5dde463880ca56f735b8180d3f1960481e',
-    'interface/Trade_Finance_Pages.gui': 'a90e2705ae3438e98ce8e821b0991827a15bc35d1063caab8073151831b273b8',
-    'localisation/english/trade_finance_pages_l_english.yml': '2cc958114807fded24382e9fa003d68de02e44cd1d1c60f080f87d04397a6511',
+    'common/scripted_guis/Trade_Finance_Pages.txt': '9967f36b9bf2d10e42147c7c46a3c961245fad2e5ba4cf0c6b1fda3837821955',
+    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': '27e84dddec56ac954e564fe03a508ed428c3d2de33fbe7aca966fa8e056c5723',
+    'interface/Trade_Finance_Pages.gui': '0abeaf545208bf4ecff854630aaf90f922cc7d7f258b8f011d0f1b4ae345b8fb',
+    'localisation/english/trade_finance_pages_l_english.yml': '56050af6fa976f44c908e28090f651a3d5873a88bf2e70fb1282c9bbddebc9a0',
     'common/scripted_guis/CWIC_crisis_alert_gui.txt': '8564389da1316c66210035ef5a99f676b4ed41b18489cc0b6127aa04d6a85489',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)

@@ -370,7 +370,8 @@ class Census(unittest.TestCase):
 
     def test_commitment_contract(self):
         for old, new in (('cwic_trq_avail > cwic_trq_bill', 'currentMoney > cwic_trq_bill'),
-                         ('\t\t\tcwic_trade_row_stop = yes\n\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes', '\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes')):
+                         ('\t\t\tcwic_trade_row_stop = yes\n\t\t}\n\t\telse = {\n\t\t\tset_temp_variable = { cwic_trq_reason = 6 }',
+                          '\t\t}\n\t\telse = {\n\t\t\tset_temp_variable = { cwic_trq_reason = 6 }')):
             settle = census.appended(self.worktree[census.TRADE], census.MARKER)[1]
             self.assertIn(old, settle, old)
             self.assertNotEqual(census.check_settlement(settle.replace(old, new, 1)), [], old)

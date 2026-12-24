@@ -581,14 +581,13 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
                                  prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), dsp=Decimal(0), prm=Decimal(0), rte=int(terms[0]) if terms else 2,
-                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0))
+                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0), src=int(src))
             if terms:
                 summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
             summary['requests'] += 1
             if shadow:
                 if int(src) not in range(1, 7):
                     raise LogError(f'{where}: unknown settlement terms {src}')
-                requests[rid]['src'] = int(src)
                 accounts[buyer].orders[rid] = requests[rid]
         elif kind == 'LEG':
             buyer, seller, rid, item, got, post, resid, released, reason, *terms = v
@@ -609,8 +608,10 @@ def check(paths, allow_unseen=False, ledger=None):
             else:
                 if buyer != req['buyer'] or int(Decimal(item)) != req['item']:
                     failures.append(f'{where}: request {rid} buyer or item changed')
-                if not 0 <= got <= sent <= (req['qty'] or req['dsp']) or not 0 <= premium <= got / 4 or premium and req['rte'] == 1:
-                    failures.append(f'{where}: attributed {got} of {sent} with premium {premium} outside 0..{req["qty"] or req["dsp"]}')
+                # A royalty row's quantity follows the state's output each month, so its REQ quantity is no bound.
+                cap = sent if req['src'] == 6 else req['qty'] or req['dsp']
+                if not 0 <= got <= sent <= cap or not 0 <= premium <= got / 4 or premium and req['rte'] == 1:
+                    failures.append(f'{where}: attributed {got} of {sent} with premium {premium} outside 0..{cap}')
                 if shadow and sent and (sent, premium) != (req['dsp'], req['prm']):
                     failures.append(f'{where}: billed {sent} dispatched with premium {premium}, allocated {req["dsp"]} and {req["prm"]}')
                 want = bill(got + premium, req['price'], req['resid']) if sent > 0 else (Decimal(0), req['resid'])

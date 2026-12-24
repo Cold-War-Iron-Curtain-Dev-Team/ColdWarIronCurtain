@@ -3032,3 +3032,42 @@ Four grants are on states with no resources: PER to the USA on 411 and 412 (oil)
 - `trade_settlement.py check` reconciles every run.
 
 **Trade tab.** Royalty rows say "Royalty on resource rights, at half the world price." (`cwic_tov_auto` 2). The PER to USA peace grant (`USA_Persian_War_Ends`) now gives Khuzestan, 413, instead of 411 and 412, which have no oil.
+
+## Calibration, measure only, 2026-12-23
+
+**Method (approved).** Three natural runs of three years at each bookmark, no rule or number changed. `./sandbox.sh calibration [YEARS] [REPS] [STARTS]` builds `trade_runtime.py build DIR --natural --calibration YEARS`, which logs monthly `TRR;cal`, `TRR;pop` and `TRR;price` rows on the 3rd and a daily `TRR;tick`. `calibration_report.py LOG...` writes the tables. All six runs reached the end, every log passes `trade_settlement.py check`, and the error logs have no entries from the new code.
+
+| Measure, mean of 3 runs | 1949 | 1980 |
+|---|---:|---:|
+| Basic goods short | 42.1% | 44.7% |
+| Durable goods short | 44.4% | 40.6% |
+| Vehicles short | 34.5% | 67.3% |
+| Electronics short | 22.8% | 47.6% |
+| Basic coverage | 80% | 84% |
+| Durable coverage | 87% | 87.5% |
+| Vehicles coverage | 65% | 51.5% |
+| Electronics coverage | 67% | 50.5% |
+| Countries in a CG crisis of 2+ | 7.1 | 45.3 |
+| Ordinary pairs short 3+ months running | 14.6% | 12.3% |
+| World cash, start to end | 1377 to 5950 | 4605 to 29100 |
+| Countries below 0 X | 0 | at most 1 |
+| Orders refused in 3 years | 56-74 | 34-56 |
+| ms per day | 586-849 | 600-766 |
+| Extra ms on the 1st and 2nd | 210-250 | 255-275 |
+
+**Findings for review.**
+- Raw goods are never short and no raw seller ran out. Every shortage is consumer goods.
+- The longest streaks last the whole run: SPR, CHI, FRA and HOL basic goods in 1949; TUR, PRC, JAP and HOL basic goods in 1980.
+- Prices: in 1949 food falls from 0.50 to 0.20 (floor 0.15) and rare earths rise from 2.0 to 3.77 (5.61 in one run); aluminium ends at 1.31 and steel at 1.14. In 1980 chromium rises from 10 to 19 (27.17 in one run).
+- Cash piles up. The SOV goes from 197 to about 2900 (1949) and from 706 to 12447 (1980); ENG, JAP and the USA also accumulate.
+- GDP growth per year against Maddison, 1949: USA 2.36 (3.61), RAJ 2.83 (3.74), KUW 0.5 (5.13), SGP 2.8 (7.66); JAP 7.7 and KOR 6.35. In 1980: USA 2.57, RAJ 2.80, KUW 1.1, and SGP 27.5, which goes from 75 to 153 and needs a look.
+- The three 1980 runs are almost identical, so repetitions there add little.
+
+No rule or number has changed. Proposals wait for review.
+
+## Player views, 2026-12-23
+
+- **Order history.** A human's closed order stays in the order list for three closes with its reason (`cwic_tov_state_10`-`15`): finished, war or embargo, seller gone, aged out, refused, or cancelled before anything arrived. `cwic_trade_history_add` records up to 20 rows; `cwic_trade_history_age` drops them.
+- **Resource rights on the Reserves page.** "Resource rights" shows last month's royalties, received less paid (`cwic_rr_last`); the tooltip gives the amount due at the next close (`cwic_rr_due`).
+- **Trade tab and pie.** Both read settled legs: in a 1949 USA game the tab showed exports 1942.2M and imports 141.8M for September, and the log's settle row has 1.94228 and 0.14188 D. The pie's Trade line was 1.94B.
+- **Game test** (USA 1949 and POL 1980, at 1280x720 and 1920x1080). A +1 then -1 before delivery left "Your order. Cancelled before anything arrived." It was still listed after the August and September closes and gone after the November close. The rights line showed -0.139B with -0.139 due. POL showed its bloc clearing balance, 0.16B, and the whole page fits at 1920x1080. Tooltips print `$$` literally, so the target and rights tooltips now say "billion".
