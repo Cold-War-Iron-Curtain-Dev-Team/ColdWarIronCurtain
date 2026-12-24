@@ -5,6 +5,7 @@ CWIC_Banking_API.txt, CWIC_Banking_Triggers.txt) in exact HOI4 fixed-point arith
 bit-for-bit parity against banking_reference.py, alongside generator, formatting, NOT-block,
 localisation, and Finance GUI checks.
 """
+import datetime as dt
 import operator
 import re
 import sys
@@ -34,9 +35,11 @@ TRIGGERS_PATH = MOD / "common" / "scripted_triggers" / "CWIC_Banking_Triggers.tx
 SCREEN_SGUI = MOD / "common" / "scripted_guis" / "CWIC_Banking_Screen.txt"
 SCREEN_GUI = MOD / "interface" / "CWIC_Banking_Screen.gui"
 
+LENDING = ENGINE_PATH.with_name("CWIC_Banking_Lending.txt")
 PROJECTS = ENGINE_PATH.with_name("CWIC_Banking_Projects.txt")
 PROJECT_TRIGGERS = TRIGGERS_PATH.with_name(PROJECTS.name)
 BANKING_TXT_FILES = [
+    LENDING, bb.OFFERS, bb.CATEGORY, bb.DECISIONS,
     PROJECTS,
     PROJECT_TRIGGERS,
     bb.ON_ACTIONS.with_name(PROJECTS.name),
@@ -67,6 +70,7 @@ def load_blocks(path):
 
 EFFECTS = {
     **load_blocks(ENGINE_PATH),
+    **load_blocks(LENDING),
     **load_blocks(PROJECTS),
     **load_blocks(API_PATH),
     **load_blocks(bb.TABLES),
@@ -74,7 +78,7 @@ EFFECTS = {
 LOANS = load_blocks(ENGINE_PATH.with_name("IC_Loans_and_Interest_Rate_Effects.txt"))
 for key in ("cwic_apply_domestic_capacity", "cwic_refresh_domestic_rate", "domestic_bond_calc"):
     EFFECTS[key] = LOANS[key]
-TRIGGERS = {**load_blocks(TRIGGERS_PATH), **load_blocks(PROJECT_TRIGGERS)}
+TRIGGERS = {**load_blocks(bb.OFFERS), **load_blocks(TRIGGERS_PATH), **load_blocks(PROJECT_TRIGGERS)}
 PACK = br.load()
 
 
@@ -123,6 +127,11 @@ class BankCountry:
             self.saved[var] = val
 
     def condition(self, key, _op, arg):
+        if key == "tag":
+            return self.tag == arg
+        if key == "date":
+            assert _op == ">"
+            return getattr(self, "today", dt.date(self.saved["global.year"] // ONE, 1, 1)) >= dt.date(*(int(n) for n in arg.split(".")))
         if key == "OR":
             return any(self.condition(*row) for row in arg)
         if key == "AND":
@@ -222,6 +231,11 @@ class BankCountry:
                 self.modifiers.add(get(arg, "modifier"))
             elif key == "log":
                 self.logs.append(arg)
+            elif key == "cwic_change_money":
+                # Positive path only. These are loan receipts, never deficit spending.
+                amount = self.value("money_change_temp")
+                assert self.economy and amount > 0
+                self.saved["currentMoney"] = fp.add(self.value("currentMoney"), amount)
             elif key == "cwic_try_elective_spend":
                 self._elective_spend()
             elif key in EFFECTS:
@@ -279,7 +293,11 @@ class BankingBuildAndFormatTests(unittest.TestCase):
 
         blocks = getall(parse(bb.SLOC.read_text(encoding="utf-8-sig")), "defined_text")
         selectors = {get(b, "name"): getall(b, "text") for b in blocks}
-        self.assertEqual(set(selectors), {"GetCWICBankRegime", "GetCWICBankStressTier", "GetCWICBankStance",
+        loan_loc = {"GetCWICBankLoan" + role + field for role in ("A", "B", "Active")
+                    for field in ("Title", "Brief", "Terms", "Return")}
+        loan_loc.update("GetCWICBankLoan" + role + field for role in ("A", "B") for field in ("Cost", "Decision"))
+        self.assertEqual(set(selectors), loan_loc | {
+                                          "GetCWICBankLoanStatus", "GetCWICBankRegime", "GetCWICBankStressTier", "GetCWICBankStance",
                                           "GetCWICBankAuthority", "GetCWICBankPolicyTime", "GetCWICBankSupportTime",
                                           "GetCWICBankSector", "GetCWICBankIncomingSector", "GetCWICBankSize",
                                           "GetCWICBankOutcome", "GetCWICBankProject", "GetCWICBankIncoming", "GetCWICBankIssue"})
@@ -290,10 +308,13 @@ class BankingBuildAndFormatTests(unittest.TestCase):
                 self.assertEqual(keys[loc_key], 1, f"{name} -> missing loc key {loc_key}")
 
         ev = Eval(None, State())
-        for tag in ("JAP", "USA", "ENG", "ETH"):
+        for tag in ("JAP", "USA", "ENG", "FRA", "WGR", "SWI", "ETH"):
             row = next(r for r in selectors["GetCWICBankAuthority"] if ev.all(get(r, "trigger", []), State(tag=tag)))
             expected = "generic" if tag == "ETH" else tag
             self.assertEqual(get(row, "localization_key"), "CWIC_bank_authority_" + expected)
+        for day, suffix in (((1957, 7, 31), "_early"), ((1957, 8, 1), "")):
+            row = next(r for r in selectors["GetCWICBankAuthority"] if ev.all(get(r, "trigger", []), State(tag="WGR", date=day)))
+            self.assertEqual(get(row, "localization_key"), "CWIC_bank_authority_WGR" + suffix)
         for code, expected in ((1, "CWIC_bank_regime_monobank"), (2, "CWIC_bank_regime_state_guided"),
                                (3, "CWIC_bank_regime_commercial_market"), (4, "CWIC_bank_regime_traditional_rentier"),
                                (0, "CWIC_bank_regime_unknown")):
@@ -357,6 +378,9 @@ class BankingBuildAndFormatTests(unittest.TestCase):
         order = [key for key, _, _ in get(close, "if")]
         self.assertNotIn("on_monthly", startup)
         self.assertEqual(order.count("cwic_bank_monthly_pulse"), 1)
+        self.assertEqual(order.count("cwic_bl_close_month"), 1)
+        self.assertLess(order.index("cwic_bank_monthly_pulse"), order.index("cwic_bl_close_month"))
+        self.assertLess(order.index("cwic_bl_close_month"), order.index("cwic_bank_manage_policy"))
         self.assertLess(order.index("cwic_imf_tranche_payout"), order.index("cwic_bank_monthly_pulse"))
         self.assertLess(order.index("cwic_bank_monthly_pulse"), order.index("cwic_pf_ai_sponsor"))
         hooks = get(parse(bb.ON_ACTIONS.with_name(PROJECTS.name).read_text(encoding="utf-8-sig")), "on_actions")
