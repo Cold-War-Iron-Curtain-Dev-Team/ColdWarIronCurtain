@@ -1,0 +1,104 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { any_country = { cwic_merc_enabled = yes } }
+				# on_startup runs outside every scope and a scripted effect needs one (error.log named
+				# this call in the game run of 2026-12-21). The registry writes global arrays only.
+				random_country = { cwic_merc_registry = yes }
+				every_country = {
+					limit = { OR = { is_ai = no has_country_flag = cm_version_1 } }
+					cwic_merc_setup = yes
+					if = { limit = { cwic_merc_has_company = yes } cwic_merc_recalculate = yes }
+				}
+			}
+		}
+	}
+	on_daily = {
+		effect = {
+			if = { limit = { check_variable = { cm_phase > 0 } cwic_merc_enabled = yes } cwic_merc_tick = yes }
+			# What the decision headers and the register show, for a country a person plays.
+			if = { limit = { is_ai = no cwic_merc_enabled = yes } cwic_merc_d_bars = yes }
+		}
+	}
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { cwic_merc_enabled = yes }
+				if = { limit = { tag = UNS } cwic_merc_registry = yes }
+				if = {
+					limit = { is_ai = yes cwic_merc_eligible = yes }
+					cwic_merc_ai_week = yes
+				}
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { cwic_merc_enabled = yes }
+				if = {
+					limit = { has_country_flag = cm_company }
+					add_to_variable = { cm_service_months = 1 }
+					if = {
+						limit = { check_variable = { cm_service_months > 11 } }
+						set_variable = { cm_service_months = 0 }
+						for_each_loop = {
+							array = cm_status index = cm_i value = cm_h
+							if = { limit = { check_variable = { cm_h < 4 } } add_to_variable = { cm_age^cm_i = 1 } }
+						}
+					}
+					cwic_merc_monthly_company = yes
+					cwic_merc_dirty = yes
+				}
+				if = { limit = { cwic_merc_eligible = yes } cwic_merc_campaigns = yes }
+				# The scenes of the record, each once, for the country and the months it belongs to.
+				cwic_merc_scenes = yes
+				if = { limit = { is_ai = yes cwic_merc_eligible = yes } cwic_merc_ai_month = yes }
+			}
+		}
+	}
+	on_peace = {
+		effect = {
+			if = { limit = { cwic_merc_enabled = yes } set_global_flag = { flag = cm_demobilization days = 90 value = 1 } }
+			if = { limit = { has_war = no cwic_merc_is_field = yes cwic_merc_garrison = no } cwic_merc_end_contract = yes }
+		}
+	}
+	on_war_relation_added = {
+		effect = {
+			# Both clients now at war cannot retain the same contractor. End the
+			# aggressor's engagement before checking the defender's sponsor.
+			if = {
+				limit = {
+					check_variable = { cm_phase = 2 } has_variable = cm_provider
+					OR = {
+						check_variable = { cm_provider = FROM.id }
+						AND = { FROM = { has_variable = cm_provider } check_variable = { cm_provider = FROM.cm_provider } }
+					}
+				}
+				cwic_merc_end_contract = yes
+			}
+			FROM = {
+				if = {
+					limit = { check_variable = { cm_phase = 2 } check_variable = { cm_provider = ROOT.id } }
+					cwic_merc_end_contract = yes
+				}
+			}
+		}
+	}
+	on_capitulation = { effect = { cwic_merc_recall_all = yes } }
+	on_annex = {
+		effect = {
+			FROM = {
+				cwic_merc_recall_all = yes
+				if = {
+					limit = { has_country_flag = cm_company }
+					remove_from_array = { global.cm_sponsors = THIS.id }
+					if = { limit = { has_country_flag = cm_ai_founder } subtract_from_variable = { global.cm_ai_count = 1 } }
+					clr_country_flag = cm_company
+					set_country_flag = cm_dormant
+				}
+			}
+		}
+	}
+}

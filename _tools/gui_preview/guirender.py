@@ -191,26 +191,18 @@ class Data:
         return self._sprite[name]
 
     def texture(self, rel):
-        rel = rel.replace('//', '/').replace('\\', '/').strip().lstrip('/')
+        rel = rel.replace('//', '/').replace('\\', '/').strip()
         if rel not in self._tex:
             img = None
-            # the engine falls back to a .dds of the same name when a .tga is missing
-            # (vanilla GFX_button_94x31 names a .tga; only the .dds ships)
-            names = [rel] + ([rel[:-4] + '.dds'] if rel.lower().endswith('.tga') else [])
-            found = False
-            for name in names:
-                for root in (MOD, GAME):
-                    p = os.path.join(root, name)
-                    if os.path.exists(p):
-                        found = True
-                        try:
-                            img = load_image(p)
-                        except Exception as e:  # noqa
-                            self.missing.add('unreadable %s (%s)' % (name, e))
-                        break
-                if found:
+            for root in (MOD, GAME):
+                p = os.path.join(root, rel)
+                if os.path.exists(p):
+                    try:
+                        img = load_image(p)
+                    except Exception as e:  # noqa
+                        self.missing.add('unreadable %s (%s)' % (rel, e))
                     break
-            if not found:
+            else:
                 self.missing.add('texture ' + rel)
             self._tex[rel] = img
         return self._tex[rel]
@@ -614,6 +606,8 @@ class Eval:
         if '^' in name:
             arr, idx = name.split('^', 1)
             lst = ctx.arrays.get(arr.replace('global.', ''), [])
+            if idx == 'num':
+                return float(len(lst))
             i = int(self.var(idx, ctx))
             return float(lst[i]) if 0 <= i < len(lst) else 0.0
         if name.startswith('global.'):
@@ -720,6 +714,11 @@ class Eval:
             body = m.group(1)
             if body.startswith('?'):
                 name, _, fmt = body[1:].partition('|')
+                named = re.match(r'(.+)\.Get(Name|NameDef|NameDefCap|Adjective)$', name)
+                if named:
+                    # a variable that holds a country or a state: the preview state may give it a name
+                    held = int(self.var(named.group(1), ctx))
+                    return getattr(self.st, 'names', {}).get(held, 'No. %d' % held)
                 val = self.var(name, ctx)
                 digits = re.search(r'\d', fmt)
                 pct = '%' in fmt
@@ -779,12 +778,9 @@ class Renderer:
         return cv
 
     def visible(self, elname, ctx):
-        # a scripted GUI may have more than one triggers block (Finance_tab_menu has two)
-        for trg in getall(self.ctx_sgui, 'triggers'):
-            blk = get(trg, elname + '_visible')
-            if blk is not None:
-                return self.ev.all(blk, ctx)
-        return True
+        trg = get(self.ctx_sgui, 'triggers', [])
+        blk = get(trg, elname + '_visible')
+        return True if blk is None else self.ev.all(blk, ctx)
 
     def container(self, cv, blk, ox, oy, clip, ctx):
         size = get(blk, 'size', [])
@@ -806,13 +802,6 @@ class Renderer:
                 continue
             pos = get(el, 'position', [])
             x, y = ox + int(num(get(pos, 'x'))), oy + int(num(get(pos, 'y')))
-            # a scripted GUI may place an element from a variable (properties = { name = { x = .. y = .. } })
-            prop = get(get(self.ctx_sgui, 'properties', []), ename) if ename else None
-            if prop:
-                if get(prop, 'x') is not None:
-                    x = ox + int(self.ev.var(get(prop, 'x'), ctx))
-                if get(prop, 'y') is not None:
-                    y = oy + int(self.ev.var(get(prop, 'y'), ctx))
             if kl == 'background':
                 self.sprite(cv, get(el, 'quadTextureSprite') or get(el, 'spriteType'), ox, oy, w, h, myclip, 1.0, ename, ctx)
             elif kl == 'icontype':
@@ -844,13 +833,18 @@ class Renderer:
                     ey = y + (i - first) * sh
                     if ey + sh <= myclip[1] or ey >= myclip[3]:
                         continue
-                    ctx.vars[get(dl, 'index') or 'i'] = i  # the engine's default index name is i
-                    ctx.vars[get(dl, 'value') or 'v'] = arr[i]  # and the entry's own value is v
+                    ctx.vars[get(dl, 'index')] = i
+                    if get(dl, 'value'):
+                        ctx.vars[get(dl, 'value')] = arr[i]
                     self.container(cv, entry, x, ey, myclip, ctx)
 
     def sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx):
         if not name:
             return None
+        # properties = { element = { image = "[scripted text]" } } names the sprite to draw
+        swap = get(get(get(self.ctx_sgui, 'properties', []), elname, []), 'image') if elname else None
+        if swap:
+            name = self.ev.text(swap, ctx, literal=True).strip() or name
         sp = self.data.sprite(name)
         if not sp:
             return None
@@ -879,12 +873,7 @@ class Renderer:
             return (w, h)
         frames = max(1, int(num(sp.get('noofframes', 1), 1)))
         fw = tex[0] // frames
-        # a frame set by the scripted GUI's properties (1 is the first), else the first
-        frame = 1
-        prop = get(get(self.ctx_sgui, 'properties', []), elname) if frames > 1 else None
-        if prop and get(prop, 'frame') is not None:
-            frame = min(frames, max(1, int(self.ev.var(get(prop, 'frame'), ctx))))
-        img = crop(tex, (frame - 1) * fw, 0, fw, tex[1]) if frames > 1 else tex
+        img = crop(tex, 0, 0, fw, tex[1]) if frames > 1 else tex
         if w and h and sp['kind'] != 'spritetype':
             img = resize(img, w, h)
         elif scale != 1.0:

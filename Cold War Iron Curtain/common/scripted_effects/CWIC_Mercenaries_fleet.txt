@@ -1,0 +1,73 @@
+# Equipment lots 5 to 10 have an immutable fleet file as well as an inventory
+# counter. Status 0 in depot, 1 issued, 2 awaiting repair, 3 written off.
+cwic_merc_register_vehicle = {
+	if = {
+		limit = { check_variable = { cm_type > 4 } check_variable = { cm_type < 11 } }
+		for_loop_effect = {
+			end = cm_delta value = cm_new_lot
+			set_variable = { cm_vehicle = cm_machine^num }
+			add_to_array = { cm_machine = cm_type }
+			add_to_array = { cm_condition = 0 }
+			add_to_array = { cm_tours = 0 }
+			add_to_array = { cm_last_client = THIS.id }
+			add_to_array = { cm_repairs = 0 }
+			set_variable_to_random = { var = cm_callsign min = 1 max = 13 integer = yes }
+			add_to_array = { cm_nickname = cm_callsign }
+		}
+	}
+}
+cwic_merc_find_vehicle = {
+	set_variable = { cm_selected_vehicle = -1 }
+	for_each_loop = {
+		array = cm_machine index = cm_vno value = cm_vtype
+		if = {
+			limit = {
+				check_variable = { cm_vtype = cm_search_lot }
+				check_variable = { cm_condition^cm_vno = cm_search_state }
+				OR = { check_variable = { cm_selected_vehicle < 0 } check_variable = { cm_vno = cm_vehicle } }
+			}
+			set_variable = { cm_selected_vehicle = cm_vno }
+		}
+	}
+}
+cwic_merc_check_loadout = {
+	set_variable = { cm_selected_vehicle = -1 }
+	if = {
+		limit = { check_variable = { cm_load > 4 } check_variable = { cm_load < 11 } }
+		set_temp_variable = { cm_search_lot = cm_load }
+		set_temp_variable = { cm_search_state = 0 }
+		cwic_merc_find_vehicle = yes
+	}
+}
+cwic_merc_repair_lot = {
+	set_temp_variable = { cm_search_lot = cm_kit }
+	set_temp_variable = { cm_search_state = 2 }
+	cwic_merc_find_vehicle = yes
+	if = {
+		limit = { OR = { check_variable = { cm_kit < 5 } check_variable = { cm_kit > 10 } check_variable = { cm_selected_vehicle > -1 } } }
+		set_temp_variable = { cm_delta = cm_repair }
+		multiply_temp_variable = { cm_delta = -1 }
+		cwic_merc_change_funds = yes
+		subtract_from_variable = { cm_damage^cm_kit = 1 }
+		add_to_variable = { cm_gear^cm_kit = 1 }
+		if = {
+			limit = { check_variable = { cm_selected_vehicle > -1 } }
+			set_variable = { cm_condition^cm_selected_vehicle = 0 }
+			add_to_variable = { cm_repairs^cm_selected_vehicle = 1 }
+		}
+	}
+}
+cwic_merc_receive_vehicle = {
+	if = {
+		limit = { check_variable = { PREV.cm_serial_no > -1 } }
+		set_temp_variable = { cm_returning = PREV.cm_serial_no }
+		set_variable = { cm_condition^cm_returning = 0 }
+		if = { limit = { check_variable = { PREV.cm_damaged = 1 } } set_variable = { cm_condition^cm_returning = 2 } }
+		if = { limit = { check_variable = { PREV.cm_damaged = 2 } } set_variable = { cm_condition^cm_returning = 3 } }
+		if = {
+			limit = { check_variable = { PREV.cm_outcome > 0 } }
+			add_to_variable = { cm_tours^cm_returning = 1 }
+			set_variable = { cm_last_client^cm_returning = PREV.id }
+		}
+	}
+}

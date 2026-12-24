@@ -1,0 +1,52 @@
+cwic_merc_campaigns = {
+	if = {
+		limit = { check_variable = { cm_case > 0 } check_variable = { cm_phase = 0 } cwic_merc_job_valid = no }
+		set_variable = { cm_case = 0 }
+	}
+	if = {
+		limit = {
+			OR = { tag = MAL tag = KAG tag = DOC tag = SAU }
+			NOT = { has_country_flag = cm_wait }
+		}
+		cwic_merc_setup = yes
+		if = {
+			limit = { check_variable = { cm_phase = 0 } check_variable = { cm_case = 0 } }
+			if = {
+				limit = { tag = MAL MAL_emergency_contest_active = yes check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 1 }
+				set_variable = { cm_job = 3 }
+				if = { limit = { check_variable = { cm_campaign_stage = 1 } } set_variable = { cm_job = 6 } }
+				if = { limit = { check_variable = { cm_campaign_stage = 2 } } set_variable = { cm_job = 5 } }
+			}
+			else_if = {
+				limit = { tag = KAG has_global_flag = katanga_seceded NOT = { has_global_flag = katanga_reintegrated } check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 2 }
+				set_variable = { cm_job = 7 }
+				if = { limit = { check_variable = { cm_campaign_stage = 1 } has_war = yes } set_variable = { cm_job = 11 } }
+				if = { limit = { check_variable = { cm_campaign_stage = 2 } } set_variable = { cm_job = 5 } }
+			}
+			else_if = {
+				limit = { tag = DOC date > 1963.12.31 has_war_with = COG check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 3 }
+				set_variable = { cm_job = 10 }
+				if = { limit = { check_variable = { cm_campaign_stage = 1 } } set_variable = { cm_job = 5 } }
+				if = { limit = { check_variable = { cm_campaign_stage = 2 } } set_variable = { cm_job = 4 } }
+			}
+			else_if = {
+				limit = { tag = SAU date > 1974.12.31 check_variable = { cm_campaign_stage < 3 } }
+				set_variable = { cm_case = 4 }
+				set_variable = { cm_job = 1 }
+			}
+			if = {
+				limit = { check_variable = { cm_case > 0 } }
+				cwic_merc_quote = yes
+				set_country_flag = { flag = cm_wait days = 180 value = 1 }
+				set_variable = { cm_doc_case = cm_case }
+				if = { limit = { is_ai = no } country_event = { id = cwic_merc.11 } }
+				else = { cwic_merc_ai_budget = yes }
+				if = { limit = { check_variable = { cm_phase = 0 } is_ai = yes } set_variable = { cm_case = 0 } }
+			}
+		}
+	}
+}
+

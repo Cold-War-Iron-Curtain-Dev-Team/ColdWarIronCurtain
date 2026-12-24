@@ -1,0 +1,95 @@
+cwic_merc_next_site = {
+	clear_array = cm_sites
+	for_each_scope_loop = {
+		array = owned_states
+		if = { limit = { is_controlled_by = PREV } add_to_array = { PREV.cm_sites = THIS } }
+	}
+	if = {
+		limit = { check_variable = { cm_sites^num > 0 } }
+		if = { limit = { NOT = { check_variable = { cm_site_idx < cm_sites^num } } } set_variable = { cm_site_idx = 0 } }
+		set_variable = { cm_site = cm_sites^cm_site_idx }
+		add_to_variable = { cm_site_idx = 1 }
+	}
+}
+cwic_merc_move = {
+	if = {
+		limit = { cwic_merc_has_company = yes cwic_merc_site_ok = yes }
+		set_variable = { cm_base = cm_site }
+		set_country_flag = { flag = cm_moving days = 30 value = 1 }
+		clr_country_flag = cm_displaced
+		set_temp_variable = { cm_delta = -5 } cwic_merc_change_funds = yes
+	}
+}
+cwic_merc_construct = {
+	set_temp_variable = { cm_chosen_lane = 0 }
+	if = { limit = { check_variable = { cm_queue^0 > 0 } } set_temp_variable = { cm_chosen_lane = 1 } }
+	set_variable = { cm_queue^cm_chosen_lane = cm_fac }
+	set_variable = { cm_left^cm_chosen_lane = cm_building^cm_fac }
+	add_to_variable = { cm_left^cm_chosen_lane = 1 }
+	set_temp_variable = { cm_delta = cm_construction }
+	multiply_temp_variable = { cm_delta = -1 } cwic_merc_change_funds = yes
+}
+cwic_merc_recruit = {
+	if = {
+		limit = { cwic_merc_based = yes check_variable = { cm_staff < cm_staff_cap } NOT = { check_variable = { cm_funds < cm_tuition } } }
+		set_temp_variable = { cm_delta = cm_tuition }
+		multiply_temp_variable = { cm_delta = -1 } cwic_merc_change_funds = yes
+		set_temp_variable = { cm_expert = cm_dept }
+		cwic_merc_add_specialist = yes
+		set_variable = { cm_p = cm_new }
+		if = { limit = { check_variable = { cm_source = 4 } } clr_country_flag = cm_rescue }
+		if = { limit = { check_variable = { cm_source = 5 } } add_manpower = -1 }
+		if = { limit = { check_variable = { cm_source = 7 } } clr_country_flag = cm_displaced_staff }
+	}
+}
+cwic_merc_next_client = {
+	if = {
+		limit = { check_variable = { cm_clients^num > 0 } }
+		if = { limit = { NOT = { check_variable = { cm_ci < cm_clients^num } } } set_variable = { cm_ci = 0 } }
+		set_variable = { cm_recall_target = cm_clients^cm_ci }
+		var:cm_recall_target = {
+			PREV = {
+				set_variable = { cm_active_job = PREV.cm_job }
+				set_variable = { cm_active_team = PREV.cm_bound }
+				set_variable = { cm_active_days = PREV.cm_days }
+			}
+		}
+		add_to_variable = { cm_ci = 1 }
+	}
+	else = { clear_variable = cm_recall_target }
+}
+cwic_merc_next_supplier = {
+	clear_variable = cm_bidder
+	if = {
+		limit = { check_variable = { global.cm_sponsors^num > 0 } }
+		if = { limit = { NOT = { check_variable = { cm_supplier < global.cm_sponsors^num } } } set_variable = { cm_supplier = 0 } }
+		set_variable = { cm_bidder = global.cm_sponsors^cm_supplier }
+		var:cm_bidder = {
+			PREV = {
+				set_variable = { cm_bidder_name = PREV.cm_name }
+				set_variable = { cm_bidder_rep = PREV.cm_rep }
+			}
+		}
+		add_to_variable = { cm_supplier = 1 }
+	}
+}
+# cwic_merc_campaigns is written by _tools/mercenaries/tables.py (CWIC_Mercenaries_campaigns.txt).
+
+# User-triggered filter only. No daily search over the board.
+cwic_merc_find_offer = {
+	set_temp_variable = { cm_found_offer = 0 }
+	for_each_loop = {
+		array = global.cm_board index = cm_search_index value = cm_search_country break = cm_found_offer
+		set_variable = { cm_row = cm_search_index }
+		cwic_merc_read_offer = yes
+		if = {
+			limit = { cwic_merc_can_sign = yes cwic_merc_free_person = yes }
+			set_temp_variable = { cm_found_offer = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { cm_found_offer = 0 } }
+		clear_variable = cm_employer
+		set_variable = { cm_brief = 0 }
+	}
+}
