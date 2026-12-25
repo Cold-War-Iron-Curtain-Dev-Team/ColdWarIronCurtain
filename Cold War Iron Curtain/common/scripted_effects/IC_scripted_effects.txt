@@ -6189,26 +6189,6 @@ ic_pulse = {
 		}
 	}
 	else_if = {
-		limit = { original_tag = BFR }
-		if = {
-			limit = {
-				tag = BFR
-				NGA = {
-					has_country_flag = biafra_war
-				}
-				check_variable = {
-					global.province_controllers^2050 = BFR.id
-				}
-			}
-			white_peace = NGA
-			if = { limit = { country_exists = BNN } BNN = { white_peace = NGA } }
-			news_event = BFR.104
-			NGA = {
-				clr_country_flag = biafra_war
-			}
-		}
-	}
-	else_if = {
 		limit = { original_tag = WGR }
 		if = {
 			limit = {
@@ -14619,43 +14599,39 @@ ic_pulse = {
 	}
 	if = {
 		limit = {
-			date > 1962.1.1
-			1014 = {
-				is_fully_controlled_by = BFR
-			}
-			BFR = {
-				has_war_with = NGA
-			}
+			original_tag = BFR
+			tag = BFR
+			has_war_with = NGA
+			NGA = { has_country_flag = biafran_war }
 		}
-		BNN = {
-			transfer_state = 1014
-		}
-	}
-	if = {
-		limit = { original_tag = BFR }
+		# BFR.105 establishes Benin in the Delta. State 1014 also has a separate decision.
 		if = {
 			limit = {
-				tag = BFR
-				has_war_with = NGA
-				1011 = {
-					is_fully_controlled_by = BFR
-				}
+				NOT = { country_exists = BNN }
+				1403 = { is_owned_by = NGA is_fully_controlled_by = BFR }
 			}
 			country_event = BFR.105
 		}
 		if = {
 			limit = {
-				tag = BFR
-				has_war_with = NGA
-				date > 1962.1.1
-				NGA = {
-					has_country_flag = biafra_war
-				}
-				1403 = {
-					is_fully_controlled_by = BFR
-				}
+				BNN = { is_subject_of = BFR }
+				1014 = { is_owned_by = NGA is_fully_controlled_by = BFR }
 			}
-			country_event = BFR.103
+			BNN = { transfer_state = 1014 }
+		}
+		# Capture of Lagos ends the war. Only the joint settlement frees Benin.
+		if = {
+			limit = { controls_province = 2050 }
+			if = {
+				limit = {
+					1011 = { is_owned_by = NGA is_fully_controlled_by = BFR }
+					BNN = { is_subject_of = BFR owns_state = 1014 }
+				}
+				country_event = BFR.103
+			}
+			else = {
+				cwic_biafra_secure_independence = yes
+			}
 		}
 	}
 	else_if = {
@@ -20863,4 +20839,28 @@ cwic_kuwait_1990_negotiate_withdrawal = {
 			country_event = USA_IRQ88b.14
 		}
 	}
+}
+
+# Biafra can secure independence while other Nigerian conflicts are still active.
+cwic_biafra_end_war = {
+	white_peace = NGA
+	if = {
+		limit = { country_exists = BNN BNN = { is_subject_of = BFR has_war_with = NGA } }
+		BNN = { white_peace = NGA }
+	}
+	NGA = {
+		clr_country_flag = biafran_war
+		if = {
+			limit = {
+				NOT = { has_country_flag = hausaland_war }
+				NOT = { has_country_flag = DLT_rebellion }
+			}
+			clr_global_flag = nigerian_civil_war
+		}
+	}
+}
+
+cwic_biafra_secure_independence = {
+	cwic_biafra_end_war = yes
+	news_event = BFR.104
 }
