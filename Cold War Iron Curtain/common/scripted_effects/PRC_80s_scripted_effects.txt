@@ -754,6 +754,59 @@ PRC_80s_deng_after_the_gang = {
 	mark_focus_tree_layout_dirty = yes
 }
 
+# Country scope, any Chinese government with PRC_80s, weekly: the building counts the objectives read.
+PRC_80s_count_objectives = {
+	set_variable = { PRC_80s_n_agri = 0 }
+	set_variable = { PRC_80s_n_heavy = 0 }
+	set_variable = { PRC_80s_n_power = 0 }
+	set_variable = { PRC_80s_n_light = 0 }
+	set_variable = { PRC_80s_n_docks = 0 }
+	every_owned_state = {
+		limit = { is_controlled_by = PREV }
+		add_to_variable = { PREV.PRC_80s_n_agri = building_level@agri_industrial_complex }
+		add_to_variable = { PREV.PRC_80s_n_heavy = building_level@industrial_complex }
+		add_to_variable = { PREV.PRC_80s_n_heavy = building_level@steel_factory }
+		add_to_variable = { PREV.PRC_80s_n_power = building_level@fossil_fuel_powerplant }
+		add_to_variable = { PREV.PRC_80s_n_power = building_level@renewable_powerplant }
+		add_to_variable = { PREV.PRC_80s_n_power = building_level@nuclear_powerplant }
+		add_to_variable = { PREV.PRC_80s_n_power = building_level@commercial_nuclear_reactor }
+		if = {
+			limit = {
+				OR = {
+					state = 592
+					state = 1569
+					state = 1577
+					state = 1578
+					state = 595
+					state = 1576
+					state = 591
+					state = 613
+					state = 596
+					state = 1574
+					state = 598
+					state = 1572
+					state = 1573
+					state = 597
+					state = 1571
+					state = 1580
+					state = 1788
+					state = 609
+					state = 1556
+					state = 614
+					state = 716
+					state = 1789
+					state = 610
+				}
+			}
+			add_to_variable = { PREV.PRC_80s_n_light = building_level@office_park }
+		}
+		if = {
+			limit = { OR = { state = 592 state = 1569 } }
+			add_to_variable = { PREV.PRC_80s_n_docks = building_level@dockyard }
+		}
+	}
+}
+
 # Country scope, PRC. How large the spring of 1989 gets: prices, corruption, the democracy movement, and what the Party did to the students, to Hu Yaobang and to the workers. The AI under historical focus always gets the size it really had.
 PRC_80s_count_pressure = {
 	set_variable = { PRC_80s_pressure = 0 }
@@ -787,6 +840,10 @@ PRC_80s_count_pressure = {
 	}
 	if = {
 		limit = { has_country_flag = PRC_80s_rectified }
+		add_to_variable = { PRC_80s_pressure = -1 }
+	}
+	if = {
+		limit = { has_completed_focus = PRC_80s_Quadruple_by_the_Year_2000 }
 		add_to_variable = { PRC_80s_pressure = -1 }
 	}
 	if = {
@@ -831,6 +888,10 @@ PRC_80s_send_the_army = {
 	}
 	if = {
 		limit = { has_country_flag = PRC_80s_lhasa_drill }
+		add_to_temp_variable = { army_loyalty = 1 }
+	}
+	if = {
+		limit = { has_completed_focus = PRC_80s_The_Party_Commands_the_Gun }
 		add_to_temp_variable = { army_loyalty = 1 }
 	}
 	if = {
