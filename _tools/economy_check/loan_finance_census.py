@@ -288,8 +288,11 @@ CONTRACTS = {
             'check_variable = { display_balance < 0 } NOT = { check_variable = { currentMoney > cwic_fr_rich } } }'),
         (2277, 2312, 'AI surplus funds services, then up to three affordable cuts per tax',
             'set_temp_variable = { cwic_fr_room = display_balance } '
+            'if = { limit = { NOT = { check_variable = { currentMoney > cwic_fr_rich } } } '
+            'subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.01 } } } '
             'if = { limit = { check_variable = { cwic_fr_debt_ratio < 0.3 } } ' + ' '.join(
-                f'if = {{ limit = {{ check_variable = {{ {level}_level_value < 18 }} }} increase_{level}_rate = yes '
+                f'if = {{ limit = {{ check_variable = {{ {level}_level_value < 18 }} check_variable = {{ cwic_fr_room > 0 }} }} '
+                f'increase_{level}_rate = yes '
                 f'subtract_from_temp_variable = {{ cwic_fr_room = {{ value = cwic_gdp_monthly multiply = {cost} }} }} }}'
                 for level, cost in (('education', '0.00165'), ('welfare', '0.002475'), ('healthcare', '0.00165'))) +
             ' } for_loop_effect = { start = 0 end = 3 ' + ' '.join(

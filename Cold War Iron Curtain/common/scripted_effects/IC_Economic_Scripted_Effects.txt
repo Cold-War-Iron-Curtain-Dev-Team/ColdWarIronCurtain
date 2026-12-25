@@ -2283,20 +2283,25 @@ cwic_ai_fiscal_rule = {
 		}
 		# cwic_fr_room: monthly surplus left after each step. One spending level costs 5% of its rate in IC_Econ_2024.
 		set_temp_variable = { cwic_fr_room = display_balance }
+		# Below the 5% cash reserve, a surplus of 1% of GDP a year stays unspent.
+		if = {
+			limit = { NOT = { check_variable = { currentMoney > cwic_fr_rich } } }
+			subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.01 } }
+		}
 		if = {
 			limit = { check_variable = { cwic_fr_debt_ratio < 0.3 } }
 			if = {
-				limit = { check_variable = { education_level_value < 18 } }
+				limit = { check_variable = { education_level_value < 18 } check_variable = { cwic_fr_room > 0 } }
 				increase_education_rate = yes
 				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.00165 } }
 			}
 			if = {
-				limit = { check_variable = { welfare_level_value < 18 } }
+				limit = { check_variable = { welfare_level_value < 18 } check_variable = { cwic_fr_room > 0 } }
 				increase_welfare_rate = yes
 				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.002475 } }
 			}
 			if = {
-				limit = { check_variable = { healthcare_level_value < 18 } }
+				limit = { check_variable = { healthcare_level_value < 18 } check_variable = { cwic_fr_room > 0 } }
 				increase_healthcare_rate = yes
 				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.00165 } }
 			}
