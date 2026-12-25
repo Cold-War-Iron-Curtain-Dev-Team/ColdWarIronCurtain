@@ -86,6 +86,50 @@ class Treasury(Country):
                 super().execute(block[start:i])
 
 
+class Trader(Treasury):
+    """One side of a trade order. `partner` is the seller; both share the temporary variables, as scopes do in the game."""
+    partner = None
+
+    def __init__(self):
+        super().__init__()
+        # The real monthly block, with every budget line that touches trade. Taxes, industry, loans and banks are left out.
+        budget = [row for row in self.effects["income_effect"]
+                  if re.search("ic_calc_trade_|cwic_trade_settled_|resource_cost", repr(row))]
+        self.effects["income_effect"] = [("set_variable", "=", [("IncomeTotal", "=", "0")])] + budget + [
+            ("add_to_variable", "=", [("currentMoney", "=", "IncomeTotal")])]
+        for name in ("cwic_update_display_millions", "industrial_pulse", "monthly_borrowing_and_interest_pulse",
+                     "cwic_imf_eligibility_update", "cwic_imf_tranche_payout", "cwic_bank_monthly_pulse",
+                     "cwic_bl_close_month", "cwic_bank_manage_policy", "cwic_pf_ai_sponsor", "cwic_fx_page_refresh"):
+            self.effects[name] = []
+        self.saved.update(currentMoney=1000*ONE, CWIC_fx_reserves=500*ONE)
+
+    def condition(self, key, op, arg):
+        if key == "var:cwic_trq_cur_seller":
+            return True  # The seller exists and the route is open
+        if key == "has_country_flag" and isinstance(arg, list):
+            return get(arg, "flag") in self.flags  # next_month drops the flags that count days
+        return super().condition(key, op, arg)
+
+    def execute(self, block):
+        for i, row in enumerate(block):
+            if row[0] == "var:cwic_trq_cur_seller":
+                self.execute(block[:i])
+                self.partner.temp = self.temp
+                self.partner.execute(row[2])
+                return self.execute(block[i + 1:])
+        super().execute(block)
+
+    def next_month(self):
+        self.flags.discard("cwic_trade_settled")
+
+    def close(self):
+        """Run the monthly block and return the change in cash and in exchange reserves."""
+        before = self.value("currentMoney"), self.value("CWIC_fx_reserves")
+        self.temp.clear()
+        self.execute(self.pulse)
+        return self.value("currentMoney") - before[0], self.value("CWIC_fx_reserves") - before[1]
+
+
 class Accounts(unittest.TestCase):
     def setUp(self):
         self.c = Treasury()
@@ -316,7 +360,8 @@ class Accounts(unittest.TestCase):
             c.arrays[name] = [fp.raw(amount)]
         c.run("cwic_finish_monthly_debt")
         due = c.value("cwic_next_debt_service")
-        pulse = [row for row in c.pulse[0][2] if row[0] == "set_temp_variable" or row[0] == "cwic_fx_settle_loans"]
+        pulse = [row for row in c.pulse[0][2] if row[0] == "cwic_fx_settle_loans"
+                 or row[0] == "set_temp_variable" and get(row[2], "cwic_fx_in_close")]
         self.assertEqual([row[0] for row in pulse], ["set_temp_variable"] * 2 + ["cwic_fx_settle_loans"])
         c.execute(pulse[:1])
         c.run("cwic_settle_monthly_debt")
@@ -325,6 +370,37 @@ class Accounts(unittest.TestCase):
         self.assertEqual(c.value("CWIC_fx_reserves"), 20*ONE - due)
         self.assertEqual(c.value("cwic_fx_last_loans"), -due)
         self.assertEqual((c.value("cwic_fx_loans_month"), c.value("cwic_fx_loans_pending")), (0, 0))
+
+    def test_monthly_close_bills_delivered_trade_once(self):
+        buyer, seller = Trader(), Trader()
+        buyer.partner = seller
+        # 10 units of steel at $2,000M arrived by land, with 10% freight, which the seller earns on that route.
+        order = dict(id=1, seller=99, item=5, qty=10, price=2000, prom=0, resid=0, src=5, age=0, dlv=10, due=10, snt=10,
+                     dsp=10, prm=0, los=0, rte=1, frt="0.1", frs=0, **{"class": 1})
+        for name, amount in order.items():
+            buyer.arrays["cwic_trq_" + name] = [fp.raw(amount)]
+        bill = 22*ONE
+        self.assertEqual(buyer.close(), (-bill, -bill))
+        self.assertEqual(seller.close(), (bill, bill))
+        self.assertEqual((buyer.value("steel_imports"), seller.value("steel_exports")), (bill, bill))
+        # With nothing new delivered, neither a second close nor the next month bills it again.
+        self.assertEqual((buyer.close(), seller.close()), ((0, 0), (0, 0)))
+        for country in (buyer, seller):
+            country.next_month()
+        self.assertEqual((buyer.close(), seller.close()), ((0, 0), (0, 0)))
+        # The next delivery is billed at the next close.
+        buyer.next_month()
+        buyer.arrays["cwic_trq_due"][0] = buyer.arrays["cwic_trq_dsp"][0] = 5*ONE
+        self.assertEqual(buyer.close(), (-bill // 2, -bill // 2))
+        seller.next_month()
+        self.assertEqual(seller.close(), (bill // 2, bill // 2))
+
+    def test_first_close_opens_reserves_once(self):
+        c = Trader()
+        c.saved.update(CWIC_fx_reserves=0, grossdomesticproduct=500*ONE)
+        self.assertEqual(c.close(), (0, 10*ONE))  # 2% of GDP
+        c.next_month()
+        self.assertEqual(c.close(), (0, 0))
 
     def test_deferred_loan_waits_for_its_first_payment_year(self):
         c = self.c
