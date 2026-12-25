@@ -2674,4 +2674,1312 @@ focus_tree = {
 			country_event = PRC_post_mao.39
 		}
 	}
+	focus = {
+		id = PRC_80s_The_Three_Worlds
+		icon = GFX_Generic_China
+		cost = 7
+		x = 140
+		y = 0
+		available = { date > 1977.10.31 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				add_political_power = 50
+				if = {
+					limit = { country_exists = PAK }
+					PAK = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = PAK modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = TZN }
+					TZN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = TZN modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = ZAM }
+					ZAM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = ZAM modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = EGY }
+					EGY = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = EGY modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = ROM }
+					ROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = ROM modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = YUG }
+					YUG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = YUG modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = ALB }
+					ALB = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+					add_opinion_modifier = { target = ALB modifier = medium_decrease }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Normalise_with_Washington
+		icon = GFX_USA_PRC_Rappoachment
+		cost = 7
+		x = 128
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		available = { date > 1978.12.14 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				if = {
+					limit = { country_exists = USA NOT = { has_war_with = USA } }
+					USA = { country_event = PRC_post_mao.70 }
+				}
+			}
+			else = { set_country_flag = PRC_normalised }
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Treaty_with_Tokyo
+		icon = GFX_JAP_Sino_Japanese_Fishing_Agreement
+		cost = 7
+		x = 133
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		available = { date > 1978.8.11 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				if = {
+					limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+					JAP = { country_event = PRC_post_mao.74 }
+				}
+			}
+			else = { set_country_flag = PRC_tokyo_treaty }
+		}
+	}
+	focus = {
+		id = PRC_80s_One_Country_Two_Systems
+		icon = GFX_PRC_50s_Step_up_Socialist_Propaganda_for_Taiwan
+		cost = 10
+		x = 127
+		y = 2
+		prerequisite = { focus = PRC_80s_Normalise_with_Washington }
+		mutually_exclusive = { focus = PRC_80s_The_Strait_Will_Not_Wait }
+		available = { date > 1981.9.29 }
+		bypass = {
+			NOT = { country_exists = CHI }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			set_country_flag = PRC_two_systems
+			if = {
+				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
+				CHI = { country_event = PRC_post_mao.77 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Strait_Will_Not_Wait
+		icon = GFX_PRC_50s_Prepare_Ships_for_Landing
+		cost = 10
+		x = 130
+		y = 2
+		prerequisite = { focus = PRC_80s_Normalise_with_Washington }
+		mutually_exclusive = { focus = PRC_80s_One_Country_Two_Systems }
+		available = { country_exists = CHI }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			increase_navy_policy = yes
+			if = {
+				limit = {
+					595 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 include_locked = no }
+					}
+				}
+				595 = { add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 595 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				595 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			set_country_flag = PRC_strait_timetable
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = USA modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = JAP modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
+				CHI = { country_event = PRC_post_mao.81 }
+			}
+			if = {
+				limit = { NOT = { date < 1985.10.1 } }
+				set_country_flag = PRC_strait_called
+				hidden_effect = {
+					country_event = { id = PRC_post_mao.80 days = 30 }
+				}
+			}
+			custom_effect_tooltip = PRC_80s_strait_tt
+		}
+	}
+	focus = {
+		id = PRC_80s_A_Seat_at_the_World_Bank
+		icon = GFX_IMF
+		cost = 7
+		x = 132
+		y = 2
+		prerequisite = { focus = PRC_80s_Normalise_with_Washington }
+		prerequisite = { focus = PRC_80s_The_Treaty_with_Tokyo }
+		available = { date > 1980.4.16 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			set_temp_variable = { Credit_Progress_Adjuster = 1 }
+			increase_credit_rating_progress = yes
+			if = {
+				limit = { has_country_flag = PRC_normalised }
+				set_temp_variable = { purchase_amount_temp = 0.5 }
+				set_temp_variable = { lender_temp = 10 }
+				cwic_take_loan = yes
+			}
+			else = { add_political_power = 25 }
+			set_temp_variable = { college_change = 1 }
+			nep_ed_increase_college = yes
+		}
+	}
+	focus = {
+		id = PRC_80s_Silkworms_for_Both_Sides
+		icon = GFX_Secret_Iranian_Arms_Sales
+		cost = 10
+		x = 134
+		y = 3
+		prerequisite = { focus = PRC_80s_A_Seat_at_the_World_Bank }
+		available = {
+			OR = { country_exists = PER country_exists = IRQ }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = {
+					716 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 include_locked = no }
+					}
+				}
+				716 = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 716 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				716 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { PER = { has_war_with = IRQ } }
+				if = {
+					limit = {
+						601 = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							free_building_slots = { building = arms_factory size > 0 include_locked = no }
+						}
+					}
+					601 = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+				}
+				else_if = {
+					limit = { 601 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					601 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+				}
+			}
+			if = {
+				limit = { country_exists = PER NOT = { has_war_with = PER } }
+				PER = { country_event = PRC_post_mao.82 }
+			}
+			if = {
+				limit = { country_exists = IRQ NOT = { has_war_with = IRQ } }
+				IRQ = { country_event = PRC_post_mao.85 }
+			}
+			if = {
+				limit = { NOT = { has_country_flag = PRC_us_pragmatic } }
+				if = {
+					limit = { country_exists = USA }
+					USA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+					add_opinion_modifier = { target = USA modifier = small_decrease }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_17_August_Communique
+		icon = GFX_StateVisitToPRC
+		cost = 7
+		x = 127
+		y = 3
+		prerequisite = { focus = PRC_80s_One_Country_Two_Systems focus = PRC_80s_The_Strait_Will_Not_Wait }
+		mutually_exclusive = { focus = PRC_80s_Recall_the_Ambassador }
+		available = { date > 1982.8.16 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			set_country_flag = PRC_us_pragmatic
+			custom_effect_tooltip = PRC_80s_pragmatic_tt
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = USA modifier = small_increase }
+			}
+			add_tech_bonus = { bonus = 0.1 uses = 1 category = industry }
+		}
+	}
+	focus = {
+		id = PRC_80s_Recall_the_Ambassador
+		icon = GFX_CondemnChineseAggression
+		cost = 7
+		x = 130
+		y = 3
+		prerequisite = { focus = PRC_80s_One_Country_Two_Systems focus = PRC_80s_The_Strait_Will_Not_Wait }
+		mutually_exclusive = { focus = PRC_80s_The_17_August_Communique }
+		available = { date > 1982.8.16 }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = PRC_us_hard
+			custom_effect_tooltip = PRC_80s_hard_tt
+			add_political_power = 50
+			add_war_support = 0.03
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = USA modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+			}
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = 0.05 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Black_Hawks_for_Beijing
+		icon = GFX_Helicoptor_Production
+		cost = 10
+		x = 128
+		y = 4
+		prerequisite = { focus = PRC_80s_The_17_August_Communique focus = PRC_80s_Recall_the_Ambassador }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { has_country_flag = PRC_us_pragmatic }
+				add_tech_bonus = { bonus = 0.25 uses = 1 category = helicopter_utility }
+				add_tech_bonus = { bonus = 0.2 uses = 1 category = radar_tech }
+				if = {
+					limit = { country_exists = USA }
+					USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = USA modifier = small_increase }
+				}
+			}
+			else = {
+				add_political_power = -50
+				add_tech_bonus = { bonus = 0.25 uses = 1 category = helicopter_utility }
+				add_tech_bonus = { bonus = 0.1 uses = 1 category = fighter_interceptor }
+				if = {
+					limit = { country_exists = FRA }
+					FRA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = FRA modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = FRA }
+					FRA = { add_opinion_modifier = { target = ROOT modifier = small_increase_trade } }
+					add_opinion_modifier = { target = FRA modifier = small_increase_trade }
+				}
+			}
+			increase_air_policy = yes
+		}
+	}
+	focus = {
+		id = PRC_80s_Long_March_for_Hire
+		icon = GFX_PRC_50s_Missiles_And_Aircraft_Go_Hand_in_Hand
+		cost = 7
+		x = 131
+		y = 4
+		prerequisite = { focus = PRC_80s_The_17_August_Communique focus = PRC_80s_Recall_the_Ambassador }
+		prerequisite = { focus = PRC_80s_A_Seat_at_the_World_Bank }
+		available = { date > 1985.10.24 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			increase_space_policy = yes
+			add_breakthrough_points = { specialization = specialization_space value = 1 }
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { country_event = PRC_post_mao.88 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Cut_Hanoi_Off
+		icon = GFX_VietnamDesk
+		cost = 7
+		x = 138
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		available = { date > 1978.7.2 }
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				if = {
+					limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+					VIN = { country_event = PRC_post_mao.91 }
+				}
+				add_political_power = 25
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Teach_Vietnam_a_Lesson
+		icon = GFX_goal_VIN_Crush
+		cost = 7
+		x = 137
+		y = 2
+		prerequisite = { focus = PRC_80s_Cut_Hanoi_Off }
+		mutually_exclusive = { focus = PRC_80s_Hold_at_the_Border }
+		available = {
+			date > 1979.2.16
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hanoi
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				country_event = PRC_post_mao.94
+			}
+			else = { set_country_flag = PRC_punitive_war }
+		}
+	}
+	focus = {
+		id = PRC_80s_Hold_at_the_Border
+		icon = GFX_PRC_50s_Conced_on_The_Border_Issue
+		cost = 7
+		x = 139
+		y = 2
+		prerequisite = { focus = PRC_80s_Cut_Hanoi_Off }
+		mutually_exclusive = { focus = PRC_80s_Teach_Vietnam_a_Lesson }
+		available = {
+			date > 1979.2.16
+			country_exists = VIN
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+		}
+		completion_reward = {
+			add_political_power = -25
+			add_command_power = -20
+			add_stability = 0.02
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = USA modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = SIA }
+				SIA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = SIA modifier = medium_decrease }
+			}
+			army_experience = 5
+			if = {
+				limit = { country_exists = KMP }
+				KMP = { add_war_support = -0.05 add_stability = -0.05 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Feed_the_Khmer_Rouge
+		icon = GFX_Khmer_new_supply_lines
+		cost = 7
+		x = 136
+		y = 3
+		prerequisite = { focus = PRC_80s_Teach_Vietnam_a_Lesson focus = PRC_80s_Hold_at_the_Border }
+		mutually_exclusive = { focus = PRC_80s_Sihanouk_Without_Pol_Pot }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hanoi
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+		}
+		bypass = {
+			date > 1981.1.1
+			NOT = {
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				set_country_flag = PRC_fed_the_khmer_rouge
+				if = {
+					limit = { country_exists = KMP }
+					send_equipment = { equipment = infantry_equipment amount = 1000 target = KMP }
+					if = {
+						limit = { KMP = { NOT = { has_idea = un_member } } }
+						custom_effect_tooltip = PRC_80s_khmer_seat_tt
+						hidden_effect = {
+							set_temp_variable = { un_q_target = KMP.id }
+							set_temp_variable = { un_q_action = 17 }
+							set_temp_variable = { un_q_state = 0 }
+							set_temp_variable = { un_q_id = 0 }
+							UN_QUEUE_SCRIPTED_RESOLUTION = yes
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = VIN }
+					VIN = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+					add_opinion_modifier = { target = VIN modifier = small_decrease }
+				}
+				if = {
+					limit = { country_exists = SIA NOT = { has_war_with = SIA } }
+					SIA = { country_event = PRC_post_mao.98 }
+				}
+			}
+			else = {
+				set_country_flag = PRC_fed_the_khmer_rouge
+				set_country_flag = PRC_thai_road
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Sihanouk_Without_Pol_Pot
+		icon = GFX_Repulic_of_Cambodia
+		cost = 7
+		x = 138
+		y = 3
+		prerequisite = { focus = PRC_80s_Teach_Vietnam_a_Lesson focus = PRC_80s_Hold_at_the_Border }
+		mutually_exclusive = { focus = PRC_80s_Feed_the_Khmer_Rouge }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hanoi
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = PRC_backed_the_prince
+			add_stability = 0.02
+			if = {
+				limit = { country_exists = CAM }
+				CAM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = CAM modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = FRA }
+				FRA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = FRA modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = USA modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = SIA NOT = { has_war_with = SIA } }
+				SIA = { country_event = PRC_post_mao.98 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Laoshan
+		icon = GFX_PRC_50s_Adapt_to_The_Korean_Battlefield
+		cost = 7
+		x = 140
+		y = 3
+		prerequisite = { focus = PRC_80s_Teach_Vietnam_a_Lesson focus = PRC_80s_Hold_at_the_Border }
+		available = {
+			date > 1984.4.27
+			country_exists = VIN
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			add_timed_idea = { idea = PRC_80s_laoshan days = 1825 }
+			army_experience = 15
+			add_manpower = -2000
+			if = {
+				limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+				VIN = { country_event = PRC_post_mao.102 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Cambodian_Settlement
+		icon = GFX_Cambodia_3
+		cost = 10
+		x = 137
+		y = 4
+		prerequisite = { focus = PRC_80s_Feed_the_Khmer_Rouge focus = PRC_80s_Sihanouk_Without_Pol_Pot }
+		prerequisite = { focus = PRC_80s_Laoshan }
+		available = {
+			OR = { date > 1991.10.22 AND = { has_completed_focus = PRC_80s_Sihanouk_Without_Pol_Pot date > 1989.6.30 } }
+			country_exists = VIN
+		}
+		bypass = {
+			date > 1989.6.30
+			NOT = {
+				OR = {
+					VIN = { has_war_with = KMP }
+					VIN = { has_war_with = CAM }
+					VIN = { owns_state = 741 }
+					CAM = { is_subject_of = VIN }
+				}
+			}
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+				VIN = { country_event = PRC_post_mao.105 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Johnson_South_Reef
+		icon = GFX_PRC_the_experience_of_the_paracel_island_battle
+		cost = 7
+		x = 140
+		y = 4
+		prerequisite = { focus = PRC_80s_Laoshan }
+		available = {
+			date > 1988.3.13
+			country_exists = VIN
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			navy_experience = 20
+			if = {
+				limit = {
+					591 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 include_locked = no }
+					}
+				}
+				591 = { add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 591 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				591 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { country_exists = PHI }
+				PHI = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = PHI modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = MAL }
+				MAL = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = MAL modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+				VIN = { country_event = PRC_post_mao.109 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Let_the_1950_Treaty_Lapse
+		icon = GFX_CapitalizeOnSino_SovietSplit
+		cost = 7
+		x = 145
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				if = {
+					limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+					add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = -0.15 }
+				}
+				add_political_power = 50
+				if = {
+					limit = { country_exists = USA }
+					USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+					add_opinion_modifier = { target = USA modifier = small_increase }
+				}
+				if = {
+					limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+					SOV = { country_event = PRC_post_mao.112 }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Arms_for_the_Mujahideen
+		icon = GFX_Afghanistan_Refugees
+		cost = 7
+		x = 144
+		y = 2
+		prerequisite = { focus = PRC_80s_Let_the_1950_Treaty_Lapse }
+		available = {
+			date > 1979.12.26
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_afghan
+				OR = {
+					SOV = { has_war_with = AFG }
+					SOV = { has_military_access_to = AFG }
+					AND = { date < 1989.2.15 AFG = { is_subject_of = SOV } }
+				}
+			}
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = {
+					601 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 include_locked = no }
+					}
+				}
+				601 = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 601 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				601 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = USA modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+			}
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = -0.05 }
+			}
+			if = {
+				limit = { country_exists = PAK NOT = { has_war_with = PAK } }
+				PAK = { country_event = PRC_post_mao.115 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Three_Obstacles
+		icon = GFX_Sino_soviet_split_MLA
+		cost = 10
+		x = 147
+		y = 2
+		prerequisite = { focus = PRC_80s_Let_the_1950_Treaty_Lapse }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			set_country_flag = PRC_three_obstacles
+			custom_effect_tooltip = PRC_80s_obstacles_tt
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = PRC_post_mao.118 }
+			}
+			if = {
+				limit = { NOT = { country_exists = SOV } }
+				set_country_flag = PRC_obstacle_gone
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_A_Handshake_No_Embrace
+		icon = GFX_PRC_50s_Continue_Sino-Soviet_Honeymoon
+		cost = 7
+		x = 144
+		y = 3
+		prerequisite = { focus = PRC_80s_The_Three_Obstacles }
+		mutually_exclusive = { focus = PRC_80s_Back_to_the_Camp }
+		available = {
+			date > 1988.11.30
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_obstacle has_country_flag = PRC_obstacle_gone }
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = 0.15 }
+			}
+			if = {
+				limit = { 714 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				714 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { 2110 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				2110 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			add_manpower = 30000
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = PRC_post_mao.125 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Back_to_the_Camp
+		icon = GFX_PRC_50s_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance
+		cost = 10
+		x = 147
+		y = 3
+		prerequisite = { focus = PRC_80s_The_Three_Obstacles }
+		mutually_exclusive = { focus = PRC_80s_A_Handshake_No_Embrace }
+		available = {
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_camp OR = { trotskyism > 0.3 } }
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = 0.35 }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = USA modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = JAP modifier = large_decrease }
+			}
+			add_popularity = { ideology = trotskyism popularity = 0.05 }
+			add_popularity = { ideology = socialist popularity = -0.04 }
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = PRC_post_mao.128 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Recognise_the_Fifteen
+		icon = GFX_PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia
+		cost = 7
+		x = 146
+		y = 4
+		prerequisite = { focus = PRC_80s_A_Handshake_No_Embrace focus = PRC_80s_Back_to_the_Camp }
+		available = {
+			date > 1991.12.26
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_moscow_gone
+				OR = { has_global_flag = cwic80_dissolve NOT = { country_exists = SOV } }
+			}
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = KAZ }
+				KAZ = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = KAZ modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = KAZ }
+				KAZ = { add_opinion_modifier = { target = ROOT modifier = small_increase_trade } }
+				add_opinion_modifier = { target = KAZ modifier = small_increase_trade }
+			}
+			if = {
+				limit = { country_exists = KYR }
+				KYR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = KYR modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = KYR }
+				KYR = { add_opinion_modifier = { target = ROOT modifier = small_increase_trade } }
+				add_opinion_modifier = { target = KYR modifier = small_increase_trade }
+			}
+			if = {
+				limit = { country_exists = TAJ }
+				TAJ = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = TAJ modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = TAJ }
+				TAJ = { add_opinion_modifier = { target = ROOT modifier = small_increase_trade } }
+				add_opinion_modifier = { target = TAJ modifier = small_increase_trade }
+			}
+			if = {
+				limit = { country_exists = RUS NOT = { has_war_with = RUS } }
+				RUS = { country_event = PRC_post_mao.132 }
+			}
+			if = {
+				limit = { country_exists = KAZ NOT = { has_war_with = KAZ } }
+				KAZ = { country_event = PRC_post_mao.133 }
+			}
+			if = {
+				limit = { country_exists = KYR NOT = { has_war_with = KYR } }
+				KYR = { country_event = PRC_post_mao.133 }
+			}
+			if = {
+				limit = { country_exists = TAJ NOT = { has_war_with = TAJ } }
+				TAJ = { country_event = PRC_post_mao.133 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Switch_Off_the_Radios
+		icon = GFX_MLA_Purge_Chin_Goons
+		cost = 7
+		x = 150
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		mutually_exclusive = { focus = PRC_80s_Keep_the_Radios_On }
+		available = { date > 1978.11.4 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			set_country_flag = PRC_radios_off
+			if = {
+				limit = { NOT = { has_country_flag = PRC_80s_setup } }
+				if = {
+					limit = { country_exists = SGP }
+					SGP = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+					add_opinion_modifier = { target = SGP modifier = medium_increase }
+				}
+				if = {
+					limit = { country_exists = BCP }
+					BCP = {
+						add_timed_idea = { idea = PRC_80s_aid_winds_down days = 1825 }
+						add_opinion_modifier = { target = ROOT modifier = medium_decrease }
+					}
+				}
+				if = {
+					limit = { country_exists = KMP }
+					KMP = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+					add_opinion_modifier = { target = KMP modifier = small_decrease }
+				}
+				if = {
+					limit = { country_exists = SIA NOT = { has_war_with = SIA } }
+					SIA = { country_event = PRC_post_mao.136 }
+				}
+				if = {
+					limit = { country_exists = MAL NOT = { has_war_with = MAL } }
+					MAL = { country_event = PRC_post_mao.136 }
+				}
+				if = {
+					limit = { country_exists = BRM NOT = { has_war_with = BRM } }
+					BRM = { country_event = PRC_post_mao.136 }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Keep_the_Radios_On
+		icon = GFX_Spread_Maoism_in_Southeast_Asia
+		cost = 7
+		x = 152
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		mutually_exclusive = { focus = PRC_80s_Switch_Off_the_Radios }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = PRC_radios_on
+			add_popularity = { ideology = maoism popularity = 0.03 }
+			if = {
+				limit = { country_exists = SIA }
+				SIA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = SIA modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = MAL }
+				MAL = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = MAL modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = BRM }
+				BRM = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = BRM modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = SGP }
+				SGP = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = SGP modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = BCP }
+				send_equipment = { equipment = infantry_equipment amount = 1000 target = BCP }
+				if = {
+					limit = { country_exists = BCP }
+					BCP = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+					add_opinion_modifier = { target = BCP modifier = medium_increase }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_A_Long_Handshake_with_Rajiv
+		icon = GFX_PRC_50s_Propose_Sino-India_Trade_Agreement
+		cost = 7
+		x = 150
+		y = 2
+		prerequisite = { focus = PRC_80s_Switch_Off_the_Radios focus = PRC_80s_Keep_the_Radios_On }
+		available = {
+			date > 1988.12.18
+			country_exists = RAJ
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = RAJ }
+				RAJ = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = RAJ modifier = small_increase }
+			}
+			if = {
+				limit = { country_exists = RAJ NOT = { has_war_with = RAJ } }
+				RAJ = { country_event = PRC_post_mao.137 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_An_Embassy_in_Seoul
+		icon = GFX_PRC_50s_Ease_Relations_with_ROK
+		cost = 7
+		x = 150
+		y = 3
+		prerequisite = { focus = PRC_80s_A_Long_Handshake_with_Rajiv }
+		mutually_exclusive = { focus = PRC_80s_Lips_and_Teeth }
+		available = {
+			date > 1992.8.23
+			country_exists = KOR
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = KOR }
+				KOR = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+				add_opinion_modifier = { target = KOR modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = KOR NOT = { has_war_with = KOR } }
+				KOR = { country_event = PRC_post_mao.140 }
+			}
+			if = {
+				limit = { country_exists = KPA NOT = { has_war_with = KPA } }
+				KPA = { country_event = PRC_post_mao.143 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Lips_and_Teeth
+		icon = GFX_PRC_50s_Maintain_Friendly_Relation_with_DPRK
+		cost = 7
+		x = 152
+		y = 3
+		prerequisite = { focus = PRC_80s_A_Long_Handshake_with_Rajiv }
+		mutually_exclusive = { focus = PRC_80s_An_Embassy_in_Seoul }
+		available = { country_exists = KPA }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = KPA }
+				KPA = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+				add_opinion_modifier = { target = KPA modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = KOR }
+				KOR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = KOR modifier = small_decrease }
+			}
+			add_popularity = { ideology = maoism popularity = 0.02 }
+			add_popularity = { ideology = communism popularity = 0.02 }
+			if = {
+				limit = { country_exists = KPA NOT = { has_war_with = KPA } }
+				KPA = { country_event = PRC_post_mao.167 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Hong_Kong_Comes_Back
+		icon = GFX_British_Defence_Hong_Kong
+		cost = 10
+		x = 154
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		mutually_exclusive = { focus = PRC_80s_March_Across_the_Shenzhen_River }
+		available = {
+			date > 1982.9.21
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hong_kong
+				OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } }
+			}
+		}
+		bypass = {
+			NOT = { OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } } }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = HOK }
+				HOK = { add_stability = -0.05 add_political_power = -50 }
+			}
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = ENG modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = PRC_post_mao.146 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_March_Across_the_Shenzhen_River
+		icon = GFX_PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries
+		cost = 10
+		x = 157
+		y = 1
+		prerequisite = { focus = PRC_80s_The_Three_Worlds }
+		mutually_exclusive = { focus = PRC_80s_Hong_Kong_Comes_Back }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hong_kong
+				OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } }
+			}
+			NOT = { has_war_with = ENG }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_war_support = 0.05
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = ENG modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = USA modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = JAP modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = PRC_post_mao.149 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Joint_Declaration
+		icon = GFX_East_German_Treaty
+		cost = 7
+		x = 154
+		y = 2
+		prerequisite = { focus = PRC_80s_Hong_Kong_Comes_Back }
+		available = {
+			date > 1984.12.18
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_hong_kong
+				OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } }
+			}
+		}
+		bypass = {
+			NOT = { OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } } }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = PRC_post_mao.153 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Macau_Next
+		icon = GFX_POR_Encourage_Tourism_to_Macau
+		cost = 7
+		x = 157
+		y = 3
+		prerequisite = { focus = PRC_80s_The_Joint_Declaration focus = PRC_80s_March_Across_the_Shenzhen_River }
+		available = {
+			date > 1987.4.12
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_macau
+				OR = { POR = { owns_state = 729 } MCA = { is_subject_of = POR owns_state = 729 } }
+			}
+		}
+		bypass = {
+			NOT = { OR = { POR = { owns_state = 729 } MCA = { is_subject_of = POR owns_state = 729 } } }
+		}
+		bypass_if_unavailable = yes
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = POR NOT = { has_war_with = POR } }
+				POR = { country_event = PRC_post_mao.157 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Basic_Law
+		icon = GFX_PRC_50s_Promote_The_Eight-character_Constitution
+		cost = 7
+		x = 156
+		y = 4
+		prerequisite = { focus = PRC_80s_The_Joint_Declaration }
+		prerequisite = { focus = PRC_80s_Macau_Next }
+		available = { date > 1990.4.3 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 10 }
+		completion_reward = {
+			add_political_power = 25
+			if = {
+				limit = { country_exists = HOK NOT = { has_war_with = HOK } }
+				HOK = { country_event = PRC_post_mao.160 }
+			}
+			if = {
+				limit = { country_exists = MCA }
+				MCA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			if = {
+				limit = {
+					NOT = { OR = { ENG = { owns_state = 326 } HOK = { is_subject_of = ENG owns_state = 326 } } }
+				}
+				if = {
+					limit = { 592 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					592 = { set_temp_variable = { development_progress_change = 15 } cwic_add_development_progress = yes }
+				}
+				if = {
+					limit = { 1569 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1569 = { set_temp_variable = { development_progress_change = 15 } cwic_add_development_progress = yes }
+				}
+			}
+		}
+	}
 }
