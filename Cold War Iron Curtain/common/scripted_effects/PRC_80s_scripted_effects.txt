@@ -60,6 +60,10 @@ PRC_post_mao_calendar = {
 		if = {
 			limit = { NOT = { date < 1997.2.19 } NOT = { has_country_flag = flavorprc_deng } date < 1997.4.1 }
 			set_country_flag = flavorprc_deng
+			if = {
+				limit = { has_idea = PRC_80s_the_elder }
+				remove_ideas = PRC_80s_the_elder
+			}
 			news_event = flavorprc.4
 		}
 		# Democracy Wall, 15 November 1978
@@ -109,7 +113,112 @@ PRC_post_mao_calendar = {
 			set_country_flag = PRC_december_called
 			country_event = PRC_post_mao.14
 		}
+		# Hu Yaobang dies, 15 April 1989
+		if = {
+			limit = {
+				NOT = { date < 1989.4.15 }
+				NOT = { has_country_flag = PRC_hu_death_called }
+				date < 1990.1.1
+				has_focus_tree = PRC_80s
+				NOT = { has_country_flag = PRC_post_mao_gang }
+				OR = {
+					AND = {
+						has_country_flag = PRC_post_mao_deng
+						OR = { has_completed_focus = PRC_80s_Seventy_Percent_Right has_completed_focus = PRC_80s_The_Secret_Speech }
+					}
+					AND = { has_country_flag = PRC_post_mao_hua Social_Democratic > 0.20 }
+				}
+			}
+			set_country_flag = PRC_hu_death_called
+			country_event = PRC_post_mao.20
+		}
 	}
+}
+
+# Country scope, PRC. How large the spring of 1989 gets: prices, corruption, the democracy movement, and what the Party did to the students, to Hu Yaobang and to the workers. The AI under historical focus always gets the size it really had.
+PRC_80s_count_pressure = {
+	set_variable = { PRC_80s_pressure = 0 }
+	if = {
+		limit = { check_variable = { CWIC_inflation_mom > 0.00833 } }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { check_variable = { CorruptionLevel > 0.4 } }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { Social_Democratic > 0.10 }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { Social_Democratic > 0.20 }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { has_country_flag = PRC_hu_dismissed }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { has_country_flag = PRC_80s_cardinal_principles }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { has_country_flag = PRC_80s_contract_workers }
+		add_to_variable = { PRC_80s_pressure = 1 }
+	}
+	if = {
+		limit = { has_country_flag = PRC_80s_rectified }
+		add_to_variable = { PRC_80s_pressure = -1 }
+	}
+	if = {
+		limit = { is_ai = yes is_historical_focus_on = yes }
+		clamp_variable = { var = PRC_80s_pressure min = 3 max = 5 }
+	}
+}
+
+# Country scope, PRC, after the funeral. Under 3 the Square empties; from 3 the spring of 1989 begins.
+PRC_80s_open_spring = {
+	if = {
+		limit = { check_variable = { PRC_80s_pressure < 3 } }
+		custom_effect_tooltip = PRC_80s_spring_small_tt
+		hidden_effect = {
+			country_event = { id = PRC_post_mao.21 days = 7 }
+		}
+	}
+	else = {
+		custom_effect_tooltip = PRC_80s_spring_large_tt
+		increase_street_protests = yes
+		if = {
+			limit = { check_variable = { PRC_80s_pressure > 4 } }
+			increase_street_protests = yes
+		}
+		hidden_effect = {
+			set_country_flag = PRC_spring_1989
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+}
+
+# Country scope, PRC, the night of 3 June 1989. The army obeys unless the crowd is very large and it has fewer than two reasons to: pay, a steady country, practice in Lhasa, the army objectives.
+PRC_80s_send_the_army = {
+	set_temp_variable = { army_loyalty = 0 }
+	if = {
+		limit = { check_variable = { army_level_value > 2 } }
+		add_to_temp_variable = { army_loyalty = 1 }
+	}
+	if = {
+		limit = { has_stability > 0.3 }
+		add_to_temp_variable = { army_loyalty = 1 }
+	}
+	if = {
+		limit = { has_country_flag = PRC_80s_lhasa_drill }
+		add_to_temp_variable = { army_loyalty = 1 }
+	}
+	if = {
+		limit = { check_variable = { PRC_80s_pressure > 5 } check_variable = { army_loyalty < 2 } }
+		country_event = PRC_post_mao.29
+	}
+	else = { country_event = PRC_post_mao.25 }
 }
 
 # Country scope, PRC. Loads PRC_80s in a running game and closes the Tangshan focuses that were started.
