@@ -43,6 +43,15 @@ cwic_apply_consumer_goods_pressure_master = {
 
 
 	# ============================================================
+	# Outdated goods alone never pass shortage level 1; only real shortages escalate a crisis.
+	# ============================================================
+	set_temp_variable = { cg_outdated_cap = 1 }
+	if = {
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		set_temp_variable = { cg_outdated_cap = 0.20 }
+	}
+
+	# ============================================================
 	# BASIC GOODS severity (outdated weight 0.50)
 	# ============================================================
 	set_temp_variable = { cg_shortage = 1 }
@@ -65,6 +74,7 @@ cwic_apply_consumer_goods_pressure_master = {
 	set_temp_variable = { cg_severity = cg_outdated }
 	multiply_temp_variable = { cg_severity = cg_reliance }
 	multiply_temp_variable = { cg_severity = 0.50 }
+	clamp_temp_variable = { var = cg_severity max = cg_outdated_cap }
 	add_to_temp_variable = { cg_severity = cg_shortage }
 	if = { limit = { check_variable = { cg_severity > 1 } } set_temp_variable = { cg_severity = 1 } }
 
@@ -94,6 +104,7 @@ cwic_apply_consumer_goods_pressure_master = {
 	set_temp_variable = { cg_severity = cg_outdated }
 	multiply_temp_variable = { cg_severity = cg_reliance }
 	multiply_temp_variable = { cg_severity = 0.80 }
+	clamp_temp_variable = { var = cg_severity max = cg_outdated_cap }
 	add_to_temp_variable = { cg_severity = cg_shortage }
 	if = { limit = { check_variable = { cg_severity > 1 } } set_temp_variable = { cg_severity = 1 } }
 
@@ -123,6 +134,7 @@ cwic_apply_consumer_goods_pressure_master = {
 	set_temp_variable = { cg_severity = cg_outdated }
 	multiply_temp_variable = { cg_severity = cg_reliance }
 	multiply_temp_variable = { cg_severity = 0.70 }
+	clamp_temp_variable = { var = cg_severity max = cg_outdated_cap }
 	add_to_temp_variable = { cg_severity = cg_shortage }
 	if = { limit = { check_variable = { cg_severity > 1 } } set_temp_variable = { cg_severity = 1 } }
 
@@ -153,6 +165,7 @@ cwic_apply_consumer_goods_pressure_master = {
 	set_temp_variable = { cg_severity = cg_outdated }
 	multiply_temp_variable = { cg_severity = cg_reliance }
 	multiply_temp_variable = { cg_severity = 1.20 }
+	clamp_temp_variable = { var = cg_severity max = cg_outdated_cap }
 	add_to_temp_variable = { cg_severity = cg_shortage }
 	if = { limit = { check_variable = { cg_severity > 1 } } set_temp_variable = { cg_severity = 1 } }
 
