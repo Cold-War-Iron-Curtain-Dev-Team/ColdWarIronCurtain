@@ -156,6 +156,11 @@ CONTRACTS = {
             'value = debtTotalsArray^i compare = greater_than_or_equals } } cwic_peg_can_adopt = { '
             'cwic_economy_enabled = yes check_variable = { CWIC_fx_regime = 0 } check_variable = { '
             'CWIC_fx_reserves > 5 } NOT = { has_political_power < 60 } }'.replace('BANKS', ' '.join(banks_allowed()))),
+        (88, 87, 'AI project reserve of 5% of GDP',
+            'cwic_ai_keeps_project_reserve = { if = { limit = { is_ai = yes cwic_economy_enabled = yes } '
+            'set_temp_variable = { cwic_project_floor = grossdomesticproduct } multiply_temp_variable = { '
+            'cwic_project_floor = 0.05 } add_to_temp_variable = { cwic_project_floor = cwic_project_cost } '
+            'NOT = { check_variable = { currentMoney < cwic_project_floor } } } }'),
     ),
     'common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt': (
         (1510, 1509, 'draft pricing and remaining service',
@@ -283,9 +288,22 @@ CONTRACTS = {
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
         (1978, 1977, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
         (2214, 2213, 'startup reserves are not topped up', 'set_country_flag = cwic_fx_opened'),
-        (2238, 2239, 'AI deficit draws on cash first',
+        (2238, 2250, 'AI deficit draws on cash first, then up to three levels per tax before services',
             'set_temp_variable = { cwic_fr_rich = { value = cwic_fr_gdp multiply = 0.05 } } if = { limit = { '
-            'check_variable = { display_balance < 0 } NOT = { check_variable = { currentMoney > cwic_fr_rich } } }'),
+            'check_variable = { display_balance < 0 } NOT = { check_variable = { currentMoney > cwic_fr_rich } } } '
+            'set_temp_variable = { cwic_fr_gap = { value = display_balance multiply = -1 } } '
+            'for_loop_effect = { start = 0 end = 3 ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_tax_level_value < cwic_fr_tax_cap }} check_variable = {{ '
+                f'cwic_fr_gap > 0 }} }} subtract_from_temp_variable = {{ cwic_fr_gap = {{ value = cwic_tax_base multiply = '
+                f'cwic_tax_base_{share}_pct divide = 100 }} }} {effect} = yes }}'
+                for level, share, effect in (('upper', 'upper', 'increase_tax_rate'),
+                                             ('corporate', 'corporate', 'increase_corporate_tax_rate'),
+                                             ('lower_middle', 'middle', 'increase_lower_middle_tax_rate'),
+                                             ('lower', 'lower', 'increase_lower_tax_rate'))) +
+            ' } if = { limit = { OR = { AND = { check_variable = { cwic_fr_gap > 0 } ' + ' '.join(
+                f'NOT = {{ check_variable = {{ {level}_tax_level_value < cwic_fr_tax_cap }} }}'
+                for level in ('upper', 'corporate', 'lower_middle', 'lower')) +
+            ' } check_variable = { cwic_fr_debt_ratio > 0.6 } } }'),
         (2277, 2312, 'AI surplus funds services, then up to three affordable cuts per tax',
             'set_temp_variable = { cwic_fr_room = display_balance } '
             'if = { limit = { NOT = { check_variable = { currentMoney > cwic_fr_rich } } } '

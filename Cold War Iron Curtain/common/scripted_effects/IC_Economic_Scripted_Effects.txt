@@ -2244,14 +2244,43 @@ cwic_ai_fiscal_rule = {
 			check_variable = { display_balance < 0 }
 			NOT = { check_variable = { currentMoney > cwic_fr_rich } }
 		}
-		if = {
-			limit = { check_variable = { upper_tax_level_value < cwic_fr_tax_cap } }
-			increase_tax_rate = yes
+		# Up to three levels on each tax, only while part of the deficit is still open.
+		set_temp_variable = { cwic_fr_gap = { value = display_balance multiply = -1 } }
+		for_loop_effect = {
+			start = 0
+			end = 3
+			if = {
+				limit = { check_variable = { upper_tax_level_value < cwic_fr_tax_cap } check_variable = { cwic_fr_gap > 0 } }
+				subtract_from_temp_variable = { cwic_fr_gap = { value = cwic_tax_base multiply = cwic_tax_base_upper_pct divide = 100 } }
+				increase_tax_rate = yes
+			}
+			if = {
+				limit = { check_variable = { corporate_tax_level_value < cwic_fr_tax_cap } check_variable = { cwic_fr_gap > 0 } }
+				subtract_from_temp_variable = { cwic_fr_gap = { value = cwic_tax_base multiply = cwic_tax_base_corporate_pct divide = 100 } }
+				increase_corporate_tax_rate = yes
+			}
+			if = {
+				limit = { check_variable = { lower_middle_tax_level_value < cwic_fr_tax_cap } check_variable = { cwic_fr_gap > 0 } }
+				subtract_from_temp_variable = { cwic_fr_gap = { value = cwic_tax_base multiply = cwic_tax_base_middle_pct divide = 100 } }
+				increase_lower_middle_tax_rate = yes
+			}
+			if = {
+				limit = { check_variable = { lower_tax_level_value < cwic_fr_tax_cap } check_variable = { cwic_fr_gap > 0 } }
+				subtract_from_temp_variable = { cwic_fr_gap = { value = cwic_tax_base multiply = cwic_tax_base_lower_pct divide = 100 } }
+				increase_lower_tax_rate = yes
+			}
 		}
+		# Services are cut once every tax is at the cap and a gap remains, or when debt is high.
 		if = {
 			limit = {
 				OR = {
-					NOT = { check_variable = { upper_tax_level_value < cwic_fr_tax_cap } }
+					AND = {
+						check_variable = { cwic_fr_gap > 0 }
+						NOT = { check_variable = { upper_tax_level_value < cwic_fr_tax_cap } }
+						NOT = { check_variable = { corporate_tax_level_value < cwic_fr_tax_cap } }
+						NOT = { check_variable = { lower_middle_tax_level_value < cwic_fr_tax_cap } }
+						NOT = { check_variable = { lower_tax_level_value < cwic_fr_tax_cap } }
+					}
 					check_variable = { cwic_fr_debt_ratio > 0.6 }
 				}
 			}

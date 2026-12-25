@@ -1054,6 +1054,11 @@ def rgo_fields(mod):
             for name, _, node, _ in body if isinstance(node, list)}
 
 
+def rgo_reserve(term):
+    """Approved 2026-12-25: the AI keeps cash of 5% of GDP after paying for a project."""
+    return f'set_temp_variable = {{ cwic_project_cost = {term} }} cwic_ai_keeps_project_reserve = yes'
+
+
 def expected_rgo(fields):
     """Approved batch 2a decision (2026-12-17) built from the oracle fields."""
     get = dict(fields)
@@ -1063,7 +1068,7 @@ def expected_rgo(fields):
     for key, value in fields:
         if key == 'available':
             out.append((key, value.replace(f' check_variable = {{ currentMoney > {term} }}', '')))
-            out += [('custom_cost_trigger', f'check_variable = {{ currentMoney > {term} }}'),
+            out += [('custom_cost_trigger', f'check_variable = {{ currentMoney > {term} }} {rgo_reserve(term)}'),
                     ('custom_cost_text', RGO_COST_TEXT[term])]
         elif key == 'complete_effect':
             out.append((key, f'set_temp_variable = {{ cwic_elective_cost = {term} }} cwic_try_elective_spend = yes '

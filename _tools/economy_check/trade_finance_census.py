@@ -408,11 +408,17 @@ def reverse_t4(texts):
     return out, failures
 
 
+def without_project_reserve(text):
+    """Drop the AI project reserve (approved 2026-12-25); its contents are checked by loan_finance_census."""
+    return re.sub(r'\n(?:#[^\n]*\n)*cwic_ai_keeps_project_reserve = \{\n.*?^\}\n', '', text, count=1, flags=re.S | re.M)
+
+
 def compare(oracle, worktree):
     _, settle = appended(worktree.get(TRADE, ''), MARKER)
     before_t4, failures = reverse_t4(worktree)
     stripped, earlier_failures, _ = strip(before_t4)
     failures += earlier_failures
+    stripped[TRIGGERS] = without_project_reserve(stripped[TRIGGERS])
     for path in FILES:
         if stripped.get(path) != oracle.get(path):
             failures.append(f'{path}: changes outside the approved Trade contract')
