@@ -78,7 +78,7 @@ def gui():
         triggers.append(f'            PCCW_mark_{i}_visible = {{ check_variable = {{ PCCW_id = {i} }} }}')
         stripes.append((f'PCCW_mark_{i}',f'PRC_state_map_striped_{i}',x,y))
         name=f'§Y[{i}.GetName]§!\\n'
-        value=f'§Y[?{i}.PCCW_support|1]%§!'
+        value=f'§Y[?{i}.PCCW_support|2]%§!'
         L(f'PCCW_tt_{i}',name+'共産党支持率 '+value+'\\nクリックして選択',name+'CCP support '+value+'\\nClick to select')
         flags=' '.join(f'set_state_flag = PCCW_{key}' for key,(_,_,ids) in regions.items() if i in ids)
         if i in north: flags+=' set_state_flag = PCCW_north'
@@ -90,7 +90,7 @@ def gui():
         label(L(f'PCCW_range_{j}',t,t),48,299+22*j,115)
     label(L('PCCW_selection','[PCCWSelected]','[PCCWSelected]'),14,409,225,26,'hoi_24header','center')
     label(L('PCCW_local','[PCCWLocal]','[PCCWLocal]'),242,412,244,21,'hoi_18mbs','center')
-    label(L('PCCW_avg','支配州の平均支持率  §Y[?PCCW_average|1]%§!','Average support in controlled states  §Y[?PCCW_average|1]%§!'),12,432,476,21,'hoi_18mbs','center')
+    label(L('PCCW_avg','支配州の平均支持率  §Y[?PCCW_average|2]%§!','Average support in controlled states  §Y[?PCCW_average|2]%§!'),12,432,476,21,'hoi_18mbs','center')
     label(L('PCCW_info','州を選んで支持を広げよう。支持率§G100%§!で中核州になる。\\n§R北京・上海・長春を同時に国民党に奪われると敗北。§!','Select a state to build support. At §G100%§!, it becomes a core.\\n§RYou lose if the KMT holds Beijing, Shanghai and Changchun.§!'),12,456,476,46,'hoi_18mbs','center')
     def offset(m):
         return ' y = '+str(int(m[1])+42)
@@ -109,7 +109,7 @@ gui()
 
 L('PCCW_name','§Y[?PCCW_selected.GetName]§!','§Y[?PCCW_selected.GetName]§!')
 L('PCCW_none','州を選択','Select a state')
-L('PCCW_support_text','共産党支持率 §Y[?PCCW_local_value|1]%§!','CCP support §Y[?PCCW_local_value|1]%§!')
+L('PCCW_support_text','共産党支持率 §Y[?PCCW_local_value|2]%§!','CCP support §Y[?PCCW_local_value|2]%§!')
 L('PCCW_hint','地図上の州をクリック','Click a state on the map')
 L('PCCW_category','国共内戦 - 人民解放戦争','Chinese Civil War - People’s Liberation War')
 L('PCCW_start','§YDEBUG§! 国共内戦マップを開く','§YDEBUG§! Open the Chinese Civil War map')
@@ -122,7 +122,7 @@ L('PCCW_congress_desc','§Y北京と上海§!を支配し、新政権の樹立�
 L('PCCW_found','中華人民共和国建国宣言','Proclaim the People’s Republic of China')
 L('PCCW_found_desc','政治協商会議の開催後、華北の平均支持率が§G60%以上§!で建国を宣言できる。','After the conference, proclaim the republic with §Gat least 60%§! average support in North China.')
 L('PCCW_met','§Y中国人民政治協商会議§!を開催済み','The §YPolitical Consultative Conference§! has met')
-L('PCCW_north_tt','華北平均 §Y[?PCCW_north_avg|1]%§!（必要値 §G60%§!）','North China average §Y[?PCCW_north_avg|1]%§! (requires §G60%§!)')
+L('PCCW_north_tt','華北平均 §Y[?PCCW_north_avg|2]%§!（必要値 §G60%§!）','North China average §Y[?PCCW_north_avg|2]%§! (requires §G60%§!)')
 L('PCCW_win','§G陸軍経験値 +25、方面全州の支持率 +10ポイント、歩兵2個師団§!','§G+25 army XP, +10 support points across the front and two infantry divisions§!')
 L('PCCW_fail','§R方面全州の支持率 −10ポイント、各州人口 −10%、内戦ミッション終了まで指揮統制率 −5%§!','§R−10 support points and −10% population in each state of this front. −5% army organization until the campaign timer ends.§!')
 L('PCCW_rise_tt','§Y30日後§!にこの方面の国民党支配州を無作為に1つ獲得し、§G民兵2個師団§!を配置する。','After §Y30 days§!, gain one random Nationalist state on this front and deploy §Gtwo militia divisions§!.')
@@ -239,7 +239,10 @@ decision('PCCW_congress','''cost = 0
 fire_only_once = yes
 visible = { NOT = { has_country_flag = PRC_Founding_of_New_China_flag } }
 available = { controls_province = 9843 controls_province = 7014 }
-complete_effect = { set_country_flag = PCCW_convened }''')
+complete_effect = {
+    set_country_flag = PCCW_convened
+    PRC_Increase_War_Without_Bloodshed = yes
+}''')
 decision('PCCW_found','''cost = 0
 fire_only_once = yes
 visible = { NOT = { has_country_flag = PRC_Founding_of_New_China_flag } }

@@ -1,9 +1,29 @@
 on_actions = {
+    on_startup = {
+        effect = {
+            PRC = { PCCW_try_start_campaign = yes }
+        }
+    }
+
+    on_weekly_PRC = {
+        effect = {
+            if = {
+                limit = { PRC_normal_pccw = yes }
+                PRC_Apply_Weekly_Regional_Support = yes
+            }
+        }
+    }
+
     on_daily_PRC = {
         effect = {
             if = {
-                limit = { is_ai = no has_country_flag = PCCW_started }
+                limit = { PRC_normal_pccw = yes }
                 PCCW_refresh = yes
+            }
+            # Player assignment may happen after on_startup.
+            else_if = {
+                limit = { is_ai = no NOT = { has_country_flag = PCCW_started } }
+                PCCW_try_start_campaign = yes
             }
         }
     }

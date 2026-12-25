@@ -1,3 +1,35 @@
+# PRC country scope. Reuse the debug entry point's setup without resetting active timers.
+PCCW_begin_campaign = {
+    if = {
+        limit = {
+            tag = PRC
+            is_ai = no
+            NOT = { has_country_flag = PCCW_started }
+        }
+        set_country_flag = PCCW_started
+        set_country_flag = PCCW_watching
+        PCCW_setup_states = yes
+        PCCW_refresh = yes
+        activate_mission = PCCW_watch
+        activate_mission = PCCW_take_south
+        activate_mission = PCCW_take_sw
+        activate_mission = PCCW_take_se
+        activate_mission = PCCW_take_nw
+    }
+}
+
+PCCW_try_start_campaign = {
+    if = {
+        limit = {
+            cwic_started_from_1949_bookmark = yes
+            has_global_flag = CCW_Started
+            NOT = { has_global_flag = CCW_Over }
+            has_war_with = CHI
+        }
+        PCCW_begin_campaign = yes
+    }
+}
+
 # State scope. Support uses points, not fractions.
 PCCW_update_state = {
     clamp_variable = { var = PCCW_support min = 0 max = 100 }
