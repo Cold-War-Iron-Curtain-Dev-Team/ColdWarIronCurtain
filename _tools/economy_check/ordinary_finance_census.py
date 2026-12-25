@@ -118,6 +118,9 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
                  'events/KMT_China_Events.txt': '3155e8a2b15e051ab28498512cb43dbcbc826968a1a8d0c20b4657537f202645',
                  'events/SWK_events.txt': '65065fd896b43454c3a995c8fed49bd0b56c23821675ff12251975433bc1626f'}
 
+# Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
+ADDED_SHA256 = {'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
+
 
 def read_many(rev, paths):
     """{path: text} with the BOM removed, read in one git cat-file batch."""
@@ -861,6 +864,8 @@ def compare(old, new, old_loc=None, new_loc=None):
 
     failures += loans.compare(old, new, trade_read_many)
     for path in sorted(set(old.paths) | set(new.paths)):
+        if path in ADDED_SHA256 and hashlib.sha256(new.texts.get(path, '').encode()).hexdigest() == ADDED_SHA256[path]:
+            continue
         if path not in owned and old.texts.get(path) != new.texts.get(path):
             failures.append(f'{path} changed outside ordinary spending, investments and transfers')
     before, after = space(old), space(new)
