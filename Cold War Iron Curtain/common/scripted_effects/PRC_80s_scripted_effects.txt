@@ -62,5 +62,88 @@ PRC_post_mao_calendar = {
 			set_country_flag = flavorprc_deng
 			news_event = flavorprc.4
 		}
+		# Democracy Wall, 15 November 1978
+		if = {
+			limit = {
+				NOT = { date < 1978.11.15 }
+				NOT = { has_country_flag = PRC_democracy_wall_called }
+				date < 1979.6.1
+				has_completed_focus = PRC_80s_Redress_the_False_Verdicts
+				NOT = { has_country_flag = PRC_post_mao_gang }
+			}
+			set_country_flag = PRC_democracy_wall_called
+			country_event = PRC_post_mao.10
+		}
+		# Zhao for Hua as Premier, 10 September 1980
+		if = {
+			limit = {
+				NOT = { date < 1980.9.10 }
+				NOT = { has_country_flag = PRC_premier_called }
+				date < 1982.9.1
+				has_focus_tree = PRC_80s
+				has_completed_focus = PRC_80s_Sweep_Out_the_Little_Gang_of_Four
+			}
+			set_country_flag = PRC_premier_called
+			country_event = PRC_post_mao.11
+		}
+		# The sterilisation campaign, summer 1983
+		if = {
+			limit = {
+				NOT = { date < 1983.7.1 }
+				NOT = { has_country_flag = PRC_sterilisation_called }
+				date < 1986.1.1
+				has_completed_focus = PRC_80s_One_Child_per_Couple
+			}
+			set_country_flag = PRC_sterilisation_called
+			country_event = PRC_post_mao.13
+		}
+		# The student marches, 5 December 1986
+		if = {
+			limit = {
+				NOT = { date < 1986.12.5 }
+				NOT = { has_country_flag = PRC_december_called }
+				has_focus_tree = PRC_80s
+				has_country_flag = PRC_post_mao_deng
+				OR = { has_completed_focus = PRC_80s_Seventy_Percent_Right has_completed_focus = PRC_80s_The_Secret_Speech }
+			}
+			set_country_flag = PRC_december_called
+			country_event = PRC_post_mao.14
+		}
 	}
+}
+
+# Country scope, PRC. Loads PRC_80s in a running game and closes the Tangshan focuses that were started.
+PRC_80s_load_tree = {
+	load_focus_tree = { tree = PRC_80s keep_completed = yes }
+	if = {
+		limit = { has_completed_focus = tangshan_earthquake NOT = { has_completed_focus = reconstruction_of_tangshan } }
+		country_event = PRC_post_mao.6
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+# Country scope, PRC, with PRC_80s already loaded: the 1977-79 focuses are done. PRC_80s_setup makes them pay out only their flags and lasting spirits, so 1980 does not open with a second Vietnam war.
+PRC_80s_complete_seventies = {
+	set_country_flag = PRC_80s_setup
+	set_country_flag = Mao_Dead
+	set_country_flag = PRC_gang_arrested
+	set_country_flag = PRC_deng_restored
+	set_country_flag = PRC_post_mao_deng
+	complete_national_focus = PRC_80s_Expose_and_Criticise_the_Gang
+	complete_national_focus = PRC_80s_The_Two_Whatevers
+	complete_national_focus = PRC_80s_The_Chairmans_Mausoleum
+	complete_national_focus = PRC_80s_In_Industry_Learn_from_Daqing
+	complete_national_focus = PRC_80s_The_Eleventh_Congress
+	complete_national_focus = PRC_80s_The_Gaokao_Returns
+	complete_national_focus = PRC_80s_Redress_the_False_Verdicts
+	complete_national_focus = PRC_80s_The_Ten_Year_Plan
+	complete_national_focus = PRC_80s_The_Springtime_of_Science
+	complete_national_focus = PRC_80s_Practice_Is_the_Sole_Criterion_of_Truth
+	complete_national_focus = PRC_80s_Three_Thousand_Students_Abroad
+	complete_national_focus = PRC_80s_Emancipate_the_Mind
+	complete_national_focus = PRC_80s_The_Four_Cardinal_Principles
+	complete_national_focus = PRC_80s_Readjust_Reform_Rectify_Raise
+	complete_national_focus = PRC_80s_Let_Anhui_Go_First
+	complete_national_focus = PRC_80s_Cut_a_Bloody_Path_Out
+	clr_country_flag = PRC_80s_setup
 }
