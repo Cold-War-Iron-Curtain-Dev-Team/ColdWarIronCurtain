@@ -256,6 +256,29 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = PRC_80s_Defend_the_Two_Whatevers
+		icon = GFX_Maoism_Ideology
+		cost = 10
+		x = 52
+		y = 6
+		prerequisite = { focus = PRC_80s_The_Ten_Year_Plan }
+		mutually_exclusive = { focus = PRC_80s_Practice_Is_the_Sole_Criterion_of_Truth }
+		available = {
+			date > 1978.5.10
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_deng_not NOT = { has_country_flag = PRC_post_mao_deng } }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_popularity = { ideology = maoism popularity = 0.1 }
+			add_popularity = { ideology = socialist popularity = -0.05 }
+			custom_effect_tooltip = PRC_80s_whatevers_tt
+		}
+	}
+	focus = {
 		id = PRC_80s_Practice_Is_the_Sole_Criterion_of_Truth
 		icon = GFX_PRC_50s_Unfreeze_Newspaper_Media
 		cost = 10
@@ -263,8 +286,15 @@ focus_tree = {
 		y = 6
 		prerequisite = { focus = PRC_80s_The_Ten_Year_Plan }
 		prerequisite = { focus = PRC_80s_The_Springtime_of_Science }
-		mutually_exclusive = { }
-		available = { date > 1978.5.10 }
+		mutually_exclusive = { focus = PRC_80s_Defend_the_Two_Whatevers }
+		available = {
+			date > 1978.5.10
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_deng_open
+				NOT = { has_country_flag = PRC_post_mao_hua }
+				NOT = { has_country_flag = PRC_deng_kept_out }
+			}
+		}
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -278,6 +308,475 @@ focus_tree = {
 				}
 				custom_effect_tooltip = PRC_80s_criterion_tt
 			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Chairman_Huas_Plenum
+		icon = GFX_PRC_establishing_huaguofeng_s_leadership
+		cost = 7
+		x = 52
+		y = 7
+		prerequisite = { focus = PRC_80s_Defend_the_Two_Whatevers }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_deng } NOT = { has_country_flag = PRC_post_mao_gang } }
+		available = {
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_hua_won has_country_flag = PRC_post_mao_hua }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			add_popularity = { ideology = maoism popularity = 0.03 }
+			add_popularity = { ideology = trotskyism popularity = 0.05 }
+			add_popularity = { ideology = socialist popularity = -0.05 }
+			add_political_power = 75
+			add_stability = 0.03
+			hidden_effect = {
+				set_portraits = { character = PRC_Hua_Guofeng civilian = { large = "gfx/leaders/PRC/Hua_Guofeng_1979_Victory.png" } }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Foreign_Leap_Forward
+		icon = GFX_PRC_50s_Reclaim_Foreign_Funding_Agencies
+		cost = 10
+		x = 49
+		y = 8
+		prerequisite = { focus = PRC_80s_Chairman_Huas_Plenum }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = {
+					598 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+					}
+				}
+				598 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 598 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				598 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = {
+					610 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+					}
+				}
+				610 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 610 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				610 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = {
+					597 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = synthetic_refinery size > 0 include_locked = no }
+					}
+				}
+				597 = { add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 597 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				597 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			add_ideas = PRC_80s_turnkey_debt
+			add_popularity = { ideology = maoism popularity = 0.02 }
+			if = {
+				limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+				JAP = { country_event = PRC_post_mao.170 }
+			}
+			if = {
+				limit = { country_exists = WGR NOT = { has_war_with = WGR } }
+				WGR = { country_event = PRC_post_mao.170 }
+			}
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = PRC_post_mao.170 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Wise_Leader
+		icon = GFX_Expand_the_Personality_Cult_KPA
+		cost = 7
+		x = 52
+		y = 8
+		prerequisite = { focus = PRC_80s_Chairman_Huas_Plenum }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_80s_two_whatevers }
+				swap_ideas = { remove_idea = PRC_80s_two_whatevers add_idea = PRC_80s_wise_leader }
+			}
+			else = { add_ideas = PRC_80s_wise_leader }
+			add_popularity = { ideology = maoism popularity = 0.06 }
+			add_popularity = { ideology = trotskyism popularity = -0.02 }
+			add_command_power = -15
+			hidden_effect = {
+				set_portraits = { character = PRC_Hua_Guofeng civilian = { large = "gfx/leaders/PRC/Hua_Guofeng_80s.dds" } }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Unit_8341_Keeps_Watch
+		icon = GFX_Establish_a_Secret_police
+		cost = 7
+		x = 57
+		y = 8
+		prerequisite = { focus = PRC_80s_Chairman_Huas_Plenum }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			increase_cpi_policy = yes
+			add_political_power = -50
+			custom_effect_tooltip = PRC_80s_8341_tt
+		}
+	}
+	focus = {
+		id = PRC_80s_Ten_More_Daqings
+		icon = GFX_PRC_50s_Construct_Oil_Refineries
+		cost = 10
+		x = 48
+		y = 9
+		prerequisite = { focus = PRC_80s_The_Foreign_Leap_Forward }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			random_list = {
+				55 = {
+					custom_effect_tooltip = PRC_80s_oil_found_tt
+					if = {
+						limit = { 609 = { is_owned_and_controlled_by = ROOT } }
+						add_resource = { type = oil amount = 8 state = 609 }
+					}
+				}
+				45 = { custom_effect_tooltip = PRC_80s_oil_dry_tt add_political_power = -25 }
+			}
+			add_tech_bonus = { bonus = 0.1 uses = 1 category = infrastructure }
+			if = {
+				limit = { NOT = { date < 1979.11.25 } }
+				set_country_flag = PRC_bohai_called
+				hidden_effect = {
+					country_event = { id = PRC_post_mao.173 days = 20 }
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Baoshan
+		icon = GFX_PRC_50s_Construct_Iron_And_Steel_Joint_Enterprises
+		cost = 10
+		x = 50
+		y = 9
+		prerequisite = { focus = PRC_80s_The_Foreign_Leap_Forward }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { 613 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				613 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+				JAP = { country_event = PRC_post_mao.174 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Dazhai_in_Every_County
+		icon = GFX_PRC_rual_economic_mangement_reform_rejected
+		cost = 10
+		x = 53
+		y = 9
+		prerequisite = { focus = PRC_80s_The_Wise_Leader }
+		mutually_exclusive = { focus = PRC_80s_Contract_to_the_Team_Not_the_Household }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			step_towards_public = yes
+			add_ideas = PRC_80s_dazhai
+			if = {
+				limit = {
+					606 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no }
+					}
+				}
+				606 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 606 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				606 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = {
+					594 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no }
+					}
+				}
+				594 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 594 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				594 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = {
+					622 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no }
+					}
+				}
+				622 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 622 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				622 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			add_popularity = { ideology = maoism popularity = 0.05 }
+			hidden_effect = {
+				country_event = { id = PRC_post_mao.177 days = 300 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Contract_to_the_Team_Not_the_Household
+		icon = GFX_PRC_50s_Allow_Localities_to_Explore_Solutions
+		cost = 10
+		x = 55
+		y = 9
+		prerequisite = { focus = PRC_80s_The_Wise_Leader }
+		mutually_exclusive = { focus = PRC_80s_Dazhai_in_Every_County }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_timed_idea = { idea = PRC_80s_team_contracts days = 1825 }
+			if = {
+				limit = {
+					606 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no }
+					}
+				}
+				606 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 606 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				606 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			add_popularity = { ideology = socialist popularity = 0.03 }
+			add_popularity = { ideology = maoism popularity = -0.02 }
+			add_stability = 0.02
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Debt_Comes_Due
+		icon = GFX_KMT_50s_Mainland_The_Hyperinflation
+		cost = 7
+		x = 49
+		y = 10
+		prerequisite = { focus = PRC_80s_Ten_More_Daqings }
+		prerequisite = { focus = PRC_80s_Baoshan }
+		available = { date > 1980.12.31 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_80s_turnkey_debt }
+				swap_ideas = { remove_idea = PRC_80s_turnkey_debt add_idea = PRC_80s_debt_due }
+			}
+			else = { add_ideas = PRC_80s_debt_due }
+			set_temp_variable = { Credit_Progress_Adjuster = -5 }
+			decrease_credit_rating_progress = yes
+			set_temp_variable = { inflation_rate_change_temp = 2 }
+			cwic_modify_inflation_rate_effect = yes
+			if = {
+				limit = { has_idea = PRC_80s_ten_year_plan }
+				remove_ideas = PRC_80s_ten_year_plan
+			}
+			custom_effect_tooltip = PRC_80s_three_ways_tt
+		}
+	}
+	focus = {
+		id = PRC_80s_Refinance_in_Tokyo
+		icon = GFX_JAP_Increase_Chinese_Trade
+		cost = 10
+		x = 47
+		y = 11
+		prerequisite = { focus = PRC_80s_The_Debt_Comes_Due }
+		mutually_exclusive = { focus = PRC_80s_Let_Chen_Yun_Cut focus = PRC_80s_Knock_on_Moscows_Door }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			step_towards_market = yes
+			add_popularity = { ideology = socialist popularity = 0.05 }
+			add_popularity = { ideology = maoism popularity = -0.03 }
+			if = {
+				limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+				JAP = { country_event = PRC_post_mao.178 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Let_Chen_Yun_Cut
+		icon = GFX_PRC_50s_Lower_Targets
+		cost = 10
+		x = 49
+		y = 11
+		prerequisite = { focus = PRC_80s_The_Debt_Comes_Due }
+		mutually_exclusive = { focus = PRC_80s_Refinance_in_Tokyo focus = PRC_80s_Knock_on_Moscows_Door }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_80s_debt_due }
+				remove_ideas = PRC_80s_debt_due
+			}
+			set_temp_variable = { debt_forgive_share_temp = 0.4 }
+			set_temp_variable = { debt_forgive_lender_temp = 11 }
+			cwic_forgive_debt = yes
+			if = {
+				limit = { 598 = { is_owned_and_controlled_by = ROOT industrial_complex > 1 } }
+				598 = { remove_building = { type = industrial_complex level = 1 } }
+			}
+			if = {
+				limit = { 610 = { is_owned_and_controlled_by = ROOT industrial_complex > 1 } }
+				610 = { remove_building = { type = industrial_complex level = 1 } }
+			}
+			set_temp_variable = { inflation_rate_change_temp = -2 }
+			cwic_modify_inflation_rate_effect = yes
+			set_temp_variable = { Credit_Progress_Adjuster = 2 }
+			increase_credit_rating_progress = yes
+			add_popularity = { ideology = trotskyism popularity = 0.1 }
+			add_popularity = { ideology = maoism popularity = -0.06 }
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = JAP modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = WGR }
+				WGR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = WGR modifier = small_decrease }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Knock_on_Moscows_Door
+		icon = GFX_PRC_ambasidor_to_Moscow
+		cost = 10
+		x = 52
+		y = 11
+		prerequisite = { focus = PRC_80s_The_Debt_Comes_Due }
+		mutually_exclusive = { focus = PRC_80s_Refinance_in_Tokyo focus = PRC_80s_Let_Chen_Yun_Cut }
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = 0.25 }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = USA modifier = medium_decrease }
+			}
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = JAP modifier = medium_decrease }
+			}
+			add_popularity = { ideology = trotskyism popularity = 0.05 }
+			add_popularity = { ideology = socialist popularity = -0.05 }
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = PRC_post_mao.181 }
+			}
+			if = {
+				limit = { NOT = { country_exists = SOV } }
+				if = {
+					limit = { has_idea = PRC_80s_debt_due }
+					remove_ideas = PRC_80s_debt_due
+				}
+				add_political_power = -75
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Twelfth_Congress_Hua_Presiding
+		icon = GFX_PRC_second_plenary_session_of_ninth_central_committee
+		cost = 15
+		x = 53
+		y = 12
+		prerequisite = {
+			focus = PRC_80s_Refinance_in_Tokyo
+			focus = PRC_80s_Let_Chen_Yun_Cut
+			focus = PRC_80s_Knock_on_Moscows_Door
+		}
+		prerequisite = { focus = PRC_80s_Dazhai_in_Every_County focus = PRC_80s_Contract_to_the_Team_Not_the_Household }
+		prerequisite = { focus = PRC_80s_Unit_8341_Keeps_Watch }
+		available = { date > 1982.8.31 }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_80s_two_whatevers }
+				remove_ideas = PRC_80s_two_whatevers
+			}
+			if = {
+				limit = { has_idea = PRC_80s_wise_leader }
+				remove_ideas = PRC_80s_wise_leader
+			}
+			if = {
+				limit = { has_idea = PRC_80s_dazhai }
+				remove_ideas = PRC_80s_dazhai
+			}
+			add_political_power = 100
+			add_stability = 0.05
+			if = {
+				limit = { maoism > party_popularity@trotskyism }
+				custom_effect_tooltip = PRC_80s_for_life_tt
+				add_ideas = PRC_80s_chairman_for_life
+				add_popularity = { ideology = maoism popularity = 0.05 }
+			}
+			else = {
+				custom_effect_tooltip = PRC_80s_engineers_tt
+				add_ideas = PRC_80s_first_engineer
+				add_popularity = { ideology = trotskyism popularity = 0.05 }
+			}
+			custom_effect_tooltip = PRC_80s_hua_1989_tt
 		}
 	}
 	focus = {
@@ -2854,6 +3353,11 @@ focus_tree = {
 		prerequisite = { focus = PRC_80s_Normalise_with_Washington }
 		prerequisite = { focus = PRC_80s_The_Treaty_with_Tokyo }
 		available = { date > 1980.4.16 }
+		bypass = {
+			has_country_flag = PRC_post_mao_hua
+			has_completed_focus = PRC_80s_Refinance_in_Tokyo
+		}
+		bypass_if_unavailable = yes
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -3533,7 +4037,10 @@ focus_tree = {
 		prerequisite = { focus = PRC_80s_The_Three_Obstacles }
 		mutually_exclusive = { focus = PRC_80s_A_Handshake_No_Embrace }
 		available = {
-			custom_trigger_tooltip = { tooltip = PRC_80s_need_camp OR = { trotskyism > 0.3 } }
+			custom_trigger_tooltip = {
+				tooltip = PRC_80s_need_camp
+				OR = { trotskyism > 0.3 has_completed_focus = PRC_80s_Knock_on_Moscows_Door }
+			}
 			country_exists = SOV
 			NOT = { has_war_with = SOV }
 		}
