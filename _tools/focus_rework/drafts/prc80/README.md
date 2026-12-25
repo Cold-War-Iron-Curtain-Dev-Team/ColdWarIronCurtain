@@ -1,6 +1,6 @@
 # Post-Mao China draft (PRC, new tree `PRC_80s`)
 
-China from the death of Mao to the Fourteenth Congress. Open `prc80_tree_draft.html`. No game files are changed. Rebuild from `drafts/`: `python sched.py prc80 && python shape.py prc80 && python build.py prc80`.
+China from the death of Mao to the Fourteenth Congress. Open `prc80_tree_draft.html`. The draft is built: see [Built](#built) for where the game differs from it. Rebuild from `drafts/`: `python sched.py prc80 && python shape.py prc80 && python build.py prc80`.
 
 ## Sources
 
@@ -29,3 +29,24 @@ China from the death of Mao to the Fourteenth Congress. Open `prc80_tree_draft.h
 3. **Missing people.** Chen Yun, Li Xiannian and Yang Shangkun have portraits in the repository but no character. Zhang Chunqiao and Yao Wenyuan have neither; silhouettes until there is art.
 4. **Size.** 154 clicked focuses, against about 120 in the plan: sixteen years at 35 to 75 days each left the 1980s empty at 120. First to cut if it is too many: Silkworms for Both Sides, The Beijing Asian Games, A Civil Code, Baghdad on Television, A Barefoot Doctor in Every Brigade.
 5. **Numbers.** Costs, objective targets, popularity shifts and the 1989 score are proposals.
+
+## Built
+
+The tree is `common/national_focus/PRC_80s.txt` (182 focuses: 154 clicked, 28 objectives), with `events/PRC_post_mao.txt`, `common/ideas/PRC_80s.txt`, `common/scripted_effects/PRC_80s_scripted_effects.txt` and `common/on_actions/PRC_80s_on_actions.txt`. Every id, prerequisite, exclusive and cost was compared with `data.py`. Nothing was tested in game.
+
+**Settled from the open list:** an event finishes Tangshan focuses that were started. Hua is shown until June 1981. Zhang Chunqiao and Yao Wenyuan have silhouettes. All 154 focuses stayed.
+
+**Different from the draft:**
+
+- *Twenty Seconds with Rajiv* is called *A Long Handshake with Rajiv*. The handshake lasted three minutes.
+- *The war with Vietnam* is settled by events as a war of four weeks. A real war is one of the options, and no wargoal comes by itself.
+- *The Cambodian Settlement* also opens from July 1989 if China backed the Prince.
+- *Shoot the Commanders* and *Rotate the Commanders Again* need one of the three focuses before the revolt, and wait for the revolt to end.
+- *The commanders' revolt* comes 110 days after the Gang wins, or 60 days later if the player waits. All three focuses fit in only if the player waits.
+- *The Second Huairen Hall* can come again after eighteen months if the militia stops it. After *Shoot the Commanders* it needs stability below 15%.
+- *Hua's path* has one event the draft did not: nine Politburo meetings in November 1980, unless Unit 8341 keeps watch.
+- *Objective targets* come from the 1980 start: 77 levels of agriculture, 59 of industry and steel, 40 of power plants, 35 frigates and destroyers, 178 divisions. Goals the game cannot count (grain yield, months of consumer goods, universities) became technologies or spending levels.
+- *Hong Kong and Macau* are handed over for human players too, if a declaration was signed.
+- *`PRC_70s`*: eight focuses the new tree replaces close once the Gang is arrested or has won. Their ids stay.
+
+**Not covered:** games where Mao does not rule in 1976 (Liu's line, the pro-Soviet line) stay on `PRC_70s`. If a rebel government wins a civil war it keeps its own tag. Its dated events then run weekly, and answers from other countries, which are sent to `PRC`, do not reach it.
