@@ -5,6 +5,529 @@ focus_tree = {
 	continuous_focus_position = { x = 1500 y = 1900 }
 	initial_show_position = { focus = PRC_80s_Emancipate_the_Mind }
 	focus = {
+		id = PRC_80s_Act_According_to_the_Principles_Laid_Down
+		icon = GFX_Anti_Revisionist_Gang
+		cost = 7
+		x = 34
+		y = 2
+		allow_branch = { has_country_flag = PRC_post_mao_gang }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			add_ideas = PRC_80s_principles_laid_down
+			add_political_power = 100
+			add_popularity = { ideology = maoism popularity = 0.05 }
+			add_popularity = { ideology = trotskyism popularity = -0.03 }
+			add_popularity = { ideology = socialist popularity = -0.03 }
+		}
+	}
+	focus = {
+		id = PRC_80s_Arm_the_Shanghai_Militia
+		icon = GFX_PRC_Promote_the_Red_Guards
+		cost = 7
+		x = 30
+		y = 3
+		prerequisite = { focus = PRC_80s_Act_According_to_the_Principles_Laid_Down }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			custom_effect_tooltip = PRC_80s_militia_tt
+			army_experience = -10
+			add_popularity = { ideology = maoism popularity = 0.02 }
+			hidden_effect = {
+				division_template = {
+					name = "Shanghai Workers Militia"
+					regiments = {
+						militia = { x = 0 y = 0 }
+						militia = { x = 0 y = 1 }
+						militia = { x = 0 y = 2 }
+						militia = { x = 1 y = 0 }
+						militia = { x = 1 y = 1 }
+						militia = { x = 1 y = 2 }
+					}
+				}
+				if = {
+					limit = { 613 = { is_owned_and_controlled_by = ROOT } }
+					613 = {
+						create_unit = {
+							division = "name = \"
+							Shanghai
+							Workers
+							Militia\
+							" division_template = \"
+							Shanghai
+							Workers
+							Militia\
+							" start_experience_factor = 0.1 start_equipment_factor = 0.7"
+							owner = PRC
+							count = 4
+						}
+					}
+				}
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Purge_the_Old_Marshals
+		icon = GFX_Purge_Disloyal_Officers_1
+		cost = 10
+		x = 34
+		y = 3
+		prerequisite = { focus = PRC_80s_Act_According_to_the_Principles_Laid_Down }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { has_character = PRC_Ye_Jianying }
+				retire_character = PRC_Ye_Jianying
+			}
+			if = {
+				limit = { has_character = PRC_Nie_Rongzhen }
+				retire_character = PRC_Nie_Rongzhen
+			}
+			if = {
+				limit = { has_character = PRC_Xu_Xiangqian }
+				retire_character = PRC_Xu_Xiangqian
+			}
+			add_command_power = -30
+			add_popularity = { ideology = maoism popularity = 0.03 }
+			add_popularity = { ideology = trotskyism popularity = -0.02 }
+			add_stability = -0.03
+			custom_effect_tooltip = PRC_80s_marshals_gone_tt
+		}
+	}
+	focus = {
+		id = PRC_80s_Give_Shenyang_to_Mao_Yuanxin
+		icon = GFX_PRC_Reorganize_Provincial_Autorities
+		cost = 7
+		x = 38
+		y = 3
+		prerequisite = { focus = PRC_80s_Act_According_to_the_Principles_Laid_Down }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			add_popularity = { ideology = maoism popularity = 0.02 }
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = -0.05 }
+			}
+			custom_effect_tooltip = PRC_80s_yuanxin_tt
+			if = {
+				limit = {
+					716 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 include_locked = no }
+					}
+				}
+				716 = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 716 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				716 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Rotate_the_Commanders_Again
+		icon = GFX_PRC_Vice_chairman_lins_order
+		cost = 10
+		x = 33
+		y = 5
+		prerequisite = {
+			focus = PRC_80s_Arm_the_Shanghai_Militia
+			focus = PRC_80s_Purge_the_Old_Marshals
+			focus = PRC_80s_Give_Shenyang_to_Mao_Yuanxin
+		}
+		mutually_exclusive = { focus = PRC_80s_Shoot_the_Commanders }
+		available = {
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_revolt_over has_country_flag = PRC_revolt_over }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_timed_idea = { idea = PRC_80s_commanders_rotated days = 365 }
+			add_stability = 0.03
+			add_political_power = 50
+		}
+	}
+	focus = {
+		id = PRC_80s_Shoot_the_Commanders
+		icon = GFX_goal_PRC_Crush
+		cost = 10
+		x = 35
+		y = 5
+		prerequisite = {
+			focus = PRC_80s_Arm_the_Shanghai_Militia
+			focus = PRC_80s_Purge_the_Old_Marshals
+			focus = PRC_80s_Give_Shenyang_to_Mao_Yuanxin
+		}
+		mutually_exclusive = { focus = PRC_80s_Rotate_the_Commanders_Again }
+		available = {
+			has_completed_focus = PRC_80s_Purge_the_Old_Marshals
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_revolt_over has_country_flag = PRC_revolt_over }
+		}
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			army_experience = -40
+			add_timed_idea = { idea = PRC_80s_commanders_shot days = 1460 }
+			add_stability = 0.05
+			add_command_power = -30
+			add_popularity = { ideology = maoism popularity = 0.05 }
+			custom_effect_tooltip = PRC_80s_no_second_mutiny_tt
+		}
+	}
+	focus = {
+		id = PRC_80s_Restrict_Bourgeois_Right
+		icon = GFX_PRC_50s_Continue_Ration_System
+		cost = 15
+		x = 30
+		y = 5
+		prerequisite = { focus = PRC_80s_Arm_the_Shanghai_Militia }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			step_towards_planned = yes
+			step_towards_public = yes
+			add_ideas = PRC_80s_bourgeois_right
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
+			add_popularity = { ideology = maoism popularity = 0.03 }
+			hidden_effect = {
+				country_event = { id = PRC_post_mao.202 days = 120 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Eight_Model_Operas
+		icon = GFX_PRC_50s_Open_Literary_And_Artistic_Creation
+		cost = 7
+		x = 39
+		y = 5
+		prerequisite = { focus = PRC_80s_Give_Shenyang_to_Mao_Yuanxin }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { check_variable = { current_media_policy > 1 } }
+				set_temp_variable = { policy_target_temp = 1 }
+				swap_media_ideas = yes
+			}
+			add_popularity = { ideology = maoism popularity = 0.05 }
+			add_popularity = { ideology = Social_Democratic popularity = -0.03 }
+			add_political_power = 50
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Blank_Examination_Paper
+		icon = GFX_PRC_50s_Cadre_Crash_School
+		cost = 7
+		x = 38
+		y = 6
+		prerequisite = { focus = PRC_80s_Eight_Model_Operas }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			decrease_education_rate = yes
+			add_timed_idea = { idea = PRC_80s_blank_papers days = 1825 }
+			add_popularity = { ideology = maoism popularity = 0.04 }
+		}
+	}
+	focus = {
+		id = PRC_80s_A_Barefoot_Doctor_in_Every_Brigade
+		icon = GFX_Generic_Hospital
+		cost = 7
+		x = 40
+		y = 6
+		prerequisite = { focus = PRC_80s_Eight_Model_Operas }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			increase_healthcare_rate = yes
+			add_timed_idea = { idea = PRC_80s_barefoot_doctors days = 1825 }
+			add_stability = 0.02
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Second_Cultural_Revolution
+		icon = GFX_PRC_Mobilize_Red_Guard
+		cost = 15
+		x = 34
+		y = 7
+		prerequisite = { focus = PRC_80s_Rotate_the_Commanders_Again focus = PRC_80s_Shoot_the_Commanders }
+		prerequisite = { focus = PRC_80s_Restrict_Bourgeois_Right }
+		prerequisite = { focus = PRC_80s_The_Blank_Examination_Paper }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			increase_street_protests = yes
+			add_timed_idea = { idea = PRC_80s_second_cultural_revolution days = 1825 }
+			if = {
+				limit = { has_idea = PRC_80s_principles_laid_down }
+				remove_ideas = PRC_80s_principles_laid_down
+			}
+			add_stability = -0.10
+			add_popularity = { ideology = maoism popularity = 0.1 }
+			add_popularity = { ideology = trotskyism popularity = -0.04 }
+			add_popularity = { ideology = socialist popularity = -0.04 }
+			custom_effect_tooltip = PRC_80s_hold_maoism_tt
+			hidden_effect = {
+				country_event = { id = PRC_post_mao.201 days = 45 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Against_Both_Superpowers
+		icon = GFX_Generic_Anti_America
+		cost = 10
+		x = 29
+		y = 8
+		prerequisite = { focus = PRC_80s_The_Second_Cultural_Revolution }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			set_country_flag = PRC_against_both
+			set_country_flag = PRC_us_hard
+			clr_country_flag = PRC_us_pragmatic
+			clr_country_flag = PRC_normalised
+			clr_country_flag = PRC_tokyo_treaty
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = USA modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+				add_opinion_modifier = { target = JAP modifier = large_decrease }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = SOV modifier = medium_decrease }
+			}
+			if = {
+				limit = { has_power_balance = { id = PRC_Sino_Soviet_relations_bop } }
+				add_power_balance_value = { id = PRC_Sino_Soviet_relations_bop value = -0.3 }
+			}
+			custom_effect_tooltip = PRC_80s_against_both_tt
+			if = {
+				limit = { country_exists = BCP }
+				BCP = {
+					add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = PRC }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 50 producer = PRC }
+				}
+			}
+			if = {
+				limit = { country_exists = KMP }
+				KMP = {
+					add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = PRC }
+					add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 50 producer = PRC }
+				}
+			}
+			if = {
+				limit = { country_exists = KMP }
+				KMP = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+				add_opinion_modifier = { target = KMP modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = ALB }
+				ALB = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+				add_opinion_modifier = { target = ALB modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { country_event = PRC_post_mao.203 }
+			}
+		}
+	}
+	focus = {
+		id = PRC_80s_Empress_Jiang
+		icon = GFX_Mao_Cultural_Rev
+		cost = 10
+		x = 32
+		y = 8
+		prerequisite = { focus = PRC_80s_The_Second_Cultural_Revolution }
+		mutually_exclusive = { focus = PRC_80s_Zhang_Chunqiaos_Dictatorship focus = PRC_80s_The_Weaver_from_Cotton_Mill_No_17 }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { has_character = PRC_Zhang_Chunqiao }
+				retire_character = PRC_Zhang_Chunqiao
+			}
+			if = {
+				limit = { has_character = PRC_Wang_Hongwen }
+				retire_character = PRC_Wang_Hongwen
+			}
+			set_politics = { ruling_party = maoism elections_allowed = no last_election = "1977.8.18" election_frequency = 60 }
+			hidden_effect = {
+				add_country_leader_role = {
+					character = PRC_Jiang_Qing
+					promote_leader = yes
+					country_leader = { ideology = maoist expire = "2001.1.1.1" traits = { } }
+				}
+			}
+			if = {
+				limit = { has_idea = PRC_80s_bourgeois_right }
+				remove_ideas = PRC_80s_bourgeois_right
+			}
+			add_ideas = PRC_80s_empress_jiang
+			add_popularity = { ideology = maoism popularity = -0.05 }
+			add_political_power = 75
+		}
+	}
+	focus = {
+		id = PRC_80s_Zhang_Chunqiaos_Dictatorship
+		icon = GFX_PRC_50s_Strengthen_Theoretical_Study
+		cost = 10
+		x = 34
+		y = 8
+		prerequisite = { focus = PRC_80s_The_Second_Cultural_Revolution }
+		mutually_exclusive = { focus = PRC_80s_Empress_Jiang focus = PRC_80s_The_Weaver_from_Cotton_Mill_No_17 }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_politics = { ruling_party = maoism elections_allowed = no last_election = "1977.8.18" election_frequency = 60 }
+			hidden_effect = {
+				add_country_leader_role = {
+					character = PRC_Zhang_Chunqiao
+					promote_leader = yes
+					country_leader = { ideology = maoist expire = "2005.4.21.1" traits = { } }
+				}
+			}
+			step_towards_planned = yes
+			increase_cpi_policy = yes
+			if = {
+				limit = { has_idea = PRC_80s_bourgeois_right }
+				remove_ideas = PRC_80s_bourgeois_right
+			}
+			add_ideas = PRC_80s_all_round_dictatorship
+			add_popularity = { ideology = maoism popularity = -0.05 }
+			set_temp_variable = { corruption_change_temp = -0.08 }
+			cwic_change_corruption = yes
+		}
+	}
+	focus = {
+		id = PRC_80s_The_Weaver_from_Cotton_Mill_No_17
+		icon = GFX_PRC_50s_Insist_on_State_Control_of_Labour_Union
+		cost = 10
+		x = 36
+		y = 8
+		prerequisite = { focus = PRC_80s_The_Second_Cultural_Revolution }
+		mutually_exclusive = { focus = PRC_80s_Empress_Jiang focus = PRC_80s_Zhang_Chunqiaos_Dictatorship }
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 6
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_politics = { ruling_party = maoism elections_allowed = no last_election = "1977.8.18" election_frequency = 60 }
+			hidden_effect = {
+				add_country_leader_role = {
+					character = PRC_Wang_Hongwen
+					promote_leader = yes
+					country_leader = { ideology = maoist expire = "2000.1.1.1" traits = { } }
+				}
+			}
+			if = {
+				limit = { check_variable = { current_workers_policy < 8 } }
+				set_temp_variable = { policy_target_temp = 8 }
+				swap_workers_ideas = yes
+			}
+			if = {
+				limit = {
+					613 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+					}
+				}
+				613 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 613 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				613 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			if = {
+				limit = {
+					609 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+					}
+				}
+				609 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 609 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				609 = { set_temp_variable = { development_progress_change = 20 } cwic_add_development_progress = yes }
+			}
+			add_command_power = -50
+			if = {
+				limit = { has_idea = PRC_80s_bourgeois_right }
+				remove_ideas = PRC_80s_bourgeois_right
+			}
+			add_ideas = PRC_80s_weaver
+			add_popularity = { ideology = maoism popularity = -0.05 }
+		}
+	}
+	focus = {
+		id = PRC_80s_Seven_or_Eight_Years_and_Again
+		icon = GFX_PRC_50s_Emphasis_on_Class_Struggle
+		cost = 15
+		x = 33
+		y = 9
+		prerequisite = {
+			focus = PRC_80s_Empress_Jiang
+			focus = PRC_80s_Zhang_Chunqiaos_Dictatorship
+			focus = PRC_80s_The_Weaver_from_Cotton_Mill_No_17
+		}
+		prerequisite = { focus = PRC_80s_Against_Both_Superpowers }
+		search_filters = { IC_FILTER }
+		ai_will_do = { base = 5 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_80s_empress_jiang }
+				remove_ideas = PRC_80s_empress_jiang
+			}
+			if = {
+				limit = { has_idea = PRC_80s_all_round_dictatorship }
+				remove_ideas = PRC_80s_all_round_dictatorship
+			}
+			if = {
+				limit = { has_idea = PRC_80s_weaver }
+				remove_ideas = PRC_80s_weaver
+			}
+			if = {
+				limit = { has_idea = PRC_80s_bourgeois_right }
+				remove_ideas = PRC_80s_bourgeois_right
+			}
+			add_ideas = PRC_80s_continuous_revolution
+			add_political_power = 100
+			add_popularity = { ideology = maoism popularity = 0.08 }
+			add_war_support = 0.05
+		}
+	}
+	focus = {
 		id = PRC_80s_Expose_and_Criticise_the_Gang
 		icon = GFX_PRC_block_gof
 		cost = 7
@@ -51,6 +574,7 @@ focus_tree = {
 		x = 52
 		y = 3
 		prerequisite = { focus = PRC_80s_Expose_and_Criticise_the_Gang }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_gang } NOT = { has_country_flag = PRC_second_huairen } }
 		available = { date > 1977.2.6 }
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
@@ -70,6 +594,7 @@ focus_tree = {
 		x = 56
 		y = 3
 		prerequisite = { focus = PRC_80s_Expose_and_Criticise_the_Gang }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_gang } NOT = { has_country_flag = PRC_second_huairen } }
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -88,6 +613,7 @@ focus_tree = {
 		x = 49
 		y = 3
 		prerequisite = { focus = PRC_80s_Expose_and_Criticise_the_Gang }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_gang } NOT = { has_country_flag = PRC_second_huairen } }
 		available = { date > 1977.4.19 }
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
@@ -137,6 +663,7 @@ focus_tree = {
 		x = 58
 		y = 4
 		prerequisite = { focus = PRC_80s_Expose_and_Criticise_the_Gang }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_gang } }
 		available = {
 			date > 1977.10.20
 			custom_trigger_tooltip = { tooltip = PRC_80s_need_deng_back has_country_flag = PRC_deng_restored }
@@ -164,6 +691,7 @@ focus_tree = {
 		x = 60
 		y = 4
 		prerequisite = { focus = PRC_80s_Expose_and_Criticise_the_Gang }
+		allow_branch = { NOT = { has_country_flag = PRC_post_mao_gang } }
 		available = {
 			custom_trigger_tooltip = { tooltip = PRC_80s_need_deng_back has_country_flag = PRC_deng_restored }
 		}
@@ -3231,7 +3759,10 @@ focus_tree = {
 		x = 128
 		y = 1
 		prerequisite = { focus = PRC_80s_The_Three_Worlds }
-		available = { date > 1978.12.14 }
+		available = {
+			date > 1978.12.14
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_not_against NOT = { has_country_flag = PRC_against_both } }
+		}
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -3252,7 +3783,10 @@ focus_tree = {
 		x = 133
 		y = 1
 		prerequisite = { focus = PRC_80s_The_Three_Worlds }
-		available = { date > 1978.8.11 }
+		available = {
+			date > 1978.8.11
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_not_against NOT = { has_country_flag = PRC_against_both } }
+		}
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -3352,7 +3886,10 @@ focus_tree = {
 		y = 2
 		prerequisite = { focus = PRC_80s_Normalise_with_Washington }
 		prerequisite = { focus = PRC_80s_The_Treaty_with_Tokyo }
-		available = { date > 1980.4.16 }
+		available = {
+			date > 1980.4.16
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_not_against NOT = { has_country_flag = PRC_against_both } }
+		}
 		bypass = {
 			has_country_flag = PRC_post_mao_hua
 			has_completed_focus = PRC_80s_Refinance_in_Tokyo
@@ -3444,7 +3981,10 @@ focus_tree = {
 		y = 3
 		prerequisite = { focus = PRC_80s_One_Country_Two_Systems focus = PRC_80s_The_Strait_Will_Not_Wait }
 		mutually_exclusive = { focus = PRC_80s_Recall_the_Ambassador }
-		available = { date > 1982.8.16 }
+		available = {
+			date > 1982.8.16
+			custom_trigger_tooltip = { tooltip = PRC_80s_need_not_against NOT = { has_country_flag = PRC_against_both } }
+		}
 		search_filters = { IC_FILTER }
 		ai_will_do = { base = 10 }
 		completion_reward = {
@@ -3456,6 +3996,7 @@ focus_tree = {
 				add_opinion_modifier = { target = USA modifier = small_increase }
 			}
 			add_tech_bonus = { bonus = 0.1 uses = 1 category = industry }
+			clr_country_flag = PRC_us_hard
 		}
 	}
 	focus = {

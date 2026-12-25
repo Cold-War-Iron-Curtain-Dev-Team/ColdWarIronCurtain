@@ -267,7 +267,491 @@ PRC_post_mao_calendar = {
 			set_country_flag = PRC_bohai_called
 			country_event = PRC_post_mao.173
 		}
+		# The commanders’ revolt is over once the civil war is
+		if = {
+			limit = {
+				has_country_flag = PRC_commanders_revolt
+				has_country_flag = PRC_post_mao_gang
+				NOT = { has_civil_war = yes }
+			}
+			clr_country_flag = PRC_commanders_revolt
+			set_country_flag = PRC_revolt_over
+			country_event = PRC_post_mao.196
+		}
+		# The way out: a second Huairen Hall, at most every eighteen months
+		if = {
+			limit = {
+				has_country_flag = PRC_post_mao_gang
+				has_completed_focus = PRC_80s_The_Second_Cultural_Revolution
+				NOT = { has_country_flag = PRC_second_huairen_called }
+				NOT = { has_civil_war = yes }
+				OR = {
+					has_stability < 0.15
+					AND = { has_stability < 0.25 NOT = { has_completed_focus = PRC_80s_Shoot_the_Commanders } }
+				}
+			}
+			set_country_flag = { flag = PRC_second_huairen_called days = 540 value = 1 }
+			country_event = PRC_post_mao.199
+		}
+		# For five years the Red Guards hold maoism at half the country or more
+		if = {
+			limit = { has_idea = PRC_80s_second_cultural_revolution maoism < 0.5 }
+			add_popularity = { ideology = maoism popularity = 0.02 }
+		}
 	}
+}
+
+# Country scope, PRC: the Gang wins at Huairen Hall. The commanders answer 110 days later.
+PRC_80s_gang_takes_power = {
+	set_country_flag = PRC_post_mao_gang
+	add_popularity = { ideology = maoism popularity = 0.12 }
+	add_popularity = { ideology = trotskyism popularity = -0.05 }
+	add_popularity = { ideology = socialist popularity = -0.06 }
+	add_stability = -0.15
+	set_politics = { ruling_party = maoism elections_allowed = no last_election = "1977.8.18" election_frequency = 60 }
+	hidden_effect = {
+		add_country_leader_role = {
+			character = PRC_Jiang_Qing
+			promote_leader = yes
+			country_leader = { ideology = maoist expire = "2001.1.1.1" traits = { } }
+		}
+	}
+	hidden_effect = {
+		news_event = { id = PRC_post_mao.190 days = 2 }
+		country_event = { id = PRC_post_mao.191 days = 110 }
+		if = {
+			limit = { NOT = { has_focus_tree = PRC_80s } }
+			PRC_80s_load_tree = yes
+		}
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# Country scope, PRC: each of the three focuses under Act According to the Principles holds a military region. What is left goes over to Guangzhou.
+PRC_80s_commanders_rise = {
+	set_country_flag = PRC_commanders_revolt
+	set_variable = { PRC_80s_gang_hold = 0 }
+	if = {
+		limit = { has_completed_focus = PRC_80s_Arm_the_Shanghai_Militia }
+		add_to_variable = { PRC_80s_gang_hold = 1 }
+	}
+	if = {
+		limit = { has_completed_focus = PRC_80s_Purge_the_Old_Marshals }
+		add_to_variable = { PRC_80s_gang_hold = 1 }
+	}
+	if = {
+		limit = { has_completed_focus = PRC_80s_Give_Shenyang_to_Mao_Yuanxin }
+		add_to_variable = { PRC_80s_gang_hold = 1 }
+	}
+	if = {
+		limit = { 592 = { is_owned_by = ROOT } }
+		592 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 1577 = { is_owned_by = ROOT } }
+		1577 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 1569 = { is_owned_by = ROOT } }
+		1569 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 591 = { is_owned_by = ROOT } }
+		591 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 594 = { is_owned_by = ROOT } }
+		594 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 2031 = { is_owned_by = ROOT } }
+		2031 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 1578 = { is_owned_by = ROOT } }
+		1578 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 2014 = { is_owned_by = ROOT } }
+		2014 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 602 = { is_owned_by = ROOT } }
+		602 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { 1575 = { is_owned_by = ROOT } }
+		1575 = { set_state_flag = PRC_commanders }
+	}
+	if = {
+		limit = { NOT = { check_variable = { PRC_80s_gang_hold > 2 } } }
+		if = {
+			limit = { has_completed_focus = PRC_80s_Purge_the_Old_Marshals }
+			if = {
+				limit = { 595 = { is_owned_by = ROOT } }
+				595 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1576 = { is_owned_by = ROOT } }
+				1576 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 600 = { is_owned_by = ROOT } }
+				600 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1579 = { is_owned_by = ROOT } }
+				1579 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 325 = { is_owned_by = ROOT } }
+				325 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1326 = { is_owned_by = ROOT } }
+				1326 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 603 = { is_owned_by = ROOT } }
+				603 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1988 = { is_owned_by = ROOT } }
+				1988 = { set_state_flag = PRC_commanders }
+			}
+		}
+		else = {
+			if = {
+				limit = { 597 = { is_owned_by = ROOT } }
+				597 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1580 = { is_owned_by = ROOT } }
+				1580 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1788 = { is_owned_by = ROOT } }
+				1788 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1571 = { is_owned_by = ROOT } }
+				1571 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 620 = { is_owned_by = ROOT } }
+				620 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1792 = { is_owned_by = ROOT } }
+				1792 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1793 = { is_owned_by = ROOT } }
+				1793 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 607 = { is_owned_by = ROOT } }
+				607 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1791 = { is_owned_by = ROOT } }
+				1791 = { set_state_flag = PRC_commanders }
+			}
+		}
+		if = {
+			limit = { NOT = { has_completed_focus = PRC_80s_Arm_the_Shanghai_Militia } }
+			if = {
+				limit = { 613 = { is_owned_by = ROOT } }
+				613 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 598 = { is_owned_by = ROOT } }
+				598 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1573 = { is_owned_by = ROOT } }
+				1573 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1572 = { is_owned_by = ROOT } }
+				1572 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 606 = { is_owned_by = ROOT } }
+				606 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1785 = { is_owned_by = ROOT } }
+				1785 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 596 = { is_owned_by = ROOT } }
+				596 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1574 = { is_owned_by = ROOT } }
+				1574 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1666 = { is_owned_by = ROOT } }
+				1666 = { set_state_flag = PRC_commanders }
+			}
+		}
+		if = {
+			limit = { NOT = { has_completed_focus = PRC_80s_Give_Shenyang_to_Mao_Yuanxin } }
+			if = {
+				limit = { 716 = { is_owned_by = ROOT } }
+				716 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1789 = { is_owned_by = ROOT } }
+				1789 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 610 = { is_owned_by = ROOT } }
+				610 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1325 = { is_owned_by = ROOT } }
+				1325 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 328 = { is_owned_by = ROOT } }
+				328 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 2103 = { is_owned_by = ROOT } }
+				2103 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 714 = { is_owned_by = ROOT } }
+				714 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 2111 = { is_owned_by = ROOT } }
+				2111 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 2110 = { is_owned_by = ROOT } }
+				2110 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 715 = { is_owned_by = ROOT } }
+				715 = { set_state_flag = PRC_commanders }
+			}
+			if = {
+				limit = { 1570 = { is_owned_by = ROOT } }
+				1570 = { set_state_flag = PRC_commanders }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { PRC_80s_gang_hold > 2 } }
+		start_civil_war = {
+			ruling_party = maoism
+			ideology = socialist
+			size = 0.1
+			capital = 592
+			states = all
+			states_filter = { has_state_flag = PRC_commanders }
+			set_country_flag = PRC_commanders_rebels
+			clr_country_flag = PRC_post_mao_gang
+			create_country_leader = {
+				name = "Deng Xiaoping"
+				picture = "gfx/leaders/PRC/Deng_Xiaoping_1979.png"
+				ideology = Socialism_with_Chinese_Characteristics_soc
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { PRC_80s_gang_hold > 1 } }
+		start_civil_war = {
+			ruling_party = maoism
+			ideology = socialist
+			size = 0.25
+			capital = 592
+			states = all
+			states_filter = { has_state_flag = PRC_commanders }
+			set_country_flag = PRC_commanders_rebels
+			clr_country_flag = PRC_post_mao_gang
+			create_country_leader = {
+				name = "Deng Xiaoping"
+				picture = "gfx/leaders/PRC/Deng_Xiaoping_1979.png"
+				ideology = Socialism_with_Chinese_Characteristics_soc
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { PRC_80s_gang_hold > 0 } }
+		start_civil_war = {
+			ruling_party = maoism
+			ideology = socialist
+			size = 0.4
+			capital = 592
+			states = all
+			states_filter = { has_state_flag = PRC_commanders }
+			set_country_flag = PRC_commanders_rebels
+			clr_country_flag = PRC_post_mao_gang
+			create_country_leader = {
+				name = "Deng Xiaoping"
+				picture = "gfx/leaders/PRC/Deng_Xiaoping_1979.png"
+				ideology = Socialism_with_Chinese_Characteristics_soc
+			}
+		}
+	}
+	else = {
+		start_civil_war = {
+			ruling_party = maoism
+			ideology = socialist
+			size = 0.5
+			capital = 592
+			states = all
+			states_filter = { has_state_flag = PRC_commanders }
+			set_country_flag = PRC_commanders_rebels
+			clr_country_flag = PRC_post_mao_gang
+			create_country_leader = {
+				name = "Deng Xiaoping"
+				picture = "gfx/leaders/PRC/Deng_Xiaoping_1979.png"
+				ideology = Socialism_with_Chinese_Characteristics_soc
+			}
+		}
+	}
+	random_country = {
+		limit = { original_tag = PRC NOT = { tag = PRC } has_country_flag = PRC_commanders_rebels }
+		set_country_flag = PRC_deng_restored
+		if = {
+			limit = { PRC = { has_character = PRC_Xu_Shiyou } }
+			PRC = { set_nationality = { target_country = PREV character = PRC_Xu_Shiyou } }
+		}
+	}
+	592 = { clr_state_flag = PRC_commanders }
+	1577 = { clr_state_flag = PRC_commanders }
+	1569 = { clr_state_flag = PRC_commanders }
+	591 = { clr_state_flag = PRC_commanders }
+	594 = { clr_state_flag = PRC_commanders }
+	2031 = { clr_state_flag = PRC_commanders }
+	1578 = { clr_state_flag = PRC_commanders }
+	2014 = { clr_state_flag = PRC_commanders }
+	602 = { clr_state_flag = PRC_commanders }
+	1575 = { clr_state_flag = PRC_commanders }
+	595 = { clr_state_flag = PRC_commanders }
+	1576 = { clr_state_flag = PRC_commanders }
+	600 = { clr_state_flag = PRC_commanders }
+	1579 = { clr_state_flag = PRC_commanders }
+	325 = { clr_state_flag = PRC_commanders }
+	1326 = { clr_state_flag = PRC_commanders }
+	603 = { clr_state_flag = PRC_commanders }
+	1988 = { clr_state_flag = PRC_commanders }
+	613 = { clr_state_flag = PRC_commanders }
+	598 = { clr_state_flag = PRC_commanders }
+	1573 = { clr_state_flag = PRC_commanders }
+	1572 = { clr_state_flag = PRC_commanders }
+	606 = { clr_state_flag = PRC_commanders }
+	1785 = { clr_state_flag = PRC_commanders }
+	596 = { clr_state_flag = PRC_commanders }
+	1574 = { clr_state_flag = PRC_commanders }
+	1666 = { clr_state_flag = PRC_commanders }
+	597 = { clr_state_flag = PRC_commanders }
+	1580 = { clr_state_flag = PRC_commanders }
+	1788 = { clr_state_flag = PRC_commanders }
+	1571 = { clr_state_flag = PRC_commanders }
+	620 = { clr_state_flag = PRC_commanders }
+	1792 = { clr_state_flag = PRC_commanders }
+	1793 = { clr_state_flag = PRC_commanders }
+	607 = { clr_state_flag = PRC_commanders }
+	1791 = { clr_state_flag = PRC_commanders }
+	716 = { clr_state_flag = PRC_commanders }
+	1789 = { clr_state_flag = PRC_commanders }
+	610 = { clr_state_flag = PRC_commanders }
+	1325 = { clr_state_flag = PRC_commanders }
+	328 = { clr_state_flag = PRC_commanders }
+	2103 = { clr_state_flag = PRC_commanders }
+	714 = { clr_state_flag = PRC_commanders }
+	2111 = { clr_state_flag = PRC_commanders }
+	2110 = { clr_state_flag = PRC_commanders }
+	715 = { clr_state_flag = PRC_commanders }
+	1570 = { clr_state_flag = PRC_commanders }
+	hidden_effect = {
+		CHI = { country_event = { id = PRC_post_mao.193 days = 4 } }
+		USA = { country_event = { id = PRC_post_mao.194 days = 4 } }
+		SOV = { country_event = { id = PRC_post_mao.195 days = 4 } }
+	}
+}
+
+# Country scope, any Chinese government: Deng after the Gang. Hua gets his chair back and the reform focuses open.
+PRC_80s_deng_after_the_gang = {
+	clr_country_flag = PRC_post_mao_gang
+	clr_country_flag = PRC_commanders_revolt
+	clr_country_flag = PRC_against_both
+	if = {
+		limit = { NOT = { has_completed_focus = PRC_80s_Recall_the_Ambassador } }
+		clr_country_flag = PRC_us_hard
+	}
+	if = {
+		limit = {
+			OR = {
+				has_idea = PAK_Street_Protests_1
+				has_idea = PAK_Street_Protests_2
+				has_idea = PAK_Street_Protests_3
+				has_idea = PAK_Street_Protests_4
+				has_idea = PAK_Street_Protests_5
+				has_idea = PAK_Street_Protests_6
+			}
+		}
+		decrease_street_protests = yes
+	}
+	set_country_flag = PRC_gang_arrested
+	set_country_flag = PRC_deng_restored
+	set_country_flag = PRC_post_mao_deng
+	set_country_flag = PRC_second_huairen
+	if = {
+		limit = { has_idea = PRC_80s_principles_laid_down }
+		remove_ideas = PRC_80s_principles_laid_down
+	}
+	if = {
+		limit = { has_idea = PRC_80s_commanders_rotated }
+		remove_ideas = PRC_80s_commanders_rotated
+	}
+	if = {
+		limit = { has_idea = PRC_80s_commanders_shot }
+		remove_ideas = PRC_80s_commanders_shot
+	}
+	if = {
+		limit = { has_idea = PRC_80s_bourgeois_right }
+		remove_ideas = PRC_80s_bourgeois_right
+	}
+	if = {
+		limit = { has_idea = PRC_80s_blank_papers }
+		remove_ideas = PRC_80s_blank_papers
+	}
+	if = {
+		limit = { has_idea = PRC_80s_second_cultural_revolution }
+		remove_ideas = PRC_80s_second_cultural_revolution
+	}
+	if = {
+		limit = { has_idea = PRC_80s_empress_jiang }
+		remove_ideas = PRC_80s_empress_jiang
+	}
+	if = {
+		limit = { has_idea = PRC_80s_all_round_dictatorship }
+		remove_ideas = PRC_80s_all_round_dictatorship
+	}
+	if = {
+		limit = { has_idea = PRC_80s_weaver }
+		remove_ideas = PRC_80s_weaver
+	}
+	if = {
+		limit = { has_idea = PRC_80s_continuous_revolution }
+		remove_ideas = PRC_80s_continuous_revolution
+	}
+	set_country_flag = PRC_80s_setup
+	complete_national_focus = PRC_80s_Practice_Is_the_Sole_Criterion_of_Truth
+	clr_country_flag = PRC_80s_setup
+	if = {
+		limit = { has_character = PRC_Hua_Guofeng }
+		promote_character = { character = PRC_Hua_Guofeng ideology = mao_zedong_thought }
+	}
+	mark_focus_tree_layout_dirty = yes
 }
 
 # Country scope, PRC. How large the spring of 1989 gets: prices, corruption, the democracy movement, and what the Party did to the students, to Hu Yaobang and to the workers. The AI under historical focus always gets the size it really had.
