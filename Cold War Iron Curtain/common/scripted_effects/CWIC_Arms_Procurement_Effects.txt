@@ -1,0 +1,57 @@
+# Effects used by the generated decisions in CWIC_Arms_Procurement.txt. Input: temp cwic_arms_price, in billions.
+
+cwic_arms_markup_nonaligned = {
+	if = {
+		limit = { cwic_arms_bloc_nonaligned = yes }
+		multiply_temp_variable = { cwic_arms_price = 1.15 }
+	}
+}
+
+cwic_arms_pay = {
+	set_temp_variable = { money_change_temp = cwic_arms_price }
+	multiply_temp_variable = { money_change_temp = -1 }
+	cwic_change_money = yes
+	set_variable = { cwic_arms_paid_last = cwic_arms_price }
+}
+
+cwic_arms_receive = {
+	set_temp_variable = { money_change_temp = cwic_arms_price }
+	cwic_change_money = yes
+}
+
+cwic_arms_refund = {
+	set_temp_variable = { money_change_temp = cwic_arms_paid_last }
+	cwic_change_money = yes
+}
+
+cwic_arms_set_view = {
+	clr_country_flag = cwic_arms_view_USA
+	clr_country_flag = cwic_arms_view_ENG
+	clr_country_flag = cwic_arms_view_FRA
+	clr_country_flag = cwic_arms_view_SOV
+	clr_country_flag = cwic_arms_view_NEU
+}
+
+cwic_arms_neutral_receive = {
+	set_temp_variable = { cwic_arms_share_n = 0 }
+	every_country = {
+		limit = {
+			OR = { tag = SWE tag = SWI tag = YUG tag = AUS tag = FIN }
+			cwic_arms_neutral_member_sells = yes
+		}
+		add_to_temp_variable = { cwic_arms_share_n = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_arms_share_n > 0 } }
+		set_temp_variable = { cwic_arms_share = cwic_arms_price }
+		divide_temp_variable = { cwic_arms_share = cwic_arms_share_n }
+		every_country = {
+			limit = {
+				OR = { tag = SWE tag = SWI tag = YUG tag = AUS tag = FIN }
+				cwic_arms_neutral_member_sells = yes
+			}
+			set_temp_variable = { money_change_temp = cwic_arms_share }
+			cwic_change_money = yes
+		}
+	}
+}

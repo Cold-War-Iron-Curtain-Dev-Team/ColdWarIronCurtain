@@ -1684,6 +1684,9 @@ cwic_confirm_loan_draft = {
 			set_temp_variable = { money_change_temp = cwic_quote_amount }
 			cwic_change_money = yes
 			cwic_book_standard_loan = yes
+			set_temp_variable = { cwic_fxl_amt = loan_amount }
+			set_temp_variable = { cwic_fxl_bank = bank_name_prompt }
+			cwic_fx_loan_flow = yes
 			set_variable = { show_loan_screen = 0 }
 			set_variable = { cwic_quote_amount = 0 }
 		}
@@ -1722,9 +1725,12 @@ automatic_loan_setting = {
 	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 10 } }
 	cwic_price_standard_loan = yes
 	cwic_book_standard_loan = yes
+	set_temp_variable = { cwic_fxl_amt = loan_amount }
+	set_temp_variable = { cwic_fxl_bank = bank_name_prompt }
+	cwic_fx_loan_flow = yes
 }
 
-# Booking alone never posts cash or alters service already paid.
+# Booking alone never posts cash or foreign exchange, and never alters service already paid.
 cwic_book_standard_loan = {
 	set_variable = { loan_amount = potential_loan_total }
 	set_variable = { debtPayment = potential_loan_installment }
@@ -1841,7 +1847,47 @@ loan_set_assigning_borrowable = {
 	}
 }
 
+cwic_fx_obs_service = {
+	set_temp_variable = { cwic_fxo_dp = 0 }
+	set_temp_variable = { cwic_fxo_di = 0 }
+	set_temp_variable = { cwic_fxo_dr = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		index = cwic_fxo_i
+		if = {
+			limit = {
+				check_variable = { debtTotalsArray^cwic_fxo_i > 0 }
+				NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_fxo_i > 1900 } }
+			}
+			set_temp_variable = { cwic_fxo_p = { value = debtPaymentArray^cwic_fxo_i min = debtTotalsArray^cwic_fxo_i } }
+			set_temp_variable = { cwic_fxo_r = debtTotalsArray^cwic_fxo_i }
+			subtract_from_temp_variable = { cwic_fxo_r = cwic_fxo_p }
+			set_temp_variable = { cwic_fxo_n = cwic_fxo_r }
+			multiply_temp_variable = { cwic_fxo_n = debtInterestArray^cwic_fxo_i }
+			divide_temp_variable = { cwic_fxo_n = 12 }
+			set_temp_variable = { cwic_fxo_s = debtOwnerDomesticStatusArray^cwic_fxo_i }
+			if = {
+				limit = { check_variable = { cwic_fxo_s < 3 } }
+				add_to_temp_variable = { cwic_fxo_dp = cwic_fxo_p }
+				add_to_temp_variable = { cwic_fxo_di = cwic_fxo_n }
+				add_to_temp_variable = { cwic_fxo_dr = cwic_fxo_r }
+			}
+			else = {
+				set_variable = { cwic_fxo_owner = debtOwnerArray^cwic_fxo_i }
+				log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fxo_s|.0];[?var:cwic_fxo_owner.GetTag];[?cwic_fxo_p|.5];[?cwic_fxo_n|.5];[?cwic_fxo_r|.5]"
+			}
+		}
+	}
+	clear_variable = cwic_fxo_owner
+	log = "CWIC_M1;SVC;[GetYear];[GetMonth];[THIS.GetTag];2;[THIS.GetTag];[?cwic_fxo_dp|.5];[?cwic_fxo_di|.5];[?cwic_fxo_dr|.5]"
+}
+
+cwic_fx_obs_economy = {
+	log = "CWIC_M1;ECO;[GetYear];[GetMonth];[THIS.GetTag];[?grossdomesticproduct|.5];[?civilian_sector|.5];[?mill_sector|.5];[?mic_sector|.5];[?rgo_sector|.5];[?food_sector|.5];[?service_sector|.5];[?tourism_infrastructure_count|.5];[?TI_Display|.5];[?CWIC_reserve_currency|.0];[?CWIC_reserve_trust|.5];[?bank_name_prompt|.0]"
+}
+
 monthly_borrowing_and_interest_pulse = {
+	cwic_debt_record_war_state = yes
 	if = {	# AI skip months keep last pass's rates (see the AI throttle in gdp_calculation_effect)
 		limit = { NOT = { check_variable = { cwic_econ_skip = 1 } } }
 		set_international_commercial_rates = yes
@@ -2164,6 +2210,8 @@ cwic_reserve_currency_update = {
 		# Peg collapse reduces credibility
 		if = { limit = { has_country_flag = CWIC_fx_pegged_currency_break } subtract_from_variable = { CWIC_reserve_trust = 0.05 } }
 
+		if = { limit = { check_variable = { cwic_fx_liability > CWIC_fx_reserves } } subtract_from_variable = { CWIC_reserve_trust = 0.02 } }
+
 		# Stability helps rebuild trust slowly
 		if = { limit = { check_variable = { CWIC_inflation_mom < 0.004 } } add_to_variable = { CWIC_reserve_trust = 0.01 } }
 
@@ -2223,7 +2271,39 @@ cwic_oil_pricing_monthly = {
 	if = { limit = { check_variable = { CWIC_reserve_trust > 1 } } set_variable = { CWIC_reserve_trust = 1 } }
 }
 
+cwic_debt_record_war_state = {
+	clr_country_flag = cwic_debt_repudiated
+	clear_array = cwic_debt_enemies
+	if = {
+		limit = { has_war = yes }
+		every_enemy_country = {
+			PREV = { add_to_array = { cwic_debt_enemies = PREV.id } }
+		}
+	}
+	if = {
+		limit = { has_capitulated = yes }
+		set_country_flag = cwic_debt_capitulated
+	}
+	else = { clr_country_flag = cwic_debt_capitulated }
+}
+
+cwic_debt_settle_vanished = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = cwic_debt_capitulated
+				is_in_array = { array = cwic_debt_enemies value = ROOT.id }
+			}
+		}
+		set_country_flag = cwic_debt_repudiated
+	}
+	clear_array = cwic_debt_enemies
+	clr_country_flag = cwic_debt_capitulated
+	cwic_fx_write_off_clearing = yes
+}
+
 cwic_transfer_state_debt = {
+	set_temp_variable = { cwic_dt_state_last = cwic_gdp_state_last_month }
 	set_temp_variable = { cwic_dt_state_gdp = cwic_gdp_state_last_month }
 	if = {
 		limit = { check_variable = { cwic_state_output < cwic_dt_state_gdp } }
@@ -2240,10 +2320,29 @@ cwic_transfer_state_debt = {
 		if = {
 			limit = {
 				check_variable = { currentDebt > 0 }
-				check_variable = { cwic_dt_base > 0.001 }
+				OR = {
+					exists = no
+					check_variable = { cwic_dt_base > 0.001 }
+				}
 			}
-			set_temp_variable = { cwic_dt_share = cwic_dt_state_gdp }
-			divide_temp_variable = { cwic_dt_share = cwic_dt_base }
+			set_temp_variable = { cwic_dt_share = 1 }
+			if = {
+				limit = { exists = yes }
+				set_temp_variable = { cwic_dt_share = cwic_dt_state_gdp }
+				divide_temp_variable = { cwic_dt_share = cwic_dt_base }
+			}
+			else = {
+				set_temp_variable = { cwic_dt_left = 0 }
+				every_state = {
+					limit = { check_variable = { cwic_gdp_owner_month = PREV.id } }
+					add_to_temp_variable = { cwic_dt_left = cwic_gdp_state_last_month }
+				}
+				if = {
+					limit = { check_variable = { cwic_dt_left > cwic_dt_state_last } }
+					set_temp_variable = { cwic_dt_share = cwic_dt_state_last }
+					divide_temp_variable = { cwic_dt_share = cwic_dt_left }
+				}
+			}
 			clamp_temp_variable = { var = cwic_dt_share min = 0 max = 1 }
 			set_temp_variable = { cwic_dt_repudiate = 0 }
 			if = {
@@ -2251,6 +2350,10 @@ cwic_transfer_state_debt = {
 					OR = {
 						has_war_with = event_target:cwic_dt_receiver
 						has_capitulated = yes
+						AND = {
+							exists = no
+							has_country_flag = cwic_debt_repudiated
+						}
 					}
 				}
 				set_temp_variable = { cwic_dt_repudiate = 1 }
@@ -2431,15 +2534,19 @@ cwic_refresh_debt_summary = {
 				limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_summary_i = 2 } }
 				add_to_variable = { domesticTotalDebt = cwic_summary_balance }
 			}
-			set_temp_variable = { cwic_next_principal = { value = debtPaymentArray^cwic_summary_i max = 0.00001 min = cwic_summary_balance } }
-			add_to_variable = {
-				cwic_next_debt_service = {
-					value = cwic_summary_balance
-					subtract = cwic_next_principal
-					multiply = debtInterestArray^cwic_summary_i
-					divide = 12
-					add = cwic_next_principal
-				}
+			# A status above 1900 is the year of the first payment, so nothing is due until then.
+			if = {
+				limit = { NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_summary_i > 1900 } } }
+				set_temp_variable = { cwic_next_principal = { value = debtPaymentArray^cwic_summary_i max = 0.00001 min = cwic_summary_balance } }
+				add_to_variable = {
+					cwic_next_debt_service = {
+						value = cwic_summary_balance
+						subtract = cwic_next_principal
+						multiply = debtInterestArray^cwic_summary_i
+						divide = 12
+						add = cwic_next_principal
+					}
+			}
 			}
 		}
 	}

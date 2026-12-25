@@ -26,58 +26,38 @@ scripted_gui = {
 		}
 		effects = {
 			confirm_loan_purchase_click = {
-				if = {
-					limit = { cwic_loan_can_draw = yes }
-					set_variable = { show_loan_screen = 0 }
-					cwic_loan_refresh_draft = yes
-					set_temp_variable = { money_change_temp = cwic_quote_amount }
-					cwic_change_money = yes
-					add_to_array = { debtTotalsArray = cwic_quote_amount }
-					add_to_array = { debtOwnerArray = cwic_quote_owner }
-					add_to_array = { debtOwnerDomesticStatusArray = cwic_quote_bank }
-					add_to_array = { debtInterestArray = cwic_quote_interest }
-					add_to_array = { debtPaymentArray = cwic_quote_payment }
-					add_to_variable = { currentDebt = cwic_quote_amount }
-					add_to_variable = { currentDebtPayments = cwic_quote_due }
-					set_variable = { bank_name_prompt = cwic_quote_bank }
-					set_variable = { loan_amount = cwic_quote_amount }
-					loan_set_assigning_borrowable = yes
-					set_temp_variable = { cwic_fxl_amt = cwic_quote_amount }
-					set_temp_variable = { cwic_fxl_bank = cwic_quote_bank }
-					cwic_fx_loan_flow = yes
-					set_variable = { cwic_quote_amount = 0 }
-				}
+				if = { limit = { cwic_loan_can_draw = yes } cwic_confirm_loan_draft = yes }
 			}
 			cancel_button_click = { set_variable = { show_loan_screen = 0 } }
 			increase_loan_term_click = {
 				add_to_variable = { cwic_quote_index = 1 }
 				clamp_variable = { var = cwic_quote_index min = 0 max = cwic_quote_last }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_term_click = {
 				add_to_variable = { cwic_quote_index = -1 }
 				clamp_variable = { var = cwic_quote_index min = 0 max = cwic_quote_last }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 			increase_loan_principal_click = {
 				add_to_variable = { cwic_quote_amount = 1 }
 				clamp_variable = { var = cwic_quote_amount min = 0 max = cwic_quote_limit }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_principal_click = {
 				add_to_variable = { cwic_quote_amount = -1 }
 				clamp_variable = { var = cwic_quote_amount min = 0 max = cwic_quote_limit }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 			increase_loan_principal_shift_click = {
 				add_to_variable = { cwic_quote_amount = 10 }
 				clamp_variable = { var = cwic_quote_amount min = 0 max = cwic_quote_limit }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_principal_shift_click = {
 				add_to_variable = { cwic_quote_amount = -10 }
 				clamp_variable = { var = cwic_quote_amount min = 0 max = cwic_quote_limit }
-				cwic_loan_refresh_draft = yes
+				cwic_quote_loan_draft = yes
 			}
 		}
 	}
@@ -2497,163 +2477,43 @@ scripted_gui = {
 			#
 			Open_Reserve_Bank_click = {
 				set_variable = { cwic_quote_bank = 1 }
-				set_variable = { cwic_quote_owner = THIS.id }
-				set_variable = { cwic_quote_limit = CurrentReserveMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = ReserveCurrentInterestRate }
-				add_to_array = { cwic_quote_terms = 7 }
-				add_to_array = { cwic_quote_rates = ReserveCurrentInterestRate }
-				add_to_array = { cwic_quote_terms = 10 }
-				add_to_array = { cwic_quote_rates = ReserveCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Domestic_Bank_click = {
 				set_variable = { cwic_quote_bank = 2 }
-				set_variable = { cwic_quote_owner = THIS.id }
-				set_variable = { cwic_quote_limit = available_liquidity }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = Interest_Rate }
-				add_to_array = { cwic_quote_terms = 10 }
-				add_to_array = { cwic_quote_rates = Interest_Rate }
-				add_to_array = { cwic_quote_terms = 15 }
-				set_temp_variable = { cwic_quote_adjusted = { value = Interest_Rate multiply = 1.2 } }
-				add_to_array = { cwic_quote_rates = cwic_quote_adjusted }
-				add_to_array = { cwic_quote_terms = 20 }
-				set_temp_variable = { cwic_quote_adjusted = { value = cwic_quote_adjusted multiply = 1.2 } }
-				add_to_array = { cwic_quote_rates = cwic_quote_adjusted }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Banque_Paris_click = {
 				set_variable = { cwic_quote_bank = 3 }
-				set_variable = { cwic_quote_owner = BNP.id }
-				set_variable = { cwic_quote_limit = CurrentParisMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = ParisCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Barclays_click = {
 				set_variable = { cwic_quote_bank = 4 }
-				set_variable = { cwic_quote_owner = BRC.id }
-				set_variable = { cwic_quote_limit = CurrentBarclaysMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = BarclaysCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Chiyoda_click = {
 				set_variable = { cwic_quote_bank = 5 }
-				set_variable = { cwic_quote_owner = CHY.id }
-				set_variable = { cwic_quote_limit = CurrentMitsubishiMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = MitsubishiCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Suisse_click = {
 				set_variable = { cwic_quote_bank = 6 }
-				set_variable = { cwic_quote_owner = SKA.id }
-				set_variable = { cwic_quote_limit = CurrentSuisseMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = SuisseCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Deustche_click = {
 				set_variable = { cwic_quote_bank = 7 }
-				set_variable = { cwic_quote_owner = DBA.id }
-				set_variable = { cwic_quote_limit = CurrentDeutscheMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = DeutscheCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Morgan_click = {
 				set_variable = { cwic_quote_bank = 8 }
-				set_variable = { cwic_quote_owner = JPM.id }
-				set_variable = { cwic_quote_limit = CurrentMorganMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = MorganCurrentInterestRate }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_IMF_click = {
 				set_variable = { cwic_quote_bank = 9 }
-				set_variable = { cwic_quote_owner = GER.id }
-				set_variable = { cwic_quote_limit = CurrentIMFMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 1 }
-				add_to_array = { cwic_quote_rates = 7 }
-				add_to_array = { cwic_quote_terms = 2 }
-				add_to_array = { cwic_quote_rates = 9 }
-				add_to_array = { cwic_quote_terms = 3 }
-				add_to_array = { cwic_quote_rates = 12 }
-				add_to_array = { cwic_quote_terms = 4 }
-				add_to_array = { cwic_quote_rates = 15 }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_World_Bank_click = {
 				set_variable = { cwic_quote_bank = 10 }
-				set_variable = { cwic_quote_owner = WBK.id }
-				set_variable = { cwic_quote_limit = CurrentWorldMaxBorrowable }
-				clear_array = cwic_quote_terms
-				clear_array = cwic_quote_rates
-				add_to_array = { cwic_quote_terms = 5 }
-				add_to_array = { cwic_quote_rates = 1.35 }
-				add_to_array = { cwic_quote_terms = 10 }
-				add_to_array = { cwic_quote_rates = 1.35 }
-				add_to_array = { cwic_quote_terms = 15 }
-				add_to_array = { cwic_quote_rates = 1.62 }
-				add_to_array = { cwic_quote_terms = 20 }
-				add_to_array = { cwic_quote_rates = 1.95 }
-				add_to_array = { cwic_quote_terms = 25 }
-				add_to_array = { cwic_quote_rates = 2.34 }
-				add_to_array = { cwic_quote_terms = 30 }
-				add_to_array = { cwic_quote_rates = 2.81 }
-				add_to_array = { cwic_quote_terms = 35 }
-				add_to_array = { cwic_quote_rates = 3.37 }
-				set_variable = { cwic_quote_index = 0 }
-				set_variable = { cwic_quote_amount = 0 }
-				cwic_loan_refresh_draft = yes
-				set_variable = { show_loan_screen = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Exchange_Button_click = {
 				cwic_fx_page_refresh = yes

@@ -1,5 +1,6 @@
 """Run the shipped loan, display and investment effects with the stock fixed-point fixture."""
 import io
+import re
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -20,13 +21,19 @@ DEBT = ("debtTotalsArray", "debtPaymentArray", "debtOwnerArray",
 
 
 class Treasury(Country):
+    nonaligned = False
+
     def __init__(self):
         super().__init__(MARKET)
+        self.lent = []  # What each other country received as the lender of a loan
         for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
                      "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
-                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects"):
+                     "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects",
+                     "IC_FX_Effects", "CWIC_Arms_Procurement_Effects"):
             path = COMMON / "scripted_effects" / (name + ".txt")
             self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
+        path = COMMON / "scripted_effects/IC_scripted_effects.txt"
+        self.pulse = parse(path.read_text(encoding="utf-8-sig").split("ic_financial_monthly_pulse = {", 1)[1].split("\n}", 1)[0])
         self.saved.update(grossdomesticproduct=100*ONE, Interest_Rate=6*ONE,
                           max_borrowable_modifier=fp.raw("0.1"))
 
@@ -35,6 +42,10 @@ class Treasury(Country):
             return self.value(get(arg, "value")) in self.arrays.get(get(arg, "array"), [])
         if key == "cwic_economy_disabled":
             return (not self.economy) == (arg == "yes")
+        if key == "has_war":
+            return arg == "no"
+        if key == "cwic_arms_bloc_nonaligned":
+            return self.nonaligned == (arg == "yes")
         return super().condition(key, op, arg)
 
     def execute(self, block):
@@ -59,6 +70,12 @@ class Treasury(Country):
             elif key == "add_offsite_building":
                 assert get(arg, "type") == "industrial_complex"
                 self.saved["num_of_civilian_factories"] += self.value(get(arg, "level"))
+            elif key == "var:debtOwnerArray^i":
+                own = self.saved["currentMoney"]
+                self.saved["currentMoney"] = 0
+                self.execute(arg)
+                self.lent.append(self.saved["currentMoney"])
+                self.saved["currentMoney"] = own
             elif key == "force_update_dynamic_modifier":
                 self.refresh.append(key)
             else:
@@ -266,6 +283,96 @@ class Accounts(unittest.TestCase):
         self.assertEqual(c.value("currentMoney"), 0)
         self.assertEqual(c.value("currentDebt"), 2*ONE)
         self.assertEqual(c.value("available_liquidity"), 0)
+
+    def test_foreign_loan_moves_reserves_once_when_drawn_and_repaid(self):
+        c = self.c
+        c.saved.update({"WBK.id": 99*ONE, "cwic_quote_bank": 10*ONE, "CurrentWorldMaxBorrowable": 100*ONE,
+                        "CWIC_fx_reserves": 20*ONE})
+        c.run("cwic_open_loan_draft")
+        c.saved["cwic_quote_amount"] = 60*ONE
+        c.run("cwic_quote_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("currentMoney"), 160*ONE)
+        self.assertEqual(c.value("CWIC_fx_reserves"), 80*ONE)
+        due = c.value("cwic_next_debt_service")
+        c.run("cwic_settle_monthly_debt")
+        self.assertEqual(c.value("currentMoney"), 160*ONE - due)
+        self.assertEqual(c.value("CWIC_fx_reserves"), 80*ONE - due)
+        self.assertEqual(c.lent, [ONE])
+        # A domestic loan leaves the reserves alone.
+        c.saved.update(cwic_quote_bank=2*ONE, available_liquidity=100*ONE)
+        c.run("cwic_open_loan_draft")
+        c.saved["cwic_quote_amount"] = 10*ONE
+        c.run("cwic_quote_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("CWIC_fx_reserves"), 80*ONE - due)
+
+    def test_monthly_close_settles_loan_exchange_once(self):
+        c = self.c
+        c.ai = True  # Skips the player's page refresh
+        c.saved.update({"WBK.id": 99*ONE, "CWIC_fx_reserves": 20*ONE})
+        for name, amount in zip(DEBT, (60, 1, 99, 10, "0.06")):
+            c.arrays[name] = [fp.raw(amount)]
+        c.run("cwic_finish_monthly_debt")
+        due = c.value("cwic_next_debt_service")
+        pulse = [row for row in c.pulse[0][2] if row[0] == "set_temp_variable" or row[0] == "cwic_fx_settle_loans"]
+        self.assertEqual([row[0] for row in pulse], ["set_temp_variable"] * 2 + ["cwic_fx_settle_loans"])
+        c.execute(pulse[:1])
+        c.run("cwic_settle_monthly_debt")
+        self.assertEqual(c.value("CWIC_fx_reserves"), 20*ONE)
+        c.execute(pulse[1:])
+        self.assertEqual(c.value("CWIC_fx_reserves"), 20*ONE - due)
+        self.assertEqual(c.value("cwic_fx_last_loans"), -due)
+        self.assertEqual((c.value("cwic_fx_loans_month"), c.value("cwic_fx_loans_pending")), (0, 0))
+
+    def test_deferred_loan_waits_for_its_first_payment_year(self):
+        c = self.c
+        c.saved.update({"IncomeCheck": 3*ONE, "global.year": 1950*ONE})
+        rows = [(60, 1, c.tags["USA"] // ONE, 2, "0.06"), (24, 2, c.tags["USA"] // ONE, 1952, "0.02")]
+        for name, column in zip(DEBT, zip(*rows)):
+            c.arrays[name] = list(map(fp.raw, column))
+        c.run("cwic_finish_monthly_debt")
+        self.assertEqual(c.value("cwic_next_debt_service"), fp.raw("1.295"))
+        c.run("cwic_settle_monthly_debt")
+        self.assertEqual(c.value("currentDebtPayments"), fp.raw("1.295"))
+        self.assertEqual(c.arrays["debtTotalsArray"], [59*ONE, 24*ONE])
+        self.assertEqual(c.value("currentDebt"), 83*ONE)
+        c.saved["global.year"] = 1952*ONE
+        c.run("cwic_settle_monthly_debt")
+        self.assertEqual(c.arrays["debtOwnerDomesticStatusArray"], [2*ONE, 12*ONE])
+        self.assertEqual(c.arrays["debtTotalsArray"], [58*ONE, 22*ONE])
+
+    def test_arms_purchase_charges_the_marked_up_price_and_refunds_it(self):
+        for nonaligned, price in ((False, "9"), (True, "10.35")):
+            with self.subTest(nonaligned=nonaligned):
+                c = Treasury()
+                c.nonaligned = nonaligned
+                c.temp["cwic_arms_price"] = 9*ONE
+                c.run("cwic_arms_markup_nonaligned")
+                c.run("cwic_arms_pay")
+                self.assertEqual(c.value("currentMoney"), 100*ONE - fp.raw(price))
+                c.run("cwic_arms_refund")
+                self.assertEqual(c.value("currentMoney"), 100*ONE)
+                c.run("cwic_arms_receive")
+                self.assertEqual(c.value("currentMoney"), 100*ONE + fp.raw(price))
+
+    def test_no_finance_or_arms_script_calls_a_missing_effect(self):
+        # A merge that keeps one side of a file can drop effects that other files still call.
+        def text(path):
+            return re.sub(r"#.*", "", path.read_text(encoding="utf-8-sig"))
+        known = set()
+        for folder in ("scripted_effects", "scripted_triggers"):
+            for path in (COMMON / folder).glob("*.txt"):
+                known.update(re.findall(r"^\s{0,1}(cwic_\w+)\s*=\s*\{", text(path), re.M))
+        for name in ("scripted_guis/Finance_Tab", "decisions/CWIC_Arms_Procurement",
+                     "scripted_effects/CWIC_Arms_Procurement_Effects", "scripted_effects/CWIC_game_rule_effects",
+                     "scripted_effects/IC_Loans_and_Interest_Rate_Effects", "scripted_effects/IncomeGenerator",
+                     "scripted_effects/IC_Economic_Scripted_Effects", "scripted_effects/IC_FX_Effects",
+                     "scripted_effects/IC_Financial_Scripted_Effects_for_Content", "on_actions/wars_end_on_actions"):
+            called = set(re.findall(r"\b(cwic_\w+)\s*=\s*yes\b", text(COMMON / (name + ".txt"))))
+            with self.subTest(file=name):
+                self.assertEqual(sorted(called - known), [])
 
     def test_creditor_specific_relief_releases_only_forgiven_principal(self):
         c = self.c
