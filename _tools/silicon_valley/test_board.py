@@ -807,6 +807,15 @@ class Focus(unittest.TestCase):
         board.run(first(self.focuses["USA_sv_f50_whole"], "completion_reward"), {})
         self.assertEqual(board.vars["USA_sv_path_utility"], 4.0)
 
+    def test_standing_from_a_focus_shows_at_once(self):
+        board = Board(start="1955.3.1", ai=False)
+        board.vars["USA_sv_stand_bell"] = 40.0
+        board.run([("USA_sv_bloc_states", "=", "yes")], {})
+        before = board.vars["USA_sv_state_bell"]
+        board.run(first(self.focuses["USA_sv_f50_whole"], "completion_reward"), {})
+        self.assertEqual(board.vars["USA_sv_stand_bell"], 55.0)
+        self.assertGreater(board.vars["USA_sv_state_bell"], before)
+
     def test_the_export_focus_of_1984_sets_the_lever(self):
         text = (MOD / "common/national_focus/USA_1984_Term_FP.txt").read_text(encoding="utf-8", errors="replace")
         block = text[text.index("id = USA_FP84_Strengthen_Technological_Export_Controls"):][:900]

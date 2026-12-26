@@ -96,6 +96,8 @@ def reward_lines(table, focus):
         lines.append(timing.change(f"USA_sv_stand_{bloc}", amount))
         lines.append(f"clamp_variable = {{ var = USA_sv_stand_{bloc} min = -100 max = 100 }}")
         words.append(f"Standing with {table['bloc_names'][bloc]} \u00a7{'G' if amount > 0 else 'R'}{amount:+g}\u00a7!")
+    if reward.get("standing"):
+        lines.append("USA_sv_bloc_states = yes")        # so The Firms shows it at once, not at the next monthly pulse
     for path, amount in reward.get("path", {}).items():
         lines.append(timing.change(f"USA_sv_path_{path}", amount))
         words.append(f"\u00a7Y{table['path_names'][path]}\u00a7! is \u00a7Y{amount:+g}\u00a7! nearer")
