@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done; its contract design awaits approval. Build nothing before that. Phase 4 waits for Phase 3 and the updated sector workbook.
+**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the contract is approved. Prices await approval; build the ledger, catalogue and window next, then close the vanilla market. Phase 4 waits for Phase 3 and the updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -48,14 +48,23 @@ Throwaway overlays at the 1949 start, with and without DLC, one binary reload. N
 
 `sandbox.sh` loads DLC only with `STEAM=1`. Every earlier run through that script, calibration included, had no DLC and no vanilla market.
 
-### Proposed contract, not approved
+### Contract, approved 2026-12-25
 
 - **Stock.** Signing takes the units out of the seller's stockpile and holds them in the contract. Batches go to the buyer monthly. Cancellation returns what was not delivered.
 - **Payment.** Per delivered batch, through the trade settlement, with the next batch held in cash and reserves. A batch the buyer cannot cover is not shipped; three missed in a row end the contract.
 - **Interruption.** War or embargo ends it and returns the rest. A vanished party's contract passes to the annexer or is written off, as in trade.
 - **Catalogue.** Designs known to script, by index. Player-made designs, ships and convoys are left out of the first version. Contracts sell from stock only; sales from future production come later.
-- **Price.** Script has no readable equipment cost, so prices need a table generated from the equipment files.
-- **Vanilla market.** Close it only where the Economy rule is on: AI strategies tied to the rule plus a hidden button. Test this first; defines would also change Disabled games.
+- **Price.** Script has no readable equipment cost, so prices need a table generated from the equipment files. The numbers await approval; the proposal is below.
+- **Vanilla market.** Closed only where the Economy rule is on.
+
+### Vanilla market closure, tested
+
+An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding. Add the strategy at cutover, not before: until then the AI would have no arms purchases.
+
+### Catalogue and prices
+
+- Outside tanks and ships a model is just its equipment type. Tank chassis carry a design name per country; every country's design of one chassis costs nearly the same, so one price per type is enough.
+- Proposed price: production cost x 10,000 dollars x an age factor. Ground, transports and helicopters: 1 to 1950, 1.5 from 1955, 2 from 1960, 3 from 1965, 4.5 from 1970, 8 from 1975, 15 from 1980. Combat aircraft: 1, 4, 10, 15, 25, 45, 100 for the same years, because the files give every fighter from 1933 to 1985 the same cost of 18.
 
 ## Finance migration record
 
