@@ -1,0 +1,200 @@
+# The showdowns of the American technology base: the dated cases where Washington and the industry meet.
+# Hand-written. The pages are events/USA_Silicon_Valley_Board_events.txt (USA_SV.1 to .13); the first answer of
+# each page is the record's, an AI country takes it, and an unanswered page takes it when the event times out.
+# Dates were checked on 2026-12-26 (sources in the events file). The effects are design values.
+#
+# An answer moves the standing offsets the monthly pulse adds to its targets:
+#   USA_sv_off_talent  USA_sv_off_capital  USA_sv_off_demand  USA_sv_off_openness
+#   USA_sv_off_bell    USA_sv_off_valley   USA_sv_off_ms
+# Flags: USA_sv_sd_<n> a page was sent; USA_sv_ibm_suit, USA_sv_att_suit, USA_sv_ms_suit a case is before the
+#   courts; USA_sv_att_breakup the Bell System is to be divided on 1 January 1984.
+# Write every NOT with one condition inside.
+
+# A campaign that starts late has had the record's answers, which the board's starting values already hold.
+USA_sv_seed_showdowns = {
+	if = { limit = { date > 1952.4.1 } set_country_flag = USA_sv_sd_1 }
+	if = { limit = { date > 1956.1.24 } set_country_flag = USA_sv_sd_2 }
+	if = { limit = { date > 1962.6.1 } set_country_flag = USA_sv_sd_3 }
+	if = {
+		limit = { date > 1969.1.17 }
+		set_country_flag = USA_sv_sd_4
+		set_country_flag = USA_sv_ibm_suit
+	}
+	if = { limit = { date > 1982.1.8 } set_country_flag = USA_sv_sd_5 }
+	if = {
+		limit = { date > 1974.11.20 }
+		set_country_flag = USA_sv_sd_6
+		set_country_flag = USA_sv_att_suit
+	}
+	if = {
+		limit = { date > 1982.1.8 }
+		set_country_flag = USA_sv_sd_7
+		set_country_flag = USA_sv_att_breakup
+	}
+	if = { limit = { date > 1984.1.1 } set_country_flag = USA_sv_sd_8 }
+	if = { limit = { date > 1986.7.31 } set_country_flag = USA_sv_sd_9 }
+	if = { limit = { date > 1994.7.15 } set_country_flag = USA_sv_sd_10 }
+	if = {
+		limit = { date > 1998.5.18 }
+		set_country_flag = USA_sv_sd_11
+		set_country_flag = USA_sv_ms_suit
+	}
+	if = { limit = { date > 2001.11.2 } set_country_flag = USA_sv_sd_12 }
+	if = { limit = { date > 2000.3.10 } set_country_flag = USA_sv_sd_13 }
+}
+
+# Once a month.
+USA_sv_showdowns = {
+	# April 1952: Bell's transistor symposium for licensees.
+	if = {
+		limit = {
+			date > 1952.4.1
+			NOT = { has_country_flag = USA_sv_sd_1 }
+		}
+		set_country_flag = USA_sv_sd_1
+		country_event = { id = USA_SV.1 }
+	}
+	# 24 January 1956: the consent decree in United States v. Western Electric.
+	if = {
+		limit = {
+			date > 1956.1.23
+			NOT = { has_country_flag = USA_sv_sd_2 }
+		}
+		set_country_flag = USA_sv_sd_2
+		country_event = { id = USA_SV.2 }
+	}
+	# 1962: integrated circuits for Minuteman II and the Apollo guidance computer.
+	if = {
+		limit = {
+			date > 1962.6.1
+			NOT = { has_country_flag = USA_sv_sd_3 }
+		}
+		set_country_flag = USA_sv_sd_3
+		country_event = { id = USA_SV.3 }
+	}
+	# 17 January 1969: United States v. IBM is filed.
+	if = {
+		limit = {
+			date > 1969.1.16
+			NOT = { has_country_flag = USA_sv_sd_4 }
+		}
+		set_country_flag = USA_sv_sd_4
+		country_event = { id = USA_SV.4 }
+	}
+	# 8 January 1982: the IBM case is withdrawn.
+	if = {
+		limit = {
+			date > 1982.1.7
+			has_country_flag = USA_sv_ibm_suit
+			NOT = { has_country_flag = USA_sv_sd_5 }
+		}
+		set_country_flag = USA_sv_sd_5
+		country_event = { id = USA_SV.5 }
+	}
+	# 20 November 1974: United States v. AT&T is filed. Not where the Bell System was divided in 1956.
+	if = {
+		limit = {
+			date > 1974.11.19
+			check_variable = { USA_sv_bell_status < 2 }
+			NOT = { has_country_flag = USA_sv_sd_6 }
+		}
+		set_country_flag = USA_sv_sd_6
+		country_event = { id = USA_SV.6 }
+	}
+	# 8 January 1982: the settlement of the AT&T case.
+	if = {
+		limit = {
+			date > 1982.1.7
+			has_country_flag = USA_sv_att_suit
+			check_variable = { USA_sv_bell_status < 2 }
+			NOT = { has_country_flag = USA_sv_sd_7 }
+		}
+		set_country_flag = USA_sv_sd_7
+		country_event = { id = USA_SV.7 }
+	}
+	# 1 January 1984: the divestiture takes effect.
+	if = {
+		limit = {
+			date > 1983.12.31
+			has_country_flag = USA_sv_att_breakup
+			check_variable = { USA_sv_bell_status < 2 }
+			NOT = { has_country_flag = USA_sv_sd_8 }
+		}
+		set_country_flag = USA_sv_sd_8
+		set_variable = { USA_sv_bell_status = 2 }
+		country_event = { id = USA_SV.8 }
+	}
+	# 31 July 1986: the semiconductor arrangement with Japan.
+	if = {
+		limit = {
+			date > 1986.7.30
+			NOT = { has_country_flag = USA_sv_sd_9 }
+		}
+		set_country_flag = USA_sv_sd_9
+		country_event = { id = USA_SV.9 }
+	}
+	# 15 July 1994: the Microsoft licensing decree. The Department has a case only against a firm that holds
+	# the desktop; it may bring it at any time in the three years that follow.
+	if = {
+		limit = {
+			date > 1994.7.14
+			date < 1997.7.15
+			has_country_flag = USA_sv_ms_open
+			check_variable = { USA_sv_ms_dom > 29 }
+			NOT = { has_country_flag = USA_sv_sd_10 }
+		}
+		set_country_flag = USA_sv_sd_10
+		country_event = { id = USA_SV.10 }
+	}
+	# 18 May 1998: United States v. Microsoft.
+	if = {
+		limit = {
+			date > 1998.5.17
+			date < 2001.5.18
+			has_country_flag = USA_sv_ms_open
+			check_variable = { USA_sv_ms_dom > 49 }
+			NOT = { has_country_flag = USA_sv_sd_11 }
+		}
+		set_country_flag = USA_sv_sd_11
+		country_event = { id = USA_SV.11 }
+	}
+	# 2 November 2001: the remedy.
+	if = {
+		limit = {
+			date > 2001.11.1
+			has_country_flag = USA_sv_ms_suit
+			NOT = { has_country_flag = USA_sv_sd_12 }
+		}
+		set_country_flag = USA_sv_sd_12
+		country_event = { id = USA_SV.12 }
+	}
+	# 10 March 2000: the peak of the technology shares, or the venture module's own crash where it runs.
+	if = {
+		limit = {
+			OR = {
+				has_global_flag = cwic_vc_dotcom_crash_active
+				AND = {
+					NOT = { has_global_flag = cwic_vc_ready }
+					date > 2000.3.10
+					date < 2002.10.9
+				}
+			}
+			NOT = { has_country_flag = USA_sv_sd_13 }
+		}
+		set_country_flag = USA_sv_sd_13
+		country_event = { id = USA_SV.13 }
+	}
+}
+
+# Pay temp USA_sv_bill billion dollars if the Treasury holds it; if not, the Congress is asked instead and the
+# answer costs political power. The answer stands either way.
+USA_sv_pay_or_ask = {
+	if = {
+		limit = { check_variable = { currentMoney > USA_sv_bill } }
+		set_temp_variable = { money_change_temp = { value = USA_sv_bill multiply = -1 } }
+		cwic_change_money = yes
+	}
+	else = {
+		add_political_power = -50
+	}
+}
