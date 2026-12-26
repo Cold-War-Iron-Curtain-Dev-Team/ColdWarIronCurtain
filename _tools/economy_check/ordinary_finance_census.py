@@ -122,11 +122,13 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 ADDED_SHA256 = {
     'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': '4421eed6feda9ef074a6bdb6a3cf6877c727fe5c5b9056cf48d95a8f4c23c749',
     'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
-    'common/scripted_effects/IC_Arms_Catalogue.txt': '16b4f9e00aa237f8a42b083e991197dae7ce97591670f6dddbffbdc2b53fca14',
-    'common/scripted_effects/IC_Arms_Effects.txt': '6c38559222ebbf57f51b9b2f6003d4e6b24e0f233ce1e4dd030d8adf23065402',
-    'common/scripted_guis/CWIC_Arms_Market.txt': '8b7ca9cb2727da3a0842e82ba5502a4ffd6b19b01cf792a0aea2cc084612062c',
-    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '9d51a499cc83d50ad8f71de70a1147859758ffdb800df31f18e734aa10af1d67',
-    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': 'b55ff166e1b3bb07e84a8604a15837e91f1ba797853468bb22920569121026df',
+    'common/scripted_effects/IC_Arms_Catalogue.txt': '85e50277f3061626f8bf29f25b4c7a44b57a81c48f3d0403519db50da28110f1',
+    'common/scripted_triggers/IC_Arms_Catalogue_Triggers.txt': '98d7ad5af2150b159a7e634a80abe46a12695e71bea3fbef72246e166700d020',
+    'common/scripted_triggers/diplomacy_scripted_triggers.txt': '5a68f515178647283245d2d356ce0bfd5220f3474564a12ec320bf96be53c3a7',
+    'common/scripted_effects/IC_Arms_Effects.txt': 'a403785c92925ce37836c07b3569b47670ada2097b3ed470c9f9865399e3c0f7',
+    'common/scripted_guis/CWIC_Arms_Market.txt': '02b18f548252bd51eec629c1880cc17f044834378557b89b5ed16bcc04f5d28b',
+    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '0f72bc7ef8343dbf950d5fcde63d982acb0a831e9ad4a3aa83366be6714e149c',
+    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '0198cf64bc8c45c707b56f0a2c66f0c84b32f12c33582e6554b5776d6f87d80a',
     'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
 
 

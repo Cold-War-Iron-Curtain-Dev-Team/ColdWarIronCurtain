@@ -41,8 +41,11 @@ scripted_gui = {
 			cwic_as_title_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_trm_l_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_trm_visible = { check_variable = { cwic_as_m > 0 } }
+			cwic_as_lic_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g = 2 } }
+			cwic_as_t_m_click_enabled = { check_variable = { cwic_as_old = 0 } }
+			cwic_as_t_p_click_enabled = { check_variable = { cwic_as_old = 0 } }
 			cwic_as_trm_click_enabled = {
-				check_variable = { cwic_as_g = 0 }
+				NOT = { check_variable = { cwic_as_g = 1 } }
 				OR = {
 					check_variable = { cwic_as_trm > 0 }
 					check_variable = { cwic_as_cr > 0 }
@@ -52,20 +55,20 @@ scripted_gui = {
 			cwic_as_free_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_sign_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_result_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_m2_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_p2_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_l_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_v_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_m_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_q_p_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_t_l_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_t_v_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_t_m_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_t_p_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_p_n_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_p_v_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_f_n_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_f_v_visible = { check_variable = { cwic_as_m > 0 } }
+			cwic_as_q_m2_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_q_p2_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_q_l_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_q_v_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_q_m_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_q_p_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_t_l_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_t_v_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_t_m_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_t_p_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_p_n_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_p_v_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_f_n_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
+			cwic_as_f_v_visible = { check_variable = { cwic_as_m > 0 } check_variable = { cwic_as_g < 2 } }
 			cwic_as_bill_n_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_bill_v_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_tot_n_visible = { check_variable = { cwic_as_m > 0 } }
@@ -75,11 +78,28 @@ scripted_gui = {
 			cwic_aw_close_click = { set_variable = { cwic_aw_open = 0 } }
 			cwic_aw_mode_click = {
 				if = {
-					limit = { check_variable = { cwic_aw_mode = 0 } }
+					limit = {
+						OR = {
+							check_variable = { cwic_aw_mode = 0 }
+							check_variable = { cwic_aw_mode = 3 }
+						}
+					}
 					set_variable = { cwic_aw_mode = 1 }
 				}
 				else = {
 					subtract_from_variable = { cwic_aw_mode = 1 }
+				}
+				set_variable = { cwic_as_m = 0 }
+				set_variable = { cwic_as_res = -1 }
+				cwic_arms_page_refresh = yes
+			}
+			cwic_aw_lic_click = {
+				if = {
+					limit = { check_variable = { cwic_aw_mode = 3 } }
+					set_variable = { cwic_aw_mode = 0 }
+				}
+				else = {
+					set_variable = { cwic_aw_mode = 3 }
 				}
 				set_variable = { cwic_as_m = 0 }
 				set_variable = { cwic_as_res = -1 }
@@ -218,6 +238,10 @@ scripted_gui = {
 						set_variable = { cwic_as_g = 1 }
 						set_variable = { cwic_as_r = cwic_as_s }
 						set_variable = { cwic_as_s = THIS.id }
+					}
+					else_if = {
+						limit = { check_variable = { cwic_aw_mode = 3 } }
+						set_variable = { cwic_as_g = 2 }
 					}
 					set_variable = { cwic_as_t = 6 }
 					set_variable = { cwic_as_res = -1 }

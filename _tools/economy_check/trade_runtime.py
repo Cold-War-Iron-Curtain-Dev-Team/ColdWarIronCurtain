@@ -74,6 +74,8 @@ one batch; SAU annexes KUW, the seller, after two; GUA cannot pay; PER asks for 
 --terms (Full only, same days): the same helicopter on credit and as aid. BRA borrows for 4, 4 and 2, CHL is not liked enough, CUB is cut to
 what 2% of its GDP leaves, HON's army needs none. PAR receives a whole gift, NIC's is cancelled after one batch and BOL turns
 communist before the first. AI aid and credit run alongside; BRA is kept too poor to buy on its own.
+--licences (Full only, same days): SGP buys surplus at 55% in one batch, URG gets no credit for it, GUA pays Canada in full. BRA and CUB buy a
+licence in cash and on credit, a second one, a stranger and an empty purse are refused, PAR's is cancelled and NIC's held back.
 
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
@@ -189,6 +191,16 @@ ON_ACTIONS = 'common/on_actions/00_on_actions.txt'
 SUCCESSION_STATE = (f'set_temp_variable = {{ trr_x = 0 }} if = {{ limit = {{ exists = yes }} set_temp_variable = {{ trr_x = 1 }} }} '
                     f'log = "{MARK}succ;[?global.trr_day];[THIS.GetTag];[?trr_x|.0];[?cwic_trq_id^num|.0];'
                     '[?cwic_trade_receivable|.5];[?cwic_td_steel|.3];[?cwic_td_oil|.3];[?cwic_td_aluminium|.3]"')
+# --licences: the USA can build the next model too, five years newer, so its old one is surplus; Canada's is not. (buyer, seller, model
+# step, units, batch, terms, result). Step 0 is ARMS_TYPE, step 1 a licence for the next model.
+LICENCE_TECH = 'cargo_helicopter_2'
+LICENCE_BARE = 'KUW', 'BRA', 'light_tank_artillery_chassis_1'    # Brazil has the technology but no design: nothing granted or billed
+LICENCE_DEALS = (('SGP', 'USA', 0, 10, 4, 0, 0), ('URG', 'USA', 0, 10, 4, 1, 5), ('GUA', 'CAN', 0, 4, 2, 0, 0), ('BRA', 'USA', 1, 1, 1, 0, 0),
+                 ('BRA', 'USA', 1, 1, 1, 0, 4), ('CUB', 'USA', 1, 1, 1, 1, 0), ('CHL', 'USA', 1, 1, 1, 0, 3), ('PAR', 'USA', 1, 1, 1, 0, 0),
+                 ('NIC', 'USA', 1, 1, 1, 0, 0), ('HON', 'USA', 1, 1, 1, 0, 1))
+LICENCE_LIKED = ('BRA', 'CUB', 'PAR', 'NIC', 'HON')
+LICENCE_HELD = {'BRA': 1, 'CUB': 1, 'PAR': 0, 'NIC': 0, 'CHL': 0, 'HON': 0}      # from the first delivery on
+LICENCE_STOCK = {(13, 'SGP'): 10, (105, 'SGP'): 10, (13, 'GUA'): 2, (45, 'GUA'): 4, (105, 'URG'): 0, (105, 'BRA'): 0}
 
 
 def request(buyer, seller, item, qty, src=3, prom=0):
@@ -694,6 +706,85 @@ def build_terms(directory):
  }} }}
 }}
 """)
+
+
+def build_licences(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    old = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == ARMS_TYPE)
+    sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_m = {old + step} }} '
+                   f'set_temp_variable = {{ cwic_arm_q = {q} }} set_temp_variable = {{ cwic_arm_b = {n} }} set_temp_variable = {{ cwic_arm_trm = {trm} }} '
+                   f'{"cwic_arms_licence_sign" if step else "cwic_arms_sign"} = yes log = "{MARK}sign;{b};{s};[?cwic_arm_res|.0]" }} '
+                   for b, s, step, q, n, trm, _ in LICENCE_DEALS)
+    buyer, seller, kind = LICENCE_BARE
+    bare = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == kind)
+    sign += (f'{seller} = {{ cwic_arms_offers_refresh = yes add_opinion_modifier = {{ target = {buyer} modifier = large_increase }} }} {buyer} = {{ '
+             f'set_variable = {{ currentMoney = 5 }} set_variable = {{ CWIC_fx_reserves = 5 }} set_temp_variable = {{ cwic_trq_in_seller = {seller}.id }} '
+             f'set_temp_variable = {{ cwic_arm_m = {bare} }} cwic_arms_licence_sign = yes log = "{MARK}bare;[?cwic_arm_res|.0]" }} ')
+    make = lambda tag, techs, n: (f'{tag} = {{ set_technology = {{ {" ".join(f"{t} = 1" for t in techs)} popup = no }} add_equipment_to_stockpile = {{ '
+                                  f'type = {ARMS_TYPE} amount = {n} producer = {tag} }} cwic_arms_offers_refresh = yes ')
+    cash = ''.join(f'{t} = {{ set_variable = {{ currentMoney = 5 }} set_variable = {{ CWIC_fx_reserves = 5 }} }} '
+                   for t in sorted({d[0] for d in LICENCE_DEALS} - {'HON'}))
+    licence = f'equipment = {{ type = {ARMS_TYPE[:-1]}2 }}'
+    held = ' '.join(f'{t} = {{ if = {{ limit = {{ has_license = {{ from = USA {licence} }} }} log = "{MARK}held;[?global.trr_day|.0];{t};1" }} '
+                    f'else = {{ log = "{MARK}held;[?global.trr_day|.0];{t};0" }} }}' for t in LICENCE_HELD)
+    held += (f' {seller} = {{ if = {{ limit = {{ is_in_array = {{ cwic_arm_nod = {bare} }} }} log = "{MARK}nod;[?global.trr_day|.0]" }} }} '
+             f'{buyer} = {{ set_temp_variable = {{ cwic_arm_m = {bare} }} if = {{ limit = {{ cwic_arms_has_licence = yes }} log = "{MARK}nogrant" }} }}')
+    stock = ' '.join(f'{t} = {{ log = "{MARK}stock;[?global.trr_day|.0];{t};[?num_equipment@{ARMS_TYPE}|.0]" }}' for t in sorted({t for _, t in LICENCE_STOCK}))
+    events = {2: f"""cwic_arms_init = yes {make('CAN', [ARMS_TECH], 20)} }} {make('USA', [ARMS_TECH, LICENCE_TECH], 100)}
+  {' '.join(f'add_opinion_modifier = {{ target = {t} modifier = large_increase }}' for t in LICENCE_LIKED)}
+  log = "{MARK}offer;[?cwic_arm_off^{old}|.0]" }} {cash} HON = {{ set_variable = {{ currentMoney = 0 }} }} {sign}""",
+              5: f'NIC = {{ set_politics = {{ ruling_party = communism elections_allowed = no }} }} PAR = {{ set_temp_variable = {{ trr_i = 0 }} '
+                 f'while_loop_effect = {{ limit = {{ check_variable = {{ trr_i < cwic_trq_id^num }} }} if = {{ limit = {{ check_variable = {{ '
+                 f'cwic_trq_mdl^trr_i = {arms_catalogue.LICENCE + old + 1} }} }} set_temp_variable = {{ cwic_arm_id = cwic_trq_id^trr_i }} }} '
+                 'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }'}
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in ARMS_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;licences"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  if = {{ limit = {{ OR = {{ {days} }} }} {stock} {held} }}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(ARMS_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def check_licences(paths):
+    logs = [lines(p) for p in paths]
+    field = lambda rows, kind: [l.partition(kind + ';')[2].strip().split(';') for l in rows if kind + ';' in l]
+    failures = [] if any(f'{MARK}mode;licences' in l for l in logs[0]) else ['fresh log is not the licences fixture']
+    models = arms_catalogue.catalogue()[0]
+    old = next(i for i, m in enumerate(models) if m['type'] == ARMS_TYPE)
+    signed = [int(r[2]) for r in field(logs[0], MARK + 'sign')]
+    if signed != [d[-1] for d in LICENCE_DEALS]:
+        failures.append(f'signed {signed}, expected {[d[-1] for d in LICENCE_DEALS]}')
+    if field(logs[0], MARK + 'offer') != [['100']]:
+        failures.append(f"the USA offers {field(logs[0], MARK + 'offer')} of 100 surplus units")
+    if field(logs[0], MARK + 'bare') != [['0']]:
+        failures.append(f"the licence without a design was signed as {field(logs[0], MARK + 'bare')}")
+    price = Decimal(str(models[old]['price']))
+    fee = Decimal(str(models[old + 1]['price'])) * arms_catalogue.LICENCE_UNITS[models[old + 1]['group']]
+    want = [price * (Decimal('.55') if s == 'USA' else 1) if not step else fee for b, s, step, *_, res in LICENCE_DEALS if res == 0]
+    buyers = [d[0] for d in LICENCE_DEALS if d[-1] == 0]
+    asked = [(r[2], Decimal(r[7])) for r in field(logs[0], 'CWIC_TR1;REQ') if r[5] == '11' and r[2] in buyers][:len(want)]
+    if asked != list(zip(buyers, want)):
+        failures.append(f'prices {asked}, expected {list(zip(buyers, want))}')
+    lent = [Decimal(r[4]) for r in field(logs[0], 'CWIC_M1;ARL') if r[2] == 'CUB']
+    if lent[:1] != [fee * Decimal('.8') / 1000]:
+        failures.append(f'Cuba borrowed {lent}')
+    for name, rows in zip(('fresh', 'reload'), logs):
+        late = [d for d in ARMS_DAYS if name == 'fresh' or d > ARMS_CHECKPOINT]
+        stock = {(int(d), t): int(n) for d, t, n in field(rows, MARK + 'stock')}
+        held = {(int(d), t): int(n) for d, t, n in field(rows, MARK + 'held')}
+        failures += [f'{name}: {t} has {stock.get((d, t))} on day {d}, expected {n}' for (d, t), n in LICENCE_STOCK.items() if d in late and stock.get((d, t)) != n]
+        failures += [f'{name}: licence of {t} on day {d} is {held.get((d, t))}' for t, n in LICENCE_HELD.items() for d in late
+                     if held.get((d, t)) != (n if d > 3 else 0)]
+        if any(f'{MARK}nogrant' in r for r in rows) or [int(r[0]) for r in field(rows, MARK + 'nod')] != [d for d in late if d > 3]:
+            failures.append(f'{name}: a missing design was licensed or not remembered')
+    return check_contracts('licences', paths, failures)
 
 
 def loan_schedule(rows, tag):
@@ -1381,6 +1472,8 @@ def check_logs(paths, mode):
         return check_arms(paths)
     if mode == 'terms':
         return check_terms(paths)
+    if mode == 'licences':
+        return check_licences(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1483,19 +1576,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1515,6 +1608,8 @@ def main():
             build_arms(args.dir)
         elif args.terms:
             build_terms(args.dir)
+        elif args.licences:
+            build_licences(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

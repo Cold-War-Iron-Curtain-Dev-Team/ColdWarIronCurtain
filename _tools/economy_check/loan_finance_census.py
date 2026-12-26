@@ -403,7 +403,7 @@ PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
     'common/scripted_effects/IC_FX_Effects.txt': '91ac93f927dc2f930d9be7c3e886d5c9166b10f0823bf746bbd812840b01012a',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
-    'common/scripted_triggers/IC_Trade_Triggers.txt': 'cd77e35f80b71b2f6b4af41be9845f3de616ba2401ea1ec7c7a426e2ba12f36d',
+    'common/scripted_triggers/IC_Trade_Triggers.txt': '05d44145c42c1d2269f1a9ca991ea9edde918c6e94498ebebd16835321434642',
     'common/scripted_guis/Trade_Finance_Pages.txt': '8efc4e611c743755816c8656a64ece3fd357b02b3f03476b87a6c419647dea31',
     'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'a0cd5766cff67946d976dba25028e018c692d76a7e94ae364decce3dc21a33e1',
     'interface/Trade_Finance_Pages.gui': 'db8fd107dc961ea048703e40bedfde24fd5777381293cac950e16ec378f8770b',

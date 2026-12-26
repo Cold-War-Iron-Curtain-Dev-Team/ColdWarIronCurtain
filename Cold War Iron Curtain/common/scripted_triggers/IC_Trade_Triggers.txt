@@ -175,11 +175,36 @@ cwic_arms_access = {
 cwic_arms_gives_credit = {
 	is_ai = yes
 	cwic_arms_access = yes
+	cwic_arms_close = yes
+}
+
+cwic_arms_close = {
 	OR = {
 		is_in_faction_with = PREV
 		PREV = { is_subject_of = PREV }
 		has_opinion = { target = PREV value > 24 }
 	}
+}
+
+# Seller scope, PREV = buyer: it licenses its newest models to the same countries. A player does when it offers its surplus.
+cwic_arms_gives_licence = {
+	OR = {
+		is_ai = yes
+		check_variable = { cwic_arm_sell = 1 }
+	}
+	cwic_arms_access = yes
+	cwic_arms_close = yes
+}
+
+# Seller scope, temps cwic_arm_m (model) and cwic_arm_h (its family): the model is at least five years older than the newest it can
+# build, or it can build something as new.
+cwic_arms_surplus = {
+	NOT = { check_variable = { cwic_arm_m > cwic_arm_sur^cwic_arm_h } }
+}
+
+cwic_arms_can_build = {
+	NOT = { check_variable = { cwic_arm_m > cwic_arm_new^cwic_arm_h } }
+	NOT = { is_in_array = { cwic_arm_nod = cwic_arm_m } }
 }
 
 # Donor scope, PREV = recipient: the USA and the USSR give arms to faction members, subjects and countries on their side in a war.
