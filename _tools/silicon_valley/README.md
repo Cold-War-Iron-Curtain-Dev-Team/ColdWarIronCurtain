@@ -2,7 +2,7 @@
 
 A USA minigame about Bell Labs, Silicon Valley and Microsoft. It is added beside the dated `USA_TECH` events and the alternate personal computer timelines and changes neither. A game rule, **The American Technology Base**, turns it off.
 
-Status: the engine, the levers, the breakthroughs and the showdowns are written and pass the offline checks. Nothing has been run in the game. The screen is not built; the player uses the decision category.
+Status: the engine, the levers, the breakthroughs and the showdowns are written and pass the offline checks and the unit tests. Nothing has been run in the game. The screen is not built; the player uses the decision category.
 
 ## How to play
 
@@ -23,7 +23,7 @@ Open **Decisions → The American Technology Base**. The header shows four natio
 
 A lever the Treasury cannot pay for in January falls back to the middle. Capital has no lever. It follows the dates of the record's venture laws (1958, 1978, 1979, 1980) and the crash of 2000 to 2002.
 
-- **Breakthroughs**: 29 dated cards. When a card's date arrives its site lands it if Momentum meets the card's bar: a one-use research bonus, five Momentum and sometimes an office park. If not, the card waits a year and tries again. The third failure loses it, and for most cards a named foreign country gets the bonus.
+- **Breakthroughs**: 29 dated cards. When a card's date arrives its site lands it if Momentum meets the card's bar: a one-use research bonus, five Momentum and sometimes an office park. If not, the card waits a year and tries again (12 months of waiting, then the try in the month after). The third failure loses it, and for most cards a named foreign country gets the bonus.
 - **Showdowns**: 13 dated pages from the 1952 transistor symposium to the 2001 Microsoft remedy. The first answer is the record's. An answer moves a standing offset on a meter or a site, and some answers decide whether a later page comes at all.
 - **Reward**: one national modifier, at most +3% research speed and +10% office park construction speed with all three sites at 100.
 
@@ -38,7 +38,9 @@ An AI United States keeps every lever in the middle and takes the record's answe
 | `events/USA_Silicon_Valley_Board_events.txt` | The showdown pages, with the source of each date |
 | [breakthroughs.json](breakthroughs.json) | The cards: site, date, bar, research field, text, source |
 | [build_board.py](build_board.py) | Writes the three generated files from the cards |
-| [board_model.py](board_model.py) | A Python model of the formulas, for setting the bars |
+| [script_sim.py](script_sim.py) | A small interpreter that runs the board's own script files offline, day by day |
+| [board_model.py](board_model.py) | Plays courses through the interpreter: what each lands and loses, the bars, the late-bookmark values |
+| [test_board.py](test_board.py) | Unit tests on the script: both bookmarks, the seeded pages, the levers, the game rule, text keys |
 | `common/decisions/USA_Silicon_Valley_Board_decisions.txt` | The lever decisions |
 
 Generated, never edited by hand: `USA_Silicon_Valley_Board_breakthroughs.txt` (effects), `USA_Silicon_Valley_Board_breakthrough_events.txt` and `USA_Silicon_Valley_Board_breakthroughs_l_english.yml`.
@@ -50,13 +52,26 @@ To add or change a card, edit `breakthroughs.json` and rebuild. A card's `id` is
 ```powershell
 python -B _tools/silicon_valley/build_board.py
 python -B _tools/silicon_valley/build_board.py --check
+python -B -m unittest discover -s _tools/silicon_valley -p "test_*.py"
 python -B _tools/silicon_valley/board_model.py
 python -B _tools/silicon_valley/board_model.py --bars
+python -B _tools/silicon_valley/board_model.py --tiers
 ```
 
-`board_model.py` prints what eleven courses land and lose. `--bars` prints each card's bar beside its site's Momentum on the record's course and with three levers low. The bars were set about six points under the record's course, so that course lands all 29 cards.
+`board_model.py` prints what eleven courses land and lose from 1949, and the record's course from the 1980 bookmark. `--bars` prints each card's bar beside its site's Momentum on the record's course and with three levers low. The bars were set about six points under the record's course, so that course lands all 29 cards. `--tiers` prints the late-bookmark values of `USA_sv_init` beside what the record's course reaches on that day.
 
-The model is a re-implementation and does not read the game script. A change to a formula in the engine needs the same change in the model.
+A late bookmark is seated in two places that must agree with the record's course: the dated blocks of `USA_sv_init` (meters and sites) and `USA_sv_seed_showdowns` (pages already sent and the offsets their first answers left). After changing a formula, a bar or a first answer, run `--tiers`, copy the new values into `USA_sv_init`, and run the tests.
+
+## What the model assumes
+
+`script_sim.py` runs the script itself, so there is no second copy of the formulas. It knows only the words the board uses and stops with an error on any other. It assumes this about the game, none of it confirmed in play:
+
+- The monthly pulse runs on the first day of each month, and a campaign's first pulse is the month after its start day.
+- `date > X` is true from the day after X.
+- An event sent by the pulse is answered the same day, after the pulse ends. An AI country takes the answer with the highest `ai_chance`.
+- A variable keeps three decimals. A variable never set reads as 0.
+- A year has 365 days.
+- A check on another country or on a state is true; an effect on one is recorded and not run.
 
 ## Design values and sources
 
@@ -77,7 +92,7 @@ Some figures in the showdown texts were not part of the check either: IBM's seve
 This branch does not have the Venture module, the Sponsor's Ledger or `CWIC_Finance_Cash.txt`. They are on `cwic-game-test`. The engine is written for both:
 
 - **Capital** reads the Sponsor's Ledger and the venture hub where they exist, behind guards. Without them it follows the record's dates.
-- **Money** is paid through `cwic_change_money`. On a line with the finance cash helpers, change the two payments in `USA_sv_yearly` and the one in `USA_sv_pay_or_ask` to `cwic_fin_cost` and `cwic_fin_charge`.
+- **Money** is paid through `cwic_change_money`. On a line with the finance cash helpers, change the two payments in `USA_sv_yearly` and the one in `USA_sv_pay_or_ask` to `cwic_fin_cost` and `cwic_fin_charge`. The interpreter stands in for `cwic_change_money` with one line of Python.
 
 ## Still to do
 

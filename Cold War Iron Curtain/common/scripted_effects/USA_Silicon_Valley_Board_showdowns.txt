@@ -6,41 +6,69 @@
 # An answer moves the standing offsets the monthly pulse adds to its targets:
 #   USA_sv_off_talent  USA_sv_off_capital  USA_sv_off_demand  USA_sv_off_openness
 #   USA_sv_off_bell    USA_sv_off_valley   USA_sv_off_ms
+# USA_sv_ans_<n>: the answer given to page n (1 the first answer, 2, 3; 0 not yet answered).
 # Flags: USA_sv_sd_<n> a page was sent; USA_sv_ibm_suit, USA_sv_att_suit, USA_sv_ms_suit a case is before the
 #   courts; USA_sv_att_breakup the Bell System is to be divided on 1 January 1984.
 # Write every NOT with one condition inside.
 
-# A campaign that starts late has had the record's answers, which the board's starting values already hold.
+# A campaign that starts late has had the record's answers: each page it missed is marked as sent and leaves the
+# standing offsets its first answer gives (the meters themselves are seated by USA_sv_init). Keep the numbers
+# equal to the first answers in events/USA_Silicon_Valley_Board_events.txt; test_board.py compares them.
 USA_sv_seed_showdowns = {
-	if = { limit = { date > 1952.4.1 } set_country_flag = USA_sv_sd_1 }
-	if = { limit = { date > 1956.1.24 } set_country_flag = USA_sv_sd_2 }
-	if = { limit = { date > 1962.6.1 } set_country_flag = USA_sv_sd_3 }
+	if = {
+		limit = { date > 1952.4.1 }
+		set_country_flag = USA_sv_sd_1 set_variable = { USA_sv_ans_1 = 1 }
+		add_to_variable = { USA_sv_off_openness = 5 }
+		subtract_from_variable = { USA_sv_off_bell = 3 }
+	}
+	if = {
+		limit = { date > 1956.1.24 }
+		set_country_flag = USA_sv_sd_2 set_variable = { USA_sv_ans_2 = 1 }
+		subtract_from_variable = { USA_sv_off_bell = 3 }
+	}
+	if = {
+		limit = { date > 1962.6.1 }
+		set_country_flag = USA_sv_sd_3 set_variable = { USA_sv_ans_3 = 1 }
+		add_to_variable = { USA_sv_off_valley = 8 }
+		add_to_variable = { USA_sv_off_demand = 5 }
+	}
 	if = {
 		limit = { date > 1969.1.17 }
-		set_country_flag = USA_sv_sd_4
+		set_country_flag = USA_sv_sd_4 set_variable = { USA_sv_ans_4 = 1 }
 		set_country_flag = USA_sv_ibm_suit
+		add_to_variable = { USA_sv_off_openness = 5 }
 	}
-	if = { limit = { date > 1982.1.8 } set_country_flag = USA_sv_sd_5 }
+	if = {
+		limit = { date > 1982.1.8 }
+		set_country_flag = USA_sv_sd_5 set_variable = { USA_sv_ans_5 = 1 }
+		subtract_from_variable = { USA_sv_off_openness = 2 }
+	}
 	if = {
 		limit = { date > 1974.11.20 }
-		set_country_flag = USA_sv_sd_6
+		set_country_flag = USA_sv_sd_6 set_variable = { USA_sv_ans_6 = 1 }
 		set_country_flag = USA_sv_att_suit
 	}
 	if = {
 		limit = { date > 1982.1.8 }
-		set_country_flag = USA_sv_sd_7
+		set_country_flag = USA_sv_sd_7 set_variable = { USA_sv_ans_7 = 1 }
 		set_country_flag = USA_sv_att_breakup
 	}
-	if = { limit = { date > 1984.1.1 } set_country_flag = USA_sv_sd_8 }
-	if = { limit = { date > 1986.7.31 } set_country_flag = USA_sv_sd_9 }
-	if = { limit = { date > 1994.7.15 } set_country_flag = USA_sv_sd_10 }
+	if = { limit = { date > 1984.1.1 } set_country_flag = USA_sv_sd_8 set_variable = { USA_sv_ans_8 = 1 } }
+	if = {
+		limit = { date > 1986.7.31 }
+		set_country_flag = USA_sv_sd_9 set_variable = { USA_sv_ans_9 = 1 }
+		add_to_variable = { USA_sv_off_demand = 3 }
+	}
+	# The two Microsoft answers that lower its hold are in the hold USA_sv_init seats.
+	if = { limit = { date > 1994.7.15 } set_country_flag = USA_sv_sd_10 set_variable = { USA_sv_ans_10 = 1 } }
 	if = {
 		limit = { date > 1998.5.18 }
-		set_country_flag = USA_sv_sd_11
+		set_country_flag = USA_sv_sd_11 set_variable = { USA_sv_ans_11 = 1 }
 		set_country_flag = USA_sv_ms_suit
+		subtract_from_variable = { USA_sv_off_ms = 3 }
 	}
-	if = { limit = { date > 2001.11.2 } set_country_flag = USA_sv_sd_12 }
-	if = { limit = { date > 2000.3.10 } set_country_flag = USA_sv_sd_13 }
+	if = { limit = { date > 2001.11.2 } set_country_flag = USA_sv_sd_12 set_variable = { USA_sv_ans_12 = 1 } }
+	if = { limit = { date > 2000.3.10 } set_country_flag = USA_sv_sd_13 set_variable = { USA_sv_ans_13 = 1 } }
 }
 
 # Once a month.
