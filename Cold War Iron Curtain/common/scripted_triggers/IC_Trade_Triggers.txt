@@ -121,6 +121,26 @@ cwic_trade_auto_rules = {
 	check_variable = { cwic_tai_pri^num > 10 }
 }
 
+# Country scope: governments that refuse arms sales to each other. Yugoslavia belongs to neither side.
+cwic_arms_communist = {
+	cwic_fx_communist = yes
+	NOT = { original_tag = YUG }
+}
+
+cwic_arms_democratic = {
+	NOT = { original_tag = YUG }
+	OR = {
+		has_government = Social_Democratic
+		has_government = democratic
+		has_government = Social_Liberalism
+		has_government = liberal
+		has_government = centrist
+		has_government = Liberal_Conservatism
+		has_government = Christian_Democratic
+		has_government = conservative
+	}
+}
+
 # Seller scope, PREV = buyer: whether it sells arms to that country.
 cwic_arms_access = {
 	NOT = { tag = PREV }
@@ -131,6 +151,18 @@ cwic_arms_access = {
 			is_in_faction = yes
 			PREV = { is_in_faction = yes }
 			NOT = { is_in_faction_with = PREV }
+		}
+	}
+	NOT = {
+		AND = {
+			cwic_arms_communist = yes
+			PREV = { cwic_arms_democratic = yes }
+		}
+	}
+	NOT = {
+		AND = {
+			cwic_arms_democratic = yes
+			PREV = { cwic_arms_communist = yes }
 		}
 	}
 	NOT = { has_opinion = { target = PREV value < -25 } }
