@@ -17,6 +17,10 @@ from script_sim import MOD, Board, as_date, every, first, next_day, parse_file
 HERE = Path(__file__).resolve().parent
 CARDS = json.loads((HERE / "breakthroughs.json").read_text(encoding="utf-8"))["cards"]
 LOST_OFFSET = 100
+BLOCS = [bloc["key"] for bloc in json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))["blocs"]]
+_PROGRAMS = json.loads((HERE / "programs.json").read_text(encoding="utf-8"))["programs"]
+PROGRAMS = [program["key"] for program in _PROGRAMS if not program.get("alternative")]      # on the record
+ALTERNATIVES = [program["key"] for program in _PROGRAMS if program.get("alternative")]      # refused on the record
 START_1949 = "1949.5.23"   # common/bookmarks/the_gathering_storm.txt
 START_1980 = "1980.1.1"    # common/bookmarks/1980.txt
 END = "2005.1.1"
@@ -25,12 +29,39 @@ OFFSETS = ("off_talent", "off_capital", "off_demand", "off_openness", "off_bell"
 SITE_FLAG = {"bell": None, "valley": "USA_sv_valley_open", "ms": "USA_sv_ms_open"}
 
 
-def course(levers=None, answers=None, start=START_1949, until=END, hook=None):
-    """Run one course. Levers are held by a player; without any the country is an AI's."""
-    board = Board(start=start, ai=not levers, answers={f"USA_SV.{page}": letter for page, letter in (answers or {}).items()})
+CRISES = {crisis["key"]: crisis["name"] for crisis in json.loads((HERE / "crises.json").read_text(encoding="utf-8"))["crises"]}
+
+
+def crises_lost(board):
+    """The names of the crises a course lost."""
+    return [name for key, name in CRISES.items() if board.vars.get(f"USA_sv_crisis_{key}") == 3]
+
+
+def keep_up(board, keys=PROGRAMS):
+    """A player who starts every program as soon as it is open and Washington has the Attention."""
+    for key in keys:
+        board.click(f"sv_prog_{key}_start")
+
+
+def course(levers=None, answers=None, start=START_1949, until=END, hook=None, programs=True, player=None, alternatives=False):
+    """Run one course. Levers are held by a player; without any the country is an AI's.
+
+    A player starts every program of the record when he can (keep_up) unless `programs` is False, and those
+    refused on the record too if `alternatives` is True.
+    """
+    human = bool(levers) if player is None else player
+    board = Board(start=start, ai=not human, answers={f"USA_SV.{page}": letter for page, letter in (answers or {}).items()})
     for lever, setting in (levers or {}).items():
         board.vars[f"USA_sv_lv_{lever}"] = float(setting)
-    board.monthly_hook = hook
+
+    def monthly(state):
+        if human and programs:
+            keep_up(state)
+        if human and alternatives:
+            keep_up(state, ALTERNATIVES)
+        if hook:
+            hook(state)
+    board.monthly_hook = monthly
     return board.advance(until)
 
 
@@ -132,7 +163,8 @@ def report(name, board):
     landed = [cid for cid in live if result[cid] in ("landed", "late")]
     late = [names[cid] for cid in live if result[cid] == "late"]
     lost = [names[cid] for cid in live if result[cid] == "lost"]
-    print(f"{name}: landed {len(landed)}/{len(live)}" + (f"; late: {', '.join(late)}" if late else "") + (f"; lost: {', '.join(lost)}" if lost else ""))
+    print(f"{name}: landed {len(landed)}/{len(live)}" + (f"; late: {', '.join(late)}" if late else "") + (f"; lost: {', '.join(lost)}" if lost else "")
+          + (f"; crises lost: {', '.join(crises_lost(board))}" if crises_lost(board) else ""))
 
 
 def main():
@@ -143,14 +175,18 @@ def main():
     print("the record's course by year:")
 
     def watch(board):
-        if board.date[1] == 1 and board.date[0] in (1960, 1975, 1980, 1985, 1995, 2004):
+        if board.date[1] == 1 and board.date[0] in (1950, 1960, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2004):
             s = snapshot(board)
             print(f"   {board.date[0]}: talent {s['talent']:.0f} capital {s['capital']:.0f} demand {s['demand']:.0f} openness {s['openness']:.0f}"
                   f" | bell {s['bell']:.0f} valley {s['valley']:.0f} microsoft {s['ms']:.0f} hold {s['ms_dom']:.0f}")
+            print("         share " + "  ".join(f"{key} {board.vars.get('USA_sv_share_' + key, 0):.0f}" for key in BLOCS)
+                  + "   standing " + "  ".join(f"{key} {board.vars.get('USA_sv_stand_' + key, 0):+.0f}" for key in BLOCS))
 
     course(hook=watch)
     for name, levers, answers in COURSES:
         report(name, course(levers, answers))
+    report("a player who keeps the levers and starts every program", course(player=True))
+    report("a player who starts no program", course(player=True, programs=False))
     report("the record's course from the 1980 bookmark", course(start=START_1980))
 
 

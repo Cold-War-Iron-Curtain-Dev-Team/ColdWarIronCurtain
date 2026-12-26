@@ -144,7 +144,7 @@ def lobbying(s, bills):
                   call("USA_congress_house_support_needed"), no(flag(used)),
                   call("USA_sv_ext_allied_" + bloc), block("OR", *stake))
         clicks.append(when(check("USA_sv_ext_caller", "=", number) + " " + call(trigger),
-                           "set_country_flag = " + used, add("USA_sv_standing_" + bloc, -15),
+                           "set_country_flag = " + used, add("USA_sv_stand_" + bloc, -15), call("USA_sv_bloc_states"),
                            add("supseat", 22), clamp("supseat", 0, "US_HOUSE_SIZE"),
                            call("USA_refresh_congress_vote_totals")))
         s.effect("USA_sv_call_" + bloc, var("USA_sv_ext_caller", number, "set_temp"), call("USA_sv_call_in_favour"))

@@ -2,6 +2,20 @@
 
 # Move a lever one step. The caller has checked USA_sv_can_raise_<lever> or USA_sv_can_lower_<lever>
 # and has taken the price.
+# Each January a lever held at its top setting takes Attention; one that cannot be paid for falls back
+# to the record's course (USA_sv_yearly, a player's country only).
+USA_sv_lever_upkeep = {
+	if = {
+		limit = { check_variable = { USA_sv_lv_proc = 2 } }
+		if = { limit = { check_variable = { USA_sv_attention > 0 } } subtract_from_variable = { USA_sv_attention = 1 } }
+		else = { set_variable = { USA_sv_lv_proc = 1 } }
+	}
+	if = {
+		limit = { check_variable = { USA_sv_lv_univ = 2 } }
+		if = { limit = { check_variable = { USA_sv_attention > 0 } } subtract_from_variable = { USA_sv_attention = 1 } }
+		else = { set_variable = { USA_sv_lv_univ = 1 } }
+	}
+}
 USA_sv_raise_proc = {
 	hidden_effect = {
 		add_to_variable = { USA_sv_lv_proc = 1 }

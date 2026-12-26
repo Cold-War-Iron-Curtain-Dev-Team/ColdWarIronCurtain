@@ -23,7 +23,7 @@ def boxes(items, out):
             out.append((G.get(el, 'name'), G.get(el, 'font', 'hoi_16mbs'), G.get(el, 'text', ''),
                         int(G.num(G.get(el, 'maxWidth'), 200)), int(G.num(G.get(el, 'maxHeight'), 20))))
         elif kl == 'buttontype' and G.get(el, 'buttonText'):
-            sp = d.sprite(G.get(el, 'spriteType') or '')
+            sp = d.sprite(G.get(el, 'spriteType') or G.get(el, 'quadTextureSprite') or '')
             tex = d.texture(sp.get('texturefile', '')) if sp else None
             w = (tex[0] // max(1, int(G.num(sp.get('noofframes', 1), 1)))) if tex else 148
             out.append((G.get(el, 'name'), G.get(el, 'buttonFont', 'hoi_16mbs'), G.get(el, 'buttonText'), w - 8, 20))

@@ -1,8 +1,8 @@
 # The American technology base, 1949-2004: Bell Labs, Silicon Valley and Microsoft.
 # Added beside the dated USA_TECH events and the alternate personal computer timelines; it changes neither.
-# The Venture module, the Sponsor's Ledger and the finance cash helpers are on another branch (cwic-game-test).
+# The Venture module and the Sponsor's Ledger are on another branch (cwic-game-test).
 # Where they are present Capital reads them; where they are not it follows the dates of the record's laws.
-# After the two lines are merged, pay through cwic_fin_charge (see USA_sv_yearly).
+# The board takes no money: its price is Attention (USA_sv_attention, USA_Silicon_Valley_Board_programs.txt).
 #
 # Country scope (USA). Everything is a design value: a proposal for play, not a figure from the record.
 #   National meters, 0 to 100:  USA_sv_talent  USA_sv_capital  USA_sv_demand  USA_sv_openness
@@ -13,7 +13,9 @@
 #     USA_sv_lv_proc  defense and space procurement    USA_sv_lv_univ   university research grants
 #     USA_sv_lv_immig engineer immigration             USA_sv_lv_trust  antitrust posture
 #     USA_sv_lv_export export controls                 USA_sv_lv_japan  trade stance toward Japan (from 1978)
-#   USA_sv_cost_year            the year whose lever costs were last charged
+#   USA_sv_cost_year            the year whose Attention was last given and whose lever costs were last taken
+#   USA_sv_attention            what Washington has left to give: three more each January, six at most. A lever
+#                               step, a program and a staffed case take it (USA_Silicon_Valley_Board_programs.txt)
 #   Standing offsets the showdown answers move (USA_Silicon_Valley_Board_showdowns.txt), added to the targets:
 #     USA_sv_off_talent  USA_sv_off_capital  USA_sv_off_demand  USA_sv_off_openness
 #     USA_sv_off_bell    USA_sv_off_valley   USA_sv_off_ms
@@ -110,16 +112,24 @@ USA_sv_init = {
 		USA_sv_open_sites = yes
 		USA_sv_seed_showdowns = yes
 		USA_sv_seed_breakthroughs = yes
+		USA_sv_program_init = yes	# Attention, the agencies and their programs (generated)
+		USA_sv_bloc_init = yes
+		USA_sv_crisis_init = yes		# the eight crises (generated)
 		USA_sv_sync = yes
 	}
 }
 
-# The screen's button on the politics tab: entry 52 of country_politics_list (label in Pol_Button_Name,
+# The screen's button on the politics tab: entry 53 of country_politics_list (label in Pol_Button_Name,
 # common/scripted_localisation/IC_localisation.txt; click in common/scripted_guis/Parliament.txt).
 USA_sv_list_screen = {
 	if = {
-		limit = { NOT = { is_in_array = { array = country_politics_list value = 52 } } }
-		add_to_array = { country_politics_list = 52 }
+		limit = { NOT = { is_in_array = { array = country_politics_list value = 53 } } }
+		add_to_array = { country_politics_list = 53 }
+	}
+	# The entry an earlier version of this board used. It is Albania's; take it off the American list.
+	if = {
+		limit = { is_in_array = { array = country_politics_list value = 52 } }
+		remove_from_array = { array = country_politics_list value = 52 }
 	}
 }
 
@@ -134,7 +144,11 @@ USA_sv_pulse = {
 		set_variable = { USA_sv_lv_proc = 1 }
 		set_variable = { USA_sv_lv_univ = 1 }
 		set_variable = { USA_sv_lv_immig = 1 }
-		set_variable = { USA_sv_lv_trust = 1 }
+		if = {
+			# A bloc that holds the government keeps the Antitrust Division stood down (USA_sv_bloc_states).
+			limit = { NOT = { check_variable = { USA_sv_captured = 1 } } }
+			set_variable = { USA_sv_lv_trust = 1 }
+		}
 		set_variable = { USA_sv_lv_export = 1 }
 		if = {
 			# The answer of 1986 sets the trade lever; before it the record's course is the middle.
@@ -142,8 +156,11 @@ USA_sv_pulse = {
 			set_variable = { USA_sv_lv_japan = 1 }
 		}
 	}
+	USA_sv_program_pulse = yes	# needs arrive and programs deliver before the meters move (generated)
 	USA_sv_update_meters = yes
 	USA_sv_update_sites = yes
+	USA_sv_bloc_pulse = yes		# the six blocs (USA_Silicon_Valley_Board_blocs.txt, generated)
+	USA_sv_crisis_pulse = yes	# the eight crises and their clocks (USA_Silicon_Valley_Board_crises.txt, generated)
 	USA_sv_showdowns = yes
 	USA_sv_breakthroughs = yes
 	USA_sv_yearly = yes
@@ -231,6 +248,11 @@ USA_sv_update_meters = {
 	set_temp_variable = { USA_sv_part = { value = USA_sv_bell_status multiply = 10 } }
 	add_to_temp_variable = { USA_sv_tgt = USA_sv_part }
 	add_to_temp_variable = { USA_sv_tgt = USA_sv_off_openness }
+	if = {
+		# A bloc that holds the government closes the field (USA_sv_bloc_states).
+		limit = { check_variable = { USA_sv_captured = 1 } }
+		subtract_from_temp_variable = { USA_sv_tgt = 10 }
+	}
 	set_temp_variable = { USA_sv_cur = USA_sv_openness }
 	set_temp_variable = { USA_sv_stp = 2 }
 	USA_sv_step_toward = yes
@@ -377,38 +399,24 @@ USA_sv_update_sites = {
 	}
 }
 
-# Once a year a player pays for the levers held at their top setting, in billions. A lever the Treasury cannot
-# pay for falls back to the record's course. The first year of a campaign is not charged.
-# On a line that has CWIC_Finance_Cash.txt, replace the two payments with cwic_fin_cost and cwic_fin_charge.
+# Once a year Washington has three more Attention to give, and never more than six in hand. A player then pays
+# for the levers held at their top setting (USA_sv_lever_upkeep, generated); a lever that cannot be paid for falls
+# back to the record's course. The first year of a campaign gives and takes nothing: the board is seated with three.
+# A player with a crisis open has one fewer to give (USA_sv_crises_open, USA_Silicon_Valley_Board_crises.txt).
 USA_sv_yearly = {
 	if = {
 		limit = { NOT = { check_variable = { USA_sv_cost_year = global.year } } }
 		if = {
-			limit = {
-				check_variable = { USA_sv_cost_year > 0 }
-				is_ai = no
-			}
+			limit = { check_variable = { USA_sv_cost_year > 0 } }
+			add_to_variable = { USA_sv_attention = 3 }
 			if = {
-				limit = { check_variable = { USA_sv_lv_proc = 2 } }
-				if = {
-					limit = { check_variable = { currentMoney > 0.3 } }
-					set_temp_variable = { money_change_temp = -0.3 }
-					cwic_change_money = yes
-				}
-				else = {
-					set_variable = { USA_sv_lv_proc = 1 }
-				}
+				limit = { is_ai = no check_variable = { USA_sv_crises_open > 0 } }
+				subtract_from_variable = { USA_sv_attention = 1 }
 			}
+			clamp_variable = { var = USA_sv_attention min = 0 max = 6 }
 			if = {
-				limit = { check_variable = { USA_sv_lv_univ = 2 } }
-				if = {
-					limit = { check_variable = { currentMoney > 0.15 } }
-					set_temp_variable = { money_change_temp = -0.15 }
-					cwic_change_money = yes
-				}
-				else = {
-					set_variable = { USA_sv_lv_univ = 1 }
-				}
+				limit = { is_ai = no }
+				USA_sv_lever_upkeep = yes
 			}
 		}
 		set_variable = { USA_sv_cost_year = global.year }

@@ -329,6 +329,11 @@ class Board:
         if key == "add_to_array":
             name, _, item = value[0]
             return self.arrays.setdefault(name, []).append(self.val(item, temps))
+        if key == "remove_from_array":
+            items, item = self.arrays.get(first(value, "array"), []), self.val(first(value, "value"), temps)
+            if item in items:
+                items.remove(item)
+            return None
         if key == "add_political_power":
             self.political_power += float(value)
         if key == "clamp_variable":
@@ -370,6 +375,9 @@ class Board:
         if key == "activate_mission":
             decision = self.decisions[value]
             self.missions[value] = self.today + int(float(first(decision, "days_mission_timeout", 0)))
+            return None
+        if key == "remove_mission":
+            self.missions.pop(value, None)
             return None
         if key == "random_list":
             return self._random_list(value, temps)
@@ -447,6 +455,8 @@ class Board:
             return self.val(first(value, "value"), temps) in self.arrays.get(first(value, "array"), [])
         if key == "has_political_power":
             return self.political_power > float(value) if op == ">" else self.political_power < float(value)
+        if key == "has_active_mission":
+            return value in self.missions
         if key == "has_idea":
             return value in self.ideas
         if key == "has_completed_focus":
@@ -510,7 +520,8 @@ class Board:
 
     def can_take(self, name):
         decision = self.decisions[name]
-        return self.test(first(decision, "visible", []), {}) and self.test(first(decision, "available", []), {})
+        return (self.test(first(decision, "visible", []), {}) and self.test(first(decision, "available", []), {})
+                and self.test(first(decision, "custom_cost_trigger", []), {}))
 
     def take(self, name):
         """Take a decision as the player would. False if it is not offered."""

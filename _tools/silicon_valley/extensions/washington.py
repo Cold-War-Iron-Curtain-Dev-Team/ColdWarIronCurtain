@@ -68,11 +68,11 @@ def policy(s):
     # Expose the adjustment before the agencies exist. Charge it exactly once after their annual grant.
     s.effect("USA_sv_president_attention", when(ACTIVE,
         var("USA_sv_ext_attention_delta", 0),
-        when("OR = { USA_sv_president_kennedy = yes USA_sv_president_johnson = yes } " + flag("USA_sv_apollo_active"),
+        when("OR = { USA_sv_president_kennedy = yes USA_sv_president_johnson = yes } " + check("USA_sv_apollo_active", "=", 1),
              add("USA_sv_ext_attention_delta", 1)),
         when(call("USA_sv_president_clinton"), add("USA_sv_ext_attention_delta", 1)),
         when("has_war = yes", add("USA_sv_ext_attention_delta", -1)),
-        when(flag("USA_sv_ext_attention_ready") + " " + no(check("USA_sv_ext_attention_year", "=", "global.year")),
+        when("has_variable = USA_sv_attention " + no(check("USA_sv_ext_attention_year", "=", "global.year")),
              add("USA_sv_attention", "USA_sv_ext_attention_delta"),
              "clamp_variable = { var = USA_sv_attention min = 0 }",
              var("USA_sv_ext_attention_year", "global.year"))))

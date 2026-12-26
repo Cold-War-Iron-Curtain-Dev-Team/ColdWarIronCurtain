@@ -8,7 +8,7 @@ from textwrap import indent
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parents[2] / "Cold War Iron Curtain"
 PREFIX = "USA_Silicon_Valley_Board_"
-BLOCS = ("bell", "valley", "ms", "ibm", "route128", "japan")
+BLOCS = ("bell", "ibm", "r128", "valley", "ms", "japan")
 METERS = ("talent", "capital", "demand", "openness", "bell", "valley", "ms")
 PATHS = ("open", "utility", "blue", "eastern", "rising", "redmond", "bills", "arsenal", "rust")
 ENABLED = "USA_sv_enabled_trigger = yes has_country_flag = USA_sv_initialized"
@@ -122,10 +122,9 @@ def bridge(people, washington):
     s.trigger("USA_sv_ext_historical",
               "OR = { cwic80_historical_ai = yes AND = { cwic_started_from_1980_bookmark = no is_historical_focus_on = yes } }")
     for b in BLOCS:
-        s.trigger("USA_sv_ext_allied_" + b, flag("USA_sv_ext_blocs_ready"), no(flag("USA_sv_captured")),
-                  check("USA_sv_standing_" + b, ">", 50))
-        s.trigger("USA_sv_ext_hostile_" + b, flag("USA_sv_ext_blocs_ready"),
-                  check("USA_sv_standing_" + b, "<", -50))
+        ready = "has_variable = USA_sv_state_" + b
+        s.trigger("USA_sv_ext_allied_" + b, ready, check("USA_sv_state_" + b, "=", 4))
+        s.trigger("USA_sv_ext_hostile_" + b, ready, check("USA_sv_state_" + b, "=", 0))
     init, tick = [], []
     if people:
         init.append(call("USA_sv_people_init"))
@@ -153,9 +152,9 @@ def bridge(people, washington):
 ENGINE = f"common/scripted_effects/{PREFIX}effects.txt"
 
 
-def attach_engine():
+def attach_engine(washington):
     src = read(ENGINE)
-    for anchor, before, after in [("USA_sv_seed_breakthroughs", "", "\n\t\tUSA_sv_extensions_init = yes"),
+    for anchor, before, after in [("USA_sv_bloc_init", "", "\n\t\tUSA_sv_extensions_init = yes"),
                                   ("USA_sv_update_meters", "USA_sv_extensions_monthly = yes\n\t", "")]:
         src = replace_once(src, call(anchor), before + call(anchor) + after)
     for m in METERS:
@@ -164,4 +163,6 @@ def attach_engine():
         if not whitespace:
             raise ValueError("Missing board formula for " + m)
         src = replace_once(src, key, key + "\n" + whitespace[1] + key.replace("off_", "ext_target_"))
+    if washington:
+        src = replace_once(src, call("USA_sv_yearly"), call("USA_sv_yearly") + "\n\tUSA_sv_president_attention = yes")
     return src

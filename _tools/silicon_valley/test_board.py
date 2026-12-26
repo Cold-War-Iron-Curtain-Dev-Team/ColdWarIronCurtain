@@ -28,6 +28,12 @@ def day_after(date, days=1):
     return ".".join(str(part) for part in date)
 
 
+def state_runs(key, at=(1980, 1, 1)):
+    """Whether a program is under way on the record's course on a given day."""
+    program = next(p for p in build_board.board_programs.load()["programs"] if p["key"] == key)
+    return bool(program["need"]) and as_date(program["start"]) < at < as_date(program["need"])
+
+
 def walk(items):
     for key, op, value in items:
         yield key, op, value
@@ -58,24 +64,27 @@ class Screen(unittest.TestCase):
         self.assertIn(float(build_screen.POLITICS_ID), Board().arrays["country_politics_list"])
         self.assertEqual(Board().advance("1950.1.2").arrays["country_politics_list"].count(float(build_screen.POLITICS_ID)), 1)
 
-    def test_a_lever_button_moves_the_lever_for_political_power(self):
+    def test_a_lever_button_moves_the_lever_for_attention(self):
         board = Board(ai=False)
+        before = board.vars["USA_sv_attention"]
         self.assertTrue(board.click("sv_lever_univ_up"))
         self.assertEqual(board.vars["USA_sv_lv_univ"], 2.0)
-        self.assertEqual(board.political_power, 500.0 - build_screen.LEVER_COST)
+        self.assertEqual(board.vars["USA_sv_attention"], before - build_screen.LEVER_COST)
+        self.assertEqual(board.political_power, 500.0)
         self.assertFalse(board.click("sv_lever_univ_down"))   # once a year
         self.assertFalse(board.can_take("USA_sv_univ_down"))  # the decision agrees with the button
 
-    def test_a_lever_button_needs_the_political_power(self):
+    def test_a_lever_needs_the_attention(self):
         board = Board(ai=False)
-        board.political_power = 10.0
+        board.vars["USA_sv_attention"] = 0.0
         self.assertFalse(board.click("sv_lever_trust_up"))
+        self.assertFalse(board.can_take("USA_sv_trust_up"))
 
     def test_tabs_and_close(self):
         board = Board(ai=False)
         board.vars["USA_sv_show"] = 1.0
         self.assertTrue(board.click("sv_tab_docket"))
-        self.assertEqual(board.vars["USA_sv_tab"], 1.0)
+        self.assertEqual(board.vars["USA_sv_tab"], float([key for key, _ in build_screen.TABS].index("docket")))
         self.assertTrue(board.test(board.gui_triggers["sv_page_docket_visible"], {}))
         self.assertFalse(board.test(board.gui_triggers["sv_page_board_visible"], {}))
         self.assertTrue(board.click("sv_close"))
@@ -177,8 +186,11 @@ class LateStart(unittest.TestCase):
             self.assertAlmostEqual(seated[name], state[name], delta=1.0, msg=name)
         for name in model.OFFSETS + ("bell_status",):
             self.assertEqual(seated[name], state[name], msg=name)
-        mine = {flag for flag in board.flags if "_bt_" not in flag}
+        # A program under way at the bookmark is marked as seeded; the record's own course has it running.
+        mine = {flag for flag in board.flags if "_bt_" not in flag and "_prog_seeded_" not in flag and "_crisis_seeded_" not in flag}
         self.assertEqual(mine, {flag for flag in flags if "_bt_" not in flag})
+        self.assertEqual({flag for flag in board.flags if "_prog_seeded_" in flag},
+                         {f"USA_sv_prog_seeded_{key}" for key in model.PROGRAMS if state_runs(key)})
 
     def test_seeded_pages_leave_the_records_offsets(self):
         """A campaign started the day after each seeded page stands, two months on, where the record does."""
@@ -216,16 +228,26 @@ class Rules(unittest.TestCase):
     def test_an_ai_country_is_not_offered_the_levers(self):
         self.assertFalse(Board().can_take("USA_sv_proc_up"))
 
-    def test_a_top_lever_is_paid_for_each_january_or_falls_back(self):
-        rich = Board(ai=False)
-        rich.vars["USA_sv_lv_proc"] = 2.0
-        rich.advance("1951.2.1")
-        self.assertEqual(rich.vars["USA_sv_lv_proc"], 2.0)
-        self.assertAlmostEqual(rich.stats["money"], -0.6)   # January 1950 and 1951; the first year is free
-        poor = Board(ai=False, money=0.1)
-        poor.vars["USA_sv_lv_proc"] = 2.0
-        poor.advance("1950.2.1")
-        self.assertEqual(poor.vars["USA_sv_lv_proc"], 1.0)
+    def test_a_top_lever_takes_attention_each_january_or_falls_back(self):
+        board = Board(ai=False)
+        board.vars.update({"USA_sv_lv_proc": 2.0, "USA_sv_lv_univ": 2.0})
+        board.advance("1950.1.2")                               # the first January: three more, two taken
+        self.assertEqual((board.vars["USA_sv_lv_proc"], board.vars["USA_sv_lv_univ"]), (2.0, 2.0))
+        self.assertEqual(board.vars["USA_sv_attention"], 3.0 + 3.0 - 2.0)
+        board.vars["USA_sv_attention"] = -2.0                   # nothing to give next January but one
+        board.advance("1951.1.2")
+        self.assertEqual((board.vars["USA_sv_lv_proc"], board.vars["USA_sv_lv_univ"]), (2.0, 1.0))
+        self.assertEqual(board.vars["USA_sv_attention"], 0.0)
+
+    def test_attention_is_never_more_than_six(self):
+        board = Board(ai=False).advance("1956.1.2")
+        self.assertEqual(board.vars["USA_sv_attention"], 6.0)
+
+    def test_the_board_takes_no_money(self):
+        board = model.course({"proc": 2, "univ": 2}, until="1970.1.1")
+        self.assertEqual(board.stats.get("money", 0), 0)
+        for path in (MOD / "common").rglob(PREFIX + "*.txt"):
+            self.assertNotIn("currentMoney", path.read_text(encoding="utf-8"), msg=path.name)
 
     def test_the_game_rule_turns_the_board_off(self):
         board = Board(rules={"USA_SV_BOARD_MODE": "USA_SV_BOARD_OFF"}).advance("1960.1.1")
@@ -246,6 +268,374 @@ class Rules(unittest.TestCase):
         for name, (low, high) in seen.items():
             self.assertGreaterEqual(low, 0.0, msg=name)
             self.assertLessEqual(high, 100.0, msg=name)
+
+
+class Blocs(unittest.TestCase):
+    KEYS = model.BLOCS
+
+    @classmethod
+    def setUpClass(cls):
+        cls.low, cls.high, cls.states, cls.sums = {}, {}, set(), []
+
+        def watch(board):
+            cls.sums.append(sum(board.vars[f"USA_sv_share_{key}"] for key in cls.KEYS))
+            for key in cls.KEYS:
+                cls.states.add((key, board.vars[f"USA_sv_state_{key}"]))
+        cls.record = model.course(hook=watch)
+
+    def test_shares_always_sum_to_100(self):
+        self.assertLess(max(abs(total - 100) for total in self.sums), 0.05)
+
+    def test_the_record_makes_no_bloc_hostile_allied_or_master(self):
+        self.assertEqual({(key, state) for key, state in self.states if state in (0.0, 4.0, 5.0)}, set())
+
+    def test_the_record_answers_every_request_as_the_record_did(self):
+        for ask in build_board.load_blocs()["asks"]:
+            self.assertEqual(self.record.vars.get(f"USA_sv_ask_ans_{ask['id']}"), 1.0 if ask["record"] == "grant" else 2.0, msg=ask["title"])
+
+    def test_the_field_changes_hands_as_it_did(self):
+        def leader(date):
+            board = model.course(until=date)
+            return max(self.KEYS, key=lambda key: board.vars[f"USA_sv_share_{key}"])
+        self.assertEqual(leader("1950.1.2"), "bell")
+        self.assertEqual(leader("1970.1.2"), "ibm")
+        self.assertEqual(leader("1996.1.2"), "valley")
+
+    def test_a_late_bookmark_is_seated_near_the_records_course(self):
+        early, late = model.course(until="1980.2.2"), model.course(start=model.START_1980, until="1980.2.2")
+        for key in self.KEYS:
+            self.assertLess(abs(early.vars[f"USA_sv_share_{key}"] - late.vars[f"USA_sv_share_{key}"]), 3, msg=key)
+            self.assertLess(abs(early.vars[f"USA_sv_stand_{key}"] - late.vars[f"USA_sv_stand_{key}"]), 10, msg=key)
+        self.assertEqual(late.vars["USA_sv_ask_ans_8"], 1.0)     # the Steiger Amendment, granted before the bookmark
+        self.assertNotIn("USA_sv_ask_ans_9", late.vars)           # the Pentagon's plea is still to come
+
+    def waiting(self, until="1952.11.2"):
+        """A player's board with Big Blue's first request left on the desk."""
+        return Board(ai=False, answers={"USA_SVA.2": "USA_sv_ask_later"}).advance(until)
+
+    def test_a_request_waits_on_the_firms_page_and_is_answered_once(self):
+        board = self.waiting()
+        self.assertEqual(board.vars["USA_sv_ask_ibm"], 2.0)
+        before = board.vars["USA_sv_stand_ibm"]
+        self.assertTrue(board.test(board.gui_triggers["sv_firm_ibm_grant_visible"], {}))
+        self.assertTrue(board.click("sv_firm_ibm_grant"))
+        self.assertEqual((board.vars["USA_sv_ask_ibm"], board.vars["USA_sv_ask_ans_2"]), (0.0, 1.0))
+        self.assertEqual(board.vars["USA_sv_stand_ibm"], before + 15)
+        board.click("sv_firm_ibm_refuse")                        # nothing is open now
+        board.run(board.effects["USA_sv_ask_2_refuse"], {})
+        self.assertEqual((board.vars["USA_sv_ask_ans_2"], board.vars["USA_sv_stand_ibm"]), (1.0, before + 15))
+        self.assertFalse(board.test(board.gui_triggers["sv_firm_ibm_grant_visible"], {}))
+
+    def test_a_request_left_alone_lapses(self):
+        board = self.waiting("1954.1.2")
+        self.assertEqual((board.vars["USA_sv_ask_ibm"], board.vars["USA_sv_ask_ans_2"]), (0.0, 3.0))
+        self.assertLess(board.vars["USA_sv_stand_ibm"], 0)
+
+    def test_the_refusal_rule_is_shown_only_where_it_can_bite(self):
+        table = build_board.load_blocs()
+        reach = build_board.refusal_reach(table)
+        self.assertIn("japan", reach)
+        layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
+        for bloc in table["blocs"]:
+            self.assertEqual(f'"sv_firm_{bloc["key"]}_refusals"' in layout, bloc["key"] in reach, msg=bloc["key"])
+
+    def test_a_campaign_seated_before_the_blocs_and_programs_is_seated_by_the_pulse(self):
+        board = Board(ai=False)
+        for flag in ("USA_sv_blocs_seated", "USA_sv_programs_seated"):
+            del board.flags[flag]
+        for name in [name for name in board.vars if name.startswith(("USA_sv_share_", "USA_sv_stand_", "USA_sv_prog_", "USA_sv_attention"))]:
+            del board.vars[name]
+        board.arrays["country_politics_list"].append(52.0)
+        board.advance("1949.7.2")
+        self.assertEqual(board.vars["USA_sv_stand_bell"], -10.0)
+        self.assertAlmostEqual(sum(board.vars[f"USA_sv_share_{key}"] for key in self.KEYS), 100, places=1)
+        self.assertEqual(board.vars["USA_sv_attention"], 3.0)
+        self.assertNotIn(52.0, board.arrays["country_politics_list"])
+
+    def test_three_refusals_close_together_make_a_bloc_hostile(self):
+        answers = {f"USA_SVA.{number}": "b" for number in (12, 13, 14)}
+        board = Board(start=model.START_1980, ai=False, answers=answers).advance("1991.2.2")
+        self.assertEqual([board.vars[f"USA_sv_ask_ans_{number}"] for number in (12, 13, 14)], [2.0, 2.0, 2.0])
+        self.assertEqual(board.vars["USA_sv_state_japan"], 0.0)
+        self.assertEqual(board.vars["USA_sv_refuse_japan"], 0.0)
+
+    def test_a_hostile_site_needs_more_for_its_breakthroughs(self):
+        board = Board(ai=False)
+        board.vars["USA_sv_stand_bell"] = -70.0
+        board.run(board.effects["USA_sv_bloc_states"], {})
+        self.assertEqual(board.vars["USA_sv_bar_add_bell"], float(build_board.load_blocs()["hostile_bar"]))
+        self.assertTrue(board.test(board.gui_triggers["sv_site_bell_hostile_visible"], {}))
+        board.vars["USA_sv_stand_bell"] = -20.0
+        board.run(board.effects["USA_sv_bloc_states"], {})
+        self.assertEqual(board.vars["USA_sv_bar_add_bell"], 0.0)
+
+    def test_a_bloc_that_holds_the_government_stands_the_antitrust_division_down(self):
+        board = Board(ai=False)
+        board.vars.update({"USA_sv_stand_ibm": 60.0, "USA_sv_share_ibm": 55.0, "USA_sv_lv_trust": 1.0})
+        board.run(board.effects["USA_sv_bloc_states"], {})
+        self.assertEqual((board.vars["USA_sv_captured"], board.vars["USA_sv_state_ibm"], board.vars["USA_sv_lv_trust"]), (1.0, 5.0, 0.0))
+        self.assertFalse(board.can_click("sv_lever_trust_up"))
+        board.vars["USA_sv_stand_ibm"] = 40.0
+        board.run(board.effects["USA_sv_bloc_states"], {})
+        self.assertEqual(board.vars["USA_sv_captured"], 0.0)
+        self.assertTrue(board.can_click("sv_lever_trust_up"))
+
+
+class Programs(unittest.TestCase):
+    TABLE = build_board.board_programs.load()
+    BY_KEY = {program["key"]: program for program in TABLE["programs"]}
+    RECORD = [program for program in TABLE["programs"] if program["need"]]
+
+    def offsets(self, board):
+        return {name: board.vars[f"USA_sv_{name}"] for name in model.OFFSETS}
+
+    def test_a_player_who_keeps_up_stands_where_the_record_does(self):
+        record = model.course()
+        player = model.course(player=True)
+        self.assertEqual(self.offsets(player), self.offsets(record))
+        self.assertEqual(model.cards(player), model.cards(record))
+        self.assertNotIn("USA_SVP.200", {event for _, event, _ in player.log})
+        self.assertEqual({event for _, event, _ in player.log if event.startswith("USA_SVP.")},
+                         {f"USA_SVP.{program['id']}" for program in self.RECORD})
+        self.assertNotIn("USA_SVP.1", {event for _, event, _ in record.log})   # an AI country is sent no reports
+
+    def test_a_player_who_starts_nothing_falls_behind_and_loses_cards(self):
+        idle = model.course(player=True, programs=False)
+        behind = [event for _, event, _ in idle.log if event == "USA_SVP.200"]
+        self.assertEqual(len(behind), len(self.RECORD))
+        total = sum(amount for program in self.RECORD for amount in program.get("offsets", {}).values())
+        record = model.course()
+        crises = build_board.board_crises.load()["crises"]       # the crises he lost took their share as well
+        total -= sum(amount for crisis in crises if crisis["name"] in model.crises_lost(idle)
+                     for amount in crisis["fail"].get("offsets", {}).values())
+        # Microsoft's own offset is left out: so far behind, its hold never brings the cases of the 1990s at all.
+        gap = sum(self.offsets(record)[name] - self.offsets(idle)[name] for name in model.OFFSETS if name != "off_ms")
+        self.assertEqual(gap, total)
+        self.assertGreater(list(model.cards(idle).values()).count("lost"), 0)
+
+    def test_a_program_takes_its_price_and_its_months(self):
+        program = self.BY_KEY["ipto"]
+        board = Board(ai=False).advance("1962.10.1")
+        self.assertFalse(board.can_click("sv_prog_ipto_start"))          # open from the day after
+        board.advance("1962.10.2")
+        before, talent = board.vars["USA_sv_attention"], board.vars["USA_sv_off_talent"]
+        self.assertTrue(board.click("sv_prog_ipto_start"))
+        self.assertEqual(board.vars["USA_sv_attention"], before - program["cost"])
+        self.assertFalse(board.can_click("sv_prog_ipto_start"))
+        board.advance(day_after(program["need"], -0) if False else program["need"])
+        self.assertTrue(board.has_flag(board.flags, "USA_sv_prog_done_ipto"))   # started a month early, done before the need
+        self.assertEqual(board.vars["USA_sv_off_talent"], talent)                # given and taken away again
+        self.assertIn("USA_SVP.1", {event for _, event, _ in board.log})
+
+    def test_a_program_needs_the_attention_and_its_agency(self):
+        board = Board(ai=False).advance("1962.10.2")
+        board.vars["USA_sv_attention"] = 0.0
+        self.assertFalse(board.click("sv_prog_ipto_start"))
+        board.vars["USA_sv_attention"] = 3.0
+        board.flags["USA_sv_ext_law_arpa_failed"] = None                 # the law that founds ARPA failed
+        self.assertFalse(board.click("sv_prog_ipto_start"))
+
+    def test_a_late_program_is_behind_until_it_is_finished(self):
+        program = self.BY_KEY["ipto"]
+        board = Board(ai=False)
+        board.monthly_hook = lambda state: model.keep_up(state, [key for key in model.PROGRAMS if key != "ipto"])
+        board.advance(day_after(program["need"]))
+        self.assertEqual(board.vars["USA_sv_off_talent"], -3.0)
+        self.assertEqual(board.vars["USA_sv_prog_last"], float(program["id"]))
+        board.vars["USA_sv_attention"] = 6.0
+        self.assertTrue(board.click("sv_prog_ipto_start"))
+        year, month, day = as_date(program["need"])
+        board.advance(f"{year + 3}.{month}.{day + 1}")
+        self.assertEqual(board.vars["USA_sv_off_talent"], 0.0)
+
+    def test_a_program_left_too_long_is_missed(self):
+        program = self.BY_KEY["ipto"]
+        board = Board(ai=False).advance(day_after(program["closes"]))
+        self.assertFalse(board.can_click("sv_prog_ipto_start"))
+        self.assertFalse(board.test(board.gui_triggers["sv_prog_ipto_start_visible"], {}))
+
+    def test_a_bookmark_finds_its_programs_done_or_under_way(self):
+        board = Board(start=model.START_1980, ai=False)
+        for key, program in self.BY_KEY.items():
+            done = bool(program["need"]) and as_date(program["need"]) <= (1980, 1, 1)
+            self.assertEqual(board.has_flag(board.flags, f"USA_sv_prog_done_{key}"), done, msg=key)
+        self.assertTrue(board.has_flag(board.flags, "USA_sv_prog_seeded_vlsi"))
+        valley = board.vars["USA_sv_off_valley"]
+        board.advance(day_after(self.BY_KEY["vlsi"]["need"]))
+        self.assertTrue(board.has_flag(board.flags, "USA_sv_prog_done_vlsi"))
+        self.assertEqual(board.vars["USA_sv_off_valley"], valley - 1 + 1 - 3 + 3)   # nothing net: the 1980 programs were not started
+        self.assertNotIn("USA_SVP.200", [event for _, event, _ in board.log if board.vars["USA_sv_prog_last"] == self.BY_KEY["vlsi"]["id"]])
+
+    def test_a_program_refused_on_the_record_is_a_players_to_keep(self):
+        record = model.course()
+        self.assertFalse(record.has_flag(record.flags, "USA_sv_prog_done_hdtv"))   # an AI country leaves it
+        player = model.course(player=True, alternatives=True)
+        self.assertTrue(player.has_flag(player.flags, "USA_sv_prog_done_hdtv"))
+        gain = sum(amount for program in self.TABLE["programs"] if not program["need"] for amount in program["offsets"].values())
+        self.assertEqual(sum(self.offsets(player).values()) - sum(self.offsets(record).values()), gain)
+        late = Board(ai=False).advance(day_after(self.BY_KEY["hdtv"]["closes"]))
+        self.assertFalse(late.can_click("sv_prog_hdtv_start"))
+
+    def test_apollo_is_marked_while_it_runs(self):
+        board = model.course(until="1961.9.2")
+        self.assertEqual(board.vars["USA_sv_apollo_active"], 1.0)
+        self.assertEqual(model.course(until="1961.8.2").vars["USA_sv_apollo_active"], 0.0)
+        self.assertEqual(model.course(until="1972.11.2").vars["USA_sv_apollo_active"], 1.0)
+        self.assertEqual(model.course(until="1973.1.2").vars["USA_sv_apollo_active"], 0.0)
+
+    def test_a_staffed_case_that_is_won_opens_the_field(self):
+        def openness(answer, staff):
+            board = Board(ai=False, answers={"USA_SV.5": answer}).advance("1970.1.2")
+            self.assertTrue(board.has_flag(board.flags, "USA_sv_ibm_suit"))
+            if staff:
+                self.assertTrue(board.click("sv_trial_ibm_staff"))
+                self.assertFalse(board.click("sv_trial_ibm_staff"))      # once a year
+                board.advance("1971.1.2")
+                self.assertTrue(board.click("sv_trial_ibm_staff"))
+            board.advance("1982.3.1")
+            self.assertTrue(board.has_flag(board.flags, "USA_sv_case_paid_ibm"))
+            self.assertFalse(board.can_click("sv_trial_ibm_staff"))
+            return board.vars["USA_sv_off_openness"]
+        self.assertEqual(openness("b", True) - openness("b", False), 2.0)    # seen through
+        self.assertEqual(openness("a", True) - openness("a", False), 0.0)    # withdrawn
+
+    def test_the_missile_order_takes_attention_or_political_power(self):
+        board = Board(ai=False).advance("1962.1.1")
+        board.vars["USA_sv_attention"] = 1.0
+        board.answers["USA_SV.3"] = "a"
+        board.fire("USA_SV.3")
+        self.assertEqual((board.vars["USA_sv_attention"], board.political_power), (0.0, 500.0))
+        board.fire("USA_SV.3")
+        self.assertEqual((board.vars["USA_sv_attention"], board.political_power), (0.0, 450.0))
+
+
+class Crises(unittest.TestCase):
+    TABLE = build_board.board_crises.load()
+    BY_KEY = {crisis["key"]: crisis for crisis in TABLE["crises"]}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.record = model.course()
+        cls.idle = model.course(player=True, programs=False)
+
+    def status(self, board, key):
+        return board.vars[f"USA_sv_crisis_{key}"]
+
+    def test_the_records_course_weathers_every_crisis(self):
+        for key in self.BY_KEY:
+            self.assertEqual((self.status(self.record, key), self.record.vars[f"USA_sv_ext_crisis_{key}"]), (2.0, 1.0), msg=key)
+        self.assertEqual(self.record.vars["USA_sv_crises_open"], 0.0)
+        self.assertFalse([entry for entry in self.record.log if entry[1].startswith("USA_SVC.")], msg="an AI country gets no page")
+        self.assertFalse(self.record.missions)
+
+    def test_a_bookmark_finds_the_earlier_crises_over(self):
+        board = Board(start=model.START_1980)
+        for key, crisis in self.BY_KEY.items():
+            past = as_date(crisis["opens"]) < as_date(model.START_1980)
+            self.assertEqual(board.has_flag(board.flags, f"USA_sv_crisis_seeded_{key}"), past, msg=key)
+            self.assertEqual(self.status(board, key), 2.0 if past else 0.0, msg=key)
+        board.advance(model.END)
+        self.assertEqual([self.status(board, key) for key in self.BY_KEY], [2.0] * len(self.BY_KEY))
+
+    def test_a_campaign_begun_inside_the_clock_still_gets_the_crisis(self):
+        board = Board(start="1957.10.20", ai=False).advance("1957.11.2")
+        self.assertEqual(self.status(board, "sputnik"), 1.0)
+
+    def test_a_player_gets_the_page_the_clock_and_the_report(self):
+        crisis = self.BY_KEY["sputnik"]
+        board = Board(ai=False)
+        board.monthly_hook = model.keep_up
+        board.advance("1957.11.2")
+        self.assertIn("USA_SVC.1", [entry[1] for entry in board.log])
+        self.assertEqual(self.status(board, "sputnik"), 1.0)
+        self.assertEqual(board.missions["USA_sv_crisis_sputnik_clock"] - board.today, crisis["days"] - 1)
+        board.advance("1958.3.2")       # Science in the Schools opens in January 1958
+        self.assertEqual(self.status(board, "sputnik"), 2.0)
+        self.assertIn("USA_SVC.101", [entry[1] for entry in board.log])
+        self.assertNotIn("USA_sv_crisis_sputnik_clock", board.missions)
+
+    def test_the_clock_runs_out_on_the_day_the_crisis_is_judged(self):
+        for key, crisis in self.BY_KEY.items():
+            first_day = ".".join(str(part) for part in (*crisis["end_pulse"], 1))
+            opened = Board(start=day_after(crisis["opens"], 0), ai=False)
+            opened.advance(day_after(".".join(str(part) for part in (*crisis["open_pulse"], 1))))
+            self.assertEqual(self.status(opened, key), 1.0, msg=key)
+            self.assertEqual(opened.missions[f"USA_sv_crisis_{key}_clock"] - opened.today + 1,
+                             len(list(self.days(opened.date, as_date(first_day)))) + 1, msg=key)
+
+    @staticmethod
+    def days(start, end):
+        day = start
+        while day < end:
+            day = next_day(day)
+            yield day
+
+    def test_a_weathered_crisis_gives_attention_once_and_moves_no_meter(self):
+        board = Board(ai=False).advance("1957.11.2")
+        before = {name: value for name, value in board.vars.items() if name.startswith(("USA_sv_off_", "USA_sv_boff_", "USA_sv_stand_"))}
+        board.vars["USA_sv_attention"] = 2.0
+        board.run([("USA_sv_crisis_pass_sputnik", "=", "yes")], {})
+        board.run([("USA_sv_crisis_pass_sputnik", "=", "yes")], {})
+        board.run([("USA_sv_crisis_fail_sputnik", "=", "yes")], {})
+        self.assertEqual(board.vars["USA_sv_attention"], 3.0)
+        self.assertEqual(self.status(board, "sputnik"), 2.0)
+        self.assertEqual(before, {name: board.vars[name] for name in before})
+
+    def test_an_open_crisis_holds_back_one_attention_in_january(self):
+        board = Board(ai=False).advance("1957.12.31")
+        self.assertGreater(board.vars["USA_sv_crises_open"], 0)
+        board.vars["USA_sv_attention"] = 0.0
+        board.advance("1958.1.2")
+        self.assertEqual(board.vars["USA_sv_attention"], 2.0)
+
+    def test_sputnik_is_lost_without_the_schools(self):
+        board = Board(ai=False).advance("1957.11.2")
+        talent = board.vars["USA_sv_off_talent"]
+        board.advance("1958.11.2")
+        self.assertEqual((self.status(board, "sputnik"), board.vars["USA_sv_ext_crisis_sputnik"]), (3.0, 2.0))
+        self.assertEqual(board.vars["USA_sv_off_talent"], talent - 4)
+        self.assertEqual(board.vars["USA_sv_path_rust"], 2.0)
+        self.assertIn("USA_SVC.201", [entry[1] for entry in board.log])
+        self.assertEqual(board.vars["USA_sv_crises_open"], 0.0)
+
+    def test_a_response_counts_in_the_test_and_is_taken_once(self):
+        board = Board(ai=False).advance("1957.11.2")
+        attention = board.vars["USA_sv_attention"]
+        self.assertTrue(board.click("sv_crisis_sputnik_adviser"))
+        self.assertEqual(self.status(board, "sputnik"), 2.0, msg="grants at the middle and the adviser make two")
+        self.assertEqual(board.vars["USA_sv_attention"], attention - 1 + self.TABLE["pass_attention"])
+        self.assertFalse(board.click("sv_crisis_sputnik_adviser"))
+
+    def test_the_eight_go_east_when_the_services_buy_little(self):
+        def run(respond):
+            board = Board(ai=False)
+            board.vars["USA_sv_lv_proc"] = 0.0
+            board.advance("1957.6.2")
+            if respond:
+                self.assertTrue(board.click("sv_crisis_eight_contract"))
+            return board.advance("1957.10.2")
+        lost, saved = run(False), run(True)
+        self.assertEqual((self.status(lost, "eight"), self.status(saved, "eight")), (3.0, 2.0))
+        self.assertEqual(lost.vars["USA_sv_off_valley"], saved.vars["USA_sv_off_valley"] - 8)
+        self.assertEqual(lost.vars["USA_sv_boff_r128"], saved.vars["USA_sv_boff_r128"] + 4)
+
+    def test_every_response_agrees_with_its_trigger_and_takes_its_price(self):
+        for key, crisis in self.BY_KEY.items():
+            for response in crisis["responses"]:
+                button = f"sv_crisis_{key}_{response['key']}"
+                board = Board(start=day_after(crisis["opens"], 0), ai=False)
+                self.assertFalse(board.can_click(button), msg=button)
+                board.advance(day_after(".".join(str(part) for part in (*crisis["open_pulse"], 1))))
+                board.vars["USA_sv_attention"] = response["cost"] - 1
+                self.assertFalse(board.can_click(button), msg=button)
+                board.vars["USA_sv_attention"] = float(response["cost"])
+                self.assertTrue(board.click(button), msg=button)
+                self.assertEqual(board.vars[f"USA_sv_crisis_lift_{key}"], response["lift"], msg=button)
+                self.assertFalse(board.can_click(button), msg=button)
+
+    def test_a_player_who_starts_nothing_loses_crises_too(self):
+        self.assertIn("Sputnik", model.crises_lost(self.idle))
+        self.assertEqual(model.crises_lost(model.course(player=True)), [])
 
 
 class References(unittest.TestCase):
@@ -272,6 +662,8 @@ class References(unittest.TestCase):
         for event, body in self.board.events.items():
             for option in every(body, "option"):
                 letter = first(option, "name").rsplit(".", 1)[-1]
+                if first(option, "name") == "USA_sv_ask_later":
+                    continue    # a player's option, which does nothing
                 board = Board(start="1990.1.1", answers={event: letter})
                 board.flags.update({flag: None for flag in SUIT_FLAGS})
                 board.fire(event)

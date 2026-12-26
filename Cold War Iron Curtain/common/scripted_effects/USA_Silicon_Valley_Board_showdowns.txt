@@ -214,15 +214,17 @@ USA_sv_showdowns = {
 	}
 }
 
-# Pay temp USA_sv_bill billion dollars if the Treasury holds it; if not, the Congress is asked instead and the
-# answer costs political power. The answer stands either way.
-USA_sv_pay_or_ask = {
+# A player's answer that takes one Attention. If there is none to give, the Congress is asked instead and the
+# answer costs political power. The answer stands either way. An AI country pays nothing.
+USA_sv_spend_or_ask = {
 	if = {
-		limit = { check_variable = { currentMoney > USA_sv_bill } }
-		set_temp_variable = { money_change_temp = { value = USA_sv_bill multiply = -1 } }
-		cwic_change_money = yes
-	}
-	else = {
-		add_political_power = -50
+		limit = { is_ai = no }
+		if = {
+			limit = { check_variable = { USA_sv_attention > 0 } }
+			subtract_from_variable = { USA_sv_attention = 1 }
+		}
+		else = {
+			add_political_power = -50
+		}
 	}
 }
