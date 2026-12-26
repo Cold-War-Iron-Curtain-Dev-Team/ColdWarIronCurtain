@@ -4,6 +4,25 @@
 
 For this feature, read the [maintainer guide](_tools/mercenaries/README.md) and [roadmap](_tools/mercenaries/ROADMAP.md) before applying the general workflow below. The implementation first landed on `mercenaries-dev`. Check which revision contains the feature and follow the user's branch instructions. The guide includes a test command for code-only checkouts and explains which files the generator replaces. See the [player guide and scripting API](docs/mercenaries.md) for gameplay and content examples.
 
+## Agents and skills
+
+Shared skills are in `.claude/skills/` and agents in `.claude/agents/`. They point to the existing tools and rules, so update those sources first and keep these files short.
+
+Skills:
+
+- `cwic-validate`: choose and run the offline checks for a change.
+- `cwic-focus-tree`: draft, rework or audit a focus tree.
+- `cwic-events-loc`: write events, decisions, news and English text.
+- `cwic-logs`: sort through `error.log` after a playtest.
+- `cwic-gui-preview`: check text fit and render windows without the game.
+
+Agents:
+
+- `cwic-script-reviewer`: read-only review of a diff for logic bugs.
+- `cwic-bug-verifier`: read-only; tries to disprove reported bugs before anyone fixes them.
+- `cwic-focus-worker`: reworks one focus-tree family within the files it owns.
+- `cwic-history-researcher`: checks historical claims and returns sources.
+
 ## Remote / cloud sessions: code only
 
 The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets). When working remotely, pull only the code — do **not** clone or check out the binary assets.
