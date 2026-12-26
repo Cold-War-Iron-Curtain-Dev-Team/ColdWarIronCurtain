@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). Start with an engine test: can script take an exact equipment model from a seller's stockpile, deliver it once and survive a reload? Bring the result and a contract design for approval before building. Phase 4 waits for Phase 3 and the updated sector workbook.
+**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done; its contract design awaits approval. Build nothing before that. Phase 4 waits for Phase 3 and the updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -29,6 +29,33 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 - AI raw purchasing is live: one UNS monthly owner re-matches rationed orders against a shared seller ledger ([experiments and contract](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)). The [monetary policy](economy_phase_2_preparation.md#monetary-accounting-policy-approved-not-implemented) is now live: [cash holds](economy_phase_2_preparation.md#commitments-and-balances-stage-2-live-cash-rules-2026-12-21), [trade and private pools](economy_phase_2_preparation.md#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21), [loans and aid](economy_phase_2_preparation.md#fx-earnings-stage-3-loans-and-aid-live-2026-12-21), [AI peg exit](economy_phase_2_preparation.md#ai-leaves-a-peg-when-reserves-run-low-2026-12-22) and the reserve limit. Loan service and content deals stay compulsory, so reserves can still go below zero.
 - Keep country order within each priority class pending a scarcity review. Before a long AFK run, agree duration, bookmarks and repetitions. Sample monthly demand, free supply, deliveries, export caps, price bounds, shortage streaks by class and country, seller deficits, cash, debt, unmatched legs and close time. No long run or allocation change approved.
 - Run `python _tools/economy_check/trade_finance_census.py --compare` and `python _tools/economy_check/ordinary_finance_census.py --compare`. The trade census pins 58 files. Review changes individually before updating any fingerprint; never regenerate the baseline to clear a failure. For engine verification use `trade_runtime.py build DIR [--disabled|--succession|--commitments]`, `build DIR --reserves [--start 1980] [--disabled]` or `build DIR --natural [--start 1980]`, and `check --mode enabled|disabled|succession|commitments|reserves|reserves-disabled FRESH.log RELOAD.log` from `_tools/economy_check/`.
+
+## Phase 3 engine test, 2026-12-25
+
+Throwaway overlays at the 1949 start, with and without DLC, one binary reload. No gameplay change.
+
+| Question | Result |
+|---|---|
+| Can script move an exact model? | Yes, by `add_equipment_to_stockpile` with type, producer and design name: a negative amount on the seller, then a positive one on the buyer. Removal stops at zero, so `num_equipment@type` before and after gives the amount really taken. Units in divisions are not touched. |
+| `send_equipment` | Not usable. It ignores the model and works on the whole family, oldest first: 60 `medium_tank_chassis_1` sent 50 `medium_tank_chassis_0` and 10 of the requested type. |
+| Order terms from saved data | Producer and amount can be variables. Type and design name work through `meta_effect` and scripted localisation. `token:` on an equipment type logs a multiplayer desync warning, so select models by catalogue index. |
+| Unknown design name | Adds nothing. Without a name, a removal takes one design only. Script cannot list designs a player made. |
+| Producer annexed | Its equipment can still be added and removed. |
+| Small amounts | Whole units only; -0.4 removes nothing. |
+| Convoys | Neither `send_equipment` nor a negative amount removes them. |
+| Vanilla market | With DLC 58 contracts were running after a month. Units put up for sale leave `num_equipment`, so the two systems cannot sell the same unit. |
+| Closing it | Zero for `MAX_CIV_FACTORIES_PER_CONTRACT` and the two AI market ratios, and `false` for the three request defaults, gave no contracts in 150 days. The engine still allows one factory per contract, so the player's button must also go. Defines ignore the Economy rule. |
+
+`sandbox.sh` loads DLC only with `STEAM=1`. Every earlier run through that script, calibration included, had no DLC and no vanilla market.
+
+### Proposed contract, not approved
+
+- **Stock.** Signing takes the units out of the seller's stockpile and holds them in the contract. Batches go to the buyer monthly. Cancellation returns what was not delivered.
+- **Payment.** Per delivered batch, through the trade settlement, with the next batch held in cash and reserves. A batch the buyer cannot cover is not shipped; three missed in a row end the contract.
+- **Interruption.** War or embargo ends it and returns the rest. A vanished party's contract passes to the annexer or is written off, as in trade.
+- **Catalogue.** Designs known to script, by index. Player-made designs, ships and convoys are left out of the first version. Contracts sell from stock only; sales from future production come later.
+- **Price.** Script has no readable equipment cost, so prices need a table generated from the equipment files.
+- **Vanilla market.** Close it only where the Economy rule is on: AI strategies tied to the rule plus a hidden button. Test this first; defines would also change Disabled games.
 
 ## Finance migration record
 

@@ -7,6 +7,7 @@
 #   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (default: default sea commitments succession)
 #   sandbox.sh natural                   build and run --natural at 1949 and 1980, then check goods and accounts
 #   sandbox.sh calibration [YEARS] [REPS] run --calibration YEARS (3) REPS times (3) at each bookmark as calSTART_N, check accounts
+# STEAM=1 binds the running Steam client read-only so owned DLC load (check "Active DLC" in the log); without it no DLC runs.
 # B (default ~/b20) holds every profile, overlay and log; delete it when done. XDISP (default :1) is the nested display.
 set -e
 B=${B:-$HOME/b20}; XDISP=${XDISP:-:1}
@@ -33,9 +34,10 @@ run_() {
     { cat "$O/descriptor.mod"; echo "path=\"$O\""; } > "$R/profile/mod/trr.mod"
     echo '{"enabled_mods":["mod/Cold_War_Iron_Curtain.mod","mod/trr.mod"],"disabled_dlcs":[]}' > "$R/profile/dlc_load.json"
   fi
+  STEAM_BIND=(); [ -z "${STEAM:-}" ] || { mkdir -p "$R/home/.steam"; STEAM_BIND=(--ro-bind "$HOME/.steam" "$R/home/.steam" --bind /dev/shm /dev/shm); }
   DEV=(); for d in /dev/dri/renderD128 /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm /dev/nvidia-uvm-tools; do DEV+=(--dev-bind $d $d); done
   exec env -i HOME="$R/home" XDG_RUNTIME_DIR="$R/rt" XDG_CACHE_HOME="$R/cache" DISPLAY=$XDISP SDL_AUDIODRIVER=dummy LD_LIBRARY_PATH="$G" PATH=/usr/bin:/bin LANG=C.UTF-8 __GL_SYNC_TO_VBLANK=0 __GLX_VENDOR_LIBRARY_NAME=nvidia \
-    bwrap --ro-bind / / --dev /dev --proc /proc --bind "$R" "$R" --bind "$R/tmp" /tmp --ro-bind /tmp/.X11-unix /tmp/.X11-unix "${DEV[@]}" --bind "$R/profile" "$REAL" --chdir "$G" --die-with-parent -- "$G/hoi4" "$@"
+    bwrap --ro-bind / / --dev /dev --proc /proc --bind "$R" "$R" --bind "$R/tmp" /tmp --ro-bind /tmp/.X11-unix /tmp/.X11-unix "${DEV[@]}" "${STEAM_BIND[@]}" --bind "$R/profile" "$REAL" --chdir "$G" --die-with-parent -- "$G/hoi4" "$@"
 }
 
 go_() {
@@ -104,5 +106,5 @@ cmd=$1; shift || true
 case $cmd in
   sway) sway_ ;; run) run_ "$@" ;; go) go_ "$@" ;; reload) reload_ "$@" ;;
   fixtures) fixtures_ "$@" ;; natural) natural_ ;; calibration) calibration_ "$@" ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
