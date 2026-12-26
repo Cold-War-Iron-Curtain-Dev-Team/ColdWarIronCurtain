@@ -105,13 +105,16 @@ METERS = (
 LEVER_NAMES = {"proc": "Defense and Space Procurement", "univ": "University Research Grants",
                "immig": "Engineer Immigration", "trust": "Antitrust Posture", "export": "Export Controls",
                "japan": "Trade Stance toward Japan"}
-TABS = (("board", "The Board"), ("firms", "The Firms"), ("washington", "Washington"), ("crises", "The Crises"), ("forecast", "The Forecast"), ("docket", "The Docket"))
+TABS = (("board", "The Board"), ("firms", "The Firms"), ("people", "The People"), ("washington", "Washington"), ("crises", "The Crises"), ("forecast", "The Forecast"), ("docket", "The Docket"))
 PATH_TABLE = board_paths.load()
 CRISIS_TABLE = board_crises.load()
 PROGRAM_TABLE = board_programs.load()
 BLOC_TABLE = json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))
 BLOCS = BLOC_TABLE["blocs"]
 ASKS = BLOC_TABLE["asks"]
+BLOC_NAMES = {bloc["key"]: bloc["name"] for bloc in BLOCS}
+EXTENSIONS = build_board.extensions.bindings()      # what the people, firms, Congress and president scripts show
+PORTRAIT = "GFX_Comecon_leader_unknown"             # 156x210; the stand-in every portrait resolves to until art is drawn
 
 # ---------------------------------------------------------------- registries
 ART_FILES = {}     # file name -> PNG bytes
@@ -201,8 +204,9 @@ class Box:
                           f'\ttext = "{text}"\n\tmaxWidth = {width}\n\tmaxHeight = {height}\n\tformat = {align}\n'
                           f'\tfixedsize = yes\n\ttextureFile = ""\n\tborderSize = {{ x = 0 y = 0 }}\n}}')
 
-    def icon(self, name, x, y, sprite_name):
-        self.items.append(f'iconType = {{\n\tname = "{name}"\n\tspriteType = "{sprite_name}"\n\tposition = {{ x = {x} y = {y} }}\n}}')
+    def icon(self, name, x, y, sprite_name, scale=None, tip=None):
+        extra = (f"\n\tscale = {scale}" if scale else "") + (f'\n\tpdx_tooltip = "{tip}"' if tip else "")
+        self.items.append(f'iconType = {{\n\tname = "{name}"\n\tspriteType = "{sprite_name}"\n\tposition = {{ x = {x} y = {y} }}{extra}\n}}')
 
     def bar(self, name, x, y, width, height, colour, variable):
         self.icon(name, x, y, bar_sprite(width, height, colour))
@@ -368,8 +372,29 @@ def next_case():
     return entries
 
 
+def laws_table(page):
+    """The nineteen bills before Congress that touch the field."""
+    table = page.box("sv_laws", 0, 0, 1140, 640, panel(1140, 640))
+    TRIGGERS["sv_laws_visible"] = "check_variable = { USA_sv_view_docket = 1 }"
+    table.text("sv_laws_title", 14, 10, 700, 22, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"), "hoi_20bs")
+    columns = ((14, 430, "bill", "Bill"), (454, 230, "state", "Where it stands"), (694, 270, "stakes", "Who has a stake"), (974, 152, "moves", "If it passes"))
+    for x, width, key, text in columns:
+        table.text(f"sv_laws_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_laws_head_{key}", text), "hoi_18mbs")
+    table.icon("sv_laws_rule", 14, 62, rule(1112, 1, EDGE, "rule"))
+    for index, law in enumerate(EXTENSIONS["docket"]):
+        y, name = 70 + index * 27, f"sv_law_{law['id']}"
+        table.text(f"{name}_bill", 14, y, 430, 18, law["title"])
+        table.text(f"{name}_state", 454, y, 230, 18, law["status"])
+        table.text(f"{name}_stakes", 694, y, 270, 18, loc(f"USA_sv_ui_law_stakes_{law['id']}", ", ".join(BLOC_NAMES[bloc] for bloc in law["stakes"])))
+        table.text(f"{name}_moves", 974, y, 152, 18, loc(f"USA_sv_ui_law_moves_{law['meter']}", f"{law['meter'].title()} §G+1§!"))
+    table.text("sv_laws_note", 14, 588, 1110, 38, loc("USA_sv_ui_laws_note", "A bill that is defeated lowers its meter by 1 instead. An allied bloc with a stake adds to a bill's support in the House and a hostile one takes from it; while the vote is short, an ally can be called on from The Firms."))
+
+
 def docket_tab(page):
     table = page.box("sv_docket", 0, 0, 1140, 640, panel(1140, 640))
+    TRIGGERS["sv_docket_visible"] = "check_variable = { USA_sv_view_docket = 0 }"
+    laws_table(page)
+    switch(page, "sv_view_docket", 926, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
     table.text("sv_docket_title", 14, 10, 700, 22, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"), "hoi_20bs")
     for x, width, key, text in ((14, 170, "date", "Date"), (190, 380, "case", "Case"), (580, 540, "state", "Where it stands")):
         table.text(f"sv_docket_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_docket_head_{key}", text), "hoi_18mbs")
@@ -435,6 +460,59 @@ def firms_tab(page):
             card.button(name, x, 282, 100, 26, loc(f"USA_sv_ui_{part}", label), tip)
             TRIGGERS[f"{name}_visible"] = f"check_variable = {{ USA_sv_ask_{key} > 0 }}"
             EFFECTS[f"{name}_click"] = f"USA_sv_bloc_{key}_{part} = yes"
+        favour_button(card, next(row for row in EXTENSIONS["firms"] if row["bloc"] == key))
+
+
+def favour_button(card, row):
+    """An ally with a stake in the technology bill on the floor can be asked to lobby the House for it."""
+    key = row["bloc"]
+    name = f"sv_firm_{key}_favour"
+    card.button(name, 230, 282, 128, 26, loc("USA_sv_ui_favour", "Call in a favor"), loc(f"USA_sv_ui_favour_tip_{key}", row["tooltip"]))
+    stakes = " ".join(f"check_variable = {{ usa_current_legislation = token:{law['token']} }}" for law in EXTENSIONS["docket"] if key in law["stakes"])
+    TRIGGERS[f"{name}_visible"] = f"has_country_flag = law_passing OR = {{ {stakes} }}"
+    TRIGGERS[f"{name}_click_enabled"] = f"{row['click_enabled']} = yes"
+    EFFECTS[f"{name}_click"] = f"{row['click']} = yes"
+
+
+def switch(box, name, x, y, variable, first, second):
+    """Two buttons that turn a page over: each leads to the side that is not shown."""
+    for side, label in enumerate((first, second)):
+        button = f"{name}_{side}"
+        box.button(button, x, y, 200, 26, loc(f"USA_sv_ui_{button}", label))
+        TRIGGERS[f"{button}_visible"] = f"check_variable = {{ {variable} = {1 - side} }}"
+        EFFECTS[f"{button}_click"] = f"set_variable = {{ {variable} = {side} }}"
+
+
+def people_tab(page):
+    head = page.box("sv_people_head", 0, 0, 1140, 36)
+    head.text("sv_people_title", 2, 6, 900, 22, loc("USA_sv_ui_people_title", "Those Who Made the Field"), "hoi_20bs")
+    TRIGGERS["sv_people_title_visible"] = "check_variable = { USA_sv_view_people = 0 }"
+    head.text("sv_choices_title", 2, 6, 900, 22, loc("USA_sv_ui_choices_title", "What the Firms Decided"), "hoi_20bs")
+    TRIGGERS["sv_choices_title_visible"] = "check_variable = { USA_sv_view_people = 1 }"
+    switch(head, "sv_view_people", 940, 4, "USA_sv_view_people", "Show the people", "Show the decisions")
+
+    cards = page.box("sv_people", 0, 40, 1140, 600)
+    TRIGGERS["sv_people_visible"] = "check_variable = { USA_sv_view_people = 0 }"
+    for index, person in enumerate(EXTENSIONS["people"]):
+        key = f"sv_person_{person['id']}"
+        card = cards.box(key, (index % 5) * 230, (index // 5) * 151, 220, 145, panel(220, 145, "card"))
+        card.icon(f"{key}_portrait", 8, 8, PORTRAIT, 0.35, person["effect"])
+        PROPS[f"{key}_portrait"] = f'image = "{person["portrait"]}"'
+        card.text(f"{key}_name", 70, 8, 144, 20, person["name"], "hoi_18mbs")
+        card.text(f"{key}_employer", 70, 30, 144, 18, person["employer"])
+        card.text(f"{key}_status", 70, 50, 144, 18, person["status"])
+        card.text(f"{key}_agenda", 8, 86, 206, 56, person["agenda"])
+
+    choices = page.box("sv_choices", 0, 40, 1140, 600, panel(1140, 600))
+    TRIGGERS["sv_choices_visible"] = "check_variable = { USA_sv_view_people = 1 }"
+    choices.text("sv_choices_note", 14, 10, 1110, 36, loc("USA_sv_ui_choices_note", "Six decisions were the firms' own to make. An allied firm asks Washington first and will hear its advice; any other decides by its market and by how it stands with Washington."))
+    for index, choice in enumerate(EXTENSIONS["decisions"]):
+        y, key = 62 + index * 88, f"sv_choice_{choice['key']}"
+        choices.icon(f"{key}_rule", 14, y - 8, rule(1112, 1, EDGE, "rule"))
+        choices.text(f"{key}_date", 14, y, 170, 18, loc(f"USA_sv_ui_choice_date_{choice['key']}", month_year(choice["date"])))
+        choices.text(f"{key}_firm", 190, y, 200, 18, f"USA_sv_bloc_{choice['bloc']}")
+        choices.text(f"{key}_title", 400, y, 720, 20, choice["title"], "hoi_18mbs")
+        choices.text(f"{key}_result", 400, y + 26, 720, 36, choice["result"])
 
 
 def program_state(program):
@@ -575,7 +653,7 @@ def forecast_tab(page):
     ledger.text("sv_fc_ledger_note", 14, 104, 440, 150, loc("USA_sv_ui_fc_ledger_note", f"A path's score is counted afresh each month from what has been decided and from how the field stands; the Why button beside a path lists what counts. Each era's verdict adds {table['era_bonus']} to the path that led. The path in front when the board closes, in January {year}, is the ending, and leaves the country a national spirit."))
 
 
-BUILDERS = {"board": board_tab, "firms": firms_tab, "washington": washington_tab, "crises": crises_tab, "forecast": forecast_tab,
+BUILDERS = {"board": board_tab, "firms": firms_tab, "people": people_tab, "washington": washington_tab, "crises": crises_tab, "forecast": forecast_tab,
             "docket": docket_tab}
 
 

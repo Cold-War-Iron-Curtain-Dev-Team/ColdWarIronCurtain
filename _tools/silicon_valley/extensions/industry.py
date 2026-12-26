@@ -1,6 +1,4 @@
 """Stage 5. People and company decisions, independent of the screen and the House."""
-import re
-
 from script import (BLOCS, ENABLED, HIST, METERS, PATHS, Script, add, block, call, check,
                     flag, load, no, since, unique, var, when)
 
@@ -8,43 +6,15 @@ FALLBACK = "GFX_Comecon_leader_unknown"
 READY = "has_variable = USA_sv_state_bell"
 AFFILIATIONS = dict(bell="Bell System", valley="Silicon Valley", ms="Microsoft", ibm="IBM",
                     r128="Route 128", japan="Japan", justice="Department of Justice", arpa="ARPA")
-STATUS = ("Not yet active", "Active", "No longer in this role", "At another firm", "Funding constrained",
-          "Working at NeXT", "At Digital Equipment", "At Microsoft", "Office unavailable")
+STATUS = ("§gNot yet active§!", "§GActive§!", "§gNo longer in this role§!", "§RAt another firm§!",
+          "§OFunding constrained§!", "Working at NeXT", "At Digital Equipment", "At Microsoft", "§ROffice unavailable§!")
 APPLE = "has_global_flag = cwic_pc_timeline_apple_leap"
 MACRO = "has_global_flag = cwic_pc_timeline_macrosoft"
 
 
-# First playable day of each tier. Sampled from the historical 1949 run with these careers.
-# Columns follow METERS, then desktop hold. test_historical_bookmarks replays all five rows.
-TIERS = {
-    "1960.1.1":   (56, 31, 51, 53, 57.5, 62.9, 0, 0),
-    "1975.6.1":   (57, 41, 55, 65, 62, 74.1, 12, 0),
-    "1979.12.31": (59, 68, 55, 65, 62, 85.15, 61.6, 0),
-    "1984.1.1":   (60, 76, 55, 65, 62.5, 88.1, 65, 14.5),
-    "1995.1.1":   (59, 76, 58, 75, 43.5, 97.8, 59.5, 70.5),
-}
-
-
-def seat(engine):
-    """Set the dated starting levels without disturbing other work in the init blocks."""
-    meters = METERS + ("ms_dom",)
-    for date, levels in TIERS.items():
-        anchor = r"(?m)^(\t\t\tlimit = \{ date > " + re.escape(date) + r" \}[^\n]*\n)((?:\t\t\t[^\n]*\n)+)"
-        def update(match):
-            body = match[2]
-            for name, level in zip(meters, levels, strict=True):
-                key = "USA_sv_" + name
-                statement = "\t\t\t" + var(key, level) + "\n"
-                body, n = re.subn(r"(?m)^\t\t\tset_variable = \{ " + key + r" = [0-9.]+ \}\n", statement, body)
-                if n > 1:
-                    raise ValueError("Ambiguous tier value for " + key)
-                if not n and level:
-                    body += statement
-            return match[1] + body
-        engine, count = re.subn(anchor, update, engine)
-        if count != 1:
-            raise ValueError("Expected a unique seating block for " + date)
-    return engine
+# Points toward a path from the record's choice and from the other. What happened anyway tells nothing about where a
+# different country is heading, so the record's choice adds none; otherwise every course would drift to The Open Valley.
+PATH_POINTS = (0, 2)
 
 
 def careers(s, people):
@@ -61,22 +31,18 @@ def careers(s, people):
         status = base + "_status"
         lines.append("# " + p["name"] + " — " + p["source"])
         # Status is derived each month, so a change of employer never leaves a permanent modifier.
-        cases = []
+        cases, in_office = [], " date < " + p["until"]
         if key == "jobs":
             cases.append((since("1985.9.17") + " " + no(APPLE) +
                           " OR = { date < 1997.9.16 " + MACRO + " }", 5))
         elif key == "thacker":
             cases += [(since("1997.1.1"), 7), (since("1983.1.1"), 6)]
         elif key in ("moore", "noyce", "grove"):
-            cases.append((since("1968.7.18") + " " + check("USA_sv_capital", "<", 25), 4))
+            cases.append((since("1968.7.18") + " " + check("USA_sv_capital", "<", 25) + in_office, 4))
         elif key == "debutts":
-            cases.append((check("USA_sv_bell_status", "=", 2), 8))
+            cases.append((check("USA_sv_bell_status", "=", 2) + in_office, 8))
         elif key == "licklider":
-            cases.append((flag("USA_sv_ext_law_arpa_failed"), 8))
-        elif key == "andreessen":
-            cases.append((flag("USA_sv_ext_browser_lost"), 3))
-        elif key == "shockley":
-            cases.append((flag("USA_sv_ext_eight_left"), 2))
+            cases.append((flag("USA_sv_ext_law_arpa_failed") + in_office, 8))
         # Career endpoints are board windows, not necessarily retirements from paid employment.
         lines.extend([when("date < " + p["from"], var(status, 0)),
                       when(since("2005.1.1"), var(status, 2), otherwise=True)])
@@ -123,7 +89,7 @@ def resolve(s, f, i):
     strength_var = "USA_sv_boff_ibm" if bloc == "ibm" else "USA_sv_firms_" + bloc
     s.effect(name, when(ENABLED + " " + check(value, "=", -1),
                         var(value, i), add("USA_sv_firms_" + choice["meter"], 2),
-                        add("USA_sv_ext_path_" + choice["path"], 2),
+                        PATH_POINTS[i-1] and add("USA_sv_ext_path_" + choice["path"], PATH_POINTS[i-1]),
                         when(READY, add(strength_var, strength), add("USA_sv_stand_" + bloc, standing),
                              call("USA_sv_bloc_states"))))
     return call(name)
@@ -142,8 +108,7 @@ def decisions(s, forks):
         strength_var = "USA_sv_boff_ibm" if owner == "ibm" else "USA_sv_firms_" + owner
         historical = f["choices"][0]
         seed.append(when("date > " + f["date"], var(value, 1),
-                         add("USA_sv_firms_" + historical["meter"], 2), add(strength_var, 1),
-                         add("USA_sv_ext_path_" + historical["path"], 2)))
+                         add("USA_sv_firms_" + historical["meter"], 2), add(strength_var, 1)))
         threshold = check("USA_sv_" + f["metric"], "<", f["threshold"])
         weak = threshold if f["above_favors_record"] else no(threshold)
         alternative = block("30", "modifier = { factor = 4 " + weak + " }",
@@ -172,7 +137,7 @@ def decisions(s, forks):
                               "trigger = { " + ENABLED + " " + check(value, "=", -1) + " }", *options))
         s.selector(value + "_result", [(check(value, "=", 1), event + ".a"), (check(value, "=", 2), event + ".b"),
                                         (check(value, "=", -1), "USA_sv_fork_waiting")], "USA_sv_fork_future")
-    s.label("USA_sv_fork_waiting", "Awaiting Washington’s answer")
+    s.label("USA_sv_fork_waiting", "Awaiting Washington's answer")
     s.label("USA_sv_fork_future", "No decision yet")
     s.effect("USA_sv_people_init", when(ENABLED + " " + no(flag("USA_sv_people_ready")),
                                         "set_country_flag = USA_sv_people_ready", *seed, call("USA_sv_refresh_people")))

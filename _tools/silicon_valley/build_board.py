@@ -26,6 +26,9 @@ import board_focus  # noqa: E402
 import board_paths  # noqa: E402
 import board_programs  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "extensions"))
+import build as extensions  # noqa: E402    # people, firm forks, Congress and the president
+
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parent.parent / "Cold War Iron Curtain"
 DATA = HERE / "breakthroughs.json"
@@ -757,7 +760,7 @@ def targets():
         (OUT_EFFECTS, effects(data), "utf-8"),
         (OUT_EVENTS, events(data), "utf-8"),
         (OUT_LOC, loc(data), "utf-8-sig"),
-    ]
+    ] + extensions.targets()
 
 
 def stale():
@@ -768,6 +771,10 @@ def stale():
 
 def main():
     data, files = targets()
+    lost = extensions.hooks()       # lines in hand-kept files that call the generated scripts
+    if lost:
+        print("HOOKS LOST:\n  " + "\n  ".join(lost))
+        return 1
     if "--check" in sys.argv[1:]:
         old = stale()
         if old:

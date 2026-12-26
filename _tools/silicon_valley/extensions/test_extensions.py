@@ -1,15 +1,16 @@
 """Offline acceptance tests. Run with python -B -m unittest discover -s _tools/silicon_valley/extensions."""
 import re
-import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import congress
 import industry
+import script
+import washington
 from script import BLOCS, METERS, MOD, PREFIX, load, read
 from simulation import Campaign, sim
 
@@ -30,47 +31,31 @@ def cast(b, token, house, senate):
 
 
 class Package(unittest.TestCase):
-    def test_combined_overlay_is_current_and_applicable(self):
-        for rel, source in build.targets().items():
-            self.assertEqual((build.stage("both") / rel).read_text(encoding="utf-8"), source, rel)
-        for mode in build.MODES:
-            changes = build.targets(mode)["integration.patch"]
-            subprocess.run(["git", "apply", "--check", "-"], input=changes.encode("utf-8"),
-                           cwd=MOD.parent, check=True, capture_output=True)
-            self.assertNotIn("USA_Silicon_Valley_Events.txt", changes)
-            self.assertNotIn("CWIC_Tech_Alt_History", changes)
-            self.assertNotIn("common/national_focus", changes)
+    def test_the_hand_kept_files_still_call_the_generated_scripts(self):
+        self.assertEqual(build.hooks(), [])
 
-    def test_install_patch_in_disposable_copy(self):
-        for mode in build.MODES:
-            files, edits = build.compose(mode)
-            with tempfile.TemporaryDirectory(prefix="cwic-sv-") as root:
-                base = Path(root) / MOD.name
-                for name in edits:
-                    path = base / name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    # Match the LF content in Git even on a CRLF checkout.
-                    path.write_bytes((MOD / name).read_bytes().replace(b"\r\n", b"\n"))
-                patch = build.patch(edits).encode("utf-8")
-                subprocess.run(["git", "apply", "-"], cwd=root, input=patch, check=True)
-                for name, source in edits.items():
-                    self.assertEqual((base / name).read_text(encoding="utf-8-sig"), source, name)
-                for name, source in files.items():
-                    path = base / name
-                    self.assertFalse(path.exists())
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(source.encode("utf-8"))
-                    if name.endswith(".txt"):
-                        sim.parse_file(path)
-                    else:
-                        self.assertTrue(path.read_bytes().startswith(b"\xef\xbb\xbf"))
+    def test_a_lost_hook_is_named(self):
+        """Each kind of line a merge could drop is missed by name."""
+        lines = {congress.HOUSE: congress.PRESSURE, congress.QUEUE: "activate_decision = USA_sv_Chip_Protection_Act",
+                 congress.TOKENS: "USA_CONGRESS_SHORT_USA_sv_Chip_Protection_Act\n", washington.EVENTS: "desc = USA_sv_ext_sd5_desc",
+                 script.ENGINE: "USA_sv_extensions_monthly = yes"}
+        for name, line in lines.items():
+            def without(path, name=name, line=line):
+                text = read(path)
+                self.assertTrue(path != name or line in text, name)
+                return text.replace(line, "", 1) if path == name else text
+            with mock.patch.object(script, "read", without), mock.patch.object(congress, "read", without), \
+                    mock.patch.object(washington, "read", without):
+                problems = build.hooks()
+            self.assertTrue(problems, name)
+            self.assertTrue(all(problem.startswith(name) for problem in problems), problems)
 
     def test_files_references_and_text(self):
-        files, changes = build.compose()
         keys, selectors, refs, functions = set(), set(), set(), set()
-        for name, source in files.items():
-            if name.endswith(".yml"):
-                self.assertTrue(source.startswith("\ufeffl_english:\n"))
+        for path, source, encoding in build.targets():
+            if path.suffix == ".yml":
+                self.assertEqual(encoding, "utf-8-sig")
+                self.assertTrue(source.startswith("l_english:\n"))
                 for line in source.splitlines()[1:]:
                     m = re.fullmatch(r' ([\w.]+):0 "(.+)"', line)
                     self.assertIsNotNone(m, line)
@@ -94,37 +79,35 @@ class Package(unittest.TestCase):
                     refs.update((sim.first(item, "title"), sim.first(item, "desc")))
                     for option in sim.every(item, "option"):
                         refs.update((sim.first(option, "name"), sim.first(option, "custom_effect_tooltip")))
+        ours = {path.name for path, _, _ in build.targets()}
         for p in (MOD / "localisation/english").glob(PREFIX + "*yml"):
+            if p.name in ours:
+                continue
             upstream = set(re.findall(r"(?m)^\s*([\w.]+):", p.read_text(encoding="utf-8-sig")))
             self.assertFalse(upstream & keys)
             refs -= upstream
         self.assertFalse(refs - keys)
         self.assertFalse(functions - selectors)
-        for name, source in changes.items():
-            if name != congress.TOKENS:
-                sim.parse(source)
         for p in PEOPLE + FORKS:
             self.assertTrue(p["source"].startswith("https://"))
             self.assertTrue(p["note"])
 
-    def test_bindings_resolve_in_each_package(self):
-        for mode in build.MODES:
-            ui, b = build.bindings(mode), Campaign(mode=mode)
-            self.assertEqual(len(ui.get("people", [])), 0 if mode == "washington" else 20)
-            self.assertEqual(len(ui.get("docket", [])), 0 if mode == "people" else 19)
-            for row in ui.get("firms", []):
-                self.assertIn(row["click"], b.effects)
-                self.assertIn(row["click_enabled"], b.triggers)
-            for name in re.findall(r"\[(\w+)\]", str(ui)):
-                self.assertIn(name, b.selectors)
-                self.assertTrue(b.select(name))
+    def test_bindings_resolve(self):
+        ui, b = build.bindings(), Campaign()
+        self.assertEqual((len(ui["people"]), len(ui["docket"]), len(ui["decisions"])), (20, 19, 6))
+        for row in ui["firms"]:
+            self.assertIn(row["click"], b.effects)
+            self.assertIn(row["click_enabled"], b.triggers)
+        for name in re.findall(r"\[(\w+)\]", str(ui)):
+            self.assertTrue(b.select(name))
 
-    def test_independent_installs(self):
-        for mode in ("people", "washington"):
-            b = Campaign(mode=mode, start="1980.1.1").advance("1980.3.2")
-            self.assertEqual("USA_sv_people_ready" in b.flags, mode == "people")
-            self.assertEqual("USA_sv_washington_ready" in b.flags, mode == "washington")
-            self.assertEqual(bool(b.votes), mode == "washington")
+    def test_a_campaign_begun_before_these_modules_is_seated_by_the_pulse(self):
+        b = Campaign(start="1980.1.1", startup=False)
+        b.flags["USA_sv_initialized"] = None
+        b.run_effect("USA_sv_extensions_monthly")
+        self.assertIn("USA_sv_people_ready", b.flags)
+        self.assertIn("USA_sv_washington_ready", b.flags)
+        self.assertEqual(b.vars["USA_sv_fork_unix"], 1)
 
     def test_historical_bookmarks(self):
         for start, count in (("1949.5.23", 29), ("1980.1.1", 15)):
@@ -142,7 +125,7 @@ class Package(unittest.TestCase):
                 self.assertAlmostEqual(sum(board.vars["USA_sv_share_" + k] for k in BLOCS), 100, delta=0.01)
             b.monthly_hook = check_month
             if start == "1949.5.23":
-                for cutoff in industry.TIERS:
+                for cutoff in ("1960.1.1", "1975.6.1", "1979.12.31", "1984.1.1", "1995.1.1"):    # the engine's seats
                     day = ".".join(map(str, sim.next_day(sim.as_date(cutoff))))
                     b.advance(day)
                     seat = Campaign(day)
@@ -150,7 +133,7 @@ class Package(unittest.TestCase):
                         name = "USA_sv_" + meter
                         self.assertAlmostEqual(b.vars[name], seat.vars[name], delta=0.01, msg=(day, name))
                     if day == "1980.1.1":
-                        for name in ("USA_sv_fork_unix", "USA_sv_fork_alto", "USA_sv_ext_path_open",
+                        for name in ("USA_sv_fork_unix", "USA_sv_fork_alto",
                                      "USA_sv_firms_openness", "USA_sv_firms_talent", "USA_sv_firms_valley"):
                             self.assertEqual(b.vars[name], seat.vars[name], name)
             b.advance("2005.1.1")
@@ -159,7 +142,8 @@ class Package(unittest.TestCase):
             self.assertTrue(all(b.vars["USA_sv_fork_" + f["key"]] == 1 for f in FORKS))
             self.assertFalse(any(event.startswith("USA_SVF.") for _, event, _ in b.log))
             self.assertTrue(all(ans == "a" for _, event, ans in b.log if event.startswith("USA_SV.")))
-            self.assertEqual(b.vars["USA_sv_ext_path_open"], 10)
+            # What the firms did anyway moves no path.
+            self.assertFalse([k for k, v in b.vars.items() if k.startswith("USA_sv_ext_path_") and v])
 
     def test_rule_off(self):
         b = Campaign("1980.1.1", rules=OFF, ai=False).advance("1986.1.1")
@@ -202,6 +186,17 @@ class Industry(unittest.TestCase):
         self.assertEqual(b.vars["USA_sv_person_noyce_status"], 4)
         self.assertEqual(b.vars["USA_sv_person_moore_status"], 4)
 
+    def test_a_past_career_stays_past(self):
+        b = Campaign()
+        b.date = (2003, 1, 1)
+        b.vars.update(USA_sv_capital=15, USA_sv_bell_status=2)
+        b.flags["USA_sv_ext_law_arpa_failed"] = None
+        b.run_effect("USA_sv_refresh_people")
+        for p in PEOPLE:
+            if p["id"] in ("noyce", "moore", "grove", "debutts", "licklider"):
+                self.assertLess(sim.as_date(p["until"]), b.date)
+                self.assertEqual(b.vars["USA_sv_person_" + p["id"] + "_status"], 2, p["id"])
+
     def test_two_choices_at_every_fork_and_no_replay(self):
         for f in FORKS:
             key, bloc = f["key"], f["bloc"]
@@ -217,7 +212,7 @@ class Industry(unittest.TestCase):
                 self.assertEqual(b.log, [(b.date, ev, answer)])
                 self.assertEqual(b.vars["USA_sv_fork_" + key], n)
                 self.assertEqual(b.vars["USA_sv_stand_" + bloc], 83 if n == 1 else 77)
-                self.assertEqual(b.vars[path], before + 2)
+                self.assertEqual(b.vars.get(path, 0), before + industry.PATH_POINTS[n-1])
                 old = b.vars.copy()
                 b.run_effect(f"USA_sv_resolve_{key}_{3-n}")
                 b.run_effect("USA_sv_firm_decisions")

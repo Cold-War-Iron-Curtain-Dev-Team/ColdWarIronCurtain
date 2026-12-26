@@ -1,11 +1,13 @@
 """Stage 7. Presidential variants, annual Attention and vote hooks."""
-import re
+import json
+
 import congress
-from script import (ENABLED, HIST, METERS, PREFIX, Script, add, block, call, check, clamp, flag,
-                    load, no, read, replace_once, unique, var, when)
+from script import (ENABLED, HERE, HIST, METERS, PREFIX, Script, add, block, call, check, clamp, flag,
+                    load, no, read, unique, var, when)
 
 EVENTS = f"events/{PREFIX}events.txt"
 ACTIVE = congress.ACTIVE
+ATTENTION_MOST = json.loads((HERE.parent / "programs.json").read_text(encoding="utf-8"))["attention_most"]
 
 
 def presidents(s, data):
@@ -16,7 +18,7 @@ def presidents(s, data):
             'has_country_leader = { name = "' + name + '" ruling_only = yes }' for name in names]))
     pages = data["pages"]
     unique(pages, "key", 21)
-    events = read(EVENTS)
+    events, problems = read(EVENTS), []
     for row in pages:
         key = row["key"]
         name = "USA_sv_ext_" + key
@@ -31,7 +33,8 @@ def presidents(s, data):
         if key.startswith("sd"):
             original = "USA_SV." + key[2:] + ".d"
             context = s.label(name + "_desc", "$" + original + "$\\n\\n[" + name + "_context]")
-            events = replace_once(events, "desc = " + original + "\n", "desc = " + context + "\n")
+            if events.count("desc = " + context + "\n") != 1:
+                problems.append(f"{EVENTS}: {original[:-2]} needs desc = {context}")
     # Nonhistorical antitrust judgements. Keep the historical first answer at 100 and alternatives at zero.
     # party -> preferred answer, keyed by the event rather than by display order.
     for n, (dem, rep, bloc, industry) in {
@@ -57,11 +60,10 @@ def presidents(s, data):
             weights = [f"base = {base}"] + [
                 "modifier = { add = " + str(amount - base if i == 0 else amount) + " " + no(HIST) + " " + cond + " }"
                 for i, (amount, cond) in enumerate(rules)]
-            pattern = rf"(?m)(^\t\tname = {re.escape(ref)}\n(?:\t\thidden_effect = [^\n]*\n)?)\t\tai_chance = \{{ base = {base} \}}$"
-            events, count = re.subn(pattern, lambda m: m[1] + "\t\t" + block("ai_chance", *weights).replace("\n", "\n\t\t"), events)
-            if count != 1:
-                raise ValueError("Review current ai_chance for " + ref)
-    return events
+            option = events[events.index("\t\tname = " + ref + "\n"):].split("\n\t}\n", 1)[0]
+            if "\t\t" + block("ai_chance", *weights).replace("\n", "\n\t\t") not in option:
+                problems.append(f"{EVENTS}: the ai_chance of {ref} differs from washington.presidents")
+    return problems
 
 
 def policy(s):
@@ -73,8 +75,9 @@ def policy(s):
         when(call("USA_sv_president_clinton"), add("USA_sv_ext_attention_delta", 1)),
         when("has_war = yes", add("USA_sv_ext_attention_delta", -1)),
         when("has_variable = USA_sv_attention " + no(check("USA_sv_ext_attention_year", "=", "global.year")),
-             add("USA_sv_attention", "USA_sv_ext_attention_delta"),
-             "clamp_variable = { var = USA_sv_attention min = 0 }",
+             # As with the grant itself, the first year of a campaign gives and takes nothing.
+             when(check("USA_sv_ext_attention_year", ">", 0), add("USA_sv_attention", "USA_sv_ext_attention_delta"),
+                  clamp("USA_sv_attention", 0, ATTENTION_MOST)),
              var("USA_sv_ext_attention_year", "global.year"))))
     s.effect("USA_sv_ext_policy", *[var("USA_sv_policy_" + m, 0) for m in METERS],
              when(check("americanImm", ">", 0.10), add("USA_sv_policy_talent", 1)),
@@ -91,8 +94,7 @@ def generate():
     bills, data = load("bills"), load("presidents")
     s = Script("washington")
     init, tick = congress.setup(s, bills)
-    integrations = congress.attach(s, bills)
-    integrations[EVENTS] = presidents(s, data)
+    problems = congress.hooks(s, bills) + presidents(s, data)
     policy(s)
     # Mark pages seen before this campaign without changing mandate or granting points again.
     for key in [r["key"] for r in data["pages"]]:
@@ -102,9 +104,6 @@ def generate():
         init.append(when(check(value, ">", 0), "set_country_flag = " + seen))
         actions = ["set_country_flag = " + seen, var("USA_sv_ext_verdict", 1, "set_temp"),
                    when(check(value, ">", 1), var("USA_sv_ext_verdict", -1, "set_temp"))]
-        if not showdown and key in ("eight", "browsers"):
-            outcome = "USA_sv_ext_eight_left" if key == "eight" else "USA_sv_ext_browser_lost"
-            actions.append(when(check(value, "=", 2), "set_country_flag = " + outcome))
         # Pre-1990 disputes have no effect on the later mandate.
         if not showdown or int(key[2:]) >= 10:
             actions.append(call("USA_sv_ext_mandate"))
@@ -112,4 +111,4 @@ def generate():
     s.effect("USA_sv_washington_init", when(ENABLED + " " + no(flag("USA_sv_washington_ready")),
              "set_country_flag = USA_sv_washington_ready", *init))
     s.effect("USA_sv_washington_monthly", when(ACTIVE, call("USA_sv_ext_policy"), *tick))
-    return s.files(), integrations
+    return s.files(), problems

@@ -1,7 +1,7 @@
 """Stage 7. Integrate at the vote boundaries, including bills with no permanent idea."""
 import re
 from script import (BLOCS, ENABLED, METERS, PATHS, add, block, call, check, clamp, flag, no,
-                    read, replace_once, since, unique, var, when)
+                    read, since, unique, var, when)
 
 HOUSE = "common/decisions/US_HOUSE.txt"
 QUEUE = "common/scripted_effects/USA_congress_bill_queue.txt"
@@ -39,36 +39,30 @@ def decision(s, bill, eligibility):
               "custom_effect_tooltip = " + summary, finish))
 
 
-def attach(s, bills):
-    """Retain the upstream queue order and match each decision by its unique whole key."""
-    house, queue, tokens = read(HOUSE), read(QUEUE), read(TOKENS)
-    if PRESSURE in house or RECORD in house:
-        raise ValueError("Tech hooks already present in the House file")
+def hooks(s, bills):
+    """Write the text of the new bills and name what is missing from the three hand-kept Congress files."""
+    house, queue, tokens, problems = read(HOUSE), read(QUEUE), read(TOKENS).split(), []
     for b in bills:
         token = b["token"]
-        if "law" not in b:
-            pattern = rf"(?ms)^\t{re.escape(token)} = \{{\n.*?^\t\}}$"
-            matches = re.findall(pattern, house)
-            if len(matches) != 1:
-                raise ValueError("Missing or ambiguous bill " + token)
-            original = matches[0]
-            calc, record = call("bipartisan_house_calc"), call("USA_record_congress_vote")
-            amended = replace_once(original, calc, PRESSURE + "\n\t\t\t\t" + calc)
-            amended = replace_once(amended, record, record + "\n\t\t\t\t" + RECORD)
-            house = replace_once(house, original, amended)
+        found = re.findall(rf"(?ms)^\t{re.escape(token)} = \{{\n.*?^\t\}}$", house)
+        if len(found) != 1:
+            problems.append(f"{HOUSE}: bill {token} stands {len(found)} times")
             continue
-        if token in tokens or token in house or token in queue:
-            raise ValueError("New technology bill already present " + token)
+        if not re.search(re.escape(PRESSURE) + r"\s+" + re.escape(call("bipartisan_house_calc")), found[0]) or found[0].count(PRESSURE) != 1:
+            problems.append(f"{HOUSE}: {token} needs {PRESSURE} once, just before bipartisan_house_calc")
+        if not re.search(re.escape(call("USA_record_congress_vote")) + r"\s+" + re.escape(RECORD), found[0]) or found[0].count(RECORD) != 1:
+            problems.append(f"{HOUSE}: {token} needs {RECORD} once, just after USA_record_congress_vote")
+        if "law" not in b:
+            continue
         eligible = ("has_country_flag = " + token + "_vote USA_sv_enabled_trigger = yes "
                     "NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:" + token + " } }")
-        entry = decision(s, b, eligible)
-        if not house.rstrip().endswith("\n}") or not queue.rstrip().endswith("\n\t}\n}"):
-            raise ValueError("Congress file structure changed")
-        house = house.rstrip()[:-1] + "\t" + entry.replace("\n", "\n\t") + "\n}\n"
-        queue = (queue.rstrip()[:-3].rstrip() + "\n\t\telse_if = { limit = { " + eligible +
-                 " } activate_decision = " + token + " }\n\t}\n}\n")
-        tokens = tokens.rstrip() + "\n" + token + "\nUSA_CONGRESS_SHORT_" + token + "\nUSA_CONGRESS_EFFECTS_" + token + "\n"
-    return {HOUSE: house, QUEUE: queue, TOKENS: tokens}
+        if decision(s, b, eligible).replace("\n", "\n\t") not in house:
+            problems.append(f"{HOUSE}: {token} differs from bills.json (congress.decision)")
+        if "limit = { " + eligible + " } activate_decision = " + token + " }" not in queue:
+            problems.append(f"{QUEUE}: {token} is not in the queue")
+        problems += [f"{TOKENS}: {name} is missing" for name in
+                     (token, "USA_CONGRESS_SHORT_" + token, "USA_CONGRESS_EFFECTS_" + token) if tokens.count(name) != 1]
+    return problems
 
 
 def setup(s, bills):
@@ -124,12 +118,11 @@ def setup(s, bills):
     s.effect("USA_sv_bill_pressure", when(ACTIVE,
               *["clr_country_flag = USA_sv_ext_used_" + bloc for bloc in BLOCS], *starts, clamp("bipartisan_value", 0, 1)))
     s.effect("USA_sv_record_bill_result", when(ACTIVE + " " + flag("law_passing"), *ends))
-    # The 1996 Act has a country event, separate from the deregulation vote.
-    telecom = "USA90_telecom_act_passed"
-    init.append(when(flag(telecom), "set_country_flag = USA_sv_ext_telecom_seen"))
-    monthly.append(when(flag(telecom) + " " + no(flag("USA_sv_ext_telecom_seen")),
-                        "set_country_flag = USA_sv_ext_telecom_seen", add("USA_sv_laws_openness", 1),
-                        add("USA_sv_ext_path_open", 1)))
+    # The 1996 Act also has a country event without a vote. Both ways set one mark, so the law counts once.
+    telecom, passed = "USA90_telecom_act_passed", "USA_sv_ext_law_telecom_passed"
+    init.append(when(flag(telecom), "set_country_flag = " + passed))
+    monthly.append(when(flag(telecom) + " " + no(flag(passed)), "set_country_flag = " + passed,
+                        add("USA_sv_laws_openness", 1), add("USA_sv_ext_path_open", 1)))
     lobbying(s, bills)
     return init, monthly
 
@@ -151,6 +144,6 @@ def lobbying(s, bills):
         s.selector("USA_sv_favour_" + bloc, [(call(trigger), "USA_sv_ext_favour_available"),
                     (flag(used) + " " + flag("law_passing"), "USA_sv_ext_favour_used")], "USA_sv_ext_favour_unavailable")
     s.effect("USA_sv_call_in_favour", *clicks)
-    s.label("USA_sv_ext_favour_available", "Call in a favour. Gain up to 22 House votes for 15 Standing.")
+    s.label("USA_sv_ext_favour_available", "Call in a favor. Gain up to 22 House votes for 15 Standing.")
     s.label("USA_sv_ext_favour_used", "This bloc has already lobbied on this bill.")
     s.label("USA_sv_ext_favour_unavailable", "Requires an allied bloc with a stake in a technology bill that still needs House votes.")

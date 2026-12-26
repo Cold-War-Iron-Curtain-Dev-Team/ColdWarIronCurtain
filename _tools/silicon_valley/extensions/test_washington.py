@@ -40,32 +40,32 @@ class Votes(unittest.TestCase):
         first, second = [r["token"] for r in BILLS if "law" in r]
         start = "USA_start_next_congress_bill"
         b.run_effect(start)
-        self.assertFalse(b.active_votes)
+        self.assertFalse(b.votes)
         b.advance("1984.11.1")
         self.assertEqual(b.select("USA_sv_ext_law_ncra_state"), "USA_sv_ext_vote_1")
         b.run_effect(start)
-        self.assertEqual(b.active_votes, {first: b.today + 50})
+        self.assertEqual(b.votes, {first: b.today + 50})
         self.assertEqual(b.vars["usa_vote_deadline"], b.today + 50)
         b.vars.update(supseat=300, supseat_sen=76)
         b.advance("1984.12.1")
         self.assertEqual(b.select("USA_sv_ext_law_scpa_state"), "USA_sv_ext_vote_1")
         b.run_effect(start)
-        self.assertEqual(set(b.active_votes), {first})
+        self.assertEqual(set(b.votes), {first})
         b.advance("1984.12.21")
         self.assertEqual(b.vars["usa_last_bill_result"], 1)
         b.run_effect(start)
-        self.assertEqual(set(b.active_votes), {second})
+        self.assertEqual(set(b.votes), {second})
         b.vars.update(supseat=216, supseat_sen=70)
         b.advance("1985.2.9")
         self.assertEqual(b.vars["usa_last_bill_result"], 2)
         b.run_effect(start)
-        self.assertFalse(b.active_votes)
-        self.assertEqual(b.arrays["usa_introduced_congress_bills"], [b.tokens["token:" + k] for k in (first, second)])
+        self.assertFalse(b.votes)
+        self.assertEqual(b.arrays["usa_introduced_congress_bills"], [sim.congress_tokens()["token:" + k] for k in (first, second)])
 
     def test_19_stakes_and_pressure(self):
         b = Campaign(ai=False)
         for law in BILLS:
-            b.vars["usa_current_legislation"] = b.tokens["token:" + law["token"]]
+            b.vars["usa_current_legislation"] = sim.congress_tokens()["token:" + law["token"]]
             for bloc in BLOCS:
                 for standing in (-75, 0, 75):
                     align(b, bloc, standing)
@@ -104,7 +104,7 @@ class Votes(unittest.TestCase):
     def test_existing_law_evidence_and_telecom(self):
         b = Campaign(start="1996.1.1", startup=False)
         b.ideas.add("Bayh_Dole_Act_idea")
-        b.arrays["usa_introduced_congress_bills"] = [b.tokens["token:Computer_Security_Act_Vote"]]
+        b.arrays["usa_introduced_congress_bills"] = [sim.congress_tokens()["token:Computer_Security_Act_Vote"]]
         b.on("on_startup")
         self.assertEqual(b.select("USA_sv_ext_law_bayh_state"), "USA_sv_ext_vote_3")
         self.assertEqual(b.select("USA_sv_ext_law_security_state"), "USA_sv_ext_vote_5")
@@ -112,7 +112,27 @@ class Votes(unittest.TestCase):
         for _ in range(2):
             b.run_effect("USA_sv_extensions_monthly")
         self.assertEqual(b.vars["USA_sv_laws_openness"], 1)
-        self.assertNotIn("USA_sv_ext_law_telecom_passed", b.flags)
+        self.assertEqual(b.select("USA_sv_ext_law_telecom_state"), "USA_sv_ext_vote_3")
+
+    def test_telecom_vote_and_event_count_once(self):
+        for order in (("vote", "event"), ("event", "vote")):
+            b = Campaign(start="1996.1.1", ai=False)
+            # The historical event counts toward The Open Valley, the bill toward The Baby Bills: whichever is first.
+            points = lambda: [b.vars.get("USA_sv_ext_path_" + p, 0) for p in ("open", "bills")]
+            before, path = b.vars.get("USA_sv_laws_openness", 0), points()
+            path[0 if order[0] == "event" else 1] += 1
+            for way in order:
+                if way == "vote":
+                    b.start_vote("Telecom_Deregulation_Act_Vote")
+                    b.vars["supseat"] = 435
+                    b.vars["usa_vote_house_needed"] = 0
+                    b.end_vote("Telecom_Deregulation_Act_Vote")
+                    self.assertEqual(b.vars["usa_last_bill_result"], 1)
+                else:
+                    b.flags["USA90_telecom_act_passed"] = None
+                b.run_effect("USA_sv_washington_monthly")
+                self.assertEqual(b.vars["USA_sv_laws_openness"], before + 1, order)
+                self.assertEqual(points(), path, order)
 
 
 class Washington(unittest.TestCase):
@@ -141,13 +161,19 @@ class Washington(unittest.TestCase):
             b.war = war
             if apollo:
                 b.vars["USA_sv_apollo_active"] = 1
-            b.run_effect("USA_sv_president_attention")
-            self.assertNotIn("USA_sv_attention", b.vars)
-            self.assertEqual(b.vars["USA_sv_ext_attention_delta"], delta)
             b.vars["USA_sv_attention"] = 3
+            b.run_effect("USA_sv_president_attention")
+            self.assertEqual(b.vars["USA_sv_attention"], 3)     # nothing in the campaign's first year
+            b.vars["USA_sv_ext_attention_year"] -= 1
             for _ in range(2):
                 b.run_effect("USA_sv_president_attention")
+            self.assertEqual(b.vars["USA_sv_ext_attention_delta"], delta)
             self.assertEqual(b.vars["USA_sv_attention"], 3 + delta)
+        full = Campaign(leader="Bill Clinton")
+        full.vars["USA_sv_attention"] = 6
+        full.vars["USA_sv_ext_attention_year"] = 1
+        full.run_effect("USA_sv_president_attention")
+        self.assertEqual(full.vars["USA_sv_attention"], 6)     # never more than six in hand
         b.date = (1985, 1, 1)
         inputs = dict(americanImm=0.2, space_level_value=10, sdiProgress=1)
         b.vars.update(inputs)

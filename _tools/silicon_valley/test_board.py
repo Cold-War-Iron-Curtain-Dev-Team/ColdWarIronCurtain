@@ -18,6 +18,7 @@ import re  # noqa: E402
 
 from script_sim import MOD, PREFIX, Board, as_date, every, first, next_day, parse_file  # noqa: E402
 
+FORKS = build_board.extensions.load("forks")
 SUIT_FLAGS = ("USA_sv_ibm_suit", "USA_sv_att_suit", "USA_sv_att_breakup", "USA_sv_ms_suit")
 
 
@@ -49,6 +50,13 @@ def loc_keys():
             if name and not name.startswith("#"):
                 keys.add(name)
     return keys
+
+
+def bill_names():
+    """The short names of the bills before Congress, which stand in the country's own text files."""
+    folder = MOD / "localisation/english"
+    return {name for file in ("USA_misc_l_english.yml", "CWIC_US_Congress_l_english.yml") if (folder / file).exists()
+            for name in re.findall(r"(?m)^\s*(USA_CONGRESS_SHORT_\w+):", (folder / file).read_text(encoding="utf-8-sig"))}
 
 
 class Generated(unittest.TestCase):
@@ -106,8 +114,36 @@ class Screen(unittest.TestCase):
         for name, _, _ in first(gui, "triggers") + first(gui, "effects"):
             self.assertIn(re.sub(r"_(visible|click_enabled|click)$", "", name), names)
 
+    def test_the_people_and_the_docket_turn_over(self):
+        for name in ("sv_view_people", "sv_view_docket"):
+            board = Board(ai=False)
+            variable = "USA_" + name
+            shown = lambda side: board.test(board.gui_triggers[f"{name}_{side}_visible"], {})      # noqa: E731
+            self.assertEqual((shown(0), shown(1)), (False, True))
+            board.click(f"{name}_1")
+            self.assertEqual(board.vars[variable], 1.0)
+            self.assertEqual((shown(0), shown(1)), (True, False))
+            board.click(f"{name}_0")
+            self.assertEqual(board.vars[variable], 0.0)
+
+    def test_an_ally_with_a_stake_lobbies_from_the_firms_page(self):
+        board = Board(ai=False)
+        board.vars.update(US_HOUSE_SIZE=435.0)
+        for bloc, standing in (("ibm", 80.0), ("bell", 80.0)):
+            board.vars[f"USA_sv_stand_{bloc}"] = standing
+            board.vars[f"USA_sv_share_{bloc}"] = 20.0
+        board.run([("USA_sv_bloc_states", "=", "yes")], {})
+        visible = lambda bloc: board.test(board.gui_triggers[f"sv_firm_{bloc}_favour_visible"], {})     # noqa: E731
+        self.assertFalse(visible("ibm"))                 # nothing on the floor
+        board.start_vote("Establish_Nasa")
+        self.assertEqual((visible("ibm"), visible("bell")), (True, False))      # Bell has no stake in it
+        board.vars["supseat"] = 170.0
+        self.assertTrue(board.click("sv_firm_ibm_favour"))
+        self.assertEqual((board.vars["supseat"], board.vars["USA_sv_stand_ibm"]), (192.0, 65.0))
+        self.assertFalse(board.click("sv_firm_ibm_favour"))      # once for each bill
+
     def test_screen_text_and_selectors_exist(self):
-        keys = loc_keys() | {"CLOSE"}
+        keys = loc_keys() | {"CLOSE"} | bill_names()
         layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
         selectors = {first(block, "name") for _, _, block in parse_file(build_screen.OUT_SLOC)}
         selectors |= {first(block, "name") for path in (MOD / "common/scripted_localisation").glob(PREFIX + "*.txt") for _, _, block in parse_file(path)}
@@ -187,7 +223,8 @@ class LateStart(unittest.TestCase):
         for name in model.OFFSETS + ("bell_status",):
             self.assertEqual(seated[name], state[name], msg=name)
         # A program under way at the bookmark is marked as seeded; the record's own course has it running.
-        mine = {flag for flag in board.flags if "_bt_" not in flag and "_prog_seeded_" not in flag and "_crisis_seeded_" not in flag}
+        # The laws passed before it are marked as passed; the interpreter's own run holds no votes.
+        mine = {flag for flag in board.flags if not any(part in flag for part in ("_bt_", "_prog_seeded_", "_crisis_seeded_", "_ext_law_"))}
         self.assertEqual(mine, {flag for flag in flags if "_bt_" not in flag})
         self.assertEqual({flag for flag in board.flags if "_prog_seeded_" in flag},
                          {f"USA_sv_prog_seeded_{key}" for key in model.PROGRAMS if state_runs(key)})
@@ -851,6 +888,8 @@ class References(unittest.TestCase):
                     continue    # a player's option, which does nothing
                 board = Board(start="1990.1.1", answers={event: letter})
                 board.flags.update({flag: None for flag in SUIT_FLAGS})
+                # A firm's page is answered only while its decision waits for Washington.
+                board.vars.update({f"USA_sv_fork_{fork['key']}": -1.0 for fork in FORKS if event == f"USA_SVF.{fork['id']}"})
                 board.fire(event)
                 self.assertEqual(board.log[-1][1:], (event, letter))
 

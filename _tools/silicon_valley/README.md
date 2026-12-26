@@ -2,11 +2,11 @@
 
 A USA minigame about Bell Labs, Silicon Valley and Microsoft. It is added beside the dated `USA_TECH` events and the alternate personal computer timelines and changes neither. A game rule, **The American Technology Base**, turns it off.
 
-Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, the nine paths with their endings, and a six-page screen are written and pass the offline checks and the unit tests. Nothing has been run in the game. The work follows a staged plan; the list at the end says which stages are done.
+Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, the nine paths with their endings, the people, the firms' own decisions, Congress and the president, the focus branch, and a seven-page screen are written and pass the offline checks and the unit tests. Nothing has been run in the game. The work follows a staged plan; the list at the end says which stages are done.
 
 ## How to play
 
-Open the politics tab and press **Technology Base**. The window has six pages: **The Board** (sites, meters, levers, ledger), **The Firms** (the six blocs), **Washington** (Attention, the six agencies and their programs), **The Crises** (the eight crises and their clocks), **The Forecast** (the nine paths, the era verdicts, the ending) and **The Docket** (the thirteen cases). The levers are also decisions under **Decisions → The American Technology Base**; a button and its decision use the same triggers and effects.
+Open the politics tab and press **Technology Base**. The window has seven pages: **The Board** (sites, meters, levers, ledger), **The Firms** (the six blocs), **The People** (twenty people, and on its other side the six decisions the firms made themselves), **Washington** (Attention, the six agencies and their programs), **The Crises** (the eight crises and their clocks), **The Forecast** (the nine paths, the era verdicts, the ending) and **The Docket** (the thirteen cases, and on its other side the nineteen technology bills before Congress). The levers are also decisions under **Decisions → The American Technology Base**; a button and its decision use the same triggers and effects.
 
 - **Meters** (0 to 100): Talent, Capital, Demand and Openness. Each drifts two points a month toward what the levers support.
 - **Sites**: Bell Labs from the start, Silicon Valley from 13 February 1956, Microsoft from 4 April 1975. Each has Momentum, which drifts one point a month toward its own mix of the meters. Microsoft also has a hold on the desktop, which builds from August 1981 while its Momentum is above 50.
@@ -36,9 +36,9 @@ Six agencies (ARPA, the Pentagon, NASA, the National Science Foundation, Justice
 - **The need.** A record program answers a need that arrives on its day whether Washington is ready or not: the first of the month after the record's program would have finished. On that day the same amounts are taken away. A country that finished the program in time is level; one that did not is behind until it does, and gets a page (`USA_SVP.200`). A program can still be started for five years after its need.
 - **Refused on the record.** Two programs (High-Definition Displays, A Civilian Technology Agency) were proposed and refused. They have no need and are a plain gain for a player who spends the Attention. The AI never starts them.
 - **Cases.** While one of the three antitrust cases is before the courts, Justice can staff it, 1 Attention a time, once a year, up to 3. If the case ends in the government's favour, Openness gains one point for each.
-- An agency that does not exist yet (ARPA before February 1958) offers nothing. Stage 7 lets a failed bill keep one closed.
+- An agency that does not exist yet (ARPA before February 1958) offers nothing. If the bill that founds ARPA, NASA or the National Science Foundation is defeated in Congress, that agency never opens.
 
-An AI United States starts each record program on its first day at no cost, so its course is the record's. A player who keeps the levers and starts every record program lands all 29 cards; one who starts none lands 12 and loses three crises.
+An AI United States starts each record program on its first day at no cost, so its course is the record's. A player who keeps the levers and starts every record program lands all 29 cards; one who starts none lands 19 and loses three crises.
 
 ### The eight crises
 
@@ -58,7 +58,7 @@ An AI United States starts each record program on its first day at no cost, so i
 - **Weathered**: a player gets 1 Attention. No meter moves, so the record's course, which weathers all eight, is unchanged.
 - **Lost**: standing offsets, a rival's strength or a bloc's Standing move for good, as the card says.
 - While any crisis is open a player has 2 Attention each January and not 3.
-- Each result is written to `USA_sv_ext_crisis_<key>` (1 weathered, 2 lost) for the Congress and presidency work, and adds to a path score (`USA_sv_path_<path>`) that stage 6 will read.
+- Each result is written to `USA_sv_ext_crisis_<key>` (1 weathered, 2 lost) for the scripts of the people and the presidency, and adds to a path score (`USA_sv_path_<path>`).
 - A crisis that opened before the campaign began went as on the record.
 
 ### Paths and endings
@@ -78,7 +78,7 @@ An AI United States starts each record program on its first day at no cost, so i
 - Each path has a **score**, counted afresh each month: a base, what crises have added, what the era verdicts have added, and the points of each mark that holds that day. The Why button beside a path on The Forecast lists its marks. The first path wins a tie.
 - **Era verdicts** in January 1968, 1984 and 1995: the leading path is recorded, gets 2 points for good, and a player gets a page.
 - **The ending**: on 1 January 2004 the leading path closes the board. The country keeps a national spirit; a player also gets a super event and an epilogue page. An AI United States keeps the record's course and ends in The Open Valley.
-- The Congress and presidency work adds to `USA_sv_ext_path_<path>`; the score reads it.
+- A bill that passes or fails and a firm's decision against the record add to `USA_sv_ext_path_<path>`; the score reads it. A firm's decision that went as on the record adds nothing.
 - One modelled course reaches each ending (`Paths.COURSES` in `test_board.py`).
 
 ### The technology branch
@@ -100,6 +100,20 @@ Every focus tree of the United States carries a small technology branch for its 
 - One existing focus is linked: `USA_FP84_Strengthen_Technological_Export_Controls` (`common/national_focus/USA_1984_Term_FP.txt`) also sets the export lever to Strict for a player.
 - No focus queues a bill, and none repeats a law a president's own tree already has (NASA, ARPA, the National Defense Education Act and the rest stay where they are).
 
+### People and the firms' decisions
+
+- **Twenty people**, from Mervin Kelly to Marc Andreessen, each with a dated window. While active, a person adds 1 to the target of one meter or one site's Momentum. Some follow the board: the Intel three are held back while Capital is low, ARPA's Licklider needs ARPA, deButts goes when Bell is broken up, and Jobs and Thacker change firms.
+- **Six decisions** were the firms' own: Unix (1974), the Alto (1979), the IBM personal computer's service (1982), Intel's memories (1985), Mosaic (1994), the browser (1995). An allied firm sends a player its page. Any other decides by itself, more often as on the record while its market is good. The other choice gives strength and costs Standing, and moves a path 2 points.
+- What people, firms, laws and policy add to one target is held within 6 either way.
+
+### Congress and the president
+
+- **Nineteen bills.** Seventeen are the country's own; two are new, the Cooperative Research Act and the Chip Protection Act, and enter the queue from their dates in 1984. A bill that passes raises one meter's target by 1 and moves a path by 1. A defeat lowers it by 1 and adds 1 to Rust and Sand.
+- **Pressure**: each allied bloc with a stake adds 0.02 to a bill's House support, each hostile one takes 0.02.
+- **Call in a favor** (The Firms): while a bill is short in the House, an ally with a stake brings up to 22 votes for 15 Standing, once a bill.
+- **The president**: Kennedy or Johnson while Apollo runs, and Clinton, bring 1 more Attention each January; a war takes 1. Each showdown and crisis page ends with a line for the president or his party. Where the historical focus setting is off, an AI country's answers in the antitrust cases follow party and allies.
+- From 1990 a case or a crisis moves the public mandate by 1.
+
 ### The six blocs
 
 Ma Bell, the Valley and Redmond are the three sites. Big Blue (IBM), Route 128 and Japan Inc. (from 1970) are rivals with a strength of their own, built from the same four meters.
@@ -108,7 +122,8 @@ Ma Bell, the Valley and Redmond are the three sites. Big Blue (IBM), Route 128 a
 - **Standing** with Washington, from -100 to 100. It drifts half a point a month toward what the levers earn it. A showdown's answer moves it once.
 - **Requests**: 17 dated requests, each open for a stated time. A request arrives as a page and can be left on the desk and answered on The Firms. Granting or refusing moves Standing and sometimes a standing offset. A request left to lapse costs 5 Standing.
 - **Hostile** (Standing under -50, or three refusals within about eight years): a hostile site needs 5 more Momentum for its breakthroughs.
-- **Allied** (Standing over 50): nothing yet. Stage 5 gives an ally's forks and stage 7 its favours in Congress.
+- **Allied** (Standing over 50, and not holding the government): it asks Washington before it makes its own decision, it adds to House support for a technology bill it has a stake in, and a player can call in a favor from it.
+- **Hostile** also costs a technology bill House support where the bloc has a stake.
 - **Holds the government** (Standing over 50 and Share over 50): the antitrust lever is set to Lenient and cannot be raised, and the Openness target falls by 10.
 
 On the record's course no bloc becomes hostile or allied, and every request gets the record's answer.
@@ -134,19 +149,22 @@ An AI United States keeps every lever in the middle and takes the record's answe
 | [focuses.json](focuses.json) | The technology branch: five decades of five focuses, where each root stands, what each focus does on the board |
 | [board_focus.py](board_focus.py) | The focus branch's part of the build, and the code that finds each USA tree's decade |
 | [attach_focus.py](attach_focus.py) | Writes one `shared_focus` line into every USA tree (`--check` reports, `--detach` takes the lines out) |
-| [build_board.py](build_board.py) | Writes the generated script and text from the seven data files |
+| [build_board.py](build_board.py) | Writes the generated script and text from the data files here and in [extensions/](extensions/) |
+| [extensions/](extensions/) | The people, the firms' decisions, Congress and the president: their data, generators and tests; see its [README](extensions/README.md) |
 | [build_screen.py](build_screen.py) | Writes the window: layout, scripted GUI, text and the drawn textures |
 | `_tools/gui_preview/render_silicon_valley.py` | Draws each page of the window to a PNG from the interpreter's state |
-| [script_sim.py](script_sim.py) | A small interpreter that runs the board's own script files offline, day by day |
+| [script_sim.py](script_sim.py) | A small interpreter that runs the board's own script files offline, day by day, and a vote in Congress with the country's own bill files |
 | [board_model.py](board_model.py) | Plays courses through the interpreter: what each lands and loses, the bars, the late-bookmark values |
 | [test_board.py](test_board.py) | Unit tests on the script: both bookmarks, the seeded pages, the levers, the blocs, the programs, the crises, the paths and endings, the screen's buttons, the game rule, text keys |
 
 Generated, never edited by hand (all named `USA_Silicon_Valley_Board...`):
 
-- by `build_board.py`: `_breakthroughs.txt` (effects), `_breakthrough_events.txt`, `_breakthroughs_l_english.yml`, `_levers.txt`, `_lever_triggers.txt`, `_decisions.txt`, `_blocs.txt` (effects), `_bloc_events.txt`, `_blocs_l_english.yml`, `_programs.txt` (effects), `_program_triggers.txt`, `_program_events.txt`, `_programs_scripted_localisation.txt`, `_programs_l_english.yml`, `_crises.txt` (effects), `_crisis_triggers.txt`, `_crisis_decisions.txt`, `_crisis_events.txt`, `_crises_l_english.yml`, `_paths.txt` (effects), `_ideas.txt`, `_path_events.txt`, `_paths_scripted_localisation.txt`, `_paths_l_english.yml`;, and the focus branch: `common/national_focus/USA_Silicon_Valley_Board_focus.txt` and `_focus_l_english.yml`.
+- by `build_board.py`: `_breakthroughs.txt` (effects), `_breakthrough_events.txt`, `_breakthroughs_l_english.yml`, `_levers.txt`, `_lever_triggers.txt`, `_decisions.txt`, `_blocs.txt` (effects), `_bloc_events.txt`, `_blocs_l_english.yml`, `_programs.txt` (effects), `_program_triggers.txt`, `_program_events.txt`, `_programs_scripted_localisation.txt`, `_programs_l_english.yml`, `_crises.txt` (effects), `_crisis_triggers.txt`, `_crisis_decisions.txt`, `_crisis_events.txt`, `_crises_l_english.yml`, `_paths.txt` (effects), `_ideas.txt`, `_path_events.txt`, `_paths_scripted_localisation.txt`, `_paths_l_english.yml`; the focus branch, `common/national_focus/USA_Silicon_Valley_Board_focus.txt` and `_focus_l_english.yml`; and from `extensions/` every file with `_ext_` in its name.
 - by `build_screen.py`: `interface/USA_Silicon_Valley_Board.gfx` and `.gui`, `common/scripted_guis/USA_Silicon_Valley_Board.txt`, `_screen_scripted_localisation.txt`, `_screen_l_english.yml` and the PNG files in `gfx/interface/silicon_valley/`.
 
 Three files of the mod carry a hand edit for the window's button on the politics tab (entry 53 of `country_politics_list`): `common/scripted_guis/Parliament.txt` (the click), `common/scripted_localisation/IC_localisation.txt` (the label, in `Pol_Button_Name`) and `common/scripted_effects/00_scripted_effects.txt` (`close_all_windows` also closes this window). Entry 52 is taken by Albania.
+
+Three files of Congress carry the board's lines: `common/decisions/US_HOUSE.txt` (two calls in each of the nineteen bills, and the two new bills), `common/scripted_effects/USA_congress_bill_queue.txt` and `common/synchronized_dynamic_tokens/CWIC_US_Congress.txt` (the two new bills). `build_board.py` stops and names any of these lines that a merge has lost.
 
 The nine endings are rows 217 to 225 of `_tools/super_events/super_events.csv`, with three lines each in `localisation/english/CWIC_Super_Events_l_english.yml`. Both come from `board_paths.super_rows` and `super_loc`; after changing an ending's name, option or banner in `paths.json`, change those lines to match and run `python _tools/super_events/build_super_events.py`. A test compares them. All nine use one placeholder picture (`GFX_Big_USA_Moon_Landing`).
 
@@ -161,6 +179,8 @@ To add or change a crisis, edit `crises.json` and rebuild. Its `id` is its openi
 To change a path, edit `paths.json` and rebuild. A mark is a trigger, its points and its words; `closed` is a trigger under which the path scores nothing. Keep the record's path first. After a change run the tests: the record's course must lead with the first path every month from both bookmarks, and each ending must still be reached by its course.
 
 To change a focus, edit `focuses.json` and rebuild. A branch's root stands at `at`, in a block that is free in every tree of its decade (shared focuses in this mod stand at fixed places, so the place must be free in all of them); a focus's own `x` and `y` are counted from the root. After adding a USA tree, run `python -B _tools/silicon_valley/attach_focus.py`; it gives each tree the line for its decade once and touches nothing else. `attach_focus.py --check` and the unit tests fail if a tree is without its branch.
+
+To change a person, a firm's decision, a bill or a president's line, edit the data in `extensions/` and rebuild with `build_board.py`; its README says what else each change needs.
 
 To change the window, edit `build_screen.py` and rebuild; then check the text fit and look at the pictures.
 
@@ -219,7 +239,7 @@ This branch does not have the Venture module, the Sponsor's Ledger or `CWIC_Fina
 
 ## Still to do
 
-Stages of the plan, in order. Stages 0 to 4, 6 and 8 are done offline. Stages 5 and 7 are being written by another hand in [extensions/](extensions/), as a staged overlay that is not yet part of the mod; see its README.
+Stages of the plan, in order. Stages 0 to 8 are done offline.
 
 | Stage | Delivers | State |
 | --- | --- | --- |
@@ -228,16 +248,16 @@ Stages of the plan, in order. Stages 0 to 4, 6 and 8 are done offline. Stages 5 
 | 2 | Blocs: Share, Standing, requests; The Firms | Done |
 | 3 | Attention, six agencies, programs; the money payments removed | Done |
 | 4 | Eight crises with clocks; The Crises | Done |
-| 5 | People and firm forks | In `extensions/`, not integrated |
+| 5 | People and the firms' decisions; The People | Done |
 | 6 | Path scores, The Forecast, era verdicts, nine endings with super events | Done |
-| 7 | Congress, the president | In `extensions/`, not integrated |
+| 7 | Congress, the president; the bills on The Docket, favors on The Firms | Done |
 | 8 | Focus branch: five decade branches on all 167 USA trees | Done |
 | 9 | Companies and the Soviet tie-in (optional) | |
 
 Open points:
 
 1. **Play it.** Nothing has run in the game. Both bookmarks as the United States: open the window from the politics tab, move a lever, grant and refuse a request from the page and from The Firms, land a card, lose a card, answer each showdown both ways. One observer game for the AI's answers. Two things only the game can settle: whether the bars fill, and whether a hidden card's buttons stay hidden.
-2. **Balance.** One spending lever at its low setting loses every Bell Labs card, and since the crises a course that is behind falls further: procurement low alone lands 6 of 29, grants low alone 8. The modelled courses take no response to a crisis; whether a player who does can hold such a course is for play to show. Lenient antitrust and strict export controls cost almost nothing. Three refusals within eight years can be reached only by Japan Inc. with the present list of requests, so only its card and its pages mention the rule.
-3. **Art.** Wanted: nine super event pictures for the endings, pictures for the eight crisis pages (six existing news pictures stand in) and for the showdown, program and verdict pages, which all use the generic report picture.
+2. **Balance.** One spending lever at its low setting loses every Bell Labs card but one or two, and a course that is behind falls further with each crisis: procurement low alone lands 14 of 29, grants low alone 16. The modelled courses take no response to a crisis; whether a player who does can hold such a course is for play to show. Lenient antitrust and strict export controls cost almost nothing. Three refusals within eight years can be reached only by Japan Inc. with the present list of requests, so only its card and its pages mention the rule.
+3. **Art.** Wanted: nine super event pictures for the endings, pictures for the eight crisis pages (six existing news pictures stand in) and for the showdown, program and verdict pages, which all use the generic report picture. All twenty portraits: every person shows one silhouette until art is drawn.
 4. **The focus branch in the game.** The places of the five roots were chosen from a survey of the trees' coordinates, not seen in the game: open one tree of each decade and one alternate president's tree and look for an overlap. `focus_lint.py` was not run on the branch (its cache does not exist on this branch and takes long to build); the unit tests cover the branch instead.
-5. **A hostile rival** (Big Blue, Route 128, Japan Inc.) has no effect of its own until stage 7 gives it one in Congress.
+5. **Congress in the game.** Pass one technology bill, defeat one, call in a favor, and see the next bill in the queue begin. Queue both 1984 bills behind another vote.

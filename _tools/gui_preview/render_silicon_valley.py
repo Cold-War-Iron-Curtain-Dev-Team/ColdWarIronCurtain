@@ -1,4 +1,4 @@
-"""Draw the screen of the American technology base to PNG, one picture per tab.
+"""Draw the screen of the American technology base to PNG, one picture per page.
 
     set HOI4_DIR=<folder that holds hoi4.exe>
     python -I -B _tools/gui_preview/render_silicon_valley.py <output folder> [date] [start]
@@ -33,8 +33,12 @@ def main():
     os.makedirs(out, exist_ok=True)
     data = G.Data()
     state = state_at(date, start)
-    for index, (key, _label) in enumerate(build_screen.TABS):
-        state.vars['USA_sv_tab'] = index
+    pages = [(index, key, {}) for index, (key, _label) in enumerate(build_screen.TABS)]
+    names = [key for key, _label in build_screen.TABS]
+    pages.append((names.index('people'), 'decisions', {'USA_sv_view_people': 1}))     # the pages that turn over
+    pages.append((names.index('docket'), 'laws', {'USA_sv_view_docket': 1}))
+    for index, key, view in pages:
+        state.vars.update({'USA_sv_tab': index, 'USA_sv_view_people': 0, 'USA_sv_view_docket': 0, **view})
         renderer = G.Renderer(data, state, 'USA_Silicon_Valley_Board.gui', 'USA_Silicon_Valley_Board.txt')
         path = os.path.join(out, 'silicon_valley_%s_%s.png' % (key, date.replace('.', '-')))
         renderer.render(build_screen.WINDOW, path)

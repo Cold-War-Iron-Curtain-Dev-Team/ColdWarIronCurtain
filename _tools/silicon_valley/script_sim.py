@@ -15,6 +15,7 @@ script starts to use it. What it assumes about the game is listed in README.md (
 import random
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parent.parent.parent / "Cold War Iron Curtain"
@@ -29,6 +30,13 @@ IGNORED_EFFECTS = {
     "play_song", "add_research_slot", "add_manpower",
 }
 COUNTED_EFFECTS = {"add_political_power", "add_stability", "add_war_support", "army_experience"}
+# Files outside the board whose effects and triggers it calls. The board's own names win over theirs.
+EXTERNAL_TRIGGERS = ("CWIC_1980_campaign.txt", "CWIC_bookmark_bridge_triggers.txt", "USA_congress_gui_triggers.txt")
+EXTERNAL_EFFECTS = ("USA_congress_vote_effects.txt", "USA_congress_bill_queue.txt", "CWIC_1990s_effects.txt")
+EXTERNAL_EVENTS = {"parliament.1", "us_congress.100"}      # the popups that report a vote; counted, not run
+# The country's own policies, which a passed bill moves. They are counted and move nothing on the board.
+IGNORED_EFFECTS |= {"increase_education_rate", "swap_ideas", "capital_scope", "increase_cpi_policy",
+                    "step_towards_market", "step_towards_private", "step_towards_planned"}
 OPTION_WORDS = {"name", "ai_chance", "trigger", "original_recipient_only"}
 
 
@@ -71,8 +79,37 @@ def parse(text):
     return items
 
 
+@lru_cache(maxsize=None)
+def _parsed(path, _changed):
+    return parse(path.read_text(encoding="utf-8-sig"))
+
+
 def parse_file(path):
-    return parse(Path(path).read_text(encoding="utf-8-sig"))
+    """The parsed file. It is read once while it does not change, and nothing may alter the result."""
+    path = Path(path)
+    return _parsed(path, path.stat().st_mtime_ns)
+
+
+@lru_cache(maxsize=None)
+def house_setup():
+    """The effects that count a House and a Senate before a vote: a part of Initialization.txt."""
+    text = (MOD / "common/scripted_effects/Initialization.txt").read_text(encoding="utf-8-sig")
+    part = text[text.index("bipartisan_house_calc = {"):text.index("USA_congress_can_lobby = yes")]
+    return parse(part.rsplit("\n}", 1)[0] + "\n}")
+
+
+def congress_bills():
+    """{bill: its decision} of common/decisions/US_HOUSE.txt."""
+    return {name: body for category, _, bills in parse_file(MOD / "common/decisions/US_HOUSE.txt") if category == "CONGRESS_US"
+            for name, _, body in bills if isinstance(body, list)}
+
+
+@lru_cache(maxsize=None)
+def congress_tokens():
+    """{"token:<name>": a number of its own} for the names a bill puts into a variable."""
+    text = (MOD / "common/synchronized_dynamic_tokens/CWIC_US_Congress.txt").read_text(encoding="utf-8-sig")
+    names = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    return {"token:" + name: float(index) for index, name in enumerate(names, 1)}
 
 
 def first(items, key, default=None):
@@ -86,6 +123,7 @@ def every(items, key):
     return [value for name, _, value in items if name == key]
 
 
+@lru_cache(maxsize=None)
 def as_date(text):
     year, month, day = (int(part) for part in str(text).split(".")[:3])
     return year, month, day
@@ -103,6 +141,7 @@ def next_day(date):
     return (year, month + 1, 1) if month < 12 else (year + 1, 1, 1)
 
 
+@lru_cache(maxsize=None)
 def number(text):
     try:
         return float(text)
@@ -112,8 +151,9 @@ def number(text):
 
 class Board:
     def __init__(self, start="1949.5.23", ai=True, answers=None, money=1000.0, seed=1, rules=None,
-                 government="Social_Democratic", leader="Harry S. Truman", startup=True):
-        self.date = as_date(start)
+                 government="Social_Democratic", leader="Harry S. Truman", startup=True, historical=True):
+        self.date = self.start = as_date(start)
+        self.historical, self.war = historical, False      # the historical focus setting; whether the country is at war
         self.ai = ai
         self.answers = dict(answers or {})   # event id -> option letter; without one the AI's answer is taken
         self.rules = dict(rules or {})       # game rule -> option
@@ -131,9 +171,11 @@ class Board:
         self.queue, self.seq = [], 0
         self.missions = {}       # decision -> day it times out
         self.timers = []         # (day, seq, decision) for remove_effect
+        self.votes = {}          # bill before Congress -> day of the vote
         self.monthly_hook = None  # called after the monthly pulse and before the events it sent
         self.externals = {"cwic_change_money": self._change_money}
         self.effects, self.triggers, self.events, self.decisions, self.on_actions = {}, {}, {}, {}, {}
+        self.selectors = {}      # defined_text -> its entries
         self.load()
         if startup:
             self.on("on_startup")
@@ -141,6 +183,14 @@ class Board:
 
     # ---- loading ----
     def load(self):
+        for name in EXTERNAL_TRIGGERS:
+            self.triggers.update({key: body for key, _, body in parse_file(MOD / "common/scripted_triggers" / name)})
+        for name in EXTERNAL_EFFECTS:
+            self.effects.update({key: body for key, _, body in parse_file(MOD / "common/scripted_effects" / name)})
+        self.effects.update({key: body for key, _, body in house_setup()})
+        for path in sorted((MOD / "common/scripted_localisation").glob(PREFIX + "*.txt")):
+            for _kind, _, body in parse_file(path):
+                self.selectors[first(body, "name")] = every(body, "text")
         for path in sorted((MOD / "common/scripted_effects").glob(PREFIX + "*.txt")):
             for name, _, body in parse_file(path):
                 self.effects[name] = body
@@ -207,6 +257,9 @@ class Board:
             elif self.today >= day:
                 del self.missions[name]
                 self.run(first(decision, "timeout_effect", []), {})
+        for bill, day in list(self.votes.items()):
+            if self.today >= day:
+                self.end_vote(bill)
         for entry in sorted(self.timers):
             if entry[0] <= self.today:
                 self.timers.remove(entry)
@@ -222,6 +275,10 @@ class Board:
             name = rest
         if name == "global.year":
             return float(self.date[0])
+        if name == "global.num_days":
+            return float(self.today)
+        if name.startswith("token:"):
+            return congress_tokens()[name]
         if name.startswith("global."):
             return self.gvars.get(name[7:], 0.0)
         if name in temps:
@@ -324,6 +381,10 @@ class Board:
                 return self._varop(value, temps, False, fn)
             if key == word + "_temp_variable":
                 return self._varop(value, temps, True, fn)
+        if key == "clear_variable":
+            return self.vars.pop(value, None)
+        if key == "activate_decision":
+            return self.start_vote(value)
         if key == "round_variable":
             return self.put(value, float(int(self.get(value, temps) + 0.5)), temps, False)
         if key == "add_to_array":
@@ -353,6 +414,9 @@ class Board:
             if isinstance(value, list):
                 event = first(value, "id")
                 days = int(float(first(value, "days", 0))) + (1 if first(value, "hours") else 0)
+            if event in EXTERNAL_EVENTS:
+                self.stats[event] += 1
+                return None
             self.seq += 1
             self.queue.append((self.today + days, self.seq, event))
             return None
@@ -448,10 +512,21 @@ class Board:
             return value == "yes"
         if key == "is_ai":
             return self.ai == (value == "yes")
+        if key == "has_war":
+            return self.war == (value == "yes")
+        if key == "is_historical_focus_on":
+            return self.historical == (value == "yes")
+        if key == "has_start_date":
+            return self.start > as_date(value) if op == ">" else self.start < as_date(value)
+        if key == "has_variable":
+            return value in self.vars or value in temps
+        if key == "has_decision":
+            return value in self.votes
         if key == "tag":
             return value == "USA"
         if key == "has_game_rule":
-            return self.rules.get(first(value, "rule")) == first(value, "option")
+            default = "DEFAULT" if first(value, "rule") == "CWIC_1980_CAMPAIGN" else None
+            return self.rules.get(first(value, "rule"), default) == first(value, "option")
         if key == "has_dynamic_modifier":
             return first(value, "modifier") in self.modifiers
         if key == "is_in_array":
@@ -475,6 +550,27 @@ class Board:
         if SCOPE.match(key):
             return True  # another country or a state: taken as true (a state is owned, a country exists)
         raise SimError(f"unknown trigger: {key}")
+
+    # ---- Congress ----
+    def start_vote(self, bill):
+        """A bill reaches the floor. The vote comes when its days have run."""
+        if self.votes:
+            raise SimError("a second bill reached the floor")
+        body = congress_bills()[bill]
+        self.votes[bill] = self.today + int(float(first(body, "days_remove")))
+        self.run(first(body, "complete_effect"), {})
+
+    def end_vote(self, bill):
+        self.run(first(congress_bills()[bill], "remove_effect"), {})
+        del self.votes[bill]
+
+    # ---- text ----
+    def select(self, name):
+        """The text key a [selector] shows now."""
+        for entry in self.selectors[name]:
+            if self.test(first(entry, "trigger", []), {}):
+                return first(entry, "localization_key")
+        raise SimError(f"no text of {name} applies")
 
     # ---- events and decisions ----
     def weight(self, option):

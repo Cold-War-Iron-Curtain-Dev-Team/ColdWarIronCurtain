@@ -337,7 +337,8 @@ def loc(table):
         out.append(f' USA_sv_crisis_{key}_pass_tt:0 "The crisis is weathered. Washington has \u00a7G+{table["pass_attention"]}\u00a7! Attention."')
         out.append(f' USA_sv_crisis_{key}_fail_tt:0 "The crisis is lost: {stakes}."')
         out.append(f' USA_SVC.{OPEN_ID + number}.t:0 "[GetNewspaperHeader]{crisis["headline"]}"')
-        out.append(f' USA_SVC.{OPEN_ID + number}.d:0 "{crisis["report"]}"')
+        # The last paragraph is the White House's, by president and party (extensions/presidents.json).
+        out.append(f' USA_SVC.{OPEN_ID + number}.d:0 "{crisis["report"]}\\n\\n[USA_sv_ext_{key}_context]"')
         out.append(f' USA_SVC.{OPEN_ID + number}.a:0 "{crisis["option"]}"')
         out.append(f' USA_SVC.{PASS_ID + number}.t:0 "{crisis["pass_title"]}"')
         out.append(f' USA_SVC.{PASS_ID + number}.d:0 "{crisis["pass_desc"]}"')
