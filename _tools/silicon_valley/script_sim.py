@@ -360,6 +360,9 @@ class Board:
             return self.run(value, temps)
         if key in self.effects:
             return self.run(self.effects[key], temps)
+        if key.startswith("Super_Event_"):     # a super event's fire effect, defined outside the board's files
+            self.stats[key] += 1
+            return None
         if key in self.externals:
             return self.externals[key](temps)
         if key == "add_dynamic_modifier":
@@ -369,9 +372,9 @@ class Board:
         if key == "force_update_dynamic_modifier":
             return None
         if key == "add_ideas":
-            return self.ideas.update(value if not isinstance(value, list) else [name for name, _, _ in value])
+            return self.ideas.update([value] if not isinstance(value, list) else [name for name, _, _ in value])
         if key == "remove_ideas":
-            return self.ideas.difference_update(value if not isinstance(value, list) else [name for name, _, _ in value])
+            return self.ideas.difference_update([value] if not isinstance(value, list) else [name for name, _, _ in value])
         if key == "activate_mission":
             decision = self.decisions[value]
             self.missions[value] = self.today + int(float(first(decision, "days_mission_timeout", 0)))

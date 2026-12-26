@@ -2,11 +2,11 @@
 
 A USA minigame about Bell Labs, Silicon Valley and Microsoft. It is added beside the dated `USA_TECH` events and the alternate personal computer timelines and changes neither. A game rule, **The American Technology Base**, turns it off.
 
-Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, and a five-page screen are written and pass the offline checks and the unit tests. Nothing has been run in the game. The work follows a staged plan; the list at the end says which stages are done.
+Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, the nine paths with their endings, and a six-page screen are written and pass the offline checks and the unit tests. Nothing has been run in the game. The work follows a staged plan; the list at the end says which stages are done.
 
 ## How to play
 
-Open the politics tab and press **Technology Base**. The window has five pages: **The Board** (sites, meters, levers, ledger), **The Firms** (the six blocs), **Washington** (Attention, the six agencies and their programs), **The Crises** (the eight crises and their clocks) and **The Docket** (the thirteen cases). The levers are also decisions under **Decisions → The American Technology Base**; a button and its decision use the same triggers and effects.
+Open the politics tab and press **Technology Base**. The window has six pages: **The Board** (sites, meters, levers, ledger), **The Firms** (the six blocs), **Washington** (Attention, the six agencies and their programs), **The Crises** (the eight crises and their clocks), **The Forecast** (the nine paths, the era verdicts, the ending) and **The Docket** (the thirteen cases). The levers are also decisions under **Decisions → The American Technology Base**; a button and its decision use the same triggers and effects.
 
 - **Meters** (0 to 100): Talent, Capital, Demand and Openness. Each drifts two points a month toward what the levers support.
 - **Sites**: Bell Labs from the start, Silicon Valley from 13 February 1956, Microsoft from 4 April 1975. Each has Momentum, which drifts one point a month toward its own mix of the meters. Microsoft also has a hold on the desktop, which builds from August 1981 while its Momentum is above 50.
@@ -61,6 +61,45 @@ An AI United States starts each record program on its first day at no cost, so i
 - Each result is written to `USA_sv_ext_crisis_<key>` (1 weathered, 2 lost) for the Congress and presidency work, and adds to a path score (`USA_sv_path_<path>`) that stage 6 will read.
 - A crisis that opened before the campaign began went as on the record.
 
+### Paths and endings
+
+| Ending | What counts toward it |
+| --- | --- |
+| The Open Valley (the record) | Crises weathered, an open field, the Valley's Momentum |
+| The Computer Utility | The Bell cases dropped or never brought; closed once Bell is broken up |
+| Big Blue's Century | No case against IBM, IBM's Share kept |
+| The Eastern Establishment | The eight gone east, Route 128 larger than the Valley |
+| The Rising Sun | The memory business lost, Japan Inc.'s Share, no Sematech |
+| One Microsoft Way | No case against Microsoft, the browser war lost; closed if Microsoft is divided |
+| The Baby Bills | Microsoft divided in 2001 |
+| The Arsenal | Strict export controls, heavy procurement, a closed field |
+| Rust and Sand | Breakthroughs lost, Talent low, crises lost |
+
+- Each path has a **score**, counted afresh each month: a base, what crises have added, what the era verdicts have added, and the points of each mark that holds that day. The Why button beside a path on The Forecast lists its marks. The first path wins a tie.
+- **Era verdicts** in January 1968, 1984 and 1995: the leading path is recorded, gets 2 points for good, and a player gets a page.
+- **The ending**: on 1 January 2004 the leading path closes the board. The country keeps a national spirit; a player also gets a super event and an epilogue page. An AI United States keeps the record's course and ends in The Open Valley.
+- The Congress and presidency work adds to `USA_sv_ext_path_<path>`; the score reads it.
+- One modelled course reaches each ending (`Paths.COURSES` in `test_board.py`).
+
+### The technology branch
+
+Every focus tree of the United States carries a small technology branch for its decade: five branches (1950s to 1990s) of five focuses each, 25 in all. A tree belongs to the decade of the election year in its name (1948 to 1956 the 1950s, 1960 to 1968 the 1960s, 1972 to 1976 the 1970s, 1980 to 1988 the 1980s, 1992 and 1996 the 1990s).
+
+| Decade | Root | Two focuses on the board | The choice (the record's first) |
+| --- | --- | --- | --- |
+| 1950s | Science, the Endless Frontier | Science in the Classroom; Transistors for the Services | A Decree for the Bell System, or The System Whole |
+| 1960s | The Research Universities | Computer Science Departments; A Network of Computers | Software Sold Separately, or The National Champion |
+| 1970s | The Entrepreneurs | Free the Pension Funds; Very Large Scale Integration | Break Up the Bell System, or The Regulated Monopoly |
+| 1980s | The Competitiveness Debate | Patents for the Laboratories; A Consortium for Chips | Managed Trade, or Free Trade in Chips |
+| 1990s | The Information Superhighway | Open the Network to Commerce; Visas for Engineers | Police the Desktop, or Leave Software Alone |
+
+- Every focus gives one research bonus for computing, to any country.
+- What a focus does on the board is given to a player only: Attention, a program started at no cost in Attention (or +1 Attention if that program cannot be started now), a meter moved for good, Standing with a bloc, or points toward a path.
+- The two focuses of a choice exclude each other. The record's side adds 2 to The Open Valley; the other side adds 4 to another path and 15 Standing with the bloc it favours. An AI country never takes the other side.
+- The branch is hidden when the game rule turns the board off.
+- One existing focus is linked: `USA_FP84_Strengthen_Technological_Export_Controls` (`common/national_focus/USA_1984_Term_FP.txt`) also sets the export lever to Strict for a player.
+- No focus queues a bill, and none repeats a law a president's own tree already has (NASA, ARPA, the National Defense Education Act and the rest stay where they are).
+
 ### The six blocs
 
 Ma Bell, the Valley and Redmond are the three sites. Big Blue (IBM), Route 128 and Japan Inc. (from 1970) are rivals with a strength of their own, built from the same four meters.
@@ -90,19 +129,26 @@ An AI United States keeps every lever in the middle and takes the record's answe
 | [board_programs.py](board_programs.py) | The programs' part of the build, called by `build_board.py` |
 | [crises.json](crises.json) | The eight crises: dates, test, responses, what a loss moves, text, sources |
 | [board_crises.py](board_crises.py) | The crises' part of the build, called by `build_board.py` |
-| [build_board.py](build_board.py) | Writes the generated script and text from the five data files |
+| [paths.json](paths.json) | The nine paths: marks and points, the era verdicts, the closing day, each ending's text and spirit |
+| [board_paths.py](board_paths.py) | The paths' part of the build, and the endings' rows for the super event table |
+| [focuses.json](focuses.json) | The technology branch: five decades of five focuses, where each root stands, what each focus does on the board |
+| [board_focus.py](board_focus.py) | The focus branch's part of the build, and the code that finds each USA tree's decade |
+| [attach_focus.py](attach_focus.py) | Writes one `shared_focus` line into every USA tree (`--check` reports, `--detach` takes the lines out) |
+| [build_board.py](build_board.py) | Writes the generated script and text from the seven data files |
 | [build_screen.py](build_screen.py) | Writes the window: layout, scripted GUI, text and the drawn textures |
 | `_tools/gui_preview/render_silicon_valley.py` | Draws each page of the window to a PNG from the interpreter's state |
 | [script_sim.py](script_sim.py) | A small interpreter that runs the board's own script files offline, day by day |
 | [board_model.py](board_model.py) | Plays courses through the interpreter: what each lands and loses, the bars, the late-bookmark values |
-| [test_board.py](test_board.py) | Unit tests on the script: both bookmarks, the seeded pages, the levers, the blocs, the programs, the crises, the screen's buttons, the game rule, text keys |
+| [test_board.py](test_board.py) | Unit tests on the script: both bookmarks, the seeded pages, the levers, the blocs, the programs, the crises, the paths and endings, the screen's buttons, the game rule, text keys |
 
 Generated, never edited by hand (all named `USA_Silicon_Valley_Board...`):
 
-- by `build_board.py`: `_breakthroughs.txt` (effects), `_breakthrough_events.txt`, `_breakthroughs_l_english.yml`, `_levers.txt`, `_lever_triggers.txt`, `_decisions.txt`, `_blocs.txt` (effects), `_bloc_events.txt`, `_blocs_l_english.yml`, `_programs.txt` (effects), `_program_triggers.txt`, `_program_events.txt`, `_programs_scripted_localisation.txt`, `_programs_l_english.yml`, `_crises.txt` (effects), `_crisis_triggers.txt`, `_crisis_decisions.txt`, `_crisis_events.txt`, `_crises_l_english.yml`;
+- by `build_board.py`: `_breakthroughs.txt` (effects), `_breakthrough_events.txt`, `_breakthroughs_l_english.yml`, `_levers.txt`, `_lever_triggers.txt`, `_decisions.txt`, `_blocs.txt` (effects), `_bloc_events.txt`, `_blocs_l_english.yml`, `_programs.txt` (effects), `_program_triggers.txt`, `_program_events.txt`, `_programs_scripted_localisation.txt`, `_programs_l_english.yml`, `_crises.txt` (effects), `_crisis_triggers.txt`, `_crisis_decisions.txt`, `_crisis_events.txt`, `_crises_l_english.yml`, `_paths.txt` (effects), `_ideas.txt`, `_path_events.txt`, `_paths_scripted_localisation.txt`, `_paths_l_english.yml`;, and the focus branch: `common/national_focus/USA_Silicon_Valley_Board_focus.txt` and `_focus_l_english.yml`.
 - by `build_screen.py`: `interface/USA_Silicon_Valley_Board.gfx` and `.gui`, `common/scripted_guis/USA_Silicon_Valley_Board.txt`, `_screen_scripted_localisation.txt`, `_screen_l_english.yml` and the PNG files in `gfx/interface/silicon_valley/`.
 
 Three files of the mod carry a hand edit for the window's button on the politics tab (entry 53 of `country_politics_list`): `common/scripted_guis/Parliament.txt` (the click), `common/scripted_localisation/IC_localisation.txt` (the label, in `Pol_Button_Name`) and `common/scripted_effects/00_scripted_effects.txt` (`close_all_windows` also closes this window). Entry 52 is taken by Albania.
+
+The nine endings are rows 217 to 225 of `_tools/super_events/super_events.csv`, with three lines each in `localisation/english/CWIC_Super_Events_l_english.yml`. Both come from `board_paths.super_rows` and `super_loc`; after changing an ending's name, option or banner in `paths.json`, change those lines to match and run `python _tools/super_events/build_super_events.py`. A test compares them. All nine use one placeholder picture (`GFX_Big_USA_Moon_Landing`).
 
 ## Changing things
 
@@ -111,6 +157,10 @@ To add or change a card, edit `breakthroughs.json` and rebuild. A card's `id` is
 To add or change a request, edit `blocs.json` and rebuild. A request's `id` is its event number (`USA_SVA.<id>`). Its time must contain the first day of a month, because the monthly pulse opens it, and two requests of one bloc must not overlap; the build stops if either rule is broken. To add or change a program, edit `programs.json` and rebuild. Its `id` is its event number (`USA_SVP.<id>`). `start` is the record's date and `months` the record's length; the need is worked out from them. A program with `"alternative": true` needs its own `closes` date.
 
 To add or change a crisis, edit `crises.json` and rebuild. Its `id` is its opening page (`USA_SVC.<id>`; the reports are the id plus 100 and plus 200). A test is either a `measure` (one variable against `bar`) or `conditions` (how many hold, against `bar`). `when` is `any` (weathered on the first pulse the test holds) or `end` (judged once, when the clock ends). A pass may move no meter; the build stops if one does. After a change, run the tests: they check that the record's course still weathers every crisis.
+
+To change a path, edit `paths.json` and rebuild. A mark is a trigger, its points and its words; `closed` is a trigger under which the path scores nothing. Keep the record's path first. After a change run the tests: the record's course must lead with the first path every month from both bookmarks, and each ending must still be reached by its course.
+
+To change a focus, edit `focuses.json` and rebuild. A branch's root stands at `at`, in a block that is free in every tree of its decade (shared focuses in this mod stand at fixed places, so the place must be free in all of them); a focus's own `x` and `y` are counted from the root. After adding a USA tree, run `python -B _tools/silicon_valley/attach_focus.py`; it gives each tree the line for its decade once and touches nothing else. `attach_focus.py --check` and the unit tests fail if a tree is without its branch.
 
 To change the window, edit `build_screen.py` and rebuild; then check the text fit and look at the pictures.
 
@@ -146,7 +196,7 @@ A late bookmark is seated in two places that must agree with the record's course
 
 ## Design values and sources
 
-Every number of play is a design value: the meter targets, the weights, the bars, the bonuses, what each answer moves, and every figure of the blocs (strength, the size of each trade by era, Standing, what a request is worth) and of the programs (Attention, what a program takes and gives) and of the crises (the bars, the lifts, the length of a clock where the record gives no end, what a loss moves). The dates are from the record and were checked on 2026-12-26. Each card's source and a note on its date are in `breakthroughs.json`. Each showdown's are in the comment above its event. Each request's are in `blocs.json` and in the comment above its page. Each program's are in `programs.json` and each crisis's in `crises.json`.
+Every number of play is a design value: the meter targets, the weights, the bars, the bonuses, what each answer moves, and every figure of the blocs (strength, the size of each trade by era, Standing, what a request is worth) and of the programs (Attention, what a program takes and gives) and of the crises (the bars, the lifts, the length of a clock where the record gives no end, what a loss moves) and of the paths (the points, the years of the verdicts, the closing day, the spirits). The endings other than the first are readings of how the record could have gone, not facts of it. The dates are from the record and were checked on 2026-12-26. Each card's source and a note on its date are in `breakthroughs.json`. Each showdown's are in the comment above its event. Each request's are in `blocs.json` and in the comment above its page. Each program's are in `programs.json` and each crisis's in `crises.json`.
 
 These dates rest on one source or a search summary and may be corrected:
 
@@ -169,7 +219,7 @@ This branch does not have the Venture module, the Sponsor's Ledger or `CWIC_Fina
 
 ## Still to do
 
-Stages of the plan, in order. Stages 0 to 4 are done offline. Stages 5 and 7 are being written by another hand in [extensions/](extensions/), as a staged overlay that is not yet part of the mod; see its README.
+Stages of the plan, in order. Stages 0 to 4, 6 and 8 are done offline. Stages 5 and 7 are being written by another hand in [extensions/](extensions/), as a staged overlay that is not yet part of the mod; see its README.
 
 | Stage | Delivers | State |
 | --- | --- | --- |
@@ -179,13 +229,15 @@ Stages of the plan, in order. Stages 0 to 4 are done offline. Stages 5 and 7 are
 | 3 | Attention, six agencies, programs; the money payments removed | Done |
 | 4 | Eight crises with clocks; The Crises | Done |
 | 5 | People and firm forks | In `extensions/`, not integrated |
-| 6 | Path scores, forecast, nine endings | |
+| 6 | Path scores, The Forecast, era verdicts, nine endings with super events | Done |
 | 7 | Congress, the president | In `extensions/`, not integrated |
-| 8 | Focus branch | |
+| 8 | Focus branch: five decade branches on all 167 USA trees | Done |
 | 9 | Companies and the Soviet tie-in (optional) | |
 
 Open points:
 
 1. **Play it.** Nothing has run in the game. Both bookmarks as the United States: open the window from the politics tab, move a lever, grant and refuse a request from the page and from The Firms, land a card, lose a card, answer each showdown both ways. One observer game for the AI's answers. Two things only the game can settle: whether the bars fill, and whether a hidden card's buttons stay hidden.
 2. **Balance.** One spending lever at its low setting loses every Bell Labs card, and since the crises a course that is behind falls further: procurement low alone lands 6 of 29, grants low alone 8. The modelled courses take no response to a crisis; whether a player who does can hold such a course is for play to show. Lenient antitrust and strict export controls cost almost nothing. Three refusals within eight years can be reached only by Japan Inc. with the present list of requests, so only its card and its pages mention the rule.
-3. **A hostile rival** (Big Blue, Route 128, Japan Inc.) has no effect of its own until stage 7 gives it one in Congress.
+3. **Art.** Wanted: nine super event pictures for the endings, pictures for the eight crisis pages (six existing news pictures stand in) and for the showdown, program and verdict pages, which all use the generic report picture.
+4. **The focus branch in the game.** The places of the five roots were chosen from a survey of the trees' coordinates, not seen in the game: open one tree of each decade and one alternate president's tree and look for an overlap. `focus_lint.py` was not run on the branch (its cache does not exist on this branch and takes long to build); the unit tests cover the branch instead.
+5. **A hostile rival** (Big Blue, Route 128, Japan Inc.) has no effect of its own until stage 7 gives it one in Congress.

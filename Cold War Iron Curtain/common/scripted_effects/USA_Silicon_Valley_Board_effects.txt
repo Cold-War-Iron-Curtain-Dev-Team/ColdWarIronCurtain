@@ -115,6 +115,7 @@ USA_sv_init = {
 		USA_sv_program_init = yes	# Attention, the agencies and their programs (generated)
 		USA_sv_bloc_init = yes
 		USA_sv_crisis_init = yes		# the eight crises (generated)
+		USA_sv_path_init = yes		# the nine paths and the era verdicts (generated)
 		USA_sv_sync = yes
 	}
 }
@@ -164,6 +165,7 @@ USA_sv_pulse = {
 	USA_sv_showdowns = yes
 	USA_sv_breakthroughs = yes
 	USA_sv_yearly = yes
+	USA_sv_path_pulse = yes		# path scores, era verdicts and the ending (USA_Silicon_Valley_Board_paths.txt, generated)
 	USA_sv_sync = yes
 }
 
@@ -409,11 +411,12 @@ USA_sv_yearly = {
 		if = {
 			limit = { check_variable = { USA_sv_cost_year > 0 } }
 			add_to_variable = { USA_sv_attention = 3 }
+			clamp_variable = { var = USA_sv_attention min = 0 max = 6 }
 			if = {
-				limit = { is_ai = no check_variable = { USA_sv_crises_open > 0 } }
+				# After the cap, so that a full hand does not hide what a crisis holds back.
+				limit = { is_ai = no check_variable = { USA_sv_crises_open > 0 } check_variable = { USA_sv_attention > 0 } }
 				subtract_from_variable = { USA_sv_attention = 1 }
 			}
-			clamp_variable = { var = USA_sv_attention min = 0 max = 6 }
 			if = {
 				limit = { is_ai = no }
 				USA_sv_lever_upkeep = yes

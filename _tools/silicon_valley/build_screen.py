@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import board_crises  # noqa: E402
+import board_paths  # noqa: E402
 import board_programs  # noqa: E402
 import build_board  # noqa: E402
 
@@ -104,7 +105,8 @@ METERS = (
 LEVER_NAMES = {"proc": "Defense and Space Procurement", "univ": "University Research Grants",
                "immig": "Engineer Immigration", "trust": "Antitrust Posture", "export": "Export Controls",
                "japan": "Trade Stance toward Japan"}
-TABS = (("board", "The Board"), ("firms", "The Firms"), ("washington", "Washington"), ("crises", "The Crises"), ("docket", "The Docket"))
+TABS = (("board", "The Board"), ("firms", "The Firms"), ("washington", "Washington"), ("crises", "The Crises"), ("forecast", "The Forecast"), ("docket", "The Docket"))
+PATH_TABLE = board_paths.load()
 CRISIS_TABLE = board_crises.load()
 PROGRAM_TABLE = board_programs.load()
 BLOC_TABLE = json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))
@@ -440,7 +442,7 @@ def program_state(program):
     done, seeded, need = (f"has_country_flag = USA_sv_prog_{kind}_{key}" for kind in ("done", "seeded", "need"))
     return [
         (done, loc("USA_sv_ui_prog_done", "§GDelivered.§!")),
-        (f"check_variable = {{ USA_sv_prog_{key} > 0 }} {seeded}", loc("USA_sv_ui_prog_seeded", "Under way since before this campaign.")),
+    ] + ([(f"check_variable = {{ USA_sv_prog_{key} > 0 }} {seeded}", loc("USA_sv_ui_prog_seeded", "Under way since before this campaign."))] if program["need"] else []) + [
         (f"check_variable = {{ USA_sv_prog_{key} > 0 }}", loc(f"USA_sv_ui_prog_run_{key}", f"Under way: [?USA_sv_ui_prog_{key}|0] per cent.")),
         (f"NOT = {{ USA_sv_agency_{program['agency']} = yes }}", loc("USA_sv_ui_prog_no_agency", "§gIts agency does not exist.§!")),
         (f"NOT = {{ date > {program['start']} }}", loc(f"USA_sv_ui_prog_due_{key}", f"Expected {month_year(program['start'])}. Takes {cost} Attention.")),
@@ -539,7 +541,42 @@ def crises_tab(page):
             TRIGGERS[f"{name}_done_visible"] = did
 
 
-BUILDERS = {"board": board_tab, "firms": firms_tab, "washington": washington_tab, "crises": crises_tab, "docket": docket_tab}
+def forecast_tab(page):
+    table = PATH_TABLE
+    paths, year = table["paths"], int(table["close"].split(".")[0]) + 1
+    top = page.box("sv_forecast_top", 0, 0, 1140, 96, panel(1140, 96))
+    top.text("sv_forecast_head", 14, 10, 700, 18, selector("USA_sv_ui_forecast_head", [
+        ("has_country_flag = USA_sv_closed", loc("USA_sv_ui_forecast_closed", "The board has closed. The ending:")),
+        (None, loc("USA_sv_ui_forecast_heading", "As things stand, the country is heading toward:"))]))
+    top.text("sv_forecast_lead", 14, 34, 1110, 24, loc("USA_sv_ui_forecast_lead", "§Y[USA_sv_lead_name]§!: [USA_sv_lead_line]"), "hoi_18mbs")
+    top.text("sv_forecast_second", 14, 64, 1110, 18, loc("USA_sv_ui_forecast_second", "Behind it: [USA_sv_second_name]."))
+    rows = page.box("sv_paths", 0, 108, 660, 532, panel(660, 532))
+    rows.text("sv_paths_title", 14, 10, 500, 22, loc("USA_sv_ui_paths_title", "The Nine Paths"), "hoi_20bs")
+    for index, path in enumerate(paths):
+        key, y = path["key"], 40 + index * 54
+        rows.text(f"sv_path_{key}_name", 14, y, 380, 18, f"USA_sv_path_{key}", "hoi_18mbs")
+        rows.text(f"sv_path_{key}_score", 480, y, 110, 18, loc(f"USA_sv_ui_path_score_{key}", f"[?USA_sv_score_{key}|0]"), align="right")
+        rows.button(f"sv_path_{key}_why", 602, y - 2, 44, 22, loc("USA_sv_ui_why", "Why"), f"USA_sv_path_{key}_tip")
+        rows.bar(f"sv_path_{key}_bar", 14, y + 22, 632, 6, "amber", f"USA_sv_ui_score_{key}")
+        entries = [(path["closed"], loc(f"USA_sv_ui_path_closed_{key}", f"§gClosed: {path['closed_words']}§!"))] if "closed" in path else []
+        rows.text(f"sv_path_{key}_line", 14, y + 31, 632, 18, selector(f"USA_sv_ui_path_line_{key}", entries + [(None, f"USA_sv_path_{key}_line")]))
+    eras = page.box("sv_eras", 672, 108, 468, 250, panel(468, 250))
+    eras.text("sv_eras_title", 14, 10, 440, 22, loc("USA_sv_ui_eras_title", "Verdicts of the Eras"), "hoi_20bs")
+    for index, era in enumerate(table["checkpoints"]):
+        y, due = 44 + index * 66, int(era["date"].split(".")[0]) + 1
+        eras.text(f"sv_era_{era['id']}_name", 14, y, 440, 18, f"USA_sv_era_{era['id']}_name", "hoi_18mbs")
+        eras.text(f"sv_era_{era['id']}_verdict", 14, y + 22, 440, 18, selector(f"USA_sv_ui_era_{era['id']}", [
+            (f"check_variable = {{ USA_sv_era_{era['id']} = {path['number']} }}", f"USA_sv_path_{path['key']}") for path in paths
+        ] + [(None, loc(f"USA_sv_ui_era_due_{era['id']}", f"§gTo be judged in January {due}.§!"))]))
+    ledger = page.box("sv_fc_ledger", 672, 370, 468, 270, panel(468, 270))
+    ledger.text("sv_fc_ledger_title", 14, 10, 440, 22, loc("USA_sv_ui_fc_ledger_title", "The Ledger"), "hoi_20bs")
+    ledger.text("sv_fc_ledger_cards", 14, 44, 440, 18, loc("USA_sv_ui_fc_ledger_cards", "Breakthroughs landed: §G[?USA_sv_landed|0]§!   lost: §R[?USA_sv_lost|0]§!"))
+    ledger.text("sv_fc_ledger_crises", 14, 68, 440, 18, loc("USA_sv_ui_fc_ledger_crises", "Crises weathered: §G[?USA_sv_ui_crises_passed|0]§!   lost: §R[?USA_sv_ui_crises_lost|0]§!   open: §Y[?USA_sv_crises_open|0]§!"))
+    ledger.text("sv_fc_ledger_note", 14, 104, 440, 150, loc("USA_sv_ui_fc_ledger_note", f"A path's score is counted afresh each month from what has been decided and from how the field stands; the Why button beside a path lists what counts. Each era's verdict adds {table['era_bonus']} to the path that led. The path in front when the board closes, in January {year}, is the ending, and leaves the country a national spirit."))
+
+
+BUILDERS = {"board": board_tab, "firms": firms_tab, "washington": washington_tab, "crises": crises_tab, "forecast": forecast_tab,
+            "docket": docket_tab}
 
 
 # ---------------------------------------------------------------- the window

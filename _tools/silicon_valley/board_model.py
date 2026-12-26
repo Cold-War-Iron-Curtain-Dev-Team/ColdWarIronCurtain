@@ -37,6 +37,15 @@ def crises_lost(board):
     return [name for key, name in CRISES.items() if board.vars.get(f"USA_sv_crisis_{key}") == 3]
 
 
+ENDINGS = [path["name"] for path in json.loads((HERE / "paths.json").read_text(encoding="utf-8"))["paths"]]
+
+
+def ending(board):
+    """The name of the ending a course closed on, or None if the board is still open."""
+    number = int(board.vars.get("USA_sv_ending", 0))
+    return ENDINGS[number - 1] if number else None
+
+
 def keep_up(board, keys=PROGRAMS):
     """A player who starts every program as soon as it is open and Washington has the Attention."""
     for key in keys:
@@ -164,7 +173,8 @@ def report(name, board):
     late = [names[cid] for cid in live if result[cid] == "late"]
     lost = [names[cid] for cid in live if result[cid] == "lost"]
     print(f"{name}: landed {len(landed)}/{len(live)}" + (f"; late: {', '.join(late)}" if late else "") + (f"; lost: {', '.join(lost)}" if lost else "")
-          + (f"; crises lost: {', '.join(crises_lost(board))}" if crises_lost(board) else ""))
+          + (f"; crises lost: {', '.join(crises_lost(board))}" if crises_lost(board) else "")
+          + (f"; ending: {ending(board)}" if ending(board) else ""))
 
 
 def main():

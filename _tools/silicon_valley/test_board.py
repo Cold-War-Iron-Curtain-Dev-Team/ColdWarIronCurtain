@@ -587,6 +587,10 @@ class Crises(unittest.TestCase):
         board.vars["USA_sv_attention"] = 0.0
         board.advance("1958.1.2")
         self.assertEqual(board.vars["USA_sv_attention"], 2.0)
+        full = Board(ai=False).advance("1957.12.31")
+        full.vars["USA_sv_attention"] = 6.0
+        full.advance("1958.1.2")
+        self.assertEqual(full.vars["USA_sv_attention"], 5.0, msg="a full hand does not hide what a crisis holds back")
 
     def test_sputnik_is_lost_without_the_schools(self):
         board = Board(ai=False).advance("1957.11.2")
@@ -636,6 +640,178 @@ class Crises(unittest.TestCase):
     def test_a_player_who_starts_nothing_loses_crises_too(self):
         self.assertIn("Sputnik", model.crises_lost(self.idle))
         self.assertEqual(model.crises_lost(model.course(player=True)), [])
+
+
+def procurement_low_until_1958(state):
+    state.vars["USA_sv_lv_proc"] = 0.0 if state.date < (1958, 1, 1) else 1.0
+
+
+class Paths(unittest.TestCase):
+    TABLE = build_board.board_paths.load()
+    NUMBER = {path["key"]: path["number"] for path in TABLE["paths"]}
+    # One modelled course for each ending. The first is the record's.
+    COURSES = {
+        "open": {},
+        "utility": {"answers": {2: "c", 6: "b"}},
+        "blue": {"answers": {4: "b"}},
+        "eastern": {"player": True, "hook": procurement_low_until_1958},
+        "rising": {"levers": {"japan": 0}, "answers": {9: "c"}},
+        "redmond": {"answers": {11: "b"}},
+        "bills": {"answers": {12: "b"}},
+        "arsenal": {"levers": {"export": 2, "proc": 2}, "answers": {1: "b"}},
+        "rust": {"levers": {"proc": 0, "univ": 0, "immig": 0}},
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.boards = {key: model.course(**course) for key, course in cls.COURSES.items()}
+
+    def test_every_ending_is_reached_by_a_modelled_course(self):
+        self.assertEqual(set(self.COURSES), set(self.NUMBER))
+        for key, board in self.boards.items():
+            self.assertEqual(board.vars["USA_sv_ending"], self.NUMBER[key], msg=f"{key} ended in {model.ending(board)}")
+            self.assertTrue(board.has_flag(board.flags, "USA_sv_closed"), msg=key)
+            self.assertEqual({idea for idea in board.ideas if idea.startswith("USA_sv_ending_")}, {f"USA_sv_ending_{key}"})
+
+    def test_the_record_leads_with_the_first_path_from_both_bookmarks(self):
+        for start in (model.START_1949, model.START_1980):
+            leads = set()
+            board = model.course(start=start, hook=lambda state, leads=leads: leads.add(state.vars["USA_sv_lead"]))
+            self.assertEqual(leads, {1.0}, msg=start)
+            self.assertEqual([board.vars[f"USA_sv_era_{era['id']}"] for era in self.TABLE["checkpoints"]], [1.0] * 3, msg=start)
+            self.assertEqual(board.vars["USA_sv_ending"], 1.0, msg=start)
+
+    def test_a_bloc_that_holds_the_government_still_counts_as_an_ally(self):
+        scores = []
+        for state in (0.0, 4.0, 5.0):
+            board = Board(start="1975.1.1", ai=False)
+            board.vars["USA_sv_state_ibm"] = state
+            board.run([("USA_sv_path_scores", "=", "yes")], {})
+            scores.append(board.vars["USA_sv_score_blue"])
+        self.assertEqual((scores[1] - scores[0], scores[2] - scores[0]), (3.0, 3.0))
+
+    def test_an_era_verdict_names_the_path_it_was_given_to(self):
+        events = (MOD / "events/USA_Silicon_Valley_Board_path_events.txt").read_text(encoding="utf-8")
+        text = (MOD / "localisation/english/USA_Silicon_Valley_Board_paths_l_english.yml").read_text(encoding="utf-8-sig")
+        named = (MOD / "common/scripted_localisation/USA_Silicon_Valley_Board_paths_scripted_localisation.txt").read_text(encoding="utf-8")
+        for era in build_board.board_paths.load()["checkpoints"]:
+            self.assertIn(f"custom_effect_tooltip = USA_sv_era_{era['id']}_tt", events)
+            self.assertIn(f"[USA_sv_era_{era['id']}_winner]", text)
+            self.assertIn(f"name = USA_sv_era_{era['id']}_winner", named)
+
+    def test_both_bookmarks_score_the_record_alike(self):
+        late = model.course(start=model.START_1980)
+        for path in self.TABLE["paths"]:
+            name = f"USA_sv_score_{path['key']}"
+            self.assertEqual(late.vars[name], self.boards["open"].vars[name], msg=name)
+
+    def test_a_closed_path_scores_nothing(self):
+        record = self.boards["open"]
+        self.assertEqual((record.vars["USA_sv_score_utility"], record.vars["USA_sv_score_bills"]), (0.0, 0.0))
+        self.assertEqual(self.boards["bills"].vars["USA_sv_score_redmond"], 0.0)
+
+    def test_only_a_player_gets_the_verdicts_the_super_event_and_the_epilogue(self):
+        record, player = self.boards["open"], self.boards["eastern"]
+        self.assertFalse([entry for entry in record.log if entry[1].startswith("USA_SVE.")])
+        self.assertFalse([name for name in record.stats if name.startswith("Super_Event_")])
+        pages = [entry[1] for entry in player.log if entry[1].startswith("USA_SVE.")]
+        self.assertEqual(pages, ["USA_SVE.1", "USA_SVE.2", "USA_SVE.3", f"USA_SVE.{10 + self.NUMBER['eastern']}"])
+        self.assertEqual({name: count for name, count in player.stats.items() if name.startswith("Super_Event_")},
+                         {"Super_Event_USA_SV_Eastern_Play": 1})
+
+    def test_the_board_closes_once(self):
+        board = Board(start="2003.11.1", ai=False).advance("2004.3.2")
+        self.assertEqual(board.stats["Super_Event_USA_SV_Open_Play"], 1)
+        board.run([("USA_sv_close", "=", "yes")], {})
+        self.assertEqual(board.stats["Super_Event_USA_SV_Open_Play"], 1)
+        self.assertEqual(len([entry for entry in board.log if entry[1] == "USA_SVE.11"]), 1)
+
+    def test_the_super_event_table_and_its_text_hold_every_ending(self):
+        paths = build_board.board_paths
+        table = (MOD.parent / "_tools/super_events/super_events.csv").read_text(encoding="utf-8-sig").splitlines()
+        for row in paths.super_rows(self.TABLE):
+            self.assertIn(row, table)
+        text = (MOD / "localisation/english/CWIC_Super_Events_l_english.yml").read_text(encoding="utf-8-sig").splitlines()
+        for line in paths.super_loc(self.TABLE):
+            self.assertIn(line, text)
+        generated = (MOD / "common/scripted_effects/CWIC_Super_Event_Generated_Effects.txt").read_text(encoding="utf-8-sig")
+        for path in self.TABLE["paths"]:
+            self.assertIn(f"{paths.super_effect(path)} = {{", generated)
+
+
+class Focus(unittest.TestCase):
+    FOCUS = build_board.board_focus
+    TABLE = build_board.board_focus.load()
+    YEAR = {"50": "1955.3.1", "60": "1966.3.1", "70": "1978.3.1", "80": "1987.9.1", "90": "1994.3.1"}
+
+    @classmethod
+    def setUpClass(cls):
+        tree = parse_file(MOD / "common/national_focus" / cls.FOCUS.OUT_NAME)
+        cls.focuses = {first(body, "id"): body for kind, _, body in tree if kind == "shared_focus"}
+
+    def each(self):
+        for decade in self.TABLE["decades"]:
+            for focus in decade["focuses"]:
+                yield decade, focus, self.FOCUS.focus_id(decade, focus)
+
+    def test_every_usa_tree_carries_the_branch_of_its_decade_once(self):
+        self.assertEqual(self.FOCUS.problems({decade["key"] for decade in self.TABLE["decades"]}), [])
+        self.assertGreater(len(self.FOCUS.tree_files()), 150)
+
+    def test_every_focus_is_written_with_its_links(self):
+        self.assertEqual(set(self.focuses), {name for _, _, name in self.each()})
+        for decade, focus, name in self.each():
+            body = self.focuses[name]
+            for word in ("prerequisite", "mutually_exclusive"):
+                for link in every(body, word):
+                    self.assertIn(first(link, "focus"), self.focuses, msg=name)
+            self.assertEqual(first(body, "allow_branch") is not None, focus["key"] == "root", msg=name)
+            if not focus["record"]:
+                self.assertEqual(first(first(body, "ai_will_do"), "factor"), "0", msg=name)
+                self.assertIsNotNone(first(body, "mutually_exclusive"), msg=name)
+        places = [(first(body, "x"), first(body, "y"), name[:9]) for name, body in self.focuses.items()]
+        self.assertEqual(len(places), len(set(places)))
+
+    def test_icons_and_text_exist(self):
+        sprites = "".join(path.read_text(encoding="utf-8", errors="replace") for path in (MOD / "interface").glob("*.gfx"))
+        keys = loc_keys()
+        for _, _, name in self.each():
+            self.assertIn(f'"{first(self.focuses[name], "icon")}"', sprites, msg=name)
+            for key in (name, name + "_desc", name + "_tt"):
+                self.assertIn(key, keys)
+        self.assertIn(self.TABLE["bonus"]["name"], keys)
+
+    def test_the_boards_part_is_a_players_only(self):
+        watched = ("USA_sv_attention", "USA_sv_off_", "USA_sv_stand_", "USA_sv_path_", "USA_sv_prog_")
+        for decade, _focus, name in self.each():
+            reward = first(self.focuses[name], "completion_reward")
+            for ai in (True, False):
+                board = Board(start=self.YEAR[decade["key"]], ai=ai)
+                board.vars["USA_sv_attention"] = 2.0
+                before = {key: value for key, value in board.vars.items() if key.startswith(watched)}
+                board.run(reward, {})
+                after = {key: value for key, value in board.vars.items() if key.startswith(watched)}
+                self.assertEqual(before == after, ai, msg=f"{name} for {'an AI country' if ai else 'a player'}")
+                self.assertEqual(board.stats["add_tech_bonus"], 1, msg=name)
+
+    def test_a_program_focus_starts_its_program_at_no_cost_or_gives_attention(self):
+        reward = first(self.focuses["USA_sv_f60_net"], "completion_reward")
+        for start, started, attention in (("1966.3.1", 1.0, 2.0), ("1961.3.1", 0.0, 3.0)):
+            board = Board(start="1961.1.1", ai=False).advance(start)    # seated before the program opens, so it is not under way
+            board.vars["USA_sv_attention"] = 2.0
+            board.run(reward, {})
+            self.assertEqual((board.vars["USA_sv_prog_arpanet"], board.vars["USA_sv_attention"]), (started, attention), msg=start)
+
+    def test_a_choice_against_the_record_moves_its_path(self):
+        board = Board(start="1955.3.1", ai=False)
+        board.run(first(self.focuses["USA_sv_f50_whole"], "completion_reward"), {})
+        self.assertEqual(board.vars["USA_sv_path_utility"], 4.0)
+
+    def test_the_export_focus_of_1984_sets_the_lever(self):
+        text = (MOD / "common/national_focus/USA_1984_Term_FP.txt").read_text(encoding="utf-8", errors="replace")
+        block = text[text.index("id = USA_FP84_Strengthen_Technological_Export_Controls"):][:900]
+        self.assertIn("set_variable = { USA_sv_lv_export = 2 }", block)
+        self.assertIn("USA_sv_tt_export_strict_focus", loc_keys())
 
 
 class References(unittest.TestCase):

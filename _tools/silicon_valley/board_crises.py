@@ -41,6 +41,7 @@ def plain(text):
 def load():
     table = json.loads(CRISES.read_text(encoding="utf-8"))
     blocs = {bloc["key"]: bloc["name"] for bloc in json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))["blocs"]}
+    table["rivals"] = timing.rivals()
     programs = timing.load()
     costs = {program["cost"] for program in programs["programs"]} | {programs["trial_cost"], 1}
     table["attention_most"] = programs["attention_most"]
@@ -70,17 +71,18 @@ def load():
             assert response["cost"] in costs, f"{name}: no text says Washington has {response['cost']} Attention"
             assert response["lift"] >= 0 and plain(response["name"]) and plain(response["line"]), name
             assert len(response["name"]) <= 28, f"{name}: {response['name']} is too long for its button"
-            check_moves(name, response, blocs)
+            check_moves(name, response, blocs, table["rivals"])
         for outcome in ("pass", "fail"):
-            check_moves(name, crisis[outcome], blocs)
+            check_moves(name, crisis[outcome], blocs, table["rivals"])
         assert not crisis["pass"].get("offsets") and not crisis["pass"].get("strength") and not crisis["pass"].get("standing"), \
             f"{name}: a pass must move no meter, or the record's course changes"
     return table
 
 
-def check_moves(name, moves, blocs):
+def check_moves(name, moves, blocs, rivals):
     assert set(moves.get("offsets", {})) <= set(timing.METER_WORDS), f"{name}: unknown offset"
-    assert set(moves.get("strength", {})) <= set(blocs) and set(moves.get("standing", {})) <= set(blocs), f"{name}: unknown bloc"
+    assert set(moves.get("strength", {})) <= rivals, f"{name}: only a rival has a strength; move a site's Momentum (offsets)"
+    assert set(moves.get("standing", {})) <= set(blocs), f"{name}: unknown bloc"
     assert set(moves.get("paths", {})) <= set(PATHS), f"{name}: unknown path"
 
 
@@ -153,6 +155,7 @@ def effects(table):
         out.append(f"\t\t\tset_variable = {{ USA_sv_crisis_{key} = 2 }}")
         out.append(f"\t\t\tset_variable = {{ USA_sv_ext_crisis_{key} = 1 }}")
         out.append(f"\t\t\tset_country_flag = USA_sv_crisis_seeded_{key}")
+        out += [f"\t\t\t{line}" for line in move_lines({"paths": crisis["pass"].get("paths", {})})]
         out.append("\t\t}")
     out += ["\t\tUSA_sv_crisis_ui = yes", "\t}", "}", ""]
 
@@ -208,6 +211,7 @@ def effects(table):
         out.append(f"USA_sv_crisis_score_{key} = {{")
         if "measure" in crisis:
             out.append(f"\tset_variable = {{ {score} = {crisis['measure']['variable']} }}")
+            out.append(f"\tround_variable = {score}\t# the screen shows a whole number, so a whole number is judged")
         else:
             out.append(f"\tset_variable = {{ {score} = 0 }}")
             for condition in crisis["conditions"]:

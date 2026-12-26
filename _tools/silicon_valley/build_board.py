@@ -22,6 +22,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import board_crises  # noqa: E402
+import board_focus  # noqa: E402
+import board_paths  # noqa: E402
 import board_programs  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -45,6 +47,13 @@ OUT_CRISIS_TRIGGERS = MOD / "common/scripted_triggers/USA_Silicon_Valley_Board_c
 OUT_CRISIS_DECISIONS = MOD / "common/decisions/USA_Silicon_Valley_Board_crisis_decisions.txt"
 OUT_CRISIS_EVENTS = MOD / "events/USA_Silicon_Valley_Board_crisis_events.txt"
 OUT_CRISIS_LOC = MOD / "localisation/english/USA_Silicon_Valley_Board_crises_l_english.yml"
+OUT_PATH_EFFECTS = MOD / "common/scripted_effects/USA_Silicon_Valley_Board_paths.txt"
+OUT_PATH_IDEAS = MOD / "common/ideas/USA_Silicon_Valley_Board_ideas.txt"
+OUT_PATH_EVENTS = MOD / "events/USA_Silicon_Valley_Board_path_events.txt"
+OUT_PATH_SLOC = MOD / "common/scripted_localisation/USA_Silicon_Valley_Board_paths_scripted_localisation.txt"
+OUT_PATH_LOC = MOD / "localisation/english/USA_Silicon_Valley_Board_paths_l_english.yml"
+OUT_FOCUS = MOD / "common/national_focus" / board_focus.OUT_NAME
+OUT_FOCUS_LOC = MOD / "localisation/english/USA_Silicon_Valley_Board_focus_l_english.yml"
 OUT_BLOC_EFFECTS = MOD / "common/scripted_effects/USA_Silicon_Valley_Board_blocs.txt"
 OUT_BLOC_EVENTS = MOD / "events/USA_Silicon_Valley_Board_bloc_events.txt"
 OUT_BLOC_LOC = MOD / "localisation/english/USA_Silicon_Valley_Board_blocs_l_english.yml"
@@ -719,7 +728,16 @@ def targets():
     blocs = load_blocs()
     programs = board_programs.load()
     crises = board_crises.load()
+    paths = board_paths.load()
+    focuses = board_focus.load()
     return data, [
+        (OUT_FOCUS, board_focus.focus_file(focuses), "utf-8"),
+        (OUT_FOCUS_LOC, board_focus.loc(focuses), "utf-8-sig"),
+        (OUT_PATH_EFFECTS, board_paths.effects(paths, crises), "utf-8"),
+        (OUT_PATH_IDEAS, board_paths.ideas(paths), "utf-8"),
+        (OUT_PATH_EVENTS, board_paths.events(paths), "utf-8"),
+        (OUT_PATH_SLOC, board_paths.scripted_loc(paths), "utf-8"),
+        (OUT_PATH_LOC, board_paths.loc(paths), "utf-8-sig"),
         (OUT_CRISIS_EFFECTS, board_crises.effects(crises), "utf-8"),
         (OUT_CRISIS_TRIGGERS, board_crises.triggers(crises), "utf-8"),
         (OUT_CRISIS_DECISIONS, board_crises.decisions(crises), "utf-8"),

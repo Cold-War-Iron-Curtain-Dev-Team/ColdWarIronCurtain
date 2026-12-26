@@ -47,6 +47,11 @@ def month_year(day):
     return f"{MONTHS[month - 1]} {year}"
 
 
+def rivals():
+    """The blocs with a strength of their own. A site's strength is its Momentum."""
+    return {bloc["key"] for bloc in json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))["blocs"] if not bloc.get("site")}
+
+
 def load():
     table = json.loads(PROGRAMS.read_text(encoding="utf-8"))
     blocs = {bloc["key"]: bloc["name"] for bloc in json.loads((HERE / "blocs.json").read_text(encoding="utf-8"))["blocs"]}
@@ -62,7 +67,7 @@ def load():
         assert program["months"] >= 1 and program["cost"] >= 1, name
         assert program.get("offsets") or program.get("strength"), f"{name}: delivers nothing"
         assert set(program.get("offsets", {})) <= set(METER_WORDS), f"{name}: unknown offset"
-        assert set(program.get("strength", {})) <= set(blocs), f"{name}: unknown bloc"
+        assert set(program.get("strength", {})) <= rivals(), f"{name}: only a rival has a strength; move a site's Momentum (offsets)"
         for field in ("name", "line", "done_title", "done_desc", "source", "date_note"):
             assert program[field] and program[field].isascii() and '"' not in program[field], f"{name}: {field} must be plain ASCII without double quotes"
         if program.get("alternative"):
