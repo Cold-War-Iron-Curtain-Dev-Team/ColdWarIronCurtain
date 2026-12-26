@@ -122,6 +122,9 @@ class Board:
         self.vars, self.gvars = {"currentMoney": float(money)}, {}
         self.flags, self.gflags = {}, {}
         self.modifiers, self.ideas, self.focuses = set(), set(), set()
+        self.arrays = {}
+        self.political_power = 500.0
+        self.gui_triggers, self.gui_effects = {}, {}
         self.stats = Counter()
         self.log = []            # (date, event id, option letter or None)
         self.foreign = []        # (date, scope, effects) given to another country or a state; not run
@@ -152,6 +155,10 @@ class Board:
             for _category, _, body in parse_file(path):
                 for name, _, decision in body:
                     self.decisions[name] = decision
+        for path in sorted((MOD / "common/scripted_guis").glob(PREFIX.rstrip("_") + "*.txt")):
+            for _name, _, gui in first(parse_file(path), "scripted_gui", []):
+                self.gui_triggers.update({name: body for name, _, body in first(gui, "triggers", [])})
+                self.gui_effects.update({name: body for name, _, body in first(gui, "effects", [])})
         for path in sorted((MOD / "common/on_actions").glob(PREFIX + "*.txt")):
             for name, _, body in first(parse_file(path), "on_actions", []):
                 self.on_actions.setdefault(name, []).extend(every(body, "effect"))
@@ -317,6 +324,13 @@ class Board:
                 return self._varop(value, temps, False, fn)
             if key == word + "_temp_variable":
                 return self._varop(value, temps, True, fn)
+        if key == "round_variable":
+            return self.put(value, float(int(self.get(value, temps) + 0.5)), temps, False)
+        if key == "add_to_array":
+            name, _, item = value[0]
+            return self.arrays.setdefault(name, []).append(self.val(item, temps))
+        if key == "add_political_power":
+            self.political_power += float(value)
         if key == "clamp_variable":
             return self._clamp(value, temps, False)
         if key == "clamp_temp_variable":
@@ -429,6 +443,10 @@ class Board:
             return self.rules.get(first(value, "rule")) == first(value, "option")
         if key == "has_dynamic_modifier":
             return first(value, "modifier") in self.modifiers
+        if key == "is_in_array":
+            return self.val(first(value, "value"), temps) in self.arrays.get(first(value, "array"), [])
+        if key == "has_political_power":
+            return self.political_power > float(value) if op == ">" else self.political_power < float(value)
         if key == "has_idea":
             return value in self.ideas
         if key == "has_completed_focus":
@@ -478,6 +496,18 @@ class Board:
         self.log.append((self.date, event, first(option, "name", "").rsplit(".", 1)[-1]))
         self.run(option, {}, skip=OPTION_WORDS)
 
+    def can_click(self, name):
+        """Whether a button of the screen is shown as enabled."""
+        return self.test(self.gui_triggers.get(name + "_click_enabled", []), {})
+
+    def click(self, name):
+        """Press a button of the screen. False if it is disabled."""
+        if not self.can_click(name):
+            return False
+        self.run(self.gui_effects[name + "_click"], {})
+        self.drain()
+        return True
+
     def can_take(self, name):
         decision = self.decisions[name]
         return self.test(first(decision, "visible", []), {}) and self.test(first(decision, "available", []), {})
@@ -487,6 +517,7 @@ class Board:
         if not self.can_take(name):
             return False
         decision = self.decisions[name]
+        self.political_power -= float(first(decision, "cost", 0))
         self.stats["add_political_power"] -= float(first(decision, "cost", 0))
         self.run(first(decision, "complete_effect", []), {})
         days = first(decision, "days_remove")

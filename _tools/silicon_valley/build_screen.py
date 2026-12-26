@@ -247,23 +247,22 @@ def month_year(date):
 def board_tab(page):
     # Three sites.
     for index, (key, name, flag, colour) in enumerate(SITES):
-        card = page.box(f"sv_site_{key}", index * 384, 0, 372, 196, panel(372, 196, "card"))
+        card = page.box(f"sv_site_{key}", index * 384, 0, 372, 210, panel(372, 210, "card"))
         card.text(f"sv_site_{key}_name", 14, 10, 344, 22, loc(f"USA_sv_ui_site_{key}", name), "hoi_20bs")
         card.text(f"sv_site_{key}_place", 14, 36, 344, 18, selector(f"USA_sv_ui_place_{key}", site_place(key)))
         card.text(f"sv_site_{key}_label", 14, 62, 200, 18, loc("USA_sv_ui_momentum", "Momentum"))
         card.text(f"sv_site_{key}_value", 258, 62, 100, 18, f"[?USA_sv_{key}|0]", align="right")
         card.bar(f"sv_site_{key}_bar", 14, 84, 344, 12, colour, f"USA_sv_ui_{key}")
         if key == "ms":
-            card.text("sv_site_ms_hold_label", 14, 102, 240, 18, loc("USA_sv_ui_hold", "Hold on the desktop"))
-            card.text("sv_site_ms_hold_value", 258, 102, 100, 18, "[?USA_sv_ms_dom|0]", align="right")
-            card.bar("sv_site_ms_hold_bar", 14, 124, 344, 8, "amber", "USA_sv_ui_ms_dom")
-            card.text("sv_site_ms_next", 14, 138, 344, 54, selector("USA_sv_ui_next_ms", next_card("ms", flag)))
-        else:
-            card.text(f"sv_site_{key}_next_head", 14, 104, 344, 18, loc("USA_sv_ui_next_head", "Next breakthrough"))
-            card.text(f"sv_site_{key}_next", 14, 124, 344, 66, selector(f"USA_sv_ui_next_{key}", next_card(key, flag)))
+            card.text("sv_site_ms_hold_label", 14, 100, 240, 18, loc("USA_sv_ui_hold", "Hold on the desktop"))
+            card.text("sv_site_ms_hold_value", 258, 100, 100, 18, "[?USA_sv_ms_dom|0]", align="right")
+            card.bar("sv_site_ms_hold_bar", 14, 122, 344, 8, "amber", "USA_sv_ui_ms_dom")
+        top = 138 if key == "ms" else 108
+        card.text(f"sv_site_{key}_next_head", 14, top, 344, 18, loc("USA_sv_ui_next_head", "Next breakthrough"))
+        card.text(f"sv_site_{key}_next", 14, top + 20, 344, 204 - top - 20, selector(f"USA_sv_ui_next_{key}", next_card(key, flag)))
 
     # The four national meters.
-    meters = page.box("sv_meters", 0, 208, 560, 236, panel(560, 236))
+    meters = page.box("sv_meters", 0, 222, 560, 236, panel(560, 236))
     meters.text("sv_meters_title", 14, 10, 530, 22, loc("USA_sv_ui_meters_title", "The Country"), "hoi_20bs")
     for index, (key, name, note) in enumerate(METERS):
         y = 42 + index * 48
@@ -273,7 +272,7 @@ def board_tab(page):
         meters.text(f"sv_meter_{key}_note", 14, y + 22, 530, 18, loc(f"USA_sv_ui_meter_{key}_note", note))
 
     # The six levers.
-    levers = page.box("sv_levers", 572, 208, 568, 236, panel(568, 236))
+    levers = page.box("sv_levers", 572, 222, 568, 236, panel(568, 236))
     levers.text("sv_levers_title", 14, 10, 300, 22, loc("USA_sv_ui_levers_title", "Washington's Levers"), "hoi_20bs")
     levers.text("sv_levers_cost", 300, 14, 254, 18, loc("USA_sv_ui_levers_cost", f"A step costs {LEVER_COST} political power, once a year."), align="right")
     for index, key in enumerate(LEVERS):
@@ -289,12 +288,12 @@ def board_tab(page):
             TRIGGERS[f"sv_lever_row_{key}_visible"] = f"date > {LEVER_FROM[key]}"
 
     # The ledger.
-    ledger = page.box("sv_ledger", 0, 456, 1140, 184, panel(1140, 184))
+    ledger = page.box("sv_ledger", 0, 470, 1140, 170, panel(1140, 170))
     ledger.text("sv_ledger_title", 14, 10, 500, 22, loc("USA_sv_ui_ledger_title", "The Ledger"), "hoi_20bs")
     ledger.text("sv_ledger_cards", 14, 44, 1100, 18, loc("USA_sv_ui_ledger_cards", "Breakthroughs landed: §G[?USA_sv_landed|0]§!   lost: §R[?USA_sv_lost|0]§!   on the list: §Y" + str(len(CARDS)) + "§!"), "hoi_18mbs")
     ledger.text("sv_ledger_reward", 14, 72, 1100, 18, loc("USA_sv_ui_ledger_reward", "Standing reward: research speed §G+[?USA_sv_mod_research|%1]§!, office park construction §G+[?USA_sv_mod_office_park|%1]§!. It follows the Momentum of the three sites."), "hoi_18mbs")
     ledger.text("sv_ledger_case_head", 14, 108, 300, 18, loc("USA_sv_ui_ledger_case_head", "Next on the docket"), "hoi_18mbs")
-    ledger.text("sv_ledger_case", 14, 132, 1100, 40, selector("USA_sv_ui_next_case", next_case()))
+    ledger.text("sv_ledger_case", 14, 130, 1100, 20, selector("USA_sv_ui_next_case", next_case()))
 
 
 def site_place(key):
@@ -305,7 +304,7 @@ def site_place(key):
                                                "Murray Hill, New Jersey. The Bell System has been broken up."))]
     if key == "valley":
         return [("has_country_flag = USA_sv_valley_open", loc("USA_sv_ui_place_valley_open", "Santa Clara County, California.")),
-                (None, loc("USA_sv_ui_place_valley_closed", "Santa Clara County, California. Orchards; no firm has come yet."))]
+                (None, loc("USA_sv_ui_place_valley_closed", "Santa Clara County. Orchards; no firm has come yet."))]
     return [("has_country_flag = USA_sv_ms_open has_country_flag = USA_sv_ms_moved", loc("USA_sv_ui_place_ms_seattle", "Bellevue and Redmond, Washington.")),
             ("has_country_flag = USA_sv_ms_open", loc("USA_sv_ui_place_ms_albuquerque", "Albuquerque, New Mexico.")),
             (None, loc("USA_sv_ui_place_ms_closed", "Not yet founded."))]
@@ -381,8 +380,8 @@ def build():
     window = Box(WINDOW, -WIDTH // 2, -HEIGHT // 2, WIDTH, HEIGHT, background, top=True)
     window.text("sv_title", 20, 12, 700, 28, loc("USA_sv_ui_title", "The American Technology Base"), "hoi_24header")
     window.text("sv_date", 760, 18, 340, 18, loc("USA_sv_ui_subtitle", "Bell Laboratories, Silicon Valley and Microsoft"), align="right")
-    window.items.append('buttonType = {\n\tname = "sv_close"\n\tposition = { x = -45 y = 8 }\n\tquadTextureSprite = "GFX_closebutton"\n'
-                        '\tshortcut = "ESCAPE"\n\tOrientation = "UPPER_RIGHT"\n\tclicksound = click_close\n\tpdx_tooltip = "CLOSE"\n}')
+    window.items.append('buttonType = {\n\tname = "sv_close"\n\tposition = { x = %d y = 8 }\n\tquadTextureSprite = "GFX_closebutton"\n'
+                        '\tshortcut = "ESCAPE"\n\tclicksound = click_close\n\tpdx_tooltip = "CLOSE"\n}' % (WIDTH - 45))
     EFFECTS["sv_close_click"] = "set_variable = { USA_sv_show = 0 }"
     marker = rule(150, 3, AMBER, "tab_on")
     for index, (key, label) in enumerate(TABS):
