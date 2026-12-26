@@ -38,7 +38,7 @@ GROUPS = [
 ]
 AIR = 5
 LICENCE_UNITS = {1: 1000, 2: 100, 3: 100, 4: 100, 5: 40, 6: 40}  # group: units whose price makes the licence fee
-LICENCE = 1000                                                      # added to the model number of a licence contract
+LICENCE = 1000                                                      # added to the model number of a licence contract, twice for joint production
 LEGACY = (('medium_tank_chassis', 'mbt_equipment'), ('light_tank_chassis', 'lt_equipment'), ('heavy_tank_chassis', 'ht_equipment'))
 
 
@@ -183,6 +183,9 @@ def effects(models, families):
     out.append('}\n\n# Country scope, temps cwic_arm_m (model), cwic_arm_n (whole units, negative to take away) and cwic_arm_p (producer id).\n'
                '# Never takes more than the stockpile holds.\ncwic_arms_stock_add = {\n')
     out.append(dispatch(models, lambda m: f'add_equipment_to_stockpile = {{ type = {m["type"]} amount = cwic_arm_n producer = var:cwic_arm_p }}'))
+    out.append('}\n\n# Country scope, temps cwic_arm_m and cwic_arm_n (negative): takes units of any make. Tanks built under licence answer to neither\n'
+               '# the builder nor the licensor. May take the number from every maker, so count before and after.\ncwic_arms_stock_take = {\n')
+    out.append(dispatch(models, lambda m: f'add_equipment_to_stockpile = {{ type = {m["type"]} amount = cwic_arm_n }}'))
     out.append('}\n\n# Country scope, temp cwic_arm_m: units of the model in the stockpile, of any producer, into temp cwic_arm_s.\n'
                'cwic_arms_stock_read = {\n\tset_temp_variable = { cwic_arm_s = 0 }\n')
     out.append(dispatch(models, lambda m: f'set_temp_variable = {{ cwic_arm_s = num_equipment@{m["type"]} }}'))
@@ -278,8 +281,6 @@ def names(models):
                  'cwic_tov_mdl^i': 'cwic_tov_seller^i'}[model]
         for i in range(1, len(models) + 1):
             out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {i} }} }} localization_key = "[?ROOT.{maker}.GetCwicArmsModel{i}]" }}\n')
-            if model == 'cwic_tov_mdl^i':
-                out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {LICENCE + i} }} }} localization_key = "[?ROOT.{maker}.GetCwicArmsModel{i}] licence" }}\n')
         out.append('}\n')
     return ''.join(out)
 

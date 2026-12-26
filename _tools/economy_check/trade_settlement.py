@@ -13,7 +13,8 @@ give each month's threats and lost ports; an order by sea waits while either sid
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
 nothing is unbilled, with freight. An arms contract (source 7) holds its unbilled batch and the next one. ARM rows give the
 units it still keeps out of the seller's stockpile, ARC rows its cancellation. On credit the next batch counts a fifth, and
-ARL gives the loan of four fifths drawn when it ships. Aid costs the buyer nothing; ARF is the sea freight the donor pays. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
+ARL gives the loan of four fifths drawn when it ships. Joint production (terms 3) ships units the buyer owes the seller: ARJ gives those
+that came out of the buyer's stockpile, only the rest is billed, and ARE the loan for what is left when it ends early. Aid costs the buyer nothing; ARF is the sea freight the donor pays. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
   python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
@@ -419,9 +420,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 req = accounts[tag].orders[int(rid)]
                 row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req, accounts[tag].canal),
                            overcommitted=row['available_d'] <= 0)
-                if row['overcommitted'] and req['src'] not in COMPULSORY and req['trm'] != 2:
+                if row['overcommitted'] and req['src'] not in COMPULSORY and req['trm'] < 2:
                     failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + row["value_d"]}')
-                if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY and req['trm'] != 2:
+                if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY and req['trm'] < 2:
                     failures.append(f'{where}: {tag} request {rid} accepted beyond the available reserves {row["available_x"] + row["value_d"]}')
             events.append(row)
             continue
@@ -454,6 +455,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 summary['arms_contracts'] += 1
                 summary['arms_on_credit'] += req['trm'] == 1
                 summary['arms_as_aid'] += req['trm'] == 2
+                summary['arms_joint'] += req['trm'] == 3
                 summary['arms_signed'] += left
             req['lft'], req['shipped'] = left, Decimal(0)
             continue
@@ -463,6 +465,25 @@ def check(paths, allow_unseen=False, ledger=None):
             if req['trm'] != 1 or Decimal(v[2]) != want:
                 failures.append(f'{where}: contract {v[1]} drew a loan of {v[2]}, expected {want}')
             summary['arms_credit_d'] += want
+            continue
+        if shadow and kind == 'ARJ':
+            req, units = requests[int(v[1])], Decimal(v[2])
+            if req['trm'] != 3 or not 0 <= units <= req['batch']:
+                failures.append(f'{where}: contract {v[1]} took {units} of a batch of {req["batch"]} from the stockpile')
+            if units:
+                buyer, period_, arrived = allocated.pop(int(v[1]))
+                if arrived > units:
+                    allocated[int(v[1])] = buyer, period_, arrived - units
+                req['due'] -= units
+                req['dsp'] -= units
+            summary['arms_joint_units'] += units
+            continue
+        if shadow and kind == 'ARE':
+            req = requests[int(v[1])]
+            want = trunc(trunc(req['lft'] * req['price']) / 1000)
+            if req['trm'] != 3 or Decimal(v[2]) != want:
+                failures.append(f'{where}: contract {v[1]} left a loan of {v[2]}, expected {want}')
+            summary['arms_joint_debt_d'] += want
             continue
         if kind == 'ARF':
             paid = Decimal(v[1])
@@ -521,7 +542,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 if qty != req['qty'] or not 0 <= got <= qty:
                     raise LogError(f'{where}: allocation outside request {rid}')
                 if req['src'] == 7:
-                    if got not in (0, min(req['qty'], req['lft'])):
+                    if got not in (0, min(req['qty'], req['lft'])) and req['trm'] != 3:
                         failures.append(f'{where}: contract {rid} shipped {got}, not its whole batch')
                     req['shipped'] = req['batch'] = got
                     summary['arms_shipped'] += got
@@ -696,7 +717,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: unknown close reason {reason}')
             if reason == 2 and sent:
                 failures.append(f'{where}: closed for no receipt after receiving {got}')
-            if reason == 4 and (not sent or req and (req['lft'] if req['src'] == 7 else req['qty'])):
+            if reason == 4 and (not sent and not (req and req['trm'] == 3) or req and (req['lft'] if req['src'] == 7 else req['qty'])):
                 failures.append(f'{where}: terminal close of an open order or without billing')
             if shadow and reason and req and req.get('cancelled'):
                 events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post + carried,

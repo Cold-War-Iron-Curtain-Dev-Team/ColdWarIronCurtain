@@ -76,6 +76,9 @@ what 2% of its GDP leaves, HON's army needs none. PAR receives a whole gift, NIC
 communist before the first. AI aid and credit run alongside; BRA is kept too poor to buy on its own.
 --licences (Full only, same days): SGP buys surplus at 55% in one batch, URG gets no credit for it, GUA pays Canada in full. BRA and CUB buy a
 licence in cash and on credit, a second one, a stranger and an empty purse are refused, PAR's is cancelled and NIC's held back.
+--joint (Full only, day 30 checkpoint, run to day 136): joint production of a USA model no army uses, 3 units a month. BRA and CUB, on
+credit, hold too few units for two months, BRA's of its own make and CUB's Canadian, so the rest is billed. GUA has none, pays for a month
+and ends it; PAR never has the money. Both are left with a loan. NIC turns communist, which writes its units off.
 
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
@@ -200,6 +203,13 @@ LICENCE_DEALS = (('SGP', 'USA', 0, 10, 4, 0, 0), ('URG', 'USA', 0, 10, 4, 1, 5),
                  ('NIC', 'USA', 1, 1, 1, 0, 0), ('HON', 'USA', 1, 1, 1, 0, 1))
 LICENCE_LIKED = ('BRA', 'CUB', 'PAR', 'NIC', 'HON')
 LICENCE_HELD = {'BRA': 1, 'CUB': 1, 'PAR': 0, 'NIC': 0, 'CHL': 0, 'HON': 0}      # from the first delivery on
+JOINT_TYPE, JOINT_TECH = 'heavy_tank_destroyer_equipment_1', 'tank_destroyer_1'
+JOINT_DONE, JOINT_DAYS = 136, (3, 13, 45, 75, 105, 135)
+JOINT_DEALS = {'BRA': 0, 'CUB': 1, 'GUA': 0, 'PAR': 0, 'NIC': 0}      # terms
+JOINT_GIVEN = {'BRA': (4, 'BRA'), 'CUB': (5, 'CAN')}                  # units and maker
+JOINT_UNITS = {'BRA': [3, 1, 0], 'CUB': [3, 2, 0], 'GUA': [0], 'PAR': [], 'NIC': []}    # out of the stockpile, July to September
+JOINT_LOANS = {'GUA': 57, 'PAR': 60}                                  # units turned into debt
+JOINT_BONUS = {'BRA': JOINT_DAYS[1:], 'CUB': JOINT_DAYS[1:], 'GUA': (13, 45), 'PAR': JOINT_DAYS[1:5], 'NIC': JOINT_DAYS[1:5]}
 LICENCE_STOCK = {(13, 'SGP'): 10, (105, 'SGP'): 10, (13, 'GUA'): 2, (45, 'GUA'): 4, (105, 'URG'): 0, (105, 'BRA'): 0}
 
 
@@ -750,6 +760,82 @@ def build_licences(directory):
  }} }}
 }}
 """)
+
+
+def build_joint(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    model = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == JOINT_TYPE)
+    ask = lambda tag, trm: (f'{tag} = {{ set_temp_variable = {{ cwic_trq_in_seller = USA.id }} set_temp_variable = {{ cwic_arm_m = {model} }} '
+                            f'set_temp_variable = {{ cwic_arm_trm = {trm} }} set_temp_variable = {{ cwic_arm_jnt = 1 }} cwic_arms_licence_sign = yes '
+                            f'log = "{MARK}sign;{tag};[?cwic_arm_res|.0]" }} ')
+    cash = ''.join(f'{t} = {{ set_variable = {{ currentMoney = 5 }} set_variable = {{ CWIC_fx_reserves = 5 }} }} ' for t in JOINT_DEALS)
+    like = ' '.join(f'add_opinion_modifier = {{ target = {t} modifier = large_increase }}' for t in JOINT_DEALS)
+    give = ''.join(f'{t} = {{ add_equipment_to_stockpile = {{ type = {JOINT_TYPE} amount = {n} producer = {p} }} }} ' for t, (n, p) in JOINT_GIVEN.items())
+    cancel = ('GUA = { set_temp_variable = { trr_i = 0 } while_loop_effect = { limit = { check_variable = { trr_i < cwic_trq_id^num } } '
+              'if = { limit = { check_variable = { cwic_trq_trm^trr_i = 3 } } set_temp_variable = { cwic_arm_id = cwic_trq_id^trr_i } } '
+              'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }')
+    events = {2: f'cwic_arms_init = yes USA = {{ set_technology = {{ {JOINT_TECH} = 1 popup = no }} cwic_arms_offers_refresh = yes {like} }} {cash}'
+                 + ''.join(ask(t, trm) for t, trm in JOINT_DEALS.items()) + ask('BRA', 0),
+              20: give + 'NIC = { set_politics = { ruling_party = communism elections_allowed = no } }', 50: cancel}
+    state = ' '.join(f'{t} = {{ log = "{MARK}stock;[?global.trr_day|.0];{t};[?num_equipment@{JOINT_TYPE}|.0]" }}' for t in ('USA', *JOINT_GIVEN))
+    state += ' ' + ' '.join(f'{t} = {{ if = {{ limit = {{ has_dynamic_modifier = {{ modifier = cwic_joint_production }} }} log = "{MARK}bonus;[?global.trr_day|.0];{t}" }} }}'
+                            for t in JOINT_DEALS)
+    state += ' ' + ' '.join(f'{t} = {{ for_each_loop = {{ array = debtTotalsArray index = trr_x if = {{ limit = {{ check_variable = {{ '
+                            f'debtOwnerDomesticStatusArray^trr_x = 13 }} }} log = "{MARK}debt;[?global.trr_day|.0];{t};[?debtTotalsArray^trr_x|.5]" }} }} }}'
+                            for t in JOINT_LOANS)
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in JOINT_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;joint"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 14 }} }} PAR = {{ set_variable = {{ currentMoney = -5 }} }} }}
+  if = {{ limit = {{ OR = {{ {days} }} }} {state} }}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(JOINT_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def check_joint(paths):
+    logs = [lines(p) for p in paths]
+    field = lambda rows, kind: [l.partition(kind + ';')[2].strip().split(';') for l in rows if kind + ';' in l]
+    failures = [] if any(f'{MARK}mode;joint' in l for l in logs[0]) else ['fresh log is not the joint production fixture']
+    signed = field(logs[0], MARK + 'sign')
+    if signed != [[t, '0'] for t in JOINT_DEALS] + [['BRA', '4']]:
+        failures.append(f'signed {signed}')
+    model = next(m for m in arms_catalogue.catalogue()[0] if m['type'] == JOINT_TYPE)
+    price = Decimal(str(model['price']))
+    fee, units = price * arms_catalogue.LICENCE_UNITS[model['group']] / 2, arms_catalogue.LICENCE_UNITS[model['group']] * 6 // 10
+    asked = {t: [(Decimal(r[6]), Decimal(r[7]), r[13]) for r in field(logs[0], 'CWIC_TR1;REQ') if r[2] == t and r[5] == '11'
+                 and Decimal(r[7]) in (fee, price)][:2] for t in JOINT_DEALS}
+    for t, trm in JOINT_DEALS.items():
+        want = [(Decimal(1), fee, str(trm))] + [(Decimal(units // 20), price, '3')] * (t != 'NIC')
+        if asked[t] != want and t != 'NIC' or asked[t][:1] != want[:1]:
+            failures.append(f'{t} signed {asked[t]}, expected {want}')
+    for name, rows in zip(('fresh', 'reload'), logs):
+        late = [d for d in JOINT_DAYS if name == 'fresh' or d > ARMS_CHECKPOINT]
+        moved = {t: [int(r[4]) for r in field(rows, 'CWIC_M1;ARJ') if r[2] == t][:len(n)] for t, n in JOINT_UNITS.items()}
+        if moved != JOINT_UNITS:
+            failures.append(f'{name}: units sent {moved}')
+        stock = {(int(d), t): int(n) for d, t, n in field(rows, MARK + 'stock')}
+        sent = sum(sum(n if name == 'fresh' else n[1:]) for n in JOINT_UNITS.values())
+        if any(stock[135, t] for t in JOINT_GIVEN) or stock[135, 'USA'] - stock[late[0], 'USA'] != sent:
+            failures.append(f'{name}: stockpiles {stock}')
+        bonus = collections.defaultdict(list)
+        for d, t in field(rows, MARK + 'bonus'):
+            bonus[t].append(int(d))
+        if bonus != {t: [d for d in n if d in late] for t, n in JOINT_BONUS.items()}:
+            failures.append(f'{name}: bonus on {dict(bonus)}')
+        loans = {r[2]: Decimal(r[4]) for r in field(rows, 'CWIC_M1;ARE')}
+        if loans != {t: n * price / 1000 for t, n in JOINT_LOANS.items()}:
+            failures.append(f'{name}: loans {loans}')
+        debt = {(int(d), t): Decimal(n) for d, t, n in field(rows, MARK + 'debt')}
+        if (135, 'PAR') not in debt or (75, 'GUA') not in debt or (45, 'GUA') in debt or (105, 'PAR') in debt:
+            failures.append(f'{name}: debts {debt}')
+    return check_contracts('joint', paths, failures)
 
 
 def check_licences(paths):
@@ -1474,6 +1560,8 @@ def check_logs(paths, mode):
         return check_terms(paths)
     if mode == 'licences':
         return check_licences(paths)
+    if mode == 'joint':
+        return check_joint(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1576,19 +1664,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1610,6 +1698,8 @@ def main():
             build_terms(args.dir)
         elif args.licences:
             build_licences(args.dir)
+        elif args.joint:
+            build_joint(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

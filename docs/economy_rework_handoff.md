@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). Next in Phase 3, approved by the user on 2026-12-26: first test covering the vanilla International Market screen (`countryinternationalmarketview`) with the Arms Market window while the rule is on, keeping the vanilla screen with the rule off and the Trade screen button for players without the DLC. If the window cannot attach or clicks reach what is underneath, hide the vanilla contents and show a button to ours. Then joint production, machinery and technical help, and moving the scripted aid content. Phase 4 waits for Phase 3 and the updated sector workbook.
+**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. Next in Phase 3: machinery and technical help, then moving the scripted aid content, including the 74 scripted licences, some of which tie up civilian factories. Ask the user for the terms first. Balancing is parked until last. Phase 4 waits for the user's updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -59,7 +59,7 @@ Throwaway overlays at the 1949 start, with and without DLC, one binary reload. N
 
 ### Vanilla market closure, tested
 
-An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding. Live in `common/ai_strategy/CWIC_arms_market.txt`.
+An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding there; the market screen itself is [covered](#market-screen-and-joint-production-live-2026-12-26). Live in `common/ai_strategy/CWIC_arms_market.txt`.
 
 ### Catalogue and prices
 
@@ -130,6 +130,36 @@ Engine facts, tested in game:
 - The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are unchanged; those with `cost_factor = 1` still tie up civilian factories. Look at them when moving scripted aid content.
 
 `trade_runtime.py --licences` covers the surplus price, single batch and refused credit; a licence in cash and on credit; refusal of a duplicate, a stranger and an empty purse; one cancelled, one held back after a change of government and one without a design, fresh and after reload.
+
+## Market screen and joint production, live 2026-12-26
+
+**Market screen.** With the rule on, `cwic_arms_market` covers the vanilla International Market (`parent_window_name = "countryinternationalmarketview"`), so the top-bar button and E open the Arms Market. The vanilla header, close button and "Open Diplomacy" stay usable; clicks on the cover do not reach what is underneath. With the rule off the vanilla screen is untouched. Without Arms Against Tyranny the engine opens Diplomacy instead, so the Arms Market button on the Trade screen stays for everybody.
+
+Both windows show the same `cwic_arms_body` through `parent_scripted_gui`; the clicks run the `cwic_arms_ui_*` effects. Containers ignore `_visible` triggers, so each element has its own. Vanilla static texts show scripted localisation raw, so the header still reads "International Market". A player's offers are refreshed at each month start, and by a tab click or the Trade screen button.
+
+**Joint production.** Terms approved by the user on 2026-12-26.
+
+| | |
+|---|---|
+| Fee | half the licence fee, in cash or a fifth down on arms credit |
+| Owed to the licensor | 60% of the fee's units: 600 infantry equipment, 60 guns, vehicles or tanks, 24 aircraft or helicopters |
+| Pace | 25, 3 or 1 a month, from the month after the licence starts |
+| Source | the partner's stockpile: its own make first, then the licensor's, then any other. Missing units are billed at the market price. |
+| Bonus | licensed production 15% faster while it runs (`cwic_joint_production`) |
+| Early end or three missed payments | the units still owed become an arms loan at 4% over five years |
+| War, or the licensor breaking off | the rest is written off. A partner that itself embargoes the licensor owes the loan. |
+| AI | only when it wants a licence and cannot pay the full fee in cash; one programme at a time, within its one licence a year |
+
+The licence is a row with 2000 added to `cwic_trq_mdl`. Once it is granted, `cwic_arms_joint_start` adds a second row with the same model, `cwic_trq_trm = 3` and the units owed in `cwic_trq_lft`. A loan made inside a finance close is counted in `cwic_ft_obs_inherited`, so the close still adds up.
+
+Engine facts, tested in game:
+
+- `num_equipment@type` counts the stockpile only. New equipment goes to divisions first, so a partner with short divisions pays money instead.
+- Units built under licence carry the licensee as producer. Licensed tanks match neither `producer` nor `variant_name`; only a removal without `producer` takes them.
+- Production is counted per category (`total_equipment_produced_<category>`), not per model, so the share cannot be tied to what was built.
+- AI countries build licensed models without help.
+
+`trade_runtime.py --joint` covers this fresh and after reload. In these runs about six AI countries had joined a programme by August 1949.
 
 ## Finance migration record
 

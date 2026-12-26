@@ -2911,7 +2911,13 @@ cwic_trade_deliver_world = {
 					limit = { check_variable = { cwic_trq_src^cwic_trq_i = 7 } }
 					if = {
 						limit = { check_variable = { cwic_trq_g > 0 } }
-						cwic_arms_row_batch = yes
+						if = {
+							limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 3 } }
+							cwic_arms_joint_batch = yes
+						}
+						else = {
+							cwic_arms_row_batch = yes
+						}
 					}
 					set_temp_variable = { cwic_trq_g = 0 }
 				}
@@ -3088,7 +3094,13 @@ cwic_trade_deliver_world = {
 					check_variable = { cwic_trq_got > 0 }
 					check_variable = { cwic_trq_src^cwic_trq_i = 7 }
 				}
-				cwic_arms_row_ship = yes
+				if = {
+					limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 3 } }
+					cwic_arms_joint_ship = yes
+				}
+				else = {
+					cwic_arms_row_ship = yes
+				}
 			}
 			add_to_temp_variable = { cwic_trq_i = 1 }
 		}
@@ -3923,9 +3935,21 @@ cwic_trade_succession_sweep = {
 	}
 }
 
+# Temp cwic_tov_m: the arms model of a line of the order list. cwic_tov_lic is 1 for a licence and 2 for joint production.
+cwic_trade_page_model = {
+	set_temp_variable = { cwic_tov_l = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tov_m > 1000 } }
+		subtract_from_temp_variable = { cwic_tov_m = 1000 }
+		add_to_temp_variable = { cwic_tov_l = 1 }
+	}
+	add_to_array = { cwic_tov_mdl = cwic_tov_m }
+	add_to_array = { cwic_tov_lic = cwic_tov_l }
+}
+
 # Display copy of the open orders for the Trade order list. State: 1 waiting for a first delivery, 2 delivered in full,
 # 3 part delivered, 4 stopped with a last bill, 5 access lost, 6 nothing delivered, 7 waiting for a lost port, 8 part lost at
-# sea. Automatic orders emptied by the monthly matching or the import controls are left out. Unit price and bill with premium and freight in millions, freight rate and share lost in percent.
+# sea, 20 joint production. Automatic orders emptied by the monthly matching or the import controls are left out. Unit price and bill with premium and freight in millions, freight rate and share lost in percent.
 cwic_trade_page_orders = {
 	clear_array = cwic_tov_item
 	clear_array = cwic_tov_seller
@@ -3940,6 +3964,7 @@ cwic_trade_page_orders = {
 	clear_array = cwic_tov_frt
 	clear_array = cwic_tov_los
 	clear_array = cwic_tov_mdl
+	clear_array = cwic_tov_lic
 	set_temp_variable = { cwic_tov_i = 0 }
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tov_i < cwic_trq_id^num } }
@@ -3961,6 +3986,13 @@ cwic_trade_page_orders = {
 			else_if = {
 				limit = { NOT = { check_variable = { cwic_trq_qty^cwic_tov_i > 0 } } }
 				set_temp_variable = { cwic_tov_s = 4 }
+			}
+			else_if = {
+				limit = {
+					check_variable = { cwic_trq_trm^cwic_tov_i = 3 }
+					check_variable = { cwic_trq_zer^cwic_tov_i < 1 }
+				}
+				set_temp_variable = { cwic_tov_s = 20 }
 			}
 			else_if = {
 				limit = { check_variable = { cwic_trq_dlv^cwic_tov_i < 0 } }
@@ -3994,7 +4026,8 @@ cwic_trade_page_orders = {
 				set_temp_variable = { cwic_tov_s = 3 }
 			}
 			add_to_array = { cwic_tov_item = cwic_trq_item^cwic_tov_i }
-			add_to_array = { cwic_tov_mdl = cwic_trq_mdl^cwic_tov_i }
+			set_temp_variable = { cwic_tov_m = cwic_trq_mdl^cwic_tov_i }
+			cwic_trade_page_model = yes
 			add_to_array = { cwic_tov_seller = cwic_trq_seller^cwic_tov_i }
 			add_to_array = { cwic_tov_qty = cwic_trq_qty^cwic_tov_i }
 			add_to_array = { cwic_tov_dlv = cwic_tov_d }
@@ -4044,7 +4077,8 @@ cwic_trade_page_orders = {
 	while_loop_effect = {
 		limit = { check_variable = { cwic_tov_i < cwic_th_item^num } }
 		add_to_array = { cwic_tov_item = cwic_th_item^cwic_tov_i }
-		add_to_array = { cwic_tov_mdl = cwic_th_mdl^cwic_tov_i }
+		set_temp_variable = { cwic_tov_m = cwic_th_mdl^cwic_tov_i }
+		cwic_trade_page_model = yes
 		add_to_array = { cwic_tov_seller = cwic_th_seller^cwic_tov_i }
 		add_to_array = { cwic_tov_qty = cwic_th_got^cwic_tov_i }
 		add_to_array = { cwic_tov_dlv = cwic_th_got^cwic_tov_i }
@@ -4106,6 +4140,10 @@ cwic_trade_history_add = {
 			else_if = {
 				limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 2 } }
 				set_temp_variable = { cwic_th_r = 1 }
+			}
+			if = {
+				limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 3 } }
+				set_temp_variable = { cwic_th_r = 12 }
 			}
 		}
 		if = {
