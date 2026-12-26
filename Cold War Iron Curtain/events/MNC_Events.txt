@@ -4695,8 +4695,568 @@ country_event = {
 	}
 }
 
+country_event = {
+	id = CWIC_MNC.1067
+	is_triggered_only = yes
 
-# Outcome of accepting a foreign investment invite (CWIC_MNC.1000-1066).
+	title = CWIC_MNC.1067.t
+	desc = CWIC_MNC.1067.d
+
+	option = {
+		name = CWIC_MNC.1067.a
+
+		trigger = { cwic_mnc_hp_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_hp_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_hp_presence_electronics }
+			}
+			cwic_corp_hp_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 67 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_hp_presence_electronics
+					check_variable = { corp_hp_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_hp_electronics
+				set_variable = { cwic_mnc_last_presence = corp_hp_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_hp_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_hp_electronics < 1 } }
+					clear_variable = cwic_invite_hp_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1067.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_hp_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_hp_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_hp_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_hp_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1068
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1068.t
+	desc = CWIC_MNC.1068.d
+
+	option = {
+		name = CWIC_MNC.1068.a
+
+		trigger = { cwic_mnc_texas_instruments_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_texas_instruments_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_texas_instruments_presence_electronics }
+			}
+			cwic_corp_texas_instruments_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 68 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_texas_instruments_presence_electronics
+					check_variable = { corp_texas_instruments_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_texas_instruments_electronics
+				set_variable = { cwic_mnc_last_presence = corp_texas_instruments_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_texas_instruments_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_texas_instruments_electronics < 1 } }
+					clear_variable = cwic_invite_texas_instruments_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1068.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_texas_instruments_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_texas_instruments_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_texas_instruments_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_texas_instruments_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1069
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1069.t
+	desc = CWIC_MNC.1069.d
+
+	option = {
+		name = CWIC_MNC.1069.a
+
+		trigger = { cwic_mnc_dec_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_dec_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_dec_presence_electronics }
+			}
+			cwic_corp_dec_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 69 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_dec_presence_electronics
+					check_variable = { corp_dec_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_dec_electronics
+				set_variable = { cwic_mnc_last_presence = corp_dec_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_dec_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_dec_electronics < 1 } }
+					clear_variable = cwic_invite_dec_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1069.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_dec_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_dec_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_dec_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_dec_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1070
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1070.t
+	desc = CWIC_MNC.1070.d
+
+	option = {
+		name = CWIC_MNC.1070.a
+
+		trigger = { cwic_mnc_intel_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_intel_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_intel_presence_electronics }
+			}
+			cwic_corp_intel_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 70 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_intel_presence_electronics
+					check_variable = { corp_intel_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_intel_electronics
+				set_variable = { cwic_mnc_last_presence = corp_intel_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_intel_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_intel_electronics < 1 } }
+					clear_variable = cwic_invite_intel_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1070.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_intel_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_intel_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_intel_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_intel_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1071
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1071.t
+	desc = CWIC_MNC.1071.d
+
+	option = {
+		name = CWIC_MNC.1071.a
+
+		trigger = { cwic_mnc_microsoft_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_microsoft_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_microsoft_presence_electronics }
+			}
+			cwic_corp_microsoft_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 71 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_microsoft_presence_electronics
+					check_variable = { corp_microsoft_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_microsoft_electronics
+				set_variable = { cwic_mnc_last_presence = corp_microsoft_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_microsoft_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_microsoft_electronics < 1 } }
+					clear_variable = cwic_invite_microsoft_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1071.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_microsoft_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_microsoft_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_microsoft_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_microsoft_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1072
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1072.t
+	desc = CWIC_MNC.1072.d
+
+	option = {
+		name = CWIC_MNC.1072.a
+
+		trigger = { cwic_mnc_apple_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_apple_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_apple_presence_electronics }
+			}
+			cwic_corp_apple_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 72 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_apple_presence_electronics
+					check_variable = { corp_apple_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_apple_electronics
+				set_variable = { cwic_mnc_last_presence = corp_apple_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_apple_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_apple_electronics < 1 } }
+					clear_variable = cwic_invite_apple_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1072.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_apple_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_apple_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_apple_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_apple_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1073
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1073.t
+	desc = CWIC_MNC.1073.d
+
+	option = {
+		name = CWIC_MNC.1073.a
+
+		trigger = { cwic_mnc_nec_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_nec_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_nec_presence_electronics }
+			}
+			cwic_corp_nec_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 73 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_nec_presence_electronics
+					check_variable = { corp_nec_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_nec_electronics
+				set_variable = { cwic_mnc_last_presence = corp_nec_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_nec_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_nec_electronics < 1 } }
+					clear_variable = cwic_invite_nec_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1073.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_nec_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_nec_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_nec_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_nec_electronics
+		}
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1074
+	is_triggered_only = yes
+
+	title = CWIC_MNC.1074.t
+	desc = CWIC_MNC.1074.d
+
+	option = {
+		name = CWIC_MNC.1074.a
+
+		trigger = { cwic_mnc_fujitsu_electronics_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_fujitsu_presence_electronics }
+				set_temp_variable = { cwic_mnc_before = corp_fujitsu_presence_electronics }
+			}
+			cwic_corp_fujitsu_invest_presence_electronics = yes
+			set_variable = { cwic_mnc_last_corp = 74 }
+			set_variable = { cwic_mnc_last_sector = 5 }
+			if = {
+				limit = {
+					has_variable = corp_fujitsu_presence_electronics
+					check_variable = { corp_fujitsu_presence_electronics > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_fujitsu_electronics
+				set_variable = { cwic_mnc_last_presence = corp_fujitsu_presence_electronics }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_electronics }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_fujitsu_electronics = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_fujitsu_electronics < 1 } }
+					clear_variable = cwic_invite_fujitsu_electronics
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = CWIC_MNC.1074.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_fujitsu_electronics days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_fujitsu_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_fujitsu_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_fujitsu_electronics
+		}
+	}
+}
+
+
+# Outcome of accepting a foreign investment invite (CWIC_MNC.1000-1074).
 # cwic_mnc_last_corp / _sector / _presence / _tier / _lapsed are set by the
 # accepting option; names come from CWIC_mnc_last_corp_name and
 # CWIC_mnc_last_sector_name.

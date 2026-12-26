@@ -204,13 +204,21 @@ cwic_country_add_all_corp_profits = {
 }
 
 cwic_mnc_seed_starting_cash = {
+#@each all
 	set_variable = { global.CWIC_CORP_<corp>_cash = 2 }
+#@end
 }
 
 cwic_mnc_monthly_rollover = {
 	# IMPORTANT ORDER:
 	# 1) Finalize prior month using global.CWIC_CORP_*_profit_month (accumulated during last month)
 	# 2) Reset profit_month pools to 0 for the new month (countries will add into them during this month)
+
+	# A campaign begun before a company was added gives it the starting cash of the rest.
+#@each all
+	if = { limit = { NOT = { has_variable = global.CWIC_CORP_<corp>_cash } } set_variable = { global.CWIC_CORP_<corp>_cash = 2 } }
+#@end
+
 #@each all
 	cwic_finalize_corp_<corp> = yes
 #@end
