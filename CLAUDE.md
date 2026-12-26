@@ -1,5 +1,30 @@
 # Instructions for Claude
 
+## Claude Code slash commands
+
+Open Claude Code in the repository and type `/cwic-` to see the project skills in `.claude/skills/`.
+
+| Example | What it does |
+|---|---|
+| `/cwic-validate` | Run offline checks for the working tree, or supply files, a feature or a Git range. |
+| `/cwic-focus-tree audit PRC_80s` | Audit a national focus tree. Use `draft` or `rework` for design or changes. |
+| `/cwic-events-loc fix missing tooltips in PRC_80s` | Write or fix events, decisions, news and English text. |
+| `/cwic-logs error.log` | Trace playtest errors. With no argument, find the latest error log. |
+| `/cwic-gui-preview CWIC_Stock_Market_Screen.gui` | Check text fit and preview a window offline. |
+
+The next four commands run the matching agent in `.claude/agents/`. Include the assignment in the command because the agent cannot see earlier chat messages.
+
+| Command | What it does |
+|---|---|
+| `/cwic-script-reviewer HEAD` | Review a commit for logic bugs. Omit the target to review `git diff HEAD`. |
+| `/cwic-bug-verifier <file:line> <suspected bug>` | Try to disprove each report and return a verdict with evidence. |
+| `/cwic-history-researcher When did the Warsaw Pact take effect?` | Check a historical claim and cite sources. |
+| `/cwic-focus-worker <family> <owned files> <report folder> <approval status>` | Edit one focus family and write a report and ledger. Restructuring needs explicit approval. |
+
+Keep agent rules in the agent files and shared procedures in the existing tools and guides.
+
+Some tools and guides these skills name exist only on feature branches, such as the banking, stock market, venture capital and mercenary READMEs and the focus-tree drafts. If a path is missing on the current branch, skip that step and say so in the report.
+
 ## Remote / cloud sessions: code only
 
 The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets). When working remotely, pull only the code — do **not** clone or check out the binary assets.
