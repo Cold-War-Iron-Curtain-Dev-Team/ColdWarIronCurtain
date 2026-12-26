@@ -348,7 +348,7 @@ def next_case():
         title = hand_text(f"USA_SV.{page}.t")
         ahead = f"NOT = {{ has_country_flag = USA_sv_sd_{page} }}"
         if moot:
-            ahead += f" NOT = {{ {moot} }}" if not moot.startswith("OR") and " " not in moot.split("=", 1)[1].strip().strip("{} ") else f" NOT = {{ AND = {{ {moot} }} }}"
+            ahead += f" NOT = {{ AND = {{ {moot} }} }}"
         entries.append((ahead, loc(f"USA_sv_ui_next_case_{page}", f"§Y{title}§!, {date}.")))
     entries.append((None, loc("USA_sv_ui_next_case_none", "The docket is clear.")))
     return entries
@@ -421,9 +421,15 @@ def build():
     return files
 
 
+def on_disk(path):
+    """A file's bytes; a text file with the line ends of this script's output."""
+    data = path.read_bytes()
+    return data if path.suffix == ".png" else data.replace(b"\r\n", b"\n")
+
+
 def stale():
     files = build()
-    old = [path.name for path, data in files if not path.exists() or path.read_bytes().replace(b"\r\n", b"\n") != data]
+    old = [path.name for path, data in files if not path.exists() or on_disk(path) != data]
     known = {path.name for path, _ in files}
     extra = [path.name for path in (MOD / ART).glob("*.png") if path.name not in known] if (MOD / ART).exists() else []
     return old + [name + " (no longer drawn)" for name in extra]
@@ -445,7 +451,7 @@ def main():
             path.unlink()
             print("removed", path.relative_to(MOD.parent))
     for path, data in files:
-        if not path.exists() or path.read_bytes().replace(b"\r\n", b"\n") != data:
+        if not path.exists() or on_disk(path) != data:
             path.write_bytes(data)
             print("wrote", path.relative_to(MOD.parent))
     return 0
