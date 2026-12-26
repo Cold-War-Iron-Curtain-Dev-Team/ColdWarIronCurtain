@@ -433,22 +433,17 @@ class Accounts(unittest.TestCase):
                 c.run("cwic_arms_receive")
                 self.assertEqual(c.value("currentMoney"), 100*ONE + fp.raw(price))
 
-    def test_no_finance_or_arms_script_calls_a_missing_effect(self):
+    def test_no_script_calls_a_missing_effect(self):
         # A merge that keeps one side of a file can drop effects that other files still call.
-        def text(path):
-            return re.sub(r"#.*", "", path.read_text(encoding="utf-8-sig"))
-        known = set()
-        for folder in ("scripted_effects", "scripted_triggers"):
-            for path in (COMMON / folder).glob("*.txt"):
-                known.update(re.findall(r"^\s{0,1}(cwic_\w+)\s*=\s*\{", text(path), re.M))
-        for name in ("scripted_guis/Finance_Tab", "decisions/CWIC_Arms_Procurement",
-                     "scripted_effects/CWIC_Arms_Procurement_Effects", "scripted_effects/CWIC_game_rule_effects",
-                     "scripted_effects/IC_Loans_and_Interest_Rate_Effects", "scripted_effects/IncomeGenerator",
-                     "scripted_effects/IC_Economic_Scripted_Effects", "scripted_effects/IC_FX_Effects",
-                     "scripted_effects/IC_Financial_Scripted_Effects_for_Content", "on_actions/wars_end_on_actions"):
-            called = set(re.findall(r"\b(cwic_\w+)\s*=\s*yes\b", text(COMMON / (name + ".txt"))))
-            with self.subTest(file=name):
-                self.assertEqual(sorted(called - known), [])
+        known, called = set(), {}
+        for folder in ("common", "events", "history"):
+            for path in (COMMON.parent / folder).rglob("*.txt"):
+                text = re.sub(r"#.*", "", path.read_text(encoding="utf-8-sig", errors="replace"))
+                if path.parent.name in ("scripted_effects", "scripted_triggers"):
+                    known.update(re.findall(r"^\s{0,1}(cwic_\w+)\s*=\s*\{", text, re.M))
+                for name in re.findall(r"\b(cwic_\w+)\s*=\s*yes\b", text):
+                    called.setdefault(name, path.name)
+        self.assertEqual({name: file for name, file in called.items() if name not in known}, {})
 
     def test_creditor_specific_relief_releases_only_forgiven_principal(self):
         c = self.c

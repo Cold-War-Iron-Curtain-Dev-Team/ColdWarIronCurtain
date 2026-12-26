@@ -468,7 +468,9 @@ def strip_mod(mod):
     for path in FILES:
         mod.texts[path] = stripped[path]
         mod._parsed.pop(path, None)
-    others = [p for p, t in mod.texts.items() if p not in FILES and 'cwic_embargoes' in t]
+    # A file added after the oracle has nothing to migrate.
+    migrated = set(ordinary.listing(ORACLE)) - set(FILES)
+    others = [p for p, t in mod.texts.items() if p in migrated and 'cwic_embargoes' in t]
     for path, text in ordinary.read_many(ORACLE, others).items():
         for old, new in embargo_hunks(text):
             if new not in mod.texts[path]:
