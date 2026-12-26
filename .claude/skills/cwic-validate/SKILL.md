@@ -1,6 +1,7 @@
 ---
 name: cwic-validate
-description: Choose and run the offline checks that fit a CWIC change - focus lint, cross-references, filename case, generated files and feature tests. Use after editing mod files, before a commit or push, or when asked to check, test or validate the mod.
+description: Run the relevant offline checks for CWIC changes and separate new failures from existing ones.
+argument-hint: "[files, feature or Git range]"
 ---
 
 # Validate a CWIC change
@@ -9,7 +10,9 @@ Run everything from the repository root. The playable mod is in `Cold War Iron C
 
 ## 1. List what changed
 
-Use `git status --short` and `git diff --name-only HEAD`. For pushed work, diff against the merge base with `origin/development-branch`. Do not scan binary assets.
+Use the requested scope if given. Otherwise use `git status --short` and `git diff --name-only HEAD`. For pushed work, diff against the merge base with `origin/development-branch`. Do not scan binary assets.
+
+Requested scope: $ARGUMENTS
 
 ## 2. Pick the checks
 

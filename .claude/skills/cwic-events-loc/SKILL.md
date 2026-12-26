@@ -1,9 +1,14 @@
 ---
 name: cwic-events-loc
-description: Write or edit CWIC events, decisions, news and English localisation using the mod's conventions and avoiding known engine traps. Use when adding an event chain, decision, tooltip, title or description, or fixing missing text.
+description: Write or fix CWIC events, decisions, news and English localisation, including tooltips and missing text.
+argument-hint: "[event, decision or text change]"
 ---
 
 # CWIC events, decisions and text
+
+Requested change: $ARGUMENTS
+
+If the request and conversation leave the intended change unclear, ask before editing.
 
 Paths below are inside `Cold War Iron Curtain/`. Sections 3 to 6 of `Focus_Tree_Rework_Swarm_Prompt.md` hold the full rules and the list of usable scripted effects.
 

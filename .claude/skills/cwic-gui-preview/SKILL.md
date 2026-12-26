@@ -1,9 +1,14 @@
 ---
 name: cwic-gui-preview
-description: Check CWIC scripted GUI windows without starting the game, by measuring whether text fits and rendering a PNG preview. Use when editing .gui, .gfx or scripted_guis files, or when text is cut off, overlapping or misplaced.
+description: Check text fit and render PNG previews of CWIC scripted GUI windows without launching HOI4.
+argument-hint: "[window or .gui file] [optional name filter]"
 ---
 
 # Preview CWIC interface work
+
+Window and optional filter: $ARGUMENTS
+
+If no window is specified, use the one under discussion or ask which to preview.
 
 The tools are in `_tools/gui_preview/`. They read the real layout, sprites, fonts and English text. They are previews, not the game.
 

@@ -4,24 +4,28 @@
 
 For this feature, read the [maintainer guide](_tools/mercenaries/README.md) and [roadmap](_tools/mercenaries/ROADMAP.md) before applying the general workflow below. The implementation first landed on `mercenaries-dev`. Check which revision contains the feature and follow the user's branch instructions. The guide includes a test command for code-only checkouts and explains which files the generator replaces. See the [player guide and scripting API](docs/mercenaries.md) for gameplay and content examples.
 
-## Agents and skills
+## Claude Code slash commands
 
-Shared skills are in `.claude/skills/` and agents in `.claude/agents/`. They point to the existing tools and rules, so update those sources first and keep these files short.
+Open Claude Code in the repository and type `/cwic-` to see the project skills in `.claude/skills/`.
 
-Skills:
+| Example | What it does |
+|---|---|
+| `/cwic-validate` | Run offline checks for the working tree, or supply files, a feature or a Git range. |
+| `/cwic-focus-tree audit PRC_80s` | Audit a national focus tree. Use `draft` or `rework` for design or changes. |
+| `/cwic-events-loc fix missing tooltips in PRC_80s` | Write or fix events, decisions, news and English text. |
+| `/cwic-logs error.log` | Trace playtest errors. With no argument, find the latest error log. |
+| `/cwic-gui-preview CWIC_Stock_Market_Screen.gui` | Check text fit and preview a window offline. |
 
-- `cwic-validate`: choose and run the offline checks for a change.
-- `cwic-focus-tree`: draft, rework or audit a focus tree.
-- `cwic-events-loc`: write events, decisions, news and English text.
-- `cwic-logs`: sort through `error.log` after a playtest.
-- `cwic-gui-preview`: check text fit and render windows without the game.
+The next four commands run the matching agent in `.claude/agents/`. Include the assignment in the command because the agent cannot see earlier chat messages.
 
-Agents:
+| Command | What it does |
+|---|---|
+| `/cwic-script-reviewer HEAD` | Review a commit for logic bugs. Omit the target to review `git diff HEAD`. |
+| `/cwic-bug-verifier <file:line> <suspected bug>` | Try to disprove each report and return a verdict with evidence. |
+| `/cwic-history-researcher When did the Warsaw Pact take effect?` | Check a historical claim and cite sources. |
+| `/cwic-focus-worker <family> <owned files> <report folder> <approval status>` | Edit one focus family and write a report and ledger. Restructuring needs explicit approval. |
 
-- `cwic-script-reviewer`: read-only review of a diff for logic bugs.
-- `cwic-bug-verifier`: read-only; tries to disprove reported bugs before anyone fixes them.
-- `cwic-focus-worker`: reworks one focus-tree family within the files it owns.
-- `cwic-history-researcher`: checks historical claims and returns sources.
+Keep agent rules in the agent files and shared procedures in the existing tools and guides.
 
 ## Remote / cloud sessions: code only
 

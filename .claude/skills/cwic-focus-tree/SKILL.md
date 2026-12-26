@@ -1,9 +1,14 @@
 ---
 name: cwic-focus-tree
-description: Draft, rework or audit a CWIC national focus tree to the team's design standard. Use for work in common/national_focus, for new tree designs under _tools/focus_rework/drafts, or when reviewing a tree's pacing, choices, rewards or AI.
+description: Draft, rework or audit a CWIC national focus tree, including pacing, choices, rewards and AI.
+argument-hint: "[draft|rework|audit] [country, tree or file]"
 ---
 
 # CWIC focus trees
+
+Tree and task: $ARGUMENTS
+
+If the target or task is unclear from the request and conversation, ask before editing.
 
 The full standard is `Cold War Iron Curtain/Focus_Tree_Rework_Swarm_Prompt.md`. It is the authority; this skill says which parts to read and in what order. Do not work from memory of it.
 

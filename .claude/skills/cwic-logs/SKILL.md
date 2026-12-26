@@ -1,11 +1,16 @@
 ---
 name: cwic-logs
-description: Sort through Hearts of Iron IV logs after running CWIC, group repeated errors, and trace the real ones to a file and line. Use when the user mentions error.log, a crash, a playtest, or something failing to load in game.
+description: Triage HOI4 crash and playtest logs for CWIC, group repeated errors and trace them to source lines.
+argument-hint: "[log path or symptom]"
 ---
 
 # Read HOI4 logs for CWIC
 
 ## Find the log
+
+Log path or symptom: $ARGUMENTS
+
+Use the supplied path if present. Otherwise start with the latest `error.log` and use any symptom to narrow the investigation.
 
 Logs are in the `logs/` folder of the HOI4 user directory. On Windows that is usually `Documents/Paradox Interactive/Hearts of Iron IV/logs/`; on Linux, `~/.local/share/Paradox Interactive/Hearts of Iron IV/logs/`. An isolated test profile has its own.
 
