@@ -653,21 +653,344 @@ country_event = {
 	}
 }
 
-
+# 4 September. The two governments dispute who opened fire.
 country_event = {
-	id = IRQ.1754
- 	picture = GFX_IRQ_1754
-	title = IRQ.1754.t
-	desc = IRQ.1754.d
-
+	id = IRQ.1760
+	title = IRQ.1760.t
+	desc = IRQ.1760.d
+	picture = GFX_Iran_Iraq_War_2
 	is_triggered_only = yes
+	timeout_days = 2
+
 	option = {
-		name = "Success!"
-
-
+		name = IRQ.1760.a
+		custom_effect_tooltip = IRQ.1760.a_tt
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.7 }
+			set_country_flag = IRQ_1980_verify
+		}
+		ai_chance = { factor = 30 }
+	}
+	option = {
+		name = IRQ.1760.b
+		trigger = {
+			OR = { has_country_flag = IRQ_1980_inquiry has_country_flag = IRQ_1980_footage }
+		}
+		custom_effect_tooltip = IRQ.1760.b_tt
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.7 }
+			set_country_flag = IRQ_1980_inspections
+		}
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = IRQ.1760.c
+		trigger = {
+			OR = { has_country_flag = IRQ_1980_intelligence has_country_flag = IRAN_IRAQ_WAR_PREP }
+		}
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.7 }
+			add_timed_idea = { idea = IRQ_1980_alert days = 60 }
+		}
 		ai_chance = {
-			factor = 80
+			factor = 45
+			modifier = { factor = 5 IRQ_1980_historical = yes }
+		}
+	}
+	option = {
+		name = IRQ.1760.e
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.7 }
+			add_war_support = 0.01
+			add_threat = 1
+		}
+		ai_chance = { factor = 25 }
+	}
+}
+
+# 7 September. AI Baghdad must let a human Tehran answer before escalating.
+country_event = {
+	id = IRQ.1761
+	title = IRQ.1761.t
+	desc = IRQ.1761.d
+	picture = GFX_Iran_Iraq_War_1
+	is_triggered_only = yes
+	timeout_days = 3
+
+	option = {
+		name = IRQ.1761.a
+		custom_effect_tooltip = IRQ_1980_offer_tt
+		if = {
+			limit = { date < 1980.9.17 }
+			IRQ_1980_offer_truce = yes
+		}
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 4 has_country_flag = IRQ_1980_mediation }
+			modifier = { factor = 2 has_country_flag = IRQ_1980_inspections }
+			modifier = { factor = 0 IRQ_1980_historical = yes PER = { is_ai = yes } }
+		}
+	}
+	option = {
+		name = IRQ.1761.b
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.17 }
+			add_timed_idea = { idea = IRQ_1980_line days = 14 }
+		}
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0 PER = { is_ai = no } }
+		}
+	}
+	option = {
+		name = IRQ.1761.c
+		trigger = { has_country_flag = IRQ_1980_mandate }
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.17 }
+			add_war_support = 0.02
+			add_threat = 1
+		}
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 5 IRQ_1980_historical = yes }
+			modifier = { factor = 0 PER = { is_ai = no } }
 		}
 	}
 }
 
+# Negotiations can start at the frontier or at the final council, once.
+country_event = {
+	id = IRQ.1762
+	title = IRQ.1762.t
+	desc = {
+		trigger = { IRQ = { has_country_flag = IRQ_1980_inspections } }
+		text = IRQ.1762.inspection
+	}
+	desc = {
+		trigger = { IRQ = { NOT = { has_country_flag = IRQ_1980_inspections } } }
+		text = IRQ.1762.d
+	}
+	picture = GFX_Iran_Iraq_War_6
+	is_triggered_only = yes
+	timeout_days = 3
+
+	option = {
+		name = IRQ.1762.a
+		if = {
+			limit = {
+				tag = PER
+				country_exists = IRQ
+				IRQ = { IRQ_1980_crisis_open = yes has_country_flag = IRQ_1980_awaiting_reply }
+			}
+			if = {
+				limit = { IRQ = { has_country_flag = IRQ_1980_mediation } }
+				add_political_power = 15
+				IRQ = { add_political_power = 15 }
+			}
+			IRQ = {
+				IRQ_1980_stand_down = yes
+				set_truce = { target = PER days = 182 }
+				add_opinion_modifier = { target = PER modifier = border_conflict_reconciled }
+				country_event = IRQ.1763
+			}
+			add_opinion_modifier = { target = IRQ modifier = border_conflict_reconciled }
+		}
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 2 IRQ = { has_country_flag = IRQ_1980_inquiry } }
+			modifier = { factor = 2 IRQ = { has_country_flag = IRQ_1980_footage } }
+			modifier = { factor = 3 IRQ = { has_country_flag = IRQ_1980_mediation } }
+			modifier = { factor = 2 IRQ = { has_country_flag = IRQ_1980_inspections } }
+			modifier = { factor = 1.5 IRQ = { has_country_flag = IRQ_1980_verify } }
+			modifier = { factor = 0.5 IRQ = { has_country_flag = IRQ_1980_accusation } }
+			modifier = { factor = 0.25 IRQ = { has_country_flag = IRQ_1980_repudiated } }
+		}
+	}
+	option = {
+		name = IRQ.1762.b
+		custom_effect_tooltip = IRQ.1762.b_tt
+		if = {
+			limit = {
+				tag = PER
+				country_exists = IRQ
+				IRQ = { IRQ_1980_crisis_open = yes has_country_flag = IRQ_1980_awaiting_reply }
+			}
+			IRQ = {
+				clr_country_flag = IRQ_1980_awaiting_reply
+				set_country_flag = IRQ_1980_offer_refused
+				# A late refusal returns the orders event on the next daily tick.
+				clr_country_flag = IRQ_1980_orders_sent
+				country_event = IRQ.1764
+			}
+		}
+		ai_chance = { factor = 80 }
+	}
+}
+
+country_event = {
+	id = IRQ.1763
+	title = IRQ.1763.t
+	desc = IRQ.1763.d
+	picture = GFX_Iran_Iraq_War_10
+	is_triggered_only = yes
+
+	option = {
+		name = IRQ.1763.a
+		custom_effect_tooltip = IRQ.1763.a_tt
+	}
+}
+
+country_event = {
+	id = IRQ.1764
+	title = IRQ.1764.t
+	desc = IRQ.1764.d
+	picture = GFX_Iran_Iraq_War_3
+	is_triggered_only = yes
+
+	option = {
+		name = IRQ.1764.a
+		custom_effect_tooltip = IRQ.1764.a_tt
+	}
+}
+
+# 17 September. Renunciation is a choice, never a declaration of war.
+country_event = {
+	id = IRQ.1765
+	title = IRQ.1765.t
+	desc = IRQ.1765.d
+	picture = GFX_Iran_Iraq_War_3
+	is_triggered_only = yes
+	timeout_days = 3
+
+	option = {
+		name = IRQ.1765.a
+		custom_effect_tooltip = IRQ.1765.a_tt
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 3 has_country_flag = IRQ_1980_mediation }
+			modifier = { factor = 0 IRQ_1980_historical = yes }
+		}
+	}
+	option = {
+		name = IRQ.1765.b
+		custom_effect_tooltip = IRQ.1765.b_tt
+		if = {
+			limit = { IRQ_1980_crisis_open = yes date < 1980.9.22 }
+			set_country_flag = IRQ_1980_repudiated
+			add_threat = 1
+		}
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 3 has_country_flag = IRQ_1980_invasion_plan }
+			modifier = { factor = 2 has_country_flag = IRAN_IRAQ_WAR_PREP }
+		}
+	}
+}
+
+# 22 September. Keep withdrawal first so an ignored popup cannot start a war.
+country_event = {
+	id = IRQ.1766
+	title = IRQ.1766.t
+	desc = IRQ.1766.d
+	picture = GFX_Iran_Iraq_War_3
+	is_triggered_only = yes
+	timeout_days = 3
+
+	option = {
+		name = IRQ.1766.a
+		custom_effect_tooltip = IRQ.1766.a_tt
+		if = {
+			limit = { IRQ_1980_crisis_open = yes }
+			IRQ_1980_stand_down = yes
+		}
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 3 has_country_flag = IRQ_1980_council }
+			modifier = { factor = 0 IRQ_1980_historical = yes IRQ_1980_can_order_war = yes }
+		}
+	}
+	option = {
+		name = IRQ.1766.b
+		trigger = { NOT = { has_country_flag = IRQ_1980_offer_sent } date < 1980.9.27 }
+		custom_effect_tooltip = IRQ_1980_offer_tt
+		IRQ_1980_offer_truce = yes
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 4 has_country_flag = IRQ_1980_mediation }
+			modifier = { factor = 0 IRQ_1980_historical = yes }
+		}
+	}
+	option = {
+		name = IRQ.1766.c
+		custom_effect_tooltip = IRQ.1766.c_tt
+		if = {
+			limit = { IRQ_1980_crisis_open = yes }
+			IRQ_1980_close_crisis = yes
+			set_country_flag = IRQ_1980_limited
+			add_threat = 1
+			if = {
+				limit = { has_country_flag = IRQ_1980_raid_plan }
+				add_timed_idea = { idea = IRQ_1980_air_readiness days = 60 }
+			}
+			else = { add_political_power = -25 }
+			country_event = IRQ.1754
+			PER = { country_event = IRQ.1767 }
+		}
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 4 has_country_flag = IRQ_1980_raid_plan }
+			modifier = { factor = 0 IRQ_1980_historical = yes }
+		}
+	}
+	option = {
+		name = IRQ.1766.e
+		trigger = { IRQ_1980_can_order_war = yes }
+		custom_effect_tooltip = IRQ.1766.e_tt
+		IRQ_1980_start_war = yes
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 3 has_country_flag = IRQ_1980_invasion_plan }
+			modifier = { factor = 2 has_country_flag = IRQ_1980_repudiated }
+			modifier = { factor = 2 has_country_flag = IRAN_IRAQ_WAR_PREP }
+		}
+	}
+}
+
+country_event = {
+	id = IRQ.1754
+	title = IRQ.1754.t
+	desc = IRQ.1754.d
+	picture = GFX_IRQ_1754
+	is_triggered_only = yes
+
+	option = {
+		name = IRQ.1754.a
+		custom_effect_tooltip = IRQ.1754.a_tt
+	}
+}
+
+country_event = {
+	id = IRQ.1767
+	title = IRQ.1767.t
+	desc = IRQ.1767.d
+	picture = GFX_Iran_Iraq_War_5
+	is_triggered_only = yes
+
+	option = {
+		name = IRQ.1767.a
+		if = {
+			limit = { country_exists = IRQ NOT = { has_war_with = IRQ } }
+			add_opinion_modifier = { target = IRQ modifier = condemn_aggression }
+		}
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = IRQ.1767.b
+		if = {
+			limit = { country_exists = IRQ NOT = { has_war_with = IRQ } }
+			add_timed_idea = { idea = IRQ_1980_line days = 90 }
+			add_threat = 1
+		}
+		ai_chance = { factor = 40 }
+	}
+}

@@ -1,0 +1,64 @@
+# Used from Iraqi scope in both the January 1980 bookmark and a long campaign.
+IRQ_1980_historical = {
+	OR = {
+		cwic80_historical_ai = yes
+		AND = {
+			cwic_started_from_1980_bookmark = no
+			is_historical_focus_on = yes
+		}
+	}
+}
+
+IRQ_1980_saddam_in_power = {
+	tag = IRQ
+	is_subject = no
+	has_capitulated = no
+	owns_state = 291
+	has_country_leader = { character = IRQ_Saddam_Hussein ruling_only = yes }
+}
+
+# Check again on receiving a reply or acting on an order. A focus, legacy
+# preparation flag or open event is never sufficient authority to start a war.
+IRQ_1980_crisis_open = {
+	IRQ_1980_saddam_in_power = yes
+	NOT = { date < 1980.1.1 }
+	date < 1980.10.1
+	country_exists = PER
+	PER = {
+		is_subject = no
+		has_capitulated = no
+		has_government = radical_shiaism
+		NOT = { has_country_flag = IRAN_MONARCHY_SURVIVE }
+	}
+	NOT = {
+		OR = {
+			has_country_flag = IRQ_1980_resolved
+			has_country_flag = cwic80_seen_iran_iraq
+			has_country_flag = IRAN_IRAQ_1
+			has_global_flag = Iran_Iraq_war_ended
+			has_global_flag = cwic80_border_war
+			has_war_with = PER
+			has_war_together_with = PER
+			is_in_faction_with = PER
+			has_truce_with = PER
+			has_non_aggression_pact_with = PER
+		}
+	}
+}
+
+IRQ_1980_preparing = {
+	date < 1980.9.4
+	IRQ_1980_crisis_open = yes
+}
+
+IRQ_1980_can_order_war = {
+	IRQ_1980_crisis_open = yes
+	NOT = { date < 1980.9.22 }
+	NOT = { has_country_flag = IRQ_1980_awaiting_reply }
+	# An AI Iraq must give a player in Tehran the chance to settle first.
+	OR = {
+		is_ai = no
+		PER = { is_ai = yes }
+		has_country_flag = IRQ_1980_offer_refused
+	}
+}

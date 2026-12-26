@@ -174,6 +174,8 @@ class CampaignChecks(unittest.TestCase):
         cls.pulse = script("common/scripted_effects/IC_scripted_effects.txt").get("ic_pulse")
         cls.usa = script("events/USA.txt")
         cls.iraq = script("common/scripted_effects/CWIC_1980_calendar_G_L.txt").get("cwic80_calendar_IRQ")
+        cls.irq_effects = script("common/scripted_effects/IRQ_1980.txt")
+        cls.irq_war = cls.irq_effects.get("IRQ_1980_start_war").get("if")
         cls.scripts = list(active_scripts())
 
     def test_valid_dates_and_nonempty_windows(self):
@@ -204,7 +206,7 @@ class CampaignChecks(unittest.TestCase):
     def test_event_dispatch_matches_definition(self):
         kinds = {"news_event", "country_event"}
         targets = {}
-        for src in (self.pulse.parent, self.usa, self.iraq.parent,
+        for src in (self.pulse.parent, self.usa, self.iraq.parent, self.irq_effects, script("events/Iraq.txt"),
                     script("common/decisions/Angola_Decisions.txt"), script("common/on_actions/wars_on_actions.txt"),
                     script("events/Biafra.txt"), script("events/SovietUnion_Focus_Events.txt")):
             for call in src.iter():
@@ -266,16 +268,90 @@ class CampaignChecks(unittest.TestCase):
         self.assertEqual(scripts.get("cwic_biafra_end_war").get("NGA").scalar("clr_country_flag"), "biafran_war")
 
     def test_invasion_guards_respect_diplomacy(self):
-        historical = setting(self.iraq, "set_country_flag", "cwic80_seen_iran_iraq").get("limit")
-        legacy = setting(self.pulse, "news_event", "Iranian_Iraq_War.4").get("limit")
-        self.assertEqual(historical.scalar("is_ai"), "yes")
-        self.assertEqual(historical.get("PER").scalar("is_ai"), "yes")
-        self.assertEqual(legacy.scalar("has_country_flag"), "IRAN_IRAQ_WAR_PREP")
-        for guard in (historical, legacy):
-            self.assertEqual(guard.scalar("country_exists"), "PER")
-            excluded = {n.key for negation in guard.getall("NOT") for n in negation.iter() if n.value == "PER"}
-            self.assertTrue({"has_war_with", "has_war_together_with", "is_in_faction_with",
-                             "has_truce_with", "has_non_aggression_pact_with"} <= excluded)
+        triggers = script("common/scripted_triggers/IRQ_1980.txt")
+        self.assertEqual(self.irq_war.get("limit").scalar("IRQ_1980_can_order_war"), "yes")
+        orders = triggers.get("IRQ_1980_can_order_war")
+        self.assertEqual(orders.scalar("IRQ_1980_crisis_open"), "yes")
+        self.assertEqual(orders.get("NOT").scalar("date"), "1980.9.22")
+        self.assertEqual(orders.get("OR").scalar("has_country_flag"), "IRQ_1980_offer_refused")
+        guard = triggers.get("IRQ_1980_crisis_open")
+        self.assertEqual(guard.scalar("IRQ_1980_saddam_in_power"), "yes")
+        self.assertEqual(guard.scalar("country_exists"), "PER")
+        self.assertEqual(guard.get("PER").scalar("has_government"), "radical_shiaism")
+        self.assertEqual(guard.get("PER").get("NOT").scalar("has_country_flag"), "IRAN_MONARCHY_SURVIVE")
+        excluded = {n.key for block in guard.getall("NOT") for n in block.iter() if n.value == "PER"}
+        self.assertTrue({"has_war_with", "has_war_together_with", "is_in_faction_with",
+                         "has_truce_with", "has_non_aggression_pact_with"} <= excluded)
+        flags = {n.value for block in guard.getall("NOT") for n in block.iter() if n.key == "has_country_flag"}
+        self.assertTrue({"cwic80_seen_iran_iraq", "IRAN_IRAQ_1", "IRQ_1980_resolved"} <= flags)
+
+    def test_iraq_preparations_fit_before_the_crisis(self):
+        tree = script("common/national_focus/IRQ_80s.txt").get("focus_tree")
+        nodes = {f.scalar("id"): f for f in tree.getall("focus")}
+        self.assertEqual(len(nodes), 15)
+        for name, focus in nodes.items():
+            self.assertTrue(focus.get("completion_reward").children, name)
+            for other in focus.getall("mutually_exclusive"):
+                self.assertIsNotNone(focus.get("ai_will_do"), name)
+                for target in other.getall("focus"):
+                    reverse = nodes[target.value].get("mutually_exclusive")
+                    self.assertIn(name, [r.value for r in reverse.getall("focus")])
+        # Explore every legal order. A prerequisite block is OR, separate blocks are AND.
+        pending = {frozenset()}
+        paths = []
+        while pending:
+            done = pending.pop()
+            if "IRQ_80s_RCC_Meeting" in done:
+                paths.append(done)
+                continue
+            for name, focus in nodes.items():
+                if name in done or not any(n.key == "IRQ_1980_preparing" for n in focus.iter()):
+                    continue
+                if any(n.value in done for g in focus.getall("mutually_exclusive") for n in g.children):
+                    continue
+                if all(any(n.value in done for n in g.children) for g in focus.getall("prerequisite")):
+                    pending.add(done | {name})
+        self.assertEqual(len(set(paths)), 24)
+        defines = read_text(MOD / "common/defines/IC_Defines.lua")
+        days = int(re.search(r"FOCUS_POINT_DAYS\s*=\s*(\d+)", defines).group(1))
+        self.assertEqual({sum(int(nodes[f].scalar("cost")) * days for f in path) for path in paths}, {225})
+
+    def test_iraq_bookmarks_share_one_dispatch_and_one_war_start(self):
+        daily = script("common/on_actions/CWIC_1980_campaign.txt").get("on_actions").get("on_daily_IRQ")
+        tick = setting(daily, "IRQ_1980_crisis_tick", "yes")
+        self.assertIsNone(tick.get("limit").get("cwic_started_from_1980_bookmark"))
+        self.assertIsNone(self.iraq.get("declare_war_on"))
+        crisis = self.irq_effects.get("IRQ_1980_crisis_tick")
+        for event, flag in (("1760", "reports"), ("1761", "frontier"), ("1765", "treaty"), ("1766", "orders")):
+            guard = setting(crisis, "set_country_flag", f"IRQ_1980_{flag}_sent")
+            self.assertIn(f"IRQ.{event}", [n.value for n in guard.iter() if n.key == "country_event"])
+            self.assertIn(f"IRQ_1980_{flag}_sent", [n.value for n in crisis.iter() if n.key == "has_country_flag"])
+        self.assertEqual(self.irq_war.scalar("IRQ_1980_close_crisis"), "yes")
+        self.assertEqual(self.irq_war.scalar("news_event"), "Iranian_Iraq_War.4")
+        self.assertFalse(any(n.key == "news_event" and n.value == "Iranian_Iraq_War.4" for n in self.pulse.iter()))
+        self.assertEqual(sum(n.key == "declare_war_on" for n in self.irq_effects.iter()), 1)
+        self.assertFalse(any(n.key == "declare_war_on" for n in self.iraq.iter()))
+
+    def test_iraq_truce_raid_and_stand_down(self):
+        events = script("events/Iraq.txt")
+        reply = setting(events, "id", "IRQ.1762")
+        acceptance = setting(reply, "name", "IRQ.1762.a")
+        refusal = setting(reply, "name", "IRQ.1762.b")
+        for option in (acceptance, refusal):
+            guard = option.get("if").get("limit").get("IRQ")
+            self.assertEqual(guard.scalar("IRQ_1980_crisis_open"), "yes")
+            self.assertEqual(guard.scalar("has_country_flag"), "IRQ_1980_awaiting_reply")
+        truce = acceptance.get("if").get("IRQ")
+        self.assertEqual(truce.get("set_truce").scalar("days"), "182")
+        self.assertEqual(truce.scalar("IRQ_1980_stand_down"), "yes")
+        cleared = {n.value for n in refusal.iter() if n.key == "clr_country_flag"}
+        self.assertEqual(cleared, {"IRQ_1980_awaiting_reply", "IRQ_1980_orders_sent"})
+        self.assertEqual(self.irq_effects.get("IRQ_1980_stand_down").scalar("IRQ_1980_close_crisis"), "yes")
+        orders = setting(events, "id", "IRQ.1766")
+        self.assertEqual(setting(orders, "IRQ_1980_start_war", "yes").scalar("name"), "IRQ.1766.e")
+        self.assertEqual(setting(orders, "country_event", "IRQ.1754").scalar("IRQ_1980_close_crisis"), "yes")
+        self.assertEqual(setting(orders, "country_event", "IRQ.1767").key, "PER")
+        self.assertFalse(any(n.key == "declare_war_on" for n in orders.iter()))
 
     def test_anderson_tickets_match_ruling_party(self):
         groups = script("common/ideologies/00_ideologies.txt").get("ideologies")
@@ -303,9 +379,13 @@ class CampaignChecks(unittest.TestCase):
         self.assertEqual(loop.scalar("clr_country_flag"), marker)
 
     def test_historical_ceasefire_requires_the_original_war(self):
-        invasion = setting(self.iraq, "set_country_flag", "cwic80_seen_iran_iraq")
+        invasion = setting(self.irq_war, "set_country_flag", "cwic80_seen_iran_iraq")
+        guard = invasion.get("limit")
+        self.assertEqual(guard.scalar("cwic80_historical_ai"), "yes")
+        self.assertEqual(guard.scalar("is_ai"), "yes")
+        self.assertEqual(guard.get("PER").scalar("is_ai"), "yes")
         peace = setting(self.iraq, "set_country_flag", "cwic80_seen_iran_iraq_ceasefire")
-        self.assertEqual(invasion.get("declare_war_on").scalar("target"), "PER")
+        self.assertEqual(self.irq_war.get("declare_war_on").scalar("target"), "PER")
         self.assertEqual(peace.scalar("white_peace"), "PER")
         active = invasion.scalar("set_global_flag")
         self.assertEqual(peace.get("limit").scalar("has_global_flag"), active)
@@ -329,9 +409,11 @@ class CampaignChecks(unittest.TestCase):
         self.assertEqual(mission.get("activation").scalar("always"), "no")
         events = script("events/Iranian_Revolution.txt")
         declaration = setting(events, "id", "Iranian_Iraq_War.4")
-        start = setting(declaration, "activate_mission", mission.key)
-        self.assertEqual(start.get("limit").scalar("tag"), "IRQ")
-        self.assertEqual(start.get("declare_war_on").scalar("target"), "PER")
+        self.assertFalse(any(n.key in {"declare_war_on", "activate_mission"} for n in declaration.iter()))
+        start = setting(self.irq_war, "activate_mission", mission.key)
+        self.assertEqual(start.key, "else")
+        self.assertEqual(start.scalar("set_country_flag"), "IRAN_IRAQ_1")
+        self.assertEqual(start.parent.get("if").scalar("set_global_flag"), "cwic80_border_war")
 
     def test_legacy_mission_expires_on_peace(self):
         category = script("common/decisions/Angola_Decisions.txt").get("Iran_Iraq_War_decision_category")

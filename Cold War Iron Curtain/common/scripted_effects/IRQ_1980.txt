@@ -1,0 +1,121 @@
+# Iraqi scope, January through September 1980. Never re-open a confrontation
+# that already became a war, or resume one interrupted by a diplomatic change.
+IRQ_1980_crisis_tick = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = IRQ_1980_resolved }
+			OR = {
+				has_war_with = PER
+				AND = { has_country_flag = IRQ_1980_active IRQ_1980_crisis_open = no }
+			}
+		}
+		IRQ_1980_close_crisis = yes
+	}
+	else_if = {
+		limit = {
+			NOT = { date < 1980.9.4 }
+			NOT = { has_country_flag = IRQ_1980_awaiting_reply }
+			IRQ_1980_crisis_open = yes
+		}
+		# Disjoint windows let mid-crisis saves join the current stage.
+		set_country_flag = IRQ_1980_active
+		if = {
+			limit = { date < 1980.9.7 NOT = { has_country_flag = IRQ_1980_reports_sent } }
+			set_country_flag = IRQ_1980_reports_sent
+			country_event = IRQ.1760
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1980.9.7 } date < 1980.9.17
+				NOT = { has_country_flag = IRQ_1980_frontier_sent }
+			}
+			set_country_flag = IRQ_1980_frontier_sent
+			country_event = IRQ.1761
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1980.9.17 } date < 1980.9.22
+				NOT = { has_country_flag = IRQ_1980_treaty_sent }
+			}
+			set_country_flag = IRQ_1980_treaty_sent
+			country_event = IRQ.1765
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1980.9.22 }
+				NOT = { has_country_flag = IRQ_1980_orders_sent }
+			}
+			if = {
+				limit = { is_ai = yes PER = { is_ai = no } NOT = { has_country_flag = IRQ_1980_offer_sent } }
+				IRQ_1980_offer_truce = yes
+			}
+			else = {
+				set_country_flag = IRQ_1980_orders_sent
+				country_event = IRQ.1766
+			}
+		}
+	}
+}
+
+IRQ_1980_offer_truce = {
+	if = {
+		limit = {
+			IRQ_1980_crisis_open = yes
+			NOT = { has_country_flag = IRQ_1980_offer_sent }
+		}
+		set_country_flag = IRQ_1980_offer_sent
+		set_country_flag = IRQ_1980_awaiting_reply
+		PER = { country_event = IRQ.1762 }
+	}
+}
+
+IRQ_1980_close_crisis = {
+	set_country_flag = IRQ_1980_resolved
+	clr_country_flag = IRQ_1980_active
+	clr_country_flag = IRQ_1980_awaiting_reply
+	clr_country_flag = IRAN_IRAQ_WAR_PREP
+}
+
+# The council can share responsibility for withdrawing a public threat.
+IRQ_1980_stand_down = {
+	set_country_flag = IRQ_1980_restraint
+	if = {
+		limit = { has_country_flag = IRQ_1980_pledge }
+		add_stability = -0.02
+	}
+	if = {
+		limit = { NOT = { has_country_flag = IRQ_1980_council } }
+		add_political_power = -25
+	}
+	IRQ_1980_close_crisis = yes
+}
+
+# Only a historical AI-vs-AI bookmark war belongs to the 1988 calendar.
+# All other invasions use the existing mission and capitulation handlers.
+IRQ_1980_start_war = {
+	if = {
+		limit = { IRQ_1980_can_order_war = yes }
+		IRQ_1980_close_crisis = yes
+		set_country_flag = IRQ_1980_invasion
+		declare_war_on = { target = PER type = annex_everything }
+		if = {
+			limit = { cwic80_historical_ai = yes is_ai = yes PER = { is_ai = yes } }
+			set_country_flag = cwic80_seen_iran_iraq
+			set_global_flag = cwic80_border_war
+			log = "CWIC80|[GetDateText]|IRQ|iran_iraq|dispatched"
+		}
+		else = {
+			set_country_flag = IRAN_IRAQ_1
+			activate_mission = The_Iranian_Iraqi_War
+		}
+		if = {
+			limit = { has_country_flag = IRQ_1980_invasion_plan }
+			add_timed_idea = { idea = IRQ_1980_forward_supply days = 90 }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = IRQ_1980_repudiated } }
+			add_war_support = -0.03
+		}
+		news_event = Iranian_Iraq_War.4
+	}
+}
