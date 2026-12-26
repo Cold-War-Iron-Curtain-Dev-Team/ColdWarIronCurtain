@@ -21,8 +21,6 @@ The generated scripts are called from five files that are kept by hand. `build_b
 
 To add a bill, put both calls into it by hand and add it to `bills.json`. The dated blocks of `USA_sv_init` hold what the record's course reaches with these modules counted; `board_model.py --tiers` prints both.
 
-The folders `staged`, `preview-people` and `preview-washington` are the packages from before the merge. Nothing reads them.
-
 ## People and companies
 
 [people.json](people.json) contains the historical references, agenda, bloc, influence window and affected meter for 20 people. Windows are inclusive at the start and exclusive at the end. A window describes influence on the board, not a biography or an exact employment record. Where the source gives a year or month, the boundary is a scheduling choice. The agendas are editorial summaries. No quotations are attributed to the people.
