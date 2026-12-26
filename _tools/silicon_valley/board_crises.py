@@ -167,14 +167,7 @@ def effects(table):
         out.append(f"\t# {crisis['name']}: opens {crisis['opens']}, the clock ends {crisis['ends']} ({crisis['months']} months)")
         out.append("\tif = {")
         out.append(f"\t\tlimit = {{ {status(crisis, 0)} date > {crisis['opens']} }}")
-        out.append(f"\t\tset_variable = {{ USA_sv_crisis_{key} = 1 }}")
-        out.append("\t\tadd_to_variable = { USA_sv_crises_open = 1 }")
-        out.append(f"\t\tUSA_sv_crisis_score_{key} = yes")
-        out.append("\t\tif = {")
-        out.append("\t\t\tlimit = { is_ai = no }")
-        out.append(f"\t\t\tactivate_mission = USA_sv_crisis_{key}_clock")
-        out.append(f"\t\t\tnews_event = {{ id = USA_SVC.{OPEN_ID + crisis['id']} }}")
-        out.append("\t\t}")
+        out.append(f"\t\tUSA_sv_crisis_open_{key} = yes")
         out.append("\t}")
         out.append("\telse_if = {")
         out.append(f"\t\tlimit = {{ {status(crisis, 1)} }}")
@@ -208,6 +201,17 @@ def effects(table):
     for crisis in crises:
         key, score = crisis["key"], f"USA_sv_crisis_score_{crisis['key']}"
         out.append(f"# {crisis['name']}")
+        out += [f"USA_sv_crisis_open_{key} = {{",
+                f"\tset_variable = {{ USA_sv_crisis_{key} = 1 }}",
+                "\tadd_to_variable = { USA_sv_crises_open = 1 }",
+                f"\tUSA_sv_crisis_score_{key} = yes",
+                "\tif = {",
+                "\t\tlimit = { is_ai = no }",
+                f"\t\tactivate_mission = USA_sv_crisis_{key}_clock",
+                f"\t\tnews_event = {{ id = USA_SVC.{OPEN_ID + crisis['id']} }}",
+                "\t}",
+                "\tUSA_sv_crisis_ui = yes",
+                "}"]
         out.append(f"USA_sv_crisis_score_{key} = {{")
         if "measure" in crisis:
             out.append(f"\tset_variable = {{ {score} = {crisis['measure']['variable']} }}")

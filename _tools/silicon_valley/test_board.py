@@ -12,9 +12,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import board_model as model  # noqa: E402
+import board_debug  # noqa: E402
 import build_board  # noqa: E402
 import build_screen  # noqa: E402
 import re  # noqa: E402
+import read_log  # noqa: E402
 
 from script_sim import MOD, PREFIX, Board, as_date, every, first, next_day, parse_file  # noqa: E402
 
@@ -858,6 +860,87 @@ class Focus(unittest.TestCase):
         block = text[text.index("id = USA_FP84_Strengthen_Technological_Export_Controls"):][:900]
         self.assertIn("set_variable = { USA_sv_lv_export = 2 }", block)
         self.assertIn("USA_sv_tt_export_strict_focus", loc_keys())
+
+
+class Debug(unittest.TestCase):
+    def setUp(self):
+        self.board = Board(ai=False)
+        self.board.debug = True
+
+    def take(self, key):
+        self.assertTrue(self.board.take("USA_sv_dbg_" + key), key)
+
+    def test_only_a_player_in_debug_mode_is_offered_the_kit(self):
+        names = [name for name in self.board.decisions if name.startswith("USA_sv_dbg_")]
+        self.assertGreater(len(names), 10)
+        for ai, debug in ((False, False), (True, True)):
+            board = Board(ai=ai)
+            board.debug = debug
+            self.assertFalse([name for name in names if board.can_take(name)])
+
+    def test_the_report_agrees_with_the_board_and_changes_nothing(self):
+        for start in ("1949.5.23", "1980.1.1"):
+            board = Board(start=start, ai=False)
+            board.debug = True
+            before = dict(board.vars)
+            board.take("USA_sv_dbg_report")
+            self.assertEqual(board.vars, before)
+            stamp = "[12:00:00][" + start + ".12]: "
+            found = read_log.reports([stamp + line for line in board.lines], "1949.5.23" if start < "1950" else None)
+            self.assertEqual(len(found), 1)
+            self.assertTrue(found[0]["whole"])
+            self.assertEqual((found[0]["date"], found[0]["start"]), (start, start))
+            self.assertEqual(len(found[0]["values"]), sum(len(names) for names in board_debug.report_groups().values()))
+            self.assertEqual(read_log.compare(found[0]), [])
+        self.assertFalse([line for line in board.lines if "[" in line], "a variable of the report was not read")
+
+    def test_the_report_names_only_variables_the_board_sets(self):
+        board = Board(ai=True).advance("2004.2.1")
+        for names in board_debug.report_groups().values():
+            for name in names:
+                self.assertIn("USA_sv_" + name, board.vars)
+
+    def test_standing_and_attention(self):
+        for key, state in (("allies", 4), ("enemies", 0), ("neutral", 2)):
+            self.take(key)
+            self.assertEqual({self.board.vars["USA_sv_state_" + bloc] for bloc in model.BLOCS}, {state}, key)
+        self.take("attention")
+        self.assertEqual(self.board.vars["USA_sv_attention"], 6)
+
+    def test_every_crisis_opens_and_ends_both_ways(self):
+        for key, result in (("crisis_pass", 2), ("crisis_fail", 3)):
+            self.setUp()
+            self.assertFalse(self.board.can_take("USA_sv_dbg_" + key))
+            for crisis in build_board.board_crises.load()["crises"]:
+                self.take("crisis_open")
+                self.assertEqual(self.board.vars["USA_sv_crises_open"], 1)
+                self.assertEqual(self.board.log[-1][1], f"USA_SVC.{crisis['id']}")
+                self.take(key)
+                self.assertEqual(self.board.vars["USA_sv_crisis_" + crisis["key"]], result)
+                self.assertEqual(self.board.vars["USA_sv_crises_open"], 0)
+            self.assertFalse(self.board.can_take("USA_sv_dbg_crisis_open"))
+            self.assertFalse(self.board.missions)
+
+    def test_pages_and_endings_come_in_turn(self):
+        for key, first, count, prefix in (("showdown", 1, 13, "USA_SV."), ("fork", 1, 6, "USA_SVF."), ("ending", 11, 9, "USA_SVE.")):
+            before = len(self.board.log)
+            for _ in range(count):
+                self.take(key)
+            sent = [entry[1] for entry in self.board.log[before:] if entry[1].startswith(prefix) and entry[2] != "not sent"]
+            self.assertEqual(sent, [prefix + str(first + step) for step in range(count)])
+        self.assertEqual(len([idea for idea in self.board.ideas if idea.startswith("USA_sv_ending_")]), 1)
+
+    def test_a_bill_is_queued_and_its_votes_are_set(self):
+        self.assertFalse(self.board.can_take("USA_sv_dbg_house_pass"))
+        self.board.vars.update(US_HOUSE_SIZE=435, moderate_dem=22, progressive_dem=7, dixiecrat_dem=16,
+                               liberal_gop=10, moderate_gop=21, conservative_gop=20)
+        self.take("bills")
+        self.board.run(self.board.effects["USA_start_next_congress_bill"], {})
+        self.assertEqual(len(self.board.votes), 1)
+        for key, needed in (("house_fail", 67), ("house_pass", 0)):
+            self.take(key)
+            self.assertEqual(self.board.vars["usa_vote_house_needed"], needed)
+        self.assertEqual(self.board.vars["usa_vote_senate_needed"], 0)
 
 
 class References(unittest.TestCase):

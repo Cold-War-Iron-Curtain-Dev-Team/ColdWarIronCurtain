@@ -25,7 +25,7 @@ SCOPE = re.compile(r"^(?:[A-Z]{3}|\d+)$")
 SELF_SCOPES = {"USA", "ROOT", "THIS", "FROM", "PREV"}
 # Effects with no meaning for the board's own numbers. They are counted in Board.stats.
 IGNORED_EFFECTS = {
-    "custom_effect_tooltip", "effect_tooltip", "add_tech_bonus", "log", "add_opinion_modifier",
+    "custom_effect_tooltip", "effect_tooltip", "add_tech_bonus", "add_opinion_modifier",
     "add_extra_state_shared_building_slots", "add_building_construction", "add_timed_idea",
     "play_song", "add_research_slot", "add_manpower",
 }
@@ -141,6 +141,17 @@ def next_day(date):
     return (year, month + 1, 1) if month < 12 else (year + 1, 1, 1)
 
 
+OPS = {"set": lambda a, b: b, "add_to": lambda a, b: a + b, "subtract_from": lambda a, b: a - b,
+       "multiply": lambda a, b: a * b, "divide": lambda a, b: a / b}
+VAROPS = {f"{word}_{kind}variable": (kind == "temp_", fn) for word, fn in OPS.items() for kind in ("", "temp_")}
+
+
+@lru_cache(maxsize=None)
+def plain_name(name):
+    """Whether a name is only a variable of the country: no number, scope, global or token."""
+    return isinstance(name, str) and "." not in name and ":" not in name and number(name) is None
+
+
 @lru_cache(maxsize=None)
 def number(text):
     try:
@@ -171,6 +182,8 @@ class Board:
         self.queue, self.seq = [], 0
         self.missions = {}       # decision -> day it times out
         self.timers = []         # (day, seq, decision) for remove_effect
+        self.debug = False       # whether the game runs in debug mode
+        self.lines = []          # what the script wrote to game.log
         self.votes = {}          # bill before Congress -> day of the vote
         self.monthly_hook = None  # called after the monthly pulse and before the events it sent
         self.externals = {"cwic_change_money": self._change_money}
@@ -267,6 +280,8 @@ class Board:
 
     # ---- values ----
     def get(self, name, temps):
+        if plain_name(name):
+            return temps[name] if name in temps else self.vars.get(name, 0.0)
         value = number(name)
         if value is not None:
             return value
@@ -319,8 +334,8 @@ class Board:
             self.vars[name] = value
 
     def _varop(self, value, temps, temp, fn):
-        entries = {key: raw for key, _, raw in value}
-        if "var" in entries and "value" in entries:
+        if len(value) > 1 and value[0][0] in ("var", "value"):
+            entries = {key: raw for key, _, raw in value}
             name, operand = entries["var"], entries["value"]
         else:
             name, _, operand = value[0]
@@ -374,17 +389,15 @@ class Board:
                 self.effect(key, value, temps)
 
     def effect(self, key, value, temps):
-        ops = {"set": lambda a, b: b, "add_to": lambda a, b: a + b, "subtract_from": lambda a, b: a - b,
-               "multiply": lambda a, b: a * b, "divide": lambda a, b: a / b}
-        for word, fn in ops.items():
-            if key == word + "_variable":
-                return self._varop(value, temps, False, fn)
-            if key == word + "_temp_variable":
-                return self._varop(value, temps, True, fn)
+        if key in VAROPS:
+            return self._varop(value, temps, *VAROPS[key])
         if key == "clear_variable":
             return self.vars.pop(value, None)
         if key == "activate_decision":
             return self.start_vote(value)
+        if key == "log":
+            self.lines.append(re.sub(r"\[\?([\w.]+)\|(\d)\]", lambda m: f"{self.get(m[1], temps):.{m[2]}f}", value))
+            return None
         if key == "round_variable":
             return self.put(value, float(int(self.get(value, temps) + 0.5)), temps, False)
         if key == "add_to_array":
@@ -487,8 +500,8 @@ class Board:
         if key == "has_global_flag":
             return self.has_flag(self.gflags, value)
         if key == "check_variable":
-            entries = {name: raw for name, _, raw in value}
-            if "var" in entries and "value" in entries:
+            if len(value) > 1 and value[0][0] in ("var", "value", "compare"):
+                entries = {name: raw for name, _, raw in value}
                 a, b = self.get(entries["var"], temps), self.val(entries["value"], temps)
                 compare = entries.get("compare", "equals")
                 return {"equals": a == b, "not_equals": a != b, "less_than": a < b, "greater_than": a > b,
@@ -512,6 +525,8 @@ class Board:
             return value == "yes"
         if key == "is_ai":
             return self.ai == (value == "yes")
+        if key == "is_debug":
+            return self.debug == (value == "yes")
         if key == "has_war":
             return self.war == (value == "yes")
         if key == "is_historical_focus_on":

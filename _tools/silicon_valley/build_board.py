@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import board_crises  # noqa: E402
+import board_debug  # noqa: E402
 import board_focus  # noqa: E402
 import board_paths  # noqa: E402
 import board_programs  # noqa: E402
@@ -760,7 +761,8 @@ def targets():
         (OUT_EFFECTS, effects(data), "utf-8"),
         (OUT_EVENTS, events(data), "utf-8"),
         (OUT_LOC, loc(data), "utf-8-sig"),
-    ] + extensions.targets()
+    ] + extensions.targets() + [(MOD / name, text, "utf-8-sig" if name.endswith(".yml") else "utf-8")
+                               for name, text in board_debug.generate()]
 
 
 def stale():
