@@ -66,6 +66,11 @@ oil, aluminium in that priority, no limit) and ITA (the same with a limit). Day 
 and again without one: durables, electronics, basic goods in that priority, vehicles off. Day 38 sets BEL to steel only and
 switches SWE's automation off; the July matching stops their orders. JAP steps through every limit and priority.
 
+--arms (Full only, day 30 checkpoint, run to day 106): arms contracts for one helicopter type that no army uses, so every unit can be
+counted. Sellers offer half of what they are given. SGP receives 4, 4 and 2; URG has no money at any delivery, so its contract ends
+after three misses; NIC is embargoed after its first batch; PAR cancels after one batch and BOL before any; MEX annexes HON after
+one batch; SAU annexes KUW, the seller, after two; GUA cannot pay; PER asks for more than CAN offers.
+
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
 --war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
@@ -77,6 +82,7 @@ import sys
 from pathlib import Path
 
 from jap_finance_runtime import MOD, RULES, disabled_rules
+import arms_catalogue
 import trade_settlement as ts
 
 MARK = 'TRR;'
@@ -93,6 +99,18 @@ AUTO_TRIGGERS = 'common/scripted_triggers/IC_Trade_Triggers.txt'
 AUTO_TAGS = ('FRA', 'ITA', 'BEL', 'SWE', 'USA')
 AUTO_PRI = {'FRA': (2, 3, 0, 0, 1, 0, 0, 0, 0, 0), 'ITA': (2, 3, 0, 0, 1, 0, 0, 0, 0, 0), 'USA': (2, 2, 2, 2, 2, 2, 3, 1, 0, 2)}
 AUTO_LIMIT, AUTO_NEED, AUTO_ROOM, AUTO_DAYS = 30, {1: 100, 2: 5, 5: 4}, 8, (12, 14, 42, 73)
+ARMS_TYPE, ARMS_TECH = 'cargo_helicopter_equipment_1', 'cargo_helicopter_1'
+ARMS_CHECKPOINT, ARMS_DONE, ARMS_DAYS = 30, 106, (3, 13, 45, 105)
+ARMS_SELLERS = {'USA': 100, 'KUW': 20, 'CAN': 8}
+# (buyer, seller, units, monthly batch); ARMS_SIGNED gives the result and units where they differ from the request.
+ARMS_CONTRACTS = (('SGP', 'USA', 10, 4), ('URG', 'USA', 6, 2), ('NIC', 'USA', 6, 2), ('PAR', 'USA', 6, 2), ('BOL', 'USA', 4, 2),
+                  ('HON', 'USA', 6, 2), ('SGP', 'KUW', 6, 2), ('GUA', 'USA', 4, 2), ('PER', 'CAN', 1000, 1))
+ARMS_SIGNED = {('GUA', 'USA'): ('1', '4'), ('PER', 'CAN'): ('0', '4')}
+ARMS_STOCK = ('USA', 'SGP', 'URG', 'NIC', 'PAR', 'BOL', 'CAN', 'PER', 'GUA')
+# USA: 100 - 38 signed, + 4 BOL, + 4 PAR, + 4 HON, + 4 NIC, + 6 URG.
+ARMS_STOCK_WANT = {(3, 'USA'): 62, (13, 'USA'): 66, (45, 'USA'): 78, (105, 'USA'): 84, (13, 'SGP'): 6, (45, 'SGP'): 12, (105, 'SGP'): 14,
+                   (105, 'URG'): 0, (45, 'NIC'): 2, (105, 'NIC'): 2, (105, 'PAR'): 2, (105, 'BOL'): 0, (105, 'GUA'): 0,
+                   (3, 'CAN'): 4, (105, 'CAN'): 4, (13, 'PER'): 1, (105, 'PER'): 4}
 INPUT_ORDERS = (('ISR', 'USA', 5, 8, 'steel'), ('FRA', 'USA', 1, 2, 'oil'))
 INPUT_SAVES, INPUT_DONE = {13: '1949_6_5', 43: '1949_7_5', 74: '1949_8_5'}, 106
 CATEGORIES = {'basic': 'cg_basic', 'durable': 'cg_durable', 'vehicles': 'cg_vehicles', 'elec': 'cg_consumer_electronics'}
@@ -586,6 +604,72 @@ def build_automation(directory):
  }} }}
 }}
 ''')
+
+
+def build_arms(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    unit = arms_catalogue.catalogue()[0]
+    model = next(i for i, m in enumerate(unit, 1) if m['type'] == ARMS_TYPE)
+    give = lambda tag, n: f'{tag} = {{ set_technology = {{ {ARMS_TECH} = 1 popup = no }} add_equipment_to_stockpile = {{ type = {ARMS_TYPE} amount = {n} producer = {tag} }} cwic_arms_offers_refresh = yes }} '
+    cash = ''.join(f'{t} = {{ set_variable = {{ currentMoney = 5 }} set_variable = {{ CWIC_fx_reserves = 5 }} }} '
+                   for t in {b for b, *_ in ARMS_CONTRACTS} | {'MEX'} if t != 'GUA')
+    sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_m = {model} }} '
+                   f'set_temp_variable = {{ cwic_arm_q = {q} }} set_temp_variable = {{ cwic_arm_b = {n} }} cwic_arms_sign = yes '
+                   f'log = "{MARK}sign;{b};{s};[?cwic_arm_res|.0];[?cwic_arm_q|.0]" }} ' for b, s, q, n in ARMS_CONTRACTS)
+    cancel = lambda tag: (f'{tag} = {{ set_temp_variable = {{ trr_i = 0 }} while_loop_effect = {{ limit = {{ check_variable = {{ trr_i < cwic_trq_id^num }} }} '
+                          f'if = {{ limit = {{ check_variable = {{ cwic_trq_mdl^trr_i = {model} }} }} set_temp_variable = {{ cwic_arm_id = cwic_trq_id^trr_i }} }} '
+                          'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }')
+    stock = ' '.join(f'{t} = {{ log = "{MARK}stock;[?global.trr_day|.0];{t};[?num_equipment@{ARMS_TYPE}|.0]" }}' for t in ARMS_STOCK)
+    events = {2: f'cwic_arms_init = yes {cash} GUA = {{ set_variable = {{ currentMoney = 0 }} }} '
+                 + ''.join(give(t, n) for t, n in ARMS_SELLERS.items()) + sign,
+              5: cancel('BOL'), 15: cancel('PAR'),
+              14: 'MEX = { annex_country = { target = HON transfer_troops = yes } }',
+              20: 'USA = { add_to_array = { cwic_embargoes = NIC.id } } NIC = { add_to_array = { cwic_embargoes = USA.id } }',
+              46: 'SAU = { annex_country = { target = KUW transfer_troops = yes } }'}
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in ARMS_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;arms"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 3 }} }} URG = {{ set_variable = {{ currentMoney = -5 }} }} }}
+  if = {{ limit = {{ OR = {{ {days} }} }} {stock} }}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(ARMS_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def check_arms(paths):
+    import tempfile
+    fresh, reload = (lines(p) for p in paths)
+    failures = [] if any(f'{MARK}mode;arms' in l for l in fresh) else ['fresh log is not the arms fixture']
+    signed = [l.partition(MARK + 'sign;')[2].strip().split(';') for l in fresh if MARK + 'sign;' in l]
+    want = [[b, s, *ARMS_SIGNED.get((b, s), ('0', str(q)))] for b, s, q, _ in ARMS_CONTRACTS]
+    if signed != want:
+        failures.append(f'signed {signed}, expected {want}')
+    for name, rows in (('fresh', fresh), ('reload', reload)):
+        stock = {tuple(r[:2]): int(r[2]) for r in (l.partition(MARK + 'stock;')[2].strip().split(';') for l in rows if MARK + 'stock;' in l)}
+        for (day, tag), units in ARMS_STOCK_WANT.items():
+            if name == 'reload' and day < ARMS_CHECKPOINT:
+                continue
+            if stock.get((str(day), tag)) != units:
+                failures.append(f'{name}: {tag} has {stock.get((str(day), tag))} on day {day}, expected {units}')
+    cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            try:
+                summary, errors = ts.check(logs, ledger=[])
+                failures += [f'{name}: {e}' for e in errors]
+                print(name, {k: str(v) for k, v in summary.items() if k.startswith(('arms', 'closed'))})
+            except (ValueError, ArithmeticError, LookupError) as exc:
+                failures.append(f'{name}: {exc!r}')
+    print('\n'.join(failures) or 'check OK (arms)')
+    return bool(failures)
 
 
 def lines(path):
@@ -1192,6 +1276,8 @@ def check_logs(paths, mode):
         return check_succession(paths)
     if mode == 'commitments':
         return check_commitments(paths)
+    if mode == 'arms':
+        return check_arms(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1294,19 +1380,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1322,6 +1408,8 @@ def main():
             build_inputs(args.dir)
         elif args.succession:
             build_succession(args.dir)
+        elif args.arms:
+            build_arms(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

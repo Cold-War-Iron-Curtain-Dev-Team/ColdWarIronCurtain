@@ -120,3 +120,30 @@ cwic_trade_auto_rules = {
 	is_ai = no
 	check_variable = { cwic_tai_pri^num > 10 }
 }
+
+# Seller scope, PREV = buyer: whether it sells arms to that country.
+cwic_arms_access = {
+	NOT = { tag = PREV }
+	cwic_trade_route_allowed = yes
+	cwic_trade_port_open = yes
+	NOT = {
+		AND = {
+			is_in_faction = yes
+			PREV = { is_in_faction = yes }
+			NOT = { is_in_faction_with = PREV }
+		}
+	}
+	NOT = { has_opinion = { target = PREV value < -25 } }
+	PREV = { NOT = { has_opinion = { target = PREV value < -25 } } }
+}
+
+# Player window: the money and the reserves free of other orders cover the first batch of the drafted contract.
+cwic_arms_draft_affordable = {
+	set_temp_variable = { cwic_arm_t = cwic_as_bill }
+	divide_temp_variable = { cwic_arm_t = 1000 }
+	check_variable = { cwic_fxv_free_d > cwic_arm_t }
+	OR = {
+		check_variable = { CWIC_reserve_currency > 0 }
+		check_variable = { cwic_fxv_free > cwic_arm_t }
+	}
+}

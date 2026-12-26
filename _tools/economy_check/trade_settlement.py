@@ -11,7 +11,8 @@ At sea half the higher convoy threat of buyer and seller is lost (nothing below 
 dispatched, the buyer pays for what arrived plus half the share lost on it, and freight on everything dispatched. SEA rows
 give each month's threats and lost ports; an order by sea waits while either side has lost its last port.
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
-nothing is unbilled, with freight. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
+nothing is unbilled, with freight. An arms contract (source 7) holds its unbilled batch and the next one. ARM rows give the
+units it still keeps out of the seller's stockpile, ARC rows its cancellation. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
   python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
@@ -27,7 +28,7 @@ import sys
 TICK = Decimal('.00001')
 REASONS = {0: 'open', 1: 'access lost', 2: 'no receipt', 3: 'expired', 4: 'terminal', 5: 'seller gone'}
 EVENTS = {1: 'order', 2: 'reduction', 3: 'allocation', 4: 'billing', 5: 'succession'}
-SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual', 6: 'rights'}
+SOURCES = {1: 'raw_auto', 2: 'cg_auto', 3: 'content', 4: 'aid', 5: 'manual', 6: 'rights', 7: 'arms'}
 COMPULSORY = (3, 4, 6)
 SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished', 5: 'written_off'}
 
@@ -61,7 +62,10 @@ def rate_now(req, canal):
 def hold(req, canal=False):
     """D the next close bills for one open request."""
     sent, paid = req['dsp'], req['due'] + req['prm']
-    if sent <= 0:
+    if req['src'] == 7:
+        batch = min(req['qty'], req['lft'])
+        sent, paid = sent + batch, paid + batch
+    elif sent <= 0:
         sent = paid = req['qty']
     if sent <= 0:
         return Decimal(0)
@@ -434,6 +438,31 @@ def check(paths, allow_unseen=False, ledger=None):
                                source=SOURCES[int(src)], seller_id=int(seller), item=int(item), quantity=Decimal(qty),
                                value_d=value, promise=Decimal(prom), **row))
             continue
+        if shadow and kind == 'ARM':
+            req, left = requests[int(v[1])], Decimal(v[2])
+            if req['src'] != 7:
+                raise LogError(f'{where}: request {v[1]} holds units but is no arms contract')
+            if 'shipped' in req:
+                if left not in (req['lft'] - req['shipped'], 0):
+                    failures.append(f'{where}: contract {v[1]} keeps {left} of {req["lft"]} after shipping {req["shipped"]}')
+                if req['shipped'] == 0:
+                    summary['arms_returned'] += req['lft'] - left
+            else:
+                summary['arms_contracts'] += 1
+                summary['arms_signed'] += left
+            req['lft'], req['shipped'] = left, Decimal(0)
+            continue
+        if shadow and kind == 'ARC':
+            orders = accounts[v[0]].orders
+            req = orders[int(v[1])]
+            if req['src'] != 7 or req['lft']:
+                failures.append(f'{where}: cancelled contract {v[1]} still holds units')
+            if req['dsp'] > 0:
+                req['qty'], req['cancelled'] = Decimal(0), True
+            else:
+                del orders[int(v[1])]
+                closed.add(int(v[1]))
+            continue
         if shadow and kind in ('SUB', 'ALLOC'):
             buyer, rid, *amounts = v
             rid = int(rid)
@@ -455,7 +484,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 if len(amounts) > 2:
                     calm = (Decimal(0), 1)
                     sides = [danger.get(tag, calm) if danger_month == period else calm for tag in (buyer, amounts[4])]
-                    want = at_sea(got, *sides) if req['rte'] > 1 else (got, Decimal(0), Decimal(0))
+                    want = at_sea(got, *sides) if req['rte'] > 1 and req['src'] != 7 else (got, Decimal(0), Decimal(0))
+                    if req['src'] == 7 and lost == -1:
+                        want = at_sea(got, *sides)
                     if want[1] == -1 and lost != -1 and not got:
                         want = got, lost, Decimal(0)              # closed for access before the port mattered
                     if (arrived, lost) != want[:2] or lost == -1 and got:
@@ -469,6 +500,11 @@ def check(paths, allow_unseen=False, ledger=None):
                     req['qty'] = qty
                 if qty != req['qty'] or not 0 <= got <= qty:
                     raise LogError(f'{where}: allocation outside request {rid}')
+                if req['src'] == 7:
+                    if got not in (0, min(req['qty'], req['lft'])):
+                        failures.append(f'{where}: contract {rid} shipped {got}, not its whole batch')
+                    req['shipped'] = got
+                    summary['arms_shipped'] += got
                 if got and rid in allocated:
                     failures.append(f'{where}: request {rid} allocated again before billing')
                 if got:
@@ -587,12 +623,12 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
                                  prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), dsp=Decimal(0), prm=Decimal(0), rte=int(terms[0]) if terms else 2,
-                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0), src=int(src))
+                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0), src=int(src), lft=Decimal(0))
             if terms:
                 summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
             summary['requests'] += 1
             if shadow:
-                if int(src) not in range(1, 7):
+                if int(src) not in range(1, 8):
                     raise LogError(f'{where}: unknown settlement terms {src}')
                 accounts[buyer].orders[rid] = requests[rid]
         elif kind == 'LEG':
@@ -639,7 +675,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: unknown close reason {reason}')
             if reason == 2 and sent:
                 failures.append(f'{where}: closed for no receipt after receiving {got}')
-            if reason == 4 and (not sent or req and req['qty']):
+            if reason == 4 and (not sent or req and (req['lft'] if req['src'] == 7 else req['qty'])):
                 failures.append(f'{where}: terminal close of an open order or without billing')
             if shadow and reason and req and req.get('cancelled'):
                 events.append(dict(country=buyer, period=period, event='cancelled_billed', request=rid, value_d=post + carried,
@@ -687,6 +723,9 @@ def check(paths, allow_unseen=False, ledger=None):
             failures.append(f'{where}: unknown row {kind}')
     if dead is not None:
         failures.append(f'succession of {dead} did not end')
+    if summary['arms_signed'] != (summary['arms_shipped'] + summary['arms_returned']
+                                  + sum(r['lft'] for r in requests.values())):
+        failures.append('units signed for do not equal units shipped, returned and still held')
     summary['pending_receivable'] = sum(pending.values(), Decimal(0))
     summary['freight_pool'] = sea[0]
     if summary['buyer_debits'] != (summary['seller_receipts'] + summary['pending_receivable']
