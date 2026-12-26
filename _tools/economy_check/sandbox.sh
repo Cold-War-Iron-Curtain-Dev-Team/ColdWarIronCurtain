@@ -4,7 +4,7 @@
 #   sandbox.sh run NAME OVERLAY ARGS...  launch one isolated game in $B/NAME (foreground)
 #   sandbox.sh go NAME OVERLAY ARGS...   run until the overlay logs TRR;done, keep NAME.game.log/NAME.error.log
 #   sandbox.sh reload NAME OVERLAY       continue NAME's latest TEST_FAIL checkpoint as NAME_r until TRR;done
-#   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (arms, automation, reserves, disabled too; default: default sea commitments succession)
+#   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (arms, terms, automation, reserves, disabled too; default: default sea commitments succession)
 #   sandbox.sh natural                   build and run --natural at 1949 and 1980, then check goods and accounts
 #   sandbox.sh calibration [YEARS] [REPS] run --calibration YEARS (3) REPS times (3) at each bookmark as calSTART_N, check accounts
 # STEAM=1 binds the running Steam client read-only so owned DLC load (check "Active DLC" in the log); without it no DLC runs.

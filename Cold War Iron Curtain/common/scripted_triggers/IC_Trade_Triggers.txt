@@ -169,8 +169,65 @@ cwic_arms_access = {
 	PREV = { NOT = { has_opinion = { target = PREV value < -25 } } }
 }
 
+# Seller scope, PREV = buyer: an AI country sells on credit to faction members, subjects and countries it likes.
+cwic_arms_gives_credit = {
+	is_ai = yes
+	cwic_arms_access = yes
+	OR = {
+		is_in_faction_with = PREV
+		PREV = { is_subject_of = PREV }
+		has_opinion = { target = PREV value > 24 }
+	}
+}
+
+# Donor scope, PREV = recipient: the USA and the USSR give arms to faction members, subjects and countries on their side in a war.
+cwic_arms_gives_aid = {
+	is_ai = yes
+	OR = {
+		tag = USA
+		tag = SOV
+	}
+	cwic_arms_access = yes
+	OR = {
+		is_in_faction_with = PREV
+		PREV = { is_subject_of = PREV }
+		AND = {
+			cwic_arms_communist = yes
+			PREV = {
+				has_war = yes
+				OR = {
+					cwic_arms_communist = yes
+					any_enemy_country = { cwic_arms_democratic = yes }
+				}
+				NOT = { any_enemy_country = { cwic_arms_communist = yes } }
+			}
+		}
+		AND = {
+			cwic_arms_democratic = yes
+			PREV = {
+				has_war = yes
+				OR = {
+					cwic_arms_democratic = yes
+					any_enemy_country = { cwic_arms_communist = yes }
+				}
+				NOT = { any_enemy_country = { cwic_arms_democratic = yes } }
+			}
+		}
+	}
+}
+
 # Player window: the money and the reserves free of other orders cover the first batch of the drafted contract.
 cwic_arms_draft_affordable = {
+	OR = {
+		cwic_arms_draft_paid = yes
+		AND = {
+			check_variable = { cwic_as_trm = 2 }
+			check_variable = { cwic_as_g = 0 }
+		}
+	}
+}
+
+cwic_arms_draft_paid = {
 	set_temp_variable = { cwic_arm_t = cwic_as_bill }
 	divide_temp_variable = { cwic_arm_t = 1000 }
 	check_variable = { cwic_fxv_free_d > cwic_arm_t }

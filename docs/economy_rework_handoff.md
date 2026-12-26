@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. Next in Phase 3: credit, aid, surplus sales, licences, joint production, machinery and technical help, and moving the scripted aid content. Phase 4 waits for Phase 3 and the updated sector workbook.
+**Next session (after 2026-12-25).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed. Next in Phase 3: surplus sales, licences, joint production, machinery and technical help, and moving the scripted aid content. Phase 4 waits for Phase 3 and the updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -84,6 +84,28 @@ A contract is a trade order (`cwic_trq_*`) with source 7 and item 11, so billing
 - A player's stock is offered only after ticking the box in the window; AI countries then sign without asking.
 
 `trade_runtime.py --arms` covers full delivery, three unpaid batches, embargo, cancelling before and after a batch, annexed buyer and seller, refusal for cash and a request larger than the offer, counted in units on both sides, fresh and after binary reload. In the 1949 run the world signed about 150 contracts from May to September.
+
+## Credit and aid, live 2026-12-25
+
+`cwic_trq_trm` on every order gives the terms of an arms contract: 0 cash, 1 credit, 2 aid. The user approved the terms below on 2026-12-25.
+
+| | Credit | Aid |
+|---|---|---|
+| Buyer pays | a fifth of each batch and the freight at the close | nothing |
+| Rest | lent by the seller when the batch ships: 4% a year, 60 instalments, lender status 13 in the debt arrays | the donor pays sea freight when the batch ships |
+| Who | AI sellers, to faction members, subjects and countries they have an opinion of at least 25 of (`cwic_arms_gives_credit`) | AI: USA and USSR, to faction members, subjects and countries on their side in a war (`cwic_arms_gives_aid`). A player can give to anyone it could sell to. |
+| Limit | what the buyer owes the seller (all its bilateral loans and credit still to be drawn) up to 2% of the buyer's GDP, and the seller's free money | AI: the army's shortage, a quarter of the allowance per agreement, one agreement at a time. Allowance `cwic_arm_aid`: 0.3% of GDP a year, at most a year's worth. |
+| Effect | | opinion +10 (`cwic_military_aid`, two months, renewed by each batch) |
+
+- The loan is drawn at shipment, not at billing, so the cash is there for the bill at the next close and the settlement itself is unchanged. A contract holds only a fifth of its next batch. Later batches join the same loan.
+- "On their side": the same side of the communist/democratic divide, or fighting an enemy on the other side, and not at war with the donor's own side.
+- Credit and aid stop when the seller would no longer deal with the buyer, for instance after a change of government. After three months without a batch the rest goes back. Cash contracts run on.
+- AI countries use credit when cash alone would not cover the shortage in six batches. Below their cash reserve they buy only on credit.
+- Aid covers land equipment only when it comes from an AI country, for the same reason as AI aircraft purchases.
+- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. Look at this in the final balancing.
+- Scripted aid events still add equipment on top until they are moved over.
+
+`trade_runtime.py --terms` covers a loan drawn over three batches and its repayment, credit refused and cut to the limit, a whole gift, one cancelled, one stopped by a new government, aid refused without need, and goodwill, fresh and after reload. `trade_settlement.py` replays loans (ARL) and donor freight (ARF).
 
 ## Finance migration record
 

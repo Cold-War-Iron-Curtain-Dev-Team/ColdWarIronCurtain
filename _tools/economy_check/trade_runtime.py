@@ -71,6 +71,10 @@ counted. Sellers offer half of what they are given. SGP receives 4, 4 and 2; URG
 after three misses; NIC is embargoed after its first batch; PAR cancels after one batch and BOL before any; MEX annexes HON after
 one batch; SAU annexes KUW, the seller, after two; GUA cannot pay; PER asks for more than CAN offers.
 
+--terms (Full only, same days): the same helicopter on credit and as aid. BRA borrows for 4, 4 and 2, CHL is not liked enough, CUB is cut to
+what 2% of its GDP leaves, HON's army needs none. PAR receives a whole gift, NIC's is cancelled after one batch and BOL turns
+communist before the first. AI aid and credit run alongside; BRA is kept too poor to buy on its own.
+
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
 --war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
@@ -79,6 +83,7 @@ import argparse
 import collections
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 from jap_finance_runtime import MOD, RULES, disabled_rules
@@ -111,6 +116,15 @@ ARMS_STOCK = ('USA', 'SGP', 'URG', 'NIC', 'PAR', 'BOL', 'CAN', 'PER', 'GUA')
 ARMS_STOCK_WANT = {(3, 'USA'): 62, (13, 'USA'): 66, (45, 'USA'): 78, (105, 'USA'): 84, (13, 'SGP'): 6, (45, 'SGP'): 12, (105, 'SGP'): 14,
                    (105, 'URG'): 0, (45, 'NIC'): 2, (105, 'NIC'): 2, (105, 'PAR'): 2, (105, 'BOL'): 0, (105, 'GUA'): 0,
                    (3, 'CAN'): 4, (105, 'CAN'): 4, (13, 'PER'): 1, (105, 'PER'): 4}
+# (buyer, seller, units, monthly batch, terms, gift): a loan to a country the USA likes, one refused, one cut to 2% of GDP, a full gift,
+# one the donor cancels, one stopped by a communist government and aid nobody needs. TERMS_SIGNED as ARMS_SIGNED.
+TERMS_CONTRACTS = (('BRA', 'USA', 10, 4, 1, 0), ('CHL', 'USA', 4, 2, 1, 0), ('CUB', 'USA', 40, 40, 1, 0), ('PAR', 'USA', 6, 2, 2, 1),
+                   ('NIC', 'USA', 6, 2, 2, 1), ('BOL', 'USA', 6, 2, 2, 1), ('HON', 'USA', 4, 2, 2, 0))
+TERMS_ROOM = '0.01'                       # what 2% of Cuba's GDP leaves after its debts to the USA
+TERMS_SIGNED = {('CHL', 'USA'): ('5', '0'), ('HON', 'USA'): ('5', '0')}
+TERMS_STOCK = ('USA', 'BRA', 'CHL', 'CUB', 'PAR', 'NIC', 'BOL', 'HON')
+TERMS_WANT = {(13, 'BRA'): 4, (45, 'BRA'): 8, (105, 'BRA'): 10, (13, 'PAR'): 2, (45, 'PAR'): 4, (105, 'PAR'): 6, (13, 'NIC'): 2, (105, 'NIC'): 2,
+              (105, 'BOL'): 0, (105, 'HON'): 0, (105, 'CHL'): 0}
 INPUT_ORDERS = (('ISR', 'USA', 5, 8, 'steel'), ('FRA', 'USA', 1, 2, 'oil'))
 INPUT_SAVES, INPUT_DONE = {13: '1949_6_5', 43: '1949_7_5', 74: '1949_8_5'}, 106
 CATEGORIES = {'basic': 'cg_basic', 'durable': 'cg_durable', 'vehicles': 'cg_vehicles', 'elec': 'cg_consumer_electronics'}
@@ -642,8 +656,89 @@ def build_arms(directory):
 """)
 
 
+def build_terms(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    model = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == ARMS_TYPE)
+    sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_m = {model} }} '
+                   f'set_temp_variable = {{ cwic_arm_q = {q} }} set_temp_variable = {{ cwic_arm_b = {n} }} '
+                   f'set_temp_variable = {{ cwic_arm_trm = {trm} }} set_temp_variable = {{ cwic_arm_gift = {gift} }} cwic_arms_sign = yes '
+                   f'log = "{MARK}sign;{b};{s};[?cwic_arm_res|.0];[?cwic_arm_q|.0];[?cwic_arm_lim|.0]" }} '
+                   for b, s, q, n, trm, gift in TERMS_CONTRACTS)
+    stock = ' '.join(f'{t} = {{ log = "{MARK}stock;[?global.trr_day|.0];{t};[?num_equipment@{ARMS_TYPE}|.0]" }}' for t in TERMS_STOCK)
+    debt = ('BRA = { for_each_loop = { array = debtTotalsArray index = trr_x if = { limit = { check_variable = { '
+            f'debtOwnerDomesticStatusArray^trr_x = 13 }} }} log = "{MARK}debt;[?global.trr_day|.0];[?debtTotalsArray^trr_x|.5];[?debtPaymentArray^trr_x|.5]" }} }} }}')
+    events = {2: f"""cwic_arms_init = yes USA = {{ set_technology = {{ {ARMS_TECH} = 1 popup = no }} add_equipment_to_stockpile = {{
+  type = {ARMS_TYPE} amount = 200 producer = USA }} cwic_arms_offers_refresh = yes
+  add_opinion_modifier = {{ target = BRA modifier = large_increase }} add_opinion_modifier = {{ target = CUB modifier = large_increase }} }}
+  every_country = {{ limit = {{ OR = {{ tag = BRA tag = CUB tag = CHL }} }} set_variable = {{ CWIC_fx_reserves = 5 }} set_variable = {{ currentMoney = 0.05 }} }}
+  CUB = {{ set_temp_variable = {{ trr_g = {TERMS_ROOM} }} for_each_loop = {{ array = debtTotalsArray index = trr_x if = {{ limit = {{
+  check_variable = {{ debtOwnerArray^trr_x = USA.id }} check_variable = {{ debtOwnerDomesticStatusArray^trr_x > 10 }} }}
+  add_to_temp_variable = {{ trr_g = debtTotalsArray^trr_x }} }} }} multiply_temp_variable = {{ trr_g = 50 }} set_variable = {{ grossdomesticproduct = trr_g }} }}
+  {sign}""",
+              5: 'BOL = { set_politics = { ruling_party = communism elections_allowed = no } }',
+              15: 'NIC = { set_temp_variable = { trr_i = 0 } while_loop_effect = { limit = { check_variable = { trr_i < cwic_trq_id^num } } '
+                  f'if = {{ limit = {{ check_variable = {{ cwic_trq_mdl^trr_i = {model} }} }} set_temp_variable = {{ cwic_arm_id = cwic_trq_id^trr_i }} }} '
+                  'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }'}
+    opinion = f'PAR = {{ if = {{ limit = {{ has_opinion_modifier = cwic_military_aid }} log = "{MARK}liked;[?global.trr_day|.0]" }} }}'
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in ARMS_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;terms"')}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  if = {{ limit = {{ check_variable = {{ global.trr_day > 3 }} }} BRA = {{ set_variable = {{ currentMoney = 0.0015 }} }} }}
+  if = {{ limit = {{ OR = {{ {days} }} }} {stock} {debt} {opinion} }}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(ARMS_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def loan_schedule(rows, tag):
+    """{day: (owed, instalment)} on ARMS_DAYS from the arms loans the log shows: one instalment at each close between deliveries."""
+    drawn = collections.defaultdict(list)
+    for row in rows:
+        if 'CWIC_M1;ARL;' in row:
+            year, month, buyer, _, amount = row.partition('CWIC_M1;ARL;')[2].strip().split(';')
+            month = ts.ft.MONTHS.index(month) + 1 if month in ts.ft.MONTHS else int(month)
+            drawn[int(year) * 12 + month] += [Decimal(amount)] if buyer == tag else []
+    owed, instalment, result = Decimal(0), Decimal(0), {}
+    for month, day in zip(sorted(drawn), (13, 45, None, 105)):
+        owed -= instalment
+        owed += sum(drawn[month])
+        instalment += sum(max(ts.trunc(d / 60), ts.TICK) for d in drawn[month] if d)
+        if day:
+            result[day] = owed, instalment
+    return result
+
+
+def check_terms(paths):
+    logs = [lines(p) for p in paths]
+    field = lambda rows, kind: [l.partition(MARK + kind + ';')[2].strip().split(';') for l in rows if MARK + kind + ';' in l]
+    failures = [] if any(f'{MARK}mode;terms' in l for l in logs[0]) else ['fresh log is not the terms fixture']
+    price = Decimal(str(next(m['price'] for m in arms_catalogue.catalogue()[0] if m['type'] == ARMS_TYPE)))
+    signed = {(b, s): (res, q) for b, s, res, q, _ in field(logs[0], 'sign')}
+    cuba = int(Decimal(TERMS_ROOM) * 1000 / (price * Decimal('.8')))
+    want = [TERMS_SIGNED.get((b, s), ('0', str(cuba if b == 'CUB' else q))) for b, s, q, *_ in TERMS_CONTRACTS]
+    if list(signed.values()) != want:
+        failures.append(f'signed {signed}, expected {want}')
+    want = TERMS_WANT | {(13, 'CUB'): cuba, (105, 'CUB'): cuba, (105, 'USA'): 200 - 10 - 6 - 2 - cuba}
+    before = logs[0][:next((i for i, l in enumerate(logs[0]) if f'{MARK}checkpoint' in l), len(logs[0]))]
+    for name, rows in zip(('fresh', 'reload'), logs):
+        stock = {(int(d), t): int(n) for d, t, n in field(rows, 'stock')}
+        owed = {int(d): (Decimal(a), Decimal(b)) for d, a, b in field(rows, 'debt')}
+        late = [d for d in ARMS_DAYS if name == 'fresh' or d > ARMS_CHECKPOINT]
+        failures += [f'{name}: {t} has {stock.get((d, t))} on day {d}, expected {n}' for (d, t), n in want.items() if d in late and stock.get((d, t)) != n]
+        debt = loan_schedule(logs[0] if name == 'fresh' else before + rows, 'BRA')
+        failures += [f'{name}: Brazil owes {owed.get(d)} on day {d}, expected {v}' for d, v in debt.items() if d in late and owed.get(d) != v]
+        if [int(d) for d, in field(rows, 'liked')] != [d for d in late if d > 3]:
+            failures.append(f'{name}: goodwill for aid seen on {field(rows, "liked")}')
+    return check_contracts('terms', paths, failures)
+
+
 def check_arms(paths):
-    import tempfile
     fresh, reload = (lines(p) for p in paths)
     failures = [] if any(f'{MARK}mode;arms' in l for l in fresh) else ['fresh log is not the arms fixture']
     signed = [l.partition(MARK + 'sign;')[2].strip().split(';') for l in fresh if MARK + 'sign;' in l]
@@ -657,6 +752,12 @@ def check_arms(paths):
                 continue
             if stock.get((str(day), tag)) != units:
                 failures.append(f'{name}: {tag} has {stock.get((str(day), tag))} on day {day}, expected {units}')
+    return check_contracts('arms', paths, failures)
+
+
+def check_contracts(mode, paths, failures):
+    import tempfile
+    fresh = lines(paths[0])
     cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
     with tempfile.TemporaryDirectory() as tmp:
         prefix = Path(tmp) / 'prefix.log'
@@ -665,10 +766,10 @@ def check_arms(paths):
             try:
                 summary, errors = ts.check(logs, ledger=[])
                 failures += [f'{name}: {e}' for e in errors]
-                print(name, {k: str(v) for k, v in summary.items() if k.startswith(('arms', 'closed'))})
+                print(name, {k: str(v) for k, v in summary.items() if k.startswith(('arms', 'aid', 'closed'))})
             except (ValueError, ArithmeticError, LookupError) as exc:
                 failures.append(f'{name}: {exc!r}')
-    print('\n'.join(failures) or 'check OK (arms)')
+    print('\n'.join(failures) or f'check OK ({mode})')
     return bool(failures)
 
 
@@ -1278,6 +1379,8 @@ def check_logs(paths, mode):
         return check_commitments(paths)
     if mode == 'arms':
         return check_arms(paths)
+    if mode == 'terms':
+        return check_terms(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1380,19 +1483,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'arms', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1410,6 +1513,8 @@ def main():
             build_succession(args.dir)
         elif args.arms:
             build_arms(args.dir)
+        elif args.terms:
+            build_terms(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

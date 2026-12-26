@@ -2111,12 +2111,21 @@ cwic_trade_record_request = {
 			OR = {
 				check_variable = { cwic_trq_in_src < 3 }
 				check_variable = { cwic_trq_in_src = 5 }
-				check_variable = { cwic_trq_in_src = 7 }
+				AND = {
+					check_variable = { cwic_trq_in_src = 7 }
+					check_variable = { cwic_trq_in_trm < 2 }
+				}
 			}
 		}
 		set_temp_variable = { cwic_tp_cost = cwic_trq_in_qty }
 		multiply_temp_variable = { cwic_tp_cost = cwic_trq_p }
 		cwic_trade_freight_bill = yes
+		if = {
+			limit = { check_variable = { cwic_trq_in_trm = 1 } }
+			multiply_temp_variable = { cwic_tp_cost = 0.8 }
+			divide_temp_variable = { cwic_tp_cost = 1000 }
+			subtract_from_temp_variable = { cwic_frb = cwic_tp_cost }
+		}
 		set_temp_variable = { cwic_trq_bill = cwic_frb }
 		set_temp_variable = { cwic_tp_cost = cwic_frb }
 		cwic_trade_held = yes
@@ -2167,6 +2176,7 @@ cwic_trade_record_request = {
 		add_to_array = { cwic_trq_frs = 0 }
 		add_to_array = { cwic_trq_zer = 0 }
 		add_to_array = { cwic_trq_mdl = cwic_trq_in_mdl }
+		add_to_array = { cwic_trq_trm = cwic_trq_in_trm }
 		add_to_array = { cwic_trq_lft = cwic_trq_in_lft }
 		if = {
 			limit = { check_variable = { cwic_trade_settle_armed = 1 } }
@@ -2182,7 +2192,7 @@ cwic_trade_record_request = {
 		}
 		if = {
 			limit = { has_global_flag = cwic_ft_obs_enabled }
-			log = "CWIC_TR1;REQ;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?cwic_trade_settle_armed|.0];[?cwic_trq_rt|.0];[?cwic_trq_fr|.5]"
+			log = "CWIC_TR1;REQ;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?cwic_trade_settle_armed|.0];[?cwic_trq_rt|.0];[?cwic_trq_fr|.5];[?cwic_trq_in_trm|.0]"
 			if = {
 				limit = { check_variable = { cwic_trq_in_src = 7 } }
 				log = "CWIC_M1;ARM;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_lft|.0]"
@@ -2194,6 +2204,7 @@ cwic_trade_record_request = {
 	}
 	set_temp_variable = { cwic_trq_in_prom = 0 }
 	set_temp_variable = { cwic_trq_in_mdl = 0 }
+	set_temp_variable = { cwic_trq_in_trm = 0 }
 	set_temp_variable = { cwic_trq_in_lft = 0 }
 }
 
@@ -2226,10 +2237,14 @@ cwic_trade_held = {
 			limit = { check_variable = { cwic_trq_src^cwic_thd_i = 7 } }
 			set_temp_variable = { cwic_thd_r = cwic_trq_qty^cwic_thd_i }
 			clamp_temp_variable = { var = cwic_thd_r max = cwic_trq_lft^cwic_thd_i }
-			set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
-			add_to_temp_variable = { cwic_thd_v = cwic_thd_r }
 			set_temp_variable = { cwic_thd_f = cwic_trq_dsp^cwic_thd_i }
 			add_to_temp_variable = { cwic_thd_f = cwic_thd_r }
+			if = {
+				limit = { check_variable = { cwic_trq_trm^cwic_thd_i = 1 } }
+				multiply_temp_variable = { cwic_thd_r = 0.2 }
+			}
+			set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
+			add_to_temp_variable = { cwic_thd_v = cwic_thd_r }
 		}
 		if = {
 			limit = { check_variable = { cwic_thd_f > 0 } }
@@ -3152,6 +3167,7 @@ cwic_trade_close_row = {
 	remove_from_array = { array = cwic_trq_frs index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_zer index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_mdl index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_trm index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_lft index = cwic_trq_i }
 }
 
@@ -3776,6 +3792,7 @@ cwic_trade_succession_bought = {
 			limit = { check_variable = { cwic_tsc_act = 2 } }
 			set_temp_variable = { cwic_tsc_v_id = cwic_trq_id^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_mdl = cwic_trq_mdl^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_trm = cwic_trq_trm^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_seller = cwic_trq_seller^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_item = cwic_trq_item^cwic_trq_i }
 			set_temp_variable = { cwic_tsc_v_price = cwic_trq_price^cwic_trq_i }
@@ -3810,6 +3827,7 @@ cwic_trade_succession_bought = {
 				add_to_array = { cwic_trq_frs = cwic_tsc_v_frs }
 				add_to_array = { cwic_trq_zer = 0 }
 				add_to_array = { cwic_trq_mdl = cwic_tsc_v_mdl }
+				add_to_array = { cwic_trq_trm = cwic_tsc_v_trm }
 				add_to_array = { cwic_trq_lft = 0 }
 			}
 		}
@@ -3962,6 +3980,10 @@ cwic_trade_page_orders = {
 				if = {
 					limit = { check_variable = { cwic_trq_src^cwic_tov_i = 7 } }
 					set_temp_variable = { cwic_tov_s = 19 }
+					if = {
+						limit = { check_variable = { cwic_trq_trm^cwic_tov_i = 2 } }
+						set_temp_variable = { cwic_tov_s = 5 }
+					}
 				}
 			}
 			else_if = {
@@ -4080,6 +4102,10 @@ cwic_trade_history_add = {
 			if = {
 				limit = { check_variable = { cwic_trq_reason = 6 } }
 				set_temp_variable = { cwic_th_r = 9 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 2 } }
+				set_temp_variable = { cwic_th_r = 1 }
 			}
 		}
 		if = {

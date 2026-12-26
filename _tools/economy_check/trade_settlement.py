@@ -12,7 +12,8 @@ dispatched, the buyer pays for what arrived plus half the share lost on it, and 
 give each month's threats and lost ports; an order by sea waits while either side has lost its last port.
 A country holds what its next close bills: the unbilled allocation of each request, or one month of its order when
 nothing is unbilled, with freight. An arms contract (source 7) holds its unbilled batch and the next one. ARM rows give the
-units it still keeps out of the seller's stockpile, ARC rows its cancellation. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
+units it still keeps out of the seller's stockpile, ARC rows its cancellation. On credit the next batch counts a fifth, and
+ARL gives the loan of four fifths drawn when it ships. Aid costs the buyer nothing; ARF is the sea freight the donor pays. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
   python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
@@ -64,7 +65,7 @@ def hold(req, canal=False):
     sent, paid = req['dsp'], req['due'] + req['prm']
     if req['src'] == 7:
         batch = min(req['qty'], req['lft'])
-        sent, paid = sent + batch, paid + batch
+        sent, paid = sent + batch, paid + (batch * Decimal('.2') if req['trm'] == 1 else batch)
     elif sent <= 0:
         sent = paid = req['qty']
     if sent <= 0:
@@ -339,7 +340,7 @@ def check(paths, allow_unseen=False, ledger=None):
     events = []
     pools, moves, carry = [], {}, (Decimal(0), Decimal(0))
     sea, payout = (Decimal(0), Decimal(0)), []
-    heir = dead = None
+    heir = dead = donor_freight = None
     danger, danger_month = {}, ''
     written_x = aid_x = lent_x = Decimal(0)
     for where, kind, period, v in rows(paths, shadow):
@@ -364,6 +365,8 @@ def check(paths, allow_unseen=False, ledger=None):
             account, amount, owed = accounts[tag], Decimal(amount), Decimal(owed[0]) if owed else Decimal(0)
             account.named_x[cause] += amount
             account.liability_x += owed
+            if cause == 'aid_freight':
+                donor_freight = tag, amount - owed
             if account.liability_x < 0:
                 failures.append(f'{where}: {tag} retired more reserve currency than it owes')
             if cause == 'trade':
@@ -416,9 +419,9 @@ def check(paths, allow_unseen=False, ledger=None):
                 req = accounts[tag].orders[int(rid)]
                 row.update(request=int(rid), source=SOURCES[req['src']], value_d=hold(req, accounts[tag].canal),
                            overcommitted=row['available_d'] <= 0)
-                if row['overcommitted'] and req['src'] not in COMPULSORY:
+                if row['overcommitted'] and req['src'] not in COMPULSORY and req['trm'] != 2:
                     failures.append(f'{where}: request {rid} accepted beyond the available cash {row["available_d"] + row["value_d"]}')
-                if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY:
+                if row.get('available_x', 1) <= 0 and not accounts[tag].issuer and req['src'] not in COMPULSORY and req['trm'] != 2:
                     failures.append(f'{where}: {tag} request {rid} accepted beyond the available reserves {row["available_x"] + row["value_d"]}')
             events.append(row)
             continue
@@ -449,8 +452,25 @@ def check(paths, allow_unseen=False, ledger=None):
                     summary['arms_returned'] += req['lft'] - left
             else:
                 summary['arms_contracts'] += 1
+                summary['arms_on_credit'] += req['trm'] == 1
+                summary['arms_as_aid'] += req['trm'] == 2
                 summary['arms_signed'] += left
             req['lft'], req['shipped'] = left, Decimal(0)
+            continue
+        if shadow and kind == 'ARL':
+            req, want = requests[int(v[1])], Decimal(0)
+            want = trunc(trunc(trunc(req['batch'] * req['price']) * Decimal('.8')) / 1000)
+            if req['trm'] != 1 or Decimal(v[2]) != want:
+                failures.append(f'{where}: contract {v[1]} drew a loan of {v[2]}, expected {want}')
+            summary['arms_credit_d'] += want
+            continue
+        if kind == 'ARF':
+            paid = Decimal(v[1])
+            if shadow and donor_freight != (v[0], -paid):
+                failures.append(f'{where}: {v[0]} paid {paid} of aid freight without posting it')
+            sea = sea[0] + paid, sea[1] + paid
+            summary['aid_freight_d'] += paid
+            donor_freight = None
             continue
         if shadow and kind == 'ARC':
             orders = accounts[v[0]].orders
@@ -503,7 +523,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 if req['src'] == 7:
                     if got not in (0, min(req['qty'], req['lft'])):
                         failures.append(f'{where}: contract {rid} shipped {got}, not its whole batch')
-                    req['shipped'] = got
+                    req['shipped'] = req['batch'] = got
                     summary['arms_shipped'] += got
                 if got and rid in allocated:
                     failures.append(f'{where}: request {rid} allocated again before billing')
@@ -623,7 +643,8 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{where}: request {rid} submitted twice')
             requests[rid] = dict(buyer=buyer, item=int(Decimal(item)), qty=Decimal(qty), price=Decimal(price),
                                  prom=Decimal(prom), resid=Decimal(0), due=Decimal(0), dsp=Decimal(0), prm=Decimal(0), rte=int(terms[0]) if terms else 2,
-                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0), src=int(src), lft=Decimal(0))
+                                 frt=Decimal(terms[1]) if terms else Decimal(0), frs=Decimal(0), src=int(src), lft=Decimal(0),
+                                 trm=int(terms[2]) if len(terms) > 2 else 0)
             if terms:
                 summary['land_orders' if terms[0] == '1' else 'sea_orders'] += 1
             summary['requests'] += 1
@@ -728,7 +749,7 @@ def check(paths, allow_unseen=False, ledger=None):
         failures.append('units signed for do not equal units shipped, returned and still held')
     summary['pending_receivable'] = sum(pending.values(), Decimal(0))
     summary['freight_pool'] = sea[0]
-    if summary['buyer_debits'] != (summary['seller_receipts'] + summary['pending_receivable']
+    if summary['buyer_debits'] + summary['aid_freight_d'] != (summary['seller_receipts'] + summary['pending_receivable']
                                    + summary['written_off_receivable'] + summary['freight_pool']):
         failures.append('buyer debits do not equal seller receipts plus pending and written-off receivables')
     if shadow:
@@ -739,7 +760,7 @@ def check(paths, allow_unseen=False, ledger=None):
                 failures.append(f'{tag}: incomplete finance close')
         paid = sum(row['paid_x'] for row in ledger)
         collected = sum(row['received_x'] for row in ledger)
-        if paid != collected + sum(account.queued_x for account in accounts.values()) + written_x + sea[1]:
+        if paid + summary['aid_freight_d'] != collected + sum(account.queued_x for account in accounts.values()) + written_x + sea[1]:
             failures.append('commercial X debits do not equal receipts plus pending and written-off X')
         if lent_x:
             failures.append(f'loan X differs by {lent_x} between borrowers, lenders and institutions')

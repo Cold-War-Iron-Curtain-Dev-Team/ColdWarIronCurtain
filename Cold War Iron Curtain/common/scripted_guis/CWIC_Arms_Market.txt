@@ -13,6 +13,7 @@ scripted_gui = {
 				else = {
 					set_variable = { cwic_aw_open = 1 }
 					set_variable = { cwic_as_m = 0 }
+					set_variable = { cwic_aw_mode = 0 }
 					set_variable = { cwic_as_res = -1 }
 					cwic_arms_page_refresh = yes
 				}
@@ -38,8 +39,16 @@ scripted_gui = {
 				cwic_arms_draft_affordable = yes
 			}
 			cwic_as_title_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_b_l_visible = { check_variable = { cwic_as_m > 0 } }
-			cwic_as_b_v_visible = { check_variable = { cwic_as_m > 0 } }
+			cwic_as_trm_l_visible = { check_variable = { cwic_as_m > 0 } }
+			cwic_as_trm_visible = { check_variable = { cwic_as_m > 0 } }
+			cwic_as_trm_click_enabled = {
+				check_variable = { cwic_as_g = 0 }
+				OR = {
+					check_variable = { cwic_as_trm > 0 }
+					check_variable = { cwic_as_cr > 0 }
+					check_variable = { cwic_as_ai > 0 }
+				}
+			}
 			cwic_as_free_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_sign_visible = { check_variable = { cwic_as_m > 0 } }
 			cwic_as_result_visible = { check_variable = { cwic_as_m > 0 } }
@@ -64,28 +73,67 @@ scripted_gui = {
 		}
 		effects = {
 			cwic_aw_close_click = { set_variable = { cwic_aw_open = 0 } }
+			cwic_aw_mode_click = {
+				if = {
+					limit = { check_variable = { cwic_aw_mode = 0 } }
+					set_variable = { cwic_aw_mode = 1 }
+				}
+				else = {
+					subtract_from_variable = { cwic_aw_mode = 1 }
+				}
+				set_variable = { cwic_as_m = 0 }
+				set_variable = { cwic_as_res = -1 }
+				cwic_arms_page_refresh = yes
+			}
+			cwic_as_trm_click = {
+				if = {
+					limit = {
+						check_variable = { cwic_as_trm = 0 }
+						check_variable = { cwic_as_cr > 0 }
+					}
+					set_variable = { cwic_as_trm = 1 }
+				}
+				else_if = {
+					limit = {
+						check_variable = { cwic_as_trm < 2 }
+						check_variable = { cwic_as_ai > 0 }
+					}
+					set_variable = { cwic_as_trm = 2 }
+				}
+				else = {
+					set_variable = { cwic_as_trm = 0 }
+				}
+				cwic_arms_draft_refresh = yes
+				set_variable = { cwic_as_res = -1 }
+			}
 			cwic_aw_tab0_click = {
 				set_variable = { cwic_aw_page = 0 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_aw_tab1_click = {
 				set_variable = { cwic_aw_page = 1 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_aw_tab2_click = {
 				set_variable = { cwic_aw_page = 2 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_aw_tab3_click = {
 				set_variable = { cwic_aw_page = 3 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_aw_tab4_click = {
 				set_variable = { cwic_aw_page = 4 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_aw_tab5_click = {
 				set_variable = { cwic_aw_page = 5 }
+				cwic_arms_tab_mode = yes
 				cwic_arms_page_refresh = yes
 			}
 			cwic_as_q_m2_click = {
@@ -118,15 +166,7 @@ scripted_gui = {
 				cwic_arms_draft_refresh = yes
 				set_variable = { cwic_as_res = -1 }
 			}
-			cwic_as_sign_click = {
-				set_temp_variable = { cwic_trq_in_seller = cwic_as_s }
-				set_temp_variable = { cwic_arm_m = cwic_as_m }
-				set_temp_variable = { cwic_arm_q = cwic_as_q }
-				set_temp_variable = { cwic_arm_b = cwic_as_b }
-				cwic_arms_sign = yes
-				set_variable = { cwic_as_res = cwic_arm_res }
-				cwic_arms_page_refresh = yes
-			}
+			cwic_as_sign_click = { cwic_arms_draft_sign = yes }
 			cwic_aw_sell_click = {
 				if = {
 					limit = { check_variable = { cwic_arm_sell = 1 } }
@@ -161,16 +201,33 @@ scripted_gui = {
 		}
 		effects = {
 			cwic_aw_pick_click = {
-				set_variable = { cwic_as_m = cwic_aw_m^i }
-				set_variable = { cwic_as_s = cwic_aw_s^i }
-				set_variable = { cwic_as_t = 6 }
-				set_variable = { cwic_as_res = -1 }
-				set_temp_variable = { cwic_arm_m = cwic_as_m }
-				set_variable = { cwic_as_lot = global.cwic_arm_lot^cwic_arm_m }
-				set_variable = { cwic_as_big = cwic_as_lot }
-				multiply_variable = { cwic_as_big = 10 }
-				set_variable = { cwic_as_q = cwic_as_lot }
-				cwic_arms_draft_refresh = yes
+				if = {
+					limit = { check_variable = { cwic_aw_mode = 1 } }
+					set_variable = { cwic_aw_gm = cwic_aw_m^i }
+					set_variable = { cwic_aw_mode = 2 }
+					set_variable = { cwic_as_m = 0 }
+					cwic_arms_page_refresh = yes
+				}
+				else = {
+					set_variable = { cwic_as_m = cwic_aw_m^i }
+					set_variable = { cwic_as_s = cwic_aw_s^i }
+					set_variable = { cwic_as_g = 0 }
+					set_variable = { cwic_as_trm = 0 }
+					if = {
+						limit = { check_variable = { cwic_aw_mode = 2 } }
+						set_variable = { cwic_as_g = 1 }
+						set_variable = { cwic_as_r = cwic_as_s }
+						set_variable = { cwic_as_s = THIS.id }
+					}
+					set_variable = { cwic_as_t = 6 }
+					set_variable = { cwic_as_res = -1 }
+					set_temp_variable = { cwic_arm_m = cwic_as_m }
+					set_variable = { cwic_as_lot = global.cwic_arm_lot^cwic_arm_m }
+					set_variable = { cwic_as_big = cwic_as_lot }
+					multiply_variable = { cwic_as_big = 10 }
+					set_variable = { cwic_as_q = cwic_as_lot }
+					cwic_arms_draft_refresh = yes
+				}
 			}
 		}
 	}
@@ -191,12 +248,26 @@ scripted_gui = {
 			}
 		}
 		triggers = {
-			cwic_ad_cancel_visible = { check_variable = { cwic_ad_left^i > 0 } }
+			cwic_ad_cancel_visible = {
+				check_variable = { cwic_ad_left^i > 0 }
+				OR = {
+					check_variable = { cwic_ad_b^i = 0 }
+					check_variable = { cwic_ad_state^i = 7 }
+					check_variable = { cwic_ad_state^i = 5 }
+				}
+			}
 		}
 		effects = {
 			cwic_ad_cancel_click = {
 				set_temp_variable = { cwic_arm_id = cwic_ad_id^i }
-				cwic_arms_cancel = yes
+				set_variable = { cwic_ad_to = cwic_ad_b^i }
+				if = {
+					limit = { check_variable = { cwic_ad_to > 0 } }
+					var:cwic_ad_to = { cwic_arms_cancel = yes }
+				}
+				else = {
+					cwic_arms_cancel = yes
+				}
 				cwic_arms_page_refresh = yes
 			}
 		}
