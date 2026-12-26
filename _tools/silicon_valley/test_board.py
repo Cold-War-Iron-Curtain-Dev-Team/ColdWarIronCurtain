@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import board_model as model  # noqa: E402
 import build_board  # noqa: E402
+import build_screen  # noqa: E402
+import re  # noqa: E402
+
 from script_sim import MOD, PREFIX, Board, as_date, every, first, next_day, parse_file  # noqa: E402
 
 SUIT_FLAGS = ("USA_sv_ibm_suit", "USA_sv_att_suit", "USA_sv_att_breakup", "USA_sv_ms_suit")
@@ -45,6 +48,78 @@ def loc_keys():
 class Generated(unittest.TestCase):
     def test_generated_files_match_the_data(self):
         self.assertEqual(build_board.stale(), [])
+
+    def test_screen_files_match_the_generator(self):
+        self.assertEqual(build_screen.stale(), [])
+
+
+class Screen(unittest.TestCase):
+    def test_the_board_is_listed_on_the_politics_tab(self):
+        self.assertIn(float(build_screen.POLITICS_ID), Board().arrays["country_politics_list"])
+        self.assertEqual(Board().advance("1950.1.2").arrays["country_politics_list"].count(float(build_screen.POLITICS_ID)), 1)
+
+    def test_a_lever_button_moves_the_lever_for_political_power(self):
+        board = Board(ai=False)
+        self.assertTrue(board.click("sv_lever_univ_up"))
+        self.assertEqual(board.vars["USA_sv_lv_univ"], 2.0)
+        self.assertEqual(board.political_power, 500.0 - build_screen.LEVER_COST)
+        self.assertFalse(board.click("sv_lever_univ_down"))   # once a year
+        self.assertFalse(board.can_take("USA_sv_univ_down"))  # the decision agrees with the button
+
+    def test_a_lever_button_needs_the_political_power(self):
+        board = Board(ai=False)
+        board.political_power = 10.0
+        self.assertFalse(board.click("sv_lever_trust_up"))
+
+    def test_tabs_and_close(self):
+        board = Board(ai=False)
+        board.vars["USA_sv_show"] = 1.0
+        self.assertTrue(board.click("sv_tab_docket"))
+        self.assertEqual(board.vars["USA_sv_tab"], 1.0)
+        self.assertTrue(board.test(board.gui_triggers["sv_page_docket_visible"], {}))
+        self.assertFalse(board.test(board.gui_triggers["sv_page_board_visible"], {}))
+        self.assertTrue(board.click("sv_close"))
+        self.assertEqual(board.vars["USA_sv_show"], 0.0)
+
+    def test_every_button_and_trigger_of_the_screen_runs(self):
+        board = Board(ai=False)
+        for name, body in board.gui_triggers.items():
+            board.test(body, {})
+        for name, body in board.gui_effects.items():
+            Board(ai=False).run(body, {})
+
+    def test_every_element_named_by_the_scripted_gui_is_in_the_layout(self):
+        layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
+        names = set(re.findall(r'name = "(\w+)"', layout))
+        gui = first(first(parse_file(build_screen.OUT_SGUI), "scripted_gui"), "USA_sv_board_gui")
+        for name, _, _ in first(gui, "properties"):
+            self.assertIn(name, names)
+        for name, _, _ in first(gui, "triggers") + first(gui, "effects"):
+            self.assertIn(re.sub(r"_(visible|click_enabled|click)$", "", name), names)
+
+    def test_screen_text_and_selectors_exist(self):
+        keys = loc_keys() | {"CLOSE"}
+        layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
+        selectors = {first(block, "name") for _, _, block in parse_file(build_screen.OUT_SLOC)}
+        selectors |= {first(block, "name") for path in (MOD / "common/scripted_localisation").glob(PREFIX + "*.txt") for _, _, block in parse_file(path)}
+        texts = re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]*)"', layout)
+        for text in texts + [value for key, value in ((k, v) for k, v in self.loc_values().items())]:
+            for selector in re.findall(r"\[(?!\?)([A-Za-z_0-9.]+)\]", text):
+                self.assertIn(selector, selectors, msg=text)
+        for text in texts:
+            if text and "[" not in text and " " not in text and "§" not in text:
+                self.assertIn(text, keys)
+        for _, _, block in parse_file(build_screen.OUT_SLOC):
+            for entry in every(block, "text"):
+                self.assertIn(first(entry, "localization_key"), keys)
+
+    @staticmethod
+    def loc_values():
+        values = {}
+        for line in build_screen.OUT_LOC.read_text(encoding="utf-8-sig").splitlines()[1:]:
+            key, _, rest = line.strip().partition(":")
+            values[key] = rest
+        return values
 
 
 class RecordsCourse(unittest.TestCase):
