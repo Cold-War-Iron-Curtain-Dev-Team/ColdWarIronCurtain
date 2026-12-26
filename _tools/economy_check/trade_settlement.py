@@ -396,6 +396,12 @@ def check(paths, allow_unseen=False, ledger=None):
                 if req['src'] == 1:
                     req['qty'] = Decimal(0)
             continue
+        if shadow and kind == 'STP':                          # stopped by the player's import controls
+            req = accounts[v[0]].orders[int(v[1])]
+            if req['src'] not in (1, 2):
+                failures.append(f'{where}: import controls stopped request {v[1]}, which is not automatic')
+            req['qty'] = Decimal(0)
+            continue
         if shadow and kind == 'BAL':
             tag, event, rid, cash, held, armed, *canal = v
             accounts[tag].canal = canal == ['1']
