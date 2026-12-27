@@ -192,6 +192,21 @@ cwic_can_afford_elective = {
 	check_variable = { currentMoney > cwic_elective_cost }
 }
 
+# Country scope. Set cwic_project_cost first. An AI country only starts a resource
+# project that leaves it cash of at least 5% of GDP; players always pass.
+cwic_ai_keeps_project_reserve = {
+	if = {
+		limit = {
+			is_ai = yes
+			cwic_economy_enabled = yes
+		}
+		set_temp_variable = { cwic_project_floor = grossdomesticproduct }
+		multiply_temp_variable = { cwic_project_floor = 0.05 }
+		add_to_temp_variable = { cwic_project_floor = cwic_project_cost }
+		NOT = { check_variable = { currentMoney < cwic_project_floor } }
+	}
+}
+
 # Country scope. The country can take on another recurring cost (e.g. an
 # insurgency funding level): its budget is not in deficit, or, with the
 # CWIC_economy game rule disabled, its political power is not negative.
