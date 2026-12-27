@@ -919,7 +919,11 @@ GRANTS = (('GRE', 'set_temp_variable = { money_change_temp = 50 } cwic_change_mo
           ('NEP', 'set_temp_variable = { money_change_temp = .5 } cwic_change_money = yes', 0, (.5, .5)),
           ('NEP', 'set_temp_variable = { money_change_temp = 50 } set_temp_variable = { cwic_money_full = 1 } cwic_change_money = yes', 0, (50, 50)),
           ('NEP', 'set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes', .1, (1, 50)),
-          ('NEP', 'cwic_money_print_large = yes', .02, (.05, 15)), ('USA', 'cwic_money_print_large = yes', .02, (.05, 15)))
+          ('NEP', 'cwic_money_print_large = yes', .02, (.05, 15)), ('USA', 'cwic_money_print_large = yes', .02, (.05, 15)),
+          ('CAM', 'complete_national_focus = CAM_Align_with_French_Socialists', 0, (.1, .1)),
+          ('CAM', 'complete_national_focus = CAM_Anti_French_Rhetoric', 0, (.1, .1)),
+          ('CAM', 'complete_national_focus = CAM_Launch_International_Pressure_Campaign', 0, (.1, .1)),
+          ('SWE', 'complete_national_focus = SWE_Embrace_the_Atoms_for_Peace_Initiative', 0, (.1, .1)))
 
 
 # (payer, recipient, focus, amount in the script): the payer loses exactly what the recipient may receive.

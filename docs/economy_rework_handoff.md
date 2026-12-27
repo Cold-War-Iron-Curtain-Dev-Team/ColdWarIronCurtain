@@ -235,7 +235,7 @@ The user asked for the recommended terms without further questions. One three-ye
 
 A four-year game from 1980 confirms this: Soviet cash peaked at 824 D and ended at 611, world cash ended at 4964 against 5101 at the start, at most one country a month in the sample was at crisis level 2 or more, and unmet basic goods orders stayed between 6% and 15% a year. US cash fell from 1094 to 153 D after October 1982, when scripted content cut personal taxes; the yearly rule only answers in January.
 
-Still open: three CAM focuses and one SWE focus show "+100$ Million Dollars" (`Add_Hundred_Money`) and pay nothing.
+Three CAM focuses and one SWE focus that promised $100 million without paying it now pay 0.1 D.
 
 Kept as they were: arms prices, the 0.3% and 2% arms limits, and technical help. The money-printing limit came after the calibration runs; `--gifts` checks it and the grant limit. The censuses compare these files as they were at `a4e28fa467` as long as their contents match `BALANCE_SHA256`.
 
