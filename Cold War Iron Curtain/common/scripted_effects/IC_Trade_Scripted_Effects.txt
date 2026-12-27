@@ -4197,11 +4197,12 @@ cwic_trade_page_all = {
 }
 
 # Tables of the Trade screen, items 1 to 10 and coal as 11: made, bought (arrived this month), sold (sent this month), used, left over, and units on
-# order for each item. resource_produced@ is net of our deliveries and of what buildings take, so trade is taken out again and a
+# order for each item with those that have not arrived this month (cwic_tt_wait). resource_produced@ is net of our deliveries and of what buildings take, so trade is taken out again and a
 # shortfall counts as use. Used is what the other four leave, so the columns always add up.
 cwic_trade_page_table = {
 	clear_array = cwic_tt_in
 	clear_array = cwic_tt_ord
+	clear_array = cwic_tt_wait
 	clear_array = cwic_tt_made
 	clear_array = cwic_tt_out
 	clear_array = cwic_tt_used
@@ -4211,6 +4212,7 @@ cwic_trade_page_table = {
 		limit = { check_variable = { cwic_tt_i < 12 } }
 		add_to_array = { cwic_tt_in = 0 }
 		add_to_array = { cwic_tt_ord = 0 }
+		add_to_array = { cwic_tt_wait = 0 }
 		add_to_array = { cwic_tt_made = 0 }
 		add_to_array = { cwic_tt_out = 0 }
 		add_to_array = { cwic_tt_used = 0 }
@@ -4224,6 +4226,9 @@ cwic_trade_page_table = {
 			limit = { check_variable = { cwic_trq_src^cwic_tt_i < 6 } }
 			set_temp_variable = { cwic_tt_k = cwic_trq_item^cwic_tt_i }
 			add_to_variable = { cwic_tt_ord^cwic_tt_k = cwic_trq_qty^cwic_tt_i }
+			set_temp_variable = { cwic_tt_w = { value = cwic_trq_dlv^cwic_tt_i max = 0 } }
+			set_temp_variable = { cwic_tt_w = { value = cwic_trq_qty^cwic_tt_i subtract = cwic_tt_w max = 0 } }
+			add_to_variable = { cwic_tt_wait^cwic_tt_k = cwic_tt_w }
 			if = {
 				limit = { check_variable = { cwic_trq_dlv^cwic_tt_i > 0 } }
 				add_to_variable = { cwic_tt_in^cwic_tt_k = cwic_trq_dlv^cwic_tt_i }
@@ -4287,6 +4292,7 @@ cwic_trade_page_sellers = {
 	clear_array = cwic_tsp_fr
 	clear_array = cwic_tsp_rt
 	clear_array = cwic_tsp_q
+	clear_array = cwic_tsp_w
 	clear_array = cwic_tsp_m
 	clear_array = cwic_tse_w
 	set_temp_variable = { cwic_tsp_i = 0 }
@@ -4343,6 +4349,7 @@ cwic_trade_page_sellers = {
 			add_to_temp_variable = { cwic_tsp_j = 1 }
 		}
 		set_temp_variable = { cwic_tsp_t = 0 }
+		set_temp_variable = { cwic_tsp_u = 0 }
 		set_temp_variable = { cwic_tsp_h = 0 }
 		set_temp_variable = { cwic_tsp_j = 0 }
 		while_loop_effect = {
@@ -4354,6 +4361,9 @@ cwic_trade_page_sellers = {
 					check_variable = { cwic_trq_src^cwic_tsp_j < 6 }
 				}
 				add_to_temp_variable = { cwic_tsp_t = cwic_trq_qty^cwic_tsp_j }
+				set_temp_variable = { cwic_tt_w = { value = cwic_trq_dlv^cwic_tsp_j max = 0 } }
+				set_temp_variable = { cwic_tt_w = { value = cwic_trq_qty^cwic_tsp_j subtract = cwic_tt_w max = 0 } }
+				add_to_temp_variable = { cwic_tsp_u = cwic_tt_w }
 				if = {
 					limit = { check_variable = { cwic_trq_src^cwic_tsp_j = 5 } }
 					add_to_temp_variable = { cwic_tsp_h = cwic_trq_qty^cwic_tsp_j }
@@ -4370,6 +4380,7 @@ cwic_trade_page_sellers = {
 		multiply_temp_variable = { cwic_frt_e = 100 }
 		add_to_array = { cwic_tsp_fr = cwic_frt_e }
 		add_to_array = { cwic_tsp_q = cwic_tsp_t }
+		add_to_array = { cwic_tsp_w = cwic_tsp_u }
 		add_to_array = { cwic_tsp_m = cwic_tsp_h }
 		add_to_temp_variable = { cwic_tsp_i = 1 }
 	}
