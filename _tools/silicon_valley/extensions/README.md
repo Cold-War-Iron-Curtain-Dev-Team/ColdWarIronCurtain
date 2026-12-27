@@ -33,6 +33,29 @@ Status values run from 0 through 8 for future, active, past, at another firm, fu
 
 The historical choice gives 3 Standing and 1 strength. The alternative costs 3 Standing and gives 3 strength. Both add 2 points to the selected target. The alternative adds 2 forecast points; the historical choice adds none, because what happened anyway does not say where a different country is heading. For a site, strength follows Momentum through the existing target. IBM uses `USA_sv_boff_ibm`. The original bloc calculation normalizes Share. The combined contribution to any one target is capped at six points either way. These weights and all counterfactual outcomes are design choices.
 
+### The people's stories
+
+[arcs.json](arcs.json) holds 21 pages (`USA_SVH.1` to `.21`), and [arcs.py](arcs.py) turns them into script. The ids are permanent. Each entry has a date, a text, two answers, a source and a note that says what is a design choice.
+
+- `USA_sv_arc_<id>` is 0 before the page, -1 while it waits, 1 for the record's answer, 2 for the other, 3 if the page's moment did not come (`needs` failed on its day).
+- The record's answer (`record`) may hold only a text and a line for the card; the build refuses anything else. An AI country takes it without a page, so the historical course does not move.
+- The other answer (`other`) must change the person: `gift` 2 adds a second point, `gift` 0 moves the point to the meter in `instead`, `gift` 1 undoes either, `until` keeps the person longer, `next` counts Jobs while he is at NeXT, `secure` frees people from a shortage of Capital. It may also take `attention`, move `standing`, and always leans one `path` by 2.
+- A late bookmark or an older save takes the pages behind it as the record's.
+- A page must not tell again what the mod's news already tells (`cwic_early_tech`, `cwic_museum`, `cwic_tech_alt`, `USA_TECH`, `usa_flavor`).
+
+### Companies of the Finance tab
+
+[companies.py](companies.py) lets the board touch the companies in `_tools/companies/companies.csv`. It works one way, and only while the rule `CWIC_economy` is on. The amounts are design choices.
+
+| On the board | In the company system |
+| --- | --- |
+| A company's founding day | Presence 1 in the United States (3 if the campaign begins ten years later or more), unless it already has one |
+| A suit against IBM, AT&T or Microsoft | That company invests half as much for 24 months, once |
+| The Bell System is broken up | AT&T loses half its cash, once |
+| Each January after a campaign's first year | A bloc's Share, divided by 100, in billions of cash to each of its companies |
+
+Suits and a breakup that a late bookmark begins with change nothing.
+
 ## Congress and the White House
 
 [bills.json](bills.json) lists 17 existing votes under their exact US_HOUSE tokens, including Bayh–Dole. The National Cooperative Research Act and Semiconductor Chip Protection Act are the two new votes. The sources for both are in their law records. Their historical enactment dates open eligibility on the first monthly pulse on or after that date. The actual vote waits for the usual queue and runs for 50 days. The separate 1996 passage flag comes from `USA_HIST90.12`.

@@ -103,7 +103,9 @@ Every focus tree of the United States carries a small technology branch for its 
 ### People and the firms' decisions
 
 - **Twenty people**, from Mervin Kelly to Marc Andreessen, each with a dated window. While active, a person adds 1 to the target of one meter or one site's Momentum. Some follow the board: the Intel three are held back while Capital is low, ARPA's Licklider needs ARPA, deButts goes when Bell is broken up, and Jobs and Thacker change firms.
+- **Eight stories**, told in 21 dated pages, follow eleven of them: Shockley; Watson; Licklider; Noyce, Moore and Grove; deButts and Baxter; Jobs; Gates and Klein; Andreessen. A page asks what Washington does, never what the firm does. The first answer is the record's and changes nothing. The other usually costs Attention and changes the person: a second point, a point for another meter, or more years in the role. The card on The People tells the last thing that happened.
 - **Six decisions** were the firms' own: Unix (1974), the Alto (1979), the IBM personal computer's service (1982), Intel's memories (1985), Mosaic (1994), the browser (1995). An allied firm sends a player its page. Any other decides by itself, more often as on the record while its market is good. The other choice gives strength and costs Standing, and moves a path 2 points.
+- **Companies of the Finance tab** follow the board, and never the reverse: the American ones begin on their founding day, a suit halves what the firm invests for two years, the breakup costs AT&T half its cash, and a bloc's Share brings its companies cash each January.
 - What people, firms, laws and policy add to one target is held within 6 either way.
 
 ### Congress and the president
@@ -155,6 +157,8 @@ An AI United States keeps every lever in the middle and takes the record's answe
 | `_tools/gui_preview/render_silicon_valley.py` | Draws each page of the window to a PNG from the interpreter's state |
 | [script_sim.py](script_sim.py) | A small interpreter that runs the board's own script files offline, day by day, and a vote in Congress with the country's own bill files |
 | [board_model.py](board_model.py) | Plays courses through the interpreter: what each lands and loses, the bars, the late-bookmark values |
+| [pictures.json](pictures.json), [pictures.py](pictures.py) | Which picture stands on which page |
+| [build_pictures.py](build_pictures.py) | Cuts report pictures out of the newspaper strips the mod has; writes their sprites and credits |
 | [board_debug.py](board_debug.py) | The playtest kit's part of the build: decisions that show only in debug mode |
 | [PLAYTEST.md](PLAYTEST.md) | What to do and look for in a playtest of about fifteen minutes |
 | [read_log.py](read_log.py) | Reads the game's logs after a playtest: errors that name the board, and its numbers beside the interpreter's |
@@ -239,10 +243,11 @@ This branch does not have the Venture module, the Sponsor's Ledger or `CWIC_Fina
 
 - **Capital** reads the Sponsor's Ledger and the venture hub where they exist, behind guards. Without them it follows the record's dates.
 - **Money** is not used. The board's price is Attention, so nothing here needs the finance cash helpers.
+- by `build_pictures.py` (needs the Pillow package; `--check` does not): `interface/USA_Silicon_Valley_Board_pictures.gfx`, `gfx/event_pictures/cwic_report_sv_*.png` and `cwic_report_sv_credits.md` beside them. The credits must stay with the pictures: most of the photographs are under Creative Commons licences.
 
 ## Still to do
 
-Stages of the plan, in order. Stages 0 to 8 are done offline.
+Stages of the plan, in order. All are done offline.
 
 | Stage | Delivers | State |
 | --- | --- | --- |
@@ -255,12 +260,12 @@ Stages of the plan, in order. Stages 0 to 8 are done offline.
 | 6 | Path scores, The Forecast, era verdicts, nine endings with super events | Done |
 | 7 | Congress, the president; the bills on The Docket, favors on The Firms | Done |
 | 8 | Focus branch: five decade branches on all 167 USA trees | Done |
-| 9 | Companies and the Soviet tie-in (optional) | |
+| 9 | The playtest kit; the people's stories; pictures; eight new companies and their ties | Done, not played |
 
 Open points:
 
 1. **Play it.** Nothing has run in the game. [PLAYTEST.md](PLAYTEST.md) is the list to follow, and [read_log.py](read_log.py) reads the result. Both bookmarks as the United States: open the window from the politics tab, move a lever, grant and refuse a request from the page and from The Firms, land a card, lose a card, answer each showdown both ways. One observer game for the AI's answers. Two things only the game can settle: whether the bars fill, and whether a hidden card's buttons stay hidden.
 2. **Balance.** One spending lever at its low setting loses every Bell Labs card but one or two, and a course that is behind falls further with each crisis: procurement low alone lands 14 of 29, grants low alone 16. The modelled courses take no response to a crisis; whether a player who does can hold such a course is for play to show. Lenient antitrust and strict export controls cost almost nothing. Three refusals within eight years can be reached only by Japan Inc. with the present list of requests, so only its card and its pages mention the rule.
-3. **Art.** Wanted: nine super event pictures for the endings, pictures for the eight crisis pages (six existing news pictures stand in) and for the showdown, program and verdict pages, which all use the generic report picture. All twenty portraits: every person shows one silhouette until art is drawn.
+3. **Art.** 76 of the 169 pages show a picture of their own; the rest keep a general one, because the mod has nothing that shows their subject. Most wanted: twenty portraits (every person shows one silhouette), nine super event pictures for the endings, and report pictures of a chip factory, a memory chip, a supercomputer, the Apollo guidance computer and the Shuttle, a Japanese electronics works, a Xerox Alto, a cellular telephone, a trading floor, and the laboratories of Cambridge, Massachusetts. A new photograph needs a free licence and a line in the credits.
 4. **The focus branch in the game.** The places of the five roots were chosen from a survey of the trees' coordinates, not seen in the game: open one tree of each decade and one alternate president's tree and look for an overlap. `focus_lint.py` was not run on the branch (its cache does not exist on this branch and takes long to build); the unit tests cover the branch instead.
 5. **Congress in the game.** Pass one technology bill, defeat one, call in a favor, and see the next bill in the queue begin. Queue both 1984 bills behind another vote.

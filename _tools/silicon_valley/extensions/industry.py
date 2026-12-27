@@ -1,6 +1,7 @@
 """Stage 5. People and company decisions, independent of the screen and the House."""
+import arcs
 from script import (BLOCS, ENABLED, HIST, METERS, PATHS, Script, add, block, call, check,
-                    flag, load, no, since, unique, var, when)
+                    flag, load, no, picture, since, unique, var, when)
 
 FALLBACK = "GFX_Comecon_leader_unknown"
 READY = "has_variable = USA_sv_state_bell"
@@ -31,14 +32,15 @@ def careers(s, people):
         status = base + "_status"
         lines.append("# " + p["name"] + " — " + p["source"])
         # Status is derived each month, so a change of employer never leaves a permanent modifier.
-        cases, in_office = [], " date < " + p["until"]
+        cases, longer = [], arcs.longer(key)
+        in_office = " date < " + p["until"] if not longer else f" OR = {{ date < {p['until']} {' '.join(longer)} }}"
         if key == "jobs":
             cases.append((since("1985.9.17") + " " + no(APPLE) +
                           " OR = { date < 1997.9.16 " + MACRO + " }", 5))
         elif key == "thacker":
             cases += [(since("1997.1.1"), 7), (since("1983.1.1"), 6)]
         elif key in ("moore", "noyce", "grove"):
-            cases.append((since("1968.7.18") + " " + check("USA_sv_capital", "<", 25) + in_office, 4))
+            cases.append((since("1968.7.18") + " " + " ".join([check("USA_sv_capital", "<", 25), *arcs.secured(key)]) + in_office, 4))
         elif key == "debutts":
             cases.append((check("USA_sv_bell_status", "=", 2) + in_office, 8))
         elif key == "licklider":
@@ -48,11 +50,12 @@ def careers(s, people):
                       when(since("2005.1.1"), var(status, 2), otherwise=True)])
         for condition, code in cases:
             lines.append(when(condition, var(status, code), otherwise=True))
-        lines.extend([when(since(p["until"]), var(status, 2), otherwise=True),
+        lines.extend([when(" ".join([since(p["until"]), *map(no, longer)]), var(status, 2), otherwise=True),
                       block("else", var(status, 1), add("USA_sv_people_" + meter, 1))])
         if key == "thacker":
             lines += [when(check(status, "=", 6), add("USA_sv_people_talent", 1)),
                       when(check(status, "=", 7), add("USA_sv_people_ms", 1))]
+        lines += arcs.gifts(key, meter)
         s.label(base + "_name", p["name"])
         s.label(base + "_agenda", p["agenda"])
         effect = "While active, raises the " + meter_label(meter) + " target by 1."
@@ -133,7 +136,7 @@ def decisions(s, forks):
                                  "custom_effect_tooltip = " + tip, block("hidden_effect", action)))
         s.events.append("# " + f["note"] + "\n# " + f["source"] + "\n" +
                         block("country_event", "id = " + event, "title = " + event + ".t", "desc = " + event + ".d",
-                              "picture = GFX_report_event_generic_research_lab", "is_triggered_only = yes",
+                              "picture = " + picture(event, "laboratory"), "is_triggered_only = yes",
                               "trigger = { " + ENABLED + " " + check(value, "=", -1) + " }", *options))
         s.selector(value + "_result", [(check(value, "=", 1), event + ".a"), (check(value, "=", 2), event + ".b"),
                                         (check(value, "=", -1), "USA_sv_fork_waiting")], "USA_sv_fork_future")

@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 
 import board_programs as timing
+from pictures import picture
 
 HERE = Path(__file__).resolve().parent
 CRISES = HERE / "crises.json"
@@ -314,7 +315,7 @@ def events(table):
             out.append(f"\tid = USA_SVC.{base + number}")
             out.append(f"\ttitle = USA_SVC.{base + number}.t")
             out.append(f"\tdesc = USA_SVC.{base + number}.d")
-            out.append("\tpicture = GFX_report_event_generic_read_write")
+            out.append(f"\tpicture = {picture(f'USA_SVC.{base + number}')}")
             out.append("\tis_triggered_only = yes")
             out.append("\toption = {")
             out.append(f"\t\tname = USA_sv_crisis_{outcome}_option")

@@ -1,11 +1,15 @@
 """Small shared helpers for the People and Washington generators."""
 import json
 import re
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 from textwrap import indent
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from pictures import picture  # noqa: E402,F401  (for the generators that import from here)
+
 MOD = HERE.parents[2] / "Cold War Iron Curtain"
 PREFIX = "USA_Silicon_Valley_Board_"
 BLOCS = ("bell", "ibm", "r128", "valley", "ms", "japan")
@@ -121,10 +125,11 @@ def bridge():
         ready = "has_variable = USA_sv_state_" + b
         s.trigger("USA_sv_ext_allied_" + b, ready, check("USA_sv_state_" + b, "=", 4))
         s.trigger("USA_sv_ext_hostile_" + b, ready, check("USA_sv_state_" + b, "=", 0))
-    s.effect("USA_sv_extensions_init", when(ENABLED, call("USA_sv_people_init"), call("USA_sv_washington_init")))
+    s.effect("USA_sv_extensions_init", when(ENABLED, call("USA_sv_stories_init"), call("USA_sv_people_init"), call("USA_sv_washington_init"),
+                                              call("USA_sv_companies_init")))
     # The monthly init is intentional: it seats a campaign begun before these modules were added.
-    tick = [call("USA_sv_extensions_init"), call("USA_sv_refresh_people"), call("USA_sv_firm_decisions"),
-            call("USA_sv_washington_monthly")]
+    tick = [call("USA_sv_extensions_init"), call("USA_sv_refresh_people"), call("USA_sv_firm_decisions"), call("USA_sv_stories"),
+            call("USA_sv_washington_monthly"), call("USA_sv_companies_monthly")]
     for m in METERS:
         target = "USA_sv_ext_target_" + m
         tick.append(var(target, 0))

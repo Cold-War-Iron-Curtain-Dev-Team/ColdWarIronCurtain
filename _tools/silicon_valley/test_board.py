@@ -8,13 +8,16 @@ README.md; it does not replace a playtest.
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import board_model as model  # noqa: E402
 import board_debug  # noqa: E402
 import build_board  # noqa: E402
+import build_pictures  # noqa: E402
 import build_screen  # noqa: E402
+import pictures  # noqa: E402
 import re  # noqa: E402
 import read_log  # noqa: E402
 
@@ -226,8 +229,9 @@ class LateStart(unittest.TestCase):
             self.assertEqual(seated[name], state[name], msg=name)
         # A program under way at the bookmark is marked as seeded; the record's own course has it running.
         # The laws passed before it are marked as passed; the interpreter's own run holds no votes.
-        mine = {flag for flag in board.flags if not any(part in flag for part in ("_bt_", "_prog_seeded_", "_crisis_seeded_", "_ext_law_"))}
-        self.assertEqual(mine, {flag for flag in flags if "_bt_" not in flag})
+        # The companies are founded, or their suits marked as old, by the first pulse or by the seating.
+        mine = {flag for flag in board.flags if not any(part in flag for part in ("_bt_", "_prog_seeded_", "_crisis_seeded_", "_ext_law_", "_co_"))}
+        self.assertEqual(mine, {flag for flag in flags if "_bt_" not in flag and "_co_" not in flag})
         self.assertEqual({flag for flag in board.flags if "_prog_seeded_" in flag},
                          {f"USA_sv_prog_seeded_{key}" for key in model.PROGRAMS if state_runs(key)})
 
@@ -922,7 +926,7 @@ class Debug(unittest.TestCase):
             self.assertFalse(self.board.missions)
 
     def test_pages_and_endings_come_in_turn(self):
-        for key, first, count, prefix in (("showdown", 1, 13, "USA_SV."), ("fork", 1, 6, "USA_SVF."), ("ending", 11, 9, "USA_SVE.")):
+        for key, first, count, prefix in (("showdown", 1, 13, "USA_SV."), ("fork", 1, 6, "USA_SVF."), ("story", 1, 21, "USA_SVH."), ("ending", 11, 9, "USA_SVE.")):
             before = len(self.board.log)
             for _ in range(count):
                 self.take(key)
@@ -941,6 +945,40 @@ class Debug(unittest.TestCase):
             self.take(key)
             self.assertEqual(self.board.vars["usa_vote_house_needed"], needed)
         self.assertEqual(self.board.vars["usa_vote_senate_needed"], 0)
+
+
+class Pictures(unittest.TestCase):
+    """pictures.json: each page shows the picture it names, and a cut picture keeps its credit."""
+    def test_the_files_are_as_the_builder_leaves_them(self):
+        self.assertEqual(build_pictures.problems(), [])
+
+    def test_every_page_shows_the_picture_of_the_table(self):
+        shown = {}
+        for path in (MOD / "events").glob(PREFIX + "*.txt"):
+            for _, _, event in [entry for entry in parse_file(path) if entry[0] in ("country_event", "news_event")]:
+                shown[first(event, "id")] = first(event, "picture")
+        for event, key in pictures.TABLE["pages"].items():
+            self.assertEqual(shown.pop(event), pictures.sprite(key), event)
+        rest = {event: sprite for event, sprite in shown.items() if sprite not in pictures.GENERAL.values()}
+        self.assertEqual(sorted(rest), [f"USA_SVC.{number}" for number in range(1, 9)])     # the newspapers of the crises
+        self.assertFalse([event for event in shown if event in pictures.TABLE["pages"]])
+
+    def test_every_sprite_is_registered_and_its_file_exists(self):
+        wanted = {pictures.sprite(key) for key in pictures.TABLE["pages"].values()}
+        for path in (MOD / "interface").rglob("*.gfx"):
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            for name in [name for name in wanted if name in text]:
+                found = re.search(r'name\s*=\s*"?' + re.escape(name) + r'"?\s+texture[fF]ile\s*=\s*"?([^"\s]+)', text)
+                if found:
+                    self.assertTrue((MOD / found[1].replace("//", "/")).exists(), found[1])
+                    wanted.discard(name)
+        self.assertEqual(wanted, set())
+
+    def test_an_unfree_photograph_is_refused(self):
+        known = build_pictures.sources()
+        unfree = next(strip for strip, row in known.items() if "NONFREE" in row[1])
+        with mock.patch.dict(pictures.TABLE["cuts"], {"x": {"strip": unfree, "x": 0, "y": 0}}), self.assertRaises(SystemExit):
+            build_pictures.texts()
 
 
 class References(unittest.TestCase):
@@ -973,6 +1011,8 @@ class References(unittest.TestCase):
                 board.flags.update({flag: None for flag in SUIT_FLAGS})
                 # A firm's page is answered only while its decision waits for Washington.
                 board.vars.update({f"USA_sv_fork_{fork['key']}": -1.0 for fork in FORKS if event == f"USA_SVF.{fork['id']}"})
+                if event.startswith("USA_SVH."):
+                    board.vars["USA_sv_arc_" + event.removeprefix("USA_SVH.")] = -1.0
                 board.fire(event)
                 self.assertEqual(board.log[-1][1:], (event, letter))
 

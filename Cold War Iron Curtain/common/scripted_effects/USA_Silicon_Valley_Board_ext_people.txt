@@ -36,7 +36,7 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_shockley_status = 2 }
 		}
 		else_if = {
-			limit = { date > 1957.9.18 }
+			limit = { date > 1957.9.18 NOT = { AND = { check_variable = { USA_sv_arc_1 = 2 } date < 1960.4.1 } } NOT = { AND = { check_variable = { USA_sv_arc_2 = 2 } date < 1965.1.1 } } }
 			set_variable = { USA_sv_person_shockley_status = 2 }
 		}
 		else = {
@@ -87,16 +87,20 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_debutts_status = 2 }
 		}
 		else_if = {
-			limit = { check_variable = { USA_sv_bell_status = 2 } date < 1979.2.1 }
+			limit = { check_variable = { USA_sv_bell_status = 2 } OR = { date < 1979.2.1 AND = { check_variable = { USA_sv_arc_12 = 2 } date < 1982.1.8 } } }
 			set_variable = { USA_sv_person_debutts_status = 8 }
 		}
 		else_if = {
-			limit = { date > 1979.1.31 }
+			limit = { date > 1979.1.31 NOT = { AND = { check_variable = { USA_sv_arc_12 = 2 } date < 1982.1.8 } } }
 			set_variable = { USA_sv_person_debutts_status = 2 }
 		}
 		else = {
 			set_variable = { USA_sv_person_debutts_status = 1 }
 			add_to_variable = { USA_sv_people_bell = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_debutts_status = 1 } }
+			add_to_variable = { USA_sv_people_bell = USA_sv_arc_gift_debutts }
 		}
 		# Frederick Terman — https://engineering.stanford.edu/about/history/heroes/2011-heroes/fred-terman
 		if = {
@@ -125,7 +129,7 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_noyce_status = 2 }
 		}
 		else_if = {
-			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } date < 1990.6.3 }
+			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } NOT = { check_variable = { USA_sv_arc_8 = 2 } } date < 1990.6.3 }
 			set_variable = { USA_sv_person_noyce_status = 4 }
 		}
 		else_if = {
@@ -135,6 +139,14 @@ USA_sv_refresh_people = {
 		else = {
 			set_variable = { USA_sv_person_noyce_status = 1 }
 			add_to_variable = { USA_sv_people_valley = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_noyce_status = 1 } }
+			add_to_variable = { USA_sv_people_valley = USA_sv_arc_gift_noyce }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_noyce_status = 1 } check_variable = { USA_sv_arc_gift_noyce = -1 } check_variable = { USA_sv_arc_10 = 2 } }
+			add_to_variable = { USA_sv_people_demand = 1 }
 		}
 		# Gordon Moore — https://download.intel.com/newsroom/2023/corporate/Intel-Gordon-Moore-timeline-2023.pdf
 		if = {
@@ -146,7 +158,7 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_moore_status = 2 }
 		}
 		else_if = {
-			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } date < 1998.1.1 }
+			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } NOT = { check_variable = { USA_sv_arc_8 = 2 } } date < 1998.1.1 }
 			set_variable = { USA_sv_person_moore_status = 4 }
 		}
 		else_if = {
@@ -156,6 +168,10 @@ USA_sv_refresh_people = {
 		else = {
 			set_variable = { USA_sv_person_moore_status = 1 }
 			add_to_variable = { USA_sv_people_capital = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_moore_status = 1 } }
+			add_to_variable = { USA_sv_people_capital = USA_sv_arc_gift_moore }
 		}
 		# Andy Grove — https://download.intel.com/newsroom/kits/40thanniversary/pdfs/40thCPU_Quotes.pdf
 		if = {
@@ -167,7 +183,7 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_grove_status = 2 }
 		}
 		else_if = {
-			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } date < 1999.1.1 }
+			limit = { date > 1968.7.17 check_variable = { USA_sv_capital < 25 } NOT = { check_variable = { USA_sv_arc_8 = 2 } } date < 1999.1.1 }
 			set_variable = { USA_sv_person_grove_status = 4 }
 		}
 		else_if = {
@@ -197,6 +213,14 @@ USA_sv_refresh_people = {
 		}
 		else = {
 			set_variable = { USA_sv_person_jobs_status = 1 }
+			add_to_variable = { USA_sv_people_valley = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_jobs_status = 1 } }
+			add_to_variable = { USA_sv_people_valley = USA_sv_arc_gift_jobs }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_jobs_status = 5 } check_variable = { USA_sv_arc_15 = 2 } }
 			add_to_variable = { USA_sv_people_valley = 1 }
 		}
 		# Charles Thacker — https://computerhistory.org/profile/charles-thacker/
@@ -249,6 +273,14 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_watson_status = 1 }
 			add_to_variable = { USA_sv_people_demand = 1 }
 		}
+		if = {
+			limit = { check_variable = { USA_sv_person_watson_status = 1 } }
+			add_to_variable = { USA_sv_people_demand = USA_sv_arc_gift_watson }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_watson_status = 1 } check_variable = { USA_sv_arc_gift_watson = -1 } check_variable = { USA_sv_arc_4 = 2 } }
+			add_to_variable = { USA_sv_people_openness = 1 }
+		}
 		# Don Estridge — https://www.computerhistory.org/revolution/personal-computers/17/301/1094
 		if = {
 			limit = { date < 1980.8.1 }
@@ -300,6 +332,10 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_gates_status = 1 }
 			add_to_variable = { USA_sv_people_ms = 1 }
 		}
+		if = {
+			limit = { check_variable = { USA_sv_person_gates_status = 1 } }
+			add_to_variable = { USA_sv_people_ms = USA_sv_arc_gift_gates }
+		}
 		# Koji Kobayashi — https://www.nec.com/en/global/about/history/pdf/history-100.pdf
 		if = {
 			limit = { date < 1970.1.1 }
@@ -327,16 +363,24 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_licklider_status = 2 }
 		}
 		else_if = {
-			limit = { has_country_flag = USA_sv_ext_law_arpa_failed date < 1965.1.1 }
+			limit = { has_country_flag = USA_sv_ext_law_arpa_failed OR = { date < 1965.1.1 AND = { check_variable = { USA_sv_arc_6 = 2 } date < 1967.1.1 } AND = { check_variable = { USA_sv_arc_7 = 2 } date < 1979.1.1 } } }
 			set_variable = { USA_sv_person_licklider_status = 8 }
 		}
 		else_if = {
-			limit = { date > 1964.12.31 }
+			limit = { date > 1964.12.31 NOT = { AND = { check_variable = { USA_sv_arc_6 = 2 } date < 1967.1.1 } } NOT = { AND = { check_variable = { USA_sv_arc_7 = 2 } date < 1979.1.1 } } }
 			set_variable = { USA_sv_person_licklider_status = 2 }
 		}
 		else = {
 			set_variable = { USA_sv_person_licklider_status = 1 }
 			add_to_variable = { USA_sv_people_talent = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_licklider_status = 1 } }
+			add_to_variable = { USA_sv_people_talent = USA_sv_arc_gift_licklider }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_licklider_status = 1 } check_variable = { USA_sv_arc_gift_licklider = -1 } check_variable = { USA_sv_arc_5 = 2 } }
+			add_to_variable = { USA_sv_people_demand = 1 }
 		}
 		# William Baxter — https://www.justice.gov/archive/atr/public/press_releases/1996/0984.htm
 		if = {
@@ -355,6 +399,14 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_baxter_status = 1 }
 			add_to_variable = { USA_sv_people_openness = 1 }
 		}
+		if = {
+			limit = { check_variable = { USA_sv_person_baxter_status = 1 } }
+			add_to_variable = { USA_sv_people_openness = USA_sv_arc_gift_baxter }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_baxter_status = 1 } check_variable = { USA_sv_arc_gift_baxter = -1 } check_variable = { USA_sv_arc_13 = 2 } }
+			add_to_variable = { USA_sv_people_bell = 1 }
+		}
 		# Joel Klein — https://www.justice.gov/archive/opa/pr/2000/September/549ag.htm
 		if = {
 			limit = { date < 1997.1.1 }
@@ -372,6 +424,14 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_klein_status = 1 }
 			add_to_variable = { USA_sv_people_openness = 1 }
 		}
+		if = {
+			limit = { check_variable = { USA_sv_person_klein_status = 1 } }
+			add_to_variable = { USA_sv_people_openness = USA_sv_arc_gift_klein }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_klein_status = 1 } check_variable = { USA_sv_arc_gift_klein = -1 } check_variable = { USA_sv_arc_18 = 2 } }
+			add_to_variable = { USA_sv_people_ms = 1 }
+		}
 		# Marc Andreessen — https://distributedmuseum.illinois.edu/exhibit/marc_andreessen/
 		if = {
 			limit = { date < 1993.1.1 }
@@ -382,12 +442,20 @@ USA_sv_refresh_people = {
 			set_variable = { USA_sv_person_andreessen_status = 2 }
 		}
 		else_if = {
-			limit = { date > 1998.12.31 }
+			limit = { date > 1998.12.31 NOT = { AND = { check_variable = { USA_sv_arc_21 = 2 } date < 2003.1.1 } } }
 			set_variable = { USA_sv_person_andreessen_status = 2 }
 		}
 		else = {
 			set_variable = { USA_sv_person_andreessen_status = 1 }
 			add_to_variable = { USA_sv_people_valley = 1 }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_andreessen_status = 1 } }
+			add_to_variable = { USA_sv_people_valley = USA_sv_arc_gift_andreessen }
+		}
+		if = {
+			limit = { check_variable = { USA_sv_person_andreessen_status = 1 } check_variable = { USA_sv_arc_gift_andreessen = -1 } check_variable = { USA_sv_arc_19 = 2 } }
+			add_to_variable = { USA_sv_people_talent = 1 }
 		}
 	}
 }

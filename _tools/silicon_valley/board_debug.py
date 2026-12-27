@@ -73,6 +73,7 @@ def decisions():
                 *[when("has_idea = USA_sv_ending_" + key, "remove_ideas = USA_sv_ending_" + key) for key in PATHS],
                 var("USA_sv_lead", number), call("USA_sv_close"), call("USA_sv_sync")] for number in range(1, len(PATHS) + 1)]
     forks = [[var("USA_sv_fork_" + fork["key"], -1), f"country_event = {{ id = USA_SVF.{fork['id']} }}"] for fork in load("forks")]
+    stories = [[var(f"USA_sv_arc_{page['id']}", -1), f"country_event = {{ id = USA_SVH.{page['id']} }}"] for page in load("arcs")]
     pages = [[f"country_event = {{ id = USA_SV.{number} }}"] for number in range(1, SHOWDOWNS + 1)]
     waiting = "OR = { " + " ".join(check("USA_sv_crisis_" + crisis["key"], "=", 0) for crisis in crises) + " }"
     running = check("USA_sv_crises_open", ">", 0)
@@ -96,6 +97,8 @@ def decisions():
          in_turn("USA_sv_dbg_showdown", pages)),
         ("fork", "send the next firm decision", "Sends the six firm decisions in turn. An answer counts.", "",
          in_turn("USA_sv_dbg_fork", forks)),
+        ("story", "send the next story page", "Sends the pages about the people in turn. An answer counts.", "",
+         in_turn("USA_sv_dbg_story", stories)),
         ("ending", "close the board on the next ending", "Shows the nine endings in turn. Save the game first.", "",
          in_turn("USA_sv_dbg_ending", endings)),
     ]

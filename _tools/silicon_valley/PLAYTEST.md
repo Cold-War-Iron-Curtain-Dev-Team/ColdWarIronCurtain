@@ -41,9 +41,11 @@ About fifteen minutes. Nothing here has been run in the game before, so note any
 
 | Do | Look for |
 | --- | --- |
+| Fill Attention, then **send the next story page**, a few times; take the second answer | The card on The People tells what happened; Attention falls |
 | Save. **close the board on the next ending**, nine times | A super event and a page for each |
 | Start a new game from the 1980 bookmark. Before unpausing, **write the board to the log** | The Docket shows the earlier laws as Passed |
 | Play three months, then write it again | The meters have not jumped |
+| Finance tab, foreign investment, Electronics | 18 companies in nine rows. After a month, the decisions to nationalize Hewlett-Packard, Texas Instruments, Digital Equipment and Intel are there |
 | Open the national focus tree | The technology branch stands clear of the other branches. If you have time, look at one tree of each decade |
 
 ## Afterward

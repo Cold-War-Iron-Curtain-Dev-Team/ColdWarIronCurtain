@@ -3,6 +3,8 @@
 The scripts it writes are generated. The lines that call them stand in five hand-kept files (the engine, the showdown
 pages, US_HOUSE.txt, the bill queue and its tokens); hooks() names any that a merge or an edit has lost.
 """
+import arcs
+import companies
 import industry
 import washington
 from script import BLOCS, MOD, bridge, engine_hooks, load
@@ -10,7 +12,7 @@ from script import BLOCS, MOD, bridge, engine_hooks, load
 
 def compose():
     """({path under the mod: text}, [what is missing from the hand-kept files])"""
-    files = {**bridge(), **industry.generate()}
+    files = {**bridge(), **industry.generate(), **arcs.generate(), **companies.generate()}
     generated, problems = washington.generate()
     return {**files, **generated}, engine_hooks() + problems
 
@@ -30,7 +32,7 @@ def bindings():
     ui = dict(people=[], decisions=[], docket=[], firms=[])
     for p in load("people"):
         base = "USA_sv_person_" + p["id"]
-        ui["people"].append(dict(id=p["id"], name=base + "_name", agenda=base + "_agenda", effect=base + "_effect",
+        ui["people"].append(dict(id=p["id"], name=base + "_name", agenda=f"[{base}_line]", effect=f"[{base}_effect_now]",
                                  employer=f"[{base}_employer]", status=f"[{base}_state]", portrait=f"[{base}_portrait]"))
     for f in load("forks"):
         ui["decisions"].append(dict(key=f["key"], bloc=f["bloc"], date=f["date"], title=f"USA_SVF.{f['id']}.t",

@@ -534,7 +534,7 @@ class Board:
         if key == "has_start_date":
             return self.start > as_date(value) if op == ">" else self.start < as_date(value)
         if key == "has_variable":
-            return value in self.vars or value in temps
+            return value[7:] in self.gvars if value.startswith("global.") else value in self.vars or value in temps
         if key == "has_decision":
             return value in self.votes
         if key == "tag":
@@ -542,6 +542,8 @@ class Board:
         if key == "has_game_rule":
             default = "DEFAULT" if first(value, "rule") == "CWIC_1980_CAMPAIGN" else None
             return self.rules.get(first(value, "rule"), default) == first(value, "option")
+        if key == "cwic_economy_enabled":     # common/scripted_triggers/CWIC_game_rule_triggers.txt
+            return (self.rules.get("CWIC_economy") != "DISABLED") == (value == "yes")
         if key == "has_dynamic_modifier":
             return first(value, "modifier") in self.modifiers
         if key == "is_in_array":

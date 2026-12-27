@@ -26,6 +26,7 @@ import board_debug  # noqa: E402
 import board_focus  # noqa: E402
 import board_paths  # noqa: E402
 import board_programs  # noqa: E402
+from pictures import picture  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "extensions"))
 import build as extensions  # noqa: E402    # people, firm forks, Congress and the president
@@ -179,7 +180,7 @@ def events(data):
         out.append(f"\tid = USA_SVB.{cid}")
         out.append(f"\ttitle = USA_SVB.{cid}.t")
         out.append(f"\tdesc = USA_SVB.{cid}.d")
-        out.append("\tpicture = GFX_report_event_generic_research_lab")
+        out.append(f"\tpicture = {picture(f'USA_SVB.{cid}', 'laboratory')}")
         out.append("\tis_triggered_only = yes")
         out.append("\toption = {")
         out.append(f"\t\tname = USA_SVB.{cid}.a")
@@ -202,7 +203,7 @@ def events(data):
         out.append(f"\tid = USA_SVB.{lost}")
         out.append(f"\ttitle = USA_SVB.{lost}.t")
         out.append(f"\tdesc = USA_SVB.{lost}.d")
-        out.append("\tpicture = GFX_report_event_generic_research_lab")
+        out.append(f"\tpicture = {picture(f'USA_SVB.{lost}', 'laboratory')}")
         out.append("\tis_triggered_only = yes")
         out.append("\toption = {")
         out.append(f"\t\tname = USA_SVB.{lost}.a")
@@ -684,7 +685,7 @@ def bloc_events(table):
         out.append(f"\tid = USA_SVA.{number}")
         out.append(f"\ttitle = USA_SVA.{number}.t")
         out.append(f"\tdesc = USA_SVA.{number}.d")
-        out.append("\tpicture = GFX_report_event_generic_read_write")
+        out.append(f"\tpicture = {picture(f'USA_SVA.{number}')}")
         out.append("\tis_triggered_only = yes")
         out.append("\t# First, so that a page a player leaves unanswered until it times out stays open on the Firms page.")
         out.append("\toption = {")
