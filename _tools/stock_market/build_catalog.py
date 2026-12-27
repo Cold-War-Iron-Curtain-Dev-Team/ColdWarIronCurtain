@@ -7,7 +7,7 @@ from pathlib import Path
 from engine_reference import generator
 from history_path import game_day
 from issuers import issuer_entries, render_registry, render_ui
-from market_data import iso_date
+from market_data import REFERENCE_KINDS, iso_date
 
 TEMPLATES = Path(__file__).parent / "templates"
 FILES = {
@@ -52,22 +52,24 @@ def game_entries(market):
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", ui) or ui.lower() in ui_keys:
             raise ValueError(f"Invalid or duplicate game UI key for {key}: {ui}")
         ui_keys.add(ui.lower())
-        if asset["kind"] not in {"basket", "common_stock"}:
+        if asset["kind"] not in {"basket", "common_stock", *REFERENCE_KINDS}:
             raise ValueError(f"Unknown game asset kind for {key}.")
-        if type(asset["initial_points"]) is not int or asset["initial_points"] <= 0:
+        if "reference" not in asset and (type(asset["initial_points"]) is not int or asset["initial_points"] <= 0):
             raise ValueError(f"Missing positive opening quote for {key}.")
 
         name, selector, names = dated_name(ui, asset)
         entry = {
             "public_id": str(asset["slot"] + 1),
             "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": name,
-            "host": market.catalog["venues"][listing["venue"]]["host"],
+            "host": str(market.host(key) or 0),
             "venue_name": game_name(market.catalog["venues"][listing["venue"]]["name"]),
             "basket": str(int(asset["kind"] == "basket")),
             "from": listing["from"],
             "before_listing": str(game_day(iso_date(listing["from"])) - 1),
             "name_selector": selector, "name_keys": names, "still_listed": "", "not_ended": "",
         }
+        if "reference" in asset:
+            entry["issuer"] = f"[{asset['issuer']}.GetName]" if "issuer" in asset else "None"  # the longest name just fits its box
         if "until" in listing:
             ending = listing["ending"]
             last = game_day(iso_date(listing["until"])) - 1
@@ -96,6 +98,7 @@ def scalars(market, entries):
 def render_catalog(market, mod):
     record = game_entries(market)
     ended = [entry for entry in record if "last_day" in entry]
+    reference = [entry for entry in record if "issuer" in entry]
     entries = sorted(record + list(issuer_entries(market)), key=lambda entry: int(entry["slot"]))
     keys = [x["id"] for x in entries]
     if [int(entry["slot"]) for entry in entries] != list(range(len(entries))):
@@ -113,6 +116,7 @@ def render_catalog(market, mod):
         source = (TEMPLATES / template).read_text(encoding="utf-8")
         source = re.sub(r"@core_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, record), source, flags=re.DOTALL)
         source = re.sub(r"@ended_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, ended), source, flags=re.DOTALL)
+        source = re.sub(r"@reference_asset@\n(.*?)@end_asset@\n", lambda m: expand(m, reference), source, flags=re.DOTALL)
         if template == "scripted_loc.txt.in":
             source += labels
         if template == "english.yml.in":

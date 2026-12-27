@@ -66,6 +66,7 @@ DEFAULTS = {
     # tiers: the whole move owed once that tier has been reached in one episode; a later tier pays the difference.
     # detect (events without tiers): "edge" strikes in the week the condition first holds; "signal" is a flag an
     # on_action raises and the weekly pass takes down; "close" shuts the exchange while the condition holds.
+    # currency_persistent: what a broken peg does to the price of the country's money, where the pack quotes it.
     "events": {
         "financial_crisis": {
             "condition": "CWIC_CRISIS_FINANCIAL_CREDIT", "scope": "host", "spreads": True,
@@ -461,6 +462,26 @@ def controlled_sale_fee(config=None):
     """What a holder from abroad pays on top of the venue's charge to sell while the host holds heavy capital
     controls, as a count of the fraction (cwic_stock_read_fee)."""
     return count((config or DEFAULTS)["events"]["capital_controls"]["foreign_sell_fee_percent"] / 100)
+
+
+class CurrencyLook:
+    """The weekly look at one currency (cwic_stock_links_currency): the week its country's peg breaks, it falls for good.
+
+    The first passes only take stock, as a host's do.
+    """
+
+    def __init__(self, config=None):
+        config = config or settings()
+        self.settle = config["episodes"]["settle_weeks"]
+        self.change = count(config["events"]["peg_break"]["currency_persistent"] - 1.0)
+        self.looks, self.broke = 0, False
+
+    def week(self, held):
+        first = self.looks < self.settle
+        self.looks += first
+        falls = bool(held) and not self.broke and not first
+        self.broke = bool(held)
+        return falls
 
 
 def reach(size, beta, config=None):

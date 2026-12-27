@@ -367,6 +367,10 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertEqual(facts(london)["state"], 2)
         desk.closed = {desk.tags["USA"]}
         self.assertEqual(facts(nyse)["state"], 4)
+        # gold has no exchange: no charge, and held at an official price until the market moves it
+        got = facts(slots["gold"], quote="35", level="35")
+        self.assertEqual((got["state"], got["buy"], got["sell"], got["recorded"], got["gap"]), (5, 0, 0, 1, 0))
+        self.assertEqual(facts(slots["gold"], seg_sigma="0.02")["state"], 6)
         # a company whose prices are simulated has no record to stand against
         got = facts(issuer, quote="50", level="100")
         self.assertEqual((got["recorded"], got["gap"], got["gap_size"]), (0, 0, 0))
@@ -379,8 +383,10 @@ class FinanceScreenTest(unittest.TestCase):
             state = State(vars={"cwic_stock_fact_" + k: v for k, v in variables.items()})
             return next(get(row, "localization_key") for row in rows[selector] if Eval(None, state).all(get(row, "trigger", []), state))
 
-        self.assertEqual([words("GetCWICStockFactState", state=n)[len("CWIC_stock_fact_state_"):] for n in (1, 2, 3, 4)],
-                         ["open", "weekend", "closed", "suspended"])
+        self.assertEqual([words("GetCWICStockFactState", state=n)[len("CWIC_stock_fact_state_"):] for n in range(1, 7)],
+                         ["open", "weekend", "closed", "suspended", "official", "market"])
+        self.assertEqual([words("GetCWICStockFactCharge", state=n) for n in (1, 4, 5, 6)],
+                         ["CWIC_stock_fact_charge_rates"] * 2 + ["CWIC_stock_fact_charge_none"] * 2)
         self.assertEqual([words("GetCWICStockFactRecord", recorded=r, gap=g)[len("CWIC_stock_fact_record_"):]
                           for r, g in ((0, 0), (1, 2.1), (1, -2.5), (1, 0), (1, 0.004))], ["none", "above", "below", "on", "on"])
 

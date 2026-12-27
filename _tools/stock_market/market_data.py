@@ -9,6 +9,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
 KINDS = ("close", "average")
+REFERENCE_KINDS = ("currency", "commodity")
 BASES = ("direct", "comparable")
 
 # One published figure. "close" is the value at period_end; "average" covers the whole period.
@@ -119,14 +120,41 @@ class MarketData:
                     raise ValueError(f"{listing['asset']} ends with the close of its last trading day, {last}.")
         self._paths = {}
 
+    def host(self, asset):
+        """The country whose exchange lists an asset. None for a reference price."""
+        listing = next(row for row in self.catalog["listings"] if row["asset"] == asset)
+        return self.catalog["venues"][listing["venue"]]["host"]
+
     def hosts(self):
         """Exchange hosts in the order of their first listing's slot: the order the game visits them in."""
         order = {}
-        for listing in self.catalog["listings"]:
-            host = self.catalog["venues"][listing["venue"]]["host"]
-            slot = self.assets[listing["asset"]]["slot"]
-            order[host] = min(slot, order.get(host, slot))
+        for key, asset in self.assets.items():
+            host = self.host(key)
+            if host is not None:
+                order[host] = min(asset["slot"], order.get(host, asset["slot"]))
         return sorted(order, key=order.get)
+
+    def references(self):
+        """Keys of the reference prices (gold and the currencies), by slot. No exchange lists them and no country hosts them."""
+        return sorted((key for key, asset in self.assets.items() if "reference" in asset),
+                      key=lambda key: self.assets[key]["slot"])
+
+    def validate_reference(self, key, asset):
+        """A price set officially and later by the market: official values as dated steps, then published averages."""
+        reference, catalog = asset["reference"], self.catalog
+        days = [iso_date(item["from"]) for item in reference["official"]] + [iso_date(reference["market_from"])]
+        venues = [catalog["venues"].get(row["venue"], {}) for row in catalog["listings"] if row["asset"] == key]
+        if ("chain" in asset or asset["currency"] != "usd" or asset["kind"] not in REFERENCE_KINDS
+                or catalog["series"].get(reference["series"], {}).get("kind") != "average"
+                or days != sorted(set(days)) or days[0] > self.coverage_start
+                or iso_date(reference.get("moves_from", reference["market_from"])) < days[-1]
+                or reference.get("market_source") not in catalog["sources"]
+                or any(item["source"] not in catalog["sources"] or item.get("price", item.get("units_per_usd", 0)) <= 0
+                       for item in reference["official"])
+                or any(venue.get("host", "") is not None for venue in venues)):
+            raise ValueError(f"{key} needs dated official prices, a series of averages after them, sources and no host.")
+        if (asset["kind"] == "currency") != ("units" in reference and "issuer" in asset):
+            raise ValueError(f"{key}: a currency, and only a currency, names its unit and the country that issues it.")
 
     def validate_catalog(self):
         catalog = self.catalog
@@ -167,6 +195,8 @@ class MarketData:
                 if (chain or base is None or "relative" in base or base["slot"] >= asset["slot"]
                         or base["currency"] != asset["currency"] or relative.get("volatility_scale", 1) <= 0):
                     raise ValueError(f"{key} needs a base with a path of its own, an earlier slot and its currency, and no chain.")
+            elif "reference" in asset:
+                self.validate_reference(key, asset)
             elif not chain or any(item["basis"] not in BASES for item in chain):
                 raise ValueError(f"{key} needs a chain of series, each direct or comparable.")
             edges = [(iso_date(item.get("from", "0001-01-01")), iso_date(item.get("until", "9999-12-31")))
@@ -184,6 +214,11 @@ class MarketData:
             if value is not None and (value["source"] not in catalog["sources"] or value["usd_billions"] <= 0):
                 raise ValueError(f"Market value of {key} needs a source and a positive amount.")
         for key, venue in catalog["venues"].items():
+            if venue["host"] is None:
+                if venue["fees"] or any("reference" not in self.assets.get(row["asset"], {})
+                                        for row in catalog["listings"] if row["venue"] == key):
+                    raise ValueError(f"{key} has no host: it charges nothing and lists reference prices only.")
+                continue
             days = [iso_date(item["from"]) for item in venue["fees"]]
             if not days or days != sorted(days) or days[0] > self.coverage_start:
                 raise ValueError(f"Fees for {key} must start by the coverage date and run in date order.")

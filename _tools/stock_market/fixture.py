@@ -100,8 +100,7 @@ def slot_names(market):
 def host_slots(market, host):
     result = []
     for slot, key in slot_names(market).items():
-        listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
-        if market.catalog["venues"][listing["venue"]]["host"] == host:
+        if market.host(key) == host:
             result.append(slot)
     return result
 

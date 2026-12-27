@@ -301,7 +301,11 @@ cwic_stock_week_step = {
 
 	# Alternate history.
 	cwic_stock_fade_transient = yes
-	cwic_stock_campaign_shocks = yes
+	# What befalls a country strikes its exchange. Gold and the currencies have no host.
+	if = {
+		limit = { cwic_stock_has_host = yes }
+		cwic_stock_campaign_shocks = yes
+	}
 	cwic_stock_content_apply_shocks = yes
 	set_temp_variable = { cwic_stock_next = global.cwic_stock_alt_p^cwic_stock_asset }
 	clamp_temp_variable = { var = cwic_stock_next min = 0.05 max = 20 }
@@ -317,7 +321,7 @@ cwic_stock_week_step = {
 	# The host's growth factor, as the week's pass left it (cwic_stock_host_country: cwic_stock_campaign_shocks).
 	set_temp_variable = { cwic_stock_factor = 1 }
 	if = {
-		limit = { cwic_stock_campaign_paths = yes }
+		limit = { cwic_stock_campaign_paths = yes cwic_stock_has_host = yes }
 		var:cwic_stock_host_country = {
 			if = {
 				limit = { has_variable = cwic_stock_growth }
@@ -336,11 +340,14 @@ cwic_stock_week_step = {
 # unless a market rule of the host's (cwic_st_swing, CWIC_State_Market.txt) makes them calmer or wilder.
 cwic_stock_read_swing = {
 	set_temp_variable = { cwic_stock_swing = 1 }
-	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
-	var:cwic_stock_host_country = {
-		if = {
-			limit = { has_variable = cwic_st_swing }
-			set_temp_variable = { cwic_stock_swing = cwic_st_swing }
+	if = {
+		limit = { cwic_stock_has_host = yes }
+		set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
+		var:cwic_stock_host_country = {
+			if = {
+				limit = { has_variable = cwic_st_swing }
+				set_temp_variable = { cwic_stock_swing = cwic_st_swing }
+			}
 		}
 	}
 }

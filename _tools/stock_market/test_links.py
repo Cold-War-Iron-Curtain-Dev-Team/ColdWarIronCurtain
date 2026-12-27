@@ -395,8 +395,8 @@ class HostWeek(unittest.TestCase):
 
 
 def quoted(engine):
-    """The listings still on their exchange: two shares have left New York by 1989."""
-    return [asset for asset in engine.assets if asset.quote]
+    """The listings still on their exchange: two shares have left New York by 1989. Gold and the currencies have none."""
+    return [asset for asset in engine.assets if asset.quote and asset.host]
 
 
 class EngineLinks(unittest.TestCase):
