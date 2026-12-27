@@ -240,7 +240,7 @@ class Log(unittest.TestCase):
                          ('RCV;1949;July;USA;.00206', 'RCV;1949;July;USA;.002')):  # land freight not collected
             self.assertIn(old, good)
             self.assertNotEqual(ts.check([self.write(good.replace(old, new, 1))])[1], [], old)
-        order = dict(qty=D(2), due=D(3), dsp=D(3), prm=D(0), price=D(1), resid=D(0), rte=3, frt=D('.1'), frs=D('.004'))
+        order = dict(src=3, qty=D(2), due=D(3), dsp=D(3), prm=D(0), price=D(1), resid=D(0), rte=3, frt=D('.1'), frs=D('.004'))
         self.assertEqual((ts.hold(order), ts.hold(order, True), ts.hold({**order, 'rte': 2}, True)),
                          (D('.0033'), D('.00345'), D('.0033')))
         self.assertEqual(ts.freight(3, 1, '.0333', '.0002'), (D('.0001'), D('.0001')))
@@ -260,7 +260,7 @@ class Log(unittest.TestCase):
                          ('1.122', '3'), ('.07722', '.066')):                 # premium above a quarter, or not paid
             self.assertIn(old, leg)
             self.assertNotEqual(ts.check([self.write(good + leg.replace(old, new, 1))])[1], [], old)
-        order = dict(qty=D(10), due=D('6.6'), dsp=D(10), prm=D('1.122'), price=D(10), resid=D(0), rte=2, frt=D('.1'), frs=D(0))
+        order = dict(src=3, qty=D(10), due=D('6.6'), dsp=D(10), prm=D('1.122'), price=D(10), resid=D(0), rte=2, frt=D('.1'), frs=D(0))
         self.assertEqual(ts.hold(order), D('.08722'))
         self.assertLess(ts.hold(order), ts.hold({**order, 'dsp': D(0)}))      # an order's full bill covers any loss
 
@@ -379,7 +379,7 @@ class Census(unittest.TestCase):
                           '\tset_temp_variable = { cwic_tp_free = currentMoney }'),
                          ('var:cwic_trq_cur_seller = { cwic_trade_item_add_promise = yes }', ''),
                          ('add_to_temp_variable = { cwic_trq_g = 3 }', ''),
-                         ('set_temp_variable = { cwic_cg_k = 7 }\n\t\t\t\tcwic_trade_cg_free = yes',
+                         ('set_temp_variable = { cwic_cg_k = 7 }\n\t\t\tcwic_trade_cg_free = yes',
                           'set_temp_variable = { cg_free = cg_basic_offer_applied }')):
             texts = dict(self.worktree)
             self.assertIn(old, texts[census.TRADE], old)

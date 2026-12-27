@@ -501,11 +501,12 @@ def build_natural(directory, start, war=False, years=0):
     out = Path(directory)
     skeleton(out, False, start, f'{int(start) + (years + 1 if years else 2)}.1.1')
     text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
-    for size, amount in (('small', 2), ('medium', 6), ('large', 15)):
-        line = f'\t\tadd_to_variable = {{ currentMoney = {amount} }}\r\n'
+    for size in ('small', 'medium', 'large'):
         head, name, tail = text.partition(f'cwic_money_print_{size} = {{')
-        if not name or line not in tail[:tail.index('\n}')]:
+        post = re.search(r'\t\tadd_to_variable = \{ currentMoney = .*\r\n', tail[:tail.index('\n}')] if name else '')
+        if not post:
             raise ValueError(f'cwic_money_print_{size} body not found')
+        line = post[0]
         log = f'\t\tlog = "{MARK}print;[?global.trr_day|.0];[THIS.GetTag];{size};[?currentMoney|.5];[?CWIC_inflation_mom|.5]"\r\n'
         text = head + name + tail.replace(line, log + line, 1)
     (out / PRINTING).parent.mkdir(parents=True)
@@ -921,6 +922,11 @@ GRANTS = (('GRE', 'set_temp_variable = { money_change_temp = 50 } cwic_change_mo
           ('NEP', 'cwic_money_print_large = yes', .02, (.05, 15)), ('USA', 'cwic_money_print_large = yes', .02, (.05, 15)))
 
 
+# (payer, recipient, focus, amount in the script): the payer loses exactly what the recipient may receive.
+PAIRS = (('SAU', 'JOR', 'SAU_military_aid_to_jordan', 4), ('SAU', 'SYR', 'SAU_military_aid_to_syria', 4),
+         ('WGR', 'ISR', 'WGR_Franke_53_Agree_on_Reparation_Payments_to_Jewish_Refugees', 10))
+
+
 def build_gifts(directory):
     out = Path(directory)
     skeleton(out, False)
@@ -932,6 +938,12 @@ def build_gifts(directory):
                  f'cwic_{"sale" if sale else "gift"}_from_{donor} = yes }} ' + stock +
                  'subtract_from_temp_variable = { trr_a = trr_s } subtract_from_temp_variable = { trr_b = trr_c } '
                  f'log = "{MARK}gift;{i};[?trr_a|.0];[?trr_b|.5]" ')
+    for payer, to, focus, _ in PAIRS:
+        body += (f'{payer} = {{ set_temp_variable = {{ trr_a = currentMoney }} }} {to} = {{ set_temp_variable = {{ trr_b = currentMoney }} }} '
+                 f'{payer} = {{ complete_national_focus = {focus} }} '
+                 f'{payer} = {{ subtract_from_temp_variable = {{ trr_a = currentMoney }} }} '
+                 f'{to} = {{ subtract_from_temp_variable = {{ trr_b = currentMoney }} multiply_temp_variable = {{ trr_b = -1 }} '
+                 f'log = "{MARK}pair;{payer};{to};[?trr_a|.5];[?trr_b|.5]" }} ')
     body += ('USA = { complete_national_focus = USA_50s_Back_Papa_Doc } CZE = { complete_national_focus = CZE_Soviet_T55_Tanks } '
              + ''.join(f'{t} = {{ set_temp_variable = {{ trr_b = currentMoney }} {act} set_temp_variable = {{ trr_a = currentMoney }} '
                        f'subtract_from_temp_variable = {{ trr_a = trr_b }} log = "{MARK}grant;{i};[?grossdomesticproduct|.5];[?trr_a|.5]" }} '
@@ -976,6 +988,11 @@ def check_gifts(paths):
         to, act, share, (low, high) = GRANTS[int(i)]
         if abs(float(got) - min(max(float(gdp) * share, low), high)) > .002:
             failures.append(f'{to} got {got} at a GDP of {gdp}: {act}')
+    pairs = {tuple(v[:2]): tuple(map(float, v[2:])) for v in field(logs[0], MARK + 'pair')}
+    for payer, to, _, most in PAIRS:
+        paid, got = pairs.get((payer, to), (0, 0))
+        if not 0 < got <= most or abs(paid - got) > .002:
+            failures.append(f'{payer} paid {paid} and {to} got {got}')
     if len(grants) != len(GRANTS):
         failures.append(f'{len(grants)} of {len(GRANTS)} grants ran')
     if field(logs[0], MARK + 'help') != [['1', '0']]:
@@ -984,7 +1001,7 @@ def check_gifts(paths):
         months = {int(d): int(n) for d, n, _ in field(text, MARK + 'months')}
         if months.get(135) != 5:
             failures.append(f'{name}: ALB had {months} months of help')
-    print('gifts', field(logs[0], MARK + 'gift'), 'grants', grants, 'all recorded', len(rows), rows[:12])
+    print('gifts', field(logs[0], MARK + 'gift'), 'grants', grants, 'pairs', pairs, 'all recorded', len(rows), rows[:12])
     return check_contracts('gifts', paths, failures)
 
 

@@ -4104,6 +4104,35 @@ cwic_trade_page_orders = {
 		add_to_array = { cwic_tov_cgf = cwic_tov_f }
 		add_to_temp_variable = { cwic_tov_i = 1 }
 	}
+	# The list does not scroll: rows above cwic_tov_off are dropped.
+	set_variable = { cwic_tov_all = cwic_tov_item^num }
+	while_loop_effect = {
+		limit = {
+			check_variable = { cwic_tov_off > 0 }
+			NOT = { check_variable = { cwic_tov_off < cwic_tov_all } }
+		}
+		subtract_from_variable = { cwic_tov_off = 1 }
+	}
+	clamp_variable = { var = cwic_tov_off min = 0 }
+	set_temp_variable = { cwic_tov_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tov_i < cwic_tov_off } }
+		remove_from_array = { array = cwic_tov_item index = 0 }
+		remove_from_array = { array = cwic_tov_seller index = 0 }
+		remove_from_array = { array = cwic_tov_qty index = 0 }
+		remove_from_array = { array = cwic_tov_dlv index = 0 }
+		remove_from_array = { array = cwic_tov_price index = 0 }
+		remove_from_array = { array = cwic_tov_bill index = 0 }
+		remove_from_array = { array = cwic_tov_state index = 0 }
+		remove_from_array = { array = cwic_tov_auto index = 0 }
+		remove_from_array = { array = cwic_tov_cgf index = 0 }
+		remove_from_array = { array = cwic_tov_rte index = 0 }
+		remove_from_array = { array = cwic_tov_frt index = 0 }
+		remove_from_array = { array = cwic_tov_los index = 0 }
+		remove_from_array = { array = cwic_tov_mdl index = 0 }
+		remove_from_array = { array = cwic_tov_lic index = 0 }
+		add_to_temp_variable = { cwic_tov_i = 1 }
+	}
 }
 
 # Buyer scope, human players only, temps cwic_trq_i (the row), cwic_trq_reason (1-5 as in the settlement, 6 cancelled

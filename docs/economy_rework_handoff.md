@@ -19,7 +19,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ### Still open
 
-- Balancing is [done](#balancing-2026-12-26) on three-year runs. The four-year 1980 game has not been run.
+- Balancing is [done](#balancing-2026-12-26) on three-year runs. So is the four-year 1980 game.
 
 ### Standing constraints
 
@@ -182,7 +182,7 @@ Either side stops without penalty. War, an embargo or a break stops it; loans st
 Engine facts, tested in game:
 
 - `num_of_civilian_factories_available_for_projects` is the factories left after consumer goods. `num_of_available_civilian_factories` is always 0 here.
-- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) is built the same way and has not been checked.
+- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) had the same fault and moves one row per click (`cwic_tov_off`).
 
 `trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth. The balancing pass kept it: growth stays at or below history.
 
@@ -226,12 +226,16 @@ The user asked for the recommended terms without further questions. One three-ye
 | Rule | Where |
 |---|---|
 | Each year an AI country spends half its cash above 5% of GDP on repaying domestic debt. It runs the rest down over three years by cutting taxes: up to twelve levels instead of three, down to level 2 instead of 4 while it holds over 10% of GDP. | `cwic_ai_fiscal_rule`, `cwic_ai_repay_domestic_debt` |
-| A money grant is at most a tenth of the recipient's yearly GDP, but at least 1 D. Loans set `cwic_money_full = 1` before `cwic_change_money`. In other paired transfers the payer still pays the full amount; only the two Soviet grants to KPA were matched. | `cwic_change_money` |
+| A money grant is at most a tenth of the recipient's yearly GDP, but at least 1 D. Loans set `cwic_money_full = 1` before `cwic_change_money`. Payers of a fixed transfer pay the same limited amount: USSR to KPA, SAU to JOR, SYR and KOR, WGR to ISR, and the Arab League vote. | `cwic_change_money` |
 | Printed money: 0.3, 0.8 or 2% of GDP, at most the old 2, 6 or 15 D | `IC_Inflation_Effect.txt` |
 | Goods one decade behind no longer cause crisis level 1 | `cg_outdated_free` |
 | Basic and durable goods keep a quarter of the planned output without materials, not half. Probably why more orders go unmet; not tested separately. | `cg_floor_base` |
 | Raw prices follow half the swing in the share sold, and the usual share drifts 3% a month toward the current one | `cwic_update_world_resource_market` |
 | Productivity grows 1% a year everywhere from 1950 to 1973 | `cwic_apply_catch_up_growth` |
+
+A four-year game from 1980 confirms this: Soviet cash peaked at 824 D and ended at 611, world cash ended at 4964 against 5101 at the start, at most one country a month in the sample was at crisis level 2 or more, and unmet basic goods orders stayed between 6% and 15% a year. US cash fell from 1094 to 153 D after October 1982, when scripted content cut personal taxes; the yearly rule only answers in January.
+
+Still open: three CAM focuses and one SWE focus show "+100$ Million Dollars" (`Add_Hundred_Money`) and pay nothing.
 
 Kept as they were: arms prices, the 0.3% and 2% arms limits, and technical help. The money-printing limit came after the calibration runs; `--gifts` checks it and the grant limit. The censuses compare these files as they were at `a4e28fa467` as long as their contents match `BALANCE_SHA256`.
 
