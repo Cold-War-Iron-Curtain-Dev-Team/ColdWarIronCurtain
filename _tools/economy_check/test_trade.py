@@ -105,6 +105,13 @@ class Log(unittest.TestCase):
         with self.assertRaises(ts.LogError):
             ts.check([self.write(start + end.replace('settle;.00399', 'settle;0'))], ledger=[])
 
+    def test_joined_order(self):
+        order = line('REQ', 'SGP', 1, 7, 5, 3, 1, 0, 5, 0)
+        leg = line('LEG', 'SGP', 'USA', 1, 5, 5, '.005', 0, 0, 0)
+        joined = order + 'CWIC_M1;ADD;1949;June;SGP;1;2\n' + leg
+        outside = [any('outside 0..' in f for f in ts.check([self.write(text)])[1]) for text in (joined, order + leg)]
+        self.assertEqual(outside, [False, True])
+
     def test_commitments(self):
         def m1(kind, *values, month='June'):
             return f'CWIC_M1;{kind};1949;{month};' + ';'.join(map(str, values)) + '\n'

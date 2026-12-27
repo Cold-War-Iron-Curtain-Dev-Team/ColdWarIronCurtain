@@ -4196,7 +4196,7 @@ cwic_trade_page_all = {
 	}
 }
 
-# Resource table of the Trade screen: made, bought (arrived this month), sold (sent this month), used, left over, and units on
+# Tables of the Trade screen, items 1 to 10 and coal as 11: made, bought (arrived this month), sold (sent this month), used, left over, and units on
 # order for each item. resource_produced@ is net of our deliveries and of what buildings take, so trade is taken out again and a
 # shortfall counts as use. Used is what the other four leave, so the columns always add up.
 cwic_trade_page_table = {
@@ -4208,7 +4208,7 @@ cwic_trade_page_table = {
 	clear_array = cwic_tt_bal
 	set_temp_variable = { cwic_tt_i = 0 }
 	while_loop_effect = {
-		limit = { check_variable = { cwic_tt_i < 11 } }
+		limit = { check_variable = { cwic_tt_i < 12 } }
 		add_to_array = { cwic_tt_in = 0 }
 		add_to_array = { cwic_tt_ord = 0 }
 		add_to_array = { cwic_tt_made = 0 }
@@ -4249,11 +4249,23 @@ cwic_trade_page_table = {
 	set_variable = { cwic_tt_made^6 = { value = resource_produced@chromium add = cwic_td_chromium max = 0 } }
 	set_variable = { cwic_tt_bal^6 = resource@chromium }
 	set_variable = { cwic_tt_out^6 = { value = cwic_td_chromium add = cwic_tt_in^6 max = 0 } }
-	set_variable = { cwic_tt_made^7 = resource_produced@coal }
-	set_variable = { cwic_tt_bal^7 = resource@coal }
+	set_variable = { cwic_tt_made^11 = resource_produced@coal }
+	set_variable = { cwic_tt_bal^11 = resource@coal }
+	set_variable = { cwic_tt_made^7 = cg_basic_output_applied }
+	set_variable = { cwic_tt_bal^7 = resource@cg_basic }
+	set_variable = { cwic_tt_out^7 = { value = cwic_td_cg_basic add = cwic_tt_in^7 max = 0 } }
+	set_variable = { cwic_tt_made^8 = cg_durable_output_applied }
+	set_variable = { cwic_tt_bal^8 = resource@cg_durable }
+	set_variable = { cwic_tt_out^8 = { value = cwic_td_cg_durable add = cwic_tt_in^8 max = 0 } }
+	set_variable = { cwic_tt_made^9 = cg_vehicles_output_applied }
+	set_variable = { cwic_tt_bal^9 = resource@cg_vehicles }
+	set_variable = { cwic_tt_out^9 = { value = cwic_td_cg_vehicles add = cwic_tt_in^9 max = 0 } }
+	set_variable = { cwic_tt_made^10 = cg_consumer_electronics_output_applied }
+	set_variable = { cwic_tt_bal^10 = resource@cg_electronics }
+	set_variable = { cwic_tt_out^10 = { value = cwic_td_cg_electronics add = cwic_tt_in^10 max = 0 } }
 	set_temp_variable = { cwic_tt_k = 1 }
 	while_loop_effect = {
-		limit = { check_variable = { cwic_tt_k < 8 } }
+		limit = { check_variable = { cwic_tt_k < 12 } }
 		set_variable = { cwic_tt_used^cwic_tt_k = { value = cwic_tt_made^cwic_tt_k add = cwic_tt_in^cwic_tt_k subtract = cwic_tt_out^cwic_tt_k subtract = cwic_tt_bal^cwic_tt_k } }
 		add_to_temp_variable = { cwic_tt_k = 1 }
 	}

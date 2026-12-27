@@ -173,7 +173,7 @@ def rows(paths, ledger=False):
                         (tag, period, epoch), kind, row = ft.parse_row(payload, ft.MONTHS)
                         yield f'{path}:{n}', kind, period, (tag, epoch, row)
                     continue
-                marker = 'CWIC_M1;' if ledger and 'CWIC_M1;' in line else 'CWIC_TR1;'
+                marker = 'CWIC_M1;' if ('CWIC_M1;' if ledger else 'CWIC_M1;ADD;') in line else 'CWIC_TR1;'
                 if marker not in line:
                     continue
                 if not line.endswith('\n'):
@@ -513,6 +513,9 @@ def check(paths, allow_unseen=False, ledger=None):
             else:
                 del orders[int(v[1])]
                 closed.add(int(v[1]))
+            continue
+        if kind == 'ADD' and not shadow:
+            requests[int(v[1])]['qty'] += Decimal(v[2])
             continue
         if shadow and kind in ('ADD', 'SUB', 'ALLOC'):
             buyer, rid, *amounts = v
