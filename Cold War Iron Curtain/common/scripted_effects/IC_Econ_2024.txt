@@ -1140,10 +1140,22 @@ cwic_apply_catch_up_growth = {
 		limit = {
 			check_variable = { global.cwic_ref_gdp_pc > 0 }
 			check_variable = { grossdomesticproductcapita > 0.001 }
-			check_variable = { National_HDI > 0.45 }
+			OR = {
+				check_variable = { National_HDI > 0.45 }
+				check_variable = { cwic_tec_m > 0 }
+			}
 			check_variable = { grossdomesticproductcapita < global.cwic_ref_gdp_pc }
 		}
-		set_temp_variable = { cwic_absorb = { value = National_HDI subtract = 0.45 divide = 0.15 min = 1 } }
+		set_temp_variable = { cwic_absorb = { value = National_HDI subtract = 0.45 divide = 0.15 min = 1 max = 0 } }
+		# Technical help: half as much again, at least a quarter, for the months it ran in the past year.
+		if = {
+			limit = { check_variable = { cwic_tec_m > 0 } }
+			set_temp_variable = { cwic_tec_s = { value = cwic_tec_m divide = 12 min = 1 } }
+			set_temp_variable = { cwic_tec_a = { value = cwic_absorb multiply = 1.5 max = 0.25 } }
+			subtract_from_temp_variable = { cwic_tec_a = cwic_absorb }
+			multiply_temp_variable = { cwic_tec_a = cwic_tec_s }
+			add_to_temp_variable = { cwic_absorb = cwic_tec_a }
+		}
 		if = {
 			limit = { check_variable = { economic_x_axis < 7 } }
 			multiply_temp_variable = { cwic_absorb = 0.5 }
@@ -1155,4 +1167,5 @@ cwic_apply_catch_up_growth = {
 		add_to_temp_variable = { cwic_catch = 1 }
 		multiply_variable = { cwic_start_productivity = cwic_catch }
 	}
+	set_variable = { cwic_tec_m = 0 }
 }

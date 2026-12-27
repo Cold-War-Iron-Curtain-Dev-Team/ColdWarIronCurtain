@@ -79,6 +79,10 @@ licence in cash and on credit, a second one, a stranger and an empty purse are r
 --joint (Full only, day 30 checkpoint, run to day 136): joint production of a USA model no army uses, 3 units a month. BRA and CUB, on
 credit, hold too few units for two months, BRA's of its own make and CUB's Canadian, so the rest is billed. GUA has none, pays for a month
 and ends it; PAR never has the money. Both are left with a loan. NIC turns communist, which writes its units off.
+--industry (Full only, same days): machinery and technical help. BRA buys 4 lots a month in cash, CUB on credit, GUA asks for 5 and gets the one
+it can take, CHL's credit and URG's empty purse are refused, PAR ends its contract and NIC turns communist. GUA pays for technical help and
+is refused a second programme, HON gets it as a gift, BOL's stops when it turns communist, FIN pays, and ENG is too poor to teach the USA.
+Day 135 runs the yearly catch-up growth twice for GUA and FIN: with the months of help, then without.
 
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
@@ -210,6 +214,13 @@ JOINT_GIVEN = {'BRA': (4, 'BRA'), 'CUB': (5, 'CAN')}                  # units an
 JOINT_UNITS = {'BRA': [3, 1, 0], 'CUB': [3, 2, 0], 'GUA': [0], 'PAR': [], 'NIC': []}    # out of the stockpile, July to September
 JOINT_LOANS = {'GUA': 57, 'PAR': 60}                                  # units turned into debt
 JOINT_BONUS = {'BRA': JOINT_DAYS[1:], 'CUB': JOINT_DAYS[1:], 'GUA': (13, 45), 'PAR': JOINT_DAYS[1:5], 'NIC': JOINT_DAYS[1:5]}
+# (buyer, seller, lots a month, months, terms, result, lots signed)
+MACHINERY_DEALS = (('BRA', 'USA', 4, 12, 0, 0, 4), ('CUB', 'USA', 1, 6, 1, 0, 1), ('GUA', 'USA', 5, 24, 0, 0, 1), ('CHL', 'USA', 1, 6, 1, 5, 0),
+                   ('URG', 'USA', 1, 6, 0, 1, 0), ('PAR', 'USA', 1, 6, 0, 0, 1), ('NIC', 'USA', 1, 6, 0, 0, 1))
+# (recipient, provider, terms, gift, result)
+TECH_DEALS = (('GUA', 'USA', 0, 0, 0), ('GUA', 'USA', 0, 0, 4), ('HON', 'USA', 2, 1, 0), ('BOL', 'USA', 2, 1, 0), ('FIN', 'USA', 0, 0, 0), ('USA', 'ENG', 0, 0, 3))
+INDUSTRY_IN = {'BRA': (4, 4, 4, 4, 4), 'CUB': (1, 1, 1, 1, 1), 'GUA': (1, 1, 1, 1, 1), 'PAR': (1, 1, 0, 0, 0), 'NIC': (1, 0, 0, 0, 0)}
+TECH_MONTHS = {'GUA': 5, 'HON': 5, 'BOL': 1, 'FIN': 5}
 LICENCE_STOCK = {(13, 'SGP'): 10, (105, 'SGP'): 10, (13, 'GUA'): 2, (45, 'GUA'): 4, (105, 'URG'): 0, (105, 'BRA'): 0}
 
 
@@ -797,6 +808,96 @@ def build_joint(directory):
  }} }}
 }}
 """)
+
+
+def build_industry(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_q = {q} }} '
+                   f'set_temp_variable = {{ cwic_arm_b = {n} }} set_temp_variable = {{ cwic_arm_trm = {trm} }} cwic_ind_mach_sign = yes '
+                   f'log = "{MARK}sign;{b};[?cwic_arm_res|.0];[?cwic_arm_q|.0]" }} ' for b, s, q, n, trm, *_ in MACHINERY_DEALS)
+    sign += ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_trm = {trm} }} '
+                    f'set_temp_variable = {{ cwic_arm_gift = {gift} }} cwic_ind_tech_sign = yes log = "{MARK}tech;{b};[?cwic_arm_res|.0];[?cwic_arm_u|.5]" }} '
+                    for b, s, trm, gift, _ in TECH_DEALS)
+    buyers = [t for t in dict.fromkeys(d[0] for d in MACHINERY_DEALS + TECH_DEALS) if t != 'USA']
+    cash = ''.join(f'{t} = {{ set_variable = {{ currentMoney = 5 }} set_variable = {{ CWIC_fx_reserves = 5 }} }} ' for t in buyers if t != 'URG')
+    like = ' '.join(f'add_opinion_modifier = {{ target = {t} modifier = large_increase }}' for t in ('CUB', 'GUA', 'FIN'))
+    cancel = ('PAR = { set_temp_variable = { trr_i = 0 } while_loop_effect = { limit = { check_variable = { trr_i < cwic_trq_id^num } } '
+              'if = { limit = { check_variable = { cwic_trq_mdl^trr_i = -1 } } set_temp_variable = { cwic_arm_id = cwic_trq_id^trr_i } } '
+              'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }')
+    red = 'set_politics = { ruling_party = communism elections_allowed = no }'
+    catch = ''.join(f'{t} = {{ set_temp_variable = {{ trr_a = cwic_start_productivity }} set_temp_variable = {{ trr_m = cwic_tec_m }} cwic_apply_catch_up_growth = yes '
+                    f'set_temp_variable = {{ trr_b = cwic_start_productivity }} cwic_apply_catch_up_growth = yes '
+                    f'log = "{MARK}catch;{t};[?trr_m|.0];[?trr_a|.5];[?trr_b|.5];[?cwic_start_productivity|.5];[?National_HDI|.5];'
+                    '[?grossdomesticproductcapita|.5];[?global.cwic_ref_gdp_pc|.5];[?economic_x_axis|.3]" } ' for t in ('GUA', 'FIN'))
+    events = {2: f'cwic_arms_init = yes USA = {{ {like} }} {cash} URG = {{ set_variable = {{ currentMoney = 0 }} }} CHL = {{ add_opinion_modifier = '
+                 f'{{ target = USA modifier = large_increase }} }} {sign}',
+              20: f'NIC = {{ {red} }} BOL = {{ {red} }}', 50: cancel, 135: 'USA = { set_variable = { global.cwic_ref_gdp_pc = grossdomesticproductcapita } } ' + catch}
+    state = ' '.join(f'{t} = {{ log = "{MARK}in;[?global.trr_day|.0];{t};[?cwic_mach_in|.0];[?cwic_mach_gain|.5];'
+                     f'[?num_of_civilian_factories_available_for_projects|.0];[?modifier@production_speed_infrastructure_factor|.5]" }}' for t in INDUSTRY_IN)
+    state += ' ' + ' '.join(f'{t} = {{ log = "{MARK}months;[?global.trr_day|.0];{t};[?cwic_tec_m|.0]" }}' for t in TECH_MONTHS)
+    state += (' set_temp_variable = { trr_x = 0 } set_temp_variable = { trr_y = 0 } every_country = { add_to_temp_variable = { trr_x = cwic_mach_in } '
+              f'add_to_temp_variable = {{ trr_y = cwic_mach_out }} }} log = "{MARK}sum;[?global.trr_day|.0];[?trr_x|.0];[?trr_y|.0];[?cwic_mach_loss|.5]" '
+              f'HON = {{ if = {{ limit = {{ has_opinion_modifier = cwic_technical_aid }} log = "{MARK}liked;[?global.trr_day|.0]" }} }}')
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in JOINT_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;industry"')}
+  if = {{ limit = {{ OR = {{ {days} }} }} {state} }}
+  {' '.join(at(day, body) for day, body in sorted(events.items()))}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(JOINT_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def check_industry(paths):
+    import math
+    logs = [lines(p) for p in paths]
+    field = lambda rows, kind: [l.partition(kind + ';')[2].strip().split(';') for l in rows if kind + ';' in l]
+    failures = [] if any(f'{MARK}mode;industry' in l for l in logs[0]) else ['fresh log is not the industry fixture']
+    signed = [(b, int(res), int(q) if res == '0' else 0) for b, res, q in field(logs[0], MARK + 'sign')]
+    if signed != [(d[0], d[5], d[6]) for d in MACHINERY_DEALS]:
+        failures.append(f'machinery signed {signed}')
+    tech = field(logs[0], MARK + 'tech')
+    if [(b, int(res)) for b, res, _ in tech] != [(d[0], d[4]) for d in TECH_DEALS]:
+        failures.append(f'technical help signed {tech}')
+    for name, rows in zip(('fresh', 'reload'), logs):
+        late = [d for d in JOINT_DAYS[1:] if name == 'fresh' or d > ARMS_CHECKPOINT]
+        came = {(int(d), t): (int(n), float(gain), int(free), float(speed)) for d, t, n, gain, free, speed in field(rows, MARK + 'in')}
+        for t, want in INDUSTRY_IN.items():
+            for d, n in zip(JOINT_DAYS[1:], want):
+                if d in late and came[d, t][0] != n:
+                    failures.append(f'{name}: {t} took {came[d, t][0]} lots on day {d}, expected {n}')
+                if d in late and abs(came[d, t][1] - min(1, n / max(1, came[d, t][2]))) > .1:
+                    failures.append(f'{name}: {t} builds {came[d, t]} faster on day {d}')
+        for d, got, sent, loss in field(rows, MARK + 'sum'):
+            if got != sent or (int(got) > 0) != (float(loss) < 0) and int(d) > 3:
+                failures.append(f'{name}: day {d} {got} lots arrived, {sent} left, the USA loses {loss}')
+        months = {(int(d), t): int(n) for d, t, n in field(rows, MARK + 'months')}
+        failures += [f'{name}: {t} had {months.get((135, t))} months of help, expected {n}' for t, n in TECH_MONTHS.items() if months.get((135, t)) != n]
+        if [int(d) for d, in field(rows, MARK + 'liked')] != late:
+            failures.append(f'{name}: goodwill for technical help on {field(rows, MARK + "liked")}')
+        if {r[2] for r in field(rows, 'CWIC_M1;ART')} - {'USA', 'SOV'} or not field(rows, 'CWIC_M1;ART'):
+            failures.append(f'{name}: technical aid paid by {field(rows, "CWIC_M1;ART")}')
+        catch = field(rows, MARK + 'catch')
+        for tag, n, before, helped, after, hdi, pc, ref, axis in catch:
+            before, helped, after, hdi, pc, ref, axis = map(float, (before, helped, after, hdi, pc, ref, axis))
+            base = min(1, max(0, (hdi - .45) / .15))
+            for share, was, now in ((min(1, int(n) / 12), before, helped), (0, helped, after)):
+                absorb = base + (max(.25, base * 1.5) - base) * share
+                want = 1 + min(.1, min(4, math.log(ref / pc)) * absorb * (.5 if axis < 7 else 1) * .04)
+                if abs(now / was - want) > .0005:
+                    failures.append(f'{name}: {tag} caught up by {now / was:.5f}, expected {want:.5f} with {n} months')
+        if len(catch) != 2:
+            failures.append(f'{name}: catch-up growth logged {catch}')
+        print(name, 'catch-up', catch, 'machinery', {t: came[13 if name == 'fresh' else 45, t] for t in INDUSTRY_IN})
+    lent = [Decimal(r[4]) for r in field(logs[0], 'CWIC_M1;ARL') if r[2] == 'CUB']
+    if len(lent) < 5 or lent[:5] != [Decimal('.04')] * 5:
+        failures.append(f'Cuba borrowed {lent}')
+    return check_contracts('industry', paths, failures)
 
 
 def check_joint(paths):
@@ -1562,6 +1663,8 @@ def check_logs(paths, mode):
         return check_licences(paths)
     if mode == 'joint':
         return check_joint(paths)
+    if mode == 'industry':
+        return check_industry(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1664,19 +1767,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.industry or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1700,6 +1803,8 @@ def main():
             build_licences(args.dir)
         elif args.joint:
             build_joint(args.dir)
+        elif args.industry:
+            build_industry(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

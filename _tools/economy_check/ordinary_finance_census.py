@@ -120,15 +120,16 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
-    'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': '4421eed6feda9ef074a6bdb6a3cf6877c727fe5c5b9056cf48d95a8f4c23c749',
+    'common/scripted_effects/IC_Econ_2024.txt': 'cf8935446970747e061b3cdf1e7cb6f2d3ddea5371f83478196dcc479bca808f',
+    'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': 'c3626d1c49f56a192c78fbd16c6a7e84c6a36c771c610291631cecd3e8ae6294',
     'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
     'common/scripted_effects/IC_Arms_Catalogue.txt': '1f2edc6305dc60c06980b8f39ac5ce258e5f577a99c80af5fca3199b822997dd',
     'common/scripted_triggers/IC_Arms_Catalogue_Triggers.txt': '98d7ad5af2150b159a7e634a80abe46a12695e71bea3fbef72246e166700d020',
     'common/scripted_triggers/diplomacy_scripted_triggers.txt': '5a68f515178647283245d2d356ce0bfd5220f3474564a12ec320bf96be53c3a7',
-    'common/scripted_effects/IC_Arms_Effects.txt': 'e3883136df3da147da55ac0540161eae7ac680593e498511f0b541e33f780232',
-    'common/scripted_guis/CWIC_Arms_Market.txt': '9fea78f05c702f4e0bbc05581fa58762cdb43a516aadbdf9d8a51a80171af665',
-    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': 'f430d242ac6a6270c0426d877ed0b2e85f7837bf4a5ebed43d15ace65ab0453f',
-    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': 'b55ff166e1b3bb07e84a8604a15837e91f1ba797853468bb22920569121026df',
+    'common/scripted_effects/IC_Arms_Effects.txt': '6ef5cfd84842eda2b906c7bb310556c4a7caf2a2208703f0e0cab0501cc5580e',
+    'common/scripted_guis/CWIC_Arms_Market.txt': '84c3e34e0b06adb733d27fa20aa47b391d4e9fbe7f52cae63cbf26c8254acddb',
+    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '96d104e219219b438b564034f5c8761949fa905fc494260ce27718bc12ec565b',
+    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '76e025df12e7d62a81401c8d080f9cb1daa8fb28be7046860db6c97ce2a9a32f',
     'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
 
 

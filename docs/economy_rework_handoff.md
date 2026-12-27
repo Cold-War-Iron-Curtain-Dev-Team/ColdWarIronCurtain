@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. Next in Phase 3: machinery and technical help, then moving the scripted aid content, including the 74 scripted licences, some of which tie up civilian factories. Ask the user for the terms first. Balancing is parked until last. Phase 4 waits for the user's updated sector workbook.
+**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. Next in Phase 3: moving the scripted aid content, including the 74 scripted licences, some of which tie up civilian factories. Ask the user for the terms first. Balancing is parked until last. Phase 4 waits for the user's updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -160,6 +160,31 @@ Engine facts, tested in game:
 - AI countries build licensed models without help.
 
 `trade_runtime.py --joint` covers this fresh and after reload. In these runs about six AI countries had joined a programme by August 1949.
+
+## Machinery and technical help, live 2026-12-26
+
+Terms approved by the user on 2026-12-26. Both are arms contract rows with a negative `cwic_trq_mdl`, in the "Industry" view of the Arms Market.
+
+| | Machinery (`-1`) | Technical help (`-2`) |
+|---|---|---|
+| What arrives | lots; one lot is one civilian factory's building work for that month, wasted if nothing is built | engineers for 24 months |
+| Effect | civilian construction faster by lots / factories free for construction, at most double (`cwic_machinery`) | catch-up growth 50% faster, at least a quarter of the full rate below HDI 0.45, for the months it ran in the year; growth is kept |
+| Price | $50M a lot plus freight, 6 to 24 months | 0.3% of the recipient's GDP a year, fixed at signing |
+| Limits | buyer 30% of its civilian factories and at least one lot; seller 10%, from 10 factories, and builds that much slower | one programme per recipient; provider with twice the GDP per head |
+| Who | anyone with arms access | the licence circle: faction, overlord, opinion of at least 25 |
+| Other terms | a fifth down, 4% over five years, up to 5% of the buyer's GDP (lender status 14, apart from the 2% for arms) | as aid: the donor pays; opinion +10 while it runs |
+| AI | three months' bills within a month's surplus, on credit when a year would eat the cash reserve; not while it sells any | pays when a year leaves the cash reserve whole, richest provider first, only from a larger economy. USA and USSR each help three countries they arm, from the 0.3% allowance |
+
+Either side stops without penalty. War, an embargo or a break stops it; loans stay owed. Existing focuses and events that send engineers or machinery are unchanged.
+
+"Not while it sells any" and "only from a larger economy" were added after the first run: the USA bought three lots while selling 26, and the USSR paid a small country $574M a month.
+
+Engine facts, tested in game:
+
+- `num_of_civilian_factories_available_for_projects` is the factories left after consumer goods. `num_of_available_civilian_factories` is always 0 here.
+- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) is built the same way and has not been checked.
+
+`trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth: a point for the balancing pass.
 
 ## Finance migration record
 

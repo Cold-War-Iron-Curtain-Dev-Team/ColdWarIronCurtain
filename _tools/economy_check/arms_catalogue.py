@@ -279,6 +279,8 @@ def names(models):
         out.append(f'defined_text = {{\n\tname = {name}\n')
         maker = {'cwic_aw_m^i': 'cwic_aw_s^i', 'cwic_as_m': 'cwic_as_s', 'cwic_ad_m^i': 'cwic_ad_s^i',
                  'cwic_tov_mdl^i': 'cwic_tov_seller^i'}[model]
+        for i, key in ((-1, 'cwic_ind_mach'), (-2, 'cwic_ind_tech')):
+            out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {i} }} }} localization_key = {key} }}\n')
         for i in range(1, len(models) + 1):
             out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {i} }} }} localization_key = "[?ROOT.{maker}.GetCwicArmsModel{i}]" }}\n')
         out.append('}\n')
