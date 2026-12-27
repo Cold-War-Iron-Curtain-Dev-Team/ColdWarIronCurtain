@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-27).** Phases 2 and 3 are finished and live, through the Trade screen and Arms Market. Phase 4 has a [plan](economy_phase_4_plan.md) with seven decisions for the user, the workbook comparison and engine tests at both starts. **It is a proposal: wait for the user's answers before changing gameplay.** Steps 1 and 2 need only D1 (sector count) and D5 (occupied states). The user had not yet supplied a newer workbook or playtest notes; ask, and fix playtest findings first, in separate commits.
+**Next session (after 2026-12-27).** Phases 2 and 3 are finished and live. The user approved the [Phase 4 plan](economy_phase_4_plan.md) with all recommendations, and step 1 is live: nine sector books per state and country (`cwic_sec`), a Sectors tab in Finance and a pie chart that covers all of GDP. **Next is step 2, "Output belongs to the state".** It is the first step that changes GDP; the old state formula must stay for Disabled. `state_baseline.py check` compares both starts and also checks the sector books. There is still no newer workbook and no playtest notes; ask, and fix playtest findings first, in separate commits.
 
 Disabled runs the state output formula once at startup and keeps the result, so a new formula must leave the old one in place there. Check it with `state_baseline.py`: `build DIR --start 1949|1980 [--disabled]`, run it with `sandbox.sh go`, then `check` the log; it must report 0 differences. Resave the Full figures only when a step changes starting output on purpose.
 

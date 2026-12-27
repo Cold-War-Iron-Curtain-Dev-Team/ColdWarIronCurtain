@@ -38,6 +38,128 @@ cwic_add_state_sectors = {
 	add_to_variable = { PREV.food_sector = cwic_s_food }
 }
 
+# State scope, PREV = owner. Splits cwic_state_output over nine sectors that add up to it exactly: 0 agriculture, 1 extraction,
+# 2 heavy industry, 3 manufacturing, 4 construction, 5 commercial services, 6 finance, 7 tourism, 8 public and household services.
+# Buildings go to their own sectors. Workforce outside them is divided by income per head between a poor, a middle and a rich
+# pattern fitted to published value added by sector (GGDC 10-Sector Database). See docs/economy_phase_4_plan.md.
+cwic_calc_state_sectors = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_sec^num = 9 } } }
+		resize_array = { array = cwic_sec value = 0 size = 9 }
+	}
+	set_temp_variable = { cwic_sc_rest = { value = cwic_state_output subtract = cwic_s_civ subtract = cwic_s_srv subtract = cwic_s_mic subtract = cwic_s_mill subtract = cwic_s_rgo subtract = cwic_s_food max = 0 } }
+	set_temp_variable = { cwic_sc_z = { value = cwic_state_gdp_pc max = 0.01 log = 2.718281828 subtract = 1 divide = 3 max = 0 min = 1 } }
+	set_temp_variable = { cwic_sc_rich = { value = cwic_sc_z multiply = 2 subtract = 1 max = 0 } }
+	set_temp_variable = { cwic_sc_poor = { value = 1 subtract = cwic_sc_z subtract = cwic_sc_z max = 0 } }
+	set_temp_variable = { cwic_sc_mid = { value = 1 subtract = cwic_sc_rich subtract = cwic_sc_poor } }
+	multiply_temp_variable = { cwic_sc_rich = cwic_sc_rest }
+	multiply_temp_variable = { cwic_sc_poor = cwic_sc_rest }
+	multiply_temp_variable = { cwic_sc_mid = cwic_sc_rest }
+	set_temp_variable = { cwic_sc_mills = { value = cwic_s_food multiply = 0.8 multiply = cwic_sc_z } }	# food processing
+	set_variable = { cwic_sec^0 = { value = cwic_s_food subtract = cwic_sc_mills add = { value = cwic_sc_poor multiply = 0.48 } add = { value = cwic_sc_mid multiply = 0.16 } } }
+	set_variable = { cwic_sec^1 = cwic_s_rgo }
+	set_variable = { cwic_sec^2 = { value = cwic_s_civ multiply = 0.25 add = cwic_s_mic add = cwic_s_mill add = { value = cwic_sc_poor multiply = 0.02 } add = { value = cwic_sc_mid multiply = 0.07 } add = { value = cwic_sc_rich multiply = 0.07 } } }
+	set_variable = { cwic_sec^3 = { value = cwic_s_civ multiply = 0.55 add = cwic_sc_mills add = { value = cwic_sc_poor multiply = 0.09 } add = { value = cwic_sc_mid multiply = 0.13 } add = { value = cwic_sc_rich multiply = 0.07 } } }
+	set_variable = { cwic_sec^4 = { value = cwic_s_civ multiply = 0.2 add = { value = cwic_sc_poor multiply = 0.03 } add = { value = cwic_sc_mid multiply = 0.08 } add = { value = cwic_sc_rich multiply = 0.12 } } }
+	set_variable = { cwic_sec^5 = { value = cwic_s_srv multiply = 0.45 add = { value = cwic_sc_poor multiply = 0.19 } add = { value = cwic_sc_mid multiply = 0.28 } add = { value = cwic_sc_rich multiply = 0.29 } } }
+	set_variable = { cwic_sec^6 = { value = cwic_s_srv multiply = 0.35 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.04 } add = { value = cwic_sc_rich multiply = 0.08 } } }
+	set_variable = { cwic_sec^7 = { value = cwic_s_srv multiply = 0.05 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.02 } add = { value = cwic_sc_rich multiply = 0.04 } } }
+	set_variable = { cwic_sec^8 = { value = cwic_state_output subtract = cwic_sec^0 subtract = cwic_sec^1 subtract = cwic_sec^2 subtract = cwic_sec^3 subtract = cwic_sec^4 subtract = cwic_sec^5 subtract = cwic_sec^6 subtract = cwic_sec^7 } }
+}
+cwic_add_state_books = {
+	add_to_variable = { PREV.cwic_sec^0 = cwic_sec^0 }
+	add_to_variable = { PREV.cwic_sec^1 = cwic_sec^1 }
+	add_to_variable = { PREV.cwic_sec^2 = cwic_sec^2 }
+	add_to_variable = { PREV.cwic_sec^3 = cwic_sec^3 }
+	add_to_variable = { PREV.cwic_sec^4 = cwic_sec^4 }
+	add_to_variable = { PREV.cwic_sec^5 = cwic_sec^5 }
+	add_to_variable = { PREV.cwic_sec^6 = cwic_sec^6 }
+	add_to_variable = { PREV.cwic_sec^7 = cwic_sec^7 }
+	add_to_variable = { PREV.cwic_sec^8 = cwic_sec^8 }
+}
+
+# Country scope, display only (Finance sectors page). Billions; states sorted by output, eight at a time from cwic_scv_off.
+cwic_sectors_page_refresh = {
+	clear_array = cwic_scv_v
+	clear_array = cwic_scv_p
+	for_each_loop = {
+		array = cwic_sec
+		value = v
+		set_temp_variable = { cwic_sc_b = { value = v divide = 10 } }
+		add_to_array = { cwic_scv_v = cwic_sc_b }
+		set_temp_variable = { cwic_sc_p = 0 }
+		if = {
+			limit = { check_variable = { grossdomesticproduct > 0 } }
+			set_temp_variable = { cwic_sc_p = { value = v divide = grossdomesticproduct multiply = 10 } }
+		}
+		add_to_array = { cwic_scv_p = cwic_sc_p }
+	}
+	clear_array = cwic_scv_out
+	clear_array = cwic_scv_ids
+	clear_array = cwic_scv_sort
+	every_owned_state = {
+		limit = { check_variable = { cwic_sec^num = 9 } }
+		add_to_array = { PREV.cwic_scv_ids = THIS.id }
+		add_to_array = { PREV.cwic_scv_out = cwic_state_output }
+	}
+	for_loop_effect = {
+		end = cwic_scv_ids^num
+		find_highest_in_array = { array = cwic_scv_out value = cwic_sc_m index = cwic_sc_x }
+		add_to_array = { cwic_scv_sort = cwic_scv_ids^cwic_sc_x }
+		set_variable = { cwic_scv_out^cwic_sc_x = -1 }
+	}
+	cwic_sectors_page_rows = yes
+}
+cwic_sectors_page_rows = {
+	set_temp_variable = { cwic_sc_last = { value = cwic_scv_sort^num subtract = 8 max = 0 } }
+	clamp_variable = { var = cwic_scv_off min = 0 max = cwic_sc_last }
+	clear_array = cwic_scv_id
+	set_temp_variable = { cwic_sc_end = { value = cwic_scv_off add = 8 min = cwic_scv_sort^num } }
+	for_loop_effect = {
+		start = cwic_scv_off
+		end = cwic_sc_end
+		value = k
+		add_to_array = { cwic_scv_id = cwic_scv_sort^k }
+	}
+	for_each_scope_loop = {
+		array = cwic_scv_id
+		find_highest_in_array = { array = cwic_sec value = cwic_sc_m index = cwic_sc_x }
+		set_variable = { cwic_sec_top = cwic_sc_x }
+		set_variable = { cwic_state_output_b = { value = cwic_state_output divide = 10 } }
+		set_variable = { cwic_sec_share = 0 }
+		if = {
+			limit = { check_variable = { PREV.grossdomesticproduct > 0 } }
+			set_variable = { cwic_sec_share = { value = cwic_state_output divide = PREV.grossdomesticproduct multiply = 10 } }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_scv_sort^num > 0 } NOT = { is_in_array = { array = cwic_scv_sort value = cwic_scv_sel } } }
+		set_variable = { cwic_scv_sel = cwic_scv_sort^0 }
+	}
+	cwic_sectors_page_state = yes
+}
+cwic_sectors_page_state = {
+	clear_array = cwic_scv_sv
+	clear_array = cwic_scv_sp
+	if = {
+		limit = { check_variable = { cwic_scv_sort^num > 0 } }
+		var:cwic_scv_sel = {
+			for_each_loop = {
+				array = cwic_sec
+				value = v
+				set_temp_variable = { cwic_sc_b = { value = v divide = 10 } }
+				add_to_array = { PREV.cwic_scv_sv = cwic_sc_b }
+				set_temp_variable = { cwic_sc_p = 0 }
+				if = {
+					limit = { check_variable = { cwic_state_output > 0 } }
+					set_temp_variable = { cwic_sc_p = { value = v divide = cwic_state_output multiply = 100 } }
+				}
+				add_to_array = { PREV.cwic_scv_sp = cwic_sc_p }
+			}
+		}
+	}
+}
+
 gdp_calculation_effect = {
 	cwic_set_year_offset = yes
 	if = {
@@ -67,6 +189,11 @@ gdp_calculation_effect = {
 	set_variable = { mill_sector = 0 }
 	set_variable = { rgo_sector = 0 }
 	set_variable = { food_sector = 0 }
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		clear_array = cwic_sec
+		resize_array = { array = cwic_sec value = 0 size = 9 }
+	}
 	set_variable = { IncomeTotal = 0 }
 	set_variable = { IncomeCheck = 0 }
 	cwic_update_display_millions = yes
@@ -141,6 +268,14 @@ gdp_calculation_effect = {
 		else = {
 			cwic_calc_state_output = yes
 			calculate_state_hdi = yes
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				cwic_calc_state_sectors = yes
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			cwic_add_state_books = yes
 		}
 		add_to_temp_variable = { cwic_tax_development_sum = { value = cwic_state_output multiply = state_development } }
 		cwic_track_state_gdp_for_growth = yes
@@ -181,43 +316,30 @@ gdp_calculation_effect = {
 		limit = { check_variable = { cwic_sector_divisor < 0.001 } }
 		set_temp_variable = { cwic_sector_divisor = 1 }
 	}
-	set_variable = { civilian_sector_calc = civilian_sector }
-	divide_variable = { civilian_sector_calc = cwic_sector_divisor }
-	set_variable = { service_sector_calc = service_sector }
-	divide_variable = { service_sector_calc = cwic_sector_divisor }
-	set_variable = { mic_sector_calc = mic_sector }
-	divide_variable = { mic_sector_calc = cwic_sector_divisor }
-	set_variable = { mill_sector_calc = mill_sector }
-	divide_variable = { mill_sector_calc = cwic_sector_divisor }
 	set_variable = { rgo_sector_calc = rgo_sector }
 	divide_variable = { rgo_sector_calc = cwic_sector_divisor }
-	set_variable = { food_sector_calc = food_sector }
-	divide_variable = { food_sector_calc = cwic_sector_divisor }
 	set_variable = { Rentier_Economic_Check = rgo_sector_calc }
-	set_variable = { pie_chart_sector_civ = civilian_sector_calc }
-	set_variable = { pie_chart_sector_srv = service_sector_calc }
-	set_variable = { pie_chart_sector_mic = mic_sector_calc }
-	set_variable = { pie_chart_sector_mil = mill_sector_calc }
-	set_variable = { pie_chart_sector_rgo = rgo_sector_calc }
-	set_variable = { pie_chart_sector_agr = food_sector_calc }
-	multiply_variable = { pie_chart_sector_civ = 100 }
-	multiply_variable = { pie_chart_sector_srv = 100 }
-	multiply_variable = { pie_chart_sector_mic = 100 }
-	multiply_variable = { pie_chart_sector_mil = 100 }
-	multiply_variable = { pie_chart_sector_rgo = 100 }
-	multiply_variable = { pie_chart_sector_agr = 100 }
-	round_variable = pie_chart_sector_civ
-	round_variable = pie_chart_sector_srv
-	round_variable = pie_chart_sector_mic
-	round_variable = pie_chart_sector_mil
-	round_variable = pie_chart_sector_rgo
-	round_variable = pie_chart_sector_agr
-	set_variable = { pie_frame_sector_civ = { value = civilian_sector_calc multiply = 1000 } }
-	set_variable = { pie_frame_sector_mil = { value = mill_sector_calc multiply = 1000 add = pie_frame_sector_civ } }
-	set_variable = { pie_frame_sector_rgo = { value = rgo_sector_calc multiply = 1000 add = pie_frame_sector_mil } }
-	set_variable = { pie_frame_sector_agr = { value = food_sector_calc multiply = 1000 add = pie_frame_sector_rgo } }
-	set_variable = { pie_frame_sector_mic = { value = mic_sector_calc multiply = 1000 add = pie_frame_sector_agr } }
-	set_variable = { pie_frame_sector_srv = 1000 }
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		# Overview pie: the nine sectors in six slices, each frame the running total in thousandths of GDP
+		set_temp_variable = { cwic_sc_gdp = { value = grossdomesticproduct multiply = 10 max = 0.001 } }
+		set_variable = { pie_sector_manufacturing = { value = cwic_sec^3 divide = cwic_sc_gdp } }
+		set_variable = { pie_sector_heavy = { value = cwic_sec^2 add = cwic_sec^4 divide = cwic_sc_gdp } }
+		set_variable = { pie_sector_extraction = { value = cwic_sec^1 divide = cwic_sc_gdp } }
+		set_variable = { pie_sector_agriculture = { value = cwic_sec^0 divide = cwic_sc_gdp } }
+		set_variable = { pie_sector_public = { value = cwic_sec^8 divide = cwic_sc_gdp } }
+		set_variable = { pie_sector_services = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 divide = cwic_sc_gdp } }
+		set_variable = { pie_frame_sector_civ = { value = pie_sector_manufacturing multiply = 1000 } }
+		set_variable = { pie_frame_sector_mil = { value = pie_sector_heavy multiply = 1000 add = pie_frame_sector_civ } }
+		set_variable = { pie_frame_sector_rgo = { value = pie_sector_extraction multiply = 1000 add = pie_frame_sector_mil } }
+		set_variable = { pie_frame_sector_agr = { value = pie_sector_agriculture multiply = 1000 add = pie_frame_sector_rgo } }
+		set_variable = { pie_frame_sector_mic = { value = pie_sector_public multiply = 1000 add = pie_frame_sector_agr } }
+		set_variable = { pie_frame_sector_srv = 1000 }
+		if = {
+			limit = { is_ai = no check_variable = { show_current_sectors = 1 } }
+			cwic_sectors_page_refresh = yes
+		}
+	}
 	set_variable = { cwic_corruption_tax_loss = 1 }
 	subtract_from_variable = { cwic_corruption_tax_loss = effective_tax_rate }
 	clamp_variable = { var = cwic_corruption_tax_loss min = 0 max = 1 }

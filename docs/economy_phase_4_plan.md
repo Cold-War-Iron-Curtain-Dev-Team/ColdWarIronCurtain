@@ -1,10 +1,10 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Proposed 2026-12-27, not approved. No gameplay has changed.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Step 1 is live; GDP, taxes and trade have not changed.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
-## Decisions needed
+## Decisions (approved)
 
-| | Question | Recommendation |
+| | Question | Decision |
 |---|---|---|
 | D1 | How many sectors does each state keep books for? | Nine: agriculture, extraction, heavy industry, manufacturing, construction, commercial services, finance, tourism, and public and household services. These are the eight of spec §6.1 plus a home for government, housing and informal work. The workbook's 29 become branches inside them. The engine could carry 29; the start data and the player's screen could not. |
 | D2 | Is modernisation bought per state or per country? | Per country and branch, each project placed in a host state that must keep the industry. Losing the state loses the plant. |
@@ -13,8 +13,6 @@
 | D5 | Who gets the output of an occupied state? | The owner loses it; the occupier gets half until it owns the state. |
 | D6 | About 360 content bonuses (for example `productivity_factor`) appear on the Finance tab but do nothing. Make them work? | Yes, in step 3, with a cap of 15% per sector. Otherwise the text has to go. |
 | D7 | What replaces the automatic yearly growth? | Investment, skills and modernisation, tuned to the same world growth as [now](economy_rework_handoff.md#balancing-2026-12-26): 4.7% a year from 1949, 3.1% from 1980. |
-
-Steps 1 and 2 need only D1 and D5.
 
 ## Workbook against the spec
 
@@ -66,7 +64,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 
 | | What you will see | Done when |
 |---|---|---|
-| **1. Books** | A Sectors page in Finance with nine sectors that add up to 100% of GDP, by country and state. GDP, taxes and trade stay the same. | Every state's output equals the baseline at both starts; taxes, exports and company profits still read the old six |
+| **1. Books** (live) | A Sectors page in Finance with nine sectors that add up to 100% of GDP, by country and state. GDP, taxes and trade stay the same. | Every state's output equals the baseline at both starts; taxes, exports and company profits still read the old six |
 | **2. Output belongs to the state** | Conquest, occupation and bombing have the right effect. Output changes gradually instead of jumping. Mines and wells no longer grow by themselves. Taxes and exports read the new sectors. | Start GDP matches the baseline; a moved state keeps its output; an occupied one is counted once; a fixed well stays fixed; a repaired factory recovers |
 | **3. Growth has causes** | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
 | **4. Modernity** | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
@@ -80,4 +78,49 @@ Factories, slots and extraction buildings do not change until Phase 5. Steel, co
 
 **Main risk: step 3.** It replaces the source of nearly all growth, and taxes, loans and prices follow GDP. It gets its own calibration and can be reverted alone.
 
-**Step 1 depends on a judgement.** The 56% (1949) and 67% (1980) of output that is plain workforce must be divided among nine sectors. Proposed: by development and education, from subsistence farming at the bottom to services at the top, checked against published sector shares for the 11 audited countries.
+## Step 1: how output is split
+
+`cwic_calc_state_sectors` fills `cwic_sec^0` to `^8` in each state right after the state formula, and in each country as the sum. The order is the one in D1. The last sector is what remains, so the nine always equal output. Only the Sectors page and the Overview pie read them. Disabled does not compute them.
+
+Buildings go to their own sectors: mines and wells to extraction; mills, arms factories and docks to heavy industry; civilian factories 25% heavy, 55% manufacturing and 20% construction; office parks 45% commerce, 35% finance, 5% tourism and 15% public; farms to agriculture, less up to 80% counted as food processing in rich states. The rest of output, which is plain workforce, is divided by the state's income per head (`cwic_state_gdp_pc`):
+
+| Share of the rest, % | Poor (2.7) | Middle (12.2) | Rich (54.6 or more) |
+|---|---:|---:|---:|
+| Agriculture | 48 | 16 | 0 |
+| Heavy industry | 2 | 7 | 7 |
+| Manufacturing | 9 | 13 | 7 |
+| Construction | 3 | 8 | 12 |
+| Commerce, transport | 19 | 28 | 29 |
+| Finance | 1 | 4 | 8 |
+| Tourism | 1 | 2 | 4 |
+| Public, household | 17 | 22 | 33 |
+
+Values between the columns are interpolated on the logarithm of income. The plan named development and education; income per head already contains both and was the only driver fitted.
+
+The table is fitted to value added by sector in the [GGDC 10-Sector Database](https://www.rug.nl/ggdc/docs/10sd_jan15_2014.xlsx) (January 2015 release): 55 country-years for 33 countries near the two starts. Outside mining, the average miss is 6 points of GDP per sector group. The source has five usable groups: agriculture, industry, construction, commerce with transport, and finance with public services. **The splits inside a group (heavy against light industry, commerce against tourism, finance against public services) and every building split are estimates.** The source has no USSR and no Kuwait, and it has Brazil only from 1990. These three were not checked.
+
+| In-game share at the start, % | Agr. | Extr. | Heavy | Manuf. | Constr. | Comm. | Fin. | Tour. | Public |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| USA 1949 | 6 | 4 | 9 | 24 | 7 | 22 | 12 | 3 | 15 |
+| USSR 1949 | 19 | 4 | 9 | 18 | 6 | 21 | 5 | 2 | 16 |
+| UK 1949 | 14 | 6 | 9 | 16 | 5 | 23 | 10 | 2 | 15 |
+| Japan 1949 | 17 | 2 | 8 | 18 | 8 | 23 | 5 | 2 | 19 |
+| Brazil 1949 | 30 | 1 | 8 | 15 | 6 | 20 | 3 | 1 | 16 |
+| Korea 1949 | 50 | 0 | 4 | 11 | 3 | 16 | 3 | 1 | 12 |
+| Egypt 1949 | 39 | 0 | 6 | 14 | 4 | 18 | 7 | 1 | 12 |
+| India 1949 | 47 | 0 | 3 | 9 | 3 | 18 | 1 | 1 | 16 |
+| Ghana 1949 | 38 | 6 | 7 | 15 | 5 | 15 | 1 | 1 | 12 |
+| Kuwait 1949 | 51 | 20 | 6 | 13 | 5 | 2 | 0 | 0 | 2 |
+| USA 1980 | 3 | 4 | 9 | 22 | 8 | 23 | 11 | 3 | 18 |
+| USSR 1980 | 9 | 3 | 9 | 18 | 8 | 23 | 6 | 3 | 21 |
+| UK 1980 | 3 | 6 | 9 | 16 | 7 | 25 | 12 | 3 | 19 |
+| Japan 1980 | 2 | 1 | 8 | 15 | 11 | 25 | 7 | 3 | 27 |
+| Brazil 1980 | 11 | 0 | 8 | 14 | 9 | 26 | 6 | 3 | 23 |
+| Korea 1980 | 17 | 0 | 7 | 18 | 7 | 24 | 5 | 2 | 19 |
+| Egypt 1980 | 25 | 0 | 7 | 16 | 6 | 23 | 5 | 2 | 17 |
+| India 1980 | 39 | 0 | 4 | 10 | 4 | 21 | 2 | 1 | 18 |
+| Ghana 1980 | 23 | 3 | 8 | 17 | 7 | 21 | 3 | 1 | 17 |
+| Singapore 1980 | 4 | 0 | 25 | 11 | 9 | 21 | 5 | 2 | 21 |
+| Kuwait 1980 | 53 | 9 | 3 | 10 | 4 | 10 | 1 | 1 | 9 |
+
+Known errors, all for step 2 or later because fixing them would change GDP or needs data the state does not hold: oil and mining countries show too little extraction (Kuwait 20% in 1949) and too much farming, because the state formula undervalues raw output; the USSR shows no lean towards heavy industry.

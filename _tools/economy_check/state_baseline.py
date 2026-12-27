@@ -6,8 +6,10 @@
   state_baseline.py check --start 1949 [--disabled] GAME.log     list states that differ from the saved file
 
 Run an overlay with: sandbox.sh go NAME DIR -hands_off -start_tag=USA -start_speed=5
-check compares the figures the state formula stored at startup, which were the same in every run. Building levels are read
-live on day 2, when content may already have moved some, so they are saved for reference and not compared.
+check compares the figures the state formula stored at startup, which were the same in every run. Building levels and the
+controller are read live on day 2, when content or fighting may already have moved some, so they are saved for reference and
+not compared. With the rule on it also requires the nine sector books (cwic_sec) to add up to output in every state, and the
+country books to equal the sum of their states and GDP.
 """
 import argparse
 import csv
@@ -20,8 +22,14 @@ BUILDINGS = ('industrial_complex', 'arms_factory', 'dockyard', 'office_park', 's
              'state_infrastructure', 'infrastructure', 'water_infrastructure')
 INPUTS = ('cwic_ru', 'state_population_k', 'state_development', 'cwic_pi', 'cwic_jobs', 'cwic_E', 'cwic_idle')
 OUTPUTS = ('cwic_s_civ', 'cwic_s_srv', 'cwic_s_mic', 'cwic_s_mill', 'cwic_s_rgo', 'cwic_s_food', 'cwic_state_output')
+SECTORS = 9
+LIVE = ('controller',) + BUILDINGS
 FIELDS = ('owner', 'controller') + BUILDINGS + INPUTS + OUTPUTS
 DISABLED = [f'disabled_{f}' for f in FIELDS]
+
+
+def books():
+    return ';'.join(f'[?cwic_sec^{i}|.5]' for i in range(SECTORS))
 
 
 def build(directory, start, disabled):
@@ -34,7 +42,8 @@ def build(directory, start, disabled):
   {at(1, f'if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;{start};disabled" }} else = {{ log = "{MARK}mode;{start};full" }}')}
   {at(2, 'every_state = { limit = { owner = { exists = yes } } owner = { set_temp_variable = { trr_o = THIS.id } } '
          'controller = { set_temp_variable = { trr_c = THIS.id } } '
-         f'log = "{MARK}state;[THIS.GetID];[?var:trr_o.GetTag];[?var:trr_c.GetTag];' + ';'.join(f'[?{n}|.5]' for n in numbers) + '" }')}
+         f'log = "{MARK}state;[THIS.GetID];[?var:trr_o.GetTag];[?var:trr_c.GetTag];' + ';'.join(f'[?{n}|.5]' for n in numbers) + f'" log = "{MARK}sectors;[THIS.GetID];[?var:trr_o.GetTag];[?cwic_state_output|.5];{books()}" }} '
+         f'every_country = {{ log = "{MARK}country;[THIS.GetTag];[?grossdomesticproduct|.5];{books()}" }}')}
   {at(3, f'log = "{MARK}done"')}
  }} }}
 }}
@@ -56,6 +65,32 @@ def load(log, start, disabled):
     if mode != want or not states:
         raise SystemExit(f'{log}: expected a {want} run, found {mode} with {len(states)} states')
     return states
+
+
+def check_books(log):
+    wrong, states, countries, total = [], 0, 0, {}
+    for line in Path(log).read_text(encoding='utf-8', errors='replace').splitlines():
+        kind, _, rest = line.partition(MARK)[2].partition(';')
+        if kind == 'sectors':
+            state, tag, output, *sectors = rest.strip().split(';')
+            sectors = [float(v) for v in sectors]
+            states += 1
+            if len(sectors) != SECTORS or min(sectors) < 0 or abs(sum(sectors) - float(output)) > 0.0001:
+                wrong.append(f'state {state}: sectors {sectors} do not add up to {output}')
+            total[tag] = [a + b for a, b in zip(total.get(tag, [0] * SECTORS), sectors)]
+        elif kind == 'country':
+            tag, gdp, *sectors = rest.strip().split(';')
+            sectors = [float(v) for v in sectors]
+            if tag not in total:
+                continue
+            countries += 1
+            # GDP keeps five decimals after the division by ten.
+            if any(abs(a - b) > 0.001 for a, b in zip(sectors, total[tag])) or abs(sum(sectors) / 10 - float(gdp)) > 0.0001:
+                wrong.append(f'{tag}: sectors {sectors} against states {total[tag]} and GDP {gdp}')
+    if not states or not countries:
+        wrong.append('no sector books in the log')
+    print(f'sector books: {states} states, {countries} countries')
+    return wrong
 
 
 def baseline(start):
@@ -83,7 +118,9 @@ def check(start, disabled, log):
         if old is None or new is None:
             wrong.append(f'state {state}: {"new" if old is None else "missing"}')
         else:
-            wrong += [f'state {state} {n}: {a} -> {b}' for n, a, b in zip(FIELDS, old, new) if a != b and n not in BUILDINGS]
+            wrong += [f'state {state} {n}: {a} -> {b}' for n, a, b in zip(FIELDS, old, new) if a != b and n not in LIVE]
+    if not disabled:
+        wrong += check_books(log)
     print('\n'.join(wrong[:40]))
     print(f'{start} {"disabled" if disabled else "full"}: {len(seen)} states, {len(wrong)} differences')
     return bool(wrong)

@@ -1,0 +1,36 @@
+scripted_gui = {
+	cwic_sectors_page = {
+		context_type = player_context
+		parent_scripted_gui = "Finance_tab_menu"
+		window_name = "cwic_sectors_page"
+		visible = { check_variable = { show_current_sectors = 1 } }
+		dynamic_lists = {
+			cwic_scp_grid = {
+				array = cwic_scv_id
+				change_scope = yes
+				entry_container = cwic_sector_state_entry
+			}
+		}
+		triggers = {
+			cwic_scp_up_visible = { check_variable = { cwic_scv_off > 0 } }
+			cwic_scp_dn_visible = {
+				set_temp_variable = { cwic_sc_left = { value = cwic_scv_sort^num subtract = cwic_scv_off } }
+				check_variable = { cwic_sc_left > 8 }
+			}
+		}
+		effects = {
+			cwic_scp_up_click = {
+				subtract_from_variable = { cwic_scv_off = 8 }
+				cwic_sectors_page_rows = yes
+			}
+			cwic_scp_dn_click = {
+				add_to_variable = { cwic_scv_off = 8 }
+				cwic_sectors_page_rows = yes
+			}
+			cwic_scp_pick_click = {
+				set_variable = { ROOT.cwic_scv_sel = THIS.id }
+				ROOT = { cwic_sectors_page_state = yes }
+			}
+		}
+	}
+}
