@@ -7,6 +7,10 @@ from export_history import weekly_rows
 from market_data import MarketData
 
 
+# Dollars an ounce, and US cents: for a pound, a mark, a (new) French franc, a Swiss franc and a hundred yen.
+OFFICIAL_1949 = {"gold": 35, "pound": 403, "mark": 30, "french-franc": 46.64353, "swiss-franc": 22.86854, "yen": 27.77778}
+
+
 class MarketApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -53,8 +57,10 @@ class MarketApiTest(unittest.TestCase):
         self.assertEqual(set(rows), set(self.market.assets) - {"sao-paulo-basket", "ford-motor"})
         for asset, row in rows.items():
             with self.subTest(asset=asset):
-                # Every lot is priced at its catalogued opening value in the week of the 1949 bookmark.
-                self.assertAlmostEqual(row["level_points"], self.market.assets[asset]["initial_points"], places=4)
+                # Every lot is priced at its catalogued opening value in the week of the 1949 bookmark; gold and
+                # the currencies stand at the official price of the day.
+                opening = self.market.assets[asset].get("initial_points", OFFICIAL_1949.get(asset))
+                self.assertAlmostEqual(row["level_points"], opening, places=4)
                 self.assertEqual(row["week_starting"], "1949-05-23")
         for asset in ("nyse-basket", "ibm-common"):
             self.assertTrue(rows[asset]["anchor"])

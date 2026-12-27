@@ -185,6 +185,7 @@ def render_tables(market):
         ("settle_weeks", config["episodes"]["settle_weeks"] * fp.SCALE),
         ("tremor_at", links.count(contagion["tremor_at"])),
         ("panic_at", links.count(contagion["panic_at"])),
+        ("currency_break", links.CurrencyLook(config).change),
         ("no_figure", links.NO_FIGURE),
         ("first_year_day", links.FIRST_YEAR_DAY * fp.SCALE),
     ]
@@ -223,6 +224,12 @@ def render_tables(market):
         "cwic_stock_links_every_host = {",
         *(f"\t{host} = {{ set_temp_variable = {{ cwic_sl_host = {number} }} cwic_stock_host_week = yes }}"
           for number, host in enumerate(hosts, 1)),
+        "}",
+        "",
+        "# Every currency the pack quotes, by its public number, at the country that issues it.",
+        "cwic_stock_links_every_currency = {",
+        *(f"\t{asset['issuer']} = {{ set_temp_variable = {{ cwic_sl_currency = {asset['slot'] + 1} }} cwic_stock_links_currency = yes }}"
+          for asset in (market.assets[key] for key in market.references()) if "issuer" in asset),
         "}",
         "",
         "# One host's conditions, in table order. A condition strikes in the week it first holds; a tiered one pays",

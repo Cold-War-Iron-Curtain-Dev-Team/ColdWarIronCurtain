@@ -221,8 +221,8 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.out("affected"), ONE)
         self.assertEqual(c.call("shock_global", temporary_change=0.02, lasting_change=0), 0)
         self.assertEqual(c.out("affected"), 13 * ONE)
-        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123 + [fp.raw("-0.08")] * 6)
-        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123 + [fp.raw("1.1")] * 6)
+        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)] + [0] * 123 + [fp.raw("-0.08")] * 6 + [0] * 6)
+        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)] + [ONE] * 123 + [fp.raw("1.1")] * 6 + [ONE] * 6)
         for name, values in before[1].items():
             if "next_" not in name:
                 self.assertEqual(c.arrays[name], values, name)
@@ -267,7 +267,8 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(len(control), len(hit.records))
         for a, b in zip(control, hit.records):
             self.assertEqual((a.rng_a, a.rng_b, a.deviation), (b.rng_a, b.rng_b, b.deviation))
-            if a.slot in (1, 3, 4, 5) or a.week == week_of(START):  # Tokyo, London, Bombay and Johannesburg
+            # Tokyo, London, Bombay and Johannesburg; gold and the currencies, which belong to no exchange
+            if a.slot in (1, 3, 4, 5, *range(138, 144)) or a.week == week_of(START):
                 self.assertEqual(a, b)
             else:
                 self.assertEqual(b.persistent, fp.raw("0.99" if a.slot == 2 else "1.1"))

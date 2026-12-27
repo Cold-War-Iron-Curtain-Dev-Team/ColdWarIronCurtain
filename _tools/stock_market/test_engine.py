@@ -92,12 +92,16 @@ class Paths(unittest.TestCase):
                     self.assertLessEqual(after.week - before.week, engine["max_knot_gap_weeks"])
                 for knot in path.knots:
                     self.assertGreater(knot.level, 0)
-                    self.assertGreater(knot.sigma, 0)
+                    if path.still is not None and knot.week <= path.still:
+                        self.assertEqual(knot.sigma, 0)  # an official price: every campaign prints it
+                    else:
+                        self.assertGreater(knot.sigma, 0)
                     # Stored in a save: the whole part must stay below 2^31.
                     self.assertLess(knot.level // ONE, 2 ** 31)
                     build_baselines.literal(knot.level)
                     build_baselines.literal(knot.sigma)
-                self.assertEqual(path.level(week_of(START)), definition["initial_points"] * ONE)
+                if "reference" not in definition:
+                    self.assertEqual(path.level(week_of(START)), definition["initial_points"] * ONE)
                 self.assertLess(path.fit, 1e-9)
 
     def test_sourced_weeks_and_averages(self):

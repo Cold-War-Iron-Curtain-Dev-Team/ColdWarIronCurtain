@@ -91,9 +91,10 @@ def render_registry(market):
     # A security with a price record has no deal behind it: deal 0 is how the scripts tell it from an issuer.
     record = {}
     for listing in market.catalog["listings"]:
-        base = next(s for s, v in VENUES.items() if v == listing["venue"])
+        # Gold and the currencies have no exchange and no host: base -1 is how the scripts tell them.
+        base = next((s for s, v in VENUES.items() if v == listing["venue"]), -1)
         record[market.assets[listing["asset"]]["slot"]] = {
-            "base": base, "home": market.catalog["venues"][listing["venue"]]["host"], "sector": -1,
+            "base": base, "home": market.host(listing["asset"]) or 0, "sector": -1,
             "deal": 0, "initial": 0, "project": 0, "sigma": 0}
     slots = dict(sorted({**record, **{x["slot"]: {
         "base": x["base"], "home": x["home"], "sector": x["sector"], "deal": x["deal"],
@@ -147,10 +148,11 @@ def render_ui():
         loc.append(f' CWIC_ipo_prior_{x["slot"]}:0 "{when}"')
     text.extend(selector("GetCWICIPOPrior", "cwic_stock_screen_slot",
                          [(x["slot"], f'CWIC_ipo_prior_{x["slot"]}') for x in rows], "CWIC_stock_empty"))
-    for i, label in enumerate(("All venues", "Recent", "New York", "Tokyo", "London", "Bombay", "Jo'burg", "Sao Paulo")):
+    filters = ("All venues", "Recent", "New York", "Tokyo", "London", "Bombay", "Jo'burg", "Sao Paulo", "Gold, money")
+    for i, label in enumerate(filters):
         loc.append(f' CWIC_ipo_filter_{i}:0 "{label}"')
     text.extend(selector("GetCWICIPOFilter", "cwic_stock_filter",
-                         [(i, f"CWIC_ipo_filter_{i}") for i in range(1, 8)], "CWIC_ipo_filter_0"))
+                         [(i, f"CWIC_ipo_filter_{i}") for i in range(1, len(filters))], "CWIC_ipo_filter_0"))
     for base, label in {0: "NY", 1: "TYO", 3: "LON", 4: "BOM", 5: "JSE", 6: "SAO"}.items():
         loc.append(f' CWIC_ipo_v_{base}:0 "{label}"')
     for key, var in (("Hub", "global.cwic_ipo_hub^v"), ("Firm", "cwic_ip_venue^i"), ("Ask", "cwic_ip_ask_venue")):

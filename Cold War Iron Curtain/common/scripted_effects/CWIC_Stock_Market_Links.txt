@@ -26,12 +26,14 @@
 #   CWIC_LINK;event;week;host;event;passing change;lasting change;size that spreads;listings moved
 #   CWIC_LINK;reach;week;host reached;host of origin;passing change;idea (0 none, 1 tremor, 2 panic);listings moved
 #   CWIC_LINK;world;week;event;passing change;lasting change;listings moved
+#   CWIC_LINK;currency;week;asset (its public number);lasting change;prices moved
 
 # Any scope. Called on the first session of a week, before the week's closes are set.
 cwic_stock_links_week = {
 	cwic_stock_links_constants = yes
 	cwic_stock_links_check_world = yes
 	cwic_stock_links_every_host = yes
+	cwic_stock_links_every_currency = yes
 }
 
 # Host scope; cwic_sl_host is its number.
@@ -155,6 +157,35 @@ cwic_stock_links_read_record = {
 		}
 		set_temp_variable = { cwic_sl_record = cwic_stock_hist_growth^cwic_sl_year }
 	}
+}
+
+# Country scope: the country that issues the currency cwic_sl_currency (its public number). In the week its peg
+# breaks, the currency falls for good. The first looks only take stock, as at a host. Twin: links.CurrencyLook.
+cwic_stock_links_currency = {
+	set_temp_variable = { cwic_sl_now = 0 }
+	if = {
+		limit = { has_country_flag = CWIC_fx_pegged_currency_break }
+		set_temp_variable = { cwic_sl_now = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_currency_looks < cwic_sl_settle_weeks } }
+		add_to_variable = { cwic_stock_currency_looks = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_sl_now = 1 }
+			check_variable = { cwic_stock_currency_broke = 0 }
+		}
+		set_temp_variable = { cwic_stock_api_asset = cwic_sl_currency }
+		set_temp_variable = { cwic_stock_api_temporary_change = 0 }
+		set_temp_variable = { cwic_stock_api_lasting_change = cwic_sl_currency_break }
+		cwic_stock_api_shock_asset = yes
+		set_variable = { global.cwic_sl_log_0 = cwic_sl_currency }
+		set_variable = { global.cwic_sl_log_1 = cwic_sl_currency_break }
+		set_variable = { global.cwic_sl_log_2 = cwic_stock_api_affected }
+		log = "CWIC_LINK;currency;[?global.cwic_stock_week|0];[?global.cwic_sl_log_0|0];[?global.cwic_sl_log_1|5];[?global.cwic_sl_log_2|0]"
+	}
+	set_variable = { cwic_stock_currency_broke = cwic_sl_now }
 }
 
 # One weekly look at a tiered condition. cwic_sl_reached is the highest tier of the table that holds (0 for

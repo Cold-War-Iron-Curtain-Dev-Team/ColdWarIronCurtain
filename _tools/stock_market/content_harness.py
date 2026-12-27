@@ -16,7 +16,7 @@ from pathlib import Path
 
 import engine_reference as er
 import fixedpoint as fp
-from history_path import game_day
+from history_path import game_day, week_of
 from issuers import issuers
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
@@ -69,7 +69,7 @@ class Country:
         self.closed, self.refresh, self.tips = set(), [], []
         self.events = []
         self.tags = {tag: (i + 1) * ONE for i, tag in enumerate(sorted(
-            {venue["host"] for venue in market.catalog["venues"].values()} | {"USA", "CAN"} | {x["home"] for x in issuers()}))}
+            set(market.hosts()) | {"USA", "CAN"} | {x["home"] for x in issuers()}))}
         self.saved.update(self.tags)
         self.saved["THIS.id"] = self.tags["USA"]
         self.saved.update({"global.date": 900 * ONE, "currentMoney": 100 * ONE, "grossdomesticproduct": 500 * ONE})
@@ -79,7 +79,9 @@ class Country:
             listing = next(x for x in market.catalog["listings"] if x["asset"] == key)
             if listing["from"] <= day.isoformat() < listing.get("until", "9999"):
                 slot = asset["slot"]
-                self.array("quote")[slot] = self.array("prior_close")[slot] = fp.raw(asset["initial_points"])
+                opening = (er.round_price(market.path(key).level(week_of(day))) if "reference" in asset
+                           else fp.raw(asset["initial_points"]))
+                self.array("quote")[slot] = self.array("prior_close")[slot] = opening
         self.run("cwic_stock_list_tradable_slots")
         self.temp.clear()
 
@@ -130,6 +132,13 @@ class Country:
             return fp.raw(name)
         return self.temp.get(name, self.saved.get(name, 0))
 
+    def host_country(self):
+        """The country a host scope goes to. Gold and the currencies have none: a script that goes there all the same fails."""
+        host = self.value("cwic_stock_host_country")
+        if host not in self.tags.values():
+            raise AssertionError(f"No country to scope to: {host}")
+        return host
+
     def condition(self, key, op, arg):
         if key == "OR":
             return any(self.condition(*row) for row in arg)
@@ -167,7 +176,7 @@ class Country:
                     return True
             return False
         if key == "var:cwic_stock_host_country":
-            return self.value("cwic_stock_host_country") not in self.closed
+            return self.host_country() not in self.closed
         if key == "has_capitulated":
             return (self.saved["THIS.id"] in self.closed) == (arg == "yes")
         if key in TRIGGERS:
@@ -213,7 +222,7 @@ class Country:
                 self.saved["THIS.id"] = old
             elif key == "var:cwic_stock_host_country":
                 old = self.saved["THIS.id"]
-                self.saved["THIS.id"] = self.value("cwic_stock_host_country")
+                self.saved["THIS.id"] = self.host_country()
                 self.execute(arg)
                 self.saved["THIS.id"] = old
             elif key == "for_loop_effect":

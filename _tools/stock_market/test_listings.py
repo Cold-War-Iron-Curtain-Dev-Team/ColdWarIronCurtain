@@ -21,6 +21,8 @@ from market_data import MarketData
 
 ONE = fp.SCALE
 LATE = range(132, 138)
+REFERENCE = range(138, 144)  # gold and the currencies
+SLOTS = 144
 GM, EXXON, CHRYSLER, PAN_AM, UNITED_FRUIT, ANACONDA = LATE
 
 
@@ -60,15 +62,16 @@ def empty_market(seed=970):
 
 class Slots(unittest.TestCase):
     def test_no_slot_of_an_older_save_moved(self):
-        self.assertEqual(sorted(record_slots()), [*range(9), *LATE])
+        self.assertEqual(sorted(record_slots()), [*range(9), *LATE, *REFERENCE])
         self.assertEqual([x["slot"] for x in issuers()], list(range(9, 132)))
         entries = {entry["slot"]: entry["id"] for entry in issuer_entries(pack())}
         self.assertEqual((entries["9"], entries["131"]), (issuers()[0]["key"].lower(), "plessey"))
         names = {asset["slot"]: asset["ui_key"] for asset in pack().assets.values()}
         self.assertEqual([names[slot] for slot in LATE], ["GM", "Exxon", "Chrysler", "PanAm", "UnitedFruit", "Anaconda"])
+        self.assertEqual([names[slot] for slot in REFERENCE], ["GOLD", "GBP", "DEM", "FRF", "CHF", "JPY"])
 
     def test_a_slot_with_two_owners_or_none_is_refused(self):
-        for slot in (131, 139):
+        for slot in (131, SLOTS + 1):
             broken = deepcopy(pack())
             broken.assets["anaconda"]["slot"] = slot
             with self.assertRaises(ValueError):
@@ -80,8 +83,8 @@ class Slots(unittest.TestCase):
         c = Country(pack())
         deals = c.arrays["global.cwic_ipo_deal"]
         self.assertEqual({slot for slot, deal in enumerate(deals) if deal == 0}, set(record_slots()))
-        self.assertTrue(all(len(c.arrays["global.cwic_ipo_" + key]) == 138 for key in ("base", "home", "sector", "state")))
-        for public in (1, 9, 133, 138):
+        self.assertTrue(all(len(c.arrays["global.cwic_ipo_" + key]) == SLOTS for key in ("base", "home", "sector", "state")))
+        for public in (1, 9, 133, 138, 139, SLOTS):
             self.assertEqual(c.call("read_issuer", asset=public), 15)
         self.assertEqual(c.call("read_issuer", asset=10), 0)
         self.assertEqual(c.call("read_issuer", asset=132), 0)
@@ -100,29 +103,34 @@ class Slots(unittest.TestCase):
 
     def test_the_list_shows_the_exchanges_own_securities_first(self):
         c = Country(pack())
-        c.arrays["global.cwic_stock_quote"] = [ONE] * 138
+        c.arrays["global.cwic_stock_quote"] = [ONE] * SLOTS
         c.run("cwic_stock_list_tradable_slots")
-        self.assertEqual([slot // ONE for slot in c.array("listed_slots")], [*range(9), *LATE, *range(9, 132)])
+        self.assertEqual([slot // ONE for slot in c.array("listed_slots")], [*range(9), *LATE, *REFERENCE, *range(9, 132)])
 
-    def test_a_save_of_132_slots_gains_the_shares_and_keeps_its_own(self):
+    def test_an_older_save_gains_the_new_slots_and_keeps_its_own(self):
+        for before in (132, 138):
+            with self.subTest(slots=before):
+                self.grow(before)
+
+    def grow(self, held):
         fresh = Country(pack())
         c = Country(pack())
         c.effects.update(knots())
         c.run("cwic_stock_init_portfolio")
         c.market(history_count=30)
         for name, values in list(c.arrays.items()):
-            if len(values) == 138:
-                c.arrays[name] = [value + (slot if name.endswith("_quote") else 0) for slot, value in enumerate(values[:132])]
+            if len(values) == SLOTS:
+                c.arrays[name] = [value + (slot if name.endswith("_quote") else 0) for slot, value in enumerate(values[:held])]
         c.arrays["global.cwic_ipo_state"][20] = 3 * ONE
         c.arrays["cwic_stock_lots"][2] = 7 * ONE
         before = deepcopy(c.arrays)
         c.run("cwic_stock_sync_catalog")
         c.run("cwic_stock_init_portfolio")
         for name, values in before.items():
-            if len(values) == 132:
-                self.assertEqual(len(c.arrays[name]), 138, name)
-                self.assertEqual(c.arrays[name][:132], values, name)
-        self.assertEqual(c.array("archive_first")[132:], [30 * ONE] * 6)
+            if len(values) == held:
+                self.assertEqual(len(c.arrays[name]), SLOTS, name)
+                self.assertEqual(c.arrays[name][:held], values, name)
+        self.assertEqual(c.array("archive_first")[held:], [30 * ONE] * (SLOTS - held))
         for field in ("deal", "base", "home"):
             self.assertEqual(c.arrays["global.cwic_ipo_" + field], fresh.arrays["global.cwic_ipo_" + field])
         # The day after, on a Saturday: they open at the record's last close and are in the list at once.
@@ -131,7 +139,7 @@ class Slots(unittest.TestCase):
         c.market(day=game_day(saturday), weekday=5, week=week_of(saturday))
         c.run("cwic_stock_activate_core")
         for key, asset in pack().assets.items():
-            if asset["slot"] in LATE:
+            if asset["slot"] >= held:
                 self.assertEqual(c.array("quote")[asset["slot"]], er.round_price(pack().path(key).level(week_of(saturday))), key)
                 self.assertIn(asset["slot"] * ONE, c.array("listed_slots"))
 

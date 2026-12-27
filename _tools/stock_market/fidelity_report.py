@@ -1,6 +1,6 @@
 """How closely the compiled market follows its sources.
 
-  py -3.9 _tools/stock_market/fidelity_report.py [--seeds 200] [--out report.txt]
+  py -3.9 _tools/stock_market/fidelity_report.py [--seeds 200] [--jobs 10] [--out report.txt]
 
 1. Sourced weeks: the level the game computes against each published closing
    figure, and the close of every campaign against the level of each sourced week.
@@ -14,13 +14,16 @@
 6. The falls of 1962, 1973 to 1974 and 1987 in New York.
 7. Lot prices, caps and commissions as the game will apply them.
 
-Sections 1 to 4 cover the assets with a sourced path of their own (the exchanges
-and IBM). A company share is its exchange's record times a ratio and has section 5.
+Sections 1 to 4 cover the assets with a sourced path of their own: the exchanges, IBM, gold and the
+currencies (these judged from the day the market set them). A company share is its exchange's record times
+a ratio and has section 5.
 """
 
 import argparse
 import math
 import sys
+from collections import namedtuple
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 
 import engine_reference as er
@@ -32,6 +35,7 @@ from history_path import (
     close_week,
     friday,
     monday,
+    moves_from,
     observed_volatility,
     session_value,
     trading_days,
@@ -141,7 +145,10 @@ def volatility(market, runs):
     for key in chains(market):
         path = market.path(key)
         definition = market.assets[key]
-        window = observed_volatility(market, key, path.exchange, path.par_changes, START, market.coverage_end)
+        # A reference price stands still while it is official: only the weeks after that are judged.
+        moving = PATH_START if path.still is None else path.still + 1
+        start = START if path.still is None else moves_from(market, key)
+        window = observed_volatility(market, key, path.exchange, path.par_changes, start, market.coverage_end)
         floor = market.catalog["engine"]["minimum_weekly_volatility"]
         sums = {}
         for records in runs:
@@ -149,7 +156,7 @@ def volatility(market, runs):
             for record in records:
                 if record.slot != path.slot:
                     continue
-                if previous is not None and record.week not in path.excluded_weeks:
+                if previous is not None and record.week not in path.excluded_weeks and record.week > moving:
                     block = block_of(friday(record.week), years)
                     cell = sums.setdefault(block, [0.0, 0])
                     cell[0] += math.log(record.close / previous.close) ** 2
@@ -284,15 +291,26 @@ def terms(market):
                      f"treasury units per nominal billion ({evidence}).")
     for venue, definition in market.catalog["venues"].items():
         steps = ", ".join(f"buy {fee['buy_percent']}% / sell {fee['sell_percent']}% from {fee['from']} ({fee['status']})" for fee in definition["fees"])
-        lines.append(f"   {venue}: {steps}")
+        lines.append(f"   {venue}: {steps or 'no exchange, no charge'}")
     return lines
 
 
-def report(market, seeds):
-    runs = []
-    for seed in range(1, seeds + 1):
-        engine = er.Engine(market, fixed_seed=seed * 97)
-        runs.append(engine.run_weeks(START, market.coverage_end))
+Close = namedtuple("Close", "slot week close")
+SHARED = {}
+
+
+def campaign(seed):
+    """The weekly closes of one campaign, as plain numbers: they travel between processes."""
+    if "market" not in SHARED:
+        SHARED["market"] = MarketData()
+    market = SHARED["market"]
+    records = er.Engine(market, fixed_seed=seed * 97).run_weeks(START, market.coverage_end)
+    return [(record.slot, record.week, record.close) for record in records]
+
+
+def report(market, seeds, jobs=10):
+    with ProcessPoolExecutor(min(jobs, seeds)) as pool:
+        runs = [[Close(*row) for row in rows] for rows in pool.map(campaign, range(1, seeds + 1))]
     one, anchors_ok = anchors(market, runs)
     two, worst_average = averages(market)
     four, volatility_ok = volatility(market, runs)
@@ -314,9 +332,10 @@ def report(market, seeds):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", type=int, default=200)
+    parser.add_argument("--jobs", type=int, default=10, help="campaigns simulated side by side")
     parser.add_argument("--out")
     args = parser.parse_args()
-    lines, passed = report(MarketData(), args.seeds)
+    lines, passed = report(MarketData(), args.seeds, args.jobs)
     text = "\n".join(lines) + "\n"
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as stream:

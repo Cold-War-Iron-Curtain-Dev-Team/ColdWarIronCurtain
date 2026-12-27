@@ -2201,7 +2201,7 @@ Japan's initial challenge for French steel closed for access loss, so it could n
 |---|---|
 | Units and Finance | Public D postings reconcile at locked prices. Agree the price base, D/X conversion, public versus private incidence and treatment of clearing or aid. A domestic debit is not FX settlement. |
 | Commitments and balance of payments | Strict automatic affordability is a point-in-time check. Demonstrate available versus held cash and FX across competing orders, cancellation, shortfalls and reload. Reconcile posted receipts, intervention, service and other reserve movements to opening and closing FX by cause. [Stage 1](#commitments-and-balances-stage-1-measurement-2026-12-21) measures all of this and names every FX cause; [stage 2](#commitments-and-balances-stage-2-live-cash-rules-2026-12-21) enforces available cash. Trade and private trade now move live FX ([FX stage 2](#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21)), as do foreign loans and aid ([FX stage 3](#fx-earnings-stage-3-loans-and-aid-live-2026-12-21)); new orders also need available reserves ([order limit](#orders-need-reserves-2026-12-22)). |
-| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). Verify firm reservations versus indicative quotes, automation budgets and priorities, concessions and resource rights, and resolve lost ownership of resource rights and concessions. |
+| Supply and orders | Monthly allocation caps deliveries, honours access and supports manual cancellation. Trade obligations of a vanished buyer or seller pass to the annexer or are written off ([succession](#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). [Firm reservations](#firm-reservations-2026-12-23), [resource rights](#resource-rights-2026-12-23) and [import controls](#import-controls-2026-12-25) are live. |
 | Physical delivery and transport | Zero-free-civ receipt, seller depletion, cancellation and embargo have evidence. [Traced inputs](#delivered-and-lost-inputs-in-production-2026-12-22) reach production lines and a CG recipe, and only arrivals count; open: lines and CG recipes can use the same units, and basic and durable goods keep half their output without inputs. Establish reliable land/sea, port and convoy signals or an agreed aggregate model; specify disruption, freight, insurance and loss incidence. The [transport model](#transport-proposal-2026-12-22) is approved and its [logging run](#transport-logging-run-2026-12-22) is done. [Freight and the convoy pool](#freight-and-the-convoy-pool-2026-12-22) and [losses, the war-risk premium and lost ports](#losses-the-war-risk-premium-and-lost-ports-2026-12-22) are live. |
 | Both player views | Manual controls work, and a refused manual order states its cost and the short balance ([evidence](#reserve-rules-at-both-starts-refusal-messages-and-natural-campaigns-2026-12-22)). The [order list and Reserves page](#imf-cap-working-balance-and-player-views-2026-12-22) now show seller, locked price, ordered and delivered units, next bill, held and free balances, payments due and months of cover. Orders show their route and freight rate; closed orders leave no history. Log reason codes alone do not satisfy this. |
 | Regression and calibration | Exercise real content, insufficient funds, interruptions, expiry, handover and duplicate settlement across both bookmarks and reloads. Agree AFK duration and measures before testing price feedback and starvation. Do not treat a hands-off run as a delegation test. |
@@ -2868,15 +2868,104 @@ Build step 3, and the approved extension of the Suez rule.
 
 ## Consumer goods use and order leftover supply, 2026-12-23
 
-**Status: built, not yet run in the game.** Approved after the [trial](#trial-consumer-goods-from-leftover-supply-2026-12-23) below, which describes the reasons and the expected numbers.
+**Status: live, run in the game on 2026-12-23** ([results](#game-results-2026-12-23)). Approved after the [trial](#trial-consumer-goods-from-leftover-supply-2026-12-23) below, which describes the reasons and the expected numbers.
 
 - **Recipes** read `resource@` for steel, aluminium, oil and tungsten: what production lines and exports leave over. Electricity and the 50% minimum for basic and durable goods are unchanged.
-- **Needs.** The monthly goods plan stores the inputs of its full plan in `cwic_cg_need_<item>`, rounded up. Rare earth relief lowers the tungsten need.
+- **Needs.** The monthly goods plan stores in `cwic_cg_need_<item>`, rounded up, the inputs of what electricity allows: each good's plan is first cut to its coal cap, never below the output kept without inputs (the 50% minimum for basic and durable goods, half the plan for vehicles and electronics). Rare earth relief lowers the tungsten need.
 - **Orders.** Automatic purchasing adds the need to the production-line deficit. The purchasing ledger, the monthly allocation and the list of sellers for manual orders all keep a seller's own need back.
 - **Electronics** are planned from total rare earths, so a country with none left over still plans and orders them. This differs from the trial.
 - **Trade tab.** A line under the order rows shows the monthly need of each material, red when less is left over. Its tooltip shows both numbers.
 - **Economy disabled.** Its single startup calculation keeps the old total supply, so the frozen baseline does not change.
-- **Known limit.** The need covers the full plan. Where electricity holds output to half, a country orders more than it uses.
+
+### Game results, 2026-12-23
+
+Run on `eba06696b3` plus two Trade tab fixes below, in the headless sandbox without a Steam session (no DLC).
+
+- **Inputs fixture.** Passes. Israel's lines hold all its delivered steel (8, 4 and 0 units), and its basic goods recipe now finds no steel after them in every month, against 8 before. France builds exactly the vehicles its oil allows (33, 16, 0). No error from the changed files.
+- **Other fixtures.** The default, `--sea`, `--commitments` and `--succession` cases all pass fresh and after a binary reload. Holding back recipe inputs did not change any expected result.
+- **Disabled.** Consumer goods output after the startup calculation is identical for every country to `e8f00f1644` with the same rule. Only native resource balances differ, as AI production does between runs. The order panel, including the needs line, stays hidden.
+- **Errors.** The one new-looking startup error, `CWIC_game_rule_triggers.txt:88: Invalid Scope`, also appears on `e8f00f1644` in both modes.
+
+Natural runs of 410 days, monthly world averages from day 75 on:
+
+| Start and arm | Basic | Durable | Vehicles | Electronics | Basic coverage | Short of steel for the plan | Trade bills, D |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1949 live (trial) | 5,968 | 1,064 | 247 | 248 | 81.1% | 21 countries | 26.7 |
+| 1949 leftovers and orders (trial) | 5,995 | 1,087 | 256 | 248 | 81.6% | 3 | 29.6 |
+| 1949 built | 6,006 | 1,072 | 252 | 248 | 80.8% | 2.0 | 28.8 |
+| 1980 live (trial) | 5,384 | 988 | 203 | 237 | 88.0% | 18 | 30.8 |
+| 1980 leftovers and orders (trial) | 5,474 | 1,008 | 237 | 211 | 88.3% | 1 | 33.6 |
+| 1980 built | 5,455 | 1,003 | 226 | 242 | 88.4% | 1.2 | 33.8 |
+| 1949 need after electricity | 6,015 | 1,066 | 253 | 249 | 81.0% | 1.7 | 29.3 |
+| 1980 need after electricity | 5,396 | 1,000 | 224 | 241 | 88.3% | 1.5 | 33.6 |
+
+- **Electronics.** Britain plans 18 to 23 a month in 1980 and makes most of them; France makes 14 to 18. World output is back at the live level.
+- **Accounts.** `trade_settlement.py check` reconciles both runs. `commitments` finds one shortfall: Nicaragua's September 1949 bill of 0.012 D on an empty treasury, covered by its automatic draw. Orders refused: 10 for Pakistan (1949) and 14 for Vietnam (1980), all for reserves.
+- **Countries at crisis level 2 or worse:** 14.9 (1949) and 52.5 (1980), against 12.8 and 53.2 in the trial arm.
+- **The 50% minimum.** Basic goods made above what the metals allow: 50 a month in 1949 (17 countries at some point) and 10 in 1980 (8). Durable goods: 29 and 19. Without orders the trial put this at 890 to 970 basic goods a month.
+
+**Over-ordering.** Electricity holds basic or durable goods below what the metals allow in 88 countries a month in 1949 and 83 in 1980, most of the world. Their need is 208 (1949) and 191 (1980) steel a month, of which the output electricity allows does not use 78 and 70. These countries received 320 and 365 steel a month in all, for lines and recipes, so at most 36 and 41 steel a month was bought and not used: under 9% of world steel deliveries and about 1.5% of trade bills. Aluminium: at most 6 a month.
+
+**Need after electricity, 2026-12-23.** The need is now computed from the plan after the coal cap (see Needs above); the 50% minimum is kept. Rerun of both natural starts and `--inputs`:
+
+- Steel needed by the electricity-held countries (86 a month in 1949, 83 in 1980): 208 to 142 in 1949, 191 to 137 in 1980. They received 286 and 334 steel a month for lines and recipes, against 320 and 365 before.
+- Steel those countries still need beyond what their output uses: 42 (1949) and 41 (1980), under half a unit each. This is the round-up of each need to whole units, not electricity.
+- Output is unchanged within run-to-run noise (rows above). Countries short of steel for their plan: 1.7 and 1.5. Crisis level 2 or worse: 14.3 and 50.7.
+- `trade_settlement.py check` reconciles both runs; `commitments` again finds only Nicaragua's 0.012 D bill of September 1949, covered by its draw. `--inputs` passes unchanged: Israel's lines hold 8, 4 and 0 steel, France builds 33, 16 and 0 vehicles.
+
+**Trade tab, 1280x720.** Checked as the USA (1949, 1980), North Korea (short of steel), Vietnam (short of light metals and petrochemicals), Uruguay and Guatemala. The needs line, its tooltip, red numbers, the tighter order rows, Open Orders and a refusal for reserves under the needs line all show correctly. Two defects were fixed:
+
+- The USA's line ran past the panel and cut off the steel need. The label is now "Goods inputs:".
+- A need of 0 showed red when production lines already ran a deficit. A number is now red only when something is needed.
+
+## Firm reservations, 2026-12-23
+
+**Status: live, run in the game on 2026-12-23.** Approved after the measurement below. Raw automatic orders were already firm: they are re-matched every month against a ledger of uncommitted surplus and were never short. Every shortfall was a consumer-goods order.
+
+### Measurement before the change
+
+Natural runs of 410 days from both starts, read from `CWIC_M1;ALLOC`:
+
+- Consumer-goods orders asked for 3,273 units a month in 1949 and got 2,301; in 1980 they asked for 3,816 and got 3,120. Basic goods were 760 of the 972 units missing in 1949. About 52 rows a month were short, and 30 to 40 got nothing.
+- The cause was acceptance. A CG order was accepted against `cg_*_offer_applied x 0.8 - promised`, a share of gross output before the seller's own consumption, while delivery uses the surplus left after it. The USA took orders for 159 basic goods a month in 1949 and delivered 23; Britain took 58 and delivered 0. The promise was also released after two months while the row stayed open.
+- Older rows lost supply to newer ones through country order for only 30 (1949) and 16 (1980) units a month.
+
+### Rules
+
+- **Acceptance.** `cwic_trade_cg_free` gives what a seller can still accept: its surplus now plus what it already sends (`resource@cg_<good> + cwic_td_cg_<good>`, the quantity the allocation uses), within 80% of its output as before, less the CG units it has promised. Automatic orders and the Trade tab both choose sellers with it.
+- **Promises.** `cwic_trade_record_request` holds every accepted CG row's quantity at the seller (all sources). The hold lasts as long as the row and is released when it closes, stops or is reduced by hand.
+- **Delivery order.** A row that received something in the last allocation is firm. Firm rows are served before new ones; within each, subject, then targeted, then ordinary rows. Each of the six groups shares a seller's free surplus of an item in proportion to what its rows ask, in hundredths; a final pass in the same order hands out what rounding left. Country order no longer decides who goes short.
+- **Release.** A row closes for zero delivery (reason 2) only after two allocations in a row in which nothing was sent to it (`cwic_trq_zer`), so a firm row survives one bad month. Rows waiting for a lost port do not count.
+
+### Results
+
+Same runs after the change (fixtures fresh and after reload: default, `--sea`, `--commitments`, `--succession` all pass):
+
+| Start | Arm | CG asked | CG delivered | Short | Of which got nothing | Basic coverage | Crisis 2+ | Trade bills, D |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1949 | before | 3,273 | 2,301 | 972 | 684 | 81.0% | 14.3 | 29.3 |
+| 1949 | firm | 3,323 | 2,567 | 756 | 201 | 83.6% | 11.2 | 29.6 |
+| 1980 | before | 3,816 | 3,120 | 697 | n/a | 88.3% | 50.7 | 33.6 |
+| 1980 | firm | 4,092 | 3,426 | 666 | 128 | 91.8% | 49.9 | 34.0 |
+
+- Deliveries rose by 266 (1949) and 306 (1980) units a month. Units on rows that got nothing fell from 684 to 201 a month in 1949. What remains short is mostly shared pro rata.
+- Accounts reconcile in both runs; `commitments` finds only Nicaragua's 0.012 D bill of September 1949, covered by its draw. No error from the changed files.
+- **Remaining shortfall.** Seller output swings from month to month. In a 70-day trace the USA made 1,826 basic goods at the start, then 616, 566 and 931, so a surplus accepted in one month was gone in the next. The allocation runs on the 1st, before sellers' monthly goods production, so it delivers against the previous month's surplus: the USA sent 400 units while its own balance fell to -503. A trial that accepted only the lesser of this month's and last month's surplus cut the shortfall to 474 (1949) and 535 (1980) but delivered less (2,400 and 3,377) and left more countries in crisis (15.9 in 1949), so it was not kept. Moving the allocation after production, or limiting sellers to the surplus after their own consumption, is open.
+
+### Allocation after production, 2026-12-23
+
+A 70-day probe logged every country's `on_monthly`: all 185 fire on the 1st at 01:00, UNS 144th and the USA 61st. Goods production therefore already ran before the allocation, but `resource@` shows the new output only a day later, so the allocation sold last month's surplus. UNS's `on_monthly` now only sets `cwic_trade_tick_due`; `on_daily_UNS` runs the whole world tick (credit work, succession sweep, sea, purchasing, allocation, freight, both markets, Marshall aid and private pools) on the 2nd. Every close now bills the allocation of the 2nd of the previous month; before, countries after UNS billed the same day's.
+
+| Start | CG short a month | On rows that got nothing | Basic coverage | Crisis 2+ | Trade bills, D |
+|---|---:|---:|---:|---:|---:|
+| 1949 firm (above) | 756 | 201 | 83.6% | 11.2 | 29.6 |
+| 1949 after production | 531 | 173 | 83.0% | 10.6 | 28.2 |
+| 1980 firm (above) | 666 | 128 | 91.8% | 49.9 | 34.0 |
+| 1980 after production | 542 | 122 | 92.4% | 48.8 | 33.6 |
+
+Accounts reconcile in both runs; `commitments` again finds only Nicaragua's 0.012 D bill of September 1949.
+
+Three fixture schedules assumed a same-day allocation and were corrected; the game behaved as designed in each. `--sea` logs the port at day 73, after the 2 August sea update. `--succession` annexes ECU on day 73, after the 2 August allocation, and RYU on day 10, before the first one. The RYU annexation had also been silently dropped: the day-10 war events overwrote it in the overlay. Same-day events are now merged. All four fixtures pass fresh and after reload.
 
 ## Trial: consumer goods from leftover supply, 2026-12-23
 
@@ -2906,3 +2995,89 @@ Monthly world averages from the third close on:
 - **Stability and crises.** Average stability moved by at most 0.6 points. Countries at crisis level 2 or worse went from 12.5 to 12.8 (1949) and from 51.8 to 53.2 (1980) with orders.
 - **Accounts.** All eight runs reconcile, and no overlay file produced an error.
 - **Limits.** One run per arm, and AI games diverge, so differences of a percent or two are not proven. Players who buy by hand would have to order recipe inputs themselves, and nothing shows them the need yet.
+
+## Resource rights, 2026-12-23
+
+**Engine behaviour (probes, 1949, PER grants the USA Khuzestan, state 413).**
+- `give_resource_rights` moves the state's output from the owner's pool to the holder's. PER fell from 500 to 249 oil, and the USA rose by 223: each country applies its own resource factor to the state's 185.9.
+- When the state changes owner, the engine drops the right.
+- War ends it for good: PER kept the oil after a white peace.
+- `remove_resource_rights = var:x` works in the holder's scope.
+- There is no trigger that reads a right.
+
+**Live grants before the change.** Only two moved anything:
+- PDG to the SOV: Ipeiros, 185 (8 steel, 2 chromium).
+- BRU to ENG: Brunei, 783 (4 oil).
+
+Four grants are on states with no resources: PER to the USA on 411 and 412 (oil), the KMT event on 1580, and BUL to the SOV on 212 (that focus adds tungsten to 212 first). `sd_complete_effect` has no caller. All 38 removals cleared grants from the commented-out `04_mtg_on_actions.txt`. `PER_Nationalize_the_AIOC` removed ENG's rights and left the USA's.
+
+**Rule (approved).** The holder pays the owner a royalty of half the world price on the state's output. The output is the state's `resource@`, before either country's factor.
+- Each right is a source 6 row: compulsory, no freight, settled, collected and inherited like any other leg, with FX.
+- The allocation books the row's quantity without moving goods, because the engine already moved them.
+- While a third country controls the state, the quantity is 0. A row at 0 closes after its last bill, and a new one opens at the current price once the right flows again. Rows also age out after 12 months and reopen at the new price.
+- War or an embargo between holder and owner ends the right: the tick calls the native removal and drops the entry. An embargo is approved to end it because the engine would keep moving goods under one.
+- An entry whose state has changed owner is dropped.
+
+**Code.**
+- `cwic_trade_rights_register` runs after each live grant and records holder entries (`cwic_rr_st`, `cwic_rr_own`, `cwic_rr_k`, `cwic_rr_rid`).
+- `cwic_trade_rights_unregister` runs after each removal.
+- `cwic_trade_rights_world` runs in the UNS tick, after purchasing and before the allocation.
+- `PER_Nationalize_the_AIOC` now removes the USA's right on 413. The no-op removals were dropped: the NGA, LBA, COG and IRQ focuses, and the five French blocks in `ic_pulse`.
+- `ordinary_finance_census.py` reads the 11 changed content files at `3180bee5c1` while their contents match `RIGHTS_SHA256`.
+
+**Game test.** In the same probe, a register call opened oil (185.93 at 0.75) and rubber (1 at 0.25) rows on 2 June, and they were billed 0.139 D and 0.00025 D on 1 July.
+- A war or an embargo closed the rows with reason 1 at the next close. The next tick removed the right: PER went back to 500 oil.
+- A new grant after the embargo was lifted opened new rows.
+- Moving the state to IRQ dropped the entries. The last allocation was billed, and the rows then closed with reason 2.
+- `trade_settlement.py check` reconciles every run.
+
+**Trade tab.** Royalty rows say "Royalty on resource rights, at half the world price." (`cwic_tov_auto` 2). The PER to USA peace grant (`USA_Persian_War_Ends`) now gives Khuzestan, 413, instead of 411 and 412, which have no oil.
+
+## Calibration, measure only, 2026-12-23
+
+**Method (approved).** Three natural runs of three years at each bookmark, no rule or number changed. `./sandbox.sh calibration [YEARS] [REPS] [STARTS]` builds `trade_runtime.py build DIR --natural --calibration YEARS`, which logs monthly `TRR;cal`, `TRR;pop` and `TRR;price` rows on the 3rd and a daily `TRR;tick`. `calibration_report.py LOG...` writes the tables. All six runs reached the end, every log passes `trade_settlement.py check`, and the error logs have no entries from the new code.
+
+| Measure, mean of 3 runs | 1949 | 1980 |
+|---|---:|---:|
+| Basic goods short | 42.1% | 44.7% |
+| Durable goods short | 44.4% | 40.6% |
+| Vehicles short | 34.5% | 67.3% |
+| Electronics short | 22.8% | 47.6% |
+| Basic coverage | 80% | 84% |
+| Durable coverage | 87% | 87.5% |
+| Vehicles coverage | 65% | 51.5% |
+| Electronics coverage | 67% | 50.5% |
+| Countries in a CG crisis of 2+ | 7.1 | 45.3 |
+| Ordinary pairs short 3+ months running | 14.6% | 12.3% |
+| World cash, start to end | 1377 to 5950 | 4605 to 29100 |
+| Countries below 0 X | 0 | at most 1 |
+| Orders refused in 3 years | 56-74 | 34-56 |
+| ms per day | 586-849 | 600-766 |
+| Extra ms on the 1st and 2nd | 210-250 | 255-275 |
+
+**Findings for review.**
+- Raw goods are never short and no raw seller ran out. Every shortage is consumer goods.
+- The longest streaks last the whole run: SPR, CHI, FRA and HOL basic goods in 1949; TUR, PRC, JAP and HOL basic goods in 1980.
+- Prices: in 1949 food falls from 0.50 to 0.20 (floor 0.15) and rare earths rise from 2.0 to 3.77 (5.61 in one run); aluminium ends at 1.31 and steel at 1.14. In 1980 chromium rises from 10 to 19 (27.17 in one run).
+- Cash piles up. The SOV goes from 197 to about 2900 (1949) and from 706 to 12447 (1980); ENG, JAP and the USA also accumulate.
+- GDP growth per year against Maddison, 1949: USA 2.36 (3.61), RAJ 2.83 (3.74), KUW 0.5 (5.13), SGP 2.8 (7.66); JAP 7.7 and KOR 6.35. In 1980: USA 2.57, RAJ 2.80, KUW 1.1, and SGP 27.5, which goes from 75 to 153 and needs a look.
+- The three 1980 runs are almost identical, so repetitions there add little.
+
+No rule or number has changed. Proposals wait for review.
+
+## Player views, 2026-12-23
+
+- **Order history.** A human's closed order stays in the order list for three closes with its reason (`cwic_tov_state_10`-`15`): finished, war or embargo, seller gone, aged out, refused, or cancelled before anything arrived. `cwic_trade_history_add` records up to 20 rows; `cwic_trade_history_age` drops them.
+- **Resource rights on the Reserves page.** "Resource rights" shows last month's royalties, received less paid (`cwic_rr_last`); the tooltip gives the amount due at the next close (`cwic_rr_due`).
+- **Trade tab and pie.** Both read settled legs: in a 1949 USA game the tab showed exports 1942.2M and imports 141.8M for September, and the log's settle row has 1.94228 and 0.14188 D. The pie's Trade line was 1.94B.
+- **Game test** (USA 1949 and POL 1980, at 1280x720 and 1920x1080). A +1 then -1 before delivery left "Your order. Cancelled before anything arrived." It was still listed after the August and September closes and gone after the November close. The rights line showed -0.139B with -0.139 due. POL showed its bloc clearing balance, 0.16B, and the whole page fits at 1920x1080. Tooltips print `$$` literally, so the target and rights tooltips now say "billion".
+
+## Import controls, 2026-12-25
+
+A human with automated purchasing on sets High, Normal, Low or Off for each of the ten goods and one monthly limit for all automatic orders (none, then 1M to 5000M). Defaults, Normal and no limit, buy as before. AI countries never use these rules (`cwic_trade_auto_rules`).
+
+- **Limit.** It covers the price and freight of open automatic orders. Orders placed with `+1` do not count. An order is trimmed to the room left; higher priorities are served first.
+- **Off, or automation off,** applies at the next monthly matching, on the 2nd. Delivered goods are still billed. Before this, switching automation off left consumer goods orders open for up to a year.
+- **Order list.** Automatic raw orders replaced by the monthly matching no longer show as failed or as a $0 last bill. A stopped goods order says so.
+
+**Evidence.** `trade_runtime.py --automation`: 16 of 16 cases fresh, 4 of 4 after binary reload, ledger clean. `commitments`, `reserves`, `enabled` and `disabled` pass. Real clicks as USA and ITA at 1280x720: a 20M limit cut ITA's July oil order from 44 to 12 units (19.8M); Off billed July and placed no August order. The checker now stops at the done marker and counts events between the checkpoint marker and the save. ITA is no longer short of consumer goods by itself, so the reserve fixture forces one shortage.

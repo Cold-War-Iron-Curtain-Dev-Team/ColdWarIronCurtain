@@ -53,7 +53,8 @@ SAMPLES = {
 }
 # The full names of the exchanges' hosts, for the facts below the chart.
 HOSTS = {'USA': 'United States of America', 'ENG': 'United Kingdom of Great Britain and Northern Ireland', 'JAP': 'Japan',
-         'BRA': 'Republic of Brazil', 'RAJ': 'Republic of India', 'SAF': 'Republic of South Africa'}
+         'BRA': 'Republic of Brazil', 'RAJ': 'Republic of India', 'SAF': 'Republic of South Africa',
+         'WGR': 'Federal Republic of Germany', 'FRA': 'French Republic', 'SWI': 'Swiss Confederation'}
 # The two questions the screen asks of the State's ledger; a preview answers them itself.
 KEEPS = ('cwic_st_keeps_ledger', 'cwic_st_keeps_fund')
 
@@ -82,6 +83,7 @@ class Ev(G.Eval):
         s = key if literal else self.data.loc.get(key)
         if s is not None and '.GetName]' in s:
             s = re.sub(r'\[\?([\w.]+)\.GetName\]', lambda m: getattr(self.st, 'names', {}).get(m.group(1), '?'), s)
+            s = re.sub(r'\[([A-Z]{3})\.GetName\]', lambda m: HOSTS.get(m.group(1), m.group(1)), s)
             return G.Eval.text(self, s, ctx, literal=True)
         if s is not None and 'GetDateString' in s:
             s = re.sub(r'\[\?([\w.]+?)\.GetDateStringNoHourLong\]',
@@ -380,7 +382,9 @@ def main():
     keys = {**{x["slot"]: key for key, x in market.assets.items()}, **{x["slot"]: x["key"] for x in issuers()}}
     charges = [100 * rate / fp.SCALE for rate in er.fee_rates(market, keys[shown], end.toordinal() - 1)]
     gap = 0 if shown in engine.issuer_slots else 100 * (selected.quote / selected.level - 1)
-    variables = {"currentMoney": 123, "grossdomesticproduct": 1, "cwic_stock_fact_state": 2, "cwic_stock_fact_buy": charges[0],
+    # an exchange is shut on the Saturday of a preview; a price without an exchange is official or the market's
+    standing = 2 if selected.host else 6 if selected.segment.sigma else 5
+    variables = {"currentMoney": 123, "grossdomesticproduct": 1, "cwic_stock_fact_state": standing, "cwic_stock_fact_buy": charges[0],
                  "cwic_stock_fact_sell": charges[1], "cwic_stock_fact_gap": gap, "cwic_stock_fact_gap_size": abs(gap),
                  "cwic_stock_fact_recorded": int(shown not in engine.issuer_slots),
                  "cwic_st_fund_dealt_week": week_of(end),
@@ -407,7 +411,7 @@ def main():
     gvars.update(vc_gvars)
     # By default the list is shown one row down, so both of its arrows are drawn.
     listed = arrays["global.cwic_stock_listed_slots"]
-    history = [s for s, q in enumerate(quotes) if s < 9 or q and s in engine.issuer_slots]
+    history = [s for s, q in enumerate(quotes) if s < 9 or q]
     by_id = {x["deal"]: x for x in issuers()}
     recent = sorted([s for s in listed if s in engine.issuer_slots and engine.assets[s].listed_from >= end.toordinal() - 91],
                     key=lambda s: engine.assets[s].listed_from, reverse=True)

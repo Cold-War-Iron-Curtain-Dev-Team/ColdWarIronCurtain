@@ -149,7 +149,7 @@ class Engine:
         self.assets, self.by_slot = [], {}
         for key, definition in sorted(market.assets.items(), key=lambda pair: pair[1]["slot"]):
             listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
-            host = market.catalog["venues"][listing["venue"]]["host"]
+            host = market.host(key)  # None for gold and the currencies
             base = definition.get("relative", {}).get("base")
             asset = Asset(market.path(key), game_day(iso_date(listing["from"])), host,
                           None if base is None else self.by_slot[market.assets[base]["slot"]],
@@ -181,6 +181,9 @@ class Engine:
         self.links = {host: links.HostLinks(self.link_config) for host in self.host_order}
         self.betas = links.compiled_betas(market, self.host_order, self.link_config)
         self.growth_records = {host: links.growth_record(market, host) for host in self.host_order}
+        # A currency follows the peg of the country that issues it.
+        self.currencies = [(market.assets[key]["slot"], market.assets[key]["issuer"], links.CurrencyLook(self.link_config))
+                           for key in market.references() if "issuer" in market.assets[key]]
         self.economy, self.world = {}, {}
         self.world_ready, self.world_was = False, {}
         self.link_log = []  # the CWIC_LINK lines, as tuples
@@ -195,7 +198,7 @@ class Engine:
         self.k_records = []  # (week, k) for every archived week
 
     def queue_shock(self, temporary, lasting, *, slot=None, host=None):
-        """Signed fixed-point changes, targeting a slot, host or all currently quoted assets."""
+        """Signed fixed-point changes, targeting a slot, a host or all currently quoted shares and baskets."""
         if slot is not None and host is not None:
             raise ValueError("Choose either slot or host.")
         if not (DEVIATION_LIMITS[0] <= temporary <= DEVIATION_LIMITS[1]
@@ -206,6 +209,8 @@ class Engine:
         for asset in self.assets:
             if not asset.quote or (slot is not None and slot != asset.slot) or (host and host != asset.host):
                 continue
+            if slot is None and asset.host is None:
+                continue  # news of the world's exchanges is not news of gold or a currency
             asset.next_add = fp.add(asset.next_add, temporary)
             asset.next_mult = fp.clamp(fp.multiply(asset.next_mult, ONE + lasting), ONE // 400, 400 * ONE)
             affected += 1
@@ -398,6 +403,10 @@ class Engine:
                         self.link_log.append(("reach", self.week, reached_number, number, move, idea, affected))
             if shown.get("conditions", {}).get("nuclear_strike"):
                 shown["conditions"]["nuclear_strike"] = False  # the pass takes the signal down
+        for slot, issuer, look in self.currencies:
+            if look.week(self.economy.get(issuer, {}).get("conditions", {}).get("peg_break")):
+                affected = self.queue_shock(0, look.change, slot=slot)
+                self.link_log.append(("currency", self.week, slot + 1, look.change, affected))
 
     # --- cwic_stock_week_step -------------------------------------------------
     def week_step(self, asset):
@@ -418,7 +427,7 @@ class Engine:
         else:
             asset.deviation = 0
         asset.transient = fp.multiply(asset.transient, self.decay)
-        struck = self.shocks.get((self.week, None), []) + self.shocks.get((self.week, asset.slot), [])
+        struck = [] if asset.host is None else self.shocks.get((self.week, None), []) + self.shocks.get((self.week, asset.slot), [])
         for name in sorted(struck, key=SHOCK_ORDER.index):
             shock = self.shock_table[name]
             asset.persistent = fp.multiply(asset.persistent, fp.raw(str(shock["persistent"])))
@@ -429,7 +438,7 @@ class Engine:
             asset.next_add, asset.next_mult = 0, ONE
         asset.persistent = fp.clamp(asset.persistent, *PERSISTENT_LIMITS)
         asset.transient = fp.clamp(asset.transient, *DEVIATION_LIMITS)
-        asset.growth = self.links[asset.host].growth["factor"] if self.wiggle else 0
+        asset.growth = self.links[asset.host].growth["factor"] if self.wiggle and asset.host is not None else 0
         close = fp.multiply(asset.level, asset.persistent)
         close = fp.multiply(close, fp.add(asset.transient, ONE))
         close = fp.multiply(close, fp.add(asset.growth, ONE))
@@ -493,6 +502,8 @@ def fee_rates(market, asset, day):
     for fee in market.catalog["venues"][venue]["fees"]:
         if game_day(iso_date(fee["from"])) <= day:
             step = fee
+    if step is None and market.catalog["venues"][venue]["host"] is None:
+        return 0, 0  # a reference price: no exchange, no charge
     return tuple(fp.raw(f"{step[side] / 100:.5f}") for side in ("buy_percent", "sell_percent"))
 
 

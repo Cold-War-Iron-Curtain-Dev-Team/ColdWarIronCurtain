@@ -3,7 +3,7 @@
 # deal by themselves (the State's ledger, whose views this screen shows: effect cwic_st_view_refresh).
 
 # Display indices are separate from save slots. A suspended venue keeps its quote and row.
-# The exchanges' own securities come first, wherever their slots are, then the issuers (deal > 0).
+# The exchanges' own securities and the reference prices come first, by slot, then the issuers (deal > 0).
 cwic_stock_list_tradable_slots = {
 	clear_array = global.cwic_stock_listed_slots
 	for_loop_effect = {
@@ -136,8 +136,13 @@ cwic_stock_filter_rows = {
 		limit = { NOT = { check_variable = { cwic_stock_filter = 1 } } }
 		if = {
 			limit = { check_variable = { cwic_stock_filter > 1 } }
+			# Behind the exchanges comes what has none: gold and the currencies (base -1).
 			set_temp_variable = { cwic_ip_ix = { value = cwic_stock_filter subtract = 2 } }
-			set_temp_variable = { cwic_ip_filter = global.cwic_ipo_exchanges^cwic_ip_ix }
+			set_temp_variable = { cwic_ip_filter = -1 }
+			if = {
+				limit = { check_variable = { cwic_ip_ix < global.cwic_ipo_exchanges^num } }
+				set_temp_variable = { cwic_ip_filter = global.cwic_ipo_exchanges^cwic_ip_ix }
+			}
 		}
 		for_loop_effect = {
 			end = global.cwic_stock_listed_slots^num
@@ -159,7 +164,7 @@ cwic_stock_filter_rows = {
 cwic_stock_click_filter = {
 	add_to_variable = { cwic_stock_filter = 1 }
 	if = {
-		limit = { check_variable = { cwic_stock_filter > 7 } }
+		limit = { check_variable = { cwic_stock_filter > 8 } }
 		set_variable = { cwic_stock_filter = 0 }
 	}
 	cwic_stock_show_filter = yes
@@ -327,7 +332,8 @@ cwic_stock_screen_refresh = {
 # What is known about the selected listing (the facts below the chart): its host, whether its exchange deals,
 # what a purchase and a sale pay the exchange, and how the quote stands to the record's level of the week.
 #   cwic_stock_fact_state  1 open, 2 shut for the weekend, 3 closed because its host has left the market
-#                          economy, 4 suspended (the host has capitulated or no longer exists)
+#                          economy, 4 suspended (the host has capitulated or no longer exists). For gold and
+#                          the currencies: 5 held at an official price, 6 set by the market
 #   cwic_stock_fact_buy, cwic_stock_fact_sell  the exchange's charge in percent
 #   cwic_stock_fact_gap    the quote against the record in percent, and its size without the sign in
 #                          cwic_stock_fact_gap_size. cwic_stock_fact_recorded is 0 for a company whose prices
@@ -352,6 +358,15 @@ cwic_stock_screen_read_facts = {
 				}
 			}
 			set_variable = { cwic_stock_fact_state = 3 }
+		}
+	}
+	# While a price is official the record gives it no volatility of its own.
+	if = {
+		limit = { NOT = { cwic_stock_has_host = yes } }
+		set_variable = { cwic_stock_fact_state = 6 }
+		if = {
+			limit = { check_variable = { global.cwic_stock_seg_sigma^cwic_stock_asset = 0 } }
+			set_variable = { cwic_stock_fact_state = 5 }
 		}
 	}
 	# The sign of cwic_stock_order tells the reader which of the two charges is meant.

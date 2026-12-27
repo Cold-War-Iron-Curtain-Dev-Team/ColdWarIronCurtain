@@ -21,6 +21,12 @@ Steps, all in this file:
    straight line would stray from a constant-growth line, and attach the
    weekly volatility that the campaign's deviation uses in each stretch.
 
+A reference price (gold, a currency against the dollar) has a path of the same
+form. While its price was official it is that price, flat from change to change,
+with no volatility: every campaign prints the same figure. From the day the
+market set it, its published monthly averages are fitted as in step 2. Its
+points are the price itself: dollars an ounce, US cents for the unit quoted.
+
 A week is counted from the Monday of 21 May 1945 (week 0), as in the game.
 """
 
@@ -55,6 +61,12 @@ def monday(week):
 
 def friday(week):
     return EPOCH + timedelta(days=7 * week + 4)
+
+
+def last_close_before(day):
+    """The last week whose Friday close comes before a day."""
+    week = week_of(day - timedelta(days=1))
+    return week - 1 if friday(week) >= day else week
 
 
 def game_day(day):
@@ -101,8 +113,34 @@ def restated(market, asset, item):
     return restated_rows
 
 
+def reference_points(reference, item):
+    """A reference price in quote points: an official one (a catalogue entry) or a published average."""
+    if isinstance(item, dict) and "price" in item:
+        return float(item["price"])
+    value = item["units_per_usd"] if isinstance(item, dict) else item.value
+    if "units" in reference:  # a currency, published as units per dollar: US cents for so many units of it
+        return 100 * reference["units"] / float(value)
+    return float(value)
+
+
+def official_nodes(market, asset):
+    """The official price of a reference asset: a node at the first and the last weekly close of each stretch."""
+    reference = market.assets[asset]["reference"]
+    days = [iso_date(item["from"]) for item in reference["official"]]
+    nodes = []
+    for item, day, end in zip(reference["official"], days, [*days[1:], iso_date(reference["market_from"])]):
+        first, last = max(PATH_START, last_close_before(day) + 1), last_close_before(end)
+        nodes += [Node(friday(week), reference_points(reference, item), True, True, "official", None, item["source"])
+                  for week in sorted({first, last}) if first <= last]
+    return nodes
+
+
 def chain_observations(market, asset):
     """The asset's published figures on one scale: (observation, scaled value, basis) in date order."""
+    reference = market.assets[asset].get("reference")
+    if reference:
+        return [(row, reference_points(reference, row), "direct") for row in market.observations[reference["series"]]
+                if row.start >= iso_date(reference["market_from"])]
     chain = market.assets[asset]["chain"]
     factors, selections = [], []
     for index, item in enumerate(chain):
@@ -211,7 +249,7 @@ def solve_averages(fixed, averages):
 
 
 def local_nodes(market, asset):
-    fixed, averages = [], []
+    fixed, averages = official_nodes(market, asset) if "reference" in market.assets[asset] else [], []
     for row, value, basis in chain_observations(market, asset):
         if row.kind == "close":
             fixed.append(Node(friday(close_week(row)), value, True, True, basis, row.series, row.source))
@@ -220,10 +258,18 @@ def local_nodes(market, asset):
     return solve_averages(fixed, averages)
 
 
-def par_changes(market, currency):
-    """Dates on which the catalogued par value of a currency changes."""
-    values = market.catalog["currencies"][currency].get("par_values", [])
+def par_changes(market, asset):
+    """Dates on which a catalogued rate steps: the par value of the asset's currency, or its own official price."""
+    definition = market.assets[asset]
+    values = (definition["reference"]["official"] if "reference" in definition
+              else market.catalog["currencies"][definition["currency"]].get("par_values", []))
     return [iso_date(item["from"]) for item in values[1:]]
+
+
+def moves_from(market, asset):
+    """The day from which the market moves a reference price: until then it stands still in every campaign."""
+    reference = market.assets[asset]["reference"]
+    return iso_date(reference.get("moves_from", reference["market_from"]))
 
 
 def exchange_nodes(market, currency):
@@ -238,9 +284,7 @@ def exchange_nodes(market, currency):
         fixed.append(Node(friday(PATH_START), pars[0][1], True, False, "par-value", None, pars[0][2]))
     for (_, old, _), (day, new, source) in zip(pars, pars[1:]):
         # The last weekly close before the change, and the first one after it.
-        before = week_of(day - timedelta(days=1))
-        if friday(before) >= day:
-            before -= 1
+        before = last_close_before(day)
         month_before = [row for row in rows if row.end < day and (day - row.end).days < 45]
         fixed.append(Node(friday(before), float(month_before[-1].value) if month_before else old,
                           True, False, "par-value", None, source))
@@ -255,6 +299,7 @@ def exchange_nodes(market, currency):
 
 class AssetPath:
     base = None  # the path of a company share names the path its ratio multiplies (relative_path.RelativePath)
+    still = None  # of a reference price: the last week in which it stands at its official price in every campaign
 
     def __init__(self, asset, slot, knots, target, bridge, excluded, name):
         self.asset, self.slot, self.knots, self.name = asset, slot, knots, name
@@ -341,7 +386,8 @@ def observed_volatility(market, asset, exchange, changes, start=None, end=None):
 def target_volatility(market, asset, exchange, changes):
     """Weekly volatility per block of years; a block with too few figures borrows the nearest block's."""
     years = market.catalog["engine"]["volatility_block_years"]
-    observed = observed_volatility(market, asset, exchange, changes, start=monday(PATH_START))
+    start = moves_from(market, asset) if "reference" in market.assets[asset] else monday(PATH_START)
+    observed = observed_volatility(market, asset, exchange, changes, start=start)
     usable = {block: value for block, (value, count) in observed.items() if count >= 8}
     if not usable:
         raise ValueError(f"Too few observations to estimate a volatility for {asset}.")
@@ -382,27 +428,21 @@ def session_value(weeks, levels, day):
 def build_path(market, asset):
     definition = market.assets[asset]
     engine = market.catalog["engine"]
-    currency = definition["currency"]
-    changes = par_changes(market, currency) if currency != "usd" else []
+    currency, reference = definition["currency"], definition.get("reference")
+    changes = par_changes(market, asset)
     exchange = Line(exchange_nodes(market, currency)) if currency != "usd" else None
     start_day, end_day = friday(PATH_START), friday(week_of(market.coverage_end))
     unsourced = definition.get("unsourced", "flat-local")
-    base_day = friday(week_of(iso_date(definition["base_week"])))
-
-    step_weeks = set()
-    for day in changes:
-        before = week_of(day - timedelta(days=1))
-        if friday(before) >= day:
-            before -= 1
-        step_weeks.add(before + 1)
+    base_day = start_day if reference else friday(week_of(iso_date(definition["base_week"])))
+    step_weeks = {last_close_before(day) + 1 for day in changes}
+    # The last week in which a reference price stands still. The deviation starts after it, from zero.
+    still = last_close_before(moves_from(market, asset)) if reference else None
 
     # The last weekly close of every block of years: a knot there keeps each stretch inside one block.
     block_years = engine["volatility_block_years"]
     block_ends = []
     for year in range(block_of(start_day, block_years) + block_years, end_day.year + 1, block_years):
-        week = week_of(date(year, 1, 1) - timedelta(days=1))
-        if friday(week) >= date(year, 1, 1):
-            week -= 1
+        week = last_close_before(date(year, 1, 1))
         if start_day < friday(week) < end_day:
             block_ends.append(friday(week))
 
@@ -422,7 +462,7 @@ def build_path(market, asset):
                     days[node.day] = None
         days.setdefault(start_day, None)
         days.setdefault(base_day, None)
-        for day in block_ends:
+        for day in block_ends if still is None else [*block_ends, friday(still)]:
             days.setdefault(day, None)
 
         def dollars(day):
@@ -432,7 +472,7 @@ def build_path(market, asset):
                 return local.value(first_local) / exchange.value(first_local)
             return local.value(day) / exchange.value(day)
 
-        scale = definition["initial_points"] / dollars(base_day)
+        scale = 1.0 if reference else definition["initial_points"] / dollars(base_day)
         points = []
         for day in sorted(days):
             node = days[day]
@@ -475,16 +515,17 @@ def build_path(market, asset):
         raise ValueError(f"The averages of {asset} could not be fitted: worst difference {worst_fit:.2e}.")
 
     target = target_volatility(market, asset, exchange, changes)
-    bridge = bridge_volatility(points, target, step_weeks, engine["volatility_block_years"])
+    moving = points if still is None else [point for point in points if point[0] >= still]
+    bridge = bridge_volatility(moving, target, step_weeks, engine["volatility_block_years"])
     years = engine["volatility_block_years"]
     sourced = [point[0] for point in points if point[3]]
     knots = []
     for week, level, basis, anchor, series, source in points:
         # Between two sourced weeks the deviation is a bridge; before the first and after the last it is free.
         bridged = sourced and sourced[0] < week <= sourced[-1]
-        sigma = (bridge if bridged else target)[block_of(friday(week), years)]
+        sigma = 0 if still is not None and week <= still else (bridge if bridged else target)[block_of(friday(week), years)]
         knots.append(Knot(week, round(level * fp.SCALE), basis, anchor, round(sigma * fp.SCALE), series, source))
-    if any(knot.level <= 0 or knot.sigma <= 0 for knot in knots):
+    if any(knot.level <= 0 or (knot.sigma <= 0) != (still is not None and knot.week <= still) for knot in knots):
         raise ValueError(f"A knot of {asset} has no positive level or volatility.")
     if any(a.week >= b.week for a, b in zip(knots, knots[1:])):
         raise ValueError(f"Knots of {asset} are not in week order.")
@@ -493,7 +534,7 @@ def build_path(market, asset):
     path.local, path.exchange, path.scale = local, exchange, scale
     path.dollars = lambda day: dollars(day) * scale
     path.first_sourced = first_local
-    path.par_changes = changes
+    path.par_changes, path.still = changes, still
     path.fit = worst_fit
     return path
 

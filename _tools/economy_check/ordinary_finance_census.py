@@ -23,6 +23,7 @@ repeatability, alternatives, rewards, flags, proposed class and migration batch.
 """
 import argparse
 import collections
+import hashlib
 import re
 import subprocess
 import sys
@@ -99,11 +100,47 @@ def listing(rev, prefixes=('common/', 'events/')):
     return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
 
 
+# Resource-rights registration and the dropped no-op removals (2026-12-23), and the 1980 gate on the first Singapore and
+# Hong Kong industry decisions (2026-12-24): a worktree file with exactly these contents
+# reads as its RIGHTS_ORACLE text, so the ordinary migrations keep comparing against the contents they approved.
+RIGHTS_ORACLE = '3180bee5c1'
+RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f12587728a57f1075d3ef6e805b9fc5527d',
+                 'common/decisions/SGP.txt': '224a3e5046cb751971fd94159d15f047334f638f7b1a9c219502706844985c7f',
+                 'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
+                 'common/national_focus/50s_NGA.txt': '382918eaa1ad09cb29ae3d541d79bdff037df84535f616b9cb21861663781d4c',
+                 'common/national_focus/50s_PER.txt': 'ad6e21c0de536c3bfab21fac90732d655380a6c47d962ac634f205b60ff3d239',
+                 'common/national_focus/60s_LBA.txt': 'eb93855ea65b976e217de6455d8409de630592a0656adf8983d4c31e91e9f01c',
+                 'common/national_focus/COG_60s.txt': 'f9f2878c6b87a49db36226ae3bbfa071a15c9cc2d2e12c8777a6ab0bdd743c76',
+                 'common/national_focus/IRQ_Qasim.txt': '25857283455d512516367dabe5b86e708adec3339ef1ace2a14acc8c6add5d98',
+                 'common/national_focus/SOV_Stalin_tree.txt': 'aa6d6b7c294f009bd4465a94aa45256248fef710af02c0305916f49dbdc22994',
+                 'common/national_focus/SOV_Ustinov.txt': '0c5eb3d9bad4a1a3f6623e024701bef8e52f9b186c0301e4f772dc896600d7c9',
+                 'common/scripted_effects/WAR_on_actions_scripted_effects.txt': '30099385ba54ac7bc7ad071e347324f67303c662ca5e2d3abd95f361140c2a92',
+                 'events/KMT_China_Events.txt': '3155e8a2b15e051ab28498512cb43dbcbc826968a1a8d0c20b4657537f202645',
+                 'events/SWK_events.txt': '65065fd896b43454c3a995c8fed49bd0b56c23821675ff12251975433bc1626f'}
+
+# Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
+ADDED_SHA256 = {
+    'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': '4421eed6feda9ef074a6bdb6a3cf6877c727fe5c5b9056cf48d95a8f4c23c749',
+    'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
+    'common/scripted_effects/IC_Arms_Catalogue.txt': '85e50277f3061626f8bf29f25b4c7a44b57a81c48f3d0403519db50da28110f1',
+    'common/scripted_triggers/IC_Arms_Catalogue_Triggers.txt': '98d7ad5af2150b159a7e634a80abe46a12695e71bea3fbef72246e166700d020',
+    'common/scripted_triggers/diplomacy_scripted_triggers.txt': '5a68f515178647283245d2d356ce0bfd5220f3474564a12ec320bf96be53c3a7',
+    'common/scripted_effects/IC_Arms_Effects.txt': 'a403785c92925ce37836c07b3569b47670ada2097b3ed470c9f9865399e3c0f7',
+    'common/scripted_guis/CWIC_Arms_Market.txt': '02b18f548252bd51eec629c1880cc17f044834378557b89b5ed16bcc04f5d28b',
+    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '0f72bc7ef8343dbf950d5fcde63d982acb0a831e9ad4a3aa83366be6714e149c',
+    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '0198cf64bc8c45c707b56f0a2c66f0c84b32f12c33582e6554b5776d6f87d80a',
+    'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
+
+
 def read_many(rev, paths):
     """{path: text} with the BOM removed, read in one git cat-file batch."""
     if rev is None:
-        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
-                .replace('\r\n', '\n') for p in paths}
+        texts = {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                 .replace('\r\n', '\n') for p in paths}
+        approved = [p for p in paths if RIGHTS_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
+        if approved:
+            texts.update(read_many(RIGHTS_ORACLE, approved))
+        return texts
     request = ''.join(f'{rev}:{MOD}/{p}\n' for p in paths).encode()
     raw = subprocess.run(['git', 'cat-file', '--batch'], cwd=REPO, input=request, capture_output=True,
                          check=True).stdout
@@ -837,6 +874,8 @@ def compare(old, new, old_loc=None, new_loc=None):
 
     failures += loans.compare(old, new, trade_read_many)
     for path in sorted(set(old.paths) | set(new.paths)):
+        if path in ADDED_SHA256 and hashlib.sha256(new.texts.get(path, '').encode()).hexdigest() == ADDED_SHA256[path]:
+            continue
         if path not in owned and old.texts.get(path) != new.texts.get(path):
             failures.append(f'{path} changed outside ordinary spending, investments and transfers')
     before, after = space(old), space(new)
@@ -1025,6 +1064,11 @@ def rgo_fields(mod):
             for name, _, node, _ in body if isinstance(node, list)}
 
 
+def rgo_reserve(term):
+    """Approved 2026-12-25: the AI keeps cash of 5% of GDP after paying for a project."""
+    return f'set_temp_variable = {{ cwic_project_cost = {term} }} cwic_ai_keeps_project_reserve = yes'
+
+
 def expected_rgo(fields):
     """Approved batch 2a decision (2026-12-17) built from the oracle fields."""
     get = dict(fields)
@@ -1034,7 +1078,7 @@ def expected_rgo(fields):
     for key, value in fields:
         if key == 'available':
             out.append((key, value.replace(f' check_variable = {{ currentMoney > {term} }}', '')))
-            out += [('custom_cost_trigger', f'check_variable = {{ currentMoney > {term} }}'),
+            out += [('custom_cost_trigger', f'check_variable = {{ currentMoney > {term} }} {rgo_reserve(term)}'),
                     ('custom_cost_text', RGO_COST_TEXT[term])]
         elif key == 'complete_effect':
             out.append((key, f'set_temp_variable = {{ cwic_elective_cost = {term} }} cwic_try_elective_spend = yes '

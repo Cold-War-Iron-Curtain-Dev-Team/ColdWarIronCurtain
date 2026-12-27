@@ -156,6 +156,11 @@ CONTRACTS = {
             'value = debtTotalsArray^i compare = greater_than_or_equals } } cwic_peg_can_adopt = { '
             'cwic_economy_enabled = yes check_variable = { CWIC_fx_regime = 0 } check_variable = { '
             'CWIC_fx_reserves > 5 } NOT = { has_political_power < 60 } }'.replace('BANKS', ' '.join(banks_allowed()))),
+        (88, 87, 'AI project reserve of 5% of GDP',
+            'cwic_ai_keeps_project_reserve = { if = { limit = { is_ai = yes cwic_economy_enabled = yes } '
+            'set_temp_variable = { cwic_project_floor = grossdomesticproduct } multiply_temp_variable = { '
+            'cwic_project_floor = 0.05 } add_to_temp_variable = { cwic_project_floor = cwic_project_cost } '
+            'NOT = { check_variable = { currentMoney < cwic_project_floor } } } }'),
     ),
     'common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt': (
         (1510, 1509, 'draft pricing and remaining service',
@@ -214,6 +219,8 @@ CONTRACTS = {
             'cwic_debt_rebuild_projection = yes if = { limit = { check_variable = { cwic_dt_repudiate = 0 } '
             '} event_target:cwic_dt_receiver = { cwic_debt_rebuild_projection = yes } }'),
         (2249, 2248, 'compaction resets total', 'set_variable = { currentDebt = 0 }'),
+        (2269, 2268, 'arms credit of any size stays',
+            'NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 13 } }'),
         (2306, 2309, 'compaction rebuilds both totals',
             'else = { add_to_variable = { currentDebt = debtTotalsArray^cwic_debt_i } if = { limit = { '
             'check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } } add_to_variable = { '
@@ -283,6 +290,40 @@ CONTRACTS = {
             'cwic_fx_intervention_paid = 0 } set_variable = { cwic_fx_intervention_unmet = 0 }'),
         (1978, 1977, 'draw moves X', 'set_temp_variable = { cwic_fxl_amt = loan_amount } set_temp_variable = { cwic_fxl_bank = bank_name_prompt } cwic_fx_loan_flow = yes'),
         (2214, 2213, 'startup reserves are not topped up', 'set_country_flag = cwic_fx_opened'),
+        (2238, 2250, 'AI deficit draws on cash first, then up to three levels per tax before services',
+            'set_temp_variable = { cwic_fr_rich = { value = cwic_fr_gdp multiply = 0.05 } } if = { limit = { '
+            'check_variable = { display_balance < 0 } NOT = { check_variable = { currentMoney > cwic_fr_rich } } } '
+            'set_temp_variable = { cwic_fr_gap = { value = display_balance multiply = -1 } } '
+            'for_loop_effect = { start = 0 end = 3 ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_tax_level_value < cwic_fr_tax_cap }} check_variable = {{ '
+                f'cwic_fr_gap > 0 }} }} subtract_from_temp_variable = {{ cwic_fr_gap = {{ value = cwic_tax_base multiply = '
+                f'cwic_tax_base_{share}_pct divide = 100 }} }} {effect} = yes }}'
+                for level, share, effect in (('upper', 'upper', 'increase_tax_rate'),
+                                             ('corporate', 'corporate', 'increase_corporate_tax_rate'),
+                                             ('lower_middle', 'middle', 'increase_lower_middle_tax_rate'),
+                                             ('lower', 'lower', 'increase_lower_tax_rate'))) +
+            ' } if = { limit = { OR = { AND = { check_variable = { cwic_fr_gap > 0 } ' + ' '.join(
+                f'NOT = {{ check_variable = {{ {level}_tax_level_value < cwic_fr_tax_cap }} }}'
+                for level in ('upper', 'corporate', 'lower_middle', 'lower')) +
+            ' } check_variable = { cwic_fr_debt_ratio > 0.6 } } }'),
+        (2277, 2312, 'AI surplus funds services, then up to three affordable cuts per tax',
+            'set_temp_variable = { cwic_fr_room = display_balance } '
+            'if = { limit = { NOT = { check_variable = { currentMoney > cwic_fr_rich } } } '
+            'subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.01 } } } '
+            'if = { limit = { check_variable = { cwic_fr_debt_ratio < 0.3 } } ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_level_value < 18 }} check_variable = {{ cwic_fr_room > 0 }} }} '
+                f'increase_{level}_rate = yes '
+                f'subtract_from_temp_variable = {{ cwic_fr_room = {{ value = cwic_gdp_monthly multiply = {cost} }} }} }}'
+                for level, cost in (('education', '0.00165'), ('welfare', '0.002475'), ('healthcare', '0.00165'))) +
+            ' } for_loop_effect = { start = 0 end = 3 ' + ' '.join(
+                f'if = {{ limit = {{ check_variable = {{ {level}_tax_level_value > 4 }} }} set_temp_variable = {{ cwic_fr_loss = '
+                f'{{ value = cwic_tax_base multiply = cwic_tax_base_{share}_pct divide = 100 }} }} if = {{ limit = {{ '
+                f'check_variable = {{ cwic_fr_room > cwic_fr_loss }} }} subtract_from_temp_variable = {{ cwic_fr_room = '
+                f'cwic_fr_loss }} {effect} = yes }} }}'
+                for level, share, effect in (('upper', 'upper', 'lower_tax_rate'),
+                                             ('corporate', 'corporate', 'decrease_corporate_tax_rate'),
+                                             ('lower_middle', 'middle', 'decrease_lower_middle_tax_rate'),
+                                             ('lower', 'lower', 'decrease_lower_tax_rate'))) + ' }'),
     ),
     'common/on_actions/wars_end_on_actions.txt': (
         (68, 67, 'vanished debtor war state',
@@ -360,13 +401,13 @@ CONTRACTS = {
 # Files the oracle lacks or that only gained a reserves-page hook, pinned whole (SHA-256 of the normalized text). Review a change before updating its pin.
 PINNED = {
     'common/scripted_effects/IC_FX_1949_Start.txt': 'b9a62bc1aee55be508edba3488899f4c7cb46896cf4b8ef496be60b0e34c1c4a',
-    'common/scripted_effects/IC_FX_Effects.txt': '87dbc5bafc9fea4918c81e2522560746bd150d3cb54c1f55313f0f92a609cc35',
+    'common/scripted_effects/IC_FX_Effects.txt': '91ac93f927dc2f930d9be7c3e886d5c9166b10f0823bf746bbd812840b01012a',
     'common/scripted_triggers/IC_FX_Triggers.txt': 'b7f4fa2c9b3933121943c74e0aa4f10a651710b96f9b5e1b072cdc854c7fc378',
-    'common/scripted_triggers/IC_Trade_Triggers.txt': '529340275086992e26d944d8dafaaa5535ff67db7269dc3dca2651c83409ba15',
-    'common/scripted_guis/Trade_Finance_Pages.txt': 'b87533556883a16d8bfaa235c895759f89b02957130f050744cc607fcdd8f5a0',
-    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'faed859b969c35626d371aae5ccc8abd3c09e6196bae03267dcc436cb06105ce',
-    'interface/Trade_Finance_Pages.gui': 'a90e2705ae3438e98ce8e821b0991827a15bc35d1063caab8073151831b273b8',
-    'localisation/english/trade_finance_pages_l_english.yml': '7c217abd3c4ac9c3f995c37fa1d9431950ab96cc8e9ee58cd5dafd3a1ea5cbf6',
+    'common/scripted_triggers/IC_Trade_Triggers.txt': '05d44145c42c1d2269f1a9ca991ea9edde918c6e94498ebebd16835321434642',
+    'common/scripted_guis/Trade_Finance_Pages.txt': '8efc4e611c743755816c8656a64ece3fd357b02b3f03476b87a6c419647dea31',
+    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'a0cd5766cff67946d976dba25028e018c692d76a7e94ae364decce3dc21a33e1',
+    'interface/Trade_Finance_Pages.gui': 'db8fd107dc961ea048703e40bedfde24fd5777381293cac950e16ec378f8770b',
+    'localisation/english/trade_finance_pages_l_english.yml': '534e450510b7d88cddb12a25f42fbaf3aa02b7bc7b5b87160e58f168ddf04b6a',
     'common/scripted_guis/CWIC_crisis_alert_gui.txt': '8564389da1316c66210035ef5a99f676b4ed41b18489cc0b6127aa04d6a85489',
 }
 FILES = (set(CONTRACTS) | set(PINNED) | {TITLE}) - set(READERS)

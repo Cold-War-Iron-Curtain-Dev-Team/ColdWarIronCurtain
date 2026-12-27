@@ -370,14 +370,17 @@ class Census(unittest.TestCase):
 
     def test_commitment_contract(self):
         for old, new in (('cwic_trq_avail > cwic_trq_bill', 'currentMoney > cwic_trq_bill'),
-                         ('\t\t\tcwic_trade_row_stop = yes\n\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes', '\t\t}\n\t\telse = {\n\t\t\tcwic_trade_close_row = yes')):
+                         ('\t\t\tcwic_trade_row_stop = yes\n\t\t}\n\t\telse = {\n\t\t\tset_temp_variable = { cwic_trq_reason = 6 }',
+                          '\t\t}\n\t\telse = {\n\t\t\tset_temp_variable = { cwic_trq_reason = 6 }')):
             settle = census.appended(self.worktree[census.TRADE], census.MARKER)[1]
             self.assertIn(old, settle, old)
             self.assertNotEqual(census.check_settlement(settle.replace(old, new, 1)), [], old)
         for old, new in (('\tcwic_trade_held = yes\n\tset_temp_variable = { cwic_tp_free = currentMoney }',
                           '\tset_temp_variable = { cwic_tp_free = currentMoney }'),
-                         ('limit = { check_variable = { cwic_trq_rejected = 0 } }\n\t\t\t\t\tvar:currentPurchaser',
-                          'limit = { always = yes }\n\t\t\t\t\tvar:currentPurchaser')):
+                         ('var:cwic_trq_cur_seller = { cwic_trade_item_add_promise = yes }', ''),
+                         ('add_to_temp_variable = { cwic_trq_g = 3 }', ''),
+                         ('set_temp_variable = { cwic_cg_k = 7 }\n\t\t\t\tcwic_trade_cg_free = yes',
+                          'set_temp_variable = { cg_free = cg_basic_offer_applied }')):
             texts = dict(self.worktree)
             self.assertIn(old, texts[census.TRADE], old)
             texts[census.TRADE] = texts[census.TRADE].replace(old, new, 1)

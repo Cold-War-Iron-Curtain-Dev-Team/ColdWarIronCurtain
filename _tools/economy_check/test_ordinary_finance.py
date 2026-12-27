@@ -391,7 +391,8 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
             with self.subTest(d['decision']):
                 self.assertEqual(d['price'], before[d['decision']]['price'])
                 self.assertEqual(d['gate'], f'> {d["price_term"]}')
-                self.assertIn(f'custom_cost_trigger = {{ check_variable = {{ currentMoney > {d["price_term"]} }} }}',
+                self.assertIn(f'custom_cost_trigger = {{ check_variable = {{ currentMoney > {d["price_term"]} }} '
+                              f'{census.rgo_reserve(d["price_term"])} }}',
                               d['source'])
                 self.assertNotIn('no-cash-gate', d['flags'])
                 self.assertNotIn('title-price-mismatch', d['flags'])
@@ -401,10 +402,11 @@ class OrdinaryFinanceCensusTests(unittest.TestCase):
         east, north, sov = census.RGO_FILES[1], census.RGO_FILES[0], census.RGO_FILES[2]
         paid = 'limit = { check_variable = { cwic_elective_paid = 1 } }'
         cases = {
-            'inclusive gate': (east, 'custom_cost_trigger = { check_variable = { currentMoney > global.RGOTierOne } }',
-                               'custom_cost_trigger = { NOT = { check_variable = { currentMoney < global.RGOTierOne } } }'),
+            'inclusive gate': (east, 'custom_cost_trigger = { check_variable = { currentMoney > global.RGOTierOne }',
+                               'custom_cost_trigger = { NOT = { check_variable = { currentMoney < global.RGOTierOne } }'),
             'gate below price': (north, 'currentMoney > global.RGOTierThree }', 'currentMoney > global.RGOTierTwo }'),
-            'gate removed': (sov, 'custom_cost_trigger = { check_variable = { currentMoney > 360 } }', ''),
+            'gate removed': (sov, 'check_variable = { currentMoney > 360 }', ''),
+            'AI reserve removed': (sov, 'cwic_ai_keeps_project_reserve = yes', ''),
             'legacy charge': (sov, 'set_temp_variable = { cwic_elective_cost = 360 } cwic_try_elective_spend = yes',
                               'set_temp_variable = { money_change_temp = -360 } cwic_change_money = yes'),
             'repriced': (east, 'cwic_elective_cost = global.RGOTierOne', 'cwic_elective_cost = global.RGOTierTwo'),
