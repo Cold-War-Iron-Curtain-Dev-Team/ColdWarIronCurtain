@@ -514,13 +514,17 @@ def check(paths, allow_unseen=False, ledger=None):
                 del orders[int(v[1])]
                 closed.add(int(v[1]))
             continue
-        if shadow and kind in ('SUB', 'ALLOC'):
+        if shadow and kind in ('ADD', 'SUB', 'ALLOC'):
             buyer, rid, *amounts = v
             rid = int(rid)
             req = accounts[buyer].orders.get(rid)
             if not req:
                 raise LogError(f'{where}: unknown open request {rid} for {buyer}')
-            if kind == 'SUB':
+            if kind == 'ADD':
+                if req['src'] != 5 or req['dsp']:
+                    raise LogError(f'{where}: units added to order {rid}, which is not a waiting manual one')
+                req['qty'] += Decimal(amounts[0])
+            elif kind == 'SUB':
                 if req['src'] != 5:
                     raise LogError(f'{where}: non-manual reduction')
                 req['qty'] -= 1

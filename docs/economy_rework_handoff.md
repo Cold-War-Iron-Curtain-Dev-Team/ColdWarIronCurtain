@@ -133,6 +133,8 @@ Engine facts, tested in game:
 
 ## Market screen and joint production, live 2026-12-26
 
+**Trade screen (2026-12-26).** With the rule on, nothing of the vanilla screen shows any more except its frame. `cwic_trade_page_table` fills the resource table: produced, bought, sold, used and left over always add up. `resource_produced@` is net of our deliveries, so it must never be shown as production. Below the ten goods, one panel has two tabs (`cwic_tov_mode`): orders, and the sellers of one good (`cwic_tsp_k`) with units for sale, price with freight and buttons to buy from that country. Shift-click orders or cancels ten. Manual units on the same terms join the waiting order (`CWIC_M1;ADD`). `cwic_trade_page_all` runs daily for human players. The Arms Market button shows only without Arms Against Tyranny; with it, the International Market button opens the same page.
+
 **Market screen.** With the rule on, `cwic_arms_market` covers the vanilla International Market (`parent_window_name = "countryinternationalmarketview"`), so the top-bar button and E open the Arms Market. The vanilla header, close button and "Open Diplomacy" stay usable; clicks on the cover do not reach what is underneath. With the rule off the vanilla screen is untouched. Without Arms Against Tyranny the engine opens Diplomacy instead, so the Arms Market button on the Trade screen stays for everybody.
 
 Both windows show the same `cwic_arms_body` through `parent_scripted_gui`; the clicks run the `cwic_arms_ui_*` effects. Containers ignore `_visible` triggers, so each element has its own. Vanilla static texts show scripted localisation raw, so the header still reads "International Market". A player's offers are refreshed at each month start, and by a tab click or the Trade screen button.
@@ -182,7 +184,7 @@ Either side stops without penalty. War, an embargo or a break stops it; loans st
 Engine facts, tested in game:
 
 - `num_of_civilian_factories_available_for_projects` is the factories left after consumer goods. `num_of_available_civilian_factories` is always 0 here.
-- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) had the same fault and moves one row per click (`cwic_tov_off`).
+- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The lists on the Trade screen move three rows per click (`cwic_tov_off`, `cwic_tsp_off`).
 
 `trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth. The balancing pass kept it: growth stays at or below history.
 

@@ -5,46 +5,74 @@ scripted_gui = {
 		window_name = "cwic_fx_page"
 		visible = { check_variable = { show_current_exchange = 1 } }
 	}
-	cwic_trade_orders_toggle = {
-		context_type = player_context
-		parent_window_name = "countrytradeview"
-		window_name = "cwic_trade_orders_toggle"
-		visible = { cwic_economy_enabled = yes }
-		effects = {
-			cwic_tov_toggle_click = {
-				if = {
-					limit = { check_variable = { cwic_tov_open = 1 } }
-					set_variable = { cwic_tov_open = 0 }
-				}
-				else = {
-					set_variable = { cwic_tov_off = 0 }
-					cwic_fx_page_refresh = yes
-					set_variable = { cwic_tov_open = 1 }
-				}
-			}
-		}
-	}
+	# Covers the closed vanilla trade list. cwic_tov_mode: 0 orders, 1 sellers of item cwic_tsp_k.
 	cwic_trade_orders_page = {
 		context_type = player_context
 		parent_window_name = "countrytradeview"
 		window_name = "cwic_trade_orders_page"
-		visible = {
-			cwic_economy_enabled = yes
-			check_variable = { cwic_tov_open = 1 }
-		}
+		visible = { cwic_economy_enabled = yes }
 		triggers = {
-			cwic_tov_empty_visible = { NOT = { check_variable = { cwic_tov_item^num > 0 } } }
-			cwic_tov_up_visible = { check_variable = { cwic_tov_off > 0 } }
-			cwic_tov_dn_visible = { check_variable = { cwic_tov_item^num > 1 } }
+			cwic_tov_ho_good_visible = { NOT = { check_variable = { cwic_tov_mode = 1 } } }
+			cwic_tov_ho_dlv_visible = { NOT = { check_variable = { cwic_tov_mode = 1 } } }
+			cwic_tov_ho_bill_visible = { NOT = { check_variable = { cwic_tov_mode = 1 } } }
+			cwic_tov_ho_state_visible = { NOT = { check_variable = { cwic_tov_mode = 1 } } }
+			cwic_tov_hs_seller_visible = { check_variable = { cwic_tov_mode = 1 } }
+			cwic_tov_hs_free_visible = { check_variable = { cwic_tov_mode = 1 } }
+			cwic_tov_hs_price_visible = { check_variable = { cwic_tov_mode = 1 } }
+			cwic_tov_hs_own_visible = { check_variable = { cwic_tov_mode = 1 } }
+			cwic_tov_empty_visible = {
+				NOT = { check_variable = { cwic_tov_mode = 1 } }
+				NOT = { check_variable = { cwic_tov_item^num > 0 } }
+			}
+			cwic_tsp_empty_visible = {
+				check_variable = { cwic_tov_mode = 1 }
+				NOT = { check_variable = { cwic_tsp_id^num > 0 } }
+			}
+			cwic_tov_up_visible = {
+				OR = {
+					AND = { NOT = { check_variable = { cwic_tov_mode = 1 } } check_variable = { cwic_tov_off > 0 } }
+					AND = { check_variable = { cwic_tov_mode = 1 } check_variable = { cwic_tsp_off > 0 } }
+				}
+			}
+			cwic_tov_dn_visible = {
+				OR = {
+					AND = { NOT = { check_variable = { cwic_tov_mode = 1 } } check_variable = { cwic_tov_item^num > 3 } }
+					AND = { check_variable = { cwic_tov_mode = 1 } check_variable = { cwic_tsp_id^num > 3 } }
+				}
+			}
 		}
 		effects = {
+			cwic_tov_tab_o_click = {
+				set_variable = { cwic_tov_mode = 0 }
+				set_variable = { cwic_tov_off = 0 }
+				cwic_trade_page_all = yes
+			}
+			cwic_tov_tab_s_click = {
+				set_variable = { cwic_tov_mode = 1 }
+				set_variable = { cwic_tsp_off = 0 }
+				cwic_trade_page_all = yes
+			}
 			cwic_tov_up_click = {
-				subtract_from_variable = { cwic_tov_off = 1 }
-				cwic_trade_page_orders = yes
+				if = {
+					limit = { check_variable = { cwic_tov_mode = 1 } }
+					subtract_from_variable = { cwic_tsp_off = 3 }
+					cwic_trade_page_sellers = yes
+				}
+				else = {
+					subtract_from_variable = { cwic_tov_off = 3 }
+					cwic_trade_page_orders = yes
+				}
 			}
 			cwic_tov_dn_click = {
-				add_to_variable = { cwic_tov_off = 1 }
-				cwic_trade_page_orders = yes
+				if = {
+					limit = { check_variable = { cwic_tov_mode = 1 } }
+					add_to_variable = { cwic_tsp_off = 3 }
+					cwic_trade_page_sellers = yes
+				}
+				else = {
+					add_to_variable = { cwic_tov_off = 3 }
+					cwic_trade_page_orders = yes
+				}
 			}
 		}
 	}
@@ -54,7 +82,7 @@ scripted_gui = {
 		window_name = "cwic_trade_orders_grid"
 		visible = {
 			cwic_economy_enabled = yes
-			check_variable = { cwic_tov_open = 1 }
+			NOT = { check_variable = { cwic_tov_mode = 1 } }
 			check_variable = { cwic_tov_item^num > 0 }
 		}
 		dynamic_lists = {
@@ -65,14 +93,74 @@ scripted_gui = {
 			}
 		}
 		properties = {
-			cwic_tov_raw = { frame = cwic_tov_item^i }
-			cwic_tov_cg = { frame = cwic_tov_cgf^i }
+			cwic_tov_row = { frame = cwic_tov_look^i }
+			cwic_tov_icon = { frame = cwic_tov_icon^i }
+			cwic_tov_flag = { image = "[?ROOT.cwic_tov_seller^i.GetFlag]" }
 		}
 		triggers = {
-			cwic_tov_raw_visible = { check_variable = { cwic_tov_item^i < 7 } }
-			cwic_tov_cg_visible = {
-				check_variable = { cwic_tov_item^i > 6 }
-				check_variable = { cwic_tov_item^i < 11 }
+			cwic_tov_icon_visible = { check_variable = { cwic_tov_item^i < 11 } }
+			cwic_tov_arms_visible = { check_variable = { cwic_tov_item^i > 10 } }
+		}
+		effects = {
+			cwic_tov_row_click = {
+				if = {
+					limit = { check_variable = { cwic_tov_item^i < 11 } }
+					set_variable = { cwic_tsp_k = cwic_tov_item^i }
+					set_variable = { cwic_tsp_off = 0 }
+					set_variable = { cwic_tov_mode = 1 }
+					cwic_trade_page_all = yes
+				}
+			}
+		}
+	}
+	cwic_trade_sellers_grid = {
+		context_type = player_context
+		parent_window_name = "countrytradeview"
+		window_name = "cwic_trade_sellers_grid"
+		visible = {
+			cwic_economy_enabled = yes
+			check_variable = { cwic_tov_mode = 1 }
+			check_variable = { cwic_tsp_id^num > 0 }
+		}
+		dynamic_lists = {
+			cwic_tsp_grid = {
+				array = cwic_tsp_id
+				change_scope = no
+				entry_container = cwic_trade_seller_entry
+			}
+		}
+		properties = {
+			cwic_tsp_row = { frame = 1 }
+			cwic_tsp_flag = { image = "[?ROOT.cwic_tsp_id^i.GetFlag]" }
+		}
+		triggers = {
+			cwic_tsp_sub_click_enabled = { check_variable = { cwic_tsp_m^i > 0 } }
+			cwic_tsp_add_click_enabled = { check_variable = { cwic_tsp_v^i > 0.99 } }
+		}
+		effects = {
+			cwic_tsp_add_click = {
+				set_temp_variable = { cwic_trq_in_item = cwic_tsp_k }
+				set_temp_variable = { cwic_trm_from = cwic_tsp_id^i }
+				set_temp_variable = { cwic_trm_q = 1 }
+				cwic_trade_manual_add = yes
+			}
+			cwic_tsp_add_shift_click = {
+				set_temp_variable = { cwic_trq_in_item = cwic_tsp_k }
+				set_temp_variable = { cwic_trm_from = cwic_tsp_id^i }
+				set_temp_variable = { cwic_trm_q = 10 }
+				cwic_trade_manual_add = yes
+			}
+			cwic_tsp_sub_click = {
+				set_temp_variable = { cwic_trq_in_item = cwic_tsp_k }
+				set_temp_variable = { cwic_trm_from = cwic_tsp_id^i }
+				set_temp_variable = { cwic_trm_q = 1 }
+				cwic_trade_manual_sub = yes
+			}
+			cwic_tsp_sub_shift_click = {
+				set_temp_variable = { cwic_trq_in_item = cwic_tsp_k }
+				set_temp_variable = { cwic_trm_from = cwic_tsp_id^i }
+				set_temp_variable = { cwic_trm_q = 10 }
+				cwic_trade_manual_sub = yes
 			}
 		}
 	}
