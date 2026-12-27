@@ -1,7 +1,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const P = require('../src/reference');
+const Pub = require('../src/publication');
 
 const base = [
   'PUBLICATION library',
@@ -41,6 +44,19 @@ test('reads articles, revisions, links, citations, editions and tours', () => {
   assert.equal(nato.revisions[1].paragraphs[0].parts[1].text, 'the war in Korea');
   assert.deepEqual(pub.tours.main.stops, ['history.nato', 'history.korea']);
   assert.deepEqual(pub.unusedSources, []);
+});
+
+test('Reference.is and Publication.is are mutually exclusive', () => {
+  const refSrc = base.join('\n');
+  const pubSrc = 'PUBLICATION room "The Computer Room"\nARTICLE home "Home"\nEND ARTICLE';
+  const stackSrc = 'STACK demo\nCARD home\nCLEAR ink';
+  assert.equal(P.is(refSrc), true);
+  assert.equal(Pub.is(refSrc), false);
+  assert.equal(P.is(pubSrc), false);
+  assert.equal(Pub.is(pubSrc), true);
+  assert.equal(P.is(stackSrc), false);
+  assert.equal(Pub.is(stackSrc), false);
+  assert.equal(P.is('# comment\n\nPUBLICATION cold_war\n'), true);
 });
 
 test('a reader on a given day sees the edition in force and only revisions already written', () => {
@@ -99,4 +115,82 @@ test('structure errors are reported where they happen', () => {
   fails(swap('  TAG USA', '  TAG usa'), /country tag/);
   fails(swap('TOUR main history.nato history.korea', 'TOUR main history.nato history.nowhere'), /unknown article history\.nowhere/);
   fails(swap('    SEE history.korea', '    SEE history.nato'), /does not link to itself/);
+});
+
+test('optional media cast, chapters, and revision MEDIA/PLAY validate cleanly', () => {
+  const withMedia = [
+    ...base.slice(0, 6),
+    'PHOTO sign_pic "media/nato.webp" "NARA" "Public domain"',
+    'AUDIO pulse "media/sputnik.ogg" "NASA" "Public domain" 0 3000',
+    'MOVIE clip "media/clip.webm" "Archive" "Public domain" 0 6000',
+    'CHAPTER clip 0 "Start" "Opening frame."',
+    'CHAPTER clip 3000 "Second" "Second half."',
+    ...base.slice(6, 11),
+    '    MEDIA sign_pic "Washington signing, 1949"',
+    '    PLAY clip',
+    ...base.slice(11),
+  ];
+  const pub = compile(withMedia);
+  assert.equal(pub.media.clip.chapters.length, 2);
+  assert.equal(pub.articles[0].revisions[0].media.length, 2);
+
+  fails(withMedia.map(l => l.includes('media/nato.webp') ? 'PHOTO sign_pic "../escape.webp" "NARA" "PD"' : l), /project-relative/);
+  fails(withMedia.map(l => l === '    PLAY clip' ? '    PLAY sign_pic' : l), /PLAY expects AUDIO or MOVIE/);
+  fails(withMedia.map(l => l === '    PLAY clip' ? '    MEDIA nonexistent' : l), /Unknown media nonexistent/);
+  fails(withMedia.map(l => l === 'CHAPTER clip 3000 "Second" "Second half."' ? 'CHAPTER clip 0 "Bad" "Non-increasing."' : l), /increase from 0 ms/);
+});
+
+test('session supports date scrubbing, bloc switch, history, tours, bookmarks and citations', () => {
+  const pub = compile(base);
+  const s = P.session(pub, {date: '1949-06-01', bloc: 'west'});
+  assert.equal(s.open('history.nato'), true);
+  assert.equal(s.open('history.korea'), false); // not yet written in 1949
+  assert.equal(s.toggleBookmark(), true);
+  assert.equal(s.view().citations[0].key, 'treaty');
+
+  s.setDate('1951-06-01', 'west');
+  assert.equal(s.open('history.korea'), true);
+  assert.equal(s.back(), true);
+  assert.equal(s.view().current.article.name, 'history.nato');
+  assert.equal(s.forward(), true);
+  assert.equal(s.view().current.article.name, 'history.korea');
+
+  assert.equal(s.startTour('main'), true);
+  assert.equal(s.view().current.article.name, 'history.nato');
+  assert.equal(s.stepTour(1), true);
+  assert.equal(s.view().current.article.name, 'history.korea');
+
+  // Rewinding before Korea existed returns to index cleanly.
+  const moved = s.setDate('1949-05-01', 'west');
+  assert.equal(moved.switchedToIndex, true);
+  assert.equal(s.view().current, null);
+
+  // Switch bloc to east.
+  s.setDate('1955-01-01', 'east');
+  assert.equal(s.view().edition.key, 'bse2');
+
+  const roundtrip = P.session(pub, {saved: s.save()});
+  assert.equal(roundtrip.bloc, 'east');
+  assert.ok(roundtrip.bookmarks.has(17));
+});
+
+test('nextArticleId, dates, replaceLine, and insertLines preserve formatting', () => {
+  const pub = compile(['PUBLICATION x', 'RETIRED 20', ...base.slice(1)]);
+  assert.equal(P.nextArticleId(pub), 21);
+  assert.deepEqual(P.dates(pub, 'west').map(P.dateText), ['1949-01-01', '1949-04-04', '1950-06-25', '1951-01-01', '1973-02-01']);
+
+  const crlf = 'line1\r\nline2\r\nline3\r\n';
+  assert.equal(P.replaceLine(crlf, 2, 'updated'), 'line1\r\nupdated\r\nline3\r\n');
+  assert.equal(P.insertLines(crlf, 2, ['a', 'b']), 'line1\r\na\r\nb\r\nline2\r\nline3\r\n');
+  assert.throws(() => P.replaceLine(crlf, 99, 'x'), /out of range/);
+});
+
+test('examples/reference.ctp compiles cleanly with zero unused sources', () => {
+  const raw = fs.readFileSync(path.join(__dirname, '../examples/reference.ctp'), 'utf8');
+  const pub = P.compile(raw, {file: 'reference.ctp'});
+  assert.equal(pub.name, 'cold_war_reference');
+  assert.equal(pub.articles.length, 5);
+  assert.equal(pub.editions.length, 5);
+  assert.deepEqual(pub.unusedSources, []);
+  assert.equal(P.nextArticleId(pub), 7);
 });

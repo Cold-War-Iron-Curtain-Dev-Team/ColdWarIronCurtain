@@ -1,64 +1,68 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const P=require('../src/publication'),{compile}=require('../factbook/compile'),p=compile();
-const {byId,search}=P.index(p);
-const layout=require('../factbook/layout.json');
-const records=require('../factbook/records.json');
-test('Publication has a route to every permanent dossier, report and guide',()=>{
-  assert.equal(records.countries.length,476);
-  assert.equal(records.museum.length,243);
-  assert.equal(p.articles.length,773);
-  assert.deepEqual(P.validate(p).unreferenced,[]);
-  for(const r of records.countries){
-    const a=byId.get('country.'+r.tag);
-    assert.equal(a.tag,r.tag);assert.ok(a.scenario.includes('1949')&&a.scenario.includes('1980'));
-    const links=Object.values(layout[a.id]).flat().map(([,,id])=>id);
-    assert.ok(links.includes('live.'+r.tag));
-    assert.ok(links.some(t=>t.startsWith('atlas.')));
-    assert.ok(a.flagSource);
-  }
-  for(const a of records.museum)assert.ok(a.year&&a.image&&layout['photo.'+a.id],a.id);
-  assert.equal(p.articles.filter(a=>a.legacy).length,12);
-  assert.ok(search('USA','Countries').some(a=>a.id==='country.USA'));
-  assert.ok(search('Korea','History').length);
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const P=require('../src/publication'),N=require('../src/native'),Publisher=require('../src/publisher');
+const room=fs.readFileSync(path.join(__dirname,'../examples/room/computer_room.ct'),'utf8');
+const empty='PUBLICATION demo "Test"\nARTICLE a "Home"\nTEXT note 24 84 580 60 "Hello"\nEND ARTICLE\n';
+test('tour visits four machines and unlocks a persistent special collection',()=>{
+  const doc=P.compile(room),s=P.session(doc);
+  assert.equal(s.go('collection'),false);
+  s.start('desk');s.next();s.mark();s.next();s.back();assert.equal(s.page.id,'quadra');
+  s.forward();assert.equal(s.page.id,'studio');
+  s.next();s.next();s.next();assert.equal(s.page.id,'collection');
+  const r=P.session(doc,s.save());assert.ok(r.bookmarks.has('quadra'));assert.equal(r.page.id,'collection');
+  assert.equal(doc.cast.get('signal').chapters[1].ms,3000);
 });
-test('The guided tour, map years and two-part movies resolve to articles',()=>{
-  assert.equal(p.tour.length,12);
-  assert.equal(byId.get(p.tour[0]).year,1949);assert.equal(byId.get(p.tour.at(-1)).year,1991);
-  assert.deepEqual(Object.keys(p.atlas),['1949','1960','1975','1980','1989','1991']);
-  for(const [year,map] of Object.entries(p.atlas)){
-    assert.ok(map.date.startsWith(year)&&layout['atlas.'+year]);
-    for(const [name,cap,t] of map.areas)if(t)assert.ok(byId.has('country.'+t),name);
-  }
-  for(const m of p.media){
-    assert.equal(m.captions.length,2);assert.ok(m.source&&m.credit&&m.sha256.length===64);
-    for(const n of ['film.','audio.'])assert.ok(layout[n+m.id]);
-    for(let i=1;i<=2;i++){
-      const b=fs.readFileSync('../../Cold War Iron Curtain/sound/cwic_factbook/'+m.id+i+'.wav');
-      assert.equal(b.toString('ascii',0,4),'RIFF');
-      assert.equal(b.readUInt32LE(24),44100);assert.equal(b.readUInt16LE(20),2);
-    }
+test('unrelated source remains byte identical through visual edits',()=>{
+  for(const eol of ['\r\n','\n']){
+    const src=empty.replace('84','84  ').replace('"Hello"','"Hello"   # caption').replace(/\n/g,eol);
+    const changed=P.patch(src,src,3,{2:32,6:'She said "hello".'});
+    assert.equal(changed,src.replace('24','32').replace('"Hello"',JSON.stringify('She said "hello".')));
+    assert.equal(P.compile(changed).articles[0].objects[0].value,'She said "hello".');
+    assert.throws(()=>P.patch(src,changed,3,{2:41}),/changed/);
   }
 });
-test('Separate histories restore offsets and survive a switch and round trip',()=>{
-  const vm=P.session(p);
-  assert.equal(vm.boot(),true);assert.equal(vm.boot(),false);
-  vm.open(p.tour[0],'main');vm.state.main.offset=35;
-  vm.open('country.USA');vm.state.compare.offset=17;vm.open('history.cuba');
-  vm.history('compare','back');assert.equal(vm.state.compare.offset,17);
-  assert.equal(vm.boot('mac9'),true);assert.equal(vm.boot('mac9',true),true);
-  vm.swap();const restored=P.session(p,JSON.parse(JSON.stringify(vm.state)));
-  assert.equal(restored.state.compare.offset,35);restored.replace();
-  assert.equal(restored.state.main.id,p.tour[0]);assert.equal(restored.state.compare.id,null);
-  restored.history('main','back');assert.equal(restored.state.main.id,'country.USA');
-  restored.history('main','next');assert.equal(restored.state.main.offset,35);
-  assert.equal(restored.boot('win95'),false);
+test('inline links wrap into bounded clickable runs',()=>{
+  const parts=P.wrap({value:'Read [[mac|the long article]]',x:10,y:80,w:120}).filter(r=>r.to);
+  assert.deepEqual(parts.map(r=>r.y),[80,102,124]);assert.ok(parts.every(r=>r.x+r.text.length*12<=130));
 });
-test('Malformed references and unsupported visual effects fail during publication',()=>{
-  const ct=fs.readFileSync('factbook/world.ct','utf8');
-  assert.throws(()=>compile(ct+'\nTEXT [[country.zzz|Here]]'),/Unknown link/);
-  assert.throws(()=>compile(ct+'\nTEXT [[oops'),/Bad link/);
-  assert.throws(()=>compile(ct+'\nPLAY gone'),/Missing movie/);
-  assert.throws(()=>compile(ct+'\nVISUAL home spin 30'),/transition/);
+test('validate links, escapes, coordinates and automatic cycles',()=>{
+  for(const [src,re] of [[empty.replace('Hello','[[bad|missing]]'),/Missing article/],
+    [empty+'PHOTO invalid "../file" "src" "own"',/relative/],
+    [empty.replace('84','480'),/content area/],
+    [empty.replace('END ARTICLE','AT 200 GO a\nEND ARTICLE'),/cycle/],
+    [empty.replace('END ARTICLE','PLACE film 40 150 100 70 nonexistent\nEND ARTICLE'),/Missing media/],
+    [empty.replace('Hello','[[oops'),/link syntax/]])assert.throws(()=>P.compile(src),re);
 });
-test('Offline bundle, native destinations and build receipt match the publication',()=>require('../factbook/verify').check());
+test('indexed 2,000-page catalog retains bookmarks and numeric IDs after sorting',()=>{
+  const pages=Array.from({length:2000},(_,i)=>'ARTICLE art_'+i+' "Entry '+i+'"\nTEXT "Read [[art_'+((i+1)%2000)+'|next]]"\nEND ARTICLE');
+  const make=()=>P.compile('PUBLICATION atlas "Atlas"\n'+pages.join('\n'));
+  const a=make(),s=P.session(a);s.go('art_1765');s.mark();
+  const first=N.preflight(a);
+  pages.reverse();const b=make(),second=N.preflight(b);
+  assert.equal(a.articles.length,2000);assert.deepEqual(first.numbers,second.numbers);
+  assert.deepEqual(first.errors,[]);assert.ok(P.session(b,s.save()).bookmarks.has('art_1765'));
+});
+test('native export rejects unsupported behavior and keeps diagnostic events optional',()=>{
+  const doc=P.compile(empty),a=N.build(doc,'.'),b=N.build(doc,'.',true);
+  assert.deepEqual(N.build(doc,'.').files,a.files);
+  assert.ok(!Object.keys(a.files).some(f=>f.includes('/events/')));
+  assert.ok(Object.keys(b.files).some(f=>f.endsWith('_debug.txt')));
+  assert.throws(()=>N.build(P.compile(empty.replace('END ARTICLE','AT 50 HIDE note\nEND ARTICLE')),'.'),/cannot schedule/);
+  assert.throws(()=>N.build(P.compile(empty.replace('END ARTICLE','RECEIPT arbitrary\nEND ARTICLE')),'.'),/unsupported receipt/);
+});
+test('HTML embeds all runtime code and escapes script delimiters',()=>{
+  const page=Publisher.publish(empty.replace('Hello','</script>'),'.','offline');
+  assert.ok(!page.includes('"</script>'));assert.ok(!page.includes('script src='));
+  assert.equal(Publisher.publish(empty,'.','project')[0],80);
+});
+test('permanent museum output cannot redispatch news or grant rewards',()=>{
+  const pathTo=f=>path.join(__dirname,'../../../Cold War Iron Curtain/common',f,'hcp_computer_room.txt');
+  const data=['scripted_guis','scripted_effects'].map(n=>fs.readFileSync(pathTo(n),'utf8')).join('\n');
+  assert.doesNotMatch(data,/news_event\s*=|country_event\s*=|add_political_power|add_tech_bonus|add_building_construction|add_ideas|set_country_flag\s*=\s*cwic_museum/);
+  for(const p of P.compile(room).articles)if(p.receipt)assert.ok(data.includes('has_country_flag = '+p.receipt));
+});
+test('ship-room --check verifies shipped museum assets by decoded pixels and text bytes',()=>{
+  const {execFileSync}=require('node:child_process');
+  const out=execFileSync(process.execPath,['tools/ship-room.js','--check'],{encoding:'utf8'});
+  assert.match(out,/^Verified \d+ files/);
+});
