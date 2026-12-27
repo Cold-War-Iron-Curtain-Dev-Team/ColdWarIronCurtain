@@ -1,9 +1,5 @@
 # Instructions for Claude
 
-## Mercenaries / Private Military Affairs
-
-For this feature, read the [maintainer guide](_tools/mercenaries/README.md) and [roadmap](_tools/mercenaries/ROADMAP.md) before applying the general workflow below. The implementation first landed on `mercenaries-dev`. Check which revision contains the feature and follow the user's branch instructions. The guide includes a test command for code-only checkouts and explains which files the generator replaces. See the [player guide and scripting API](docs/mercenaries.md) for gameplay and content examples.
-
 ## Claude Code slash commands
 
 Open Claude Code in the repository and type `/cwic-` to see the project skills in `.claude/skills/`.
@@ -27,6 +23,8 @@ The next four commands run the matching agent in `.claude/agents/`. Include the 
 
 Keep agent rules in the agent files and shared procedures in the existing tools and guides.
 
+Some tools and guides these skills name exist only on feature branches, such as the banking, stock market, venture capital and mercenary READMEs and the focus-tree drafts. If a path is missing on the current branch, skip that step and say so in the report.
+
 ## Remote / cloud sessions: code only
 
 The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets). When working remotely, pull only the code — do **not** clone or check out the binary assets.
@@ -46,12 +44,6 @@ The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets).
 - Asset edits aren't possible in this mode; tell the user if a task needs them.
 
 ## Git branches
-
-### CurtainTalk experiments on `curtaintalk-dev`
-
-For CurtainTalk (CT) or HyperCurtain tasks on the dedicated `curtaintalk-dev` branch, read [the CT handoff](_tools/curtaintalk/CLAUDE.md) before switching branches. Keep that work on `curtaintalk-dev` unless the user selects another target. Skip the development-branch commands below for this experiment. The code-only checkout guidance above still applies.
-
-### Default for other CWIC work
 
 - Work directly on `development-branch`. Do **not** create new branches — including per-session `claude/...` branches — unless the user explicitly asks for one.
 - At the start of a session, get onto the latest development branch:
