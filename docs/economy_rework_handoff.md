@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. [Scripted aid](#scripted-aid-live-2026-12-26) is moved over. Phase 3 has only balancing left, which the user parked until last. Phase 4 waits for the user's updated sector workbook.
+**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. [Scripted aid](#scripted-aid-live-2026-12-26) is moved over. [Balancing](#balancing-2026-12-26) closes Phase 3. Phase 4 waits for the user's updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -19,7 +19,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ### Still open
 
-- **Balancing is parked to the end by the user.** That covers the four-year 1980 game, USSR hoarding, countries at crisis level 1 and goods keeping half their output without inputs. The [calibration findings](economy_phase_2_preparation.md#calibration-measure-only-2026-12-23) are the measured starting point. Ask before changing a rule.
+- Balancing is [done](#balancing-2026-12-26) on three-year runs. The four-year 1980 game has not been run.
 
 ### Standing constraints
 
@@ -102,7 +102,7 @@ A contract is a trade order (`cwic_trq_*`) with source 7 and item 11, so billing
 - Credit and aid stop when the seller would no longer deal with the buyer, for instance after a change of government. After three months without a batch the rest goes back. Cash contracts run on.
 - AI countries use credit when cash alone would not cover the shortage in six batches. Below their cash reserve they buy only on credit.
 - Aid covers land equipment only when it comes from an AI country, for the same reason as AI aircraft purchases.
-- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. Look at this in the final balancing.
+- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. The balancing pass kept both: arms are priced in dollars of their year, like raw goods.
 - Scripted gifts also draw on the donor since 2026-12-26 ([scripted aid](#scripted-aid-live-2026-12-26)).
 
 `trade_runtime.py --terms` covers a loan drawn over three batches and its repayment, credit refused and cut to the limit, a whole gift, one cancelled, one stopped by a new government, aid refused without need, and goodwill, fresh and after reload. `trade_settlement.py` replays loans (ARL) and donor freight (ARF).
@@ -184,7 +184,7 @@ Engine facts, tested in game:
 - `num_of_civilian_factories_available_for_projects` is the factories left after consumer goods. `num_of_available_civilian_factories` is always 0 here.
 - A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) is built the same way and has not been checked.
 
-`trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth: a point for the balancing pass.
+`trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth. The balancing pass kept it: growth stays at or below history.
 
 ## Scripted aid, live 2026-12-26
 
@@ -206,6 +206,34 @@ Terms approved by the user on 2026-12-26. `_tools/economy_check/arms_gifts.py` w
 - `ordinary_finance_census.read_many` removes the charges before comparing, so the oracles stay valid.
 
 `trade_runtime.py --gifts` covers stock that is enough, short and missing, a sale, the skipped cases, one USA and one Czech focus as written, and technical help from advisors, fresh and after reload.
+
+## Balancing, 2026-12-26
+
+The user asked for the recommended terms without further questions. One three-year run per bookmark before and after, with DLC (`sandbox.sh calibration 3 1`). The December 23 findings on goods shortages and widespread crises no longer applied before this pass.
+
+| | 1949 before | 1949 after | 1980 before | 1980 after |
+|---|---:|---:|---:|---:|
+| World cash after three years, D | 3575 | 1977 | 13365 | 5385 |
+| Soviet cash, D | 784 | 141 | 5200 | 654 |
+| World growth, % a year | 3.5 | 4.7 | 3.1 | 3.1 |
+| USA growth, % a year | 2.1 | 3.3 | 2.7 | 2.7 |
+| Countries at crisis level 1, first month | 48 | 9 | 97 | 54 |
+| Basic goods orders not met, % | 8.6 | 15.1 | 0.6 | 5.6 |
+| Basic goods coverage, % | 93.7 | 93.2 | 98.1 | 98.3 |
+| Food price at the end (start 0.50) | 0.19 | 0.37 | 0.34 | 0.44 |
+| Chromium price at the end (start 10) | 10 | 10 | 19.6 | 12.9 |
+
+| Rule | Where |
+|---|---|
+| Each year an AI country spends half its cash above 5% of GDP on repaying domestic debt. It runs the rest down over three years by cutting taxes: up to twelve levels instead of three, down to level 2 instead of 4 while it holds over 10% of GDP. | `cwic_ai_fiscal_rule`, `cwic_ai_repay_domestic_debt` |
+| A money grant is at most a tenth of the recipient's yearly GDP, but at least 1 D. Loans set `cwic_money_full = 1` before `cwic_change_money`. In other paired transfers the payer still pays the full amount; only the two Soviet grants to KPA were matched. | `cwic_change_money` |
+| Printed money: 0.3, 0.8 or 2% of GDP, at most the old 2, 6 or 15 D | `IC_Inflation_Effect.txt` |
+| Goods one decade behind no longer cause crisis level 1 | `cg_outdated_free` |
+| Basic and durable goods keep a quarter of the planned output without materials, not half. Probably why more orders go unmet; not tested separately. | `cg_floor_base` |
+| Raw prices follow half the swing in the share sold, and the usual share drifts 3% a month toward the current one | `cwic_update_world_resource_market` |
+| Productivity grows 1% a year everywhere from 1950 to 1973 | `cwic_apply_catch_up_growth` |
+
+Kept as they were: arms prices, the 0.3% and 2% arms limits, and technical help. The money-printing limit came after the calibration runs; `--gifts` checks it and the grant limit. The censuses compare these files as they were at `a4e28fa467` as long as their contents match `BALANCE_SHA256`.
 
 ## Finance migration record
 

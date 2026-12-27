@@ -1917,6 +1917,20 @@ cwic_change_money = {
 			}
 		}
 		else = {
+			# A grant is at most a tenth of a year's GDP, and never less than 1. Loans set cwic_money_full.
+			if = {
+				limit = {
+					NOT = { check_variable = { cwic_money_full = 1 } }
+					check_variable = { grossdomesticproduct > 0 }
+				}
+				set_temp_variable = { cwic_grant_cap = { value = grossdomesticproduct multiply = 0.1 max = 1 } }
+				if = {
+					limit = { check_variable = { money_change_temp > cwic_grant_cap } }
+					set_temp_variable = { money_change_temp = cwic_grant_cap }
+					custom_effect_tooltip = cwic_grant_cap_tt
+				}
+			}
+			set_temp_variable = { cwic_money_full = 0 }
 			add_to_variable = {
 				currentMoney = money_change_temp
 			}
@@ -2215,6 +2229,30 @@ cwic_seed_starting_fx_balance = {
 	set_country_flag = cwic_fx_opened
 }
 
+# Country scope, called by cwic_ai_fiscal_rule: cwic_fr_idle is cash above the reserve.
+cwic_ai_repay_domestic_debt = {
+	set_temp_variable = { cwic_rd_left = { value = cwic_fr_idle multiply = 0.5 } }
+	set_temp_variable = { cwic_rd_n = debtTotalsArray^num }
+	for_loop_effect = {
+		end = cwic_rd_n
+		value = cwic_rd_i
+		if = {
+			limit = {
+				check_variable = { debtOwnerDomesticStatusArray^cwic_rd_i = 2 }
+				check_variable = { debtTotalsArray^cwic_rd_i > 0 }
+				check_variable = { cwic_rd_left > 0 }
+			}
+			set_temp_variable = { cwic_rd_x = { value = debtTotalsArray^cwic_rd_i min = cwic_rd_left } }
+			subtract_from_variable = { debtTotalsArray^cwic_rd_i = cwic_rd_x }
+			subtract_from_variable = { currentMoney = cwic_rd_x }
+			subtract_from_variable = { currentDebt = cwic_rd_x }
+			subtract_from_variable = { domesticTotalDebt = cwic_rd_x }
+			subtract_from_temp_variable = { cwic_rd_left = cwic_rd_x }
+			subtract_from_temp_variable = { cwic_fr_idle = cwic_rd_x }
+		}
+	}
+}
+
 cwic_ai_fiscal_rule = {
 	set_temp_variable = { cwic_fr_gdp = grossdomesticproduct }
 	clamp_temp_variable = { var = cwic_fr_gdp min = 0.1 }
@@ -2239,6 +2277,14 @@ cwic_ai_fiscal_rule = {
 
 	# A deficit draws on cash above 5% of GDP before it raises taxes or cuts services.
 	set_temp_variable = { cwic_fr_rich = { value = cwic_fr_gdp multiply = 0.05 } }
+	set_temp_variable = { cwic_fr_idle = { value = currentMoney subtract = cwic_fr_rich max = 0 } }
+	# Half of the cash above that reserve repays domestic debt early.
+	if = {
+		limit = { check_variable = { cwic_fr_idle > 0 } check_variable = { domesticTotalDebt > 0 } }
+		cwic_ai_repay_domestic_debt = yes
+	}
+	# The rest is run down over three years.
+	set_temp_variable = { cwic_fr_room = { value = cwic_fr_idle divide = 36 add = display_balance } }
 	if = {
 		limit = {
 			check_variable = { display_balance < 0 }
@@ -2307,11 +2353,10 @@ cwic_ai_fiscal_rule = {
 	}
 	else_if = {
 		limit = {
-			check_variable = { display_balance > cwic_fr_surplus_floor }
+			check_variable = { cwic_fr_room > cwic_fr_surplus_floor }
 			check_variable = { cwic_fr_debt_ratio < 0.6 }
 		}
 		# cwic_fr_room: monthly surplus left after each step. One spending level costs 5% of its rate in IC_Econ_2024.
-		set_temp_variable = { cwic_fr_room = display_balance }
 		# Below the 5% cash reserve, a surplus of 1% of GDP a year stays unspent.
 		if = {
 			limit = { NOT = { check_variable = { currentMoney > cwic_fr_rich } } }
@@ -2335,12 +2380,22 @@ cwic_ai_fiscal_rule = {
 				subtract_from_temp_variable = { cwic_fr_room = { value = cwic_gdp_monthly multiply = 0.00165 } }
 			}
 		}
-		# Up to three levels off each tax, each only while the surplus covers the revenue it gives up.
+		# Up to three levels off each tax, twelve with idle cash, each only while the surplus covers the revenue it gives up.
+		set_temp_variable = { cwic_fr_steps = 3 }
+		set_temp_variable = { cwic_fr_tax_floor = 4 }
+		if = {
+			limit = { check_variable = { cwic_fr_idle > 0 } }
+			set_temp_variable = { cwic_fr_steps = 12 }
+		}
+		if = {
+			limit = { check_variable = { cwic_fr_idle > cwic_fr_rich } }
+			set_temp_variable = { cwic_fr_tax_floor = 2 }
+		}
 		for_loop_effect = {
 			start = 0
-			end = 3
+			end = cwic_fr_steps
 			if = {
-				limit = { check_variable = { upper_tax_level_value > 4 } }
+				limit = { check_variable = { upper_tax_level_value > cwic_fr_tax_floor } }
 				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_upper_pct divide = 100 } }
 				if = {
 					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
@@ -2349,7 +2404,7 @@ cwic_ai_fiscal_rule = {
 				}
 			}
 			if = {
-				limit = { check_variable = { corporate_tax_level_value > 4 } }
+				limit = { check_variable = { corporate_tax_level_value > cwic_fr_tax_floor } }
 				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_corporate_pct divide = 100 } }
 				if = {
 					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
@@ -2358,7 +2413,7 @@ cwic_ai_fiscal_rule = {
 				}
 			}
 			if = {
-				limit = { check_variable = { lower_middle_tax_level_value > 4 } }
+				limit = { check_variable = { lower_middle_tax_level_value > cwic_fr_tax_floor } }
 				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_middle_pct divide = 100 } }
 				if = {
 					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }
@@ -2367,7 +2422,7 @@ cwic_ai_fiscal_rule = {
 				}
 			}
 			if = {
-				limit = { check_variable = { lower_tax_level_value > 4 } }
+				limit = { check_variable = { lower_tax_level_value > cwic_fr_tax_floor } }
 				set_temp_variable = { cwic_fr_loss = { value = cwic_tax_base multiply = cwic_tax_base_lower_pct divide = 100 } }
 				if = {
 					limit = { check_variable = { cwic_fr_room > cwic_fr_loss } }

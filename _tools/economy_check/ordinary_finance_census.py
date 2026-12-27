@@ -105,6 +105,21 @@ def listing(rev, prefixes=('common/', 'events/')):
 # Hong Kong industry decisions (2026-12-24): a worktree file with exactly these contents
 # reads as its RIGHTS_ORACLE text, so the ordinary migrations keep comparing against the contents they approved.
 RIGHTS_ORACLE = '3180bee5c1'
+# Reviewed balancing of 2026-12-26: files with these contents are compared as they were before it.
+BALANCE_ORACLE = 'a4e28fa467'
+BALANCE_SHA256 = {
+    'common/national_focus/SOV_Stalin_tree.txt': 'aa04ef332d9cf645a5b2924321f8198ea76fd21f2cb5d988abc0126b1b720057',
+    'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
+    'common/scripted_effects/IC_Econ_2024.txt': '50b2c6cbbe2bea8a511a789e4d8e841407ecd428d8ba24b81a05ceb7cbc17627',
+    'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
+    'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',
+    'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '05b99682c001949d62d3ae12c75f5227d8823727ee2c2655aba697ae9bdc44a5',
+    'common/scripted_guis/Finance_Tab.txt': '32ce8a81caf7902a6670d526c1545eca6cc6e5f2abf70e6ed08598debb806ea2',
+    'events/SOV_Stalin.txt': 'f2f76b518058ed3f84d71db178c55c7fc119a26bbe47ca254cd26adec540a99e',
+    'localisation/english/CWIC_core_l_english.yml': '23892dec498511d95cbcbec1b85ebb29a713df2a1f03296384151c7916607371',
+    'localisation/english/CWIC_misc_l_english.yml': '4927baec577443c265decf7426f4ac2079bc7174c976eb7800922f5e546671a9',
+}
+
 RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f12587728a57f1075d3ef6e805b9fc5527d',
                  'common/decisions/SGP.txt': '224a3e5046cb751971fd94159d15f047334f638f7b1a9c219502706844985c7f',
                  'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
@@ -140,6 +155,9 @@ def read_many(rev, paths):
     if rev is None:
         texts = {p: arms_gifts.strip((REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
                                      .replace('\r\n', '\n')) for p in paths}
+        balanced = [p for p in paths if BALANCE_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
+        if balanced:
+            texts.update({p: arms_gifts.strip(t) for p, t in read_many(BALANCE_ORACLE, balanced).items()})
         approved = [p for p in paths if RIGHTS_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
         if approved:
             texts.update(read_many(RIGHTS_ORACLE, approved))

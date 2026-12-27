@@ -87,6 +87,7 @@ Day 135 runs the yearly catch-up growth twice for GUA and FIN: with the months o
 --gifts (Full only, same days): scripted weapon gifts. GUA gets rifles the USA has, more guns than it has and tanks it lacks, once as a gift and
 once as a sale; a gift to the USA itself and one between enemies cost nothing. The USA focus USA_50s_Back_Papa_Doc and the Czech focus
 CZE_Soviet_T55_Tanks run as written. Soviet advisors start technical help for ALB outside the three recipients and the allowance.
+The same run checks the size limits on money grants and printed money.
 
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
@@ -911,6 +912,15 @@ GIFTS = (('GUA', 'USA', 'infantry_equipment_0', 500, 0, 'all'), ('GUA', 'USA', '
          ('USA', 'USA', 'infantry_equipment_0', 500, 0, ''), ('KPA', 'USA', 'infantry_equipment_0', 500, 0, ''))
 
 
+# (recipient, effect, most as a share of GDP, bounds): a grant is capped, a loan is not, printed money follows GDP.
+GRANTS = (('GRE', 'set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes', .1, (1, 50)),
+          ('NEP', 'set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes', .1, (1, 50)),
+          ('NEP', 'set_temp_variable = { money_change_temp = .5 } cwic_change_money = yes', 0, (.5, .5)),
+          ('NEP', 'set_temp_variable = { money_change_temp = 50 } set_temp_variable = { cwic_money_full = 1 } cwic_change_money = yes', 0, (50, 50)),
+          ('NEP', 'set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes', .1, (1, 50)),
+          ('NEP', 'cwic_money_print_large = yes', .02, (.05, 15)), ('USA', 'cwic_money_print_large = yes', .02, (.05, 15)))
+
+
 def build_gifts(directory):
     out = Path(directory)
     skeleton(out, False)
@@ -923,6 +933,9 @@ def build_gifts(directory):
                  'subtract_from_temp_variable = { trr_a = trr_s } subtract_from_temp_variable = { trr_b = trr_c } '
                  f'log = "{MARK}gift;{i};[?trr_a|.0];[?trr_b|.5]" ')
     body += ('USA = { complete_national_focus = USA_50s_Back_Papa_Doc } CZE = { complete_national_focus = CZE_Soviet_T55_Tanks } '
+             + ''.join(f'{t} = {{ set_temp_variable = {{ trr_b = currentMoney }} {act} set_temp_variable = {{ trr_a = currentMoney }} '
+                       f'subtract_from_temp_variable = {{ trr_a = trr_b }} log = "{MARK}grant;{i};[?grossdomesticproduct|.5];[?trr_a|.5]" }} '
+                       for i, (t, act, _, _) in enumerate(GRANTS)) +
              f'ALB = {{ cwic_scripted_help_SOV = yes log = "{MARK}help;[?cwic_tec_scr|.0];[?SOV.cwic_tec_n|.0]" }} ')
     days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in JOINT_DAYS)
     write_actions(out, f"""on_actions = {{
@@ -958,13 +971,20 @@ def check_gifts(paths):
     for donor, to, kind, units in (('USA', 'HAI', 'infantry_equipment_1', 10000), ('SOV', 'CZE', 'medium_tank_chassis_3', 50)):
         if not any(r[:4] == (donor, to, index[kind], units) for r in rows):
             failures.append(f'the focus gift of {units} {kind} from {donor} to {to} was not charged')
+    grants = field(logs[0], MARK + 'grant')
+    for i, gdp, got in grants:
+        to, act, share, (low, high) = GRANTS[int(i)]
+        if abs(float(got) - min(max(float(gdp) * share, low), high)) > .002:
+            failures.append(f'{to} got {got} at a GDP of {gdp}: {act}')
+    if len(grants) != len(GRANTS):
+        failures.append(f'{len(grants)} of {len(GRANTS)} grants ran')
     if field(logs[0], MARK + 'help') != [['1', '0']]:
         failures.append(f'Soviet advisors for ALB: {field(logs[0], MARK + "help")}')
     for name, text in zip(('fresh', 'reload'), logs):
         months = {int(d): int(n) for d, n, _ in field(text, MARK + 'months')}
         if months.get(135) != 5:
             failures.append(f'{name}: ALB had {months} months of help')
-    print('gifts', field(logs[0], MARK + 'gift'), 'all recorded', len(rows), rows[:12])
+    print('gifts', field(logs[0], MARK + 'gift'), 'grants', grants, 'all recorded', len(rows), rows[:12])
     return check_contracts('gifts', paths, failures)
 
 
