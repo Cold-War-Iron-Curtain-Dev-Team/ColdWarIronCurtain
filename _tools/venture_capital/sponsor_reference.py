@@ -347,8 +347,13 @@ class Ledger:
         self.last = [0] * LATEST          # the newest reports filed, newest first, as slot + 1
         self.bonuses = []                 # ("order" | "report", slot, technology category) of every hand-over
         self.money, self.carry = money, carry
+        self.trade_held = 0               # cash the economy holds for trade bills: no payment may use it
 
     # --- money -----------------------------------------------------------------------------------------------
+    def free(self):
+        """The treasury less the cash the economy holds for trade bills, as cwic_fin_free_cash reads it."""
+        return self.money - self.trade_held
+
     def due(self, amount, k):
         """(need in thousandths after the carry, whole thousandths the treasury pays) for a sum in million dollars."""
         need = fp.subtract(fp.multiply(amount, k), self.carry)
@@ -361,7 +366,7 @@ class Ledger:
     def pay(self, amount, k):
         need, whole = self.due(amount, k)
         cash = fp.divide(whole, 1000 * ONE)
-        if whole > 0 and not (self.money > 0 and cash <= self.money):
+        if whole > 0 and not (self.free() > 0 and cash <= self.free()):
             return False
         self.money -= cash
         self.carry = whole - need

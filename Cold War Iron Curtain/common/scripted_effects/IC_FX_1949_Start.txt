@@ -1,0 +1,481 @@
+# Opening foreign debt and reserves of the 1949 start. Sources: docs/economy_1949_foreign_debt.md.
+# X = millions of 1949 dollars x 6547.479 / 272500 (game USA GDP over US GDP).
+
+# Country scope, after the generic opening loans. Foreign debt above the sourced amount becomes domestic debt on the
+# same terms; where the sourced amount is larger, domestic debt makes room for it. Sourced contracts then follow.
+cwic_correct_1949_foreign_debt = {
+	set_temp_variable = { cwic_fs_us = 0 }
+	set_temp_variable = { cwic_fs_us_rate = 0.03 }
+	set_temp_variable = { cwic_fs_us_years = 14 }
+	set_temp_variable = { cwic_fs_us_status = 12 }
+	set_temp_variable = { cwic_fs_canada = 0 }
+	set_temp_variable = { cwic_fs_bank = 0 }
+	set_temp_variable = { cwic_fs_bonds = 0 }
+	set_temp_variable = { cwic_fs_other = 0 }
+	cwic_1949_sourced_debt = yes
+	set_temp_variable = { cwic_fs_sourced = { value = cwic_fs_us add = cwic_fs_canada add = cwic_fs_bank add = cwic_fs_bonds add = cwic_fs_other } }
+	set_temp_variable = { cwic_fs_foreign = 0 }
+	set_temp_variable = { cwic_fs_domestic = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		index = i
+		set_temp_variable = { cwic_fxl_bank = debtOwnerDomesticStatusArray^i }
+		set_variable = { cwic_fxl_owner = debtOwnerArray^i }
+		cwic_fx_classify_lender = yes
+		if = {
+			limit = { check_variable = { cwic_fxl_foreign = 1 } }
+			add_to_temp_variable = { cwic_fs_foreign = debtTotalsArray^i }
+		}
+		else = { add_to_temp_variable = { cwic_fs_domestic = debtTotalsArray^i } }
+	}
+	set_temp_variable = { cwic_fs_keep = 0 }
+	set_temp_variable = { cwic_fs_scale = 1 }
+	if = {
+		limit = { check_variable = { cwic_fs_foreign > cwic_fs_sourced } }
+		set_temp_variable = { cwic_fs_keep = { value = cwic_fs_foreign subtract = cwic_fs_sourced divide = cwic_fs_foreign } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_fs_domestic > 0 } }
+		set_temp_variable = { cwic_fs_scale = { value = cwic_fs_domestic add = cwic_fs_foreign subtract = cwic_fs_sourced divide = cwic_fs_domestic max = 0 } }
+	}
+	for_each_loop = {
+		array = debtTotalsArray
+		index = i
+		set_temp_variable = { cwic_fxl_bank = debtOwnerDomesticStatusArray^i }
+		set_variable = { cwic_fxl_owner = debtOwnerArray^i }
+		cwic_fx_classify_lender = yes
+		if = {
+			limit = { check_variable = { cwic_fxl_foreign = 1 } }
+			cwic_restore_loan_liquidity_on_payoff = yes
+			multiply_variable = { debtTotalsArray^i = cwic_fs_keep }
+			multiply_variable = { debtPaymentArray^i = cwic_fs_keep }
+			set_variable = { debtOwnerDomesticStatusArray^i = 2 }
+			set_variable = { debtOwnerArray^i = THIS.id }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { cwic_fxl_bank = 1 } }
+				add_to_variable = { CurrentReserveMaxBorrowable = { value = 1 subtract = cwic_fs_scale multiply = debtTotalsArray^i } }
+			}
+			multiply_variable = { debtTotalsArray^i = cwic_fs_scale }
+			multiply_variable = { debtPaymentArray^i = cwic_fs_scale }
+		}
+	}
+	set_temp_variable = { cwic_fs_x = cwic_fs_us }
+	set_temp_variable = { cwic_fs_rate = cwic_fs_us_rate }
+	set_temp_variable = { cwic_fs_years = cwic_fs_us_years }
+	set_temp_variable = { cwic_fs_status = cwic_fs_us_status }
+	set_variable = { cwic_fxl_owner = USA.id }
+	cwic_1949_add_contract = yes
+	if = {
+		limit = { tag = ENG }
+		# RFC loan of 1941; the 1945 loan, lend-lease settlement and Canadian loans pay nothing before 1951.
+		set_temp_variable = { cwic_fs_x = 2.40274 }
+		set_temp_variable = { cwic_fs_rate = 0.03 }
+		set_temp_variable = { cwic_fs_years = 3 }
+		set_temp_variable = { cwic_fs_status = 12 }
+		cwic_1949_add_contract = yes
+		set_variable = { cwic_fxl_owner = CAN.id }
+		set_temp_variable = { cwic_fs_x = 25.10868 }
+		set_temp_variable = { cwic_fs_rate = 0.02 }
+		set_temp_variable = { cwic_fs_years = 50 }
+		set_temp_variable = { cwic_fs_status = 1951 }
+		cwic_1949_add_contract = yes
+		set_temp_variable = { cwic_fs_x = 7.25629 }
+		set_temp_variable = { cwic_fs_rate = 0 }
+		set_temp_variable = { cwic_fs_years = 15 }
+		cwic_1949_add_contract = yes
+	}
+	else = {
+		set_variable = { cwic_fxl_owner = CAN.id }
+		set_temp_variable = { cwic_fs_x = cwic_fs_canada }
+		set_temp_variable = { cwic_fs_rate = 0.03 }
+		set_temp_variable = { cwic_fs_years = 30 }
+		set_temp_variable = { cwic_fs_status = 12 }
+		cwic_1949_add_contract = yes
+	}
+	set_variable = { cwic_fxl_owner = WBK.id }
+	set_temp_variable = { cwic_fs_x = cwic_fs_bank }
+	set_temp_variable = { cwic_fs_rate = 0.0425 }
+	set_temp_variable = { cwic_fs_years = 25 }
+	set_temp_variable = { cwic_fs_status = 10 }
+	cwic_1949_add_contract = yes
+	set_variable = { cwic_fxl_owner = JPM.id }
+	set_temp_variable = { cwic_fs_x = cwic_fs_bonds }
+	set_temp_variable = { cwic_fs_rate = 0.03 }
+	set_temp_variable = { cwic_fs_years = 30 }
+	if = { limit = { tag = ENG } set_temp_variable = { cwic_fs_years = 20 } }
+	set_temp_variable = { cwic_fs_status = 8 }
+	cwic_1949_add_contract = yes
+	clear_variable = cwic_fxl_owner
+	cwic_compact_debt_arrays = yes
+	cwic_debt_rebuild_projection = yes
+}
+
+# Inputs: temps cwic_fs_x, cwic_fs_rate, cwic_fs_years, cwic_fs_status; variable cwic_fxl_owner.
+cwic_1949_add_contract = {
+	if = {
+		limit = { check_variable = { cwic_fs_x > 0 } }
+		add_to_array = { debtTotalsArray = cwic_fs_x }
+		add_to_array = { debtOwnerArray = cwic_fxl_owner }
+		add_to_array = { debtOwnerDomesticStatusArray = cwic_fs_status }
+		add_to_array = { debtInterestArray = cwic_fs_rate }
+		set_temp_variable = { cwic_fs_payment = { value = cwic_fs_x divide = cwic_fs_years divide = 12 max = 0.00001 } }
+		add_to_array = { debtPaymentArray = cwic_fs_payment }
+		if = {
+			limit = { check_variable = { cwic_fs_status < 12 } }
+			set_variable = { bank_name_prompt = cwic_fs_status }
+			set_variable = { loan_amount = cwic_fs_x }
+			loan_set_assigning_borrowable = yes
+		}
+	}
+}
+
+cwic_1949_sourced_debt = {
+	if = {
+		limit = { tag = ENG }
+		set_temp_variable = { cwic_fs_us = 113.67385 }
+		set_temp_variable = { cwic_fs_us_status = 1951 }
+		set_temp_variable = { cwic_fs_other = 34.76771 }
+		set_temp_variable = { cwic_fs_us_rate = 0.02 }
+		set_temp_variable = { cwic_fs_us_years = 50 }
+		set_temp_variable = { cwic_fs_bonds = 1.68192 }
+	}
+	else_if = {
+		limit = { tag = FRA }
+		set_temp_variable = { cwic_fs_us = 49.32835 }
+		set_temp_variable = { cwic_fs_us_rate = 0.023 }
+		set_temp_variable = { cwic_fs_us_years = 30 }
+		set_temp_variable = { cwic_fs_canada = 5.88913 }
+		set_temp_variable = { cwic_fs_bank = 6.00686 }
+	}
+	else_if = {
+		limit = { tag = HOL }
+		set_temp_variable = { cwic_fs_us = 9.77917 }
+		set_temp_variable = { cwic_fs_us_rate = 0.022 }
+		set_temp_variable = { cwic_fs_us_years = 20 }
+		set_temp_variable = { cwic_fs_canada = 2.83764 }
+		set_temp_variable = { cwic_fs_bank = 4.87517 }
+	}
+	else_if = {
+		limit = { tag = BRA }
+		set_temp_variable = { cwic_fs_us = 2.77998 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bank = 0.35801 }
+		set_temp_variable = { cwic_fs_bonds = 13.18867 }
+	}
+	else_if = {
+		limit = { tag = ITA }
+		set_temp_variable = { cwic_fs_us = 8.43363 }
+		set_temp_variable = { cwic_fs_us_rate = 0.02 }
+		set_temp_variable = { cwic_fs_us_years = 20 }
+	}
+	else_if = {
+		limit = { tag = CHL }
+		set_temp_variable = { cwic_fs_us = 1.35755 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bank = 0.03604 }
+		set_temp_variable = { cwic_fs_bonds = 5.80263 }
+	}
+	else_if = {
+		limit = { tag = MEX }
+		set_temp_variable = { cwic_fs_us = 1.86693 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bank = 0.06968 }
+		set_temp_variable = { cwic_fs_bonds = 4.91121 }
+	}
+	else_if = {
+		limit = { tag = BEL }
+		set_temp_variable = { cwic_fs_us = 4.73341 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+		set_temp_variable = { cwic_fs_canada = 1.55217 }
+	}
+	else_if = {
+		limit = { tag = SOV }
+		set_temp_variable = { cwic_fs_us = 5.35812 }
+		set_temp_variable = { cwic_fs_canada = 0.28112 }
+	}
+	else_if = {
+		limit = { tag = CHI }
+		set_temp_variable = { cwic_fs_us = 4.06064 }
+		set_temp_variable = { cwic_fs_canada = 1.21339 }
+	}
+	else_if = {
+		limit = { tag = RAJ }
+		set_temp_variable = { cwic_fs_us = 4.18078 }
+	}
+	else_if = {
+		limit = { tag = NOR }
+		set_temp_variable = { cwic_fs_us = 2.59496 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+		set_temp_variable = { cwic_fs_canada = 0.56945 }
+	}
+	else_if = {
+		limit = { tag = URG }
+		set_temp_variable = { cwic_fs_us = 0.36762 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 2.71750 }
+	}
+	else_if = {
+		limit = { tag = COL }
+		set_temp_variable = { cwic_fs_us = 0.54542 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 2.45560 }
+	}
+	else_if = {
+		limit = { tag = FIN }
+		set_temp_variable = { cwic_fs_us = 2.93135 }
+	}
+	else_if = {
+		limit = { tag = INO }
+		set_temp_variable = { cwic_fs_us = 2.45080 }
+		set_temp_variable = { cwic_fs_canada = 0.37243 }
+	}
+	else_if = {
+		limit = { tag = GRE }
+		set_temp_variable = { cwic_fs_us = 2.42677 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+		set_temp_variable = { cwic_fs_canada = 0.15618 }
+	}
+	else_if = {
+		limit = { tag = DEN }
+		set_temp_variable = { cwic_fs_us = 1.24943 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+		set_temp_variable = { cwic_fs_bank = 0.96110 }
+	}
+	else_if = {
+		limit = { tag = CUB }
+		set_temp_variable = { cwic_fs_us = 0.25469 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 1.84050 }
+	}
+	else_if = {
+		limit = { tag = WGR }
+		set_temp_variable = { cwic_fs_us = 2.01831 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+	}
+	else_if = {
+		limit = { tag = PRU }
+		set_temp_variable = { cwic_fs_us = 0.10332 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 1.90297 }
+	}
+	else_if = {
+		limit = { tag = POL }
+		set_temp_variable = { cwic_fs_us = 1.92220 }
+	}
+	else_if = {
+		limit = { tag = BOL }
+		set_temp_variable = { cwic_fs_us = 0.47334 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 1.35275 }
+	}
+	else_if = {
+		limit = { tag = PHI }
+		set_temp_variable = { cwic_fs_us = 1.56178 }
+	}
+	else_if = {
+		limit = { tag = IRE }
+		set_temp_variable = { cwic_fs_us = 1.53776 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+	}
+	else_if = {
+		limit = { tag = TUR }
+		set_temp_variable = { cwic_fs_us = 1.12929 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+	}
+	else_if = {
+		limit = { tag = JAP }
+		set_temp_variable = { cwic_fs_us = 1.10526 }
+	}
+	else_if = {
+		limit = { tag = ARG }
+		set_temp_variable = { cwic_fs_us = 0.00481 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.72803 }
+	}
+	else_if = {
+		limit = { tag = PER }
+		set_temp_variable = { cwic_fs_us = 0.64874 }
+	}
+	else_if = {
+		limit = { tag = ECU }
+		set_temp_variable = { cwic_fs_us = 0.27151 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.33158 }
+	}
+	else_if = {
+		limit = { tag = SAU }
+		set_temp_variable = { cwic_fs_us = 0.60069 }
+	}
+	else_if = {
+		limit = { tag = KOR }
+		set_temp_variable = { cwic_fs_us = 0.60069 }
+	}
+	else_if = {
+		limit = { tag = ROM }
+		set_temp_variable = { cwic_fs_canada = 0.58387 }
+	}
+	else_if = {
+		limit = { tag = CZE }
+		set_temp_variable = { cwic_fs_us = 0.14416 }
+		set_temp_variable = { cwic_fs_canada = 0.40126 }
+	}
+	else_if = {
+		limit = { tag = COS }
+		set_temp_variable = { cwic_fs_us = 0.15858 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.34359 }
+	}
+	else_if = {
+		limit = { tag = PAR }
+		set_temp_variable = { cwic_fs_us = 0.09611 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.37723 }
+	}
+	else_if = {
+		limit = { tag = LIB }
+		set_temp_variable = { cwic_fs_us = 0.40847 }
+	}
+	else_if = {
+		limit = { tag = PAN }
+		set_temp_variable = { cwic_fs_us = 0.02643 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.36281 }
+	}
+	else_if = {
+		limit = { tag = AST }
+		set_temp_variable = { cwic_fs_us = 0.36041 }
+	}
+	else_if = {
+		limit = { tag = HUN }
+		set_temp_variable = { cwic_fs_us = 0.33638 }
+	}
+	else_if = {
+		limit = { tag = ELS }
+		set_temp_variable = { cwic_fs_us = 0.02403 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.26911 }
+	}
+	else_if = {
+		limit = { tag = LUX }
+		set_temp_variable = { cwic_fs_bank = 0.24027 }
+	}
+	else_if = {
+		limit = { tag = ISR }
+		set_temp_variable = { cwic_fs_us = 0.16819 }
+	}
+	else_if = {
+		limit = { tag = EGY }
+		set_temp_variable = { cwic_fs_us = 0.16819 }
+	}
+	else_if = {
+		limit = { tag = NIC }
+		set_temp_variable = { cwic_fs_us = 0.03604 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.11533 }
+	}
+	else_if = {
+		limit = { tag = SIA }
+		set_temp_variable = { cwic_fs_us = 0.14416 }
+	}
+	else_if = {
+		limit = { tag = CAN }
+		set_temp_variable = { cwic_fs_us = 0.14416 }
+	}
+	else_if = {
+		limit = { tag = HAI }
+		set_temp_variable = { cwic_fs_us = 0.12254 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+	}
+	else_if = {
+		limit = { tag = ETH }
+		set_temp_variable = { cwic_fs_us = 0.12014 }
+	}
+	else_if = {
+		limit = { tag = BRM }
+		set_temp_variable = { cwic_fs_us = 0.12014 }
+	}
+	else_if = {
+		limit = { tag = SWE }
+		set_temp_variable = { cwic_fs_us = 0.09611 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+	}
+	else_if = {
+		limit = { tag = VEN }
+		set_temp_variable = { cwic_fs_us = 0.08890 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+	}
+	else_if = {
+		limit = { tag = GUA }
+		set_temp_variable = { cwic_fs_bonds = 0.05286 }
+	}
+	else_if = {
+		limit = { tag = ICE }
+		set_temp_variable = { cwic_fs_us = 0.04805 }
+		set_temp_variable = { cwic_fs_us_rate = 0.025 }
+		set_temp_variable = { cwic_fs_us_years = 25 }
+	}
+	else_if = {
+		limit = { tag = HON }
+		set_temp_variable = { cwic_fs_us = 0.00721 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+		set_temp_variable = { cwic_fs_bonds = 0.02403 }
+	}
+	else_if = {
+		limit = { tag = YUG }
+		set_temp_variable = { cwic_fs_us = 0.02403 }
+	}
+	else_if = {
+		limit = { tag = LEB }
+		set_temp_variable = { cwic_fs_us = 0.02403 }
+	}
+	else_if = {
+		limit = { tag = DOM }
+		set_temp_variable = { cwic_fs_us = 0.00961 }
+		set_temp_variable = { cwic_fs_us_rate = 0.035 }
+	}
+}
+
+# Country scope, after the generic opening reserves: raised to gold and dollars held at the end of 1948, never lowered.
+cwic_raise_1949_reserves = {
+	set_temp_variable = { cwic_fs_x = 0 }
+	if = { limit = { tag = ENG } set_temp_variable = { cwic_fs_x = 51.68304 } }
+	else_if = { limit = { tag = FRA } set_temp_variable = { cwic_fs_x = 19.14987 } }
+	else_if = { limit = { tag = HOL } set_temp_variable = { cwic_fs_x = 8.67391 } }
+	else_if = { limit = { tag = BRA } set_temp_variable = { cwic_fs_x = 10.59610 } }
+	else_if = { limit = { tag = ITA } set_temp_variable = { cwic_fs_x = 10.18764 } }
+	else_if = { limit = { tag = CHL } set_temp_variable = { cwic_fs_x = 2.37872 } }
+	else_if = { limit = { tag = BEL } set_temp_variable = { cwic_fs_x = 19.72653 } }
+	else_if = { limit = { tag = RAJ } set_temp_variable = { cwic_fs_x = 7.40045 } }
+	else_if = { limit = { tag = NOR } set_temp_variable = { cwic_fs_x = 3.12357 } }
+	else_if = { limit = { tag = URG } set_temp_variable = { cwic_fs_x = 4.85354 } }
+	else_if = { limit = { tag = COL } set_temp_variable = { cwic_fs_x = 2.52288 } }
+	else_if = { limit = { tag = INO } set_temp_variable = { cwic_fs_x = 5.26201 } }
+	else_if = { limit = { tag = DEN } set_temp_variable = { cwic_fs_x = 1.85011 } }
+	else_if = { limit = { tag = CUB } set_temp_variable = { cwic_fs_x = 12.20594 } }
+	else_if = { limit = { tag = WGR } set_temp_variable = { cwic_fs_x = 4.30091 } }
+	else_if = { limit = { tag = PRU } set_temp_variable = { cwic_fs_x = 1.75400 } }
+	else_if = { limit = { tag = PHI } set_temp_variable = { cwic_fs_x = 11.74942 } }
+	else_if = { limit = { tag = TUR } set_temp_variable = { cwic_fs_x = 4.32494 } }
+	else_if = { limit = { tag = JAP } set_temp_variable = { cwic_fs_x = 6.89588 } }
+	else_if = { limit = { tag = ARG } set_temp_variable = { cwic_fs_x = 8.57780 } }
+	else_if = { limit = { tag = PAN } set_temp_variable = { cwic_fs_x = 1.72998 } }
+	else_if = { limit = { tag = CAN } set_temp_variable = { cwic_fs_x = 28.42447 } }
+	else_if = { limit = { tag = SWE } set_temp_variable = { cwic_fs_x = 3.12357 } }
+	else_if = { limit = { tag = VEN } set_temp_variable = { cwic_fs_x = 10.66819 } }
+	else_if = { limit = { tag = SAF } set_temp_variable = { cwic_fs_x = 4.78146 } }
+	else_if = { limit = { tag = SWI } set_temp_variable = { cwic_fs_x = 45.31576 } }
+	if = {
+		limit = { check_variable = { cwic_fs_x > CWIC_fx_reserves } }
+		set_variable = { CWIC_fx_reserves = cwic_fs_x }
+	}
+}

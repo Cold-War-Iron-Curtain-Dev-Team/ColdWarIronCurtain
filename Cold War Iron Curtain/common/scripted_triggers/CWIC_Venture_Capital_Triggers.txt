@@ -179,7 +179,7 @@ cwic_vc_can_draw_credit = {
 cwic_vc_can_repay_credit = {
 	cwic_vc_enabled = yes
 	check_variable = { cwic_vc_credit_drawn > 0 }
-	NOT = { check_variable = { currentMoney < 0.001 } }
+	cwic_fin_has_free_cash = yes
 }
 
 # Can list selected Boardroom holding onto the global 4-lot Secondary Auction at 85% of mark.
@@ -189,6 +189,12 @@ cwic_vc_can_list_sec = {
 	NOT = { check_variable = { cwic_vc_pos_stage^cwic_vc_idx < 3 } }
 	NOT = { check_variable = { cwic_vc_pos_tag^cwic_vc_idx = 2 } }
 	check_variable = { global.cwic_vc_sec_uid^num < 4 }
+}
+
+# The current fund is in its last year (raise year + 9 + extra years). An extension is offered only then.
+cwic_vc_fund_in_last_year = {
+	set_temp_variable = { cwic_vc_life_last = { value = cwic_vc_fund_year add = 9 add = cwic_vc_fund_extra } }
+	check_variable = { global.year = cwic_vc_life_last }
 }
 
 # True when an open Secondary Auction lot exists that ROOT does not own or already hold.

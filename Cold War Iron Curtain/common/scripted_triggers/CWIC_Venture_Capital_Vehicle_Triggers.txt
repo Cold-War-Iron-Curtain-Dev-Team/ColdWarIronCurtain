@@ -11,11 +11,18 @@ cwic_fv_can_apply = {
 	NOT = { check_variable = { cwic_fv_set_year^cwic_fv_sel = global.year } }
 }
 
-# The open question's first answer can be given: a takeover needs the money.
+# The open question's first answer can be given: a takeover needs the money, in cash that is free
+# (CWIC_Finance_Cash_Triggers.txt).
 cwic_fv_can_answer_a = {
 	has_country_flag = cwic_fv_ask_open
 	OR = {
 		NOT = { check_variable = { cwic_fv_ask = 3 } }
-		check_variable = { currentMoney > cwic_fv_ask_cash }
+		cwic_fv_can_pay_ask = yes
 	}
+}
+
+# The takeover's price, cwic_fv_ask_cash, is covered by free cash.
+cwic_fv_can_pay_ask = {
+	set_temp_variable = { cwic_fin_cost = cwic_fv_ask_cash }
+	cwic_fin_can_spend = yes
 }

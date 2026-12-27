@@ -298,7 +298,9 @@ class PackShares(unittest.TestCase):
                 for block, value in path.bridge_volatility.items():
                     nearest = min(path.solved, key=lambda known: (abs(known - block), known))
                     self.assertEqual(value, max(floor, scale * path.solved[nearest]))
-                    self.assertTrue(0.008 < value < 0.08, (block, value))   # a share moves by one to several percent a week
+                    # A share moves by one to several percent a week. Its own part can be less: Standard Oil (New Jersey)
+                    # kept so close to the line between its closes in 1960 to 1964 that about half a percent is left.
+                    self.assertTrue(0.005 < value < 0.08, (block, value))
 
     def test_the_reference_engine_reads_the_same_level(self):
         market = pack()

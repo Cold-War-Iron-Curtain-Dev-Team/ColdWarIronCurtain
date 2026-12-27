@@ -1,0 +1,18 @@
+# CWIC finance triggers. The steps are in common/scripted_effects/CWIC_Finance_Cash.txt. Hand-written.
+# A trigger cannot run the economy's loop over the open trade orders, so it reads the held sum as it was last
+# kept in cwic_fin_held: once a day for a player and for every country that keeps a book, a ledger or a
+# vehicle (CWIC_Finance_Cash_on_actions.txt), and at every payment. The step that pays tests the figure of
+# its own moment, so a trigger that is a day behind lets no held cash be spent.
+# Both set temp cwic_fin_free, the treasury less the held cash, for the caller to read.
+
+# Is any cash free?
+cwic_fin_has_free_cash = {
+	set_temp_variable = { cwic_fin_free = { value = currentMoney subtract = cwic_fin_held } }
+	check_variable = { cwic_fin_free > 0 }
+}
+
+# Is there more free cash than cwic_fin_cost treasury units?
+cwic_fin_can_spend = {
+	set_temp_variable = { cwic_fin_free = { value = currentMoney subtract = cwic_fin_held } }
+	check_variable = { cwic_fin_free > cwic_fin_cost }
+}

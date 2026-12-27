@@ -1,5 +1,5 @@
 {
-  "version": "3.0",
+  "version": "5.0",
   "coverage_start": "1945-05-23",
   "coverage_end": "1992-12-31",
   "conversion": {
@@ -22,15 +22,6 @@
     "volatility_block_years": 5,
     "minimum_weekly_volatility": 0.004,
     "caps": {"gdp_share": 0.1, "asset_share": 0.02},
-    "options": {
-      "risk_free_annual": 0.04,
-      "min_weekly_vol": 0.01,
-      "max_tenor_weeks": 26,
-      "tenors_weeks": [4, 12, 26],
-      "moneyness_offsets": [-0.1, -0.05, 0.0, 0.05, 0.1],
-      "max_open_positions": 24,
-      "max_contracts_per_order": 100
-    },
     "shocks": {
       "default": {"persistent": 0.85, "transient": -0.2, "note": "Host government enters sovereign default (first proposal, tunable)."},
       "capitulation": {"persistent": 0.6, "transient": 0, "note": "Host capitulates. The venue is also suspended while it lasts (first proposal, tunable)."},
@@ -70,10 +61,12 @@
     "london": {
       "name": "London Stock Exchange", "host": "ENG", "source": "lse-history",
       "fees": [
-        {"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "note": "Stamp duty on share purchases, 1 percent before 1974. Brokers' commission is not included."},
-        {"from": "1974-01-01", "buy_percent": 2.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Stamp duty raised to 2 percent in 1974. The source gives the year only."},
-        {"from": "1984-01-01", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 1 percent in the 1984 Budget. The source gives the year only."},
-        {"from": "1986-01-01", "buy_percent": 0.5, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 0.5 percent in 1986. The source gives the year only."}
+        {"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "finance-act-1947-s52", "note": "Stamp duty on a purchase, 1 percent: the Act of 1947 doubled the duties that were chargeable before 1 August 1947. Brokers' commission is not included."},
+        {"from": "1947-08-01", "buy_percent": 2.0, "sell_percent": 0, "status": "sourced", "source": "finance-act-1947-s52", "note": "Doubled from 1 August 1947."},
+        {"from": "1963-08-01", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "finance-act-1963-s73", "note": "Back to 1 percent from 1 August 1963."},
+        {"from": "1974-05-01", "buy_percent": 2.0, "sell_percent": 0, "status": "sourced", "source": "finance-act-1974-sch11", "note": "2 percent from 1 May 1974. Buyers living outside the sterling area kept the old rate; the pack does not model that."},
+        {"from": "1984-03-12", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "finance-act-1984-s109", "note": "1 percent for exchange deals from 12 March 1984."},
+        {"from": "1986-10-27", "buy_percent": 0.5, "sell_percent": 0, "status": "sourced", "source": "hmrc-stsm011100", "note": "0.5 percent from 27 October 1986. The promise of 1990 to end the duty was never carried out."}
       ]
     },
     "bombay": {
@@ -87,6 +80,10 @@
     "sao-paulo": {
       "name": "Bolsa Oficial de Valores de São Paulo", "host": "BRA", "source": "sao-paulo-1949",
       "fees": [{"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+    },
+    "reference": {
+      "name": "No exchange", "host": null, "fees": [],
+      "note": "Gold and currencies: a price that a central bank or the market sets. No host, no charge, and no part in what moves an exchange."
     }
   },
   "currencies": {
@@ -242,6 +239,165 @@
           {"date": "1988-01-12", "factor": 2, "kind": "2 for 1 stock split", "source": "ford-splits"}
         ]
       }
+    },
+    "general-motors": {
+      "ui_key": "GM", "initial_points": 50, "slot": 132, "kind": "common_stock", "name": "General Motors common stock",
+      "currency": "usd", "base_week": "1949-05-23", "corporation": "gm",
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "Each close is restated to the share after the last event: it is divided by the factors of the events after its date. The dates are the first days on which only the new shares trade (1950, 1989) or on which the Dow Jones averages count them (1955). No close lies between the dates the sources give for one event, so the choice of date moves no figure. Cash dividends are excluded.",
+        "events": [
+          {"date": "1950-10-03", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1950-10-09"},
+          {"date": "1955-11-09", "factor": 3, "kind": "3 for 1, paid as a 200 percent stock dividend", "source": "cfc-1955-11-14"},
+          {"date": "1989-03-29", "factor": 2, "kind": "2 for 1, paid as a 100 percent stock dividend", "source": "iht-1989-03-30"}
+        ]
+      }
+    },
+    "exxon": {
+      "ui_key": "Exxon", "initial_points": 50, "slot": 133, "kind": "common_stock", "name": "Standard Oil (N.J.) common stock",
+      "currency": "usd", "base_week": "1949-05-23", "corporation": "exxon",
+      "names": [{"from": "1972-11-01", "name": "Exxon common stock", "source": "bqr-titles-1973-01"}],
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "Each close is restated to the share after the last event: it is divided by the factors of the events after its date. The dates are the first days on which only the new shares trade, or on which the Dow Jones averages count them (1956). The 2 percent stock dividend of 1949 comes before the path begins and moves only the close of 1948. The rights offering of November 1957 is not an event here: by the prices of the day it was worth about 0.3 percent of the share. No close lies between the dates the sources give for one event, so the choice of date moves no figure. Cash dividends are excluded.",
+        "events": [
+          {"date": "1949-04-20", "factor": 1.02, "kind": "2 percent stock dividend", "source": "cfc-1949-04-25"},
+          {"date": "1951-06-13", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1951-06-18"},
+          {"date": "1956-03-19", "factor": 3, "kind": "3 for 1, paid as a 200 percent stock dividend", "source": "cfc-1956-03-26"},
+          {"date": "1976-07-26", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1976-08-02"},
+          {"date": "1981-06-12", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1981-06-18"},
+          {"date": "1987-09-15", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1987-09-24"}
+        ]
+      }
+    },
+    "chrysler": {
+      "ui_key": "Chrysler", "initial_points": 50, "slot": 134, "kind": "common_stock", "name": "Chrysler common stock",
+      "currency": "usd", "base_week": "1949-05-23", "corporation": "chrysler",
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "Each close is restated to the share after the last event: it is divided by the factors of the events after its date. The dates are the days on which the Dow Jones averages first count the new shares (1963, 1964) or on which the Chronicle's table marks the split (1986, 1987). No close lies between the dates the sources give for one event, so the choice of date moves no figure. Cash dividends are excluded.",
+        "events": [
+          {"date": "1963-05-13", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1963-05-20"},
+          {"date": "1964-01-13", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1964-01-20"},
+          {"date": "1986-03-06", "factor": 1.5, "kind": "3 for 2, paid as a 50 percent stock dividend", "source": "cfc-1986-03-13"},
+          {"date": "1987-04-14", "factor": 1.5, "kind": "3 for 2, paid as a 50 percent stock dividend", "source": "cfc-1987-04-23"}
+        ]
+      }
+    },
+    "pan-am": {
+      "ui_key": "PanAm", "initial_points": 50, "slot": 135, "kind": "common_stock", "name": "Pan American common stock",
+      "currency": "usd", "base_week": "1949-05-23",
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "Each close is restated to the share after the last event: it is divided by the factors of the events after its date. The 1964 date is the first day on which only the new shares trade. The 1967 date is inferred: the last day of the when-issued line was Friday, May 26, the day the shares were paid. From 1984 the share is that of the holding company, Pan Am Corporation, one for one. No close lies between the dates the sources give for one event, so the choice of date moves no figure. Cash dividends are excluded.",
+        "events": [
+          {"date": "1964-06-22", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1964-06-29"},
+          {"date": "1967-05-29", "factor": 2, "kind": "2 for 1 stock split (date inferred)", "source": "cfc-1967-05-29"}
+        ]
+      }
+    },
+    "united-fruit": {
+      "ui_key": "UnitedFruit", "initial_points": 50, "slot": 136, "kind": "common_stock", "name": "United Fruit common stock",
+      "currency": "usd", "base_week": "1949-05-23", "corporation": "united_fruit",
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "No split was found between 1948 and the merger of 1970. United Brands, which followed, is another share and is not in this series. Cash dividends are excluded.",
+        "events": []
+      }
+    },
+    "anaconda": {
+      "ui_key": "Anaconda", "initial_points": 50, "slot": 137, "kind": "common_stock", "name": "Anaconda common stock",
+      "currency": "usd", "base_week": "1949-05-23", "corporation": "anaconda_copper",
+      "relative": {"base": "nyse-basket", "volatility_scale": 1},
+      "market_value": null,
+      "corporate_actions": {
+        "basis": "per-share",
+        "note": "Each close is restated to the share after the last event: it is divided by the factors of the events after its date. The date is the day on which the Dow Jones averages first count the new shares. No close lies between the dates the sources give for one event, so the choice of date moves no figure. Cash dividends are excluded.",
+        "events": [
+          {"date": "1967-06-12", "factor": 2, "kind": "2 for 1 stock split", "source": "cfc-1967-06-19"}
+        ]
+      }
+    },
+    "gold": {
+      "ui_key": "GOLD", "slot": 138, "kind": "commodity", "name": "Gold (US dollars an ounce)",
+      "currency": "usd", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "london-gold", "market_from": "1960-01-01", "market_source": "boe-qb-1961-q4", "moves_from": "1968-03-18", "moves_source": "boe-qb-1969-q4",
+        "official": [
+          {"from": "1945-05-21", "price": 35, "source": "imf-ar-1953", "note": "35 dollars an ounce, the par value of the dollar."}
+        ]
+      }
+    },
+    "pound": {
+      "ui_key": "GBP", "slot": 139, "kind": "currency", "name": "Pound sterling (US cents)",
+      "currency": "usd", "issuer": "ENG", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "oecd-fx-gbp", "units": 1, "market_from": "1971-08-23", "market_source": "boe-qb-1971-q4-commentary",
+        "official": [
+          {"from": "1945-05-21", "price": 403, "source": "imf-ar-1950", "note": "4.03 dollars per pound."},
+          {"from": "1949-09-18", "price": 280, "source": "imf-ar-1950", "note": "2.80 dollars per pound."},
+          {"from": "1967-11-18", "price": 240, "source": "imf-ar-1968", "note": "2.40 dollars per pound."}
+        ]
+      }
+    },
+    "mark": {
+      "ui_key": "DEM", "slot": 140, "kind": "currency", "name": "German mark (US cents)",
+      "currency": "usd", "issuer": "WGR", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "oecd-fx-dem", "units": 1, "market_from": "1971-05-10", "market_source": "frb-1971-09",
+        "official": [
+          {"from": "1945-05-21", "units_per_usd": 3.333333, "source": "imf-ar-1950"},
+          {"from": "1949-09-19", "units_per_usd": 4.2, "source": "imf-ar-1950"},
+          {"from": "1961-03-06", "units_per_usd": 4, "source": "bundesbank-2001"},
+          {"from": "1969-09-30", "units_per_usd": 3.7312, "source": "fred-oecd-fx-dem", "note": "The mark was left to the market from 30 September to 26 October 1969 (BIS, 40th Annual Report, p. 135): the average of October stands for these four weeks."},
+          {"from": "1969-10-27", "units_per_usd": 3.66, "source": "bundesbank-2001"}
+        ]
+      }
+    },
+    "french-franc": {
+      "ui_key": "FRF", "slot": 141, "kind": "currency", "name": "New French franc (US cents)",
+      "currency": "usd", "issuer": "FRA", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "oecd-fx-frf", "units": 1, "market_from": "1971-12-20", "market_source": "frb-1972-03",
+        "official": [
+          {"from": "1945-05-21", "units_per_usd": 2.14392, "source": "imf-ar-1950"},
+          {"from": "1949-09-20", "units_per_usd": 3.5, "source": "imf-ar-1950"},
+          {"from": "1957-08-12", "units_per_usd": 4.2, "source": "frb-bms-supplement-15"},
+          {"from": "1958-12-29", "units_per_usd": 4.93706, "source": "frb-bms-supplement-15"},
+          {"from": "1969-08-10", "units_per_usd": 5.55419, "source": "bundesbank-2001", "note": "From August 1971 the rate of the official (commercial) market."}
+        ]
+      }
+    },
+    "swiss-franc": {
+      "ui_key": "CHF", "slot": 142, "kind": "currency", "name": "Swiss franc (US cents)",
+      "currency": "usd", "issuer": "SWI", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "oecd-fx-chf", "units": 1, "market_from": "1971-08-16", "market_source": "frb-1972-03",
+        "official": [
+          {"from": "1945-05-21", "units_per_usd": 4.37282, "source": "bundesbank-2001", "note": "The gold parity. The National Bank dealt on both sides of it, and the dollar often stood up to two per cent below it."},
+          {"from": "1971-05-10", "units_per_usd": 4.0841, "source": "bis-ar-1971"}
+        ]
+      }
+    },
+    "yen": {
+      "ui_key": "JPY", "slot": 143, "kind": "currency", "name": "100 Japanese yen (US cents)",
+      "currency": "usd", "issuer": "JAP", "volatility_scale": 1, "market_value": null,
+      "reference": {
+        "series": "oecd-fx-jpy", "units": 100, "market_from": "1971-08-28", "market_source": "bis-ar-1972",
+        "official": [
+          {"from": "1945-05-21", "units_per_usd": 360, "source": "imf-ar-1953"}
+        ]
+      }
     }
   },
   "listings": [
@@ -253,7 +409,22 @@
     {"asset": "johannesburg-basket", "venue": "johannesburg", "from": "1945-05-23", "source": "jse-history"},
     {"asset": "sao-paulo-basket", "venue": "sao-paulo", "from": "1968-02-02", "source": "ipea-ibovespa-monthly"},
     {"asset": "general-electric", "venue": "nyse", "from": "1948-01-02", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then."},
-    {"asset": "ford-motor", "venue": "nyse", "from": "1956-03-12", "source": "bqr-nyse-1957-01", "note": "The earliest day the issue gives a sale (the year's highest). The share is in no January issue before 1957; the day it was listed is not in the pages read."}
+    {"asset": "ford-motor", "venue": "nyse", "from": "1956-03-12", "source": "bqr-nyse-1957-01", "note": "The earliest day the issue gives a sale (the year's highest). The share is in no January issue before 1957; the day it was listed is not in the pages read."},
+    {"asset": "general-motors", "venue": "nyse", "from": "1948-01-02", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then."},
+    {"asset": "exxon", "venue": "nyse", "from": "1948-01-02", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then."},
+    {"asset": "chrysler", "venue": "nyse", "from": "1948-01-02", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then."},
+    {"asset": "pan-am", "venue": "nyse", "from": "1948-01-02", "until": "1991-09-25", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then. Pays nothing: the company's own statement, and a court's later finding that the estate could not pay even its administrative claims (175 B.R. 438). The clause of the final plan on the common stock was not found.",
+     "ending": {"paid": false, "source": "ft-1991-10-05", "text": "Pan Am has said that its shares will be cancelled and extinguished. The New York Stock Exchange halted trading in them on September 24, 1991, and suspended them the next day."}},
+    {"asset": "united-fruit", "venue": "nyse", "from": "1948-01-02", "until": "1970-07-01", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then. The merger gave 1.7 United Brands shares and one new preferred share for each United Fruit share, worth 35.2 to 36.6 dollars on July 1 at the prices of the Chronicle's table. The game pays the last close, 36 1/2.",
+     "ending": {"paid": true, "source": "cfc-1970-07-06", "text": "AMK Corporation and United Fruit have merged into United Brands Company. United Fruit shares last traded in New York on June 30, 1970."}},
+    {"asset": "anaconda", "venue": "nyse", "from": "1948-01-02", "until": "1977-01-13", "source": "bqr-nyse-1949-01", "note": "The day of the earliest price the issue prints for the share (the opening of 1948): it was listed by then. The merger gave half an Atlantic Richfield share and 6 dollars for each Anaconda share, 33.19 dollars at that day's close. The game pays the last close, 32 3/8.",
+     "ending": {"paid": true, "source": "cfc-1977-01-20", "text": "The Anaconda Company has been merged into a subsidiary of Atlantic Richfield. Its shares last traded in New York on January 12, 1977."}},
+    {"asset": "gold", "venue": "reference", "from": "1945-05-23", "source": "imf-ar-1953"},
+    {"asset": "pound", "venue": "reference", "from": "1945-05-23", "source": "imf-ar-1950"},
+    {"asset": "mark", "venue": "reference", "from": "1945-05-23", "source": "imf-ar-1950"},
+    {"asset": "french-franc", "venue": "reference", "from": "1945-05-23", "source": "imf-ar-1950"},
+    {"asset": "swiss-franc", "venue": "reference", "from": "1945-05-23", "source": "bundesbank-2001"},
+    {"asset": "yen", "venue": "reference", "from": "1945-05-23", "source": "imf-ar-1953"}
   ],
   "series": {
     "ibm-weekly-1959": {"name": "IBM common stock, last session of the week", "kind": "close", "frequency": "weekly", "unit": "USD per contemporary share", "publisher": "Box, Jenkins and Reinsel via Purdue University", "source": "purdue-ibm-1959"},
@@ -367,6 +538,27 @@
       "name": "Commercial exchange rate, sale, monthly average (Banco Central do Brasil through Ipeadata series BM12_ERV12)",
       "frequency": "monthly", "kind": "average", "unit": "pre-1967 cruzeiros per US dollar (the published value in reais multiplied by 2.75e15)",
       "publisher": "Instituto de Pesquisa Economica Aplicada, from Banco Central do Brasil", "source": "ipea-fx-brl-monthly"
+    },
+    "oecd-fx-dem": {
+      "name": "German marks per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02DEM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "marks per US dollar (published in euro units, multiplied by 1.95583, the rate of Council Regulation (EC) No 2866/98)",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-dem"
+    },
+    "oecd-fx-frf": {
+      "name": "New French francs per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02FRM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "new francs per US dollar (published in euro units, multiplied by 6.55957, the rate of Council Regulation (EC) No 2866/98)",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-frf"
+    },
+    "oecd-fx-chf": {
+      "name": "Swiss francs per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02CHM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "Swiss francs per US dollar",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-chf"
+    },
+    "london-gold": {
+      "name": "Gold in London, monthly average of the daily fixings",
+      "frequency": "monthly", "kind": "average", "unit": "US dollars per fine ounce",
+      "publisher": "Bank of England to November 1971, World Bank from December 1971",
+      "note": "To March 1968 the fixing was in sterling and the Bank prints an estimated dollar equivalent. The average of March 1968 covers 1 to 14 March: the market was closed for the rest of the month. The World Bank's figures are in whole dollars."
     }
   },
   "sources": {
@@ -522,7 +714,11 @@
     "imf-ar-1953": {"title": "International Monetary Fund, Annual Report 1953", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1953.pdf"},
     "imf-ar-1967": {"title": "International Monetary Fund, Annual Report 1967", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1967.pdf"},
     "imf-ar-1968": {"title": "International Monetary Fund, Annual Report 1968", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1968.pdf"},
-    "ifs-commentary-89": {"title": "Hawkins and McCrae, Stamp Duty on Share Transactions, Institute for Fiscal Studies Commentary 89", "url": "https://ifs.org.uk/sites/default/files/output_url_files/comm89.pdf"},
+    "finance-act-1947-s52": {"title": "Finance Act 1947, section 52, as enacted", "url": "https://www.legislation.gov.uk/ukpga/Geo6/10-11/35/section/52/enacted"},
+    "finance-act-1963-s73": {"title": "Finance Act 1963, section 73, as enacted (rates in section 55 and Schedule 11)", "url": "https://www.legislation.gov.uk/ukpga/1963/25/section/73/enacted"},
+    "finance-act-1974-sch11": {"title": "Finance Act 1974, Schedule 11, as enacted", "url": "https://www.legislation.gov.uk/ukpga/1974/30/schedule/11/enacted"},
+    "finance-act-1984-s109": {"title": "Finance Act 1984, section 109, as enacted", "url": "https://www.legislation.gov.uk/ukpga/1984/43/section/109/enacted"},
+    "hmrc-stsm011100": {"title": "HM Revenue and Customs, Stamp Taxes on Shares Manual, STSM011100", "url": "https://www.gov.uk/hmrc-internal-manuals/stamp-taxes-shares-manual/stsm011100"},
     "world-bank-market-cap": {"title": "World Bank, World Development Indicators, market capitalisation of listed domestic companies, current US dollars (CM.MKT.LCAP.CD)", "url": "https://api.worldbank.org/v2/indicator/CM.MKT.LCAP.CD?format=json"},
     "maddison-2023": {"title": "Maddison Project Database 2023 (doi:10.34894/INZBF2, CC BY 4.0), file mpd2023_web.xlsx, sheet Full data: real GDP as GDP per head times population; growth from one year to the next", "url": "https://doi.org/10.34894/INZBF2"},
     "bqr-nyse-1949-01": {"title": "Bank and Quotation Record, January 1949 (prices in December 1948), New York Stock Exchange - Stocks", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/bankquotation/cfc_19490110_bq.pdf"},
@@ -576,6 +772,47 @@
     "bqr-splits-1984-01": {"title": "Bank and Quotation Record, January 1984, 1983 Stock Dividends and Splits, New York Stock Exchange", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/bankquotation/cfc_198401XX_bq.pdf", "note": "printed p. 195; PDF p. 197: 'General Electric Co. ... Two-for-one ... Apr. 28'. The company's 1983 report gives the month only."},
     "ge-annual-report-1987": {"title": "General Electric Company, Annual Report 1987", "url": "https://archive.org/download/generalelectriccompanyannualreports/generalelectric1987_djvu.txt", "note": "Board report: 'common stock, which was split 2-for-1 on April 23, 1987'. The report does not say whether this is the record, distribution or ex day."},
     "cfc-1962-07-16": {"title": "Commercial and Financial Chronicle, July 16, 1962, New York Stock Exchange Stock Record (week of July 9 to 13)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19620716.pdf", "note": "PDF p. 16 (vol. p. 228): from Monday July 9 the record carries one line, 'Ford Motor Co new 2.50'. The issue of July 9 (week of July 2 to 6) still lists the old shares and a when-issued line."},
-    "ford-splits": {"title": "Ford Motor Company investor site, 'Stock Splits' page, as copied in 2009 and 2011", "url": "https://ophelia.sdsu.edu:8443/ford/03-12-2011/investors/shareholder-services/stock-splits.html", "note": "Payment dates: May 24, 1977, 5 for 4; December 1, 1983, 3 for 2; June 2, 1986, 3 for 2; January 12, 1988, 2 for 1."}
+    "ford-splits": {"title": "Ford Motor Company investor site, 'Stock Splits' page, as copied in 2009 and 2011", "url": "https://ophelia.sdsu.edu:8443/ford/03-12-2011/investors/shareholder-services/stock-splits.html", "note": "Payment dates: May 24, 1977, 5 for 4; December 1, 1983, 3 for 2; June 2, 1986, 3 for 2; January 12, 1988, 2 for 1."},
+    "cfc-1950-10-09": {"title": "Commercial and Financial Chronicle, October 9, 1950, New York Stock Exchange Stock Record (week of October 2 to 6)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19501009.pdf", "note": "PDF p. 15: General Motors' old line has no sales after Monday, October 2; from October 3 only the new 5 dollar par shares trade."},
+    "cfc-1955-11-14": {"title": "Commercial and Financial Chronicle, November 14, 1955, Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19551114.pdf", "note": "PDF p. 37, note on November 9: the averages give effect to the distribution of two additional General Motors shares for each share held. The old line's last day was November 7 (PDF p. 21); November 8 was a holiday."},
+    "iht-1989-03-30": {"title": "International Herald Tribune, No. 33000, March 30, 1989, p. 10, Wednesday's NYSE closing", "url": "https://archive.org/details/InternationalHeraldTribune1989FranceEnglish", "note": "First day of the new General Motors shares, March 29; the old shares closed at 83 1/2 the day before."},
+    "cfc-1949-04-25": {"title": "Commercial and Financial Chronicle, April 25, 1949, New York Stock Exchange Stock Record (week of April 16 to 22)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19490425.pdf", "note": "PDF p. 24: Standard Oil of New Jersey marked ex-dividend on April 20 for 1.50 dollars in cash and 2 percent in stock."},
+    "cfc-1951-06-18": {"title": "Commercial and Financial Chronicle, June 18, 1951, New York Stock Exchange Stock Record (week of June 11 to 15) and Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19510618.pdf", "note": "PDF pp. 23 and 33: the new 15 dollar par Standard Oil (New Jersey) shares trade from June 13."},
+    "cfc-1956-03-26": {"title": "Commercial and Financial Chronicle, March 26, 1956, Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19560326.pdf", "note": "PDF p. 35, note on March 19: Standard Oil (New Jersey), three for one."},
+    "cfc-1976-08-02": {"title": "Commercial and Financial Chronicle, August 2, 1976, statistical supplement (consolidated trading, week ending July 30, 1976)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19760802_supplement.pdf", "note": "PDF p. 4: Exxon marked for the split on July 26."},
+    "cfc-1981-06-18": {"title": "Commercial and Financial Chronicle, June 18, 1981, statistics for the week ending June 12, 1981", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19810618.pdf", "note": "PDF p. 4: Exxon marked for the split on June 12, the when-issued line suspended."},
+    "cfc-1987-09-24": {"title": "Commercial and Financial Chronicle, September 24, 1987, Consolidated Trading For All NYSE Issues (week of September 14 to 18, 1987)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19870924.pdf", "note": "PDF p. 6: Exxon's old shares close at 94 on September 14, the new ones at 46 3/4 on September 15."},
+    "bqr-titles-1973-01": {"title": "Bank and Quotation Record, January 1973, issues that changed their corporate titles in 1972", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/bankquotation/cfc_197301XX_bq.pdf", "note": "Printed p. 75, PDF p. 77: Standard Oil Co. (New Jersey) to Exxon Corp., November 1, 1972."},
+    "cfc-1963-05-20": {"title": "Commercial and Financial Chronicle, May 20, 1963, Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19630520.pdf", "note": "PDF p. 40, note on May 13: Chrysler's distribution of one additional share for each share held."},
+    "cfc-1964-01-20": {"title": "Commercial and Financial Chronicle, January 20, 1964, Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19640120.pdf", "note": "PDF p. 36, note on January 13: Chrysler's distribution of one additional share for each share held."},
+    "cfc-1986-03-13": {"title": "Commercial and Financial Chronicle, March 13, 1986, consolidated trading (week ending March 7, 1986)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19860313.pdf", "note": "PDF p. 3: Chrysler marked for the split on March 6."},
+    "cfc-1987-04-23": {"title": "Commercial and Financial Chronicle, April 23, 1987, consolidated trading (week ending April 17, 1987)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19870423.pdf", "note": "PDF p. 3: Chrysler marked for the split on April 14."},
+    "cfc-1964-06-29": {"title": "Commercial and Financial Chronicle, June 29, 1964, New York Stock Exchange Stock Record (week of June 22 to 26)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19640629.pdf", "note": "PDF p. 21: from June 22 only Pan American's new 50 cent par shares trade."},
+    "cfc-1967-05-29": {"title": "Commercial and Financial Chronicle, May 29, 1967, Recent New Listings on New York Stock Exchange", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19670529.pdf", "note": "PDF p. 43: Pan American's when-issued line trades to Friday, May 26, and is gone from the table of June 5."},
+    "cfc-1967-06-19": {"title": "Commercial and Financial Chronicle, June 19, 1967, Dow Jones stock and bond averages", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19670619.pdf", "note": "PDF p. 43, note on June 12: Anaconda's distribution of one additional share for each share held."},
+    "cfc-1970-07-06": {"title": "Commercial and Financial Chronicle, July 6, 1970, NYSE weekly table (week of June 29 to July 2) and advertisement", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19700706.pdf", "note": "PDF p. 16: United Fruit 35 to 36 1/2 on June 30, name changed to United Brands, which trades from July 1. PDF p. 52: 'The merger of AMK Corporation and United Fruit Company has been consummated and the new name is now UNITED BRANDS COMPANY'."},
+    "cfc-1977-01-20": {"title": "Commercial and Financial Chronicle, January 20, 1977, statistical section (consolidated trading, week of January 10 to 14, 1977)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19770120_supplement.pdf", "note": "PDF p. 1: Anaconda last traded on January 12, close 32 3/8. The merger of that day is in Atlantic Richfield's Form 10-K for 1977, Item 4."},
+    "ft-1991-10-05": {"title": "Financial Times, No. 31574, October 5/6, 1991, Weekend section p. IV, 'A grounded Pan Am investor'", "url": "https://archive.org/details/FinancialTimes1991UKEnglish", "note": "The company said that existing equity would be 'cancelled and extinguished'. 'The New York Stock Exchange halted trading in its shares that afternoon, and the following day they were suspended, pending a delisting.'"},
+    "bqr-nyse-1970-07": {"title": "Bank and Quotation Record, July 1970 (prices in June 1970), New York Stock Exchange - Stocks", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/bankquotation/cfc_197007XX_bq.pdf"},
+    "cfc-nyse-1977-01-20": {"title": "Commercial and Financial Chronicle, January 20, 1977, statistical section, New York Stock Exchange (consolidated trading, week of January 10 to 14, 1977)", "url": "https://fraser.stlouisfed.org/files/docs/publications/cfc/cfc_19770120_supplement.pdf"},
+    "iht-nyse-1991-09-25": {"title": "International Herald Tribune, No. 33771, Wednesday 25 September 1991, p. 13, Tuesday's NYSE closing", "url": "https://archive.org/details/InternationalHeraldTribune1991FranceEnglish"},
+    "fred-oecd-fx-dem": {"title": "OECD, US dollar exchange rate, average of daily rates, Germany, through FRED (CCUSMA02DEM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02DEM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02DEM618N", "terms": "FRED marks the series: citation required."},
+    "fred-oecd-fx-frf": {"title": "OECD, US dollar exchange rate, average of daily rates, France, through FRED (CCUSMA02FRM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02FRM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02FRM618N", "terms": "FRED marks the series: citation required."},
+    "fred-oecd-fx-chf": {"title": "OECD, US dollar exchange rate, average of daily rates, Switzerland, through FRED (CCUSMA02CHM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02CHM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02CHM618N", "terms": "FRED marks the series: citation required."},
+    "boe-qb-1961-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1961 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1961/statistical-annex-qb-1961-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1963-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1963 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1963/statistical-annex-qb-1963-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1965-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1965 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1965/statistical-annex-qb-1965-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1966-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1966 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1966/statistical-annex-qb-1966-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1967-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1967 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1967/statistical-annex-qb-1967-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1968-q1": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1968 Q1, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1968/statistical-annex-qb-1968-q1.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1969-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1969 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1969/statistical-annex-qb-1969-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "boe-qb-1971-q4": {"title": "Bank of England Quarterly Bulletin, statistical annex, 1971 Q4, London gold price (monthly average of the daily fixings)", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1971/statistical-annex-qb-1971-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "worldbank-pink-sheet": {"title": "World Bank, Commodity Price Data (the Pink Sheet), monthly prices, gold: London afternoon fixing, average of daily rates, in whole dollars", "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx", "terms": "CC BY 4.0"},
+    "bundesbank-2001": {"title": "Deutsche Bundesbank, Exchange rate statistics, February 2001, table V.1, parities and central rates, printed pages 54 and 55", "url": "https://bundesbank.de/resource/blob/709590/6d16e61e41d449256795308544bb177a/mL/2001-02-exchange-rate-statistics-data.pdf"},
+    "boe-qb-1971-q4-commentary": {"title": "Bank of England Quarterly Bulletin, December 1971, Commentary, printed page 435", "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1971/commentary-qb-1971-q4.pdf", "rights": "https://www.bankofengland.co.uk/legal"},
+    "frb-1971-09": {"title": "Board of Governors of the Federal Reserve System, Federal Reserve Bulletin, September 1971, notes to the table of foreign exchange rates", "url": "https://fraser.stlouisfed.org/files/docs/publications/FRB/1970s/frb_091971.pdf"},
+    "frb-1972-03": {"title": "Board of Governors of the Federal Reserve System, Federal Reserve Bulletin, March 1972, Treasury and Federal Reserve foreign exchange operations, printed pages 244 and 249", "url": "https://fraser.stlouisfed.org/files/docs/publications/FRB/1970s/frb_031972.pdf"},
+    "bis-ar-1971": {"title": "Bank for International Settlements, 41st Annual Report (1971), printed page 151", "url": "https://www.bis.org/publications/annual-report-1971.pdf"},
+    "bis-ar-1972": {"title": "Bank for International Settlements, 42nd Annual Report (1972), printed page 27", "url": "https://www.bis.org/publications/annual-report-1972.pdf"}
   }
 }

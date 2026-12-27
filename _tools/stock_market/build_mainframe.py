@@ -8,7 +8,7 @@ Writes, under Cold War Iron Curtain:
   gfx/fonts/cwic_printer_16.fnt and .dds  the printer face (printer_font.py)
 Nothing in them is edited by hand: change the layout or the drawing here and run build_baselines.py.
 
-The look is read-only: no ticket, options or Venture view (the user's ruling of 2026-12-17). It shows the
+The look only shows: no view of the State and no Venture view (the user's ruling of 2026-12-17). It has the
 selected asset's latest close in the console's display lamps, and the quotes, the weekly record or the
 holdings on the paper. Every click is one of the screen's own effects, or one of the two in the effects file
 written here, which step the selection through the listed assets.
@@ -82,12 +82,15 @@ TEXT_X = PAPER[0] + HOLES + 10  # the left margin of the print
 ROWS = 18                       # printed rows of the asset list (cwic_stock_screen_page in the screen's effects)
 
 # The six operating lights under the 650's own labels, in its two rows of three (Manual of Operation, p. 50).
-# What lights each in the game is the mod's choice; its tooltip says. (name, label, trigger, tooltip key)
+# What lights each in the game is the mod's choice; its tooltip says. PUNCH, the light of cards going out, is lit
+# in a week in which the managers of the country's state fund dealt. (name, label, trigger, tooltip key)
 OPERATING = (
     ("data", "DATA ADDRESS", "check_variable = { global.cwic_stock_quote^cwic_stock_screen_slot > 0 }",
      "CWIC_mf_lamp_data_tip"),
     ("program", "PROGRAM", "check_variable = { global.cwic_stock_weekday < 5 }", "CWIC_mf_lamp_program_tip"),
-    ("punch", "PUNCH", "has_country_flag = cwic_stock_pending_orders", "CWIC_mf_lamp_punch_tip"),
+    ("punch", "PUNCH", ("has_variable = cwic_st_fund_dealt_week "
+                        "check_variable = { cwic_st_fund_dealt_week = global.cwic_stock_week }"),
+     "CWIC_mf_lamp_punch_tip"),
     ("instruction", "INSTRUCTION ADDRESS", "check_variable = { global.cwic_stock_weekday > 4 }",
      "CWIC_mf_lamp_instruction_tip"),
     ("accumulator", "ACCUMULATOR", "check_variable = { cwic_stock_lots^cwic_stock_screen_slot > 0 }",
@@ -99,6 +102,7 @@ LIST_VIEW = ("NOT = { has_country_flag = cwic_stock_screen_history } "
              "NOT = { has_country_flag = cwic_stock_screen_portfolio }")
 RECORD_VIEW = "has_country_flag = cwic_stock_screen_history"
 HOLDINGS_VIEW = "has_country_flag = cwic_stock_screen_portfolio"      # its click clears the record's flag
+KEEPS_FUND = "cwic_st_keeps_fund = yes"
 SELECTED = "check_variable = { v = cwic_stock_screen_slot }"
 
 # print columns: (x from the margin, width)
@@ -321,8 +325,12 @@ def paper_at(dy):
 def list_view():
     m = TEXT_X
     els = [print_line("mf_hdr_" + n, m + col[0], paper_at(0), col[1], key_text, fmt=fmt) for n, col, key_text, fmt in (
-        ("asset", NAME, "CWIC_wb_col_asset", "left"), ("close", CLOSE, "CWIC_wb_col_quote", "right"),
+        ("close", CLOSE, "CWIC_wb_col_quote", "right"),
         ("change", CHANGE, "CWIC_wb_col_change", "right"), ("held", HELD, "CWIC_wb_col_held", "right"))]
+    els += [button("mf_filter", m, paper_at(0), 110, LINE, "CWIC_ipo_filter", click="cwic_stock_click_filter",
+                   tip="CWIC_ipo_filter_tip", sprite="blank", font="ink"),
+            button("mf_recent", m + 116, paper_at(0), 174, LINE, "CWIC_ipo_recent", click="cwic_stock_click_recent",
+                   tip="CWIC_ipo_notice_tip", sprite="blank", font="ink")]
     els.append(grid("mf_rows", m, paper_at(2 * LINE), 560, ROWS * LINE, (560, LINE), "cwic_stock_screen_rows",
                     "_mf_row"))
     row = {"suffix": "_mf_row", "w": 560, "h": LINE, "elements": [
@@ -348,8 +356,9 @@ def record_view():
                    fmt="right"),
         print_line("mf_week_hdr_return", m + W_RETURN[0], paper_at(2 * LINE), W_RETURN[1],
                    "CWIC_stock_screen_return_header", fmt="right"),
-        grid("mf_week_rows", m, paper_at(4 * LINE), 560, 16 * LINE, (560, LINE), "cwic_stock_screen_closes",
-             "_mf_week_row"),
+        {"kind": "window", "name": "mf_week_scroll", "x": m, "y": paper_at(4 * LINE), "w": 580,
+         "h": 16 * LINE, "scroll": True,
+         "elements": [grid("mf_week_rows", 0, 0, 560, "100%%", (560, LINE), "cwic_stock_screen_closes", "_mf_week_row")]},
     ]
     els[0]["visible"] = some
     els[1]["visible"] = "check_variable = { global.cwic_stock_history_count = 0 }"
@@ -362,17 +371,23 @@ def record_view():
 
 
 def holdings_view():
+    """What the country's state fund holds, or one text where the country keeps none."""
     m = TEXT_X
     els = [
-        text("mf_summary", m, paper_at(0), 560, "CWIC_stock_summary", h=4 * LINE, font=""),
-        *[print_line("mf_pos_hdr_" + n, m + col[0], paper_at(5 * LINE), col[1], key_text, fmt=fmt)
+        *[print_line(f"mf_fund_line_{n + 1}", m, paper_at(n * LINE), 560, f"CWIC_st_fund_line_{n + 1}") for n in range(3)],
+        text("mf_summary", m, paper_at(4 * LINE), 560, "CWIC_stock_summary", h=4 * LINE, font=""),
+        *[print_line("mf_pos_hdr_" + n, m + col[0], paper_at(9 * LINE), col[1], key_text, fmt=fmt)
           for n, col, key_text, fmt in (("name", P_NAME, "CWIC_wb_col_holdings", "left"),
                                         ("lots", P_LOTS, "CWIC_wb_col_lots", "right"),
                                         ("cost", P_COST, "CWIC_wb_col_cost", "right"),
                                         ("value", P_VALUE, "CWIC_wb_col_value", "right"),
                                         ("gain", P_GAIN, "CWIC_wb_col_gain", "right"))],
-        grid("mf_positions", m, paper_at(7 * LINE), 560, 12 * LINE, (560, LINE), "cwic_stock_positions", "_mf_pos_row"),
     ]
+    for el in els:
+        el["visible"] = KEEPS_FUND
+    # A country without a fund holds nothing, so the list of holdings prints nothing for it.
+    els += [grid("mf_positions", m, paper_at(11 * LINE), 560, 9 * LINE, (560, LINE), "cwic_stock_positions", "_mf_pos_row"),
+            text("mf_fund_none", m, paper_at(0), 560, "CWIC_st_fund_none", h=6 * LINE, font="", visible=f"NOT = {{ {KEEPS_FUND} }}")]
     row = {"suffix": "_mf_pos_row", "w": 560, "h": LINE, "elements": [
         button("mf_pos_select", -18, 0, 578, LINE, click="cwic_stock_click_select", tip="CWIC_stock_screen_select_tt",
                sprite="blank"),
@@ -493,7 +508,7 @@ def render_gfx():
 def mf_element(el, depth):
     """build_workbench's element() (fonts cwic_mf_16, cwic_mf_16_panel, cwic_mf_16_ink) with this look's
     sprite names in place of the ones it would give."""
-    lines = element(SKIN, el, depth)
+    lines = [line.replace("cwic_mf_vertical_slider", "right_vertical_slider") for line in element(SKIN, el, depth)]
     if el["kind"] in ("button", "icon"):
         lines = [line.replace(f'"{wb_sprite_name(SKIN, el)}"', f'"{sprite_name(el)}"') for line in lines]
     return lines
@@ -501,7 +516,7 @@ def mf_element(el, depth):
 
 def render_gui():
     out = ["# The mainframe stock screen: a console over a printer's listing. Written by",
-           "# _tools/stock_market/build_mainframe.py. Read-only: no ticket, options or Venture view.", "guiTypes = {"]
+           "# _tools/stock_market/build_mainframe.py. It only shows: no view of the State, no Venture view.", "guiTypes = {"]
     for window in windows():
         name = f"cwic_stock_mf{window['suffix']}"
         left, top = ORIGIN if window.get("root") else (0, 0)
@@ -603,7 +618,7 @@ def render_effects():
             "cwic_stock_mf_step_selection = {",
             "\tset_temp_variable = { cwic_stock_mf_at = -1 }",
             "\tfor_each_loop = {",
-            "\t\tarray = global.cwic_stock_listed_slots",
+            "\t\tarray = cwic_stock_filtered",
             "\t\tindex = i",
             "\t\tvalue = v",
             "\t\tif = {",
@@ -612,7 +627,7 @@ def render_effects():
             "\t\t}",
             "\t}",
             "\tadd_to_temp_variable = { cwic_stock_mf_at = cwic_stock_mf_step }",
-            "\tset_temp_variable = { cwic_stock_mf_last = global.cwic_stock_listed_slots^num }",
+            "\tset_temp_variable = { cwic_stock_mf_last = cwic_stock_filtered^num }",
             "\tsubtract_from_temp_variable = { cwic_stock_mf_last = 1 }",
             "\tif = {",
             "\t\tlimit = { check_variable = { cwic_stock_mf_at < 0 } }",
@@ -624,7 +639,7 @@ def render_effects():
             "\t}",
             "\tif = {",
             "\t\tlimit = { check_variable = { cwic_stock_mf_last > -1 } }",
-            "\t\tset_variable = { cwic_stock_screen_slot = global.cwic_stock_listed_slots^cwic_stock_mf_at }",
+            "\t\tset_variable = { cwic_stock_screen_slot = cwic_stock_filtered^cwic_stock_mf_at }",
             "\t}",
             "\tcwic_stock_screen_refresh = yes",
             "\tcwic_stock_screen_build_chart = yes",

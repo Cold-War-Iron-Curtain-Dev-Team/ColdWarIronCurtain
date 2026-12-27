@@ -1,0 +1,56 @@
+# CWIC finance: the cash the market, the ledgers and the vehicles may spend. Hand-written.
+# The economy sets cash aside for trade bills that are not yet paid (cwic_trade_held in
+# IC_Trade_Scripted_Effects.txt: it only reads, and changes no account). Nothing of mine may spend that cash.
+# This file is the one place that names the economy's routine: if it is renamed, change it here.
+# The twins are the "held" figure of the reference models (covert_reference.py, sponsor_reference.py,
+# vehicle_reference.py, engine_reference.py); change both together.
+# Pure ASCII, literals of at most five decimals.
+
+# Country scope. Sets temp cwic_fin_free: the treasury less the cash held for trade bills. It can be below zero.
+# It only reads: a price or a preview may call it. Every step that prices or pays calls it (or cwic_fin_keep_held)
+# first, so a payment is always tested against the figure of its own moment.
+# The economy's routine overwrites the temps cwic_trq_held, cwic_trq_held_x, cwic_trq_held_f, cwic_trq_held_fx,
+# cwic_frt_canal, cwic_thd_i, cwic_thd_v, cwic_thd_f and cwic_thd_r.
+cwic_fin_free_cash = {
+	cwic_trade_held = yes
+	set_temp_variable = { cwic_fin_free = { value = currentMoney subtract = cwic_trq_held } }
+}
+
+# The same, and it keeps the held sum in cwic_fin_held for triggers, which cannot run the economy's loop
+# (CWIC_Finance_Cash_Triggers.txt). Once a day (CWIC_Finance_Cash_on_actions.txt) and in every step that pays,
+# so that a payment refused here is refused by the decision's own condition from then on.
+cwic_fin_keep_held = {
+	cwic_fin_free_cash = yes
+	set_variable = { cwic_fin_held = cwic_trq_held }
+}
+
+# Charge cwic_fin_cost treasury units for a decision that has been taken. The decision's own condition
+# (cwic_fin_can_spend) reads a held sum that can be a day old, so the charge is tested again here: what the
+# free cash covers is paid at once, and the rest is owed (cwic_fin_owed) and collected from free cash on the
+# days that follow. Held cash is never spent and no loan is opened.
+cwic_fin_charge = {
+	if = {
+		limit = { check_variable = { cwic_fin_cost > 0 } }
+		add_to_variable = { cwic_fin_owed = cwic_fin_cost }
+		cwic_fin_collect = yes
+	}
+}
+
+# Pay what is owed, as far as the free cash goes. Once a day (CWIC_Finance_Cash_on_actions.txt) and at each charge.
+cwic_fin_collect = {
+	if = {
+		limit = { check_variable = { cwic_fin_owed > 0 } }
+		cwic_fin_keep_held = yes
+		set_temp_variable = { cwic_fin_take = cwic_fin_owed }
+		if = {
+			limit = { check_variable = { cwic_fin_take > cwic_fin_free } }
+			set_temp_variable = { cwic_fin_take = cwic_fin_free }
+		}
+		if = {
+			limit = { check_variable = { cwic_fin_take > 0 } }
+			set_temp_variable = { money_change_temp = { value = cwic_fin_take multiply = -1 } }
+			cwic_change_money = yes
+			subtract_from_variable = { cwic_fin_owed = cwic_fin_take }
+		}
+	}
+}

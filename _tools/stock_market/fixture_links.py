@@ -47,6 +47,13 @@ SCHEDULE = [
     (10, ("tier", "USA", "financial_crisis", None)),
     (10, ("flag", "JAP", "peg_break", True)),
     (11, ("flag", "JAP", "peg_break", False)),
+    # Money of a country without an exchange: only its currency falls. A flag that stays up is one break.
+    (6, ("flag", "FRA", "peg_break", True)),              # while the market takes stock: no news
+    (9, ("flag", "FRA", "peg_break", False)),
+    (12, ("flag", "WGR", "peg_break", True)),
+    (15, ("flag", "WGR", "peg_break", False)),
+    (16, ("flag", "WGR", "peg_break", True)),
+    (17, ("flag", "WGR", "peg_break", False)),
     (11, ("flag", "ENG", "capital_controls", False)),
     (12, ("flag", "ENG", "capital_controls", True)),
     (12, ("planned", "RAJ", True)),
@@ -82,11 +89,6 @@ FEE_SAMPLES = [("abroad_sells", "USA", "ENG", -1), ("abroad_buys", "USA", "ENG",
                ("host_sells", "ENG", "ENG", -1), ("no_controls", "USA", "JAP", -1)]
 
 
-def host_of(market, key):
-    listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
-    return market.catalog["venues"][listing["venue"]]["host"]
-
-
 def host_block(host, lines):
     return f"{host} = {{ " + " ".join(lines) + " }"
 
@@ -120,8 +122,12 @@ def change_lines(change, events):
     raise ValueError(change)
 
 
-def reset_lines(hosts, events):
-    """Every host as a campaign that has never been looked at, with nothing holding."""
+def currency_countries(market):
+    return [market.assets[key]["issuer"] for key in market.references() if "issuer" in market.assets[key]]
+
+
+def reset_lines(hosts, events, issuers):
+    """Every host, and every country whose money is quoted, as a campaign that has never been looked at."""
     lines = []
     for host in hosts:
         inner = [f"clr_country_flag = {flag}" for flag in (CLOSED_FLAG, SIGNAL_FLAG, PLANNED_FLAG)]
@@ -141,6 +147,10 @@ def reset_lines(hosts, events):
         for idea in ("cwic_stock_market_tremor", "cwic_stock_financial_panic"):
             inner.append(f"if = {{ limit = {{ has_idea = {idea} }} remove_ideas = {idea} }}")
         lines.append(host_block(host, inner))
+    for issuer in issuers:
+        lines.append(host_block(issuer, [f"clr_country_flag = {events['peg_break']['condition']}",
+                                         "set_variable = { cwic_stock_currency_looks = 0 }",
+                                         "set_variable = { cwic_stock_currency_broke = 0 }"]))
     lines.append("clr_global_flag = cwic_stock_links_world_ready")
     for key, event in events.items():
         if event["scope"] == "world":
@@ -162,12 +172,12 @@ def stretch_lines(start, weeks, schedule, events, year_loops):
 
 def cases(year_loops, market):
     events = links.compiled_events(links.settings(market.catalog))
-    hosts = market.hosts()
+    hosts, issuers = market.hosts(), currency_countries(market)
     lines = [
         'log = "CWIC_FX;begin;J"',
         "set_global_flag = cwic_stock_links_fixture",
         "cwic_fx_reset = yes",
-        *reset_lines(hosts, events),
+        *reset_lines(hosts, events, issuers),
         f"set_variable = {{ global.cwic_stock_fixed_seed = {SEED} }}",
         *stretch_lines(START, WEEKS, SCHEDULE, events, year_loops),
     ]
@@ -183,7 +193,7 @@ def cases(year_loops, market):
              '[?global.cwic_fx_v3|0]"'),
         ]
     for label, holder, host, lots in FEE_SAMPLES:
-        slot = next(asset["slot"] for key, asset in market.assets.items() if host_of(market, key) == host)
+        slot = next(asset["slot"] for key, asset in market.assets.items() if market.host(key) == host)
         lines += [
             host_block(holder, [f"set_temp_variable = {{ cwic_stock_asset = {slot} }}",
                                 f"set_temp_variable = {{ cwic_stock_order = {lots} }}",
@@ -194,7 +204,7 @@ def cases(year_loops, market):
     state = EARLY_STATE
     lines += [
         "cwic_fx_reset = yes",
-        *reset_lines(hosts, events),
+        *reset_lines(hosts, events, issuers),
         f"set_variable = {{ global.cwic_stock_fixed_seed = {SEED + 1} }}",
         host_block("SAF", [f"set_variable = {{ cwic_stock_growth = {state['factor']} }}",
                            "set_variable = { cwic_stock_growth_target = 0 }", "set_variable = { cwic_stock_growth_step = 0 }",
@@ -206,7 +216,7 @@ def cases(year_loops, market):
         *stretch_lines(EARLY, EARLY_WEEKS, EARLY_SCHEDULE, events, year_loops),
         host_block("SAF", ["set_variable = { global.cwic_fx_v0 = cwic_stock_growth_gaps^num }"]),
         'log = "CWIC_FX;gaps;[?global.cwic_fx_v0|0]"',
-        *reset_lines(hosts, events),
+        *reset_lines(hosts, events, issuers),
         "clr_global_flag = cwic_stock_links_fixture",
         'log = "CWIC_FX;end;J"',
     ]
@@ -254,7 +264,8 @@ def early_state(engine):
 
 
 # Which fields of a CWIC_LINK line are whole numbers (the rest are counts as logged).
-WHOLE = {"growth": (0, 1, 2, 5), "event": (0, 1, 2, 6), "reach": (0, 1, 2, 4, 5), "world": (0, 1, 4)}
+WHOLE = {"growth": (0, 1, 2, 5), "event": (0, 1, 2, 6), "reach": (0, 1, 2, 4, 5), "world": (0, 1, 4),
+         "currency": (0, 1, 3)}
 
 
 def link_counts(entry):
@@ -297,7 +308,7 @@ def check(market, lines, report):
     detail = f"{len(logged)} lines against {len(reference)}"
     if wrong:
         detail += f"; first difference: game {wrong[0]} reference {wrong[1]}"
-    report.add("links: every growth, event, reach and world line equals the reference",
+    report.add("links: every growth, event, reach, world and currency line equals the reference",
                logged and len(logged) == len(reference) and not wrong, detail)
     kinds = {kind: sum(1 for name, _ in reference if name == kind) for kind in WHOLE}
     report.add("links: the schedule exercises every kind of line", all(kinds.values()), str(kinds))
@@ -316,7 +327,7 @@ def check(market, lines, report):
     for fields, (label, holder, host, lots) in zip(fees, FEE_SAMPLES):
         key = names[int(fields[3])]
         want = er.fee_rate(market, key, int(fields[4]), lots > 0, controlled=controls[host] and holder != host)
-        if fields[2] != label or host_of(market, key) != host or fp.raw(fields[5]) != want:
+        if fields[2] != label or market.host(key) != host or fp.raw(fields[5]) != want:
             wrong.append(f"{label}: game {fields[5]} reference {fp.show(want, 5)}")
     surcharge = links.controlled_sale_fee(links.settings(market.catalog))
     plain = er.fee_rate(market, names[int(fees[0][3])], int(fees[0][4]), False) if fees else 0

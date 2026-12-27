@@ -99,8 +99,10 @@ cwic_build_native_seller_list_oil = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@oil }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_oil }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.oilBasePrice }
 		if = {
@@ -117,8 +119,10 @@ cwic_build_native_seller_list_aluminium = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@aluminium }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_aluminium }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.aluminiumBasePrice }
 		if = {
@@ -135,6 +139,7 @@ cwic_build_native_seller_list_food = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		cwic_trade_export_rates = yes
 		set_variable = { cwicSellAvail = resource@rubber }
@@ -161,8 +166,10 @@ cwic_build_native_seller_list_rareEarth = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@tungsten }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_tungsten }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.rareEarthBasePrice }
 		if = {
@@ -179,8 +186,10 @@ cwic_build_native_seller_list_steel = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		set_variable = { cwicSellAvail = resource@steel }
+		subtract_from_variable = { cwicSellAvail = cwic_cg_need_steel }
 		round_variable = cwicSellAvail
 		set_variable = { cwicSellPrice = global.steelBasePrice }
 		if = {
@@ -197,6 +206,7 @@ cwic_build_native_seller_list_chromium = {
 	every_other_country = {
 		limit = {
 			cwic_trade_route_allowed = yes
+			cwic_trade_port_open = yes
 		}
 		cwic_trade_export_rates = yes
 		set_variable = { cwicSellAvail = resource@chromium }
@@ -217,146 +227,527 @@ cwic_build_native_seller_list_chromium = {
 	}
 }
 
-cwic_auto_import_native = {
-	if = {
-		limit = { check_variable = { resource@oil < 0 } }
-		cwic_build_native_seller_list_oil = yes
-		if = {
-			limit = { check_variable = { oilExporterInfo^num > 0 } }
-			find_highest_in_array = { array = oilExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = oilExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@oil }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
-			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 1 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
+# UNS scope, monthly, immediately before cwic_trade_deliver_world: the single raw-material purchasing owner.
+# Automatic raw orders (source 1) of AI countries and humans with trade_automation = 2 are re-matched every month:
+# their open rows drop to zero quantity (they close short, unbilled, at the owner's next close) and new rows replace
+# them. Each buyer's need per item is its deficit without trade plus what its consumer goods recipes take
+# (cwic_cg_need_<item>, set by the monthly goods plan), less expected deliveries of its other open rows;
+# under scarcity every buyer orders the same share (capacity / demand) of its need. Orders go to up to ten allowed
+# sellers, largest uncommitted surplus first. New rows start at age 0 so their first allocation is billed.
+# Strict cash and reserves: each order's bill must stay below both, less what the buyer's other open rows hold.
+# A reserve-currency issuer pays in its own currency and needs cash only.
+cwic_trade_purchase_world = {
+	set_temp_variable = { cwic_tp_armed = cwic_trade_settle_armed }
+	set_temp_variable = { cwic_trade_settle_armed = 0 }
+	cwic_trade_auto_stop = yes
+	cwic_trade_purchase_ledger = yes
+	clear_array = global.cwic_tp_dem
+	clear_array = global.cwic_tp_cap
+	set_temp_variable = { cwic_tp_k = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tp_k < 7 } }
+		add_to_array = { global.cwic_tp_dem = 0 }
+		add_to_array = { global.cwic_tp_cap = 0 }
+		add_to_temp_variable = { cwic_tp_k = 1 }
+	}
+	every_country = {
+		set_temp_variable = { cwic_tp_k = 1 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_k < 7 } }
+			cwic_trade_purchase_avail = yes
+			add_to_variable = { global.cwic_tp_cap^cwic_tp_k = cwic_tp_v }
+			add_to_temp_variable = { cwic_tp_k = 1 }
+		}
+	}
+	every_country = {
+		limit = {
+			OR = {
+				is_ai = yes
+				check_variable = { trade_automation = 2 }
 			}
 		}
-		clear_array = oilExporters
-		clear_array = oilExporterInfo
+		cwic_trade_purchase_need = yes
+	}
+	set_temp_variable = { cwic_tp_pass = 1 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tp_pass < 4 } }
+		every_country = {
+			limit = {
+				OR = {
+					is_ai = yes
+					check_variable = { trade_automation = 2 }
+				}
+			}
+			cwic_trade_purchase_buyer = yes
+		}
+		add_to_temp_variable = { cwic_tp_pass = 1 }
+	}
+	set_temp_variable = { cwic_trade_settle_armed = cwic_tp_armed }
+}
+
+# Buyer scope, pass cwic_tp_pass: 1 orders the rationed share of each need for buyers whose allowed sellers hold less
+# than half the world capacity of that item (cwic_tp_restr = 1), 2 for all other buyers, 3 tops up from unclaimed capacity.
+cwic_trade_purchase_buyer = {
+	cwic_trade_held = yes
+	set_temp_variable = { cwic_tp_free = currentMoney }
+	subtract_from_temp_variable = { cwic_tp_free = cwic_trq_held }
+	if = {
+		limit = { NOT = { check_variable = { CWIC_reserve_currency > 0 } } }
+		set_temp_variable = { cwic_tp_free_x = CWIC_fx_reserves }
+		subtract_from_temp_variable = { cwic_tp_free_x = cwic_trq_held_x }
+		if = {
+			limit = { check_variable = { cwic_tp_free_x < cwic_tp_free } }
+			set_temp_variable = { cwic_tp_free = cwic_tp_free_x }
+		}
 	}
 	if = {
-		limit = { check_variable = { resource@aluminium < 0 } }
-		cwic_build_native_seller_list_aluminium = yes
+		limit = { cwic_trade_auto_rules = yes }
+		set_temp_variable = { cwic_tai_on = 1 }
+		set_temp_variable = { cwic_tai_p = 0 }
+		cwic_trade_auto_room = yes
+		set_temp_variable = { cwic_tai_on = 0 }
 		if = {
-			limit = { check_variable = { aluminiumExporterInfo^num > 0 } }
-			find_highest_in_array = { array = aluminiumExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = aluminiumExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@aluminium }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			limit = { check_variable = { cwic_tai_limit > 0 } }
+			divide_temp_variable = { cwic_tai_room = 1000 }
+			clamp_temp_variable = { var = cwic_tp_free max = cwic_tai_room }
+		}
+		set_temp_variable = { cwic_tai_p = 1 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tai_p < 4 } }
+			set_temp_variable = { cwic_tp_k = 1 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_tp_k < 7 } }
+				if = {
+					limit = { check_variable = { cwic_tai_pri^cwic_tp_k = cwic_tai_p } }
+					cwic_trade_purchase_item = yes
+				}
+				add_to_temp_variable = { cwic_tp_k = 1 }
+			}
+			# Until the last pass, money for what is still missing at this priority is kept from the lower ones.
 			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 2 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
+				limit = { check_variable = { cwic_tp_pass < 3 } }
+				set_temp_variable = { cwic_tp_k = 1 }
+				while_loop_effect = {
+					limit = { check_variable = { cwic_tp_k < 7 } }
+					if = {
+						limit = {
+							check_variable = { cwic_tai_pri^cwic_tp_k = cwic_tai_p }
+							check_variable = { cwic_tp_need^cwic_tp_k > 0 }
+						}
+						set_temp_variable = { cwic_trq_k = cwic_tp_k }
+						cwic_trade_item_price = yes
+						set_temp_variable = { cwic_tai_c = cwic_tp_need^cwic_tp_k }
+						multiply_temp_variable = { cwic_tai_c = cwic_trq_p }
+						divide_temp_variable = { cwic_tai_c = 1000 }
+						subtract_from_temp_variable = { cwic_tp_free = cwic_tai_c }
+					}
+					add_to_temp_variable = { cwic_tp_k = 1 }
+				}
+			}
+			add_to_temp_variable = { cwic_tai_p = 1 }
+		}
+	}
+	else = {
+		set_temp_variable = { cwic_tai_p = 0 }
+		set_temp_variable = { cwic_tp_k = 1 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_k < 7 } }
+			cwic_trade_purchase_item = yes
+			add_to_temp_variable = { cwic_tp_k = 1 }
+		}
+	}
+}
+
+# Buyer scope: need per raw item (array cwic_tp_need, index = item) added to global.cwic_tp_dem.
+cwic_trade_purchase_need = {
+	clear_array = cwic_tp_need
+	add_to_array = { cwic_tp_need = 0 }
+	clear_array = cwic_tp_restr
+	add_to_array = { cwic_tp_restr = 0 }
+	set_temp_variable = { cwic_tp_k = 1 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tp_k < 7 } }
+		cwic_trade_purchase_balance = yes
+		set_temp_variable = { cwic_tp_j = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_j < cwic_trq_id^num } }
+			if = {
+				limit = {
+					check_variable = { cwic_trq_item^cwic_tp_j = cwic_tp_k }
+					check_variable = { cwic_trq_qty^cwic_tp_j > 0 }
+				}
+				if = {
+					limit = { check_variable = { cwic_trq_dlv^cwic_tp_j < 0 } }
+					add_to_temp_variable = { cwic_tp_bal = cwic_trq_qty^cwic_tp_j }
+				}
+				else = {
+					add_to_temp_variable = { cwic_tp_bal = cwic_trq_dlv^cwic_tp_j }
+				}
+			}
+			add_to_temp_variable = { cwic_tp_j = 1 }
+		}
+		multiply_temp_variable = { cwic_tp_bal = -1 }
+		clamp_temp_variable = { var = cwic_tp_bal min = 0 }
+		round_temp_variable = cwic_tp_bal
+		if = {
+			limit = {
+				cwic_trade_auto_rules = yes
+				check_variable = { cwic_tai_pri^cwic_tp_k = 0 }
+			}
+			set_temp_variable = { cwic_tp_bal = 0 }
+		}
+		add_to_array = { cwic_tp_need = cwic_tp_bal }
+		add_to_array = { cwic_tp_restr = 0 }
+		add_to_variable = { global.cwic_tp_dem^cwic_tp_k = cwic_tp_bal }
+		add_to_temp_variable = { cwic_tp_k = 1 }
+	}
+}
+
+# UNS scope. Uncommitted raw surplus per seller, cwic_tpu_<item>: the allocation basis (resource plus its own signed
+# delivery less its consumer goods inputs, floored at zero, food and nuclear at the export-law share) less every open request expected to stay open
+# (not short with age >= 0, not aging out, access intact). Automatic raw rows of re-matched buyers are zeroed first.
+cwic_trade_purchase_ledger = {
+	every_country = {
+		limit = {
+			check_variable = { cwic_trq_id^num > 0 }
+			OR = {
+				is_ai = yes
+				check_variable = { trade_automation = 2 }
 			}
 		}
-		clear_array = aluminiumExporters
-		clear_array = aluminiumExporterInfo
+		set_temp_variable = { cwic_tp_j = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_j < cwic_trq_id^num } }
+			if = {
+				limit = { check_variable = { cwic_trq_src^cwic_tp_j = 1 } }
+				set_variable = { cwic_trq_qty^cwic_tp_j = 0 }
+			}
+			add_to_temp_variable = { cwic_tp_j = 1 }
+		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;REM;[GetYear];[GetMonth];[THIS.GetTag]"
+		}
 	}
+	every_country = {
+		cwic_trade_export_rates = yes
+		set_variable = { cwic_tpu_oil = resource@oil }
+		add_to_variable = { cwic_tpu_oil = cwic_td_oil }
+		subtract_from_variable = { cwic_tpu_oil = cwic_cg_need_oil }
+		clamp_variable = { var = cwic_tpu_oil min = 0 }
+		set_variable = { cwic_tpu_aluminium = resource@aluminium }
+		add_to_variable = { cwic_tpu_aluminium = cwic_td_aluminium }
+		subtract_from_variable = { cwic_tpu_aluminium = cwic_cg_need_aluminium }
+		clamp_variable = { var = cwic_tpu_aluminium min = 0 }
+		set_variable = { cwic_tpu_rubber = resource@rubber }
+		add_to_variable = { cwic_tpu_rubber = cwic_td_rubber }
+		clamp_variable = { var = cwic_tpu_rubber min = 0 }
+		multiply_variable = { cwic_tpu_rubber = cwic_food_rate }
+		set_variable = { cwic_tpu_tungsten = resource@tungsten }
+		add_to_variable = { cwic_tpu_tungsten = cwic_td_tungsten }
+		subtract_from_variable = { cwic_tpu_tungsten = cwic_cg_need_tungsten }
+		clamp_variable = { var = cwic_tpu_tungsten min = 0 }
+		set_variable = { cwic_tpu_steel = resource@steel }
+		add_to_variable = { cwic_tpu_steel = cwic_td_steel }
+		subtract_from_variable = { cwic_tpu_steel = cwic_cg_need_steel }
+		clamp_variable = { var = cwic_tpu_steel min = 0 }
+		set_variable = { cwic_tpu_chromium = resource@chromium }
+		add_to_variable = { cwic_tpu_chromium = cwic_td_chromium }
+		clamp_variable = { var = cwic_tpu_chromium min = 0 }
+		multiply_variable = { cwic_tpu_chromium = cwic_nuclear_rate }
+	}
+	every_country = {
+		limit = { check_variable = { cwic_trq_id^num > 0 } }
+		set_temp_variable = { cwic_tp_j = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_j < cwic_trq_id^num } }
+			set_temp_variable = { cwic_tp_k = cwic_trq_item^cwic_tp_j }
+			set_variable = { cwic_tp_seller = cwic_trq_seller^cwic_tp_j }
+			if = {
+				limit = {
+					check_variable = { cwic_tp_k < 7 }
+					check_variable = { cwic_trq_age^cwic_tp_j < 11 }
+					OR = {
+						NOT = { check_variable = { cwic_trq_dlv^cwic_tp_j = 0 } }
+						check_variable = { cwic_trq_snt^cwic_tp_j > 0 }
+						check_variable = { cwic_trq_age^cwic_tp_j < 0 }
+					}
+					var:cwic_tp_seller = { exists = yes cwic_trade_route_allowed = yes }
+				}
+				set_temp_variable = { cwic_tp_q = cwic_trq_qty^cwic_tp_j }
+				var:cwic_tp_seller = { cwic_trade_purchase_commit = yes }
+			}
+			add_to_temp_variable = { cwic_tp_j = 1 }
+		}
+	}
+}
+
+# Seller scope: reserve temp cwic_tp_q of raw item cwic_tp_k in the ledger.
+cwic_trade_purchase_commit = {
 	if = {
-		limit = { check_variable = { resource@rubber < 0 } }
-		cwic_build_native_seller_list_food = yes
-		if = {
-			limit = { check_variable = { foodExporterInfo^num > 0 } }
-			find_highest_in_array = { array = foodExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = foodExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@rubber }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
-			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 3 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
-			}
-		}
-		clear_array = foodExporters
-		clear_array = foodExporterInfo
+		limit = { check_variable = { cwic_tp_k = 1 } }
+		subtract_from_variable = { cwic_tpu_oil = cwic_tp_q }
 	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 2 } }
+		subtract_from_variable = { cwic_tpu_aluminium = cwic_tp_q }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 3 } }
+		subtract_from_variable = { cwic_tpu_rubber = cwic_tp_q }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 4 } }
+		subtract_from_variable = { cwic_tpu_tungsten = cwic_tp_q }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 5 } }
+		subtract_from_variable = { cwic_tpu_steel = cwic_tp_q }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 6 } }
+		subtract_from_variable = { cwic_tpu_chromium = cwic_tp_q }
+	}
+}
+
+# Seller scope: whole uncommitted units of raw item cwic_tp_k into temp cwic_tp_v.
+cwic_trade_purchase_avail = {
+	set_temp_variable = { cwic_tp_v = 0 }
 	if = {
-		limit = { check_variable = { resource@tungsten < 0 } }
-		cwic_build_native_seller_list_rareEarth = yes
-		if = {
-			limit = { check_variable = { rareEarthExporterInfo^num > 0 } }
-			find_highest_in_array = { array = rareEarthExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = rareEarthExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@tungsten }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
-			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 4 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
-			}
-		}
-		clear_array = rareEarthExporters
-		clear_array = rareEarthExporterInfo
+		limit = { check_variable = { cwic_tp_k = 1 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_oil }
 	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 2 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_aluminium }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 3 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_rubber }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 4 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_tungsten }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 5 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_steel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 6 } }
+		set_temp_variable = { cwic_tp_v = cwic_tpu_chromium }
+	}
+	subtract_from_temp_variable = { cwic_tp_v = 0.499 }
+	round_temp_variable = cwic_tp_v
+}
+
+# Buyer scope: balance of raw item cwic_tp_k without any signed trade delivery, less consumer goods inputs, into cwic_tp_bal.
+cwic_trade_purchase_balance = {
+	set_temp_variable = { cwic_tp_bal = 0 }
 	if = {
-		limit = { check_variable = { resource@steel < 0 } }
-		cwic_build_native_seller_list_steel = yes
-		if = {
-			limit = { check_variable = { steelExporterInfo^num > 0 } }
-			find_highest_in_array = { array = steelExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = steelExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@steel }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
-			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 5 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
-			}
-		}
-		clear_array = steelExporters
-		clear_array = steelExporterInfo
+		limit = { check_variable = { cwic_tp_k = 1 } }
+		set_temp_variable = { cwic_tp_bal = resource@oil }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_oil }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_oil }
 	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 2 } }
+		set_temp_variable = { cwic_tp_bal = resource@aluminium }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_aluminium }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_aluminium }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 3 } }
+		set_temp_variable = { cwic_tp_bal = resource@rubber }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_rubber }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 4 } }
+		set_temp_variable = { cwic_tp_bal = resource@tungsten }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_tungsten }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_tungsten }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 5 } }
+		set_temp_variable = { cwic_tp_bal = resource@steel }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_steel }
+		subtract_from_temp_variable = { cwic_tp_bal = cwic_cg_need_steel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 6 } }
+		set_temp_variable = { cwic_tp_bal = resource@chromium }
+		add_to_temp_variable = { cwic_tp_bal = cwic_td_chromium }
+	}
+}
+
+# Buyer scope: buy raw item cwic_tp_k (see cwic_trade_purchase_world): need times min(1, capacity / demand). Under import
+# controls (temp cwic_tai_p > 0) an order too large for the money left is cut to what fits instead of being refused.
+cwic_trade_purchase_item = {
+	set_temp_variable = { cwic_tp_qty = cwic_tp_need^cwic_tp_k }
 	if = {
-		limit = { check_variable = { resource@chromium < 0 } }
-		cwic_build_native_seller_list_chromium = yes
+		limit = { check_variable = { cwic_tp_qty > 0 } }
 		if = {
-			limit = { check_variable = { chromiumExporterInfo^num > 0 } }
-			find_highest_in_array = { array = chromiumExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
-			set_variable = { currentPurchaser = chromiumExporters^cwic_ai_best_i }
-			set_variable = { purchase_amount = resource@chromium }
-			multiply_variable = { purchase_amount = -1 }
-			round_variable = purchase_amount
-			clamp_variable = { var = purchase_amount max = cwic_ai_best }
-			if = {
-				limit = { check_variable = { purchase_amount > 0 } }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 6 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 1 }
-				cwic_trade_record_request = yes
+			limit = {
+				check_variable = { cwic_tp_pass < 3 }
+				check_variable = { global.cwic_tp_dem^cwic_tp_k > global.cwic_tp_cap^cwic_tp_k }
 			}
+			set_temp_variable = { cwic_tp_ratio = global.cwic_tp_cap^cwic_tp_k }
+			divide_temp_variable = { cwic_tp_ratio = global.cwic_tp_dem^cwic_tp_k }
+			multiply_temp_variable = { cwic_tp_qty = cwic_tp_ratio }
 		}
-		clear_array = chromiumExporters
-		clear_array = chromiumExporterInfo
+		round_temp_variable = cwic_tp_qty
+		if = {
+			limit = { check_variable = { cwic_tp_qty > 0 } }
+			set_temp_variable = { cwic_trq_k = cwic_tp_k }
+			cwic_trade_item_price = yes
+			set_temp_variable = { cwic_tp_price = cwic_trq_p }
+			clear_array = cwic_tp_ids
+			clear_array = cwic_tp_val
+			set_temp_variable = { cwic_tp_acc = 0 }
+			every_other_country = {
+				limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
+				cwic_trade_purchase_avail = yes
+				if = {
+					limit = { check_variable = { cwic_tp_v > 0 } }
+					add_to_array = { PREV.cwic_tp_ids = THIS.id }
+					add_to_array = { PREV.cwic_tp_val = cwic_tp_v }
+					add_to_temp_variable = { cwic_tp_acc = cwic_tp_v }
+				}
+			}
+			set_temp_variable = { cwic_tp_n = 0 }
+			if = {
+				limit = { check_variable = { cwic_tp_pass = 1 } }
+				multiply_temp_variable = { cwic_tp_acc = 2 }
+				if = {
+					limit = { check_variable = { cwic_tp_acc < global.cwic_tp_cap^cwic_tp_k } }
+					set_variable = { cwic_tp_restr^cwic_tp_k = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_tp_n = 99 }
+				}
+			}
+			else_if = {
+				limit = {
+					check_variable = { cwic_tp_pass = 2 }
+					check_variable = { cwic_tp_restr^cwic_tp_k = 1 }
+				}
+				set_temp_variable = { cwic_tp_n = 99 }
+			}
+			while_loop_effect = {
+				limit = {
+					check_variable = { cwic_tp_qty > 0 }
+					check_variable = { cwic_tp_n < 10 }
+					check_variable = { cwic_tp_val^num > 0 }
+				}
+				add_to_temp_variable = { cwic_tp_n = 1 }
+				find_highest_in_array = { array = cwic_tp_val value = cwic_tp_best index = cwic_tp_ix }
+				set_temp_variable = { cwic_tp_q = cwic_tp_qty }
+				clamp_temp_variable = { var = cwic_tp_q max = cwic_tp_best }
+				set_temp_variable = { cwic_trq_rejected = 1 }
+				if = {
+					limit = { check_variable = { cwic_tp_best > 0 } }
+					set_variable = { cwic_tp_cur = cwic_tp_ids^cwic_tp_ix }
+					set_variable = { cwic_trq_cur_seller = cwic_tp_cur }
+					cwic_trade_freight_quote = yes
+					if = {
+						limit = { check_variable = { cwic_tai_p > 0 } }
+						set_temp_variable = { cwic_tai_c = cwic_frt_e }
+						add_to_temp_variable = { cwic_tai_c = 1 }
+						multiply_temp_variable = { cwic_tai_c = cwic_tp_price }
+						set_temp_variable = { cwic_tai_q = cwic_tp_free }
+						multiply_temp_variable = { cwic_tai_q = 1000 }
+						divide_temp_variable = { cwic_tai_q = cwic_tai_c }
+						subtract_from_temp_variable = { cwic_tai_q = 0.501 }
+						round_temp_variable = cwic_tai_q
+						clamp_temp_variable = { var = cwic_tai_q min = 0 }
+						clamp_temp_variable = { var = cwic_tp_q max = cwic_tai_q }
+					}
+					set_temp_variable = { cwic_tp_cost = cwic_tp_q }
+					multiply_temp_variable = { cwic_tp_cost = cwic_tp_price }
+					cwic_trade_freight_bill = yes
+					set_temp_variable = { cwic_tp_cost = cwic_frb }
+					if = {
+						limit = {
+							check_variable = { cwic_tp_free > cwic_tp_cost }
+							check_variable = { cwic_tp_q > 0 }
+						}
+						set_temp_variable = { cwic_frq_known = 1 }
+						cwic_trade_purchase_record = yes
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_trq_rejected = 0 } }
+					var:cwic_tp_cur = { cwic_trade_purchase_commit = yes }
+					subtract_from_variable = { cwic_tp_val^cwic_tp_ix = cwic_tp_q }
+					subtract_from_temp_variable = { cwic_tp_free = cwic_tp_cost }
+					subtract_from_temp_variable = { cwic_tp_qty = cwic_tp_q }
+					subtract_from_variable = { cwic_tp_need^cwic_tp_k = cwic_tp_q }
+				}
+				else = {
+					set_temp_variable = { cwic_tp_n = 99 }
+					if = {
+						limit = {
+							has_global_flag = cwic_ft_obs_enabled
+							check_variable = { cwic_tp_best > 0 }
+							cwic_trade_auto_rules = no
+						}
+						set_temp_variable = { cwic_trq_in_seller = cwic_tp_ids^cwic_tp_ix }
+						set_temp_variable = { cwic_trq_in_item = cwic_tp_k }
+						set_temp_variable = { cwic_trq_in_qty = cwic_tp_q }
+						set_temp_variable = { cwic_trq_in_prom = 0 }
+						set_temp_variable = { cwic_trq_in_src = 1 }
+						set_temp_variable = { cwic_trq_p = cwic_tp_price }
+						cwic_trade_log_rejection = yes
+					}
+				}
+			}
+			clear_array = cwic_tp_ids
+			clear_array = cwic_tp_val
+		}
 	}
-	set_variable = { purchase_amount = 0 }
+}
+
+# Buyer scope: record source-1 request of cwic_tp_q units of raw item cwic_tp_k from cwic_tp_cur.
+cwic_trade_purchase_record = {
+	set_temp_variable = { cwic_trq_in_seller = cwic_tp_cur }
+	set_temp_variable = { cwic_trq_in_qty = cwic_tp_q }
+	set_temp_variable = { cwic_trq_in_prom = 0 }
+	if = {
+		limit = { check_variable = { cwic_tp_k = 1 } }
+		set_temp_variable = { cwic_trq_in_item = 1 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 2 } }
+		set_temp_variable = { cwic_trq_in_item = 2 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 3 } }
+		set_temp_variable = { cwic_trq_in_item = 3 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 4 } }
+		set_temp_variable = { cwic_trq_in_item = 4 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 5 } }
+		set_temp_variable = { cwic_trq_in_item = 5 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
+	else_if = {
+		limit = { check_variable = { cwic_tp_k = 6 } }
+		set_temp_variable = { cwic_trq_in_item = 6 }
+		set_temp_variable = { cwic_trq_in_src = 1 }
+		cwic_trade_record_request = yes
+	}
 }
 
 cwic_update_world_resource_market = {
@@ -798,6 +1189,160 @@ cwic_trade_manual_default = {
 		}
 		set_variable = { trade_automation = 1 }
 	}
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { check_variable = { cwic_tai_pri^num > 10 } }
+		}
+		clear_array = cwic_tai_pri
+		set_temp_variable = { cwic_tai_k = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tai_k < 11 } }
+			add_to_array = { cwic_tai_pri = 2 }
+			add_to_temp_variable = { cwic_tai_k = 1 }
+		}
+		set_variable = { cwic_tai_limit = 0 }
+	}
+}
+
+# Import controls of a human player, read only where cwic_trade_auto_rules holds; the AI ignores them. cwic_tai_pri^item
+# (items 1-10): 1 high, 2 normal, 3 low, 0 never ordered automatically. cwic_tai_limit: the most, in millions, that all
+# automatic orders together may bill at one close; 0 is no limit. Orders placed by hand do not count against it.
+
+# Trade tab, temp cwic_tai_k = item: normal, low, off, high and round again. Off takes effect at the next monthly matching.
+cwic_trade_auto_cycle = {
+	add_to_variable = { cwic_tai_pri^cwic_tai_k = 1 }
+	if = {
+		limit = { check_variable = { cwic_tai_pri^cwic_tai_k > 3 } }
+		set_variable = { cwic_tai_pri^cwic_tai_k = 0 }
+	}
+}
+
+# Trade tab, temp cwic_tai_dir = 1 or -1: step the limit through none, 1, 2, 5, 10 ... 5000 and back to none.
+cwic_trade_auto_limit_step = {
+	set_temp_variable = { cwic_tai_m = 1 }
+	set_temp_variable = { cwic_tai_t = 10 }
+	while_loop_effect = {
+		limit = { NOT = { check_variable = { cwic_tai_t > cwic_tai_limit } } }
+		multiply_temp_variable = { cwic_tai_m = 10 }
+		multiply_temp_variable = { cwic_tai_t = 10 }
+	}
+	set_temp_variable = { cwic_tai_f = cwic_tai_limit }
+	divide_temp_variable = { cwic_tai_f = cwic_tai_m }
+	if = {
+		limit = { check_variable = { cwic_tai_dir > 0 } }
+		if = {
+			limit = { check_variable = { cwic_tai_limit > 4999 } }
+			set_variable = { cwic_tai_limit = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_limit < 1 } }
+			set_variable = { cwic_tai_limit = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_f < 1.5 } }
+			set_variable = { cwic_tai_limit = { value = cwic_tai_m multiply = 2 } }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_f < 3 } }
+			set_variable = { cwic_tai_limit = { value = cwic_tai_m multiply = 5 } }
+		}
+		else = {
+			set_variable = { cwic_tai_limit = { value = cwic_tai_m multiply = 10 } }
+		}
+	}
+	else = {
+		if = {
+			limit = { check_variable = { cwic_tai_limit < 1 } }
+			set_variable = { cwic_tai_limit = 5000 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_limit < 1.5 } }
+			set_variable = { cwic_tai_limit = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_f < 1.5 } }
+			set_variable = { cwic_tai_limit = { value = cwic_tai_m multiply = 0.5 } }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_tai_f < 3 } }
+			set_variable = { cwic_tai_limit = cwic_tai_m }
+		}
+		else = {
+			set_variable = { cwic_tai_limit = { value = cwic_tai_m multiply = 2 } }
+		}
+	}
+}
+
+# Buyer scope, temp cwic_tai_on = 1 and a limit set: millions still free under the import limit into temp cwic_tai_room. Raw orders of a
+# lower priority than temp cwic_tai_p do not count, since they are matched again every month (0 counts every order).
+cwic_trade_auto_room = {
+	set_temp_variable = { cwic_tai_room = 0 }
+	if = {
+		limit = { check_variable = { cwic_tai_limit > 0 } }
+		cwic_trade_held = yes
+		set_temp_variable = { cwic_tai_room = cwic_trq_held_a }
+		multiply_temp_variable = { cwic_tai_room = -1000 }
+		add_to_temp_variable = { cwic_tai_room = cwic_tai_limit }
+	}
+}
+
+# Buyer scope, before a consumer goods request (temps cwic_trq_in_seller, _item, _qty): cut the quantity to whole lots of
+# temp cwic_tai_lot that fit the import limit.
+cwic_trade_auto_fit = {
+	if = {
+		limit = {
+			check_variable = { cwic_tai_on = 1 }
+			check_variable = { cwic_tai_limit > 0 }
+		}
+		cwic_trade_auto_room = yes
+		set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
+		cwic_trade_item_price = yes
+		set_variable = { cwic_trq_cur_seller = cwic_trq_in_seller }
+		cwic_trade_freight_quote = yes
+		set_temp_variable = { cwic_tai_c = cwic_frt_e }
+		add_to_temp_variable = { cwic_tai_c = 1 }
+		multiply_temp_variable = { cwic_tai_c = cwic_trq_p }
+		multiply_temp_variable = { cwic_tai_c = cwic_tai_lot }
+		divide_temp_variable = { cwic_tai_room = cwic_tai_c }
+		subtract_from_temp_variable = { cwic_tai_room = 0.499 }
+		round_temp_variable = cwic_tai_room
+		multiply_temp_variable = { cwic_tai_room = cwic_tai_lot }
+		clamp_temp_variable = { var = cwic_tai_room min = 0 }
+		clamp_temp_variable = { var = cwic_trq_in_qty max = cwic_tai_room }
+	}
+}
+
+# UNS scope, monthly before raw purchasing: goods set to Off, or every good while automation is off, lose their automatic
+# orders. Nothing more is delivered and the empty rows close at the owner's next close.
+cwic_trade_auto_stop = {
+	every_country = {
+		limit = {
+			check_variable = { cwic_trq_id^num > 0 }
+			cwic_trade_auto_rules = yes
+		}
+		set_temp_variable = { cwic_tp_j = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_tp_j < cwic_trq_id^num } }
+			set_temp_variable = { cwic_tp_k = cwic_trq_item^cwic_tp_j }
+			if = {
+				limit = {
+					check_variable = { cwic_trq_src^cwic_tp_j < 3 }
+					check_variable = { cwic_trq_qty^cwic_tp_j > 0 }
+					OR = {
+						NOT = { check_variable = { trade_automation = 2 } }
+						check_variable = { cwic_tai_pri^cwic_tp_k = 0 }
+					}
+				}
+				set_variable = { cwic_trq_qty^cwic_tp_j = 0 }
+				if = {
+					limit = { has_global_flag = cwic_ft_obs_enabled }
+					log = "CWIC_M1;STP;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_id^cwic_tp_j|.0]"
+				}
+			}
+			add_to_temp_variable = { cwic_tp_j = 1 }
+		}
+	}
 }
 
 cwic_update_world_cg_market = {
@@ -871,7 +1416,7 @@ cwic_update_world_cg_market = {
 	if = {
 		limit = { check_variable = { cwic_wb_dem_basic > 0 } check_variable = { cwic_wb_prod_basic > 0 } }
 		set_temp_variable = { cwic_wb_t = cwic_wb_prod_basic }
-		multiply_temp_variable = { cwic_wb_t = 0.92 }
+		multiply_temp_variable = { cwic_wb_t = 0.8 }
 		divide_temp_variable = { cwic_wb_t = cwic_wb_dem_basic }
 		clamp_temp_variable = { var = cwic_wb_t min = 0.8 max = 1.25 }
 		multiply_temp_variable = { cwic_wb_t = global.cg_basic_demand_scale }
@@ -884,7 +1429,7 @@ cwic_update_world_cg_market = {
 	if = {
 		limit = { check_variable = { cwic_wb_dem_durable > 0 } check_variable = { cwic_wb_prod_durable > 0 } }
 		set_temp_variable = { cwic_wb_t = cwic_wb_prod_durable }
-		multiply_temp_variable = { cwic_wb_t = 0.92 }
+		multiply_temp_variable = { cwic_wb_t = 0.8 }
 		divide_temp_variable = { cwic_wb_t = cwic_wb_dem_durable }
 		clamp_temp_variable = { var = cwic_wb_t min = 0.8 max = 1.25 }
 		multiply_temp_variable = { cwic_wb_t = global.cg_durable_demand_scale }
@@ -897,7 +1442,7 @@ cwic_update_world_cg_market = {
 	if = {
 		limit = { check_variable = { cwic_wb_dem_vehicles > 0 } check_variable = { cwic_wb_prod_vehicles > 0 } }
 		set_temp_variable = { cwic_wb_t = cwic_wb_prod_vehicles }
-		multiply_temp_variable = { cwic_wb_t = 0.92 }
+		multiply_temp_variable = { cwic_wb_t = 0.8 }
 		divide_temp_variable = { cwic_wb_t = cwic_wb_dem_vehicles }
 		clamp_temp_variable = { var = cwic_wb_t min = 0.8 max = 1.25 }
 		multiply_temp_variable = { cwic_wb_t = global.cg_vehicles_demand_scale }
@@ -910,7 +1455,7 @@ cwic_update_world_cg_market = {
 	if = {
 		limit = { check_variable = { cwic_wb_dem_electronics > 0 } check_variable = { cwic_wb_prod_electronics > 0 } }
 		set_temp_variable = { cwic_wb_t = cwic_wb_prod_electronics }
-		multiply_temp_variable = { cwic_wb_t = 0.92 }
+		multiply_temp_variable = { cwic_wb_t = 0.8 }
 		divide_temp_variable = { cwic_wb_t = cwic_wb_dem_electronics }
 		clamp_temp_variable = { var = cwic_wb_t min = 0.8 max = 1.25 }
 		multiply_temp_variable = { cwic_wb_t = global.cg_electronics_demand_scale }
@@ -1018,193 +1563,240 @@ cwic_cg_auto_import = {
 			}
 		}
 		if = {
-			limit = {
-				check_variable = { cg_basic_monthly_balance < -2 }
-				NOT = { has_country_flag = cg_import_cd_basic }
+			limit = { cwic_trade_auto_rules = yes }
+			set_temp_variable = { cwic_tai_on = 1 }
+			set_temp_variable = { cwic_tai_p = 1 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_tai_p < 4 } }
+				cwic_cg_auto_import_goods = yes
+				add_to_temp_variable = { cwic_tai_p = 1 }
 			}
-			clear_array = cg_seller_list
-			clear_array = cg_seller_info
-			every_other_country = {
-				limit = {
-					cwic_trade_route_allowed = yes
-					NOT = { is_in_array = { array = ROOT.cg_basic_tried_sellers value = THIS.id } }
-				}
-				set_temp_variable = { cg_free = cg_basic_offer_applied }
-				multiply_temp_variable = { cg_free = 0.8 }
-				subtract_from_temp_variable = { cg_free = cg_basic_promised }
-				if = {
-					limit = { check_variable = { cg_free > 4.99 } }
-					add_to_array = { ROOT.cg_seller_list = THIS.id }
-					add_to_array = { ROOT.cg_seller_info = cg_free }
-				}
-			}
-			if = {
-				limit = { check_variable = { cg_seller_list^num > 0 } }
-				find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
-				set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
-				add_to_array = { cg_basic_tried_sellers = currentPurchaser }
-				set_variable = { purchase_amount = cg_basic_monthly_balance }
-				divide_variable = { purchase_amount = -5 }
-				round_variable = purchase_amount
-				clamp_variable = { var = purchase_amount min = 1 }
-				divide_variable = { cwic_ai_best = 5 }
-				subtract_from_variable = { cwic_ai_best = 0.49 }
-				round_variable = cwic_ai_best
-				clamp_variable = { var = purchase_amount max = cwic_ai_best }
-				multiply_variable = { purchase_amount = 5 }
-				var:currentPurchaser = { add_to_variable = { cg_basic_promised = PREV.purchase_amount } }
-				set_country_flag = { flag = cg_import_cd_basic days = 45 value = 1 }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 7 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 2 }
-				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
-				cwic_trade_record_request = yes
-			}
-			else = { clear_array = cg_basic_tried_sellers }
+			set_temp_variable = { cwic_tai_on = 0 }
 		}
-		if = {
-			limit = {
-				check_variable = { cg_durable_monthly_balance < -1.5 }
-				NOT = { has_country_flag = cg_import_cd_durable }
-			}
-			clear_array = cg_seller_list
-			clear_array = cg_seller_info
-			every_other_country = {
-				limit = {
-					cwic_trade_route_allowed = yes
-					NOT = { is_in_array = { array = ROOT.cg_durable_tried_sellers value = THIS.id } }
-				}
-				set_temp_variable = { cg_free = cg_durable_offer_applied }
-				multiply_temp_variable = { cg_free = 0.8 }
-				subtract_from_temp_variable = { cg_free = cg_durable_promised }
-				if = {
-					limit = { check_variable = { cg_free > 3.99 } }
-					add_to_array = { ROOT.cg_seller_list = THIS.id }
-					add_to_array = { ROOT.cg_seller_info = cg_free }
-				}
-			}
-			if = {
-				limit = { check_variable = { cg_seller_list^num > 0 } }
-				find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
-				set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
-				add_to_array = { cg_durable_tried_sellers = currentPurchaser }
-				set_variable = { purchase_amount = cg_durable_monthly_balance }
-				divide_variable = { purchase_amount = -4 }
-				round_variable = purchase_amount
-				clamp_variable = { var = purchase_amount min = 1 }
-				divide_variable = { cwic_ai_best = 4 }
-				subtract_from_variable = { cwic_ai_best = 0.49 }
-				round_variable = cwic_ai_best
-				clamp_variable = { var = purchase_amount max = cwic_ai_best }
-				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_durable_promised = PREV.purchase_amount } }
-				set_country_flag = { flag = cg_import_cd_durable days = 45 value = 1 }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 8 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 2 }
-				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
-				cwic_trade_record_request = yes
-			}
-			else = { clear_array = cg_durable_tried_sellers }
-		}
-		if = {
-			limit = {
-				check_variable = { cg_vehicles_monthly_balance < -1.5 }
-				NOT = { has_country_flag = cg_import_cd_vehicles }
-				check_variable = { cg_vehicles_readiness > 0 }
-			}
-			clear_array = cg_seller_list
-			clear_array = cg_seller_info
-			every_other_country = {
-				limit = {
-					cwic_trade_route_allowed = yes
-					NOT = { is_in_array = { array = ROOT.cg_vehicles_tried_sellers value = THIS.id } }
-				}
-				set_temp_variable = { cg_free = cg_vehicles_offer_applied }
-				multiply_temp_variable = { cg_free = 0.8 }
-				subtract_from_temp_variable = { cg_free = cg_vehicles_promised }
-				if = {
-					limit = { check_variable = { cg_free > 3.99 } }
-					add_to_array = { ROOT.cg_seller_list = THIS.id }
-					add_to_array = { ROOT.cg_seller_info = cg_free }
-				}
-			}
-			if = {
-				limit = { check_variable = { cg_seller_list^num > 0 } }
-				find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
-				set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
-				add_to_array = { cg_vehicles_tried_sellers = currentPurchaser }
-				set_variable = { purchase_amount = cg_vehicles_monthly_balance }
-				divide_variable = { purchase_amount = -4 }
-				round_variable = purchase_amount
-				clamp_variable = { var = purchase_amount min = 1 }
-				divide_variable = { cwic_ai_best = 4 }
-				subtract_from_variable = { cwic_ai_best = 0.49 }
-				round_variable = cwic_ai_best
-				clamp_variable = { var = purchase_amount max = cwic_ai_best }
-				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_vehicles_promised = PREV.purchase_amount } }
-				set_country_flag = { flag = cg_import_cd_vehicles days = 45 value = 1 }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 9 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 2 }
-				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
-				cwic_trade_record_request = yes
-			}
-			else = { clear_array = cg_vehicles_tried_sellers }
-		}
-		if = {
-			limit = {
-				check_variable = { cg_consumer_electronics_monthly_balance < -1.5 }
-				NOT = { has_country_flag = cg_import_cd_electronics }
-				check_variable = { cg_consumer_electronics_readiness > 0 }
-			}
-			clear_array = cg_seller_list
-			clear_array = cg_seller_info
-			every_other_country = {
-				limit = {
-					cwic_trade_route_allowed = yes
-					NOT = { is_in_array = { array = ROOT.cg_electronics_tried_sellers value = THIS.id } }
-				}
-				set_temp_variable = { cg_free = cg_consumer_electronics_offer_applied }
-				multiply_temp_variable = { cg_free = 0.8 }
-				subtract_from_temp_variable = { cg_free = cg_consumer_electronics_promised }
-				if = {
-					limit = { check_variable = { cg_free > 3.99 } }
-					add_to_array = { ROOT.cg_seller_list = THIS.id }
-					add_to_array = { ROOT.cg_seller_info = cg_free }
-				}
-			}
-			if = {
-				limit = { check_variable = { cg_seller_list^num > 0 } }
-				find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
-				set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
-				add_to_array = { cg_electronics_tried_sellers = currentPurchaser }
-				set_variable = { purchase_amount = cg_consumer_electronics_monthly_balance }
-				divide_variable = { purchase_amount = -4 }
-				round_variable = purchase_amount
-				clamp_variable = { var = purchase_amount min = 1 }
-				divide_variable = { cwic_ai_best = 4 }
-				subtract_from_variable = { cwic_ai_best = 0.49 }
-				round_variable = cwic_ai_best
-				clamp_variable = { var = purchase_amount max = cwic_ai_best }
-				multiply_variable = { purchase_amount = 4 }
-				var:currentPurchaser = { add_to_variable = { cg_consumer_electronics_promised = PREV.purchase_amount } }
-				set_country_flag = { flag = cg_import_cd_electronics days = 45 value = 1 }
-				set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
-				set_temp_variable = { cwic_trq_in_item = 10 }
-				set_temp_variable = { cwic_trq_in_qty = purchase_amount }
-				set_temp_variable = { cwic_trq_in_src = 2 }
-				set_temp_variable = { cwic_trq_in_prom = purchase_amount }
-				cwic_trade_record_request = yes
-			}
-			else = { clear_array = cg_electronics_tried_sellers }
+		else = {
+			set_temp_variable = { cwic_tai_on = 0 }
+			cwic_cg_auto_import_goods = yes
 		}
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
+	}
+}
+
+# Buyer scope: one order for each good that is short. With temp cwic_tai_on = 1 only goods of priority cwic_tai_p.
+cwic_cg_auto_import_goods = {
+	if = {
+		limit = {
+			check_variable = { cg_basic_monthly_balance < -2 }
+			NOT = { has_country_flag = cg_import_cd_basic }
+			OR = {
+				check_variable = { cwic_tai_on = 0 }
+				check_variable = { cwic_tai_pri^7 = cwic_tai_p }
+			}
+		}
+		clear_array = cg_seller_list
+		clear_array = cg_seller_info
+		every_other_country = {
+			limit = {
+				cwic_trade_route_allowed = yes
+				cwic_trade_port_open = yes
+				NOT = { is_in_array = { array = ROOT.cg_basic_tried_sellers value = THIS.id } }
+			}
+			set_temp_variable = { cwic_cg_k = 7 }
+			cwic_trade_cg_free = yes
+			if = {
+				limit = { check_variable = { cg_free > 4.99 } }
+				add_to_array = { ROOT.cg_seller_list = THIS.id }
+				add_to_array = { ROOT.cg_seller_info = cg_free }
+			}
+		}
+		if = {
+			limit = { check_variable = { cg_seller_list^num > 0 } }
+			find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
+			set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
+			set_variable = { purchase_amount = cg_basic_monthly_balance }
+			divide_variable = { purchase_amount = -5 }
+			round_variable = purchase_amount
+			clamp_variable = { var = purchase_amount min = 1 }
+			divide_variable = { cwic_ai_best = 5 }
+			subtract_from_variable = { cwic_ai_best = 0.49 }
+			round_variable = cwic_ai_best
+			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			multiply_variable = { purchase_amount = 5 }
+			set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
+			set_temp_variable = { cwic_trq_in_item = 7 }
+			set_temp_variable = { cwic_trq_in_qty = purchase_amount }
+			set_temp_variable = { cwic_tai_lot = 5 }
+			cwic_trade_auto_fit = yes
+			if = {
+				limit = { check_variable = { cwic_trq_in_qty > 0 } }
+				add_to_array = { cg_basic_tried_sellers = currentPurchaser }
+				set_country_flag = { flag = cg_import_cd_basic days = 45 value = 1 }
+				set_temp_variable = { cwic_trq_in_src = 2 }
+				cwic_trade_record_request = yes
+			}
+		}
+		else = { clear_array = cg_basic_tried_sellers }
+	}
+	if = {
+		limit = {
+			check_variable = { cg_durable_monthly_balance < -1.5 }
+			NOT = { has_country_flag = cg_import_cd_durable }
+			OR = {
+				check_variable = { cwic_tai_on = 0 }
+				check_variable = { cwic_tai_pri^8 = cwic_tai_p }
+			}
+		}
+		clear_array = cg_seller_list
+		clear_array = cg_seller_info
+		every_other_country = {
+			limit = {
+				cwic_trade_route_allowed = yes
+				cwic_trade_port_open = yes
+				NOT = { is_in_array = { array = ROOT.cg_durable_tried_sellers value = THIS.id } }
+			}
+			set_temp_variable = { cwic_cg_k = 8 }
+			cwic_trade_cg_free = yes
+			if = {
+				limit = { check_variable = { cg_free > 3.99 } }
+				add_to_array = { ROOT.cg_seller_list = THIS.id }
+				add_to_array = { ROOT.cg_seller_info = cg_free }
+			}
+		}
+		if = {
+			limit = { check_variable = { cg_seller_list^num > 0 } }
+			find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
+			set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
+			set_variable = { purchase_amount = cg_durable_monthly_balance }
+			divide_variable = { purchase_amount = -4 }
+			round_variable = purchase_amount
+			clamp_variable = { var = purchase_amount min = 1 }
+			divide_variable = { cwic_ai_best = 4 }
+			subtract_from_variable = { cwic_ai_best = 0.49 }
+			round_variable = cwic_ai_best
+			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			multiply_variable = { purchase_amount = 4 }
+			set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
+			set_temp_variable = { cwic_trq_in_item = 8 }
+			set_temp_variable = { cwic_trq_in_qty = purchase_amount }
+			set_temp_variable = { cwic_tai_lot = 4 }
+			cwic_trade_auto_fit = yes
+			if = {
+				limit = { check_variable = { cwic_trq_in_qty > 0 } }
+				add_to_array = { cg_durable_tried_sellers = currentPurchaser }
+				set_country_flag = { flag = cg_import_cd_durable days = 45 value = 1 }
+				set_temp_variable = { cwic_trq_in_src = 2 }
+				cwic_trade_record_request = yes
+			}
+		}
+		else = { clear_array = cg_durable_tried_sellers }
+	}
+	if = {
+		limit = {
+			check_variable = { cg_vehicles_monthly_balance < -1.5 }
+			NOT = { has_country_flag = cg_import_cd_vehicles }
+			OR = {
+				check_variable = { cwic_tai_on = 0 }
+				check_variable = { cwic_tai_pri^9 = cwic_tai_p }
+			}
+			check_variable = { cg_vehicles_readiness > 0 }
+		}
+		clear_array = cg_seller_list
+		clear_array = cg_seller_info
+		every_other_country = {
+			limit = {
+				cwic_trade_route_allowed = yes
+				cwic_trade_port_open = yes
+				NOT = { is_in_array = { array = ROOT.cg_vehicles_tried_sellers value = THIS.id } }
+			}
+			set_temp_variable = { cwic_cg_k = 9 }
+			cwic_trade_cg_free = yes
+			if = {
+				limit = { check_variable = { cg_free > 3.99 } }
+				add_to_array = { ROOT.cg_seller_list = THIS.id }
+				add_to_array = { ROOT.cg_seller_info = cg_free }
+			}
+		}
+		if = {
+			limit = { check_variable = { cg_seller_list^num > 0 } }
+			find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
+			set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
+			set_variable = { purchase_amount = cg_vehicles_monthly_balance }
+			divide_variable = { purchase_amount = -4 }
+			round_variable = purchase_amount
+			clamp_variable = { var = purchase_amount min = 1 }
+			divide_variable = { cwic_ai_best = 4 }
+			subtract_from_variable = { cwic_ai_best = 0.49 }
+			round_variable = cwic_ai_best
+			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			multiply_variable = { purchase_amount = 4 }
+			set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
+			set_temp_variable = { cwic_trq_in_item = 9 }
+			set_temp_variable = { cwic_trq_in_qty = purchase_amount }
+			set_temp_variable = { cwic_tai_lot = 4 }
+			cwic_trade_auto_fit = yes
+			if = {
+				limit = { check_variable = { cwic_trq_in_qty > 0 } }
+				add_to_array = { cg_vehicles_tried_sellers = currentPurchaser }
+				set_country_flag = { flag = cg_import_cd_vehicles days = 45 value = 1 }
+				set_temp_variable = { cwic_trq_in_src = 2 }
+				cwic_trade_record_request = yes
+			}
+		}
+		else = { clear_array = cg_vehicles_tried_sellers }
+	}
+	if = {
+		limit = {
+			check_variable = { cg_consumer_electronics_monthly_balance < -1.5 }
+			NOT = { has_country_flag = cg_import_cd_electronics }
+			OR = {
+				check_variable = { cwic_tai_on = 0 }
+				check_variable = { cwic_tai_pri^10 = cwic_tai_p }
+			}
+			check_variable = { cg_consumer_electronics_readiness > 0 }
+		}
+		clear_array = cg_seller_list
+		clear_array = cg_seller_info
+		every_other_country = {
+			limit = {
+				cwic_trade_route_allowed = yes
+				cwic_trade_port_open = yes
+				NOT = { is_in_array = { array = ROOT.cg_electronics_tried_sellers value = THIS.id } }
+			}
+			set_temp_variable = { cwic_cg_k = 10 }
+			cwic_trade_cg_free = yes
+			if = {
+				limit = { check_variable = { cg_free > 3.99 } }
+				add_to_array = { ROOT.cg_seller_list = THIS.id }
+				add_to_array = { ROOT.cg_seller_info = cg_free }
+			}
+		}
+		if = {
+			limit = { check_variable = { cg_seller_list^num > 0 } }
+			find_highest_in_array = { array = cg_seller_info value = cwic_ai_best index = cwic_ai_best_i }
+			set_variable = { currentPurchaser = cg_seller_list^cwic_ai_best_i }
+			set_variable = { purchase_amount = cg_consumer_electronics_monthly_balance }
+			divide_variable = { purchase_amount = -4 }
+			round_variable = purchase_amount
+			clamp_variable = { var = purchase_amount min = 1 }
+			divide_variable = { cwic_ai_best = 4 }
+			subtract_from_variable = { cwic_ai_best = 0.49 }
+			round_variable = cwic_ai_best
+			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			multiply_variable = { purchase_amount = 4 }
+			set_temp_variable = { cwic_trq_in_seller = currentPurchaser }
+			set_temp_variable = { cwic_trq_in_item = 10 }
+			set_temp_variable = { cwic_trq_in_qty = purchase_amount }
+			set_temp_variable = { cwic_tai_lot = 4 }
+			cwic_trade_auto_fit = yes
+			if = {
+				limit = { check_variable = { cwic_trq_in_qty > 0 } }
+				add_to_array = { cg_electronics_tried_sellers = currentPurchaser }
+				set_country_flag = { flag = cg_import_cd_electronics days = 45 value = 1 }
+				set_temp_variable = { cwic_trq_in_src = 2 }
+				cwic_trade_record_request = yes
+			}
+		}
+		else = { clear_array = cg_electronics_tried_sellers }
 	}
 }
 
@@ -1241,27 +1833,322 @@ cwic_trade_classify = {
 	}
 }
 
+# UNS scope, once a month before purchasing. Danger at sea per country and the state of its ports: cwic_sea_threat (0 to 1,
+# the engine's convoy threat) and cwic_sea_port (0 never had a naval base or owns no coast, 1 open, 2 lost its last one).
+cwic_trade_sea_world = {
+	every_country = {
+		set_variable = { cwic_frt_cap = capital }
+		set_variable = { cwic_sea_threat = convoy_threat }
+		clamp_variable = { var = cwic_sea_threat min = 0 max = 1 }
+		if = {
+			limit = {
+				any_controlled_state = {
+					any_province_building_level = {
+						province = { all_provinces = yes limit_to_naval_base = yes }
+						building = naval_base
+						level > 0
+					}
+				}
+			}
+			set_variable = { cwic_sea_port = 1 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_sea_port > 0 }
+				any_owned_state = { is_coastal = yes }
+			}
+			set_variable = { cwic_sea_port = 2 }
+		}
+		else = {
+			set_variable = { cwic_sea_port = 0 }
+		}
+		if = {
+			limit = {
+				has_global_flag = cwic_ft_obs_enabled
+				OR = {
+					check_variable = { cwic_sea_threat > 0 }
+					check_variable = { cwic_sea_port = 2 }
+				}
+			}
+			log = "CWIC_TR1;SEA;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_sea_threat|.5];[?cwic_sea_port|.0]"
+		}
+	}
+}
+
+# Buyer scope, temps cwic_trq_got (units dispatched by sea) and variable cwic_trq_cur_seller. Half the higher threat of the
+# two countries is lost, nothing below 0.05: temps cwic_trq_lsh (share lost) and cwic_trq_arr (units that arrive).
+cwic_trade_sea_loss = {
+	set_temp_variable = { cwic_trq_lsh = cwic_sea_threat }
+	var:cwic_trq_cur_seller = { set_temp_variable = { cwic_trq_thr = cwic_sea_threat } }
+	if = {
+		limit = { check_variable = { cwic_trq_thr > cwic_trq_lsh } }
+		set_temp_variable = { cwic_trq_lsh = cwic_trq_thr }
+	}
+	if = {
+		limit = { check_variable = { cwic_trq_lsh < 0.05 } }
+		set_temp_variable = { cwic_trq_lsh = 0 }
+	}
+	else = {
+		multiply_temp_variable = { cwic_trq_lsh = 0.5 }
+		set_temp_variable = { cwic_trq_gone = cwic_trq_got }
+		multiply_temp_variable = { cwic_trq_gone = cwic_trq_lsh }
+		subtract_from_temp_variable = { cwic_trq_arr = cwic_trq_gone }
+		multiply_temp_variable = { cwic_trq_arr = 100 }
+		subtract_from_temp_variable = { cwic_trq_arr = 0.499 }
+		round_temp_variable = cwic_trq_arr
+		divide_temp_variable = { cwic_trq_arr = 100 }
+		clamp_temp_variable = { var = cwic_trq_arr min = 0 }
+	}
+}
+
+# Buyer scope, variable cwic_trq_cur_seller. Output temp cwic_frt_r: 1 land, 2 sea, 3 sea between Europe and countries
+# beyond Suez (cwic_trade_by_land, cwic_trade_beyond_suez).
+cwic_trade_route_type = {
+	set_temp_variable = { cwic_frt_r = 2 }
+	set_variable = { cwic_frt_cap = capital }
+	if = {
+		limit = { var:cwic_trq_cur_seller = { exists = yes } }
+		var:cwic_trq_cur_seller = {
+			set_variable = { cwic_frt_cap = capital }
+			if = {
+				limit = { cwic_trade_by_land = yes }
+				set_temp_variable = { cwic_frt_r = 1 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						AND = {
+							capital_scope = { is_on_continent = europe }
+							PREV = { cwic_trade_beyond_suez = yes }
+						}
+						AND = {
+							cwic_trade_beyond_suez = yes
+							PREV = { capital_scope = { is_on_continent = europe } }
+						}
+					}
+				}
+				set_temp_variable = { cwic_frt_r = 3 }
+			}
+		}
+	}
+}
+
+# Buyer scope, variable cwic_trq_cur_seller. Outputs: temp cwic_frt_r (route), cwic_frt_l (rate locked with the order,
+# a share of the goods price) and cwic_frt_e (rate now, with the Suez surcharge).
+# Sea 10% to 1965, falling evenly to 6.5% in 1980 (US imports: 10% 1965, 6.2% 1976; world 6.64% 1980). Land 3%.
+cwic_trade_freight_quote = {
+	cwic_trade_route_type = yes
+	set_temp_variable = { cwic_frt_l = 0.03 }
+	if = {
+		limit = { check_variable = { cwic_frt_r > 1 } }
+		set_temp_variable = { cwic_frt_y = { value = global.year subtract = 1965 max = 0 min = 15 multiply = 0.035 divide = 15 } }
+		set_temp_variable = { cwic_frt_l = 0.1 }
+		subtract_from_temp_variable = { cwic_frt_l = cwic_frt_y }
+	}
+	cwic_trade_freight_rate = yes
+}
+
+# Temps cwic_frt_r and cwic_frt_l to temp cwic_frt_e. While Suez is closed, routes that use it pay half as much again.
+cwic_trade_freight_rate = {
+	set_temp_variable = { cwic_frt_e = cwic_frt_l }
+	set_temp_variable = { cwic_frt_canal = 0 }
+	if = {
+		limit = { cwic_suez_closed = yes }
+		set_temp_variable = { cwic_frt_canal = 1 }
+		if = {
+			limit = { check_variable = { cwic_frt_r = 3 } }
+			multiply_temp_variable = { cwic_frt_e = 1.5 }
+		}
+	}
+}
+
+# Temp cwic_tp_cost = goods in millions and temp cwic_frt_e: goods and freight in D into temp cwic_frb.
+cwic_trade_freight_bill = {
+	set_temp_variable = { cwic_frb_f = cwic_tp_cost }
+	multiply_temp_variable = { cwic_frb_f = cwic_frt_e }
+	divide_temp_variable = { cwic_frb_f = 1000 }
+	set_temp_variable = { cwic_frb = cwic_tp_cost }
+	divide_temp_variable = { cwic_frb = 1000 }
+	add_to_temp_variable = { cwic_frb = cwic_frb_f }
+}
+
+# Buyer scope, inside cwic_trade_settle_buyer after the goods of row cwic_trq_i are posted. Freight on the cwic_trq_fgt units
+# dispatched, lost ones included:
+# one buyer debit, credited to the seller by land and to the world pool by sea. Aid (source 4) moves no reserves.
+cwic_trade_post_freight = {
+	set_temp_variable = { cwic_frt_r = cwic_trq_rte^cwic_trq_i }
+	set_temp_variable = { cwic_frt_l = cwic_trq_frt^cwic_trq_i }
+	cwic_trade_freight_rate = yes
+	set_temp_variable = { cwic_frt_acc = cwic_trq_fgt }
+	multiply_temp_variable = { cwic_frt_acc = cwic_trq_price^cwic_trq_i }
+	multiply_temp_variable = { cwic_frt_acc = cwic_frt_e }
+	add_to_temp_variable = { cwic_frt_acc = cwic_trq_frs^cwic_trq_i }
+	set_temp_variable = { cwic_frt_post = cwic_frt_acc }
+	divide_temp_variable = { cwic_frt_post = 1000 }
+	set_temp_variable = { cwic_frt_left = cwic_frt_post }
+	multiply_temp_variable = { cwic_frt_left = -1000 }
+	add_to_temp_variable = { cwic_frt_left = cwic_frt_acc }
+	set_variable = { cwic_trq_frs^cwic_trq_i = cwic_frt_left }
+	set_temp_variable = { cwic_frt_goods = cwic_trq_post }
+	set_temp_variable = { cwic_trq_post = cwic_frt_post }
+	add_to_variable = { cwic_trade_settled_cost = cwic_frt_post }
+	add_to_variable = { cwic_trade_freight_paid = cwic_frt_post }
+	cwic_trade_item_post_cost = yes
+	set_temp_variable = { cwic_frt_x = 0 }
+	if = {
+		limit = { NOT = { check_variable = { cwic_trq_src^cwic_trq_i = 4 } } }
+		set_temp_variable = { cwic_frt_x = cwic_frt_post }
+	}
+	add_to_variable = { cwic_trade_settled_cost_x = cwic_frt_x }
+	add_to_variable = { cwic_trade_freight_paid_x = cwic_frt_x }
+	if = {
+		limit = { check_variable = { cwic_frt_r = 1 } }
+		var:cwic_trq_cur_seller = {
+			add_to_variable = { cwic_trade_receivable = cwic_frt_post }
+			add_to_variable = { cwic_trade_receivable_x = cwic_frt_x }
+			cwic_trade_item_post_income = yes
+		}
+	}
+	else = {
+		add_to_variable = { global.cwic_frt_pool = cwic_frt_post }
+		add_to_variable = { global.cwic_frt_pool_x = cwic_frt_x }
+	}
+	set_temp_variable = { cwic_trq_post = cwic_frt_goods }
+}
+
+# UNS scope, once a month. Sea freight billed since the last payout goes to countries with a coast by convoy stock. Each
+# collects it with its other receivables at its next close. What rounding leaves stays in the pool.
+cwic_trade_freight_pool = {
+	set_temp_variable = { cwic_frw_all = 0 }
+	every_country = {
+		set_variable = { cwic_frw = 0 }
+		if = {
+			limit = { any_controlled_state = { is_coastal = yes } }
+			set_variable = { cwic_frw = num_equipment@convoy }
+			clamp_variable = { var = cwic_frw min = 0 }
+			add_to_temp_variable = { cwic_frw_all = cwic_frw }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_frw_all > 0 }
+			check_variable = { global.cwic_frt_pool > 0 }
+		}
+		set_temp_variable = { cwic_frw_d = global.cwic_frt_pool }
+		set_temp_variable = { cwic_frw_x = global.cwic_frt_pool_x }
+		every_country = {
+			limit = { check_variable = { cwic_frw > 0 } }
+			set_temp_variable = { cwic_frw_a = cwic_frw_d }
+			multiply_temp_variable = { cwic_frw_a = cwic_frw }
+			divide_temp_variable = { cwic_frw_a = cwic_frw_all }
+			set_temp_variable = { cwic_frw_b = cwic_frw_x }
+			multiply_temp_variable = { cwic_frw_b = cwic_frw }
+			divide_temp_variable = { cwic_frw_b = cwic_frw_all }
+			subtract_from_variable = { global.cwic_frt_pool = cwic_frw_a }
+			subtract_from_variable = { global.cwic_frt_pool_x = cwic_frw_b }
+			add_to_variable = { cwic_trade_receivable = cwic_frw_a }
+			add_to_variable = { cwic_trade_receivable_x = cwic_frw_b }
+			add_to_variable = { cwic_trade_rcv_frt = cwic_frw_a }
+			add_to_variable = { cwic_trade_rcv_frt_x = cwic_frw_b }
+			if = {
+				limit = {
+					has_global_flag = cwic_ft_obs_enabled
+					check_variable = { cwic_frw_a > 0 }
+				}
+				log = "CWIC_TR1;FRT;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_frw_a|.5];[?cwic_frw_b|.5];[?cwic_frw|.0]"
+			}
+		}
+	}
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_TR1;FRC;[GetYear];[GetMonth];[?global.cwic_frt_pool|.5];[?global.cwic_frt_pool_x|.5];[?cwic_frw_all|.0]"
+	}
+}
+
 # Trade requests (Phase 2 T1-T4). Buyer-scoped parallel arrays, one row per accepted scripted request:
 # cwic_trq_id, _seller (country id), _item (1 oil, 2 aluminium, 3 rubber, 4 tungsten, 5 steel, 6 chromium,
 # 7-10 CG basic/durable/vehicles/electronics), _qty (unit-month), _price (BasePrice at request), _prom (CG promise held),
-# _resid (sub-tick carry, D x 1000), _src (1 raw auto, 2 CG auto, 3 content vehicles, 4 PRC aid focus, 5 human manual),
-# _age (closes seen), _class (1 subject, 2 targeted, 3 ordinary), _dlv (quantity allocated by the last world allocation, -1 before it).
+# _resid (sub-tick carry, D x 1000), _src (1 raw auto, 2 CG auto, 3 content vehicles, 4 PRC aid focus, 5 human manual, 6 resource-rights royalty),
+# _age (closes seen), _class (1 subject, 2 targeted, 3 ordinary), _dlv (quantity that arrived from the last world allocation, -1 before it),
+# _snt (quantity the seller dispatched in it), _los (share lost at sea in it, -1 when a lost port stopped it),
+# _due (arrived), _dsp (dispatched) and _prm (war-risk premium in units: arrived x half the share lost): not yet billed, added
+# at each allocation, cleared by the next close or by succession,
+# _rte (1 land, 2 sea, 3 sea through Suez), _frt (freight rate locked with the order), _frs (freight carry, D x 1000).
 # Delivery: country variable cwic_td_<item> is the net signed cost carried by cwic_trade_delivery
 # (outgoing deliveries as seller minus incoming deliveries as buyer). UNS reallocates every request monthly.
 # Inputs: temp cwic_trq_in_seller, cwic_trq_in_item, cwic_trq_in_qty, cwic_trq_in_src, cwic_trq_in_prom.
-# Automatic sources (1, 2) need strictly more cash than the bill; otherwise temp cwic_trq_rejected = 1 and nothing is recorded.
+# Automatic and manual sources (1, 2, 5) need strictly more available cash (currentMoney less cwic_trade_held) than the
+# bill with freight, and unless the buyer issues a reserve currency strictly more available reserves (CWIC_fx_reserves less
+# cwic_trq_held_x) too; otherwise temp cwic_trq_rejected = 1 (cash) or 2 (reserves only) and nothing is recorded.
+# The bill assumes full delivery: with a share L lost, goods and premium cost (1 - L)(1 + L / 2) of that, never more.
+# Content and aid (3, 4) are compulsory.
 cwic_trade_record_request = {
 	set_temp_variable = { cwic_trq_rejected = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
+	set_temp_variable = { cwic_trq_in_prom = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_trq_k > 6 }
+			check_variable = { cwic_trq_k < 11 }
+		}
+		set_temp_variable = { cwic_trq_in_prom = cwic_trq_in_qty }
+	}
 	cwic_trade_item_price = yes
 	if = {
-		limit = { check_variable = { cwic_trq_in_src < 3 } }
-		set_temp_variable = { cwic_trq_bill = cwic_trq_in_qty }
-		multiply_temp_variable = { cwic_trq_bill = cwic_trq_p }
-		divide_temp_variable = { cwic_trq_bill = 1000 }
+		limit = { check_variable = { cwic_trq_in_src = 6 } }
+		multiply_temp_variable = { cwic_trq_p = 0.5 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { cwic_frq_known = 1 } } }
+		set_variable = { cwic_trq_cur_seller = cwic_trq_in_seller }
+		cwic_trade_freight_quote = yes
+	}
+	set_temp_variable = { cwic_frq_known = 0 }
+	set_temp_variable = { cwic_trq_rt = cwic_frt_r }
+	set_temp_variable = { cwic_trq_fr = cwic_frt_l }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_trq_in_src < 3 }
+				check_variable = { cwic_trq_in_src = 5 }
+				AND = {
+					check_variable = { cwic_trq_in_src = 7 }
+					check_variable = { cwic_trq_in_trm < 2 }
+				}
+			}
+		}
+		set_temp_variable = { cwic_tp_cost = cwic_trq_in_qty }
+		multiply_temp_variable = { cwic_tp_cost = cwic_trq_p }
+		cwic_trade_freight_bill = yes
 		if = {
-			limit = { NOT = { check_variable = { currentMoney > cwic_trq_bill } } }
+			limit = { check_variable = { cwic_trq_in_trm = 1 } }
+			multiply_temp_variable = { cwic_tp_cost = 0.8 }
+			divide_temp_variable = { cwic_tp_cost = 1000 }
+			subtract_from_temp_variable = { cwic_frb = cwic_tp_cost }
+		}
+		set_temp_variable = { cwic_trq_bill = cwic_frb }
+		set_temp_variable = { cwic_tp_cost = cwic_frb }
+		cwic_trade_held = yes
+		set_temp_variable = { cwic_trq_avail = currentMoney }
+		subtract_from_temp_variable = { cwic_trq_avail = cwic_trq_held }
+		set_temp_variable = { cwic_trq_avail_x = CWIC_fx_reserves }
+		subtract_from_temp_variable = { cwic_trq_avail_x = cwic_trq_held_x }
+		if = {
+			limit = {
+				OR = {
+					NOT = { check_variable = { cwic_trq_avail > cwic_trq_bill } }
+					AND = {
+						NOT = { check_variable = { CWIC_reserve_currency > 0 } }
+						NOT = { check_variable = { cwic_trq_avail_x > cwic_trq_bill } }
+					}
+				}
+			}
 			set_temp_variable = { cwic_trq_rejected = 1 }
+			if = {
+				limit = { check_variable = { cwic_trq_avail > cwic_trq_bill } }
+				set_temp_variable = { cwic_trq_rejected = 2 }
+			}
+			cwic_trade_log_rejection = yes
 		}
 	}
 	if = {
@@ -1279,6 +2166,18 @@ cwic_trade_record_request = {
 		add_to_array = { cwic_trq_src = cwic_trq_in_src }
 		add_to_array = { cwic_trq_class = cwic_trq_cls }
 		add_to_array = { cwic_trq_dlv = -1 }
+		add_to_array = { cwic_trq_due = 0 }
+		add_to_array = { cwic_trq_snt = 0 }
+		add_to_array = { cwic_trq_dsp = 0 }
+		add_to_array = { cwic_trq_prm = 0 }
+		add_to_array = { cwic_trq_los = 0 }
+		add_to_array = { cwic_trq_rte = cwic_trq_rt }
+		add_to_array = { cwic_trq_frt = cwic_trq_fr }
+		add_to_array = { cwic_trq_frs = 0 }
+		add_to_array = { cwic_trq_zer = 0 }
+		add_to_array = { cwic_trq_mdl = cwic_trq_in_mdl }
+		add_to_array = { cwic_trq_trm = cwic_trq_in_trm }
+		add_to_array = { cwic_trq_lft = cwic_trq_in_lft }
 		if = {
 			limit = { check_variable = { cwic_trade_settle_armed = 1 } }
 			add_to_array = { cwic_trq_age = -1 }
@@ -1287,11 +2186,129 @@ cwic_trade_record_request = {
 			add_to_array = { cwic_trq_age = 0 }
 		}
 		if = {
+			limit = { check_variable = { cwic_trq_in_prom > 0 } }
+			set_temp_variable = { cwic_trq_rel = cwic_trq_in_prom }
+			var:cwic_trq_cur_seller = { cwic_trade_item_add_promise = yes }
+		}
+		if = {
 			limit = { has_global_flag = cwic_ft_obs_enabled }
-			log = "CWIC_TR1;REQ;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?cwic_trade_settle_armed|.0]"
+			log = "CWIC_TR1;REQ;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?cwic_trade_settle_armed|.0];[?cwic_trq_rt|.0];[?cwic_trq_fr|.5];[?cwic_trq_in_trm|.0]"
+			if = {
+				limit = { check_variable = { cwic_trq_in_src = 7 } }
+				log = "CWIC_M1;ARM;[GetYear];[GetMonth];[THIS.GetTag];[?global.cwic_trq_next|.0];[?cwic_trq_in_lft|.0]"
+			}
+			set_temp_variable = { cwic_bal_event = 1 }
+			set_temp_variable = { cwic_bal_ref = global.cwic_trq_next }
+			cwic_trade_log_balance = yes
 		}
 	}
 	set_temp_variable = { cwic_trq_in_prom = 0 }
+	set_temp_variable = { cwic_trq_in_mdl = 0 }
+	set_temp_variable = { cwic_trq_in_trm = 0 }
+	set_temp_variable = { cwic_trq_in_lft = 0 }
+}
+
+# Outputs: temp cwic_trq_held in cash and cwic_trq_held_x in reserves, and the freight in each (cwic_trq_held_f, _fx).
+# With temp cwic_tai_on = 1 also cwic_trq_held_a, the cash held by automatic orders (see cwic_trade_auto_room).
+# Aid (source 4) moves no reserves.
+cwic_trade_held = {
+	set_temp_variable = { cwic_trq_held = 0 }
+	set_temp_variable = { cwic_trq_held_x = 0 }
+	set_temp_variable = { cwic_trq_held_f = 0 }
+	set_temp_variable = { cwic_trq_held_fx = 0 }
+	set_temp_variable = { cwic_trq_held_a = 0 }
+	set_temp_variable = { cwic_frt_canal = 0 }
+	if = {
+		limit = { cwic_suez_closed = yes }
+		set_temp_variable = { cwic_frt_canal = 1 }
+	}
+	set_temp_variable = { cwic_thd_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_thd_i < cwic_trq_id^num } }
+		set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
+		add_to_temp_variable = { cwic_thd_v = cwic_trq_prm^cwic_thd_i }
+		set_temp_variable = { cwic_thd_f = cwic_trq_dsp^cwic_thd_i }
+		if = {
+			limit = { NOT = { check_variable = { cwic_thd_f > 0 } } }
+			set_temp_variable = { cwic_thd_v = cwic_trq_qty^cwic_thd_i }
+			set_temp_variable = { cwic_thd_f = cwic_thd_v }
+		}
+		if = {
+			limit = { check_variable = { cwic_trq_src^cwic_thd_i = 7 } }
+			set_temp_variable = { cwic_thd_r = cwic_trq_qty^cwic_thd_i }
+			clamp_temp_variable = { var = cwic_thd_r max = cwic_trq_lft^cwic_thd_i }
+			set_temp_variable = { cwic_thd_f = cwic_trq_dsp^cwic_thd_i }
+			add_to_temp_variable = { cwic_thd_f = cwic_thd_r }
+			if = {
+				limit = { check_variable = { cwic_trq_trm^cwic_thd_i = 1 } }
+				multiply_temp_variable = { cwic_thd_r = 0.2 }
+			}
+			set_temp_variable = { cwic_thd_v = cwic_trq_due^cwic_thd_i }
+			add_to_temp_variable = { cwic_thd_v = cwic_thd_r }
+		}
+		if = {
+			limit = { check_variable = { cwic_thd_f > 0 } }
+			multiply_temp_variable = { cwic_thd_v = cwic_trq_price^cwic_thd_i }
+			multiply_temp_variable = { cwic_thd_f = cwic_trq_price^cwic_thd_i }
+			set_temp_variable = { cwic_thd_r = cwic_trq_frt^cwic_thd_i }
+			if = {
+				limit = {
+					check_variable = { cwic_frt_canal = 1 }
+					check_variable = { cwic_trq_rte^cwic_thd_i = 3 }
+				}
+				multiply_temp_variable = { cwic_thd_r = 1.5 }
+			}
+			multiply_temp_variable = { cwic_thd_f = cwic_thd_r }
+			add_to_temp_variable = { cwic_thd_f = cwic_trq_frs^cwic_thd_i }
+			divide_temp_variable = { cwic_thd_f = 1000 }
+			add_to_temp_variable = { cwic_thd_v = cwic_trq_resid^cwic_thd_i }
+			divide_temp_variable = { cwic_thd_v = 1000 }
+			add_to_temp_variable = { cwic_thd_v = cwic_thd_f }
+			add_to_temp_variable = { cwic_trq_held = cwic_thd_v }
+			add_to_temp_variable = { cwic_trq_held_f = cwic_thd_f }
+			if = {
+				limit = { NOT = { check_variable = { cwic_trq_src^cwic_thd_i = 4 } } }
+				add_to_temp_variable = { cwic_trq_held_x = cwic_thd_v }
+				add_to_temp_variable = { cwic_trq_held_fx = cwic_thd_f }
+			}
+			if = {
+				limit = {
+					check_variable = { cwic_tai_on = 1 }
+					check_variable = { cwic_trq_src^cwic_thd_i < 3 }
+				}
+				set_temp_variable = { cwic_thd_k = cwic_trq_item^cwic_thd_i }
+				if = {
+					limit = {
+						NOT = {
+							AND = {
+								check_variable = { cwic_tai_p > 0 }
+								check_variable = { cwic_trq_src^cwic_thd_i = 1 }
+								OR = {
+									check_variable = { cwic_tai_pri^cwic_thd_k > cwic_tai_p }
+									check_variable = { cwic_tai_pri^cwic_thd_k = 0 }
+								}
+							}
+						}
+					}
+					add_to_temp_variable = { cwic_trq_held_a = cwic_thd_v }
+				}
+			}
+		}
+		add_to_temp_variable = { cwic_thd_i = 1 }
+	}
+}
+
+cwic_trade_log_balance = {
+	cwic_trade_held = yes
+	log = "CWIC_M1;BAL;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_bal_event|.0];[?cwic_bal_ref|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0];[?cwic_frt_canal|.0]"
+}
+
+cwic_trade_log_rejection = {
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		cwic_trade_held = yes
+		log = "CWIC_M1;REJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_in_seller|.0];[?cwic_trq_in_item|.0];[?cwic_trq_in_qty|.5];[?cwic_trq_p|.5];[?cwic_trq_in_prom|.5];[?cwic_trq_in_src|.0];[?currentMoney|.5];[?cwic_trq_held|.5];[?cwic_trade_settle_armed|.0];[?CWIC_fx_reserves|.5];[?cwic_trq_held_x|.5];[?CWIC_reserve_currency|.0];[?cwic_frt_e|.5];[?cwic_frt_canal|.0]"
+	}
 }
 
 cwic_trade_item_price = {
@@ -1335,6 +2352,10 @@ cwic_trade_item_price = {
 	else_if = {
 		limit = { check_variable = { cwic_trq_k = 10 } }
 		set_temp_variable = { cwic_trq_p = global.cgElectronicsBasePrice }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 11 } }
+		set_temp_variable = { cwic_trq_p = cwic_trq_in_price }
 	}
 }
 
@@ -1628,7 +2649,64 @@ cwic_trade_item_post_income = {
 	}
 }
 
-# Seller scope: release a CG promise held by a closing or aged request.
+# Seller scope, temp cwic_cg_k (7-10): CG units it can still accept orders for into temp cg_free. What the allocation
+# could deliver now (its surplus plus what it already sends), within the export share of its output, less open orders.
+cwic_trade_cg_free = {
+	set_temp_variable = { cg_free = 0 }
+	set_temp_variable = { cg_cap = 0 }
+	if = {
+		limit = { check_variable = { cwic_cg_k = 7 } }
+		set_temp_variable = { cg_free = resource@cg_basic }
+		add_to_temp_variable = { cg_free = cwic_td_cg_basic }
+		set_temp_variable = { cg_cap = cg_basic_offer_applied }
+		set_temp_variable = { cg_prom = cg_basic_promised }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_cg_k = 8 } }
+		set_temp_variable = { cg_free = resource@cg_durable }
+		add_to_temp_variable = { cg_free = cwic_td_cg_durable }
+		set_temp_variable = { cg_cap = cg_durable_offer_applied }
+		set_temp_variable = { cg_prom = cg_durable_promised }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_cg_k = 9 } }
+		set_temp_variable = { cg_free = resource@cg_vehicles }
+		add_to_temp_variable = { cg_free = cwic_td_cg_vehicles }
+		set_temp_variable = { cg_cap = cg_vehicles_offer_applied }
+		set_temp_variable = { cg_prom = cg_vehicles_promised }
+	}
+	else = {
+		set_temp_variable = { cg_free = resource@cg_electronics }
+		add_to_temp_variable = { cg_free = cwic_td_cg_electronics }
+		set_temp_variable = { cg_cap = cg_consumer_electronics_offer_applied }
+		set_temp_variable = { cg_prom = cg_consumer_electronics_promised }
+	}
+	multiply_temp_variable = { cg_cap = 0.8 }
+	if = { limit = { check_variable = { cg_free > cg_cap } } set_temp_variable = { cg_free = cg_cap } }
+	subtract_from_temp_variable = { cg_free = cg_prom }
+}
+
+# Seller scope: hold temp cwic_trq_rel CG units of item cwic_trq_k for an accepted order.
+cwic_trade_item_add_promise = {
+	if = {
+		limit = { check_variable = { cwic_trq_k = 7 } }
+		add_to_variable = { cg_basic_promised = cwic_trq_rel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 8 } }
+		add_to_variable = { cg_durable_promised = cwic_trq_rel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 9 } }
+		add_to_variable = { cg_vehicles_promised = cwic_trq_rel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 10 } }
+		add_to_variable = { cg_consumer_electronics_promised = cwic_trq_rel }
+	}
+}
+
+# Seller scope: release a CG promise held by a closing or reduced request.
 cwic_trade_item_release_promise = {
 	if = {
 		limit = { check_variable = { cwic_trq_k = 7 } }
@@ -1658,12 +2736,14 @@ cwic_trade_open_allocation = {
 	set_variable = { cwic_tdp_oil = cwic_td_oil }
 	set_variable = { cwic_tfree_oil = resource@oil }
 	add_to_variable = { cwic_tfree_oil = cwic_td_oil }
+	subtract_from_variable = { cwic_tfree_oil = cwic_cg_need_oil }
 	clamp_variable = { var = cwic_tfree_oil min = 0 }
 	add_to_variable = { global.cwic_tdo_oil = cwic_tfree_oil }
 	set_variable = { cwic_td_oil = 0 }
 	set_variable = { cwic_tdp_aluminium = cwic_td_aluminium }
 	set_variable = { cwic_tfree_aluminium = resource@aluminium }
 	add_to_variable = { cwic_tfree_aluminium = cwic_td_aluminium }
+	subtract_from_variable = { cwic_tfree_aluminium = cwic_cg_need_aluminium }
 	clamp_variable = { var = cwic_tfree_aluminium min = 0 }
 	add_to_variable = { global.cwic_tdo_aluminium = cwic_tfree_aluminium }
 	set_variable = { cwic_td_aluminium = 0 }
@@ -1677,12 +2757,14 @@ cwic_trade_open_allocation = {
 	set_variable = { cwic_tdp_tungsten = cwic_td_tungsten }
 	set_variable = { cwic_tfree_tungsten = resource@tungsten }
 	add_to_variable = { cwic_tfree_tungsten = cwic_td_tungsten }
+	subtract_from_variable = { cwic_tfree_tungsten = cwic_cg_need_tungsten }
 	clamp_variable = { var = cwic_tfree_tungsten min = 0 }
 	add_to_variable = { global.cwic_tdo_tungsten = cwic_tfree_tungsten }
 	set_variable = { cwic_td_tungsten = 0 }
 	set_variable = { cwic_tdp_steel = cwic_td_steel }
 	set_variable = { cwic_tfree_steel = resource@steel }
 	add_to_variable = { cwic_tfree_steel = cwic_td_steel }
+	subtract_from_variable = { cwic_tfree_steel = cwic_cg_need_steel }
 	clamp_variable = { var = cwic_tfree_steel min = 0 }
 	add_to_variable = { global.cwic_tdo_steel = cwic_tfree_steel }
 	set_variable = { cwic_td_steel = 0 }
@@ -1721,6 +2803,7 @@ cwic_trade_open_allocation = {
 
 # Buyer and seller per-item settled legs of this close (read by the trade readers in IncomeGenerator).
 cwic_trade_reset_item_legs = {
+	set_variable = { cwic_trade_freight_paid = 0 }
 	set_variable = { cwic_trs_oil_cost = 0 }
 	set_variable = { cwic_trs_oil_inc = 0 }
 	set_variable = { cwic_trs_aluminium_cost = 0 }
@@ -1743,9 +2826,12 @@ cwic_trade_reset_item_legs = {
 	set_variable = { cwic_trs_cg_electronics_inc = 0 }
 }
 
-# UNS scope, once a month from UNS's own on_monthly. Reallocates every open request from the sellers' free surplus,
-# subject requests first, then targeted, then ordinary; within a class in country and request order.
-# Each allocation is capped at the seller's remaining free surplus; routes that lost access get 0.
+# UNS scope, once a month from on_daily_UNS on the 2nd. Reallocates every open request from the sellers' free surplus in six
+# groups: firm rows (something was dispatched in the last allocation) before new ones, and within each subject, targeted,
+# then ordinary rows. A group shares each seller's surplus of an item pro rata to what its rows ask, in hundredths; a
+# top-up pass in the same group order then hands out what rounding left. Routes that lost access get 0. By sea nothing
+# leaves while either side has lost its last port, and the seller gives up every unit dispatched while the buyer gets
+# those that arrive. cwic_trq_zer counts consecutive allocations that dispatched nothing to a row that could receive.
 cwic_trade_deliver_world = {
 	set_variable = { global.cwic_tdw_oil = 0 }
 	set_variable = { global.cwic_tdo_oil = 0 }
@@ -1775,52 +2861,237 @@ cwic_trade_deliver_world = {
 		}
 		cwic_trade_open_allocation = yes
 	}
+	every_country = {
+		clear_array = cwic_tpf
+		set_temp_variable = { cwic_trq_k = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_trq_k < 11 } }
+			add_to_array = { cwic_tpf = 0 }
+			add_to_temp_variable = { cwic_trq_k = 1 }
+		}
+		clear_array = cwic_trq_grp
+		clear_array = cwic_trq_alc
+		if = {
+			limit = { check_variable = { cwic_trq_id^num > 0 } }
+			set_temp_variable = { cwic_trq_i = 0 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
+				set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+				cwic_trade_classify = yes
+				set_variable = { cwic_trq_class^cwic_trq_i = cwic_trq_cls }
+				set_temp_variable = { cwic_trq_g = 0 }
+				set_temp_variable = { cwic_trq_a = 0 }
+				if = {
+					limit = {
+						check_variable = { cwic_trq_qty^cwic_trq_i > 0 }
+						var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes }
+						OR = {
+							NOT = { check_variable = { cwic_trq_rte^cwic_trq_i > 1 } }
+							var:cwic_trq_cur_seller = { NOT = { cwic_trade_port_shut = yes } }
+						}
+					}
+					set_temp_variable = { cwic_trq_g = cwic_trq_cls }
+					if = {
+						limit = {
+							NOT = { check_variable = { cwic_trq_dlv^cwic_trq_i > 0 } }
+							NOT = { check_variable = { cwic_trq_snt^cwic_trq_i > 0 } }
+						}
+						add_to_temp_variable = { cwic_trq_g = 3 }
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_trq_src^cwic_trq_i = 6 } }
+					if = {
+						limit = { check_variable = { cwic_trq_g > 0 } }
+						set_temp_variable = { cwic_trq_a = cwic_trq_qty^cwic_trq_i }
+					}
+					set_temp_variable = { cwic_trq_g = 0 }
+				}
+				else_if = {
+					limit = { check_variable = { cwic_trq_src^cwic_trq_i = 7 } }
+					if = {
+						limit = { check_variable = { cwic_trq_g > 0 } }
+						cwic_arms_row_batch = yes
+					}
+					set_temp_variable = { cwic_trq_g = 0 }
+				}
+				add_to_array = { cwic_trq_grp = cwic_trq_g }
+				add_to_array = { cwic_trq_alc = cwic_trq_a }
+				add_to_temp_variable = { cwic_trq_i = 1 }
+			}
+		}
+	}
 	set_temp_variable = { cwic_trq_pass = 1 }
 	while_loop_effect = {
-		limit = { check_variable = { cwic_trq_pass < 4 } }
+		limit = { check_variable = { cwic_trq_pass < 7 } }
+		every_country = {
+			clear_array = cwic_tpd
+			set_temp_variable = { cwic_trq_k = 0 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_trq_k < 11 } }
+				add_to_array = { cwic_tpd = 0 }
+				add_to_temp_variable = { cwic_trq_k = 1 }
+			}
+		}
 		every_country = {
 			limit = { check_variable = { cwic_trq_id^num > 0 } }
 			set_temp_variable = { cwic_trq_i = 0 }
 			while_loop_effect = {
 				limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
 				if = {
-					limit = { check_variable = { cwic_trq_pass = 1 } }
+					limit = { check_variable = { cwic_trq_grp^cwic_trq_i = cwic_trq_pass } }
+					set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+					set_temp_variable = { cwic_trq_q = cwic_trq_qty^cwic_trq_i }
 					set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
-					cwic_trade_classify = yes
-					set_variable = { cwic_trq_class^cwic_trq_i = cwic_trq_cls }
+					var:cwic_trq_cur_seller = {
+						if = {
+							limit = { check_variable = { cwic_tpd^cwic_trq_k = 0 } }
+							cwic_trade_item_free_read = yes
+							set_variable = { cwic_tpf^cwic_trq_k = cwic_trq_free }
+						}
+						add_to_variable = { cwic_tpd^cwic_trq_k = cwic_trq_q }
+					}
 				}
+				add_to_temp_variable = { cwic_trq_i = 1 }
+			}
+		}
+		every_country = {
+			limit = { check_variable = { cwic_trq_id^num > 0 } }
+			set_temp_variable = { cwic_trq_i = 0 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
 				if = {
-					limit = { check_variable = { cwic_trq_class^cwic_trq_i = cwic_trq_pass } }
+					limit = { check_variable = { cwic_trq_grp^cwic_trq_i = cwic_trq_pass } }
 					set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 					set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
-					set_temp_variable = { cwic_trq_got = 0 }
-					if = {
-						limit = { var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes } }
-						var:cwic_trq_cur_seller = { cwic_trade_item_free_read = yes }
-						set_temp_variable = { cwic_trq_got = cwic_trq_qty^cwic_trq_i }
-						clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }
-						multiply_temp_variable = { cwic_trq_got = 100 }
-						subtract_from_temp_variable = { cwic_trq_got = 0.499 }
-						round_temp_variable = cwic_trq_got
-						divide_temp_variable = { cwic_trq_got = 100 }
-						clamp_temp_variable = { var = cwic_trq_got min = 0 }
+					var:cwic_trq_cur_seller = {
+						cwic_trade_item_free_read = yes
+						set_temp_variable = { cwic_trq_r = cwic_tpf^cwic_trq_k }
+						divide_temp_variable = { cwic_trq_r = cwic_tpd^cwic_trq_k }
 					}
+					clamp_temp_variable = { var = cwic_trq_r max = 1 }
+					set_temp_variable = { cwic_trq_got = cwic_trq_qty^cwic_trq_i }
+					multiply_temp_variable = { cwic_trq_got = cwic_trq_r }
+					clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }
+					multiply_temp_variable = { cwic_trq_got = 100 }
+					subtract_from_temp_variable = { cwic_trq_got = 0.499 }
+					round_temp_variable = cwic_trq_got
+					divide_temp_variable = { cwic_trq_got = 100 }
+					clamp_temp_variable = { var = cwic_trq_got min = 0 }
 					if = {
 						limit = { check_variable = { cwic_trq_got > 0 } }
-						set_temp_variable = { cwic_trq_tdd = cwic_trq_got }
-						var:cwic_trq_cur_seller = {
-							cwic_trade_item_free_take = yes
-							cwic_trade_item_td_add = yes
-						}
-						multiply_temp_variable = { cwic_trq_tdd = -1 }
-						cwic_trade_item_td_add = yes
+						var:cwic_trq_cur_seller = { cwic_trade_item_free_take = yes }
+						set_variable = { cwic_trq_alc^cwic_trq_i = cwic_trq_got }
 					}
-					set_variable = { cwic_trq_dlv^cwic_trq_i = cwic_trq_got }
 				}
 				add_to_temp_variable = { cwic_trq_i = 1 }
 			}
 		}
 		add_to_temp_variable = { cwic_trq_pass = 1 }
+	}
+	set_temp_variable = { cwic_trq_pass = 1 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_trq_pass < 7 } }
+		every_country = {
+			limit = { check_variable = { cwic_trq_id^num > 0 } }
+			set_temp_variable = { cwic_trq_i = 0 }
+			while_loop_effect = {
+				limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
+				if = {
+					limit = {
+						check_variable = { cwic_trq_grp^cwic_trq_i = cwic_trq_pass }
+						check_variable = { cwic_trq_qty^cwic_trq_i > cwic_trq_alc^cwic_trq_i }
+					}
+					set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+					set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+					var:cwic_trq_cur_seller = { cwic_trade_item_free_read = yes }
+					set_temp_variable = { cwic_trq_got = cwic_trq_qty^cwic_trq_i }
+					subtract_from_temp_variable = { cwic_trq_got = cwic_trq_alc^cwic_trq_i }
+					clamp_temp_variable = { var = cwic_trq_got max = cwic_trq_free }
+					multiply_temp_variable = { cwic_trq_got = 100 }
+					subtract_from_temp_variable = { cwic_trq_got = 0.499 }
+					round_temp_variable = cwic_trq_got
+					divide_temp_variable = { cwic_trq_got = 100 }
+					if = {
+						limit = { check_variable = { cwic_trq_got > 0 } }
+						var:cwic_trq_cur_seller = { cwic_trade_item_free_take = yes }
+						add_to_variable = { cwic_trq_alc^cwic_trq_i = cwic_trq_got }
+					}
+				}
+				add_to_temp_variable = { cwic_trq_i = 1 }
+			}
+		}
+		add_to_temp_variable = { cwic_trq_pass = 1 }
+	}
+	every_country = {
+		limit = { check_variable = { cwic_trq_id^num > 0 } }
+		set_temp_variable = { cwic_trq_i = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
+			set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+			set_temp_variable = { cwic_trq_got = cwic_trq_alc^cwic_trq_i }
+			set_temp_variable = { cwic_trq_lsh = 0 }
+			if = {
+				limit = {
+					check_variable = { cwic_trq_rte^cwic_trq_i > 1 }
+					var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes cwic_trade_port_shut = yes }
+				}
+				set_temp_variable = { cwic_trq_lsh = -1 }
+			}
+			set_temp_variable = { cwic_trq_arr = cwic_trq_got }
+			if = {
+				limit = {
+					check_variable = { cwic_trq_got > 0 }
+					check_variable = { cwic_trq_src^cwic_trq_i < 6 }
+				}
+				if = {
+					limit = { check_variable = { cwic_trq_rte^cwic_trq_i > 1 } }
+					cwic_trade_sea_loss = yes
+				}
+				set_temp_variable = { cwic_trq_tdd = cwic_trq_got }
+				var:cwic_trq_cur_seller = { cwic_trade_item_td_add = yes }
+				set_temp_variable = { cwic_trq_tdd = cwic_trq_arr }
+				multiply_temp_variable = { cwic_trq_tdd = -1 }
+				cwic_trade_item_td_add = yes
+				set_temp_variable = { cwic_trq_pgt = cwic_trq_arr }
+				multiply_temp_variable = { cwic_trq_pgt = cwic_trq_lsh }
+				multiply_temp_variable = { cwic_trq_pgt = 0.5 }
+				add_to_variable = { cwic_trq_prm^cwic_trq_i = cwic_trq_pgt }
+			}
+			set_variable = { cwic_trq_dlv^cwic_trq_i = cwic_trq_arr }
+			set_variable = { cwic_trq_snt^cwic_trq_i = cwic_trq_got }
+			set_variable = { cwic_trq_los^cwic_trq_i = cwic_trq_lsh }
+			add_to_variable = { cwic_trq_due^cwic_trq_i = cwic_trq_arr }
+			add_to_variable = { cwic_trq_dsp^cwic_trq_i = cwic_trq_got }
+			if = {
+				limit = {
+					check_variable = { cwic_trq_got = 0 }
+					check_variable = { cwic_trq_lsh > -1 }
+				}
+				add_to_variable = { cwic_trq_zer^cwic_trq_i = 1 }
+			}
+			else = {
+				set_variable = { cwic_trq_zer^cwic_trq_i = 0 }
+			}
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				set_temp_variable = { cwic_trq_rid = cwic_trq_id^cwic_trq_i }
+				set_temp_variable = { cwic_trq_rq = cwic_trq_qty^cwic_trq_i }
+				set_temp_variable = { cwic_trq_g = cwic_trq_grp^cwic_trq_i }
+				var:cwic_trq_cur_seller = {
+					log = "CWIC_M1;ALLOC;[GetYear];[GetMonth];[PREV.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_rq|.5];[?cwic_trq_got|.5];[?cwic_trq_arr|.5];[?cwic_trq_lsh|.5];[THIS.GetTag];[?cwic_trq_g|.0]"
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { cwic_trq_got > 0 }
+					check_variable = { cwic_trq_src^cwic_trq_i = 7 }
+				}
+				cwic_arms_row_ship = yes
+			}
+			add_to_temp_variable = { cwic_trq_i = 1 }
+		}
 	}
 	every_country = {
 		limit = {
@@ -1830,6 +3101,12 @@ cwic_trade_deliver_world = {
 	}
 	if = {
 		limit = { has_global_flag = cwic_ft_obs_enabled }
+		every_country = {
+			limit = { check_variable = { cwic_trq_id^num > 0 } }
+			set_temp_variable = { cwic_bal_event = 3 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
 		log = "CWIC_TD1;DLV;[GetYear];[GetMonth];[?global.cwic_tdw_oil|.5];[?global.cwic_tdw_steel|.5];[?global.cwic_tdw_cg_basic|.5];[?global.cwic_tdo_steel|.5]"
 	}
 }
@@ -1840,10 +3117,11 @@ cwic_trade_close_row = {
 	set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 	set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 	if = {
-		limit = { check_variable = { cwic_trq_dlv^cwic_trq_i > 0 } }
+		limit = { check_variable = { cwic_trq_snt^cwic_trq_i > 0 } }
 		set_temp_variable = { cwic_trq_tdd = cwic_trq_dlv^cwic_trq_i }
 		cwic_trade_item_td_add = yes
 		force_update_dynamic_modifier = yes
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_snt^cwic_trq_i }
 		multiply_temp_variable = { cwic_trq_tdd = -1 }
 		if = {
 			limit = { var:cwic_trq_cur_seller = { exists = yes } }
@@ -1859,6 +3137,15 @@ cwic_trade_close_row = {
 		multiply_temp_variable = { cwic_trq_tdd = -1 }
 		cwic_trade_item_trm_add = yes
 	}
+	if = {
+		limit = {
+			check_variable = { cwic_trq_prom^cwic_trq_i > 0 }
+			var:cwic_trq_cur_seller = { exists = yes }
+		}
+		set_temp_variable = { cwic_trq_rel = cwic_trq_prom^cwic_trq_i }
+		var:cwic_trq_cur_seller = { cwic_trade_item_release_promise = yes }
+	}
+	cwic_arms_row_return = yes
 	remove_from_array = { array = cwic_trq_id index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_seller index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_item index = cwic_trq_i }
@@ -1870,10 +3157,25 @@ cwic_trade_close_row = {
 	remove_from_array = { array = cwic_trq_age index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_class index = cwic_trq_i }
 	remove_from_array = { array = cwic_trq_dlv index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_due index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_snt index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_dsp index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_prm index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_los index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_rte index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_frt index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_frs index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_zer index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_mdl index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_trm index = cwic_trq_i }
+	remove_from_array = { array = cwic_trq_lft index = cwic_trq_i }
 }
 
 # Human Trade tab, buyer scope, temp cwic_trq_in_item: order one more unit per month of the item from the best allowed seller (source 5).
+# A refused order leaves cwic_trm_refused = 1 (cash), 2 (reserves) or 3 (no seller) with its bill and the free balance in
+# millions for the tab's message, until the next order or cancellation.
 cwic_trade_manual_add = {
+	set_variable = { cwic_trm_refused = 0 }
 	set_temp_variable = { cwic_trm_found = 0 }
 	set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
 	if = {
@@ -1953,10 +3255,9 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
-			set_temp_variable = { cg_free = cg_basic_offer_applied }
-			multiply_temp_variable = { cg_free = 0.8 }
-			subtract_from_temp_variable = { cg_free = cg_basic_promised }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
+			set_temp_variable = { cwic_cg_k = 7 }
+			cwic_trade_cg_free = yes
 			if = {
 				limit = { check_variable = { cg_free > 0.99 } }
 				add_to_array = { ROOT.cg_seller_list = THIS.id }
@@ -1977,10 +3278,9 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
-			set_temp_variable = { cg_free = cg_durable_offer_applied }
-			multiply_temp_variable = { cg_free = 0.8 }
-			subtract_from_temp_variable = { cg_free = cg_durable_promised }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
+			set_temp_variable = { cwic_cg_k = 8 }
+			cwic_trade_cg_free = yes
 			if = {
 				limit = { check_variable = { cg_free > 0.99 } }
 				add_to_array = { ROOT.cg_seller_list = THIS.id }
@@ -2001,10 +3301,9 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
-			set_temp_variable = { cg_free = cg_vehicles_offer_applied }
-			multiply_temp_variable = { cg_free = 0.8 }
-			subtract_from_temp_variable = { cg_free = cg_vehicles_promised }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
+			set_temp_variable = { cwic_cg_k = 9 }
+			cwic_trade_cg_free = yes
 			if = {
 				limit = { check_variable = { cg_free > 0.99 } }
 				add_to_array = { ROOT.cg_seller_list = THIS.id }
@@ -2025,10 +3324,9 @@ cwic_trade_manual_add = {
 		clear_array = cg_seller_list
 		clear_array = cg_seller_info
 		every_other_country = {
-			limit = { cwic_trade_route_allowed = yes }
-			set_temp_variable = { cg_free = cg_consumer_electronics_offer_applied }
-			multiply_temp_variable = { cg_free = 0.8 }
-			subtract_from_temp_variable = { cg_free = cg_consumer_electronics_promised }
+			limit = { cwic_trade_route_allowed = yes cwic_trade_port_open = yes }
+			set_temp_variable = { cwic_cg_k = 10 }
+			cwic_trade_cg_free = yes
 			if = {
 				limit = { check_variable = { cg_free > 0.99 } }
 				add_to_array = { ROOT.cg_seller_list = THIS.id }
@@ -2055,11 +3353,26 @@ cwic_trade_manual_add = {
 			set_temp_variable = { cwic_trq_tdd = 1 }
 			cwic_trade_item_trm_add = yes
 		}
+		else = {
+			set_variable = { cwic_trm_refused = cwic_trq_rejected }
+			set_variable = { cwic_trm_refused_bill = { value = cwic_trq_bill multiply = 1000 } }
+			set_variable = { cwic_trm_refused_free = { value = cwic_trq_avail multiply = 1000 } }
+			if = {
+				limit = { check_variable = { cwic_trq_rejected = 2 } }
+				set_variable = { cwic_trm_refused_free = { value = cwic_trq_avail_x multiply = 1000 } }
+			}
+		}
 	}
+	else = {
+		set_variable = { cwic_trm_refused = 3 }
+	}
+	cwic_fx_page_refresh = yes
 }
 
-# Human Trade tab, buyer scope, temp cwic_trq_in_item: one unit less on the newest manual request for the item; closes it at 0.
+# Human Trade tab, buyer scope, temp cwic_trq_in_item: one unit less on the newest manual request for the item; at 0 it
+# closes, or turns terminal when a delivery is still unbilled.
 cwic_trade_manual_sub = {
+	set_variable = { cwic_trm_refused = 0 }
 	set_temp_variable = { cwic_trm_row = -1 }
 	set_temp_variable = { cwic_trq_i = 0 }
 	while_loop_effect = {
@@ -2068,6 +3381,7 @@ cwic_trade_manual_sub = {
 			limit = {
 				check_variable = { cwic_trq_src^cwic_trq_i = 5 }
 				check_variable = { cwic_trq_item^cwic_trq_i = cwic_trq_in_item }
+				check_variable = { cwic_trq_qty^cwic_trq_i > 0 }
 			}
 			set_temp_variable = { cwic_trm_row = cwic_trq_i }
 		}
@@ -2076,17 +3390,44 @@ cwic_trade_manual_sub = {
 	if = {
 		limit = { check_variable = { cwic_trm_row > -1 } }
 		set_temp_variable = { cwic_trq_i = cwic_trm_row }
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;SUB;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_trq_id^cwic_trq_i|.0]"
+		}
 		set_temp_variable = { cwic_trq_k = cwic_trq_in_item }
 		if = {
 			limit = { check_variable = { cwic_trq_qty^cwic_trq_i > 1 } }
 			subtract_from_variable = { cwic_trq_qty^cwic_trq_i = 1 }
 			set_temp_variable = { cwic_trq_tdd = -1 }
 			cwic_trade_item_trm_add = yes
+			if = {
+				limit = { check_variable = { cwic_trq_prom^cwic_trq_i > 0 } }
+				subtract_from_variable = { cwic_trq_prom^cwic_trq_i = 1 }
+				set_temp_variable = { cwic_trq_rel = 1 }
+				set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+				var:cwic_trq_cur_seller = { cwic_trade_item_release_promise = yes }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
+			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+			cwic_trade_row_stop = yes
 		}
 		else = {
+			set_temp_variable = { cwic_trq_reason = 6 }
+			set_temp_variable = { cwic_trq_got = 0 }
+			set_temp_variable = { cwic_th_bill = 0 }
+			cwic_trade_history_add = yes
 			cwic_trade_close_row = yes
 		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			set_temp_variable = { cwic_bal_event = 2 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
 	}
+	cwic_fx_page_refresh = yes
 }
 
 # Seller scope, inside its own armed close: book receipts queued by buyers since the last close.
@@ -2095,6 +3436,12 @@ cwic_trade_collect_receipts = {
 	set_variable = { cwic_trade_receivable = 0 }
 	set_variable = { cwic_trade_settled_income_raw = cwic_trade_rcv_raw }
 	set_variable = { cwic_trade_rcv_raw = 0 }
+	add_to_variable = { cwic_trade_settled_income_x = cwic_trade_receivable_x }
+	set_variable = { cwic_trade_receivable_x = 0 }
+	set_variable = { cwic_trade_freight_income = cwic_trade_rcv_frt }
+	set_variable = { cwic_trade_rcv_frt = 0 }
+	add_to_variable = { cwic_trade_freight_income_x = cwic_trade_rcv_frt_x }
+	set_variable = { cwic_trade_rcv_frt_x = 0 }
 	set_variable = { cwic_trs_oil_inc = cwic_trv_oil }
 	set_variable = { cwic_trv_oil = 0 }
 	set_variable = { cwic_trs_aluminium_inc = cwic_trv_aluminium }
@@ -2124,9 +3471,11 @@ cwic_trade_collect_receipts = {
 	}
 }
 
-# Buyer scope, inside its own armed close. Bill each request's allocated quantity (cwic_trq_dlv) at the locked price,
-# queue the identical amount for the seller, then close (1 access lost, 2 short, 3 aged) or age the request.
-# Rows not yet allocated (cwic_trq_dlv < 0) are neither billed nor closed as short.
+# Buyer scope, inside its own armed close. Bill each request's unbilled arrivals (cwic_trq_due) with their war-risk premium
+# (cwic_trq_prm) at the locked price, and freight on the units dispatched (cwic_trq_dsp),
+# queue the identical amount for the seller, then close (1 access lost, 2 short, 3 aged, 4 terminal after succession,
+# 5 seller ceased to exist) or age the request. Rows not yet allocated (cwic_trq_dlv < 0) are neither billed nor closed
+# as short, nor are orders waiting for a lost port. A lost route or seller writes the unbilled allocation off.
 cwic_trade_settle_buyer = {
 	if = {
 		limit = {
@@ -2135,6 +3484,7 @@ cwic_trade_settle_buyer = {
 		}
 		clr_country_flag = cwic_trade_settled
 		set_country_flag = cwic_trade_settled
+		cwic_trade_history_age = yes
 		set_temp_variable = { cwic_trq_i = 0 }
 		while_loop_effect = {
 			limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
@@ -2148,17 +3498,26 @@ cwic_trade_settle_buyer = {
 				set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
 				set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
 				set_temp_variable = { cwic_trq_got = 0 }
+				set_temp_variable = { cwic_trq_fgt = 0 }
+				set_temp_variable = { cwic_trq_pgt = 0 }
 				set_temp_variable = { cwic_trq_post = 0 }
 				set_temp_variable = { cwic_trq_ok = 0 }
+				set_temp_variable = { cwic_frt_post = 0 }
 				if = {
 					limit = { var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes } }
 					set_temp_variable = { cwic_trq_ok = 1 }
-					set_temp_variable = { cwic_trq_got = cwic_trq_dlv^cwic_trq_i }
+					set_temp_variable = { cwic_trq_got = cwic_trq_due^cwic_trq_i }
 					clamp_temp_variable = { var = cwic_trq_got min = 0 }
+					set_temp_variable = { cwic_trq_fgt = cwic_trq_dsp^cwic_trq_i }
+					set_temp_variable = { cwic_trq_pgt = cwic_trq_prm^cwic_trq_i }
 				}
+				set_variable = { cwic_trq_due^cwic_trq_i = 0 }
+				set_variable = { cwic_trq_dsp^cwic_trq_i = 0 }
+				set_variable = { cwic_trq_prm^cwic_trq_i = 0 }
 				if = {
-					limit = { check_variable = { cwic_trq_got > 0 } }
+					limit = { check_variable = { cwic_trq_fgt > 0 } }
 					set_temp_variable = { cwic_trq_acc = cwic_trq_got }
+					add_to_temp_variable = { cwic_trq_acc = cwic_trq_pgt }
 					multiply_temp_variable = { cwic_trq_acc = cwic_trq_price^cwic_trq_i }
 					add_to_temp_variable = { cwic_trq_acc = cwic_trq_resid^cwic_trq_i }
 					set_temp_variable = { cwic_trq_post = cwic_trq_acc }
@@ -2173,16 +3532,53 @@ cwic_trade_settle_buyer = {
 						add_to_variable = { cwic_trade_receivable = cwic_trq_post }
 						cwic_trade_item_post_income = yes
 					}
+					if = {
+						limit = { NOT = { check_variable = { cwic_trq_src^cwic_trq_i = 4 } } }
+						add_to_variable = { cwic_trade_settled_cost_x = cwic_trq_post }
+						var:cwic_trq_cur_seller = { add_to_variable = { cwic_trade_receivable_x = cwic_trq_post } }
+					}
+					cwic_trade_post_freight = yes
+					if = {
+						limit = { check_variable = { cwic_trq_src^cwic_trq_i = 6 } }
+						subtract_from_variable = { cwic_rr_acc = cwic_trq_post }
+						var:cwic_trq_cur_seller = { add_to_variable = { cwic_rr_acc = cwic_trq_post } }
+					}
 				}
 				set_temp_variable = { cwic_trq_rel = 0 }
 				set_temp_variable = { cwic_trq_reason = 0 }
 				if = {
 					limit = { check_variable = { cwic_trq_ok = 0 } }
 					set_temp_variable = { cwic_trq_reason = 1 }
+					if = {
+						limit = { var:cwic_trq_cur_seller = { exists = no } }
+						set_temp_variable = { cwic_trq_reason = 5 }
+					}
 				}
 				else_if = {
-					limit = { check_variable = { cwic_trq_dlv^cwic_trq_i = 0 } }
+					limit = { check_variable = { cwic_trq_src^cwic_trq_i = 7 } }
+					if = {
+						limit = { check_variable = { cwic_trq_lft^cwic_trq_i = 0 } }
+						set_temp_variable = { cwic_trq_reason = 4 }
+					}
+					else_if = {
+						limit = { check_variable = { cwic_trq_zer^cwic_trq_i > 2 } }
+						set_temp_variable = { cwic_trq_reason = 2 }
+					}
+				}
+				else_if = {
+					limit = {
+						check_variable = { cwic_trq_dlv^cwic_trq_i = 0 }
+						check_variable = { cwic_trq_snt^cwic_trq_i = 0 }
+						OR = {
+							check_variable = { cwic_trq_zer^cwic_trq_i > 1 }
+							check_variable = { cwic_trq_qty^cwic_trq_i = 0 }
+						}
+					}
 					set_temp_variable = { cwic_trq_reason = 2 }
+					if = {
+						limit = { check_variable = { cwic_trq_fgt > 0 } }
+						set_temp_variable = { cwic_trq_reason = 4 }
+					}
 				}
 				else_if = {
 					limit = { check_variable = { cwic_trq_age^cwic_trq_i > 11 } }
@@ -2191,10 +3587,7 @@ cwic_trade_settle_buyer = {
 				if = {
 					limit = {
 						check_variable = { cwic_trq_prom^cwic_trq_i > 0 }
-						OR = {
-							check_variable = { cwic_trq_reason > 0 }
-							check_variable = { cwic_trq_age^cwic_trq_i > 1 }
-						}
+						check_variable = { cwic_trq_reason > 0 }
 					}
 					set_temp_variable = { cwic_trq_rel = cwic_trq_prom^cwic_trq_i }
 					set_variable = { cwic_trq_prom^cwic_trq_i = 0 }
@@ -2207,17 +3600,765 @@ cwic_trade_settle_buyer = {
 					limit = { has_global_flag = cwic_ft_obs_enabled }
 					set_temp_variable = { cwic_trq_rid = cwic_trq_id^cwic_trq_i }
 					set_temp_variable = { cwic_trq_left = cwic_trq_resid^cwic_trq_i }
+					set_temp_variable = { cwic_frt_left = cwic_trq_frs^cwic_trq_i }
+					set_temp_variable = { cwic_frt_r = cwic_trq_rte^cwic_trq_i }
+					set_temp_variable = { cwic_frt_l = cwic_trq_frt^cwic_trq_i }
+					cwic_trade_freight_rate = yes
 					var:cwic_trq_cur_seller = {
-						log = "CWIC_TR1;LEG;[GetYear];[GetMonth];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_post|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_reason|.0]"
+						log = "CWIC_TR1;LEG;[GetYear];[GetMonth];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_post|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_reason|.0];[?cwic_frt_e|.5];[?cwic_frt_post|.5];[?cwic_frt_left|.5];[?cwic_trq_fgt|.5];[?cwic_trq_pgt|.5]"
 					}
 				}
 				if = {
 					limit = { check_variable = { cwic_trq_reason > 0 } }
+					set_temp_variable = { cwic_th_bill = cwic_trq_post }
+					add_to_temp_variable = { cwic_th_bill = cwic_frt_post }
+					cwic_trade_history_add = yes
 					cwic_trade_close_row = yes
 				}
 				else = {
 					add_to_temp_variable = { cwic_trq_i = 1 }
 				}
+			}
+		}
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			set_temp_variable = { cwic_bal_event = 4 }
+			set_temp_variable = { cwic_bal_ref = 0 }
+			cwic_trade_log_balance = yes
+		}
+	}
+}
+
+# Country scope of a country that ceased to exist, Full only, once per disappearance (repeat calls find nothing).
+# Temp cwic_tsc_h = 1 with variable cwic_tsc_heir = successor id (on_annex), or cwic_tsc_h = 0 without a successor.
+# Every request row bought or sold by this country closes or becomes terminal (qty 0, no flow, billed once at its
+# payer's next close at the locked price and carry, then closed with reason 4). Allocated but unbilled quantity
+# (cwic_trq_due) of its purchases moves to the successor (INH); of its sales it is owed to the successor (RPT);
+# it is extinguished when payer and payee are the same country (EXT) and written off without a successor (OFF).
+# Rows with nothing unbilled are cancelled (CAN). Uncollected receivables move to the successor or are written off.
+cwic_trade_succession = {
+	set_temp_variable = { cwic_tsc_d = THIS.id }
+	set_temp_variable = { cwic_tsc_hid = -1 }
+	if = {
+		limit = { check_variable = { cwic_tsc_h = 1 } }
+		set_temp_variable = { cwic_tsc_hid = cwic_tsc_heir }
+	}
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		if = {
+			limit = { check_variable = { cwic_tsc_h = 1 } }
+			var:cwic_tsc_heir = { log = "CWIC_TR1;SUC;[GetYear];[GetMonth];BEGIN;[PREV.GetTag];[THIS.GetTag]" }
+		}
+		else = {
+			log = "CWIC_TR1;SUC;[GetYear];[GetMonth];BEGIN;[THIS.GetTag];---"
+		}
+	}
+	every_country = {
+		limit = { check_variable = { cwic_trq_id^num > 0 } }
+		cwic_trade_succession_sold = yes
+	}
+	cwic_trade_succession_bought = yes
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_TR1;SUC;[GetYear];[GetMonth];REC;[?cwic_trade_receivable|.5];[?cwic_trade_rcv_raw|.5]"
+	}
+	if = {
+		limit = { check_variable = { cwic_tsc_h = 1 } }
+		var:cwic_tsc_heir = {
+			add_to_variable = { cwic_trade_receivable = PREV.cwic_trade_receivable }
+			add_to_variable = { cwic_trade_receivable_x = PREV.cwic_trade_receivable_x }
+			add_to_variable = { cwic_trade_rcv_frt = PREV.cwic_trade_rcv_frt }
+			add_to_variable = { cwic_trade_rcv_frt_x = PREV.cwic_trade_rcv_frt_x }
+			add_to_variable = { cwic_trade_rcv_raw = PREV.cwic_trade_rcv_raw }
+			add_to_variable = { cwic_trv_oil = PREV.cwic_trv_oil }
+			add_to_variable = { cwic_trv_aluminium = PREV.cwic_trv_aluminium }
+			add_to_variable = { cwic_trv_rubber = PREV.cwic_trv_rubber }
+			add_to_variable = { cwic_trv_tungsten = PREV.cwic_trv_tungsten }
+			add_to_variable = { cwic_trv_steel = PREV.cwic_trv_steel }
+			add_to_variable = { cwic_trv_chromium = PREV.cwic_trv_chromium }
+			add_to_variable = { cwic_trv_cg_basic = PREV.cwic_trv_cg_basic }
+			add_to_variable = { cwic_trv_cg_durable = PREV.cwic_trv_cg_durable }
+			add_to_variable = { cwic_trv_cg_vehicles = PREV.cwic_trv_cg_vehicles }
+			add_to_variable = { cwic_trv_cg_electronics = PREV.cwic_trv_cg_electronics }
+		}
+	}
+	set_variable = { cwic_sea_port = 0 }
+	set_variable = { cwic_trade_receivable = 0 }
+	set_variable = { cwic_trade_rcv_raw = 0 }
+	set_variable = { cwic_trade_receivable_x = 0 }
+	set_variable = { cwic_trade_rcv_frt = 0 }
+	set_variable = { cwic_trade_rcv_frt_x = 0 }
+	set_variable = { cwic_trv_oil = 0 }
+	set_variable = { cwic_trv_aluminium = 0 }
+	set_variable = { cwic_trv_rubber = 0 }
+	set_variable = { cwic_trv_tungsten = 0 }
+	set_variable = { cwic_trv_steel = 0 }
+	set_variable = { cwic_trv_chromium = 0 }
+	set_variable = { cwic_trv_cg_basic = 0 }
+	set_variable = { cwic_trv_cg_durable = 0 }
+	set_variable = { cwic_trv_cg_vehicles = 0 }
+	set_variable = { cwic_trv_cg_electronics = 0 }
+	set_variable = { cwic_td_oil = 0 }
+	set_variable = { cwic_td_aluminium = 0 }
+	set_variable = { cwic_td_rubber = 0 }
+	set_variable = { cwic_td_tungsten = 0 }
+	set_variable = { cwic_td_steel = 0 }
+	set_variable = { cwic_td_chromium = 0 }
+	set_variable = { cwic_td_cg_basic = 0 }
+	set_variable = { cwic_td_cg_durable = 0 }
+	set_variable = { cwic_td_cg_vehicles = 0 }
+	set_variable = { cwic_td_cg_electronics = 0 }
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_TR1;SUC;[GetYear];[GetMonth];END;[THIS.GetTag]"
+		if = {
+			limit = { check_variable = { cwic_tsc_h = 1 } }
+			var:cwic_tsc_heir = {
+				set_temp_variable = { cwic_bal_event = 5 }
+				set_temp_variable = { cwic_bal_ref = 0 }
+				cwic_trade_log_balance = yes
+			}
+		}
+	}
+	clear_variable = cwic_tsc_heir
+	set_temp_variable = { cwic_tsc_h = 0 }
+}
+
+# Buyer scope (any live country), PREV = the vanished country cwic_tsc_d: rows it sold to this buyer.
+cwic_trade_succession_sold = {
+	set_temp_variable = { cwic_tsc_me = THIS.id }
+	set_temp_variable = { cwic_trq_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
+		if = {
+			limit = { check_variable = { cwic_trq_seller^cwic_trq_i = cwic_tsc_d } }
+			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_act = 1 }
+			if = {
+				limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
+				if = {
+					limit = { check_variable = { cwic_tsc_h = 0 } }
+					set_temp_variable = { cwic_tsc_act = 5 }
+				}
+				else_if = {
+					limit = { check_variable = { cwic_tsc_hid = cwic_tsc_me } }
+					set_temp_variable = { cwic_tsc_act = 4 }
+				}
+				else = {
+					set_temp_variable = { cwic_tsc_act = 3 }
+				}
+			}
+			cwic_trade_succession_row = yes
+			if = {
+				limit = { check_variable = { cwic_tsc_act = 3 } }
+				cwic_trade_row_stop = yes
+				set_variable = { cwic_trq_seller^cwic_trq_i = cwic_tsc_hid }
+				add_to_temp_variable = { cwic_trq_i = 1 }
+			}
+			else = {
+				set_variable = { cwic_trq_due^cwic_trq_i = 0 }
+				cwic_trade_close_row = yes
+			}
+		}
+		else = {
+			add_to_temp_variable = { cwic_trq_i = 1 }
+		}
+	}
+}
+
+# Scope of the vanished country: its own purchases.
+cwic_trade_succession_bought = {
+	set_temp_variable = { cwic_trq_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_trq_i < cwic_trq_id^num } }
+		set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_trq_i }
+		set_temp_variable = { cwic_tsc_act = 1 }
+		if = {
+			limit = { check_variable = { cwic_trq_dsp^cwic_trq_i > 0 } }
+			if = {
+				limit = { check_variable = { cwic_tsc_h = 0 } }
+				set_temp_variable = { cwic_tsc_act = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_seller^cwic_trq_i = cwic_tsc_hid } }
+				set_temp_variable = { cwic_tsc_act = 4 }
+			}
+			else = {
+				set_temp_variable = { cwic_tsc_act = 2 }
+			}
+		}
+		cwic_trade_succession_row = yes
+		if = {
+			limit = { check_variable = { cwic_tsc_act = 2 } }
+			set_temp_variable = { cwic_tsc_v_id = cwic_trq_id^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_mdl = cwic_trq_mdl^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_trm = cwic_trq_trm^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_seller = cwic_trq_seller^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_item = cwic_trq_item^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_price = cwic_trq_price^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_resid = cwic_trq_resid^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_src = cwic_trq_src^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_class = cwic_trq_class^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_due = cwic_trq_due^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_dsp = cwic_trq_dsp^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_prm = cwic_trq_prm^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_rte = cwic_trq_rte^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_frt = cwic_trq_frt^cwic_trq_i }
+			set_temp_variable = { cwic_tsc_v_frs = cwic_trq_frs^cwic_trq_i }
+			var:cwic_tsc_heir = {
+				add_to_array = { cwic_trq_id = cwic_tsc_v_id }
+				add_to_array = { cwic_trq_seller = cwic_tsc_v_seller }
+				add_to_array = { cwic_trq_item = cwic_tsc_v_item }
+				add_to_array = { cwic_trq_qty = 0 }
+				add_to_array = { cwic_trq_price = cwic_tsc_v_price }
+				add_to_array = { cwic_trq_prom = 0 }
+				add_to_array = { cwic_trq_resid = cwic_tsc_v_resid }
+				add_to_array = { cwic_trq_src = cwic_tsc_v_src }
+				add_to_array = { cwic_trq_class = cwic_tsc_v_class }
+				add_to_array = { cwic_trq_dlv = 0 }
+				add_to_array = { cwic_trq_age = 0 }
+				add_to_array = { cwic_trq_due = cwic_tsc_v_due }
+				add_to_array = { cwic_trq_dsp = cwic_tsc_v_dsp }
+				add_to_array = { cwic_trq_prm = cwic_tsc_v_prm }
+				add_to_array = { cwic_trq_snt = 0 }
+				add_to_array = { cwic_trq_los = 0 }
+				add_to_array = { cwic_trq_rte = cwic_tsc_v_rte }
+				add_to_array = { cwic_trq_frt = cwic_tsc_v_frt }
+				add_to_array = { cwic_trq_frs = cwic_tsc_v_frs }
+				add_to_array = { cwic_trq_zer = 0 }
+				add_to_array = { cwic_trq_mdl = cwic_tsc_v_mdl }
+				add_to_array = { cwic_trq_trm = cwic_tsc_v_trm }
+				add_to_array = { cwic_trq_lft = 0 }
+			}
+		}
+		set_variable = { cwic_trq_due^cwic_trq_i = 0 }
+		cwic_trade_close_row = yes
+	}
+}
+
+# Row scope (temp cwic_trq_i, cwic_trq_cur_seller): release the row's CG promise and record action cwic_tsc_act
+# (1 CAN, 2 INH, 3 RPT, 4 EXT, 5 OFF) before the row moves or closes.
+cwic_trade_succession_row = {
+	set_temp_variable = { cwic_trq_rel = 0 }
+	if = {
+		limit = { check_variable = { cwic_trq_prom^cwic_trq_i > 0 } }
+		set_temp_variable = { cwic_trq_rel = cwic_trq_prom^cwic_trq_i }
+		set_variable = { cwic_trq_prom^cwic_trq_i = 0 }
+		set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+		var:cwic_trq_cur_seller = { cwic_trade_item_release_promise = yes }
+	}
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		set_temp_variable = { cwic_trq_rid = cwic_trq_id^cwic_trq_i }
+		set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+		set_temp_variable = { cwic_trq_got = cwic_trq_due^cwic_trq_i }
+		set_temp_variable = { cwic_trq_fgt = cwic_trq_dsp^cwic_trq_i }
+		set_temp_variable = { cwic_trq_pgt = cwic_trq_prm^cwic_trq_i }
+		set_temp_variable = { cwic_trq_left = cwic_trq_resid^cwic_trq_i }
+		var:cwic_trq_cur_seller = {
+			log = "CWIC_TR1;SUC;[GetYear];[GetMonth];ROW;[?cwic_tsc_act|.0];[PREV.GetTag];[THIS.GetTag];[?cwic_trq_rid|.0];[?cwic_trq_k|.0];[?cwic_trq_got|.5];[?cwic_trq_left|.5];[?cwic_trq_rel|.5];[?cwic_trq_fgt|.5];[?cwic_trq_pgt|.5]"
+		}
+	}
+}
+
+# Buyer scope, temp cwic_trq_i, cwic_trq_cur_seller: make row i terminal. Its flow stops at once, the manual
+# quantity leaves the Trade tab, and only its unbilled quantity (cwic_trq_due, _dsp, _prm) remains to bill.
+cwic_trade_row_stop = {
+	set_temp_variable = { cwic_trq_k = cwic_trq_item^cwic_trq_i }
+	if = {
+		limit = { check_variable = { cwic_trq_snt^cwic_trq_i > 0 } }
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_dlv^cwic_trq_i }
+		cwic_trade_item_td_add = yes
+		force_update_dynamic_modifier = yes
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_snt^cwic_trq_i }
+		multiply_temp_variable = { cwic_trq_tdd = -1 }
+		var:cwic_trq_cur_seller = { cwic_trade_item_td_add = yes }
+	}
+	if = {
+		limit = { check_variable = { cwic_trq_src^cwic_trq_i = 5 } }
+		set_temp_variable = { cwic_trq_tdd = cwic_trq_qty^cwic_trq_i }
+		multiply_temp_variable = { cwic_trq_tdd = -1 }
+		cwic_trade_item_trm_add = yes
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_trq_prom^cwic_trq_i > 0 }
+			var:cwic_trq_cur_seller = { exists = yes }
+		}
+		set_temp_variable = { cwic_trq_rel = cwic_trq_prom^cwic_trq_i }
+		var:cwic_trq_cur_seller = { cwic_trade_item_release_promise = yes }
+	}
+	cwic_arms_row_return = yes
+	set_variable = { cwic_trq_prom^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_qty^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_dlv^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_snt^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_los^cwic_trq_i = 0 }
+	set_variable = { cwic_trq_age^cwic_trq_i = 0 }
+}
+
+# UNS scope, monthly before purchasing: countries that ceased to exist without on_annex lose their trade positions
+# without a successor (written off, cancelled), so a later release starts clean.
+cwic_trade_succession_sweep = {
+	every_possible_country = {
+		limit = {
+			exists = no
+			OR = {
+				check_variable = { cwic_trq_id^num > 0 }
+				check_variable = { cwic_trade_receivable > 0 }
+				NOT = { check_variable = { cwic_td_oil = 0 } }
+				NOT = { check_variable = { cwic_td_aluminium = 0 } }
+				NOT = { check_variable = { cwic_td_rubber = 0 } }
+				NOT = { check_variable = { cwic_td_tungsten = 0 } }
+				NOT = { check_variable = { cwic_td_steel = 0 } }
+				NOT = { check_variable = { cwic_td_chromium = 0 } }
+				NOT = { check_variable = { cwic_td_cg_basic = 0 } }
+				NOT = { check_variable = { cwic_td_cg_durable = 0 } }
+				NOT = { check_variable = { cwic_td_cg_vehicles = 0 } }
+				NOT = { check_variable = { cwic_td_cg_electronics = 0 } }
+			}
+		}
+		set_temp_variable = { cwic_tsc_h = 0 }
+		cwic_trade_succession = yes
+	}
+}
+
+# Display copy of the open orders for the Trade order list. State: 1 waiting for a first delivery, 2 delivered in full,
+# 3 part delivered, 4 stopped with a last bill, 5 access lost, 6 nothing delivered, 7 waiting for a lost port, 8 part lost at
+# sea. Automatic orders emptied by the monthly matching or the import controls are left out. Unit price and bill with premium and freight in millions, freight rate and share lost in percent.
+cwic_trade_page_orders = {
+	clear_array = cwic_tov_item
+	clear_array = cwic_tov_seller
+	clear_array = cwic_tov_qty
+	clear_array = cwic_tov_dlv
+	clear_array = cwic_tov_price
+	clear_array = cwic_tov_bill
+	clear_array = cwic_tov_state
+	clear_array = cwic_tov_auto
+	clear_array = cwic_tov_cgf
+	clear_array = cwic_tov_rte
+	clear_array = cwic_tov_frt
+	clear_array = cwic_tov_los
+	clear_array = cwic_tov_mdl
+	set_temp_variable = { cwic_tov_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tov_i < cwic_trq_id^num } }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_trq_qty^cwic_tov_i > 0 }
+					check_variable = { cwic_trq_dsp^cwic_tov_i > 0 }
+					check_variable = { cwic_trq_src^cwic_tov_i > 2 }
+				}
+			}
+			set_variable = { cwic_trq_cur_seller = cwic_trq_seller^cwic_tov_i }
+			set_temp_variable = { cwic_tov_s = 2 }
+			set_temp_variable = { cwic_tov_d = { value = cwic_trq_dlv^cwic_tov_i max = 0 } }
+			if = {
+				limit = { NOT = { var:cwic_trq_cur_seller = { exists = yes cwic_trade_route_allowed = yes } } }
+				set_temp_variable = { cwic_tov_s = 5 }
+			}
+			else_if = {
+				limit = { NOT = { check_variable = { cwic_trq_qty^cwic_tov_i > 0 } } }
+				set_temp_variable = { cwic_tov_s = 4 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_dlv^cwic_tov_i < 0 } }
+				set_temp_variable = { cwic_tov_s = 1 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_los^cwic_tov_i < 0 } }
+				set_temp_variable = { cwic_tov_s = 7 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_los^cwic_tov_i > 0 } }
+				set_temp_variable = { cwic_tov_s = 8 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_dlv^cwic_tov_i = 0 } }
+				set_temp_variable = { cwic_tov_s = 6 }
+				if = {
+					limit = { check_variable = { cwic_trq_src^cwic_tov_i = 7 } }
+					set_temp_variable = { cwic_tov_s = 19 }
+					if = {
+						limit = { check_variable = { cwic_trq_trm^cwic_tov_i = 2 } }
+						set_temp_variable = { cwic_tov_s = 5 }
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					check_variable = { cwic_trq_dlv^cwic_tov_i < cwic_trq_qty^cwic_tov_i }
+					NOT = { check_variable = { cwic_trq_src^cwic_tov_i = 7 } }
+				}
+				set_temp_variable = { cwic_tov_s = 3 }
+			}
+			add_to_array = { cwic_tov_item = cwic_trq_item^cwic_tov_i }
+			add_to_array = { cwic_tov_mdl = cwic_trq_mdl^cwic_tov_i }
+			add_to_array = { cwic_tov_seller = cwic_trq_seller^cwic_tov_i }
+			add_to_array = { cwic_tov_qty = cwic_trq_qty^cwic_tov_i }
+			add_to_array = { cwic_tov_dlv = cwic_tov_d }
+			add_to_array = { cwic_tov_price = cwic_trq_price^cwic_tov_i }
+			set_temp_variable = { cwic_frt_r = cwic_trq_rte^cwic_tov_i }
+			set_temp_variable = { cwic_frt_l = cwic_trq_frt^cwic_tov_i }
+			cwic_trade_freight_rate = yes
+			add_to_array = { cwic_tov_rte = cwic_frt_r }
+			set_temp_variable = { cwic_tov_f = { value = cwic_frt_e multiply = 100 } }
+			add_to_array = { cwic_tov_frt = cwic_tov_f }
+			set_temp_variable = { cwic_tov_f = { value = cwic_trq_los^cwic_tov_i multiply = 100 } }
+			add_to_array = { cwic_tov_los = cwic_tov_f }
+			set_temp_variable = { cwic_tov_b = 0 }
+			if = {
+				limit = { NOT = { check_variable = { cwic_tov_s = 5 } } }
+				set_temp_variable = { cwic_tov_b = { value = cwic_trq_due^cwic_tov_i add = cwic_trq_prm^cwic_tov_i multiply = cwic_trq_price^cwic_tov_i } }
+				set_temp_variable = { cwic_tov_f = { value = cwic_trq_dsp^cwic_tov_i multiply = cwic_trq_price^cwic_tov_i } }
+				multiply_temp_variable = { cwic_frt_e = cwic_tov_f }
+				add_to_temp_variable = { cwic_tov_b = cwic_frt_e }
+			}
+			add_to_array = { cwic_tov_bill = cwic_tov_b }
+			add_to_array = { cwic_tov_state = cwic_tov_s }
+			set_temp_variable = { cwic_tov_a = 1 }
+			if = {
+				limit = { check_variable = { cwic_trq_src^cwic_tov_i = 5 } }
+				set_temp_variable = { cwic_tov_a = 0 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_src^cwic_tov_i = 6 } }
+				set_temp_variable = { cwic_tov_a = 2 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_src^cwic_tov_i = 7 } }
+				set_temp_variable = { cwic_tov_a = 3 }
+			}
+			add_to_array = { cwic_tov_auto = cwic_tov_a }
+			set_temp_variable = { cwic_tov_f = 1 }
+			if = { limit = { check_variable = { cwic_trq_item^cwic_tov_i = 8 } } set_temp_variable = { cwic_tov_f = 3 } }
+			else_if = { limit = { check_variable = { cwic_trq_item^cwic_tov_i = 9 } } set_temp_variable = { cwic_tov_f = 4 } }
+			else_if = { limit = { check_variable = { cwic_trq_item^cwic_tov_i = 10 } } set_temp_variable = { cwic_tov_f = 2 } }
+			add_to_array = { cwic_tov_cgf = cwic_tov_f }
+		}
+		add_to_temp_variable = { cwic_tov_i = 1 }
+	}
+	set_variable = { cwic_tov_n = cwic_tov_item^num }
+	set_temp_variable = { cwic_tov_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_tov_i < cwic_th_item^num } }
+		add_to_array = { cwic_tov_item = cwic_th_item^cwic_tov_i }
+		add_to_array = { cwic_tov_mdl = cwic_th_mdl^cwic_tov_i }
+		add_to_array = { cwic_tov_seller = cwic_th_seller^cwic_tov_i }
+		add_to_array = { cwic_tov_qty = cwic_th_got^cwic_tov_i }
+		add_to_array = { cwic_tov_dlv = cwic_th_got^cwic_tov_i }
+		add_to_array = { cwic_tov_price = cwic_th_price^cwic_tov_i }
+		add_to_array = { cwic_tov_bill = cwic_th_bill^cwic_tov_i }
+		set_temp_variable = { cwic_tov_s = cwic_th_reason^cwic_tov_i }
+		add_to_temp_variable = { cwic_tov_s = 9 }
+		add_to_array = { cwic_tov_state = cwic_tov_s }
+		add_to_array = { cwic_tov_auto = cwic_th_auto^cwic_tov_i }
+		add_to_array = { cwic_tov_rte = 1 }
+		add_to_array = { cwic_tov_frt = 0 }
+		add_to_array = { cwic_tov_los = 0 }
+		set_temp_variable = { cwic_tov_f = 1 }
+		if = { limit = { check_variable = { cwic_th_item^cwic_tov_i = 8 } } set_temp_variable = { cwic_tov_f = 3 } }
+		else_if = { limit = { check_variable = { cwic_th_item^cwic_tov_i = 9 } } set_temp_variable = { cwic_tov_f = 4 } }
+		else_if = { limit = { check_variable = { cwic_th_item^cwic_tov_i = 10 } } set_temp_variable = { cwic_tov_f = 2 } }
+		add_to_array = { cwic_tov_cgf = cwic_tov_f }
+		add_to_temp_variable = { cwic_tov_i = 1 }
+	}
+}
+
+# Buyer scope, human players only, temps cwic_trq_i (the row), cwic_trq_reason (1-5 as in the settlement, 6 cancelled
+# by hand), cwic_trq_got (units in the last bill) and cwic_th_bill (last bill with freight): keep a closed order in the
+# order list for three closes. At most 20 are kept, newest last. Raw automatic rows emptied by the monthly matching are left
+# out; an emptied consumer goods row was stopped by the player's import controls (7).
+cwic_trade_history_add = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = {
+				AND = {
+					check_variable = { cwic_trq_src^cwic_trq_i = 1 }
+					check_variable = { cwic_trq_qty^cwic_trq_i = 0 }
+				}
+			}
+		}
+		set_temp_variable = { cwic_th_r = cwic_trq_reason }
+		if = {
+			limit = {
+				check_variable = { cwic_trq_reason = 2 }
+				check_variable = { cwic_trq_src^cwic_trq_i = 2 }
+				check_variable = { cwic_trq_qty^cwic_trq_i = 0 }
+			}
+			set_temp_variable = { cwic_th_r = 7 }
+		}
+		if = {
+			limit = {
+				check_variable = { cwic_trq_src^cwic_trq_i = 7 }
+				OR = {
+					check_variable = { cwic_trq_reason = 2 }
+					check_variable = { cwic_trq_reason = 6 }
+				}
+			}
+			set_temp_variable = { cwic_th_r = 8 }
+			if = {
+				limit = { check_variable = { cwic_trq_reason = 6 } }
+				set_temp_variable = { cwic_th_r = 9 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_trq_trm^cwic_trq_i = 2 } }
+				set_temp_variable = { cwic_th_r = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_th_item^num > 19 } }
+			remove_from_array = { array = cwic_th_item index = 0 }
+			remove_from_array = { array = cwic_th_seller index = 0 }
+			remove_from_array = { array = cwic_th_got index = 0 }
+			remove_from_array = { array = cwic_th_price index = 0 }
+			remove_from_array = { array = cwic_th_bill index = 0 }
+			remove_from_array = { array = cwic_th_reason index = 0 }
+			remove_from_array = { array = cwic_th_auto index = 0 }
+			remove_from_array = { array = cwic_th_age index = 0 }
+			remove_from_array = { array = cwic_th_mdl index = 0 }
+		}
+		add_to_array = { cwic_th_item = cwic_trq_item^cwic_trq_i }
+		add_to_array = { cwic_th_seller = cwic_trq_seller^cwic_trq_i }
+		add_to_array = { cwic_th_got = cwic_trq_got }
+		add_to_array = { cwic_th_price = cwic_trq_price^cwic_trq_i }
+		add_to_array = { cwic_th_bill = cwic_th_bill }
+		add_to_array = { cwic_th_reason = cwic_th_r }
+		set_temp_variable = { cwic_th_a = 1 }
+		if = {
+			limit = { check_variable = { cwic_trq_src^cwic_trq_i = 5 } }
+			set_temp_variable = { cwic_th_a = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_src^cwic_trq_i = 6 } }
+			set_temp_variable = { cwic_th_a = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_trq_src^cwic_trq_i = 7 } }
+			set_temp_variable = { cwic_th_a = 3 }
+		}
+		add_to_array = { cwic_th_auto = cwic_th_a }
+		add_to_array = { cwic_th_age = 0 }
+		add_to_array = { cwic_th_mdl = cwic_trq_mdl^cwic_trq_i }
+	}
+}
+
+# Buyer scope, at each armed close: closed orders shown for three closes are dropped.
+cwic_trade_history_age = {
+	set_temp_variable = { cwic_th_i = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_th_i < cwic_th_age^num } }
+		add_to_variable = { cwic_th_age^cwic_th_i = 1 }
+		if = {
+			limit = { check_variable = { cwic_th_age^cwic_th_i > 3 } }
+			remove_from_array = { array = cwic_th_item index = cwic_th_i }
+			remove_from_array = { array = cwic_th_seller index = cwic_th_i }
+			remove_from_array = { array = cwic_th_got index = cwic_th_i }
+			remove_from_array = { array = cwic_th_price index = cwic_th_i }
+			remove_from_array = { array = cwic_th_bill index = cwic_th_i }
+			remove_from_array = { array = cwic_th_reason index = cwic_th_i }
+			remove_from_array = { array = cwic_th_auto index = cwic_th_i }
+			remove_from_array = { array = cwic_th_age index = cwic_th_i }
+			remove_from_array = { array = cwic_th_mdl index = cwic_th_i }
+		}
+		else = {
+			add_to_temp_variable = { cwic_th_i = 1 }
+		}
+	}
+}
+
+# Resource rights. give_resource_rights moves a state's output to the holder's pool; the engine drops the right when the
+# state changes owner and suspends it while the two are at war. Each grant site calls the register after the native
+# effect, and each removal site the unregister after remove_resource_rights. The holder keeps one entry per state and
+# item: cwic_rr_st (state), cwic_rr_own (owner at the grant), cwic_rr_k (item 1-6) and cwic_rr_rid (its open row or 0).
+# Any scope. Temps cwic_rr_in_holder = holder id, cwic_rr_in_st = state id, cwic_rr_in_k = item 1-6, or 0 for every raw
+# resource. A new grant of the same state replaces the holder's entries for it.
+cwic_trade_rights_register = {
+	var:cwic_rr_in_st = { owner = { set_temp_variable = { cwic_rr_g = THIS.id } } }
+	set_temp_variable = { cwic_rr_j = cwic_rr_in_k }
+	set_temp_variable = { cwic_rr_j1 = cwic_rr_in_k }
+	if = {
+		limit = { check_variable = { cwic_rr_in_k = 0 } }
+		set_temp_variable = { cwic_rr_j = 1 }
+		set_temp_variable = { cwic_rr_j1 = 6 }
+	}
+	var:cwic_rr_in_holder = {
+		cwic_trade_rights_unregister = yes
+		while_loop_effect = {
+			limit = { NOT = { check_variable = { cwic_rr_j > cwic_rr_j1 } } }
+			add_to_array = { cwic_rr_st = cwic_rr_in_st }
+			add_to_array = { cwic_rr_own = cwic_rr_g }
+			add_to_array = { cwic_rr_k = cwic_rr_j }
+			add_to_array = { cwic_rr_rid = 0 }
+			add_to_temp_variable = { cwic_rr_j = 1 }
+		}
+	}
+}
+
+# Holder scope, temp cwic_rr_in_st = state id: forget every entry for the state and stop its royalty rows.
+cwic_trade_rights_unregister = {
+	set_temp_variable = { cwic_rr_x = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_rr_x < cwic_rr_st^num } }
+		if = {
+			limit = { check_variable = { cwic_rr_st^cwic_rr_x = cwic_rr_in_st } }
+			set_temp_variable = { cwic_rr_rid_c = cwic_rr_rid^cwic_rr_x }
+			set_temp_variable = { cwic_rr_u = 0 }
+			cwic_trade_rights_row = yes
+			remove_from_array = { array = cwic_rr_st index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_own index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_k index = cwic_rr_x }
+			remove_from_array = { array = cwic_rr_rid index = cwic_rr_x }
+		}
+		else = {
+			add_to_temp_variable = { cwic_rr_x = 1 }
+		}
+	}
+}
+
+# Holder scope, temps cwic_rr_rid_c = request id, cwic_rr_u = quantity: set the quantity of that open row.
+# cwic_rr_found = 1 when the row is still open.
+cwic_trade_rights_row = {
+	set_temp_variable = { cwic_rr_found = 0 }
+	if = {
+		limit = { check_variable = { cwic_rr_rid_c > 0 } }
+		set_temp_variable = { cwic_rr_y = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { cwic_rr_y < cwic_trq_id^num }
+				check_variable = { cwic_rr_found = 0 }
+			}
+			if = {
+				limit = { check_variable = { cwic_trq_id^cwic_rr_y = cwic_rr_rid_c } }
+				set_variable = { cwic_trq_qty^cwic_rr_y = cwic_rr_u }
+				set_temp_variable = { cwic_rr_px = cwic_trq_price^cwic_rr_y }
+				set_temp_variable = { cwic_rr_found = 1 }
+			}
+			add_to_temp_variable = { cwic_rr_y = 1 }
+		}
+	}
+}
+
+# State scope, temp cwic_trq_k = item 1-6: the state's output of it into temp cwic_rr_u.
+cwic_trade_rights_state_read = {
+	set_temp_variable = { cwic_rr_u = 0 }
+	if = {
+		limit = { check_variable = { cwic_trq_k = 1 } }
+		set_temp_variable = { cwic_rr_u = resource@oil }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 2 } }
+		set_temp_variable = { cwic_rr_u = resource@aluminium }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 3 } }
+		set_temp_variable = { cwic_rr_u = resource@rubber }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 4 } }
+		set_temp_variable = { cwic_rr_u = resource@tungsten }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 5 } }
+		set_temp_variable = { cwic_rr_u = resource@steel }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_trq_k = 6 } }
+		set_temp_variable = { cwic_rr_u = resource@chromium }
+	}
+}
+
+# UNS scope, Full only, before the allocation. For each right the holder owes the owner a royalty of half the world price
+# on the state's output (source 6 rows, no freight, never refused): the allocation books the row's quantity without moving
+# goods, since the engine already did. The quantity is 0 while a third country controls the state; a row at 0 closes
+# after its last bill and a new one opens, at the current price, when the right flows again. An entry whose state has
+# changed owner is dropped. War between the two ends a right in the engine for good, peace does not restore it; war or
+# an embargo ends it here too, with the native removal, since the engine would keep moving goods under an embargo.
+cwic_trade_rights_world = {
+	every_country = {
+		limit = { OR = { has_variable = cwic_rr_acc has_variable = cwic_rr_due } }
+		set_variable = { cwic_rr_last = cwic_rr_acc }
+		set_variable = { cwic_rr_acc = 0 }
+		set_variable = { cwic_rr_due = 0 }
+	}
+	every_country = {
+		limit = { check_variable = { cwic_rr_st^num > 0 } }
+		set_temp_variable = { cwic_rr_i = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { cwic_rr_i < cwic_rr_st^num } }
+			set_variable = { cwic_rr_cur = cwic_rr_st^cwic_rr_i }
+			set_variable = { cwic_trq_cur_seller = cwic_rr_own^cwic_rr_i }
+			set_temp_variable = { cwic_trq_k = cwic_rr_k^cwic_rr_i }
+			set_temp_variable = { cwic_rr_rid_c = cwic_rr_rid^cwic_rr_i }
+			set_temp_variable = { cwic_rr_oid = -1 }
+			set_temp_variable = { cwic_rr_cid = -1 }
+			var:cwic_rr_cur = {
+				owner = { set_temp_variable = { cwic_rr_oid = THIS.id } }
+				controller = { set_temp_variable = { cwic_rr_cid = THIS.id } }
+				cwic_trade_rights_state_read = yes
+			}
+			if = {
+				limit = {
+					OR = {
+						NOT = { check_variable = { cwic_rr_oid = cwic_trq_cur_seller } }
+						NOT = { var:cwic_trq_cur_seller = { cwic_trade_route_allowed = yes } }
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_rr_oid = cwic_trq_cur_seller } }
+					remove_resource_rights = var:cwic_rr_cur
+				}
+				set_temp_variable = { cwic_rr_u = 0 }
+				cwic_trade_rights_row = yes
+				remove_from_array = { array = cwic_rr_st index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_own index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_k index = cwic_rr_i }
+				remove_from_array = { array = cwic_rr_rid index = cwic_rr_i }
+			}
+			else = {
+				if = {
+					limit = {
+						NOT = { check_variable = { cwic_rr_cid = cwic_rr_oid } }
+						NOT = { check_variable = { cwic_rr_cid = THIS.id } }
+					}
+					set_temp_variable = { cwic_rr_u = 0 }
+				}
+				multiply_temp_variable = { cwic_rr_u = 100 }
+				round_temp_variable = cwic_rr_u
+				divide_temp_variable = { cwic_rr_u = 100 }
+				cwic_trade_rights_row = yes
+				if = {
+					limit = { check_variable = { cwic_rr_found = 1 } }
+					set_temp_variable = { cwic_rr_bill = cwic_rr_u }
+					multiply_temp_variable = { cwic_rr_bill = cwic_rr_px }
+					divide_temp_variable = { cwic_rr_bill = 1000 }
+					subtract_from_variable = { cwic_rr_due = cwic_rr_bill }
+					var:cwic_trq_cur_seller = { add_to_variable = { cwic_rr_due = cwic_rr_bill } }
+				}
+				if = {
+					limit = { check_variable = { cwic_rr_found = 0 } }
+					set_variable = { cwic_rr_rid^cwic_rr_i = 0 }
+					if = {
+						limit = { check_variable = { cwic_rr_u > 0 } }
+						set_temp_variable = { cwic_trq_in_seller = cwic_trq_cur_seller }
+						set_temp_variable = { cwic_trq_in_item = cwic_trq_k }
+						set_temp_variable = { cwic_trq_in_qty = cwic_rr_u }
+						set_temp_variable = { cwic_trq_in_src = 6 }
+						set_temp_variable = { cwic_frq_known = 1 }
+						set_temp_variable = { cwic_frt_r = 1 }
+						set_temp_variable = { cwic_frt_l = 0 }
+						cwic_trade_record_request = yes
+						set_variable = { cwic_rr_rid^cwic_rr_i = global.cwic_trq_next }
+						set_temp_variable = { cwic_rr_bill = cwic_rr_u }
+						multiply_temp_variable = { cwic_rr_bill = cwic_trq_p }
+						divide_temp_variable = { cwic_rr_bill = 1000 }
+						subtract_from_variable = { cwic_rr_due = cwic_rr_bill }
+						var:cwic_trq_cur_seller = { add_to_variable = { cwic_rr_due = cwic_rr_bill } }
+					}
+				}
+				add_to_temp_variable = { cwic_rr_i = 1 }
 			}
 		}
 	}

@@ -55,11 +55,12 @@ cwic_sp_pay = {
 		if = { limit = { check_variable = { cwic_sp_part > 0 } } add_to_temp_variable = { cwic_sp_whole = 1 } }
 	}
 	set_temp_variable = { cwic_sp_cash = { value = cwic_sp_whole divide = 1000 } }
+	cwic_fin_keep_held = yes # The cash that is free of trade bills (CWIC_Finance_Cash.txt) -> cwic_fin_free.
 	if = {
 		limit = {
 			OR = {
 				NOT = { check_variable = { cwic_sp_whole > 0 } }
-				AND = { check_variable = { currentMoney > 0 } NOT = { check_variable = { cwic_sp_cash > currentMoney } } }
+				AND = { check_variable = { cwic_fin_free > 0 } NOT = { check_variable = { cwic_sp_cash > cwic_fin_free } } }
 			}
 		}
 		set_temp_variable = { cwic_sp_paid_ok = 1 }

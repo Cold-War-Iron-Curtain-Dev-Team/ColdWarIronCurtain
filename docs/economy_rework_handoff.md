@@ -1,10 +1,137 @@
-# Economy rework: Phase 2B Finance entry points
+# Economy rework: Phase 2 Finance and Trade
 
-Stay on `econ-ic-rework`. B1–B20 and the [static inventory](economy_finance_trade_inventory.md) are complete at the caller-group level. Phase 2B has migrated DDR cards, paid special-project complications and Malaya/VIE conflict purchases. Keep native delivery, payment, compensation and the live economy rule. No new campaign sweep.
+Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12-22.** T4 replaced native delivery and compensation with signed deliveries and settlement in domestic money. Native trade stays closed in Full and Disabled. The economy rule remains live. The [current contract and caller map](economy_finance_trade_inventory.md#current-trade-contract) supersede the native instructions in the historical experiments and the spec's baseline description.
 
 **Save policy (approved 2026-12-16): fresh campaigns only.** Saves from earlier economy implementations are unsupported. Do not write migration shims, compatibility aliases or reconstruction for them, and mark breaking commits with `!`. Saving, reloading and continuing a new campaign must still work without duplication, lost balances or corrupted schedules; keep binary reload checks in every runtime fixture.
 
 ## Start here
+
+**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). Next in Phase 3, approved by the user on 2026-12-26: first test covering the vanilla International Market screen (`countryinternationalmarketview`) with the Arms Market window while the rule is on, keeping the vanilla screen with the rule off and the Trade screen button for players without the DLC. If the window cannot attach or clicks reach what is underneath, hide the vanilla contents and show a button to ours. Then joint production, machinery and technical help, and moving the scripted aid content. Phase 4 waits for Phase 3 and the updated sector workbook.
+
+### Done on 2026-12-22
+
+- Reserve cases pass at 1980 Full and move no X in Disabled at either start, fresh and after binary reload.
+- A refused `+1` now shows its cost and the short balance. Real clicks covered refusal for reserves, refusal for cash, acceptance and cancellation.
+- Natural 1949 campaigns to July 1950, without and with DLC: no order refused for reserves, no country below 0 X.
+- Money printing by released countries and the cause of cash refusals are both confirmed.
+- The Swedish Marshall loan is 2.8 D instead of 250. IMF programmes pay 2% of annual GDP at the start and 1% in each of three tranches ([evidence](economy_phase_2_preparation.md#swedish-loan-and-imf-programme-size-2026-12-22)).
+- IMF programmes are capped at 20 D. A government that borrows automatically also takes a small working balance, so an empty treasury no longer refuses every order. Prototype Draft 06 is approved; its Reserves page and order list are in the game ([rules and evidence](economy_phase_2_preparation.md#imf-cap-working-balance-and-player-views-2026-12-22)).
+
+### Still open
+
+- **Balancing is parked to the end by the user.** That covers the four-year 1980 game, USSR hoarding, countries at crisis level 1 and goods keeping half their output without inputs. The [calibration findings](economy_phase_2_preparation.md#calibration-measure-only-2026-12-23) are the measured starting point. Ask before changing a rule.
+
+### Standing constraints
+
+- `5e178f944d` cut over delivery and settlement; `d7b729970b` moved manual orders into two columns above the country list; `70e4507202` capped food and nuclear exports and made priority follow live grants. [P0 verification](economy_phase_2_preparation.md#t4-runtime-and-trade-tab-verification) passed on this last revision. The [exploit idea audit](economy_finance_trade_inventory.md#exploit-idea-audit) found no grant path. Leave these ideas dormant.
+- Units, FX and commitment rules are agreed and live; the transport model is agreed and live. Do not restore native trade to fill gaps.
+- Trade succession is live (2026-12-21): when a country vanishes, its allocated but unbilled trade passes to the annexer or is written off, receivables move once, and a released country starts clean ([policy and evidence](economy_phase_2_preparation.md#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)). `trade_settlement.py ledger` replays shadow D/X positions and flags allocations left unbilled. The `on_annexed` debt and sphere cleanup never fires; it is out of scope and unchanged.
+- AI raw purchasing is live: one UNS monthly owner re-matches rationed orders against a shared seller ledger ([experiments and contract](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)). The [monetary policy](economy_phase_2_preparation.md#monetary-accounting-policy-approved-not-implemented) is now live: [cash holds](economy_phase_2_preparation.md#commitments-and-balances-stage-2-live-cash-rules-2026-12-21), [trade and private pools](economy_phase_2_preparation.md#fx-earnings-stage-2-trade-and-private-pools-live-2026-12-21), [loans and aid](economy_phase_2_preparation.md#fx-earnings-stage-3-loans-and-aid-live-2026-12-21), [AI peg exit](economy_phase_2_preparation.md#ai-leaves-a-peg-when-reserves-run-low-2026-12-22) and the reserve limit. Loan service and content deals stay compulsory, so reserves can still go below zero.
+- Keep country order within each priority class pending a scarcity review. Before a long AFK run, agree duration, bookmarks and repetitions. Sample monthly demand, free supply, deliveries, export caps, price bounds, shortage streaks by class and country, seller deficits, cash, debt, unmatched legs and close time. No long run or allocation change approved.
+- Run `python _tools/economy_check/trade_finance_census.py --compare` and `python _tools/economy_check/ordinary_finance_census.py --compare`. The trade census pins 58 files. Review changes individually before updating any fingerprint; never regenerate the baseline to clear a failure. For engine verification use `trade_runtime.py build DIR [--disabled|--succession|--commitments]`, `build DIR --reserves [--start 1980] [--disabled]` or `build DIR --natural [--start 1980]`, and `check --mode enabled|disabled|succession|commitments|reserves|reserves-disabled FRESH.log RELOAD.log` from `_tools/economy_check/`.
+
+## Phase 3 engine test, 2026-12-25
+
+Throwaway overlays at the 1949 start, with and without DLC, one binary reload. No gameplay change.
+
+| Question | Result |
+|---|---|
+| Can script move an exact model? | Yes, by `add_equipment_to_stockpile` with type, producer and design name: a negative amount on the seller, then a positive one on the buyer. Removal stops at zero, so `num_equipment@type` before and after gives the amount really taken. Units in divisions are not touched. |
+| `send_equipment` | Not usable. It ignores the model and works on the whole family, oldest first: 60 `medium_tank_chassis_1` sent 50 `medium_tank_chassis_0` and 10 of the requested type. |
+| Order terms from saved data | Producer and amount can be variables. Type and design name work through `meta_effect` and scripted localisation. `token:` on an equipment type logs a multiplayer desync warning, so select models by catalogue index. |
+| Unknown design name | Adds nothing. Without a name, a removal takes one design only. Script cannot list designs a player made. |
+| Producer annexed | Its equipment can still be added and removed. |
+| Small amounts | Whole units only; -0.4 removes nothing. |
+| Convoys | Neither `send_equipment` nor a negative amount removes them. |
+| Vanilla market | With DLC 58 contracts were running after a month. Units put up for sale leave `num_equipment`, so the two systems cannot sell the same unit. |
+| Closing it | Zero for `MAX_CIV_FACTORIES_PER_CONTRACT` and the two AI market ratios, and `false` for the three request defaults, gave no contracts in 150 days. The engine still allows one factory per contract, so the player's button must also go. Defines ignore the Economy rule. |
+
+`sandbox.sh` loads DLC only with `STEAM=1`. Every earlier run through that script, calibration included, had no DLC and no vanilla market.
+
+### Contract, approved 2026-12-25
+
+- **Stock.** Signing takes the units out of the seller's stockpile and holds them in the contract. Batches go to the buyer monthly. Cancellation returns what was not delivered.
+- **Payment.** Per delivered batch, through the trade settlement, with the next batch held in cash and reserves. A batch the buyer cannot cover is not shipped; three missed in a row end the contract.
+- **Interruption.** War or embargo ends it and returns the rest. A vanished party's contract passes to the annexer or is written off, as in trade.
+- **Catalogue.** Designs known to script, by index. Player-made designs, ships and convoys are left out of the first version. Contracts sell from stock only; sales from future production come later.
+- **Price.** Script has no readable equipment cost, so prices need a table generated from the equipment files. Approved; see below.
+- **Vanilla market.** Closed only where the Economy rule is on.
+
+### Vanilla market closure, tested
+
+An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding. Live in `common/ai_strategy/CWIC_arms_market.txt`.
+
+### Catalogue and prices
+
+- Outside tanks and ships a model is just its equipment type. Tank chassis carry a design name per country; every country's design of one chassis costs nearly the same, so one price per type is enough.
+- Approved price: production cost x 10,000 dollars x an age factor. Ground, transports and helicopters: 1 to 1950, 1.5 from 1955, 2 from 1960, 3 from 1965, 4.5 from 1970, 8 from 1975, 15 from 1980. Combat aircraft: 1, 4, 10, 15, 25, 45, 100 for the same years, because the files give every fighter from 1933 to 1985 the same cost of 18.
+
+## Arms contracts, live 2026-12-25
+
+A contract is a trade order (`cwic_trq_*`) with source 7 and item 11, so billing, holds, freight, reserves and succession are those of trade. Two arrays were added to every order: `cwic_trq_mdl` (catalogue model) and `cwic_trq_lft` (units held, not shipped). `cwic_trq_qty` is the monthly batch.
+
+| Part | Where |
+|---|---|
+| Models, prices, stockpile moves, maker names | generated by `_tools/economy_check/arms_catalogue.py` into `IC_Arms_Catalogue.txt`, `IC_Arms_Catalogue_Triggers.txt` and `IC_Arms_Names_scripted_loc.txt`; `--check` fails when they are out of date. Rerun it after any change to equipment, tank designs or equipment names. |
+| Signing, shipping, return, cancelling, offers, AI buying, window data | `IC_Arms_Effects.txt` |
+| Who sells to whom | `cwic_arms_access` in `IC_Trade_Triggers.txt`: a trade route, an open port when it goes by sea, no opposing factions, not a communist and a democratic government (Yugoslavia and Finland are exempt; socialist, statist, nationalist, monarchist and fascist governments deal with both), opinion of at least -25 both ways |
+| Window | `CWIC_Arms_Market` (`.gui`, scripted GUI, scripted loc, `cwic_arms_market_l_english.yml`), opened from the Trade screen |
+
+- The catalogue has 274 models in 37 families up to 1995. Tank chassis count only where a scripted design exists.
+- Offers renew on the 2nd of each month: half of the stockpile (all of it for [surplus](#surplus-and-licences-live-2026-12-26)) above the army's shortfall and a reserve of 10% of its full equipment (50% at war). Only units of the seller's own make: they are taken out, counted and put back, because no trigger reads the maker. A tank taken or added without a design name keeps the country's real design.
+- An AI country signs at most one contract a month and holds at most four. It covers its costliest land shortage in about six batches, each within 2% of its free money and reserves. **AI countries do not buy aircraft**: script cannot read how many an air force lacks. Players can.
+- Arms shipments are not lost at sea. A lost port makes the contract wait.
+- A player's stock is offered only after ticking the box in the window; AI countries then sign without asking.
+
+`trade_runtime.py --arms` covers full delivery, three unpaid batches, embargo, cancelling before and after a batch, annexed buyer and seller, refusal for cash and a request larger than the offer, counted in units on both sides, fresh and after binary reload. In the 1949 run the world signed about 150 contracts from May to September.
+
+## Credit and aid, live 2026-12-25
+
+`cwic_trq_trm` on every order gives the terms of an arms contract: 0 cash, 1 credit, 2 aid. The user approved the terms below on 2026-12-25.
+
+| | Credit | Aid |
+|---|---|---|
+| Buyer pays | a fifth of each batch and the freight at the close | nothing |
+| Rest | lent by the seller when the batch ships: 4% a year, 60 instalments, lender status 13 in the debt arrays | the donor pays sea freight when the batch ships |
+| Who | AI sellers, to faction members, subjects and countries they have an opinion of at least 25 of (`cwic_arms_gives_credit`) | AI: USA and USSR, to faction members, subjects and countries on their side in a war (`cwic_arms_gives_aid`). A player can give to anyone it could sell to. |
+| Limit | what the buyer owes the seller (all its bilateral loans and credit still to be drawn) up to 2% of the buyer's GDP, and the seller's free money | AI: the army's shortage, a quarter of the allowance per agreement, one agreement at a time. Allowance `cwic_arm_aid`: 0.3% of GDP a year, at most a year's worth. |
+| Effect | | opinion +10 (`cwic_military_aid`, two months, renewed by each batch) |
+
+- The loan is drawn at shipment, not at billing, so the cash is there for the bill at the next close and the settlement itself is unchanged. A contract holds only a fifth of its next batch. Later batches join the same loan.
+- "On their side": the same side of the communist/democratic divide, or fighting an enemy on the other side, and not at war with the donor's own side.
+- Credit and aid stop when the seller would no longer deal with the buyer, for instance after a change of government. After three months without a batch the rest goes back. Cash contracts run on.
+- AI countries use credit when cash alone would not cover the shortage in six batches. Below their cash reserve they buy only on credit.
+- Aid covers land equipment only when it comes from an AI country, for the same reason as AI aircraft purchases.
+- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. Look at this in the final balancing.
+- Scripted aid events still add equipment on top until they are moved over.
+
+`trade_runtime.py --terms` covers a loan drawn over three batches and its repayment, credit refused and cut to the limit, a whole gift, one cancelled, one stopped by a new government, aid refused without need, and goodwill, fresh and after reload. `trade_settlement.py` replays loans (ARL) and donor freight (ARF).
+
+## Surplus and licences, live 2026-12-26
+
+The user approved these terms on 2026-12-26.
+
+**Surplus.** A model at least five years older than the newest the seller can build of that kind. It costs 55% of the price, for cash, in one batch. The seller offers all of it above the army's shortfall and reserve, not half. `cwic_arm_new` holds each country's newest model per family (technology, and a design for tank chassis), `cwic_arm_sur` its newest surplus model; both are refreshed monthly with the offers. As aid it counts at its full price.
+
+**Licences.** A licence is an arms contract for one unit with 1000 added to `cwic_trq_mdl`, without freight. It ships the right to build the model (`create_production_license`, `cost_factor = 0`, so no civilian factories), and the fee is billed at the next close.
+
+| | |
+|---|---|
+| Fee | once: the price of 1,000 units of infantry equipment, 100 of guns, vehicles and tanks, 40 of aircraft and helicopters |
+| Models | the licensor's newest of each kind, when newer than what the buyer can build |
+| Who | AI countries, to faction members, subjects and countries they have an opinion of at least 25 of (`cwic_arms_gives_licence`). A player does the same after ticking the box for its surplus. |
+| Payment | cash, or a fifth down and the rest on arms credit |
+| AI buyers | one a year, with 5 military factories, for the costliest land shortage, when the model is 5 years newer than their own best; within six monthly budgets in cash, or else on credit |
+
+Engine facts, tested in game:
+
+- A licence ends only by war with the licensor, and stays ended after peace. An embargo does not end it and no effect does, so a term could not be enforced. That is why the fee is paid once.
+- The engine grants nothing, silently, when the licensor has the technology but no design of the chassis: 202 of about 2,980 country and model pairs in 1949, mostly self-propelled guns. `has_design_based_on` does not tell those apart. `cwic_arms_row_batch` therefore grants first and ships and bills only when the buyer holds the licence. The licensor remembers the model in `cwic_arm_nod` and no longer offers it.
+- The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are unchanged; those with `cost_factor = 1` still tie up civilian factories. Look at them when moving scripted aid content.
+
+`trade_runtime.py --licences` covers the surplus price, single batch and refused credit; a licence in cash and on credit; refusal of a duplicate, a stranger and an empty purse; one cancelled, one held back after a change of government and one without a design, fresh and after reload.
+
+## Finance migration record
 
 **Phase 2A offline checks implemented.** Read [replay instructions](economy_finance_trade_inventory.md#production-recorder-cwic_ft1), [offline evidence](economy_phase_2_preparation.md#phase-2a-offline-reconciliation) and the [Finance queues](economy_finance_trade_inventory.md#finance-and-exceptions). Run `python -m unittest discover -s _tools/economy_check -p 'test_*.py'`. No retained runtime logs. Keep `econ-ic-rework`.
 
@@ -48,9 +175,7 @@ All 39 now use strict cost triggers at the price on ROOT, one elective spend bef
 - **Investments hardened, still hidden (2026-12-19).** The 12 `Invest_in_*` decisions take a per-buyer quote, foreign targets only, pay with strict elective spend and lapse if the target changes owner ([details](economy_phase_2_preparation.md#phase-2b-ic_influence-investments-hardened-still-hidden)). Engine probe passed in Full and Disabled (quote, strict gate, foreign/stale tests, payment, owner-checked delivery); un-hiding, which needs separate approval.
 - **Paired transfers done (fresh campaigns).** [56 oracle legs in 27 outcomes](economy_finance_trade_inventory.md#phase-2b-paired-and-imposed-transfers): seven Soviet decisions and three event options use strict elective payment. Both League splits conserve the total, compulsory pairs check cash parties, and the two unequal pairs and CHI debit stay unchanged. See [runtime evidence](economy_phase_2_preparation.md#phase-2b-paired-transfers). Run `ordinary_finance_census.py --compare` against `64710ea523`. Counts: 386 literal `cwic_change_money`, 282 `add_money_with_tooltip_effect`, 2 `PRC_50s_spend_money_tt`.
 - **Loans, restructuring and intervention (fresh campaigns).** [Inventory](economy_finance_trade_inventory.md#phase-2b-loans-restructuring-and-intervention) and [engine probes](economy_phase_2_preparation.md#phase-2b-loans-restructuring-and-intervention). Finance quotes are private to the borrower. Payoff remains inclusive; sponsored relief requires a strict surplus. Preserve the 77 content loan calls and existing lender policy. Scheduled credits and subsidy debits use borrower/recipient amounts captured before changing scope. Use `cwic_service_paid` for realized service after the close, not a later recomputed projection. Intervention tracks requested, paid and unmet X. `ordinary_finance_census.py --loans` lists callers; `--compare` includes the new contracts. Counts remain 386 / 282 / 2.
-- **Trade T1–T3 done (fresh campaigns).** All 12 `create_import` sites record a buyer request behind one access gate; each Full close attributes the buyer's national import to its open requests (inferred, not route-level), bills attributed unit-months once at the locked price (D only, public, five places with carry) and queues the same amount for the seller's next close. Legacy valuation keeps the remainder; native delivery, compensation, access terms and readers are unchanged ([contract](economy_finance_trade_inventory.md#phase-2-trade-t1t3-requests-inferred-receipts-and-exclusive-settlement), [Full and Disabled evidence](economy_phase_2_preparation.md#phase-2-trade-t1t3-requests-inferred-receipts-and-exclusive-settlement)). Run `trade_finance_census.py --compare`; `trade_runtime.py build|check` and `trade_settlement.py check` exercise it. Counts unchanged: 386 / 282 / 2.
-- Queue: T4 approved 2026-12-19: close native access (carry 11 ordinary, 16 subject and 474 targeted quantity terms as named entitlements), retire compensation, the 30% cap and SoldRatio seller credit, and switch `trade_income`, `resource_cost`, `cwic_tb_*`, `cwic_true_*`, pie and localisation together. CAN → SGP explained: `trade_embargo_check^TAG` rounds country ids, so the JAP and RYU history writes flag 17 tags for nearly every country ([evidence and approved T4 choices](economy_phase_2_preparation.md#embargo-index-defect-and-t4-approval-2026-12-19)). Embargo storage fixed (`cwic_embargoes`, `d712991171`). Native-offer `create_import` gate: FAIL (no delivery with `min_export = -1`; [values](economy_phase_2_preparation.md#t4-embargo-storage-fix-and-native-offer-gate-2026-12-20)). Signed-modifier delivery gate: PASS (exact signed `country_resource_cost_<X>` pairs, 1-day lag, reload-stable; [values](economy_phase_2_preparation.md#t4-signed-delivery-gate-2026-12-20)). Next: atomic T4 cutover on signed delivery. Keep the investment category hidden, preserve grants, seeds, reconstruction and Disabled freeze. No global wrapper edits. Do not infer an X commitment from D lending, or use reserve demand as a payment.
-- Phase 2 continues with the T4 atomic reader/compensation cutover for fresh campaigns. Keep native authoritative until it is approved. T1–T3 decided public incidence, D only, five-place carry, native concessions and arrival custody for scripted requests; revisit each for T4. Phase 3 procurement/aid/credit; 4 dated state output and capital; 5 weighted IC, households and public works; 6 models, blocs, power and long-run controller validation. See [exit criteria](economy_industrial_capacity_spec.md#10-implementation-sequence-and-file-scope). Q7 retirement is approved. Manual is the default control preset; Assisted and Automated are optional (decided 2026-12-16).
+- **Trade history.** [T1–T3 inferred receipts](economy_phase_2_preparation.md#phase-2-trade-t1t3-requests-inferred-receipts-and-exclusive-settlement) preceded the [embargo index correction](economy_phase_2_preparation.md#embargo-index-defect-and-t4-approval-2026-12-19) and the [signed delivery experiment](economy_phase_2_preparation.md#t4-signed-delivery-gate-2026-12-20). T4 replaced inference. Keep investments hidden, preserve grants and Disabled freeze, and do not infer an X commitment from D lending.
 
 ## Retained evidence and sandbox reference
 
@@ -119,6 +244,35 @@ At both bookmarks repeat B6 offer and subject suppression, disable the scripted 
 
 ## Rebuilding the test environment
 
+**Current procedure:** use the launcher below with headless Sway. Never start or stop Steam. The game also runs without a Steam session, but then no DLC is active; that is enough for trade and FX fixtures and not for DLC content. Verify the nested display and match the scratch profile inode under `/proc/<pid>/root` before input. Use binary saves, not the older text-save instructions below. Check `HOI4bin`, the restored date and counter. At 1280×720, if the country intro is present, dismiss it with XTEST at (651,627) and press Space to resume. A manual save may reopen without the intro; inspect first. Stop only verified sandbox processes.
+
+`_tools/economy_check/sandbox.sh` packages this launcher with Sway, run-to-done, reload, `fixtures` (build, fresh, reload and check the default, sea, commitments and succession cases) and `natural` (both starts plus goods and account checks); `sandbox.sh` with no argument prints its usage. Launcher used on 2026-12-22, as `run.sh NAME OVERLAY [hoi4 args]`. It assumes Sway on `:1`; check the socket first.
+
+```bash
+#!/bin/bash
+set -e
+N=$1; O=$2; shift 2
+G="$HOME/.local/share/Steam/steamapps/common/Hearts of Iron IV"
+REAL="$HOME/.local/share/Paradox Interactive/Hearts of Iron IV"
+R=$HOME/b20/$N; mkdir -p $R/{profile/mod,home,rt,cache,tmp}; chmod 700 $R/rt
+if [ ! -e $R/profile/settings.txt ]; then
+  sed -E 's/size=\{ x=[0-9]+ y=[0-9]+ \}/size={ x=1280 y=720 }/;s/gui_scale=[0-9.]+/gui_scale=1.0/;s/fullScreen=\w+/fullScreen=no/;s/vsync=\w+/vsync=no/;s/multi_sampling=[0-9]+/multi_sampling=0/;s/shadows=\w+/shadows=no/;s/save_as_binary=\w+/save_as_binary=yes/' "$REAL/settings.txt" > $R/profile/settings.txt
+  [ -e "$REAL/pdx_settings.txt" ] && sed -E "s/[0-9]+x[0-9]+/1280x720/" "$REAL/pdx_settings.txt" > $R/profile/pdx_settings.txt
+  cp "$REAL/mod/Cold_War_Iron_Curtain.mod" $R/profile/mod/
+  { cat $O/descriptor.mod; echo "path=\"$O\""; } > $R/profile/mod/trr.mod
+  echo '{"enabled_mods":["mod/Cold_War_Iron_Curtain.mod","mod/trr.mod"],"disabled_dlcs":[]}' > $R/profile/dlc_load.json
+fi
+DEV=(); for d in /dev/dri/renderD128 /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm /dev/nvidia-uvm-tools; do DEV+=(--dev-bind $d $d); done
+exec env -i HOME=$R/home XDG_RUNTIME_DIR=$R/rt XDG_CACHE_HOME=$R/cache DISPLAY=:1 SDL_AUDIODRIVER=dummy LD_LIBRARY_PATH="$G" PATH=/usr/bin:/bin LANG=C.UTF-8 __GL_SYNC_TO_VBLANK=0 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  bwrap --ro-bind / / --dev /dev --proc /proc --bind $R $R --bind $R/tmp /tmp --ro-bind /tmp/.X11-unix /tmp/.X11-unix "${DEV[@]}" --bind $R/profile "$REAL" --chdir "$G" --die-with-parent -- "$G/hoi4" "$@"
+```
+
+- **GPU.** `pdx_settings.txt` overrides `settings.txt`; without the rewrite above each game renders at the host resolution. On 2026-12-22 a third game start on the NVIDIA card failed with `NV_ERR_NO_MEMORY`, and every later start crashed in `libnvidia-glcore` before loading the mod. The AMD card still worked: pass only `/dev/dri/renderD129` and `/dev/dri/card0`, with `__GLX_VENDOR_LIBRARY_NAME=mesa` and `vblank_mode=0`. Two games side by side then took about 11 minutes for 410 days.
+- **DLC.** With Steam already logged on, add `--ro-bind $HOME/.steam $R/home/.steam --bind /dev/shm /dev/shm` after `--dev /dev` and expect `Active DLC Count: 36`.
+- **Human control.** `-start_tag` without `-hands_off` never draws the interface. Reload a hands-off checkpoint with `-continuelastsave` and no `-hands_off`; the game starts paused at speed 1. Capture with `grim`; `import` fails on this Xwayland. Headless Sway has no pointer: send clicks through XTEST (`libXtst`), not `swaymsg seat cursor`. `--die-with-parent` ends the game when the launching script exits.
+- Fresh run: `-hands_off -start_tag=USA -start_speed=5`. Reload: `-hands_off -continuelastsave -start_speed=5`, after deleting autosaves and pointing the profile's `continue_game.json` at the checkpoint (`title`, `desc`, `date`, `filename`, `is_remote`).
+- Create Sway's private runtime directory before starting it; it exits otherwise. Copy `game.log` before relaunching. A reload log that starts on day 1 is a fresh start, not a reload.
+
 The previous overlays, logs and saves were disposable and removed. Do not assume shell functions or Python state survived. Use the installed HOI4 1.20 game under `~/.local/share/Steam/steamapps/common/Hearts of Iron IV` and a separate temporary root per run. **`-userdir` and changing HOME alone did not isolate the real profile.**
 
 - Use headless Sway with Xwayland, private runtime directory (0700), `WLR_BACKENDS=headless`, `WLR_RENDERER=pixman` and a 1280×720 output. Read the allocated X display from the Sway log. Copy only settings and the CWIC descriptor into the scratch profile. Enable CWIC followed by a dependent overlay in scratch `dlc_load.json`. Replace only `tests` and `common/bookmarks` there. Use the original `the_gathering_storm.txt` for 1949 or `1980.txt` with `NDefines.NGame.START_DATE = "1980.1.1.12"` for 1980.
@@ -145,11 +299,11 @@ Compare state housing demand with capacity to see where shortages could slow rur
 
 | Trial | Required evidence before cutover |
 |---|---|
-| Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
+| Post-cutover delivery | Trace a signed delivery into a consuming line, test supply interruption and reconcile residuals and disappearing parties. |
 | CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
 | Shared inventory regression | Reuse B20, then offer less than combined demand. Reverse claims, interrupt and reload. Reconcile native return or continued custody. Trace idle holds and settle accumulators on handover or annexation. |
 
-Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
+Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). No production rule change follows automatically from a successful experiment.
 
 ## Approved transition: implementation gates
 

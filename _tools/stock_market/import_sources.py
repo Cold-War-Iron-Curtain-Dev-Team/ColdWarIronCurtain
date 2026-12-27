@@ -25,6 +25,9 @@ FIRST, LAST = date(1948, 1, 1), date(1992, 12, 31)
 COLUMNS = ("series", "period_start", "period_end", "kind", "value", "source")
 # Ipeadata publishes the exchange rate in reais. One real is 2.75e15 pre-1967 cruzeiros.
 REAIS_TO_OLD_CRUZEIROS = 2.75e15
+# The OECD series of a country that took the euro are in euro units throughout: times its fixed conversion rate
+# they give its own money again. For France that is the new franc, a hundred old ones, in every year.
+MARKS_PER_EURO, FRANCS_PER_EURO = 1.95583, 6.55957
 
 # series id -> (reader, relative file, reader argument)
 IMPORTS = {
@@ -41,6 +44,9 @@ IMPORTS = {
     "oecd-fx-jpy": ("fred", "fred_CCUSMA02JPM618N/CCUSMA02JPM618N.csv", 1),
     "oecd-fx-inr": ("fred", "fred_CCUSMA02INM618N/CCUSMA02INM618N.csv", 1),
     "oecd-fx-zar": ("fred", "fred_CCUSMA02ZAM618N/CCUSMA02ZAM618N.csv", 1),
+    "oecd-fx-dem": ("fred_scaled", "fred_CCUSMA02DEM618N/CCUSMA02DEM618N.csv", MARKS_PER_EURO),
+    "oecd-fx-frf": ("fred_scaled", "fred_CCUSMA02FRM618N/CCUSMA02FRM618N.csv", FRANCS_PER_EURO),
+    "oecd-fx-chf": ("fred", "fred_CCUSMA02CHM618N/CCUSMA02CHM618N.csv", 1),
     "imf-usa-share": ("imf", "imf_mfs_fmp/MFS_FMP_EQTS_M.csv", "USA"),
     "imf-jpn-share": ("imf", "imf_mfs_fmp/MFS_FMP_EQTS_M.csv", "JPN"),
     "ipea-ibovespa": ("ipea_change", "ipeadata_GM12_IBVSP12/ValoresSerie_GM12_IBVSP12.json", None),
@@ -62,6 +68,11 @@ def number(value):
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     return text
+
+
+def read_fred_scaled(path, factor):
+    for start, end, kind, value in read_fred(path, 1):
+        yield start, end, kind, number(float(value) * factor)
 
 
 def read_fred(path, months):
@@ -126,7 +137,7 @@ def read_ibm_weekly(path, calendar_name):
         yield day, day, "close", price
 
 
-READERS = {"ibm_weekly": read_ibm_weekly, "fred": read_fred, "imf": read_imf, "ipea_level": read_ipea_level, "ipea_change": read_ipea_change}
+READERS = {"ibm_weekly": read_ibm_weekly, "fred": read_fred, "fred_scaled": read_fred_scaled, "imf": read_imf, "ipea_level": read_ipea_level, "ipea_change": read_ipea_change}
 
 
 def collect(downloads, catalog):

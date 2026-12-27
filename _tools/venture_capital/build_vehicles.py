@@ -9,7 +9,7 @@ Writes, under Cold War Iron Curtain/:
   common/on_actions/CWIC_Venture_Capital_Vehicle_on_actions.txt      the daily pulse
   events/CWIC_Venture_Capital_Vehicle_Events.txt                     the questions put to a human sponsor
   common/scripted_localisation/CWIC_Venture_Capital_Vehicle_Loc.txt the rows of the header
-  common/scripted_guis/CWIC_Venture_Capital_Vehicles.txt            the header at the top of the category
+  common/scripted_guis/CWIC_Venture_Capital_Vehicles.txt            each host's header, at the top of its category
   interface/CWIC_Venture_Capital_Vehicles.gui
   localisation/english/CWIC_Venture_Capital_Vehicles_l_english.yml
 
@@ -41,7 +41,7 @@ SGUI = MOD / "common" / "scripted_guis" / "CWIC_Venture_Capital_Vehicles.txt"
 GUI = MOD / "interface" / "CWIC_Venture_Capital_Vehicles.gui"
 YML = MOD / "localisation" / "english" / "CWIC_Venture_Capital_Vehicles_l_english.yml"
 
-CATEGORY = "CWIC_fv_decisions"
+CATEGORY = "CWIC_fv_decisions"          # a category, a header and a window for each host: these names and its tag
 MODIFIER = "cwic_fv_vehicles"
 SCRIPTED_GUI = "CWIC_fv_header"
 WINDOW = "CWIC_fv_header_window"
@@ -53,10 +53,36 @@ KIND_WORDS = {"licensed": "a licensed investment company", "partner": "a fund wi
               "guarantee": "a fund the state guarantees", "state_body": "a state body"}
 WIDTH, TITLE_Y, LINE_Y, LINE_STEP, ROW_GAP, LINES = 520, 6, 32, 18, 6, 3
 UI_MONEY = ("paid", "raised", "back", "fees", "work", "cash")      # the vehicles' sums the Funds page shows
-KIND_SHORT = {"licensed": "licensed", "partner": "partner", "guarantee": "guarantee", "state_body": "state body"}
+# "guaranteed", not "guarantee": the game has a key of that name ("Guaranteeing") and reads a scripted text that
+# equals a key once more as that key (seen on the Funds page in the game, 2026-12-23).
+KIND_SHORT = {"licensed": "licensed", "partner": "partner", "guarantee": "guaranteed", "state_body": "state body"}
 DEALS = Path(__file__).resolve().parent / "data" / "deals.json"
+SPONSOR_CATEGORY = "The Sponsor's Ledger"       # the category's name, as build_sponsor.py writes it (a test compares them)
 SECTOR_WORDS = {"SEMI": "Semiconductors", "SOFT": "Software and operating systems", "BIOT": "Biotechnology and chemicals",
                 "OPTN": "Optics and networks", "WEB": "The internet and the web", "DEEP": "Aerospace and deep technology"}
+
+
+def hosts(pack):
+    """(tag, its vehicles) for every host with a decision of its own, in the pack's order. A host sees its own
+    vehicles and no other's: one category, one header. (Seen in the game on 2026-12-23: with one header for
+    all, the United Kingdom's listed the American investment companies and counted them, "0 of 3".) A host whose
+    only vehicles open with a sponsor's measure has no decision here, so the game would show it no category."""
+    by_tag = {}
+    for v in vr.vehicles(pack):
+        by_tag.setdefault(v.tag, []).append(v)
+    return [(tag, listed) for tag, listed in by_tag.items() if any(not v.sponsor for v in listed)]
+
+
+def category(tag):
+    return f"{CATEGORY}_{tag}"
+
+
+def scripted_gui(tag):
+    return f"{SCRIPTED_GUI}_{tag}"
+
+
+def window(tag):
+    return f"{WINDOW}_{tag}"
 
 
 def num(value):
@@ -100,6 +126,7 @@ def build_tables(pack):
            f"\tset_variable = {{ global.cwic_fv_top_step = {vr.literal(design['top_up']['step'])} }}",
            f"\tset_variable = {{ global.cwic_fv_top_max = {vr.literal(design['top_up']['max'])} }}",
            f"\tset_variable = {{ global.cwic_fv_buyout_interest = {vr.literal(design['buyout']['interest'])} }}",
+           f"\tset_variable = {{ global.cwic_fv_call_floor = {vr.literal(design['call']['floor_usd_m'])} }}",
            f"\tset_variable = {{ global.cwic_fv_rescue_share = {vr.literal(design['rescue']['share_of_cost'])} }}",
            "\tevery_country = {",
            f"\t\tlimit = {{ OR = {{ {' '.join(f'original_tag = {t}' for t in tags(pack))} }} NOT = {{ has_country_flag = {FLAG} }} }}",
@@ -142,9 +169,12 @@ def build_tables(pack):
     # What each vehicle is, for slot cwic_fv_s in year cwic_fv_year.
     out += ["# Vehicle cwic_fv_s as the steps read it, its yearly sum for year cwic_fv_year (million dollars of the day):",
             "# cwic_fv_kind (1 licensed, 2 partner, 3 guarantee, 4 state body), cwic_fv_share0 (the state's share at the",
-            "# start), cwic_fv_match (private money per unit of the state's), cwic_fv_guarantee (the share of a loss the",
+            "# start), cwic_fv_match (private money per unit of the state's), cwic_fv_option (the years its managers hold",
+            "# an option on the state's share; 0: none), cwic_fv_guarantee (the share of a loss the",
             "# state covers), cwic_fv_fee_rate, cwic_fv_carry_rate, cwic_fv_w_home, cwic_fv_w_signal and cwic_fv_w_bar (how its managers",
-            "# rank offers), cwic_fv_sponsored (1 when its state money is the sponsor's lending), cwic_fv_flow.",
+            "# rank offers), cwic_fv_sponsored (1 when its state money is the sponsor's lending), cwic_fv_flow. A vehicle",
+            "# with one commitment in place of yearly sums has one part of it as its sum in each of the first years after",
+            "# it was set up (cwic_fv_since). The sum is a ceiling: the settlement calls only what the vehicle lacks.",
             "cwic_fv_read_vehicle = {", "\tset_temp_variable = { cwic_fv_flow = 0 }"]
     for index, v in enumerate(listed):
         out += [f"\t{'if' if index == 0 else 'else_if'} = {{ # {v.name}",
@@ -153,6 +183,7 @@ def build_tables(pack):
                 f"\t\tset_temp_variable = {{ cwic_fv_share0 = {num(v.share)} }}",
                 f"\t\tset_temp_variable = {{ cwic_fv_match = {num(v.match)} }}",
                 f"\t\tset_temp_variable = {{ cwic_fv_guarantee = {num(v.guarantee)} }}",
+                f"\t\tset_temp_variable = {{ cwic_fv_option = {v.option} }}",
                 f"\t\tset_temp_variable = {{ cwic_fv_fee_rate = {num(v.fee)} }}",
                 f"\t\tset_temp_variable = {{ cwic_fv_carry_rate = {num(v.carry)} }}",
                 f"\t\tset_temp_variable = {{ cwic_fv_w_home = {num(v.home)} }}",
@@ -161,6 +192,10 @@ def build_tables(pack):
                 f"\t\tset_temp_variable = {{ cwic_fv_sponsored = {1 if v.sponsor else 0} }}"]
         for first, amount in v.flows:
             out.append(f"\t\tif = {{ limit = {{ check_variable = {{ cwic_fv_year > {first - 1} }} }} set_temp_variable = {{ cwic_fv_flow = {num(amount)} }} }}")
+        if v.commitment:
+            out += ["\t\tset_temp_variable = { cwic_fv_age = cwic_fv_year }",
+                    "\t\tsubtract_from_temp_variable = { cwic_fv_age = cwic_fv_since^cwic_fv_s }",
+                    f"\t\tif = {{ limit = {{ check_variable = {{ cwic_fv_age > 0 }} check_variable = {{ cwic_fv_age < {v.calls + 1} }} }} set_temp_variable = {{ cwic_fv_flow = {num(v.part)} }} }}"]
         out.append("\t}")
     out += ["}", ""]
     # The summed effects and the copies the header reads.
@@ -203,6 +238,7 @@ def build_tables(pack):
     # The Funds page: the country's own vehicles, and each vehicle's sums in million dollars, one cell a slot.
     out.append("\tclear_array = cwic_fv_ui_list")
     out += [f"\tif = {{ limit = {{ original_tag = {v.tag} }} add_to_array = {{ cwic_fv_ui_list = {v.slot} }} }}" for v in listed]
+    out.append("\tset_variable = { cwic_fv_ui_hosted = cwic_fv_ui_list^num }")
     for name in UI_MONEY:
         out.append(f"\tclear_array = cwic_fv_ui_m_{name}")
     out += ["\tclear_array = cwic_fv_ui_share", "\tclear_array = cwic_fv_ui_level"]
@@ -214,7 +250,40 @@ def build_tables(pack):
         out += [f"\tset_temp_variable = {{ cwic_fv_x = cwic_fv_share^{s} }}", "\tmultiply_temp_variable = { cwic_fv_x = 100 }",
                 "\tadd_to_array = { cwic_fv_ui_share = cwic_fv_x }", f"\tadd_to_array = {{ cwic_fv_ui_level = cwic_fv_level^{s} }}"]
     out += ["\tcwic_fv_copy_sel = yes", "}", ""]
+    out += vintage_block()
     return "\n".join(out)
+
+
+def vintage_block():
+    """cwic_fv_read_vintage: the design factor for a partnership formed in a measured year, else 0.
+
+    The pooled multiple is not written. The steps call this after cwic_fv_read_vehicle, which has set the kind.
+    """
+    rows = vr.vintage_rows()
+    out = ["# A partnership formed in cwic_fv_since, when that year is a measured vintage: cwic_fv_vintage is the",
+           "# design factor on a finished exit. It is 0 for every other vehicle and every other year. The pooled",
+           "# multiple is not in this table. Call it after cwic_fv_read_vehicle.",
+           "cwic_fv_read_vintage = {",
+           "\tset_temp_variable = { cwic_fv_vintage = 0 }",
+           "\tif = {",
+           "\t\tlimit = { check_variable = { cwic_fv_kind = 2 } }"]
+    for index, row in enumerate(rows):
+        word = "if" if index == 0 else "else_if"
+        out.append(f"\t\t{word} = {{ limit = {{ check_variable = {{ cwic_fv_since^cwic_fv_s = {row['year']} }} }} "
+                   f"set_temp_variable = {{ cwic_fv_vintage = {vr.literal(row['factor']['value'])} }} }}")
+    out += ["\t}", "}", ""]
+    # The same literals, keyed on the year a stake of the player's own fund was opened. 0 when that year is not listed.
+    out += ["",
+            "# The player's own fund: cwic_vc_player_vintage is the design factor for the raise year cwic_vc_raised_y,",
+            "# or 0 when that year is not a measured vintage. The pooled multiple is not written.",
+            "cwic_vc_read_player_vintage = {",
+            "\tset_temp_variable = { cwic_vc_player_vintage = 0 }"]
+    for index, row in enumerate(rows):
+        word = "if" if index == 0 else "else_if"
+        out.append(f"\t{word} = {{ limit = {{ check_variable = {{ cwic_vc_raised_y = {row['year']} }} }} "
+                   f"set_temp_variable = {{ cwic_vc_player_vintage = {vr.literal(row['factor']['value'])} }} }}")
+    out += ["}", ""]
+    return out
 
 
 # --------------------------------------------------------------------------------------------- decisions
@@ -236,8 +305,16 @@ def build_decisions(pack, lift_dates=False):
     def effect(tooltip, *lines):
         return ["\t\tcomplete_effect = {", f"\t\t\tcustom_effect_tooltip = {tooltip}", "\t\t\thidden_effect = {",
                 *("\t\t\t\t" + line for line in lines), "\t\t\t}", "\t\t}"]
-    out = [HEAD, *sources_comment(pack), f"{CATEGORY} = {{", ""]
-    for v in vr.vehicles(pack):
+    out = [HEAD, *sources_comment(pack)]
+    for tag, listed in hosts(pack):
+        out += [f"{category(tag)} = {{", "", *host_decisions(design, gate, effect, listed, lift_dates), "}", ""]
+    return "\n".join(out)
+
+
+def host_decisions(design, gate, effect, listed, lift=False):
+    """lift: the test mod's decisions, with every date gate open (no last day either)."""
+    out = []
+    for v in listed:
         if v.sponsor:
             continue        # opens with the sponsor's measure
         out += [f"\t# {v.name}: from {v.day.isoformat()}",
@@ -248,20 +325,26 @@ def build_decisions(pack, lift_dates=False):
                 f"\t\t\thas_country_flag = {FLAG}",
                 f"\t\t\tcheck_variable = {{ cwic_fv_state^{v.slot} = 0 }}",
                 f"\t\t\tdate > {gate(v.day)}",
+                # Its record's yearly sums have ended: set up later it would never be paid anything.
+                *([f"\t\t\tdate < {money_ends(v)}.1.1"] if money_ends(v) and not lift else []),
                 "\t\t}"]
         cost = design["political_power"].get(v.key, 0)
         if cost:
             out.append(f"\t\tcost = {cost}")
+        ended = (v.entry.get("end") or {}).get("record")
         if v.record:
             out += ["\t\tai_will_do = {", "\t\t\tfactor = 1",
-                    f"\t\t\tmodifier = {{ factor = 0 NOT = {{ date > {gate(v.record)} }} }}", "\t\t}"]
+                    f"\t\t\tmodifier = {{ factor = 0 NOT = {{ date > {gate(v.record)} }} }}",
+                    # The record has wound it down by then: an AI country would set it up and end it the same day.
+                    *([f"\t\t\tmodifier = {{ factor = 0 date > {gate(vr.day(ended))} }}"] if ended and not lift else []),
+                    "\t\t}"]
         else:
             out.append("\t\tai_will_do = { factor = 0 }")
         out += [*effect(f"CWIC_fv_enact_{v.key}_tt", f"set_temp_variable = {{ cwic_fv_s = {v.slot} }}",
                         "set_temp_variable = { cwic_fv_enact_year = global.year }", "cwic_fv_enact = yes"),
                 "\t}", ""]
-        if v.flows:
-            out += [f"\t# {v.name}: a larger yearly sum, a step at a time",
+        if v.flows or v.commitment:
+            out += [f"\t# {v.name}: a larger {'commitment' if v.commitment else 'yearly sum'}, a step at a time",
                     f"\tCWIC_fv_top_up_{v.key} = {{",
                     f"\t\ticon = {ICONS[v.kind]}",
                     f"\t\tallowed = {{ original_tag = {v.tag} }}",
@@ -269,6 +352,13 @@ def build_decisions(pack, lift_dates=False):
                     f"\t\t\thas_country_flag = {FLAG}",
                     f"\t\t\tcheck_variable = {{ cwic_fv_state^{v.slot} = 1 }}",
                     f"\t\t\tcheck_variable = {{ cwic_fv_level^{v.slot} < global.cwic_fv_top_max }}",
+                    # A vehicle whose money ends takes no more after the settlement of its last paying year, which
+                    # runs in the first days of the year named here: a larger sum would then be a step with no effect.
+                    *([f"\t\t\tdate < {money_ends(v)}.1.1"] if money_ends(v) and not lift else []),
+                    # One commitment: a larger one can be asked for only while a part of it is still to be called.
+                    *([f"\t\t\tset_temp_variable = {{ cwic_fv_t = global.year }}",
+                       f"\t\t\tsubtract_from_temp_variable = {{ cwic_fv_t = cwic_fv_since^{v.slot} }}",
+                       f"\t\t\tcheck_variable = {{ cwic_fv_t < {v.calls + 1} }}"] if v.commitment else []),
                     "\t\t}",
                     f"\t\tcost = {design['top_up_power']['value']}",
                     "\t\tai_will_do = { factor = 0 }",
@@ -292,13 +382,16 @@ def build_decisions(pack, lift_dates=False):
                 out.append("\t\tai_will_do = { factor = 0 }")
             out += [*effect(f"CWIC_fv_end_{v.key}_tt", f"set_temp_variable = {{ cwic_fv_s = {v.slot} }}", "cwic_fv_wind_down = yes"),
                     "\t}", ""]
-    out += ["}", ""]
-    return "\n".join(out)
+    return out
 
 
 def build_categories(pack):
-    return "\n".join([HEAD, f"{CATEGORY} = {{", "\ticon = generic_economy", f"\tscripted_gui = {SCRIPTED_GUI}",
-                      f"\tvisible = {{ has_country_flag = {FLAG} }}", "\tpriority = { base = 57 }", "}", ""])
+    out = [HEAD]
+    for tag, _ in hosts(pack):
+        out += [f"{category(tag)} = {{", "\ticon = generic_economy", f"\tscripted_gui = {scripted_gui(tag)}",
+                f"\tallowed = {{ original_tag = {tag} }}", f"\tvisible = {{ has_country_flag = {FLAG} }}",
+                "\tpriority = { base = 57 }", "}", ""]
+    return "\n".join(out)
 
 
 def build_modifiers(pack):
@@ -329,10 +422,15 @@ def row_texts(v):
     def check(what, value):
         return f"check_variable = {{ cwic_fv_ui_{what}_{s} = {value} }}"
     count = f"[?cwic_fv_ui_count_{s}|0]"
-    rows = [("bought", check("state", 3), f"bought out by its managers, {count} stakes"),
-            ("winding", check("state", 2), f"§gwinding down§!, {count} stakes left"),
-            ("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", f"§Rsum unpaid§!, {count} stakes"),
-            ("held", check("state", 1), f"{count} stakes, [?cwic_fv_ui_cash_{s}|1] million to invest")]
+    rows = []
+    for suffix, condition, words in (
+            ("bought", check("state", 3), "bought out by its managers, {n}"),
+            ("winding", check("state", 2), "§gwinding down§!, {n} left"),
+            ("unpaid", f"{check('state', 1)} {check('unpaid', 1)}", "§Rsum unpaid§!, {n}"),
+            ("held", check("state", 1), "{n}, " + f"[?cwic_fv_ui_cash_{s}|1] million to invest")):
+        # One stake is "1 stake" (seen in the game on 2026-12-23: "1 companies").
+        rows += [(suffix + "_one", f"{condition} {check('count', 1)}", words.format(n="1 stake")),
+                 (suffix, condition, words.format(n=f"{count} stakes"))]
     rows.append(("none", None, "§gopens with the lending law§!" if v.sponsor else "§gnot set up§!"))
     return rows
 
@@ -341,26 +439,27 @@ def name_texts(v):
     return [("n_held", f"NOT = {{ check_variable = {{ cwic_fv_ui_state_{v.slot} = 0 }} }}", v.name), ("n_none", None, f"§g{v.name}§!")]
 
 
-def layout(pack):
+def layout(listed):
+    """Where a host's rows begin, and its header's height: listed is the host's own vehicles."""
     rows_y = LINE_Y + LINES * LINE_STEP + ROW_GAP
-    return rows_y, rows_y + len(pack["vehicles"]) * LINE_STEP + 8
+    return rows_y, rows_y + len(listed) * LINE_STEP + 8
 
 
-def header_texts(pack):
-    rows_y, _ = layout(pack)
+def header_texts(listed):
+    rows_y, _ = layout(listed)
     boxes = [("fv_title", "CWIC_fv_header_title", TITLE_Y, True)]
     boxes += [(f"fv_line_{i + 1}", f"CWIC_fv_header_line_{i + 1}", LINE_Y + i * LINE_STEP, False) for i in range(LINES)]
-    for index, v in enumerate(vr.vehicles(pack)):
+    for index, v in enumerate(listed):
         y = rows_y + index * LINE_STEP
         boxes += [(f"fv_name_{v.slot}", f"CWIC_fv_name_{v.slot}", y, False, *looks.COL_NAME),
                   (f"fv_row_{v.slot}", f"CWIC_fv_row_{v.slot}", y, False, *looks.status_cell(0))]
     return boxes
 
 
-def header_icons(pack):
-    rows_y, _ = layout(pack)
+def header_icons(listed):
+    rows_y, _ = layout(listed)
     out = []
-    for index, v in enumerate(vr.vehicles(pack)):
+    for index, v in enumerate(listed):
         out += looks.row_icons("fv", v.slot, rows_y + index * LINE_STEP, "cwic_fv_ui_", 0)
     return out
 
@@ -389,13 +488,23 @@ def view_sloc(pack):
     out += lookup("GetCWICFVHeldBy", [(f"check_variable = {{ cwic_vc_pos_fund^i = {v.slot + 1} }}", f"CWIC_fv_short_{v.slot}") for v in listed]
                   + [(None, "CWIC_fv_held_own")])
     out += lookup("GetCWICFVSelName", [(f"check_variable = {{ cwic_fv_sel = {v.slot} }}", f"CWIC_fv_vehicle_{v.slot}") for v in listed])
-    out += lookup("GetCWICFVSelState", [(f"check_variable = {{ cwic_fv_sel_state = {n} }}", f"CWIC_fv_sel_state_{n}") for n in range(4)])
-    third = [("check_variable = { cwic_fv_sel_state = 0 }", "CWIC_fv_sel_3_off"), ("check_variable = { cwic_fv_sel_state = 2 }", "CWIC_fv_sel_3_winding"),
+    one = "check_variable = { cwic_fv_sel_count = 1 }"
+    out += lookup("GetCWICFVSelState",
+                  [(f"check_variable = {{ cwic_fv_sel_state = {n} }} {one}", f"CWIC_fv_sel_state_{n}_one") for n in (1, 2, 3)]
+                  + [(f"check_variable = {{ cwic_fv_sel_state = {n} }}", f"CWIC_fv_sel_state_{n}") for n in range(4)])
+    # The Decisions page's last line names the category the country has: its own, or the law's.
+    out += lookup("GetCWICFVDecMore", [(f"original_tag = {tag}", "CWIC_fv_dec_more_own") for tag, _ in hosts(pack)]
+                  + [(f"has_country_flag = {FLAG}", "CWIC_fv_dec_more_law"), (None, "CWIC_fv_dec_more_none")])
+    third = [(f"check_variable = {{ cwic_fv_sel_state = 0 }} check_variable = {{ cwic_fv_sel = {v.slot} }}", f"CWIC_fv_sel_3_off_{v.slot}")
+             for v in listed if v.sponsor]
+    third += [("check_variable = { cwic_fv_sel_state = 0 }", "CWIC_fv_sel_3_off"), ("check_variable = { cwic_fv_sel_state = 2 }", "CWIC_fv_sel_3_winding"),
              ("check_variable = { cwic_fv_sel_state = 3 }", "CWIC_fv_sel_3_bought"),
              ("check_variable = { cwic_fv_sel_unpaid = 1 }", "CWIC_fv_sel_3_unpaid")]
     third += [(f"check_variable = {{ cwic_fv_sel = {v.slot} }}", "CWIC_fv_sel_3_lent") for v in listed if v.sponsor]
     third += [(None, "CWIC_fv_sel_3_level")]
     out += lookup("GetCWICFVSelLine3", third)
+    net = [(f"check_variable = {{ cwic_fv_sel = {v.slot} }}", "CWIC_fv_sel_net") for v in listed if net_of_fees(v)]
+    out += lookup("GetCWICFVSelNet", net + [(None, "CWIC_fv_sel_fee")])
     out += lookup("GetCWICFVMandateNote", [("check_variable = { cwic_fv_sel_state = 0 }", "CWIC_fv_mandate_off"),
                                            ("check_variable = { cwic_fv_sel_state = 2 }", "CWIC_fv_mandate_winding"),
                                            ("check_variable = { cwic_fv_sel_set_year = global.year }", "CWIC_fv_mandate_set"),
@@ -433,8 +542,13 @@ def view_text(pack):
         ("CWIC_fv_sel_state_1", "in force since [?cwic_fv_sel_since|0], [?cwic_fv_sel_count|0] companies."),
         ("CWIC_fv_sel_state_2", "winding down, [?cwic_fv_sel_count|0] companies left."),
         ("CWIC_fv_sel_state_3", "bought out, [?cwic_fv_sel_count|0] companies."),
+        ("CWIC_fv_sel_state_1_one", "in force since [?cwic_fv_sel_since|0], 1 company."),
+        ("CWIC_fv_sel_state_2_one", "winding down, 1 company left."),
+        ("CWIC_fv_sel_state_3_one", "bought out, 1 company."),
         ("CWIC_fv_sel_line_2", "In: [?cwic_fv_sel_paid|1] state, [?cwic_fv_sel_raised|1] private. Back to the state: [?cwic_fv_sel_back|1]."),
-        ("CWIC_fv_sel_line_2_tip", "The state's share of what comes back: [?cwic_fv_sel_share|1] per cent. In companies at cost: [?cwic_fv_sel_work|1]. To invest: [?cwic_fv_sel_cash|1]. Managers' fees to date: [?cwic_fv_sel_fees|1]. Million dollars at today's prices."),
+        ("CWIC_fv_sel_line_2_tip", "The state's share of what comes back: [?cwic_fv_sel_share|1] per cent. [GetCWICFVSelNet] In companies at cost: [?cwic_fv_sel_work|1]. To invest: [?cwic_fv_sel_cash|1]. Managers' fees to date: [?cwic_fv_sel_fees|1]. Million dollars at today's prices."),
+        ("CWIC_fv_sel_net", "The multiple is already net of the usual fee and carry."),
+        ("CWIC_fv_sel_fee", "Managers' fees are taken each January."),
         ("CWIC_fv_sel_line_3", "[GetCWICFVSelLine3]"),
         ("CWIC_fv_sel_3_off", "Set it up by decision, in the Sponsored Venture Funds category."),
         ("CWIC_fv_sel_3_winding", "No more money goes in, and it picks no new companies."),
@@ -457,10 +571,10 @@ def view_text(pack):
         ("CWIC_fv_next_step", "[GetCWICFVNextStep]"),
         ("CWIC_fv_next_nobook", "Your government sponsors no venture vehicle. The companies on offer are shown below; no page here buys or sells."),
         ("CWIC_fv_next_ask", "§YA question is waiting for the government on the Decisions page.§!"),
-        ("CWIC_fv_next_none", "No vehicle is in force. Vehicles are set up by decision, from their dates in the record."),
+        ("CWIC_fv_next_none", "No vehicle is in force. One is set up by decision from its date in the record, or opens with its law."),
         ("CWIC_fv_next_quiet", "Nothing is waiting. The managers pick at the start of each quarter, and the Treasury settles each January."),
         ("CWIC_fv_offers_note", "Picked by your vehicles' managers each quarter. Million dollars."),
-        ("CWIC_fv_co_summary", "Your vehicles hold §Y[?cwic_fv_ui_n_fund|0]§! companies. The state's own holdings, from before the vehicles or taken over: §Y[?cwic_fv_ui_n_own|0]§!."),
+        ("CWIC_fv_co_summary", "[GetCWICVCHoldings]"),
         ("CWIC_fv_co_empty", "No company is held. Your vehicles' managers pick from the companies on offer each quarter."),
         ("CWIC_fv_co_legend", "Marks: rising, near cost, falling, exit offered, question waiting."),
         ("CWIC_fv_co_legend_tip", "Cost and mark in million dollars. Rising: marked more than a tenth above what it cost. Falling: marked below seven tenths of it. An exit offered: a flotation or a sale is pending. A question waiting: the government is asked about it (Decisions page)."),
@@ -470,9 +584,12 @@ def view_text(pack):
         ("CWIC_fv_dec_a", "[GetCWICFVAskA]"), ("CWIC_fv_dec_a_tt", "[GetCWICFVAskATt]"),
         ("CWIC_fv_dec_b", "[GetCWICFVAskB]"), ("CWIC_fv_dec_b_tt", "[GetCWICFVAskBTt]"),
         ("CWIC_fv_dec_default", "[GetCWICFVAskDefault]"),
-        ("CWIC_fv_dec_more", "Setting up, topping up and winding down a vehicle are decisions, in the Sponsored Venture Funds category."),
+        ("CWIC_fv_dec_more", "[GetCWICFVDecMore]"),
+        ("CWIC_fv_dec_more_own", "Setting up, topping up and winding down a vehicle are decisions, in the Sponsored Venture Funds category."),
+        ("CWIC_fv_dec_more_law", f"Your vehicles open with their law, which is a decision in {SPONSOR_CATEGORY}."),
+        ("CWIC_fv_dec_more_none", ""),
         ("cwic_fv.1.default", "Unanswered when the next quarter begins, the sale goes ahead."),
-        ("cwic_fv.2.default", "Unanswered when the next quarter begins, the company floats at the offer."),
+        ("cwic_fv.2.default", "Unless you answer, the fund accepts the offer next quarter if the sale can proceed."),
         ("cwic_fv.3.default", "Unanswered when the next quarter begins, the company fails."),
     ]
     for kind in vr.KINDS:
@@ -481,8 +598,13 @@ def view_text(pack):
         n = sector["id"] + 1
         rows += [(f"CWIC_fv_sector_{n}", sector["code"]),
                  (f"CWIC_fv_sector_{n}_tip", f"{SECTOR_WORDS[sector['code']]}. At most two sectors; none chosen means any.")]
+    laws = {m.key: m.name for m in sr.measures(sr.load())}
     for v in vr.vehicles(pack):
         rows += [(f"CWIC_fv_list_off_{v.slot}", f"§g{v.name}§!"), (f"CWIC_fv_short_{v.slot}", v.short)]
+        if v.sponsor:
+            # No decision of its own (seen in the game on 2026-12-23: the page sent the player to a category
+            # the United States does not have).
+            rows.append((f"CWIC_fv_sel_3_off_{v.slot}", f"Opens with the {laws[v.sponsor]} ({SPONSOR_CATEGORY})."))
     return rows
 
 
@@ -502,21 +624,28 @@ def build_sloc(pack):
 
 
 def build_sgui(pack):
-    _, shown = looks.header_boxes(header_texts(pack), layout(pack)[1])
-    return "\n".join([HEAD, "scripted_gui = {", f"\t{SCRIPTED_GUI} = {{", "\t\tcontext_type = decision_category",
-                      f'\t\twindow_name = "{WINDOW}"', "\t\tproperties = {",
-                      *[f"\t\t\t{row}" for row in looks.icon_properties(header_icons(pack))], "\t\t}", "\t\ttriggers = {",
-                      *[f"\t\t\t{row}" for row in looks.visible_triggers(shown)], "\t\t}", "\t}", "}", ""])
+    out = [HEAD, "scripted_gui = {"]
+    for tag, listed in hosts(pack):
+        _, shown = looks.header_boxes(header_texts(listed), layout(listed)[1])
+        out += [f"\t{scripted_gui(tag)} = {{", "\t\tcontext_type = decision_category",
+                f'\t\twindow_name = "{window(tag)}"', "\t\tproperties = {",
+                *[f"\t\t\t{row}" for row in looks.icon_properties(header_icons(listed))], "\t\t}", "\t\ttriggers = {",
+                *[f"\t\t\t{row}" for row in looks.visible_triggers(shown)], "\t\t}", "\t}"]
+    out += ["}", ""]
+    return "\n".join(out)
 
 
 def build_gui(pack):
-    _, height = layout(pack)
-    out = [HEAD, "guiTypes = {", "\tcontainerWindowType = {", f'\t\tname = "{WINDOW}"',
-           "\t\tposition = { x = 0 y = 0 }", f"\t\tsize = {{ width = {WIDTH} height = {height} }}",
-           "\t\tmoveable = no", "\t\tclipping = no", ""]
-    out += looks.header_boxes(header_texts(pack), height)[0]
-    out += looks.icon_boxes(header_icons(pack))
-    out += ["\t}", "}", ""]
+    out = [HEAD, "guiTypes = {"]
+    for tag, listed in hosts(pack):
+        _, height = layout(listed)
+        out += ["\tcontainerWindowType = {", f'\t\tname = "{window(tag)}"',
+                "\t\tposition = { x = 0 y = 0 }", f"\t\tsize = {{ width = {WIDTH} height = {height} }}",
+                "\t\tmoveable = no", "\t\tclipping = no", ""]
+        out += looks.header_boxes(header_texts(listed), height)[0]
+        out += looks.icon_boxes(header_icons(listed))
+        out.append("\t}")
+    out += ["}", ""]
     return "\n".join(out)
 
 
@@ -525,7 +654,7 @@ def build_gui(pack):
 QUESTIONS = (
     (1, "GFX_report_event_generic_factory", ((0, None), (1, None))),
     (2, "GFX_report_event_generic_factory", ((0, None), (2, None))),
-    (3, "GFX_report_event_generic_read_write", ((3, "check_variable = { currentMoney > cwic_fv_ask_cash }"), (4, None))),
+    (3, "GFX_report_event_generic_read_write", ((3, "cwic_fv_can_pay_ask = yes"), (4, None))),
 )
 QUESTION_TEXT = (
     ("cwic_fv.1.t", "A Bid for [GetCWICVCReportName]"),
@@ -536,10 +665,10 @@ QUESTION_TEXT = (
     ("cwic_fv.1.b_tt", "A buyer at home pays a fifth less. The company's work stays in the country: a research bonus in its field."),
     ("cwic_fv.2.t", "Flotation of [GetCWICVCReportName]"),
     ("cwic_fv.2.d", "The §Y[GetCWICFVAskVehicle]§! reports that §Y[GetCWICVCReportName]§! can be floated on the stock exchange. The offer values its stake at §Y[?cwic_fv_ask_offer_usd|2]§! million dollars.\\n\\nThe board answers to the government, and the government decides when it sells. The brokers say a better market may come. It may not."),
-    ("cwic_fv.2.a", "Float it now"),
-    ("cwic_fv.2.a_tt", "The board sells at the offer. What it gets is the state's."),
+    ("cwic_fv.2.a", "Sell our stake now"),
+    ("cwic_fv.2.a_tt", "Accept the cash offer. A closed exchange blocks a new listing."),
     ("cwic_fv.2.b", "Wait for a better market"),
-    ("cwic_fv.2.b_tt", "The sale waits a quarter. The price may then be 30 per cent higher or 30 per cent lower; a strong company in a strong market is likelier to gain."),
+    ("cwic_fv.2.b_tt", "Our sale waits a quarter. Another holder may sell first. Our proceeds will be 30 per cent higher or lower if the sale goes through."),
     ("cwic_fv.3.t", "[GetCWICVCReportName] Is Failing"),
     ("cwic_fv.3.d", "§Y[GetCWICVCReportName]§!, a company the §Y[GetCWICFVAskVehicle]§! holds, cannot pay its way, and its directors ask the government to take it over.\\n\\nIf it fails, the board writes off what it paid. A takeover costs the Treasury §Y[?cwic_fv_ask_price_usd|2]§! million dollars and keeps the company going as the state's own holding."),
     ("cwic_fv.3.a", "Take it over"),
@@ -566,18 +695,70 @@ def build_events(pack):
     return "\n".join(out)
 
 
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def money_ends(v):
+    """The first year without a yearly sum, when the vehicle's record ends its money; None when it does not."""
+    return v.flows[-1][0] if v.flows and v.flows[-1][1] == 0 else None
+
+
+def top_up_title(v):
+    """'Top Up the <name>', with the short name when the title would not fit and no article where the data says so."""
+    article = "" if v.entry.get("no_article") else "the "
+    title = f"Top Up {article}{v.name}"
+    return title if len(title) <= vr.TITLE_MAX else f"Top Up {article}{v.short}"
+
+
+def sentence(text):
+    """A full stop at the end, once (a name may end in one: 'Cos.')."""
+    return text.rstrip(".") + "."
+
+
 # --------------------------------------------------------------------------------------------- text
+def money_words(v):
+    """The line of a vehicle's money in the tooltip of the decision that sets it up."""
+    called = "It calls only what it lacks: money it still holds uninvested counts against the sum."
+    if v.commitment:
+        return [f"One commitment of {dollars(v.commitment / vr.ONE)}, called from the Treasury in {NUMBER_WORDS[v.calls]} yearly parts of at most {dollars(v.part / vr.ONE)}, "
+                "from the first January settlement after a whole year in force.", called]
+    sums = [(first, amount) for first, amount in v.flows if amount]
+    if not sums:
+        return []
+    ends = money_ends(v)
+    if len(sums) > 3:
+        low, high = min(amount for _, amount in sums), max(amount for _, amount in sums)
+        span = f"for {sums[0][0]} to {ends - 1}" if ends else f"from {sums[0][0]}"
+        listed = f"{dollars(low / vr.ONE).replace(' million dollars', '')} to {dollars(high / vr.ONE)} a year, {span}"
+    else:
+        listed = "; ".join(f"from {first}, {dollars(amount / vr.ONE)}" for first, amount in sums) + (f"; none after {ends - 1}" if ends else "")
+    lead = {vr.GUARANTEE: "Private money its backers put in each January, at most", vr.LICENSED: "Lent to it each January, not by the Treasury, at most"}
+    return [f"{lead.get(v.code, 'Paid by the Treasury each January, at most')}: {listed}.", called]
+
+
+def net_of_fees(v):
+    """A partnership whose record year is a measured vintage: the multiple is already net of fee and carry."""
+    return v.code == vr.PARTNER and v.day.year in vr.vintage_factors()
+
+
 def enacted_words(pack, v):
     lines = [f"Sets up {v.name}, {KIND_WORDS[v.kind]}. Its managers pick companies from the open offers each quarter."]
     if v.code in (vr.PARTNER, vr.STATE_BODY):
         share = v.share / vr.ONE * 100
-        lines.append(f"The state's share of what comes back: {share:.1f} per cent" + (", after the managers' 20 per cent of each gain." if v.carry else "."))
+        if net_of_fees(v):
+            lines.append(f"The state's share of what comes back: {share:.1f} per cent. The multiple is already net of the usual fee and carry.")
+        else:
+            lines.append(f"The state's share of what comes back: {share:.1f} per cent" + (", after the managers' 20 per cent of each gain." if v.carry else "."))
+    if v.code == vr.GUARANTEE:
+        lines.append(f"The Treasury puts no money in. It pays {v.guarantee / vr.ONE * 100:g} per cent of what a holding loses, when it is lost.")
     if v.match:
         lines.append(f"Each unit of state money draws {v.match / vr.ONE:.2f} of private money.")
-    sums = [(first, amount) for first, amount in v.flows if amount]
-    if sums:
-        lines.append("Paid by the Treasury each January: " + "; ".join(f"from {first}, {dollars(amount / vr.ONE)}" for first, amount in sums) + ".")
-    lines.append("Managers' fee: " + f"{v.fee / vr.ONE * 100:g} per cent a year of what it holds.")
+    lines += money_words(v)
+    if v.option:
+        interest = pack["design"]["buyout"]["interest"] * 100
+        lines.append(f"Its managers hold an option on the state's share at cost and {interest:g} per cent a year. They take it up after {v.option} years.")
+    if not net_of_fees(v):
+        lines.append("Managers' fee: " + f"{v.fee / vr.ONE * 100:g} per cent a year of what it holds.")
     for token, value in sorted(pack["design"]["effects"].get(v.key, {}).items()):
         lines.append(f"While in force: {sr.MODIFIERS.get(token, token)} +{value * 100:g}%")
     return lines
@@ -585,12 +766,14 @@ def enacted_words(pack, v):
 
 def build_yml(pack):
     listed = vr.vehicles(pack)
-    rows = [
-        (CATEGORY, "Sponsored Venture Funds"),
-        (CATEGORY + "_desc", "Funds the government sponsors. It does not pick companies: their managers do, inside the mandate it sets. Each January the Treasury pays what is due, and the state's share of what comes back returns to it."),
+    rows = []
+    for tag, _ in hosts(pack):
+        rows += [(category(tag), "Sponsored Venture Funds"),
+                 (category(tag) + "_desc", "Funds the government sponsors. It does not pick companies: their managers do, inside the mandate it sets. Each January the Treasury pays what is due, and the state's share of what comes back returns to it.")]
+    rows += [
         (MODIFIER, "Sponsored venture funds"),
         ("CWIC_fv_header_title", "SPONSORED FUNDS"),
-        ("CWIC_fv_header_line_1", f"In force: §Y[?cwic_fv_in_force|0]§! of {len(listed)}        Stakes held: §Y[?cwic_fv_ui_stakes|0]§!"),
+        ("CWIC_fv_header_line_1", "In force: §Y[?cwic_fv_in_force|0]§! of [?cwic_fv_ui_hosted|0]        Stakes held: §Y[?cwic_fv_ui_stakes|0]§!"),
         ("CWIC_fv_header_line_2", "The state paid in §Y[?cwic_fv_ui_paid|1]§! and got back §Y[?cwic_fv_ui_back|1]§! (million dollars)"),
         ("CWIC_fv_header_line_3", "Settled each January. Next settlement: §YJanuary [?cwic_fv_ui_next|0]§!"),
     ]
@@ -605,15 +788,24 @@ def build_yml(pack):
             continue
         rows += [(f"CWIC_fv_enact_{v.key}", v.text["title"]), (f"CWIC_fv_enact_{v.key}_desc", v.text["desc"]),
                  (f"CWIC_fv_enact_{v.key}_tt", "\\n".join(enacted_words(pack, v)))]
-        if v.flows:
+        if v.flows or v.commitment:
             top = pack["design"]["top_up"]
-            rows += [(f"CWIC_fv_top_up_{v.key}", f"Top Up the {v.name}"),
-                     (f"CWIC_fv_top_up_{v.key}_desc", f"Raise the yearly sum the Treasury pays into the {v.name}."),
-                     (f"CWIC_fv_top_up_{v.key}_tt", f"The yearly sum rises by {top['step'] * 100:g} per cent of the record's, to at most {top['max'] * 100:g} per cent of it. More money in means more companies picked, and more of the Treasury's money at risk.")]
+            article = "" if v.entry.get("no_article") else "the "
+            step = f"by {top['step'] * 100:g} per cent of the record's, to at most {top['max'] * 100:g} per cent of it"
+            if v.code == vr.GUARANTEE:
+                desc = sentence(f"Extend the state's cover to a larger fund: more private money comes into {article}{v.name} each year")
+                tip = f"The yearly sum of private money rises {step}. More money in means more companies picked, and more losses that can fall on the Treasury."
+            elif v.commitment:
+                desc = sentence(f"Raise the sum the Treasury commits to {article}{v.name}, while parts of it are still to be called")
+                tip = f"The commitment rises {step}. More money in means more companies picked, and more of the Treasury's money at risk."
+            else:
+                desc = sentence(f"Raise the yearly sum the Treasury pays into {article}{v.name}")
+                tip = f"The yearly sum rises {step}. More money in means more companies picked, and more of the Treasury's money at risk."
+            rows += [(f"CWIC_fv_top_up_{v.key}", top_up_title(v)), (f"CWIC_fv_top_up_{v.key}_desc", desc), (f"CWIC_fv_top_up_{v.key}_tt", tip)]
         end = v.entry.get("end")
         if end:
             rows += [(f"CWIC_fv_end_{v.key}", end["text"]["title"]), (f"CWIC_fv_end_{v.key}_desc", end["text"]["desc"]),
-                     (f"CWIC_fv_end_{v.key}_tt", f"{v.name} winds down: no more money goes in and it picks no new companies. Its stakes run off, and the state's share of what they return still comes back.")]
+                     (f"CWIC_fv_end_{v.key}_tt", f"{v.name} winds down: no more money goes in and it picks no new companies. The state's share of its unspent money returns to the Treasury. Its stakes run off, and the state's share of what they return still comes back.")]
     lines = ["l_english:"]
     for key, value in rows:
         assert '"' not in value and "$" not in value, key

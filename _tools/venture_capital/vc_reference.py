@@ -3,17 +3,68 @@
 import datetime as dt
 import json
 import statistics
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "stock_market"))
 
-DATA = Path(__file__).resolve().parent / "data" / "deals.json"
+import fixedpoint as fp  # noqa: E402
+import vehicle_reference as vehicles  # noqa: E402
+
+DATA = HERE / "data" / "deals.json"
 EPOCH_ORDINAL = dt.date(1945, 5, 21).toordinal()
 
 
 def date_to_week(iso_date: str) -> int:
     y, m, d = (int(x) for x in iso_date.split("-"))
     return max(0, (dt.date(y, m, d).toordinal() - EPOCH_ORDINAL) // 7)
+
+
+def quarter_year(week: int) -> int:
+    """Calendar year of a venture quarter.
+
+    A stock week starts on Monday. The 1 January 1980 bookmark falls in the week whose Monday is
+    31 December 1979, and the game's year that day is 1980. Thursday sits in the year the quarter is played.
+    """
+    return dt.date.fromordinal(EPOCH_ORDINAL + 7 * week + 4).year
+
+
+def raise_player_fund(year, fund_year, extra, era_id):
+    """The country's own fund after one quarter in this calendar year.
+
+    Era 4 and later are the partnership instrument. A fund lasts ten years from its raise year, plus any
+    extra years. The reference campaign takes none. Before that era the book has no fund.
+    """
+    if era_id < 4:
+        return fund_year, extra
+    if fund_year <= 0 or year >= fund_year + 10 + extra:
+        return year, 0
+    return fund_year, extra
+
+
+def player_investing(year, fund_year):
+    """New companies are open before any fund, and for five years counting the raise year."""
+    if fund_year <= 0:
+        return True
+    return year < fund_year + 5
+
+
+def player_exit_scale(raised):
+    """Design factor, in the game's fixed point, for a player stake opened by the fund of this year.
+
+    Zero when that year is not in the vintage table, and for a stake opened with no fund.
+    """
+    return vehicles.vintage_factors().get(int(raised), 0)
+
+
+def scale_player_exit(cash, raised):
+    """A finished exit of the player's stake. A write-off stays 0. Marks are not passed here."""
+    scale = player_exit_scale(raised)
+    if not scale or not cash:
+        return cash
+    return cash * (scale / fp.SCALE)
 
 
 def step_lehmer(rng: int) -> int:
@@ -56,6 +107,9 @@ def resolve_quarter_step(
     in_crash: bool,
     vote: int = 0,
     tail: float = 1.85,
+    signal: float = 0.0,
+    venue_open: bool = True,
+    project: bool = False,
 ):
     """Mirror cwic_vc_company_quarter and cwic_vc_apply_company.
 
@@ -96,9 +150,11 @@ def resolve_quarter_step(
     elif stage == 2 and era == 6 and age_q >= 3:
         ipo_prob = 45 + quality * 12
     if in_crash:
-        ipo_prob = int(ipo_prob * 0.20)
-    if tag == 2:
-        ipo_prob = 0  # Covert proprietaries do not IPO publicly
+        ipo_prob *= 0.20
+    signal = min(2.0, max(-2.0, signal))
+    ipo_prob = int(ipo_prob * (1 + 0.15 * signal) + 1e-8)
+    if tag == 2 or not venue_open or project:
+        ipo_prob = 0
 
     # M&A probability (from stage 2+, or stage 1 age >= 4)
     ma_prob = 0
@@ -129,7 +185,7 @@ def resolve_quarter_step(
     # The six-year rule selects an outcome, then uses the ordinary payout formula.
     if age_q >= 24:
         if quality >= 3 and not (in_crash and bubble):
-            forced = "ma" if tag == 2 else "ipo"
+            forced = "ma" if tag == 2 or not venue_open or project else "ipo"
         elif quality == 2:
             forced = "ma"
         else:
@@ -152,7 +208,7 @@ def resolve_quarter_step(
             # Design tail, not a historical multiple. Early eras use 1 so one
             # named holding, not every quality-4 listing, carries the profit.
             base_mult *= tail
-        payout = round(mark * base_mult * ipo_heat, 3)
+        payout = round(mark * base_mult * ipo_heat * (1 + 0.075 * signal), 3)
         return ("ipo", 4, mark, 0, payout)
     if forced == "ma" or (forced is None and roll < c_ma):
         ma_mult = 0.90 + quality * 0.16
@@ -215,9 +271,13 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
     """Comparative sovereign fund, unconstrained cash, one investor. Not an engine replay.
 
     All hosts and historical channels open on schedule. Buy newly offered issues and
-    one generated company each quarter, up to the position cap. Measure nominal ticket
-    returns, excluding research rewards. Domestic concentrates on the USA. Diversified
-    caps new commitments in any single hub at four simultaneous stakes.
+    one generated company each quarter, up to the position cap, while the country's own
+    fund is in its five investing years. From the partnership era that fund lasts ten
+    years and the next one is raised the year after. A finished exit of a stake whose
+    fund was raised in a measured vintage is multiplied by that year's factor. Marks
+    are not. Measure nominal ticket returns, excluding research rewards. Domestic
+    concentrates on the USA. Diversified caps new commitments in any single hub at
+    four simultaneous stakes. The campaign takes no extension.
     """
     rng = max(1, (seed * 1009 + 77) % 1999993)
 
@@ -234,8 +294,11 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
     positions = []
     counts = dict(ipo=0, ma=0, wo=0, crash=0)
     total_cost = proceeds = 0.0
+    fund_year = extra = 0
     for w, board, new in (timeline if timeline is not None else schedule(cfg, start)):
         era = next(e for ew, e in reversed(eras) if ew <= w)
+        year = quarter_year(w)
+        fund_year, extra = raise_player_fund(year, fund_year, extra, era["id"])
         climate, heat = climate_for(era, w, draw() % 15 - 7)
         crash = 2859 <= w < 2994
         survivors = []
@@ -257,7 +320,7 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
             if outcome in ("wo", "ipo", "ma"):
                 counts[outcome] += 1
                 counts["crash"] += int(crash and outcome == "wo")
-                proceeds += cash
+                proceeds += scale_player_exit(cash, pos["raised"])
             else:
                 survivors.append(pos)
         positions = survivors
@@ -280,18 +343,21 @@ def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timel
                                       usd_m=generated_ticket(p["base_usd_m"], era)))
         if strategy == "domestic":
             random_offers = [d for d in random_offers if d["hub"] == 0]
-        for d in new + random_offers[:1]:
-            if len(positions) >= cfg["caps"]["max_positions"]:
-                break
-            if strategy == "domestic" and d["hub"] != 0:
-                continue
-            if strategy == "diversified" and sum(p["deal"]["hub"] == d["hub"] for p in positions) >= 4:
-                continue
-            mark = d["usd_m"] * (0.65 if d["tag"] == 2 else 1)
-            cost = mark * (1.015 if d["hub"] == 0 else 1.025)
-            total_cost += cost
-            managed = strategy == "managed" and sum(p["managed"] for p in positions) < 3
-            positions.append(dict(deal=d, stage=d["stage"], cost=cost, age=0, mark=mark, managed=managed))
+        # The offer rolls above still run in a harvest year. Only the purchase waits.
+        if player_investing(year, fund_year):
+            for d in new + random_offers[:1]:
+                if len(positions) >= cfg["caps"]["max_positions"]:
+                    break
+                if strategy == "domestic" and d["hub"] != 0:
+                    continue
+                if strategy == "diversified" and sum(p["deal"]["hub"] == d["hub"] for p in positions) >= 4:
+                    continue
+                mark = d["usd_m"] * (0.65 if d["tag"] == 2 else 1)
+                cost = mark * (1.015 if d["hub"] == 0 else 1.025)
+                total_cost += cost
+                managed = strategy == "managed" and sum(p["managed"] for p in positions) < 3
+                positions.append(dict(deal=d, stage=d["stage"], cost=cost, age=0, mark=mark,
+                                       managed=managed, raised=fund_year))
     exits = max(1, counts["wo"] + counts["ipo"] + counts["ma"])
     return dict(moic=(proceeds + sum(p["mark"] for p in positions))/total_cost,
                 realised_moic=proceeds/total_cost, wo_rate=counts["wo"]/exits,
