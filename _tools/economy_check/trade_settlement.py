@@ -15,7 +15,8 @@ nothing is unbilled, with freight. An arms contract (source 7) holds its unbille
 units it still keeps out of the seller's stockpile, ARC rows its cancellation. On credit the next batch counts a fifth, and
 ARL gives the loan of four fifths drawn when it ships. Joint production (terms 3) ships units the buyer owes the seller: ARJ gives those
 that came out of the buyer's stockpile, only the rest is billed, and ARE the loan for what is left when it ends early. Aid costs the buyer nothing; ARF is the sea freight the donor pays
-and ART its bill for technical help given as aid. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
+and ART its bill for technical help given as aid. ARG is a scripted weapon gift: units given, units taken from the donor and
+its bill for the rest. `ledger` and `commitments` compare every balance the game logs (CWIC_M1 BAL/REJ) with that hold.
 
   python _tools/economy_check/trade_settlement.py check FRESH.log [RELOAD.log ...]
   python _tools/economy_check/trade_settlement.py commitments FRESH.log [RELOAD.log ...]
@@ -493,6 +494,11 @@ def check(paths, allow_unseen=False, ledger=None):
             sea = sea[0] + paid, sea[1] + paid
             summary['aid_freight_d'] += paid
             donor_freight = None
+            continue
+        if shadow and kind == 'ARG':
+            summary['gift_units'] += Decimal(v[3])
+            summary['gift_units_taken'] += Decimal(v[4])
+            summary['gift_bills_d'] += Decimal(v[5])
             continue
         if shadow and kind == 'ART':
             summary['aid_technical_d'] += Decimal(v[1])

@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from special_project_census import MOD, first, parse, render, values  # noqa: E402
+import arms_gifts
 import loan_finance_census as loans  # noqa: E402
 
 ORACLE = '64710ea523'
@@ -120,13 +121,14 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
+    'common/scripted_effects/IC_Arms_Gift_Models.txt': '5dfe95e647ba2358cce4e29575282992a597844acf4e4a4c934516eda5fb7a59',
     'common/scripted_effects/IC_Econ_2024.txt': 'cf8935446970747e061b3cdf1e7cb6f2d3ddea5371f83478196dcc479bca808f',
     'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': 'c3626d1c49f56a192c78fbd16c6a7e84c6a36c771c610291631cecd3e8ae6294',
     'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
-    'common/scripted_effects/IC_Arms_Catalogue.txt': '1f2edc6305dc60c06980b8f39ac5ce258e5f577a99c80af5fca3199b822997dd',
+    'common/scripted_effects/IC_Arms_Catalogue.txt': '0ebba4cbbb0c5dccd3664029571dc4f204af1ed497e4f11ed8c4c2c7e399894a',
     'common/scripted_triggers/IC_Arms_Catalogue_Triggers.txt': '98d7ad5af2150b159a7e634a80abe46a12695e71bea3fbef72246e166700d020',
     'common/scripted_triggers/diplomacy_scripted_triggers.txt': '5a68f515178647283245d2d356ce0bfd5220f3474564a12ec320bf96be53c3a7',
-    'common/scripted_effects/IC_Arms_Effects.txt': '6ef5cfd84842eda2b906c7bb310556c4a7caf2a2208703f0e0cab0501cc5580e',
+    'common/scripted_effects/IC_Arms_Effects.txt': 'aeba77134f40a346e1e32ca8f6ac70861dea6a422d0b8075d7509c79ec13c369',
     'common/scripted_guis/CWIC_Arms_Market.txt': '84c3e34e0b06adb733d27fa20aa47b391d4e9fbe7f52cae63cbf26c8254acddb',
     'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '96d104e219219b438b564034f5c8761949fa905fc494260ce27718bc12ec565b',
     'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '76e025df12e7d62a81401c8d080f9cb1daa8fb28be7046860db6c97ce2a9a32f',
@@ -134,10 +136,10 @@ ADDED_SHA256 = {
 
 
 def read_many(rev, paths):
-    """{path: text} with the BOM removed, read in one git cat-file batch."""
+    """{path: text} with the BOM and the scripted gift charges removed, read in one git cat-file batch."""
     if rev is None:
-        texts = {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
-                 .replace('\r\n', '\n') for p in paths}
+        texts = {p: arms_gifts.strip((REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                                     .replace('\r\n', '\n')) for p in paths}
         approved = [p for p in paths if RIGHTS_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
         if approved:
             texts.update(read_many(RIGHTS_ORACLE, approved))

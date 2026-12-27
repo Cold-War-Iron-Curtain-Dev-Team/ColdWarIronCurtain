@@ -84,6 +84,10 @@ it can take, CHL's credit and URG's empty purse are refused, PAR ends its contra
 is refused a second programme, HON gets it as a gift, BOL's stops when it turns communist, FIN pays, and ENG is too poor to teach the USA.
 Day 135 runs the yearly catch-up growth twice for GUA and FIN: with the months of help, then without.
 
+--gifts (Full only, same days): scripted weapon gifts. GUA gets rifles the USA has, more guns than it has and tanks it lacks, once as a gift and
+once as a sale; a gift to the USA itself and one between enemies cost nothing. The USA focus USA_50s_Back_Papa_Doc and the Czech focus
+CZE_Soviet_T55_Tanks run as written. Soviet advisors start technical help for ALB outside the three recipients and the allowance.
+
 --natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
 --war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
@@ -97,6 +101,7 @@ from pathlib import Path
 
 from jap_finance_runtime import MOD, RULES, disabled_rules
 import arms_catalogue
+import arms_gifts
 import trade_settlement as ts
 
 MARK = 'TRR;'
@@ -900,6 +905,69 @@ def check_industry(paths):
     return check_contracts('industry', paths, failures)
 
 
+# (recipient, donor, type, units, sale, whether the donor had none, some or all)
+GIFTS = (('GUA', 'USA', 'infantry_equipment_0', 500, 0, 'all'), ('GUA', 'USA', 'artillery_equipment_1', 90000, 0, 'some'),
+         ('GUA', 'USA', 'medium_tank_chassis_5', 100, 0, 'none'), ('GUA', 'USA', 'medium_tank_chassis_5', 100, 1, 'none'),
+         ('USA', 'USA', 'infantry_equipment_0', 500, 0, ''), ('KPA', 'USA', 'infantry_equipment_0', 500, 0, ''))
+
+
+def build_gifts(directory):
+    out = Path(directory)
+    skeleton(out, False)
+    body = 'KPA = { declare_war_on = { target = USA type = annex_everything } } '
+    for i, (to, donor, kind, units, sale, _) in enumerate(GIFTS):
+        tank = kind.endswith('chassis_5')
+        stock = f'{donor} = {{ set_temp_variable = {{ trr_s = num_equipment@{kind} }} set_temp_variable = {{ trr_c = currentMoney }} }} '
+        body += (stock.replace('trr_s', 'trr_a').replace('trr_c', 'trr_b') + f'{to} = {{ set_temp_variable = {{ cwic_gft_q = {units} }} cwic_gft_{kind} = yes '
+                 f'cwic_{"sale" if sale else "gift"}_from_{donor} = yes }} ' + stock +
+                 'subtract_from_temp_variable = { trr_a = trr_s } subtract_from_temp_variable = { trr_b = trr_c } '
+                 f'log = "{MARK}gift;{i};[?trr_a|.0];[?trr_b|.5]" ')
+    body += ('USA = { complete_national_focus = USA_50s_Back_Papa_Doc } CZE = { complete_national_focus = CZE_Soviet_T55_Tanks } '
+             f'ALB = {{ cwic_scripted_help_SOV = yes log = "{MARK}help;[?cwic_tec_scr|.0];[?SOV.cwic_tec_n|.0]" }} ')
+    days = ' '.join(f'check_variable = {{ global.trr_day = {d} }}' for d in JOINT_DAYS)
+    write_actions(out, f"""on_actions = {{
+ on_daily_USA = {{ effect = {{
+  add_to_variable = {{ global.trr_day = 1 }}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;gifts"')}
+  if = {{ limit = {{ OR = {{ {days} }} }} ALB = {{ log = "{MARK}months;[?global.trr_day|.0];[?cwic_tec_m|.0];[?SOV.cwic_tec_n|.0]" }} }}
+  {at(2, body)}
+  {at(ARMS_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
+  {at(JOINT_DONE, f'log = "{MARK}done"')}
+ }} }}
+}}
+""")
+
+
+def check_gifts(paths):
+    logs = [lines(p) for p in paths]
+    field = lambda rows, kind: [l.partition(kind + ';')[2].strip().split(';') for l in rows if kind + ';' in l]
+    failures = [] if any(f'{MARK}mode;gifts' in l for l in logs[0]) else ['fresh log is not the gift fixture']
+    index = arms_gifts.models()
+    price = {i: m['price'] for i, m in enumerate(arms_catalogue.catalogue()[0], 1)}
+    rows = [(a, b, int(m), int(q), int(n), float(d), int(sold)) for _, _, a, b, m, q, n, d, sold in field(logs[0], 'CWIC_M1;ARG')]
+    for i, taken, paid in field(logs[0], MARK + 'gift'):
+        to, donor, kind, units, sale, had = GIFTS[int(i)]
+        taken, paid = int(taken), float(paid)
+        bill = 0 if sale or not had else (units - taken) * price[index[kind]] / 1000
+        if {'': taken == 0, 'all': taken == units, 'some': 0 < taken < units, 'none': taken == 0}[had] is False or abs(paid - bill) > .003:
+            failures.append(f'{units} {kind} from {donor} to {to}: {taken} taken, {paid} paid, expected {had or "nothing"} and {bill:.5f}')
+        if bool(had) != any(r[:4] == (donor, to, index[kind], units) for r in rows):
+            failures.append(f'{units} {kind} from {donor} to {to}: {"not " if had else ""}recorded')
+    if len(field(logs[0], MARK + 'gift')) != len(GIFTS):
+        failures.append('not every gift ran')
+    for donor, to, kind, units in (('USA', 'HAI', 'infantry_equipment_1', 10000), ('SOV', 'CZE', 'medium_tank_chassis_3', 50)):
+        if not any(r[:4] == (donor, to, index[kind], units) for r in rows):
+            failures.append(f'the focus gift of {units} {kind} from {donor} to {to} was not charged')
+    if field(logs[0], MARK + 'help') != [['1', '0']]:
+        failures.append(f'Soviet advisors for ALB: {field(logs[0], MARK + "help")}')
+    for name, text in zip(('fresh', 'reload'), logs):
+        months = {int(d): int(n) for d, n, _ in field(text, MARK + 'months')}
+        if months.get(135) != 5:
+            failures.append(f'{name}: ALB had {months} months of help')
+    print('gifts', field(logs[0], MARK + 'gift'), 'all recorded', len(rows), rows[:12])
+    return check_contracts('gifts', paths, failures)
+
+
 def check_joint(paths):
     logs = [lines(p) for p in paths]
     field = lambda rows, kind: [l.partition(kind + ';')[2].strip().split(';') for l in rows if kind + ';' in l]
@@ -1665,6 +1733,8 @@ def check_logs(paths, mode):
         return check_joint(paths)
     if mode == 'industry':
         return check_industry(paths)
+    if mode == 'gifts':
+        return check_gifts(paths)
     if mode == 'automation':
         return check_automation(paths)
     if mode == 'sea':
@@ -1767,19 +1837,19 @@ def main():
     b = sub.add_parser('build')
     b.add_argument('dir')
     kind = b.add_mutually_exclusive_group()
-    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'sea', 'inputs', 'reserves', 'natural', 'war'):
+    for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'gifts', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
     b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'gifts', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.industry or args.sea or args.inputs or args.natural or args.war):
+        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.industry or args.gifts or args.sea or args.inputs or args.natural or args.war):
             parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
@@ -1805,6 +1875,8 @@ def main():
             build_joint(args.dir)
         elif args.industry:
             build_industry(args.dir)
+        elif args.gifts:
+            build_gifts(args.dir)
         elif args.automation:
             build_automation(args.dir)
         elif args.commitments:

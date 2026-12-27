@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. Next in Phase 3: moving the scripted aid content, including the 74 scripted licences, some of which tie up civilian factories. Ask the user for the terms first. Balancing is parked until last. Phase 4 waits for the user's updated sector workbook.
+**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. [Scripted aid](#scripted-aid-live-2026-12-26) is moved over. Phase 3 has only balancing left, which the user parked until last. Phase 4 waits for the user's updated sector workbook.
 
 ### Done on 2026-12-22
 
@@ -103,7 +103,7 @@ A contract is a trade order (`cwic_trq_*`) with source 7 and item 11, so billing
 - AI countries use credit when cash alone would not cover the shortage in six batches. Below their cash reserve they buy only on credit.
 - Aid covers land equipment only when it comes from an AI country, for the same reason as AI aircraft purchases.
 - Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. Look at this in the final balancing.
-- Scripted aid events still add equipment on top until they are moved over.
+- Scripted gifts also draw on the donor since 2026-12-26 ([scripted aid](#scripted-aid-live-2026-12-26)).
 
 `trade_runtime.py --terms` covers a loan drawn over three batches and its repayment, credit refused and cut to the limit, a whole gift, one cancelled, one stopped by a new government, aid refused without need, and goodwill, fresh and after reload. `trade_settlement.py` replays loans (ARL) and donor freight (ARF).
 
@@ -127,7 +127,7 @@ Engine facts, tested in game:
 
 - A licence ends only by war with the licensor, and stays ended after peace. An embargo does not end it and no effect does, so a term could not be enforced. That is why the fee is paid once.
 - The engine grants nothing, silently, when the licensor has the technology but no design of the chassis: 202 of about 2,980 country and model pairs in 1949, mostly self-propelled guns. `has_design_based_on` does not tell those apart. `cwic_arms_row_batch` therefore grants first and ships and bills only when the buyer holds the licence. The licensor remembers the model in `cwic_arm_nod` and no longer offers it.
-- The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are unchanged; those with `cost_factor = 1` still tie up civilian factories. Look at them when moving scripted aid content.
+- The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are free and tie up no civilian factories.
 
 `trade_runtime.py --licences` covers the surplus price, single batch and refused credit; a licence in cash and on credit; refusal of a duplicate, a stranger and an empty purse; one cancelled, one held back after a change of government and one without a design, fresh and after reload.
 
@@ -175,7 +175,7 @@ Terms approved by the user on 2026-12-26. Both are arms contract rows with a neg
 | Other terms | a fifth down, 4% over five years, up to 5% of the buyer's GDP (lender status 14, apart from the 2% for arms) | as aid: the donor pays; opinion +10 while it runs |
 | AI | three months' bills within a month's surplus, on credit when a year would eat the cash reserve; not while it sells any | pays when a year leaves the cash reserve whole, richest provider first, only from a larger economy. USA and USSR each help three countries they arm, from the 0.3% allowance |
 
-Either side stops without penalty. War, an embargo or a break stops it; loans stay owed. Existing focuses and events that send engineers or machinery are unchanged.
+Either side stops without penalty. War, an embargo or a break stops it; loans stay owed. Focuses that send engineers or weapons: see [scripted aid](#scripted-aid-live-2026-12-26).
 
 "Not while it sells any" and "only from a larger economy" were added after the first run: the USA bought three lots while selling 26, and the USSR paid a small country $574M a month.
 
@@ -185,6 +185,27 @@ Engine facts, tested in game:
 - A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The order list on the Trade screen (`cwic_tov_grid`) is built the same way and has not been checked.
 
 `trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth: a point for the balancing pass.
+
+## Scripted aid, live 2026-12-26
+
+Terms approved by the user on 2026-12-26. `_tools/economy_check/arms_gifts.py` writes everything here into focuses, decisions, events and scripted effects; rerun it after adding a gift, and `--check` fails when one lacks its charge.
+
+| Content | Now |
+|---|---|
+| Weapon gifts from the USA, USSR, France, Britain and China | The gift line is unchanged, so the recipient always gets the full amount. A hidden charge beside it (`cwic_gift_from_*`) takes the units from the donor's stockpile, its own make first; the donor pays the market price for those it lacked. |
+| Weapons a focus calls a purchase, import or sale | The same, but the seller pays nothing for units it lacked (`cwic_sale_from_*`). |
+| A player as donor | loses only spare stock (above the army's shortfall and a tenth of its full equipment, half at war) and never pays |
+| Scripted licences | still free; the 36 that tied up civilian factories no longer do |
+| Technical advisor spirits | also start two years of technical help at the AI donor's expense (`cwic_scripted_help_*`), outside its three recipients and its allowance, when it is twice as rich, deals with the country and none is running |
+| Economic aid that builds factories, military advisors | unchanged |
+
+- 1,285 gifts and 396 sales are charged. 282 are left alone: captured or found weapons, starting equipment, weapons from a sixth country, and French operations in Indochina that already debit France. 33 are models outside the catalogue. The lists are at the top of the tool; `--list` prints every site and its treatment.
+- The donor is not always the maker: the USA pays for Soviet rifles its focuses hand out. Those corrections are in `GIVER`.
+- A gift by type without a number (`infantry_equipment`) is charged as the oldest model of the family.
+- A gift to the donor itself or between countries at war costs nothing.
+- `ordinary_finance_census.read_many` removes the charges before comparing, so the oracles stay valid.
+
+`trade_runtime.py --gifts` covers stock that is enough, short and missing, a sale, the skipped cases, one USA and one Czech focus as written, and technical help from advisors, fresh and after reload.
 
 ## Finance migration record
 

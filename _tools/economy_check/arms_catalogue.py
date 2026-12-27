@@ -207,6 +207,14 @@ def effects(models, families):
             out.append(f'\t\t\tif = {{ limit = {{ check_variable = {{ num_equipment@{models[i - 1]["type"]} > 0 }} }} '
                        f'set_temp_variable = {{ cwic_arm_m = {i} }} cwic_arms_offer_model = yes }}\n')
         out.append('\t\t}\n\t}\n')
+    out.append('}\n\n# Country scope, temps cwic_arm_h (family) and cwic_arm_keep: units of the family in the stockpile beyond the army\'s shortfall and\n'
+               '# that share, into temp cwic_arm_free.\ncwic_arms_spare_read = {\n\tset_temp_variable = { cwic_arm_free = 0 }\n')
+    for i, f in enumerate(families, 1):
+        name = f['name']
+        read = (f'set_temp_variable = {{ cwic_arm_free = num_equipment@{name} }}' if f['group'] == AIR else
+                f'set_temp_variable = {{ cwic_arm_t = num_target_equipment_in_armies@{name} }} set_temp_variable = {{ cwic_arm_a = num_equipment_in_armies@{name} }} '
+                f'set_temp_variable = {{ cwic_arm_s = num_equipment@{name} }} cwic_arms_family_free = yes')
+        out.append(f'\t{"if" if i == 1 else "else_if"} = {{ limit = {{ check_variable = {{ cwic_arm_h = {i} }} }} {read} }}\n')
     out.append('}\n\n# Country scope: units each family of the army is short of beyond the stockpile, into array cwic_arm_need.\n'
                'cwic_arms_need_read = {\n\tclear_array = cwic_arm_need\n\tadd_to_array = { cwic_arm_need = 0 }\n')
     for f in families:

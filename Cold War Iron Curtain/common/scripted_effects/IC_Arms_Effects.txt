@@ -1308,7 +1308,10 @@ cwic_ind_world = {
 					var:cwic_trq_cur_seller = { add_to_variable = { cwic_mach_cmt = cwic_arm_t } }
 				}
 				else_if = {
-					limit = { check_variable = { cwic_trq_trm^cwic_arm_x = 2 } }
+					limit = {
+						check_variable = { cwic_trq_trm^cwic_arm_x = 2 }
+						NOT = { check_variable = { cwic_tec_scr = 1 } }
+					}
 					var:cwic_trq_cur_seller = { add_to_variable = { cwic_tec_n = 1 } }
 				}
 			}
@@ -1374,6 +1377,10 @@ cwic_ind_ship = {
 			cwic_ind_tech_cost = yes
 			set_temp_variable = { cwic_arm_d = cwic_arm_u }
 			divide_temp_variable = { cwic_arm_d = 1000 }
+			if = {
+				limit = { check_variable = { cwic_tec_scr = 1 } }
+				set_temp_variable = { cwic_arm_u = 0 }
+			}
 			var:cwic_trq_cur_seller = {
 				subtract_from_variable = { currentMoney = cwic_arm_d }
 				subtract_from_variable = { cwic_arm_aid = cwic_arm_u }
@@ -1542,6 +1549,7 @@ cwic_ind_tech_sign = {
 		set_temp_variable = { cwic_frt_r = 1 }
 		set_temp_variable = { cwic_frt_l = 0 }
 		set_temp_variable = { cwic_frq_known = 1 }
+		set_variable = { cwic_tec_scr = 0 }
 		cwic_trade_record_request = yes
 		set_temp_variable = { cwic_arm_res = cwic_trq_rejected }
 	}
@@ -1673,6 +1681,246 @@ cwic_ind_ai = {
 				cwic_ind_tech_sign = yes
 			}
 		}
+	}
+}
+
+# Recipient scope, temps cwic_gft_q (units) and cwic_gft_m (catalogue model): a focus or event has just given it these weapons. They leave
+# the donor's stockpile, its own make first. An AI donor pays the market price for the units it lacked, unless they were sold. A player
+# only loses what its army can spare and never pays. arms_gifts.py writes the calls.
+cwic_gift_settle = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			check_variable = { cwic_gft_q > 0 }
+			var:cwic_gft_by = {
+				exists = yes
+				NOT = { tag = PREV }
+				NOT = { has_war_with = PREV }
+			}
+		}
+		cwic_arms_init = yes
+		set_temp_variable = { cwic_arm_m = cwic_gft_m }
+		set_temp_variable = { cwic_arm_h = global.cwic_arm_fam^cwic_arm_m }
+		var:cwic_gft_by = {
+			set_temp_variable = { cwic_arm_j = cwic_gft_q }
+			if = {
+				limit = { is_ai = no }
+				set_temp_variable = { cwic_arm_keep = 0.1 }
+				if = {
+					limit = { has_war = yes }
+					set_temp_variable = { cwic_arm_keep = 0.5 }
+				}
+				cwic_arms_spare_read = yes
+				clamp_temp_variable = { var = cwic_arm_free min = 0 }
+				clamp_temp_variable = { var = cwic_arm_j max = cwic_arm_free }
+				round_temp_variable = cwic_arm_j
+			}
+			cwic_arms_stock_read = yes
+			clamp_temp_variable = { var = cwic_arm_j max = cwic_arm_s }
+			set_temp_variable = { cwic_arm_was = cwic_arm_s }
+			if = {
+				limit = { check_variable = { cwic_arm_j > 0 } }
+				set_temp_variable = { cwic_arm_n = cwic_arm_j }
+				multiply_temp_variable = { cwic_arm_n = -1 }
+				set_temp_variable = { cwic_arm_p = THIS.id }
+				cwic_arms_stock_add = yes
+				cwic_arms_stock_read = yes
+				set_temp_variable = { cwic_arm_n = cwic_arm_was }
+				subtract_from_temp_variable = { cwic_arm_n = cwic_arm_j }
+				subtract_from_temp_variable = { cwic_arm_n = cwic_arm_s }
+				if = {
+					limit = { check_variable = { cwic_arm_n < 0 } }
+					cwic_arms_stock_take = yes
+					cwic_arms_stock_read = yes
+					set_temp_variable = { cwic_arm_n = cwic_arm_was }
+					subtract_from_temp_variable = { cwic_arm_n = cwic_arm_j }
+					subtract_from_temp_variable = { cwic_arm_n = cwic_arm_s }
+					if = {
+						limit = { check_variable = { cwic_arm_n > 0 } }
+						cwic_arms_stock_add = yes
+						cwic_arms_stock_read = yes
+					}
+				}
+			}
+			set_temp_variable = { cwic_arm_d = cwic_gft_q }
+			subtract_from_temp_variable = { cwic_arm_d = cwic_arm_was }
+			add_to_temp_variable = { cwic_arm_d = cwic_arm_s }
+			if = {
+				limit = {
+					is_ai = yes
+					check_variable = { cwic_gft_sold = 0 }
+					check_variable = { cwic_arm_d > 0 }
+				}
+				multiply_temp_variable = { cwic_arm_d = global.cwic_arm_prc^cwic_arm_m }
+				divide_temp_variable = { cwic_arm_d = 1000 }
+				subtract_from_variable = { currentMoney = cwic_arm_d }
+			}
+			else = {
+				set_temp_variable = { cwic_arm_d = 0 }
+			}
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				subtract_from_temp_variable = { cwic_arm_was = cwic_arm_s }
+				log = "CWIC_M1;ARG;[GetYear];[GetMonth];[THIS.GetTag];[PREV.GetTag];[?cwic_arm_m|.0];[?cwic_gft_q|.0];[?cwic_arm_was|.0];[?cwic_arm_d|.5];[?cwic_gft_sold|.0]"
+			}
+		}
+	}
+}
+
+cwic_gift_from_USA = { set_temp_variable = { cwic_gft_by = USA.id } set_temp_variable = { cwic_gft_sold = 0 } cwic_gift_settle = yes }
+cwic_gift_from_SOV = { set_temp_variable = { cwic_gft_by = SOV.id } set_temp_variable = { cwic_gft_sold = 0 } cwic_gift_settle = yes }
+cwic_gift_from_FRA = { set_temp_variable = { cwic_gft_by = FRA.id } set_temp_variable = { cwic_gft_sold = 0 } cwic_gift_settle = yes }
+cwic_gift_from_ENG = { set_temp_variable = { cwic_gft_by = ENG.id } set_temp_variable = { cwic_gft_sold = 0 } cwic_gift_settle = yes }
+cwic_gift_from_PRC = { set_temp_variable = { cwic_gft_by = PRC.id } set_temp_variable = { cwic_gft_sold = 0 } cwic_gift_settle = yes }
+cwic_sale_from_USA = { set_temp_variable = { cwic_gft_by = USA.id } set_temp_variable = { cwic_gft_sold = 1 } cwic_gift_settle = yes }
+cwic_sale_from_SOV = { set_temp_variable = { cwic_gft_by = SOV.id } set_temp_variable = { cwic_gft_sold = 1 } cwic_gift_settle = yes }
+cwic_sale_from_FRA = { set_temp_variable = { cwic_gft_by = FRA.id } set_temp_variable = { cwic_gft_sold = 1 } cwic_gift_settle = yes }
+cwic_sale_from_ENG = { set_temp_variable = { cwic_gft_by = ENG.id } set_temp_variable = { cwic_gft_sold = 1 } cwic_gift_settle = yes }
+cwic_sale_from_PRC = { set_temp_variable = { cwic_gft_by = PRC.id } set_temp_variable = { cwic_gft_sold = 1 } cwic_gift_settle = yes }
+
+# Recipient scope: technical advisors sent by a focus or event also run a two-year programme of technical help, paid by the AI country that
+# sends them. It counts neither towards that country's three recipients nor against its allowance.
+cwic_scripted_help_USA = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			USA = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = USA.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_SOV = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			SOV = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = SOV.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_FRA = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			FRA = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = FRA.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_ENG = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			ENG = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = ENG.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_PRC = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			PRC = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = PRC.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_EGY = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			EGY = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = EGY.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help_SAF = {
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			NOT = { is_in_array = { cwic_trq_mdl = -2 } }
+			SAF = {
+				exists = yes
+				is_ai = yes
+				cwic_arms_access = yes
+				cwic_ind_tech_better = yes
+			}
+		}
+		custom_effect_tooltip = cwic_scripted_help_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_trq_in_seller = SAF.id }
+			cwic_scripted_help = yes
+		}
+	}
+}
+cwic_scripted_help = {
+	set_temp_variable = { cwic_arm_trm = 2 }
+	set_temp_variable = { cwic_arm_gift = 1 }
+	cwic_ind_tech_sign = yes
+	if = {
+		limit = { check_variable = { cwic_arm_res = 0 } }
+		set_variable = { cwic_tec_scr = 1 }
+		var:cwic_trq_cur_seller = { subtract_from_variable = { cwic_tec_n = 1 } }
 	}
 }
 
