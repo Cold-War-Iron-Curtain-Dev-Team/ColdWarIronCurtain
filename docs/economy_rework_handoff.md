@@ -6,7 +6,9 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). [The market screen and joint production](#market-screen-and-joint-production-live-2026-12-26) are live too. [Machinery and technical help](#machinery-and-technical-help-live-2026-12-26) followed. [Scripted aid](#scripted-aid-live-2026-12-26) is moved over. [Balancing](#balancing-2026-12-26) closes Phase 3. Phase 4 waits for the user's updated sector workbook.
+**Next session (after 2026-12-27).** Phases 2 and 3 are finished and live, through the Trade screen and Arms Market. Phase 4 has a [plan](economy_phase_4_plan.md) with seven decisions for the user, the workbook comparison and engine tests at both starts. **It is a proposal: wait for the user's answers before changing gameplay.** Steps 1 and 2 need only D1 (sector count) and D5 (occupied states). The user had not yet supplied a newer workbook or playtest notes; ask, and fix playtest findings first, in separate commits.
+
+Disabled runs the state output formula once at startup and keeps the result, so a new formula must leave the old one in place there. Check it with `state_baseline.py`: `build DIR --start 1949|1980 [--disabled]`, run it with `sandbox.sh go`, then `check` the log; it must report 0 differences. Resave the Full figures only when a step changes starting output on purpose.
 
 ### Done on 2026-12-22
 
@@ -401,7 +403,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 
 ## Later integration gates
 
-**Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. Compare the latest draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
+**Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. The first draft is [compared with the spec](economy_phase_4_plan.md#workbook-against-the-spec). Compare any later draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
 
 **Housing proposal (open):** When reviewing the owner's next draft, consider two additional sectors: Construction & Civil Engineering and Real Estate & Housing Services. Keep housing buildings as physical stock. Count construction value added and recurring housing services in GDP, not the full value of the housing stock. Imputed rent on owner-occupied homes creates no treasury receipts.
 
