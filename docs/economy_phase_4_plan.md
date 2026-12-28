@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 to 6 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 to 7 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -70,7 +70,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | **4. Modernity** (live) | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
 | **5. First projects** (live) | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
 | **6. Decades and situations** (live) | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
-| **7. Farming and export crops** | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
+| **7. Farming and export crops** (live) | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
 | **8. Ownership** | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
 | **9. Remaining branches and world report** | The rest of the workbook and yearly rankings | Long runs from both starts |
 
@@ -294,3 +294,42 @@ Embargoes and sanctions do not count as isolation: Japan carries 199 embargo ent
 An unbroken game from 1980 to January 1991 grew 3.8% a year, was still at 3.8% in its last year and changed 101 situations. The 1990s replaced the 1980s once in January 1990, 0.2 points a month. Heavy industry kept its 8% of world output, finance went from 7.5% to 8.9% and farming from 9.7% to 7.3%. Portugal, Yugoslavia and Ghana went back into a situation they had left, each a year or more later. The step 5 code was not run that long, so whether it also stays near 3.8% is not known.
 
 Checked in game: 1949 to 1950 fresh and after a reload in December 1949, with identical decade returns every month; a simulated change after the 1980 start, fresh and reloaded; accounts balance; all four starting baselines at 0 differences; the Outlook view, its tooltips and the 1950s news in a player game. The 12-month wait after a situation ends came after the reload and player games and is covered by the long runs. Not run: a change to the 1960s, 1970s or 1980s in a natural game.
+
+## Step 7: farming and export crops
+
+Live, in `IC_Farming_Effects.txt` and `IC_Farming_Triggers.txt`, with two events in `CWIC_Export_Crops.txt`. The fifth view of the Sectors page, Farming, shows both halves.
+
+**Crops.** 379 states grow one of eight export crops: coffee, cocoa, sugar, tea, cotton, bananas, rubber or vegetable oils. The crop is part of the farm output the state already had, so starting GDP does not change.
+
+| Rule | How |
+|---|---|
+| World price | Follows real prices of 1949 to 2000, where 1 is their average, a sixth of the way each month. Sources: the Jacks real commodity price series; World Bank for bananas, whose 1960 price is held before 1960 |
+| Receipts | A crop counts 70% at its world price in the export pool, other farming 25%. The pool is fixed, so a price moves foreign money between countries and never creates it |
+| GDP | No price enters output or GDP |
+| Export duty | A quarter of the receipts above or below what the average price of about the last four years would bring, in domestic money. Zero at that price, never more than the cash at hand |
+| Planting | One at a time, 24 months, in a state with a crop: ten more points of farming to the crop, ten points back to food, or plants that process a fifth of the crop. Processing adds a quarter to its value and halves the effect of a price |
+| Food | Land moved from food to crops lowers food production, and back |
+| Overplanting | When countries plant more of a crop than at the start, its price falls for all, to 40% at most |
+| News | Told to a human country when its main crop, worth over 0.5% of GDP, is 25% below or a third above its recent average; once in two years |
+
+**Farm policy.** One programme at a time, 36 months. Every payment installs its share; a new policy replaces the old ones.
+
+| Policy | Effect when complete | Cost, of a year of farm output | Needs |
+|---|---|---:|---|
+| Land reform | farm output +3%, crops sold -10% | 9%, half after a land reform focus or date | none |
+| Rural credit | farm output +1%, farm projects 25% cheaper | 6% | not a planned economy |
+| Cooperatives | farm plant renewed twice as fast, farm output -2% | 6% | a planned or mixed economy |
+| Estates | crops sold +20%, farm output +1%, food -5% | 3% | not a planned economy |
+
+The output effects go through the returns of step 6: slow, and inside the 15% cap. A focus can set the country flag `cwic_land_reform_flag` for the half price. AI countries use the same money rules as for projects, except that a land reform that is due comes first.
+
+| Three-year run, with DLC | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (before) | 5.2 (5.2) | 3.4 (3.4) |
+| Farm programmes / plantings started | 128 / 59 | 162 / 67 |
+| World crop receipts at the end, billion a year | 27 | 42 |
+| Countries without cash or below zero reserves | 0 | 0 |
+
+Checked in game: a cocoa price fall against a control run. By day 185 cocoa was 23% down, Ghana's GDP was the same to the last digit, its receipts were 22% lower and its export duty negative. Later the two runs drift apart politically, in countries without cocoa too. Also checked: a reload in December 1949, a host state that changed hands, all four starting baselines at 0 differences, and the Farming view, its buttons, tooltips and the slump event in player games as the USA and Ghana. The price boom event was not seen in game.
+
+Not included: labour that leaves farming gives no industry by itself, and livestock and fisheries stay in general farming (step 9). Rubber and cotton earned here are separate from the resources of the trade screen.

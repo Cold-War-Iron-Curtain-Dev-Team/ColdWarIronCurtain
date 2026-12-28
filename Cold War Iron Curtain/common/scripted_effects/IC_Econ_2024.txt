@@ -183,6 +183,12 @@ cwic_update_state_output = {
 			add_to_variable = { PREV.cwic_pj_ys^g = cwic_pj_yr^g }
 		}
 	}
+	if = {	# plants that process the state's export crop
+		limit = { check_variable = { cwic_crop_add > 0 } }
+		set_temp_variable = { cwic_st_t = { value = cwic_crop_add multiply = cwic_grw divide = 100 multiply = cwic_st_inf } }
+		add_to_temp_variable = { cwic_st_out = cwic_st_t }
+		add_to_temp_variable = { cwic_st_s^0 = cwic_st_t }
+	}
 	set_variable = { cwic_s_civ = cwic_st_s^0 }
 	set_variable = { cwic_s_srv = cwic_st_s^1 }
 	set_variable = { cwic_s_mic = cwic_st_s^2 }
@@ -388,6 +394,7 @@ cwic_sectors_page_state = {
 		}
 	}
 	cwic_projects_page = yes
+	cwic_farm_page = yes
 }
 
 gdp_calculation_effect = {
@@ -1630,6 +1637,10 @@ cwic_plant_update = {
 		for_loop_effect = {
 			end = 4
 			value = cwic_pl_i
+			if = {	# machine stations of cooperatives renew farm plant twice as fast
+				limit = { check_variable = { cwic_pl_i = 3 } check_variable = { cwic_farm_w^num = 4 } }
+				multiply_temp_variable = { cwic_pl_r = { value = cwic_farm_w^2 add = 1 } }
+			}
 			add_to_variable = { cwic_plant_b^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant_b^cwic_pl_i max = 0 multiply = cwic_pl_r } }
 		}
 	}

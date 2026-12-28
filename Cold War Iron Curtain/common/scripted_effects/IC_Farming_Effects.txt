@@ -1,0 +1,1641 @@
+# Farm policy and export crops. See docs/economy_phase_4_plan.md, step 7.
+# Crops: 0 coffee, 1 cocoa, 2 sugar, 3 tea, 4 cotton, 5 bananas, 6 rubber, 7 vegetable oils.
+# State: cwic_crop crop + 1 (none: nothing suitable grows there), cwic_crop_s its share of the state's farming, cwic_crop_b the share at the
+# start, cwic_crop_pr share processed at home, cwic_crop_add output of the processing plant before growth.
+# Global: cwic_crop_p price (1 = average of 1949-2000), cwic_crop_y its average over about four years, cwic_crop_gl price effect of new planting.
+# Country: cwic_farm_w^0-3 how far land reform, rural credit, cooperatives and commercial estates have gone (0 to 1); cwic_farm_k programme
+# running (1-4), cwic_farm_n months left, _c monthly cost, _m months waited; cwic_cv_k planting running (1 crop, 2 food, 3 processing) in state
+# cwic_cv_s, with _n, _c and _m; cwic_crop_o^0-7 crop output sold raw, cwic_crop_q^0-7 processed; cwic_crop_w sales weight.
+
+# Once, before the first use. Share of farming that grows for export: rough shares by country and region.
+cwic_crops_init = {
+	# coffee, 15%
+	425 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.15 } set_variable = { cwic_crop_b = 0.15 } }
+	# coffee, 20%
+	1828 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	1831 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	# coffee, 25%
+	312 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	515 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	774 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	818 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1204 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1386 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1388 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1411 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1412 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1516 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	# coffee, 30%
+	718 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	826 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	966 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1291 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	# coffee, 35%
+	318 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	475 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	476 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	477 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	543 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	708 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	713 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	796 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	815 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	828 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	834 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1070 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1460 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1461 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1519 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1522 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1523 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1842 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	2067 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# coffee, 40%
+	768 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	825 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	871 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	907 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1365 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1366 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1367 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1368 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1413 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1434 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1436 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1882 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1919 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1920 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1921 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1922 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1923 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1924 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# coffee, 45%
+	313 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	316 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	496 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	501 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	548 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	749 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	979 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1034 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1138 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1242 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1251 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1252 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1316 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1317 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1321 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1514 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1845 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1967 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1968 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1969 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1970 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1971 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# coffee, 50%
+	306 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1535 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1537 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1833 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1834 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	2006 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	2007 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	2011 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	# coffee, 55%
+	314 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1515 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1835 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1836 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1837 = { set_variable = { cwic_crop = 1 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	# cocoa, 30%
+	1527 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	# cocoa, 35%
+	499 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	761 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# cocoa, 40%
+	1414 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1512 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# cocoa, 45%
+	556 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# cocoa, 50%
+	1011 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1404 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1406 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	# cocoa, 60%
+	274 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	599 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	926 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1394 = { set_variable = { cwic_crop = 2 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	# sugar, 15%
+	435 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.15 } set_variable = { cwic_crop_b = 0.15 } }
+	438 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.15 } set_variable = { cwic_crop_b = 0.15 } }
+	# sugar, 20%
+	508 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	1543 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	1667 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	# sugar, 25%
+	845 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1982 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	# sugar, 30%
+	500 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	521 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1552 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1829 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1846 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1847 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	# sugar, 35%
+	2008 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# sugar, 40%
+	686 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	689 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	691 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	719 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1222 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1520 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1521 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# sugar, 45%
+	308 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	524 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	593 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	636 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	694 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	706 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	707 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1219 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1223 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1547 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1648 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# sugar, 50%
+	319 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	629 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1159 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1160 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1524 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1525 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	# sugar, 70%
+	315 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	889 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1111 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1112 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1113 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1114 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1115 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1116 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1769 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1809 = { set_variable = { cwic_crop = 3 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	# tea, 25%
+	844 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1006 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1217 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1574 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1576 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1666 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1785 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	# tea, 35%
+	770 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1443 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1444 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# tea, 40%
+	1061 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1292 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# tea, 60%
+	422 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	432 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1073 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1564 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1771 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1772 = { set_variable = { cwic_crop = 4 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	# cotton, 20%
+	301 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	688 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	1531 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	1532 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.2 } set_variable = { cwic_crop_b = 0.2 } }
+	# cotton, 25%
+	498 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	607 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	614 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1060 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1277 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1370 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1389 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1573 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1788 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1792 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1793 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1819 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1848 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	1849 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.25 } set_variable = { cwic_crop_b = 0.25 } }
+	# cotton, 30%
+	339 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	342 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	344 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	345 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	427 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	428 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	429 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	822 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	827 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	977 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1425 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	# cotton, 35%
+	317 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	479 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	480 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	481 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	482 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	483 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	484 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	677 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	680 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	777 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	810 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	953 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1435 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1518 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# cotton, 40%
+	303 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	544 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	659 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	991 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1133 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1135 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1137 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1139 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1140 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1143 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1458 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1459 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1830 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# cotton, 45%
+	370 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	440 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	767 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1305 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1306 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1409 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1590 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1591 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1593 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1594 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1595 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1639 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1640 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1641 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1642 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1647 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1703 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1706 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1708 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1709 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1710 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1711 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1715 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1716 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1718 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1972 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1976 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# cotton, 55%
+	446 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	447 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	456 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	806 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	807 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1674 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	# cotton, 60%
+	405 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	551 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	585 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	804 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	886 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	887 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	888 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	911 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	914 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1215 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	1466 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	2094 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	2095 = { set_variable = { cwic_crop = 5 } set_variable = { cwic_crop_s = 0.6 } set_variable = { cwic_crop_b = 0.6 } }
+	# bananas, 30%
+	559 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1240 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	1320 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.3 } set_variable = { cwic_crop_b = 0.3 } }
+	# bananas, 35%
+	2010 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	2012 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# bananas, 45%
+	304 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	305 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	490 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	685 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1513 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# bananas, 50%
+	1810 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	# bananas, 55%
+	1517 = { set_variable = { cwic_crop = 6 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	# rubber, 45%
+	286 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	298 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	333 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	785 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1109 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1384 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1751 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1754 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1755 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1756 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1803 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1805 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1806 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1808 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1962 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1965 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# rubber, 50%
+	724 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1936 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1937 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	# rubber, 55%
+	672 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	831 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	832 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	833 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	835 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	836 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	847 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	903 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	1980 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.55 } set_variable = { cwic_crop_b = 0.55 } }
+	# rubber, 70%
+	784 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	791 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	792 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	924 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	960 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1128 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1676 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1892 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1893 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1894 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	1895 = { set_variable = { cwic_crop = 7 } set_variable = { cwic_crop_s = 0.7 } set_variable = { cwic_crop_b = 0.7 } }
+	# oils, 35%
+	1166 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1330 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	1405 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.35 } set_variable = { cwic_crop_b = 0.35 } }
+	# oils, 40%
+	295 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	327 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	623 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	624 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	625 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	626 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	627 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	628 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	634 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	726 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	760 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	823 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	872 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1014 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1029 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1122 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1129 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1228 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1399 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1401 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1402 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1403 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1423 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1424 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1427 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1675 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1947 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1948 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1949 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1950 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1951 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1952 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1953 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1954 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1955 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1956 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1957 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1958 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1959 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1960 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1961 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	1984 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.4 } set_variable = { cwic_crop_b = 0.4 } }
+	# oils, 45%
+	272 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	673 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	701 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	738 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	856 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1130 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1376 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1377 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	1379 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.45 } set_variable = { cwic_crop_b = 0.45 } }
+	# oils, 50%
+	523 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	737 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	976 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	1170 = { set_variable = { cwic_crop = 8 } set_variable = { cwic_crop_s = 0.5 } set_variable = { cwic_crop_b = 0.5 } }
+	clear_array = global.cwic_crop_gl
+	resize_array = { array = global.cwic_crop_gl value = 1 size = 8 }
+	cwic_crop_prices = yes
+	clear_array = global.cwic_crop_p
+	clear_array = global.cwic_crop_y
+	for_each_loop = {
+		array = global.cwic_crop_t
+		value = v
+		add_to_array = { global.cwic_crop_p = v }
+		add_to_array = { global.cwic_crop_y = v }
+	}
+}
+
+# Real prices by year, 1 = the average of 1949-2000, between 0.3 and 2.5. Jacks (2019), From Boom to Bust, 2026 update; vegetable oils are the
+# mean of palm oil and groundnuts. Bananas: World Bank Pink Sheet, real, from 1960 and the 1960 price before that.
+cwic_crop_prices = {
+	clear_array = global.cwic_crop_t
+	if = {
+		limit = { NOT = { check_variable = { global.year > 1949 } } }
+		add_to_array = { global.cwic_crop_t = 1.04 }
+		add_to_array = { global.cwic_crop_t = 0.89 }
+		add_to_array = { global.cwic_crop_t = 1.3 }
+		add_to_array = { global.cwic_crop_t = 1.35 }
+		add_to_array = { global.cwic_crop_t = 1.46 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.05 }
+		add_to_array = { global.cwic_crop_t = 1.61 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1950 } } }
+		add_to_array = { global.cwic_crop_t = 1.6 }
+		add_to_array = { global.cwic_crop_t = 1.31 }
+		add_to_array = { global.cwic_crop_t = 1.54 }
+		add_to_array = { global.cwic_crop_t = 1.19 }
+		add_to_array = { global.cwic_crop_t = 1.72 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 2.43 }
+		add_to_array = { global.cwic_crop_t = 1.55 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1951 } } }
+		add_to_array = { global.cwic_crop_t = 1.58 }
+		add_to_array = { global.cwic_crop_t = 1.34 }
+		add_to_array = { global.cwic_crop_t = 1.63 }
+		add_to_array = { global.cwic_crop_t = 1.39 }
+		add_to_array = { global.cwic_crop_t = 1.77 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 1.81 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1952 } } }
+		add_to_array = { global.cwic_crop_t = 1.53 }
+		add_to_array = { global.cwic_crop_t = 1.31 }
+		add_to_array = { global.cwic_crop_t = 1.17 }
+		add_to_array = { global.cwic_crop_t = 1.13 }
+		add_to_array = { global.cwic_crop_t = 1.54 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 2.07 }
+		add_to_array = { global.cwic_crop_t = 1.37 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1953 } } }
+		add_to_array = { global.cwic_crop_t = 1.65 }
+		add_to_array = { global.cwic_crop_t = 1.36 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 1.34 }
+		add_to_array = { global.cwic_crop_t = 1.39 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.29 }
+		add_to_array = { global.cwic_crop_t = 1.3 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1954 } } }
+		add_to_array = { global.cwic_crop_t = 2.19 }
+		add_to_array = { global.cwic_crop_t = 2.12 }
+		add_to_array = { global.cwic_crop_t = 0.91 }
+		add_to_array = { global.cwic_crop_t = 1.93 }
+		add_to_array = { global.cwic_crop_t = 1.38 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.25 }
+		add_to_array = { global.cwic_crop_t = 1.38 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1955 } } }
+		add_to_array = { global.cwic_crop_t = 1.59 }
+		add_to_array = { global.cwic_crop_t = 1.38 }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 1.84 }
+		add_to_array = { global.cwic_crop_t = 1.38 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 2.08 }
+		add_to_array = { global.cwic_crop_t = 1.37 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1956 } } }
+		add_to_array = { global.cwic_crop_t = 1.62 }
+		add_to_array = { global.cwic_crop_t = 0.99 }
+		add_to_array = { global.cwic_crop_t = 0.96 }
+		add_to_array = { global.cwic_crop_t = 1.75 }
+		add_to_array = { global.cwic_crop_t = 1.32 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.79 }
+		add_to_array = { global.cwic_crop_t = 1.41 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1957 } } }
+		add_to_array = { global.cwic_crop_t = 1.51 }
+		add_to_array = { global.cwic_crop_t = 1.07 }
+		add_to_array = { global.cwic_crop_t = 1.37 }
+		add_to_array = { global.cwic_crop_t = 1.55 }
+		add_to_array = { global.cwic_crop_t = 1.24 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.57 }
+		add_to_array = { global.cwic_crop_t = 1.32 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1958 } } }
+		add_to_array = { global.cwic_crop_t = 1.26 }
+		add_to_array = { global.cwic_crop_t = 1.51 }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 1.56 }
+		add_to_array = { global.cwic_crop_t = 1.22 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.38 }
+		add_to_array = { global.cwic_crop_t = 1.27 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1959 } } }
+		add_to_array = { global.cwic_crop_t = 0.96 }
+		add_to_array = { global.cwic_crop_t = 1.23 }
+		add_to_array = { global.cwic_crop_t = 0.76 }
+		add_to_array = { global.cwic_crop_t = 1.54 }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.78 }
+		add_to_array = { global.cwic_crop_t = 1.2 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1960 } } }
+		add_to_array = { global.cwic_crop_t = 0.94 }
+		add_to_array = { global.cwic_crop_t = 0.94 }
+		add_to_array = { global.cwic_crop_t = 0.79 }
+		add_to_array = { global.cwic_crop_t = 1.53 }
+		add_to_array = { global.cwic_crop_t = 1.11 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 1.83 }
+		add_to_array = { global.cwic_crop_t = 1.19 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1961 } } }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 0.76 }
+		add_to_array = { global.cwic_crop_t = 0.7 }
+		add_to_array = { global.cwic_crop_t = 1.4 }
+		add_to_array = { global.cwic_crop_t = 1.13 }
+		add_to_array = { global.cwic_crop_t = 1.07 }
+		add_to_array = { global.cwic_crop_t = 1.4 }
+		add_to_array = { global.cwic_crop_t = 1.24 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1962 } } }
+		add_to_array = { global.cwic_crop_t = 0.83 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 1.42 }
+		add_to_array = { global.cwic_crop_t = 1.08 }
+		add_to_array = { global.cwic_crop_t = 1.03 }
+		add_to_array = { global.cwic_crop_t = 1.3 }
+		add_to_array = { global.cwic_crop_t = 1.2 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1963 } } }
+		add_to_array = { global.cwic_crop_t = 0.79 }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 2.12 }
+		add_to_array = { global.cwic_crop_t = 1.37 }
+		add_to_array = { global.cwic_crop_t = 1.06 }
+		add_to_array = { global.cwic_crop_t = 1.15 }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+		add_to_array = { global.cwic_crop_t = 1.22 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1964 } } }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+		add_to_array = { global.cwic_crop_t = 0.77 }
+		add_to_array = { global.cwic_crop_t = 1.44 }
+		add_to_array = { global.cwic_crop_t = 1.32 }
+		add_to_array = { global.cwic_crop_t = 1.05 }
+		add_to_array = { global.cwic_crop_t = 1.34 }
+		add_to_array = { global.cwic_crop_t = 1.1 }
+		add_to_array = { global.cwic_crop_t = 1.24 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1965 } } }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 0.5 }
+		add_to_array = { global.cwic_crop_t = 1.4 }
+		add_to_array = { global.cwic_crop_t = 1.01 }
+		add_to_array = { global.cwic_crop_t = 1.24 }
+		add_to_array = { global.cwic_crop_t = 1.11 }
+		add_to_array = { global.cwic_crop_t = 1.32 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1966 } } }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 0.76 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 1.19 }
+		add_to_array = { global.cwic_crop_t = 0.96 }
+		add_to_array = { global.cwic_crop_t = 1.15 }
+		add_to_array = { global.cwic_crop_t = 1.01 }
+		add_to_array = { global.cwic_crop_t = 1.19 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1967 } } }
+		add_to_array = { global.cwic_crop_t = 0.78 }
+		add_to_array = { global.cwic_crop_t = 0.85 }
+		add_to_array = { global.cwic_crop_t = 0.45 }
+		add_to_array = { global.cwic_crop_t = 1.1 }
+		add_to_array = { global.cwic_crop_t = 1.02 }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+		add_to_array = { global.cwic_crop_t = 0.81 }
+		add_to_array = { global.cwic_crop_t = 1.13 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1968 } } }
+		add_to_array = { global.cwic_crop_t = 0.75 }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.99 }
+		add_to_array = { global.cwic_crop_t = 1.15 }
+		add_to_array = { global.cwic_crop_t = 0.76 }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1969 } } }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 0.68 }
+		add_to_array = { global.cwic_crop_t = 0.87 }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 1.14 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1970 } } }
+		add_to_array = { global.cwic_crop_t = 0.89 }
+		add_to_array = { global.cwic_crop_t = 0.82 }
+		add_to_array = { global.cwic_crop_t = 0.75 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.87 }
+		add_to_array = { global.cwic_crop_t = 1.11 }
+		add_to_array = { global.cwic_crop_t = 0.73 }
+		add_to_array = { global.cwic_crop_t = 1.11 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1971 } } }
+		add_to_array = { global.cwic_crop_t = 0.74 }
+		add_to_array = { global.cwic_crop_t = 0.63 }
+		add_to_array = { global.cwic_crop_t = 0.87 }
+		add_to_array = { global.cwic_crop_t = 0.92 }
+		add_to_array = { global.cwic_crop_t = 0.97 }
+		add_to_array = { global.cwic_crop_t = 0.89 }
+		add_to_array = { global.cwic_crop_t = 0.57 }
+		add_to_array = { global.cwic_crop_t = 1.1 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1972 } } }
+		add_to_array = { global.cwic_crop_t = 0.8 }
+		add_to_array = { global.cwic_crop_t = 0.73 }
+		add_to_array = { global.cwic_crop_t = 1.36 }
+		add_to_array = { global.cwic_crop_t = 0.82 }
+		add_to_array = { global.cwic_crop_t = 0.99 }
+		add_to_array = { global.cwic_crop_t = 0.79 }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 1.02 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1973 } } }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 1.21 }
+		add_to_array = { global.cwic_crop_t = 1.66 }
+		add_to_array = { global.cwic_crop_t = 0.78 }
+		add_to_array = { global.cwic_crop_t = 1.57 }
+		add_to_array = { global.cwic_crop_t = 0.73 }
+		add_to_array = { global.cwic_crop_t = 1.06 }
+		add_to_array = { global.cwic_crop_t = 1.31 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1974 } } }
+		add_to_array = { global.cwic_crop_t = 0.88 }
+		add_to_array = { global.cwic_crop_t = 1.5 }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+		add_to_array = { global.cwic_crop_t = 1.48 }
+		add_to_array = { global.cwic_crop_t = 0.76 }
+		add_to_array = { global.cwic_crop_t = 1.06 }
+		add_to_array = { global.cwic_crop_t = 1.71 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1975 } } }
+		add_to_array = { global.cwic_crop_t = 0.8 }
+		add_to_array = { global.cwic_crop_t = 1.1 }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 1.14 }
+		add_to_array = { global.cwic_crop_t = 0.81 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 1.28 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1976 } } }
+		add_to_array = { global.cwic_crop_t = 1.66 }
+		add_to_array = { global.cwic_crop_t = 1.7 }
+		add_to_array = { global.cwic_crop_t = 1.58 }
+		add_to_array = { global.cwic_crop_t = 0.92 }
+		add_to_array = { global.cwic_crop_t = 1.54 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1977 } } }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 1.05 }
+		add_to_array = { global.cwic_crop_t = 1.42 }
+		add_to_array = { global.cwic_crop_t = 1.35 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 0.94 }
+		add_to_array = { global.cwic_crop_t = 1.3 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1978 } } }
+		add_to_array = { global.cwic_crop_t = 1.65 }
+		add_to_array = { global.cwic_crop_t = 2.47 }
+		add_to_array = { global.cwic_crop_t = 0.94 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 1.24 }
+		add_to_array = { global.cwic_crop_t = 0.84 }
+		add_to_array = { global.cwic_crop_t = 1.05 }
+		add_to_array = { global.cwic_crop_t = 1.3 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1979 } } }
+		add_to_array = { global.cwic_crop_t = 1.58 }
+		add_to_array = { global.cwic_crop_t = 2.15 }
+		add_to_array = { global.cwic_crop_t = 1.04 }
+		add_to_array = { global.cwic_crop_t = 0.91 }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+		add_to_array = { global.cwic_crop_t = 0.85 }
+		add_to_array = { global.cwic_crop_t = 1.21 }
+		add_to_array = { global.cwic_crop_t = 1.21 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1980 } } }
+		add_to_array = { global.cwic_crop_t = 1.26 }
+		add_to_array = { global.cwic_crop_t = 1.5 }
+		add_to_array = { global.cwic_crop_t = 2.5 }
+		add_to_array = { global.cwic_crop_t = 0.89 }
+		add_to_array = { global.cwic_crop_t = 1.25 }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 1.2 }
+		add_to_array = { global.cwic_crop_t = 1.1 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1981 } } }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 1.08 }
+		add_to_array = { global.cwic_crop_t = 1.46 }
+		add_to_array = { global.cwic_crop_t = 0.71 }
+		add_to_array = { global.cwic_crop_t = 1.03 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 0.99 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1982 } } }
+		add_to_array = { global.cwic_crop_t = 0.96 }
+		add_to_array = { global.cwic_crop_t = 0.85 }
+		add_to_array = { global.cwic_crop_t = 0.68 }
+		add_to_array = { global.cwic_crop_t = 0.7 }
+		add_to_array = { global.cwic_crop_t = 0.83 }
+		add_to_array = { global.cwic_crop_t = 0.92 }
+		add_to_array = { global.cwic_crop_t = 0.62 }
+		add_to_array = { global.cwic_crop_t = 0.67 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1983 } } }
+		add_to_array = { global.cwic_crop_t = 0.88 }
+		add_to_array = { global.cwic_crop_t = 1.01 }
+		add_to_array = { global.cwic_crop_t = 0.66 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 1.08 }
+		add_to_array = { global.cwic_crop_t = 0.74 }
+		add_to_array = { global.cwic_crop_t = 0.74 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1984 } } }
+		add_to_array = { global.cwic_crop_t = 0.92 }
+		add_to_array = { global.cwic_crop_t = 1.09 }
+		add_to_array = { global.cwic_crop_t = 0.39 }
+		add_to_array = { global.cwic_crop_t = 1.16 }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 0.95 }
+		add_to_array = { global.cwic_crop_t = 0.64 }
+		add_to_array = { global.cwic_crop_t = 0.84 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1985 } } }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 0.99 }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 0.61 }
+		add_to_array = { global.cwic_crop_t = 0.98 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+		add_to_array = { global.cwic_crop_t = 0.59 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1986 } } }
+		add_to_array = { global.cwic_crop_t = 1.18 }
+		add_to_array = { global.cwic_crop_t = 0.9 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 0.67 }
+		add_to_array = { global.cwic_crop_t = 0.48 }
+		add_to_array = { global.cwic_crop_t = 0.86 }
+		add_to_array = { global.cwic_crop_t = 0.51 }
+		add_to_array = { global.cwic_crop_t = 0.51 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1987 } } }
+		add_to_array = { global.cwic_crop_t = 0.66 }
+		add_to_array = { global.cwic_crop_t = 0.83 }
+		add_to_array = { global.cwic_crop_t = 0.46 }
+		add_to_array = { global.cwic_crop_t = 0.64 }
+		add_to_array = { global.cwic_crop_t = 0.73 }
+		add_to_array = { global.cwic_crop_t = 0.81 }
+		add_to_array = { global.cwic_crop_t = 0.6 }
+		add_to_array = { global.cwic_crop_t = 0.48 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1988 } } }
+		add_to_array = { global.cwic_crop_t = 0.77 }
+		add_to_array = { global.cwic_crop_t = 0.64 }
+		add_to_array = { global.cwic_crop_t = 0.67 }
+		add_to_array = { global.cwic_crop_t = 0.59 }
+		add_to_array = { global.cwic_crop_t = 0.59 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 0.7 }
+		add_to_array = { global.cwic_crop_t = 0.57 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1989 } } }
+		add_to_array = { global.cwic_crop_t = 0.58 }
+		add_to_array = { global.cwic_crop_t = 0.47 }
+		add_to_array = { global.cwic_crop_t = 0.81 }
+		add_to_array = { global.cwic_crop_t = 0.65 }
+		add_to_array = { global.cwic_crop_t = 0.68 }
+		add_to_array = { global.cwic_crop_t = 1.07 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+		add_to_array = { global.cwic_crop_t = 0.46 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1990 } } }
+		add_to_array = { global.cwic_crop_t = 0.45 }
+		add_to_array = { global.cwic_crop_t = 0.46 }
+		add_to_array = { global.cwic_crop_t = 0.75 }
+		add_to_array = { global.cwic_crop_t = 0.69 }
+		add_to_array = { global.cwic_crop_t = 0.7 }
+		add_to_array = { global.cwic_crop_t = 1.02 }
+		add_to_array = { global.cwic_crop_t = 0.46 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1991 } } }
+		add_to_array = { global.cwic_crop_t = 0.41 }
+		add_to_array = { global.cwic_crop_t = 0.42 }
+		add_to_array = { global.cwic_crop_t = 0.51 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+		add_to_array = { global.cwic_crop_t = 0.62 }
+		add_to_array = { global.cwic_crop_t = 1.06 }
+		add_to_array = { global.cwic_crop_t = 0.42 }
+		add_to_array = { global.cwic_crop_t = 0.52 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1992 } } }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.37 }
+		add_to_array = { global.cwic_crop_t = 0.5 }
+		add_to_array = { global.cwic_crop_t = 0.5 }
+		add_to_array = { global.cwic_crop_t = 0.46 }
+		add_to_array = { global.cwic_crop_t = 0.88 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 0.42 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1993 } } }
+		add_to_array = { global.cwic_crop_t = 0.32 }
+		add_to_array = { global.cwic_crop_t = 0.37 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+		add_to_array = { global.cwic_crop_t = 0.44 }
+		add_to_array = { global.cwic_crop_t = 0.8 }
+		add_to_array = { global.cwic_crop_t = 0.4 }
+		add_to_array = { global.cwic_crop_t = 0.48 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1994 } } }
+		add_to_array = { global.cwic_crop_t = 0.67 }
+		add_to_array = { global.cwic_crop_t = 0.45 }
+		add_to_array = { global.cwic_crop_t = 0.64 }
+		add_to_array = { global.cwic_crop_t = 0.44 }
+		add_to_array = { global.cwic_crop_t = 0.6 }
+		add_to_array = { global.cwic_crop_t = 0.82 }
+		add_to_array = { global.cwic_crop_t = 0.53 }
+		add_to_array = { global.cwic_crop_t = 0.51 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1995 } } }
+		add_to_array = { global.cwic_crop_t = 0.66 }
+		add_to_array = { global.cwic_crop_t = 0.45 }
+		add_to_array = { global.cwic_crop_t = 0.68 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 0.7 }
+		add_to_array = { global.cwic_crop_t = 0.75 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1996 } } }
+		add_to_array = { global.cwic_crop_t = 0.52 }
+		add_to_array = { global.cwic_crop_t = 0.44 }
+		add_to_array = { global.cwic_crop_t = 0.59 }
+		add_to_array = { global.cwic_crop_t = 0.47 }
+		add_to_array = { global.cwic_crop_t = 0.57 }
+		add_to_array = { global.cwic_crop_t = 0.81 }
+		add_to_array = { global.cwic_crop_t = 0.62 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1997 } } }
+		add_to_array = { global.cwic_crop_t = 0.78 }
+		add_to_array = { global.cwic_crop_t = 0.48 }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 0.57 }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 0.44 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1998 } } }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+		add_to_array = { global.cwic_crop_t = 0.43 }
+		add_to_array = { global.cwic_crop_t = 0.55 }
+		add_to_array = { global.cwic_crop_t = 0.44 }
+		add_to_array = { global.cwic_crop_t = 0.93 }
+		add_to_array = { global.cwic_crop_t = 0.31 }
+		add_to_array = { global.cwic_crop_t = 0.54 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { global.year > 1999 } } }
+		add_to_array = { global.cwic_crop_t = 0.41 }
+		add_to_array = { global.cwic_crop_t = 0.32 }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.49 }
+		add_to_array = { global.cwic_crop_t = 0.35 }
+		add_to_array = { global.cwic_crop_t = 0.72 }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.39 }
+	}
+	else_if = {
+		limit = { always = yes }
+		add_to_array = { global.cwic_crop_t = 0.33 }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.37 }
+		add_to_array = { global.cwic_crop_t = 0.48 }
+		add_to_array = { global.cwic_crop_t = 0.38 }
+		add_to_array = { global.cwic_crop_t = 0.83 }
+		add_to_array = { global.cwic_crop_t = 0.3 }
+		add_to_array = { global.cwic_crop_t = 0.32 }
+	}
+}
+
+# UNS scope, monthly, before the private pools share out foreign money. Prices move a sixth of the way to the year's price; more planting than
+# at the start pushes them down. Then every producer's crops are counted and priced.
+cwic_crops_world = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_crop_p^num = 8 } } }
+		cwic_crops_init = yes
+	}
+	else = {
+		cwic_crop_prices = yes
+		for_loop_effect = {
+			end = 8
+			value = i
+			add_to_variable = { global.cwic_crop_p^i = { value = global.cwic_crop_t^i multiply = global.cwic_crop_gl^i subtract = global.cwic_crop_p^i divide = 6 } }
+			add_to_variable = { global.cwic_crop_y^i = { value = global.cwic_crop_p^i subtract = global.cwic_crop_y^i divide = 48 } }
+		}
+	}
+	clear_temp_array = cwic_cr_now
+	clear_temp_array = cwic_cr_old
+	for_loop_effect = {
+		end = 8
+		add_to_temp_array = { cwic_cr_now = 0 }
+		add_to_temp_array = { cwic_cr_old = 0 }
+	}
+	every_country = {
+		cwic_crops_count = yes
+		cwic_farm_month = yes
+		if = {
+			limit = { is_ai = yes }
+			cwic_farm_ai = yes
+		}
+	}
+	for_loop_effect = {
+		end = 8
+		value = i
+		if = {
+			limit = { check_variable = { cwic_cr_old^i > 0 } }
+			set_variable = { global.cwic_crop_gl^i = { value = cwic_cr_now^i divide = cwic_cr_old^i subtract = 1 multiply = -1.5 add = 1 max = 0.4 min = 1.3 } }
+		}
+	}
+}
+
+# Country scope, temps cwic_cr_now and cwic_cr_old (world totals at today's and at the starting shares)
+cwic_crops_count = {
+	clear_array = cwic_crop_o
+	clear_array = cwic_crop_q
+	resize_array = { array = cwic_crop_o value = 0 size = 8 }
+	resize_array = { array = cwic_crop_q value = 0 size = 8 }
+	every_owned_state = {
+		limit = {
+			check_variable = { cwic_crop > 0 }
+			check_variable = { cwic_sec^num = 9 }
+			NOT = { cwic_state_occupied = yes }
+		}
+		set_temp_variable = { cwic_cr_i = { value = cwic_crop subtract = 1 } }
+		set_temp_variable = { cwic_cr_v = { value = cwic_sec^0 multiply = cwic_crop_s } }
+		add_to_temp_variable = { cwic_cr_now^cwic_cr_i = cwic_cr_v }
+		add_to_temp_variable = { cwic_cr_old^cwic_cr_i = { value = cwic_sec^0 multiply = cwic_crop_b } }
+		add_to_variable = { PREV.cwic_crop_q^cwic_cr_i = { value = cwic_cr_v multiply = cwic_crop_pr } }
+		add_to_variable = { PREV.cwic_crop_o^cwic_cr_i = { value = 1 subtract = cwic_crop_pr multiply = cwic_cr_v } }
+	}
+	# 70% of a crop is sold abroad at the world price, against a quarter of other farming (cwic_fx_private_terms). Processed goods feel half
+	# of a price change. Estates sell a fifth more, small farms a tenth less.
+	set_temp_variable = { cwic_cr_f = 0.7 }
+	if = {
+		limit = { check_variable = { cwic_farm_w^num = 4 } }
+		set_temp_variable = { cwic_cr_f = { value = cwic_farm_w^3 multiply = 0.2 subtract = { value = cwic_farm_w^0 multiply = 0.1 } add = 1 multiply = 0.7 } }
+	}
+	set_variable = { cwic_crop_g = 0 }
+	set_variable = { cwic_crop_h = 0 }
+	set_temp_variable = { cwic_cr_t = 0 }
+	for_loop_effect = {
+		end = 8
+		value = i
+		if = {
+			limit = { check_variable = { cwic_crop_o^i > 0 } }
+			add_to_temp_variable = { cwic_cr_t = { value = cwic_crop_o^i add = cwic_crop_q^i } }
+			add_to_variable = { cwic_crop_g = { value = global.cwic_crop_p^i add = 1 multiply = 0.5 multiply = cwic_crop_q^i add = { value = cwic_crop_o^i multiply = global.cwic_crop_p^i } multiply = cwic_cr_f } }
+			add_to_variable = { cwic_crop_h = { value = global.cwic_crop_y^i add = 1 multiply = 0.5 multiply = cwic_crop_q^i add = { value = cwic_crop_o^i multiply = global.cwic_crop_y^i } multiply = cwic_cr_f } }
+		}
+	}
+	set_variable = { cwic_crop_w = { value = cwic_cr_t multiply = -0.25 add = cwic_crop_g } }
+}
+
+# Country scope, in cwic_fx_private_pools after the payout: temps cwic_fxp_got (X) and cwic_fxp_w. What the crops earned, and the export duty:
+# a quarter of what they earned above or below the average price of the last years. Crops at their usual price bring no extra tax, because
+# GDP already counts the harvest.
+cwic_crops_paid = {
+	set_variable = { cwic_crop_x = 0 }
+	set_variable = { cwic_crop_duty = 0 }
+	if = {
+		limit = { check_variable = { cwic_crop_g > 0 } check_variable = { cwic_fxp_w > 0 } }
+		set_variable = { cwic_crop_x = { value = cwic_crop_g multiply = 0.75 multiply = cwic_plant_c^3 divide = cwic_fxp_w min = 1 multiply = cwic_fxp_got } }
+		set_variable = { cwic_crop_duty = { value = cwic_crop_h divide = cwic_crop_g multiply = -1 add = 1 multiply = cwic_crop_x multiply = 0.25 } }
+		if = {
+			limit = { check_variable = { cwic_crop_duty < 0 } }
+			set_temp_variable = { cwic_cr_t = { value = currentMoney max = 0 multiply = -1 } }
+			set_variable = { cwic_crop_duty = { value = cwic_crop_duty max = cwic_cr_t } }
+		}
+		add_to_variable = { currentMoney = cwic_crop_duty }
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;CRP;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_crop_x|.5];[?cwic_crop_duty|.5]"
+		}
+		if = {
+			limit = { is_ai = no }
+			cwic_crop_news = yes
+		}
+	}
+}
+
+# Human country: tell it when the price of its main crop leaves the average of the last years
+cwic_crop_news = {
+	cwic_crop_main = yes
+	if = {
+		limit = {
+			check_variable = { cwic_crop_top > 0 }
+			NOT = { has_country_flag = cwic_crop_told }
+		}
+		set_temp_variable = { cwic_cr_i = { value = cwic_crop_top subtract = 1 } }
+		set_temp_variable = { cwic_cr_t = { value = global.cwic_crop_p^cwic_cr_i divide = global.cwic_crop_y^cwic_cr_i max = 0.01 } }
+		set_temp_variable = { cwic_cr_v = { value = cwic_crop_x multiply = 1200 divide = { value = grossdomesticproduct max = 0.001 } divide = cwic_cr_t } }	# receipts at the usual price, % of GDP
+	}
+	if = {
+		limit = { check_variable = { cwic_cr_v > 0.5 } NOT = { has_country_flag = cwic_crop_told } }
+		if = {
+			limit = { check_variable = { cwic_cr_t < 0.75 } }
+			country_event = { id = cwic_crop.1 }
+			set_country_flag = { flag = cwic_crop_told value = 1 days = 720 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_cr_t > 1.33 } }
+			country_event = { id = cwic_crop.2 }
+			set_country_flag = { flag = cwic_crop_told value = 1 days = 720 }
+		}
+	}
+}
+# Country scope: the crop that earns most, + 1, into variable cwic_crop_top (0 none)
+cwic_crop_main = {
+	set_variable = { cwic_crop_top = 0 }
+	set_temp_variable = { cwic_cr_m = 0 }
+	for_loop_effect = {
+		end = 8
+		value = i
+		set_temp_variable = { cwic_cr_v = { value = cwic_crop_o^i add = cwic_crop_q^i multiply = global.cwic_crop_p^i } }
+		if = {
+			limit = { check_variable = { cwic_cr_v > cwic_cr_m } }
+			set_temp_variable = { cwic_cr_m = cwic_cr_v }
+			set_variable = { cwic_crop_top = { value = i add = 1 } }
+		}
+	}
+}
+
+cwic_farm_init = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_farm_w^num = 4 } } }
+		resize_array = { array = cwic_farm_w value = 0 size = 4 }
+	}
+}
+
+# Country scope. Monthly costs in billions over 36 months, by policy, into array cwic_farm_q: land reform 9% of a year's farm output (half with
+# a land reform behind it in the focus tree), rural credit and cooperatives 6%, estates 3%.
+cwic_farm_quote = {
+	set_temp_variable = { cwic_fa_b = { value = cwic_sec^0 divide = 360 max = 0.002 } }
+	set_temp_variable = { cwic_fa_r = 0.09 }
+	if = {
+		limit = { cwic_farm_reform_due = yes }
+		set_temp_variable = { cwic_fa_r = 0.045 }
+	}
+	clear_array = cwic_farm_q
+	set_temp_variable = { cwic_fa_t = { value = cwic_fa_b multiply = cwic_fa_r } }
+	add_to_array = { cwic_farm_q = cwic_fa_t }
+	set_temp_variable = { cwic_fa_t = { value = cwic_fa_b multiply = 0.06 } }
+	add_to_array = { cwic_farm_q = cwic_fa_t }
+	add_to_array = { cwic_farm_q = cwic_fa_t }
+	set_temp_variable = { cwic_fa_t = { value = cwic_fa_b multiply = 0.03 } }
+	add_to_array = { cwic_farm_q = cwic_fa_t }
+}
+# Country scope, variable cwic_cv_at (state). Monthly costs over 24 months into array cwic_cv_q: planting ten points of the state's farming with
+# its export crop costs a year of that output, going back to food half of it; processing another fifth of the crop costs three years of the
+# quarter it adds to its value. Array cwic_cv_ok: 1 where it can be done.
+cwic_cv_quote = {
+	clear_array = cwic_cv_q
+	clear_array = cwic_cv_ok
+	resize_array = { array = cwic_cv_q value = 0 size = 3 }
+	resize_array = { array = cwic_cv_ok value = 0 size = 3 }
+	set_temp_variable = { cwic_fa_b = 0 }
+	set_temp_variable = { cwic_fa_s = 0 }
+	set_temp_variable = { cwic_fa_p = 0 }
+	var:cwic_cv_at = {
+		if = {
+			limit = { is_owned_by = PREV check_variable = { cwic_crop > 0 } check_variable = { cwic_sec^num = 9 } NOT = { cwic_state_occupied = yes } }
+			set_temp_variable = { cwic_fa_b = { value = cwic_sec^0 divide = 240 } }
+			set_temp_variable = { cwic_fa_s = cwic_crop_s }
+			set_temp_variable = { cwic_fa_p = cwic_crop_pr }
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_fa_b > 0 } }
+		set_variable = { cwic_cv_q^0 = { value = cwic_fa_b multiply = 0.1 max = 0.0001 } }
+		set_variable = { cwic_cv_q^1 = { value = cwic_fa_b multiply = 0.05 max = 0.0001 } }
+		set_variable = { cwic_cv_q^2 = { value = cwic_fa_b multiply = cwic_fa_s multiply = 0.15 max = 0.0001 } }
+		if = {
+			limit = { check_variable = { cwic_fa_s < 0.795 } }
+			set_variable = { cwic_cv_ok^0 = 1 }
+		}
+		if = {
+			limit = { check_variable = { cwic_fa_s > 0.05 } }
+			set_variable = { cwic_cv_ok^1 = 1 }
+			if = {
+				limit = { check_variable = { cwic_fa_p < 0.595 } }
+				set_variable = { cwic_cv_ok^2 = 1 }
+			}
+		}
+	}
+}
+
+# Country scope, temp cwic_fa_k (1-4) or cwic_cv_a (1-3), after the quote
+cwic_farm_start = {
+	cwic_farm_init = yes
+	set_temp_variable = { cwic_fa_i = { value = cwic_fa_k subtract = 1 } }
+	set_variable = { cwic_farm_k = cwic_fa_k }
+	set_variable = { cwic_farm_n = 36 }
+	set_variable = { cwic_farm_c = cwic_farm_q^cwic_fa_i }
+	set_variable = { cwic_farm_m = 0 }
+	cwic_farm_log = yes
+}
+cwic_cv_start = {
+	set_temp_variable = { cwic_fa_i = { value = cwic_cv_a subtract = 1 } }
+	set_variable = { cwic_cv_k = cwic_cv_a }
+	set_variable = { cwic_cv_s = cwic_cv_at }
+	set_variable = { cwic_cv_n = 24 }
+	set_variable = { cwic_cv_c = cwic_cv_q^cwic_fa_i }
+	set_variable = { cwic_cv_m = 0 }
+	cwic_farm_log = yes
+}
+cwic_farm_log = {
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_FRM;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_farm_k|.0];[?cwic_farm_n|.0];[?cwic_farm_c|.5];[?cwic_cv_k|.0];[?cwic_cv_n|.0];[?cwic_cv_c|.5]"
+	}
+}
+
+# Country scope: one month of the running programme and of the running planting. Each payment installs its share. Without money they wait, for
+# six months at most.
+cwic_farm_month = {
+	if = {
+		limit = { check_variable = { cwic_farm_k > 0 } }
+		cwic_farm_init = yes
+		set_temp_variable = { cwic_fa_pay = cwic_farm_c }
+		set_temp_variable = { cwic_elective_cost = cwic_farm_c }
+		cwic_try_elective_spend = yes
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_M1;FRM;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fa_pay|.5];farm"
+			}
+			set_variable = { cwic_farm_m = 0 }
+			set_temp_variable = { cwic_fa_i = { value = cwic_farm_k subtract = 1 } }
+			# What the new policy gains, the others lose in proportion once all land is taken
+			set_temp_variable = { cwic_fa_o = { value = cwic_farm_w^0 add = cwic_farm_w^1 add = cwic_farm_w^2 add = cwic_farm_w^3 subtract = cwic_farm_w^cwic_fa_i } }
+			set_variable = { cwic_farm_w^cwic_fa_i = { value = cwic_farm_w^cwic_fa_i add = { value = 1 divide = 36 } min = 1 } }
+			set_temp_variable = { cwic_fa_l = { value = 1 subtract = cwic_farm_w^cwic_fa_i } }
+			if = {
+				limit = { check_variable = { cwic_fa_o > cwic_fa_l } }
+				set_temp_variable = { cwic_fa_f = { value = cwic_fa_l divide = cwic_fa_o } }
+				for_loop_effect = {
+					end = 4
+					value = j
+					if = {
+						limit = { NOT = { check_variable = { j = cwic_fa_i } } }
+						multiply_variable = { cwic_farm_w^j = cwic_fa_f }
+					}
+				}
+			}
+			subtract_from_variable = { cwic_farm_n = 1 }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { cwic_farm_n < 1 }
+						check_variable = { cwic_farm_w^cwic_fa_i > 0.999 }
+					}
+				}
+				cwic_farm_log = yes
+				set_variable = { cwic_farm_k = 0 }
+			}
+		}
+		else = {
+			add_to_variable = { cwic_farm_m = 1 }
+			if = {
+				limit = { check_variable = { cwic_farm_m > 6 } }
+				set_variable = { cwic_farm_k = 0 }
+				cwic_farm_log = yes
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_cv_k > 0 } }
+		if = {
+			limit = { NOT = { var:cwic_cv_s = { is_owned_by = PREV } } }
+			set_variable = { cwic_cv_k = 0 }
+			cwic_farm_log = yes
+		}
+		else = {
+			set_temp_variable = { cwic_elective_paid = 0 }
+			if = {
+				limit = { NOT = { var:cwic_cv_s = { cwic_state_occupied = yes } } }
+				set_temp_variable = { cwic_fa_pay = cwic_cv_c }
+				set_temp_variable = { cwic_elective_cost = cwic_cv_c }
+				cwic_try_elective_spend = yes
+			}
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				if = {
+					limit = { has_global_flag = cwic_ft_obs_enabled }
+					log = "CWIC_M1;FRM;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_fa_pay|.5];crop"
+				}
+				set_variable = { cwic_cv_m = 0 }
+				set_temp_variable = { cwic_fa_k = cwic_cv_k }
+				var:cwic_cv_s = {
+					if = {
+						limit = { check_variable = { cwic_fa_k = 1 } }
+						set_variable = { cwic_crop_s = { value = cwic_crop_s add = 0.00417 min = 0.8 } }
+					}
+					else_if = {
+						limit = { check_variable = { cwic_fa_k = 2 } }
+						set_variable = { cwic_crop_s = { value = cwic_crop_s subtract = 0.00417 max = 0 } }
+					}
+					else = {
+						# A fifth of the crop more in two years, worth a quarter more than raw
+						set_variable = { cwic_crop_pr = { value = cwic_crop_pr add = 0.00833 min = 0.6 } }
+						add_to_variable = { cwic_crop_add = { value = cwic_sec^0 multiply = cwic_crop_s multiply = 0.00208 multiply = 100 divide = cwic_grw } }
+					}
+				}
+				subtract_from_variable = { cwic_cv_n = 1 }
+				if = {
+					limit = { check_variable = { cwic_cv_n < 1 } }
+					cwic_farm_log = yes
+					set_variable = { cwic_cv_k = 0 }
+				}
+			}
+			else = {
+				add_to_variable = { cwic_cv_m = 1 }
+				if = {
+					limit = { check_variable = { cwic_cv_m > 6 } }
+					set_variable = { cwic_cv_k = 0 }
+					cwic_farm_log = yes
+				}
+			}
+		}
+	}
+}
+
+# AI country, after its full economy pass: at most one new programme and one new planting, within the same limits as investment projects.
+cwic_farm_ai = {
+	if = {
+		limit = {
+			check_variable = { cwic_econ_tick < 1 }
+			check_variable = { grossdomesticproduct > 0.1 }
+			check_variable = { cwic_plant^num = 4 }
+			check_variable = { cwic_bon_n > 3 }
+			OR = {
+				check_variable = { cwic_farm_k = 0 }
+				check_variable = { cwic_cv_k = 0 }
+			}
+		}
+		cwic_farm_init = yes
+		set_temp_variable = { cwic_fa_room = { value = display_balance max = 0 multiply = 0.3 } }
+		add_to_temp_variable = { cwic_fa_room = { value = grossdomesticproduct multiply = -0.06 add = currentMoney max = 0 multiply = 0.01 } }
+		cwic_farm_running = yes
+		subtract_from_temp_variable = { cwic_fa_room = cwic_fa_run }
+		for_loop_effect = {
+			end = 4
+			value = i
+			if = {
+				limit = { check_variable = { cwic_pj_k^i > 0 } }
+				subtract_from_temp_variable = { cwic_fa_room = cwic_pj_c^i }
+			}
+		}
+		set_temp_variable = { cwic_fa_sum = { value = cwic_farm_w^0 add = cwic_farm_w^1 add = cwic_farm_w^2 add = cwic_farm_w^3 } }
+		if = {
+			limit = {
+				check_variable = { cwic_farm_k = 0 }
+				OR = {
+					check_variable = { cwic_fa_sum < 0.5 }
+					AND = { cwic_farm_reform_due = yes check_variable = { cwic_farm_w^0 < 0.5 } }
+				}
+			}
+			set_temp_variable = { cwic_fa_k = 0 }
+			set_temp_variable = { cwic_fa_v = { value = cwic_sec^0 multiply = 0.2 } }
+			if = {
+				limit = { cwic_farm_reform_due = yes }
+				set_temp_variable = { cwic_fa_k = 1 }
+			}
+			else_if = {
+				limit = { check_variable = { economic_x_axis < 7 } }
+				set_temp_variable = { cwic_fa_k = 3 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_crop_g > cwic_fa_v } check_variable = { economic_x_axis > 12 } }
+				set_temp_variable = { cwic_fa_k = 4 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_gr_lead < 80 } }
+				set_temp_variable = { cwic_fa_k = 2 }
+			}
+			if = {
+				limit = { check_variable = { cwic_fa_k > 0 } }
+				cwic_farm_quote = yes
+				set_temp_variable = { cwic_fa_i = { value = cwic_fa_k subtract = 1 } }
+				set_temp_variable = { cwic_fa_t = cwic_farm_q^cwic_fa_i }
+				set_temp_variable = { cwic_project_cost = { value = cwic_fa_t multiply = 12 } }
+				if = {
+					limit = {
+						OR = {
+							AND = { check_variable = { cwic_fa_t < cwic_fa_room } cwic_ai_keeps_project_reserve = yes }
+							AND = { check_variable = { cwic_fa_k = 1 } check_variable = { currentMoney > cwic_project_cost } }	# a reform that is due comes first
+						}
+					}
+					subtract_from_temp_variable = { cwic_fa_room = cwic_fa_t }
+					cwic_farm_start = yes
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_cv_k = 0 } check_variable = { cwic_crop_g > 0 } }
+			cwic_cv_ai = yes
+		}
+	}
+}
+# AI country, temp cwic_fa_room. Hungry countries go back to food; countries short of foreign money plant while prices are not low, all of them
+# in a boom; the others process. The state with most of the crop does it.
+cwic_cv_ai = {
+	set_temp_variable = { cwic_cv_a = 0 }
+	set_temp_variable = { cwic_fa_t = { value = grossdomesticproduct multiply = 0.01 max = 2.5 } }
+	set_temp_variable = { cwic_fa_u = { value = cwic_crop_g divide = { value = cwic_crop_h max = 0.0001 } } }
+	if = {
+		limit = { OR = { has_country_flag = food_shortages has_country_flag = food_famine has_country_flag = food_famine_extreme } }
+		set_temp_variable = { cwic_cv_a = 2 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { CWIC_fx_reserves < cwic_fa_t }
+			check_variable = { cwic_fa_u > 0.95 }
+			NOT = { has_country_flag = food_highprices }
+		}
+		set_temp_variable = { cwic_cv_a = 1 }
+	}
+	else_if = {	# everyone wants a part of a boom
+		limit = { check_variable = { cwic_fa_u > 1.2 } NOT = { has_country_flag = food_highprices } }
+		set_temp_variable = { cwic_cv_a = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_gr_lead < 60 } }
+		set_temp_variable = { cwic_cv_a = 3 }
+	}
+	if = {
+		limit = { check_variable = { cwic_cv_a > 0 } }
+		set_temp_variable = { cwic_fa_m = 0 }
+		every_owned_state = {
+			limit = {
+				check_variable = { cwic_crop > 0 }
+				check_variable = { cwic_sec^num = 9 }
+				NOT = { cwic_state_occupied = yes }
+			}
+			set_temp_variable = { cwic_fa_v = { value = cwic_sec^0 multiply = cwic_crop_s } }
+			set_temp_variable = { cwic_fa_x = { value = cwic_crop_b add = 0.05 } }
+			set_temp_variable = { cwic_fa_y = { value = cwic_crop_b multiply = 0.5 } }
+			if = {	# not more than fifteen points above the start, and food only down to half of it
+				limit = {
+					OR = {
+						AND = { check_variable = { cwic_cv_a = 1 } check_variable = { cwic_crop_s > cwic_fa_x } }
+						AND = { check_variable = { cwic_cv_a = 2 } check_variable = { cwic_crop_s < cwic_fa_y } }
+						AND = { check_variable = { cwic_cv_a = 3 } check_variable = { cwic_crop_pr > 0.39 } }
+					}
+				}
+				set_temp_variable = { cwic_fa_v = 0 }
+			}
+			if = {
+				limit = { check_variable = { cwic_fa_v > cwic_fa_m } }
+				set_temp_variable = { cwic_fa_m = cwic_fa_v }
+				set_variable = { PREV.cwic_cv_at = THIS.id }
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_fa_m > 0 } }
+			cwic_cv_quote = yes
+			set_temp_variable = { cwic_fa_i = { value = cwic_cv_a subtract = 1 } }
+			set_temp_variable = { cwic_fa_t = cwic_cv_q^cwic_fa_i }
+			set_temp_variable = { cwic_project_cost = { value = cwic_fa_t multiply = 12 } }
+			if = {
+				limit = {
+					check_variable = { cwic_cv_ok^cwic_fa_i = 1 }
+					check_variable = { cwic_fa_t < cwic_fa_room }
+					cwic_ai_keeps_project_reserve = yes
+				}
+				cwic_cv_start = yes
+			}
+		}
+	}
+}
+# Country scope: what programme and planting cost a month together, into temp cwic_fa_run
+cwic_farm_running = {
+	set_temp_variable = { cwic_fa_run = 0 }
+	if = {
+		limit = { check_variable = { cwic_farm_k > 0 } }
+		add_to_temp_variable = { cwic_fa_run = cwic_farm_c }
+	}
+	if = {
+		limit = { check_variable = { cwic_cv_k > 0 } }
+		add_to_temp_variable = { cwic_fa_run = cwic_cv_c }
+	}
+}
+
+# State scope, PREV = owner, in the food pulse: land planted with export crops since the start grows no food. Estates feed the country less.
+cwic_crops_food = {
+	if = {
+		limit = { check_variable = { cwic_crop > 0 } NOT = { check_variable = { cwic_crop_s = cwic_crop_b } } }
+		multiply_variable = { farm_output = { value = 1 subtract = cwic_crop_s divide = { value = 1 subtract = cwic_crop_b } } }
+	}
+	if = {
+		limit = { check_variable = { PREV.cwic_farm_w^3 > 0 } }
+		multiply_variable = { farm_output = { value = PREV.cwic_farm_w^3 multiply = -0.05 add = 1 } }
+	}
+}
+
+# Country scope, display and clicks (Sectors page, farming)
+cwic_farm_page = {
+	cwic_farm_init = yes
+	cwic_farm_quote = yes
+	set_variable = { cwic_cv_at = 0 }
+	clear_array = cwic_fmv_i
+	clear_array = cwic_fmv_p
+	clear_array = cwic_fmv_d
+	clear_array = cwic_fmv_x
+	resize_array = { array = cwic_fmv_i value = 0 size = 3 }
+	resize_array = { array = cwic_fmv_p value = 0 size = 3 }
+	resize_array = { array = cwic_fmv_d value = 0 size = 3 }
+	resize_array = { array = cwic_fmv_x value = 0 size = 3 }
+	set_variable = { cwic_fmv_more = 0 }
+	if = {
+		limit = { check_variable = { cwic_crop_o^num = 8 } check_variable = { global.cwic_crop_p^num = 8 } }
+		clear_temp_array = cwic_fa_l
+		for_loop_effect = {
+			end = 8
+			value = i
+			set_temp_variable = { cwic_fa_t = { value = global.cwic_crop_p^i add = 1 multiply = 0.5 multiply = cwic_crop_q^i add = { value = cwic_crop_o^i multiply = global.cwic_crop_p^i } } }
+			add_to_temp_array = { cwic_fa_l = cwic_fa_t }
+		}
+		set_temp_variable = { cwic_fa_u = { value = cwic_fa_l^0 add = cwic_fa_l^1 add = cwic_fa_l^2 add = cwic_fa_l^3 add = cwic_fa_l^4 add = cwic_fa_l^5 add = cwic_fa_l^6 add = cwic_fa_l^7 max = 0.0001 } }
+		for_loop_effect = {
+			end = 3
+			value = r
+			find_highest_in_array = { array = cwic_fa_l value = cwic_fa_m index = cwic_fa_i }
+			if = {
+				limit = { check_variable = { cwic_fa_m > 0 } }
+				set_variable = { cwic_fmv_i^r = { value = cwic_fa_i add = 1 } }
+				set_variable = { cwic_fmv_p^r = { value = global.cwic_crop_p^cwic_fa_i multiply = 100 } }
+				set_variable = { cwic_fmv_d^r = { value = global.cwic_crop_p^cwic_fa_i divide = global.cwic_crop_y^cwic_fa_i subtract = 1 } }
+				set_variable = { cwic_fmv_x^r = { value = cwic_fa_m divide = cwic_fa_u multiply = cwic_crop_x multiply = 12 } }
+				set_temp_variable = { cwic_fa_l^cwic_fa_i = -1 }
+			}
+		}
+	}
+	set_variable = { cwic_fmv_t = { value = cwic_crop_x multiply = 12 } }
+	set_variable = { cwic_fmv_u = { value = cwic_crop_duty multiply = 12 } }
+	set_variable = { cwic_fmv_c = 0 }
+	set_variable = { cwic_fmv_s = 0 }
+	set_variable = { cwic_fmv_pr = 0 }
+	if = {
+		limit = { check_variable = { cwic_scv_sort^num > 0 } }
+		set_variable = { cwic_cv_at = cwic_scv_sel }
+		cwic_cv_quote = yes
+		var:cwic_scv_sel = {
+			if = {
+				limit = { check_variable = { cwic_crop > 0 } }
+				set_variable = { PREV.cwic_fmv_c = cwic_crop }
+				set_variable = { PREV.cwic_fmv_s = { value = cwic_crop_s multiply = 100 } }
+				set_variable = { PREV.cwic_fmv_pr = { value = cwic_crop_pr multiply = 100 } }
+			}
+		}
+	}
+	else = {
+		clear_array = cwic_cv_ok
+		resize_array = { array = cwic_cv_ok value = 0 size = 3 }
+	}
+}
+# Temp cwic_fa_k. The price is worked out again on the click.
+cwic_farm_click = {
+	cwic_farm_quote = yes
+	set_temp_variable = { cwic_fa_i = { value = cwic_fa_k subtract = 1 } }
+	if = {
+		limit = { check_variable = { cwic_farm_k = 0 } check_variable = { currentMoney > cwic_farm_q^cwic_fa_i } }
+		cwic_farm_start = yes
+	}
+	cwic_farm_page = yes
+}
+# Temp cwic_cv_a
+cwic_cv_click = {
+	cwic_farm_page = yes
+	set_temp_variable = { cwic_fa_i = { value = cwic_cv_a subtract = 1 } }
+	if = {
+		limit = {
+			check_variable = { cwic_cv_k = 0 }
+			check_variable = { cwic_cv_ok^cwic_fa_i = 1 }
+			check_variable = { currentMoney > cwic_cv_q^cwic_fa_i }
+		}
+		cwic_cv_start = yes
+	}
+	cwic_farm_page = yes
+}
