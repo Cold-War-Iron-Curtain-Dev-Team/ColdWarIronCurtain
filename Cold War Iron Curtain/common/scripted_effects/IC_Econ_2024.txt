@@ -42,13 +42,13 @@ cwic_add_state_sectors = {
 	add_to_variable = { PREV.food_sector = cwic_s_food }
 }
 
-# State scope, PREV = owner, economy rule on. Output belongs to the state: it keeps its own productivity (cwic_prod), its working
+# State scope, PREV = owner, economy rule on. Output belongs to the state: it keeps its own productivity (cwic_prod x cwic_grw), its working
 # capacity by group (cwic_cap: civilian, services, military, mills, farms, workforce; hundredths, before productivity) and the
 # unit value of its raw materials (cwic_rgo_v) when it changes hands. The first pass gives the same figures as cwic_calc_state_output.
 # Capacity closes a quarter of the gap to what the state could produce each month. Demolished levels go at once, damaged ones while damaged.
 cwic_update_state_output = {
 	cwic_calc_state_inputs = yes
-	# The owner's yearly growth moves the state in proportion; a new owner's level does not.
+	# A correction of the owner's level at the start moves the state in proportion; a new owner's level does not.
 	set_temp_variable = { cwic_st_idx = PREV.cwic_start_productivity }
 	if = {
 		limit = { NOT = { has_variable = cwic_prod } }
@@ -72,7 +72,13 @@ cwic_update_state_output = {
 		}
 	}
 	set_variable = { cwic_prod_idx = cwic_st_idx }
-	set_temp_variable = { cwic_pe = { value = cwic_pi multiply = cwic_E multiply = cwic_prod } }
+	if = {
+		limit = { NOT = { has_variable = cwic_grw } }
+		set_variable = { cwic_grw = 100 }
+	}
+	cwic_state_grow = yes
+	set_temp_variable = { cwic_st_p = { value = cwic_grw divide = 100 multiply = cwic_prod } }
+	set_temp_variable = { cwic_pe = { value = cwic_pi multiply = cwic_E multiply = cwic_st_p } }
 	set_temp_variable = { cwic_st_k = { value = cwic_pi multiply = cwic_E multiply = 100 } }
 	set_temp_variable = { cwic_st_step = 0.25 }
 	if = {
@@ -80,7 +86,7 @@ cwic_update_state_output = {
 		set_temp_variable = { cwic_st_step = 0.5781 }	# three months at once
 	}
 	set_temp_variable = { cwic_st_inf = { value = non_damaged_building_level@state_infrastructure add = non_damaged_building_level@infrastructure add = non_damaged_building_level@water_infrastructure multiply = 0.05 add = 1 divide = { value = building_level@state_infrastructure add = building_level@infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 1 } } }
-	# Building groups: _w weighted levels, _u the undamaged part, _m the system's factor, _x output of the group without buildings
+	# Building groups: _w weighted levels, _u the undamaged part with the owner's bonuses, _m the system's factor, _x output of the group without buildings
 	clear_temp_array = cwic_st_w
 	clear_temp_array = cwic_st_u
 	clear_temp_array = cwic_st_m
@@ -88,31 +94,31 @@ cwic_update_state_output = {
 	clear_temp_array = cwic_st_s
 	set_temp_variable = { cwic_st_t = { value = building_level@industrial_complex multiply = 2 } }
 	add_to_temp_array = { cwic_st_w = cwic_st_t }
-	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@industrial_complex multiply = 2 } }
+	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@industrial_complex multiply = 2 multiply = PREV.cwic_bon^0 } }
 	add_to_temp_array = { cwic_st_u = cwic_st_t }
 	add_to_temp_array = { cwic_st_m = PREV.cwic_mciv }
 	add_to_temp_array = { cwic_st_x = 0 }
 	set_temp_variable = { cwic_st_t = { value = building_level@office_park multiply = 7 } }
 	add_to_temp_array = { cwic_st_w = cwic_st_t }
-	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@office_park multiply = 7 } }
+	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@office_park multiply = 7 multiply = PREV.cwic_bon^1 } }
 	add_to_temp_array = { cwic_st_u = cwic_st_t }
 	add_to_temp_array = { cwic_st_m = PREV.cwic_mofp }
 	add_to_temp_array = { cwic_st_x = 0 }
 	set_temp_variable = { cwic_st_t = { value = building_level@arms_factory multiply = 1.25 add = { value = building_level@dockyard multiply = 2.5 } } }
 	add_to_temp_array = { cwic_st_w = cwic_st_t }
-	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@arms_factory multiply = 1.25 add = { value = non_damaged_building_level@dockyard multiply = 2.5 } } }
+	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@arms_factory multiply = 1.25 multiply = PREV.cwic_bon^2 add = { value = non_damaged_building_level@dockyard multiply = 2.5 multiply = PREV.cwic_bon^3 } } }
 	add_to_temp_array = { cwic_st_u = cwic_st_t }
 	add_to_temp_array = { cwic_st_m = 1 }
 	add_to_temp_array = { cwic_st_x = 0 }
 	set_temp_variable = { cwic_st_t = { value = building_level@steel_factory multiply = 1.75 add = { value = building_level@tungsten_factory multiply = 1.75 } } }
 	add_to_temp_array = { cwic_st_w = cwic_st_t }
-	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@steel_factory multiply = 1.75 add = { value = non_damaged_building_level@tungsten_factory multiply = 1.75 } } }
+	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@steel_factory multiply = 1.75 multiply = PREV.cwic_bon^4 add = { value = non_damaged_building_level@tungsten_factory multiply = 1.75 multiply = PREV.cwic_bon^5 } } }
 	add_to_temp_array = { cwic_st_u = cwic_st_t }
 	add_to_temp_array = { cwic_st_m = 1 }
 	add_to_temp_array = { cwic_st_x = 0 }
 	set_temp_variable = { cwic_st_t = { value = building_level@agri_industrial_complex multiply = 3 } }
 	add_to_temp_array = { cwic_st_w = cwic_st_t }
-	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@agri_industrial_complex multiply = 3 } }
+	set_temp_variable = { cwic_st_t = { value = non_damaged_building_level@agri_industrial_complex multiply = 3 add = { value = resource@rubber multiply = 3 } multiply = PREV.cwic_bon^6 subtract = { value = resource@rubber multiply = 3 } } }
 	add_to_temp_array = { cwic_st_u = cwic_st_t }
 	add_to_temp_array = { cwic_st_m = 1 }
 	set_temp_variable = { cwic_st_t = { value = resource@rubber multiply = 3 } }
@@ -149,7 +155,7 @@ cwic_update_state_output = {
 		set_temp_variable = { cwic_st_t = { value = cwic_st_b multiply = cwic_st_m^g multiply = cwic_pe } }
 		add_to_temp_variable = { cwic_st_sum = cwic_st_t }
 		if = {
-			limit = { check_variable = { cwic_st_w^g > cwic_st_u^g } }
+			limit = { check_variable = { cwic_st_b > 0 } NOT = { check_variable = { cwic_st_w^g = cwic_st_u^g } } }
 			multiply_temp_variable = { cwic_st_f = { value = cwic_st_u^g add = cwic_st_x^g divide = cwic_st_b } }
 		}
 		set_temp_variable = { cwic_st_t = { value = cwic_st_t multiply = cwic_st_f multiply = cwic_st_inf } }
@@ -166,7 +172,7 @@ cwic_update_state_output = {
 		limit = { NOT = { has_variable = cwic_rgo_v } }
 		set_variable = { cwic_rgo_v = cwic_pe }
 	}
-	set_variable = { cwic_s_rgo = { value = cwic_ru multiply = 0.03 multiply = cwic_rgo_v } }
+	set_variable = { cwic_s_rgo = { value = cwic_ru multiply = 0.03 multiply = cwic_rgo_v multiply = PREV.cwic_bon^7 } }
 	# Workforce outside those groups
 	set_temp_variable = { cwic_st_q = { value = cwic_wf multiply = 0.02005722 multiply = cwic_st_k } }
 	if = {
@@ -181,13 +187,17 @@ cwic_update_state_output = {
 		limit = { check_variable = { cwic_st_q > 0.01 } }
 		set_temp_variable = { cwic_st_f = { value = cwic_cap^5 divide = cwic_st_q min = 100 } }
 	}
-	set_temp_variable = { cwic_st_t = { value = cwic_pi multiply = cwic_E multiply = cwic_bld multiply = cwic_prod subtract = cwic_st_sum subtract = { value = cwic_ru multiply = 0.03 multiply = cwic_pe } multiply = cwic_st_f multiply = cwic_st_inf } }
+	set_temp_variable = { cwic_st_t = { value = cwic_pi multiply = cwic_E multiply = cwic_bld multiply = cwic_st_p subtract = cwic_st_sum subtract = { value = cwic_ru multiply = 0.03 multiply = cwic_pe } multiply = cwic_st_f multiply = cwic_st_inf multiply = PREV.cwic_bon^8 } }
 	set_variable = { cwic_state_output = { value = cwic_st_out add = cwic_s_rgo add = cwic_st_t add = { value = cwic_idle multiply = 0.002 } } }
 	set_variable = { cwic_state_gdp_pc = 0 }
 	if = {
 		limit = { check_variable = { state_population_k > 0 } }
 		set_variable = { cwic_state_gdp_pc = { value = cwic_state_output multiply = 100 divide = state_population_k } }
 	}
+	# Averages for the Sectors page, weighted by output
+	add_to_variable = { PREV.cwic_gr_avg = { value = cwic_state_output multiply = cwic_st_g } }
+	add_to_variable = { PREV.cwic_gr_edu = { value = cwic_state_output multiply = cwic_st_e } }
+	add_to_variable = { PREV.cwic_gr_inf = { value = cwic_state_output multiply = cwic_st_r } }
 }
 # State scope, PREV = the country that uses it. Temp cwic_st_use: share it gets, 1 for the owner, 0.5 for an occupier.
 cwic_add_state_to_country = {
@@ -268,6 +278,27 @@ cwic_sectors_page_refresh = {
 		find_highest_in_array = { array = cwic_scv_out value = cwic_sc_m index = cwic_sc_x }
 		add_to_array = { cwic_scv_sort = cwic_scv_ids^cwic_sc_x }
 		set_variable = { cwic_scv_out^cwic_sc_x = -1 }
+	}
+	# What moves output: output-weighted averages from the last state pass, percent
+	clear_array = cwic_scv_g
+	set_temp_variable = { cwic_sc_t = { value = grossdomesticproduct multiply = 10 max = 0.001 } }
+	set_temp_variable = { cwic_sc_p = { value = cwic_gr_avg divide = cwic_sc_t } }
+	add_to_array = { cwic_scv_g = cwic_sc_p }
+	set_temp_variable = { cwic_sc_p = { value = cwic_gr_edu divide = cwic_sc_t multiply = 100 } }
+	add_to_array = { cwic_scv_g = cwic_sc_p }
+	set_temp_variable = { cwic_sc_p = { value = cwic_gr_inf divide = cwic_sc_t multiply = 100 } }
+	add_to_array = { cwic_scv_g = cwic_sc_p }
+	set_temp_variable = { cwic_sc_p = { value = cwic_gr_inv multiply = 100 } }
+	add_to_array = { cwic_scv_g = cwic_sc_p }
+	set_temp_variable = { cwic_sc_p = { value = cwic_gr_ord multiply = 100 } }
+	add_to_array = { cwic_scv_g = cwic_sc_p }
+	add_to_array = { cwic_scv_g = cwic_gr_lead }
+	clear_array = cwic_scv_b
+	for_each_loop = {
+		array = cwic_bon
+		value = v
+		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
+		add_to_array = { cwic_scv_b = cwic_sc_p }
 	}
 	cwic_sectors_page_rows = yes
 }
@@ -399,6 +430,10 @@ gdp_calculation_effect = {
 		cwic_begin_separatism_rollup = yes
 	}
 	CWIC_econ_drift_vars = yes
+	if = {
+		limit = { cwic_economy_enabled = yes check_variable = { cwic_econ_skip = 0 } }
+		cwic_growth_inputs = yes
+	}
 	cwic_begin_gdp_growth_pass = yes
 	# Country totals refilled by income_effect_every_owned_scope in the single state pass below.
 	set_temp_variable = { cwic_development_sum = 0 }
@@ -483,6 +518,18 @@ gdp_calculation_effect = {
 	# State contributions are scaled by 1000. Credit ratings use HDI on the 0–1 scale.
 	divide_variable = { National_HDI = 1000 }
 	calculate_gdp_per_capita = yes
+	if = {
+		limit = { original_tag = USA }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_gr_hold = 1 }
+					check_variable = { grossdomesticproductcapita > global.cwic_ref_gdp_pc }
+				}
+			}
+			set_variable = { global.cwic_ref_gdp_pc = grossdomesticproductcapita }
+		}
+	}
 	GDP_Extra_Calcs = yes
 	if = {
 		limit = { check_variable = { cwic_econ_skip = 0 } }
@@ -1381,6 +1428,7 @@ CWIC_force_update_econ_drift_vars = {
 	set_variable = { dockyard_income_bonus_drift = modifier@dockyard_income_bonus }
 	set_variable = { productivity_factor_drift = modifier@productivity_factor }
 	set_variable = { workforce_ratio_drift = modifier@workforce_ratio }
+	set_variable = { food_income_bonus_drift = modifier@food_income_bonus }
 }
 CWIC_econ_drift_vars = {
 	set_variable = {
@@ -1446,6 +1494,13 @@ CWIC_econ_drift_vars = {
 			if = { limit = { value = workforce_ratio_drift less_than = modifier@workforce_ratio } add = 0.01 min = modifier@workforce_ratio }
 		}
 	}
+	set_variable = {
+		food_income_bonus_drift = {
+			value = food_income_bonus_drift
+			if = { limit = { value = food_income_bonus_drift greater_than = modifier@food_income_bonus } subtract = 0.01 max = modifier@food_income_bonus }
+			if = { limit = { value = food_income_bonus_drift less_than = modifier@food_income_bonus } add = 0.01 min = modifier@food_income_bonus }
+		}
+	}
 	clear_array = productivity_array
 	add_to_array =  { productivity_array = productivity_factor_drift }
 	add_to_array =  { productivity_array = workforce_ratio_drift }
@@ -1457,46 +1512,112 @@ CWIC_econ_drift_vars = {
 	add_to_array =  { productivity_array = other_resources_income_bonus_drift }
 	add_to_array =  { productivity_array = dockyard_income_bonus_drift }
 }
-cwic_apply_catch_up_growth = {
-	# General productivity growth of the postwar boom, for every country
+# Country scope, before the state pass, economy rule on. What the state pass needs to know about the owner.
+# Growth, in percent a year: investment x stability x (new methods + catching up), finished per state in cwic_state_grow.
+# Bonuses: cwic_bon^0-7 (factories, offices, arms factories, dockyards, foundries, metallurgy, farms, raw materials) and ^8 for
+# the whole economy, as factors. They count the change since the country's economy was set up, which starting GDP already
+# contains, and at most 15% either way.
+cwic_growth_inputs = {
+	set_temp_variable = { cwic_gr_step = cwic_econ_steps }
 	if = {
-		limit = { check_variable = { global.year > 1949 } check_variable = { global.year < 1974 } }
-		multiply_variable = { cwic_start_productivity = 1.01 }
+		limit = { check_variable = { cwic_gr_hold = 1 } }	# seeding passes stand for no time
+		set_temp_variable = { cwic_gr_step = 0 }
+		set_variable = { cwic_bon_n = 0 }
 	}
-	if = {
-		limit = { original_tag = USA }
-		set_variable = { global.cwic_ref_gdp_pc = grossdomesticproductcapita }
+	else = {
+		add_to_variable = { cwic_bon_n = 1 }
 	}
+	# Up to the first monthly pass everything a country has belongs to its start: ideas given while the
+	# economy is being set up only show in the modifiers a day later. AI countries get three passes: they set their
+	# first taxes and leave their opening shortages behind in that time.
 	if = {
 		limit = {
-			check_variable = { global.cwic_ref_gdp_pc > 0 }
-			check_variable = { grossdomesticproductcapita > 0.001 }
 			OR = {
-				check_variable = { National_HDI > 0.45 }
-				check_variable = { cwic_tec_m > 0 }
+				check_variable = { cwic_bon_n < 2 }
+				AND = { is_ai = yes check_variable = { cwic_bon_n < 4 } }
 			}
+		}
+		CWIC_force_update_econ_drift_vars = yes
+		clear_array = cwic_bon_base
+		add_to_array = { cwic_bon_base = industrial_park_income_bonus_drift }
+		add_to_array = { cwic_bon_base = office_park_income_bonus_drift }
+		add_to_array = { cwic_bon_base = military_factory_income_bonus_drift }
+		add_to_array = { cwic_bon_base = dockyard_income_bonus_drift }
+		add_to_array = { cwic_bon_base = foundry_district_income_bonus_drift }
+		add_to_array = { cwic_bon_base = metallurgy_plant_income_bonus_drift }
+		add_to_array = { cwic_bon_base = food_income_bonus_drift }
+		add_to_array = { cwic_bon_base = other_resources_income_bonus_drift }
+		set_temp_variable = { cwic_bo_all = { value = productivity_factor_drift add = workforce_ratio_drift } }
+		add_to_array = { cwic_bon_base = cwic_bo_all }
+		clear_array = cwic_bon
+		clear_array = cwic_bon_t
+		for_loop_effect = {
+			end = 9
+			add_to_array = { cwic_bon = 1 }
+			add_to_array = { cwic_bon_t = 0 }
+		}
+	}
+	set_temp_variable = { cwic_bo_all = { value = productivity_factor_drift add = workforce_ratio_drift subtract = cwic_bon_base^8 } }
+	set_variable = { cwic_bon_t^0 = { value = cwic_bo_all add = industrial_park_income_bonus_drift subtract = cwic_bon_base^0 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^1 = { value = cwic_bo_all add = office_park_income_bonus_drift subtract = cwic_bon_base^1 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^2 = { value = cwic_bo_all add = military_factory_income_bonus_drift subtract = cwic_bon_base^2 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^3 = { value = cwic_bo_all add = dockyard_income_bonus_drift subtract = cwic_bon_base^3 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^4 = { value = cwic_bo_all add = foundry_district_income_bonus_drift subtract = cwic_bon_base^4 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^5 = { value = cwic_bo_all add = metallurgy_plant_income_bonus_drift subtract = cwic_bon_base^5 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^6 = { value = cwic_bo_all add = food_income_bonus_drift subtract = cwic_bon_base^6 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^7 = { value = cwic_bo_all add = other_resources_income_bonus_drift subtract = cwic_bon_base^7 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^8 = { value = cwic_bo_all max = -0.15 min = 0.15 } }
+	# The economy follows by 0.15 points a month
+	set_temp_variable = { cwic_bo_p = { value = cwic_gr_step multiply = 0.0015 } }
+	set_temp_variable = { cwic_bo_m = { value = cwic_bo_p multiply = -1 } }
+	for_loop_effect = {
+		end = 9
+		value = cwic_bo_i
+		add_to_variable = { cwic_bon^cwic_bo_i = { value = cwic_bon_t^cwic_bo_i add = 1 subtract = cwic_bon^cwic_bo_i max = cwic_bo_m min = cwic_bo_p } }
+	}
+	# Investment: factories free to build with, and imported machinery, against all civilian factories. Half of them is normal.
+	set_variable = { cwic_gr_inv = { value = num_of_civilian_factories_available_for_projects add = cwic_mach_in add = 2 divide = { value = num_of_civilian_factories add = 4 } add = 0.4 max = 0.5 min = 1.5 } }
+	set_variable = { cwic_gr_ord = { value = stability multiply = 0.2 add = 0.85 } }
+	set_temp_variable = { cwic_gr_io = { value = cwic_gr_inv multiply = cwic_gr_ord } }
+	# New methods come faster until 1973
+	set_temp_variable = { cwic_gr_fr = 0.26 }
+	if = {
+		limit = { check_variable = { global.year < 1974 } }
+		set_temp_variable = { cwic_gr_fr = 0.65 }
+	}
+	# Room to catch up with the leader's income per head; planned economies take over foreign methods at half the pace.
+	set_temp_variable = { cwic_gr_gap = 0 }
+	set_variable = { cwic_gr_lead = 100 }
+	if = {
+		limit = {
+			check_variable = { grossdomesticproductcapita > 0.001 }
 			check_variable = { grossdomesticproductcapita < global.cwic_ref_gdp_pc }
 		}
-		set_temp_variable = { cwic_absorb = { value = National_HDI subtract = 0.45 divide = 0.15 min = 1 max = 0 } }
-		# Technical help: half as much again, at least a quarter, for the months it ran in the past year.
-		if = {
-			limit = { check_variable = { cwic_tec_m > 0 } }
-			set_temp_variable = { cwic_tec_s = { value = cwic_tec_m divide = 12 min = 1 } }
-			set_temp_variable = { cwic_tec_a = { value = cwic_absorb multiply = 1.5 max = 0.25 } }
-			subtract_from_temp_variable = { cwic_tec_a = cwic_absorb }
-			multiply_temp_variable = { cwic_tec_a = cwic_tec_s }
-			add_to_temp_variable = { cwic_absorb = cwic_tec_a }
-		}
-		if = {
-			limit = { check_variable = { economic_x_axis < 7 } }
-			multiply_temp_variable = { cwic_absorb = 0.5 }
-		}
-		set_temp_variable = { cwic_catch = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 min = 4 } }
-		multiply_temp_variable = { cwic_catch = cwic_absorb }
-		multiply_temp_variable = { cwic_catch = 0.04 }
-		clamp_temp_variable = { var = cwic_catch min = 0 max = 0.10 }
-		add_to_temp_variable = { cwic_catch = 1 }
-		multiply_variable = { cwic_start_productivity = cwic_catch }
+		set_temp_variable = { cwic_gr_gap = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 min = 4 multiply = 1.7 } }
+		set_variable = { cwic_gr_lead = { value = grossdomesticproductcapita divide = global.cwic_ref_gdp_pc multiply = 100 } }
 	}
-	set_variable = { cwic_tec_m = 0 }
+	if = {
+		limit = { check_variable = { economic_x_axis < 7 } }
+		multiply_temp_variable = { cwic_gr_gap = 0.5 }
+	}
+	# Technical help: share of the months since the last pass
+	set_temp_variable = { cwic_gr_tec = 0 }
+	if = {
+		limit = { check_variable = { cwic_tec_m > cwic_tec_seen } check_variable = { cwic_gr_step > 0 } }
+		set_temp_variable = { cwic_gr_tec = { value = cwic_tec_m subtract = cwic_tec_seen divide = cwic_gr_step min = 1 } }
+	}
+	set_variable = { cwic_tec_seen = cwic_tec_m }
+	set_variable = { cwic_gr_avg = 0 }
+	set_variable = { cwic_gr_edu = 0 }
+	set_variable = { cwic_gr_inf = 0 }
+}
+# State scope, PREV = owner, after cwic_growth_inputs. Education decides how much of the new methods and of the gap a state can use,
+# infrastructure how fast. Technical help adds half as much again to what it can take over, at least a quarter.
+# Leaves the yearly growth in temp cwic_st_g.
+cwic_state_grow = {
+	set_temp_variable = { cwic_st_e = { value = HDI_EDU divide = 0.3 min = 1.2 } }
+	set_temp_variable = { cwic_st_h = { value = cwic_st_e multiply = 1.5 max = 0.25 subtract = cwic_st_e multiply = cwic_gr_tec add = cwic_st_e } }
+	set_temp_variable = { cwic_st_r = { value = building_level@state_infrastructure add = building_level@infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 0.85 min = 1.15 } }
+	set_temp_variable = { cwic_st_g = { value = cwic_gr_gap multiply = cwic_st_h add = { value = cwic_gr_fr multiply = cwic_st_e } multiply = cwic_gr_io multiply = cwic_st_r min = 8 } }
+	add_to_variable = { cwic_grw = { value = cwic_grw multiply = cwic_st_g multiply = cwic_gr_step divide = 1200 } }
 }

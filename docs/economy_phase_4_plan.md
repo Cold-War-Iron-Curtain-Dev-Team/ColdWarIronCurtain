@@ -152,3 +152,39 @@ Company profits and the rentier checks still read the old six sectors, until ste
 | World growth over three years, old and new | 4.5% and 4.8% from 1949 (one run each; China's war went differently), 3.1% and 2.9% from 1980 |
 
 A rate of 8% a month was tried first and cost 0.3 to 0.8 points of growth a year over the first three years.
+
+## Step 3: growth has causes
+
+Live. `cwic_apply_catch_up_growth` is gone. Every monthly pass (`cwic_growth_inputs` for the country, `cwic_state_grow` for each state) moves the state's growth index `cwic_grw`, which starts at 100 and multiplies its output. Raw materials keep their fixed unit value and do not take it.
+
+Growth in % a year = investment x stability x infrastructure x (new methods x education + 1.7 x gap x education), at most 8.
+
+| Part | Rule |
+|---|---|
+| Education | state `HDI_EDU` / 0.3, at most 1.2. Technical help adds half as much again to what a state can copy, at least 0.25 |
+| Infrastructure | 0.85 + 0.05 per level of the three kinds, at most 1.15 |
+| Investment | 0.4 + (civilian factories free for projects + imported machinery + 2) / (civilian factories + 4), from 0.5 to 1.5 |
+| Stability | 0.85 + 0.2 x stability |
+| New methods | 0.65 until 1973, 0.26 after |
+| Gap | ln(best US GDP per head so far / own), at most 4; half for planned economies |
+
+**Content bonuses** work now. Each counts the change since the start, because starting GDP already contains the starting values. The target is capped at 15% either way per sector and the economy follows by 0.15 points a month. A country's start lasts until its first monthly pass; for AI countries until their third, because they set taxes and leave opening shortages in that time. `food_income_bonus` counts too.
+
+The contraction, stagflation and collapse-spiral crisis ideas lost their output penalties. They fire when GDP falls, so a working penalty kept them going: India lost 10% in its first year. Their other penalties stay.
+
+The Sectors page has a third panel with the causes of growth and each bonus, now and where it is heading.
+
+Three-year runs, growth in % a year:
+
+| | world | USA | SOV | JAP | BRA | RAJ | ENG | KUW |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1949, step 2 | 4.82 | 3.01 | 5.60 | 9.58 | 2.88 | 3.90 | 5.54 | |
+| 1949, step 3 | 5.16 | 3.92 | 6.45 | 9.09 | 3.89 | 2.39 | 6.41 | -0.41 |
+| 1980, step 2 | 2.91 | 2.34 | 3.91 | 3.22 | 3.92 | 2.72 | 2.85 | |
+| 1980, step 3 | 3.33 | 2.77 | 3.95 | 4.07 | 3.89 | 3.13 | 3.35 | 2.18 |
+
+South Korea grew 4.29% from 1980. From 1949 its figure depends on how the Korean War goes.
+
+Checked: all four starting baselines at 0 differences; each bonus at +15% raises its own sector by 15% and no other (metallurgy has no plant in the three countries tested); technical help fresh and after reload (`trade_runtime.py --industry`); the page in a player game.
+
+Open: Kuwait's oil is still undervalued, so it barely grows. Runs longer than three years are not tested.

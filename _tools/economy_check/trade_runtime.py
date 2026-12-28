@@ -833,13 +833,16 @@ def build_industry(directory):
               'if = { limit = { check_variable = { cwic_trq_mdl^trr_i = -1 } } set_temp_variable = { cwic_arm_id = cwic_trq_id^trr_i } } '
               'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }')
     red = 'set_politics = { ruling_party = communism elections_allowed = no }'
-    catch = ''.join(f'{t} = {{ set_temp_variable = {{ trr_a = cwic_start_productivity }} set_temp_variable = {{ trr_m = cwic_tec_m }} cwic_apply_catch_up_growth = yes '
-                    f'set_temp_variable = {{ trr_b = cwic_start_productivity }} cwic_apply_catch_up_growth = yes '
-                    f'log = "{MARK}catch;{t};[?trr_m|.0];[?trr_a|.5];[?trr_b|.5];[?cwic_start_productivity|.5];[?National_HDI|.5];'
-                    '[?grossdomesticproductcapita|.5];[?global.cwic_ref_gdp_pc|.5];[?economic_x_axis|.3]" } ' for t in ('GUA', 'FIN'))
+    grow = ('cwic_growth_inputs = yes set_temp_variable = { trr_t = cwic_gr_tec } capital_scope = { cwic_state_grow = yes '
+            'set_temp_variable = { trr_e = HDI_EDU } set_temp_variable = { trr_r = cwic_st_r } } ')
+    catch = ''.join(f'{t} = {{ set_temp_variable = {{ cwic_gr_hold = 0 }} set_temp_variable = {{ cwic_econ_steps = 2 }} '
+                    f'set_variable = {{ cwic_tec_seen = cwic_tec_m }} subtract_from_variable = {{ cwic_tec_seen = 1 }} ' + ''.join(
+                        f'{grow} log = "{MARK}catch;{t};{share};[?trr_t|.5];[?cwic_st_g|.5];[?trr_e|.5];[?trr_r|.5];[?cwic_gr_inv|.5];[?cwic_gr_ord|.5];'
+                        '[?grossdomesticproductcapita|.5];[?global.cwic_ref_gdp_pc|.5];[?economic_x_axis|.3]" ' for share in ('0.5', '0')) + '} '
+                    for t in ('GUA', 'FIN'))
     events = {2: f'cwic_arms_init = yes USA = {{ {like} }} {cash} URG = {{ set_variable = {{ currentMoney = 0 }} }} CHL = {{ add_opinion_modifier = '
                  f'{{ target = USA modifier = large_increase }} }} {sign}',
-              20: f'NIC = {{ {red} }} BOL = {{ {red} }}', 50: cancel, 135: 'USA = { set_variable = { global.cwic_ref_gdp_pc = grossdomesticproductcapita } } ' + catch}
+              20: f'NIC = {{ {red} }} BOL = {{ {red} }}', 50: cancel, 135: catch}
     state = ' '.join(f'{t} = {{ log = "{MARK}in;[?global.trr_day|.0];{t};[?cwic_mach_in|.0];[?cwic_mach_gain|.5];'
                      f'[?num_of_civilian_factories_available_for_projects|.0];[?modifier@production_speed_infrastructure_factor|.5]" }}' for t in INDUSTRY_IN)
     state += ' ' + ' '.join(f'{t} = {{ log = "{MARK}months;[?global.trr_day|.0];{t};[?cwic_tec_m|.0]" }}' for t in TECH_MONTHS)
@@ -890,16 +893,16 @@ def check_industry(paths):
         if {r[2] for r in field(rows, 'CWIC_M1;ART')} - {'USA', 'SOV'} or not field(rows, 'CWIC_M1;ART'):
             failures.append(f'{name}: technical aid paid by {field(rows, "CWIC_M1;ART")}')
         catch = field(rows, MARK + 'catch')
-        for tag, n, before, helped, after, hdi, pc, ref, axis in catch:
-            before, helped, after, hdi, pc, ref, axis = map(float, (before, helped, after, hdi, pc, ref, axis))
-            base = min(1, max(0, (hdi - .45) / .15))
-            for share, was, now in ((min(1, int(n) / 12), before, helped), (0, helped, after)):
-                absorb = base + (max(.25, base * 1.5) - base) * share
-                want = 1 + min(.1, min(4, math.log(ref / pc)) * absorb * (.5 if axis < 7 else 1) * .04)
-                if abs(now / was - want) > .0005:
-                    failures.append(f'{name}: {tag} caught up by {now / was:.5f}, expected {want:.5f} with {n} months')
-        if len(catch) != 2:
-            failures.append(f'{name}: catch-up growth logged {catch}')
+        for tag, share, *values in catch:
+            tec, got, edu, roads, invest, order, pc, ref, axis = map(float, values)
+            school = min(1.2, edu / .3)
+            use = school + (max(.25, school * 1.5) - school) * float(share)
+            gap = 1.7 * min(4, math.log(ref / pc)) * (.5 if axis < 7 else 1) if pc < ref else 0
+            want = min(8, (gap * use + .65 * school) * invest * order * roads)
+            if abs(tec - float(share)) > .001 or abs(got - want) > .01:
+                failures.append(f'{name}: {tag} grows {got:.3f}% a year with help {tec}, expected {want:.3f}% with {share}')
+        if len(catch) != 4:
+            failures.append(f'{name}: growth logged {catch}')
         print(name, 'catch-up', catch, 'machinery', {t: came[13 if name == 'fresh' else 45, t] for t in INDUSTRY_IN})
     lent = [Decimal(r[4]) for r in field(logs[0], 'CWIC_M1;ARL') if r[2] == 'CUB']
     if len(lent) < 5 or lent[:5] != [Decimal('.04')] * 5:

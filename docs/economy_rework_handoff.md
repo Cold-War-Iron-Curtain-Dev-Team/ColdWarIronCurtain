@@ -6,7 +6,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-27).** Phases 2 and 3 are finished and live. [Phase 4](economy_phase_4_plan.md) is approved; steps 1 (sector books) and 2 (output belongs to the state) are live. **Next is step 3, "Growth has causes", the riskiest one:** it replaces `cwic_apply_catch_up_growth`, which still moves `cwic_start_productivity` each January and through it every state's `cwic_prod`. Keep world growth near 4.7% from 1949 and 3.1% from 1980, and commit it so that it can be reverted alone. The user will playtest after Phase 4 is complete, so do not wait for notes. There is still no newer workbook.
+**Next session (after 2026-12-27).** Phases 2 and 3 are finished and live. [Phase 4](economy_phase_4_plan.md) is approved; steps 1 (sector books), 2 (output belongs to the state) and 3 ([growth has causes](economy_phase_4_plan.md#step-3-growth-has-causes)) are live. **Next is step 4.** World growth is 5.2% from 1949 and 3.3% from 1980 over three years; about half a point is content bonuses building up, which stops at their cap. The user will playtest after Phase 4 is complete, so do not wait for notes. There is still no newer workbook.
 
 Disabled runs the state output formula once at startup and keeps the result, so a new formula must leave the old one in place there. Check it with `state_baseline.py`: `build DIR --start 1949|1980 [--disabled]`, run it with `sandbox.sh go`, then `check` the log; it must report 0 differences. Resave the Full figures only when a step changes starting output on purpose.
 
@@ -172,7 +172,7 @@ Terms approved by the user on 2026-12-26. Both are arms contract rows with a neg
 | | Machinery (`-1`) | Technical help (`-2`) |
 |---|---|---|
 | What arrives | lots; one lot is one civilian factory's building work for that month, wasted if nothing is built | engineers for 24 months |
-| Effect | civilian construction faster by lots / factories free for construction, at most double (`cwic_machinery`) | catch-up growth 50% faster, at least a quarter of the full rate below HDI 0.45, for the months it ran in the year; growth is kept |
+| Effect | civilian construction faster by lots / factories free for construction, at most double (`cwic_machinery`) | states copy foreign methods as if their education were half as high again, at least 0.25, for the months it ran; growth is kept |
 | Price | $50M a lot plus freight, 6 to 24 months | 0.3% of the recipient's GDP a year, fixed at signing |
 | Limits | buyer 30% of its civilian factories and at least one lot; seller 10%, from 10 factories, and builds that much slower | one programme per recipient; provider with twice the GDP per head |
 | Who | anyone with arms access | the licence circle: faction, overlord, opinion of at least 25 |
@@ -235,7 +235,7 @@ The user asked for the recommended terms without further questions. One three-ye
 | Goods one decade behind no longer cause crisis level 1 | `cg_outdated_free` |
 | Basic and durable goods keep a quarter of the planned output without materials, not half. Probably why more orders go unmet; not tested separately. | `cg_floor_base` |
 | Raw prices follow half the swing in the share sold, and the usual share drifts 3% a month toward the current one | `cwic_update_world_resource_market` |
-| Productivity grows 1% a year everywhere from 1950 to 1973 | `cwic_apply_catch_up_growth` |
+| Growth per state from education, infrastructure, investment, stability and the gap to the leader | `cwic_growth_inputs`, `cwic_state_grow` |
 
 A four-year game from 1980 confirms this: Soviet cash peaked at 824 D and ended at 611, world cash ended at 4964 against 5101 at the start, at most one country a month in the sample was at crisis level 2 or more, and unmet basic goods orders stayed between 6% and 15% a year. US cash fell from 1094 to 153 D after October 1982, when scripted content cut personal taxes; the yearly rule only answers in January.
 

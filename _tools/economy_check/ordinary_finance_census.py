@@ -108,6 +108,9 @@ RIGHTS_ORACLE = '3180bee5c1'
 # Reviewed balancing of 2026-12-26: files with these contents are compared as they were before it.
 BALANCE_ORACLE = 'a4e28fa467'
 BALANCE_SHA256 = {
+    'common/ideas/CWIC_crisis_ideas.txt': '4efc83ab7272193831a080410c7256c283c1a74c4450b6d0de4f637ecfc99814',
+    'common/on_actions/CWIC_Economy_Log_on_actions.txt': '9bc747d14d60843d2d1d3ccd1aada190f3ec5e7c0d67e712965ea291797955e1',
+    'common/scripted_effects/IC_Economy_Effects.txt': '10c94c2e7d88dd9ae859a915a1a502850dcd5b36d953695511044d12a48e6bbe',
     'common/scripted_effects/IC_FX_Effects.txt': '11c5ff9ad44223abe783b3eacdd3a836cd07b5f4ec17e1894957cc516d14388c',
     'common/scripted_guis/CWIC_crisis_alert_gui.txt': 'c710cb296d7bc05e1c78540beaf506614502ab7c4fb24e6679f0dc22be4247f7',
     'interface/Finance_Tab.gui': '76e7d712e09189e50b7c069be4506c29ed9585b719b98f68309f6f3a3c47f343',
@@ -130,7 +133,7 @@ BALANCE_SHA256 = {
     'common/national_focus/YAN_50s_Victory.txt': 'c0bb8a2d1ff364e207f568c30196e5741e561cc7def7a2ecfd4866eb5a1df04d',
     'common/on_actions/00_on_actions.txt': '0af963f2efc17d0750a567686abf7ff1477d509ca324c5c0ecbaeb99b9535914',
     'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
-    'common/scripted_effects/IC_Econ_2024.txt': 'ecfa012ed1efad8c0f4d4785de9003f1a5fa067b2d7e337e73210c6d758cc4c5',
+    'common/scripted_effects/IC_Econ_2024.txt': '3b78d02381c2db9a0e26f5291d9781696ecac4bea6a67210bcc77e19968ad86e',
     'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
     'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',
     'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '0d2a89f3f6f09c7eaca986e8374c4f095c5d644ee9f197253e72ffdd5dceb650',
@@ -145,7 +148,7 @@ BALANCE_SHA256 = {
     'interface/Trade_Finance_Pages.gui': 'c4c7ba4610506448cbdd24d206858cda26bb344250cef60ce2210028e1774abb',
     'interface/Trade_Tab.gui': '6041c26e881d5073b20b3c8c839f70ec534847f5ce7d823b7b52f1301ec79a34',
     'localisation/english/CWIC_MNC_l_english.yml': 'd3e6ae827c9d679418adb879374913c640e57b9866d3276f7c7b5a116009d932',
-    'localisation/english/CWIC_core_l_english.yml': '23892dec498511d95cbcbec1b85ebb29a713df2a1f03296384151c7916607371',
+    'localisation/english/CWIC_core_l_english.yml': '31fe0e27151807be1aa65cd8f1b30003d39040dc3866416f052500207e785912',
     'localisation/english/CWIC_misc_l_english.yml': '4927baec577443c265decf7426f4ac2079bc7174c976eb7800922f5e546671a9',
     'localisation/english/custom_trade_stuff_l_english.yml': '25ff5f7a2f0a68c395fb241126cf61eaf1624dbf7fb1aec62f284abe48ee2655',
     'localisation/english/trade_finance_pages_l_english.yml': '474a3cb401d5c467bb36465ff55394e6ca90d1efc61eb365837710ea508ba4b9',
