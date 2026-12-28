@@ -18,7 +18,7 @@ const Reader=(()=>{
  const hit=(a,x,y,w,h,name)=>btn(a,'','class="hit" title="'+esc(name)+'" aria-label="'+esc(name)+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"');
  function save(){try{localStorage.setItem(store,JSON.stringify(s))}catch{}}
  function fit(){
-   scale=Math.min(1,(innerWidth-8)/($('case').offsetWidth),(innerHeight-10)/600);
+   scale=Math.min(1,(innerWidth-8)/($('case').offsetWidth),(innerHeight-10)/$('case').offsetHeight);
    $('stage').style.zoom=scale;
    for(const node of [$('case'),other])if(node.style.left&&!node.hidden)place(node,parseFloat(node.style.left),parseFloat(node.style.top));
  }
