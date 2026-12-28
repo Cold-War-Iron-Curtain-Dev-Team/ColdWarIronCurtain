@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Step 1 is live; GDP, taxes and trade have not changed.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 and 2 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -65,7 +65,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | | What you will see | Done when |
 |---|---|---|
 | **1. Books** (live) | A Sectors page in Finance with nine sectors that add up to 100% of GDP, by country and state. GDP, taxes and trade stay the same. | Every state's output equals the baseline at both starts; taxes, exports and company profits still read the old six |
-| **2. Output belongs to the state** | Conquest, occupation and bombing have the right effect. Output changes gradually instead of jumping. Mines and wells no longer grow by themselves. Taxes and exports read the new sectors. | Start GDP matches the baseline; a moved state keeps its output; an occupied one is counted once; a fixed well stays fixed; a repaired factory recovers |
+| **2. Output belongs to the state** (live) | Conquest, occupation and bombing have the right effect. Output changes gradually instead of jumping. Mines and wells no longer grow by themselves. Taxes and exports read the new sectors. | Start GDP matches the baseline; a moved state keeps its output; an occupied one is counted once; a fixed well stays fixed; a repaired factory recovers |
 | **3. Growth has causes** | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
 | **4. Modernity** | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
 | **5. First projects** | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
@@ -80,7 +80,7 @@ Factories, slots and extraction buildings do not change until Phase 5. Steel, co
 
 ## Step 1: how output is split
 
-`cwic_calc_state_sectors` fills `cwic_sec^0` to `^8` in each state right after the state formula, and in each country as the sum. The order is the one in D1. The last sector is what remains, so the nine always equal output. Only the Sectors page and the Overview pie read them. Disabled does not compute them.
+`cwic_calc_state_sectors` fills `cwic_sec^0` to `^8` in each state right after the state formula, and in each country as the sum. The order is the one in D1. The last sector is what remains, so the nine always equal output. The Sectors page, the Overview pie and, since step 2, corporate tax and private exports read them. Disabled does not compute them.
 
 Buildings go to their own sectors: mines and wells to extraction; mills, arms factories and docks to heavy industry; civilian factories 25% heavy, 55% manufacturing and 20% construction; office parks 45% commerce, 35% finance, 5% tourism and 15% public; farms to agriculture, less up to 80% counted as food processing in rich states. The rest of output, which is plain workforce, is divided by the state's income per head (`cwic_state_gdp_pc`):
 
@@ -124,3 +124,31 @@ The table is fitted to value added by sector in the [GGDC 10-Sector Database](ht
 | Kuwait 1980 | 53 | 9 | 3 | 10 | 4 | 10 | 1 | 1 | 9 |
 
 Known errors, all for step 2 or later because fixing them would change GDP or needs data the state does not hold: oil and mining countries show too little extraction (Kuwait 20% in 1949) and too much farming, because the state formula undervalues raw output; the USSR shows no lean towards heavy industry.
+
+## Step 2: output belongs to the state
+
+`cwic_update_state_output` replaces `cwic_calc_state_output` when the rule is on; both start from `cwic_calc_state_inputs`. The old formula still runs once for Disabled. Starting figures match the saved baseline digit for digit at both starts.
+
+| Rule | How |
+|---|---|
+| Productivity stays with the state | `cwic_prod` in each state. The owner's yearly growth moves it in proportion. A new owner's level does not. |
+| New capacity takes effect over months | `cwic_cap` carries six groups (civilian, services, military, mills, farms, workforce) and closes a quarter of the gap each month. AI countries close three months at once on their quarterly pass. |
+| Demolished levels go at once, damaged ones while damaged | `cwic_lvl` holds last month's levels; `non_damaged_building_level@` gives the share still working, infrastructure included |
+| Mines and wells do not grow by themselves | Volume times a unit value fixed at the start (`cwic_rgo_v`) |
+| Occupied land (D5) | `cwic_state_occupied`: the owner gets nothing, the controller half. A controller that is an ally, overlord, subject or fighting on the same side does not count as an occupier. Greece's one occupied state in 1949 counts from June, so the starting target holds. |
+| Corporate tax | Mix = half of (commerce + finance + tourism - farming, as a share of GDP, less 0.19) |
+| Private exports | Weight = 0.75 x (extraction + heavy industry + manufacturing + a quarter of farming) + tourism. The USA's share of the 1949 weight falls from 38% to about 32%; India's rises from 0.5% to about 3%. |
+
+Company profits and the rentier checks still read the old six sectors, until step 8.
+
+| Test, 2026-12-27 | Result |
+|---|---|
+| Belgian state to Spain | 284.0 to 284.1 in 1949, 1,796.7 to 1,797.0 in 1980 (it used to jump) |
+| Venezuelan states held by Colombia | Eight of nine held in 1949: Venezuela's GDP 80 to 6, Colombia's 319 to 356. Venezuela's cash stayed positive. |
+| Two damaged factories in Canada | 162.7 to 0 while damaged, back in step with the repair. An AI country can notice up to three months late. |
+| Two factories razed in Sweden, three built in Italy | 114.4 to 0 at the next close; 183.8 to 245.1 at the first, measured at the slower trial rate below |
+| Save and reload, both starts | Carried capacity the same in every state 25 days later, except one state in 1980 |
+| Unit value of raw materials over 255 days and New Year 1950 | No drift in any state |
+| World growth over three years, old and new | 4.5% and 4.8% from 1949 (one run each; China's war went differently), 3.1% and 2.9% from 1980 |
+
+A rate of 8% a month was tried first and cost 0.3 to 0.8 points of growth a year over the first three years.

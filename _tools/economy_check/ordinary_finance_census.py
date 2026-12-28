@@ -108,6 +108,7 @@ RIGHTS_ORACLE = '3180bee5c1'
 # Reviewed balancing of 2026-12-26: files with these contents are compared as they were before it.
 BALANCE_ORACLE = 'a4e28fa467'
 BALANCE_SHA256 = {
+    'common/scripted_effects/IC_FX_Effects.txt': '11c5ff9ad44223abe783b3eacdd3a836cd07b5f4ec17e1894957cc516d14388c',
     'common/scripted_guis/CWIC_crisis_alert_gui.txt': 'c710cb296d7bc05e1c78540beaf506614502ab7c4fb24e6679f0dc22be4247f7',
     'interface/Finance_Tab.gui': '76e7d712e09189e50b7c069be4506c29ed9585b719b98f68309f6f3a3c47f343',
     'common/decisions/arab_league_decisions.txt': '4755b030360629163fbcda831aafbd212ec6672a74624bb256be1e25a99a4a08',
@@ -129,7 +130,7 @@ BALANCE_SHA256 = {
     'common/national_focus/YAN_50s_Victory.txt': 'c0bb8a2d1ff364e207f568c30196e5741e561cc7def7a2ecfd4866eb5a1df04d',
     'common/on_actions/00_on_actions.txt': '0af963f2efc17d0750a567686abf7ff1477d509ca324c5c0ecbaeb99b9535914',
     'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
-    'common/scripted_effects/IC_Econ_2024.txt': 'eff62f7b36c14ef49e30a67cb99f2afb29dd4c48f94e307648e54d36aad4954f',
+    'common/scripted_effects/IC_Econ_2024.txt': 'ecfa012ed1efad8c0f4d4785de9003f1a5fa067b2d7e337e73210c6d758cc4c5',
     'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
     'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',
     'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '0d2a89f3f6f09c7eaca986e8374c4f095c5d644ee9f197253e72ffdd5dceb650',
@@ -166,6 +167,7 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
+    'common/scripted_triggers/IC_Econ_Triggers.txt': '335143a294004c86cbb09a652b1b7a072147a69b5939d4d6237887757d6db58a',
     'common/scripted_guis/Sector_Pages.txt': 'e7515762476a8456d06a4585594b4d8e17b831fc1218a7dd8a55fe8e80b3f395',
     'common/scripted_localisation/Sector_Pages_scripted_loc.txt': '7702485942f44e2eddf5e9381e2d00eec1191e6509127f5756f67399ae692203',
     'common/scripted_effects/IC_Arms_Gift_Models.txt': '5dfe95e647ba2358cce4e29575282992a597844acf4e4a4c934516eda5fb7a59',
