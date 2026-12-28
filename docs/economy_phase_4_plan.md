@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 and 2 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 to 4 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -66,8 +66,8 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 |---|---|---|
 | **1. Books** (live) | A Sectors page in Finance with nine sectors that add up to 100% of GDP, by country and state. GDP, taxes and trade stay the same. | Every state's output equals the baseline at both starts; taxes, exports and company profits still read the old six |
 | **2. Output belongs to the state** (live) | Conquest, occupation and bombing have the right effect. Output changes gradually instead of jumping. Mines and wells no longer grow by themselves. Taxes and exports read the new sectors. | Start GDP matches the baseline; a moved state keeps its output; an occupied one is counted once; a fixed well stays fixed; a repaired factory recovers |
-| **3. Growth has causes** | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
-| **4. Modernity** | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
+| **3. Growth has causes** (live) | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
+| **4. Modernity** (live) | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
 | **5. First projects** | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
 | **6. Decades and situations** | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
 | **7. Farming and export crops** | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
@@ -188,3 +188,26 @@ South Korea grew 4.29% from 1980. From 1949 its figure depends on how the Korean
 Checked: all four starting baselines at 0 differences; each bonus at +15% raises its own sector by 15% and no other (metallurgy has no plant in the three countries tested); technical help fresh and after reload (`trade_runtime.py --industry`); the page in a player game.
 
 Open: Kuwait's oil is still undervalued, so it barely grows. Runs longer than three years are not tested.
+
+## Step 4: modernity
+
+Live. Each country has four branches: metallurgy, machinery, electronics and farming. `cwic_plant^0-3` holds the average year of the equipment in use. `cwic_plant_update` moves it after every full economy pass.
+
+| Rule | How |
+|---|---|
+| Start | Ten years old in the USA. Older by 8 years for each step of income gap (natural logarithm) and by up to 15 for low schooling, at most 50. In 1980 also: US steel -8; Japanese steel and electronics +6, machinery +3; Soviet steel -4, electronics -8, farming -6; West German machinery +4; Korean steel +8, electronics +6 |
+| Renewal | 6% of the plant a year, times investment from step 3. New plant is up to 20 years behind the frontier where schooling is poor. Plant never gets older by itself |
+| Frontier | The first year of the current decade, worked out from the date. Nothing is stored, so a reload cannot apply it twice |
+| Modern | 100% less 1.5 points for each year behind the frontier, at least 10% |
+| Sales | Private export weight x (0.6 + 0.4 x modern). Heavy industry uses metallurgy and machinery, manufacturing uses machinery and electronics, farming its own. Raw materials and tourism are not affected. World payments are a fixed pool, so this moves shares |
+
+GDP and physical output do not read plant age; projects in step 5 will. The Sectors page switches its lower panel between growth and plant, and names the typical method from the workbook.
+
+| Modern, % (metallurgy) | USA | UK | West Germany | France | Japan | USSR | Brazil | India |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| July 1949 | 99 | 87 | 84 | 90 | 86 | 84 | 64 | 45 |
+| April or May 1980 | 73 | 81 | 82 | 82 | 90 | 66 | 57 | 29 |
+
+Checked: starting output at 0 differences at both starts; over New Year 1950 the UK's plant went from 87% to 73% modern and no country's plant got older or lost output for it; plant after reload the same in 1980 and within 0.1 year in 1949; three-year growth 5.2% and 3.4%, no negative reserves; the page in a player game.
+
+Not covered: conquest does not mix the two countries' plant ages, which waits for host states in step 5.

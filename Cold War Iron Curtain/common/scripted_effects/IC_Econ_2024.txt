@@ -300,6 +300,13 @@ cwic_sectors_page_refresh = {
 		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
 		add_to_array = { cwic_scv_b = cwic_sc_p }
 	}
+	clear_array = cwic_scv_c
+	for_each_loop = {
+		array = cwic_plant_c
+		value = v
+		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
+		add_to_array = { cwic_scv_c = cwic_sc_p }
+	}
 	cwic_sectors_page_rows = yes
 }
 cwic_sectors_page_rows = {
@@ -529,6 +536,10 @@ gdp_calculation_effect = {
 			}
 			set_variable = { global.cwic_ref_gdp_pc = grossdomesticproductcapita }
 		}
+	}
+	if = {
+		limit = { cwic_economy_enabled = yes check_variable = { cwic_econ_skip = 0 } }
+		cwic_plant_update = yes
 	}
 	GDP_Extra_Calcs = yes
 	if = {
@@ -1512,6 +1523,93 @@ CWIC_econ_drift_vars = {
 	add_to_array =  { productivity_array = other_resources_income_bonus_drift }
 	add_to_array =  { productivity_array = dockyard_income_bonus_drift }
 }
+# Plant: the average year of the equipment in use, per branch (cwic_plant^0-3: metallurgy, machinery, electronics, farming).
+# The frontier is the start of the current decade. It never touches cwic_plant or output; old plant only sells less
+# (cwic_plant_c, read by cwic_fx_private_terms). Country scope, after the state pass.
+cwic_plant_update = {
+	set_temp_variable = { cwic_pl_f = { value = global.year divide = 10 } }
+	round_temp_variable = cwic_pl_f
+	multiply_temp_variable = { cwic_pl_f = 10 }
+	if = {	# rounding goes to the nearest decade
+		limit = { check_variable = { cwic_pl_f > global.year } }
+		subtract_from_temp_variable = { cwic_pl_f = 10 }
+	}
+	set_temp_variable = { cwic_pl_e = { value = cwic_gr_edu divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } min = 1 max = 0 } }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_bon_n < 2 }
+				NOT = { check_variable = { cwic_plant^num = 4 } }
+			}
+		}
+		# Start: ten years old in the richest country, older with lower income and schooling
+		set_temp_variable = { cwic_pl_o = 0 }
+		if = {
+			limit = {
+				check_variable = { grossdomesticproductcapita > 0.001 }
+				check_variable = { grossdomesticproductcapita < global.cwic_ref_gdp_pc }
+			}
+			set_temp_variable = { cwic_pl_o = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 multiply = 8 } }
+		}
+		set_temp_variable = { cwic_pl_o = { value = 1 subtract = cwic_pl_e multiply = 15 add = cwic_pl_o min = 50 } }
+		clear_array = cwic_plant
+		for_loop_effect = {
+			end = 4
+			set_temp_variable = { cwic_pl_t = { value = global.year subtract = 10 subtract = cwic_pl_o } }
+			add_to_array = { cwic_plant = cwic_pl_t }
+		}
+		if = {
+			limit = { check_variable = { cwic_bon_n < 2 } cwic_started_from_1980_bookmark = yes date < 1980.6.1 }
+			if = {
+				limit = { original_tag = USA }	# open hearths kept running
+				subtract_from_variable = { cwic_plant^0 = 8 }
+			}
+			else_if = {
+				limit = { original_tag = JAP }
+				add_to_variable = { cwic_plant^0 = 6 }
+				add_to_variable = { cwic_plant^1 = 3 }
+				add_to_variable = { cwic_plant^2 = 6 }
+			}
+			else_if = {
+				limit = { original_tag = SOV }
+				subtract_from_variable = { cwic_plant^0 = 4 }
+				subtract_from_variable = { cwic_plant^2 = 8 }
+				subtract_from_variable = { cwic_plant^3 = 6 }
+			}
+			else_if = {
+				limit = { original_tag = WGR }
+				add_to_variable = { cwic_plant^1 = 4 }
+			}
+			else_if = {
+				limit = { original_tag = KOR }
+				add_to_variable = { cwic_plant^0 = 8 }
+				add_to_variable = { cwic_plant^2 = 6 }
+			}
+		}
+	}
+	else = {
+		# 6% of the plant is replaced a year at normal investment. Schooling limits how new the replacement is.
+		set_temp_variable = { cwic_pl_n = { value = cwic_pl_e subtract = 1 multiply = 20 add = cwic_pl_f } }
+		set_temp_variable = { cwic_pl_r = { value = cwic_gr_inv multiply = cwic_gr_step multiply = 0.005 } }
+		for_loop_effect = {
+			end = 4
+			value = cwic_pl_i
+			add_to_variable = { cwic_plant^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant^cwic_pl_i max = 0 multiply = cwic_pl_r } }
+		}
+	}
+	# How modern: 1.5% less for each year behind the frontier. Sales: from 64% of what the same output sells with new plant.
+	clear_array = cwic_plant_m
+	clear_array = cwic_plant_c
+	for_loop_effect = {
+		end = 4
+		value = cwic_pl_i
+		set_temp_variable = { cwic_pl_t = { value = cwic_pl_f subtract = cwic_plant^cwic_pl_i max = 0 multiply = 1.5 } }
+		set_temp_variable = { cwic_pl_t = { value = 100 subtract = cwic_pl_t max = 10 } }
+		add_to_array = { cwic_plant_m = cwic_pl_t }
+		set_temp_variable = { cwic_pl_t = { value = cwic_pl_t multiply = 0.004 add = 0.6 } }
+		add_to_array = { cwic_plant_c = cwic_pl_t }
+	}
+}
 # Country scope, before the state pass, economy rule on. What the state pass needs to know about the owner.
 # Growth, in percent a year: investment x stability x (new methods + catching up), finished per state in cwic_state_grow.
 # Bonuses: cwic_bon^0-7 (factories, offices, arms factories, dockyards, foundries, metallurgy, farms, raw materials) and ^8 for
@@ -1523,6 +1621,14 @@ cwic_growth_inputs = {
 		limit = { check_variable = { cwic_gr_hold = 1 } }	# seeding passes stand for no time
 		set_temp_variable = { cwic_gr_step = 0 }
 		set_variable = { cwic_bon_n = 0 }
+		if = {	# countries set up before the USA need its income too
+			limit = { NOT = { check_variable = { global.cwic_ref_gdp_pc > 0 } } }
+			set_variable = { global.cwic_ref_gdp_pc = 42 }
+			if = {
+				limit = { cwic_started_from_1980_bookmark = yes }
+				set_variable = { global.cwic_ref_gdp_pc = 81.5 }
+			}
+		}
 	}
 	else = {
 		add_to_variable = { cwic_bon_n = 1 }
