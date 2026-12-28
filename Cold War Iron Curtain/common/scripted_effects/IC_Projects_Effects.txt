@@ -1,0 +1,475 @@
+# Investment projects: one per branch (0 metallurgy, 1 machinery, 2 electronics, 3 farming), placed in a host state.
+# Every month pays once and installs that month's share, so a stopped project keeps what was paid for.
+# Country arrays: cwic_pj_k kind (0 none, 1 modernise, 2 expand), _s host, _n months left, _c monthly cost in billions, _q output and
+# _g plant years x branch output installed a month, _r route (0 own funds, 1 licence, 2 technical help, 3 imported machinery),
+# _p licence giver, _y year of the plant, _m months waited, _w state: 0 running, 1 no cash, 2 no contract, 3 no machinery,
+# 4 host occupied, 10 finished, 11 stopped for lack of money, 12 for lack of a contract, 13 host lost, 14 stopped by the government.
+# State arrays: cwic_pj_out output added per branch before growth, cwic_pj_yr plant years x branch output.
+
+# Any scope with sector books, temp cwic_pj_b: output of the branch into temp cwic_br_b.
+cwic_branch_size = {
+	set_temp_variable = { cwic_br_b = { value = cwic_sec^0 multiply = 0.3 } }
+	if = {
+		limit = { check_variable = { cwic_pj_b = 0 } }
+		set_temp_variable = { cwic_br_b = { value = cwic_sec^2 multiply = 0.4 } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_b = 1 } }
+		set_temp_variable = { cwic_br_b = { value = cwic_sec^2 multiply = 0.3 add = { value = cwic_sec^3 multiply = 0.1 } } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_b = 2 } }
+		set_temp_variable = { cwic_br_b = { value = cwic_sec^3 multiply = 0.15 } }
+	}
+}
+
+cwic_projects_init = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_pj_k^num = 4 } } }
+		resize_array = { array = cwic_pj_k value = 0 size = 4 }
+		resize_array = { array = cwic_pj_s value = 0 size = 4 }
+		resize_array = { array = cwic_pj_n value = 0 size = 4 }
+		resize_array = { array = cwic_pj_c value = 0 size = 4 }
+		resize_array = { array = cwic_pj_q value = 0 size = 4 }
+		resize_array = { array = cwic_pj_g value = 0 size = 4 }
+		resize_array = { array = cwic_pj_r value = 0 size = 4 }
+		resize_array = { array = cwic_pj_p value = 0 size = 4 }
+		resize_array = { array = cwic_pj_y value = 0 size = 4 }
+		resize_array = { array = cwic_pj_m value = 0 size = 4 }
+		resize_array = { array = cwic_pj_w value = 0 size = 4 }
+	}
+}
+
+# Country scope, temps cwic_pj_b (branch) and cwic_pj_rt (route), variable cwic_pj_cur (host). A project covers 3% of the branch, or a
+# quarter of what the host has. It costs three years of the output that expanding adds, less for older methods. Results in temps:
+# cwic_pjq_c monthly cost without the licence fee, _n months, _y year of the plant, _qe and _qm output added a year by expanding and
+# modernising, _ge and _gm plant years x branch output.
+cwic_project_quote = {
+	cwic_branch_size = yes
+	set_temp_variable = { cwic_pjq_b = cwic_br_b }
+	set_temp_variable = { cwic_pjq_q = 0 }
+	var:cwic_pj_cur = {
+		if = {
+			limit = { is_owned_by = PREV check_variable = { cwic_sec^num = 9 } }
+			cwic_branch_size = yes
+			set_temp_variable = { cwic_pjq_q = { value = cwic_br_b multiply = 0.25 max = 0 } }
+		}
+	}
+	set_temp_variable = { cwic_pjq_x = { value = cwic_pjq_b multiply = 0.03 max = 0.0001 } }
+	set_temp_variable = { cwic_pjq_q = { value = cwic_pjq_q min = cwic_pjq_x } }
+	cwic_plant_frontier = yes
+	set_temp_variable = { cwic_pjq_y = { value = 1 subtract = cwic_plant_e multiply = 20 } }
+	if = {
+		limit = { check_variable = { cwic_pj_rt = 3 } }
+		multiply_temp_variable = { cwic_pjq_y = 0.5 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_rt > 0 } }
+		set_temp_variable = { cwic_pjq_y = 0 }
+	}
+	set_temp_variable = { cwic_pjq_t = { value = cwic_pjq_y divide = -40 add = 1 multiply = 0.3 multiply = cwic_pjq_q } }
+	set_temp_variable = { cwic_pjq_y = { value = cwic_pl_f subtract = cwic_pjq_y } }
+	set_temp_variable = { cwic_pjq_n = 24 }
+	if = {
+		limit = { check_variable = { cwic_pj_rt = 2 } }
+		set_temp_variable = { cwic_pjq_n = 18 }
+	}
+	set_temp_variable = { cwic_pjq_c = { value = cwic_pjq_t divide = cwic_pjq_n max = 0.0001 } }
+	set_temp_variable = { cwic_pjq_qe = cwic_pjq_q }
+	set_temp_variable = { cwic_pjq_gap = { value = cwic_pjq_y subtract = cwic_plant^cwic_pj_b max = 0 } }
+	set_temp_variable = { cwic_pjq_ge = { value = cwic_pjq_gap multiply = cwic_pjq_q } }
+	set_temp_variable = { cwic_pjq_gm = { value = cwic_pjq_ge multiply = 6.6667 } }
+	set_temp_variable = { cwic_pjq_qm = { value = cwic_pjq_gm multiply = 0.008 } }
+}
+
+# Country scope: richest country that would sell a licence, into variable cwic_pj_giver and temp cwic_pj_found.
+cwic_project_find_giver = {
+	set_temp_variable = { cwic_pj_found = 0 }
+	set_temp_variable = { cwic_pj_best = 0 }
+	every_other_country = {
+		limit = {
+			check_variable = { grossdomesticproductcapita > cwic_pj_best }
+			cwic_ind_gives_tech = yes
+		}
+		set_temp_variable = { cwic_pj_best = grossdomesticproductcapita }
+		set_temp_variable = { cwic_pj_found = 1 }
+		set_variable = { PREV.cwic_pj_giver = THIS.id }
+	}
+}
+
+# Country scope after cwic_project_quote, temp cwic_pj_kn kind. The first payment falls in the next world tick.
+cwic_project_start = {
+	set_variable = { cwic_pj_k^cwic_pj_b = cwic_pj_kn }
+	set_variable = { cwic_pj_s^cwic_pj_b = cwic_pj_cur }
+	set_variable = { cwic_pj_n^cwic_pj_b = cwic_pjq_n }
+	set_variable = { cwic_pj_c^cwic_pj_b = cwic_pjq_c }
+	set_variable = { cwic_pj_r^cwic_pj_b = cwic_pj_rt }
+	set_variable = { cwic_pj_p^cwic_pj_b = cwic_pj_giver }
+	set_variable = { cwic_pj_y^cwic_pj_b = cwic_pjq_y }
+	set_variable = { cwic_pj_m^cwic_pj_b = 0 }
+	set_variable = { cwic_pj_w^cwic_pj_b = 0 }
+	set_variable = { cwic_pj_q^cwic_pj_b = { value = cwic_pjq_qe divide = cwic_pjq_n } }
+	set_variable = { cwic_pj_g^cwic_pj_b = { value = cwic_pjq_ge divide = cwic_pjq_n } }
+	if = {
+		limit = { check_variable = { cwic_pj_kn = 1 } }
+		set_variable = { cwic_pj_q^cwic_pj_b = { value = cwic_pjq_qm divide = cwic_pjq_n } }
+		set_variable = { cwic_pj_g^cwic_pj_b = { value = cwic_pjq_gm divide = cwic_pjq_n } }
+	}
+	cwic_project_log = yes
+}
+
+# Country scope, temps cwic_pj_b and cwic_pj_e (why).
+cwic_project_end = {
+	set_variable = { cwic_pj_w^cwic_pj_b = cwic_pj_e }
+	cwic_project_log = yes
+	set_variable = { cwic_pj_k^cwic_pj_b = 0 }
+}
+cwic_project_log = {
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		log = "CWIC_PJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_pj_b|.0];[?cwic_pj_k^cwic_pj_b|.0];[?cwic_pj_r^cwic_pj_b|.0];[?cwic_pj_n^cwic_pj_b|.0];[?cwic_pj_c^cwic_pj_b|.5];[?cwic_pj_w^cwic_pj_b|.0];[?cwic_pj_q^cwic_pj_b|.5]"
+	}
+}
+
+# Country scope, temp cwic_pj_b: one month of a running project.
+cwic_project_month = {
+	set_variable = { cwic_pj_cur = cwic_pj_s^cwic_pj_b }
+	set_temp_variable = { cwic_pj_e = 0 }
+	set_temp_variable = { cwic_pj_lots = 0 }
+	set_temp_variable = { cwic_pj_fee = 0 }
+	set_temp_variable = { cwic_pj_pay = cwic_pj_c^cwic_pj_b }
+	if = {
+		limit = { NOT = { var:cwic_pj_cur = { is_owned_by = PREV } } }
+		set_temp_variable = { cwic_pj_e = 13 }
+	}
+	else_if = {
+		limit = { var:cwic_pj_cur = { cwic_state_occupied = yes } }
+		set_temp_variable = { cwic_pj_e = 4 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_r^cwic_pj_b = 1 } }
+		set_temp_variable = { cwic_pj_fee = { value = cwic_pj_pay multiply = 0.25 } }
+		add_to_temp_variable = { cwic_pj_pay = cwic_pj_fee }
+		set_variable = { cwic_pj_giver = cwic_pj_p^cwic_pj_b }
+		if = {
+			limit = { NOT = { var:cwic_pj_giver = { exists = yes cwic_arms_access = yes } } }
+			set_temp_variable = { cwic_pj_e = 2 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_r^cwic_pj_b = 2 } }
+		if = {
+			limit = { NOT = { is_in_array = { cwic_trq_mdl = -2 } } }
+			set_temp_variable = { cwic_pj_e = 2 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pj_r^cwic_pj_b = 3 } }
+		if = {
+			limit = { check_variable = { cwic_mach_in > 0 } }
+			# A lot is worth 50 million and covers at most half the bill
+			set_temp_variable = { cwic_pj_lots = { value = cwic_pj_pay multiply = 10 min = cwic_mach_in } }
+			subtract_from_temp_variable = { cwic_pj_pay = { value = cwic_pj_lots multiply = 0.05 } }
+		}
+		else = {
+			set_temp_variable = { cwic_pj_e = 3 }
+		}
+	}
+	if = {	# an AI country goes on with its own money when the contract runs out
+		limit = {
+			is_ai = yes
+			OR = {
+				check_variable = { cwic_pj_e = 2 }
+				check_variable = { cwic_pj_e = 3 }
+			}
+		}
+		set_variable = { cwic_pj_r^cwic_pj_b = 0 }
+		set_temp_variable = { cwic_pj_pay = cwic_pj_c^cwic_pj_b }
+		set_temp_variable = { cwic_pj_fee = 0 }
+		set_temp_variable = { cwic_pj_e = 0 }
+	}
+	if = {
+		limit = { check_variable = { cwic_pj_e = 0 } }
+		set_temp_variable = { cwic_elective_cost = cwic_pj_pay }
+		cwic_try_elective_spend = yes
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			subtract_from_variable = { cwic_mach_in = cwic_pj_lots }
+			if = {
+				limit = { check_variable = { cwic_pj_fee > 0 } }
+				var:cwic_pj_giver = { add_to_variable = { currentMoney = cwic_pj_fee } }
+			}
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_M1;PRJ;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_pj_pay|.5];[?cwic_pj_fee|.5];[?cwic_pj_b|.0]"
+			}
+			set_temp_variable = { cwic_pj_dq = cwic_pj_q^cwic_pj_b }
+			set_temp_variable = { cwic_pj_dg = cwic_pj_g^cwic_pj_b }
+			var:cwic_pj_cur = {
+				if = {
+					limit = { NOT = { check_variable = { cwic_pj_out^num = 4 } } }
+					resize_array = { array = cwic_pj_out value = 0 size = 4 }
+					resize_array = { array = cwic_pj_yr value = 0 size = 4 }
+				}
+				add_to_variable = { cwic_pj_out^cwic_pj_b = { value = cwic_pj_dq multiply = 100 divide = cwic_grw } }
+				add_to_variable = { cwic_pj_yr^cwic_pj_b = cwic_pj_dg }
+			}
+			subtract_from_variable = { cwic_pj_n^cwic_pj_b = 1 }
+			set_variable = { cwic_pj_m^cwic_pj_b = 0 }
+			set_variable = { cwic_pj_w^cwic_pj_b = 0 }
+			if = {
+				limit = { check_variable = { cwic_pj_n^cwic_pj_b < 1 } }
+				set_temp_variable = { cwic_pj_e = 10 }
+			}
+		}
+		else = {
+			set_temp_variable = { cwic_pj_e = 1 }
+		}
+	}
+	if = {	# waiting: stop after half a year
+		limit = { check_variable = { cwic_pj_e > 0 } check_variable = { cwic_pj_e < 5 } }
+		set_variable = { cwic_pj_w^cwic_pj_b = cwic_pj_e }
+		add_to_variable = { cwic_pj_m^cwic_pj_b = 1 }
+		if = {
+			limit = { check_variable = { cwic_pj_m^cwic_pj_b > 6 } }
+			if = {
+				limit = { check_variable = { cwic_pj_e = 1 } }
+				set_temp_variable = { cwic_pj_e = 11 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_pj_e = 4 } }
+				set_temp_variable = { cwic_pj_e = 13 }
+			}
+			else = {
+				set_temp_variable = { cwic_pj_e = 12 }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_pj_e > 9 } }
+		cwic_project_end = yes
+	}
+}
+
+# World tick, after deliveries and before imported machinery speeds up construction.
+cwic_projects_world = {
+	every_country = {
+		if = {
+			limit = { check_variable = { cwic_pj_k^num = 4 } }
+			for_loop_effect = {
+				end = 4
+				value = cwic_pj_b
+				if = {
+					limit = { check_variable = { cwic_pj_k^cwic_pj_b > 0 } }
+					cwic_project_month = yes
+				}
+			}
+		}
+		if = {
+			limit = { is_ai = yes }
+			cwic_projects_ai = yes
+		}
+	}
+}
+
+# AI country, after its full economy pass: at most one new project at a time. All instalments together stay within 30% of the monthly
+# surplus and 1% of the cash above 6% of GDP, and a year of the new one has to leave the cash reserve whole. It takes the largest idle branch it can pay for.
+cwic_projects_ai = {
+	if = {
+		limit = {
+			check_variable = { cwic_econ_tick < 1 }
+			check_variable = { grossdomesticproduct > 0.1 }
+			check_variable = { cwic_plant^num = 4 }
+			check_variable = { cwic_bon_n > 2 }
+		}
+		cwic_projects_init = yes
+		set_temp_variable = { cwic_pj_room = { value = display_balance max = 0 multiply = 0.3 } }
+		add_to_temp_variable = { cwic_pj_room = { value = grossdomesticproduct multiply = -0.06 add = currentMoney max = 0 multiply = 0.01 } }
+		for_loop_effect = {
+			end = 4
+			value = i
+			if = {
+				limit = { check_variable = { cwic_pj_k^i > 0 } }
+				subtract_from_temp_variable = { cwic_pj_room = cwic_pj_c^i }
+			}
+		}
+		set_temp_variable = { cwic_pj_pick = -1 }
+		set_temp_variable = { cwic_pj_best = 0 }
+		for_loop_effect = {
+			end = 4
+			value = cwic_pj_b
+			if = {
+				limit = { check_variable = { cwic_pj_k^cwic_pj_b = 0 } }
+				cwic_branch_size = yes
+				set_temp_variable = { cwic_pj_t = { value = cwic_br_b multiply = 0.0005 } }	# most it can cost a month, with a licence
+				if = {
+					limit = {
+						check_variable = { cwic_br_b > cwic_pj_best }
+						check_variable = { cwic_pj_t < cwic_pj_room }
+					}
+					set_temp_variable = { cwic_pj_best = cwic_br_b }
+					set_temp_variable = { cwic_pj_pick = cwic_pj_b }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_pj_pick > -1 } }
+			set_temp_variable = { cwic_pj_b = cwic_pj_pick }
+			set_temp_variable = { cwic_project_cost = { value = cwic_pj_best multiply = 0.006 } }
+			cwic_trade_held = yes
+			add_to_temp_variable = { cwic_project_cost = cwic_trq_held }
+			if = {
+				limit = { cwic_ai_keeps_project_reserve = yes }
+				cwic_project_best_host = yes
+				if = {
+					limit = { check_variable = { cwic_pj_best > 0 } }
+					set_temp_variable = { cwic_pj_rt = 0 }
+					if = {
+						limit = { is_in_array = { cwic_trq_mdl = -2 } }
+						set_temp_variable = { cwic_pj_rt = 2 }
+					}
+					else_if = {
+						limit = { check_variable = { cwic_mach_in > 0.99 } }
+						set_temp_variable = { cwic_pj_rt = 3 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { cwic_plant_e < 0.85 }
+							NOT = { has_country_flag = cwic_pj_asked }
+						}
+						cwic_project_find_giver = yes
+						if = {
+							limit = { check_variable = { cwic_pj_found = 1 } }
+							set_temp_variable = { cwic_pj_rt = 1 }
+						}
+						else = {
+							set_country_flag = { flag = cwic_pj_asked value = 1 days = 360 }
+						}
+					}
+					cwic_project_quote = yes
+					set_temp_variable = { cwic_pj_kn = 2 }
+					if = {	# newer plant also sells better abroad
+						limit = { check_variable = { cwic_pjq_gap > 15 } }
+						set_temp_variable = { cwic_pj_kn = 1 }
+					}
+					cwic_project_start = yes
+				}
+			}
+		}
+	}
+}
+# Country scope, temp cwic_pj_b: the state with most of the branch into variable cwic_pj_cur, its size into temp cwic_pj_best.
+cwic_project_best_host = {
+	set_temp_variable = { cwic_pj_best = 0 }
+	every_owned_state = {
+		limit = { check_variable = { cwic_sec^num = 9 } }
+		cwic_branch_size = yes
+		if = {
+			limit = {
+				check_variable = { cwic_br_b > cwic_pj_best }
+				NOT = { cwic_state_occupied = yes }
+			}
+			set_temp_variable = { cwic_pj_best = cwic_br_b }
+			set_variable = { PREV.cwic_pj_cur = THIS.id }
+		}
+	}
+}
+
+# Country scope, display and clicks (Sectors page, projects). Offers for the picked state (cwic_scv_sel) by the picked route (cwic_pjv_rt).
+# cwic_pjv_ok: 0 can start, 1 none of the branch here, 2 not enough cash for one instalment, 3 no contract or partner.
+cwic_projects_page = {
+	cwic_projects_init = yes
+	clear_array = cwic_pjv_c
+	clear_array = cwic_pjv_n
+	clear_array = cwic_pjv_y
+	clear_array = cwic_pjv_qe
+	clear_array = cwic_pjv_qm
+	clear_array = cwic_pjv_ye
+	clear_array = cwic_pjv_ym
+	clear_array = cwic_pjv_ok
+	set_variable = { cwic_pjv_sum = 0 }
+	set_temp_variable = { cwic_pj_no = 0 }
+	if = {
+		limit = { check_variable = { cwic_pjv_rt = 1 } }
+		cwic_project_find_giver = yes
+		if = {
+			limit = { check_variable = { cwic_pj_found = 0 } }
+			set_temp_variable = { cwic_pj_no = 3 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pjv_rt = 2 } NOT = { is_in_array = { cwic_trq_mdl = -2 } } }
+		set_temp_variable = { cwic_pj_no = 3 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pjv_rt = 3 } NOT = { is_in_array = { cwic_trq_mdl = -1 } } }
+		set_temp_variable = { cwic_pj_no = 3 }
+	}
+	set_variable = { cwic_pjv_giver = cwic_pj_no }
+	if = {
+		limit = { check_variable = { cwic_scv_sort^num > 0 } }
+		for_loop_effect = {
+			end = 4
+			value = cwic_pj_b
+			if = {
+				limit = { check_variable = { cwic_pj_k^cwic_pj_b > 0 } }
+				add_to_variable = { cwic_pjv_sum = cwic_pj_c^cwic_pj_b }
+			}
+			set_variable = { cwic_pj_cur = cwic_scv_sel }
+			set_temp_variable = { cwic_pj_rt = cwic_pjv_rt }
+			cwic_project_quote = yes
+			set_temp_variable = { cwic_pj_t = cwic_pjq_c }
+			if = {
+				limit = { check_variable = { cwic_pj_rt = 1 } }
+				multiply_temp_variable = { cwic_pj_t = 1.25 }
+			}
+			add_to_array = { cwic_pjv_c = cwic_pj_t }
+			add_to_array = { cwic_pjv_n = cwic_pjq_n }
+			add_to_array = { cwic_pjv_y = cwic_pjq_y }
+			set_temp_variable = { cwic_pj_u = { value = cwic_pjq_qe divide = 10 } }
+			add_to_array = { cwic_pjv_qe = cwic_pj_u }
+			set_temp_variable = { cwic_pj_u = { value = cwic_pjq_qm divide = 10 } }
+			add_to_array = { cwic_pjv_qm = cwic_pj_u }
+			set_temp_variable = { cwic_pj_u = { value = cwic_pjq_ge divide = { value = cwic_pjq_b max = 0.0001 } } }
+			add_to_array = { cwic_pjv_ye = cwic_pj_u }
+			set_temp_variable = { cwic_pj_u = { value = cwic_pjq_gm divide = { value = cwic_pjq_b max = 0.0001 } } }
+			add_to_array = { cwic_pjv_ym = cwic_pj_u }
+			set_temp_variable = { cwic_pj_u = cwic_pj_no }
+			if = {
+				limit = { NOT = { check_variable = { currentMoney > cwic_pj_t } } }
+				set_temp_variable = { cwic_pj_u = 2 }
+			}
+			if = {
+				limit = { NOT = { check_variable = { cwic_pjq_q > 0 } } }
+				set_temp_variable = { cwic_pj_u = 1 }
+			}
+			add_to_array = { cwic_pjv_ok = cwic_pj_u }
+		}
+	}
+}
+# Temps cwic_pj_cb (branch) and cwic_pj_kn. The offer is worked out again on the click.
+cwic_project_click = {
+	cwic_projects_page = yes
+	if = {
+		limit = {
+			check_variable = { cwic_pj_k^cwic_pj_cb = 0 }
+			check_variable = { cwic_pjv_ok^cwic_pj_cb = 0 }
+			check_variable = { cwic_pjv_ok^num = 4 }
+		}
+		set_temp_variable = { cwic_pj_b = cwic_pj_cb }
+		set_temp_variable = { cwic_pj_rt = cwic_pjv_rt }
+		set_variable = { cwic_pj_cur = cwic_scv_sel }
+		cwic_project_quote = yes
+		cwic_project_start = yes
+		cwic_projects_page = yes
+	}
+}
+cwic_project_stop = {
+	if = {
+		limit = { check_variable = { cwic_pj_k^cwic_pj_cb > 0 } }
+		set_temp_variable = { cwic_pj_b = cwic_pj_cb }
+		set_temp_variable = { cwic_pj_e = 14 }
+		cwic_project_end = yes
+		cwic_projects_page = yes
+	}
+}

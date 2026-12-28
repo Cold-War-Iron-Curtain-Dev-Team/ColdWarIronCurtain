@@ -162,6 +162,27 @@ cwic_update_state_output = {
 		add_to_temp_variable = { cwic_st_out = cwic_st_t }
 		add_to_temp_array = { cwic_st_s = cwic_st_t }
 	}
+	if = {	# plant from investment projects grows with the state
+		limit = { check_variable = { cwic_pj_out^num = 4 } }
+		for_loop_effect = {
+			end = 4
+			value = g
+			set_temp_variable = { cwic_st_t = { value = cwic_pj_out^g multiply = cwic_grw divide = 100 multiply = cwic_st_inf } }
+			add_to_temp_variable = { cwic_st_out = cwic_st_t }
+			set_temp_variable = { cwic_st_q = 0 }
+			if = {
+				limit = { check_variable = { g = 0 } }
+				set_temp_variable = { cwic_st_q = 3 }
+			}
+			else_if = {
+				limit = { check_variable = { g = 3 } }
+				set_temp_variable = { cwic_st_q = 4 }
+			}
+			add_to_temp_variable = { cwic_st_s^cwic_st_q = cwic_st_t }
+			multiply_variable = { cwic_pj_yr^g = { value = PREV.cwic_gr_inv multiply = cwic_gr_step multiply = -0.005 add = 1 } }
+			add_to_variable = { PREV.cwic_pj_ys^g = cwic_pj_yr^g }
+		}
+	}
 	set_variable = { cwic_s_civ = cwic_st_s^0 }
 	set_variable = { cwic_s_srv = cwic_st_s^1 }
 	set_variable = { cwic_s_mic = cwic_st_s^2 }
@@ -357,6 +378,7 @@ cwic_sectors_page_state = {
 			}
 		}
 	}
+	cwic_projects_page = yes
 }
 
 gdp_calculation_effect = {
@@ -1526,7 +1548,7 @@ CWIC_econ_drift_vars = {
 # Plant: the average year of the equipment in use, per branch (cwic_plant^0-3: metallurgy, machinery, electronics, farming).
 # The frontier is the start of the current decade. It never touches cwic_plant or output; old plant only sells less
 # (cwic_plant_c, read by cwic_fx_private_terms). Country scope, after the state pass.
-cwic_plant_update = {
+cwic_plant_frontier = {
 	set_temp_variable = { cwic_pl_f = { value = global.year divide = 10 } }
 	round_temp_variable = cwic_pl_f
 	multiply_temp_variable = { cwic_pl_f = 10 }
@@ -1534,12 +1556,16 @@ cwic_plant_update = {
 		limit = { check_variable = { cwic_pl_f > global.year } }
 		subtract_from_temp_variable = { cwic_pl_f = 10 }
 	}
+}
+cwic_plant_update = {
+	cwic_plant_frontier = yes
 	set_temp_variable = { cwic_pl_e = { value = cwic_gr_edu divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } min = 1 max = 0 } }
+	set_variable = { cwic_plant_e = cwic_pl_e }
 	if = {
 		limit = {
 			OR = {
 				check_variable = { cwic_bon_n < 2 }
-				NOT = { check_variable = { cwic_plant^num = 4 } }
+				NOT = { check_variable = { cwic_plant_b^num = 4 } }
 			}
 		}
 		# Start: ten years old in the richest country, older with lower income and schooling
@@ -1552,38 +1578,38 @@ cwic_plant_update = {
 			set_temp_variable = { cwic_pl_o = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 multiply = 8 } }
 		}
 		set_temp_variable = { cwic_pl_o = { value = 1 subtract = cwic_pl_e multiply = 15 add = cwic_pl_o min = 50 } }
-		clear_array = cwic_plant
+		clear_array = cwic_plant_b
 		for_loop_effect = {
 			end = 4
 			set_temp_variable = { cwic_pl_t = { value = global.year subtract = 10 subtract = cwic_pl_o } }
-			add_to_array = { cwic_plant = cwic_pl_t }
+			add_to_array = { cwic_plant_b = cwic_pl_t }
 		}
 		if = {
 			limit = { check_variable = { cwic_bon_n < 2 } cwic_started_from_1980_bookmark = yes date < 1980.6.1 }
 			if = {
 				limit = { original_tag = USA }	# open hearths kept running
-				subtract_from_variable = { cwic_plant^0 = 8 }
+				subtract_from_variable = { cwic_plant_b^0 = 8 }
 			}
 			else_if = {
 				limit = { original_tag = JAP }
-				add_to_variable = { cwic_plant^0 = 6 }
-				add_to_variable = { cwic_plant^1 = 3 }
-				add_to_variable = { cwic_plant^2 = 6 }
+				add_to_variable = { cwic_plant_b^0 = 6 }
+				add_to_variable = { cwic_plant_b^1 = 3 }
+				add_to_variable = { cwic_plant_b^2 = 6 }
 			}
 			else_if = {
 				limit = { original_tag = SOV }
-				subtract_from_variable = { cwic_plant^0 = 4 }
-				subtract_from_variable = { cwic_plant^2 = 8 }
-				subtract_from_variable = { cwic_plant^3 = 6 }
+				subtract_from_variable = { cwic_plant_b^0 = 4 }
+				subtract_from_variable = { cwic_plant_b^2 = 8 }
+				subtract_from_variable = { cwic_plant_b^3 = 6 }
 			}
 			else_if = {
 				limit = { original_tag = WGR }
-				add_to_variable = { cwic_plant^1 = 4 }
+				add_to_variable = { cwic_plant_b^1 = 4 }
 			}
 			else_if = {
 				limit = { original_tag = KOR }
-				add_to_variable = { cwic_plant^0 = 8 }
-				add_to_variable = { cwic_plant^2 = 6 }
+				add_to_variable = { cwic_plant_b^0 = 8 }
+				add_to_variable = { cwic_plant_b^2 = 6 }
 			}
 		}
 	}
@@ -1594,8 +1620,25 @@ cwic_plant_update = {
 		for_loop_effect = {
 			end = 4
 			value = cwic_pl_i
-			add_to_variable = { cwic_plant^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant^cwic_pl_i max = 0 multiply = cwic_pl_r } }
+			add_to_variable = { cwic_plant_b^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant_b^cwic_pl_i max = 0 multiply = cwic_pl_r } }
 		}
+	}
+	# Projects: their plant counts with the states that hold it
+	clear_array = cwic_plant
+	for_loop_effect = {
+		end = 4
+		value = cwic_pj_b
+		set_temp_variable = { cwic_pl_t = cwic_plant_b^cwic_pj_b }
+		if = {
+			limit = { check_variable = { cwic_pj_ys^cwic_pj_b > 0 } }
+			cwic_branch_size = yes
+			set_temp_variable = { cwic_pl_t = { value = cwic_pj_ys^cwic_pj_b divide = { value = cwic_br_b max = 0.0001 } add = cwic_pl_t } }
+			if = {
+				limit = { check_variable = { cwic_pl_t > cwic_pl_f } }
+				set_temp_variable = { cwic_pl_t = { value = cwic_plant_b^cwic_pj_b max = cwic_pl_f } }
+			}
+		}
+		add_to_array = { cwic_plant = cwic_pl_t }
 	}
 	# How modern: 1.5% less for each year behind the frontier. Sales: from 64% of what the same output sells with new plant.
 	clear_array = cwic_plant_m
@@ -1713,6 +1756,8 @@ cwic_growth_inputs = {
 		set_temp_variable = { cwic_gr_tec = { value = cwic_tec_m subtract = cwic_tec_seen divide = cwic_gr_step min = 1 } }
 	}
 	set_variable = { cwic_tec_seen = cwic_tec_m }
+	clear_array = cwic_pj_ys
+	resize_array = { array = cwic_pj_ys value = 0 size = 4 }
 	set_variable = { cwic_gr_avg = 0 }
 	set_variable = { cwic_gr_edu = 0 }
 	set_variable = { cwic_gr_inf = 0 }

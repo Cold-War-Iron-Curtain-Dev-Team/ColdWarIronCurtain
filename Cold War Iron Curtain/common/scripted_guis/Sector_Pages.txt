@@ -37,7 +37,7 @@ scripted_gui = {
 		context_type = player_context
 		parent_scripted_gui = "Finance_tab_menu"
 		window_name = "cwic_sectors_growth"
-		visible = { check_variable = { show_current_sectors = 1 } NOT = { check_variable = { cwic_scv_tab = 1 } } }
+		visible = { check_variable = { show_current_sectors = 1 } NOT = { check_variable = { cwic_scv_tab > 0 } } }
 		effects = {
 			cwic_scp_to_plant_click = { set_variable = { cwic_scv_tab = 1 } }
 		}
@@ -48,7 +48,58 @@ scripted_gui = {
 		window_name = "cwic_sectors_plant"
 		visible = { check_variable = { show_current_sectors = 1 } check_variable = { cwic_scv_tab = 1 } }
 		effects = {
+			cwic_scp_to_projects_click = { set_variable = { cwic_scv_tab = 2 } cwic_projects_page = yes }
+		}
+	}
+	cwic_sectors_projects = {
+		context_type = player_context
+		parent_scripted_gui = "Finance_tab_menu"
+		window_name = "cwic_sectors_projects"
+		visible = { check_variable = { show_current_sectors = 1 } check_variable = { cwic_scv_tab = 2 } }
+		triggers = {
+			cwic_scp_j0_mod_visible = { check_variable = { cwic_pj_k^0 = 0 } }
+			cwic_scp_j0_exp_visible = { check_variable = { cwic_pj_k^0 = 0 } }
+			cwic_scp_j0_mod_click_enabled = { check_variable = { cwic_pjv_ok^0 = 0 } check_variable = { cwic_pjv_ym^0 > 0.05 } }
+			cwic_scp_j0_exp_click_enabled = { check_variable = { cwic_pjv_ok^0 = 0 } }
+			cwic_scp_j0_stop_visible = { check_variable = { cwic_pj_k^0 > 0 } }
+			cwic_scp_j1_mod_visible = { check_variable = { cwic_pj_k^1 = 0 } }
+			cwic_scp_j1_exp_visible = { check_variable = { cwic_pj_k^1 = 0 } }
+			cwic_scp_j1_mod_click_enabled = { check_variable = { cwic_pjv_ok^1 = 0 } check_variable = { cwic_pjv_ym^1 > 0.05 } }
+			cwic_scp_j1_exp_click_enabled = { check_variable = { cwic_pjv_ok^1 = 0 } }
+			cwic_scp_j1_stop_visible = { check_variable = { cwic_pj_k^1 > 0 } }
+			cwic_scp_j2_mod_visible = { check_variable = { cwic_pj_k^2 = 0 } }
+			cwic_scp_j2_exp_visible = { check_variable = { cwic_pj_k^2 = 0 } }
+			cwic_scp_j2_mod_click_enabled = { check_variable = { cwic_pjv_ok^2 = 0 } check_variable = { cwic_pjv_ym^2 > 0.05 } }
+			cwic_scp_j2_exp_click_enabled = { check_variable = { cwic_pjv_ok^2 = 0 } }
+			cwic_scp_j2_stop_visible = { check_variable = { cwic_pj_k^2 > 0 } }
+			cwic_scp_j3_mod_visible = { check_variable = { cwic_pj_k^3 = 0 } }
+			cwic_scp_j3_exp_visible = { check_variable = { cwic_pj_k^3 = 0 } }
+			cwic_scp_j3_mod_click_enabled = { check_variable = { cwic_pjv_ok^3 = 0 } check_variable = { cwic_pjv_ym^3 > 0.05 } }
+			cwic_scp_j3_exp_click_enabled = { check_variable = { cwic_pjv_ok^3 = 0 } }
+			cwic_scp_j3_stop_visible = { check_variable = { cwic_pj_k^3 > 0 } }
+		}
+		effects = {
 			cwic_scp_to_growth_click = { set_variable = { cwic_scv_tab = 0 } }
+			cwic_scp_j_route_click = {
+				add_to_variable = { cwic_pjv_rt = 1 }
+				if = {
+					limit = { check_variable = { cwic_pjv_rt > 3 } }
+					set_variable = { cwic_pjv_rt = 0 }
+				}
+				cwic_projects_page = yes
+			}
+			cwic_scp_j0_mod_click = { set_temp_variable = { cwic_pj_cb = 0 } set_temp_variable = { cwic_pj_kn = 1 } cwic_project_click = yes }
+			cwic_scp_j0_exp_click = { set_temp_variable = { cwic_pj_cb = 0 } set_temp_variable = { cwic_pj_kn = 2 } cwic_project_click = yes }
+			cwic_scp_j0_stop_click = { set_temp_variable = { cwic_pj_cb = 0 } cwic_project_stop = yes }
+			cwic_scp_j1_mod_click = { set_temp_variable = { cwic_pj_cb = 1 } set_temp_variable = { cwic_pj_kn = 1 } cwic_project_click = yes }
+			cwic_scp_j1_exp_click = { set_temp_variable = { cwic_pj_cb = 1 } set_temp_variable = { cwic_pj_kn = 2 } cwic_project_click = yes }
+			cwic_scp_j1_stop_click = { set_temp_variable = { cwic_pj_cb = 1 } cwic_project_stop = yes }
+			cwic_scp_j2_mod_click = { set_temp_variable = { cwic_pj_cb = 2 } set_temp_variable = { cwic_pj_kn = 1 } cwic_project_click = yes }
+			cwic_scp_j2_exp_click = { set_temp_variable = { cwic_pj_cb = 2 } set_temp_variable = { cwic_pj_kn = 2 } cwic_project_click = yes }
+			cwic_scp_j2_stop_click = { set_temp_variable = { cwic_pj_cb = 2 } cwic_project_stop = yes }
+			cwic_scp_j3_mod_click = { set_temp_variable = { cwic_pj_cb = 3 } set_temp_variable = { cwic_pj_kn = 1 } cwic_project_click = yes }
+			cwic_scp_j3_exp_click = { set_temp_variable = { cwic_pj_cb = 3 } set_temp_variable = { cwic_pj_kn = 2 } cwic_project_click = yes }
+			cwic_scp_j3_stop_click = { set_temp_variable = { cwic_pj_cb = 3 } cwic_project_stop = yes }
 		}
 	}
 }

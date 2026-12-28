@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 to 4 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 to 5 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -68,7 +68,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | **2. Output belongs to the state** (live) | Conquest, occupation and bombing have the right effect. Output changes gradually instead of jumping. Mines and wells no longer grow by themselves. Taxes and exports read the new sectors. | Start GDP matches the baseline; a moved state keeps its output; an occupied one is counted once; a fixed well stays fixed; a repaired factory recovers |
 | **3. Growth has causes** (live) | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
 | **4. Modernity** (live) | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
-| **5. First projects** | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
+| **5. First projects** (live) | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
 | **6. Decades and situations** | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
 | **7. Farming and export crops** | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
 | **8. Ownership** | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
@@ -211,3 +211,34 @@ GDP and physical output do not read plant age; projects in step 5 will. The Sect
 Checked: starting output at 0 differences at both starts; over New Year 1950 the UK's plant went from 87% to 73% modern and no country's plant got older or lost output for it; plant after reload the same in 1980 and within 0.1 year in 1949; three-year growth 5.2% and 3.4%, no negative reserves; the page in a player game.
 
 Not covered: conquest does not mix the two countries' plant ages, which waits for host states in step 5.
+
+## Step 5: first projects
+
+Live, in `IC_Projects_Effects.txt`. Metallurgy, machinery, electronics and farming each take one project at a time, on the third view of the Sectors page.
+
+| Rule | How |
+|---|---|
+| Payment | One strict payment a month (`cwic_try_elective_spend`), after deliveries in the world tick. Each payment installs that month's share, so a stopped project keeps what was paid for and nothing is paid twice |
+| Size | 3% of the country's branch, or a quarter of what the host state has if that is less |
+| Cost | Three years of the output that expanding adds, over 24 months; down to half for the older methods a country with little schooling can use |
+| Expand | Adds the full output, at the year of the new plant |
+| Modernise | Replaces 20% of the branch's plant at full size. Output rises 0.8% of the replaced part for each year gained, so it beats expanding when plant is more than about 19 years behind |
+| Host state | Holds the added output (`cwic_pj_out`) and plant years (`cwic_pj_yr`). Both go with the state. The player hosts in the state picked in the list |
+| Own funds | Plant up to 20 years behind the frontier where schooling is poor |
+| Licence | Newest plant, 25% more, paid monthly to the richest country that would sell arms licences and has twice the income per head |
+| Technical help | Newest plant in 18 months, while a Phase 3 contract runs |
+| Imported machinery | Half the schooling lag. Lots from a Phase 3 contract cover up to half the bill at $50M each and no longer speed up construction |
+| Trouble | Without money or a contract, or with the host occupied, it waits and stops after six months. A lost host ends it at once. AI countries go on with their own money when a contract ends |
+| AI | After a full economy pass, one new project at most, in the largest free branch it can pay for. All instalments stay within 30% of the monthly surplus plus 1% of the cash above 6% of GDP, and a year of the new one leaves the 5% cash reserve whole. It modernises when plant is more than 15 years behind |
+
+Each branch follows one line of 8 or 9 methods taken from the workbook, not all 70 rows: with one measure of plant age, parallel methods in a branch would do the same thing.
+
+| Three-year run | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (step 4) | 5.1 (5.2) | 3.2 (3.4) |
+| Projects started / finished | 693 / 344 | 718 / 285 |
+| Countries that invested | 124 | 165 |
+| Paid, D | 94 | 186 |
+| Countries without cash at the end | 0 | 0 |
+
+Checked in game: no branch paid twice in a month; six months without money; a host state handed to Spain; a stop by hand; a licence broken by war, and technical help and machinery without a contract, for a human USA; reload (plant within 0.04 year); accounts balance; all four starting baselines at 0 differences; start, stop, route and state clicks in a player game. Not run: an occupied host.
