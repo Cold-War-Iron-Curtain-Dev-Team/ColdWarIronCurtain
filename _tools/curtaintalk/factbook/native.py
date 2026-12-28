@@ -1,6 +1,9 @@
 """Lower the publication into HOI4's player-context scripted GUI runtime."""
 from pages import *
-import sys,hashlib
+import sys,hashlib,packard_bell
+# The window has room for the largest machine. The Macintosh art is placed so every card shares one spot.
+SCREEN=packard_bell.SCREEN
+MAC=(SCREEN[0]-120,SCREEN[1]-34)
 layout=json.loads((HERE/'layout.json').read_text(encoding='utf8'))
 ids={key:i+1 for i,key in enumerate(layout)}
 themes=['win95','mac8','mac9']
@@ -51,7 +54,7 @@ def emit_effects():
         for kind,spots in row.items():
             for j,(x,y,t) in enumerate(spots):
                 k=z+kind+str(j)
-                s+=setv(k+'x',x+120)+setv(k+'y',y+34)+setv(k,dest(t))
+                s+=setv(k+'x',x+SCREEN[0])+setv(k+'y',y+SCREEN[1])+setv(k,dest(t))
         for kind in SIZES:
             if row.get(kind):s+=setv(z+kind,len(row[kind]))
         if id.startswith(('film.','audio.')):
@@ -121,8 +124,13 @@ def transitions():
         sprite('fx_'+name,'ui/fx_'+name,n,round(6000/info['ms'],3))
 def resources():
     transitions()
-    shell=Image.new('RGBA',(860,596));shell.paste(Image.open(MOD/'gfx/interface/curtaintalk/encyclopedia_terminal/monitor.png'),(82,0))
-    shell.save(UI/'monitor.png');sprite('monitor','ui/monitor')
+    # The shell takes hold of the mouse for whichever machine is drawn over it. Only the part that
+    # all three cover is opaque.
+    solid=np.asarray(Image.open(UI/'case_win95.png').convert('RGBA'))[:,:,3]>0
+    solid[MAC[1]:MAC[1]+594,MAC[0]:MAC[0]+860]=True
+    shell=np.zeros((packard_bell.H,packard_bell.W,4),'uint8');shell[solid]=(190,184,172,1)
+    shell[40:580,140:812,3]=255
+    Image.fromarray(shell).save(UI/'monitor.png',optimize=True);sprite('monitor','ui/monitor')
     for i in range((len(layout)+7)//8):
         for suffix in ['','c']:sprite('page'+str(i+1)+suffix,'pages/%03d'%i+suffix,8)
     for k,size in SIZES.items():
@@ -133,6 +141,9 @@ def resources():
         bevel(d,0,0,72,30,'#dddcd6');label(d,36,14,name,12,INK,'b','mm')
         im.save(UI/('button_'+k+'.png'))
         sprite('button_'+k,'ui/button_'+k)
+        if k in ('finance','country'):continue
+        packard_bell.key(name).save(UI/('key_'+k+'.png'),optimize=True)
+        sprite('key_'+k,'ui/key_'+k)
     for os in ['win95','mac9']:
         sprite(os,'ui/case_'+os)
         for alt in ['a','b']:sprite('startup_'+os+alt,'ui/startup_'+os,19,2)
@@ -152,24 +163,32 @@ def resources():
     for key,m in FILMS.items():
         for i,caption in enumerate(m['captions']):keys['FB_'+key+str(i+1)]=caption
 def widget(k,name,x,y,art,more=''):
-    return '    '+k+'Type = { name = "'+name+'" position = { x = '+str(x+82)+' y = '+str(y)+' } spriteType = "GFX_'+art+'" '+more+' }'
+    return '    '+k+'Type = { name = "'+name+'" position = { x = '+str(x)+' y = '+str(y)+' } spriteType = "GFX_'+art+'" '+more+' }'
 def window(p):
     z=p+'_';primary=p=='m'
     name='cwic_fb_'+p;body=[];props=[];triggers=[];clicks=[]
     def show(id,test):triggers.append('      '+id+'_visible = { '+test+'}')
     def click(id,effect):clicks.append('      '+id+'_click = { '+effect+'}')
     def prop(id,s):props.append('      '+id+' = { '+s+' }')
+    # Positions are given on the 696 x 596 Quadra. Its card starts at 38,34.
+    ox,oy=SCREEN[0]-38,SCREEN[1]-34
     def icon(id,x,y,key,test=None):
-        body.append(widget('icon',id,x,y,key,'alwaystransparent = yes'))
+        body.append(widget('icon',id,x+ox,y+oy,key,'alwaystransparent = yes'))
         if test:show(id,test)
     def textbox(id,x,y,w,h,key,test):
-        body.append('    instantTextBoxType = { name = "'+id+'" position = { x = '+str(x+82)+' y = '+str(y)+' } font = "hoi_16mbs" maxWidth = '+str(w)+' maxHeight = '+str(h)+' text = "['+key+']" format = left }')
+        body.append('    instantTextBoxType = { name = "'+id+'" position = { x = '+str(x+ox)+' y = '+str(y+oy)+' } font = "hoi_16mbs" maxWidth = '+str(w)+' maxHeight = '+str(h)+' text = "['+key+']" format = left }')
         show(id,test)
-    def button(id,x,y,act,test=''):
-        body.append(widget('button',id,x,y,'fb_button_'+id))
+    def button(id,x,y,slot,act,test='',quadra=False):
+        """A Macintosh button and its key on the Packard Bell's bar. The Quadra has only the first row."""
+        body.append(widget('button',id,x+ox,y+oy,'fb_button_'+id))
         click(id,act)
-        if test:show(id,test)
-    for i in [0,2]:icon(themes[i],-82,0,'fb_'+themes[i],check('os',i))
+        show(id,('NOT = { '+check('os',0)+'} ' if quadra else check('os',2))+test)
+        row,j=slot
+        body.append(widget('button','key_'+id,packard_bell.ROWS[row][0]+packard_bell.KEY[0]*j,packard_bell.ROWS[row][1],'fb_key_'+id))
+        click('key_'+id,act)
+        show('key_'+id,check('os',0)+test)
+    for i,(x,y,art) in enumerate([(0,0,'fb_win95'),(MAC[0]+82,MAC[1],'cwic_encyclopedia_monitor'),(*MAC,'fb_mac9')]):
+        icon(themes[i],x-ox,y-oy,art,check('os',i))
     cases=[(check(z+'sheet',i+1)+(check('os',1) if suffix else ''),'GFX_fb_page'+str(i+1)+suffix) for i in range((len(layout)+7)//8) for suffix in ['c','']]
     defined('FBPage'+p,cases,'GFX_fb_page1')
     icon('paper',38,34,'fb_page1')
@@ -217,22 +236,22 @@ def window(p):
     bar=[('desk',route('!desktop')),('home',route('home')),('back',call('b',p)),('forward',call('f',p)),('index',route('index'))]
     if primary:bar.extend([('media',route('media')),('preferences',route('preferences')),('restart',route('!restart')),('close','cwic_fb_close = yes ')])
     else:bar.extend([('swap','cwic_fb_swap = yes '),('replace','cwic_fb_replace = yes '),('close','cwic_fb_reset_comparison = yes ')])
-    for i,(id,act) in enumerate(bar):button(id,12+i*75,535,act)
-    color='NOT = { '+check('os',1)+'} '
+    for i,(id,act) in enumerate(bar):button(id,12+i*75,535,(0,i),act,quadra=True)
     for j,(id,target) in enumerate([('nations','list.Countries'),('tour','tour'),('timeline','timeline'),('atlas','atlas.1949'),('museum','list.Museum'),('live','live.self')]):
-        button(id,668,67+j*62,route(target),color)
-    button('pin',-44,218,setv('pinned',get(z+'id'))+setv('pinned_target',get(z+'target')),color)
-    button('pinned',-44,259,setv(z+'target','fb_pinned_target')+setv('to','fb_pinned')+call('go',p),color+check('pinned',0,'>'))
-    button('resume',-44,350,route('!resume'),color)
+        button(id,668,67+j*62,(1,j),route(target))
+    j=7 if primary else 6
+    button('pin',-44,218,(1,j),setv('pinned',get(z+'id'))+setv('pinned_target',get(z+'target')))
+    button('pinned',-44,259,(1,j+1),setv(z+'target','fb_pinned_target')+setv('to','fb_pinned')+call('go',p),check('pinned',0,'>'))
+    button('resume',-44,350,(1,j+2),route('!resume'))
     if primary:
-        for j,(id,act) in enumerate([('new',route('!mode')),('same',route('!mode'))]):
-            button(id,-44,123,act,'NOT = { '+check('os',1)+'} '+(flag('same') if j else 'NOT = { '+flag('same')+'} '))
-    gui.append('  containerWindowType = {\n    name = "'+name+'"\n    orientation = CENTER\n    position = { x = '+('-430 y = -298' if primary else '-178 y = -246')+' }\n    size = { width = 860 height = 596 }\n    moveable = yes\n    click_to_front = yes\n    background = { name = "shell" quadTextureSprite = "GFX_fb_monitor" }\n'+'\n'.join(body)+'\n  }')
+        for same,id in enumerate(['new','same']):
+            button(id,-44,123,(1,6),route('!mode'),flag('same') if same else 'NOT = { '+flag('same')+'} ')
+    gui.append('  containerWindowType = {\n    name = "'+name+'"\n    orientation = CENTER\n    position = { x = '+('-476 y = -384' if primary else '-224 y = -332')+' }\n    size = { width = '+str(packard_bell.W)+' height = '+str(packard_bell.H)+' }\n    moveable = yes\n    click_to_front = yes\n    background = { name = "shell" quadTextureSprite = "GFX_fb_monitor" }\n'+'\n'.join(body)+'\n  }')
     sg.append('  '+name+' = {\n    context_type = player_context\n    window_name = "'+name+'"\n    ai_enabled = { always = no }\n    visible = { is_ai = no '+flag('open')+('' if primary else flag('compare'))+'}\n    properties = {\n'+'\n'.join(props)+'\n    }\n    triggers = {\n'+'\n'.join(triggers)+'\n    }\n    effects = {\n'+'\n'.join(clicks)+'\n    }\n  }')
 
 def context(k,ctx,x,y,action):
     name='cwic_fb_link_'+k
-    gui.append('  containerWindowType = { name = "'+name+'" position = { x = '+str(x)+' y = '+str(y)+' } size = { width = 72 height = 30 }\n'+widget('button','book',-82,0,'fb_button_'+k)+'\n  }')
+    gui.append('  containerWindowType = { name = "'+name+'" position = { x = '+str(x)+' y = '+str(y)+' } size = { width = 72 height = 30 }\n'+widget('button','book',0,0,'fb_button_'+k)+'\n  }')
     sg.append('  '+name+' = { context_type = '+ctx+' window_name = "'+name+'" ai_enabled = { always = no } effects = { book_click = { cwic_fb_'+action+' = yes } } }')
 def main():
     resources()

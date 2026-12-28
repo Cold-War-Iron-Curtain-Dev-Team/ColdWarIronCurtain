@@ -1,6 +1,6 @@
-"""The 620 x 476 card sits between two control strips on the colour machines."""
+"""The 620 x 476 card, the pictures on it and the machines around it."""
 from extract import HERE,MOD,ASSETS,Image,ImageDraw
-import win95
+import win95,packard_bell
 from PIL import ImageFont,ImageOps
 import os,math,json
 from functools import lru_cache
@@ -55,16 +55,20 @@ def emblem(im,x,y,s):
     sphere=globe(s);im.paste(sphere,(x,y),sphere)
 def frame(os):
     if os=='mac8':return
+    if os=='win95':
+        # Transparent around the outline, so this one keeps its full colour.
+        packard_bell.case().save(UI/'case_win95.png',optimize=True);return
+    # The Macintosh card sits between two control strips.
     w,h=860,594
-    base='#e3e0ce' if os=='win95' else '#c4d9db'
-    im=gradient(w,h,base,'#827d72' if os=='win95' else '#638c9b')
+    base='#c4d9db'
+    im=gradient(w,h,base,'#638c9b')
     d=ImageDraw.Draw(im)
     for i,c in enumerate(['#494741','#f8f8ed',base,'#a39f97','#383832','#0d151b']):
         m=[0,2,5,15,20,25][i]
         d.rounded_rectangle((m,m,859-m,538-m//2),27-m//2,fill=c)
     d.rounded_rectangle((26,31,834,515),6,fill='black')
     for x in (30,740):
-        rect(d,x,35,90,476,'#c0c0c0' if os=='win95' else '#d8d9de')
+        rect(d,x,35,90,476,'#d8d9de')
     for x in (30,740):
         for j in range(14):rect(d,x+6+5*j,490,2,11,'#687077')
     rect(d,120,35,620,476,'#070809')
