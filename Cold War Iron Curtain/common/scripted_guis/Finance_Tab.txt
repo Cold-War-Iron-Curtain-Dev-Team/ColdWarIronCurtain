@@ -67,6 +67,10 @@ scripted_gui = {
 
 		window_name = "countryfinanceview"
 		visible = {
+			OR = {
+				NOT = { has_country_flag = cwic_stock_screen_open }
+				NOT = { cwic_stock_enabled = yes }
+			}
 			cwic_economy_enabled = yes # CWIC_economy game rule
 			check_variable = { show_finance = 1 }
             #always = yes
@@ -203,6 +207,7 @@ scripted_gui = {
 
         triggers = {
 			cwic_bank_screen_open_visible = { cwic_bank_enabled = yes }
+			cwic_stock_screen_open_visible = { cwic_stock_screen_available = yes }
 			Monetary_Title_visible = { check_variable = { show_current_policy = 1 } }
 			Economic_System_Title_visible = { check_variable = { show_current_policy = 1 } }
 			Markets_FX_Title_visible = { check_variable = { show_current_policy = 1 } }
@@ -2275,6 +2280,12 @@ scripted_gui = {
 			cwic_bank_screen_open_click = {
 				cwic_bank_click_open = yes
 			}
+			cwic_stock_screen_open_click = {
+				if = {
+					limit = { cwic_stock_screen_available = yes }
+					cwic_stock_open_screen = yes
+				}
+			}
 			Finance_Guide_Button_click = {
 				country_event = { id = cwic_econ_guide.1 }
 			}
@@ -2504,7 +2515,17 @@ scripted_gui = {
 				set_variable = { cwic_quote_bank = 10 }
 				cwic_open_loan_draft = yes
 			}
+			Exchange_Button_click = {
+				cwic_fx_page_refresh = yes
+				set_variable = { show_current_exchange = 1 }
+				set_variable = { show_current_borrowing = 0 }
+				set_variable = { show_current_loans = 0 }
+				set_variable = { show_current_overview = 0 }
+				set_variable = { show_current_fiscal = 0 }
+				set_variable = { show_current_policy = 0 }
+			}
             Overview_Button_click = {
+				set_variable = { show_current_exchange = 0 }
                 set_variable = { show_current_overview = 1 }
                 set_variable = { show_current_borrowing = 0 }
                 set_variable = { show_current_loans = 0 }
@@ -2512,6 +2533,7 @@ scripted_gui = {
                 set_variable = { show_current_policy = 0 }
             }
             Borrowing_Button_click = {
+				set_variable = { show_current_exchange = 0 }
                 set_variable = { show_current_borrowing = 1 }
                 set_variable = { show_current_loans = 0 }
                 set_variable = { show_current_overview = 0 }
@@ -2543,6 +2565,7 @@ scripted_gui = {
 				}
             }
 			Economy_Button_click = {
+				set_variable = { show_current_exchange = 0 }
 				set_variable = { show_current_borrowing = 0 }
 				set_variable = { show_current_loans = 0 }
 				set_variable = { show_current_overview = 0 }
@@ -2551,6 +2574,7 @@ scripted_gui = {
 				set_variable = { show_current_policy = 1 }
 			}
 			Fiscal_Button_click = {
+				set_variable = { show_current_exchange = 0 }
 				set_variable = { show_current_borrowing = 0 }
 				set_variable = { show_current_loans = 0 }
 				set_variable = { show_current_overview = 0 }
@@ -2559,6 +2583,7 @@ scripted_gui = {
 				set_variable = { show_current_fiscal_crisis = 0 }
 			}
             Debts_Button_click = {
+				set_variable = { show_current_exchange = 0 }
                 Generate_Current_Creditor_List = yes
                 set_variable = { show_current_loans = 1 }
                 set_variable = { show_current_borrowing = 0 }
@@ -2648,6 +2673,7 @@ scripted_gui = {
 							set_temp_variable = { cwic_bilateral_payment_temp = debtTotalsArray^i }
 							cwic_credit_bilateral_loan_lender = yes
 						}
+						cwic_fx_loan_payoff = yes
 						cwic_restore_loan_liquidity_on_payoff = yes
 						remove_from_array = { array = debtTotalsArray index = i }
 						remove_from_array = { array = debtPaymentArray index = i }
@@ -3028,6 +3054,7 @@ scripted_gui = {
 					set_variable = { show_finance = show }
 					if = { # always open on the Overview tab
 						limit = { check_variable = { show_finance = 1 } }
+						set_variable = { show_current_exchange = 0 }
 						set_variable = { show_current_overview = 1 }
 						set_variable = { show_current_borrowing = 0 }
 						set_variable = { show_current_loans = 0 }

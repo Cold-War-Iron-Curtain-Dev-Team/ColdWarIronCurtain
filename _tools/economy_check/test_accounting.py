@@ -26,6 +26,7 @@ class Treasury(Country):
     def __init__(self):
         super().__init__(MARKET)
         self.lent = []  # What each other country received as the lender of a loan
+        self.lent_exchange = []  # The borrower's reserve change for each repayment to another government
         for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
                      "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
                      "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects",
@@ -76,6 +77,8 @@ class Treasury(Country):
                 self.execute(arg)
                 self.lent.append(self.saved["currentMoney"])
                 self.saved["currentMoney"] = own
+            elif key == "var:cwic_fxl_owner":
+                self.lent_exchange.append(self.temp["cwic_fxl_amt"])
             elif key == "force_update_dynamic_modifier":
                 self.refresh.append(key)
             else:
@@ -418,6 +421,18 @@ class Accounts(unittest.TestCase):
         c.run("cwic_settle_monthly_debt")
         self.assertEqual(c.arrays["debtOwnerDomesticStatusArray"], [2*ONE, 12*ONE])
         self.assertEqual(c.arrays["debtTotalsArray"], [58*ONE, 22*ONE])
+
+    def test_only_government_and_arms_loans_pay_interest_to_the_lender(self):
+        for status, received in ((10, "1"), (12, "1.295"), (13, "1.295")):  # A bank, a government, arms credit
+            with self.subTest(status=status):
+                c = Treasury()
+                c.saved["IncomeCheck"] = 3*ONE
+                for name, cell in zip(DEBT, (60, 1, 99, status, "0.06")):
+                    c.arrays[name] = [fp.raw(cell)]
+                c.run("cwic_settle_monthly_debt")
+                self.assertEqual(c.lent, [fp.raw(received)])
+                self.assertEqual(c.lent_exchange, [] if status == 10 else [-fp.raw("1.295")])
+                self.assertEqual(c.value("currentDebtPayments"), fp.raw("1.295"))
 
     def test_arms_purchase_charges_the_marked_up_price_and_refunds_it(self):
         for nonaligned, price in ((False, "9"), (True, "10.35")):
