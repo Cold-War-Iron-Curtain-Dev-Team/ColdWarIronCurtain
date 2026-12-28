@@ -131,9 +131,9 @@ BALANCE_SHA256 = {
     'common/national_focus/WGR_Franke_53.txt': 'b4050b3b18caf0342ee12e0b6d820298bf9241b4448f2c0e006bc52fad0ced59',
     'common/national_focus/WGR_Ollenhauer_53.txt': 'e6873b902c7decb4700714483ab94949e9d5bb60ea03c5856b90d74724ce02d2',
     'common/national_focus/YAN_50s_Victory.txt': 'c0bb8a2d1ff364e207f568c30196e5741e561cc7def7a2ecfd4866eb5a1df04d',
-    'common/on_actions/00_on_actions.txt': 'ecbf164f7b3d9a20984121361f6e81d61667f822fbfeed61b251cd38b84a58b4',
+    'common/on_actions/00_on_actions.txt': '48a2299a7b2ba4d3afe74512fd2c51808ae83137caba5ac1cd31756e2e1568ba',
     'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
-    'common/scripted_effects/IC_Econ_2024.txt': '80dc543f63bb5a754b7b7f7f4aa27b6ca38aab177753704ad86a53ec12ec737a',
+    'common/scripted_effects/IC_Econ_2024.txt': '16b79dc82bbdaef935e388a72553e3a7c24a2378bc712bfbfcf8ee9119819414',
     'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
     'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',
     'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '0d2a89f3f6f09c7eaca986e8374c4f095c5d644ee9f197253e72ffdd5dceb650',
@@ -170,10 +170,13 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
-    'common/scripted_effects/IC_Projects_Effects.txt': '0360873e82a91cfec1b425bcbf5267b070e9b3d1073818a7f9b7bd562021fab8',
+    'events/CWIC_Economic_Eras.txt': 'a9c7ceea5019c57f733243e4be4bce15c165563875a3b9c392161f27dbd3d537',
+    'common/scripted_effects/IC_Eras_Effects.txt': '52dd147d09deeddfdcf5b843c692431e1ab6f5a644a97dab628cb070d549a0cd',
+    'common/scripted_triggers/IC_Eras_Triggers.txt': '10604bec3e1c4772b029a6549a4c14fc4237a3b8c30ac59403ee031fc5d2d88d',
+    'common/scripted_effects/IC_Projects_Effects.txt': '057cd9a95372d07fca90b669d85b60aa59bda06195de29161e7a78565aa76822',
     'common/scripted_triggers/IC_Econ_Triggers.txt': '335143a294004c86cbb09a652b1b7a072147a69b5939d4d6237887757d6db58a',
-    'common/scripted_guis/Sector_Pages.txt': '0971732be2f88523467b4d452309fb2823910d92839774e69eae1649d4937ceb',
-    'common/scripted_localisation/Sector_Pages_scripted_loc.txt': '37058d86e58c20ee9bd5773dc8766562e7c031b07b9812798371196439364aac',
+    'common/scripted_guis/Sector_Pages.txt': '354cbcf7b854b086e64de9a1237ad731bb445d282cee801a9daa66bc1bcb168a',
+    'common/scripted_localisation/Sector_Pages_scripted_loc.txt': 'cc81f88367390aa5c7ae5e09a589abd7bc03d43d7fa3c40c83cf103c70c953a1',
     'common/scripted_effects/IC_Arms_Gift_Models.txt': '5dfe95e647ba2358cce4e29575282992a597844acf4e4a4c934516eda5fb7a59',
     'common/scripted_effects/IC_Econ_2024.txt': 'cf8935446970747e061b3cdf1e7cb6f2d3ddea5371f83478196dcc479bca808f',
     'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': 'c3626d1c49f56a192c78fbd16c6a7e84c6a36c771c610291631cecd3e8ae6294',

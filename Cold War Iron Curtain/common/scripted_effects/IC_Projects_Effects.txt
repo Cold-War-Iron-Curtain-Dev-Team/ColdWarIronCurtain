@@ -41,7 +41,8 @@ cwic_projects_init = {
 }
 
 # Country scope, temps cwic_pj_b (branch) and cwic_pj_rt (route), variable cwic_pj_cur (host). A project covers 3% of the branch, or a
-# quarter of what the host has. It costs three years of the output that expanding adds, less for older methods. Results in temps:
+# quarter of what the host has. It costs three years of the output that expanding adds, less for older methods and in a branch the
+# decade or the national situation favours. Results in temps:
 # cwic_pjq_c monthly cost without the licence fee, _n months, _y year of the plant, _qe and _qm output added a year by expanding and
 # modernising, _ge and _gm plant years x branch output.
 cwic_project_quote = {
@@ -67,7 +68,8 @@ cwic_project_quote = {
 		limit = { check_variable = { cwic_pj_rt > 0 } }
 		set_temp_variable = { cwic_pjq_y = 0 }
 	}
-	set_temp_variable = { cwic_pjq_t = { value = cwic_pjq_y divide = -40 add = 1 multiply = 0.3 multiply = cwic_pjq_q } }
+	cwic_branch_favour = yes
+	set_temp_variable = { cwic_pjq_t = { value = cwic_pjq_y divide = -40 add = 1 multiply = 0.3 multiply = cwic_pjq_q multiply = cwic_br_f } }
 	set_temp_variable = { cwic_pjq_y = { value = cwic_pl_f subtract = cwic_pjq_y } }
 	set_temp_variable = { cwic_pjq_n = 24 }
 	if = {
@@ -273,7 +275,8 @@ cwic_projects_world = {
 }
 
 # AI country, after its full economy pass: at most one new project at a time. All instalments together stay within 30% of the monthly
-# surplus and 1% of the cash above 6% of GDP, and a year of the new one has to leave the cash reserve whole. It takes the largest idle branch it can pay for.
+# surplus and 1% of the cash above 6% of GDP, and a year of the new one has to leave the cash reserve whole. It takes the largest idle branch it
+# can pay for, counting each point of return as 5% more size.
 cwic_projects_ai = {
 	if = {
 		limit = {
@@ -295,19 +298,23 @@ cwic_projects_ai = {
 		}
 		set_temp_variable = { cwic_pj_pick = -1 }
 		set_temp_variable = { cwic_pj_best = 0 }
+		set_temp_variable = { cwic_pj_most = 0 }
 		for_loop_effect = {
 			end = 4
 			value = cwic_pj_b
 			if = {
 				limit = { check_variable = { cwic_pj_k^cwic_pj_b = 0 } }
 				cwic_branch_size = yes
-				set_temp_variable = { cwic_pj_t = { value = cwic_br_b multiply = 0.0005 } }	# most it can cost a month, with a licence
+				cwic_branch_favour = yes
+				set_temp_variable = { cwic_pj_t = { value = cwic_br_b multiply = 0.0005 multiply = cwic_br_f } }	# most it can cost a month, with a licence
+				set_temp_variable = { cwic_pj_u = { value = 1 subtract = cwic_br_f multiply = 1.6667 add = 1 multiply = cwic_br_b } }
 				if = {
 					limit = {
-						check_variable = { cwic_br_b > cwic_pj_best }
+						check_variable = { cwic_pj_u > cwic_pj_most }
 						check_variable = { cwic_pj_t < cwic_pj_room }
 					}
-					set_temp_variable = { cwic_pj_best = cwic_br_b }
+					set_temp_variable = { cwic_pj_most = cwic_pj_u }
+					set_temp_variable = { cwic_pj_best = cwic_pj_t }
 					set_temp_variable = { cwic_pj_pick = cwic_pj_b }
 				}
 			}
@@ -315,7 +322,7 @@ cwic_projects_ai = {
 		if = {
 			limit = { check_variable = { cwic_pj_pick > -1 } }
 			set_temp_variable = { cwic_pj_b = cwic_pj_pick }
-			set_temp_variable = { cwic_project_cost = { value = cwic_pj_best multiply = 0.006 } }
+			set_temp_variable = { cwic_project_cost = { value = cwic_pj_best multiply = 12 } }
 			cwic_trade_held = yes
 			add_to_temp_variable = { cwic_project_cost = cwic_trq_held }
 			if = {

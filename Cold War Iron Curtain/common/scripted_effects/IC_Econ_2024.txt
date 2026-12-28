@@ -245,6 +245,8 @@ cwic_add_state_to_country = {
 # 2 heavy industry, 3 manufacturing, 4 construction, 5 commercial services, 6 finance, 7 tourism, 8 public and household services.
 # Buildings go to their own sectors. Workforce outside them is divided by income per head between a poor, a middle and a rich
 # pattern fitted to published value added by sector (GGDC 10-Sector Database). See docs/economy_phase_4_plan.md.
+# Within factories, offices and that workforce, the shares follow the returns of the decade and the national situation
+# (temps cwic_rx and cwic_rg from cwic_returns_inputs).
 cwic_calc_state_sectors = {
 	if = {
 		limit = { NOT = { check_variable = { cwic_sec^num = 9 } } }
@@ -255,18 +257,24 @@ cwic_calc_state_sectors = {
 	set_temp_variable = { cwic_sc_rich = { value = cwic_sc_z multiply = 2 subtract = 1 max = 0 } }
 	set_temp_variable = { cwic_sc_poor = { value = 1 subtract = cwic_sc_z subtract = cwic_sc_z max = 0 } }
 	set_temp_variable = { cwic_sc_mid = { value = 1 subtract = cwic_sc_rich subtract = cwic_sc_poor } }
+	set_temp_variable = { cwic_sc_n = { value = cwic_sc_mid multiply = cwic_rg_m add = { value = cwic_sc_rich multiply = cwic_rg_r } add = { value = cwic_sc_poor multiply = cwic_rg_p } add = 1 } }
+	divide_temp_variable = { cwic_sc_rest = cwic_sc_n }
 	multiply_temp_variable = { cwic_sc_rich = cwic_sc_rest }
 	multiply_temp_variable = { cwic_sc_poor = cwic_sc_rest }
 	multiply_temp_variable = { cwic_sc_mid = cwic_sc_rest }
+	set_temp_variable = { cwic_sc_civ = { value = cwic_rg^0 add = 1 } }
+	set_temp_variable = { cwic_sc_civ = { value = cwic_s_civ divide = cwic_sc_civ } }
+	set_temp_variable = { cwic_sc_srv = { value = cwic_rg^1 add = 1 } }
+	set_temp_variable = { cwic_sc_srv = { value = cwic_s_srv divide = cwic_sc_srv } }
 	set_temp_variable = { cwic_sc_mills = { value = cwic_s_food multiply = 0.8 multiply = cwic_sc_z } }	# food processing
-	set_variable = { cwic_sec^0 = { value = cwic_s_food subtract = cwic_sc_mills add = { value = cwic_sc_poor multiply = 0.48 } add = { value = cwic_sc_mid multiply = 0.16 } } }
+	set_variable = { cwic_sec^0 = { value = cwic_sc_poor multiply = 0.48 add = { value = cwic_sc_mid multiply = 0.16 } multiply = cwic_rx^0 add = cwic_s_food subtract = cwic_sc_mills } }
 	set_variable = { cwic_sec^1 = cwic_s_rgo }
-	set_variable = { cwic_sec^2 = { value = cwic_s_civ multiply = 0.25 add = cwic_s_mic add = cwic_s_mill add = { value = cwic_sc_poor multiply = 0.02 } add = { value = cwic_sc_mid multiply = 0.07 } add = { value = cwic_sc_rich multiply = 0.07 } } }
-	set_variable = { cwic_sec^3 = { value = cwic_s_civ multiply = 0.55 add = cwic_sc_mills add = { value = cwic_sc_poor multiply = 0.09 } add = { value = cwic_sc_mid multiply = 0.13 } add = { value = cwic_sc_rich multiply = 0.07 } } }
-	set_variable = { cwic_sec^4 = { value = cwic_s_civ multiply = 0.2 add = { value = cwic_sc_poor multiply = 0.03 } add = { value = cwic_sc_mid multiply = 0.08 } add = { value = cwic_sc_rich multiply = 0.12 } } }
-	set_variable = { cwic_sec^5 = { value = cwic_s_srv multiply = 0.45 add = { value = cwic_sc_poor multiply = 0.19 } add = { value = cwic_sc_mid multiply = 0.28 } add = { value = cwic_sc_rich multiply = 0.29 } } }
-	set_variable = { cwic_sec^6 = { value = cwic_s_srv multiply = 0.35 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.04 } add = { value = cwic_sc_rich multiply = 0.08 } } }
-	set_variable = { cwic_sec^7 = { value = cwic_s_srv multiply = 0.05 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.02 } add = { value = cwic_sc_rich multiply = 0.04 } } }
+	set_variable = { cwic_sec^2 = { value = cwic_sc_civ multiply = 0.25 add = { value = cwic_sc_poor multiply = 0.02 } add = { value = cwic_sc_mid multiply = 0.07 } add = { value = cwic_sc_rich multiply = 0.07 } multiply = cwic_rx^2 add = cwic_s_mic add = cwic_s_mill } }
+	set_variable = { cwic_sec^3 = { value = cwic_sc_civ multiply = 0.55 add = { value = cwic_sc_poor multiply = 0.09 } add = { value = cwic_sc_mid multiply = 0.13 } add = { value = cwic_sc_rich multiply = 0.07 } multiply = cwic_rx^3 add = cwic_sc_mills } }
+	set_variable = { cwic_sec^4 = { value = cwic_sc_civ multiply = 0.2 add = { value = cwic_sc_poor multiply = 0.03 } add = { value = cwic_sc_mid multiply = 0.08 } add = { value = cwic_sc_rich multiply = 0.12 } multiply = cwic_rx^4 } }
+	set_variable = { cwic_sec^5 = { value = cwic_sc_srv multiply = 0.45 add = { value = cwic_sc_poor multiply = 0.19 } add = { value = cwic_sc_mid multiply = 0.28 } add = { value = cwic_sc_rich multiply = 0.29 } multiply = cwic_rx^5 } }
+	set_variable = { cwic_sec^6 = { value = cwic_sc_srv multiply = 0.35 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.04 } add = { value = cwic_sc_rich multiply = 0.08 } multiply = cwic_rx^6 } }
+	set_variable = { cwic_sec^7 = { value = cwic_sc_srv multiply = 0.05 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.02 } add = { value = cwic_sc_rich multiply = 0.04 } multiply = cwic_rx^7 } }
 	set_variable = { cwic_sec^8 = { value = cwic_state_output subtract = cwic_sec^0 subtract = cwic_sec^1 subtract = cwic_sec^2 subtract = cwic_sec^3 subtract = cwic_sec^4 subtract = cwic_sec^5 subtract = cwic_sec^6 subtract = cwic_sec^7 } }
 }
 
@@ -328,6 +336,7 @@ cwic_sectors_page_refresh = {
 		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
 		add_to_array = { cwic_scv_c = cwic_sc_p }
 	}
+	cwic_outlook_page = yes
 	cwic_sectors_page_rows = yes
 }
 cwic_sectors_page_rows = {
@@ -562,6 +571,7 @@ gdp_calculation_effect = {
 	if = {
 		limit = { cwic_economy_enabled = yes check_variable = { cwic_econ_skip = 0 } }
 		cwic_plant_update = yes
+		cwic_situations_update = yes
 	}
 	GDP_Extra_Calcs = yes
 	if = {
@@ -1657,7 +1667,7 @@ cwic_plant_update = {
 # Growth, in percent a year: investment x stability x (new methods + catching up), finished per state in cwic_state_grow.
 # Bonuses: cwic_bon^0-7 (factories, offices, arms factories, dockyards, foundries, metallurgy, farms, raw materials) and ^8 for
 # the whole economy, as factors. They count the change since the country's economy was set up, which starting GDP already
-# contains, and at most 15% either way.
+# contains, and at most 15% either way. The returns of the decade and of the national situations (IC_Eras_Effects.txt) count too.
 cwic_growth_inputs = {
 	set_temp_variable = { cwic_gr_step = cwic_econ_steps }
 	if = {
@@ -1676,6 +1686,7 @@ cwic_growth_inputs = {
 	else = {
 		add_to_variable = { cwic_bon_n = 1 }
 	}
+	cwic_returns_inputs = yes
 	# Up to the first monthly pass everything a country has belongs to its start: ideas given while the
 	# economy is being set up only show in the modifiers a day later. AI countries get three passes: they set their
 	# first taxes and leave their opening shortages behind in that time.
@@ -1702,20 +1713,22 @@ cwic_growth_inputs = {
 		clear_array = cwic_bon_t
 		for_loop_effect = {
 			end = 9
-			add_to_array = { cwic_bon = 1 }
+			value = i
+			set_temp_variable = { cwic_bo_t = { value = cwic_rg^i add = 1 } }
+			add_to_array = { cwic_bon = cwic_bo_t }
 			add_to_array = { cwic_bon_t = 0 }
 		}
 	}
 	set_temp_variable = { cwic_bo_all = { value = productivity_factor_drift add = workforce_ratio_drift subtract = cwic_bon_base^8 } }
-	set_variable = { cwic_bon_t^0 = { value = cwic_bo_all add = industrial_park_income_bonus_drift subtract = cwic_bon_base^0 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^1 = { value = cwic_bo_all add = office_park_income_bonus_drift subtract = cwic_bon_base^1 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^2 = { value = cwic_bo_all add = military_factory_income_bonus_drift subtract = cwic_bon_base^2 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^3 = { value = cwic_bo_all add = dockyard_income_bonus_drift subtract = cwic_bon_base^3 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^4 = { value = cwic_bo_all add = foundry_district_income_bonus_drift subtract = cwic_bon_base^4 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^5 = { value = cwic_bo_all add = metallurgy_plant_income_bonus_drift subtract = cwic_bon_base^5 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^6 = { value = cwic_bo_all add = food_income_bonus_drift subtract = cwic_bon_base^6 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^7 = { value = cwic_bo_all add = other_resources_income_bonus_drift subtract = cwic_bon_base^7 max = -0.15 min = 0.15 } }
-	set_variable = { cwic_bon_t^8 = { value = cwic_bo_all max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^0 = { value = cwic_bo_all add = industrial_park_income_bonus_drift subtract = cwic_bon_base^0 add = cwic_rg^0 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^1 = { value = cwic_bo_all add = office_park_income_bonus_drift subtract = cwic_bon_base^1 add = cwic_rg^1 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^2 = { value = cwic_bo_all add = military_factory_income_bonus_drift subtract = cwic_bon_base^2 add = cwic_rg^2 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^3 = { value = cwic_bo_all add = dockyard_income_bonus_drift subtract = cwic_bon_base^3 add = cwic_rg^3 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^4 = { value = cwic_bo_all add = foundry_district_income_bonus_drift subtract = cwic_bon_base^4 add = cwic_rg^4 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^5 = { value = cwic_bo_all add = metallurgy_plant_income_bonus_drift subtract = cwic_bon_base^5 add = cwic_rg^5 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^6 = { value = cwic_bo_all add = food_income_bonus_drift subtract = cwic_bon_base^6 add = cwic_rg^6 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^7 = { value = cwic_bo_all add = other_resources_income_bonus_drift subtract = cwic_bon_base^7 add = cwic_rg^7 max = -0.15 min = 0.15 } }
+	set_variable = { cwic_bon_t^8 = { value = cwic_bo_all add = cwic_rg^8 max = -0.15 min = 0.15 } }
 	# The economy follows by 0.15 points a month
 	set_temp_variable = { cwic_bo_p = { value = cwic_gr_step multiply = 0.0015 } }
 	set_temp_variable = { cwic_bo_m = { value = cwic_bo_p multiply = -1 } }

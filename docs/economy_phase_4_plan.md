@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 to 5 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 to 6 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -54,7 +54,7 @@ Fresh games from both starts, one binary reload each, no DLC, and separate Disab
 | Extraction held apart at a fixed price and volume | No drift after 10 closes | The spec's split works |
 | Output carried between months, closing 0.34% of the gap | Correct, except that values below 0.1 stop moving: 78 states in 1949 and 60 in 1980 stuck | Store sector values times 100 |
 | Large numbers | 1,400,000 x 1,000 wraps to a negative number without an error | Times 1,000 is unsafe for country totals; keep those unscaled |
-| Decade change | Modifier swapped once in every country in January 1950, also after reload. Adding the same modifier twice does not stack. Not tested: 1980 to 1990. | Eras are safe |
+| Decade change | Modifier swapped once in every country in January 1950, also after reload. Adding the same modifier twice does not stack. 1980 to 1990: see [step 6](#step-6-decades-and-situations). | Eras are safe |
 | Reload | Carried values identical in every state | |
 | Speed, all states once | Current formula 28 ms; carrying 6, 12 or 29 sectors 7, 12 or 33 ms | Speed does not limit the sector count |
 
@@ -69,7 +69,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | **3. Growth has causes** (live) | Education, infrastructure, investment and content bonuses raise a sector's potential. The automatic yearly growth goes. | World growth near the present figures; a USA, Korea, India and Kuwait comparison; every bonus shown has an effect |
 | **4. Modernity** (live) | Each branch shows how modern its plant is. A new decade moves the frontier: old plants still produce but sell less. | Both starts give believable levels; a frontier change alone never lowers physical output |
 | **5. First projects** (live) | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
-| **6. Decades and situations** | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
+| **6. Decades and situations** (live) | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
 | **7. Farming and export crops** | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
 | **8. Ownership** | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
 | **9. Remaining branches and world report** | The rest of the workbook and yearly rankings | Long runs from both starts |
@@ -242,3 +242,55 @@ Each branch follows one line of 8 or 9 methods taken from the workbook, not all 
 | Countries without cash at the end | 0 | 0 |
 
 Checked in game: no branch paid twice in a month; six months without money; a host state handed to Spain; a stop by hand; a licence broken by war, and technical help and machinery without a contract, for a human USA; reload (plant within 0.04 year); accounts balance; all four starting baselines at 0 differences; start, stop, route and state clicks in a player game. Not run: an occupied host.
+
+## Step 6: decades and situations
+
+Live, in `IC_Eras_Effects.txt` and `IC_Eras_Triggers.txt`, with the news in `CWIC_Economic_Eras.txt`. The decade and the national situation change what each sector earns relative to the others. The fourth view of the Sectors page, Outlook, shows both.
+
+| Decade | Returns up | Returns down |
+|---|---|---|
+| Before 1950, Postwar Recovery | none | none |
+| 1950s, Reconstruction | heavy industry 6, construction 5, extraction 2, manufacturing 2 | finance 3, farming 2.5, commerce 1.5, public 1.5 |
+| 1960s, Mass Production | manufacturing 5, tourism 4, construction 3, heavy industry 2 | farming 3, commerce 2, finance 2, public 2 |
+| 1970s, Energy and Inflation | extraction 8, farming 3, public 2.5, finance 2, commerce 0.5 | heavy industry 6, manufacturing 3, construction 2, tourism 2 |
+| 1980s, Automation | finance 6, tourism 3, manufacturing 2, commerce 2 | extraction 6, heavy industry 5, farming 3, public 2, construction 1 |
+| 1990s to the end, Global Supply | finance 5, commerce 4, tourism 4 | farming 4, extraction 4, heavy industry 4, public 2, construction 2, manufacturing 1 |
+
+Figures are percent of the sector's output. Each table adds between -0.2% and +0.1% to world GDP, so a decade moves output between sectors and does not raise growth.
+
+| Slot | Situation | Begins | Ends |
+|---|---|---|---|
+| Structure | Resource dependence | extraction above 5% of GDP, or more than 10 oil per civilian factory; low schooling | 3.5%, or 7 oil, or better schooling |
+| | Agrarian economy | farming above 33% of GDP | 27% |
+| | Commercial centre | services above 40% (Hong Kong and Singapore always) | 36% |
+| | Mature industry | income above 55% of the leader's and industry above 22% of GDP | 47% or 18% |
+| Policy | Planned heavy industry | a planned economic system | another system |
+| | Import substitution | industry above 12% behind Limited Exports or Closed Economy, or a poor state-led economy | 10%, or a change of policy, schooling or income |
+| | Export-led growth | open trade law, industry above 24%, schooling above 0.6, income below 80% of the leader's; also Japan from mid-1952 and Korea, Taiwan, Hong Kong and Singapore from 1962 | 20%, 0.5, 90%, or a closed trade law |
+| Trouble | Isolation | Closed Economy law | another law |
+| | Stagnation | investment times stability below 72% | 82% |
+
+| Rule | How |
+|---|---|
+| Coexistence | One situation per slot at most, the first that fits in the order above. Any combination across slots is allowed and their returns add up |
+| No flicker | Separate begin and end limits. After a slot changes it cannot change again for 12 months |
+| Slow change | Decade returns move 0.2 points a month. A situation takes two years to come in or fade. Output follows at 0.15 points a month at most, inside the 15% cap on bonuses from step 3 |
+| No feedback | No condition reads growth or returns. Shares of GDP do move with returns, but by less than the gap between the begin and end limits |
+| No stacking | The returns in force are saved values that move towards a table; nothing is added on load or on a decade change |
+| Start | A 1980 campaign starts in the 1980s. What a country starts with is already in its GDP; only changes after that move it |
+| Projects | 3% cheaper for each point of return, 3% dearer for each point lost. AI countries favour the branch |
+| Content | A focus can set the country flag `cwic_export_drive_flag` to open export-led growth |
+
+Embargoes and sanctions do not count as isolation: Japan carries 199 embargo entries in 1980. A decade does not change how fast plant wears out.
+
+| Three-year run, with DLC | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (step 5 code, same day) | 5.2 (5.2) | 3.4 (3.4) |
+| Net effect of returns on world GDP at the end, % | 0.01 | 0.01 |
+| Situation changes after the start, all countries | 60 | 38 |
+| Projects started / finished | 684 / 339 | 749 / 298 |
+| Countries without cash at the end | 0 | 0 |
+
+An unbroken game from 1980 to January 1991 grew 3.8% a year, was still at 3.8% in its last year and changed 101 situations. The 1990s replaced the 1980s once in January 1990, 0.2 points a month. Heavy industry kept its 8% of world output, finance went from 7.5% to 8.9% and farming from 9.7% to 7.3%. Portugal, Yugoslavia and Ghana went back into a situation they had left, each a year or more later. The step 5 code was not run that long, so whether it also stays near 3.8% is not known.
+
+Checked in game: 1949 to 1950 fresh and after a reload in December 1949, with identical decade returns every month; a simulated change after the 1980 start, fresh and reloaded; accounts balance; all four starting baselines at 0 differences; the Outlook view, its tooltips and the 1950s news in a player game. The 12-month wait after a situation ends came after the reload and player games and is covered by the long runs. Not run: a change to the 1960s, 1970s or 1980s in a natural game.
