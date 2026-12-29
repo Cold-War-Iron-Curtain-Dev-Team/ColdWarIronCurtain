@@ -46,7 +46,7 @@ def probe():
         verify(flag('inaugurated')+' has_country_flag = USA90_2000_election_resolved OR = { has_global_flag = bushjr_00 has_global_flag = gore_00 }','handover')]))
     return s
 
-def create(root,mode):
+def create(root,mode,*,continue_save=False):
     year=1949 if mode=='1949' else 1980
     root=root.resolve()
     root.mkdir(parents=True,exist_ok=False)
@@ -80,7 +80,8 @@ def create(root,mode):
         body+='\n'+once('2001.1.25',7,verify('has_country_flag = USA90_domestic_epilogue_shown','retrospective'))
     put(overlay/'common/on_actions/usl_probe.txt','on_actions = { on_daily_USA = { effect = {\n'+body+'\n} } }\n')
     print('Profile ready:',root)
-    print('"-userdir='+root.as_posix()+'" -hands_off -start_tag=USA -start_speed=5 -noaudio -force_text_save -skipintro -windowed -width=1280 -height=720')
+    start_arg='-continuelastsave' if continue_save else '-start_tag=USA'
+    print('"-userdir='+root.as_posix()+'" -hands_off '+start_arg+' -start_speed=5 -noaudio -force_text_save -skipintro -windowed -width=1280 -height=720')
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)

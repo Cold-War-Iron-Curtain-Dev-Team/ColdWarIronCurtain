@@ -56,13 +56,47 @@ The civic checker reads the generated Clausewitz scripts and exercises them with
 
 ### Results on the implementation branch
 
-* The script checker reports zero errors. The observer’s 253 AI cases and the Congress audit’s 537 bill thresholds passed.
-* The civic checker parsed 275 events and 4,932 English keys. All 168 entries reached the winner event through a simulated convention or independent candidacy. Both calendar variants and the separate House and Senate scenarios passed. Regeneration produced a clean diff.
-* All three test profiles were generated and parsed. Live verification is incomplete. The first launch reported a DirectX texture allocation failure. The isolated retry was stopped during loading as available system commit fell below 5 GB. Neither attempt reached the accelerated assertions. The two long campaigns, real saves and reloads, popup pacing, focus layout and multiplayer still need native verification.
+The first native 1980 run exposed a data loss bug. The election and vote results looked correct, but HOI4 reported 176 unregistered presidential tokens. All four sponsors and the incoming president were stored as zero. The generator now registers those identifiers at game load, and the checker requires one registration per identifier. Existing zero entries in saves from before this fix cannot identify a sponsor reliably.
 
-### Native profiles
+The corrected mod ran in HOI4 1.20.2.1 under historical AI. See [native run summaries](native_results.txt) for the election order, saved identifiers and vote outcomes. In those summaries, 1 means a bill passed and 2 means it failed. Numeric identifiers are local to this build.
 
-`python _tools/usa_legacy/native.py smoke D:/CWIC_USL_smoke` creates a new profile at an unused path and prints the game arguments. Use `1949` or `1980` instead of `smoke` for uninterrupted observation through February 2001, with a different unused directory per run. The profile references this worktree and adds a separate testing overlay. The smoke profile accelerates successive administrations into 1980, fixes two vote totals and invokes the transition early. It is unsuitable for a normal campaign. The long profiles log opening history, six results and the retrospective without changing election outcomes. Inspect the profile’s game log for `USLQA|PASS` and `USLQA|FAIL`, and check the error log for new script errors. Separately inspect focus layout, event text, interrupted votes and saves reloaded during a recount in the game.
+| Profile | In-game checks passed | Installations | Result |
+| --- | ---: | ---: | --- |
+| 1949, Truman | 41 | 6 | Regular conventions in all six cycles |
+| 1980, Carter | 36 | 6 | Guided elections through 1996, regular conventions in 2000 |
+| 1949, reloaded after certification | 5 | 1 | Bush and Cheney took office once, with prior elections and all vote arrays intact |
+
+Both starts returned Reagan twice, George H. W. Bush, Clinton twice and George W. Bush with Dick Cheney after a disputed count. Neither installed a second president when the inauguration check ran twice. Each save contained four distinct sponsors, two enacted bills, two failed bills, five midterm records, eight movement reports and 42 editions. Reversing the four controlled vote outcomes between starts exercised passage and defeat for every tested bill. No expansion-specific errors appeared in the corrected game logs. Other CWIC warnings remain, including missing textures and generic engine assertions.
+
+The reload produced 12 British aircraft upgrade errors and three AI strategy errors. A separate CWIC June 1, 1949 baseline reload produced the same 15 diagnostics after normalizing save names and line numbers. The report identifies those records directly in the save and lists them separately. Unexpected save records still fail the check. No British equipment or AI definitions were changed.
+
+The script checker also passed all 168 ticket entries, four recount routes, cross-term sponsorship, eight farm vote and transfer combinations and both newspaper settings. The observer checks found zero script errors and passed all 253 AI cases. The Congress audit passed all 537 vote thresholds.
+
+These engine runs cover accelerated U.S. history. Full-length world progression, human interaction with the popups, visual focus layout and multiplayer remain untested.
+
+### Reproduce the engine checks
+
+Choose fresh directories and run one instance of HOI4 at a time. Each profile uses this checkout, a private settings directory and a temporary testing mod. It leaves the launcher profile and playable scripts alone. Start the game executable in its installation directory with the arguments printed by the generator. Wait for `OK - usl_complete` in the profile’s `logs/tests` directory and for the text save to finish writing, then close that test instance. Run the corresponding report from the repository root. A nonzero exit means the report found a problem.
+
+```powershell
+python _tools/usa_legacy/native_cycles.py 1949 D:/USL49
+# Launch using the printed arguments, then check the completed run.
+python _tools/usa_legacy/native_report.py 1949 D:/USL49
+
+python _tools/usa_legacy/native_cycles.py 1980 D:/USL80
+# Launch and check the second run.
+python _tools/usa_legacy/native_report.py 1980 D:/USL80
+
+python _tools/usa_legacy/native_cycles.py 1949 D:/USL49Reload --resume-from D:/USL49
+# Launch using the printed continue-save arguments.
+python _tools/usa_legacy/native_report.py 1949 D:/USL49Reload
+```
+
+The separate `usl_capture_save_only` sentinel deliberately triggers HOI4’s failure snapshot after the last assertion. Its `TEST_FAIL_usl_capture_save_only_*.hoi4` is the input to the save inspector. The actual scenario test is `usl_complete`. The report checks this result, every required game marker, installation counts, relevant engine errors and the saved ledger. A snapshot by itself cannot pass the test.
+
+The observer uses the real bookmark, country history, AI and election options. A disposable overlay advances U.S. date gates through January 2001 in about eleven game days. It calls the convention or historical calendar events, runs 252 monthly pulses, suppresses newspaper popups and supplies four controlled pairs of chamber totals to the regular congressional effects. The recount retains the original event delays. The 1949 profile autosaves on June 1 during the certified transition. The reload profile copies that file and checks the pending president-elect, outgoing term and all seven vote arrays against the final save.
+
+For uninterrupted observation use `python _tools/usa_legacy/native.py 1949 D:/USL49Long` or `python _tools/usa_legacy/native.py 1980 D:/USL80Long`. These profiles log the opening, elections and retrospective through February 2001 on the world calendar. Their markers differ from the accelerated suite. Inspect their game and error logs directly.
 
 ## Historical references
 
