@@ -6,7 +6,7 @@ param(
     [string]$GameDirectory=$env:HOI4_DIR,
     [string]$Python='python',
     [int]$WaitMinutes=60,
-    [int]$RunMinutes=35,
+    [int]$RunMinutes=75,
     [double]$MinimumFreeGiB=24
 )
 $ErrorActionPreference='Stop'
@@ -21,14 +21,25 @@ $gameLog=Join-Path $Profile 'logs/game.log'
 $errors=Join-Path $Profile 'logs/error.log'
 $deadline=(Get-Date).AddMinutes($WaitMinutes)
 function Measure-ObserverMemory {
+    param([switch]$Preflight)
     $mem=Get-CimInstance Win32_OperatingSystem
     $virtual=$mem.FreeVirtualMemory / 1MB
     $physical=$mem.FreePhysicalMemory / 1MB
     $line='{0:s} free commit {1:F2} GiB, free physical {2:F2} GiB' -f (Get-Date),$virtual,$physical
+    $reserve = 0.0
+    if ($Preflight) {
+        # A second observer loading CWIC may still be far below its peak.
+        foreach ($other in @(Get-Process -Name hoi4 -ErrorAction SilentlyContinue)) {
+            if (!$other.HasExited) {
+                $reserve += [Math]::Max(0.0, $MinimumFreeGiB - $other.PrivateMemorySize64 / 1GB)
+            }
+        }
+        $line += ', reserved for other loads {0:F2} GiB' -f $reserve
+    }
     Add-Content -LiteralPath $heartbeat -Value $line
-    return [Math]::Min($virtual,$physical)
+    return [Math]::Min($virtual,$physical) - $reserve
 }
-while ((Measure-ObserverMemory) -lt $MinimumFreeGiB) {
+while ((Measure-ObserverMemory -Preflight) -lt $MinimumFreeGiB) {
     if ((Get-Date) -gt $deadline) { throw "Insufficient memory for $Year. No game launched." }
     Start-Sleep -Seconds 10
 }
@@ -67,7 +78,7 @@ if (Test-Path -LiteralPath $errors) {
     $diagnostics | Select-Object -First 10 | ForEach-Object Line
 }
 if ($reason -ne 'complete' -or $diagnostics.Count -or
-    @($signals -match 'CWIC_WOD\|PASS\|').Count -ne 11 -or
+    @($signals -match 'CWIC_WOD\|PASS\|').Count -ne 12 -or
     ($signals -match '\|FAIL\|') -or !($signals -match "CWIC_WOD\|MONTH\|PASS\|$Year\|")) {
     throw "Probe $Year ended with $reason and $($diagnostics.Count) relevant log entries. Inspect $Profile."
 }

@@ -15,7 +15,9 @@ The first playable case follows a federal treatment grant from a contested draft
 
 ## Historical decisions and the cabinet record
 
-The US opening in June 1949 asks whether to keep treatment teams at Lexington and Fort Worth or finance local follow-up visits. The February 1980 opening asks which hospitals should be represented in the reporting network. Records from those two starts stay separate. The 30 additional decisions each have a twelve-month window, an eligibility test and a permanent record of the chosen order. **History → Earlier record** and **Later record** browse these entries. The month shown identifies the historical window. The completed vote displayed above it is the last legislative outcome.
+The 1960 licensing case needs the Narcotics Manufacturing Act to pass in Congress. Reconciling factory returns frees an examiner if the cabinet then funds a common hospital return in 1961.
+
+The US opening in June 1949 asks whether to keep treatment teams at Lexington and Fort Worth or finance local follow-up visits. The February 1980 opening asks which hospitals should be represented in the reporting network. Records from those two starts stay separate. The 31 additional decisions each have a twelve-month window, an eligibility test and a permanent record of the chosen order. **History → Earlier record** and **Later record** browse these entries. The month shown identifies the historical window. The completed vote displayed above it is the last legislative outcome.
 
 - In 1969, a US choice over Operation Intercept opens a Mexican response. The two governments share summaries only if Mexico agrees. The 1985 investigation requires the DEA to exist. The US memorial decision follows the Mexican case.
 - In 1986, a government with the Act in force can draft equal weight thresholds for cocaine or propose a 100-to-1 distinction. In **Laws**, change the **Cocaine rule** before entering committee. Enactment requires the same votes as other reforms. Watch the custody index in **Briefing** and district returns on the map. The March 1995 review can reopen the question. No episode forces an epidemic or assumes that Congress passed a proposal.
@@ -55,7 +57,7 @@ python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1949-test" 1949
 python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1980-test" 1980
 ```
 
-Alternatively run the memory-gated Windows observer from the repository root. Set `HOI4_DIR` to the installed game folder. It creates a fresh low-graphics profile, waits for at least 24 GiB of both available physical memory and commit headroom, and stops only its own instance when the test ends or memory is nearly exhausted. The default waiting and running limits are 60 and 35 minutes respectively.
+Alternatively run the memory-gated Windows observer from the repository root. Set `HOI4_DIR` to the installed game folder. It creates a fresh low-graphics profile, waits for at least 24 GiB of both available physical memory and commit headroom after allowing for other loading HOI4 instances, and stops only its own instance when the test ends or memory is nearly exhausted. The default waiting and running limits are 60 and 75 minutes respectively.
 
 ```powershell
 foreach ($year in 1949,1980) {
@@ -64,7 +66,7 @@ foreach ($year in 1949,1980) {
 }
 ```
 
-Run each separately with the economy enabled. In its own `logs/game.log`, expect eleven `CWIC_WOD|PASS` lines, zero `CWIC_WOD|FAIL` lines and `CWIC_WOD|END`. Check `logs/error.log` for `CWIC_drug`, `cwicdrugs` and `wod_`. A later `CWIC_WOD|MONTH|PASS` confirms that the normal monthly dispatch produced the appropriate historical entry and the AI recorded one choice. This accelerated fixture overrides support and calls effects directly. Keep the overlay out of real campaigns.
+Run each separately with the economy enabled. In its own `logs/game.log`, expect twelve `CWIC_WOD|PASS` lines, zero `CWIC_WOD|FAIL` lines and `CWIC_WOD|END`. Check `logs/error.log` for `CWIC_drug`, `cwicdrugs` and `wod_`. The `CWIC_WOD|METRO` line compares the expected Miami index with the metro return and records the metro and national population estimates in thousands. The `CWIC_WOD|MONTH|PASS` marker confirms that the normal monthly dispatch produced the appropriate historical entry and the AI recorded one choice. Startup checks run on day one. The calendar advances with normal funding and Congress until the historical decision is recorded or its deadline expires. Only then does the disposable overlay release the floor if busy, log that intervention as `CWIC_WOD|FLOOR`, isolate the grant from any prevention and research outlays, override support and run the accelerated votes. This final fixture cannot establish the length of a normal congressional queue. Keep the overlay out of real campaigns.
 
 Manual checks still needed include activating the five focuses, pausing between chamber votes for a normal bill, saving and loading halfway through both audits, verifying monthly Finance and debt with and without the economy, testing intervention and refusal on both sides, and advancing uninterrupted games from each bookmark through 2001. Record elapsed time and memory against the same start on development revision `429f70d67f`.
 

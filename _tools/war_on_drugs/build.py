@@ -142,7 +142,7 @@ def census():
     for j,(code,ids) in enumerate(AREAS.items()):
         yield f'set_variable = {{ wod_residual^{j} = 0 }}'
         for state in ids:
-            yield f'if = {{ limit = {{ controls_state = {state} }} add_to_variable = {{ wod_residual^{j} = {state}.state_population_k }} }}'
+            yield f'if = {{ limit = {{ controls_state = {state} }} {state} = {{ set_temp_variable = {{ wod_area_pop = state_population_k }} }} add_to_variable = {{ wod_residual^{j} = wod_area_pop }} }}'
         yield f'add_to_variable = {{ wod_national_pop = wod_residual^{j} }}'
     for i,(city,state,year) in enumerate(METROS):
         j=next(i for i,ids in enumerate(AREAS.values()) if state in ids)
@@ -151,8 +151,10 @@ def census():
         if city=='Kansas City':
             yield f'''if = {{
         limit = {{ {check} controls_state = 1683 }}
-        set_variable = {{ wod_residents^{i} = 1700.state_population_k }}
-        clamp_variable = {{ var = wod_residents^{i} min = 0 max = 1683.state_population_k }}
+        1700 = {{ set_temp_variable = {{ wod_area_pop = state_population_k }} }}
+        1683 = {{ set_temp_variable = {{ wod_kansas_pop = state_population_k }} }}
+        set_variable = {{ wod_residents^{i} = wod_area_pop }}
+        clamp_variable = {{ var = wod_residents^{i} min = 0 max = wod_kansas_pop }}
         set_variable = {{ wod_kc_mo = wod_residents^{i} }}
         multiply_variable = {{ wod_kc_mo = 0.60 }}
         set_variable = {{ wod_kc_ks = wod_residents^{i} }}
@@ -163,7 +165,8 @@ def census():
         else:
             yield f'''if = {{
         limit = {{ {check} }}
-        set_variable = {{ wod_residents^{i} = {state}.state_population_k }}
+        {state} = {{ set_temp_variable = {{ wod_area_pop = state_population_k }} }}
+        set_variable = {{ wod_residents^{i} = wod_area_pop }}
         multiply_variable = {{ wod_residents^{i} = {0.65/metro_slots[state]:.3f} }}
         subtract_from_variable = {{ wod_residual^{j} = wod_residents^{i} }}
     }}'''
@@ -183,19 +186,23 @@ def regions():
         yield f'if = {{ limit = {{ tag = {tag} }} {body} }}'
 effect('seed_regions',list(regions()))
 effect('metro_month',[f'''if = {{
-        limit = {{ controls_state = {state} check_variable = {{ wod_listed^{i} = 0 }} check_variable = {{ {state}.wod_local_report > 55 }} }}
+        limit = {{ controls_state = {state} check_variable = {{ wod_listed^{i} = 0 }} {state} = {{ check_variable = {{ wod_local_report > 55 }} }} }}
         set_variable = {{ wod_listed^{i} = 1 }}
     }}
     if = {{
         limit = {{ check_variable = {{ wod_listed^{i} = 1 }} controls_state = {state} }}
-        set_variable = {{ wod_cases^{i} = {state}.wod_local_harm }}
+        {state} = {{
+            set_temp_variable = {{ wod_district_demand = wod_local_harm }}
+            set_temp_variable = {{ wod_district_sample = wod_local_report }}
+        }}
+        set_variable = {{ wod_cases^{i} = wod_district_demand }}
         add_to_variable = {{ wod_cases^{i} = {i%7} }}
         subtract_from_variable = {{ wod_cases^{i} = wod_outreach^{i} }}
         clamp_variable = {{ var = wod_cases^{i} min = 0 }}
         if = {{
             limit = {{ check_variable = {{ wod_coverage > 4 }} }}
             set_variable = {{ wod_metro_seen^{i} = 1 }}
-            set_variable = {{ wod_reported^{i} = {state}.wod_local_report }}
+            set_variable = {{ wod_reported^{i} = wod_district_sample }}
             add_to_variable = {{ wod_reported^{i} = {i%7} }}
             subtract_from_variable = {{ wod_reported^{i} = wod_outreach^{i} }}
             clamp_variable = {{ var = wod_reported^{i} min = 0 max = 100 }}
@@ -399,7 +406,7 @@ def btn(t,key,x,y,s,action,check='',show='',tip='',size=140):
 def row(t,key,col,y,s,act,*args,**kw):
     btn(t,key,20+col*142,y,s,act,*args,**kw)
 def step(var,delta=1,maxn=3):
-    return f'add_to_variable = {{ wod_{var} = {delta} }} modulo_variable = {{ wod_{var} = {maxn} }}'
+    return f'add_to_variable = {{ wod_{var} = {delta} }} modulo_variable = {{ var = wod_{var} value = {maxn} }}'
 def cond(v):
     return 'check_variable = { wod_'+v+' }'
 def phase(*nums):

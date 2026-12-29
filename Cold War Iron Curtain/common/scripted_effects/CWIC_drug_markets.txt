@@ -3,9 +3,13 @@ wod_init_place = {
     if = {
         limit = { NOT = { has_state_flag = wod_place } }
         set_state_flag = wod_place
-        set_variable = { wod_local_harm = THIS.id }
-        modulo_variable = { wod_local_harm = 11 }
-        add_to_variable = { wod_local_harm = 18 }
+        # A state scope ID can be negative. Draw once when the office opens
+        # and keep the result on the state across ownership changes.
+        random_list = {
+            25 = { set_variable = { wod_local_harm = 18 } }
+            50 = { set_variable = { wod_local_harm = 23 } }
+            25 = { set_variable = { wod_local_harm = 28 } }
+        }
         set_variable = { wod_local_beds = 2 }
         set_variable = { wod_local_report = 0 }
         set_variable = { wod_local_custody = 0 }
@@ -155,7 +159,7 @@ wod_market_month = {
         add_to_temp_variable = { wod_i = 1 }
     }
     add_to_variable = { wod_cycle = 1 }
-    modulo_variable = { wod_cycle = wod_market^num }
+    modulo_variable = { var = wod_cycle value = wod_market^num }
     set_variable = { wod_health = wod_sum }
     divide_variable = { wod_health = 6 }
     clamp_variable = { var = wod_health min = 4 max = 100 }
@@ -216,7 +220,7 @@ wod_place_month = {
     set_temp_variable = { wod_batch = 0 }
     while_loop_effect = {
         limit = { check_variable = { wod_batch < 4 } }
-        modulo_temp_variable = { wod_item = wod_market^num }
+        modulo_temp_variable = { var = wod_item value = wod_market^num }
         set_temp_variable = { wod_base = wod_market^wod_item }
         set_temp_variable = { wod_eligible = wod_available^wod_item }
         every_controlled_state = { limit = { has_state_flag = wod_place } wod_local_month = yes }
@@ -329,7 +333,7 @@ wod_monthly = {
         wod_legacy_response = yes
     }
     set_temp_variable = { wod_season = wod_months }
-    modulo_temp_variable = { wod_season = 12 }
+    modulo_temp_variable = { var = wod_season value = 12 }
     if = {
         limit = { check_variable = { wod_season = 0 } }
         wod_update_availability = yes

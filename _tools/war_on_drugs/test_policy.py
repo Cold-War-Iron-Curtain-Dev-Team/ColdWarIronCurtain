@@ -33,6 +33,7 @@ class Session:
                 'wod_era':2,'cwic_gdp_monthly':10,'wod_location':1638,'wod_tab':2,'wod_staff':8,'wod_clinics':8,'wod_health':44,'wod_substance':0,
                 'healthcare_expenditure':0.020,'wod_miami_queue':600,'wod_rest_queue':400,'wod_fl_queue':1000}
         self.flags={'wod_initialized','ak_hi_state','USA90_initialized','wod_reform_open'}
+        self.ideas=set()
         self.signals=[]
         self.pp=500
         self.v['modifier@healthcare_spending_modifier']=.020/(10*.033)
@@ -46,6 +47,7 @@ class Session:
         self.date=(1971,1,1)
         self.economy=True
         self.params={}
+        self.area=None
         self.run('wod_seed_schedules')
     def key(self,name):
         if '^' not in name: return name
@@ -54,12 +56,19 @@ class Session:
     def val(self,name):
         if isinstance(name,(int,float)):return name
         if name.startswith('$'):return self.val(self.params[name.strip('$')])
+        if self.area and name in ('state_population_k','wod_local_report','wod_local_harm'):return self.v.get(self.area+'.'+name,0)
         if name in self.world:return name
         if name.startswith('token:'):return name[6:]
         try:return float(name)
         except ValueError:return self.v.get(self.key(name),0)
     def test(self,nodes):
         def one(k,op,v):
+            if k.isdigit() and isinstance(v,list):
+                previous=self.area
+                self.area=k
+                allowed=self.test(v)
+                self.area=previous
+                return allowed
             if k=='country_exists':return v in self.world and self.world[v].alive
             if k=='has_war_with':return False
             if k in self.world:return self.world[k].test(v)
@@ -77,6 +86,7 @@ class Session:
                 a,s,b=v[0]
                 x,y=self.val(a),self.val(b)
                 return {'=':x==y,'>':x>y,'<':x<y}[s]
+            if k=='has_idea':return v in self.ideas
             if k=='has_country_flag':return v in self.flags
             if k=='has_variable':return self.key(v) in self.v
             if k=='is_ai':return (v=='yes')==self.ai
@@ -121,6 +131,11 @@ class Session:
                 self.params={a:b for a,_,b in v} if isinstance(v,list) else {}
                 self.run(k)
                 self.params=saved
+            elif k.isdigit() and isinstance(v,list):
+                previous=self.area
+                self.area=k
+                self.exec(v)
+                self.area=previous
             elif k in self.world:self.world[k].exec(v)
             elif k=='var:wod_location':
                 assert self.val('wod_location')==1638
@@ -152,6 +167,8 @@ class Session:
             elif k in ('name','ai_chance'):continue
             elif k.endswith('_variable'):
                 key,_,value=v[0]
+                if key=='var':
+                    key,value=get(v,'var'),get(v,'value')
                 a,b=self.val(key),self.val(value)
                 key=self.key(key)
                 action=k.replace('_temp','').replace('_variable','')
@@ -548,6 +565,34 @@ class Policy(unittest.TestCase):
                 self.assertEqual(x.val('wod_file'),ep.number*10+choice)
                 self.assertEqual(x.val('wod_record_num'),1)
 
+    def test_manufacturing_act(self):
+        bills=get(script('common/decisions/US_HOUSE.txt'),'CONGRESS_US')
+        for name,idea in (('Legislation_to_Ban_the_Sale_of_Switchblades','Switchblades_Banned'),
+                          ('The_Narcotics_Manufacturing_Act','Narcotics_Manufacturing_Act')):
+            result=get(get(bills,name),'remove_effect')
+            self.assertEqual(get(get(result,'effect_tooltip'),'add_ideas'),idea)
+            self.assertEqual(get(get(get(result,'hidden_effect'),'if'),'add_ideas'),idea)
+        x=Session()
+        x.date=(1960,5,1)
+        x.ideas.add('Switchblades_Banned')
+        x.flags.add('Narcotics_Manufacturing_Act_vote')
+        x.run('wod_history')
+        self.assertNotIn('cwicdrugs.230',x.signals)
+        x.ideas.add('Narcotics_Manufacturing_Act')
+        x.run('wod_history')
+        x.run('wod_history')
+        self.assertEqual(x.signals.count('cwicdrugs.230'),1)
+        for option in (0,1):
+            y=deepcopy(x)
+            y.choose(230,option)
+            y.date=(1961,4,1)
+            y.run('wod_history')
+            self.assertIn('cwicdrugs.203',y.signals)
+            y.choose(203,0)
+            self.assertEqual(y.val('wod_staff'),8+option)
+            self.assertEqual(y.val('wod_clinics'),9-option)
+            self.assertEqual(y.val('wod_archive^num'),2)
+
     def test_dispatch_and_journal(self):
         for y,m,event in [(1949,6,200),(1980,2,209)]:
             x=Session()
@@ -663,13 +708,25 @@ class Policy(unittest.TestCase):
         for effect in (M/'common/scripted_effects').glob('CWIC_drug*.txt'):
             self.assertNotRegex(effect.read_text(),r'\$\w+\$')
 
+    def test_metro_scope(self):
+        x=Session()
+        x.v.update({'1638.wod_local_harm':52,'1638.wod_local_report':61,'wod_coverage':8})
+        x.run('wod_metro_month')
+        self.assertEqual(x.val('wod_listed^15'),1)
+        self.assertEqual(x.val('wod_cases^15'),53)
+        self.assertEqual(x.val('wod_reported^15'),62)
+        self.assertEqual(x.val('wod_listed^0'),0)
+        self.assertNotRegex((M/'common/scripted_effects/CWIC_drug_data.txt').read_text(),r'\b\d+\.(?:wod_|state_population_k)')
     def test_shapes(self):
         import native_probe
         for year in (1949,1980):
             raw=native_probe.probe(year)
             self.assertEqual(raw.count('{'),raw.count('}'))
-            self.assertEqual(raw.count('CWIC_WOD|PASS'),11)
-            self.assertEqual(raw.count('CWIC_WOD|FAIL'),11)
+            self.assertEqual(raw.count('CWIC_WOD|PASS'),12)
+            self.assertEqual(raw.count('CWIC_WOD|FAIL'),12)
+            self.assertLess(raw.index('CWIC_WOD|PASS|history'),raw.index('CWIC_WOD|MONTH|PASS'))
+            self.assertLess(raw.index('CWIC_WOD|MONTH|PASS'),raw.index('USA_finish_congress_vote'))
+            self.assertLess(raw.index('USA_finish_congress_vote'),raw.index('wod_open_draft'))
         self.assertEqual(len(build.US),51)
         self.assertEqual(len({t[0] for t in build.CAMPAIGNS}),16)
         self.assertEqual(len(build.SUB),23)

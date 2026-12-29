@@ -22,8 +22,10 @@ def probe(year):
         check('history','NOT = { has_country_flag = wod_act } check_variable = { wod_cap = 0 }')
     body.append('set_variable = { wod_cap = 8 } wod_ensure_country = yes')
     check('idempotent','check_variable = { wod_cap = 8 }')
-    # This overlay uses artificial support levels and advances timers in place.
-    # An ordinary Congress decision must not be active when the fixture starts.
+    initial_checks=body[:2]
+    del body[:2]
+    # Run the accelerated fixture at teardown. Leave the ordinary congressional
+    # queue and the budget alone until the opening story has been recorded.
     body.append('''set_country_flag = ak_hi_state
         set_variable = { US_HOUSE_SIZE = 435 }
         set_variable = { dem_house_caucus = 225 }
@@ -45,6 +47,8 @@ def probe(year):
     check('enacted','has_country_flag = wod_act check_variable = { wod_cap = 10 } NOT = { has_country_flag = wod_pending }')
     body.append('''set_variable = { healthcare_expenditure = 0.020 }
         set_variable = { wod_health_cost = 0 }
+        set_variable = { wod_prevent = 0 }
+        set_variable = { wod_research = 0 }
         set_variable = { wod_funded = 10 }
         set_variable = { wod_transfer = 6 }
         set_variable = { wod_miami = 6 }
@@ -59,12 +63,18 @@ def probe(year):
     body.append('''set_variable = { wod_staff = 1 }
         wod_update_services = yes
         wod_market_month = yes
+        set_variable = { wod_coverage = 8 }
         wod_place_month = yes''')
     check('capacity','check_variable = { wod_served = 2 }')
     check('district','check_variable = { wod_beds > 0 } 1638 = { has_state_flag = wod_place }')
+    # Miami occupies slot 15. Its report adds one index point to the
+    # district sample before outreach. Read the sample in state scope.
+    body.append('''1638 = { set_temp_variable = { wod_probe_sample = wod_local_report } }
+        add_to_temp_variable = { wod_probe_sample = 1 }
+        log = "CWIC_WOD|METRO|[?wod_probe_sample]|[?wod_reported^15]|[?wod_residents^15]|[?wod_national_pop]"''')
+    check('metro','check_variable = { wod_probe_sample > 1 } check_variable = { wod_reported^15 = wod_probe_sample } check_variable = { wod_residents^15 > 0 } check_variable = { wod_national_pop > wod_urban_pop }')
     body.append('log = "CWIC_WOD|END"')
-    # The ordinary monthly dispatcher still has to deliver the opening story.
-    # Observe the real choice on a later day, outside the accelerated vote fixture.
+    # Wait for the ordinary monthly dispatcher and a real choice before teardown.
     expected=209 if year==1980 else 200
     cutoff='1980.3.15' if year==1980 else '1949.7.15'
     watch=f'''if = {{
@@ -89,13 +99,27 @@ def probe(year):
     on_daily_USA = {
         effect = {
             if = {
-                limit = { is_ai = yes NOT = { has_country_flag = wod_probe_started } NOT = { has_country_flag = law_passing } }
+                limit = { NOT = { has_country_flag = wod_probe_started } }
                 set_country_flag = wod_probe_started
                 log = "CWIC_WOD|START|[GetDateText]|[?wod_phase]|[?wod_cap]|[?wod_market^num]"
+                '''+'\n                '.join(initial_checks)+'''
+            }
+            if = {
+                limit = { NOT = { has_country_flag = wod_probe_observed } }
+                log = "CWIC_WOD|DAY|[GetDateText]|[?wod_months]|[?wod_file]"
+            }
+            '''+watch+'''
+            if = {
+                limit = { has_country_flag = wod_probe_observed NOT = { has_country_flag = wod_probe_finished } }
+                set_country_flag = wod_probe_finished
+                if = {
+                    limit = { has_country_flag = law_passing }
+                    log = "CWIC_WOD|FLOOR|[?usa_vote_deadline]"
+                    USA_finish_congress_vote = yes
+                }
                 '''+'\n                '.join(body)+'''
                 log = "CWIC_WOD|STATE|[?wod_phase]|[?wod_cap]|[?wod_house]|[?wod_senate]|[?wod_beds]|[?wod_health_cost]|[?wod_transfer]|[?wod_admit_south]|[?wod_admit_north]"
             }
-            '''+watch+'''
         }
     }
 }
