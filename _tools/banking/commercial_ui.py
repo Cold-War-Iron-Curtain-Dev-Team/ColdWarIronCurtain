@@ -13,7 +13,7 @@ def section(source, key, lines, depth):
 
 def outputs(mod, text, loc, selector):
     text.update(cb_browse="Compare commercial banks", cb_browse_desc="Open the lending desk to compare terms, negotiate funding and manage public ownership.",
-                cb_talk="Credit reserved until day [?cb_expiry|0]. Check terms before signing.",
+                cb_talk="Credit reserved. Review terms before the 30-day hold expires.",
                 cb_unfunded="Check funds, project date, bank solvency and emergency rules.",
                 cb_ready="Offer available. Reserve credit to begin negotiations.",
                 cb_unwilling="Bank declines. Revise terms or issue a majority order.",

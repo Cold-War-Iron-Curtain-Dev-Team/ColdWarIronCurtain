@@ -131,7 +131,7 @@ def sequence(year):
 }}"""
 
 
-def profile(root, bookmark_path=""):
+def campaign_profile(root, year):
     """Shared isolated profile for a fresh bookmark or a saved campaign."""
     root.mkdir(parents=True, exist_ok=False)
     overlay = root / "mod/cb_probe"
@@ -141,7 +141,8 @@ def profile(root, bookmark_path=""):
     write(root / "mod/cb_probe.mod",f'''name="Commercial banking native checks"
 path="{overlay.as_posix()}"
 dependencies={{ "Cold War Iron Curtain Dev Build" }}
-{bookmark_path}replace_path="tests"''')
+replace_path="common/bookmarks"
+replace_path="tests"''')
     write(root / "dlc_load.json",json.dumps(dict(disabled_dlcs=[],enabled_mods=["mod/cwic.mod","mod/cb_probe.mod"])))
     write(root / "settings.txt",'''graphics={
     size={ x=1280 y=720 }
@@ -171,20 +172,20 @@ save_career_to_cloud=no
 master_volume=0.000000
 music_volume=0.000000
 graceful_exit=yes''')
-    return overlay
-
-
-def build(root, year):
-    overlay = profile(root, 'replace_path="common/bookmarks"\n')
     early = year == 1949
     start = "1949.5.23.1" if early else "1980.1.1.12"
-    end = "1949.6.15" if early else "1980.2.15"
     source = "the_gathering_storm.txt" if early else "1980.txt"
     bookmark = (MOD / "common/bookmarks" / source).read_text(encoding="utf-8-sig")
     if not re.search(r"\bdefault\s*=\s*yes", bookmark):
         bookmark = bookmark.replace('default_country = "USA"', 'default_country = "USA"\n\t\tdefault = yes',1)
     write(overlay / "common/bookmarks" / source,bookmark)
     write(overlay / "common/defines/zz_cb_probe.lua",f'NDefines.NGame.START_DATE = "{start}"\nNDefines.NGame.GAME_SPEED_SECONDS = {{ 0.0, 0.0, 0.0, 0.0, 0.0 }}')
+    return overlay
+
+
+def build(root, year):
+    overlay = campaign_profile(root, year)
+    end = "1949.6.15" if year == 1949 else "1980.2.15"
     write(overlay / "tests/test_AI.txt",f'last_date = {end}\ntests = {{ cb_native_end = {{ success = {{ USA = {{ has_country_flag = cb_test_complete }} }} fail = {{ date > {end} }} }} }}')
     write(overlay / "common/on_actions/cb_probe.txt",sequence(year))
 
@@ -293,12 +294,20 @@ def audit_save(path, year, phase=0):
     if (usa["cb_l_id^num"], usa["cb_l_bank^0"], usa["cb_l_bank^1"], usa["cb_l_force^1"]) != (expected, 0, 1, 1):
         errors.append("USA autosave missing signed contracts or unexpected duplicate")
     if phase:
-        if usa["cb_l_term^0"] != 22 - phase or usa["cb_l_principal^0"] != 88 - 4 * phase:
-            errors.append("USA missed or repeated a monthly payment")
-        if usa["cb_held^1"] != (97 if phase == 1 else 0):
+        for i in (0, 1):
+            if usa[f"cb_l_term^{i}"] != 22 - phase or usa[f"cb_l_principal^{i}"] != 88 - 4 * phase:
+                errors.append(f"USA contract {i + 1} missed or repeated a monthly payment")
+        held = [usa[f"cb_held^{i}"] for i in range(int(usa["cb_name^num"]))]
+        if held != [0, 97 if phase == 1 else 0, 0, 0, 0]:
             errors.append("USA reservation does not match negotiation state")
-        if phase == 2 and (usa["cb_l_bank^2"], usa["cb_l_term^2"]) != (1, 23):
-            errors.append("New contract did not reach the correct lender or payment date")
+        if phase == 1:
+            quote = tuple(usa["cb_" + key] for key in ("partner", "amount", "draw", "public", "hold_rate"))
+            if quote != (1, 121, 97, 24, Decimal("5.1")):
+                errors.append("USA reservation lost the selected lender or financing terms")
+        else:
+            loan = tuple(usa[f"cb_l_{key}^2"] for key in ("bank", "term", "principal", "public", "rate"))
+            if loan != (1, 23, Decimal("92.95834"), 23, Decimal("5.1")):
+                errors.append("Signed loan differs from the quote after one installment")
     print(f"{month}  {len(world)} countries, {count} bank slots, {contracts} contracts, "
           f"{len(errors)} reconciliation errors")
     return errors

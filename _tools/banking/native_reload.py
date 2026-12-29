@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import shutil
 
-from native_smoke import MOD, audit_save, profile, write
+from native_smoke import MOD, audit_save, campaign_profile, write
 
 
 def block(source, key, default=None):
@@ -136,15 +136,15 @@ def build(root, year, phase, source):
     if errors:
         raise ValueError(errors[:10])
     script = sequence(year, phase)
-    overlay = profile(root)
+    # Keep the same default bookmark as the source profile. Otherwise
+    # -continuelastsave loads 1949 history before restoring a 1980 save.
+    overlay = campaign_profile(root, year)
     saves = root / "save games"
     saves.mkdir()
     shutil.copyfile(source, saves / "BankStart.hoi4")
     write(root / "continue_game.json", json.dumps(dict(
         filename="BankStart.hoi4", title=f"Bank regression {year}", desc="", date="", is_remote=False)))
     write(overlay / "common/on_actions/cb_ui.txt", script)
-    write(overlay / "common/defines/zz_ui_pace.lua",
-          "NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }")
     month = (6 if year == 1949 else 2) + phase
     write(overlay / "tests/test_AI.txt",
           f"last_date = {year}.{month}.10\n"
