@@ -1,4 +1,6 @@
-# Investment projects: one per branch (0 metallurgy, 1 machinery, 2 electronics, 3 farming), placed in a host state.
+# Investment projects: one per branch and four in all, placed in a host state. Branches: 0 metallurgy, 1 machinery, 2 electronics,
+# 3 farming, 4 chemicals, 5 consumer goods, 6 vehicles and aircraft, 7 raw materials (modernising only: the deposit sets the volume),
+# 8 building materials, 9 commerce, 10 communications, 11 finance, 12 tourism, 13 livestock, 14 fisheries (on the coast), 15 technical services.
 # Every month pays once and installs that month's share, so a stopped project keeps what was paid for.
 # Country arrays: cwic_pj_k kind (0 none, 1 modernise, 2 expand), _s host, _n months left, _c monthly cost in billions, _q output and
 # _g plant years x branch output installed a month, _r route (0 own funds, 1 licence, 2 technical help, 3 imported machinery),
@@ -6,37 +8,95 @@
 # 4 host occupied, 10 finished, 11 stopped for lack of money, 12 for lack of a contract, 13 host lost, 14 stopped by the government.
 # State arrays: cwic_pj_out output added per branch before growth, cwic_pj_yr plant years x branch output.
 
+# Per branch: global.cwic_br_s sector it belongs to, global.cwic_br_w share of that sector. global.cwic_br_pg: branches in page order.
+cwic_branch_table = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_br_pg^num = 16 } } }
+		clear_array = global.cwic_br_s
+		clear_array = global.cwic_br_w
+		clear_array = global.cwic_br_pg
+		add_to_array = { global.cwic_br_s = 2 }
+		add_to_array = { global.cwic_br_s = 2 }
+		add_to_array = { global.cwic_br_s = 3 }
+		add_to_array = { global.cwic_br_s = 0 }
+		add_to_array = { global.cwic_br_s = 2 }
+		add_to_array = { global.cwic_br_s = 3 }
+		add_to_array = { global.cwic_br_s = 3 }
+		add_to_array = { global.cwic_br_s = 1 }
+		add_to_array = { global.cwic_br_s = 4 }
+		add_to_array = { global.cwic_br_s = 5 }
+		add_to_array = { global.cwic_br_s = 5 }
+		add_to_array = { global.cwic_br_s = 6 }
+		add_to_array = { global.cwic_br_s = 7 }
+		add_to_array = { global.cwic_br_s = 0 }
+		add_to_array = { global.cwic_br_s = 0 }
+		add_to_array = { global.cwic_br_s = 6 }
+		add_to_array = { global.cwic_br_w = 0.4 }
+		add_to_array = { global.cwic_br_w = 0.3 }
+		add_to_array = { global.cwic_br_w = 0.15 }
+		add_to_array = { global.cwic_br_w = 0.3 }
+		add_to_array = { global.cwic_br_w = 0.2 }
+		add_to_array = { global.cwic_br_w = 0.4 }
+		add_to_array = { global.cwic_br_w = 0.2 }
+		add_to_array = { global.cwic_br_w = 0.5 }
+		add_to_array = { global.cwic_br_w = 0.25 }
+		add_to_array = { global.cwic_br_w = 0.2 }
+		add_to_array = { global.cwic_br_w = 0.1 }
+		add_to_array = { global.cwic_br_w = 0.3 }
+		add_to_array = { global.cwic_br_w = 0.4 }
+		add_to_array = { global.cwic_br_w = 0.2 }
+		add_to_array = { global.cwic_br_w = 0.05 }
+		add_to_array = { global.cwic_br_w = 0.15 }
+		add_to_array = { global.cwic_br_pg = 0 }
+		add_to_array = { global.cwic_br_pg = 1 }
+		add_to_array = { global.cwic_br_pg = 4 }
+		add_to_array = { global.cwic_br_pg = 7 }
+		add_to_array = { global.cwic_br_pg = 2 }
+		add_to_array = { global.cwic_br_pg = 5 }
+		add_to_array = { global.cwic_br_pg = 6 }
+		add_to_array = { global.cwic_br_pg = 8 }
+		add_to_array = { global.cwic_br_pg = 3 }
+		add_to_array = { global.cwic_br_pg = 13 }
+		add_to_array = { global.cwic_br_pg = 14 }
+		add_to_array = { global.cwic_br_pg = 12 }
+		add_to_array = { global.cwic_br_pg = 9 }
+		add_to_array = { global.cwic_br_pg = 10 }
+		add_to_array = { global.cwic_br_pg = 11 }
+		add_to_array = { global.cwic_br_pg = 15 }
+	}
+}
 # Any scope with sector books, temp cwic_pj_b: output of the branch into temp cwic_br_b.
 cwic_branch_size = {
-	set_temp_variable = { cwic_br_b = { value = cwic_sec^0 multiply = 0.3 } }
-	if = {
-		limit = { check_variable = { cwic_pj_b = 0 } }
-		set_temp_variable = { cwic_br_b = { value = cwic_sec^2 multiply = 0.4 } }
-	}
-	else_if = {
+	set_temp_variable = { cwic_br_i = global.cwic_br_s^cwic_pj_b }
+	set_temp_variable = { cwic_br_b = { value = cwic_sec^cwic_br_i multiply = global.cwic_br_w^cwic_pj_b } }
+	if = {	# machinery is also a tenth of manufacturing
 		limit = { check_variable = { cwic_pj_b = 1 } }
-		set_temp_variable = { cwic_br_b = { value = cwic_sec^2 multiply = 0.3 add = { value = cwic_sec^3 multiply = 0.1 } } }
+		add_to_temp_variable = { cwic_br_b = { value = cwic_sec^3 multiply = 0.1 } }
 	}
-	else_if = {
-		limit = { check_variable = { cwic_pj_b = 2 } }
-		set_temp_variable = { cwic_br_b = { value = cwic_sec^3 multiply = 0.15 } }
+}
+# The same for a state that is to hold a project
+cwic_branch_size_state = {
+	cwic_branch_size = yes
+	if = {
+		limit = { check_variable = { cwic_pj_b = 14 } NOT = { is_coastal = yes } }
+		set_temp_variable = { cwic_br_b = 0 }
 	}
 }
 
 cwic_projects_init = {
 	if = {
-		limit = { NOT = { check_variable = { cwic_pj_k^num = 4 } } }
-		resize_array = { array = cwic_pj_k value = 0 size = 4 }
-		resize_array = { array = cwic_pj_s value = 0 size = 4 }
-		resize_array = { array = cwic_pj_n value = 0 size = 4 }
-		resize_array = { array = cwic_pj_c value = 0 size = 4 }
-		resize_array = { array = cwic_pj_q value = 0 size = 4 }
-		resize_array = { array = cwic_pj_g value = 0 size = 4 }
-		resize_array = { array = cwic_pj_r value = 0 size = 4 }
-		resize_array = { array = cwic_pj_p value = 0 size = 4 }
-		resize_array = { array = cwic_pj_y value = 0 size = 4 }
-		resize_array = { array = cwic_pj_m value = 0 size = 4 }
-		resize_array = { array = cwic_pj_w value = 0 size = 4 }
+		limit = { NOT = { check_variable = { cwic_pj_k^num = 16 } } }
+		resize_array = { array = cwic_pj_k value = 0 size = 16 }
+		resize_array = { array = cwic_pj_s value = 0 size = 16 }
+		resize_array = { array = cwic_pj_n value = 0 size = 16 }
+		resize_array = { array = cwic_pj_c value = 0 size = 16 }
+		resize_array = { array = cwic_pj_q value = 0 size = 16 }
+		resize_array = { array = cwic_pj_g value = 0 size = 16 }
+		resize_array = { array = cwic_pj_r value = 0 size = 16 }
+		resize_array = { array = cwic_pj_p value = 0 size = 16 }
+		resize_array = { array = cwic_pj_y value = 0 size = 16 }
+		resize_array = { array = cwic_pj_m value = 0 size = 16 }
+		resize_array = { array = cwic_pj_w value = 0 size = 16 }
 	}
 }
 
@@ -52,7 +112,7 @@ cwic_project_quote = {
 	var:cwic_pj_cur = {
 		if = {
 			limit = { is_owned_by = PREV check_variable = { cwic_sec^num = 9 } }
-			cwic_branch_size = yes
+			cwic_branch_size_state = yes
 			set_temp_variable = { cwic_pjq_q = { value = cwic_br_b multiply = 0.25 max = 0 } }
 		}
 	}
@@ -209,9 +269,9 @@ cwic_project_month = {
 			set_temp_variable = { cwic_pj_dg = cwic_pj_g^cwic_pj_b }
 			var:cwic_pj_cur = {
 				if = {
-					limit = { NOT = { check_variable = { cwic_pj_out^num = 4 } } }
-					resize_array = { array = cwic_pj_out value = 0 size = 4 }
-					resize_array = { array = cwic_pj_yr value = 0 size = 4 }
+					limit = { NOT = { check_variable = { cwic_pj_out^num = 16 } } }
+					resize_array = { array = cwic_pj_out value = 0 size = 16 }
+					resize_array = { array = cwic_pj_yr value = 0 size = 16 }
 				}
 				add_to_variable = { cwic_pj_out^cwic_pj_b = { value = cwic_pj_dq multiply = 100 divide = cwic_grw } }
 				add_to_variable = { cwic_pj_yr^cwic_pj_b = cwic_pj_dg }
@@ -257,9 +317,9 @@ cwic_project_month = {
 cwic_projects_world = {
 	every_country = {
 		if = {
-			limit = { check_variable = { cwic_pj_k^num = 4 } }
+			limit = { check_variable = { cwic_pj_k^num = 16 } }
 			for_loop_effect = {
-				end = 4
+				end = 16
 				value = cwic_pj_b
 				if = {
 					limit = { check_variable = { cwic_pj_k^cwic_pj_b > 0 } }
@@ -274,42 +334,55 @@ cwic_projects_world = {
 	}
 }
 
-# AI country, after its full economy pass: at most one new project at a time. All instalments together stay within 30% of the monthly
-# surplus and 1% of the cash above 6% of GDP, and a year of the new one has to leave the cash reserve whole. It takes the largest idle branch it
-# can pay for, counting each point of return as 5% more size.
+# AI country, after its full economy pass: at most one new project at a time. All instalments together stay within 25% of the monthly
+# surplus and 0.8% of the cash above 6% of GDP, and a year of the new one has to leave the cash reserve whole. It takes the largest idle branch it
+# can pay for, counting each point of return as 5% more size and each year behind the newest plant as 1.7% more, up to thirty years.
 cwic_projects_ai = {
 	if = {
 		limit = {
 			check_variable = { cwic_econ_tick < 1 }
 			check_variable = { grossdomesticproduct > 0.1 }
-			check_variable = { cwic_plant^num = 4 }
+			check_variable = { cwic_plant^num = 16 }
 			check_variable = { cwic_bon_n > 2 }
 		}
 		cwic_projects_init = yes
-		set_temp_variable = { cwic_pj_room = { value = display_balance max = 0 multiply = 0.3 } }
-		add_to_temp_variable = { cwic_pj_room = { value = grossdomesticproduct multiply = -0.06 add = currentMoney max = 0 multiply = 0.01 } }
+		set_temp_variable = { cwic_pj_room = { value = display_balance max = 0 multiply = 0.25 } }
+		add_to_temp_variable = { cwic_pj_room = { value = grossdomesticproduct multiply = -0.06 add = currentMoney max = 0 multiply = 0.008 } }
+		set_temp_variable = { cwic_pj_run = 0 }
 		for_loop_effect = {
-			end = 4
+			end = 16
 			value = i
 			if = {
 				limit = { check_variable = { cwic_pj_k^i > 0 } }
 				subtract_from_temp_variable = { cwic_pj_room = cwic_pj_c^i }
+				add_to_temp_variable = { cwic_pj_run = 1 }
 			}
+		}
+		if = {
+			limit = { check_variable = { cwic_pj_run > 3 } }
+			set_temp_variable = { cwic_pj_room = 0 }
 		}
 		cwic_farm_running = yes
 		subtract_from_temp_variable = { cwic_pj_room = cwic_fa_run }
 		set_temp_variable = { cwic_pj_pick = -1 }
 		set_temp_variable = { cwic_pj_best = 0 }
 		set_temp_variable = { cwic_pj_most = 0 }
+		cwic_plant_frontier = yes
 		for_loop_effect = {
-			end = 4
+			end = 16
 			value = cwic_pj_b
 			if = {
-				limit = { check_variable = { cwic_pj_k^cwic_pj_b = 0 } }
+				limit = { check_variable = { cwic_pj_room > 0 } check_variable = { cwic_pj_k^cwic_pj_b = 0 } }
 				cwic_branch_size = yes
 				cwic_branch_favour = yes
 				set_temp_variable = { cwic_pj_t = { value = cwic_br_b multiply = 0.0005 multiply = cwic_br_f } }	# most it can cost a month, with a licence
 				set_temp_variable = { cwic_pj_u = { value = 1 subtract = cwic_br_f multiply = 1.6667 add = 1 multiply = cwic_br_b } }
+				set_temp_variable = { cwic_pj_age = { value = cwic_pl_f subtract = cwic_plant^cwic_pj_b max = 0 min = 30 } }
+				multiply_temp_variable = { cwic_pj_u = { value = cwic_pj_age divide = 60 add = 1 } }
+				if = {
+					limit = { check_variable = { cwic_pj_b = 7 } check_variable = { cwic_pj_age < 15 } }
+					set_temp_variable = { cwic_pj_u = 0 }
+				}
 				if = {
 					limit = {
 						check_variable = { cwic_pj_u > cwic_pj_most }
@@ -358,10 +431,23 @@ cwic_projects_ai = {
 					cwic_project_quote = yes
 					set_temp_variable = { cwic_pj_kn = 2 }
 					if = {	# newer plant also sells better abroad
-						limit = { check_variable = { cwic_pjq_gap > 15 } }
+						limit = {
+							OR = {
+								check_variable = { cwic_pjq_gap > 15 }
+								check_variable = { cwic_pj_b = 7 }
+							}
+						}
 						set_temp_variable = { cwic_pj_kn = 1 }
 					}
-					cwic_project_start = yes
+					if = {
+						limit = {
+							OR = {
+								check_variable = { cwic_pj_kn = 2 }
+								check_variable = { cwic_pjq_gap > 0 }
+							}
+						}
+						cwic_project_start = yes
+					}
 				}
 			}
 		}
@@ -372,7 +458,7 @@ cwic_project_best_host = {
 	set_temp_variable = { cwic_pj_best = 0 }
 	every_owned_state = {
 		limit = { check_variable = { cwic_sec^num = 9 } }
-		cwic_branch_size = yes
+		cwic_branch_size_state = yes
 		if = {
 			limit = {
 				check_variable = { cwic_br_b > cwic_pj_best }
@@ -385,8 +471,10 @@ cwic_project_best_host = {
 }
 
 # Country scope, display and clicks (Sectors page, projects). Offers for the picked state (cwic_scv_sel) by the picked route (cwic_pjv_rt).
-# cwic_pjv_ok: 0 can start, 1 none of the branch here, 2 not enough cash for one instalment, 3 no contract or partner.
+# Four branches a page (cwic_pjv_pg); every cwic_pjv array has one entry per row, cwic_pjv_b says which branch it is.
+# cwic_pjv_ok: 0 can start, 1 none of the branch here, 2 not enough cash for one instalment, 3 no contract or partner, 4 four projects run.
 cwic_projects_page = {
+	cwic_branch_table = yes
 	cwic_projects_init = yes
 	clear_array = cwic_pjv_c
 	clear_array = cwic_pjv_n
@@ -396,8 +484,29 @@ cwic_projects_page = {
 	clear_array = cwic_pjv_ye
 	clear_array = cwic_pjv_ym
 	clear_array = cwic_pjv_ok
+	clear_array = cwic_pjv_b
+	clear_array = cwic_pjv_pl
+	clear_array = cwic_pjv_pm
+	clear_array = cwic_pjv_s
+	clear_array = cwic_pjv_k
+	clear_array = cwic_pjv_w
+	clear_array = cwic_pjv_m
+	clear_array = cwic_pjv_rn
+	clear_array = cwic_pjv_rc
+	clear_array = cwic_pjv_rs
 	set_variable = { cwic_pjv_sum = 0 }
 	set_temp_variable = { cwic_pj_no = 0 }
+	set_temp_variable = { cwic_pj_run = 0 }
+	for_loop_effect = {
+		end = 16
+		value = i
+		if = {
+			limit = { check_variable = { cwic_pj_k^i > 0 } }
+			add_to_variable = { cwic_pjv_sum = cwic_pj_c^i }
+			add_to_temp_variable = { cwic_pj_run = 1 }
+		}
+	}
+	set_variable = { cwic_pjv_run = cwic_pj_run }
 	if = {
 		limit = { check_variable = { cwic_pjv_rt = 1 } }
 		cwic_project_find_giver = yes
@@ -416,14 +525,36 @@ cwic_projects_page = {
 	}
 	set_variable = { cwic_pjv_giver = cwic_pj_no }
 	if = {
-		limit = { check_variable = { cwic_scv_sort^num > 0 } }
+		limit = { check_variable = { cwic_scv_sort^num > 0 } check_variable = { cwic_plant_c^num = 16 } }
 		for_loop_effect = {
 			end = 4
-			value = cwic_pj_b
-			if = {
-				limit = { check_variable = { cwic_pj_k^cwic_pj_b > 0 } }
-				add_to_variable = { cwic_pjv_sum = cwic_pj_c^cwic_pj_b }
+			value = i
+			set_temp_variable = { cwic_pj_t = { value = cwic_pjv_pg multiply = 4 add = i } }
+			set_temp_variable = { cwic_pj_b = global.cwic_br_pg^cwic_pj_t }
+			add_to_array = { cwic_pjv_b = cwic_pj_b }
+			add_to_array = { cwic_pjv_pl = cwic_plant^cwic_pj_b }
+			add_to_array = { cwic_pjv_pm = cwic_plant_m^cwic_pj_b }
+			set_temp_variable = { cwic_pj_t = { value = cwic_plant_c^cwic_pj_b subtract = 1 } }
+			if = {	# not sold abroad, or at a fixed price
+				limit = {
+					OR = {
+						check_variable = { cwic_pj_b = 7 }
+						check_variable = { cwic_pj_b = 8 }
+						check_variable = { cwic_pj_b = 9 }
+						check_variable = { cwic_pj_b = 10 }
+						check_variable = { cwic_pj_b = 11 }
+						check_variable = { cwic_pj_b = 15 }
+					}
+				}
+				set_temp_variable = { cwic_pj_t = -1 }
 			}
+			add_to_array = { cwic_pjv_s = cwic_pj_t }
+			add_to_array = { cwic_pjv_k = cwic_pj_k^cwic_pj_b }
+			add_to_array = { cwic_pjv_w = cwic_pj_w^cwic_pj_b }
+			add_to_array = { cwic_pjv_m = cwic_pj_m^cwic_pj_b }
+			add_to_array = { cwic_pjv_rn = cwic_pj_n^cwic_pj_b }
+			add_to_array = { cwic_pjv_rc = cwic_pj_c^cwic_pj_b }
+			add_to_array = { cwic_pjv_rs = cwic_pj_s^cwic_pj_b }
 			set_variable = { cwic_pj_cur = cwic_scv_sel }
 			set_temp_variable = { cwic_pj_rt = cwic_pjv_rt }
 			cwic_project_quote = yes
@@ -452,20 +583,24 @@ cwic_projects_page = {
 				limit = { NOT = { check_variable = { cwic_pjq_q > 0 } } }
 				set_temp_variable = { cwic_pj_u = 1 }
 			}
+			if = {
+				limit = { check_variable = { cwic_pj_run > 3 } }
+				set_temp_variable = { cwic_pj_u = 4 }
+			}
 			add_to_array = { cwic_pjv_ok = cwic_pj_u }
 		}
 	}
 }
-# Temps cwic_pj_cb (branch) and cwic_pj_kn. The offer is worked out again on the click.
+# Temps cwic_pj_cb (row) and cwic_pj_kn. The offer is worked out again on the click.
 cwic_project_click = {
 	cwic_projects_page = yes
 	if = {
 		limit = {
-			check_variable = { cwic_pj_k^cwic_pj_cb = 0 }
-			check_variable = { cwic_pjv_ok^cwic_pj_cb = 0 }
 			check_variable = { cwic_pjv_ok^num = 4 }
+			check_variable = { cwic_pjv_k^cwic_pj_cb = 0 }
+			check_variable = { cwic_pjv_ok^cwic_pj_cb = 0 }
 		}
-		set_temp_variable = { cwic_pj_b = cwic_pj_cb }
+		set_temp_variable = { cwic_pj_b = cwic_pjv_b^cwic_pj_cb }
 		set_temp_variable = { cwic_pj_rt = cwic_pjv_rt }
 		set_variable = { cwic_pj_cur = cwic_scv_sel }
 		cwic_project_quote = yes
@@ -475,10 +610,18 @@ cwic_project_click = {
 }
 cwic_project_stop = {
 	if = {
-		limit = { check_variable = { cwic_pj_k^cwic_pj_cb > 0 } }
-		set_temp_variable = { cwic_pj_b = cwic_pj_cb }
+		limit = { check_variable = { cwic_pjv_k^cwic_pj_cb > 0 } }
+		set_temp_variable = { cwic_pj_b = cwic_pjv_b^cwic_pj_cb }
 		set_temp_variable = { cwic_pj_e = 14 }
 		cwic_project_end = yes
 		cwic_projects_page = yes
 	}
+}
+cwic_projects_page_next = {
+	add_to_variable = { cwic_pjv_pg = 1 }
+	if = {
+		limit = { check_variable = { cwic_pjv_pg > 3 } }
+		set_variable = { cwic_pjv_pg = 0 }
+	}
+	cwic_projects_page = yes
 }

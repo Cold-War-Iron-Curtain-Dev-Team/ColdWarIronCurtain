@@ -394,25 +394,22 @@ cwic_branch_favour = {
 	set_temp_variable = { cwic_br_f = 0 }
 	if = {
 		limit = { check_variable = { cwic_ret^num = 9 } }
+		set_temp_variable = { cwic_br_i = global.cwic_br_s^cwic_pj_b }
+		set_temp_variable = { cwic_br_f = cwic_ret^cwic_br_i }
 		if = {
-			limit = { check_variable = { cwic_pj_b = 0 } }
-			set_temp_variable = { cwic_br_f = cwic_ret^2 }
-		}
-		else_if = {
 			limit = { check_variable = { cwic_pj_b = 1 } }
-			set_temp_variable = { cwic_br_f = { value = cwic_ret^2 multiply = 0.75 add = { value = cwic_ret^3 multiply = 0.25 } } }
-		}
-		else_if = {
-			limit = { check_variable = { cwic_pj_b = 2 } }
-			set_temp_variable = { cwic_br_f = cwic_ret^3 }
-		}
-		else = {
-			set_temp_variable = { cwic_br_f = cwic_ret^0 }
+			set_temp_variable = { cwic_br_f = { value = cwic_br_f multiply = 0.75 add = { value = cwic_ret^3 multiply = 0.25 } } }
 		}
 	}
 	set_temp_variable = { cwic_br_f = { value = cwic_br_f multiply = -3 add = 1 max = 0.75 min = 1.25 } }
-	if = {	# rural credit pays a quarter of farm projects
-		limit = { check_variable = { cwic_pj_b = 3 } check_variable = { cwic_farm_w^num = 4 } }
+	if = {	# rural credit pays a quarter of farm and livestock projects
+		limit = {
+			OR = {
+				check_variable = { cwic_pj_b = 3 }
+				check_variable = { cwic_pj_b = 13 }
+			}
+			check_variable = { cwic_farm_w^num = 4 }
+		}
 		multiply_temp_variable = { cwic_br_f = { value = cwic_farm_w^1 multiply = -0.25 add = 1 } }
 	}
 }

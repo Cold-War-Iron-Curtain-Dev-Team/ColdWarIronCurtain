@@ -87,9 +87,10 @@ cwic_fx_bloc_shares = {
 # reserves less liabilities (or by the clearing balance) over a target of 2% of GDP, at least 5 X, between nothing and 200%.
 cwic_fx_private_terms = {
 	# Goods the country can sell: raw materials, industry, export crops at their world price and a quarter of other farming, plus tourists. Goods from old plant sell less.
-	set_temp_variable = { cwic_fxp_h = { value = cwic_plant_c^0 add = cwic_plant_c^1 divide = 2 } }
-	set_temp_variable = { cwic_fxp_m = { value = cwic_plant_c^1 add = cwic_plant_c^2 divide = 2 } }
-	set_temp_variable = { cwic_fxp_w = { value = cwic_sec^1 add = { value = cwic_sec^2 multiply = cwic_fxp_h } add = { value = cwic_sec^3 multiply = cwic_fxp_m } add = { value = cwic_sec^0 multiply = 0.25 add = cwic_crop_w multiply = cwic_plant_c^3 } multiply = 0.75 add = { value = TI_Display multiply = 120 } max = 0 } }
+	set_temp_variable = { cwic_fxp_h = { value = cwic_plant_c^0 multiply = 4 add = { value = cwic_plant_c^1 multiply = 3 } add = { value = cwic_plant_c^4 multiply = 2 } divide = 9 } }
+	set_temp_variable = { cwic_fxp_m = { value = cwic_plant_c^5 multiply = 8 add = { value = cwic_plant_c^6 multiply = 4 } add = { value = cwic_plant_c^2 multiply = 3 } add = { value = cwic_plant_c^1 multiply = 2 } divide = 17 } }
+	set_temp_variable = { cwic_fxp_f = { value = cwic_plant_c^3 multiply = 6 add = { value = cwic_plant_c^13 multiply = 4 } add = cwic_plant_c^14 divide = 11 } }
+	set_temp_variable = { cwic_fxp_w = { value = cwic_sec^1 add = { value = cwic_sec^2 multiply = cwic_fxp_h } add = { value = cwic_sec^3 multiply = cwic_fxp_m } add = { value = cwic_sec^0 multiply = 0.25 multiply = cwic_fxp_f add = { value = cwic_crop_w multiply = cwic_plant_c^3 } } multiply = 0.75 add = { value = TI_Display multiply = 120 multiply = cwic_plant_c^12 } max = 0 } }
 	set_temp_variable = { cwic_fxp_full = { value = grossdomesticproduct multiply = 0.02 divide = 12 max = 0 } }
 	set_temp_variable = { cwic_fxp_target = { value = grossdomesticproduct multiply = 0.02 max = 5 } }
 	set_temp_variable = { cwic_fxp_s = 1 }
@@ -153,6 +154,7 @@ cwic_fx_private_pools = {
 		set_temp_variable = { cwic_fx_amt = cwic_fx_last_private }
 		cwic_fx_post = yes
 		cwic_crops_paid = yes
+		add_to_variable = { cwic_wr_xs = { value = cwic_fxp_got add = cwic_fxp_bgot } }
 		add_to_variable = { cwic_fx_clearing = { value = cwic_fxp_bgot subtract = cwic_fxp_bpay } }
 		if = {
 			limit = { has_global_flag = cwic_ft_obs_enabled }

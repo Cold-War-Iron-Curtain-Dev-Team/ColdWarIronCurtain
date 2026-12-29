@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 to 8 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. All nine steps are live; the playtest is next.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -72,7 +72,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | **6. Decades and situations** (live) | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
 | **7. Farming and export crops** (live) | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
 | **8. Ownership** (live) | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
-| **9. Remaining branches and world report** | The rest of the workbook and yearly rankings | Long runs from both starts |
+| **9. Remaining branches and world report** (live) | The rest of the workbook and yearly rankings | Long runs from both starts |
 
 Factories, slots and extraction buildings do not change until Phase 5. Steel, coal and power stay as they are.
 
@@ -191,7 +191,7 @@ Open: Kuwait's oil is still undervalued, so it barely grows. Runs longer than th
 
 ## Step 4: modernity
 
-Live. Each country has four branches: metallurgy, machinery, electronics and farming. `cwic_plant^0-3` holds the average year of the equipment in use. `cwic_plant_update` moves it after every full economy pass.
+Live. Each country started with four branches: metallurgy, machinery, electronics and farming; [step 9](#step-9-remaining-branches-and-world-report) made them sixteen. `cwic_plant^0-15` holds the average year of the equipment in use. `cwic_plant_update` moves it after every full economy pass.
 
 | Rule | How |
 |---|---|
@@ -332,7 +332,7 @@ The output effects go through the returns of step 6: slow, and inside the 15% ca
 
 Checked in game: a cocoa price fall against a control run. By day 185 cocoa was 23% down, Ghana's GDP was the same to the last digit, its receipts were 22% lower and its export duty negative. Later the two runs drift apart politically, in countries without cocoa too. Also checked: a reload in December 1949, a host state that changed hands, all four starting baselines at 0 differences, and the Farming view, its buttons, tooltips and the slump event in player games as the USA and Ghana. The price boom event was not seen in game.
 
-Not included: labour that leaves farming gives no industry by itself, and livestock and fisheries stay in general farming (step 9). Rubber and cotton earned here are separate from the resources of the trade screen.
+Not included: labour that leaves farming gives no industry by itself, and export crops do not come from livestock or fisheries, which are branches of their own since [step 9](#step-9-remaining-branches-and-world-report). Rubber and cotton earned here are separate from the resources of the trade screen.
 
 ## Step 8: ownership
 
@@ -368,4 +368,53 @@ Not included: ownership per state, companies outside the list of 67, and dividen
 
 Checked in game: seizures in Kuwait, Chile and Guatemala with GDP, all nine sectors and cash the same to the last digit on the day; compensation that ends; heavy capital controls; a tenth of the reserves as the limit; a reload in December 1949; all four starting baselines at 0 differences; the Ownership view, its buttons and tooltips and the Reserves row in a player game as Brazil. Not seen in game: the nationalisation decisions, most of the 22 focuses (Iran's fired by itself in 1951) and a home country that disappears.
 
-**Timed flags need a value.** `set_country_flag = { flag = X days = N }` never sets the flag; it needs `value = 1`. All company cooldowns had this fault and work since this step. About 100 uses elsewhere in the mod still have it.
+**Timed flags need a value.** `set_country_flag = { flag = X days = N }` never sets the flag; it needs `value = 1`. All company cooldowns had this fault and work since this step. The other 179 uses in the mod (160 flags in 26 files) were fixed on 2026-12-28.
+
+## Step 9: remaining branches and world report
+
+Live, in `IC_Projects_Effects.txt` (`cwic_branch_table`), `IC_World_Report_Effects.txt` and the generated texts of `_tools/sector_branches/build_sector_branches.py`.
+
+**Branches.** The 25 workbook sectors left over became twelve branches, so there are sixteen, on four pages of the plant and project views.
+
+| Page | Branch: part of its sector |
+|---|---|
+| Heavy | Metallurgy 40%, machinery 30% (and 10% of manufacturing), chemicals 20% of heavy industry; raw materials 50% of extraction |
+| Light | Electronics 15%, consumer goods 40%, vehicles and aircraft 20% of manufacturing; building materials 25% of construction |
+| Land | Farming 30%, livestock 20%, fisheries 5% of agriculture; tourism 40% of its sector |
+| Services | Commerce 20%, telecoms 10% of commercial services; finance 30%, engineering 15% of finance |
+
+| Rule | How |
+|---|---|
+| Methods | One line of 7 to 12 workbook methods a branch. The rest of the 391 rows are parallel methods of the same age or dated after 2010, and would do the same thing |
+| Four projects at once | For the player and the AI. Sixteen at a time would have quadrupled investment |
+| Raw materials | Modernising only. The deposit sets the volume until Phase 5 |
+| Fisheries | The host state needs a coast |
+| Output | Goes to the sector of its branch (`cwic_pj_sec`), not to the old building groups |
+| Exports | Chemicals, consumer goods, vehicles, livestock, fisheries and tourism now count. Raw materials keep a fixed price; the other services are not sold abroad |
+| AI | Prefers large branches, favoured ones and those with old plant. It spends within 25% of the monthly surplus plus 0.8% of the cash above 6% of GDP (30% and 1% before), because there is more to buy |
+| 1980 start | A few known strengths and weaknesses by hand: Japanese cars, German chemicals, British and Swiss banks, Soviet consumer goods and services |
+
+**World report.** A new tab in Finance. Every January, and once at the start, the world tick stores eight figures for each country and ranks them: output, output per head, growth, industry, modern plant, private exports, reserves and living standards. The page reads that copy only.
+
+| Rule | How |
+|---|---|
+| Page | Your figures, ranks and places won or lost, next to a country of your choice. Below it the list for one figure: world, continent or faction |
+| Ranks | Always world ranks, also in a filtered list. Equal figures share one |
+| Left out | Countries without a figure are not ranked as zero. Growth skips countries whose number of states changed, and ranks only economies above $10 billion |
+| First period | Shorter than a year, so growth and exports are put on a yearly basis |
+| News | The highest change of place among the twenty largest is on the page. Once a decade a news item names the five largest, the three richest and the best climber |
+| Effect | None. No victory points, modifiers or AI use |
+
+Not included: search by name, and the ranks of a chosen region other than your own continent.
+
+| Runs with DLC (one each) | 1949 | 1980 |
+|---|---:|---:|
+| World growth over three years, % a year (control without step 9) | 5.3 (5.2) | 3.6 (3.6) |
+| World growth over eleven years, % a year | 6.0 | 3.9 |
+| Output added by all projects in eleven years, % of starting output | 0.8 | 0.3 |
+| Projects started / finished in eleven years | 2153 / 1735 | 2699 / 2179 |
+| Countries below zero reserves / without cash at the end | 0 / 1 (Central African Republic) | 0 / 0 |
+
+**Open balance question.** From 1949 the world grows faster after the third year: 7.5% and 8.2% in the fourth and fifth, then 5.4 to 6.3%. Projects are too small to explain it, so it comes from the growth rules of step 3 and from building. There is no eleven-year run from 1949 before step 9 to compare with. The target is 4.7%. Settle it after the playtest.
+
+Checked in game: ranks, places and yearly figures in every January of both runs; the decade news with the data of 1990; a save and reload in June 1950 (same ranks, output within 0.1% six months later); all four starting baselines at 0 differences; the World tab with its filters, comparison, scrolling and tooltips, the four branch pages, four projects at once, stopping one and a month of payments in a player game as Brazil. Not seen in game: the faction filter and a finished project of a new branch on a player's page.

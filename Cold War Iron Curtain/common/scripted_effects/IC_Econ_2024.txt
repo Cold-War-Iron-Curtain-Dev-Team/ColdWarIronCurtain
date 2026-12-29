@@ -163,24 +163,36 @@ cwic_update_state_output = {
 		add_to_temp_array = { cwic_st_s = cwic_st_t }
 	}
 	if = {	# plant from investment projects grows with the state
-		limit = { check_variable = { cwic_pj_out^num = 4 } }
+		limit = { check_variable = { cwic_pj_out^num = 16 } }
+		clear_array = cwic_pj_sec
+		resize_array = { array = cwic_pj_sec value = 0 size = 9 }
 		for_loop_effect = {
-			end = 4
+			end = 16
 			value = g
-			set_temp_variable = { cwic_st_t = { value = cwic_pj_out^g multiply = cwic_grw divide = 100 multiply = cwic_st_inf } }
-			add_to_temp_variable = { cwic_st_out = cwic_st_t }
-			set_temp_variable = { cwic_st_q = 0 }
 			if = {
-				limit = { check_variable = { g = 0 } }
-				set_temp_variable = { cwic_st_q = 3 }
+				limit = { check_variable = { cwic_pj_out^g > 0 } }
+				set_temp_variable = { cwic_st_t = { value = cwic_pj_out^g multiply = cwic_grw divide = 100 multiply = cwic_st_inf } }
+				add_to_temp_variable = { cwic_st_out = cwic_st_t }
+				if = {	# the first four branches belong to a building group, the others go straight to their sector
+					limit = { check_variable = { g < 4 } }
+					set_temp_variable = { cwic_st_q = 0 }
+					if = {
+						limit = { check_variable = { g = 0 } }
+						set_temp_variable = { cwic_st_q = 3 }
+					}
+					else_if = {
+						limit = { check_variable = { g = 3 } }
+						set_temp_variable = { cwic_st_q = 4 }
+					}
+					add_to_temp_variable = { cwic_st_s^cwic_st_q = cwic_st_t }
+				}
+				else = {
+					set_temp_variable = { cwic_st_q = global.cwic_br_s^g }
+					add_to_variable = { cwic_pj_sec^cwic_st_q = cwic_st_t }
+				}
+				multiply_variable = { cwic_pj_yr^g = { value = PREV.cwic_gr_inv multiply = cwic_gr_step multiply = -0.005 add = 1 } }
+				add_to_variable = { PREV.cwic_pj_ys^g = cwic_pj_yr^g }
 			}
-			else_if = {
-				limit = { check_variable = { g = 3 } }
-				set_temp_variable = { cwic_st_q = 4 }
-			}
-			add_to_temp_variable = { cwic_st_s^cwic_st_q = cwic_st_t }
-			multiply_variable = { cwic_pj_yr^g = { value = PREV.cwic_gr_inv multiply = cwic_gr_step multiply = -0.005 add = 1 } }
-			add_to_variable = { PREV.cwic_pj_ys^g = cwic_pj_yr^g }
 		}
 	}
 	if = {	# plants that process the state's export crop
@@ -258,7 +270,16 @@ cwic_calc_state_sectors = {
 		limit = { NOT = { check_variable = { cwic_sec^num = 9 } } }
 		resize_array = { array = cwic_sec value = 0 size = 9 }
 	}
-	set_temp_variable = { cwic_sc_rest = { value = cwic_state_output subtract = cwic_s_civ subtract = cwic_s_srv subtract = cwic_s_mic subtract = cwic_s_mill subtract = cwic_s_rgo subtract = cwic_s_food max = 0 } }
+	set_temp_variable = { cwic_sc_pj = 0 }
+	if = {
+		limit = { check_variable = { cwic_pj_sec^num = 9 } }
+		for_each_loop = {
+			array = cwic_pj_sec
+			value = v
+			add_to_temp_variable = { cwic_sc_pj = v }
+		}
+	}
+	set_temp_variable = { cwic_sc_rest = { value = cwic_state_output subtract = cwic_sc_pj subtract = cwic_s_civ subtract = cwic_s_srv subtract = cwic_s_mic subtract = cwic_s_mill subtract = cwic_s_rgo subtract = cwic_s_food max = 0 } }
 	set_temp_variable = { cwic_sc_z = { value = cwic_state_gdp_pc max = 0.01 log = 2.718281828 subtract = 1 divide = 3 max = 0 min = 1 } }
 	set_temp_variable = { cwic_sc_rich = { value = cwic_sc_z multiply = 2 subtract = 1 max = 0 } }
 	set_temp_variable = { cwic_sc_poor = { value = 1 subtract = cwic_sc_z subtract = cwic_sc_z max = 0 } }
@@ -281,6 +302,14 @@ cwic_calc_state_sectors = {
 	set_variable = { cwic_sec^5 = { value = cwic_sc_srv multiply = 0.45 add = { value = cwic_sc_poor multiply = 0.19 } add = { value = cwic_sc_mid multiply = 0.28 } add = { value = cwic_sc_rich multiply = 0.29 } multiply = cwic_rx^5 } }
 	set_variable = { cwic_sec^6 = { value = cwic_sc_srv multiply = 0.35 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.04 } add = { value = cwic_sc_rich multiply = 0.08 } multiply = cwic_rx^6 } }
 	set_variable = { cwic_sec^7 = { value = cwic_sc_srv multiply = 0.05 add = { value = cwic_sc_poor multiply = 0.01 } add = { value = cwic_sc_mid multiply = 0.02 } add = { value = cwic_sc_rich multiply = 0.04 } multiply = cwic_rx^7 } }
+	if = {	# plant from the newer branches
+		limit = { check_variable = { cwic_sc_pj > 0 } }
+		for_loop_effect = {
+			end = 8
+			value = i
+			add_to_variable = { cwic_sec^i = cwic_pj_sec^i }
+		}
+	}
 	set_variable = { cwic_sec^8 = { value = cwic_state_output subtract = cwic_sec^0 subtract = cwic_sec^1 subtract = cwic_sec^2 subtract = cwic_sec^3 subtract = cwic_sec^4 subtract = cwic_sec^5 subtract = cwic_sec^6 subtract = cwic_sec^7 } }
 }
 
@@ -334,13 +363,6 @@ cwic_sectors_page_refresh = {
 		value = v
 		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
 		add_to_array = { cwic_scv_b = cwic_sc_p }
-	}
-	clear_array = cwic_scv_c
-	for_each_loop = {
-		array = cwic_plant_c
-		value = v
-		set_temp_variable = { cwic_sc_p = { value = v subtract = 1 } }
-		add_to_array = { cwic_scv_c = cwic_sc_p }
 	}
 	cwic_outlook_page = yes
 	cwic_sectors_page_rows = yes
@@ -1508,7 +1530,7 @@ CWIC_econ_drift_vars = {
 	add_to_array =  { productivity_array = other_resources_income_bonus_drift }
 	add_to_array =  { productivity_array = dockyard_income_bonus_drift }
 }
-# Plant: the average year of the equipment in use, per branch (cwic_plant^0-3: metallurgy, machinery, electronics, farming).
+# Plant: the average year of the equipment in use, per branch (cwic_plant^0-15, see cwic_branch_table in IC_Projects_Effects.txt).
 # The frontier is the start of the current decade. It never touches cwic_plant or output; old plant only sells less
 # (cwic_plant_c, read by cwic_fx_private_terms). Country scope, after the state pass.
 cwic_plant_frontier = {
@@ -1521,6 +1543,7 @@ cwic_plant_frontier = {
 	}
 }
 cwic_plant_update = {
+	cwic_branch_table = yes
 	cwic_plant_frontier = yes
 	set_temp_variable = { cwic_pl_e = { value = cwic_gr_edu divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } min = 1 max = 0 } }
 	set_variable = { cwic_plant_e = cwic_pl_e }
@@ -1528,7 +1551,7 @@ cwic_plant_update = {
 		limit = {
 			OR = {
 				check_variable = { cwic_bon_n < 2 }
-				NOT = { check_variable = { cwic_plant_b^num = 4 } }
+				NOT = { check_variable = { cwic_plant_b^num = 16 } }
 			}
 		}
 		# Start: ten years old in the richest country, older with lower income and schooling
@@ -1543,7 +1566,7 @@ cwic_plant_update = {
 		set_temp_variable = { cwic_pl_o = { value = 1 subtract = cwic_pl_e multiply = 15 add = cwic_pl_o min = 50 } }
 		clear_array = cwic_plant_b
 		for_loop_effect = {
-			end = 4
+			end = 16
 			set_temp_variable = { cwic_pl_t = { value = global.year subtract = 10 subtract = cwic_pl_o } }
 			add_to_array = { cwic_plant_b = cwic_pl_t }
 		}
@@ -1552,27 +1575,44 @@ cwic_plant_update = {
 			if = {
 				limit = { original_tag = USA }	# open hearths kept running
 				subtract_from_variable = { cwic_plant_b^0 = 8 }
+				subtract_from_variable = { cwic_plant_b^6 = 3 }
 			}
 			else_if = {
 				limit = { original_tag = JAP }
 				add_to_variable = { cwic_plant_b^0 = 6 }
 				add_to_variable = { cwic_plant_b^1 = 3 }
 				add_to_variable = { cwic_plant_b^2 = 6 }
+				add_to_variable = { cwic_plant_b^5 = 4 }
+				add_to_variable = { cwic_plant_b^6 = 8 }
 			}
 			else_if = {
 				limit = { original_tag = SOV }
 				subtract_from_variable = { cwic_plant_b^0 = 4 }
 				subtract_from_variable = { cwic_plant_b^2 = 8 }
 				subtract_from_variable = { cwic_plant_b^3 = 6 }
+				subtract_from_variable = { cwic_plant_b^4 = 4 }
+				subtract_from_variable = { cwic_plant_b^5 = 8 }
+				subtract_from_variable = { cwic_plant_b^6 = 3 }
+				subtract_from_variable = { cwic_plant_b^9 = 10 }
+				subtract_from_variable = { cwic_plant_b^10 = 8 }
+				subtract_from_variable = { cwic_plant_b^11 = 10 }
+				subtract_from_variable = { cwic_plant_b^15 = 4 }
 			}
 			else_if = {
 				limit = { original_tag = WGR }
 				add_to_variable = { cwic_plant_b^1 = 4 }
+				add_to_variable = { cwic_plant_b^4 = 4 }
+				add_to_variable = { cwic_plant_b^6 = 3 }
 			}
 			else_if = {
 				limit = { original_tag = KOR }
 				add_to_variable = { cwic_plant_b^0 = 8 }
 				add_to_variable = { cwic_plant_b^2 = 6 }
+				add_to_variable = { cwic_plant_b^5 = 6 }
+			}
+			else_if = {
+				limit = { OR = { original_tag = ENG original_tag = SWI } }
+				add_to_variable = { cwic_plant_b^11 = 4 }
 			}
 		}
 	}
@@ -1581,19 +1621,20 @@ cwic_plant_update = {
 		set_temp_variable = { cwic_pl_n = { value = cwic_pl_e subtract = 1 multiply = 20 add = cwic_pl_f } }
 		set_temp_variable = { cwic_pl_r = { value = cwic_gr_inv multiply = cwic_gr_step multiply = 0.005 } }
 		for_loop_effect = {
-			end = 4
+			end = 16
 			value = cwic_pl_i
+			set_temp_variable = { cwic_pl_t = cwic_pl_r }
 			if = {	# machine stations of cooperatives renew farm plant twice as fast
 				limit = { check_variable = { cwic_pl_i = 3 } check_variable = { cwic_farm_w^num = 4 } }
-				multiply_temp_variable = { cwic_pl_r = { value = cwic_farm_w^2 add = 1 } }
+				multiply_temp_variable = { cwic_pl_t = { value = cwic_farm_w^2 add = 1 } }
 			}
-			add_to_variable = { cwic_plant_b^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant_b^cwic_pl_i max = 0 multiply = cwic_pl_r } }
+			add_to_variable = { cwic_plant_b^cwic_pl_i = { value = cwic_pl_n subtract = cwic_plant_b^cwic_pl_i max = 0 multiply = cwic_pl_t } }
 		}
 	}
 	# Projects: their plant counts with the states that hold it
 	clear_array = cwic_plant
 	for_loop_effect = {
-		end = 4
+		end = 16
 		value = cwic_pj_b
 		set_temp_variable = { cwic_pl_t = cwic_plant_b^cwic_pj_b }
 		if = {
@@ -1611,7 +1652,7 @@ cwic_plant_update = {
 	clear_array = cwic_plant_m
 	clear_array = cwic_plant_c
 	for_loop_effect = {
-		end = 4
+		end = 16
 		value = cwic_pl_i
 		set_temp_variable = { cwic_pl_t = { value = cwic_pl_f subtract = cwic_plant^cwic_pl_i max = 0 multiply = 1.5 } }
 		set_temp_variable = { cwic_pl_t = { value = 100 subtract = cwic_pl_t max = 10 } }
@@ -1727,7 +1768,7 @@ cwic_growth_inputs = {
 	}
 	set_variable = { cwic_tec_seen = cwic_tec_m }
 	clear_array = cwic_pj_ys
-	resize_array = { array = cwic_pj_ys value = 0 size = 4 }
+	resize_array = { array = cwic_pj_ys value = 0 size = 16 }
 	set_variable = { cwic_gr_avg = 0 }
 	set_variable = { cwic_gr_edu = 0 }
 	set_variable = { cwic_gr_inf = 0 }
