@@ -205,6 +205,11 @@ USA90_nato_cooperation_up = {
 # NAFTA from the 1990s trees: sign at once if Canada and Mexico already agreed, otherwise
 # send them the existing NAFTA questions and count the answers 30 days later (USA90.40).
 USA90_nafta_push = {
+	if = { limit = { has_country_flag = No_NAFTA88 } country_event = uslife.220 }
+	else = { usl_resume_trade = yes }
+}
+
+usl_resume_trade = {
 	if = {
 		limit = { check_variable = { NAFTA_Support_International > 1 } }
 		custom_effect_tooltip = USA90_tt_nafta_sign
@@ -379,12 +384,17 @@ USA90_monthly_historical_pulse = {
 		limit = {
 			date > 1994.09.13
 			NOT = { has_country_flag = USA90_crime_bill_resolved }
+			NOT = { has_country_flag = Crime_Control_Act_Vote }
+			NOT = { has_country_flag = Comprehensive_Crime_Control_Act_Vote }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:Crime_Control_Act_Vote } }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:Comprehensive_Crime_Control_Act_Vote } }
 		}
 		country_event = USA_HIST90.9
 	}
 	if = {
 		limit = {
-			date > 1994.11.08
+			date > 1994.11.08 date < 1995.4.1
+			check_variable = { gop_house_caucus > 217 }
 			NOT = { has_country_flag = USA90_1994_revolution_resolved }
 		}
 		country_event = USA_HIST90.8
@@ -408,6 +418,8 @@ USA90_monthly_historical_pulse = {
 		limit = {
 			date > 1996.02.08
 			NOT = { has_country_flag = USA90_telecom_act_resolved }
+			NOT = { has_country_flag = Gambling_and_Telecommunication_Deregulation_Act_Vote }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:Gambling_and_Telecommunication_Deregulation_Act_Vote } }
 		}
 		country_event = USA_HIST90.12
 	}
@@ -415,6 +427,10 @@ USA90_monthly_historical_pulse = {
 		limit = {
 			date > 1996.08.22
 			NOT = { has_country_flag = USA90_welfare_reform_resolved }
+			NOT = { has_country_flag = State_Welfare_Devolution_Act_Vote }
+			NOT = { has_country_flag = Personal_Responsibility_and_Work_Act_Vote }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:State_Welfare_Devolution_Act_Vote } }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:Personal_Responsibility_and_Work_Act_Vote } }
 		}
 		country_event = USA_HIST90.13
 	}
@@ -838,7 +854,8 @@ cwic90_country_monthly_pulse = {
 	if = {
 		limit = {
 			tag = USA
-			date > 2000.12.31
+			date > 2001.1.19
+			has_country_flag = usl_inaugurated
 			NOT = { has_country_flag = USA90_domestic_epilogue_shown }
 		}
 		country_event = USA90.30

@@ -226,6 +226,7 @@ def run(node,env):
   elif k=='clr_country_flag':env['flags'].discard(v)
   elif k=='clear_variable':env['vars'].pop(v,None)
   elif k=='add_political_power':env['pp']+=float(v)
+  elif k=='add_timed_idea':env.setdefault('ideas',set()).add(get(v,'idea'))
   elif k=='add_ideas':env.setdefault('ideas',set()).add(v)
   elif k=='remove_ideas':env.setdefault('ideas',set()).discard(v)
   elif k=='add_to_array':
@@ -725,7 +726,9 @@ for name in ('vp_leader_frame','vp_portrait_border','VP_Leader_Name'):
  assert get(by_name[name],'pdx_tooltip')=='USA_CONGRESS_VP_TT',('Inconsistent VP tooltip',name)
 vp_name=loc_funcs['GetUSACongressVPName'];vp_desc=loc_funcs['GetUSACongressVPDescription']
 names=[v for k,o,v in vp_name if k=='text'];descs=[v for k,o,v in vp_desc if k=='text']
-assert len(names)==len(descs)==42
+ticket_flags=set(re.findall(r'set_country_flag = (usl_vp_\w+)',read('common/scripted_effects/USA_civic_elections.txt')))
+assert ticket_flags and len(names)==len(descs)==42+len(ticket_flags)
+assert {get(get(n,'trigger',[]),'has_country_flag') for n in names[:len(ticket_flags)]}==ticket_flags
 for name,desc in zip(names,descs):
  assert get(name,'trigger')==get(desc,'trigger'), 'VP biography selector diverges from the displayed name.'
  assert get(desc,'localization_key')==get(name,'localization_key')+'_DESC'
@@ -924,7 +927,11 @@ run(effects['clear_support_types'],e)
 last_key=get(by_name['last_vote_name'],'pdx_tooltip')
 assert last_key in loc
 last_tooltip=expand(last_key,e)
-for line in ('Encryption: +0.20','Decryption: +0.20','Ideology drift defense: +15.0%','Foreign Influence Defense: +15.0%'):
+# This idea has three modifiers. Do not report drift defence twice under different names.
+cia_idea=re.search(r'(?ms)^\s*Central_Intelligence_Agency\s*=\s*\{.*?modifier\s*=\s*\{([^}]*)\}',read('common/ideas/New_Ideologies_Ideas.txt'))
+assert cia_idea and dict(re.findall(r'(\w+)\s*=\s*([\d.]+)',cia_idea[1]))=={'encryption':'0.2','decryption':'0.2','drift_defence_factor':'0.15'}
+assert all('Foreign Influence Defense:' not in tip for tip in (current_tooltip,last_tooltip))
+for line in ('Encryption: +0.20','Decryption: +0.20','Ideology drift defense: +15.0%'):
  assert line in current_tooltip and line in last_tooltip, (line,current_tooltip,last_tooltip)
 assert load_sprite('GFX_USA_congress_vote_bar',1).size==(176,4)
 assert load_sprite('GFX_USA_congress_vote_bar',1).getpixel((1,1))!=load_sprite('GFX_USA_congress_vote_bar',21).getpixel((1,1))
