@@ -46,6 +46,11 @@ cwic_bank_sync_stress_and_modifiers = {
 		add_to_variable = { cwic_bank_mod_build = cwic_bl_build }
 		add_to_variable = { cwic_bank_mod_ic = cwic_bl_output }
 	}
+	if = {
+		limit = { has_country_flag = cwic_cb_active }
+		add_to_variable = { cwic_bank_mod_build = cb_build }
+		add_to_variable = { cwic_bank_mod_ic = cb_output }
+	}
 	cwic_bank_read_regime_defaults = yes
 	# Policy transmission affects only the base offer from domestic banks.
 	set_variable = { cwic_bank_rate_spread = cwic_bank_policy_rate }
@@ -270,9 +275,11 @@ cwic_bank_monthly_pulse = {
 			set_temp_variable = { cwic_bk_npl_loss = cwic_bank_credit }
 			multiply_temp_variable = { cwic_bk_npl_loss = cwic_bk_npl_frac }
 			multiply_temp_variable = { cwic_bk_npl_loss = 0.025 }
+			set_temp_variable = { cb_before = cwic_bank_capital }
 			add_to_variable = { cwic_bank_capital = cwic_bk_nim }
 			subtract_from_variable = { cwic_bank_capital = cwic_bk_npl_loss }
 			clamp_variable = { var = cwic_bank_capital min = 0.001 max = 50000 }
+			if = { limit = { has_country_flag = cwic_cb_active } cb_distribute_capital = yes }
 
 			# Liquid reserves smoothing
 			set_temp_variable = { cwic_bk_npl_liq = cwic_bank_npl_pct }
@@ -357,8 +364,10 @@ cwic_bank_recapitalize = {
 			cwic_try_elective_spend = yes
 			if = {
 				limit = { check_variable = { cwic_elective_paid = 1 } }
+				set_temp_variable = { cb_before = cwic_bank_capital }
 				add_to_variable = { cwic_bank_capital = cwic_bk_cost }
 				clamp_variable = { var = cwic_bank_capital min = 0.001 max = 50000 }
+				if = { limit = { has_country_flag = cwic_cb_active } cb_distribute_capital = yes }
 				set_temp_variable = { cwic_bk_dep_floor = cwic_bank_deposits }
 				clamp_temp_variable = { var = cwic_bk_dep_floor min = 0.05 }
 				set_temp_variable = { cwic_bk_liq_add = cwic_bk_cost }
@@ -475,7 +484,9 @@ cwic_bank_click_open = {
 			limit = { NOT = { has_variable = cwic_bank_capacity_factor } }
 			cwic_bank_sync_stress_and_modifiers = yes
 		}
+		cb_init = yes
 		set_variable = { cwic_bank_page = 0 }
+		clr_country_flag = cwic_stock_screen_open
 		set_country_flag = cwic_bank_screen_open
 	}
 }

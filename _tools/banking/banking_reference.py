@@ -360,3 +360,37 @@ def quote_syndicate(pack, budget_m, base_term, partner_count, host_score):
         "cwic_bk_syn_chance": chance,
         "cwic_bk_syn_spread_pct": spread,
     }
+
+
+@dataclass(frozen=True)
+class CommercialCapacity:
+    """Independent single-bank check. Inputs and outputs use scaled millions."""
+    ceiling: int
+    business: int = 0
+    held: int = 0
+    arrears: int = 0
+    government: int = 0
+    foreign: int = 0
+
+    def available(self, domestic_percent, protected_percent, solvent=True):
+        allocated = self.business + self.held + self.arrears
+        free = max(0, self.ceiling - allocated - self.government - self.foreign)
+        domestic = fp.multiply(fp.multiply(self.ceiling, raw(.01)), domestic_percent)
+        reserve = fp.multiply(fp.multiply(domestic, raw(.01)), protected_percent)
+        foreign_limit = self.ceiling - domestic - self.foreign
+        public = max(0, free - max(0, reserve - allocated))
+        if not solvent:
+            free = public = 0
+        return free, public, min(free, max(0, foreign_limit)), max(0, -foreign_limit)
+
+
+def commercial_collection(amount, monthly_growth):
+    """Return cash recovered and the write-off after up to 24 months."""
+    balance = amount
+    for age, growth in enumerate(monthly_growth, 1):
+        if age > 24:
+            break
+        rate = raw(.1 if age <= 3 else .05 if age <= 12 else .02)
+        multiplier = raw(.5 if growth < 0 else 1.5 if growth >= raw(400) else 1)
+        balance -= fp.multiply(balance, fp.multiply(rate, multiplier))
+    return amount - balance, balance

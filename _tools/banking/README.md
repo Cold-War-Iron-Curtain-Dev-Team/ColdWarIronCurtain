@@ -1,6 +1,6 @@
 # CWIC banking and overseas investment
 
-The confirmed delivery order is central banking followed by overseas project finance. The earlier "Integrate Market System" discussion proposed banking and customs and named three starting institutions. It gave no approved rules or balance values. **The implementation choices below are provisional for review.** The existing code supplies the four regimes, baseline banking simulation, lender schedules, and Japan's resource project rules. This work leaves customs, International Markets, country campaigns, and individual commercial-bank balance sheets outside the change.
+The national banking system, overseas projects and [individual commercial banks](COMMERCIAL.md) share the Finance window. The loan catalogue supplies starting terms. Bank weights, initial ownership, risk and profitability are provisional game parameters.
 
 ## 1. Central banking
 
@@ -60,7 +60,7 @@ Japan keeps all 30 JRD missions, original interface, firms, host assessment, out
 
 ## 3. Domestic lending
 
-Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. The Treasury and a partner institution lend to domestic firms. The U.S., U.K., Japan, France, West Germany and Switzerland each have two national programmes. Other countries have two general options. The screen tracks repayments, interest, losses and time to maturity. See [Domestic lending](LENDING.md) for the catalogue, historical sources, settlement rules, content hooks and test plan.
+Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. The Treasury and a partner institution lend to domestic firms. The U.S., U.K., Japan, France, West Germany and Switzerland each have two national programmes. Other countries have two general options. The screen tracks concurrent contracts, offers, shares, bank failures and central bank purchases. See [Commercial banking](COMMERCIAL.md) for the controls and settlement rules and [Domestic lending](LENDING.md) for the original proposal catalogue and migration context.
 
 ## Content author guide
 
@@ -159,9 +159,11 @@ py -3.9 -B -m unittest discover -s _tools/economy_check -p test_accounting.py -k
 py -3.9 -B _tools/gui_preview/lint_fit.py CWIC_Banking_Screen.gui
 ```
 
-### Native acceptance still required
+### Native acceptance
 
-1. Check the error log at startup and after two financial closes. Compare a fresh game with a pre-change save. Check that one close updates the banking simulation once, including months with cached AI inputs.
+The [hands-off banking test](COMMERCIAL.md#native-bookmark-checks) runs the US lending desk against the stock 1949 and 1980 bookmark data and audits all active countries in the next monthly autosave. Additional checks for manual playtests follow.
+
+1. Compare a fresh game with a pre-change save, including errors at startup and after two unmodified monthly closes. Check that one close updates the banking simulation once, including months with cached AI inputs.
 2. Open the six named authorities and a generic one. Verify Banking, Stock Market and Finance window switching at different UI scales. Verify that a rate change between quote and confirmation requires review and that an existing installment stays fixed.
 3. Test a small country sending a four-partner food project and receiving an offer at the same time. Verify state-button placement, host notification and expiry. Try war, embargo, occupation, annexation, insufficient funds and a decline. Confirm neither treasury acquires debt.
 4. Save and reload pending, funded and delivering projects. Verify one spend, one roll, one development gain and removal of only the temporary supply. Run a Japan mission in parallel and check company selection, original supply and refresh.

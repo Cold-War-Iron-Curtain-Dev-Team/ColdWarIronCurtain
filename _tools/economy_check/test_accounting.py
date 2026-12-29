@@ -104,7 +104,7 @@ class Trader(Treasury):
             ("add_to_variable", "=", [("currentMoney", "=", "IncomeTotal")])]
         for name in ("cwic_update_display_millions", "industrial_pulse", "monthly_borrowing_and_interest_pulse",
                      "cwic_imf_eligibility_update", "cwic_imf_tranche_payout", "cwic_bank_monthly_pulse",
-                     "cwic_bl_close_month", "cwic_bank_manage_policy", "cwic_pf_ai_sponsor", "cwic_fx_page_refresh"):
+                     "cb_init", "cwic_bl_close_month", "cwic_bank_manage_policy", "cwic_pf_ai_sponsor", "cwic_fx_page_refresh"):
             self.effects[name] = []
         self.saved.update(currentMoney=1000*ONE, CWIC_fx_reserves=500*ONE)
 

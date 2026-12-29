@@ -91,10 +91,18 @@ def category():
 
 
 def decisions():
-    out = ["CWIC_bank_lending = {"]
+    out = ["CWIC_bank_lending = {",
+           "\tcb_browse = {",
+           "\t\ticon = generic_economy",
+           "\t\tai_will_do = { factor = 0 }",
+           "\t\tcomplete_effect = {",
+           "\t\t\tset_variable = { show_finance = 1 }",
+           "\t\t\tcwic_bank_click_open = yes",
+           "\t\t\tcb_open = yes",
+           "\t\t}", "\t}"]
     for side in SIDES:
         out += [f"\tCWIC_bank_credit_{side} = {{", "\t\ticon = generic_economy",
-                "\t\tvisible = { NOT = { check_variable = { cwic_bl_left > 0 } } }",
+                "\t\tvisible = { NOT = { has_country_flag = cwic_cb_active } NOT = { check_variable = { cwic_bl_left > 0 } } }",
                 "\t\tavailable = {", "\t\t\tcustom_trigger_tooltip = {",
                 "\t\t\t\ttooltip = CWIC_bank_bl_requirements", f"\t\t\t\tcwic_bl_can_fund_{side} = yes",
                 "\t\t\t}", "\t\t}", "\t\tai_will_do = { factor = 0 }", "\t\tcomplete_effect = {",
