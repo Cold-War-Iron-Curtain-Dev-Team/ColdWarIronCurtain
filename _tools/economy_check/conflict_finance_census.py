@@ -17,6 +17,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ordinary_finance_census import TIMED_FLAG  # noqa: E402
 from special_project_census import first, parse, read, render  # noqa: E402
 
 ORACLE = 'd2976ac85c'
@@ -225,7 +226,10 @@ def census(rev=ORACLE):
 def sources(rev):
     paths = (MALAYA, MALAYA_TRIGGERS, MALAYA_GUI, MALAYA_AI, VIE, VIE_TRIGGERS)
     paths += tuple(f'localisation/english/{name}' for name in REQ_FILES)
-    return {path: read(rev, path) for path in paths}
+    texts = {path: read(rev, path) for path in paths}
+    if rev is None:
+        texts[MALAYA] = TIMED_FLAG.sub(r'\1', texts[MALAYA])
+    return texts
 
 
 def canonical(text):

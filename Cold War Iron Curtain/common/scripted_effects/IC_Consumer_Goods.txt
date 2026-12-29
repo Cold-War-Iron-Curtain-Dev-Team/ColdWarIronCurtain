@@ -46,9 +46,11 @@ cwic_apply_consumer_goods_pressure_master = {
 	# Outdated goods alone never pass shortage level 1; only real shortages escalate a crisis.
 	# ============================================================
 	set_temp_variable = { cg_outdated_cap = 1 }
+	set_temp_variable = { cg_outdated_free = 0 }
 	if = {
 		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
 		set_temp_variable = { cg_outdated_cap = 0.20 }
+		set_temp_variable = { cg_outdated_free = 1 }	# goods one decade behind are accepted
 	}
 
 	# ============================================================
@@ -65,6 +67,7 @@ cwic_apply_consumer_goods_pressure_master = {
 
 	set_temp_variable = { cg_gap = ROOT.cg_basic_expected_tier }
 	subtract_from_temp_variable = { cg_gap = ROOT.cg_basic_supplied_tier }
+	subtract_from_temp_variable = { cg_gap = cg_outdated_free }
 	if = { limit = { check_variable = { cg_gap < 0 } } set_temp_variable = { cg_gap = 0 } }
 	if = { limit = { check_variable = { cg_gap > 5 } } set_temp_variable = { cg_gap = 5 } }
 
@@ -95,6 +98,7 @@ cwic_apply_consumer_goods_pressure_master = {
 
 	set_temp_variable = { cg_gap = ROOT.cg_durable_expected_tier }
 	subtract_from_temp_variable = { cg_gap = ROOT.cg_durable_supplied_tier }
+	subtract_from_temp_variable = { cg_gap = cg_outdated_free }
 	if = { limit = { check_variable = { cg_gap < 0 } } set_temp_variable = { cg_gap = 0 } }
 	if = { limit = { check_variable = { cg_gap > 5 } } set_temp_variable = { cg_gap = 5 } }
 
@@ -125,6 +129,7 @@ cwic_apply_consumer_goods_pressure_master = {
 
 	set_temp_variable = { cg_gap = ROOT.cg_vehicles_expected_tier }
 	subtract_from_temp_variable = { cg_gap = ROOT.cg_vehicles_supplied_tier }
+	subtract_from_temp_variable = { cg_gap = cg_outdated_free }
 	if = { limit = { check_variable = { cg_gap < 0 } } set_temp_variable = { cg_gap = 0 } }
 	if = { limit = { check_variable = { cg_gap > 5 } } set_temp_variable = { cg_gap = 5 } }
 
@@ -156,6 +161,7 @@ cwic_apply_consumer_goods_pressure_master = {
 
 	set_temp_variable = { cg_gap = ROOT.cg_consumer_electronics_expected_tier }
 	subtract_from_temp_variable = { cg_gap = ROOT.cg_consumer_electronics_supplied_tier }
+	subtract_from_temp_variable = { cg_gap = cg_outdated_free }
 	if = { limit = { check_variable = { cg_gap < 0 } } set_temp_variable = { cg_gap = 0 } }
 	if = { limit = { check_variable = { cg_gap > 5 } } set_temp_variable = { cg_gap = 5 } }
 
@@ -973,9 +979,15 @@ cwic_cg_monthly_production_and_allotment = {
     multiply_temp_variable = { coal_u = 0.01 }
     add_to_temp_variable = { coal_u = 0.03 }
 
+    # Share of the plan made without materials
+    set_temp_variable = { cg_floor_base = 0.5 }
+    if = {
+        limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+        set_temp_variable = { cg_floor_base = 0.25 }
+    }
     set_temp_variable = { cg_floor_units = modifier@cg_input_floor }
-    add_to_temp_variable = { cg_floor_units = 0.5 }
-    clamp_temp_variable = { var = cg_floor_units min = 0.5 max = 1 }
+    add_to_temp_variable = { cg_floor_units = cg_floor_base }
+    clamp_temp_variable = { var = cg_floor_units min = cg_floor_base max = 1 }
     multiply_temp_variable = { cg_floor_units = units_basic }
     round_temp_variable = cg_floor_units
 
@@ -1051,8 +1063,8 @@ cwic_cg_monthly_production_and_allotment = {
     add_to_temp_variable = { coal_u = 0.10 }
 
     set_temp_variable = { cg_floor_durable = modifier@cg_input_floor }
-    add_to_temp_variable = { cg_floor_durable = 0.5 }
-    clamp_temp_variable = { var = cg_floor_durable min = 0.5 max = 1 }
+    add_to_temp_variable = { cg_floor_durable = cg_floor_base }
+    clamp_temp_variable = { var = cg_floor_durable min = cg_floor_base max = 1 }
     multiply_temp_variable = { cg_floor_durable = units_durable }
     round_temp_variable = cg_floor_durable
 

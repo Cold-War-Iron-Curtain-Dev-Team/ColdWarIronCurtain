@@ -1,234 +1,242 @@
 # Company (MNC) effects. Every company is generated from the same blocks below;
 # per-company and per-sector data lives in companies.csv and SECTORS in build_companies.py.
-# Placeholders: <corp> <Name> <sector> <invite_event> <index> <depth> <seize> <idx> <sector_id>
+# Placeholders: <corp> <Name> <sector> <invite_event> <idx> <sector_id> <k> <home_pay>
+# What a branch earns, foreign and state shares and the monthly order are in IC_Ownership_Effects.txt.
 # Edit here, then run: python _tools/companies/build_companies.py
 
+cwic_own_count = {
+	# Country scope. Foreign presence per branch into cwic_own_p, compensation due this month into temp cwic_ow_cm.
 #@each all
-cwic_country_add_profit_<corp> = {
-	# Adds this country's operating profit contribution for <corp> into the global monthly pool.
-	# Requires: global.CWIC_CORP_BASE_PROFIT_UNIT, <index>, and local presence var corp_<corp>_presence_<sector> (0..5)
+	if = { limit = { has_variable = corp_<corp>_presence_<sector> NOT = { cwic_mnc_home_<corp> = yes } } add_to_variable = { cwic_own_p^<k> = corp_<corp>_presence_<sector> } }
+	if = { limit = { has_variable = cwic_own_n_<corp> } add_to_temp_variable = { cwic_ow_cm = cwic_own_c_<corp> } }
+#@end
+}
+
+cwic_own_pay_companies = {
+	# Country scope, after cwic_own_shares. Temp cwic_ow_k: part of the profits that leaves, cwic_ow_kc: part of the compensation
+	# that is paid. The same amount goes to the company (global.CWIC_CORP_<corp>_profit_month) and to temp cwic_ow_out.
+#@each all
 	if = {
 		limit = { has_variable = corp_<corp>_presence_<sector> }
-
-		# presence_factor = presence / 5 (v1 linear)
-		set_temp_variable = { p = corp_<corp>_presence_<sector> }
-		divide_temp_variable = { p = 5 }
-		clamp_temp_variable = { var = p min = 0 max = 1 }
-
-		# profit_add = BASE_UNIT * sector_index * presence_factor
-		set_temp_variable = { profit_add = global.CWIC_CORP_BASE_PROFIT_UNIT }
-		multiply_temp_variable = { profit_add = <index> }
-		multiply_temp_variable = { profit_add = p }
-
-		add_to_variable = { global.CWIC_CORP_<corp>_profit_month = profit_add }
+		if = {
+			limit = { NOT = { cwic_mnc_home_<corp> = yes } }
+			set_temp_variable = { cwic_ow_a = { value = corp_<corp>_presence_<sector> multiply = cwic_own_pt^<k> multiply = cwic_ow_k } }
+			add_to_variable = { global.CWIC_CORP_<corp>_profit_month = cwic_ow_a }
+			add_to_temp_variable = { cwic_ow_out = cwic_ow_a }
+		}
+		else_if = {	# its home finances the first steps abroad
+			limit = { check_variable = { global.CWIC_CORP_<corp>_cash < 1 } }
+			set_temp_variable = { cwic_ow_a = { value = corp_<corp>_presence_<sector> multiply = cwic_own_q^<k> multiply = 0.25 multiply = cwic_ow_k min = 0.05 } }
+			add_to_variable = { global.CWIC_CORP_<corp>_cash = cwic_ow_a }
+			add_to_temp_variable = { cwic_ow_out = cwic_ow_a }
+		}
 	}
-}
+	if = {
+		limit = { has_variable = cwic_own_n_<corp> }
+		set_temp_variable = { cwic_ow_a = { value = cwic_own_c_<corp> multiply = cwic_ow_kc } }
+		add_to_variable = { global.CWIC_CORP_<corp>_profit_month = cwic_ow_a }
+		add_to_temp_variable = { cwic_ow_out = cwic_ow_a }
+		add_to_temp_variable = { cwic_ow_cp = cwic_ow_a }
+		if = {	# a payment that is not made in full does not count
+			limit = { check_variable = { cwic_ow_kc > 0.99 } }
+			subtract_from_variable = { cwic_own_n_<corp> = 1 }
+		}
+		if = {
+			limit = { check_variable = { cwic_own_n_<corp> < 1 } }
+			clear_variable = cwic_own_n_<corp>
+			clear_variable = cwic_own_c_<corp>
+		}
+	}
 #@end
+}
 
 #@each all
 cwic_finalize_corp_<corp> = {
-	# Finalizes prior-month operating profit into cash/cap and sets this month's spend budget.
-
-	# gross = last month's accumulated operating profit
-	set_temp_variable = { gross = global.CWIC_CORP_<corp>_profit_month }
-
-	# repatriated = gross * sector repatriation rate
-	set_temp_variable = { rep = gross }
-	multiply_temp_variable = { rep = global.CWIC_sector_repatriation_<sector> }
-
-	# optional macro haircut from overall corporate risk (keeps cash from exploding in high-risk worlds)
-	# hair = clamp(0.50..1.00, 1 - (CWIC_corporate_risk_index/200))
-	set_temp_variable = { rf = CWIC_corporate_risk_index }
-	divide_temp_variable = { rf = 200 }
-	set_temp_variable = { hair = 1 }
-	subtract_from_temp_variable = { hair = rf }
-	clamp_temp_variable = { var = hair min = 0.5 max = 1.0 }
-	multiply_temp_variable = { rep = hair }
-
-	# cash += rep (cash persists)
-	add_to_variable = { global.CWIC_CORP_<corp>_cash = rep }
-	clamp_variable = { var = global.CWIC_CORP_<corp>_cash min = 0 max = 1000000 }
-
-	# cap += rep * 0.25 (retained earnings expand long-run capacity; tune later)
-	set_temp_variable = { cap_add = rep }
-	multiply_temp_variable = { cap_add = 0.25 }
-	add_to_variable = { global.CWIC_CORP_<corp>_cap = cap_add }
-
-	# shock factor (per corp)
-	set_temp_variable = { shock_factor = 1.0 }
+	# Month end: a quarter of what came in stays for investment abroad, the rest goes home. Without a home country it all stays.
 	if = {
+		limit = { check_variable = { global.CWIC_CORP_<corp>_profit_month > 0 } }
+		set_temp_variable = { cwic_ow_keep = { value = global.CWIC_CORP_<corp>_profit_month multiply = 0.25 } }
+		if = {	# enough in hand
+			limit = { check_variable = { global.CWIC_CORP_<corp>_cash > 3 } }
+			set_temp_variable = { cwic_ow_keep = 0 }
+		}
+		set_temp_variable = { cwic_ow_a = { value = global.CWIC_CORP_<corp>_profit_month subtract = cwic_ow_keep } }
+		add_to_variable = { global.CWIC_CORP_<corp>_cash = cwic_ow_keep }
+		<home_pay>
+		else = { add_to_variable = { global.CWIC_CORP_<corp>_cash = cwic_ow_a } }
+		set_variable = { global.CWIC_CORP_<corp>_profit_month = 0 }
+	}
+	set_variable = { global.CWIC_CORP_<corp>_budget = global.CWIC_CORP_<corp>_cash }
+	if = {	# a refused offer makes it careful for some months
 		limit = { check_variable = { global.CWIC_CORP_<corp>_shock_timer > 0 } }
-		set_temp_variable = { shock_factor = 0.5 }
-		# tick shock timer down (1 month)
+		multiply_variable = { global.CWIC_CORP_<corp>_budget = 0.5 }
 		subtract_from_variable = { global.CWIC_CORP_<corp>_shock_timer = 1 }
-		clamp_variable = { var = global.CWIC_CORP_<corp>_shock_timer min = 0 max = 120 }
 	}
-
-	# desired_budget = cash * invest_rate * macro_risk_factor * shock_factor
-	set_temp_variable = { desired = global.CWIC_CORP_<corp>_cash }
-	multiply_temp_variable = { desired = global.CWIC_CORP_INVEST_RATE }
-	multiply_temp_variable = { desired = CWIC_global_budget_risk_factor }
-	multiply_temp_variable = { desired = shock_factor }
-
-	# clamp desired budget
-	clamp_temp_variable = { var = desired min = global.CWIC_CORP_BUDGET_MIN max = global.CWIC_CORP_BUDGET_MAX }
-
-	# budget cannot exceed available cash
-	set_temp_variable = { budget = desired }
-	if = {
-		limit = { check_variable = { budget > global.CWIC_CORP_<corp>_cash } }
-		set_temp_variable = { budget = global.CWIC_CORP_<corp>_cash }
-	}
-
-	set_variable = { global.CWIC_CORP_<corp>_budget = budget }
-
-	# book-keeping
-	set_variable = { global.CWIC_CORP_<corp>_profit_last = gross }
 }
 #@end
 
 #@each all
 cwic_corp_<corp>_invest_presence_<sector> = {
-
-	# Do nothing if no cash
+	# Host scope. One presence level more, paid into the host's reserves (cwic_own_invest).
+	set_temp_variable = { cwic_ow_i = <k> }
+	set_temp_variable = { cwic_ow_have = global.CWIC_CORP_<corp>_budget }
+	set_temp_variable = { cwic_ow_cur = 0 }
 	if = {
-		limit = { NOT = { check_variable = { global.CWIC_CORP_<corp>_cash > 0 } } }
+		limit = { has_variable = corp_<corp>_presence_<sector> }
+		set_temp_variable = { cwic_ow_cur = corp_<corp>_presence_<sector> }
 	}
-	else = {
+	cwic_own_invest = yes
+	if = {
+		limit = { check_variable = { cwic_ow_paid > 0 } }
+		subtract_from_variable = { global.CWIC_CORP_<corp>_cash = cwic_ow_paid }
+		subtract_from_variable = { global.CWIC_CORP_<corp>_budget = cwic_ow_paid }
+		set_variable = { corp_<corp>_presence_<sector> = { value = cwic_ow_cur add = 1 } }
+	}
+}
+#@end
 
-		# Determine current tier
-		set_temp_variable = { cur = 0 }
+#@each all
+cwic_own_take_<corp> = {
+	# Host scope, after cwic_own_shares. Temp cwic_ow_all: 1 takes all of <Name>, 0 one level of its presence.
+	if = {
+		limit = { has_variable = corp_<corp>_presence_<sector> NOT = { cwic_mnc_home_<corp> = yes } }
+		set_temp_variable = { cwic_ow_i = <k> }
+		set_temp_variable = { cwic_ow_n = { value = corp_<corp>_presence_<sector> min = 1 } }
 		if = {
-			limit = { has_variable = corp_<corp>_presence_<sector> }
-			set_temp_variable = { cur = corp_<corp>_presence_<sector> }
+			limit = { check_variable = { cwic_ow_all = 1 } }
+			set_temp_variable = { cwic_ow_n = corp_<corp>_presence_<sector> }
 		}
-
-		# If already maxed (tier 5), stop
-		if = {
-			limit = { check_variable = { cur > 4 } }
-		}
-		else = {
-
-			# target_tier = cur + 1 (or 1 if new)
-			set_temp_variable = { target_tier = cur }
-			add_to_temp_variable = { target_tier = 1 }
-			clamp_temp_variable = { var = target_tier min = 1 max = 5 }
-
-			# compute invest_cost for this sector in this country
-			cwic_calc_presence_upgrade_cost_<sector> = yes
-
-			# Gate by cash and by this month's budget (both set in cwic_finalize_corp_<corp>)
+		cwic_own_transfer = yes
+		if = {	# five years of its old profits
+			limit = { check_variable = { cwic_ow_c > 0 } }
 			if = {
-				limit = {
-					NOT = { check_variable = { global.CWIC_CORP_<corp>_cash < invest_cost } }
-					NOT = { check_variable = { global.CWIC_CORP_<corp>_budget < invest_cost } }
-				}
-
-				# Spend
-				subtract_from_variable = { global.CWIC_CORP_<corp>_cash = invest_cost }
-				subtract_from_variable = { global.CWIC_CORP_<corp>_budget = invest_cost }
-
-				# Apply: entry or upgrade
-				if = {
-					limit = { NOT = { has_variable = corp_<corp>_presence_<sector> } }
-					set_variable = { corp_<corp>_presence_<sector> = 1 }
-				}
-				else = {
-					add_to_variable = { corp_<corp>_presence_<sector> = 1 }
-					clamp_variable = { var = corp_<corp>_presence_<sector> min = 0 max = 5 }
-				}
+				limit = { has_variable = cwic_own_n_<corp> }
+				add_to_temp_variable = { cwic_ow_c = { value = cwic_own_c_<corp> multiply = cwic_own_n_<corp> divide = 60 } }
 			}
+			set_variable = { cwic_own_c_<corp> = cwic_ow_c }
+			set_variable = { cwic_own_n_<corp> = 60 }
+		}
+		subtract_from_variable = { corp_<corp>_presence_<sector> = cwic_ow_n }
+		if = {
+			limit = { check_variable = { corp_<corp>_presence_<sector> < 1 } }
+			clear_variable = corp_<corp>_presence_<sector>
+		}
+		set_country_flag = { flag = cwic_mnc_frozen_<corp>_<sector> days = 180 value = 1 }
+		set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 720 value = 1 }
+		every_country = {
+			limit = { cwic_mnc_home_<corp> = yes }
+			cwic_own_home_reacts = yes
 		}
 	}
 }
-#@end
 
-#@each all
 cwic_mnc_nationalize_<corp>_<sector> = {
-	# Targeted nationalization: <Name> (<sector>)
-	if = { limit = { NOT = { has_variable = corp_<corp>_presence_<sector> } } }
-	else_if = { limit = { has_country_flag = cwic_mnc_frozen_<corp>_<sector> } }
-	else = {
-		set_temp_variable = { cur = corp_<corp>_presence_<sector> }
-		set_temp_variable = { seize_amount = cur }
-		multiply_temp_variable = { seize_amount = global.CWIC_MNC_NAT_SEIZE_UNIT_<seize> }
-		set_temp_variable = { tmp = <index> }
-		divide_temp_variable = { tmp = <depth> }
-		clamp_temp_variable = { var = tmp min = 0.5 max = 2.0 }
-		multiply_temp_variable = { seize_amount = tmp }
-		set_temp_variable = { corp_cash = global.CWIC_CORP_<corp>_cash }
-		if = { limit = { check_variable = { seize_amount > corp_cash } } set_temp_variable = { seize_amount = corp_cash } }
-		set_temp_variable = { money_change_temp = seize_amount } cwic_change_money = yes
-		subtract_from_variable = { global.CWIC_CORP_<corp>_cash = seize_amount }
-		clamp_variable = { var = global.CWIC_CORP_<corp>_cash min = 0 max = 100000000 }
-		if = { limit = { check_variable = { cur = 1 } } clear_variable = corp_<corp>_presence_<sector> }
-		else = { subtract_from_variable = { corp_<corp>_presence_<sector> = 1 } clamp_variable = { var = corp_<corp>_presence_<sector> min = 0 max = 5 } }
-		set_country_flag = { flag = cwic_mnc_frozen_<corp>_<sector> days = 180 }
-		add_to_variable = { CWIC_nationalization_pressure_index = 0.15 }
-		clamp_variable = { var = CWIC_nationalization_pressure_index min = 0 max = 5 }
-		add_to_variable = { CWIC_instability_index_corp_factor = 0.05 }
-		clamp_variable = { var = CWIC_instability_index_corp_factor min = 0 max = 3 }
+	# Decision: one level of the presence of <Name> (<sector>)
+	custom_effect_tooltip = cwic_own_take_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 0 }
+		cwic_own_take_<corp> = yes
+		cwic_mnc_apply_sector_presence_effects_country = yes
 	}
 }
 #@end
 
-#@each all
-cwic_corp_<corp>_recalc_presence_total = {
-	# A company only operates in its own sector.
-	set_variable = { corp_<corp>_presence_total = 0 }
-	if = { limit = { has_variable = corp_<corp>_presence_<sector> } set_variable = { corp_<corp>_presence_total = corp_<corp>_presence_<sector> } }
-}
+# Content and Finance page: every foreign company of the branch at once. Output does not change.
+cwic_own_nationalise_oil = {
+	custom_effect_tooltip = cwic_own_all_oil_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 1 }
+#@each sector=hydrocarbons
+		cwic_own_take_<corp> = yes
 #@end
+		cwic_mnc_apply_sector_presence_effects_country = yes
+	}
+}
+
+# Content and Finance page: every foreign company of the branch at once. Output does not change.
+cwic_own_nationalise_mining = {
+	custom_effect_tooltip = cwic_own_all_mining_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 1 }
+#@each sector=mining
+		cwic_own_take_<corp> = yes
+#@end
+		cwic_mnc_apply_sector_presence_effects_country = yes
+	}
+}
+
+# Content and Finance page: every foreign company of the branch at once. Output does not change.
+cwic_own_nationalise_farming = {
+	custom_effect_tooltip = cwic_own_all_farming_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 1 }
+#@each sector=agri
+		cwic_own_take_<corp> = yes
+#@end
+		cwic_mnc_apply_sector_presence_effects_country = yes
+	}
+}
+
+# Content and Finance page: every foreign company of the branch at once. Output does not change.
+cwic_own_nationalise_manufacturing = {
+	custom_effect_tooltip = cwic_own_all_manufacturing_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 1 }
+#@each sector=manufacturing
+		cwic_own_take_<corp> = yes
+#@end
+		cwic_mnc_apply_sector_presence_effects_country = yes
+	}
+}
+
+# Content and Finance page: every foreign company of the branch at once. Output does not change.
+cwic_own_nationalise_electronics = {
+	custom_effect_tooltip = cwic_own_all_electronics_tt
+	hidden_effect = {
+		cwic_own_shares = yes
+		set_temp_variable = { cwic_ow_all = 1 }
+#@each sector=electronics
+		cwic_own_take_<corp> = yes
+#@end
+		cwic_mnc_apply_sector_presence_effects_country = yes
+	}
+}
 
 #@each all
 # Player invite (normal economy) and concession (state-led economy) from the Finance tab.
 cwic_action_invite_<corp>_<sector> = {
 	set_variable = { cwic_invite_<corp>_<sector> = 60 }
 	set_country_flag = cwic_has_pending_mnc_invite
-	set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 90 }
+	set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 90 value = 1 }
 }
 
 cwic_action_concession_<corp>_<sector> = {
 	set_variable = { cwic_invite_<corp>_<sector> = 84 }
 	set_country_flag = cwic_has_pending_mnc_invite
-	set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 180 }
+	set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 180 value = 1 }
 }
 #@end
-
-cwic_country_add_all_corp_profits = {
-	# Master call to accumulate all corp profit contributions for THIS country.
-	# Safe to call every month: each corp effect gates on has_variable = <corp_presence_var>.
-#@each all
-	cwic_country_add_profit_<corp> = yes
-#@end
-}
-
-cwic_mnc_seed_starting_cash = {
-	set_variable = { global.CWIC_CORP_<corp>_cash = 2 }
-}
 
 cwic_mnc_monthly_rollover = {
-	# IMPORTANT ORDER:
-	# 1) Finalize prior month using global.CWIC_CORP_*_profit_month (accumulated during last month)
-	# 2) Reset profit_month pools to 0 for the new month (countries will add into them during this month)
+	# Every company closes its month.
 #@each all
 	cwic_finalize_corp_<corp> = yes
-#@end
-
-	# reset pools for new month
-#@each all
-	set_variable = { global.CWIC_CORP_<corp>_profit_month = 0 }
 #@end
 }
 
 cwic_mnc_auto_invest_global = {
 	# Each month, every company with budget left grows in one host it is already in,
-	# and has a 15% chance to enter one new host with a deep market.
+	# and has a 5% chance to enter one new host with a deep market.
 	# Hosts must pass cwic_mnc_<corp>_<sector>_host_ok, the same rule the Finance tab uses.
-	# Call from the GLOBAL monthly pulse after cwic_mnc_monthly_rollover.
+	# Called by cwic_own_world after cwic_mnc_monthly_rollover.
 #@each all
 	if = {
-		limit = { check_variable = { global.CWIC_CORP_<corp>_budget > 0 } }
+		limit = { NOT = { check_variable = { global.CWIC_CORP_<corp>_budget < 0.05 } } }	# the cheapest investment
 		random_country = {
 			limit = {
 				has_variable = corp_<corp>_presence_<sector>
@@ -238,13 +246,13 @@ cwic_mnc_auto_invest_global = {
 			cwic_corp_<corp>_invest_presence_<sector> = yes
 		}
 		random = {
-			chance = 15
+			chance = 5
 			random_country = {
 				limit = {
 					NOT = { has_variable = corp_<corp>_presence_<sector> }
 					cwic_mnc_<corp>_<sector>_host_ok = yes
 					NOT = { has_country_flag = cwic_invite_cd_<corp>_<sector> }
-					check_variable = { <index> > 1.25 }
+					check_variable = { cwic_own_q^<k> > 0.0005 }
 				}
 				cwic_corp_<corp>_invest_presence_<sector> = yes
 			}
@@ -360,7 +368,7 @@ cwic_mnc_process_invites_global = {
 			has_country_flag = cwic_has_pending_mnc_invite
 			NOT = { has_country_flag = cwic_mnc_invite_evt_global_cd }
 		}
-		set_country_flag = { flag = cwic_mnc_invite_evt_global_cd days = 25 }
+		set_country_flag = { flag = cwic_mnc_invite_evt_global_cd days = 25 value = 1 }
 
 		if = { limit = { always = no } }
 #@each all
@@ -370,7 +378,7 @@ cwic_mnc_process_invites_global = {
 				NOT = { has_country_flag = cwic_mnc_invite_evt_cd_<corp>_<sector> }
 			}
 			country_event = { id = <invite_event> }
-			set_country_flag = { flag = cwic_mnc_invite_evt_cd_<corp>_<sector> days = 25 }
+			set_country_flag = { flag = cwic_mnc_invite_evt_cd_<corp>_<sector> days = 25 value = 1 }
 		}
 #@end
 
@@ -381,4 +389,13 @@ cwic_mnc_process_invites_global = {
 			clr_country_flag = cwic_has_pending_mnc_invite
 		}
 	}
+}
+
+cwic_own_log_cash = {
+	# Recorder only: what all companies hold after this month's investment
+	set_temp_variable = { cwic_ow_cash = 0 }
+#@each all
+	add_to_temp_variable = { cwic_ow_cash = global.CWIC_CORP_<corp>_cash }
+#@end
+	log = "CWIC_M1;COR;[GetYear];[GetMonth];[?cwic_ow_cash|.5]"
 }

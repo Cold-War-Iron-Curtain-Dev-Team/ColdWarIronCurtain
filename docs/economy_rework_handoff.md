@@ -6,7 +6,9 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
-**Next session (after 2026-12-26).** The Phase 2 features are complete; the last one was [import controls](economy_phase_2_preparation.md#import-controls-2026-12-25). The user opened Phase 3 (arms purchases, aid, credit, licences). The [engine test](#phase-3-engine-test-2026-12-25) is done and the first part, [commercial arms contracts](#arms-contracts-live-2026-12-25), is live with the vanilla market closed. [Credit and aid](#credit-and-aid-live-2026-12-25) followed, then [surplus sales and licences](#surplus-and-licences-live-2026-12-26). Next in Phase 3, approved by the user on 2026-12-26: first test covering the vanilla International Market screen (`countryinternationalmarketview`) with the Arms Market window while the rule is on, keeping the vanilla screen with the rule off and the Trade screen button for players without the DLC. If the window cannot attach or clicks reach what is underneath, hide the vanilla contents and show a button to ours. Then joint production, machinery and technical help, and moving the scripted aid content. Phase 4 waits for Phase 3 and the updated sector workbook.
+**Next session (after 2026-12-28).** Phases 2 and 3 are finished and live. [Phase 4](economy_phase_4_plan.md) is approved; steps 1 (sector books), 2 (output belongs to the state), 3 ([growth has causes](economy_phase_4_plan.md#step-3-growth-has-causes)), 4 ([modernity](economy_phase_4_plan.md#step-4-modernity)), 5 ([first projects](economy_phase_4_plan.md#step-5-first-projects)), 6 ([decades and situations](economy_phase_4_plan.md#step-6-decades-and-situations)), 7 ([farming and export crops](economy_phase_4_plan.md#step-7-farming-and-export-crops)), 8 ([ownership](economy_phase_4_plan.md#step-8-ownership)) and 9 ([remaining branches and world report](economy_phase_4_plan.md#step-9-remaining-branches-and-world-report)) are live. **Phase 4 is complete. Next is the user's playtest, then Phase 5.** Open balance question: world growth over eleven years (see step 9). World growth with DLC is 5.2% from 1949 and 3.4% from 1980 over three years, unchanged since step 5, and with step 6 code 3.8% from 1980 over eleven years against a target of 3.1%; about half a point is content bonuses building up, which stops at their cap. The user will playtest after Phase 4 is complete, so do not wait for notes. There is still no newer workbook.
+
+Disabled runs the state output formula once at startup and keeps the result, so a new formula must leave the old one in place there. Check it with `state_baseline.py`: `build DIR --start 1949|1980 [--disabled]`, run it with `sandbox.sh go`, then `check` the log; it must report 0 differences. Resave the Full figures only when a step changes starting output on purpose.
 
 ### Done on 2026-12-22
 
@@ -19,7 +21,7 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ### Still open
 
-- **Balancing is parked to the end by the user.** That covers the four-year 1980 game, USSR hoarding, countries at crisis level 1 and goods keeping half their output without inputs. The [calibration findings](economy_phase_2_preparation.md#calibration-measure-only-2026-12-23) are the measured starting point. Ask before changing a rule.
+- Balancing is [done](#balancing-2026-12-26) on three-year runs. So is the four-year 1980 game.
 
 ### Standing constraints
 
@@ -59,7 +61,7 @@ Throwaway overlays at the 1949 start, with and without DLC, one binary reload. N
 
 ### Vanilla market closure, tested
 
-An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding. Live in `common/ai_strategy/CWIC_arms_market.txt`.
+An AI strategy with `enable = { cwic_economy_enabled = yes }`, `equipment_market_spend_factories` -100 and `equipment_market_for_sale_factor` -100 per equipment category gave no contracts in 90 days with the rule on. Disabled kept 54-66 from day 20. The ids are categories (`infantry`, `armor`, `fighter`), not archetypes; `amphibious`, `ballistic_missile`, `emplacement_gun_ammo`, `land_cruiser`, `missile`, `missile_launcher`, `nuclear_missile`, `sam_missile` and `support_ship` are rejected. The market button sits in a construction row that appears only with a running contract, so nothing needs hiding there; the market screen itself is [covered](#market-screen-and-joint-production-live-2026-12-26). Live in `common/ai_strategy/CWIC_arms_market.txt`.
 
 ### Catalogue and prices
 
@@ -102,8 +104,8 @@ A contract is a trade order (`cwic_trq_*`) with source 7 and item 11, so billing
 - Credit and aid stop when the seller would no longer deal with the buyer, for instance after a change of government. After three months without a batch the rest goes back. Cash contracts run on.
 - AI countries use credit when cash alone would not cover the shortage in six batches. Below their cash reserve they buy only on credit.
 - Aid covers land equipment only when it comes from an AI country, for the same reason as AI aircraft purchases.
-- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. Look at this in the final balancing.
-- Scripted aid events still add equipment on top until they are moved over.
+- Neither the 0.3% nor the 2% limit binds for most countries: 0.3% of the USA's GDP is about 20 D a year, against arms priced in thousandths of a D. Stock on offer and shortages decide the volume. The balancing pass kept both: arms are priced in dollars of their year, like raw goods.
+- Scripted gifts also draw on the donor since 2026-12-26 ([scripted aid](#scripted-aid-live-2026-12-26)).
 
 `trade_runtime.py --terms` covers a loan drawn over three batches and its repayment, credit refused and cut to the limit, a whole gift, one cancelled, one stopped by a new government, aid refused without need, and goodwill, fresh and after reload. `trade_settlement.py` replays loans (ARL) and donor freight (ARF).
 
@@ -127,9 +129,119 @@ Engine facts, tested in game:
 
 - A licence ends only by war with the licensor, and stays ended after peace. An embargo does not end it and no effect does, so a term could not be enforced. That is why the fee is paid once.
 - The engine grants nothing, silently, when the licensor has the technology but no design of the chassis: 202 of about 2,980 country and model pairs in 1949, mostly self-propelled guns. `has_design_based_on` does not tell those apart. `cwic_arms_row_batch` therefore grants first and ships and bills only when the buyer holds the licence. The licensor remembers the model in `cwic_arm_nod` and no longer offers it.
-- The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are unchanged; those with `cost_factor = 1` still tie up civilian factories. Look at them when moving scripted aid content.
+- The request in the diplomacy screen is closed with the rule on (`DIPLOMACY_REQUEST_LICENSED_PRODUCTION_ENABLE_TRIGGER`). The 74 licences granted by focuses and events are free and tie up no civilian factories.
 
 `trade_runtime.py --licences` covers the surplus price, single batch and refused credit; a licence in cash and on credit; refusal of a duplicate, a stranger and an empty purse; one cancelled, one held back after a change of government and one without a design, fresh and after reload.
+
+## Market screen and joint production, live 2026-12-26
+
+**Trade screen (2026-12-26).** With the rule on, nothing of the vanilla screen shows any more except its frame. `cwic_trade_page_table` fills the Resources and Consumer tables: produced, bought, sold, used (needed, for goods) and left over always add up. `resource_produced@` is net of our deliveries, so it must never be shown as production. Below the ten goods, one panel has two tabs (`cwic_tov_mode`): orders, and the sellers of one good (`cwic_tsp_k`) with units for sale, price with freight and buttons to buy from that country. Shift-click orders or cancels ten. Quantities on order are yellow while part has not arrived this month (`cwic_tt_wait`, `cwic_tsp_w`) and green once all has. Manual units on the same terms join the waiting order (`CWIC_M1;ADD`). `cwic_trade_page_all` runs daily for human players. The Arms Market button shows only without Arms Against Tyranny; with it, the International Market button opens the same page.
+
+**Market screen.** With the rule on, `cwic_arms_market` covers the vanilla International Market (`parent_window_name = "countryinternationalmarketview"`), so the top-bar button and E open the Arms Market. The vanilla header, close button and "Open Diplomacy" stay usable; clicks on the cover do not reach what is underneath. With the rule off the vanilla screen is untouched. Without Arms Against Tyranny the engine opens Diplomacy instead, so the Arms Market button on the Trade screen stays for everybody.
+
+Both windows show the same `cwic_arms_body` through `parent_scripted_gui`; the clicks run the `cwic_arms_ui_*` effects. Containers ignore `_visible` triggers, so each element has its own. Vanilla static texts show scripted localisation raw, so the header still reads "International Market". A player's offers are refreshed at each month start, and by a tab click or the Trade screen button.
+
+**Joint production.** Terms approved by the user on 2026-12-26.
+
+| | |
+|---|---|
+| Fee | half the licence fee, in cash or a fifth down on arms credit |
+| Owed to the licensor | 60% of the fee's units: 600 infantry equipment, 60 guns, vehicles or tanks, 24 aircraft or helicopters |
+| Pace | 25, 3 or 1 a month, from the month after the licence starts |
+| Source | the partner's stockpile: its own make first, then the licensor's, then any other. Missing units are billed at the market price. |
+| Bonus | licensed production 15% faster while it runs (`cwic_joint_production`) |
+| Early end or three missed payments | the units still owed become an arms loan at 4% over five years |
+| War, or the licensor breaking off | the rest is written off. A partner that itself embargoes the licensor owes the loan. |
+| AI | only when it wants a licence and cannot pay the full fee in cash; one programme at a time, within its one licence a year |
+
+The licence is a row with 2000 added to `cwic_trq_mdl`. Once it is granted, `cwic_arms_joint_start` adds a second row with the same model, `cwic_trq_trm = 3` and the units owed in `cwic_trq_lft`. A loan made inside a finance close is counted in `cwic_ft_obs_inherited`, so the close still adds up.
+
+Engine facts, tested in game:
+
+- `num_equipment@type` counts the stockpile only. New equipment goes to divisions first, so a partner with short divisions pays money instead.
+- Units built under licence carry the licensee as producer. Licensed tanks match neither `producer` nor `variant_name`; only a removal without `producer` takes them.
+- Production is counted per category (`total_equipment_produced_<category>`), not per model, so the share cannot be tied to what was built.
+- AI countries build licensed models without help.
+
+`trade_runtime.py --joint` covers this fresh and after reload. In these runs about six AI countries had joined a programme by August 1949.
+
+## Machinery and technical help, live 2026-12-26
+
+Terms approved by the user on 2026-12-26. Both are arms contract rows with a negative `cwic_trq_mdl`, in the "Industry" view of the Arms Market.
+
+| | Machinery (`-1`) | Technical help (`-2`) |
+|---|---|---|
+| What arrives | lots; one lot is one civilian factory's building work for that month, wasted if nothing is built | engineers for 24 months |
+| Effect | civilian construction faster by lots / factories free for construction, at most double (`cwic_machinery`) | states copy foreign methods as if their education were half as high again, at least 0.25, for the months it ran; growth is kept |
+| Price | $50M a lot plus freight, 6 to 24 months | 0.3% of the recipient's GDP a year, fixed at signing |
+| Limits | buyer 30% of its civilian factories and at least one lot; seller 10%, from 10 factories, and builds that much slower | one programme per recipient; provider with twice the GDP per head |
+| Who | anyone with arms access | the licence circle: faction, overlord, opinion of at least 25 |
+| Other terms | a fifth down, 4% over five years, up to 5% of the buyer's GDP (lender status 14, apart from the 2% for arms) | as aid: the donor pays; opinion +10 while it runs |
+| AI | three months' bills within a month's surplus, on credit when a year would eat the cash reserve; not while it sells any | pays when a year leaves the cash reserve whole, richest provider first, only from a larger economy. USA and USSR each help three countries they arm, from the 0.3% allowance |
+
+Either side stops without penalty. War, an embargo or a break stops it; loans stay owed. Focuses that send engineers or weapons: see [scripted aid](#scripted-aid-live-2026-12-26).
+
+"Not while it sells any" and "only from a larger economy" were added after the first run: the USA bought three lots while selling 26, and the USSR paid a small country $574M a month.
+
+Engine facts, tested in game:
+
+- `num_of_civilian_factories_available_for_projects` is the factories left after consumer goods. `num_of_available_civilian_factories` is always 0 here.
+- A `gridboxType` filled by a scripted GUI list never scrolls: the scroll range comes from the declared size, not from the rows. The offer and contract lists had silently cut off everything past the sixth and third row since they went live. They now move by arrow buttons (`cwic_aw_off`, `cwic_ad_off`). The lists on the Trade screen move three rows per click (`cwic_tov_off`, `cwic_tsp_off`).
+
+`trade_runtime.py --industry` covers cash, credit, both caps, refusals, both ways of stopping, the seller's cost, donor billing and the catch-up result, fresh and after reload. By October 1949 AI countries had signed about 30 machinery contracts and 80 paid programmes of technical help. That is nearly every eligible country, so it raises world growth. The balancing pass kept it: growth stays at or below history.
+
+## Scripted aid, live 2026-12-26
+
+Terms approved by the user on 2026-12-26. `_tools/economy_check/arms_gifts.py` writes everything here into focuses, decisions, events and scripted effects; rerun it after adding a gift, and `--check` fails when one lacks its charge.
+
+| Content | Now |
+|---|---|
+| Weapon gifts from the USA, USSR, France, Britain and China | The gift line is unchanged, so the recipient always gets the full amount. A hidden charge beside it (`cwic_gift_from_*`) takes the units from the donor's stockpile, its own make first; the donor pays the market price for those it lacked. |
+| Weapons a focus calls a purchase, import or sale | The same, but the seller pays nothing for units it lacked (`cwic_sale_from_*`). |
+| A player as donor | loses only spare stock (above the army's shortfall and a tenth of its full equipment, half at war) and never pays |
+| Scripted licences | still free; the 36 that tied up civilian factories no longer do |
+| Technical advisor spirits | also start two years of technical help at the AI donor's expense (`cwic_scripted_help_*`), outside its three recipients and its allowance, when it is twice as rich, deals with the country and none is running |
+| Economic aid that builds factories, military advisors | unchanged |
+
+- 1,285 gifts and 396 sales are charged. 282 are left alone: captured or found weapons, starting equipment, weapons from a sixth country, and French operations in Indochina that already debit France. 33 are models outside the catalogue. The lists are at the top of the tool; `--list` prints every site and its treatment.
+- The donor is not always the maker: the USA pays for Soviet rifles its focuses hand out. Those corrections are in `GIVER`.
+- A gift by type without a number (`infantry_equipment`) is charged as the oldest model of the family.
+- A gift to the donor itself or between countries at war costs nothing.
+- `ordinary_finance_census.read_many` removes the charges before comparing, so the oracles stay valid.
+
+`trade_runtime.py --gifts` covers stock that is enough, short and missing, a sale, the skipped cases, one USA and one Czech focus as written, and technical help from advisors, fresh and after reload.
+
+## Balancing, 2026-12-26
+
+The user asked for the recommended terms without further questions. One three-year run per bookmark before and after, with DLC (`sandbox.sh calibration 3 1`). The December 23 findings on goods shortages and widespread crises no longer applied before this pass.
+
+| | 1949 before | 1949 after | 1980 before | 1980 after |
+|---|---:|---:|---:|---:|
+| World cash after three years, D | 3575 | 1977 | 13365 | 5385 |
+| Soviet cash, D | 784 | 141 | 5200 | 654 |
+| World growth, % a year | 3.5 | 4.7 | 3.1 | 3.1 |
+| USA growth, % a year | 2.1 | 3.3 | 2.7 | 2.7 |
+| Countries at crisis level 1, first month | 48 | 9 | 97 | 54 |
+| Basic goods orders not met, % | 8.6 | 15.1 | 0.6 | 5.6 |
+| Basic goods coverage, % | 93.7 | 93.2 | 98.1 | 98.3 |
+| Food price at the end (start 0.50) | 0.19 | 0.37 | 0.34 | 0.44 |
+| Chromium price at the end (start 10) | 10 | 10 | 19.6 | 12.9 |
+
+| Rule | Where |
+|---|---|
+| Each year an AI country spends half its cash above 5% of GDP on repaying domestic debt. It runs the rest down over three years by cutting taxes: up to twelve levels instead of three, down to level 2 instead of 4 while it holds over 10% of GDP. | `cwic_ai_fiscal_rule`, `cwic_ai_repay_domestic_debt` |
+| A money grant is at most a tenth of the recipient's yearly GDP, but at least 1 D. Loans set `cwic_money_full = 1` before `cwic_change_money`. Payers of a fixed transfer pay the same limited amount: USSR to KPA, SAU to JOR, SYR and KOR, WGR to ISR, and the Arab League vote. | `cwic_change_money` |
+| Printed money: 0.3, 0.8 or 2% of GDP, at most the old 2, 6 or 15 D | `IC_Inflation_Effect.txt` |
+| Goods one decade behind no longer cause crisis level 1 | `cg_outdated_free` |
+| Basic and durable goods keep a quarter of the planned output without materials, not half. Probably why more orders go unmet; not tested separately. | `cg_floor_base` |
+| Raw prices follow half the swing in the share sold, and the usual share drifts 3% a month toward the current one | `cwic_update_world_resource_market` |
+| Growth per state from education, infrastructure, investment, stability and the gap to the leader | `cwic_growth_inputs`, `cwic_state_grow` |
+
+A four-year game from 1980 confirms this: Soviet cash peaked at 824 D and ended at 611, world cash ended at 4964 against 5101 at the start, at most one country a month in the sample was at crisis level 2 or more, and unmet basic goods orders stayed between 6% and 15% a year. US cash fell from 1094 to 153 D after October 1982, when scripted content cut personal taxes; the yearly rule only answers in January.
+
+Three CAM focuses and one SWE focus that promised $100 million without paying it now pay 0.1 D.
+
+Kept as they were: arms prices, the 0.3% and 2% arms limits, and technical help. The money-printing limit came after the calibration runs; `--gifts` checks it and the grant limit. The censuses compare these files as they were at `a4e28fa467` as long as their contents match `BALANCE_SHA256`.
 
 ## Finance migration record
 
@@ -291,7 +403,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 
 ## Later integration gates
 
-**Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. Compare the latest draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
+**Before Phase 4:** Ask the mod owner for the latest revision of his [sector and modernization workbook](economy_sector_modernization_draft.xlsx). This copy is his first prototype. The sector roster, building categories and project paths are provisional. The first draft is [compared with the spec](economy_phase_4_plan.md#workbook-against-the-spec). Compare any later draft with [the economy spec, §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) before adopting anything. The spec remains authoritative; Phase 2B is unchanged.
 
 **Housing proposal (open):** When reviewing the owner's next draft, consider two additional sectors: Construction & Civil Engineering and Real Estate & Housing Services. Keep housing buildings as physical stock. Count construction value added and recurring housing services in GDP, not the full value of the housing stock. Imputed rent on owner-occupied homes creates no treasury receipts.
 
