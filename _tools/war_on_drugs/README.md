@@ -1,6 +1,6 @@
 # CWIC Drug Policy
 
-The first playable case follows a federal treatment grant from a contested draft to the Miami and other Florida clinic returns. It runs inside CWIC. The offline renderer produces demonstrations with example data. The observer overlay exercises the installed game in a separate profile. See the validation notes below for test coverage.
+The first playable case follows a federal treatment grant from a contested draft to the Miami and other Florida clinic returns. It runs inside CWIC. The offline renderer produces demonstrations with example data. The observer overlay exercises the installed game in a separate profile. See the [in-game results for both starts](VALIDATION.md) for test coverage.
 
 ## Play the Florida case
 
