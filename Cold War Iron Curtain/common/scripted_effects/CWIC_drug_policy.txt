@@ -102,6 +102,8 @@ wod_ensure_country = {
         set_variable = { wod_partner_trust = 4 }
         set_variable = { wod_partner = USA }
         set_variable = { wod_era = 0 }
+        set_variable = { wod_ratio = 0 }
+        set_variable = { wod_record_num = 0 }
         resize_array = { array = wod_integrity size = 3 value = 0 }
         resize_array = { array = wod_skill size = 3 value = 0 }
         resize_array = { array = wod_loyalty size = 3 value = 0 }
@@ -137,6 +139,9 @@ wod_ensure_country = {
                 set_country_flag = wod_act
                 set_country_flag = wod_reform_open
                 set_country_flag = wod_dea
+                set_country_flag = wod_dawn
+                set_country_flag = wod_special_office
+                if = { limit = { country_exists = MEX } set_country_flag = wod_border_accord MEX = { set_country_flag = wod_border_accord } }
                 set_variable = { wod_path = 1 }
                 set_variable = { wod_market^0 = 31 }
                 set_variable = { wod_market^2 = 16 }
@@ -217,6 +222,9 @@ wod_update_services = {
     set_variable = { wod_coverage = wod_intel }
     add_to_variable = { wod_coverage = wod_expertise }
     add_to_variable = { wod_coverage = wod_research }
+    if = { limit = { has_country_flag = wod_dawn } add_to_variable = { wod_coverage = 2 } }
+    if = { limit = { has_country_flag = wod_rural_panel } add_to_variable = { wod_coverage = 1 } }
+    if = { limit = { has_country_flag = wod_hospital_register } add_to_variable = { wod_coverage = 1 } }
     if = { limit = { has_country_flag = wod_sharing } add_to_variable = { wod_coverage = 2 } }
     clamp_variable = { var = wod_coverage min = 1 max = 20 }
 }
@@ -302,6 +310,8 @@ wod_florida_month = {
     multiply_variable = { wod_admit_north = 8 }
     set_temp_variable = { wod_referrals = wod_health }
     divide_temp_variable = { wod_referrals = 4 }
+    if = { limit = { has_country_flag = wod_aftercare } multiply_temp_variable = { wod_referrals = 0.9 } }
+    if = { limit = { has_country_flag = wod_special_office } multiply_temp_variable = { wod_referrals = 0.95 } }
     round_temp_variable = wod_referrals
     add_to_variable = { wod_miami_queue = wod_referrals }
     add_to_variable = { wod_rest_queue = wod_referrals }
@@ -344,7 +354,7 @@ wod_open_audit = {
             set_variable = { wod_case_paid = wod_receipt }
             set_variable = { wod_case_due = wod_promise }
             if = {
-                limit = { OR = { check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } }
+                limit = { OR = { has_country_flag = wod_ondcp check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } }
                 set_variable = { wod_case_evidence = 1 }
             }
             set_country_flag = wod_case_breach
@@ -365,7 +375,7 @@ wod_open_audit = {
             set_variable = { wod_second_chief = wod_responsible }
             set_variable = { wod_second_paid = wod_receipt }
             set_variable = { wod_second_due = wod_promise }
-            if = { limit = { OR = { check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } } set_variable = { wod_second_evidence = 1 } }
+            if = { limit = { OR = { has_country_flag = wod_ondcp check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } } set_variable = { wod_second_evidence = 1 } }
             clr_country_flag = wod_irregularity
         }
         country_event = { id = cwicdrugs.11 days = 10 }

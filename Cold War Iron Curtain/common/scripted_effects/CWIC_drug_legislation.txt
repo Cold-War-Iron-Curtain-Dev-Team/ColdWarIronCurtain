@@ -11,6 +11,7 @@ wod_open_draft = {
         set_variable = { wod_phase = 1 }
         set_variable = { wod_grant_only = 0 }
         wod_copy_law_to_draft = yes
+        set_variable = { wod_ratio_draft = wod_ratio }
         set_variable = { wod_house_text = 0 }
         set_variable = { wod_senate_text = 0 }
         set_variable = { wod_offer = wod_cap }
@@ -110,6 +111,11 @@ wod_count_support = {
             add_to_variable = { wod_house = 6 }
             add_to_variable = { wod_senate = 2 }
         }
+        if = {
+            limit = { check_variable = { wod_ratio_draft = 1 } }
+            add_to_variable = { wod_house = 6 }
+            subtract_from_variable = { wod_senate = 2 }
+        }
         wod_schedule_support = yes
     }
     if = {
@@ -156,7 +162,6 @@ wod_count_support = {
     clamp_variable = { var = wod_senate min = 0 max = US_SENATE }
 }
 wod_request_floor = {
-    set_variable = { wod_phase = $stage$ }
     set_variable = { wod_wait = 0 }
     wod_count_support = yes
 }
@@ -166,8 +171,6 @@ wod_committee_cap = {
     wod_count_support = yes
 }
 wod_floor_start = {
-    set_variable = { wod_phase = $stage$ }
-    set_variable = { wod_days = $days$ }
     set_country_flag = wod_floor
     set_country_flag = law_passing
     set_variable = { usa_current_legislation = token:Controlled_Substances_Act }
@@ -199,13 +202,21 @@ wod_release_floor = {
         USA_finish_congress_vote = yes
     }
 }
+wod_pass_bill = {
+    set_temp_variable = { wod_final_result = 1 }
+    wod_finish_bill = yes
+}
+wod_reject_bill = {
+    set_temp_variable = { wod_final_result = 2 }
+    wod_finish_bill = yes
+}
 wod_finish_bill = {
     if = {
         limit = { has_country_flag = wod_pending }
         wod_release_floor = yes
         clr_country_flag = wod_pending
         set_variable = { wod_days = 0 }
-        set_variable = { wod_last_result = $result$ }
+        set_variable = { wod_last_result = wod_final_result }
         set_variable = { wod_urgent = 1 }
         if = {
             limit = { tag = USA }
@@ -224,7 +235,7 @@ wod_finish_bill = {
             set_variable = { usa_last_senate_required = wod_s_need }
             set_variable = { usa_last_house_total = US_HOUSE_SIZE }
             set_variable = { usa_last_senate_total = US_SENATE }
-            set_variable = { usa_last_bill_result = $result$ }
+            set_variable = { usa_last_bill_result = wod_final_result }
             if = { limit = { has_country_flag = USA90_initialized } USA90_apply_congress_result = yes }
         }
         if = {
@@ -242,6 +253,7 @@ wod_finish_bill = {
                 set_country_flag = wod_act
                 set_variable = { wod_penalty = wod_penalty_draft }
                 set_variable = { wod_authority = wod_authority_draft }
+                set_variable = { wod_ratio = wod_ratio_draft }
                 wod_commit_schedules = yes
             }
             wod_rebalance = yes
@@ -255,25 +267,25 @@ wod_finish_bill = {
 }
 wod_sign_ready = {
     set_variable = { wod_phase = 8 }
-    if = { limit = { is_ai = yes } wod_finish_bill = { result = 1 } }
+    if = { limit = { is_ai = yes } wod_pass_bill = yes }
     else = { country_event = { id = cwicdrugs.2 } }
 }
 wod_resolve_floor = {
     wod_release_floor = yes
     if = {
         limit = { check_variable = { wod_phase = 4 } }
-        if = { limit = { check_variable = { wod_house < wod_h_need } } wod_finish_bill = { result = 2 } }
+        if = { limit = { check_variable = { wod_house < wod_h_need } } wod_reject_bill = yes }
         else = {
             set_variable = { wod_house_passed = wod_house }
             set_variable = { wod_house_text = wod_offer }
             set_variable = { wod_senate_text = wod_offer }
-            wod_request_floor = { stage = 5 }
+            set_variable = { wod_phase = 5 } wod_request_floor = yes
         }
     }
     else_if = {
         limit = { check_variable = { wod_phase = 6 } }
         set_variable = { wod_house = wod_house_passed }
-        if = { limit = { check_variable = { wod_senate < wod_s_need } } wod_finish_bill = { result = 2 } }
+        if = { limit = { check_variable = { wod_senate < wod_s_need } } wod_reject_bill = yes }
         else_if = {
             limit = { check_variable = { wod_amended = 1 } }
             set_variable = { wod_phase = 7 }
@@ -283,9 +295,9 @@ wod_resolve_floor = {
     }
     else_if = {
         limit = { OR = { check_variable = { wod_house < wod_h_need } check_variable = { wod_senate < wod_s_need } } }
-        wod_finish_bill = { result = 2 }
+        wod_reject_bill = yes
     }
-    else_if = { limit = { check_variable = { wod_phase = 10 } } wod_finish_bill = { result = 1 } }
+    else_if = { limit = { check_variable = { wod_phase = 10 } } wod_pass_bill = yes }
     else = { wod_sign_ready = yes }
 }
 wod_daily_congress = {
@@ -300,7 +312,7 @@ wod_daily_congress = {
         subtract_from_variable = { wod_days = 1 }
         if = {
             limit = { check_variable = { wod_days < 1 } }
-            wod_finish_bill = { result = 2 }
+            wod_reject_bill = yes
         }
     }
     else_if = {
@@ -308,10 +320,10 @@ wod_daily_congress = {
         add_to_variable = { wod_wait = 1 }
         if = {
             limit = { NOT = { has_country_flag = law_passing } }
-            if = { limit = { check_variable = { wod_phase = 3 } } wod_floor_start = { stage = 4 days = 15 } }
-            else_if = { limit = { check_variable = { wod_phase = 5 } } wod_floor_start = { stage = 6 days = 15 } }
-            else_if = { limit = { check_variable = { wod_phase = 14 } } wod_floor_start = { stage = 10 days = 10 } }
-            else = { wod_floor_start = { stage = 13 days = 5 } }
+            if = { limit = { check_variable = { wod_phase = 3 } } set_variable = { wod_phase = 4 } set_variable = { wod_days = 15 } wod_floor_start = yes }
+            else_if = { limit = { check_variable = { wod_phase = 5 } } set_variable = { wod_phase = 6 } set_variable = { wod_days = 15 } wod_floor_start = yes }
+            else_if = { limit = { check_variable = { wod_phase = 14 } } set_variable = { wod_phase = 10 } set_variable = { wod_days = 10 } wod_floor_start = yes }
+            else = { set_variable = { wod_phase = 13 } set_variable = { wod_days = 5 } wod_floor_start = yes }
         }
     }
     if = {
@@ -319,10 +331,10 @@ wod_daily_congress = {
         if = {
             limit = { check_variable = { wod_phase < 3 } }
             wod_committee_cap = yes
-            wod_request_floor = { stage = 3 }
+            set_variable = { wod_phase = 3 } wod_request_floor = yes
         }
-        else_if = { limit = { check_variable = { wod_phase = 7 } } wod_request_floor = { stage = 15 } }
-        else_if = { limit = { check_variable = { wod_phase = 8 } } wod_finish_bill = { result = 1 } }
-        else_if = { limit = { check_variable = { wod_phase = 9 } } wod_finish_bill = { result = 2 } }
+        else_if = { limit = { check_variable = { wod_phase = 7 } } set_variable = { wod_phase = 15 } wod_request_floor = yes }
+        else_if = { limit = { check_variable = { wod_phase = 8 } } wod_pass_bill = yes }
+        else_if = { limit = { check_variable = { wod_phase = 9 } } wod_reject_bill = yes }
     }
 }

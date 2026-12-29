@@ -4,6 +4,7 @@ Run with standard Python 3.10+ from any directory. Hand-written effects live in 
 from pathlib import Path
 import re, sys
 from campaigns import REVIEWS
+import historical
 
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
 OUT = {}
@@ -211,7 +212,7 @@ OPEN='close_all_windows = yes set_variable = { wod_open = 1 }'
 event(1,'A bill goes to committee','A federal drug bill has reached the committee. Governors want treatment grants. Some members will support the bill only with a spending cap. The existing law remains in force until a final vote and signature.',[
     ('Review the draft',OPEN+' set_variable = { wod_tab = 2 }',1),('Leave it in committee','',0)])
 event(2,'The enrolled bill','Both chambers have sent the same text to the White House. The treatment ceiling is $[?wod_offer|0] million a month. A veto will leave existing programs in place unless Congress overrides it.',[
-    ('Sign the bill','wod_finish_bill = { result = 1 }',100),
+    ('Sign the bill','wod_pass_bill = yes',100),
     ('Veto and return it to Congress','set_variable = { wod_phase = 9 } set_variable = { wod_days = 10 } set_variable = { wod_urgent = 1 }',0)],
     trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
 event(3,'The legislative outcome','[WODVerdict] The current grant ceiling is $[?wod_cap|0] million a month. New spending requires an allocation. A separate grant changes only the treatment program.',[
@@ -252,8 +253,8 @@ event(8,'The agency question','Several federal offices claim responsibility for 
     ('Create a joint Drug Enforcement Administration','set_country_flag = wod_dea add_to_variable = { wod_staff = 2 } add_to_variable = { wod_network^wod_chief = 1 }',80),
     ('Keep the bureaus separate','add_to_variable = { wod_clinics = 2 } add_political_power = 10',20)])
 event(9,'A decision on the proposed policy','[WODInstitution] The draft changes legal controls and sets a monthly ceiling of $[?wod_offer|0] million. Existing spending will be brought within the new ceiling.',[
-    ('Secure the votes and adopt the measure','if = { limit = { has_elections = yes } add_political_power = -25 } else = { add_political_power = -10 } wod_finish_bill = { result = 1 }',65),
-    ('Return the proposal','wod_finish_bill = { result = 2 }',35)],trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
+    ('Secure the votes and adopt the measure','if = { limit = { has_elections = yes } add_political_power = -25 } else = { add_political_power = -10 } wod_pass_bill = yes',65),
+    ('Return the proposal','wod_reject_bill = yes',35)],trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
 # Titles, tensions and decisions are original game scenarios, not claims about observed outcomes.
 CAMPAIGNS=[
  ('USA',1968,'The federal bargain','State health officers want a federal guarantee. Committee members prefer a ceiling they can defend to voters.','Convene the drafting committee','set_country_flag = wod_reform_open wod_open_draft = yes','Expand state reporting first','set_country_flag = wod_reform_open add_to_variable = { wod_research = 1 }'),
@@ -290,8 +291,8 @@ for i,(tag,year,title,body,a,act,b,alt) in enumerate(CAMPAIGNS):
     event(n+1,subject,issue+' [WODPath]',[
           (left,response+policy+' set_variable = { wod_path = 1 } wod_rebalance = yes',55),
           (right,counter+alternative+' set_variable = { wod_path = 2 } wod_rebalance = yes',45)])
-    event(n+2,title+' - The next administration',
-          '[WODPath] The cabinet must either renew the agreement or put the question of '+subject.lower()+' back on the agenda. Local offices have asked to see the latest returns.',
+    closing,question=historical.CLOSINGS[tag]
+    event(n+2,closing,question+' [WODPath]',
           [('Extend the agreement','if = { limit = { check_variable = { wod_path = 1 } } add_to_variable = { wod_clinics = 1 } } else = { add_to_variable = { wod_staff = 1 } } add_stability = 0.005',55),
            ('Reopen the case','country_event = { id = cwicdrugs.'+str(n+1)+' days = 7 }',45)])
     reviews.append(f'if = {{ limit = {{ tag = {tag} }} country_event = {{ id = cwicdrugs.{n+1} }} }}')
@@ -310,6 +311,7 @@ history.append('if = { limit = { NOT = { has_country_flag = wod_regional_review 
 event(10,'A regional early warning network','Neighboring administrations propose a shared register of emergency trends. Domestic clinics ask for a local program that can operate even if talks collapse.',[
     ('Support the network','add_to_variable = { wod_partner_trust = 2 } add_to_variable = { wod_research = 1 } wod_rebalance = yes',55),
     ('Build local capacity','add_to_variable = { wod_clinics = 2 }',45)])
+historical.install(event,effect,define,history)
 effect('history',history)
 effect('cabinet_review',reviews)
 define('Cabinet',[(f'tag = {tag}',title) for tag,(title,*_) in REVIEWS.items()],'Regional program')
@@ -432,7 +434,8 @@ label(0,'gov',24,212,'[WODInstitution]',show=other)
 label(0,'dir',24,289,'§Y[WODAgency]§!      [WODDirector]      Grants  [WODGrants]      Operations  [WODOperations]')
 label(0,'money',24,324,'Treatment  $[?wod_funded|0]m       Transferred  $[?wod_transfer|0]m       Added  $[?wod_added|0]m       Legal ceiling  $[?wod_cap|0]m')
 label(0,'fo',24,362,'Coverage   [?wod_coverage|0] / 20        [WODAudit]        [WODMoney]')
-label(0,'how',24,404,'Selected services reflect available staff. Waiting lists count requests, not all unmet need.')
+define('PublicImpact',[('tag = USA date > 1985.12.31','Federal custody index  [?wod_custody|1]     Added by the cocaine threshold  [?wod_threshold_load|1]     [WODRatio] by weight')],'Waiting lists count requests for treatment. Staffing limits how many patients a clinic can admit.')
+label(0,'how',24,404,'[WODPublicImpact]')
 row(0,'review',0,455,'Review laws','set_variable = { wod_tab = 2 }')
 row(0,'alloc',1,455,'Allocate','set_variable = { wod_tab = 3 }')
 row(0,'case',2,455,'Review file','set_variable = { wod_tab = 4 }')
@@ -464,8 +467,10 @@ draft=cond('phase = 1')
 wide=draft+' '+cond('grant_only = 0')
 stage=phase(1,2)
 label(2,'bill',24,93,'§Y[WODProposal]§!     [WODPhase]    /    Days left  [?wod_days|0]     /    [WODAct]')
-label(2,'current',24,126,'§YLAW§!       [WODSubstance]   /   [WODSchedule]      [WODLawPenalties]     [WODLawPowers]     Grants $[?wod_cap|0]m')
-label(2,'proposal',24,156,'§YDRAFT§!    [WODDraftSchedule]     [WODPenalties]     [WODPowers]     Grants $[?wod_offer|0]m',show=flag('pending')+' '+cond('grant_only = 0'))
+define('Threshold',[('tag = USA date > 1985.12.31','    Cocaine  [WODRatio]')],'')
+define('ThresholdDraft',[('tag = USA date > 1985.12.31','    Cocaine  [WODRatioDraft]')],'')
+label(2,'current',24,126,'§YLAW§!       [WODSubstance]   /   [WODSchedule]      [WODLawPenalties]     [WODLawPowers]     Grants $[?wod_cap|0]m[WODThreshold]')
+label(2,'proposal',24,156,'§YDRAFT§!    [WODDraftSchedule]     [WODPenalties]     [WODPowers]     Grants $[?wod_offer|0]m[WODThresholdDraft]',show=flag('pending')+' '+cond('grant_only = 0'))
 label(2,'partial',24,156,'§YDRAFT§!    Treatment only    $[?wod_offer|0]m     Existing schedules, penalties and powers remain unchanged.',show=flag('pending')+' '+cond('grant_only = 1'))
 label(2,'votes',24,190,'House  [?wod_house|0] / [?wod_h_need|0]       Senate  [?wod_senate|0] / [?wod_s_need|0]       House text  $[?wod_house_text|0]m     Senate text  $[?wod_senate_text|0]m',show=usa)
 label(2,'cabinet',24,190,'[WODInstitution]',show=other)
@@ -488,21 +493,24 @@ for j,(title,v,num) in enumerate([('Schedule','draft^wod_substance',8),('Penalti
 row(2,'limit',6,260,'Grant ceiling',step('offer',2,22)+' wod_count_support = yes',draft)
 row(2,'committee',0,301,'Committee','set_variable = { wod_phase = 2 } wod_count_support = yes',draft,usa)
 row(2,'cap',1,301,'Accept cap','wod_committee_cap = yes',phase(2),usa,'Limit grants to $10m. Fiscal moderates contribute 18 House and 5 Senate votes. The larger spending penalty no longer applies.')
-row(2,'house',2,301,'Call House','wod_request_floor = { stage = 3 }',phase(2),usa)
+row(2,'house',2,301,'Call House','set_variable = { wod_phase = 3 } wod_request_floor = yes',phase(2),usa)
 row(2,'lobby_h',3,301,'Lobby House',spending('house_lobby',25).replace('wod_house_lobby = 1','wod_house_lobby = 22')+' wod_count_support = yes',phase(2,3,4,10,13)+' '+pp(25),usa,'Secure 22 additional votes for 25 political power.')
 row(2,'lobby_s',4,301,'Lobby Senate','add_political_power = -25 add_to_variable = { wod_senate_lobby = 5 } wod_count_support = yes',phase(5,6,10,13)+' '+pp(25),usa,'Secure 5 additional votes for 25 political power.')
 row(2,'amend',5,301,'Amend +2','set_variable = { wod_amended = 1 } add_to_variable = { wod_senate_text = 2 } wod_count_support = yes',phase(5,6)+' '+cond('amended = 0'),usa,'Raise the proposed Senate grant limit by $2m. A conference must reconcile the texts.')
-row(2,'withdraw',6,301,'Withdraw','wod_finish_bill = { result = 2 }',stage)
-row(2,'house_conf',0,342,'House terms','set_variable = { wod_offer = wod_house_text } set_variable = { wod_amended = 0 } wod_request_floor = { stage = 15 }',phase(7),usa)
-row(2,'sen_conf',1,342,'Senate terms','set_variable = { wod_offer = wod_senate_text } wod_request_floor = { stage = 15 }',phase(7),usa)
-row(2,'middle',2,342,'Compromise','set_variable = { wod_offer = wod_house_text } add_to_variable = { wod_offer = 1 } wod_request_floor = { stage = 15 }',phase(7),usa)
-row(2,'override',3,342,'Override','set_variable = { wod_override = 1 } wod_request_floor = { stage = 14 }',phase(9),usa,'One ten-day attempt. Both chambers need two thirds.')
-row(2,'closebill',4,342,'Accept veto','wod_finish_bill = { result = 2 }',phase(9),usa)
+row(2,'withdraw',6,301,'Withdraw','wod_reject_bill = yes',stage)
+row(2,'house_conf',0,342,'House terms','set_variable = { wod_offer = wod_house_text } set_variable = { wod_amended = 0 } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
+row(2,'sen_conf',1,342,'Senate terms','set_variable = { wod_offer = wod_senate_text } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
+row(2,'middle',2,342,'Compromise','set_variable = { wod_offer = wod_house_text } add_to_variable = { wod_offer = 1 } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
+row(2,'override',3,342,'Override','set_variable = { wod_override = 1 } set_variable = { wod_phase = 14 } wod_request_floor = yes',phase(9),usa,'One ten-day attempt. Both chambers need two thirds.')
+row(2,'closebill',4,342,'Accept veto','wod_reject_bill = yes',phase(9),usa)
 row(2,'ratify',0,301,'Seek approval','set_variable = { wod_phase = 8 } country_event = { id = cwicdrugs.9 }',draft+' OR = { AND = { has_elections = yes '+pp(25)+' } AND = { has_elections = no '+pp(10)+' } }',other)
 committee=phase(2)+' '+cond('grant_only = 0')
 row(2,'federalism',3,395,'Governors','set_variable = { wod_states_deal = 1 } set_variable = { wod_authority_draft = 0 } wod_count_support = yes',committee+' '+cond('states_deal = 0'),usa,'Governors seek local discretion. Gain 9 House and 3 Senate supporters. Replaces the proposed jurisdiction and its voting effects.')
 row(2,'judiciary',4,395,'Judiciary','set_variable = { wod_courts_deal = 1 } set_variable = { wod_penalty_draft = 0 } wod_count_support = yes',committee+' '+cond('courts_deal = 0'),usa,'Offer diversion in place of sentences. Gain 6 House and 2 Senate supporters in addition to the change in sentencing policy.')
 row(2,'redraft',5,395,'Redraft','set_variable = { wod_phase = 1 } set_variable = { wod_states_deal = 0 } set_variable = { wod_courts_deal = 0 } set_variable = { wod_concession = 0 } wod_count_support = yes',phase(2),usa,'Return the text to the editor. Committee commitments lapse. Paid lobbying stays on file.')
+enum('Ratio','ratio',['Equal','100 to 1'])
+enum('RatioDraft','ratio_draft',['Equal','100 to 1'])
+row(2,'ratio',6,395,'Cocaine rule',step('ratio_draft',1,2)+' wod_count_support = yes',wide,usa+' date > 1985.12.31','Change the quantity ratio for powder and crack cocaine. The proposed 100 to 1 threshold adds six House votes and loses two Senate votes. It raises the custody index only for active, scheduled crack cases.')
 row(2,'early',0,395,'Executive relief','add_political_power = -10 add_to_variable = { wod_staff = 1 } set_country_flag = { flag = wod_relief days = 180 }',pp(10)+' '+noflag('relief'),'','Reassign a team for 10 political power without expanding statutory powers. Six months between orders.')
 row(2,'fundlink',1,395,'Set funding','set_variable = { wod_tab = 3 }')
 row(2,'govlink',2,395,'Briefing','set_variable = { wod_tab = 0 }')
@@ -571,14 +579,16 @@ define('Incoming',[('has_country_flag = wod_aid_recipient','Aid from   [?wod_aid
 label(5,'counterparty',24,379,'[WODOutgoing]      /      [WODIncoming]')
 label(5,'partner_help',24,411,'An unanswered offer stays with its original recipient. Selecting another partner will not redirect payments.')
 label(6,'record',24,98,'§YNATIONAL RECORD§!    [WODAct]      Measures enacted   [?wod_laws|0]     Defeats   [?wod_defeats|0]')
-label(6,'last',24,144,'[WODVerdict]')
+label(6,'last',24,144,'Last completed vote    /    [WODVerdict]')
 label(6,'years',24,190,'Months observed   [?wod_months|0]     Earlier district return   [?wod_last_year|0]     Latest   [?wod_place_report|0]')
 label(6,'pop',24,212,'US population in controlled areas   [?wod_national_pop|0]k    Included in urban estimates   [?wod_urban_pop|0]k',show=usa)
 label(6,'tenure',24,236,'[WODDirector]       Months in service   [?wod_tenure^wod_chief|0]      Completed misconduct cases   [?wod_scandals|0]')
 label(6,'ledger',24,260,'Florida grants to date   $[?wod_total_grants|0]m    Transferred   $[?wod_total_transferred|0]m    New   $[?wod_total_added|0]m',show=usa)
 label(6,'legacy',24,292,'[WODPath]')
-label(6,'handover',24,334,'Elections preserve the law and open cases. A civil war can interrupt services and restrict access to local records.')
-label(6,'continuity',24,381,'The historical campaign runs through December 2000. Later administrations inherit its programs.')
+label(6,'filetitle',24,329,'§YCABINET RECORD§!     [WODFileTitle]')
+label(6,'fileorder',24,361,'Decision    /    [WODFileOrder]',show=cond('record_num > 0'))
+row(6,'older',2,440,'Earlier record','subtract_from_variable = { wod_cursor = 1 } wod_read_file = yes',cond('cursor > 0'))
+row(6,'newer',3,440,'Later record','add_to_variable = { wod_cursor = 1 } wod_read_file = yes',cond('record_num < wod_archive^num'))
 eligible='OR = { '+' '.join('tag = '+tag for tag in REVIEWS)+' }'
 label(6,'cabinet_title',24,408,'Cabinet file    [WODCabinet]',show=eligible)
 row(6,'publicreview',1,440,'Reopen file','add_political_power = -10 set_country_flag = { flag = wod_review_delay days = 730 } wod_cabinet_review = yes',flag('story_1')+' '+noflag('review_delay')+' '+pp(10),eligible,'Revisit the national settlement after the first review. Costs 10 PP. Two years between reviews.')

@@ -72,6 +72,7 @@ wod_market_month = {
     set_temp_variable = { wod_i = 0 }
     set_temp_variable = { wod_sum = 0 }
     set_temp_variable = { wod_custody_month = 0 }
+    set_variable = { wod_threshold_load = 0 }
     set_temp_variable = { wod_care = wod_served }
     add_to_temp_variable = { wod_care = wod_prevent }
     multiply_temp_variable = { wod_care = 0.15 }
@@ -111,6 +112,13 @@ wod_market_month = {
                     multiply_temp_variable = { wod_reduction = wod_severity }
                     subtract_from_temp_variable = { wod_change = wod_reduction }
                     multiply_temp_variable = { wod_severity = wod_penalty }
+                    # Sentencing affects the custody index, never the market estimate.
+                    if = {
+                        limit = { check_variable = { wod_i = 3 } check_variable = { wod_ratio = 1 } }
+                        set_variable = { wod_threshold_load = wod_severity }
+                        multiply_variable = { wod_threshold_load = wod_effective }
+                        multiply_temp_variable = { wod_severity = 2 }
+                    }
                     add_to_temp_variable = { wod_custody_month = wod_severity }
                 }
                 if = {
@@ -202,6 +210,7 @@ wod_place_month = {
     set_temp_variable = { wod_local_police = wod_effective }
     set_temp_variable = { wod_local_monitor = wod_coverage }
     set_temp_variable = { wod_local_law = wod_penalty }
+    set_temp_variable = { wod_disparity_load = wod_threshold_load }
     set_temp_variable = { wod_item = wod_months }
     multiply_temp_variable = { wod_item = 4 }
     set_temp_variable = { wod_batch = 0 }
@@ -251,6 +260,14 @@ wod_place_month = {
         clamp_variable = { var = wod_local_harm min = 0 max = 100 }
         set_variable = { wod_local_custody = wod_local_police }
         multiply_variable = { wod_local_custody = wod_local_law }
+        # Attribute extra court workload only where a local market was sampled.
+        if = {
+            limit = { check_variable = { wod_disparity_load > 0 } check_variable = { wod_local_seen^3 = 1 } }
+            set_temp_variable = { wod_court_load = wod_local_market^3 }
+            multiply_temp_variable = { wod_court_load = 0.01 }
+            multiply_temp_variable = { wod_court_load = wod_disparity_load }
+            add_to_variable = { wod_local_custody = wod_court_load }
+        }
         if = {
             limit = { check_variable = { wod_local_monitor > 3 } }
             set_variable = { wod_district_seen = 1 }

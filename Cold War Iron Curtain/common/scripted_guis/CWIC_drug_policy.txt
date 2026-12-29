@@ -280,6 +280,8 @@ scripted_gui = {
         wod_ui_judiciary_click_enabled = { OR = { check_variable = { wod_phase = 2 } } check_variable = { wod_grant_only = 0 } check_variable = { wod_courts_deal = 0 } }
         wod_ui_redraft_visible = { check_variable = { wod_tab = 2 } tag = USA }
         wod_ui_redraft_click_enabled = { OR = { check_variable = { wod_phase = 2 } } }
+        wod_ui_ratio_visible = { check_variable = { wod_tab = 2 } tag = USA date > 1985.12.31 }
+        wod_ui_ratio_click_enabled = { check_variable = { wod_phase = 1 } check_variable = { wod_grant_only = 0 } }
         wod_ui_early_visible = { check_variable = { wod_tab = 2 }  }
         wod_ui_early_click_enabled = { has_political_power > 9.99 NOT = { has_country_flag = wod_relief } }
         wod_ui_fundlink_visible = { check_variable = { wod_tab = 2 }  }
@@ -399,8 +401,12 @@ scripted_gui = {
         wod_ui_tenure_visible = { check_variable = { wod_tab = 6 }  }
         wod_ui_ledger_visible = { check_variable = { wod_tab = 6 } tag = USA }
         wod_ui_legacy_visible = { check_variable = { wod_tab = 6 }  }
-        wod_ui_handover_visible = { check_variable = { wod_tab = 6 }  }
-        wod_ui_continuity_visible = { check_variable = { wod_tab = 6 }  }
+        wod_ui_filetitle_visible = { check_variable = { wod_tab = 6 }  }
+        wod_ui_fileorder_visible = { check_variable = { wod_tab = 6 } check_variable = { wod_record_num > 0 } }
+        wod_ui_older_visible = { check_variable = { wod_tab = 6 }  }
+        wod_ui_older_click_enabled = { check_variable = { wod_cursor > 0 } }
+        wod_ui_newer_visible = { check_variable = { wod_tab = 6 }  }
+        wod_ui_newer_click_enabled = { check_variable = { wod_record_num < wod_archive^num } }
         wod_ui_cabinet_title_visible = { check_variable = { wod_tab = 6 } OR = { tag = USA tag = MEX tag = COL tag = PRU tag = BOL tag = CUB tag = PAN tag = BRM tag = LAO tag = SIA tag = AFG tag = PAK tag = TUR tag = HOL tag = SWI tag = NGA } }
         wod_ui_publicreview_visible = { check_variable = { wod_tab = 6 } OR = { tag = USA tag = MEX tag = COL tag = PRU tag = BOL tag = CUB tag = PAN tag = BRM tag = LAO tag = SIA tag = AFG tag = PAK tag = TUR tag = HOL tag = SWI tag = NGA } }
         wod_ui_publicreview_click_enabled = { has_country_flag = wod_story_1 NOT = { has_country_flag = wod_review_delay } has_political_power > 9.99 }
@@ -531,20 +537,21 @@ scripted_gui = {
         wod_ui_limit_click = { if = { limit = { check_variable = { wod_tab = 2 } check_variable = { wod_phase = 1 } } add_to_variable = { wod_offer = 2 } modulo_variable = { wod_offer = 22 } wod_count_support = yes } }
         wod_ui_committee_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA check_variable = { wod_phase = 1 } } set_variable = { wod_phase = 2 } wod_count_support = yes } }
         wod_ui_cap_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } } wod_committee_cap = yes } }
-        wod_ui_house_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } } wod_request_floor = { stage = 3 } } }
+        wod_ui_house_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } } set_variable = { wod_phase = 3 } wod_request_floor = yes } }
         wod_ui_lobby_h_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } check_variable = { wod_phase = 3 } check_variable = { wod_phase = 4 } check_variable = { wod_phase = 10 } check_variable = { wod_phase = 13 } } has_political_power > 24.99 } add_political_power = -25 add_to_variable = { wod_house_lobby = 22 } wod_count_support = yes } }
         wod_ui_lobby_s_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 5 } check_variable = { wod_phase = 6 } check_variable = { wod_phase = 10 } check_variable = { wod_phase = 13 } } has_political_power > 24.99 } add_political_power = -25 add_to_variable = { wod_senate_lobby = 5 } wod_count_support = yes } }
         wod_ui_amend_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 5 } check_variable = { wod_phase = 6 } } check_variable = { wod_amended = 0 } } set_variable = { wod_amended = 1 } add_to_variable = { wod_senate_text = 2 } wod_count_support = yes } }
-        wod_ui_withdraw_click = { if = { limit = { check_variable = { wod_tab = 2 } OR = { check_variable = { wod_phase = 1 } check_variable = { wod_phase = 2 } } } wod_finish_bill = { result = 2 } } }
-        wod_ui_house_conf_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_house_text } set_variable = { wod_amended = 0 } wod_request_floor = { stage = 15 } } }
-        wod_ui_sen_conf_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_senate_text } wod_request_floor = { stage = 15 } } }
-        wod_ui_middle_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_house_text } add_to_variable = { wod_offer = 1 } wod_request_floor = { stage = 15 } } }
-        wod_ui_override_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 9 } } } set_variable = { wod_override = 1 } wod_request_floor = { stage = 14 } } }
-        wod_ui_closebill_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 9 } } } wod_finish_bill = { result = 2 } } }
+        wod_ui_withdraw_click = { if = { limit = { check_variable = { wod_tab = 2 } OR = { check_variable = { wod_phase = 1 } check_variable = { wod_phase = 2 } } } wod_reject_bill = yes } }
+        wod_ui_house_conf_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_house_text } set_variable = { wod_amended = 0 } set_variable = { wod_phase = 15 } wod_request_floor = yes } }
+        wod_ui_sen_conf_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_senate_text } set_variable = { wod_phase = 15 } wod_request_floor = yes } }
+        wod_ui_middle_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 7 } } } set_variable = { wod_offer = wod_house_text } add_to_variable = { wod_offer = 1 } set_variable = { wod_phase = 15 } wod_request_floor = yes } }
+        wod_ui_override_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 9 } } } set_variable = { wod_override = 1 } set_variable = { wod_phase = 14 } wod_request_floor = yes } }
+        wod_ui_closebill_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 9 } } } wod_reject_bill = yes } }
         wod_ui_ratify_click = { if = { limit = { check_variable = { wod_tab = 2 } NOT = { tag = USA } check_variable = { wod_phase = 1 } OR = { AND = { has_elections = yes has_political_power > 24.99 } AND = { has_elections = no has_political_power > 9.99 } } } set_variable = { wod_phase = 8 } country_event = { id = cwicdrugs.9 } } }
         wod_ui_federalism_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } check_variable = { wod_grant_only = 0 } check_variable = { wod_states_deal = 0 } } set_variable = { wod_states_deal = 1 } set_variable = { wod_authority_draft = 0 } wod_count_support = yes } }
         wod_ui_judiciary_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } check_variable = { wod_grant_only = 0 } check_variable = { wod_courts_deal = 0 } } set_variable = { wod_courts_deal = 1 } set_variable = { wod_penalty_draft = 0 } wod_count_support = yes } }
         wod_ui_redraft_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA OR = { check_variable = { wod_phase = 2 } } } set_variable = { wod_phase = 1 } set_variable = { wod_states_deal = 0 } set_variable = { wod_courts_deal = 0 } set_variable = { wod_concession = 0 } wod_count_support = yes } }
+        wod_ui_ratio_click = { if = { limit = { check_variable = { wod_tab = 2 } tag = USA date > 1985.12.31 check_variable = { wod_phase = 1 } check_variable = { wod_grant_only = 0 } } add_to_variable = { wod_ratio_draft = 1 } modulo_variable = { wod_ratio_draft = 2 } wod_count_support = yes } }
         wod_ui_early_click = { if = { limit = { check_variable = { wod_tab = 2 } has_political_power > 9.99 NOT = { has_country_flag = wod_relief } } add_political_power = -10 add_to_variable = { wod_staff = 1 } set_country_flag = { flag = wod_relief days = 180 } } }
         wod_ui_fundlink_click = { if = { limit = { check_variable = { wod_tab = 2 } } set_variable = { wod_tab = 3 } } }
         wod_ui_govlink_click = { if = { limit = { check_variable = { wod_tab = 2 } } set_variable = { wod_tab = 0 } } }
@@ -594,6 +601,8 @@ scripted_gui = {
         wod_ui_propose_click = { if = { limit = { check_variable = { wod_tab = 5 } check_variable = { wod_era > 0 } NOT = { has_country_flag = wod_offer_sent } NOT = { has_country_flag = wod_aid_donor } var:wod_partner = { exists = yes NOT = { tag = PREV } NOT = { has_country_flag = wod_offer_received } NOT = { has_country_flag = wod_aid_recipient } } } wod_propose_aid = yes } }
         wod_ui_stop_click = { if = { limit = { check_variable = { wod_tab = 5 } has_country_flag = wod_aid_donor } wod_end_aid = yes } }
         wod_ui_next_click = { if = { limit = { check_variable = { wod_tab = 5 } } random_neighbor_country = { PREV = { set_variable = { wod_partner = PREV } } } } }
+        wod_ui_older_click = { if = { limit = { check_variable = { wod_tab = 6 } check_variable = { wod_cursor > 0 } } subtract_from_variable = { wod_cursor = 1 } wod_read_file = yes } }
+        wod_ui_newer_click = { if = { limit = { check_variable = { wod_tab = 6 } check_variable = { wod_record_num < wod_archive^num } } add_to_variable = { wod_cursor = 1 } wod_read_file = yes } }
         wod_ui_publicreview_click = { if = { limit = { check_variable = { wod_tab = 6 } OR = { tag = USA tag = MEX tag = COL tag = PRU tag = BOL tag = CUB tag = PAN tag = BRM tag = LAO tag = SIA tag = AFG tag = PAK tag = TUR tag = HOL tag = SWI tag = NGA } has_country_flag = wod_story_1 NOT = { has_country_flag = wod_review_delay } has_political_power > 9.99 } add_political_power = -10 set_country_flag = { flag = wod_review_delay days = 730 } wod_cabinet_review = yes } }
         wod_ui_briefreturn_click = { if = { limit = { check_variable = { wod_tab = 6 } } set_variable = { wod_tab = 0 } } }
         }
