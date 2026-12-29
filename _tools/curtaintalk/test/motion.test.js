@@ -364,3 +364,41 @@ test('the static export and the editor core do not need the motion compiler',()=
   const files=E.cwic(L.compile(stacks['examples/effects.ct']),stacks['examples/effects.ct']);
   assert.equal(Object.keys(files).filter(k=>k.endsWith('.png')).length,7+13+7);
 });
+test('readyEntry adds a direct route to the first interactive card and refuses non-interactive starts',()=>{
+  const source='STACK x\nCARD boot\nCLEAR ink\nWAIT 100\nGO TO menu\nCARD menu\nCLEAR paper\nBUTTON 4 4 40 16 "Go" CLOSE';
+  const stack=L.compile(source);
+  const program=M.compile(stack,{readyEntry:true});
+  const ready=program.routes.find(r=>r.key==='ready');
+  assert.ok(ready);
+  assert.equal(ready.stop.name,'menu');
+  assert.equal(ready.duration,0);
+  assert.deepEqual(ready.links,program.routes[0].links);
+  const noStop=L.compile('STACK y\nCARD only\nWAIT 100\nCLOSE');
+  assert.throws(()=>M.compile(noStop,{readyEntry:true}),/interactive first stop/);
+});
+test('padFilms widens transparent-ending strips with a zero-alpha RGB-bleed gutter',()=>{
+  const source='STACK p\nSIZE 120 64\nCARD a\nCLEAR ink\nTEXT 3 3 1 paper "Hi"\nWAIT 100\nBOX 3 3 10 10 accent\nBUTTON 4 40 40 16 "Go" CLOSE';
+  const stack=L.compile(source);
+  const plain=M.cwic(stack,source,{padFilms:false});
+  const padded=M.cwic(stack,source,{padFilms:true});
+  const plainGfx=plain[root+'interface/ctm_p.gfx'];
+  const paddedGfx=padded[root+'interface/ctm_p.gfx'];
+  const getFilmWidth=(files,gfx)=>{
+    const m=gfx.match(/name = "GFX_ctm_p_f\d+a"[^}]*texturefile = "([^"]+)"[^}]*noOfFrames = (\d+)/);
+    assert.ok(m);
+    const png=files[root+m[1]];
+    const view=new DataView(png.buffer,png.byteOffset);
+    return {w:view.getUint32(16),frames:Number(m[2])};
+  };
+  const a=getFilmWidth(plain,plainGfx),b=getFilmWidth(padded,paddedGfx);
+  assert.ok(b.w/b.frames>a.w/a.frames,'padded strip should include the 2-card-px gutter');
+});
+test('bindRoutes injects extra effect lines into route show effects',()=>{
+  const source='STACK b\nCARD a\nCLEAR paper\nBUTTON 4 4 40 16 "Next" GO TO c\nCARD c\nCLEAR ink\nBUTTON 4 4 40 16 "Back" GO TO a';
+  const stack=L.compile(source);
+  let seen=null;
+  const files=M.cwic(stack,source,{bindRoutes(routes){seen=routes;return {[routes[0].name]:['  set_variable = { host_mark = 1 }']};}});
+  assert.equal(seen.length,2);
+  const effects=files[root+'common/scripted_effects/ctm_b.txt'];
+  assert.match(effects,/ctm_b_show_r0 = \{\r\n  ctm_b_stop = yes\r\n  set_country_flag = ctm_b_r0\r\n  set_variable = \{ host_mark = 1 \}\r\n/);
+});

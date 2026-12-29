@@ -107,17 +107,32 @@ function build({bdf, face, file, cell, ascent, atlas = 256, codepoints = CODEPOI
   return {fnt: Buffer.from([...lines, ''].join('\n'), 'ascii'), dds: dds(atlas, atlas, rgba), codes};
 }
 
+// Parse an AngelCode .fnt file once so repeated line measurements avoid regex scanning.
+function parseFnt(fnt) {
+  if (fnt && typeof fnt === 'object' && fnt.advances instanceof Map) return fnt;
+  const text = Buffer.isBuffer(fnt) ? fnt.toString('ascii') : String(fnt);
+  const face = text.match(/info\s+[^\r\n]*face="([^"]*)"/)?.[1] || '';
+  const size = Number(text.match(/info\s+[^\r\n]*size=(\d+)/)?.[1] || 0);
+  const lineHeight = Number(text.match(/common\s+[^\r\n]*lineHeight=(\d+)/)?.[1] || size);
+  const base = Number(text.match(/common\s+[^\r\n]*base=(\d+)/)?.[1] || 0);
+  const file = text.match(/page\s+[^\r\n]*file="([^"]*)"/)?.[1] || '';
+  const advances = new Map();
+  for (const m of text.matchAll(/char id=(\d+)\s.*?xadvance=(\d+)/g)) {
+    advances.set(Number(m[1]), Number(m[2]));
+  }
+  return {face, size, lineHeight, base, file, advances};
+}
+
 // Width in pixels of a line of text set in a built font (for pagination at build time).
 function measure(fnt, text) {
-  const advance = new Map();
-  for (const m of fnt.toString('ascii').matchAll(/char id=(\d+)\s.*?xadvance=(\d+)/g)) advance.set(Number(m[1]), Number(m[2]));
+  const {advances} = parseFnt(fnt);
   let w = 0;
   for (const c of text) {
-    const a = advance.get(c.codePointAt(0));
+    const a = advances.get(c.codePointAt(0));
     if (a === undefined) throw new Error('The font has no glyph for ' + JSON.stringify(c) + '.');
     w += a;
   }
   return w;
 }
 
-module.exports = {CODEPOINTS, readBdf, build, measure, dds};
+module.exports = {CODEPOINTS, readBdf, build, parseFnt, measure, dds};
