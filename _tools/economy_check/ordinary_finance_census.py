@@ -226,11 +226,44 @@ ADDED_SHA256 = {
     'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
 
 
+# Timed flags in these files lacked `value = 1`, so the engine never set them. The added value is approved and removed before comparing.
+TIMED_FLAG_FILES = {
+    'common/decisions/CENTO_decisions.txt',
+    'common/decisions/IC_Influence.txt',
+    'common/decisions/Malayan_Emergency.txt',
+    'common/decisions/SEATO_decisions.txt',
+    'common/decisions/UNCOM_decisions.txt',
+    'common/decisions/VIE.txt',
+    'common/national_focus/50s_PER.txt',
+    'common/national_focus/INO_50s.txt',
+    'common/national_focus/PRC_60s_Shared_Focuses.txt',
+    'common/national_focus/ROC_50s.txt',
+    'common/national_focus/VIE_50s_Economy_CD.txt',
+    'common/on_actions/00_on_actions.txt',
+    'common/scripted_effects/Burma_Effects.txt',
+    'common/scripted_effects/COMECON_Effects.txt',
+    'common/scripted_effects/CWIC_company_compatibility.txt',
+    'common/scripted_effects/IC_Inflation_Effect.txt',
+    'common/scripted_effects/IC_Malaya_Effects.txt',
+    'common/scripted_effects/Indochina_Test_Effects.txt',
+    'common/scripted_effects/Indochina_Theater_Effects.txt',
+    'common/scripted_effects/NATO_scripted_effects.txt',
+    'common/scripted_effects/PRC_60s_rework_effects.txt',
+    'events/FIN_1990s.txt',
+    'events/SOV_BERMAL_Accords.txt',
+    'events/Summer_Olympics.txt',
+    'events/Winter_Olympics.txt',
+    'events/prc.txt',
+}
+TIMED_FLAG = re.compile(r'(\bset_\w+_flag\s*=\s*\{(?! flag = Recent_MLA_State_Decision )[^{}]*?\bdays\s*=\s*[^\s#}]+) value = 1')
+
+
 def read_many(rev, paths):
     """{path: text} with the BOM and the scripted gift charges removed, read in one git cat-file batch."""
     if rev is None:
         texts = {p: arms_gifts.strip((REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
                                      .replace('\r\n', '\n')) for p in paths}
+        texts.update({p: TIMED_FLAG.sub(r'\1', texts[p]) for p in TIMED_FLAG_FILES & texts.keys()})
         balanced = [p for p in paths if BALANCE_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
         if balanced:
             texts.update({p: arms_gifts.strip(t) for p, t in read_many(BALANCE_ORACLE, balanced).items()})
