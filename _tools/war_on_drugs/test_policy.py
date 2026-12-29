@@ -60,6 +60,9 @@ class Session:
         except ValueError:return self.v.get(self.key(name),0)
     def test(self,nodes):
         def one(k,op,v):
+            if k=='country_exists':return v in self.world and self.world[v].alive
+            if k=='has_war_with':return False
+            if k in self.world:return self.world[k].test(v)
             if k.startswith('var:'):
                 other=self.world[self.val(k[4:])]
                 other.v['PREV']=self.tag
@@ -118,6 +121,7 @@ class Session:
                 self.params={a:b for a,_,b in v} if isinstance(v,list) else {}
                 self.run(k)
                 self.params=saved
+            elif k in self.world:self.world[k].exec(v)
             elif k=='var:wod_location':
                 assert self.val('wod_location')==1638
                 self.exec(get(v,'PREV'))
@@ -529,6 +533,136 @@ class Policy(unittest.TestCase):
         x.run('wod_director_month')
         self.assertNotIn('wod_delegate_ops',x.flags)
         self.assertIn('wod_resignation',x.flags)
+    def test_all_historical_orders(self):
+        for ep in build.historical.EPISODES:
+            for choice in (0,1):
+                world={tag:Session() for tag in ('USA','MEX','COL',ep.tag)}
+                for tag,nation in world.items():
+                    nation.tag=tag
+                    nation.world=world
+                x=world[ep.tag]
+                x.date=tuple(map(int,ep.month.split('-')))+(1,)
+                if x.tag=='USA':x.flags.add('wod_act')
+                x.choose(ep.number,choice)
+                self.assertEqual(x.val('wod_archive^num'),1)
+                self.assertEqual(x.val('wod_file'),ep.number*10+choice)
+                self.assertEqual(x.val('wod_record_num'),1)
+
+    def test_dispatch_and_journal(self):
+        for y,m,event in [(1949,6,200),(1980,2,209)]:
+            x=Session()
+            x.bookmark=(y==1980)
+            x.date=(y,m-1,15)
+            x.run('wod_history')
+            self.assertNotIn(f'cwicdrugs.{event}',x.signals)
+            x.date=(y,m,1)
+            x.run('wod_history')
+            x.run('wod_history')
+            self.assertEqual(x.signals.count(f'cwicdrugs.{event}'),1)
+            x.choose(event,0)
+            self.assertEqual(x.val('wod_file'),event*10)
+            if y==1980:
+                self.assertNotIn('cwicdrugs.200',x.signals)
+                self.assertNotIn('cwicdrugs.100',x.signals)
+            else:
+                x.date=(1951,11,1)
+                x.run('wod_history')
+                self.assertIn('cwicdrugs.201',x.signals)
+                x.choose(201,1)
+                x=deepcopy(x)
+                x.click('tab6')
+                x.click('older')
+                self.assertEqual(x.val('wod_file'),2000)
+                with self.assertRaises(ValueError):x.click('older')
+                x.click('newer')
+                self.assertEqual(x.val('wod_file'),2011)
+                with self.assertRaises(ValueError):x.click('newer')
+
+    def test_crossborder_historical_consent(self):
+        us,mx=Session(),Session()
+        mx.tag='MEX'
+        us.world=mx.world={'USA':us,'MEX':mx}
+        us.date=mx.date=(1969,10,1)
+        mx.run('wod_history')
+        self.assertNotIn('cwicdrugs.206',mx.signals)
+        us.run('wod_history')
+        self.assertIn('cwicdrugs.205',us.signals)
+        us.choose(205,0)
+        mx.run('wod_history')
+        self.assertIn('cwicdrugs.206',mx.signals)
+        mx.choose(206,0)
+        for partner in (us,mx):
+            self.assertIn('wod_border_accord',partner.flags)
+            self.assertIn('wod_sharing',partner.flags)
+        mx.date=(1985,3,1)
+        mx.run('wod_history')
+        self.assertNotIn('cwicdrugs.210',mx.signals)
+        us.flags.add('wod_dea')
+        mx.run('wod_history')
+        self.assertIn('cwicdrugs.210',mx.signals)
+        mx.choose(210,0)
+        self.assertIn('wod_joint_review',us.flags)
+        us.date=(1985,10,1)
+        us.run('wod_history')
+        self.assertIn('cwicdrugs.211',us.signals)
+
+    def test_threshold_vote_and_review(self):
+        x=Session()
+        x.date=(1986,10,1)
+        x.run('wod_history')
+        self.assertNotIn('cwicdrugs.212',x.signals)
+        x.flags.add('wod_act')
+        x.v.update(wod_cap=10,wod_authority=1,wod_penalty=1,wod_ratio=0)
+        x.run('wod_history')
+        self.assertIn('cwicdrugs.212',x.signals)
+        x.choose(212)
+        self.assertEqual(x.val('wod_ratio_draft'),1)
+        self.assertEqual(x.val('wod_ratio'),0)
+        y=deepcopy(x)
+        y.click('withdraw')
+        self.assertEqual(y.val('wod_ratio'),0)
+        x.click('committee')
+        x.click('cap')
+        x.click('house')
+        x.days(32)
+        x.choose(2)
+        self.assertEqual(x.val('wod_ratio'),1)
+        self.assertNotIn('Controlled_Substances_Act',x.signals)
+        x.date=(1995,3,1)
+        x.run('wod_history')
+        self.assertIn('cwicdrugs.214',x.signals)
+        x.choose(214)
+        self.assertEqual(x.val('wod_ratio_draft'),0)
+        self.assertEqual(x.val('wod_ratio'),1)
+        x.click('ratio')
+        self.assertEqual(x.val('wod_ratio_draft'),1)
+        x.click('withdraw')
+        self.assertEqual(x.val('wod_ratio'),1)
+
+    def test_cocaine_custody_only(self):
+        x=Session()
+        x.date=(1990,1,1)
+        x.run('wod_update_availability')
+        x.v.update(wod_penalty=1,wod_effective=3,wod_ratio=0)
+        for slot in (2,3):
+            x.v[f'wod_schedule^{slot}']=2
+            x.v[f'wod_market^{slot}']=30
+        y=deepcopy(x)
+        y.v['wod_ratio']=1
+        for case in (x,y):case.run('wod_market_month')
+        self.assertGreater(y.val('wod_custody'),x.val('wod_custody'))
+        self.assertAlmostEqual(y.val('wod_custody')-x.val('wod_custody'),y.val('wod_threshold_load'))
+        for slot in (2,3):
+            self.assertEqual(x.val(f'wod_market^{slot}'),y.val(f'wod_market^{slot}'))
+
+    def test_engine_identifiers(self):
+        registered=(M/'common/synchronized_dynamic_tokens/CWIC_drug_policy.txt').read_text().split()
+        body=(M/'common/scripted_effects/CWIC_drug_legislation.txt').read_text()
+        self.assertEqual(set(re.findall(r'token:(wod_\w+)',body)),set(registered))
+        self.assertTrue(set(registered).issubset(build.LOC))
+        for effect in (M/'common/scripted_effects').glob('CWIC_drug*.txt'):
+            self.assertNotRegex(effect.read_text(),r'\$\w+\$')
+
     def test_shapes(self):
         import native_probe
         for year in (1949,1980):

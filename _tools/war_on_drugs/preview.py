@@ -24,16 +24,22 @@ def render(target):
     data=gui.Data()
     for i,title in enumerate(build.tabs):
         x=Session()
-        x.v.update(wod_penalty=1,wod_open=1,wod_city_view=1,wod_metro=15,wod_expertise=7,wod_chief=0,
+        x.v.update(wod_penalty=1,wod_era=3,wod_open=1,wod_city_view=1,wod_metro=15,wod_expertise=7,wod_chief=0,
                    wod_control=1,wod_trust=5,wod_ceiling=6,wod_place_report=29,wod_beds=3,
                    wod_place_crime=25,wod_place_trust=53,wod_place_custody=2,wod_partner_trust=4,
                    wod_place_seen=1,wod_place_sample=25,wod_months=38,wod_path=1)
         x.v.update({'wod_seen^0':1,'wod_estimate^0':31,'wod_prior^0':26,'wod_age^0':1,
                     'wod_listed^15':1,'wod_reported^15':30,'wod_tenure^0':38})
+        x.date=(1986,10,1)
+        x.flags.update({'wod_dea','wod_dawn','wod_act'})
         if i==2:
-            x.click('draft')
+            x.v.update(wod_cap=10,wod_authority=1)
+            x.run('wod_propose_schedules')
+            x.run('wod_commit_schedules')
+            x.choose(212)
             x.click('committee')
         else:
+            x.flags.remove('wod_act')
             x.grant()
             x.run('wod_update_services')
             x.run('wod_florida_month')
@@ -44,13 +50,17 @@ def render(target):
         x.v['wod_residents^15']=958
         x.v['wod_residual^'+str(list(build.US).index('FL'))]=3800
         x.v.update(wod_national_pop=208000,wod_urban_pop=77000)
+        if i==6:
+            x.choose(209,0)
+            x.choose(211,0)
+            x.choose(212,0)
         x.v['wod_tab']=i
         arrays={}
         for key,value in x.v.items():
             if re.search(r'\^\d+$',key):
                 name,idx=key.split('^')
                 arrays.setdefault(name,[0]*len(build.METROS))[int(idx)]=value
-        s=gui.State(tag='USA',date=(1972,3,1),flags=x.flags,vars=x.v,arrays=arrays)
+        s=gui.State(tag='USA',date=x.date,flags=x.flags,vars=x.v,arrays=arrays)
         r=gui.Renderer(data,s,'CWIC_drug_policy.gui','CWIC_drug_policy.txt')
         r.ev=Fixture(data,s)
         path=target/(title.replace(' ','-')+'.png')

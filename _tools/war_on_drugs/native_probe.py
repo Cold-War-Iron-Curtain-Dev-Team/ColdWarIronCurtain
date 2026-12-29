@@ -32,7 +32,7 @@ def probe(year):
         wod_open_draft = yes
         set_variable = { wod_offer = 12 }
         wod_committee_cap = yes
-        wod_request_floor = { stage = 3 }''')
+        set_variable = { wod_phase = 3 } wod_request_floor = yes''')
     run(16)
     check('house','check_variable = { wod_phase = 5 } NOT = { has_country_flag = law_passing }')
     body.append('set_country_flag = law_passing')
@@ -63,14 +63,39 @@ def probe(year):
     check('capacity','check_variable = { wod_served = 2 }')
     check('district','check_variable = { wod_beds > 0 } 1638 = { has_state_flag = wod_place }')
     body.append('log = "CWIC_WOD|END"')
+    # The ordinary monthly dispatcher still has to deliver the opening story.
+    # Observe the real choice on a later day, outside the accelerated vote fixture.
+    expected=209 if year==1980 else 200
+    cutoff='1980.3.15' if year==1980 else '1949.7.15'
+    watch=f'''if = {{
+                limit = {{ NOT = {{ has_country_flag = wod_probe_observed }} }}
+                if = {{
+                    limit = {{
+                        has_country_flag = wod_chapter_{expected}
+                        check_variable = {{ wod_months > 0 }}
+                        OR = {{ check_variable = {{ wod_file = {expected}0 }} check_variable = {{ wod_file = {expected}1 }} }}
+                        check_variable = {{ wod_archive^num = 1 }}
+                    }}
+                    set_country_flag = wod_probe_observed
+                    log = "CWIC_WOD|MONTH|PASS|{year}|[?wod_file]"
+                }}
+                else_if = {{
+                    limit = {{ date > {cutoff} }}
+                    set_country_flag = wod_probe_observed
+                    log = "CWIC_WOD|MONTH|FAIL|{year}|[?wod_months]|[?wod_file]"
+                }}
+            }}'''
     return '''on_actions = {
     on_daily_USA = {
         effect = {
             if = {
                 limit = { is_ai = yes NOT = { has_country_flag = wod_probe_started } NOT = { has_country_flag = law_passing } }
                 set_country_flag = wod_probe_started
+                log = "CWIC_WOD|START|[GetDateText]|[?wod_phase]|[?wod_cap]|[?wod_market^num]"
                 '''+'\n                '.join(body)+'''
+                log = "CWIC_WOD|STATE|[?wod_phase]|[?wod_cap]|[?wod_house]|[?wod_senate]|[?wod_beds]|[?wod_health_cost]|[?wod_transfer]|[?wod_admit_south]|[?wod_admit_north]"
             }
+            '''+watch+'''
         }
     }
 }
@@ -95,6 +120,32 @@ def profile(root,year):
         put(overlay/'common/defines/zzzz_probe.lua','NDefines.NGame.START_DATE = "1980.1.1.12"\n')
     put(overlay/'common/bookmarks'/bookmark,text)
     put(overlay/'common/on_actions/zz_wod_probe.txt',probe(year))
+    # Apply only to this new observer profile. Reduce GPU/commit pressure when
+    # other CWIC instances are running, and keep probe saves off the cloud.
+    put(root/'settings.txt',"""graphics={
+    size={ x=1280 y=720 }
+    fullScreen=no
+    borderless=no
+    max_refresh_rate=30
+    multi_sampling=0
+    shadows=no
+    disable_3d_model_viewer=yes
+}
+mapRenderingOptions={
+    texture_quality=2
+    draw_hires_terrain=no
+    draw_map_full_res=no
+    draw_trees=no
+    draw_citysprawl=no
+    draw_water_reflections=no
+    draw_units=no
+    draw_buildings=no
+    draw_postfx=no
+}
+autosave="NEVER"
+autosave_tocloud=no
+save_career_to_cloud=no
+""")
     put(root/'dlc_load.json',json.dumps(dict(disabled_dlcs=[],enabled_mods=['mod/cwic.mod','mod/probe.mod'])))
     print(f'"-userdir={root.as_posix()}" -hands_off -start_tag=USA -start_speed=5 -noaudio -skipintro -windowed')
     return root

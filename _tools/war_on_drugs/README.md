@@ -1,6 +1,6 @@
 # CWIC Drug Policy
 
-The first playable case follows a federal treatment grant from a contested draft to the Miami and other Florida clinic returns. It runs inside CWIC. The offline renderer produces demonstrations with example data. Engine validation remains outstanding.
+The first playable case follows a federal treatment grant from a contested draft to the Miami and other Florida clinic returns. It runs inside CWIC. The offline renderer produces demonstrations with example data. The observer overlay exercises the installed game in a separate profile. See the validation notes below for test coverage.
 
 ## Play the Florida case
 
@@ -12,6 +12,15 @@ The first playable case follows a federal treatment grant from a contested draft
 6. For a $10m ceiling, use **Agencies → Grant +1** ten times, **Transfer +1** six times and **Miami +1** six times. With enough existing healthcare spending, Finance adds $4m monthly. $6m comes from other health services. Miami gets $6m and the other districts get $4m. The spending lines in CWIC use billions. With the economy disabled or emergency administration active, staff and facilities limit delivery without new charges.
 7. Give the clinics at least six teams and six facilities. Compare **Briefing** before and after a monthly update. Repeat with a different split or one team. Every district has a capacity limit. Admissions cannot exceed requests. People may also leave a waiting list without admission. **End funding** removes future charges and leaves cumulative records.
 8. Reserve money outside Miami and delegate grant orders. **Intelligence → Order audit** preserves the payment record for ten days. A second director can be reviewed while the first file is pending. Receipts may prove a shortfall without proving who approved it. Check agency and clinic returns separately.
+
+## Historical decisions and the cabinet record
+
+The US opening in June 1949 asks whether to keep treatment teams at Lexington and Fort Worth or finance local follow-up visits. The February 1980 opening asks which hospitals should be represented in the reporting network. Records from those two starts stay separate. The 30 additional decisions each have a twelve-month window, an eligibility test and a permanent record of the chosen order. **History → Earlier record** and **Later record** browse these entries. The month shown identifies the historical window. The completed vote displayed above it is the last legislative outcome.
+
+- In 1969, a US choice over Operation Intercept opens a Mexican response. The two governments share summaries only if Mexico agrees. The 1985 investigation requires the DEA to exist. The US memorial decision follows the Mexican case.
+- In 1986, a government with the Act in force can draft equal weight thresholds for cocaine or propose a 100-to-1 distinction. In **Laws**, change the **Cocaine rule** before entering committee. Enactment requires the same votes as other reforms. Watch the custody index in **Briefing** and district returns on the map. The March 1995 review can reopen the question. No episode forces an epidemic or assumes that Congress passed a proposal.
+- In 2000, the US can offer Colombia a treatment partnership through the existing aid system. Its terms and payments are subject to consent and the recipient can choose the local priority.
+- The chronology and the 16 country closing reviews use original scenarios. See [historical sources and design decisions](SOURCES.md) for the records behind them.
 
 ## Other campaigns
 
@@ -33,7 +42,7 @@ python -B _tools/gui_preview/lint_fit.py CWIC_drug_policy.gui
 python -B _tools/war_on_drugs/preview.py "$env:TEMP/wod-preview"
 ```
 
-Edit `build.py` and `campaigns.py` for the interface, geography, schedules, campaign choices, event dispatch and English text. Run `python -B _tools/war_on_drugs/build.py` to regenerate the nine outputs. The four handwritten policy effects under `common/scripted_effects` own legislation, funding and personnel, markets and diplomacy. The on-actions run startup, elections, control changes, and the normal monthly and congressional clocks.
+Edit `build.py`, `campaigns.py` and `historical.py` for the interface, geography, schedules, campaign choices, event dispatch and English text. Run `python -B _tools/war_on_drugs/build.py` to regenerate the nine outputs. The four handwritten policy effects under `common/scripted_effects` own legislation, funding and personnel, markets and diplomacy. The on-actions run startup, elections, control changes, and the normal monthly and congressional clocks.
 
 The offline tests execute a subset of the actual effects, including the shared Congress lifecycle and healthcare and policing calculations. Random choices are controlled. Some engine operations and the rest of the Finance refresh are test boundaries. Copying a test session checks state continuity only. It cannot verify a Clausewitz save.
 
@@ -46,12 +55,21 @@ python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1949-test" 1949
 python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1980-test" 1980
 ```
 
-Run each separately with the economy enabled. In its own `logs/game.log`, expect eleven `CWIC_WOD|PASS` lines, zero `CWIC_WOD|FAIL` lines and `CWIC_WOD|END`. Check `logs/error.log` for `CWIC_drug`, `cwicdrugs` and `wod_`. This accelerated fixture overrides support and calls effects directly. Keep the overlay out of real campaigns.
+Alternatively run the memory-gated Windows observer from the repository root. Set `HOI4_DIR` to the installed game folder. It creates a fresh low-graphics profile, waits for at least 24 GiB of both available physical memory and commit headroom, and stops only its own instance when the test ends or memory is nearly exhausted. The default waiting and running limits are 60 and 35 minutes respectively.
+
+```powershell
+foreach ($year in 1949,1980) {
+    $directory = Join-Path $env:TEMP ("cwic-wod-" + $year + "-" + [guid]::NewGuid())
+    & .\_tools\war_on_drugs\observe.ps1 -Year $year -Profile $directory
+}
+```
+
+Run each separately with the economy enabled. In its own `logs/game.log`, expect eleven `CWIC_WOD|PASS` lines, zero `CWIC_WOD|FAIL` lines and `CWIC_WOD|END`. Check `logs/error.log` for `CWIC_drug`, `cwicdrugs` and `wod_`. A later `CWIC_WOD|MONTH|PASS` confirms that the normal monthly dispatch produced the appropriate historical entry and the AI recorded one choice. This accelerated fixture overrides support and calls effects directly. Keep the overlay out of real campaigns.
 
 Manual checks still needed include activating the five focuses, pausing between chamber votes for a normal bill, saving and loading halfway through both audits, verifying monthly Finance and debt with and without the economy, testing intervention and refusal on both sides, and advancing uninterrupted games from each bookmark through 2001. Record elapsed time and memory against the same start on development revision `429f70d67f`.
 
 ## Scope and calibration
 
-This is the first integration of the design. Campaign dates, director profiles, political weights, demand, detection, staffing and early scheduling are illustrative gameplay values. The national law model uses common penalties and jurisdiction across substances. The 1980 setup approximates its schedules. Three recurring officeholders represent career continuity. The two audit slots retain the current and preceding finding. Bilateral aid is limited to one active outgoing and one incoming agreement per country.
+This is the first integration of the design. Campaign dates, director profiles, political weights, demand, detection, staffing and early scheduling are illustrative gameplay values. The national law model uses common penalties and jurisdiction across substances, with a separate US cocaine threshold provision. The 1980 setup approximates its schedules. Three recurring officeholders represent career continuity. The two audit slots retain the current and preceding finding. Bilateral aid is limited to one active outgoing and one incoming agreement per country.
 
 The geography uses explicit CWIC map IDs and live population in thousands. The ordinary metro allocation uses 65 percent of an area's population divided among its named cities. Unlisted shares remain in the regional balance. Kansas City uses the smaller of its Missouri and Kansas source populations, split 60/40. These are modeling assumptions. A census-based roster, measured boundary shares, historical legal and agency research, deeper country narratives, independent director networks, AI balance and long-run performance remain further work.
