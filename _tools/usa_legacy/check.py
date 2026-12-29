@@ -171,6 +171,15 @@ def verify_sources():
     generated=read('common/national_focus/USA_civic_terms.txt')+read('events/USA_civic.txt')
     for name in set(re.findall(r'set_country_flag = (\w+_Vote)\b',generated)):
         assert 'has_country_flag = '+name in q,name
+    # The native engine resolves these names before any on-action runs.
+    used=set()
+    for path in (MOD/'common/scripted_effects').glob('USA_civic*.txt'):
+        used.update(re.findall(r'\btoken:(usl_\w+)',read(path)))
+    registrations=Counter()
+    for path in (MOD/'common/synchronized_dynamic_tokens').glob('*.txt'):
+        registrations.update(line.split('#',1)[0].strip() for line in read(path).splitlines())
+    assert used and all(registrations[k]==1 for k in used),sorted(k for k in used if registrations[k]!=1)
+    print(len(used),'presidential tokens registered exactly once.')
     ideology=''.join(read(p) for p in (MOD/'common/ideologies').glob('*.txt'))
     for name in {data(k,y)[2] for y in races for k,g in races[y]}:
         assert re.search(r'\b'+name+r'\s*=',ideology),name
