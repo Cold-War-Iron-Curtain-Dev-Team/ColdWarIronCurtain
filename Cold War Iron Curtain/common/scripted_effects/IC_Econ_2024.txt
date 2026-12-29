@@ -245,6 +245,10 @@ calc_healthcare_expenditure = {
 	set_variable = { healthcare_expenditure = cwic_gdp_monthly }
 	multiply_variable = { healthcare_expenditure = cwic_soc_m }
 	multiply_variable = { healthcare_expenditure = 0.033 }
+	if = {
+		limit = { has_variable = wod_health_cost cwic_economy_enabled = yes NOT = { has_country_flag = active_insurgency } }
+		add_to_variable = { healthcare_expenditure = wod_health_cost }
+	}
 }
 calc_policing_expenditure = {
 	set_temp_variable = { cwic_soc_m = modifier@policing_spending_modifier }
@@ -253,6 +257,10 @@ calc_policing_expenditure = {
 	multiply_variable = { policing_expenditure = cwic_soc_m }
 	multiply_variable = { policing_expenditure = 0.011 }
 	add_to_variable = { policing_expenditure = black_ops_expedntiture }
+	if = {
+		limit = { has_variable = wod_police_cost cwic_economy_enabled = yes NOT = { has_country_flag = active_insurgency } }
+		add_to_variable = { policing_expenditure = wod_police_cost }
+	}
 	clamp_variable = { var = policing_expenditure min = 0 }
 }
 calc_education_expenditure = {
@@ -667,6 +675,10 @@ calculate_state_hdi = {
 	set_variable = { le_from_literacy = { value = literate_educated multiply = 0.21 } }
 	set_variable = { le_from_year = { value = ROOT.cwic_year_offset multiply = 0.18 } }
 	set_variable = { le_from_healthcare = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 } }
+	if = {
+		limit = { ROOT = { has_variable = wod_service_loss } }
+		subtract_from_variable = { le_from_healthcare = ROOT.wod_service_loss }
+	}
 	set_variable = {
 		state_life_expectancy = {
 			value = le_from_income

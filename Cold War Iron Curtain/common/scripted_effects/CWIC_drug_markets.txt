@@ -1,0 +1,350 @@
+# Market arrays hold hidden conditions. Only sampled values reach the public interface.
+wod_init_place = {
+    if = {
+        limit = { NOT = { has_state_flag = wod_place } }
+        set_state_flag = wod_place
+        set_variable = { wod_local_harm = THIS.id }
+        modulo_variable = { wod_local_harm = 11 }
+        add_to_variable = { wod_local_harm = 18 }
+        set_variable = { wod_local_beds = 2 }
+        set_variable = { wod_local_report = 0 }
+        set_variable = { wod_local_custody = 0 }
+        set_variable = { wod_local_trust = 50 }
+        set_variable = { wod_local_crime = 10 }
+        # Local market slots are allocated only for offices that have opened.
+        resize_array = { array = wod_local_market size = 23 value = 0 }
+        resize_array = { array = wod_local_seen size = 23 value = 0 }
+        resize_array = { array = wod_local_sample size = 23 value = 0 }
+    }
+}
+wod_set_focus = {
+    if = { limit = { tag = USA } wod_locate_office = yes }
+    set_variable = { wod_has_returns = 0 }
+    set_variable = { wod_place_seen = 0 }
+    set_variable = { wod_place_sample = 0 }
+    set_variable = { wod_place_report = 0 }
+    set_temp_variable = { wod_focus_item = wod_substance }
+    set_variable = { wod_beds = 0 }
+    set_variable = { wod_place_crime = 0 }
+    set_variable = { wod_place_custody = 0 }
+    set_variable = { wod_place_trust = 0 }
+    if = {
+        limit = { controls_state = var:wod_location }
+        var:wod_location = {
+            wod_init_place = yes
+            PREV = {
+                set_variable = { wod_has_returns = PREV.wod_district_seen }
+                set_variable = { wod_place_seen = PREV.wod_local_seen^wod_focus_item }
+                set_variable = { wod_place_sample = PREV.wod_local_sample^wod_focus_item }
+                set_variable = { wod_place_report = PREV.wod_local_report }
+                set_variable = { wod_beds = PREV.wod_local_beds }
+                set_variable = { wod_place_crime = PREV.wod_local_crime }
+                set_variable = { wod_place_custody = PREV.wod_local_custody }
+                set_variable = { wod_place_trust = PREV.wod_local_trust }
+            }
+        }
+    }
+}
+wod_sample_market = {
+    set_temp_variable = { wod_signal = wod_market^wod_i }
+    random_list = {
+        30 = { add_to_temp_variable = { wod_signal = 6 } }
+        40 = { add_to_temp_variable = { wod_signal = 2 } }
+        30 = { subtract_from_temp_variable = { wod_signal = 4 } }
+    }
+    if = {
+        limit = { check_variable = { wod_coverage > 9 } }
+        add_to_temp_variable = { wod_signal = wod_market^wod_i }
+        divide_temp_variable = { wod_signal = 2 }
+    }
+    if = {
+        limit = { has_country_flag = wod_unreliable_returns check_variable = { wod_control < 2 } }
+        multiply_temp_variable = { wod_signal = 0.8 }
+    }
+    clamp_temp_variable = { var = wod_signal min = 0 max = 100 }
+    round_temp_variable = wod_signal
+    set_variable = { wod_prior^wod_i = wod_estimate^wod_i }
+    set_variable = { wod_estimate^wod_i = wod_signal }
+    set_variable = { wod_seen^wod_i = 1 }
+    set_variable = { wod_age^wod_i = 0 }
+}
+wod_market_month = {
+    set_temp_variable = { wod_i = 0 }
+    set_temp_variable = { wod_sum = 0 }
+    set_temp_variable = { wod_custody_month = 0 }
+    set_temp_variable = { wod_care = wod_served }
+    add_to_temp_variable = { wod_care = wod_prevent }
+    multiply_temp_variable = { wod_care = 0.15 }
+    set_temp_variable = { wod_pressure = wod_effective }
+    multiply_temp_variable = { wod_pressure = 0.12 }
+    set_temp_variable = { wod_external = wod_spill }
+    multiply_temp_variable = { wod_external = 0.1 }
+    while_loop_effect = {
+        limit = { check_variable = { wod_i < wod_market^num } }
+        if = {
+            limit = { check_variable = { wod_available^wod_i = 1 } }
+            if = {
+                limit = { check_variable = { wod_seen^wod_i = 1 } }
+                add_to_variable = { wod_age^wod_i = 1 }
+            }
+            if = {
+                limit = { check_variable = { wod_market^wod_i < 1 } }
+                if = {
+                    limit = { check_variable = { wod_i = wod_cycle } }
+                    random = {
+                        chance = 38
+                        set_variable = { wod_market^wod_i = wod_risk^wod_i }
+                    }
+                }
+            }
+            else = {
+                set_temp_variable = { wod_change = wod_risk^wod_i }
+                multiply_temp_variable = { wod_change = 0.12 }
+                subtract_from_temp_variable = { wod_change = wod_care }
+                add_to_temp_variable = { wod_change = wod_external }
+                if = {
+                    limit = { check_variable = { wod_schedule^wod_i > 0 } check_variable = { wod_schedule^wod_i < 6 } }
+                    set_temp_variable = { wod_severity = 6 }
+                    subtract_from_temp_variable = { wod_severity = wod_schedule^wod_i }
+                    multiply_temp_variable = { wod_severity = 0.2 }
+                    set_temp_variable = { wod_reduction = wod_pressure }
+                    multiply_temp_variable = { wod_reduction = wod_severity }
+                    subtract_from_temp_variable = { wod_change = wod_reduction }
+                    multiply_temp_variable = { wod_severity = wod_penalty }
+                    add_to_temp_variable = { wod_custody_month = wod_severity }
+                }
+                if = {
+                    limit = { check_variable = { wod_schedule^wod_i = 6 } }
+                    subtract_from_temp_variable = { wod_change = 0.2 }
+                }
+                if = {
+                    limit = { check_variable = { wod_schedule^wod_i = 7 } }
+                    subtract_from_temp_variable = { wod_change = 0.4 }
+                }
+                random_list = {
+                    30 = { subtract_from_temp_variable = { wod_change = 2 } }
+                    50 = { add_to_temp_variable = { wod_change = 0.3 } }
+                    20 = { add_to_temp_variable = { wod_change = 3 } }
+                }
+                if = {
+                    limit = { check_variable = { wod_i = 3 } date > 1983.12.31 date < 1992.1.1 }
+                    add_to_temp_variable = { wod_change = 1.5 }
+                }
+                if = {
+                    limit = { check_variable = { wod_i = 7 } date > 1995.12.31 }
+                    add_to_temp_variable = { wod_change = 1.2 }
+                }
+                add_to_variable = { wod_market^wod_i = wod_change }
+                clamp_variable = { var = wod_market^wod_i min = 0 max = 100 }
+            }
+            add_to_temp_variable = { wod_sum = wod_market^wod_i }
+            if = {
+                limit = { check_variable = { wod_coverage > 8 } }
+                random = { chance = 70 wod_sample_market = yes }
+            }
+            else = { random = { chance = 22 wod_sample_market = yes } }
+        }
+        add_to_temp_variable = { wod_i = 1 }
+    }
+    add_to_variable = { wod_cycle = 1 }
+    modulo_variable = { wod_cycle = wod_market^num }
+    set_variable = { wod_health = wod_sum }
+    divide_variable = { wod_health = 6 }
+    clamp_variable = { var = wod_health min = 4 max = 100 }
+    set_variable = { wod_crime = wod_health }
+    subtract_from_variable = { wod_crime = wod_effective }
+    clamp_variable = { var = wod_crime min = 0 max = 100 }
+    multiply_temp_variable = { wod_custody_month = wod_effective }
+    set_variable = { wod_custody = wod_custody_month }
+    set_variable = { wod_safety = 75 }
+    subtract_from_variable = { wod_safety = wod_crime }
+    multiply_temp_variable = { wod_custody_month = 0.2 }
+    subtract_from_variable = { wod_safety = wod_custody_month }
+    clamp_variable = { var = wod_safety min = 0 max = 100 }
+    multiply_variable = { wod_spill = 0.75 }
+    if = {
+        limit = { check_variable = { wod_health > 55 } }
+        random_neighbor_country = { add_to_variable = { wod_spill = 3 } }
+    }
+}
+# Survey four independent rotating markets per office. The selection in the
+# player UI never chooses which substances grow or which markets get observed.
+wod_local_month = {
+    if = {
+        limit = { check_variable = { wod_base > 0 } }
+        set_temp_variable = { wod_demand = wod_base }
+        subtract_from_temp_variable = { wod_demand = wod_local_market^wod_item }
+        multiply_temp_variable = { wod_demand = 0.35 }
+        subtract_from_temp_variable = { wod_demand = wod_local_beds }
+        random_list = {
+            25 = { add_to_temp_variable = { wod_demand = 4 } }
+            50 = { add_to_temp_variable = { wod_demand = 1 } }
+            25 = { subtract_from_temp_variable = { wod_demand = 3 } }
+        }
+        add_to_variable = { wod_local_market^wod_item = wod_demand }
+    }
+    else = { multiply_variable = { wod_local_market^wod_item = 0.6 } }
+    clamp_variable = { var = wod_local_market^wod_item min = 0 max = 100 }
+    if = {
+        limit = { check_variable = { wod_local_monitor > 3 } check_variable = { wod_eligible = 1 } }
+        set_variable = { wod_local_sample^wod_item = wod_local_market^wod_item }
+        if = {
+            limit = { check_variable = { wod_local_monitor < 10 } }
+            multiply_variable = { wod_local_sample^wod_item = 0.8 }
+        }
+        round_variable = wod_local_sample^wod_item
+        set_variable = { wod_local_seen^wod_item = 1 }
+    }
+}
+wod_place_month = {
+    set_temp_variable = { wod_cycle_copy = wod_cycle }
+    set_temp_variable = { wod_local_target = wod_health }
+    set_temp_variable = { wod_local_police = wod_effective }
+    set_temp_variable = { wod_local_monitor = wod_coverage }
+    set_temp_variable = { wod_local_law = wod_penalty }
+    set_temp_variable = { wod_item = wod_months }
+    multiply_temp_variable = { wod_item = 4 }
+    set_temp_variable = { wod_batch = 0 }
+    while_loop_effect = {
+        limit = { check_variable = { wod_batch < 4 } }
+        modulo_temp_variable = { wod_item = wod_market^num }
+        set_temp_variable = { wod_base = wod_market^wod_item }
+        set_temp_variable = { wod_eligible = wod_available^wod_item }
+        every_controlled_state = { limit = { has_state_flag = wod_place } wod_local_month = yes }
+        add_to_temp_variable = { wod_item = 1 }
+        add_to_temp_variable = { wod_batch = 1 }
+    }
+    every_controlled_state = {
+        limit = { has_state_flag = wod_place }
+        multiply_variable = { wod_local_harm = 0.9 }
+        set_temp_variable = { wod_shift = wod_local_target }
+        multiply_temp_variable = { wod_shift = 0.1 }
+        add_to_variable = { wod_local_harm = wod_shift }
+        set_temp_variable = { wod_relief = 0 }
+        if = {
+            limit = { PREV = { tag = USA } }
+            if = {
+                limit = { state = 1638 }
+                add_to_temp_variable = { wod_relief = PREV.wod_admit_south }
+            }
+            else_if = {
+                limit = { OR = { state = 366 state = 1719 state = 1720 state = 1721 } }
+                add_to_temp_variable = { wod_relief = PREV.wod_admit_north }
+            }
+            if = {
+                limit = { OR = { state = 1638 state = 366 state = 1719 state = 1720 state = 1721 } }
+                multiply_temp_variable = { wod_relief = 0.05 }
+            }
+        }
+        set_temp_variable = { wod_clinic_help = wod_local_beds }
+        multiply_temp_variable = { wod_clinic_help = 0.2 }
+        subtract_from_variable = { wod_local_harm = wod_clinic_help }
+        subtract_from_variable = { wod_local_harm = wod_relief }
+        set_temp_variable = { wod_local_peak = wod_local_market^wod_cycle_copy }
+        multiply_temp_variable = { wod_local_peak = 0.04 }
+        add_to_variable = { wod_local_harm = wod_local_peak }
+        random_list = {
+            20 = { add_to_variable = { wod_local_harm = 5 } }
+            60 = { add_to_variable = { wod_local_harm = 1 } }
+            20 = { subtract_from_variable = { wod_local_harm = 2 } }
+        }
+        clamp_variable = { var = wod_local_harm min = 0 max = 100 }
+        set_variable = { wod_local_custody = wod_local_police }
+        multiply_variable = { wod_local_custody = wod_local_law }
+        if = {
+            limit = { check_variable = { wod_local_monitor > 3 } }
+            set_variable = { wod_district_seen = 1 }
+            set_variable = { wod_local_report = wod_local_harm }
+            random_list = {
+                50 = { add_to_variable = { wod_local_report = 4 } }
+                50 = { subtract_from_variable = { wod_local_report = 2 } }
+            }
+            clamp_variable = { var = wod_local_report min = 0 max = 100 }
+            round_variable = wod_local_report
+            set_variable = { wod_local_crime = wod_local_report }
+            subtract_from_variable = { wod_local_crime = wod_local_police }
+            clamp_variable = { var = wod_local_crime min = 0 }
+            set_variable = { wod_local_trust = 80 }
+            subtract_from_variable = { wod_local_trust = wod_local_crime }
+            subtract_from_variable = { wod_local_trust = wod_local_custody }
+            clamp_variable = { var = wod_local_trust min = 0 max = 100 }
+        }
+    }
+    random_controlled_state = {
+        limit = { NOT = { has_state_flag = wod_place } }
+        random = { chance = 4 wod_init_place = yes }
+    }
+    if = {
+        limit = { tag = USA }
+        wod_metro_month = yes
+        wod_count_residents = yes
+    }
+    wod_set_focus = yes
+}
+wod_legacy_response = {
+    if = {
+        limit = { tag = CUB has_completed_focus = CUB_Profit_from_the_Drug_Trade }
+        set_country_flag = wod_legacy_response
+        set_country_flag = wod_unreliable_returns
+        subtract_from_variable = { wod_integrity^wod_chief = 2 }
+        set_variable = { wod_urgent = 1 }
+    }
+    else_if = {
+        limit = { tag = BRM has_completed_focus = MYR_Tolerate_the_Opium_Trade }
+        set_country_flag = wod_legacy_response
+        subtract_from_variable = { wod_partner_trust = 2 }
+        add_to_variable = { wod_market^4 = 10 }
+    }
+    else_if = {
+        limit = { tag = FIN has_completed_focus = FIN_crackdown_on_heroin_epidemic }
+        set_country_flag = wod_legacy_response
+        multiply_variable = { wod_market^5 = 0.5 }
+        set_variable = { wod_schedule^5 = 1 }
+        set_variable = { wod_urgent = 1 }
+    }
+}
+wod_monthly = {
+    wod_ensure_country = yes
+    wod_update_era = yes
+    wod_transition = yes
+    if = {
+        limit = { OR = { tag = CUB tag = BRM tag = FIN } NOT = { has_country_flag = wod_legacy_response } }
+        wod_legacy_response = yes
+    }
+    set_temp_variable = { wod_season = wod_months }
+    modulo_temp_variable = { wod_season = 12 }
+    if = {
+        limit = { check_variable = { wod_season = 0 } }
+        wod_update_availability = yes
+        if = { limit = { tag = USA } wod_open_metros = yes }
+        set_variable = { wod_last_year = wod_place_report }
+    }
+    wod_director_month = yes
+    wod_update_services = yes
+    wod_market_month = yes
+    if = { limit = { tag = USA } wod_florida_month = yes }
+    wod_place_month = yes
+    add_to_variable = { wod_months = 1 }
+    if = {
+        limit = { check_variable = { wod_place_report > 55 } NOT = { has_country_flag = wod_warning } }
+        set_country_flag = wod_warning
+        set_variable = { wod_urgent = 1 }
+        if = { limit = { is_ai = no } country_event = { id = cwicdrugs.7 } }
+    }
+    if = { limit = { check_variable = { wod_place_report < 40 } } clr_country_flag = wod_warning }
+    if = {
+        limit = { is_ai = yes check_variable = { wod_months > 2 } }
+        if = {
+            limit = { check_variable = { wod_place_report > 20 } check_variable = { wod_funded < wod_cap } }
+            add_to_variable = { wod_funded = 1 }
+            if = { limit = { tag = USA } set_variable = { wod_miami = wod_funded } divide_variable = { wod_miami = 2 } round_variable = wod_miami }
+            wod_rebalance = yes
+        }
+        if = {
+            limit = { check_variable = { wod_place_crime > 30 } check_variable = { wod_enforce < 3 } }
+            add_to_variable = { wod_enforce = 1 }
+            wod_rebalance = yes
+        }
+    }
+    if = { limit = { date < 2001.1.1 } wod_history = yes }
+}

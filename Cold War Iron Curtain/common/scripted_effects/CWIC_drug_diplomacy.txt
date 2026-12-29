@@ -1,0 +1,112 @@
+# A bilateral offer belongs to a specific donor and recipient. Later map
+# selections cannot redirect a response, or book the same aid twice.
+wod_propose_aid = {
+    if = {
+        limit = {
+            NOT = { has_country_flag = wod_offer_sent }
+            NOT = { has_country_flag = wod_aid_donor }
+            var:wod_partner = {
+                exists = yes
+                NOT = { tag = PREV }
+                NOT = { has_country_flag = wod_offer_received }
+                NOT = { has_country_flag = wod_aid_recipient }
+            }
+        }
+        set_variable = { wod_offer_to = wod_partner }
+        set_variable = { wod_talks = 1 }
+        set_country_flag = wod_offer_sent
+        var:wod_offer_to = {
+            wod_ensure_country = yes
+            set_country_flag = wod_offer_received
+            set_variable = { wod_offer_from = PREV }
+            country_event = { id = cwicdrugs.6 }
+        }
+    }
+}
+wod_aid_reports = {
+    clr_country_flag = wod_offer_received
+    set_variable = { wod_exchange = wod_offer_from }
+    set_country_flag = { flag = wod_sharing days = 365 }
+    add_to_variable = { wod_partner_trust = 1 }
+    var:wod_offer_from = {
+        clr_country_flag = wod_offer_sent
+        set_variable = { wod_talks = 2 }
+        set_variable = { wod_exchange = PREV }
+        set_country_flag = { flag = wod_sharing days = 365 }
+        add_to_variable = { wod_partner_trust = 1 }
+        set_variable = { wod_urgent = 1 }
+    }
+}
+wod_aid_accept = {
+    wod_aid_reports = yes
+    set_country_flag = wod_aid_recipient
+    set_variable = { wod_aid_in = 2 }
+    set_variable = { wod_aid_source = wod_offer_from }
+    var:wod_offer_from = {
+        set_country_flag = wod_aid_donor
+        set_variable = { wod_aid_target = PREV }
+        set_variable = { wod_aid_out = 2 }
+        set_variable = { wod_talks = 3 }
+        wod_rebalance = yes
+    }
+}
+wod_aid_refuse = {
+    clr_country_flag = wod_offer_received
+    var:wod_offer_from = {
+        clr_country_flag = wod_offer_sent
+        set_variable = { wod_talks = 4 }
+        set_variable = { wod_urgent = 1 }
+    }
+}
+wod_end_aid = {
+    if = {
+        limit = { has_country_flag = wod_aid_donor }
+        var:wod_aid_target = {
+            clr_country_flag = wod_aid_recipient
+            set_variable = { wod_aid_in = 0 }
+        }
+        clr_country_flag = wod_aid_donor
+        set_variable = { wod_aid_out = 0 }
+        set_variable = { wod_talks = 0 }
+        wod_rebalance = yes
+    }
+}
+wod_transition = {
+    if = {
+        limit = { has_country_flag = wod_offer_received NOT = { var:wod_offer_from = { exists = yes } } }
+        clr_country_flag = wod_offer_received
+    }
+    if = {
+        limit = { check_variable = { wod_talks = 2 } NOT = { has_country_flag = wod_sharing } }
+        set_variable = { wod_talks = 0 }
+    }
+    if = {
+        limit = { has_civil_war = yes NOT = { has_country_flag = wod_disrupted } }
+        set_country_flag = wod_disrupted
+        subtract_from_variable = { wod_staff = 2 }
+        clamp_variable = { var = wod_staff min = 1 }
+        clr_country_flag = wod_delegate_ops
+        clr_country_flag = wod_delegate_grants
+        set_variable = { wod_urgent = 1 }
+        set_variable = { wod_control = 2 }
+    }
+    if = {
+        limit = { has_country_flag = wod_disrupted has_civil_war = no }
+        clr_country_flag = wod_disrupted
+        add_to_variable = { wod_staff = 1 }
+    }
+    if = {
+        limit = { has_country_flag = wod_aid_donor NOT = { var:wod_aid_target = { exists = yes } } }
+        wod_end_aid = yes
+    }
+    if = {
+        limit = { has_country_flag = wod_aid_recipient NOT = { var:wod_aid_source = { exists = yes } } }
+        clr_country_flag = wod_aid_recipient
+        set_variable = { wod_aid_in = 0 }
+    }
+    if = {
+        limit = { has_country_flag = wod_offer_sent NOT = { var:wod_offer_to = { exists = yes } } }
+        clr_country_flag = wod_offer_sent
+        set_variable = { wod_talks = 4 }
+    }
+}

@@ -1,0 +1,38 @@
+on_actions = {
+    on_startup = {
+        effect = {
+            every_country = { limit = { exists = yes } wod_ensure_country = yes }
+        }
+    }
+    on_monthly = {
+        effect = {
+            if = { limit = { exists = yes } wod_monthly = yes }
+        }
+    }
+    on_new_term_election = {
+        effect = {
+            if = {
+                limit = { has_country_flag = wod_initialized }
+                subtract_from_variable = { wod_loyalty^wod_chief = 1 }
+                wod_seed_director = yes
+            }
+        }
+    }
+    on_state_control_changed = {
+        effect = {
+            if = {
+                limit = { FROM.FROM = { has_state_flag = wod_place } }
+                # The receiving government must collect fresh evidence.
+                FROM.FROM = {
+                    set_variable = { wod_district_seen = 0 }
+                    set_variable = { wod_local_report = 0 }
+                    set_variable = { wod_local_crime = 0 }
+                    clear_array = wod_local_seen
+                    resize_array = { array = wod_local_seen size = 23 value = 0 }
+                }
+                if = { limit = { has_country_flag = wod_initialized } wod_set_focus = yes }
+                FROM = { if = { limit = { has_country_flag = wod_initialized } wod_set_focus = yes } }
+            }
+        }
+    }
+}

@@ -1,0 +1,398 @@
+# Country spending is in millions here. IC_Econ_2024 converts net new money
+# into billions once, in the same calculation that the Finance preview uses.
+wod_rebalance = {
+    clamp_variable = { var = wod_funded min = 0 max = wod_cap }
+    clamp_variable = { var = wod_transfer min = 0 max = wod_funded }
+    clamp_variable = { var = wod_miami min = 0 max = wod_funded }
+    clamp_variable = { var = wod_enforce min = 0 max = 10 }
+    clamp_variable = { var = wod_intel min = 0 max = 10 }
+    clamp_variable = { var = wod_prevent min = 0 max = 10 }
+    clamp_variable = { var = wod_research min = 0 max = 10 }
+    # Redirect at most the existing health line. Transfer costs general service capacity.
+    if = {
+        limit = { cwic_economy_enabled = yes NOT = { has_country_flag = active_insurgency } }
+        set_temp_variable = { wod_existing = healthcare_expenditure }
+        subtract_from_temp_variable = { wod_existing = wod_health_cost }
+        clamp_temp_variable = { var = wod_existing min = 0 max = 1 }
+        multiply_temp_variable = { wod_existing = 1000 }
+        clamp_variable = { var = wod_transfer min = 0 max = wod_existing }
+    }
+    set_variable = { wod_rest = wod_funded }
+    subtract_from_variable = { wod_rest = wod_miami }
+    set_variable = { wod_added = wod_funded }
+    subtract_from_variable = { wod_added = wod_transfer }
+    set_variable = { wod_health_cost = wod_added }
+    add_to_variable = { wod_health_cost = wod_prevent }
+    add_to_variable = { wod_health_cost = wod_research }
+    divide_variable = { wod_health_cost = 1000 }
+    set_variable = { wod_police_cost = wod_enforce }
+    add_to_variable = { wod_police_cost = wod_intel }
+    add_to_variable = { wod_police_cost = wod_aid_out }
+    divide_variable = { wod_police_cost = 1000 }
+    set_variable = { wod_service_loss = wod_transfer }
+    multiply_variable = { wod_service_loss = 0.01 }
+    if = {
+        limit = { OR = { cwic_economy_disabled = yes has_country_flag = active_insurgency } }
+        set_variable = { wod_health_cost = 0 }
+        set_variable = { wod_police_cost = 0 }
+        set_variable = { wod_service_loss = 0 }
+    }
+    else_if = {
+        limit = { has_variable = cwic_gdp_monthly is_ai = no }
+        cwic_refresh_finance_display = yes
+    }
+}
+wod_seed_director = {
+    if = {
+        limit = { check_variable = { wod_tenure^wod_chief = 0 } }
+        set_variable = { wod_tenure^wod_chief = 1 }
+        random_list = {
+            40 = { set_variable = { wod_integrity^wod_chief = 8 } }
+            40 = { set_variable = { wod_integrity^wod_chief = 5 } }
+            20 = { set_variable = { wod_integrity^wod_chief = 2 } }
+        }
+        random_list = {
+            50 = { set_variable = { wod_skill^wod_chief = 4 } }
+            50 = { set_variable = { wod_skill^wod_chief = 7 } }
+        }
+        set_variable = { wod_loyalty^wod_chief = 5 }
+    }
+    set_variable = { wod_contacts = wod_network^wod_chief }
+    set_variable = { wod_expertise = wod_skill^wod_chief }
+    set_variable = { wod_trust = wod_loyalty^wod_chief }
+    set_variable = { wod_ambition = wod_career^wod_chief }
+}
+wod_ensure_country = {
+    if = {
+        limit = { NOT = { has_country_flag = wod_initialized } }
+        set_country_flag = wod_initialized
+        capital_scope = { PREV = { set_variable = { wod_location = PREV } } }
+        set_variable = { wod_substance = 0 }
+        set_variable = { wod_months = 0 }
+        set_variable = { wod_cycle = 0 }
+        set_variable = { wod_funded = 0 }
+        set_variable = { wod_transfer = 0 }
+        set_variable = { wod_miami = 0 }
+        set_variable = { wod_rest = 0 }
+        set_variable = { wod_reserved = 0 }
+        set_variable = { wod_enforce = 0 }
+        set_variable = { wod_intel = 0 }
+        set_variable = { wod_prevent = 0 }
+        set_variable = { wod_research = 0 }
+        set_variable = { wod_spill = 0 }
+        set_variable = { wod_aid_in = 0 }
+        set_variable = { wod_aid_out = 0 }
+        set_variable = { wod_audit_result = 0 }
+        set_variable = { wod_review_status = 0 }
+        set_variable = { wod_staff = 4 }
+        set_variable = { wod_clinics = 4 }
+        set_variable = { wod_coverage = 2 }
+        set_variable = { wod_cap = 2 }
+        set_variable = { wod_authority = 0 }
+        set_variable = { wod_penalty = 1 }
+        set_variable = { wod_phase = 0 }
+        set_variable = { wod_tab = 0 }
+        set_variable = { wod_chief = 0 }
+        set_variable = { wod_control = 1 }
+        set_variable = { wod_ceiling = 6 }
+        set_variable = { wod_safety = 50 }
+        set_variable = { wod_health = 45 }
+        set_variable = { wod_crime = 25 }
+        set_variable = { wod_trend = 0 }
+        set_variable = { wod_partner_trust = 4 }
+        set_variable = { wod_partner = USA }
+        set_variable = { wod_era = 0 }
+        resize_array = { array = wod_integrity size = 3 value = 0 }
+        resize_array = { array = wod_skill size = 3 value = 0 }
+        resize_array = { array = wod_loyalty size = 3 value = 0 }
+        resize_array = { array = wod_career size = 3 value = 0 }
+        resize_array = { array = wod_network size = 3 value = 0 }
+        resize_array = { array = wod_tenure size = 3 value = 0 }
+        wod_seed_director = yes
+        wod_seed_schedules = yes
+        if = {
+            limit = { tag = USA }
+            set_variable = { wod_partner = MEX }
+            set_variable = { wod_location = 1638 }
+            set_variable = { wod_cap = 0 }
+            set_variable = { wod_miami_queue = 600 }
+            set_variable = { wod_rest_queue = 400 }
+            set_variable = { wod_fl_queue = 1000 }
+            set_variable = { wod_chair_report = 1000 }
+            set_variable = { wod_previous_queue = 1000 }
+            set_variable = { wod_custody = 0 }
+        }
+        if = {
+            limit = { cwic_started_from_1980_bookmark = yes }
+            set_variable = { wod_market^0 = 14 }
+            set_variable = { wod_market^4 = 7 }
+            set_variable = { wod_market^5 = 10 }
+            set_variable = { wod_staff = 8 }
+            set_variable = { wod_clinics = 8 }
+            set_variable = { wod_coverage = 5 }
+            set_variable = { wod_cap = 6 }
+            set_variable = { wod_authority = 1 }
+            if = {
+                limit = { tag = USA }
+                set_country_flag = wod_act
+                set_country_flag = wod_reform_open
+                set_country_flag = wod_dea
+                set_variable = { wod_path = 1 }
+                set_variable = { wod_market^0 = 31 }
+                set_variable = { wod_market^2 = 16 }
+                set_variable = { wod_market^5 = 27 }
+                set_variable = { wod_seen^0 = 1 }
+                set_variable = { wod_estimate^0 = 28 }
+                set_variable = { wod_seen^5 = 1 }
+                set_variable = { wod_estimate^5 = 31 }
+                set_variable = { wod_cap = 10 }
+                set_variable = { wod_laws = 1 }
+                USA_War_on_Drugs_Setup = yes
+            }
+        }
+        wod_update_era = yes
+        wod_seed_regions = yes
+        wod_set_focus = yes
+    }
+}
+wod_update_era = {
+    # A mature service may open earlier. Unrest interrupts operations but never
+    # makes an existing office forget its mandate or rolls the calendar back.
+    if = {
+        limit = {
+            check_variable = { wod_era < 1 }
+            OR = {
+                date > 1959.12.31
+                AND = { date > 1952.12.31 check_variable = { wod_research > 1 } check_variable = { wod_staff > 5 } }
+            }
+        }
+        set_variable = { wod_era = 1 }
+    }
+    if = {
+        limit = {
+            check_variable = { wod_era < 2 }
+            OR = {
+                date > 1969.12.31
+                AND = { date > 1964.12.31 check_variable = { wod_staff > 7 } check_variable = { wod_clinics > 6 } check_variable = { wod_coverage > 7 } }
+            }
+        }
+        set_variable = { wod_era = 2 }
+    }
+    if = { limit = { check_variable = { wod_era < 3 } date > 1979.12.31 } set_variable = { wod_era = 3 } }
+    if = { limit = { check_variable = { wod_era < 4 } date > 2000.12.31 } set_variable = { wod_era = 4 } }
+}
+wod_update_services = {
+    # Staffing and facilities bind even when the economy game rule freezes Finance.
+    set_variable = { wod_capacity = wod_staff }
+    clamp_variable = { var = wod_capacity min = 0 max = wod_clinics }
+    if = {
+        limit = { OR = { cwic_economy_disabled = yes has_country_flag = active_insurgency } }
+        set_temp_variable = { wod_load = wod_enforce }
+        add_to_temp_variable = { wod_load = wod_intel }
+        add_to_temp_variable = { wod_load = wod_research }
+        add_to_temp_variable = { wod_load = wod_prevent }
+        add_to_temp_variable = { wod_load = wod_aid_out }
+        multiply_temp_variable = { wod_load = 0.25 }
+        subtract_from_variable = { wod_capacity = wod_load }
+        clamp_variable = { var = wod_capacity min = 0 }
+    }
+    set_variable = { wod_served = wod_funded }
+    add_to_variable = { wod_served = wod_aid_in }
+    set_temp_variable = { wod_slots = wod_capacity }
+    multiply_temp_variable = { wod_slots = 2 }
+    clamp_variable = { var = wod_served min = 0 max = wod_slots }
+    set_variable = { wod_effective = wod_enforce }
+    clamp_variable = { var = wod_effective min = 0 max = wod_staff }
+    # The enforcement office cannot use powers absent from the enacted text.
+    if = {
+        limit = { check_variable = { wod_authority = 0 } }
+        clamp_variable = { var = wod_effective min = 0 max = 3 }
+    }
+    else_if = {
+        limit = { check_variable = { wod_authority = 1 } }
+        clamp_variable = { var = wod_effective min = 0 max = 6 }
+    }
+    add_to_variable = { wod_effective = wod_authority }
+    if = { limit = { tag = USA } add_to_variable = { wod_effective = USA_war_on_drugs_level } }
+    set_variable = { wod_coverage = wod_intel }
+    add_to_variable = { wod_coverage = wod_expertise }
+    add_to_variable = { wod_coverage = wod_research }
+    if = { limit = { has_country_flag = wod_sharing } add_to_variable = { wod_coverage = 2 } }
+    clamp_variable = { var = wod_coverage min = 1 max = 20 }
+}
+wod_director_month = {
+    add_to_variable = { wod_tenure^wod_chief = 1 }
+    if = {
+        limit = { check_variable = { wod_control = 2 } check_variable = { wod_loyalty^wod_chief < 3 } }
+        # An estranged director can withhold a recommendation under prior approval.
+        if = {
+            limit = { OR = { has_country_flag = wod_delegate_ops has_country_flag = wod_delegate_grants } }
+            clr_country_flag = wod_delegate_ops
+            clr_country_flag = wod_delegate_grants
+            set_variable = { wod_urgent = 1 }
+            set_country_flag = { flag = wod_resignation days = 60 }
+        }
+    }
+    if = {
+        limit = { has_country_flag = wod_delegate_grants }
+        set_variable = { wod_funded = wod_cap }
+        clamp_variable = { var = wod_funded min = 0 max = wod_ceiling }
+        set_variable = { wod_miami = wod_funded }
+        if = { limit = { check_variable = { wod_chief = 0 } } multiply_variable = { wod_miami = 0.4 } }
+        else = { multiply_variable = { wod_miami = 0.6 } }
+        round_variable = wod_miami
+        if = {
+            limit = { check_variable = { wod_control > 0 } }
+            set_temp_variable = { wod_max_miami = wod_funded }
+            subtract_from_temp_variable = { wod_max_miami = wod_reserved }
+            clamp_temp_variable = { var = wod_max_miami min = 0 }
+            clamp_variable = { var = wod_miami min = 0 max = wod_max_miami }
+        }
+        if = {
+            limit = {
+                check_variable = { wod_integrity^wod_chief < 6 }
+                check_variable = { wod_funded > 3 }
+                check_variable = { wod_reserved > 0 }
+                check_variable = { wod_control < 2 }
+            }
+            random = {
+                chance = 22
+                set_variable = { wod_miami = wod_funded }
+                subtract_from_variable = { wod_miami = wod_reserved }
+                add_to_variable = { wod_miami = 1 }
+            }
+        }
+        wod_rebalance = yes
+    }
+    if = {
+        limit = { has_country_flag = wod_delegate_ops }
+        set_variable = { wod_enforce = wod_ceiling }
+        if = { limit = { check_variable = { wod_chief = 0 } } divide_variable = { wod_enforce = 2 } }
+        clamp_variable = { var = wod_enforce min = 0 max = 10 }
+        set_variable = { wod_intel = 2 }
+        if = { limit = { check_variable = { wod_control = 2 } } clamp_variable = { var = wod_enforce min = 0 max = 3 } }
+        wod_rebalance = yes
+    }
+    if = {
+        limit = { check_variable = { wod_era > 1 } }
+        random = {
+            chance = 12
+            add_to_variable = { wod_network^wod_chief = 1 }
+            add_to_variable = { wod_career^wod_chief = 1 }
+            clamp_variable = { var = wod_network^wod_chief min = 0 max = 10 }
+            wod_seed_director = yes
+        }
+    }
+}
+wod_florida_month = {
+    set_variable = { wod_previous_queue = wod_fl_queue }
+    add_to_variable = { wod_total_grants = wod_funded }
+    add_to_variable = { wod_total_transferred = wod_transfer }
+    add_to_variable = { wod_total_added = wod_added }
+    # Patients may leave a list without being admitted. Only the admissions count as service.
+    multiply_variable = { wod_miami_queue = 0.97 }
+    multiply_variable = { wod_rest_queue = 0.97 }
+    round_variable = wod_miami_queue
+    round_variable = wod_rest_queue
+    set_variable = { wod_admit_south = wod_miami }
+    set_variable = { wod_admit_north = wod_rest }
+    clamp_variable = { var = wod_admit_south min = 0 max = wod_capacity }
+    clamp_variable = { var = wod_admit_north min = 0 max = wod_capacity }
+    multiply_variable = { wod_admit_south = 8 }
+    multiply_variable = { wod_admit_north = 8 }
+    set_temp_variable = { wod_referrals = wod_health }
+    divide_temp_variable = { wod_referrals = 4 }
+    round_temp_variable = wod_referrals
+    add_to_variable = { wod_miami_queue = wod_referrals }
+    add_to_variable = { wod_rest_queue = wod_referrals }
+    clamp_variable = { var = wod_admit_south min = 0 max = wod_miami_queue }
+    clamp_variable = { var = wod_admit_north min = 0 max = wod_rest_queue }
+    subtract_from_variable = { wod_miami_queue = wod_admit_south }
+    subtract_from_variable = { wod_rest_queue = wod_admit_north }
+    clamp_variable = { var = wod_miami_queue min = 0 max = 32000 }
+    clamp_variable = { var = wod_rest_queue min = 0 max = 32000 }
+    set_variable = { wod_fl_queue = wod_miami_queue }
+    add_to_variable = { wod_fl_queue = wod_rest_queue }
+    set_variable = { wod_chair_report = wod_fl_queue }
+    set_temp_variable = { wod_obligation = wod_reserved }
+    clamp_temp_variable = { var = wod_obligation min = 0 max = wod_funded }
+    if = {
+        limit = { has_country_flag = wod_delegate_grants check_variable = { wod_rest < wod_obligation } NOT = { has_country_flag = wod_irregularity } }
+        set_country_flag = wod_irregularity
+        set_variable = { wod_responsible = wod_chief }
+        set_variable = { wod_receipt = wod_rest }
+        set_variable = { wod_promise = wod_obligation }
+        if = {
+            limit = { check_variable = { wod_integrity^wod_chief < 6 } }
+            multiply_variable = { wod_chair_report = 0.90 }
+            round_variable = wod_chair_report
+        }
+    }
+}
+wod_open_audit = {
+    if = {
+        limit = { NOT = { has_country_flag = wod_auditing } }
+        set_country_flag = wod_auditing
+        set_variable = { wod_audit_result = 1 }
+        set_variable = { wod_case_due = 0 }
+        set_variable = { wod_case_paid = 0 }
+        set_variable = { wod_case_evidence = 0 }
+        set_variable = { wod_case_chief = wod_chief }
+        if = {
+            limit = { has_country_flag = wod_irregularity }
+            set_variable = { wod_case_chief = wod_responsible }
+            set_variable = { wod_case_paid = wod_receipt }
+            set_variable = { wod_case_due = wod_promise }
+            if = {
+                limit = { OR = { check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } }
+                set_variable = { wod_case_evidence = 1 }
+            }
+            set_country_flag = wod_case_breach
+            clr_country_flag = wod_irregularity
+        }
+        country_event = { id = cwicdrugs.4 days = 10 }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = wod_second_pending } }
+        set_country_flag = wod_second_pending
+        set_variable = { wod_second_chief = wod_chief }
+        set_variable = { wod_second_paid = 0 }
+        set_variable = { wod_second_due = 0 }
+        set_variable = { wod_second_evidence = 0 }
+        if = {
+            limit = { has_country_flag = wod_irregularity }
+            set_country_flag = wod_second_breach
+            set_variable = { wod_second_chief = wod_responsible }
+            set_variable = { wod_second_paid = wod_receipt }
+            set_variable = { wod_second_due = wod_promise }
+            if = { limit = { OR = { check_variable = { wod_coverage > 7 } check_variable = { wod_control = 2 } } } set_variable = { wod_second_evidence = 1 } }
+            clr_country_flag = wod_irregularity
+        }
+        country_event = { id = cwicdrugs.11 days = 10 }
+    }
+}
+wod_audit_done = {
+    if = {
+        limit = { has_country_flag = wod_auditing }
+        clr_country_flag = wod_auditing
+        set_variable = { wod_audit_result = 2 }
+        if = {
+            limit = { has_country_flag = wod_case_breach }
+            clr_country_flag = wod_case_breach
+            set_variable = { wod_audit_result = 3 }
+            add_to_variable = { wod_shortfalls = 1 }
+            if = {
+                limit = { check_variable = { wod_case_evidence = 1 } }
+                subtract_from_variable = { wod_network^wod_case_chief = 3 }
+                clamp_variable = { var = wod_network^wod_case_chief min = 0 }
+                subtract_from_variable = { wod_loyalty^wod_case_chief = 2 }
+                add_to_variable = { wod_scandals = 1 }
+                add_stability = -0.005
+            }
+            else = { set_variable = { wod_audit_result = 4 } }
+        }
+        else = { add_to_variable = { wod_loyalty^wod_case_chief = 1 } }
+        set_variable = { wod_urgent = 1 }
+        wod_seed_director = yes
+    }
+}
