@@ -1,6 +1,6 @@
-# Domestic lending
+# Domestic lending catalogue and legacy schedules
 
-Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. Each country has two proposals. Compare the Treasury stake, the bank's contribution, the fixed annual interest rate and the expected industrial benefit. Choosing one commits both lenders. The Banking screen then tracks the loan until maturity.
+Use [Commercial banking](COMMERCIAL.md) for the current desk. The two national proposals below provide initial terms for competing lenders. The original single-loan flow is retained for compatibility and migration tests.
 
 These are **fictional financing proposals** for CWIC. Real institutions and naming dates provide historical context. The projects, partners, sizes, terms, interest rates and bonuses are game design choices. A name in this table does not establish a historical transaction.
 
@@ -31,7 +31,7 @@ Funding the American freight car order pays $24M out of the Treasury and reduces
 
 If the first payment instead falls during a credit crunch, the Treasury receives $800,000, loses $200,000 of principal and earns no interest that month. The bank writes off $800,000 of its own $4M scheduled principal. A return to normal restores benefits for the remaining term. It leaves previous losses in the ledger.
 
-## Rules and integration
+## Legacy rules and integration
 
 - A country can hold one domestic programme alongside an outgoing and an incoming overseas project. Active sovereign borrowing, overseas project slots and Japan's JRD missions remain separate.
 - Funding requires the economy and banking simulation, cash strictly greater than the Treasury stake and available domestic credit at least equal to the bank stake. Credit crunch, systemic crisis, civil war and sovereign default block origination. The click and decision effects check eligibility again when executed.
@@ -62,6 +62,6 @@ Run the [banking verification commands](README.md#files-generation-and-verificat
 
 ### Remaining acceptance and roadmap
 
-1. Check both 1949 and 1980 starts in an authorised native run. Inspect the Banking and Decisions tooltips, disabled states and tab switching. Confirm clicking one route disables the other, including across a save and reload.
+1. In both starts, inspect the Banking and Decisions tooltips, disabled states and tab switching. The [hands-off checks](COMMERCIAL.md#native-bookmark-checks) exercise the underlying effects. Confirm both routes reach the same live desk after conversion, including across a save and reload.
 2. Follow principal, first payment, stressed months, bank capital and maturity across real financial closes. Recheck a sovereign loan and Japan's overseas investment in parallel. Verify actual notification volume and AI take-up before tuning sizes or returns.
-3. Gather sources for further national partners, starting with development lenders outside Western Europe and North America. Keep independent commercial balance sheets and secondary loan sales as separate future design work.
+3. Gather sources for further national partners, starting with development lenders outside Western Europe and North America. Review historical predecessors and campaign ownership assumptions.

@@ -1,0 +1,58 @@
+cb_fundable = {
+	cwic_bank_enabled = yes
+	cwic_bank_ready = yes
+	has_country_flag = cwic_cb_active
+	has_civil_war = no
+	NOT = { has_country_flag = CWIC_DEFAULTED }
+	cwic_bank_in_crisis = no
+	check_variable = { cb_equity^cb_pick > 0 }
+	check_variable = { cb_closed^cb_pick = 0 }
+	check_variable = { cb_site_ok = 1 }
+	NOT = { check_variable = { cb_q_security > cb_amount } }
+	check_variable = { cb_draw > 0 }
+	check_variable = { cb_term > cb_q_grace }
+	check_variable = { cb_q_duration > 0 }
+	NOT = { check_variable = { cb_public < 0 } }
+	NOT = { check_variable = { cb_needed > cb_free } }
+	OR = { check_variable = { cb_public = 0 } check_variable = { currentMoney > cb_cost } }
+	OR = { NOT = { check_variable = { cb_case = 6 } } date > 1951.4.1 }
+	OR = { NOT = { check_variable = { cb_case = 9 } } date > 1957.5.2 }
+}
+cb_willing = {
+	cwic_bl_impaired = no
+	NOT = { check_variable = { cb_rate < cb_floor } }
+}
+
+cb_can_buy = {
+	check_variable = { cb_closed^cb_pick = 0 }
+	cwic_bank_enabled = yes
+	check_variable = { cb_value^cb_pick > 0 }
+	check_variable = { cb_equity^cb_pick > 0 }
+	check_variable = { cb_bid > 0 }
+	check_variable = { currentMoney > cb_bid_cost }
+	NOT = { check_variable = { cb_after_pct > 100 } }
+}
+
+cb_distressed = {
+	cwic_bank_enabled = yes
+	check_variable = { cb_closed^cb_pick = 0 }
+	NOT = { check_variable = { cb_equity^cb_pick > 0 } }
+}
+cb_reorganize = {
+	cwic_bank_enabled = yes
+	check_variable = { cb_closed^cb_pick = 0 }
+	NOT = { check_variable = { cb_share^cb_pick < 75 } }
+}
+
+cb_site_space = {
+	OR = {
+		AND = { check_variable = { cb_type = 1 } free_building_slots = { building = industrial_complex size > 0 include_locked = no } }
+		AND = { check_variable = { cb_type = 2 } free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no } }
+		AND = { check_variable = { cb_type = 3 } free_building_slots = { building = arms_factory size > 0 include_locked = no } }
+	}
+}
+cb_unfinished = {
+	check_variable = { cb_cursor < cb_l_id^num }
+	check_variable = { cb_l_facility^cb_cursor > 0 }
+	check_variable = { cb_l_done^cb_cursor = 0 }
+}

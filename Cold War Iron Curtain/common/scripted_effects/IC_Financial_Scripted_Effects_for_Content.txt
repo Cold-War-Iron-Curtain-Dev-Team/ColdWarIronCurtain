@@ -168,8 +168,12 @@ cwic_next_bilateral_payment = {
 
 # Borrower scope; i is the live ledger entry and the payment is already debited.
 cwic_credit_bilateral_loan_lender = {
+	# A linked commercial note already restores bank principal and routes
+	# any central share. Never pay the historical proxy a second time.
+	set_temp_variable = { cb_linked = 0 }
+	if = { limit = { check_variable = { i < cb_d_ref^num } } set_temp_variable = { cb_linked = cb_d_ref^i } }
 	if = {
-		limit = { check_variable = { debtOwnerArray^i > 0 } }
+		limit = { check_variable = { debtOwnerArray^i > 0 } check_variable = { cb_linked = 0 } }
 		var:debtOwnerArray^i = {
 			add_to_variable = { currentMoney = cwic_bilateral_payment_temp }
 		}
@@ -203,6 +207,7 @@ cwic_forgive_debt = {
 				add_to_temp_variable = { cwic_forgive_cost = cwic_forgive_total }
 				set_temp_variable = { cwic_released = cwic_forgive_total }
 				set_temp_variable = { cwic_released_bank = debtOwnerDomesticStatusArray^i }
+				if = { limit = { check_variable = { cb_d_ref^num > 0 } } set_temp_variable = { cb_loss_event = 1 } set_temp_variable = { cb_coupon = 0 } cb_repay_debt = yes }
 				cwic_release_loan_capacity = yes
 			}
 		}

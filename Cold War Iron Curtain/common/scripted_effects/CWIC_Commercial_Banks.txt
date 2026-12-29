@@ -1,0 +1,782 @@
+# Domestic commercial banks. Permanent bank slots, separate live contract and
+# collections arrays. Country amounts are in millions except national *_capital,
+# *_deposits, available_liquidity and currentMoney, which use billions.
+cb_init = {
+	if = {
+		limit = { cwic_bank_enabled = yes cwic_bank_ready = yes NOT = { has_country_flag = cwic_cb_active } }
+		cb_make_roster = yes
+		set_variable = { cb_pick = 0 }
+		set_variable = { cb_step = 1 }
+		set_variable = { cb_bid = 10 }
+		set_variable = { cb_split = 50 }
+		set_variable = { cb_insurance = 90 }
+		set_variable = { cb_business = 75 }
+		set_variable = { cb_normal = 50 }
+		set_variable = { cb_good = 40 }
+		set_variable = { cb_strain = 55 }
+		set_variable = { cb_crunch = 60 }
+		set_variable = { cb_crisis = 70 }
+		set_variable = { cb_remit = 50 }
+		set_variable = { cb_budget = 10 }
+		set_variable = { cb_rescue_amount = 1 }
+		set_variable = { cb_weight_sum = cb_name^num }
+		set_temp_variable = { cb_seed = cwic_bank_capital }
+		multiply_temp_variable = { cb_seed = 1000 }
+		set_temp_variable = { cb_per = cb_seed }
+		divide_temp_variable = { cb_per = cb_weight_sum }
+		for_each_loop = {
+			array = cb_name index = cb_k
+			set_variable = { cb_equity^cb_k = cb_per }
+			subtract_from_temp_variable = { cb_seed = cb_per }
+		}
+		add_to_variable = { cb_equity^0 = cb_seed }
+		set_country_flag = cwic_cb_active
+		if = {
+			limit = { check_variable = { cwic_bl_left > 0 } }
+			cb_migrate = yes
+		}
+		cb_targets = yes
+		cb_rollup = yes
+	}
+}
+
+# Convert the remaining schedule once, without a second disbursement.
+cb_migrate = {
+	set_temp_variable = { cwic_bl_q_case = cwic_bl_case }
+	set_temp_variable = { cwic_bl_q_private = cwic_bl_private }
+	set_temp_variable = { cwic_bl_q_public = cwic_bl_balance }
+	set_temp_variable = { cwic_bl_q_term = cwic_bl_left }
+	set_temp_variable = { cwic_bl_q_apr = cwic_bl_apr }
+	set_temp_variable = { cwic_bl_q_output = cwic_bl_output }
+	set_temp_variable = { cwic_bl_q_build = cwic_bl_build }
+	set_variable = { cb_q_duration = cwic_bl_left }
+	set_variable = { cb_serial = 1 }
+	cb_legacy_slot = yes
+	cb_append_loan = yes
+	set_variable = { cb_l_opened^0 = cwic_bl_last_day }
+	set_variable = { cb_last = cwic_bl_last_day }
+	set_variable = { cwic_bl_left = 0 }
+	set_variable = { cwic_bl_private = 0 }
+	set_variable = { cwic_bl_balance = 0 }
+}
+
+cb_targets = {
+	set_variable = { cb_target = cb_normal }
+	if = { limit = { cwic_bank_in_crisis = yes } set_variable = { cb_target = cb_crisis } }
+	else_if = { limit = { cwic_bank_in_crunch = yes } set_variable = { cb_target = cb_crunch } }
+	else_if = { limit = { cwic_bank_is_strained = yes } set_variable = { cb_target = cb_strain } }
+	else_if = { limit = { check_variable = { cb_growth > 399.99999 } } set_variable = { cb_target = cb_good } }
+}
+
+cb_growth_update = {
+	set_variable = { cb_growth = CWIC_gdp_growth_mom_annualized }
+	if = {
+		limit = { has_variable = cb_prev }
+		add_to_variable = { cb_growth = cb_prev }
+		if = {
+			limit = { has_variable = cb_older }
+			add_to_variable = { cb_growth = cb_older }
+			divide_variable = { cb_growth = 3 }
+		}
+		else = { divide_variable = { cb_growth = 2 } }
+		set_variable = { cb_older = cb_prev }
+	}
+	set_variable = { cb_prev = CWIC_gdp_growth_mom_annualized }
+	if = {
+		limit = { check_variable = { cwic_gdp_kept_last_year > 0.1 } }
+		add_to_variable = { cb_growth = CWIC_real_gdp_growth_yoy }
+		divide_variable = { cb_growth = 2 }
+	}
+	cb_targets = yes
+}
+
+# Rebuild derived totals. Neither opening the screen nor repricing creates cash.
+cb_rollup = {
+	if = { limit = { has_country_flag = cb_talks NOT = { check_variable = { cb_expiry > global.num_days } } } cb_cancel = yes }
+	cwic_bank_read_stress_modifiers = yes
+	cb_targets = yes
+	set_variable = { cb_committed = 0 }
+	set_variable = { cb_factory_use = 0 }
+	set_variable = { cb_failures = 0 }
+	set_variable = { cb_workouts = 0 }
+	set_variable = { cb_build = 0 }
+	set_variable = { cb_output = 0 }
+	set_temp_variable = { cb_pool = cwic_bank_base_pool }
+	if = { limit = { check_variable = { cwic_bank_capacity_factor > 0 } } multiply_temp_variable = { cb_pool = cwic_bank_capacity_factor } }
+	clamp_temp_variable = { var = cb_pool min = 1 }
+	multiply_temp_variable = { cb_pool = 1000 }
+	set_temp_variable = { cb_dep = cwic_bank_deposits }
+	multiply_temp_variable = { cb_dep = 1000 }
+	set_temp_variable = { cb_dep_left = cb_dep }
+	set_temp_variable = { cb_weight_left = cb_weight_sum }
+	for_each_loop = {
+		array = cb_name index = cb_b
+		set_variable = { cb_deposits^cb_b = cb_dep }
+		divide_variable = { cb_deposits^cb_b = cb_weight_sum }
+		multiply_variable = { cb_deposits^cb_b = cb_weight^cb_b }
+		if = { limit = { check_variable = { cb_weight_left = cb_weight^cb_b } check_variable = { cb_weight_left > 0 } } set_variable = { cb_deposits^cb_b = cb_dep_left } }
+		subtract_from_temp_variable = { cb_dep_left = cb_deposits^cb_b }
+		subtract_from_temp_variable = { cb_weight_left = cb_weight^cb_b }
+		set_variable = { cb_outstanding^cb_b = 0 }
+		set_variable = { cb_bad^cb_b = 0 }
+		set_variable = { cb_govt^cb_b = 0 }
+		set_variable = { cb_foreign^cb_b = 0 }
+	}
+	for_each_loop = {
+		array = cb_s_ref index = cb_srow
+		set_temp_variable = { cb_b = cb_s_slot^cb_srow }
+		if = { limit = { check_variable = { cb_s_home^cb_srow = 1 } }
+			add_to_variable = { cb_govt^cb_b = cb_s_face^cb_srow }
+		}
+		else = {
+			add_to_variable = { cb_foreign^cb_b = cb_s_face^cb_srow }
+			subtract_from_variable = { cb_foreign^cb_b = cb_s_central^cb_srow }
+		}
+	}
+	for_each_loop = {
+		array = cb_l_id index = cb_i
+		set_temp_variable = { cb_b = cb_l_bank^cb_i }
+		add_to_variable = { cb_factory_use = cb_l_factories^cb_i }
+		if = { limit = { check_variable = { cb_l_status^cb_i = 1 } } add_to_variable = { cb_workouts = 1 } }
+		if = {
+			limit = { check_variable = { cb_l_host^cb_i > 0 } }
+			add_to_variable = { cb_foreign^cb_b = cb_l_principal^cb_i }
+			add_to_variable = { cb_foreign^cb_b = cb_l_reserve^cb_i }
+		}
+		else = {
+			add_to_variable = { cb_outstanding^cb_b = cb_l_principal^cb_i }
+			add_to_variable = { cb_outstanding^cb_b = cb_l_reserve^cb_i }
+		}
+		if = {
+			limit = { check_variable = { cb_l_duration^cb_i > 0 } check_variable = { cb_l_status^cb_i = 0 }
+				OR = { check_variable = { cb_l_facility^cb_i = 0 } check_variable = { cb_l_done^cb_i = 1 } }
+				check_variable = { cb_l_host^cb_i = 0 } }
+			if = {
+				limit = { cwic_bl_impaired = no }
+				add_to_variable = { cb_build = cb_l_build^cb_i }
+				add_to_variable = { cb_output = cb_l_output^cb_i }
+			}
+			else_if = {
+				limit = { check_variable = { cb_l_force^cb_i = 1 } cwic_bank_in_crunch = yes has_civil_war = no NOT = { has_country_flag = CWIC_DEFAULTED } }
+				set_temp_variable = { cb_half = cb_l_build^cb_i }
+				divide_temp_variable = { cb_half = 2 }
+				add_to_variable = { cb_build = cb_half }
+				set_temp_variable = { cb_half = cb_l_output^cb_i }
+				divide_temp_variable = { cb_half = 2 }
+				add_to_variable = { cb_output = cb_half }
+			}
+		}
+	}
+	for_each_loop = {
+		array = cb_a_due index = cb_a
+		set_temp_variable = { cb_b = cb_a_lender^cb_a }
+		add_to_variable = { cb_bad^cb_b = cb_a_due^cb_a }
+	}
+	for_each_loop = {
+		array = cb_name index = cb_b
+		add_to_variable = { cb_committed = cb_outstanding^cb_b }
+		add_to_variable = { cb_committed = cb_bad^cb_b }
+		set_variable = { cb_limit^cb_b = cb_pool }
+		divide_variable = { cb_limit^cb_b = cb_weight_sum }
+		multiply_variable = { cb_limit^cb_b = cb_weight^cb_b }
+		set_variable = { cb_room^cb_b = cb_limit^cb_b }
+		subtract_from_variable = { cb_room^cb_b = cb_outstanding^cb_b }
+		subtract_from_variable = { cb_room^cb_b = cb_bad^cb_b }
+		subtract_from_variable = { cb_room^cb_b = cb_held^cb_b }
+		subtract_from_variable = { cb_room^cb_b = cb_foreign^cb_b }
+		subtract_from_variable = { cb_room^cb_b = cb_govt^cb_b }
+		clamp_variable = { var = cb_room^cb_b min = 0 }
+		cb_limits = yes
+		if = {
+			limit = { check_variable = { cb_closed^cb_b = 0 } NOT = { check_variable = { cb_equity^cb_b > 0 } } }
+			add_to_variable = { cb_failures = 1 }
+		}
+		set_variable = { cb_value^cb_b = cb_equity^cb_b }
+		set_temp_variable = { cb_risk = cb_bad^cb_b }
+		multiply_temp_variable = { cb_risk = 0.36 }
+		subtract_from_variable = { cb_value^cb_b = cb_risk }
+		add_to_variable = { cb_value^cb_b = cb_income^cb_b }
+		clamp_variable = { var = cb_value^cb_b min = 0 }
+	}
+	cwic_bank_sync_stress_and_modifiers = yes
+}
+
+cb_acquire = {
+	cb_rollup = yes
+	set_temp_variable = { cb_new = cb_bid }
+	multiply_temp_variable = { cb_new = cb_split }
+	divide_temp_variable = { cb_new = 100 }
+	set_temp_variable = { cb_buy = cb_bid }
+	subtract_from_temp_variable = { cb_buy = cb_new }
+	set_temp_variable = { cb_owned = cb_value^cb_pick }
+	multiply_temp_variable = { cb_owned = cb_share^cb_pick }
+	divide_temp_variable = { cb_owned = 100 }
+	set_temp_variable = { cb_for_sale = cb_value^cb_pick }
+	subtract_from_temp_variable = { cb_for_sale = cb_owned }
+	if = {
+		limit = {
+			cwic_bank_enabled = yes
+			check_variable = { cb_closed^cb_pick = 0 }
+			check_variable = { cb_value^cb_pick > 0 }
+			check_variable = { cb_equity^cb_pick > 0 }
+			check_variable = { cb_bid > 0 }
+			NOT = { check_variable = { cb_buy > cb_for_sale } }
+		}
+		set_temp_variable = { cwic_elective_cost = cb_bid }
+		divide_temp_variable = { cwic_elective_cost = 1000 }
+		cwic_try_elective_spend = yes
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			add_to_temp_variable = { cb_owned = cb_bid }
+			set_temp_variable = { cb_after = cb_value^cb_pick }
+			add_to_temp_variable = { cb_after = cb_new }
+			multiply_temp_variable = { cb_owned = 100 }
+			divide_temp_variable = { cb_owned = cb_after }
+			set_variable = { cb_share^cb_pick = cb_owned }
+			add_to_variable = { cb_equity^cb_pick = cb_new }
+			divide_temp_variable = { cb_new = 1000 }
+			add_to_variable = { cwic_bank_capital = cb_new }
+			cb_rollup = yes
+		}
+	}
+}
+
+cb_sell = {
+	cb_rollup = yes
+	if = {
+		limit = {
+			cwic_bank_enabled = yes
+			check_variable = { cb_closed^cb_pick = 0 }
+			check_variable = { cb_value^cb_pick > 0 }
+			check_variable = { cb_equity^cb_pick > 0 }
+			check_variable = { cb_share^cb_pick > 0 }
+			check_variable = { cb_bid > 0 }
+		}
+		set_temp_variable = { cb_points = cb_bid }
+		clamp_temp_variable = { var = cb_points max = cb_share^cb_pick }
+		subtract_from_variable = { cb_share^cb_pick = cb_points }
+		multiply_temp_variable = { cb_points = cb_value^cb_pick }
+		divide_temp_variable = { cb_points = 100 }
+		add_to_variable = { cwic_bl_cash_carry = cb_points }
+		cb_receipt = yes
+	}
+}
+
+cb_receipt = {
+	if = {
+		limit = { check_variable = { cwic_bl_cash_carry > 0.00999 } }
+		set_temp_variable = { money_change_temp = cwic_bl_cash_carry }
+		divide_temp_variable = { money_change_temp = 1000 }
+		set_temp_variable = { cb_posted = money_change_temp }
+		multiply_temp_variable = { cb_posted = 1000 }
+		subtract_from_variable = { cwic_bl_cash_carry = cb_posted }
+		cwic_change_money = yes
+		set_temp_variable = { money_change_temp = 0 }
+		set_temp_variable = { money_change_temp_mil = 0 }
+	}
+}
+
+# Quotes use persistent fields only. The catalog's cwic_bl_q_* temporaries
+# never cross a click boundary. One editor per country, many signed contracts.
+cb_open = {
+	cb_init = yes
+	if = {
+		limit = { has_country_flag = cwic_cb_active }
+		set_variable = { cwic_bank_page = 5 }
+		if = { limit = { NOT = { has_variable = cb_case } } cb_offer_a = yes }
+		cb_check_history = yes
+		cb_rollup = yes
+		cb_preview = yes
+	}
+}
+
+cb_cancel = {
+	if = {
+		limit = { has_country_flag = cb_talks }
+		set_variable = { cb_held^cb_partner = 0 }
+		clr_country_flag = cb_talks
+	}
+}
+
+cb_offer_a = { cwic_bl_terms_a = yes cb_offer = yes }
+cb_offer_b = { cwic_bl_terms_b = yes cb_offer = yes }
+cb_offer = {
+	cb_cancel = yes
+	set_variable = { cb_case = cwic_bl_q_case }
+	set_variable = { cb_base = cwic_bl_q_private }
+	add_to_variable = { cb_base = cwic_bl_q_public }
+	set_variable = { cb_amount = cb_base }
+	set_variable = { cb_public = cwic_bl_q_public }
+	set_variable = { cb_term = cwic_bl_q_term }
+	set_variable = { cb_q_duration = cwic_bl_q_term }
+	set_variable = { cb_apr = cwic_bl_q_apr }
+	set_variable = { cb_base_build = cwic_bl_q_build }
+	set_variable = { cb_base_output = cwic_bl_q_output }
+	set_variable = { cb_q_grace = 0 }
+	set_variable = { cb_q_mode = 0 }
+	set_variable = { cb_q_cover = 0 }
+	set_variable = { cb_q_early = 0 }
+	set_variable = { cb_q_security = 0 }
+	set_variable = { cb_site = 0 }
+	set_variable = { cb_facility = 0 }
+	set_variable = { cb_review = 0 }
+	cb_rollup = yes
+	cb_preview = yes
+}
+
+cb_next = {
+	cb_cancel = yes
+	set_variable = { cb_consent = 0 }
+	add_to_variable = { cb_pick = 1 }
+	if = { limit = { NOT = { check_variable = { cb_pick < cb_name^num } } } set_variable = { cb_pick = 0 } }
+	set_variable = { cb_review = 0 }
+	cb_rollup = yes
+	cb_preview = yes
+}
+
+cb_preview = {
+	cb_check_cursor = yes
+	cb_quote_shares = yes
+	cb_price_purchase = yes
+	cb_failure_cost = yes
+	set_variable = { cb_draw = cb_amount }
+	subtract_from_variable = { cb_draw = cb_public }
+	set_variable = { cb_rate = cb_apr }
+	# The second catalog offer is normally the specialist's field.
+	set_variable = { cb_fit = 0 }
+	if = {
+		limit = {
+			OR = {
+				AND = { check_variable = { cb_kind^cb_pick = 3 }
+					OR = {
+						AND = { check_variable = { cb_charter = 0 } check_variable = { cb_base_output > 0 } }
+						AND = { check_variable = { cb_charter = 1 } check_variable = { cb_base_build > 0 } }
+						AND = { check_variable = { cb_charter = 2 } check_variable = { cb_facility = 2 } }
+						AND = { check_variable = { cb_charter = 3 } OR = { check_variable = { cb_case = 2 } check_variable = { cb_case = 9 } } }
+					}
+				}
+				AND = { check_variable = { cb_kind^cb_pick = 2 } check_variable = { cb_case = 2 } }
+				AND = {
+					check_variable = { cb_kind^cb_pick = 1 }
+					OR = { check_variable = { cb_case = 4 } check_variable = { cb_case = 6 } check_variable = { cb_case = 10 } check_variable = { cb_case = 14 } }
+				}
+			}
+		}
+		set_variable = { cb_fit = 1 }
+		subtract_from_variable = { cb_rate = 0.5 }
+	}
+	set_temp_variable = { cb_margin = cb_pick }
+	multiply_temp_variable = { cb_margin = 0.1 }
+	add_to_variable = { cb_rate = cb_margin }
+	if = { limit = { check_variable = { cb_bad^cb_pick > 0 } } add_to_variable = { cb_rate = 0.5 } }
+	clamp_variable = { var = cb_rate min = 0.1 max = 25 }
+	# Minimum commercial return. State influence is continuous, even for
+	# minority owners. A majority may explicitly override a negative margin.
+	set_variable = { cb_floor = cwic_bank_policy_rate }
+	set_temp_variable = { cb_backing = cb_share^cb_pick }
+	multiply_temp_variable = { cb_backing = 0.01 }
+	subtract_from_variable = { cb_floor = cb_backing }
+	set_temp_variable = { cb_cover_adj = cb_q_cover }
+	multiply_temp_variable = { cb_cover_adj = 0.01 }
+	subtract_from_variable = { cb_floor = cb_cover_adj }
+	if = { limit = { check_variable = { cb_fit > 0 } } subtract_from_variable = { cb_floor = 1 } }
+	if = { limit = { check_variable = { cb_priority^cb_pick = cb_case } }
+		subtract_from_variable = { cb_floor = cb_backing }
+	}
+	if = { limit = { check_variable = { cb_review > 0 } NOT = { check_variable = { cb_share^cb_pick < 25 } } } subtract_from_variable = { cb_floor = 0.25 } }
+	if = { limit = { check_variable = { cb_priority^cb_pick = cb_case } NOT = { check_variable = { cb_share^cb_pick < 50 } } } subtract_from_variable = { cb_floor = 0.5 } }
+	if = { limit = { check_variable = { cb_mandate^cb_pick = cb_case } check_variable = { cb_share^cb_pick = 100 } } subtract_from_variable = { cb_floor = 1 } }
+	cb_industry_quote = yes
+	set_variable = { cb_q_reserve = 0 }
+	if = {
+		limit = { check_variable = { cb_q_mode = 1 } }
+		set_variable = { cb_q_reserve = cb_draw }
+		multiply_variable = { cb_q_reserve = cb_rate }
+		multiply_variable = { cb_q_reserve = cb_q_grace }
+		divide_variable = { cb_q_reserve = 1200 }
+	}
+	set_variable = { cb_needed = cb_draw }
+	add_to_variable = { cb_needed = cb_q_reserve }
+	set_variable = { cb_cost = cb_public }
+	divide_variable = { cb_cost = 1000 }
+	# Rebuild pre-hold room from the current ceiling. Adding the hold to
+	# already-clamped room could authorize a stale deal after a limit cut.
+	set_variable = { cb_free = cb_limit^cb_pick }
+	subtract_from_variable = { cb_free = cb_outstanding^cb_pick }
+	subtract_from_variable = { cb_free = cb_bad^cb_pick }
+	subtract_from_variable = { cb_free = cb_govt^cb_pick }
+	subtract_from_variable = { cb_free = cb_foreign^cb_pick }
+	clamp_variable = { var = cb_free min = 0 }
+	set_temp_variable = { cb_national = available_liquidity }
+	multiply_temp_variable = { cb_national = 1000 }
+	clamp_variable = { var = cb_free max = cb_national }
+	set_variable = { cb_gap = cb_needed }
+	subtract_from_variable = { cb_gap = cb_free }
+	clamp_variable = { var = cb_gap min = 0 }
+}
+
+cb_hold = {
+	cb_rollup = yes
+	cb_preview = yes
+	if = {
+		limit = { cb_fundable = yes }
+		if = {
+			limit = { NOT = { has_country_flag = cb_talks } }
+			set_variable = { cb_expiry = global.num_days }
+			add_to_variable = { cb_expiry = 30 }
+		}
+		set_country_flag = cb_talks
+		set_variable = { cb_partner = cb_pick }
+		set_variable = { cb_held^cb_pick = cb_needed }
+		set_variable = { cb_hold_rate = cb_rate }
+		cb_rollup = yes
+	}
+}
+
+cb_confirm = {
+	set_temp_variable = { cb_order = 0 }
+	cb_sign = yes
+}
+cb_order_loan = {
+	set_temp_variable = { cb_order = 1 }
+	cb_sign = yes
+}
+cb_sign = {
+	cb_rollup = yes
+	cb_preview = yes
+	if = {
+		limit = {
+			cb_fundable = yes
+			has_country_flag = cb_talks
+			check_variable = { cb_expiry > global.num_days }
+			check_variable = { cb_pick = cb_partner }
+			check_variable = { cb_held^cb_pick = cb_needed }
+			check_variable = { cb_hold_rate = cb_rate }
+			OR = {
+				AND = { check_variable = { cb_order = 0 } cb_willing = yes }
+				AND = { check_variable = { cb_order = 1 } check_variable = { cb_share^cb_pick > 50 } }
+			}
+		}
+		set_temp_variable = { cwic_elective_paid = 1 }
+		if = {
+			limit = { check_variable = { cb_public > 0 } }
+			set_temp_variable = { cwic_elective_cost = cb_cost }
+			cwic_try_elective_spend = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			cb_cancel = yes
+			set_temp_variable = { cwic_bl_q_case = cb_case }
+			set_temp_variable = { cwic_bl_q_term = cb_term }
+			set_temp_variable = { cwic_bl_q_private = cb_draw }
+			set_temp_variable = { cwic_bl_q_public = cb_public }
+			set_temp_variable = { cwic_bl_q_apr = cb_rate }
+			set_temp_variable = { cwic_bl_q_build = cb_base_build }
+			set_temp_variable = { cwic_bl_q_output = cb_base_output }
+			multiply_temp_variable = { cwic_bl_q_build = cb_amount }
+			divide_temp_variable = { cwic_bl_q_build = cb_base }
+			multiply_temp_variable = { cwic_bl_q_output = cb_amount }
+			divide_temp_variable = { cwic_bl_q_output = cb_base }
+			divide_temp_variable = { cwic_bl_q_output = cb_scale }
+			divide_temp_variable = { cwic_bl_q_build = cb_scale }
+			set_variable = { cb_q_force = 0 }
+			if = { limit = { cwic_bank_in_crunch = yes } set_variable = { cb_q_force = 1 } }
+			add_to_variable = { cb_serial = 1 }
+			cb_append_loan = yes
+			set_temp_variable = { cb_spent = cb_draw }
+			divide_temp_variable = { cb_spent = 1000 }
+			subtract_from_variable = { available_liquidity = cb_spent }
+			cb_rollup = yes
+			cb_preview = yes
+		}
+	}
+}
+
+# Called once after the national pulse. Old claims are collected before fresh
+# missed payments are added. Reverse iteration keeps removals safe.
+cb_month = {
+	if = {
+		limit = { cwic_bank_enabled = yes cwic_bank_ready = yes check_variable = { cb_last < global.num_days } }
+		set_variable = { cb_last = global.num_days }
+		if = { limit = { has_global_flag = cwic_bank_log_every_month } set_temp_variable = { cb_stage = 0 } cb_observe = yes }
+		if = { limit = { has_country_flag = cb_talks NOT = { check_variable = { cb_expiry > global.num_days } } } cb_cancel = yes }
+		if = { limit = { check_variable = { cb_until < global.num_days } } set_variable = { cb_incoming = 0 } }
+		cb_growth_update = yes
+		set_temp_variable = { cb_haircut = 0 }
+		if = { limit = { OR = { has_civil_war = yes has_country_flag = CWIC_DEFAULTED cwic_bank_in_crisis = yes } } set_temp_variable = { cb_haircut = 0.5 } }
+		else_if = { limit = { cwic_bank_in_crunch = yes } set_temp_variable = { cb_haircut = 0.2 } }
+		for_each_loop = {
+			array = cb_name index = cb_k
+			multiply_variable = { cb_income^cb_k = 0.91667 }
+		}
+		set_temp_variable = { cb_late_count = cb_a_due^num }
+		set_temp_variable = { cb_a = cb_late_count }
+		for_loop_effect = {
+			end = cb_late_count value = cb_a_step
+			subtract_from_temp_variable = { cb_a = 1 }
+			cb_collect = yes
+		}
+		set_temp_variable = { cb_count = cb_l_id^num }
+		set_temp_variable = { cb_i = cb_count }
+		for_loop_effect = {
+			end = cb_count value = cb_contract_step
+			subtract_from_temp_variable = { cb_i = 1 }
+			if = { limit = { check_variable = { cb_l_opened^cb_i < global.num_days } } cb_service = yes }
+		}
+		cb_receipt = yes
+		cb_pay_guarantees = yes
+		cb_rollup = yes
+		cb_check_history = yes
+		if = { limit = { is_ai = yes } cb_manage_distress = yes }
+		if = { limit = { is_ai = yes check_variable = { cb_change > 0 } is_historical_focus_on = yes } cb_accept_history = yes }
+		if = { limit = { is_ai = yes check_variable = { cb_incoming > 0 } } cb_accept_site = yes }
+		if = {
+			limit = { is_ai = yes cwic_bank_is_healthy = yes check_variable = { currentMoney > 0.5 }
+				check_variable = { available_liquidity > 0.25 } check_variable = { cwic_bl_ai_year < global.year } }
+			cb_ai = yes
+		}
+		if = { limit = { has_variable = cb_case } cb_preview = yes }
+		if = { limit = { has_global_flag = cwic_bank_log_every_month } set_temp_variable = { cb_stage = 1 } cb_observe = yes }
+	}
+}
+
+cb_ai = {
+	set_variable = { cwic_bl_ai_year = global.year }
+	if = { limit = { has_country_flag = cwic_bl_last_a } cb_offer_b = yes clr_country_flag = cwic_bl_last_a }
+	else = { cb_offer_a = yes set_country_flag = cwic_bl_last_a }
+	set_temp_variable = { cb_best = 100 }
+	for_each_loop = {
+		array = cb_name index = cb_candidate
+		set_variable = { cb_pick = cb_candidate }
+		cb_preview = yes
+		if = {
+			limit = { cb_fundable = yes cb_willing = yes check_variable = { cb_rate < cb_best } }
+			set_temp_variable = { cb_best = cb_rate }
+			set_temp_variable = { cb_winner = cb_candidate }
+		}
+	}
+	if = {
+		limit = { check_variable = { cb_best < 100 } }
+		set_variable = { cb_pick = cb_winner }
+		cb_hold = yes
+		cb_confirm = yes
+	}
+}
+
+cb_service = {
+	set_temp_variable = { cb_b = cb_l_bank^cb_i }
+	set_temp_variable = { cb_distress = cb_haircut }
+	if = { limit = { check_variable = { cb_l_rate^cb_i > 8 } check_variable = { cb_growth < 0 } } add_to_temp_variable = { cb_distress = 0.1 } }
+	if = { limit = { check_variable = { cb_l_force^cb_i = 1 } check_variable = { cb_growth < 0 } } add_to_temp_variable = { cb_distress = 0.1 } }
+	if = {
+		limit = { check_variable = { cb_l_facility^cb_i > 0 } check_variable = { cb_l_done^cb_i = 0 } }
+		if = { limit = { check_variable = { cb_l_status^cb_i = 0 } } cb_build_month = yes }
+	}
+	else_if = {
+		limit = { check_variable = { cb_l_duration^cb_i > 0 } }
+		subtract_from_variable = { cb_l_duration^cb_i = 1 }
+	}
+	if = {
+		limit = { check_variable = { cb_l_term^cb_i > 0 } }
+		set_temp_variable = { cb_interest = cb_l_principal^cb_i }
+		multiply_temp_variable = { cb_interest = cb_l_rate^cb_i }
+		divide_temp_variable = { cb_interest = 1200 }
+		if = {
+			limit = { check_variable = { cb_l_grace^cb_i > 0 } }
+			subtract_from_variable = { cb_l_grace^cb_i = 1 }
+			if = {
+				limit = { check_variable = { cb_l_mode^cb_i = 1 } }
+				if = {
+					limit = { check_variable = { cb_l_grace^cb_i = 0 } }
+					add_to_variable = { cb_l_principal^cb_i = cb_l_reserve^cb_i }
+					set_variable = { cb_l_reserve^cb_i = 0 }
+				}
+			}
+			else_if = { limit = { check_variable = { cb_l_mode^cb_i = 0 } check_variable = { cb_distress = 0 } } cb_earn = yes }
+		}
+		else = {
+			set_temp_variable = { cb_due = cb_l_principal^cb_i }
+			divide_temp_variable = { cb_due = cb_l_term^cb_i }
+			set_variable = { cb_l_past^cb_i = cb_due }
+			set_temp_variable = { cb_due_public = cb_l_public^cb_i }
+			divide_temp_variable = { cb_due_public = cb_l_term^cb_i }
+			if = {
+				limit = { check_variable = { cb_distress = 0 } }
+				cb_earn = yes
+				set_temp_variable = { cb_pub_income = cb_l_public^cb_i }
+				multiply_temp_variable = { cb_pub_income = cb_l_rate^cb_i }
+				divide_temp_variable = { cb_pub_income = 1200 }
+				add_to_variable = { cwic_bl_cash_carry = cb_pub_income }
+			}
+			subtract_from_variable = { cb_l_principal^cb_i = cb_due }
+			subtract_from_variable = { cb_l_public^cb_i = cb_due_public }
+			set_temp_variable = { cb_pub_loss = cb_due_public }
+			multiply_temp_variable = { cb_pub_loss = cb_distress }
+			subtract_from_temp_variable = { cb_due_public = cb_pub_loss }
+			add_to_variable = { cb_public_loss = cb_pub_loss }
+			add_to_variable = { cwic_bl_cash_carry = cb_due_public }
+			set_temp_variable = { cb_missed = cb_due }
+			multiply_temp_variable = { cb_missed = cb_distress }
+			if = {
+				limit = { check_variable = { cb_missed > 0 } }
+				set_temp_variable = { cb_advance = 0 }
+				add_to_variable = { cb_l_unpaid^cb_i = cb_missed }
+				cb_append_late = yes
+			}
+		}
+		subtract_from_variable = { cb_l_term^cb_i = 1 }
+	}
+	if = {
+		limit = { check_variable = { cb_l_unpaid^cb_i > 0 } }
+		add_to_variable = { cb_l_age^cb_i = 1 }
+		if = {
+			limit = { check_variable = { cb_l_age^cb_i > 2 } NOT = { check_variable = { cb_l_unpaid^cb_i < cb_l_past^cb_i } } check_variable = { cb_l_status^cb_i = 0 } }
+			set_variable = { cb_l_status^cb_i = 1 }
+			set_variable = { cb_l_factories^cb_i = 0 }
+			if = {
+				limit = { check_variable = { cb_l_early^cb_i = 1 } }
+				for_each_loop = {
+					array = cb_a_due index = cb_j
+					if = {
+						limit = { check_variable = { cb_a_contract^cb_j = cb_l_id^cb_i } check_variable = { cb_a_advance^cb_j = 0 } }
+						set_variable = { cb_a_advance^cb_j = cb_a_due^cb_j }
+						multiply_variable = { cb_a_advance^cb_j = cb_a_guarantee^cb_j }
+						divide_variable = { cb_a_advance^cb_j = 100 }
+						add_to_variable = { cb_guarantees^cb_b = cb_a_advance^cb_j }
+					}
+				}
+			}
+		}
+	}
+	else = {
+		set_variable = { cb_l_age^cb_i = 0 }
+		if = {
+			limit = { check_variable = { cb_l_term^cb_i = 0 } check_variable = { cb_l_duration^cb_i = 0 } }
+			cb_erase_loan = yes
+		}
+	}
+}
+
+cb_earn = {
+	add_to_variable = { cb_income^cb_b = cb_interest }
+	add_to_variable = { cb_equity^cb_b = cb_interest }
+	add_to_variable = { cb_net = cb_interest }
+}
+
+cb_collect = {
+	set_temp_variable = { cb_b = cb_a_lender^cb_a }
+	add_to_variable = { cb_a_age^cb_a = 1 }
+	set_temp_variable = { cb_recovery = 0.1 }
+	if = { limit = { check_variable = { cb_a_age^cb_a > 12 } } set_temp_variable = { cb_recovery = 0.02 } }
+	else_if = { limit = { check_variable = { cb_a_age^cb_a > 3 } } set_temp_variable = { cb_recovery = 0.05 } }
+	if = { limit = { check_variable = { cb_growth < 0 } } multiply_temp_variable = { cb_recovery = 0.5 } }
+	else_if = { limit = { check_variable = { cb_growth > 399.99999 } } multiply_temp_variable = { cb_recovery = 1.5 } }
+	multiply_temp_variable = { cb_recovery = cb_a_due^cb_a }
+	add_to_variable = { cb_recovered = cb_recovery }
+	subtract_from_variable = { cb_a_due^cb_a = cb_recovery }
+	set_temp_variable = { cb_cleared = cb_recovery }
+	cb_refund_guarantee = yes
+	if = {
+		limit = { check_variable = { cb_a_age^cb_a > 23 } }
+		set_temp_variable = { cb_loss = cb_a_due^cb_a }
+		add_to_temp_variable = { cb_cleared = cb_loss }
+		subtract_from_variable = { cb_equity^cb_b = cb_loss }
+		subtract_from_variable = { cb_net = cb_loss }
+		add_to_variable = { cb_written = cb_loss }
+		multiply_temp_variable = { cb_loss = cb_a_guarantee^cb_a }
+		divide_temp_variable = { cb_loss = 100 }
+		subtract_from_temp_variable = { cb_loss = cb_a_advance^cb_a }
+		add_to_variable = { cb_guarantees^cb_b = cb_loss }
+		set_variable = { cb_a_due^cb_a = 0 }
+	}
+	for_each_loop = {
+		array = cb_l_id index = cb_link
+		if = {
+			limit = { check_variable = { cb_l_id^cb_link = cb_a_contract^cb_a } }
+			subtract_from_variable = { cb_l_unpaid^cb_link = cb_cleared }
+			clamp_variable = { var = cb_l_unpaid^cb_link min = 0 }
+		}
+	}
+	if = { limit = { check_variable = { cb_a_due^cb_a = 0 } } cb_erase_late = yes }
+}
+
+cb_pay_guarantees = {
+	for_each_loop = {
+		array = cb_name index = cb_k
+		if = {
+			limit = { check_variable = { cb_guarantees^cb_k > 0.00999 } }
+			set_temp_variable = { cwic_elective_cost = cb_guarantees^cb_k }
+			divide_temp_variable = { cwic_elective_cost = 1000 }
+			set_temp_variable = { cb_paid = cwic_elective_cost }
+			multiply_temp_variable = { cb_paid = 1000 }
+			cwic_try_elective_spend = yes
+			if = {
+				limit = { check_variable = { cwic_elective_paid = 1 } }
+				subtract_from_variable = { cb_guarantees^cb_k = cb_paid }
+				add_to_variable = { cb_equity^cb_k = cb_paid }
+				add_to_variable = { cb_net = cb_paid }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { cb_guarantees^cb_k < 0 } }
+			subtract_from_variable = { cwic_bl_cash_carry = cb_guarantees^cb_k }
+			add_to_variable = { cb_equity^cb_k = cb_guarantees^cb_k }
+			add_to_variable = { cb_net = cb_guarantees^cb_k }
+			set_variable = { cb_guarantees^cb_k = 0 }
+		}
+	}
+	cb_post_capital = yes
+}
+
+cb_post_capital = {
+	set_temp_variable = { cb_delta = cb_net }
+	divide_temp_variable = { cb_delta = 1000 }
+	add_to_variable = { cwic_bank_capital = cb_delta }
+	multiply_temp_variable = { cb_delta = 1000 }
+	subtract_from_variable = { cb_net = cb_delta }
+}
+
+cb_check_cursor = {
+	if = { limit = { NOT = { check_variable = { cb_cursor < cb_l_id^num } } } set_variable = { cb_cursor = 0 } }
+}
+
+cb_quote_shares = {
+	set_variable = { cb_after_pct = 0 }
+	set_variable = { cb_bid_cost = cb_bid }
+	divide_variable = { cb_bid_cost = 1000 }
+	if = {
+		limit = { check_variable = { cb_value^cb_pick > 0 } }
+		set_temp_variable = { cb_top_up = cb_bid }
+		multiply_temp_variable = { cb_top_up = cb_split }
+		divide_temp_variable = { cb_top_up = 100 }
+		add_to_temp_variable = { cb_top_up = cb_value^cb_pick }
+		set_variable = { cb_after_pct = cb_value^cb_pick }
+		multiply_variable = { cb_after_pct = cb_share^cb_pick }
+		divide_variable = { cb_after_pct = 100 }
+		add_to_variable = { cb_after_pct = cb_bid }
+		multiply_variable = { cb_after_pct = 100 }
+		divide_variable = { cb_after_pct = cb_top_up }
+	}
+}
+
+cb_refund_guarantee = {
+	if = {
+		limit = { check_variable = { cb_a_advance^cb_a > 0 } }
+		set_temp_variable = { cb_refund = cb_recovery }
+		multiply_temp_variable = { cb_refund = cb_a_guarantee^cb_a }
+		divide_temp_variable = { cb_refund = 100 }
+		clamp_temp_variable = { var = cb_refund max = cb_a_advance^cb_a }
+		subtract_from_variable = { cb_a_advance^cb_a = cb_refund }
+		subtract_from_variable = { cb_guarantees^cb_b = cb_refund }
+	}
+}
+
+# Opt in using the existing monthly banking diagnostics flag. Bank keys are
+# permanent country-local slots. Both book snapshots use millions.
+cb_observe = {
+	for_each_loop = {
+		array = cb_name index = cb_log
+		log = "CWIC_CB1;[ROOT.GetTag];[?global.num_days|0];[?cb_stage|0];[?cb_log|0];[?cb_name^cb_log|0];[?cb_closed^cb_log|0];[?cb_share^cb_log|5];[?cb_equity^cb_log|5];[?cb_deposits^cb_log|5];[?cb_limit^cb_log|5];[?cb_outstanding^cb_log|5];[?cb_held^cb_log|5];[?cb_bad^cb_log|5];[?cb_govt^cb_log|5];[?cb_foreign^cb_log|5];[?cb_room^cb_log|5];[?cb_guarantees^cb_log|5]"
+	}
+	log = "CWIC_CB2;[ROOT.GetTag];[?global.num_days|0];[?cb_stage|0];[?currentMoney|5];[?cwic_bl_cash_carry|5];[?cb_committed|5];[?cb_recovered|5];[?cb_written|5];[?cb_claims|5];[?cb_compensated|5];[?cb_cash_due|5];[?cb_money_out|5];[?cb_retained|5];[?cb_l_id^num|0];[?cb_a_due^num|0];[?cb_s_ref^num|0]"
+}
