@@ -54,6 +54,12 @@ python _tools/check_us_congress_gui.py --game-dir "D:\SteamLibrary\steamapps\com
 
 The civic checker reads the generated Clausewitz scripts and exercises them with a small interpreter. It checks nominee selection from the convention pages, independent qualification, winner effects, both guided calendar variants, existing game rules, prior service, the handover date, four recount paths, cross-term sponsorship, eight combinations of farm policy outcomes, and repeated monthly pulses with and without newspapers. Its two starting histories are fixtures. A copied in-memory state is not an HOI4 save and reload. The Congress checker models temporary ideas at the moment of passage and compares the CIA tooltip against the three modifiers in the underlying game idea.
 
+### Results on the implementation branch
+
+* The script checker reports zero errors. The observer’s 253 AI cases and the Congress audit’s 537 bill thresholds passed.
+* The civic checker parsed 275 events and 4,932 English keys. All 168 entries reached the winner event through a simulated convention or independent candidacy. Both calendar variants and the separate House and Senate scenarios passed. Regeneration produced a clean diff.
+* All three test profiles were generated and parsed. Live verification is incomplete. The first launch reported a DirectX texture allocation failure. The isolated retry was stopped during loading as available system commit fell below 5 GB. Neither attempt reached the accelerated assertions. The two long campaigns, real saves and reloads, popup pacing, focus layout and multiplayer still need native verification.
+
 ### Native profiles
 
 `python _tools/usa_legacy/native.py smoke D:/CWIC_USL_smoke` creates a new profile at an unused path and prints the game arguments. Use `1949` or `1980` instead of `smoke` for uninterrupted observation through February 2001, with a different unused directory per run. The profile references this worktree and adds a separate testing overlay. The smoke profile accelerates successive administrations into 1980, fixes two vote totals and invokes the transition early. It is unsuitable for a normal campaign. The long profiles log opening history, six results and the retrospective without changing election outcomes. Inspect the profile’s game log for `USLQA|PASS` and `USLQA|FAIL`, and check the error log for new script errors. Separately inspect focus layout, event text, interrupted votes and saves reloaded during a recount in the game.
