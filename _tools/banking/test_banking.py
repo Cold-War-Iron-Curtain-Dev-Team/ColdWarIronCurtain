@@ -413,6 +413,25 @@ class BankingBuildAndFormatTests(unittest.TestCase):
             row = next(r for r in selectors["GetCWICBankStressTier"] if ev.all(get(r, "trigger", []), st))
             self.assertEqual(get(row, "localization_key"), expected)
 
+    def test_currency_labels_preserve_each_amount(self):
+        # HOI4 removes the text between a pair of dollar signs as a key reference.
+        for path in (bb.YML, bb.YML.with_name("CWIC_Commercial_l_english.yml")):
+            for line in path.read_text(encoding="utf-8-sig").splitlines():
+                literal = re.sub(r"\$\w+\$", "", line)
+                self.assertLessEqual(literal.count("$"), 1, line)
+
+    def test_finance_title_leaves_room_for_banking(self):
+        gui = (MOD / "interface/Finance_Tab.gui").read_text(encoding="utf-8-sig")
+
+        def widget(name):
+            body = gui.split(f'name = "{name}"', 1)[1].split("\n\t\t}", 1)[0]
+            return parse(body)
+
+        title = widget("trade_title")
+        button = widget("cwic_bank_screen_open")
+        right = int(get(get(title, "position"), "x")) + int(get(title, "maxWidth"))
+        self.assertLessEqual(right, int(get(get(button, "position"), "x")))
+
     def test_gui_and_finance_tab_bindings(self):
         sgui = get(parse(SCREEN_SGUI.read_text(encoding="utf-8-sig")), "scripted_gui")
         bank_gui = get(sgui, "cwic_banking_screen")
