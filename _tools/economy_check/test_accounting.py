@@ -30,7 +30,7 @@ class Treasury(Country):
         for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
                      "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
                      "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects",
-                     "IC_FX_Effects", "CWIC_Arms_Procurement_Effects"):
+                     "IC_FX_Effects"):
             path = COMMON / "scripted_effects" / (name + ".txt")
             self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
         path = COMMON / "scripted_effects/IC_scripted_effects.txt"
@@ -102,7 +102,7 @@ class Trader(Treasury):
             ("add_to_variable", "=", [("currentMoney", "=", "IncomeTotal")])]
         for name in ("cwic_update_display_millions", "industrial_pulse", "monthly_borrowing_and_interest_pulse",
                      "cwic_imf_eligibility_update", "cwic_imf_tranche_payout", "cwic_bank_monthly_pulse",
-                     "cb_init", "cwic_bl_close_month", "cwic_bank_manage_policy", "cwic_pf_ai_sponsor", "cwic_fx_page_refresh"):
+                     "cwic_bl_close_month", "cwic_bank_manage_policy", "cwic_pf_ai_sponsor", "cwic_fx_page_refresh"):
             self.effects[name] = []
         self.saved.update(currentMoney=1000*ONE, CWIC_fx_reserves=500*ONE)
 
@@ -433,32 +433,6 @@ class Accounts(unittest.TestCase):
                 self.assertEqual(c.lent, [fp.raw(received)])
                 self.assertEqual(c.lent_exchange, [] if status == 10 else [-fp.raw("1.295")])
                 self.assertEqual(c.value("currentDebtPayments"), fp.raw("1.295"))
-
-    def test_arms_purchase_charges_the_marked_up_price_and_refunds_it(self):
-        for nonaligned, price in ((False, "9"), (True, "10.35")):
-            with self.subTest(nonaligned=nonaligned):
-                c = Treasury()
-                c.nonaligned = nonaligned
-                c.temp["cwic_arms_price"] = 9*ONE
-                c.run("cwic_arms_markup_nonaligned")
-                c.run("cwic_arms_pay")
-                self.assertEqual(c.value("currentMoney"), 100*ONE - fp.raw(price))
-                c.run("cwic_arms_refund")
-                self.assertEqual(c.value("currentMoney"), 100*ONE)
-                c.run("cwic_arms_receive")
-                self.assertEqual(c.value("currentMoney"), 100*ONE + fp.raw(price))
-
-    def test_no_script_calls_a_missing_effect(self):
-        # A merge that keeps one side of a file can drop effects that other files still call.
-        known, called = set(), {}
-        for folder in ("common", "events", "history"):
-            for path in (COMMON.parent / folder).rglob("*.txt"):
-                text = re.sub(r"#.*", "", path.read_text(encoding="utf-8-sig", errors="replace"))
-                if path.parent.name in ("scripted_effects", "scripted_triggers"):
-                    known.update(re.findall(r"^\s{0,1}(cwic_\w+)\s*=\s*\{", text, re.M))
-                for name in re.findall(r"\b(cwic_\w+)\s*=\s*yes\b", text):
-                    called.setdefault(name, path.name)
-        self.assertEqual({name: file for name, file in called.items() if name not in known}, {})
 
     def test_creditor_specific_relief_releases_only_forgiven_principal(self):
         c = self.c

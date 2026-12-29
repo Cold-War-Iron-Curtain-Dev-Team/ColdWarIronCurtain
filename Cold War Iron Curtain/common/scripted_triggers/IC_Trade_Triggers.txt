@@ -243,13 +243,44 @@ cwic_arms_gives_aid = {
 	}
 }
 
+# Provider scope, PREV = recipient: its output per head is at least twice the recipient's.
+cwic_ind_tech_better = {
+	set_temp_variable = { cwic_arm_t = PREV.grossdomesticproductcapita }
+	multiply_temp_variable = { cwic_arm_t = 2 }
+	check_variable = { cwic_arm_t > 0 }
+	NOT = { check_variable = { cwic_arm_t > grossdomesticproductcapita } }
+}
+
+# Provider scope, PREV = recipient: it sells technical help to the countries it would license to.
+cwic_ind_gives_tech = {
+	cwic_ind_tech_better = yes
+	cwic_arms_gives_licence = yes
+}
+
+# Donor scope, PREV = recipient: AI USA and USSR give it to three countries at a time while their allowance covers two years.
+cwic_ind_gives_tech_aid = {
+	OR = {
+		tag = USA
+		tag = SOV
+	}
+	check_variable = { cwic_tec_n < 3 }
+	cwic_ind_tech_better = yes
+	set_temp_variable = { cwic_arm_t = PREV.grossdomesticproduct }
+	multiply_temp_variable = { cwic_arm_t = 6 }
+	check_variable = { cwic_arm_aid > cwic_arm_t }
+	cwic_arms_gives_aid = yes
+}
+
 # Player window: the money and the reserves free of other orders cover the first batch of the drafted contract.
 cwic_arms_draft_affordable = {
 	OR = {
 		cwic_arms_draft_paid = yes
 		AND = {
 			check_variable = { cwic_as_trm = 2 }
-			check_variable = { cwic_as_g = 0 }
+			OR = {
+				check_variable = { cwic_as_g = 0 }
+				check_variable = { cwic_as_g = 4 }
+			}
 		}
 	}
 }
@@ -261,5 +292,45 @@ cwic_arms_draft_paid = {
 	OR = {
 		check_variable = { CWIC_reserve_currency > 0 }
 		check_variable = { cwic_fxv_free > cwic_arm_t }
+	}
+}
+
+# Player window: another choice of terms exists for the draft.
+cwic_arms_draft_has_terms = {
+	NOT = { check_variable = { cwic_as_g = 1 } }
+	NOT = { check_variable = { cwic_as_g = 5 } }
+	OR = {
+		check_variable = { cwic_as_trm > 0 }
+		check_variable = { cwic_as_cr > 0 }
+		check_variable = { cwic_as_ai > 0 }
+	}
+}
+
+# Player window, line i of the contracts.
+cwic_arms_deal_can_end = {
+	check_variable = { cwic_ad_left^i > 0 }
+	OR = {
+		check_variable = { cwic_ad_b^i = 0 }
+		check_variable = { cwic_ad_state^i = 7 }
+		check_variable = { cwic_ad_state^i = 5 }
+		check_variable = { cwic_ad_m^i < 0 }
+	}
+}
+
+# Player window: the draft is for equipment or machinery, with a quantity and a number of months.
+cwic_arms_draft_buys = {
+	NOT = { check_variable = { cwic_as_m = 0 } }
+	OR = {
+		check_variable = { cwic_as_g < 2 }
+		check_variable = { cwic_as_g = 3 }
+	}
+}
+
+# Player window: the draft is a licence or technical help, described in words.
+cwic_arms_draft_text = {
+	NOT = { check_variable = { cwic_as_m = 0 } }
+	OR = {
+		check_variable = { cwic_as_g = 2 }
+		check_variable = { cwic_as_g > 3 }
 	}
 }

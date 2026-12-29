@@ -140,7 +140,8 @@ def compare(old, new):
             failures.append(f'{effect} does not match the approved elective form')
     if CALL.search(re.sub(r'#[^\n]*', '', new[ENVIRONMENT])):
         failures.append('cwic_change_money remains in CWIC_Enviroment.txt')
-    if render(parse(old[PULSE])) != render(parse(new[PULSE])):
+    pulse = new[PULSE].replace('\t\tcwic_crops_food = yes\n', '', 1)  # phase 4 step 7: export crops take land from food
+    if render(parse(old[PULSE])) != render(parse(pulse)):
         failures.append(f'{PULSE} changed')
     if environment_entries(old[STATE_GUI]) != environment_entries(new[STATE_GUI]):
         failures.append(f'{STATE_GUI} environment campaign entries changed')

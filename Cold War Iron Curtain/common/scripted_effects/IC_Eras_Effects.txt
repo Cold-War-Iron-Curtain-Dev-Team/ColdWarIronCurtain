@@ -1,0 +1,444 @@
+# Decades and national situations: relative returns by sector (0 agriculture, 1 extraction, 2 heavy industry, 3 manufacturing,
+# 4 construction, 5 commercial services, 6 finance, 7 tourism, 8 public and household services). They shift output between sectors and
+# add next to nothing to the total. See docs/economy_phase_4_plan.md, step 6.
+# global.cwic_era 0 before 1950, 1-5 for the 1950s to the 1990s, which last to the end; global.cwic_era_r returns in force,
+# global.cwic_era_b those the campaign started with. Country: cwic_sit_w^0-8 weight of each situation, 0 to 1; cwic_sit^0-2 the one
+# in force per slot (index + 1, 0 none): structure 0-3, policy 4-6, trouble 7-8; cwic_sit_m^0-2 months since the slot changed;
+# cwic_ret returns from era and situations together, cwic_ret_e the era's part, cwic_ret_b the part starting GDP already contains.
+
+# Temp cwic_er_k: fills global.cwic_era_t with the returns of that decade.
+cwic_era_table = {
+	clear_array = global.cwic_era_t
+	resize_array = { array = global.cwic_era_t value = 0 size = 9 }
+	if = {
+		limit = { check_variable = { cwic_er_k = 1 } }
+		set_variable = { global.cwic_era_t^0 = -0.025 }
+		set_variable = { global.cwic_era_t^1 = 0.02 }
+		set_variable = { global.cwic_era_t^2 = 0.06 }
+		set_variable = { global.cwic_era_t^3 = 0.02 }
+		set_variable = { global.cwic_era_t^4 = 0.05 }
+		set_variable = { global.cwic_era_t^5 = -0.015 }
+		set_variable = { global.cwic_era_t^6 = -0.03 }
+		set_variable = { global.cwic_era_t^8 = -0.015 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_er_k = 2 } }
+		set_variable = { global.cwic_era_t^0 = -0.03 }
+		set_variable = { global.cwic_era_t^2 = 0.02 }
+		set_variable = { global.cwic_era_t^3 = 0.05 }
+		set_variable = { global.cwic_era_t^4 = 0.03 }
+		set_variable = { global.cwic_era_t^5 = -0.02 }
+		set_variable = { global.cwic_era_t^6 = -0.02 }
+		set_variable = { global.cwic_era_t^7 = 0.04 }
+		set_variable = { global.cwic_era_t^8 = -0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_er_k = 3 } }
+		set_variable = { global.cwic_era_t^0 = 0.03 }
+		set_variable = { global.cwic_era_t^1 = 0.08 }
+		set_variable = { global.cwic_era_t^2 = -0.06 }
+		set_variable = { global.cwic_era_t^3 = -0.03 }
+		set_variable = { global.cwic_era_t^4 = -0.02 }
+		set_variable = { global.cwic_era_t^5 = 0.005 }
+		set_variable = { global.cwic_era_t^6 = 0.02 }
+		set_variable = { global.cwic_era_t^7 = -0.02 }
+		set_variable = { global.cwic_era_t^8 = 0.025 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_er_k = 4 } }
+		set_variable = { global.cwic_era_t^0 = -0.03 }
+		set_variable = { global.cwic_era_t^1 = -0.06 }
+		set_variable = { global.cwic_era_t^2 = -0.05 }
+		set_variable = { global.cwic_era_t^3 = 0.02 }
+		set_variable = { global.cwic_era_t^4 = -0.01 }
+		set_variable = { global.cwic_era_t^5 = 0.02 }
+		set_variable = { global.cwic_era_t^6 = 0.06 }
+		set_variable = { global.cwic_era_t^7 = 0.03 }
+		set_variable = { global.cwic_era_t^8 = -0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_er_k = 5 } }
+		set_variable = { global.cwic_era_t^0 = -0.04 }
+		set_variable = { global.cwic_era_t^1 = -0.04 }
+		set_variable = { global.cwic_era_t^2 = -0.04 }
+		set_variable = { global.cwic_era_t^3 = -0.01 }
+		set_variable = { global.cwic_era_t^4 = -0.02 }
+		set_variable = { global.cwic_era_t^5 = 0.04 }
+		set_variable = { global.cwic_era_t^6 = 0.05 }
+		set_variable = { global.cwic_era_t^7 = 0.04 }
+		set_variable = { global.cwic_era_t^8 = -0.02 }
+	}
+}
+
+# Any scope, monthly from the world tick and once before the first country is set up. The decade comes from the date; returns move
+# towards its table by 0.2 points a month, so a new decade takes about four years to replace the last one.
+cwic_era_update = {
+	cwic_plant_frontier = yes
+	set_temp_variable = { cwic_er_k = { value = cwic_pl_f subtract = 1940 divide = 10 max = 0 min = 5 } }
+	cwic_era_table = yes
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_era_r^num = 9 } } }
+		set_variable = { global.cwic_era = cwic_er_k }
+		clear_array = global.cwic_era_r
+		clear_array = global.cwic_era_b
+		for_each_loop = {
+			array = global.cwic_era_t
+			value = v
+			add_to_array = { global.cwic_era_r = v }
+			add_to_array = { global.cwic_era_b = v }
+		}
+	}
+	else = {
+		for_loop_effect = {
+			end = 9
+			value = i
+			add_to_variable = { global.cwic_era_r^i = { value = global.cwic_era_t^i subtract = global.cwic_era_r^i max = -0.002 min = 0.002 } }
+		}
+		if = {
+			limit = { check_variable = { cwic_er_k > global.cwic_era } }
+			set_variable = { global.cwic_era = cwic_er_k }
+			if = {
+				limit = { check_variable = { global.cwic_era = 1 } }
+				news_event = { id = cwic_era.1 }
+			}
+			else_if = {
+				limit = { check_variable = { global.cwic_era = 2 } }
+				news_event = { id = cwic_era.2 }
+			}
+			else_if = {
+				limit = { check_variable = { global.cwic_era = 3 } }
+				news_event = { id = cwic_era.3 }
+			}
+			else_if = {
+				limit = { check_variable = { global.cwic_era = 4 } }
+				news_event = { id = cwic_era.4 }
+			}
+			else_if = {
+				limit = { check_variable = { global.cwic_era = 5 } }
+				news_event = { id = cwic_era.5 }
+			}
+		}
+	}
+}
+
+# Country scope, before the state pass, after cwic_growth_inputs knows whether the country is still being set up. Temps for the pass:
+# cwic_rx^0-8 factor per sector since the start, cwic_rg_p, _m and _r average return of the workforce outside developed buildings in a
+# poor, a middle and a rich state, cwic_rg^0-8 return per bonus group (same order as cwic_bon).
+cwic_returns_inputs = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_era_r^num = 9 } } }
+		cwic_era_update = yes
+	}
+	clear_temp_array = cwic_rx
+	clear_temp_array = cwic_rd
+	for_loop_effect = {
+		end = 9
+		value = i
+		set_temp_variable = { cwic_rt = 0 }
+		if = {
+			limit = { check_variable = { cwic_ret^num = 9 } }
+			set_temp_variable = { cwic_rt = { value = cwic_ret^i subtract = cwic_ret_b^i } }
+		}
+		add_to_temp_array = { cwic_rd = cwic_rt }
+		add_to_temp_variable = { cwic_rt = 1 }
+		add_to_temp_array = { cwic_rx = cwic_rt }
+	}
+	set_temp_variable = { cwic_rg_p = { value = cwic_rd^0 multiply = 0.48 add = { value = cwic_rd^2 multiply = 0.02 } add = { value = cwic_rd^3 multiply = 0.09 } add = { value = cwic_rd^4 multiply = 0.03 } add = { value = cwic_rd^5 multiply = 0.19 } add = { value = cwic_rd^6 multiply = 0.01 } add = { value = cwic_rd^7 multiply = 0.01 } add = { value = cwic_rd^8 multiply = 0.17 } } }
+	set_temp_variable = { cwic_rg_m = { value = cwic_rd^0 multiply = 0.16 add = { value = cwic_rd^2 multiply = 0.07 } add = { value = cwic_rd^3 multiply = 0.13 } add = { value = cwic_rd^4 multiply = 0.08 } add = { value = cwic_rd^5 multiply = 0.28 } add = { value = cwic_rd^6 multiply = 0.04 } add = { value = cwic_rd^7 multiply = 0.02 } add = { value = cwic_rd^8 multiply = 0.22 } } }
+	set_temp_variable = { cwic_rg_r = { value = cwic_rd^2 multiply = 0.07 add = { value = cwic_rd^3 multiply = 0.07 } add = { value = cwic_rd^4 multiply = 0.12 } add = { value = cwic_rd^5 multiply = 0.29 } add = { value = cwic_rd^6 multiply = 0.08 } add = { value = cwic_rd^7 multiply = 0.04 } add = { value = cwic_rd^8 multiply = 0.33 } } }
+	set_temp_variable = { cwic_rz = { value = grossdomesticproductcapita max = 0.01 log = 2.718281828 subtract = 1 divide = 3 max = 0 min = 1 } }
+	set_temp_variable = { cwic_rz_r = { value = cwic_rz multiply = 2 subtract = 1 max = 0 } }
+	set_temp_variable = { cwic_rz_p = { value = 1 subtract = cwic_rz subtract = cwic_rz max = 0 } }
+	clear_temp_array = cwic_rg
+	set_temp_variable = { cwic_rt = { value = cwic_rd^2 multiply = 0.25 add = { value = cwic_rd^3 multiply = 0.55 } add = { value = cwic_rd^4 multiply = 0.2 } } }
+	add_to_temp_array = { cwic_rg = cwic_rt }
+	set_temp_variable = { cwic_rt = { value = cwic_rd^5 multiply = 0.45 add = { value = cwic_rd^6 multiply = 0.35 } add = { value = cwic_rd^7 multiply = 0.05 } add = { value = cwic_rd^8 multiply = 0.15 } } }
+	add_to_temp_array = { cwic_rg = cwic_rt }
+	add_to_temp_array = { cwic_rg = cwic_rd^2 }
+	add_to_temp_array = { cwic_rg = cwic_rd^2 }
+	add_to_temp_array = { cwic_rg = cwic_rd^2 }
+	add_to_temp_array = { cwic_rg = cwic_rd^2 }
+	set_temp_variable = { cwic_rt = { value = cwic_rd^3 subtract = cwic_rd^0 multiply = 0.8 multiply = cwic_rz add = cwic_rd^0 } }
+	add_to_temp_array = { cwic_rg = cwic_rt }
+	add_to_temp_array = { cwic_rg = cwic_rd^1 }
+	set_temp_variable = { cwic_rt = { value = 1 subtract = cwic_rz_p subtract = cwic_rz_r multiply = cwic_rg_m add = { value = cwic_rz_p multiply = cwic_rg_p } add = { value = cwic_rz_r multiply = cwic_rg_r } } }
+	add_to_temp_array = { cwic_rg = cwic_rt }
+}
+
+# Country scope, after the state pass and cwic_plant_update. A situation holds for a year at least, and leaves only past an exit
+# threshold well away from its entry threshold. None of the conditions reads GDP growth or the returns themselves.
+cwic_situations_update = {
+	set_temp_variable = { cwic_si_new = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_bon_n < 2 }
+				AND = { is_ai = yes check_variable = { cwic_bon_n < 4 } }
+				NOT = { check_variable = { cwic_sit_w^num = 9 } }
+			}
+		}
+		set_temp_variable = { cwic_si_new = 1 }
+		clear_array = cwic_sit
+		clear_array = cwic_sit_m
+		clear_array = cwic_sit_w
+		resize_array = { array = cwic_sit value = 0 size = 3 }
+		resize_array = { array = cwic_sit_m value = 12 size = 3 }
+		resize_array = { array = cwic_sit_w value = 0 size = 9 }
+	}
+	# Percent of GDP, raw oil per factory, income against the leader
+	set_temp_variable = { cwic_si_g = { value = grossdomesticproduct multiply = 0.1 max = 0.0001 } }
+	set_temp_variable = { cwic_si_agr = { value = cwic_sec^0 divide = cwic_si_g } }
+	set_temp_variable = { cwic_si_ext = { value = cwic_sec^1 divide = cwic_si_g } }
+	set_temp_variable = { cwic_si_ind = { value = cwic_sec^2 add = cwic_sec^3 divide = cwic_si_g } }
+	set_temp_variable = { cwic_si_srv = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 divide = cwic_si_g } }
+	set_temp_variable = { cwic_si_oil = { value = resource_produced@oil divide = { value = num_of_civilian_factories add = 2 } } }
+	set_temp_variable = { cwic_si_pc = { value = grossdomesticproductcapita divide = { value = global.cwic_ref_gdp_pc max = 0.01 } } }
+	set_temp_variable = { cwic_si_io = { value = cwic_gr_inv multiply = cwic_gr_ord } }
+	for_loop_effect = {
+		end = 3
+		value = cwic_si_s
+		add_to_variable = { cwic_sit_m^cwic_si_s = cwic_gr_step }
+		set_temp_variable = { cwic_si_k = cwic_sit^cwic_si_s }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_si_new = 1 }
+					check_variable = { cwic_sit_m^cwic_si_s > 11 }
+				}
+				NOT = { cwic_situation_stays = yes }
+			}
+			set_temp_variable = { cwic_si_k = 0 }
+			if = {
+				limit = { check_variable = { cwic_si_s = 0 } }
+				if = {
+					limit = { cwic_sit_resource_starts = yes }
+					set_temp_variable = { cwic_si_k = 2 }
+				}
+				else_if = {
+					limit = { cwic_sit_agrarian_starts = yes }
+					set_temp_variable = { cwic_si_k = 1 }
+				}
+				else_if = {
+					limit = { cwic_sit_commercial_starts = yes }
+					set_temp_variable = { cwic_si_k = 3 }
+				}
+				else_if = {
+					limit = { cwic_sit_mature_starts = yes }
+					set_temp_variable = { cwic_si_k = 4 }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { cwic_si_s = 1 } }
+				if = {
+					limit = { cwic_sit_planned_starts = yes }
+					set_temp_variable = { cwic_si_k = 5 }
+				}
+				else_if = {
+					limit = { cwic_sit_home_starts = yes }
+					set_temp_variable = { cwic_si_k = 6 }
+				}
+				else_if = {
+					limit = { cwic_sit_export_starts = yes }
+					set_temp_variable = { cwic_si_k = 7 }
+				}
+			}
+			else = {
+				if = {
+					limit = { cwic_sit_isolation_starts = yes }
+					set_temp_variable = { cwic_si_k = 8 }
+				}
+				else_if = {
+					limit = { cwic_sit_stagnation_starts = yes }
+					set_temp_variable = { cwic_si_k = 9 }
+				}
+			}
+			if = {
+				limit = { NOT = { check_variable = { cwic_si_k = cwic_sit^cwic_si_s } } }
+				if = {
+					limit = { has_global_flag = cwic_ft_obs_enabled }
+					log = "CWIC_SIT;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_si_s|.0];[?cwic_sit^cwic_si_s|.0];[?cwic_si_k|.0];[?cwic_si_new|.0]"
+				}
+				set_variable = { cwic_sit^cwic_si_s = cwic_si_k }
+				set_variable = { cwic_sit_m^cwic_si_s = 0 }
+			}
+		}
+	}
+	# A situation takes two years to come into full force and as long to fade. The one a country starts with is already in its GDP.
+	set_temp_variable = { cwic_si_p = { value = cwic_gr_step divide = 24 } }
+	if = {
+		limit = { check_variable = { cwic_si_new = 1 } }
+		set_temp_variable = { cwic_si_p = 1 }
+	}
+	set_temp_variable = { cwic_si_m = { value = cwic_si_p multiply = -1 } }
+	for_loop_effect = {
+		end = 9
+		value = i
+		set_temp_variable = { cwic_si_t = 0 }
+		set_temp_variable = { cwic_si_k = { value = i add = 1 } }
+		if = {
+			limit = { is_in_array = { array = cwic_sit value = cwic_si_k } }
+			set_temp_variable = { cwic_si_t = 1 }
+		}
+		add_to_variable = { cwic_sit_w^i = { value = cwic_si_t subtract = cwic_sit_w^i max = cwic_si_m min = cwic_si_p } }
+	}
+	clear_array = cwic_ret
+	clear_array = cwic_ret_e
+	for_each_loop = {
+		array = global.cwic_era_r
+		value = v
+		add_to_array = { cwic_ret = v }
+		add_to_array = { cwic_ret_e = v }
+	}
+	if = {	# agrarian economy
+		limit = { check_variable = { cwic_sit_w^0 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^0 multiply = 0.02 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^0 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^0 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^0 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^0 multiply = 0.01 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^0 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^8 = { value = cwic_sit_w^0 multiply = -0.02 } }
+	}
+	if = {	# resource dependence
+		limit = { check_variable = { cwic_sit_w^1 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^1 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^1 = { value = cwic_sit_w^1 multiply = 0.05 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^1 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^1 multiply = 0.03 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^1 multiply = 0.03 } }
+		add_to_variable = { cwic_ret^8 = { value = cwic_sit_w^1 multiply = 0.01 } }
+	}
+	if = {	# commercial centre
+		limit = { check_variable = { cwic_sit_w^2 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^2 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^2 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^2 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^2 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^2 multiply = 0.04 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^2 multiply = 0.04 } }
+		add_to_variable = { cwic_ret^7 = { value = cwic_sit_w^2 multiply = 0.04 } }
+		add_to_variable = { cwic_ret^8 = { value = cwic_sit_w^2 multiply = -0.02 } }
+	}
+	if = {	# mature industry
+		limit = { check_variable = { cwic_sit_w^3 > 0 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^3 multiply = -0.04 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^3 multiply = -0.025 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^3 multiply = 0.02 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^3 multiply = 0.03 } }
+		add_to_variable = { cwic_ret^8 = { value = cwic_sit_w^3 multiply = 0.01 } }
+	}
+	if = {	# planned heavy industry
+		limit = { check_variable = { cwic_sit_w^4 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^4 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^1 = { value = cwic_sit_w^4 multiply = 0.04 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^4 multiply = 0.06 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^4 multiply = -0.01 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^4 multiply = 0.03 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^4 multiply = -0.01 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^4 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^7 = { value = cwic_sit_w^4 multiply = -0.02 } }
+	}
+	if = {	# import substitution
+		limit = { check_variable = { cwic_sit_w^5 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^5 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^1 = { value = cwic_sit_w^5 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^5 multiply = 0.02 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^5 multiply = 0.04 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^5 multiply = -0.01 } }
+	}
+	if = {	# export-led growth
+		limit = { check_variable = { cwic_sit_w^6 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^6 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^6 multiply = 0.03 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^6 multiply = 0.05 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^6 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^6 multiply = 0.01 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^6 multiply = -0.01 } }
+		add_to_variable = { cwic_ret^8 = { value = cwic_sit_w^6 multiply = -0.04 } }
+	}
+	if = {	# isolation
+		limit = { check_variable = { cwic_sit_w^7 > 0 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_sit_w^7 multiply = 0.01 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^7 multiply = 0.01 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^7 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^5 = { value = cwic_sit_w^7 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^7 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^7 = { value = cwic_sit_w^7 multiply = -0.04 } }
+	}
+	if = {	# stagnation
+		limit = { check_variable = { cwic_sit_w^8 > 0 } }
+		add_to_variable = { cwic_ret^2 = { value = cwic_sit_w^8 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^3 = { value = cwic_sit_w^8 multiply = -0.02 } }
+		add_to_variable = { cwic_ret^4 = { value = cwic_sit_w^8 multiply = -0.03 } }
+		add_to_variable = { cwic_ret^6 = { value = cwic_sit_w^8 multiply = -0.02 } }
+	}
+	if = {	# farm policy (IC_Farming_Effects.txt): small farms work their land harder, collective farms less so
+		limit = { check_variable = { cwic_farm_w^num = 4 } }
+		add_to_variable = { cwic_ret^0 = { value = cwic_farm_w^0 multiply = 0.03 add = { value = cwic_farm_w^1 multiply = 0.01 } subtract = { value = cwic_farm_w^2 multiply = 0.02 } add = { value = cwic_farm_w^3 multiply = 0.01 } } }
+	}
+	if = {
+		limit = { check_variable = { cwic_si_new = 1 } }
+		clear_array = cwic_ret_b
+		for_loop_effect = {
+			end = 9
+			value = i
+			set_temp_variable = { cwic_si_t = { value = cwic_ret^i subtract = global.cwic_era_r^i add = global.cwic_era_b^i } }
+			add_to_array = { cwic_ret_b = cwic_si_t }
+		}
+	}
+}
+
+# Country scope, temp cwic_pj_b (branch): what a project costs against normal in temp cwic_br_f. Favoured branches attract money, so
+# plant comes 3% cheaper for each point of return, within a quarter either way.
+cwic_branch_favour = {
+	set_temp_variable = { cwic_br_f = 0 }
+	if = {
+		limit = { check_variable = { cwic_ret^num = 9 } }
+		set_temp_variable = { cwic_br_i = global.cwic_br_s^cwic_pj_b }
+		set_temp_variable = { cwic_br_f = cwic_ret^cwic_br_i }
+		if = {
+			limit = { check_variable = { cwic_pj_b = 1 } }
+			set_temp_variable = { cwic_br_f = { value = cwic_br_f multiply = 0.75 add = { value = cwic_ret^3 multiply = 0.25 } } }
+		}
+	}
+	set_temp_variable = { cwic_br_f = { value = cwic_br_f multiply = -3 add = 1 max = 0.75 min = 1.25 } }
+	if = {	# rural credit pays a quarter of farm and livestock projects
+		limit = {
+			OR = {
+				check_variable = { cwic_pj_b = 3 }
+				check_variable = { cwic_pj_b = 13 }
+			}
+			check_variable = { cwic_farm_w^num = 4 }
+		}
+		multiply_temp_variable = { cwic_br_f = { value = cwic_farm_w^1 multiply = -0.25 add = 1 } }
+	}
+}
+
+# Country scope, display only (Sectors page, outlook)
+cwic_outlook_page = {
+	clear_array = cwic_scv_rs
+	clear_array = cwic_scv_rd
+	clear_array = cwic_scv_sw
+	if = {
+		limit = { check_variable = { cwic_ret^num = 9 } }
+		for_loop_effect = {
+			end = 9
+			value = i
+			set_temp_variable = { cwic_sc_p = { value = cwic_ret^i subtract = cwic_ret_e^i } }
+			add_to_array = { cwic_scv_rs = cwic_sc_p }
+			set_temp_variable = { cwic_sc_p = { value = cwic_ret^i subtract = cwic_ret_b^i } }
+			add_to_array = { cwic_scv_rd = cwic_sc_p }
+		}
+		for_loop_effect = {
+			end = 3
+			value = i
+			set_temp_variable = { cwic_sc_p = 0 }
+			if = {
+				limit = { check_variable = { cwic_sit^i > 0 } }
+				set_temp_variable = { cwic_sc_k = { value = cwic_sit^i subtract = 1 } }
+				set_temp_variable = { cwic_sc_p = cwic_sit_w^cwic_sc_k }
+			}
+			add_to_array = { cwic_scv_sw = cwic_sc_p }
+		}
+	}
+}

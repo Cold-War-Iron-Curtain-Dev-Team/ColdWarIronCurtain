@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from special_project_census import MOD, first, parse, render, values  # noqa: E402
+import arms_gifts
 import loan_finance_census as loans  # noqa: E402
 
 ORACLE = '64710ea523'
@@ -104,6 +105,84 @@ def listing(rev, prefixes=('common/', 'events/')):
 # Hong Kong industry decisions (2026-12-24): a worktree file with exactly these contents
 # reads as its RIGHTS_ORACLE text, so the ordinary migrations keep comparing against the contents they approved.
 RIGHTS_ORACLE = '3180bee5c1'
+# Reviewed balancing of 2026-12-26: files with these contents are compared as they were before it.
+BALANCE_ORACLE = 'a4e28fa467'
+BALANCE_SHA256 = {
+    'common/on_actions/on_startup_defines.txt': '3fc9e6a5b2b72009013907b5cf9ac4560f34b37542e24259c3e4fd89c9ab494f',
+    'common/ideas/CWIC_crisis_ideas.txt': '4efc83ab7272193831a080410c7256c283c1a74c4450b6d0de4f637ecfc99814',
+    'common/on_actions/CWIC_Economy_Log_on_actions.txt': '9bc747d14d60843d2d1d3ccd1aada190f3ec5e7c0d67e712965ea291797955e1',
+    'common/scripted_effects/IC_Economy_Effects.txt': '10c94c2e7d88dd9ae859a915a1a502850dcd5b36d953695511044d12a48e6bbe',
+    'common/scripted_effects/IC_FX_Effects.txt': '31da8bc7a1c07029993b70f2538926366828cff927e213784e789ec85632c688',
+    'common/scripted_guis/CWIC_crisis_alert_gui.txt': '2e3489bbd631be8296f6be1a5d0c549b51bc59c073f4b9ca10b110697825f944',
+    'interface/Finance_Tab.gui': '18eeac9055dfcf7c7a5f2c279a85f18b617f574d663497b98048c144606d996a',
+    'common/decisions/arab_league_decisions.txt': '4755b030360629163fbcda831aafbd212ec6672a74624bb256be1e25a99a4a08',
+    'common/national_focus/50s_FIN.txt': '97b0d375ec84cbf9fde7552b3e282d794ad4df558d08a789e1e1bd0adfd32481',
+    'common/national_focus/50s_JOR.txt': '06c88a943674982f429fe13ae850561d0ee2eabaf7698edbe973d99abaed199b',
+    'common/national_focus/CAM_50s.txt': '184a6566c48e2d050f4687136079f80b300eee47f4e5db048cc0dcffc21075e1',
+    'common/national_focus/GPLA_1950s.txt': '017b8d59028f74650ebb7d1397b82a97818ead4d126f71b8f5161b1a87929944',
+    'common/national_focus/KMT_Burma_50s.txt': 'c36192f756f4e719327a8b7251b03c29c17d474b20fcfe6ce3025ef101e96256',
+    'common/national_focus/LIB_50s.txt': 'afe100b9530d94307fc7d441166b48eb0795f138920d4183c8be09c9c339642b',
+    'common/national_focus/Lebanon_1950s.txt': '236bd4670be5485f41fcb5947715c1aaacb2ba39dde87d65da3b5f9605e4b13c',
+    'common/national_focus/QAT_1950s.txt': '3e71268c582e7461a96acac40b5799500498189b003aa258d93fa5fa8a2e568b',
+    'common/national_focus/SOV_Stalin_tree.txt': 'aa04ef332d9cf645a5b2924321f8198ea76fd21f2cb5d988abc0126b1b720057',
+    'common/national_focus/SWE_50s.txt': '3bdf7eb3ee6f9cffe1fd9a2f6ac3ef38a1f17449c824a7f37c46b2e09289053a',
+    'common/national_focus/Saudi_60s.txt': 'c746c9f3c4e472cfc70fe242145a256f6a3e9970e4d00e4b86e71a43dce5666c',
+    'common/national_focus/TIB_KMT_50s.txt': 'bb625e9d57a6f62135e3eaff204f63d6924f7fdedf8c020137ac16da053de0dd',
+    'common/national_focus/USA_70s_Diplomacy.txt': 'e3c4169b2c370990866cd16f29e96eacacd9fa5732f75a1ff6cb7baaf85ee701',
+    'common/national_focus/WGR_Franke_53.txt': 'b4050b3b18caf0342ee12e0b6d820298bf9241b4448f2c0e006bc52fad0ced59',
+    'common/national_focus/WGR_Ollenhauer_53.txt': 'e6873b902c7decb4700714483ab94949e9d5bb60ea03c5856b90d74724ce02d2',
+    'common/national_focus/YAN_50s_Victory.txt': 'c0bb8a2d1ff364e207f568c30196e5741e561cc7def7a2ecfd4866eb5a1df04d',
+    'common/on_actions/00_on_actions.txt': 'a09e199823f1fcd0dba2be01c203cf00bea7fed50d5e17a64fe42aad6dd3ba2e',
+    'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
+    'common/scripted_effects/IC_Econ_2024.txt': '3b8c87b0a789c3e16a1fc46ac54670b342c4dcd7355d80cce401f6faf0239c99',
+    'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
+    'common/scripted_effects/IC_Industrial_Pulse.txt': '0dd767116fada3bbac3b632fd4237f8c7fdf41b6f90bbb8d74ed3876e450f955',
+    'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',
+    'common/scripted_effects/IC_Trade_Scripted_Effects.txt': '0d2a89f3f6f09c7eaca986e8374c4f095c5d644ee9f197253e72ffdd5dceb650',
+    'common/scripted_guis/CWIC_Arms_Market.txt': '52d16b5c26b73f87a33e624dd40b66ceb1ec1f28ee457f2d406a406effd6bc50',
+    'common/scripted_guis/Finance_Tab.txt': 'af1015890c5d81fabd5bb0d79aaa8d194178e95b7d0b25273225986083459c81',
+    'common/scripted_guis/Trade_Finance_Pages.txt': 'a236b3ab5e96fe546fabf9ca8335b15312bbbbc96561893cff4c60b3e043aab3',
+    'common/scripted_guis/Trade_Tab.txt': '1dcca2ddb4b3dabeae9639c1c71a7078eef9097b84b1a79fc90b6ce4f3fbfe3e',
+    'common/scripted_localisation/Trade_Finance_Pages_scripted_loc.txt': 'aead7385d0e8e1c59a2571cf05a44ae744d180accea990645265efa836fa7908',
+    'events/Austrian_Democratic_Republic.txt': '98df250ae20d750629e717a8b64c5c9963aaa828c9008b1bd733b4e453c4e3ff',
+    'events/SOV_Stalin.txt': 'f2f76b518058ed3f84d71db178c55c7fc119a26bbe47ca254cd26adec540a99e',
+    'events/SovietUnion_Focus_Events.txt': '0e13330f6e7840a2004c19bbf173fc473f7939452887a03abc717500659de077',
+    'interface/Trade_Finance_Pages.gui': 'e83af06324305164b72c04e6654c0c1fffc22ec196bf756c12afb60776181e49',
+    'interface/Trade_Tab.gui': '6041c26e881d5073b20b3c8c839f70ec534847f5ce7d823b7b52f1301ec79a34',
+    'localisation/english/CWIC_MNC_l_english.yml': '47ccb33842fca815b4ec7300731a792b790fc781bcb586247662835dc00a58ee',
+    'localisation/english/CWIC_core_l_english.yml': 'be431fedaef1c93c4330939f4e9631505acd7181fda66bbb22e5f270ddba17d0',
+    'localisation/english/CWIC_misc_l_english.yml': '4927baec577443c265decf7426f4ac2079bc7174c976eb7800922f5e546671a9',
+    'localisation/english/custom_trade_stuff_l_english.yml': '25ff5f7a2f0a68c395fb241126cf61eaf1624dbf7fb1aec62f284abe48ee2655',
+    'localisation/english/trade_finance_pages_l_english.yml': '2c4012f1409abbd070a70bc010697dc5170f4deb353b86399899e154cd2f8de4',
+    'common/decisions/CWIC_MNC_Targeted_Nationalization.txt': '71a3f3a6fbd68ef6cbae8c1dd36e18514559cdbbe1bdb2c386b34c200ce3f221',
+    'common/national_focus/50s_PER.txt': '3ceb093f8e683f88331b73c39aff91e3de997b2ffe0700344efa18c99ef0fc8f',
+    'common/national_focus/60s_GHA.txt': '23ba30a5e18cffc6ccaccf955c1cd70808c354e9848c370f447e31cb58e2431a',
+    'common/national_focus/60s_LBA.txt': '99999f4dcab4c75e3913cd261df9ef98c893552ceaa71a2ab1a4a96509973b6c',
+    'common/national_focus/BAH_1950s.txt': 'd67d00d3d17dcd40cd0ed06460890eac46e51a5a282a092639e6821eba47a6bb',
+    'common/national_focus/BFR_60s.txt': 'ed2a470aac000e53f7db832221a02afd4040f83ab38ca1571a3f0ac9639ceb34',
+    'common/national_focus/COG_60s.txt': '717b4915f3d97d980646331dedeacc68c5f8572b30c0fc4770e255a7f9d17a69',
+    'common/national_focus/COG_70s_Communism.txt': 'c10e1594e65f1e88e01fdc5456410a9943d74cb3ea930210fced8e632013cef9',
+    'common/national_focus/Cuba_60s.txt': 'bbfcc677cf344ea639b021a27a8af44065f91175a03d18c1754480355ce1dd69',
+    'common/national_focus/EGY_50s.txt': '17c4d2805984ce38af44ddbf63284f5feac69b019913d6f8d933319b7561f7cd',
+    'common/national_focus/HUK_50s.txt': 'f8b100a9eae821b46c20b240cfde2943a728ff4c8fba5d7494be5869cda275c7',
+    'common/national_focus/IRQ_Qasim.txt': 'cc676c494d1cfdd23d858dae46d8df97e71f64d937bc285dda49393b5bd69e81',
+    'common/national_focus/MYR_50s.txt': 'ed36a36556a8cc448f2318e7379d6115b49ee1f8aa6300018e10802294349099',
+    'common/national_focus/MZB_60s.txt': 'a2823eb180c89bb16f5e2389730cf408a44898daa12e70a6a4972cf2aa86d2ba',
+    'common/national_focus/Need Finished/EGY_1950s_1957_Elections.txt': '8fac0f391cb55c48be6480e72087709625f4d71960f0d3b10550fcf5bcc09e1d',
+    'common/national_focus/Need Finished/EGY_1950s_RCC.txt': '2d076e42c7b7c04f9d04c180b6e4a5079e15e23b80b3c7c03f119a3ef1679b78',
+    'common/national_focus/SAU_1950s.txt': '869f9ff40703cd100c37c00a7a76f60a4779f57cb8a2f5277f4df9a40bdca1fb',
+    'common/national_focus/Trees for 0.35/Costa Rica/COS_1950s.txt': 'ca35daebfebfae5aacbf8c123c7af623d3b0b23dafcee8e87e9c12ff3f19294c',
+    'common/on_actions/on_startup.txt': 'f95d4170f87c6c1a1637c9e4328245eb24cb7b8565a6f2bf6a29b36d04d4a06f',
+    'common/scripted_effects/CWIC_MNC_Effects.txt': '5d7aa8a15b3d7b8bff0fed2cf1c61af04fca39feef8e6d9c85dbfe1de3a1fa56',
+    'common/scripted_effects/CWIC_MNC_Generated_Effects.txt': 'e3736e22ab0a8d513ac97bc6e0f0d476fb8245f83ddd8937b6daf9c921707e5f',
+    'common/scripted_effects/IC_scripted_effects.txt': '78a2fc53fb58fe6da47cdf31b2c7a994c79a5dcf03133873aec7f78537d64b5b',
+    'common/scripted_effects/IncomeGenerator.txt': 'dfa7408e614cfe587256fa78f8bb4ebefefa62846bd8cb7822897209ebc2fff7',
+    'common/scripted_triggers/cwic_mnc_triggers.txt': '3fd252f682395cf98ca316c0eed2b6612a72874ffcddd2f153869b399884b9a0',
+    'common/scripted_triggers/cwic_mnc_triggers_generated.txt': 'c6946ddc050e6356c5db0fea888b1582ba46330be39fa527202bb5c3e2d9476a',
+    'events/MNC_Events.txt': 'fb67d3f6719e870e8b91913516eae33780c805d8d75563080c08be799204fbfe',
+    'interface/Sector_Pages.gui': 'e409e7f8611209f5c9acb4bf783f6c8378a785a353c116a8b2b55a96d49b3301',
+}
+
 RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f12587728a57f1075d3ef6e805b9fc5527d',
                  'common/decisions/SGP.txt': '224a3e5046cb751971fd94159d15f047334f638f7b1a9c219502706844985c7f',
                  'common/decisions/SOV.txt': 'a9731a4810bce00372cef63c05f5719e6ee5666682ccc56b73ef2082e3210bb9',
@@ -120,23 +199,78 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
-    'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': '4421eed6feda9ef074a6bdb6a3cf6877c727fe5c5b9056cf48d95a8f4c23c749',
+    'interface/World_Report.gui': 'ee6e4a829f10f6f6b5e8b3a42b6b42df4778fa7161996b6a4aff75b01abe1817',
+    'common/scripted_localisation/Sector_Branches_scripted_loc.txt': '99bf159dd83c9f5f681e9c2406492f454f813ef8f1651382b9b082fd199721c5',
+    'common/scripted_guis/World_Report.txt': '30c6ac521c09e407db2838879a25455fa5ebdede59d8979945567d33c0d97351',
+    'common/scripted_effects/IC_World_Report_Effects.txt': 'c069bd7326831e7f52e1455b69067d568c81f611ded49524ebd59b8e6f1164c2',
+    'common/opinion_modifiers/CWIC_ownership_opinion_modifiers.txt': 'e08f962307ab57ff23591bd65f21444361c37df1cf76008c4af80114976e5edc',
+    'common/scripted_effects/CWIC_MNC_Seed_1980_Presence.txt': '944cd05462c84d1441450813c1552584fa281b002732baf5c4be28e0311e6a76',
+    'common/scripted_effects/IC_Ownership_Effects.txt': 'd02980421323fd20dbe5ad17e801b62b5e3f908cd480a36edb939aa35423704c',
+    'events/CWIC_Export_Crops.txt': 'e09800f5ee45f6f1df38c3a5c9def1bc9564c5d597b643d2d352dad374860bfb',
+    'common/scripted_triggers/IC_Farming_Triggers.txt': '92a575af2e83a7086b2b23ab60b890b7eccd7fa4c236e6e829c12d177eb8ea0b',
+    'common/scripted_effects/IC_Farming_Effects.txt': 'b7f71849e4154c667e2b2fd6a3e726f8c0155b56367eec81d41578c043ca83f6',
+    'events/CWIC_Economic_Eras.txt': '540c9147d22bd81d0731d5dd50abd71206b44d8d2f990b9375c66dbc0f875fba',
+    'common/scripted_effects/IC_Eras_Effects.txt': 'a2a0e4a427ee2fe7e7be251207dde73206b982c51178ac10ef6e0568686e1f54',
+    'common/scripted_triggers/IC_Eras_Triggers.txt': '10604bec3e1c4772b029a6549a4c14fc4237a3b8c30ac59403ee031fc5d2d88d',
+    'common/scripted_effects/IC_Projects_Effects.txt': '7a21a2f9dc559fbef18764f436e6f75141f60aef9b3f90695e4a15601fa08fa3',
+    'common/scripted_triggers/IC_Econ_Triggers.txt': '335143a294004c86cbb09a652b1b7a072147a69b5939d4d6237887757d6db58a',
+    'common/scripted_guis/Sector_Pages.txt': '4c6a4ad5f7559da917c904ad3556de3d2d43af45833c4b43747a56f8d0d64702',
+    'common/scripted_localisation/Sector_Pages_scripted_loc.txt': '746ad530e94b083f168796b0c3e0640b329ef24a77fe8ff5a54c72d666d6a8f4',
+    'common/scripted_effects/IC_Arms_Gift_Models.txt': '5dfe95e647ba2358cce4e29575282992a597844acf4e4a4c934516eda5fb7a59',
+    'common/scripted_effects/IC_Econ_2024.txt': 'cf8935446970747e061b3cdf1e7cb6f2d3ddea5371f83478196dcc479bca808f',
+    'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': 'c3626d1c49f56a192c78fbd16c6a7e84c6a36c771c610291631cecd3e8ae6294',
     'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
-    'common/scripted_effects/IC_Arms_Catalogue.txt': '85e50277f3061626f8bf29f25b4c7a44b57a81c48f3d0403519db50da28110f1',
+    'common/scripted_effects/IC_Arms_Catalogue.txt': '0ebba4cbbb0c5dccd3664029571dc4f204af1ed497e4f11ed8c4c2c7e399894a',
     'common/scripted_triggers/IC_Arms_Catalogue_Triggers.txt': '98d7ad5af2150b159a7e634a80abe46a12695e71bea3fbef72246e166700d020',
     'common/scripted_triggers/diplomacy_scripted_triggers.txt': '5a68f515178647283245d2d356ce0bfd5220f3474564a12ec320bf96be53c3a7',
-    'common/scripted_effects/IC_Arms_Effects.txt': 'a403785c92925ce37836c07b3569b47670ada2097b3ed470c9f9865399e3c0f7',
-    'common/scripted_guis/CWIC_Arms_Market.txt': '02b18f548252bd51eec629c1880cc17f044834378557b89b5ed16bcc04f5d28b',
-    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '0f72bc7ef8343dbf950d5fcde63d982acb0a831e9ad4a3aa83366be6714e149c',
-    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '0198cf64bc8c45c707b56f0a2c66f0c84b32f12c33582e6554b5776d6f87d80a',
+    'common/scripted_effects/IC_Arms_Effects.txt': 'aeba77134f40a346e1e32ca8f6ac70861dea6a422d0b8075d7509c79ec13c369',
+    'common/scripted_guis/CWIC_Arms_Market.txt': '84c3e34e0b06adb733d27fa20aa47b391d4e9fbe7f52cae63cbf26c8254acddb',
+    'common/scripted_localisation/CWIC_Arms_Market_scripted_loc.txt': '96d104e219219b438b564034f5c8761949fa905fc494260ce27718bc12ec565b',
+    'common/scripted_localisation/IC_Arms_Names_scripted_loc.txt': '76e025df12e7d62a81401c8d080f9cb1daa8fb28be7046860db6c97ce2a9a32f',
     'common/scripted_effects/CWIC_civil_bookmark_research.txt': '2ecd7d0b2b22b5e1cadff573eee62ae5118eb5398246fc351c9058c9e577f77a'}
 
 
+# Timed flags in these files lacked `value = 1`, so the engine never set them. The added value is approved and removed before comparing.
+TIMED_FLAG_FILES = {
+    'common/decisions/CENTO_decisions.txt',
+    'common/decisions/IC_Influence.txt',
+    'common/decisions/Malayan_Emergency.txt',
+    'common/decisions/SEATO_decisions.txt',
+    'common/decisions/UNCOM_decisions.txt',
+    'common/decisions/VIE.txt',
+    'common/national_focus/50s_PER.txt',
+    'common/national_focus/INO_50s.txt',
+    'common/national_focus/PRC_60s_Shared_Focuses.txt',
+    'common/national_focus/ROC_50s.txt',
+    'common/national_focus/VIE_50s_Economy_CD.txt',
+    'common/on_actions/00_on_actions.txt',
+    'common/scripted_effects/Burma_Effects.txt',
+    'common/scripted_effects/COMECON_Effects.txt',
+    'common/scripted_effects/CWIC_company_compatibility.txt',
+    'common/scripted_effects/IC_Inflation_Effect.txt',
+    'common/scripted_effects/IC_Malaya_Effects.txt',
+    'common/scripted_effects/Indochina_Test_Effects.txt',
+    'common/scripted_effects/Indochina_Theater_Effects.txt',
+    'common/scripted_effects/NATO_scripted_effects.txt',
+    'common/scripted_effects/PRC_60s_rework_effects.txt',
+    'events/FIN_1990s.txt',
+    'events/SOV_BERMAL_Accords.txt',
+    'events/Summer_Olympics.txt',
+    'events/Winter_Olympics.txt',
+    'events/prc.txt',
+}
+TIMED_FLAG = re.compile(r'(\bset_\w+_flag\s*=\s*\{(?! flag = Recent_MLA_State_Decision )[^{}]*?\bdays\s*=\s*[^\s#}]+) value = 1')
+
+
 def read_many(rev, paths):
-    """{path: text} with the BOM removed, read in one git cat-file batch."""
+    """{path: text} with the BOM and the scripted gift charges removed, read in one git cat-file batch."""
     if rev is None:
-        texts = {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
-                 .replace('\r\n', '\n') for p in paths}
+        texts = {p: arms_gifts.strip((REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+                                     .replace('\r\n', '\n')) for p in paths}
+        texts.update({p: TIMED_FLAG.sub(r'\1', texts[p]) for p in TIMED_FLAG_FILES & texts.keys()})
+        balanced = [p for p in paths if BALANCE_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
+        if balanced:
+            texts.update({p: arms_gifts.strip(t) for p, t in read_many(BALANCE_ORACLE, balanced).items()})
         approved = [p for p in paths if RIGHTS_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
         if approved:
             texts.update(read_many(RIGHTS_ORACLE, approved))
