@@ -63,7 +63,7 @@ Use a separate, empty user directory for each run. Set `$game` to the directory 
 
 ```powershell
 $year = 1949  # Repeat with 1980
-$root = Join-Path $env:TEMP "cwic-bank-$year-$([guid]::NewGuid())"
+$root = Join-Path $env:TEMP "cwic_bank_${year}_$([guid]::NewGuid().ToString('N'))"
 py -3.14 -B _tools/banking/native_smoke.py --year $year --userdir $root
 if ($LASTEXITCODE -ne 0) { throw "Profile setup failed" }
 $cli = @(
@@ -87,6 +87,38 @@ py -3.14 -B _tools/banking/native_smoke.py --year $year --userdir $root --check
 
 The US probe first observes the opening debt, liquidity and rosters. It then sets controlled cash, liquidity, interest rates and stress, exercises the lending button effects, and attempts to sign twice. It asks a second bank to lend in a credit crunch at 50% and 51% government ownership. It calls the same close twice on day two, lifts the simulated crunch, and waits for the normal financial pulse. The checker requires every checkpoint once, inspects the banking error log entries and reads the first monthly text autosave. It checks the nine historical markets against the roster data, then reconstructs each bank’s exposures, overdue balances and available credit. It also reconciles deposits and commitments in every active country. The test changes the campaign and its autosave. Keep it separate from playthroughs.
 
+## Reproduce a save and reload test
+
+Use the completed bookmark check's `$root`, `$game` and `$year`. The two passes below start separate game processes. Each reads a copy of the previous monthly autosave. Keep the original files so a failed run can be repeated. The test starts with two active US loans and a 51% public stake in the second bank.
+
+```powershell
+$source = Join-Path $root 'save games/autosave.hoi4'
+foreach ($phase in 1, 2) {
+    $dir = Join-Path $env:TEMP "cwic_bank_${year}_${phase}_$([guid]::NewGuid().ToString('N'))"
+    $probe = @('_tools/banking/native_reload.py', '--year', $year, '--phase', $phase, '--userdir', $dir)
+    py -3.14 -B @probe --load $source
+    if ($LASTEXITCODE -ne 0) { throw "Failed to prepare $dir" }
+    $params = @(('"-userdir=' + $dir.Replace('\','/') + '"'), '-continuelastsave',
+        '-hands_off', '-start_speed=5', '-force_text_save', '-noaudio', '-skipintro', '-windowed')
+    $run = Start-Process -FilePath (Join-Path $game 'hoi4.exe') -WorkingDirectory $game -ArgumentList $params -WindowStyle Hidden -PassThru
+    $source = Join-Path $dir 'save games/autosave.hoi4'
+    $log = Join-Path $dir 'logs/game.log'
+    $deadline = (Get-Date).AddMinutes(60)
+    try {
+        while (!$run.HasExited -and (Get-Date) -lt $deadline) {
+            if ((Test-Path $source) -and (Select-String -Path $log -Pattern 'RELOAD\|tick\|.* 1 (July|August|March|April),' -Quiet)) { break }
+            Start-Sleep -Seconds 3
+        }
+    } finally {
+        if (!$run.HasExited) { Stop-Process -InputObject $run }
+    }
+    py -3.14 -B @probe --check
+    if ($LASTEXITCODE -ne 0) { throw "Review $dir before continuing" }
+}
+```
+
+The first pass uses the Finance and Banking button scripts to visit the tabs, release a reservation by canceling and switching lenders, change the project cost and reserve credit. The second pass reloads the pending offer, checks the terms, signs it and attempts another signature. Each pass checks the next monthly save against individual bank records. The script validates button conditions and actions. Mouse targets, clipping and tooltips require a visible game window.
+
 ## Game-test verification
 
 Tested in HOI4 Operation Postern 1.20.2.1.0f3f on the game-test checkout based on `e9542dfbbe`. Each run used an isolated USA hands-off profile with the mod and bookmark probe described above. The first monthly save contains the controlled US scenario and normal AI activity elsewhere.
@@ -98,6 +130,23 @@ Tested in HOI4 Operation Postern 1.20.2.1.0f3f on the game-test checkout based o
 
 Before the fixture, the US retained two opening debt rows in 1949 and one in 1980. The first bank carried zero of this stock in both runs. Available US liquidity was $59.93475B and $95.164B respectively. Each test then booked one $96M draw with $24M in Treasury support. A second signature on the same offer had no effect. During the crunch, an order failed at 50% and succeeded at 51% ownership with half the output bonus. After the controlled close, the two banks each held $92M performing and $0.8M overdue. Total committed credit was $185.6M. The next monthly pulse left $88M performing per contract and recovered $0.16M across the two banks.
 
-The script checks cover the button effects and the saved balances. Manual mouse interaction, multiplayer, save reload and longer campaigns remain unverified. The general game logs contained engine and unrelated content warnings. No banking errors matched the checker.
+The script checks cover the button effects and the saved balances. See the follow-up checks below for mouse interaction and save reload results. The general game logs contained engine and unrelated content warnings. No banking errors matched the checker.
 
 The offline runs passed 57 banking tests, 20 Finance screen tests and nine focused accounting tests. All 14 generated files matched. The ten-year scenarios reconciled 3,120 closes with 222 contracts. The text checker found no overflow across 925 cases in 261 boxes. The wider accounting run had the same five errors on the unchanged base and on the integration, two missing trade-neutrality hooks and three snapshot fixtures referencing the missing `WIDTH` attribute.
+
+## Banking UI and save verification
+
+The USA tests used monthly text autosaves and fresh HOI4 processes. For 1949 the first run used the earlier interface, which exposed two display bugs. The second reload used the corrected interface. The completed 1980 runs used a fresh campaign with the same 1980 bookmark at each launch.
+
+| Campaign | First reload | Pending offer reloaded | Last save | Countries | Banks | Contracts worldwide | Banking log errors |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 1949 | 24/24 | 11/11 | 1 August 1949 | 187 | 485 | 63 | 0 |
+| 1980 | 24/24 | 11/11 | 1 April 1980 | 211 | 602 | 67 | 0 |
+
+In both campaigns, a USD 121M project retained a USD 97M bank reservation, USD 24M public contribution and 5.10% APR. Closing the panel, reopening it and loading the monthly save preserved the offer. Signing consumed one reservation and charged the Treasury exactly once. A forced second signature left cash and the three US contracts unchanged. One installment later, the new loan had 23 months remaining, USD 92.95834M of bank principal and USD 23M of public principal. The two earlier loans each had USD 80M outstanding. All four monthly output saves reconciled.
+
+Mouse checks covered Finance, Banking, Lending and the ledger in both campaigns. The 1980 checks also covered reserving and canceling credit, the 30-day notice and switching between Banking and Stock Market. The remaining navigation and transaction checks used the game scripts. These runs do not cover multiplayer, every UI scale, every crisis action or long campaigns.
+
+### Earlier 1980 save
+
+A February 1980 autosave from the earlier test build consistently crashed HOI4 after the 2 February 22:00 checkpoint. Two runs used the banking test, first with 1949 history initialized and then with matching 1980 history. A third run loaded the same file with 1980 history and only a passive date and balance logger. All three reported the same access violation. The control recorded Finance closed, two contracts and USD 177.44M committed. Opening Banking is unnecessary to reproduce this failure. The cause is unresolved. The bank simulation was still enabled in the control. The successful runs do not establish compatibility with all older saves.
