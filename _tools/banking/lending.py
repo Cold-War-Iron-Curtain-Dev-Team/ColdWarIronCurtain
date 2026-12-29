@@ -166,12 +166,12 @@ def english(pack):
     loc("bl_current", "§GPerforming§!    Principal and interest due each month")
     loc("bl_distress", "§RImpaired§!    No interest this month")
     loc("bl_status", "[GetCWICBankLoanStatus]")
-    loc("bl_wallet", "Treasury $[?currentMoney|3]B     Domestic credit $[?available_liquidity|3]B")
+    loc("bl_wallet", "Treasury USD [?currentMoney|3]B     Domestic credit USD [?available_liquidity|3]B")
     loc("bl_rules", "A credit crunch costs 20% of each instalment. Crisis, civil war or default costs 50%. Interest stops until recovery.")
-    loc("bl_last", "Last loan repaid $[?cwic_bl_paid|2]M    Interest $[?cwic_bl_earned|2]M    Loss $[?cwic_bl_lost|2]M")
+    loc("bl_last", "Last loan repaid USD [?cwic_bl_paid|2]M    Interest USD [?cwic_bl_earned|2]M    Loss USD [?cwic_bl_lost|2]M")
     loc("bl_balance", "Treasury principal left  §Y$[?cwic_bl_balance|2]M§!      Months left  §Y[?cwic_bl_left|0]§!")
-    loc("bl_collected", "Principal repaid $[?cwic_bl_paid|2]M      Interest received $[?cwic_bl_earned|2]M")
-    loc("bl_losses", "Principal lost $[?cwic_bl_lost|2]M      Bank losses $[?cwic_bl_bank_loss|2]M")
+    loc("bl_collected", "Principal repaid USD [?cwic_bl_paid|2]M      Interest received USD [?cwic_bl_earned|2]M")
+    loc("bl_losses", "Principal lost USD [?cwic_bl_lost|2]M      Bank losses USD [?cwic_bl_bank_loss|2]M")
     loc("bl_last_payment", "Last Treasury receipt  $[?cwic_bl_receipt|2]M")
     loc("bl_repay", "The Treasury earns interest on its share. Each lender bears its own losses.")
     for group in (*SIDES, "active"):
@@ -190,10 +190,10 @@ def english(pack):
                 loc(base + f"Title_{year}", f"§Y{name}§!  /  {r['project']}")
             loc(base + "Brief", r["brief"])
             loc(base + "Decision", "Finance " + r["project"].lower())
-            public = "$" + str(r["treasury_m"]) + "M"
-            private = "$" + str(r["bank_m"]) + "M"
-            loc(base + "Cost", f"Lend {public}")
-            loc(base + "Terms", f"Treasury §Y{public}§!    Bank {private}    {r['months']} months    {r['apr']:g}% fixed APR")
+            public = str(r["treasury_m"]) + "M"
+            private = str(r["bank_m"]) + "M"
+            loc(base + "Cost", f"Lend ${public}")
+            loc(base + "Terms", f"Treasury §YUSD {public}§!    Bank USD {private}    {r['months']} months    {r['apr']:g}% fixed APR")
             effects = [f"§G+{r[k]}%§! {desc}" for k, desc in (("construction_pct", "construction"), ("output_pct", "factory output")) if r[k]]
             loc(base + "Return", "    ".join(effects))
             if starts(r):
