@@ -226,6 +226,7 @@ def run(node,env):
   elif k=='clr_country_flag':env['flags'].discard(v)
   elif k=='clear_variable':env['vars'].pop(v,None)
   elif k=='add_political_power':env['pp']+=float(v)
+  elif k=='add_timed_idea':env.setdefault('ideas',set()).add(get(v,'idea'))
   elif k=='add_ideas':env.setdefault('ideas',set()).add(v)
   elif k=='remove_ideas':env.setdefault('ideas',set()).discard(v)
   elif k=='add_to_array':
@@ -924,7 +925,12 @@ run(effects['clear_support_types'],e)
 last_key=get(by_name['last_vote_name'],'pdx_tooltip')
 assert last_key in loc
 last_tooltip=expand(last_key,e)
-for line in ('Encryption: +0.20','Decryption: +0.20','Ideology drift defense: +15.0%','Foreign Influence Defense: +15.0%'):
+# Check the actual CIA modifiers on this branch before checking both rendered views.
+cia_source=read('common/ideas/New_Ideologies_Ideas.txt')
+cia_start=cia_source.index('{',cia_source.index('Central_Intelligence_Agency = {'))
+cia=parse(cia_source[cia_start+1:end_block(cia_source,cia_start)-1])
+assert {k:float(v) for k,_,v in get(cia,'modifier')}=={'encryption':0.2,'decryption':0.2,'drift_defence_factor':0.15}
+for line in ('Encryption: +0.20','Decryption: +0.20','Ideology drift defense: +15.0%'):
  assert line in current_tooltip and line in last_tooltip, (line,current_tooltip,last_tooltip)
 assert load_sprite('GFX_USA_congress_vote_bar',1).size==(176,4)
 assert load_sprite('GFX_USA_congress_vote_bar',1).getpixel((1,1))!=load_sprite('GFX_USA_congress_vote_bar',21).getpixel((1,1))
