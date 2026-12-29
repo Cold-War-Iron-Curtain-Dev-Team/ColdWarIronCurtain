@@ -38,7 +38,7 @@ GROUPS = [
 ]
 AIR = 5
 LICENCE_UNITS = {1: 1000, 2: 100, 3: 100, 4: 100, 5: 40, 6: 40}  # group: units whose price makes the licence fee
-LICENCE = 1000                                                      # added to the model number of a licence contract
+LICENCE = 1000                                                      # added to the model number of a licence contract, twice for joint production
 LEGACY = (('medium_tank_chassis', 'mbt_equipment'), ('light_tank_chassis', 'lt_equipment'), ('heavy_tank_chassis', 'ht_equipment'))
 
 
@@ -183,6 +183,9 @@ def effects(models, families):
     out.append('}\n\n# Country scope, temps cwic_arm_m (model), cwic_arm_n (whole units, negative to take away) and cwic_arm_p (producer id).\n'
                '# Never takes more than the stockpile holds.\ncwic_arms_stock_add = {\n')
     out.append(dispatch(models, lambda m: f'add_equipment_to_stockpile = {{ type = {m["type"]} amount = cwic_arm_n producer = var:cwic_arm_p }}'))
+    out.append('}\n\n# Country scope, temps cwic_arm_m and cwic_arm_n (negative): takes units of any make. Tanks built under licence answer to neither\n'
+               '# the builder nor the licensor. May take the number from every maker, so count before and after.\ncwic_arms_stock_take = {\n')
+    out.append(dispatch(models, lambda m: f'add_equipment_to_stockpile = {{ type = {m["type"]} amount = cwic_arm_n }}'))
     out.append('}\n\n# Country scope, temp cwic_arm_m: units of the model in the stockpile, of any producer, into temp cwic_arm_s.\n'
                'cwic_arms_stock_read = {\n\tset_temp_variable = { cwic_arm_s = 0 }\n')
     out.append(dispatch(models, lambda m: f'set_temp_variable = {{ cwic_arm_s = num_equipment@{m["type"]} }}'))
@@ -204,6 +207,14 @@ def effects(models, families):
             out.append(f'\t\t\tif = {{ limit = {{ check_variable = {{ num_equipment@{models[i - 1]["type"]} > 0 }} }} '
                        f'set_temp_variable = {{ cwic_arm_m = {i} }} cwic_arms_offer_model = yes }}\n')
         out.append('\t\t}\n\t}\n')
+    out.append('}\n\n# Country scope, temps cwic_arm_h (family) and cwic_arm_keep: units of the family in the stockpile beyond the army\'s shortfall and\n'
+               '# that share, into temp cwic_arm_free.\ncwic_arms_spare_read = {\n\tset_temp_variable = { cwic_arm_free = 0 }\n')
+    for i, f in enumerate(families, 1):
+        name = f['name']
+        read = (f'set_temp_variable = {{ cwic_arm_free = num_equipment@{name} }}' if f['group'] == AIR else
+                f'set_temp_variable = {{ cwic_arm_t = num_target_equipment_in_armies@{name} }} set_temp_variable = {{ cwic_arm_a = num_equipment_in_armies@{name} }} '
+                f'set_temp_variable = {{ cwic_arm_s = num_equipment@{name} }} cwic_arms_family_free = yes')
+        out.append(f'\t{"if" if i == 1 else "else_if"} = {{ limit = {{ check_variable = {{ cwic_arm_h = {i} }} }} {read} }}\n')
     out.append('}\n\n# Country scope: units each family of the army is short of beyond the stockpile, into array cwic_arm_need.\n'
                'cwic_arms_need_read = {\n\tclear_array = cwic_arm_need\n\tadd_to_array = { cwic_arm_need = 0 }\n')
     for f in families:
@@ -276,10 +287,10 @@ def names(models):
         out.append(f'defined_text = {{\n\tname = {name}\n')
         maker = {'cwic_aw_m^i': 'cwic_aw_s^i', 'cwic_as_m': 'cwic_as_s', 'cwic_ad_m^i': 'cwic_ad_s^i',
                  'cwic_tov_mdl^i': 'cwic_tov_seller^i'}[model]
+        for i, key in ((-1, 'cwic_ind_mach'), (-2, 'cwic_ind_tech')):
+            out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {i} }} }} localization_key = {key} }}\n')
         for i in range(1, len(models) + 1):
             out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {i} }} }} localization_key = "[?ROOT.{maker}.GetCwicArmsModel{i}]" }}\n')
-            if model == 'cwic_tov_mdl^i':
-                out.append(f'\ttext = {{ trigger = {{ check_variable = {{ ROOT.{model} = {LICENCE + i} }} }} localization_key = "[?ROOT.{maker}.GetCwicArmsModel{i}] licence" }}\n')
         out.append('}\n')
     return ''.join(out)
 

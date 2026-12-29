@@ -1,0 +1,365 @@
+# World Economic Report: one snapshot a year, ranked once and cached. The page only reads the cache; nothing else does.
+# Metrics 0 output, 1 output per head, 2 growth over the year, 3 industry, 4 modern plant, 5 private exports, 6 reserves, 7 living standards.
+# Country: cwic_wr_x value (-10000 when there is none), cwic_wr_k rank (0 none), cwic_wr_p rank a year before, cwic_wr_e first rank,
+# cwic_wr_g output and cwic_wr_n states at the last snapshot, cwic_wr_xs private export receipts since then, cwic_wr_c continent.
+# World: global.cwic_wr_c, _v, _r, _d hold country, value, rank and movement (999 new) of every metric in turn; metric m has
+# global.cwic_wr_s^m rows from global.cwic_wr_o^m.
+
+# World tick (UNS). The first tick of a campaign publishes the opening ranks, then every January.
+cwic_world_report = {
+	add_to_variable = { global.cwic_wr_months = 1 }
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_wr_year = global.year } } }
+		if = {
+			limit = { NOT = { check_variable = { global.cwic_wr_year > 0 } } }
+			set_variable = { global.cwic_wr_decade = global.year }
+		}
+		set_variable = { global.cwic_wr_year = global.year }
+		every_country = { cwic_world_report_own = yes }
+		clear_array = global.cwic_wr_c
+		clear_array = global.cwic_wr_v
+		clear_array = global.cwic_wr_r
+		clear_array = global.cwic_wr_d
+		clear_array = global.cwic_wr_o
+		clear_array = global.cwic_wr_s
+		for_loop_effect = {
+			end = 8
+			value = cwic_wr_m
+			cwic_world_report_rank = yes
+		}
+		cwic_world_report_overtaking = yes
+		cwic_world_report_decade = yes
+		set_variable = { global.cwic_wr_months = 0 }
+	}
+}
+
+# Country scope: this year's values.
+cwic_world_report_own = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_wr_x^num = 8 } } }
+		resize_array = { array = cwic_wr_x value = -10000 size = 8 }
+		resize_array = { array = cwic_wr_k value = 0 size = 8 }
+		resize_array = { array = cwic_wr_p value = 0 size = 8 }
+		resize_array = { array = cwic_wr_e value = 0 size = 8 }
+	}
+	for_loop_effect = {
+		end = 8
+		value = i
+		set_variable = { cwic_wr_p^i = cwic_wr_k^i }
+		set_variable = { cwic_wr_k^i = 0 }
+		set_variable = { cwic_wr_x^i = -10000 }
+	}
+	if = {
+		limit = {
+			NOT = { tag = UNS } NOT = { tag = VTC }
+			check_variable = { num_owned_states > 0 }
+			check_variable = { grossdomesticproduct > 0.001 }
+			check_variable = { cwic_sec^num = 9 }
+		}
+		set_variable = { cwic_wr_x^0 = grossdomesticproduct }
+		set_variable = { cwic_wr_x^1 = grossdomesticproductcapita }
+		if = {	# growth and exports need a year to look back on, growth also the same borders. The first report covers less than a year, so both are put on a yearly basis
+			limit = { check_variable = { cwic_wr_g > 0 } }
+			if = {
+				limit = { check_variable = { cwic_wr_n = num_owned_states } }
+				set_variable = { cwic_wr_x^2 = { value = grossdomesticproduct divide = cwic_wr_g subtract = 1 multiply = 1200 divide = global.cwic_wr_months } }
+			}
+			set_variable = { cwic_wr_x^5 = { value = cwic_wr_xs multiply = 12 divide = global.cwic_wr_months } }
+		}
+		set_variable = { cwic_wr_x^3 = { value = cwic_sec^2 add = cwic_sec^3 divide = 10 } }
+		if = {
+			limit = { check_variable = { cwic_plant_m^num = 16 } }
+			set_temp_variable = { cwic_wr_a = 0 }
+			set_temp_variable = { cwic_wr_b = 0 }
+			for_loop_effect = {
+				end = 16
+				value = cwic_pj_b
+				cwic_branch_size = yes
+				add_to_temp_variable = { cwic_wr_a = { value = cwic_br_b multiply = cwic_plant_m^cwic_pj_b } }
+				add_to_temp_variable = { cwic_wr_b = cwic_br_b }
+			}
+			set_variable = { cwic_wr_x^4 = { value = cwic_wr_a divide = { value = cwic_wr_b max = 0.0001 } } }
+		}
+		set_variable = { cwic_wr_x^6 = CWIC_fx_reserves }
+		set_variable = { cwic_wr_x^7 = National_HDI }
+		set_variable = { cwic_wr_g = grossdomesticproduct }
+		set_variable = { cwic_wr_n = num_owned_states }
+		set_variable = { cwic_wr_c = 0 }
+		capital_scope = {
+			if = {
+				limit = { is_on_continent = europe }
+				set_variable = { PREV.cwic_wr_c = 1 }
+			}
+			else_if = {
+				limit = { is_on_continent = north_america }
+				set_variable = { PREV.cwic_wr_c = 2 }
+			}
+			else_if = {
+				limit = { is_on_continent = south_america }
+				set_variable = { PREV.cwic_wr_c = 3 }
+			}
+			else_if = {
+				limit = { is_on_continent = africa }
+				set_variable = { PREV.cwic_wr_c = 4 }
+			}
+			else_if = {
+				limit = { is_on_continent = middle_east }
+				set_variable = { PREV.cwic_wr_c = 5 }
+			}
+			else_if = {
+				limit = { is_on_continent = asia }
+				set_variable = { PREV.cwic_wr_c = 6 }
+			}
+			else_if = {
+				limit = { is_on_continent = australia }
+				set_variable = { PREV.cwic_wr_c = 7 }
+			}
+		}
+	}
+	else = {
+		set_variable = { cwic_wr_g = 0 }
+	}
+	set_variable = { cwic_wr_xs = 0 }
+}
+
+# Temp cwic_wr_m: sorts one metric. Equal values share a rank.
+cwic_world_report_rank = {
+	add_to_array = { global.cwic_wr_o = global.cwic_wr_c^num }
+	clear_array = global.cwic_wr_tc
+	clear_array = global.cwic_wr_tv
+	every_country = {
+		limit = {
+			check_variable = { cwic_wr_x^num = 8 }
+			check_variable = { cwic_wr_x^cwic_wr_m > -9000 }
+			OR = {	# growth of the smallest economies says little
+				NOT = { check_variable = { cwic_wr_m = 2 } }
+				check_variable = { cwic_wr_x^0 > 10 }
+			}
+		}
+		add_to_array = { global.cwic_wr_tc = THIS.id }
+		add_to_array = { global.cwic_wr_tv = cwic_wr_x^cwic_wr_m }
+	}
+	add_to_array = { global.cwic_wr_s = global.cwic_wr_tc^num }
+	set_temp_variable = { cwic_wr_rk = 0 }
+	set_temp_variable = { cwic_wr_last = -10000 }
+	for_loop_effect = {
+		end = global.cwic_wr_tc^num
+		value = cwic_wr_i
+		find_highest_in_array = { array = global.cwic_wr_tv value = cwic_wr_hi index = cwic_wr_at }
+		if = {
+			limit = { NOT = { check_variable = { cwic_wr_hi = cwic_wr_last } } }
+			set_temp_variable = { cwic_wr_rk = { value = cwic_wr_i add = 1 } }
+		}
+		set_temp_variable = { cwic_wr_last = cwic_wr_hi }
+		set_variable = { global.cwic_wr_who = global.cwic_wr_tc^cwic_wr_at }
+		set_temp_variable = { cwic_wr_mv = 999 }
+		var:global.cwic_wr_who = {
+			set_variable = { cwic_wr_k^cwic_wr_m = cwic_wr_rk }
+			if = {
+				limit = { check_variable = { cwic_wr_p^cwic_wr_m > 0 } }
+				set_temp_variable = { cwic_wr_mv = { value = cwic_wr_p^cwic_wr_m subtract = cwic_wr_rk } }
+			}
+			if = {
+				limit = { check_variable = { cwic_wr_e^cwic_wr_m = 0 } }
+				set_variable = { cwic_wr_e^cwic_wr_m = cwic_wr_rk }
+			}
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_WR;[GetYear];[?cwic_wr_m|.0];[?cwic_wr_rk|.0];[THIS.GetTag];[?cwic_wr_hi|.3];[?cwic_wr_mv|.0]"
+			}
+		}
+		add_to_array = { global.cwic_wr_c = global.cwic_wr_who }
+		add_to_array = { global.cwic_wr_v = cwic_wr_hi }
+		add_to_array = { global.cwic_wr_r = cwic_wr_rk }
+		add_to_array = { global.cwic_wr_d = cwic_wr_mv }
+		set_variable = { global.cwic_wr_tv^cwic_wr_at = -20000 }
+	}
+}
+
+# The highest place in the first twenty by output where a country passed the one now behind it.
+cwic_world_report_overtaking = {
+	set_variable = { global.cwic_wr_ov_n = 0 }
+	set_temp_variable = { cwic_wr_end = { value = global.cwic_wr_s^0 subtract = 1 max = 0 min = 20 } }
+	for_loop_effect = {
+		end = cwic_wr_end
+		value = cwic_wr_i
+		if = {
+			limit = {
+				check_variable = { global.cwic_wr_ov_n = 0 }
+				check_variable = { global.cwic_wr_d^cwic_wr_i > 0 }
+				check_variable = { global.cwic_wr_d^cwic_wr_i < 900 }
+			}
+			set_temp_variable = { cwic_wr_nx = { value = cwic_wr_i add = 1 } }
+			set_temp_variable = { cwic_wr_was = { value = global.cwic_wr_r^cwic_wr_i add = global.cwic_wr_d^cwic_wr_i } }
+			set_temp_variable = { cwic_wr_nw = { value = global.cwic_wr_r^cwic_wr_nx add = global.cwic_wr_d^cwic_wr_nx } }
+			if = {	# the next one must have been ahead
+				limit = { check_variable = { cwic_wr_nw < cwic_wr_was } }
+				set_variable = { global.cwic_wr_ov_n = global.cwic_wr_r^cwic_wr_i }
+				set_variable = { global.cwic_wr_ov_a = global.cwic_wr_c^cwic_wr_i }
+				set_variable = { global.cwic_wr_ov_b = global.cwic_wr_c^cwic_wr_nx }
+			}
+		}
+	}
+}
+
+# First January of a decade, at least five years into the campaign: who climbed most among the fifty largest, and a news item.
+cwic_world_report_decade = {
+	cwic_plant_frontier = yes
+	set_temp_variable = { cwic_wr_u = { value = global.year subtract = global.cwic_wr_decade } }
+	if = {
+		limit = { check_variable = { global.cwic_wr_decade = global.year } }
+		every_country = { set_variable = { cwic_wr_dk = cwic_wr_k^0 } }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_pl_f = global.year } check_variable = { cwic_wr_u > 4 } }
+		set_variable = { global.cwic_wr_since = global.cwic_wr_decade }
+		set_variable = { global.cwic_wr_up_n = 0 }
+		every_country = {
+			limit = {
+				check_variable = { cwic_wr_dk > 0 }
+				check_variable = { cwic_wr_k^0 > 0 }
+				check_variable = { cwic_wr_k^0 < 51 }
+			}
+			set_temp_variable = { cwic_wr_t = { value = cwic_wr_dk subtract = cwic_wr_k^0 } }
+			if = {
+				limit = { check_variable = { cwic_wr_t > global.cwic_wr_up_n } }
+				set_variable = { global.cwic_wr_up_n = cwic_wr_t }
+				set_variable = { global.cwic_wr_up = THIS.id }
+			}
+		}
+		set_temp_variable = { cwic_wr_t = global.cwic_wr_o^1 }
+		clear_array = global.cwic_wr_rich
+		for_loop_effect = {
+			end = global.cwic_wr_s^1
+			if = {
+				limit = { check_variable = { global.cwic_wr_rich^num < 3 } }
+				set_variable = { global.cwic_wr_who = global.cwic_wr_c^cwic_wr_t }
+				var:global.cwic_wr_who = {
+					if = {
+						limit = { check_variable = { cwic_wr_x^0 > 10 } }
+						add_to_array = { global.cwic_wr_rich = THIS.id }
+					}
+				}
+			}
+			add_to_temp_variable = { cwic_wr_t = 1 }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_wr_up_n > 0 } }
+			news_event = { id = cwic_era.10 }
+		}
+		else = {
+			news_event = { id = cwic_era.11 }
+		}
+		set_variable = { global.cwic_wr_decade = global.year }
+		every_country = { set_variable = { cwic_wr_dk = cwic_wr_k^0 } }
+	}
+}
+
+# Country scope, display only. cwic_wrv_m metric, cwic_wrv_f filter (0 world, 1 own continent, 2 own faction), cwic_wrv_off first row,
+# cwic_wrv_sel the country compared with. The list keeps world ranks under every filter.
+cwic_world_page = {
+	clear_array = cwic_wrv_lc
+	clear_array = cwic_wrv_li
+	set_variable = { cwic_wrv_n = 0 }
+	set_variable = { cwic_wrv_me = -1 }
+	if = {
+		limit = { check_variable = { global.cwic_wr_o^num = 8 } check_variable = { cwic_wr_x^num = 8 } }
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = cwic_wrv_sel }
+					check_variable = { cwic_wrv_sel = THIS.id }
+					NOT = { is_in_array = { array = global.cwic_wr_c value = cwic_wrv_sel } }
+				}
+			}
+			cwic_world_page_rival = yes
+		}
+		set_temp_variable = { cwic_wr_i = global.cwic_wr_o^cwic_wrv_m }
+		for_loop_effect = {
+			end = global.cwic_wr_s^cwic_wrv_m
+			set_variable = { cwic_wrv_t = global.cwic_wr_c^cwic_wr_i }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { cwic_wrv_f = 0 }
+						check_variable = { cwic_wrv_t = THIS.id }
+						AND = {
+							check_variable = { cwic_wrv_f = 1 }
+							check_variable = { cwic_wrv_t:cwic_wr_c = cwic_wr_c }
+						}
+						AND = {
+							check_variable = { cwic_wrv_f = 2 }
+							is_in_faction_with = var:cwic_wrv_t
+						}
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_wrv_t = THIS.id } }
+					set_variable = { cwic_wrv_me = cwic_wrv_lc^num }
+				}
+				add_to_array = { cwic_wrv_lc = cwic_wrv_t }
+				add_to_array = { cwic_wrv_li = cwic_wr_i }
+			}
+			add_to_temp_variable = { cwic_wr_i = 1 }
+		}
+		set_variable = { cwic_wrv_n = cwic_wrv_lc^num }
+		clear_array = cwic_wrv_yd
+		clear_array = cwic_wrv_ye
+		clear_array = cwic_wrv_rx
+		clear_array = cwic_wrv_rk
+		for_loop_effect = {
+			end = 8
+			value = i
+			set_temp_variable = { cwic_wr_t = 999 }
+			if = {
+				limit = { check_variable = { cwic_wr_p^i > 0 } check_variable = { cwic_wr_k^i > 0 } }
+				set_temp_variable = { cwic_wr_t = { value = cwic_wr_p^i subtract = cwic_wr_k^i } }
+			}
+			add_to_array = { cwic_wrv_yd = cwic_wr_t }
+			add_to_array = { cwic_wrv_ye = cwic_wr_e^i }
+			var:cwic_wrv_sel = {
+				add_to_array = { PREV.cwic_wrv_rx = cwic_wr_x^i }
+				add_to_array = { PREV.cwic_wrv_rk = cwic_wr_k^i }
+			}
+		}
+	}
+	cwic_world_page_rows = yes
+}
+# The country one place ahead by output, or the one behind the leader.
+cwic_world_page_rival = {
+	set_temp_variable = { cwic_wr_t = { value = cwic_wr_k^0 subtract = 2 } }
+	if = {
+		limit = { check_variable = { cwic_wr_t < 0 } }
+		set_temp_variable = { cwic_wr_t = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_wr_k^0 = 0 } }
+		set_temp_variable = { cwic_wr_t = 0 }
+	}
+	set_variable = { cwic_wrv_sel = global.cwic_wr_c^cwic_wr_t }
+}
+cwic_world_page_rows = {
+	set_temp_variable = { cwic_wr_t = { value = cwic_wrv_n subtract = 9 max = 0 } }
+	clamp_variable = { var = cwic_wrv_off min = 0 max = cwic_wr_t }
+	clear_array = cwic_wrv_c
+	clear_array = cwic_wrv_v
+	clear_array = cwic_wrv_r
+	clear_array = cwic_wrv_d
+	set_temp_variable = { cwic_wr_t = { value = cwic_wrv_off add = 9 min = cwic_wrv_n } }
+	for_loop_effect = {
+		start = cwic_wrv_off
+		end = cwic_wr_t
+		value = i
+		add_to_array = { cwic_wrv_c = cwic_wrv_lc^i }
+		set_temp_variable = { cwic_wr_i = cwic_wrv_li^i }
+		add_to_array = { cwic_wrv_v = global.cwic_wr_v^cwic_wr_i }
+		add_to_array = { cwic_wrv_r = global.cwic_wr_r^cwic_wr_i }
+		add_to_array = { cwic_wrv_d = global.cwic_wr_d^cwic_wr_i }
+	}
+}
+# A changed metric or filter starts at the player's own place.
+cwic_world_page_me = {
+	cwic_world_page = yes
+	set_variable = { cwic_wrv_off = { value = cwic_wrv_me subtract = 4 max = 0 } }
+	cwic_world_page_rows = yes
+}

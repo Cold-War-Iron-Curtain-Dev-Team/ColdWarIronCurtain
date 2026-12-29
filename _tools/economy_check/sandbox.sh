@@ -4,7 +4,7 @@
 #   sandbox.sh run NAME OVERLAY ARGS...  launch one isolated game in $B/NAME (foreground)
 #   sandbox.sh go NAME OVERLAY ARGS...   run until the overlay logs TRR;done, keep NAME.game.log/NAME.error.log
 #   sandbox.sh reload NAME OVERLAY       continue NAME's latest TEST_FAIL checkpoint as NAME_r until TRR;done
-#   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (arms, terms, licences, automation, reserves, disabled too; default: default sea commitments succession)
+#   sandbox.sh fixtures [CASE...]        build, run fresh and reload, and check fixtures (arms, terms, licences, joint, industry, gifts, inputs, automation, reserves, disabled too; default: default sea commitments succession)
 #   sandbox.sh natural                   build and run --natural at 1949 and 1980, then check goods and accounts
 #   sandbox.sh calibration [YEARS] [REPS] run --calibration YEARS (3) REPS times (3) at each bookmark as calSTART_N, check accounts
 # STEAM=1 binds the running Steam client read-only so owned DLC load (check "Active DLC" in the log); without it no DLC runs.
@@ -72,6 +72,12 @@ fixtures_() {
     flag=--$c; mode=$c; [ "$c" = default ] && { flag=; mode=enabled; }
     rm -rf "$B/ov_$c" "$B/$c" "$B/${c}_r"
     python3 "$T/trade_runtime.py" build "$B/ov_$c" $flag > /dev/null
+    if [ "$c" = inputs ]; then   # read from plaintext saves, no reload
+      if go_ "$c" "$B/ov_$c" -hands_off -start_tag=USA -start_speed=5 -force_text_save; then
+        python3 "$T/trade_runtime.py" check --mode inputs "$B/$c.game.log" "$B/$c/profile/save games" | tail -1 || rc=1
+      else rc=1; fi
+      continue
+    fi
     if go_ "$c" "$B/ov_$c" -hands_off -start_tag=USA -start_speed=5 && reload_ "$c" "$B/ov_$c"; then
       python3 "$T/trade_runtime.py" check --mode "$mode" "$B/$c.game.log" "$B/${c}_r.game.log" | tail -1 || rc=1
     else rc=1; fi

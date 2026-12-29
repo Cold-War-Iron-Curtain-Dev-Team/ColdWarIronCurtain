@@ -1,0 +1,110 @@
+# Country scope inside cwic_situations_update (IC_Eras_Effects.txt), which sets the temps: cwic_si_agr, _ext, _ind and _srv percent of GDP,
+# cwic_si_oil raw oil per civilian factory, cwic_si_pc income against the leader, cwic_si_io investment x stability.
+# economic_x_axis: below 7 planned, 7-12 mixed, 13-19 market, 26 colonial.
+
+# Historical export drives. Other content can start one with the country flag; a player keeps it only with an open trade law.
+cwic_export_drive = {
+	check_variable = { economic_x_axis > 6 }
+	check_variable = { economic_x_axis < 20 }
+	OR = {
+		is_ai = yes
+		has_idea = free_trade
+		has_idea = export_focus
+	}
+	OR = {
+		has_country_flag = cwic_export_drive_flag
+		AND = { original_tag = JAP date > 1952.5.1 }
+		AND = {
+			date > 1962.1.1
+			OR = {
+				original_tag = KOR
+				original_tag = SGP
+				original_tag = HOK
+				AND = { original_tag = CHI check_variable = { num_owned_states < 20 } }
+			}
+		}
+	}
+}
+cwic_sit_agrarian_starts = {
+	check_variable = { cwic_si_agr > 33 }
+}
+cwic_sit_agrarian_stays = {
+	check_variable = { cwic_si_agr > 27 }
+}
+cwic_sit_resource_starts = {
+	OR = { check_variable = { cwic_si_ext > 5 } check_variable = { cwic_si_oil > 10 } }
+	check_variable = { cwic_plant_e < 0.8 }
+}
+cwic_sit_resource_stays = {
+	OR = { check_variable = { cwic_si_ext > 3.5 } check_variable = { cwic_si_oil > 7 } }
+	check_variable = { cwic_plant_e < 0.9 }
+}
+cwic_sit_commercial_starts = {
+	OR = { check_variable = { cwic_si_srv > 40 } original_tag = HOK original_tag = SGP }
+}
+cwic_sit_commercial_stays = {
+	OR = { check_variable = { cwic_si_srv > 36 } original_tag = HOK original_tag = SGP }
+}
+cwic_sit_mature_starts = {
+	check_variable = { cwic_si_pc > 0.55 }
+	check_variable = { cwic_si_ind > 22 }
+}
+cwic_sit_mature_stays = {
+	check_variable = { cwic_si_pc > 0.47 }
+	check_variable = { cwic_si_ind > 18 }
+}
+cwic_sit_planned_starts = {
+	check_variable = { economic_x_axis < 7 }
+}
+cwic_sit_planned_stays = {
+	check_variable = { economic_x_axis < 7 }
+}
+cwic_sit_home_starts = {
+	NOT = { check_variable = { economic_x_axis < 7 } }
+	NOT = { check_variable = { economic_x_axis = 26 } }
+	NOT = { cwic_export_drive = yes }
+	check_variable = { cwic_si_ind > 12 }
+	OR = { has_idea = limited_exports has_idea = closed_economy AND = { check_variable = { economic_x_axis < 13 } check_variable = { cwic_plant_e < 0.68 } check_variable = { cwic_si_pc < 0.6 } } }
+}
+cwic_sit_home_stays = {
+	NOT = { check_variable = { economic_x_axis < 7 } }
+	NOT = { check_variable = { economic_x_axis = 26 } }
+	NOT = { cwic_export_drive = yes }
+	check_variable = { cwic_si_ind > 10 }
+	OR = { has_idea = limited_exports has_idea = closed_economy AND = { check_variable = { economic_x_axis < 13 } check_variable = { cwic_plant_e < 0.8 } check_variable = { cwic_si_pc < 0.72 } } }
+}
+cwic_sit_export_starts = {
+	OR = { cwic_export_drive = yes AND = { check_variable = { economic_x_axis > 6 } check_variable = { economic_x_axis < 20 } OR = { has_idea = free_trade has_idea = export_focus } check_variable = { cwic_si_ind > 24 } check_variable = { cwic_plant_e > 0.6 } check_variable = { cwic_si_pc < 0.8 } } }
+}
+cwic_sit_export_stays = {
+	OR = { cwic_export_drive = yes AND = { check_variable = { economic_x_axis > 6 } check_variable = { economic_x_axis < 20 } OR = { has_idea = free_trade has_idea = export_focus } check_variable = { cwic_si_ind > 20 } check_variable = { cwic_plant_e > 0.5 } check_variable = { cwic_si_pc < 0.9 } } }
+}
+cwic_sit_isolation_starts = {
+	has_idea = closed_economy
+	NOT = { check_variable = { economic_x_axis = 26 } }
+}
+cwic_sit_isolation_stays = {
+	has_idea = closed_economy
+	NOT = { check_variable = { economic_x_axis = 26 } }
+}
+cwic_sit_stagnation_starts = {
+	check_variable = { cwic_si_io < 0.72 }
+}
+cwic_sit_stagnation_stays = {
+	check_variable = { cwic_si_io < 0.82 }
+}
+
+# Temp cwic_si_k: does the situation in force go on?
+cwic_situation_stays = {
+	OR = {
+		AND = { check_variable = { cwic_si_k = 1 } cwic_sit_agrarian_stays = yes }
+		AND = { check_variable = { cwic_si_k = 2 } cwic_sit_resource_stays = yes }
+		AND = { check_variable = { cwic_si_k = 3 } cwic_sit_commercial_stays = yes }
+		AND = { check_variable = { cwic_si_k = 4 } cwic_sit_mature_stays = yes }
+		AND = { check_variable = { cwic_si_k = 5 } cwic_sit_planned_stays = yes }
+		AND = { check_variable = { cwic_si_k = 6 } cwic_sit_home_stays = yes }
+		AND = { check_variable = { cwic_si_k = 7 } cwic_sit_export_stays = yes }
+		AND = { check_variable = { cwic_si_k = 8 } cwic_sit_isolation_stays = yes }
+		AND = { check_variable = { cwic_si_k = 9 } cwic_sit_stagnation_stays = yes }
+	}
+}

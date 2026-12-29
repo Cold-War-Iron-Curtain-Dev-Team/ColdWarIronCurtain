@@ -50,7 +50,8 @@ EFFECTS = ('cwic_trade_record_request', 'cwic_trade_held', 'cwic_trade_log_balan
            'cwic_trade_close_row', 'cwic_trade_manual_add', 'cwic_trade_manual_sub',
            'cwic_trade_collect_receipts', 'cwic_trade_settle_buyer', 'cwic_trade_succession',
            'cwic_trade_succession_sold', 'cwic_trade_succession_bought', 'cwic_trade_succession_row',
-           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_orders', 'cwic_trade_history_add',
+           'cwic_trade_row_stop', 'cwic_trade_succession_sweep', 'cwic_trade_page_model', 'cwic_trade_page_orders',
+           'cwic_trade_history_add',
            'cwic_trade_history_age', 'cwic_trade_rights_register',
            'cwic_trade_rights_unregister', 'cwic_trade_rights_row', 'cwic_trade_rights_state_read', 'cwic_trade_rights_world')
 FORBIDDEN = ('cwic_change_money', 'create_import', 'resource_imported@', 'cwic_tn_',
@@ -74,7 +75,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/country_leader/cold_war_traits.txt': '7b511aa0187058a9d7fff3492e925e09a68477dd2fd54922080f9dcc037d12b0',
  'common/decisions/IC_Financial_Decisions.txt': '9e0f8bc30411b946e10cd0c0f4675d4beaa3c0cbcee2d657902c16375361901f',
  'common/decisions/KOR_National_Assembly.txt': '0ddc7b5f42668a0032e63eef887f1c5707410a94c15f6b520ec440cac8d56724',
- 'common/dynamic_modifiers/0_dynamic_modifiers.txt': 'aa09edff9ce8de3b3129e0f516234ee4313a1d0e42e048edd652e79977f9e643',
+ 'common/dynamic_modifiers/0_dynamic_modifiers.txt': '7a8861991c200044f0eef47a66bc34b519edf46800a45a92e854b413ab72c9de',
  'common/dynamic_modifiers/CWIC_PRC_Generic_dynamic_modifiers.txt': '7f673a1fbbfe37b47770bd0e4aacab9c3c209c710cbf4fddb320cf7a1b7905d3',
  'common/dynamic_modifiers/FRE_special_dynamic_modifiers.txt': '3ab4ea6ede5188b8bd68f357bad59539ec25cceda34d25f73d7e15763c92f096',
  'common/dynamic_modifiers/IC_dynamic_modifiers.txt': '57eb7d6e3a8631a65c6bab2defa58499d21877b84c169980c977e52a663af500',
@@ -96,12 +97,12 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'common/national_focus/Trees for 0.35/PRC_50s_New.txt': '303b7125a50430effd6c415ed95d08420d752e4a641f1e408384319c4859b23b',
  'common/national_focus/USA_CIA_Shared_60s.txt': '0534a85084e22d610daaa5680d9855d6c0b97871d5692bd0b0a25da8ab7c6d3b',
  'common/national_focus/VIE_50s_Diplo.txt': '07397f5c2bee212dea028aeea52e6756ea1cc7d2b7f146a5657f96c6720c0083',
- 'common/on_actions/00_on_actions.txt': '02a97ca9c8eeaa1faa645dc374bce3febf426488352503cd82bc30112f4db80a',
+ 'common/on_actions/00_on_actions.txt': 'f946be642784e959be271c1dece041cf1a98cbfe1cbbf3cdcc508c72af18d34a',
  'common/on_actions/on_startup_defines.txt': '50bcf6da4554e537c8916734cafb948aac22554c1b636a4d760da3bb2f5dc30d',
  'common/scripted_effects/CWIC_game_rule_effects.txt': '084489c102475e9350d855e00516a1fc487b15a9d6ea5f785a3c13ca123393a8',
  'common/scripted_effects/Colonial_Meta_Effect.txt': '64c3a7e6e1c5d6be417d75ca952265bc42bbf717f422eaa6312ffe448124757d',
  'common/scripted_effects/IC_Consumer_Goods.txt': '3629b83bb8a682c276f75484daa84f6adc3373fbaa47e57dad0558b9ff9225ad',
- 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'b8b22e1e6d4dc5fb0c9536152ce9d1d29ea883843fddd28716fbf5ece5d52d8b',
+ 'common/scripted_effects/IC_Trade_Scripted_Effects.txt': 'f736eefed0b4e0812bc22c052d01403f337f0d4bb4d7f71ffd06eb66731e628a',
  'common/scripted_effects/IC_scripted_effects.txt': 'd636953bd405ab57e4bb54dadd0c77f4255e8426a8d4590e6a2bda354ad2e408',
  'common/scripted_effects/IncomeGenerator.txt': '5b098757f75a8b905193a7052e78ee98d70e914accc7a62298099ff9ebf9d1cc',
  'common/scripted_guis/Finance_Tab.txt': '81b3f847442e7b65aef4f840e030e70cf4cb1ef58d60eb44f266811e04f732ff',
@@ -110,7 +111,7 @@ T4_SHA256 = {'common/autonomous_states/China.txt': 'de727263103b60cbf53389872379
  'events/IC_Influence_events.txt': '9501ec83775e7ce34cc59b0dd477cc96442aec79663baae30b7a2f12b314d0c4',
  'events/_Decolonization.txt': 'bdc4c88e716e4157b5f8fe27140737fddc8a5ddccd2c8689201d4c25e7094276',
  'events/_Decolonization_Debug.txt': '6cc7f87ba915fd60659657e3ab85f7b0c3eba190cda26698736bc4a2a0c0ca0a',
- 'localisation/english/CWIC_modifiers_l_english.yml': '54696137e8fc17c91397f97ee5a939e24348e20c438bf88a6f027a835759c2a1',
+ 'localisation/english/CWIC_modifiers_l_english.yml': '3eb54d1f40c50a1a2ced0a16a955de2316848ef84ae3bdf55025b40ba58864d7',
  'localisation/english/Financial_Tab_l_english.yml': '779bb44f66cf1054a26edc882af39d34c76afc9a92649b5ddb49e44ba295ca3a',
  'localisation/english/custom_trade_stuff_l_english.yml': 'f890d0fb3431a1d19f8f347128ef4bf7213032f26c30709aeae01e58eabab259'}
 
@@ -484,7 +485,7 @@ def strip_mod(mod):
     for path in FILES:
         mod.texts[path] = stripped[path]
         mod._parsed.pop(path, None)
-    others = [p for p, t in mod.texts.items() if p not in FILES and 'cwic_embargoes' in t]
+    others = [p for p, t in mod.texts.items() if p not in FILES and p not in ordinary.ADDED_SHA256 and 'cwic_embargoes' in t]
     for path, text in ordinary.read_many(ORACLE, others).items():
         for old, new in embargo_hunks(text):
             if new not in mod.texts[path]:
