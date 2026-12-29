@@ -1,0 +1,294 @@
+# Who owns a country's industry. Five company branches (k): 0 oil, 1 mining, 2 plantations, 3 manufacturing, 4 electronics.
+# Country arrays: cwic_own_p presence levels of foreign companies, cwic_own_f and cwic_own_s share owned by foreigners and taken over
+# by the state, cwic_own_b X a month that the whole branch would send abroad, cwic_own_q the same for one level, cwic_own_pt for one
+# level of presence now. cwic_own_pay 1 pays compensation. cwic_own_c_<corp>, cwic_own_n_<corp>: monthly compensation, months left.
+# cwic_own_in, cwic_own_inv: profits received from abroad and capital invested here since the last close.
+# A share changes who is paid. Nothing here writes output, GDP or cwic_sec. Per-company effects: CWIC_MNC_Generated_Effects.txt.
+
+# Country scope
+cwic_own_init = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_own_s^num = 5 } } }
+		clear_array = cwic_own_s
+		resize_array = { array = cwic_own_s value = 0 size = 5 }
+		set_variable = { cwic_own_pay = 1 }
+	}
+}
+
+# Country scope. Rebuilds every array but cwic_own_s from presence and this month's output. Temp cwic_ow_cm: compensation due.
+cwic_own_shares = {
+	cwic_own_init = yes
+	set_temp_variable = { cwic_ow_cm = 0 }
+	clear_array = cwic_own_p
+	clear_array = cwic_own_f
+	clear_array = cwic_own_b
+	clear_array = cwic_own_q
+	clear_array = cwic_own_pt
+	resize_array = { array = cwic_own_p value = 0 size = 5 }
+	resize_array = { array = cwic_own_f value = 0 size = 5 }
+	resize_array = { array = cwic_own_b value = 0 size = 5 }
+	resize_array = { array = cwic_own_q value = 0 size = 5 }
+	resize_array = { array = cwic_own_pt value = 0 size = 5 }
+	cwic_own_count = yes
+	if = {
+		limit = { check_variable = { cwic_sec^num = 9 } }
+		set_temp_variable = { cwic_ow_oil = { value = resource_produced@oil multiply = 0.2 max = 0 } }
+		set_temp_variable = { cwic_ow_ore = { value = resource_produced@aluminium multiply = 0.1 add = { value = resource_produced@tungsten multiply = 0.25 } add = { value = resource_produced@steel multiply = 0.1 } add = { value = resource_produced@chromium multiply = 0.5 } max = 0 } }
+		set_temp_variable = { cwic_ow_oil = { value = cwic_ow_oil divide = { value = cwic_ow_oil add = cwic_ow_ore max = 0.001 } } }
+		# Value added x profit margin x part sent home. A quarter of it needs foreign money: private trade here is 2% of GDP, a quarter of real trade in 1950.
+		set_variable = { cwic_own_b^0 = { value = cwic_sec^1 multiply = cwic_ow_oil multiply = 0.35 divide = 480 } }	# 50% x 70%
+		set_variable = { cwic_own_b^1 = { value = 1 subtract = cwic_ow_oil multiply = cwic_sec^1 multiply = 0.21 divide = 480 } }	# 35% x 60%
+		set_variable = { cwic_own_b^2 = { value = cwic_crop_g add = { value = cwic_sec^0 multiply = 0.1 } multiply = 0.1 divide = 480 } }	# 20% x 50%
+		set_variable = { cwic_own_b^3 = { value = cwic_sec^3 multiply = 0.85 add = { value = cwic_sec^2 multiply = 0.3 } multiply = 0.06 divide = 480 } }	# 15% x 40%
+		set_variable = { cwic_own_b^4 = { value = cwic_sec^3 multiply = 0.15 add = { value = cwic_sec^5 multiply = 0.1 } multiply = 0.09 divide = 480 } }	# 20% x 45%
+	}
+	# Share of the branch that comes with one level of presence, and the most foreigners can own
+	set_variable = { cwic_own_q^0 = { value = cwic_own_b^0 multiply = 0.1 } }
+	set_variable = { cwic_own_q^1 = { value = cwic_own_b^1 multiply = 0.08 } }
+	set_variable = { cwic_own_q^2 = { value = cwic_own_b^2 multiply = 0.06 } }
+	set_variable = { cwic_own_q^3 = { value = cwic_own_b^3 multiply = 0.03 } }
+	set_variable = { cwic_own_q^4 = { value = cwic_own_b^4 multiply = 0.03 } }
+	set_variable = { cwic_own_f^0 = { value = cwic_own_p^0 multiply = 0.1 min = 0.9 } }
+	set_variable = { cwic_own_f^1 = { value = cwic_own_p^1 multiply = 0.08 min = 0.9 } }
+	set_variable = { cwic_own_f^2 = { value = cwic_own_p^2 multiply = 0.06 min = 0.8 } }
+	set_variable = { cwic_own_f^3 = { value = cwic_own_p^3 multiply = 0.03 min = 0.6 } }
+	set_variable = { cwic_own_f^4 = { value = cwic_own_p^4 multiply = 0.03 min = 0.6 } }
+	for_loop_effect = {
+		end = 5
+		value = i
+		if = {
+			limit = { check_variable = { cwic_own_p^i > 0 } }
+			set_variable = { cwic_own_pt^i = { value = cwic_own_b^i multiply = cwic_own_f^i divide = cwic_own_p^i } }
+			set_variable = { cwic_own_s^i = { value = 1 subtract = cwic_own_f^i min = cwic_own_s^i } }	# companies that come in buy from the state first
+		}
+	}
+}
+
+# Country scope, monthly. Profits and compensation leave through the reserves, a tenth of them a month at most unless others hold
+# the currency as a reserve. What the state took over is paid to the treasury instead.
+cwic_own_month = {
+	cwic_own_shares = yes
+	set_temp_variable = { cwic_ow_k = 1 }
+	if = {
+		limit = { has_country_flag = CWIC_capital_controls_heavy }
+		set_temp_variable = { cwic_ow_k = 0 }
+	}
+	else_if = {
+		limit = { has_country_flag = CWIC_capital_controls_light }
+		set_temp_variable = { cwic_ow_k = 0.5 }
+	}
+	set_temp_variable = { cwic_ow_kc = 1 }
+	set_temp_variable = { cwic_ow_st = 0 }
+	set_temp_variable = { cwic_ow_want = 0 }
+	for_loop_effect = {
+		end = 5
+		value = i
+		add_to_temp_variable = { cwic_ow_want = { value = cwic_own_b^i multiply = cwic_own_f^i } }
+		add_to_temp_variable = { cwic_ow_st = { value = cwic_own_b^i multiply = cwic_own_s^i } }
+	}
+	set_temp_variable = { cwic_ow_want = { value = cwic_ow_want multiply = cwic_ow_k add = cwic_ow_cm } }
+	if = {
+		limit = {
+			NOT = { check_variable = { CWIC_reserve_currency > 0 } }
+			check_variable = { cwic_ow_want > 0 }
+		}
+		set_temp_variable = { cwic_ow_kc = { value = CWIC_fx_reserves max = 0 multiply = 0.1 divide = cwic_ow_want min = 1 } }
+		multiply_temp_variable = { cwic_ow_k = cwic_ow_kc }
+	}
+	set_temp_variable = { cwic_ow_out = 0 }
+	set_temp_variable = { cwic_ow_cp = 0 }
+	cwic_own_pay_companies = yes
+	set_variable = { cwic_own_out = cwic_ow_out }
+	set_variable = { cwic_own_comp = cwic_ow_cp }
+	set_variable = { cwic_own_kept = cwic_ow_kc }
+	if = {
+		limit = { check_variable = { cwic_ow_out > 0 } }
+		set_temp_variable = { cwic_fx_amt = { value = cwic_ow_out multiply = -1 } }
+		cwic_fx_post = yes
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];profits;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+		}
+	}
+	set_variable = { cwic_own_state = cwic_ow_st }
+	add_to_variable = { currentMoney = cwic_ow_st }
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled check_variable = { cwic_ow_st > 0 } }
+		log = "CWIC_M1;OWN;[GetYear];[GetMonth];[THIS.GetTag];[?cwic_ow_st|.5]"
+	}
+	if = {
+		limit = { is_ai = yes check_variable = { cwic_econ_tick < 1 } }
+		cwic_own_ai = yes
+	}
+}
+
+# UNS scope, monthly: hosts pay, companies close their month and invest, home countries receive.
+cwic_own_world = {
+	every_country = { cwic_own_month = yes }
+	cwic_mnc_monthly_rollover = yes
+	cwic_mnc_auto_invest_global = yes
+	every_country = {
+		if = {
+			limit = { check_variable = { cwic_own_in > 0 } }
+			set_temp_variable = { cwic_fx_amt = cwic_own_in }
+			cwic_fx_post = yes
+			if = {
+				limit = { has_global_flag = cwic_ft_obs_enabled }
+				log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];dividends;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+			}
+		}
+		set_variable = { cwic_own_last_in = cwic_own_in }
+		set_variable = { cwic_own_last_inv = cwic_own_inv }
+		set_variable = { cwic_fx_last_own = { value = cwic_own_in add = cwic_own_inv subtract = cwic_own_out } }
+		set_variable = { cwic_own_in = 0 }
+		set_variable = { cwic_own_inv = 0 }
+		if = {
+			limit = { is_ai = no }
+			cwic_own_page = yes
+		}
+	}
+	if = {
+		limit = { has_global_flag = cwic_ft_obs_enabled }
+		cwic_own_log_cash = yes
+	}
+}
+
+# Host scope. Inputs: temp cwic_ow_i branch, cwic_ow_have the company's budget, cwic_ow_cur its presence. One level costs eight years
+# of the profits it sends home, more where the risk is high. Output: temp cwic_ow_paid, 0 when it does not invest.
+cwic_own_invest = {
+	set_temp_variable = { cwic_ow_paid = 0 }
+	if = {
+		limit = { NOT = { check_variable = { cwic_own_q^num = 5 } } }
+		cwic_own_shares = yes
+	}
+	set_temp_variable = { cwic_ow_cost = { value = CWIC_corporate_risk_index divide = 200 add = 1 multiply = cwic_own_q^cwic_ow_i multiply = 96 max = 0.05 } }
+	if = {
+		limit = {
+			check_variable = { cwic_ow_cur < 5 }
+			NOT = { check_variable = { cwic_ow_have < cwic_ow_cost } }
+		}
+		set_temp_variable = { cwic_ow_paid = cwic_ow_cost }
+		add_to_variable = { cwic_own_inv = cwic_ow_paid }
+		set_temp_variable = { cwic_fx_amt = cwic_ow_paid }
+		cwic_fx_post = yes
+		if = {
+			limit = { has_global_flag = cwic_ft_obs_enabled }
+			log = "CWIC_M1;FX;[GetYear];[GetMonth];[THIS.GetTag];capital;[?cwic_fx_dres|.5];[?cwic_fx_dlia|.5]"
+		}
+	}
+}
+
+# Host scope. Inputs: temp cwic_ow_i branch, cwic_ow_n levels taken from a foreign company. Output: temp cwic_ow_c, monthly compensation.
+cwic_own_transfer = {
+	set_temp_variable = { cwic_ow_c = 0 }
+	if = {
+		limit = { check_variable = { cwic_own_pay = 1 } }
+		set_temp_variable = { cwic_ow_c = { value = cwic_ow_n multiply = cwic_own_pt^cwic_ow_i } }
+	}
+	if = {
+		limit = { check_variable = { cwic_own_p^cwic_ow_i > 0 } }
+		set_temp_variable = { cwic_ow_sh = { value = cwic_own_f^cwic_ow_i multiply = cwic_ow_n divide = cwic_own_p^cwic_ow_i } }
+		add_to_variable = { cwic_own_s^cwic_ow_i = cwic_ow_sh }
+		subtract_from_variable = { cwic_own_f^cwic_ow_i = cwic_ow_sh }
+		subtract_from_variable = { cwic_own_p^cwic_ow_i = cwic_ow_n }
+	}
+	if = {
+		limit = { check_variable = { cwic_own_pay = 1 } }
+		add_to_variable = { CWIC_nationalization_pressure_index = 0.05 }
+	}
+	else = {
+		add_to_variable = { CWIC_nationalization_pressure_index = 0.15 }
+		set_country_flag = { flag = cwic_own_seized days = 1825 value = 1 }
+	}
+	clamp_variable = { var = CWIC_nationalization_pressure_index min = 0 max = 5 }
+	add_to_variable = { CWIC_instability_index_corp_factor = 0.05 }
+	clamp_variable = { var = CWIC_instability_index_corp_factor min = 0 max = 3 }
+}
+
+# Home country scope, PREV the country that took a company over
+cwic_own_home_reacts = {
+	if = {
+		limit = { PREV = { check_variable = { cwic_own_pay = 1 } } }
+		add_opinion_modifier = { target = PREV modifier = cwic_company_bought_out }
+	}
+	else = {
+		add_opinion_modifier = { target = PREV modifier = cwic_company_seized }
+	}
+}
+
+# AI country, after a full pass. Communist governments that have not authorised concessions take over one branch at a time, unpaid.
+cwic_own_ai = {
+	set_variable = { cwic_own_pay = 1 }
+	if = {
+		limit = {
+			OR = { has_government = communism has_government = maoism has_government = trotskyism }
+			NOT = { has_country_flag = cwic_allows_foreign_concessions }
+		}
+		set_variable = { cwic_own_pay = 0 }
+		if = { limit = { check_variable = { cwic_own_f^0 > 0 } } cwic_own_nationalise_oil = yes }
+		else_if = { limit = { check_variable = { cwic_own_f^1 > 0 } } cwic_own_nationalise_mining = yes }
+		else_if = { limit = { check_variable = { cwic_own_f^2 > 0 } } cwic_own_nationalise_farming = yes }
+		else_if = { limit = { check_variable = { cwic_own_f^3 > 0 } } cwic_own_nationalise_manufacturing = yes }
+		else_if = { limit = { check_variable = { cwic_own_f^4 > 0 } } cwic_own_nationalise_electronics = yes }
+	}
+}
+
+# Content: all five branches
+cwic_own_nationalise_all = {
+	cwic_own_nationalise_oil = yes
+	cwic_own_nationalise_mining = yes
+	cwic_own_nationalise_farming = yes
+	cwic_own_nationalise_manufacturing = yes
+	cwic_own_nationalise_electronics = yes
+}
+
+# Human country: figures of the Ownership view
+cwic_own_page = {
+	cwic_own_shares = yes
+	clear_array = cwic_owv_x
+	for_loop_effect = {
+		end = 5
+		value = i
+		set_temp_variable = { cwic_ow_t = { value = cwic_own_b^i multiply = cwic_own_f^i multiply = 12 } }
+		add_to_array = { cwic_owv_x = cwic_ow_t }
+	}
+	set_variable = { cwic_owv_out = { value = cwic_own_out multiply = 12 } }
+	set_variable = { cwic_owv_in = { value = cwic_own_last_in multiply = 12 } }
+	set_variable = { cwic_owv_state = { value = cwic_own_state multiply = 12 } }
+	set_variable = { cwic_owv_comp = { value = cwic_ow_cm multiply = 12 } }
+}
+
+# Finance page, temp cwic_ow_b branch 1 to 5
+cwic_own_click = {
+	cwic_own_shares = yes
+	set_temp_variable = { cwic_ow_j = { value = cwic_ow_b subtract = 1 } }
+	if = {
+		limit = { check_variable = { cwic_own_f^cwic_ow_j > 0 } }
+		if = {
+			limit = { check_variable = { cwic_ow_b = 1 } has_political_power > 74 }
+			add_political_power = -75
+			cwic_own_nationalise_oil = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ow_b = 2 } has_political_power > 59 }
+			add_political_power = -60
+			cwic_own_nationalise_mining = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ow_b = 3 } has_political_power > 44 }
+			add_political_power = -45
+			cwic_own_nationalise_farming = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ow_b = 4 } has_political_power > 49 }
+			add_political_power = -50
+			cwic_own_nationalise_manufacturing = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ow_b = 5 } has_political_power > 49 }
+			add_political_power = -50
+			cwic_own_nationalise_electronics = yes
+		}
+	}
+	cwic_own_page = yes
+}

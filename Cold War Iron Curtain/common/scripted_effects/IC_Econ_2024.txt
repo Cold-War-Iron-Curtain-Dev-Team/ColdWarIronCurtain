@@ -395,6 +395,7 @@ cwic_sectors_page_state = {
 	}
 	cwic_projects_page = yes
 	cwic_farm_page = yes
+	cwic_own_page = yes
 }
 
 gdp_calculation_effect = {
@@ -606,6 +607,8 @@ gdp_calculation_effect = {
 	set_variable = { Rentier_Economic_Check = rgo_sector_calc }
 	if = {
 		limit = { cwic_economy_enabled = yes }
+		# Share of raw materials in GDP, scaled so that Kuwait in 1949 (a fifth of GDP) stays a rentier state
+		set_variable = { Rentier_Economic_Check = { value = cwic_sec^1 divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } multiply = 3.5 min = 1 } }
 		# Overview pie: the nine sectors in six slices, each frame the running total in thousandths of GDP
 		set_temp_variable = { cwic_sc_gdp = { value = grossdomesticproduct multiply = 10 max = 0.001 } }
 		set_variable = { pie_sector_manufacturing = { value = cwic_sec^3 divide = cwic_sc_gdp } }
@@ -1237,48 +1240,6 @@ water_access_life_expectancy = {
 #    
 #    Expected would be current weights x education spending x development
 
-cwic_calc_sector_output_indices = {
-
-	set_variable = { CWIC_agriculture_output_index = { value = food_sector divide = 200 clamp = { min = 0.5 max = 6.0 } } }
-	set_variable = { CWIC_manufacturing_index = { value = civilian_sector add = mic_sector add = mill_sector divide = 500 clamp = { min = 0.5 max = 8.0 } } }
-	set_variable = { CWIC_electronics_index = { value = service_sector divide = 300 clamp = { min = 0.5 max = 8.0 } } }
-
-	# Defaults if no extractive base
-	set_variable = { CWIC_oil_output_index = 0.5 }
-	set_variable = { CWIC_mining_output_index = 0.5 }
-
-	set_temp_variable = { oil_val = { value = resource@oil add = oil_exports subtract = oil_imports clamp = { min = 0 max = 1000000 } multiply = 0.200 } }
-	set_temp_variable = { alu_val = { value = resource@aluminium add = aluminium_exports subtract = aluminium_imports clamp = { min = 0 max = 1000000 } multiply = 0.100 } }
-	set_temp_variable = { tng_val = { value = resource@tungsten add = tungsten_exports subtract = tungsten_imports clamp = { min = 0 max = 1000000 } multiply = 0.250 } }
-	set_temp_variable = { stl_val = { value = resource@steel add = steel_exports subtract = steel_imports clamp = { min = 0 max = 1000000 } multiply = 0.100 } }
-	set_temp_variable = { chr_val = { value = resource@chromium add = chromium_exports subtract = chromium_imports clamp = { min = 0 max = 1000000 } multiply = 0.500 } }
-
-	set_temp_variable = { metal_val = { value = alu_val add = tng_val add = stl_val add = chr_val } }
-	set_temp_variable = { total_val = { value = oil_val add = metal_val } }
-
-	# ---- If we have any extractive value, split rgo_sector into oil/mining earnings ----
-	set_temp_variable = {
-		oil_share = {
-			value = 0
-			if = {
-				limit = { value = total_val greater_than = 0 }
-				add = { value = oil_val divide = total_val clamp = { min = 0 max = 1 } }
-			}
-		}
-	}
-	set_temp_variable = {
-		mining_share = {
-			value = 0
-			if = {
-				limit = { value = total_val greater_than = 0 }
-				add = { value = metal_val divide = total_val clamp = { min = 0 max = 1 } }
-			}
-		}
-	}
-
-	set_variable = { CWIC_oil_output_index = { value = rgo_sector multiply = oil_share divide = 250 clamp = { min = 0.5 max = 8.0 } } }
-	set_variable = { CWIC_mining_output_index = { value = rgo_sector multiply = mining_share divide = 250 clamp = { min = 0.5 max = 6.0 } } }
-}
 cwic_calc_nationalization_pressure_index = {
 
 	# =========================
@@ -1372,21 +1333,6 @@ cwic_calc_stability_percent = {
 	multiply_temp_variable = { tmp = 100 }
 	clamp_temp_variable = { var = tmp min = 0 max = 100 }
 	set_variable = { CWIC_stability_percent = tmp }
-}
-cwic_calc_global_budget_risk_factor = {
-
-	# risk_factor = clamp(0.25, 1.0, 1.0 - (risk/120))
-	set_variable = {
-		CWIC_global_budget_risk_factor = {
-			value = 1
-			subtract = { value = CWIC_corporate_risk_index divide = 120 }
-			clamp = { min = 0.25 max = 1.0 }
-		}
-	}
-}
-cwic_calc_global_budget_shock_factor = {
-
-	set_variable = { CWIC_global_budget_shock_factor = { value = 1.0 subtract = { value = global.CWIC_any_corp_shock greater_than = 0 multiply = 0.5 } } }
 }
 cwic_calc_corporate_risk_index = {
 

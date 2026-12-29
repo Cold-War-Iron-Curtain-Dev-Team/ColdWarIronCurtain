@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. Steps 1 to 7 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. Steps 1 to 8 are live.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -71,7 +71,7 @@ Every step works for the AI when it goes in and leaves Disabled alone. Each one 
 | **5. First projects** (live) | Four branches with projects: cost, time, host state, and a choice between expanding and modernising. Pay yourself, or use a licence, machinery or technical help from Phase 3. | Paid once; stops cleanly for lack of money, a lost state or a broken contract; the AI invests without going broke |
 | **6. Decades and situations** (live) | A world event each decade, and national situations such as resource dependence or export-led growth | No flicker between situations; no stacking after reload |
 | **7. Farming and export crops** (live) | Land reform and mechanisation routes. Cocoa, coffee, sugar and similar crops earn foreign money. | A cocoa price fall hits receipts once and does not also cut GDP |
-| **8. Ownership** | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
+| **8. Ownership** (live) | Foreign shares per branch. Profits leave through the foreign exchange account. Nationalising changes who is paid, not what is produced. | Money leaving hosts equals money reaching companies; GDP unchanged on the day of a seizure |
 | **9. Remaining branches and world report** | The rest of the workbook and yearly rankings | Long runs from both starts |
 
 Factories, slots and extraction buildings do not change until Phase 5. Steel, coal and power stay as they are.
@@ -139,7 +139,7 @@ Known errors, all for step 2 or later because fixing them would change GDP or ne
 | Corporate tax | Mix = half of (commerce + finance + tourism - farming, as a share of GDP, less 0.19) |
 | Private exports | Weight = 0.75 x (extraction + heavy industry + manufacturing + a quarter of farming) + tourism. The USA's share of the 1949 weight falls from 38% to about 32%; India's rises from 0.5% to about 3%. |
 
-Company profits and the rentier checks still read the old six sectors, until step 8.
+Company profits and the rentier checks read the new sectors since [step 8](#step-8-ownership).
 
 | Test, 2026-12-27 | Result |
 |---|---|
@@ -333,3 +333,39 @@ The output effects go through the returns of step 6: slow, and inside the 15% ca
 Checked in game: a cocoa price fall against a control run. By day 185 cocoa was 23% down, Ghana's GDP was the same to the last digit, its receipts were 22% lower and its export duty negative. Later the two runs drift apart politically, in countries without cocoa too. Also checked: a reload in December 1949, a host state that changed hands, all four starting baselines at 0 differences, and the Farming view, its buttons, tooltips and the slump event in player games as the USA and Ghana. The price boom event was not seen in game.
 
 Not included: labour that leaves farming gives no industry by itself, and livestock and fisheries stay in general farming (step 9). Rubber and cotton earned here are separate from the resources of the trade screen.
+
+## Step 8: ownership
+
+Live, in `IC_Ownership_Effects.txt` and in the generated company files (`_tools/companies`). The sixth view of the Sectors page, Ownership, shows it.
+
+Before this step the 67 companies earned nothing. Their profit unit, budgets and sector indices were read but never set, so nobody invested, and there were no companies at all at the 1980 start.
+
+| Rule | How |
+|---|---|
+| Branches | Oil, mining, plantations, manufacturing, electronics. Each is a part of the nine sectors |
+| Foreign share | 10, 8, 6, 3 or 3% of the branch per level of presence of a foreign company; at most 90, 90, 80, 60 and 60% |
+| Profit sent home | Branch value x margin x part sent home (35, 21, 10, 6 and 9%), and a quarter of that in foreign money, the scale of private trade |
+| Who pays | The host's reserves, once a month, at most a tenth of them unless others hold its currency. Light capital controls stop half of the profits, heavy ones all |
+| Who receives | The company keeps a quarter until it holds 3 billion; the rest goes to the reserves of its home country (`home` in `companies.csv`). Companies also take money out of their home country for the first steps abroad |
+| New investment | One level costs eight years of the profits it sends home, more where the risk is high, and is paid into the host's reserves |
+| Nationalising | The share moves from the foreigners to the state, which receives its profits in the treasury. Output, sectors and GDP do not change. The decisions take one level of one company, the Ownership view and 22 focuses a whole branch or all five |
+| Compensation | The player's choice. With it, the old profits are paid for 60 more months. Without it, nothing is paid, the home country is angry and companies stay away for five years. There is no cash for a seizure any more |
+| AI | Communist governments that did not authorise concessions seize one branch at a time without paying. Others use the decisions and focuses, and pay |
+| 1980 start | `seed_1980.csv`, 58 countries, by hand from general knowledge. Estimates, not sourced figures |
+| Rentier checks | Raw materials as a share of GDP x 3.5, so that only economies like Kuwait's pass the crisis limits |
+
+Not included: ownership per state, companies outside the list of 67, and dividends of foreign shares in branches without a listed company.
+
+| Three-year run, with DLC | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (same measurement, one control run without step 8) | 5.3 (5.4) | 3.6 (3.5) |
+| Sent abroad at the end, billion a year | 16 | 107 |
+| New investment over three years, billion | 18 | 80 |
+| Months in which money sent equals money received plus the change in company cash | 36 of 36 | 36 of 36 |
+| Countries without cash or below zero reserves | 0 | 0 |
+
+`trade_settlement.py ledger` now checks that balance every month. It still reports contracts of a fractional size as shipped in part, because the log writes their size without decimals.
+
+Checked in game: seizures in Kuwait, Chile and Guatemala with GDP, all nine sectors and cash the same to the last digit on the day; compensation that ends; heavy capital controls; a tenth of the reserves as the limit; a reload in December 1949; all four starting baselines at 0 differences; the Ownership view, its buttons and tooltips and the Reserves row in a player game as Brazil. Not seen in game: the nationalisation decisions, most of the 22 focuses (Iran's fired by itself in 1951) and a home country that disappears.
+
+**Timed flags need a value.** `set_country_flag = { flag = X days = N }` never sets the flag; it needs `value = 1`. All company cooldowns had this fault and work since this step. About 100 uses elsewhere in the mod still have it.

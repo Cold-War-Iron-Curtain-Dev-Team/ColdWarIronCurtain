@@ -38,6 +38,7 @@ SUCCESSION = {1: 'cancelled', 2: 'inherited', 3: 'repointed', 4: 'extinguished',
 
 
 LOAN_CAUSES = ('loans', 'loan_event', 'lending')
+COMPANY_CAUSES = ('profits', 'dividends', 'capital')
 
 
 def trunc(value):
@@ -345,7 +346,8 @@ def check(paths, allow_unseen=False, ledger=None):
     sea, payout = (Decimal(0), Decimal(0)), []
     heir = dead = donor_freight = None
     danger, danger_month = {}, ''
-    written_x = aid_x = lent_x = Decimal(0)
+    written_x = aid_x = lent_x = company_x = Decimal(0)
+    company_cash = None
     for where, kind, period, v in rows(paths, shadow):
         if shadow and kind in ('settle', 'reserves', 'flows', 'gap', 'close'):
             tag, epoch, row = v
@@ -358,7 +360,7 @@ def check(paths, allow_unseen=False, ledger=None):
         if shadow and kind == 'ECO':
             accounts[v[0]].issuer = Decimal(v[10]) > 0
             continue
-        if shadow and kind in ('SVC', 'AID'):
+        if shadow and kind in ('SVC', 'AID', 'PRJ', 'FRM', 'CRP', 'OWN'):
             continue
         if shadow and kind == 'INST':
             lent_x -= Decimal(v[2])
@@ -382,6 +384,16 @@ def check(paths, allow_unseen=False, ledger=None):
                 aid_x += amount - owed
             elif cause in LOAN_CAUSES:
                 lent_x += amount - owed
+            elif cause in COMPANY_CAUSES:
+                company_x += amount - owed
+            continue
+        if shadow and kind == 'COR':                          # what all companies hold after the month's investment
+            cash = Decimal(v[0])
+            if cash < 0:
+                failures.append(f'{where}: companies hold {cash} X')
+            if company_cash is not None and cash - company_cash != -company_x:
+                failures.append(f'{where}: company cash moved {cash - company_cash} X, countries posted {company_x}')
+            company_cash, company_x = cash, Decimal(0)
             continue
         if shadow and kind == 'POOL':
             pools.append(v)
