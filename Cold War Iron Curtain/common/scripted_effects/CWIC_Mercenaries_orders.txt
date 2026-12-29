@@ -195,6 +195,21 @@ cwic_merc_d_found = {
 	}
 }
 
+# The Kahle Brigade: a company with its own name and charter. The flag lets cwic_merc_can_found pass
+# outside the full rule and is taken back when nothing was founded.
+cwic_merc_d_kahle = {
+	cwic_merc_setup = yes
+	set_variable = { cm_site = capital }
+	set_country_flag = cm_kahle
+	if = {
+		limit = { cwic_merc_can_found = yes }
+		set_variable = { cm_name = 7 }
+		set_variable = { cm_charter = 3 }
+		cwic_merc_establish_company = yes
+	}
+	if = { limit = { NOT = { has_country_flag = cm_company } } clr_country_flag = cm_kahle }
+}
+
 # A company laid up when its sponsor could not keep it is taken back on the books.
 cwic_merc_d_revive = {
 	if = {
@@ -400,10 +415,7 @@ cwic_merc_d_recall = {
 cwic_merc_d_subsidy = {
 	if = {
 		limit = { cwic_merc_has_company = yes cwic_merc_d_can_subsidize = yes }
-		set_temp_variable = { cm_transfer = -10 }
-		cwic_merc_national = yes
-		set_temp_variable = { cm_delta = 10 }
-		cwic_merc_change_funds = yes
+		cwic_merc_subsidize = yes
 		cwic_merc_d_bars = yes
 	}
 }

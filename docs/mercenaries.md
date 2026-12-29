@@ -79,7 +79,7 @@ With the open market rule, charter a company, then take **Hire Instructors for a
 | Symptom | What to check |
 |---|---|
 | No charter decision | The game rule, and whether a company already exists or lies dormant (**Reopen ...**). Capitulation, an embargo or a country restriction can also block founding. |
-| Charter greyed | 25 political power and $25M. With the economy off, allow 50 political power in total. |
+| Charter greyed | 25 political power and more than $25M in the treasury. With the economy off, allow 50 political power in total. |
 | No **Hire** decisions | An employer has one order at a time. Withdraw the tender or end the contract first. Release a regional brief to choose a different job. |
 | A firm is missing from the order paper | The date, the kind of work and whether another employer has the firm under contract. Covert work requires a sponsor. |
 | No tender to answer | A tender appears a day after it is posted. Check the sponsor's free contract slots, the headquarters, loyalty of at least 20, a squad at 60% strength with fatigue below 70%, a free lead officer, equipment and company funds. Opposing employers cannot share a sponsor. |
@@ -89,7 +89,7 @@ With the open market rule, charter a company, then take **Hire Instructors for a
 
 ### Accounts and risk
 
-Company balances and offers use millions. National cash uses billions and passes through `cwic_change_money`. With the economy disabled, national transfers use one political power per million. Monthly arrears, resignations and exposure are distinct. At less than 40 loyalty the sponsor gets a warning. Below 20 after the grace period, available veterans may leave and register a rival. The registry admits up to 48 such rivals.
+Company balances and offers use millions. National cash uses billions. Founding, contracts, renewals and subsidies are optional spending: the treasury must hold more than the price, nothing is borrowed, and an order that cannot be paid changes nothing. Refunds and dividends return through `cwic_change_money`. With the economy disabled, national transfers use one political power per million. Monthly arrears, resignations and exposure are distinct. At less than 40 loyalty the sponsor gets a warning. Below 20 after the grace period, available veterans may leave and register a rival. The registry admits up to 48 such rivals.
 
 The client holds one pending or active order. Each sponsor has one to four concurrent slots. An open offer expires after 30 days. A quarter of the quoted fee, rounded to whole millions, is due at mobilization. Field tours pay additional installments at 120 and 60 days remaining. Completion transfers all remaining money, partial success pays half of the outstanding amount, failure and recall return the unearned balance. Renewal prepays a new term and settles the previous one. Closing is idempotent.
 

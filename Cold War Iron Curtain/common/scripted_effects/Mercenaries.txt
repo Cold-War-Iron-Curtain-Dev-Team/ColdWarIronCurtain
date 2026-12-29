@@ -8,6 +8,8 @@ mercenary_calc_global = {
 }
 mercenary_company_establishment = { cwic_merc_establish_company = yes }
 
+# Receipts, and any debit the country cannot refuse: cm_transfer in signed millions. A shortfall is borrowed.
+# What a country chooses to buy goes through cwic_merc_spend.
 cwic_merc_national = {
 	if = {
 		limit = { cwic_economy_enabled = yes }
@@ -16,6 +18,32 @@ cwic_merc_national = {
 		cwic_change_money = yes
 	}
 	else = { add_political_power = cm_transfer }
+}
+# An optional purchase: cmt_price is the positive price in millions. It never borrows. Read
+# cwic_elective_paid straight after the call and give nothing unless it is 1.
+# With the economy off the price is political power, and the caller's own gate has checked it.
+cwic_merc_spend = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_temp_variable = { cwic_elective_cost = cmt_price }
+		multiply_temp_variable = { cwic_elective_cost = 0.001 }
+		cwic_try_elective_spend = yes
+	}
+	else = {
+		multiply_temp_variable = { cmt_price = -1 }
+		add_political_power = cmt_price
+		set_temp_variable = { cwic_elective_paid = 1 }
+	}
+}
+# Ten million from the treasury to the company, for a player or the AI.
+cwic_merc_subsidize = {
+	set_temp_variable = { cmt_price = 10 }
+	cwic_merc_spend = yes
+	if = {
+		limit = { check_variable = { cwic_elective_paid = 1 } }
+		set_temp_variable = { cm_delta = 10 }
+		cwic_merc_change_funds = yes
+	}
 }
 cwic_merc_change_funds = {
 	if = {
@@ -76,11 +104,15 @@ cwic_merc_setup = {
 }
 cwic_merc_establish_company = {
 	cwic_merc_setup = yes
+	set_temp_variable = { cwic_elective_paid = 0 }
 	if = {
 		limit = { cwic_merc_can_found = yes }
+		set_temp_variable = { cmt_price = 25 }
+		cwic_merc_spend = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_elective_paid = 1 } }
 		add_political_power = -25
-		set_temp_variable = { cm_transfer = -25 }
-		cwic_merc_national = yes
 		set_country_flag = cm_company
 		# A real name where the country and the date have one (not for the Kahle Brigade).
 		if = { limit = { NOT = { has_country_flag = cm_kahle } } cwic_merc_own_name = yes }

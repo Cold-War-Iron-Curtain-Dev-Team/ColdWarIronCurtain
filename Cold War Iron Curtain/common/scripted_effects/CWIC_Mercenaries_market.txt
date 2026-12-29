@@ -17,9 +17,12 @@ cwic_merc_offer_contract = {
 		cwic_merc_quote = yes
 		if = {
 			limit = { cwic_merc_can_afford_contract = yes }
-			set_temp_variable = { cm_transfer = cm_quote }
-			multiply_temp_variable = { cm_transfer = -1 }
-			cwic_merc_national = yes
+			set_temp_variable = { cmt_price = cm_quote }
+			cwic_merc_spend = yes
+		}
+		else = { set_temp_variable = { cwic_elective_paid = 0 } }
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
 			set_variable = { cm_escrow = cm_quote }
 			set_variable = { cm_paid = 0 }
 			clear_variable = cm_invite
@@ -283,16 +286,18 @@ cwic_merc_tick = {
 cwic_merc_renew = {
 	if = {
 		limit = { check_variable = { cm_phase = 2 } cwic_merc_is_field = yes check_variable = { cm_days < 31 } cwic_merc_can_afford_contract = yes cwic_merc_job_valid = yes }
-		set_temp_variable = { cm_transfer = cm_quote }
-		multiply_temp_variable = { cm_transfer = -1 }
-		cwic_merc_national = yes
-		add_to_variable = { cm_days = cm_term }
-		add_to_variable = { cm_escrow = cm_quote }
-		# Release the rest of the old term and the next mobilization payment.
-		set_temp_variable = { cm_due = { value = cm_quote multiply = 0.25 round = yes } }
-		set_temp_variable = { cm_prior = cm_escrow }
-		subtract_from_temp_variable = { cm_prior = cm_quote }
-		add_to_temp_variable = { cm_due = cm_prior }
-		cwic_merc_pay = yes
+		set_temp_variable = { cmt_price = cm_quote }
+		cwic_merc_spend = yes
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			add_to_variable = { cm_days = cm_term }
+			add_to_variable = { cm_escrow = cm_quote }
+			# Release the rest of the old term and the next mobilization payment.
+			set_temp_variable = { cm_due = { value = cm_quote multiply = 0.25 round = yes } }
+			set_temp_variable = { cm_prior = cm_escrow }
+			subtract_from_temp_variable = { cm_prior = cm_quote }
+			add_to_temp_variable = { cm_due = cm_prior }
+			cwic_merc_pay = yes
+		}
 	}
 }

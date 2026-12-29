@@ -31,6 +31,10 @@ STUB_TRIGGERS = """# Stand-ins for CWIC names, for the bare-game probe only.
 cwic_economy_enabled = { always = yes }
 cwic_economy_disabled = { always = no }
 cwic_can_afford_upkeep = { always = yes }
+cwic_can_afford_elective = {
+	check_variable = { cwic_elective_cost > 0 }
+	check_variable = { currentMoney > cwic_elective_cost }
+}
 CWIC_has_exceeded_maximum_divisions = { always = no }
 CWIC_indochina_wartime_cap_active = { always = no }
 cwic_esp_has_service = { always = no }
@@ -40,6 +44,15 @@ insurgency_check = { always = no }
 """
 STUB_EFFECTS = """# Stand-ins for CWIC names, for the bare-game probe only.
 cwic_change_money = { add_to_variable = { currentMoney = money_change_temp } }
+cwic_try_elective_spend = {
+	set_temp_variable = { cwic_elective_paid = 0 }
+	if = {
+		limit = { cwic_can_afford_elective = yes }
+		subtract_from_variable = { currentMoney = cwic_elective_cost }
+		set_temp_variable = { cwic_elective_paid = 1 }
+	}
+	set_temp_variable = { cwic_elective_cost = 0 }
+}
 MLA_shift_emergency_momentum = { }
 """
 
