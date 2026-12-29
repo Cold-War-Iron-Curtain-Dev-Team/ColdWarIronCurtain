@@ -16,6 +16,8 @@ Focus names in code below omit the common `PRC_80s_` prefix. Look them up in `co
 
 ## 1984–1988 · Who bears the costs?
 
+**Opening the coast.** Use the [Special Economic Zones roadmap](../../../docs/cwic-prc-sez.md) for the four founding zones, the fourteen open cities and the inland supplier path. It follows investment decisions through the 1989 crisis and the 1992 Congress. Claude can also open it with `/cwic-prc-sez`.
+
 **Enterprise reform and work.** Follow `Fourteen_Coastal_Cities`, `Two_Prices_for_Everything`, `The_Director_Decides` and `Smash_the_Iron_Rice_Bowl`. The [enterprise reform timeline](https://documents1.worldbank.org/curated/en/419921468746677402/pdf/multi0page.pdf#page=42) gives context for expanding managerial authority. A worker facing contract employment and a manager trying to retain profits experience the same change differently. Let players see both outcomes.
 
 **Prices and political support.** The 1988 choice already trades the price shock in `Storm_the_Price_Pass` against corruption and slower price changes in `Keep_the_Two_Tracks`. `Rectify_and_Readjust` responds to the consequences. Consider how an urban household experiences a shortage or a pay increase. Preserve a meaningful choice with the economy simulation disabled. Check the existing inflation, stability and popularity effects before adding another penalty.

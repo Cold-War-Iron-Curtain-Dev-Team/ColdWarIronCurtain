@@ -8,6 +8,7 @@ Open Claude Code in the repository and type `/cwic-` to see the project skills i
 |---|---|
 | `/cwic-validate` | Run offline checks for the working tree, or supply files, a feature or a Git range. |
 | `/cwic-focus-tree audit PRC_80s` | Audit a national focus tree. Use `draft` or `rework` for design or changes. |
+| `/cwic-prc-sez review Wuhan` | Trace an investment or review a city against the [shared SEZ roadmap](docs/cwic-prc-sez.md). |
 | `/cwic-events-loc fix missing tooltips in PRC_80s` | Write or fix events, decisions, news and English text. |
 | `/cwic-logs error.log` | Trace playtest errors. With no argument, find the latest error log. |
 | `/cwic-gui-preview CWIC_Stock_Market_Screen.gui` | Check text fit and preview a window offline. |
