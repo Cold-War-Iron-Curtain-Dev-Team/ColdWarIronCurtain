@@ -1,0 +1,569 @@
+"""Offline regression tests against the actual CWIC effects and button conditions.
+
+This intentionally covers a subset of Clausewitz. Unrecognized executed commands fail.
+The shared economy refresh, event queue, mandates and game calendar are test boundaries.
+"""
+from pathlib import Path
+from copy import deepcopy
+import math
+import re
+import sys
+import unittest
+import build
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'gui_preview'))
+from guirender import parse, get
+
+M=build.MOD
+def script(path):
+    raw=(M/path).read_text(encoding='utf-8-sig')
+    clean=re.sub(r'"[^"]*"|#[^\n]*','',raw)
+    assert clean.count('{')==clean.count('}'),path
+    return parse(raw)
+
+EFFECTS={k:v for p in (M/'common/scripted_effects').glob('CWIC_drug*.txt') for k,_,v in script(p)}
+EFFECTS.update({k:v for k,_,v in script('common/scripted_effects/USA_congress_vote_effects.txt')})
+EFFECTS.update({k:v for k,_,v in script('common/scripted_effects/IC_Econ_2024.txt')
+                if k in ('calc_healthcare_expenditure','calc_policing_expenditure')})
+GUI=get(get(script('common/scripted_guis/CWIC_drug_policy.txt'),'scripted_gui'),'wod_policy_interface')
+EVENTS={get(v,'id'):v for k,_,v in script('events/CWIC_drug_policy.txt') if k=='country_event'}
+
+class Session:
+    def __init__(self):
+        self.v={'US_HOUSE_SIZE':435,'dem_house_caucus':225,'moderate_dem':24,'moderate_gop':16,
+                'wod_era':2,'cwic_gdp_monthly':10,'wod_location':1638,'wod_tab':2,'wod_staff':8,'wod_clinics':8,'wod_health':44,'wod_substance':0,
+                'healthcare_expenditure':0.020,'wod_miami_queue':600,'wod_rest_queue':400,'wod_fl_queue':1000}
+        self.flags={'wod_initialized','ak_hi_state','USA90_initialized','wod_reform_open'}
+        self.signals=[]
+        self.pp=500
+        self.v['modifier@healthcare_spending_modifier']=.020/(10*.033)
+        self.v['modifier@policing_spending_modifier']=.25
+        self.world={}
+        self.alive=True
+        self.ai=False
+        self.rolls=False
+        self.bookmark=False
+        self.tag='USA'
+        self.date=(1971,1,1)
+        self.economy=True
+        self.params={}
+        self.run('wod_seed_schedules')
+    def key(self,name):
+        if '^' not in name: return name
+        arr,i=name.split('^')
+        return arr+'^'+(str(int(self.val(i))) if i!='num' else i)
+    def val(self,name):
+        if isinstance(name,(int,float)):return name
+        if name.startswith('$'):return self.val(self.params[name.strip('$')])
+        if name in self.world:return name
+        if name.startswith('token:'):return name[6:]
+        try:return float(name)
+        except ValueError:return self.v.get(self.key(name),0)
+    def test(self,nodes):
+        def one(k,op,v):
+            if k.startswith('var:'):
+                other=self.world[self.val(k[4:])]
+                other.v['PREV']=self.tag
+                return other.test(v)
+            if k=='exists':return self.alive==(v=='yes')
+            if k=='has_elections':return v=='yes'
+            if k=='has_civil_war':return v=='no'
+            if k=='OR':return any(one(*n) for n in v)
+            if k=='AND':return self.test(v)
+            if k=='NOT':return not any(one(*n) for n in v)
+            if k=='check_variable':
+                a,s,b=v[0]
+                x,y=self.val(a),self.val(b)
+                return {'=':x==y,'>':x>y,'<':x<y}[s]
+            if k=='has_country_flag':return v in self.flags
+            if k=='has_variable':return self.key(v) in self.v
+            if k=='is_ai':return (v=='yes')==self.ai
+            if k=='controls_state':return self.val(v.removeprefix('var:')) in build.usa_ids
+            if k=='tag':return self.tag==(self.val(v) if v=='PREV' else v)
+            if k=='has_political_power':return self.pp>float(v)
+            if k=='cwic_economy_enabled':return self.economy==(v=='yes')
+            if k=='cwic_economy_disabled':return self.economy==(v=='no')
+            if k=='cwic_started_from_1980_bookmark':return self.bookmark
+            if k=='date':return self.date>tuple(map(int,v.split('.'))) if op=='>' else self.date<tuple(map(int,v.split('.')))
+            raise AssertionError((k,v))
+        return all(one(*n) for n in nodes)
+    def run(self,name):
+        self.exec(EFFECTS[name])
+    def exec(self,block):
+        taken=False
+        for k,_,v in block:
+            if k in ('if','else_if','else'):
+                if k=='if':taken=False
+                if not taken and self.test(get(v,'limit',[])):
+                    taken=True
+                    self.exec([n for n in v if n[0]!='limit'])
+                continue
+            if k=='while_loop_effect':
+                for _ in range(100):
+                    if not self.test(get(v,'limit')):break
+                    self.exec([a for a in v if a[0]!='limit'])
+                else:raise AssertionError('Runaway market loop')
+            elif k=='random_list':self.exec(v[1][2])
+            elif k=='random':
+                if self.rolls:self.exec([a for a in v if a[0]!='chance'])
+            elif k=='add_stability':self.signals.append(k)
+            elif k in ('capital_scope','wod_seed_regions','USA_War_on_Drugs_Setup','random_neighbor_country'):
+                self.signals.append(k)
+            elif k in ('USA90_apply_congress_result','clear_support_types','cwic_refresh_finance_display'):
+                self.signals.append(k)
+                if k=='cwic_refresh_finance_display':
+                    self.run('calc_healthcare_expenditure')
+                    self.run('calc_policing_expenditure')
+            elif k in EFFECTS:
+                saved=self.params
+                self.params={a:b for a,_,b in v} if isinstance(v,list) else {}
+                self.run(k)
+                self.params=saved
+            elif k=='var:wod_location':
+                assert self.val('wod_location')==1638
+                self.exec(get(v,'PREV'))
+            elif k.startswith('var:'):
+                other=self.world[self.val(k[4:])]
+                other.v['PREV']=self.tag
+                other.exec(v)
+            elif k=='country_event':self.signals.append(get(v,'id'))
+            elif k=='set_country_flag':self.flags.add(get(v,'flag') if isinstance(v,list) else v)
+            elif k=='clr_country_flag':self.flags.discard(v)
+            elif k=='add_political_power':self.pp+=int(v)
+            elif k=='add_timed_idea':self.signals.append(get(v,'idea'))
+            elif k=='clear_variable':self.v.pop(v,None)
+            elif k=='add_to_array':
+                key,_,value=v[0]
+                i=int(self.val(key+'^num'))
+                self.v[f'{key}^{i}']=self.val(value)
+                self.v[key+'^num']=i+1
+            elif k=='resize_array':
+                name=get(v,'array')
+                self.v[name+'^num']=int(get(v,'size'))
+                for i in range(self.v[name+'^num']):self.v[f'{name}^{i}']=float(get(v,'value'))
+            elif k in ('clamp_variable','clamp_temp_variable'):
+                key=self.key(get(v,'var'))
+                self.v[key]=min(self.val(get(v,'max',1e9)),max(self.val(get(v,'min',-1e9)),self.val(key)))
+            elif k in ('round_variable','round_temp_variable'):
+                self.v[self.key(v)]=math.floor(self.val(v)+.5)
+            elif k in ('name','ai_chance'):continue
+            elif k.endswith('_variable'):
+                key,_,value=v[0]
+                a,b=self.val(key),self.val(value)
+                key=self.key(key)
+                action=k.replace('_temp','').replace('_variable','')
+                self.v[key]={'set':lambda:b,'add_to':lambda:a+b,'subtract_from':lambda:a-b,
+                             'multiply':lambda:a*b,'divide':lambda:a/b,'modulo':lambda:a%b}[action]()
+            else:raise AssertionError((k,v))
+    def click(self,button):
+        key='wod_ui_'+button
+        triggers=get(GUI,'triggers')
+        for suffix in ('_visible','_click_enabled'):
+            if not self.test(get(triggers,key+suffix,[])):raise ValueError(button+' unavailable')
+        self.exec(get(get(GUI,'effects'),key+'_click'))
+    def days(self,count):
+        for _ in range(count):
+            self.v['global.num_days']=self.val('global.num_days')+1
+            if 'wod_pending' in self.flags:self.run('wod_daily_congress')
+    def choose(self,event,option=0):
+        body=EVENTS['cwicdrugs.'+str(event)]
+        assert self.test(get(body,'trigger',[]))
+        self.exec([v for k,_,v in body if k=='option'][option])
+    def committee(self,cap=True):
+        self.click('draft')
+        self.click('committee')
+        if cap:self.click('cap')
+        self.click('house')
+        self.days(16)
+    def grant(self):
+        self.committee()
+        self.days(16)
+        self.choose(2)
+        self.click('tab3')
+        for _ in range(10):self.click('fund')
+        for _ in range(6):self.click('move')
+        for _ in range(6):self.click('south')
+
+class Policy(unittest.TestCase):
+    def test_interruption(self):
+        x=Session()
+        x.committee()
+        self.assertEqual(x.v['wod_phase'],5)
+        self.assertNotIn('law_passing',x.flags)
+        x.flags.add('law_passing')
+        x.v['usa_current_legislation']='OtherBill'
+        x.days(50)
+        x=deepcopy(x)
+        self.assertEqual(x.v['usa_current_legislation'],'OtherBill')
+        x.flags.remove('law_passing')
+        x.days(1)
+        self.assertEqual(x.v['wod_days'],15)
+        with self.assertRaises(ValueError):x.click('lobby_h')
+        x.days(15)
+        self.assertNotIn('wod_act',x.flags)
+        x.choose(2)
+        self.assertIn('wod_act',x.flags)
+        x.exec([('wod_finish_bill','=','yes')])
+        self.assertEqual(x.signals.count('USA90_apply_congress_result'),1)
+        self.assertEqual(x.signals.count('Controlled_Substances_Act'),1)
+    def test_shared_congress_lifecycle(self):
+        x=Session()
+        x.click('draft')
+        x.click('committee')
+        x.click('cap')
+        x.click('lobby_h')
+        x.click('house')
+        x.days(16)
+        self.assertEqual(x.pp,475)
+        x.v.update(usa_current_legislation='Postal_Reorganization_Act',usa_vote_house_required=218,
+                   usa_vote_senate_required=0,supseat=225,supseat_sen=51)
+        x.run('USA_begin_congress_vote')
+        x.days(25)
+        x=deepcopy(x)
+        x.days(25)
+        x.run('USA_record_congress_vote')
+        self.assertEqual(x.val('usa_last_bill'),'Postal_Reorganization_Act')
+        self.assertEqual(x.val('usa_last_bill_result'),1)
+        x.run('USA_finish_congress_vote')
+        x.days(1)
+        self.assertEqual(x.val('wod_days'),15)
+        self.assertEqual(x.val('wod_house_lobby'),22)
+        self.assertEqual(x.pp,475)
+        self.assertEqual(x.val('usa_vote_senate_required'),50)
+        x.days(15)
+        x.choose(2)
+        self.assertEqual(x.val('usa_introduced_congress_bills^num'),1)
+        self.assertEqual(x.val('usa_last_bill'),'Controlled_Substances_Act')
+        self.assertEqual(x.signals.count('USA90_apply_congress_result'),2)
+        self.assertEqual(x.pp,505)
+    def test_failure_and_separate_law(self):
+        x=Session()
+        x.committee(False)
+        self.assertEqual(x.v['wod_phase'],11)
+        self.assertEqual(x.val('wod_cap'),0)
+        x.click('grant')
+        with self.assertRaises(ValueError):x.click('edit1')
+        x.click('committee')
+        x.click('house')
+        x.days(32)
+        x.choose(2)
+        self.assertEqual(x.v['wod_cap'],8)
+        self.assertNotIn('wod_act',x.flags)
+        self.assertEqual(x.val('wod_authority'),0)
+        self.assertEqual(x.signals.count('USA90_apply_congress_result'),2)
+    def test_enrolled_text_and_failure(self):
+        for override in (False,True):
+            x=Session()
+            x.committee()
+            x.click('amend')
+            x.days(16)
+            self.assertEqual((x.v['wod_phase'],x.v['wod_house_text'],x.v['wod_senate_text']),(7,10,12))
+            x.click('middle')
+            x.days(6)
+            self.assertEqual(x.v['wod_phase'],8)
+            x.choose(2,1)
+            x.click('override')
+            x.days(1)
+            self.assertEqual((x.v['wod_h_need'],x.v['wod_s_need']),(290,67))
+            if override:
+                for _ in range(4):
+                    x.click('lobby_h')
+                    x.click('lobby_s')
+            x.days(10)
+            self.assertEqual(x.val('wod_cap'),11 if override else 0)
+            self.assertEqual(x.signals.count('USA90_apply_congress_result'),1)
+    def test_budget_and_local_queues(self):
+        x=Session()
+        x.grant()
+        self.assertEqual([x.v['wod_'+v] for v in ('funded','transfer','added','miami','rest')],[10,6,4,6,4])
+        for _ in range(2):x.run('wod_rebalance')
+        self.assertAlmostEqual(x.v['healthcare_expenditure'],.024)
+        y=deepcopy(x)
+        for _ in range(4):y.click('north')
+        for game in (x,y):
+            game.run('wod_update_services')
+            game.run('wod_florida_month')
+            self.assertEqual(game.v['wod_fl_queue'],game.v['wod_miami_queue']+game.v['wod_rest_queue'])
+        self.assertLess(x.v['wod_miami_queue'],y.v['wod_miami_queue'])
+        self.assertGreater(x.v['wod_rest_queue'],y.v['wod_rest_queue'])
+        x.click('endgrant')
+        self.assertEqual(x.val('wod_health_cost'),0)
+        self.assertAlmostEqual(x.v['healthcare_expenditure'],.020)
+    def test_frozen_budget(self):
+        x=Session()
+        x.economy=False
+        x.grant()
+        x.v['wod_staff']=1
+        x.run('wod_update_services')
+        self.assertEqual(x.v['wod_served'],2)
+        self.assertEqual(x.v['wod_health_cost'],0)
+        self.assertNotIn('cwic_refresh_finance_display',x.signals)
+    def test_chamber_sizes_and_tie(self):
+        x=Session()
+        x.v.update(moderate_dem=6,moderate_gop=7)
+        x.committee()
+        self.assertEqual((x.v['wod_senate'],x.v['wod_s_need']),(50,50))
+        x.days(16)
+        self.assertEqual(x.v['wod_phase'],8)
+        x.choose(2)
+        x.v.update(moderate_dem=0,moderate_gop=0)
+        x.click('draft')
+        x.click('committee')
+        x.click('cap')
+        x.click('house')
+        x.days(32)
+        self.assertEqual((x.v['wod_senate'],x.v['wod_phase']),(48,11))
+        x.v.update(moderate_dem=12,moderate_gop=15)
+        x.click('grant')
+        x.click('committee')
+        x.click('house')
+        x.days(32)
+        self.assertEqual((x.v['wod_senate'],x.v['wod_s_need'],x.v['wod_phase']),(50,51,11))
+        x.flags.update({'pr_statehood','dc_statehood'})
+        x.click('grant')
+        self.assertEqual(x.v['wod_s_need'],53)
+        x.click('committee')
+        x.click('cap')
+        x.click('house')
+        x.days(16)
+        x.click('lobby_s')
+        x.days(16)
+        x.choose(2,1)
+        x.days(10)
+        self.assertEqual(x.v['wod_phase'],11)
+        self.assertEqual(x.val('wod_cap'),10)
+        with self.assertRaises(ValueError):x.click('override')
+    def test_director_records(self):
+        for coverage in (4,10):
+            x=Session()
+            x.grant()
+            x.flags.add('wod_delegate_grants')
+            x.v.update(wod_chief=0,wod_reserved=4,wod_miami=8,wod_expertise=coverage)
+            x.v.update({'wod_network^0':6,'wod_network^1':1,'wod_tenure^0':7,'wod_tenure^1':8})
+            x.run('wod_rebalance')
+            x.run('wod_update_services')
+            x.run('wod_florida_month')
+            x.click('file')
+            x.click('audit')
+            with self.assertRaises(ValueError):x.click('audit')
+            x.click('tab3')
+            x.click('replace')
+            x.click('file')
+            x.click('audit')
+            x=deepcopy(x)
+            self.assertEqual(x.val('wod_case_chief'),0)
+            self.assertEqual(x.val('wod_second_chief'),1)
+            x.exec(get(EVENTS['cwicdrugs.4'],'immediate'))
+            self.assertEqual(x.val('wod_audit_result'),3 if coverage==10 else 4)
+            self.assertEqual(x.val('wod_network^0'),3 if coverage==10 else 6)
+            x.exec(get(EVENTS['cwicdrugs.11'],'immediate'))
+            self.assertEqual(x.val('wod_previous_paid'),2)
+            self.assertEqual(x.val('wod_previous_due'),4)
+            self.assertEqual(x.val('wod_audit_result'),2)
+            self.assertEqual(x.val('wod_contacts'),1)
+            self.assertEqual(x.val('wod_shortfalls'),1)
+    def test_1980_opening_and_continuity(self):
+        for fresh in (True,False):
+            x=Session()
+            x.date=(1980,1,1)
+            x.bookmark=fresh
+            x.flags.discard('wod_initialized')
+            x.run('wod_ensure_country')
+            self.assertEqual('wod_act' in x.flags,fresh)
+            self.assertEqual('wod_dea' in x.flags,fresh)
+            self.assertEqual(x.val('wod_schedule^0'),1 if fresh else 0)
+            self.assertEqual(x.val('wod_cap'),10 if fresh else 0)
+            self.assertEqual(x.pp,500)
+            x.v['wod_cap']=8
+            x.run('wod_ensure_country')
+            self.assertEqual(x.val('wod_cap'),8)
+            x.click('tab2')
+            x.click('draft')
+            self.assertEqual(x.val('wod_draft^0'),1)
+    def test_clinic_demand(self):
+        x=Session()
+        x.grant()
+        x.v.update(wod_miami_queue=1,wod_rest_queue=0,wod_health=4)
+        x.run('wod_update_services')
+        x.run('wod_florida_month')
+        self.assertEqual((x.val('wod_admit_south'),x.val('wod_admit_north')),(2,1))
+        self.assertEqual(x.val('wod_fl_queue'),0)
+    def test_surveillance_and_market_isolation(self):
+        x=Session()
+        x.v.update({'wod_market^2':25,'wod_market^3':0,'wod_coverage':3})
+        y=deepcopy(x)
+        y.v['wod_coverage']=15
+        for case in (x,y):
+            case.rolls=True
+            for _ in range(12):case.run('wod_market_month')
+            self.assertEqual(case.val('wod_market^3'),0)
+            self.assertEqual(case.val('wod_seen^3'),0)
+            self.assertGreater(case.val('wod_market^2'),25)
+        self.assertEqual(x.val('wod_market^2'),y.val('wod_market^2'))
+        x.date=(1985,1,1)
+        x.v['wod_cycle']=3
+        x.run('wod_update_availability')
+        x.run('wod_market_month')
+        self.assertGreater(x.val('wod_market^3'),0)
+        for year in range(1986,2004):
+            x.date=(year,1,1)
+            x.run('wod_update_availability')
+            for _ in range(12):x.run('wod_market_month')
+        self.assertTrue(all(0<=x.val('wod_market^'+str(i))<=100 for i in range(build.N)))
+    def test_cabinet_reviews(self):
+        for i,(tag,*_) in enumerate(build.CAMPAIGNS):
+            x=Session()
+            x.tag=tag
+            x.v['wod_path']=1
+            x.run('wod_cabinet_review')
+            self.assertEqual(x.signals,[f'cwicdrugs.{101+i*3}'])
+            for choice in (0,1):
+                y=deepcopy(x)
+                y.choose(101+i*3,choice)
+                self.assertEqual(y.val('wod_path'),choice+1,tag)
+    def test_bilateral_choices(self):
+        for donor,recipient in [('USA','MEX'),('MEX','USA'),('CAN','MEX')]:
+            for choice in (0,1,2):
+                x,y=Session(),Session()
+                x.tag,y.tag=donor,recipient
+                x.world=y.world={donor:x,recipient:y}
+                x.v.update(wod_tab=5,wod_partner=recipient)
+                x.click('propose')
+                self.assertEqual(y.signals,['cwicdrugs.6'])
+                with self.assertRaises(ValueError):x.click('propose')
+                x.v['wod_partner']=donor
+                y.choose(6,choice)
+                self.assertNotIn('wod_offer_sent',x.flags)
+                self.assertNotIn('wod_offer_received',y.flags)
+                self.assertEqual(x.val('wod_talks'),(3,2,4)[choice])
+                self.assertEqual(x.val('wod_aid_out'),2 if choice==0 else 0)
+                self.assertEqual(y.val('wod_aid_in'),x.val('wod_aid_out'))
+                self.assertEqual('wod_sharing' in x.flags,choice!=2)
+                if choice==0:
+                    self.assertEqual(x.val('wod_aid_target'),recipient)
+                    self.assertAlmostEqual(x.val('policing_expenditure'),.0295)
+                    x.click('stop')
+                    self.assertAlmostEqual(x.val('policing_expenditure'),.0275)
+                    self.assertEqual(y.val('wod_aid_in'),0)
+                    self.assertNotIn('wod_aid_recipient',y.flags)
+    def test_deals_and_revisions(self):
+        x=Session()
+        x.v['wod_penalty']=1
+        x.click('draft')
+        x.click('committee')
+        x.click('federalism')
+        x.click('judiciary')
+        self.assertEqual((x.val('wod_authority_draft'),x.val('wod_penalty_draft')),(0,0))
+        self.assertEqual(x.val('wod_penalty'),1)
+        x.click('redraft')
+        self.assertEqual(x.val('wod_states_deal')+x.val('wod_courts_deal'),0)
+        x.click('withdraw')
+        self.assertEqual(x.val('wod_schedule^0'),0)
+    def test_local_reporting(self):
+        x=Session()
+        x.v.update(wod_item=2,wod_eligible=1,wod_base=50,wod_local_monitor=4,wod_local_beds=2)
+        y=deepcopy(x)
+        y.v['wod_local_monitor']=12
+        for case in (x,y):
+            case.run('wod_local_month')
+            self.assertEqual(case.val('wod_local_seen^2'),1)
+            self.assertEqual(case.val('wod_local_seen^3'),0)
+        self.assertLess(x.val('wod_local_sample^2'),y.val('wod_local_sample^2'))
+        self.assertEqual(x.val('wod_local_market^2'),y.val('wod_local_market^2'))
+    def test_annual_and_delayed_evidence(self):
+        x=Session()
+        x.date=(2000,12,26)
+        x.v.update(wod_tab=4,wod_substance=5)
+        x.v['wod_market^5']=70
+        x.click('inquire')
+        x.click('subnext')
+        with self.assertRaises(ValueError):x.click('inquire')
+        x=deepcopy(x)
+        x.date=(2001,1,2)
+        x.exec(get(EVENTS['cwicdrugs.5'],'immediate'))
+        self.assertEqual(x.val('wod_inquiry_item'),5)
+        self.assertEqual(x.val('wod_substance'),6)
+        self.assertGreater(x.val('wod_review'),60)
+        self.assertNotIn('wod_inquiry',x.flags)
+        self.assertFalse(x.test(get(EVENTS['cwicdrugs.5'],'trigger')))
+    def test_funding_limits(self):
+        x=Session()
+        x.grant()
+        x.v.update(wod_funded=6,wod_transfer=6,healthcare_expenditure=.006,wod_health_cost=.004)
+        x.run('wod_rebalance')
+        self.assertEqual(x.val('wod_transfer'),2)
+        self.assertEqual(x.val('wod_added'),4)
+        x.v.update(wod_cap=3)
+        x.run('wod_rebalance')
+        self.assertEqual(x.val('wod_funded'),3)
+        self.assertEqual(x.val('wod_miami')+x.val('wod_rest'),3)
+    def test_crosswalk(self):
+        x=Session()
+        for area in build.usa_ids:x.v[f'{area}.state_population_k']=1000
+        for i in range(len(build.METROS)):x.v[f'wod_listed^{i}']=1
+        x.v['1683.state_population_k']=800
+        for year in (1949,1990,2000):
+            for i,(_,_,start) in enumerate(build.METROS):x.v[f'wod_listed^{i}']=int(year>=start)
+            x.run('wod_count_residents')
+            residual=[x.val(f'wod_residual^{i}') for i in range(51)]
+            self.assertGreaterEqual(min(residual),0)
+            self.assertAlmostEqual(sum(residual)+x.val('wod_urban_pop'),x.val('wod_national_pop'))
+        self.assertEqual(x.val('wod_kc_mo'),480)
+        self.assertEqual(x.val('wod_kc_ks'),320)
+        self.assertEqual(x.val('wod_residents^18'),800)
+        x.run('wod_locate_office')
+        self.assertEqual(list(build.US)[int(x.val('wod_office'))],'FL')
+    def test_institutions(self):
+        x=Session()
+        x.v.update(wod_era=0,wod_staff=6,wod_research=2)
+        x.date=(1955,1,1)
+        x.run('wod_update_era')
+        self.assertEqual(x.val('wod_era'),1)
+        x.date=(1967,6,1)
+        x.v.update(wod_staff=8,wod_coverage=9)
+        x.run('wod_update_era')
+        x.v.update(wod_staff=1,wod_coverage=1)
+        x.run('wod_update_era')
+        self.assertEqual(x.val('wod_era'),2)
+        x.v.update(wod_chief=0,wod_control=2)
+        x.flags.add('wod_delegate_ops')
+        x.run('wod_director_month')
+        self.assertNotIn('wod_delegate_ops',x.flags)
+        self.assertIn('wod_resignation',x.flags)
+    def test_shapes(self):
+        import native_probe
+        for year in (1949,1980):
+            raw=native_probe.probe(year)
+            self.assertEqual(raw.count('{'),raw.count('}'))
+            self.assertEqual(raw.count('CWIC_WOD|PASS'),11)
+            self.assertEqual(raw.count('CWIC_WOD|FAIL'),11)
+        self.assertEqual(len(build.US),51)
+        self.assertEqual(len({t[0] for t in build.CAMPAIGNS}),16)
+        self.assertEqual(len(build.SUB),23)
+        self.assertEqual(len(build.METROS),60)
+        self.assertEqual(len(set(build.US.values())),51)
+        self.assertEqual(len(EVENTS),len(build.EVENTS)-1)
+        all_scripts=' '.join(p.read_text(encoding='utf-8-sig') for p in list(build.OUT) +
+                             list((M/'common/scripted_effects').glob('CWIC_drug*.txt')))
+        for name in set(re.findall(r'\b(wod_\w+)\s*=\s*yes\b',all_scripts)):
+            self.assertIn(name,EFFECTS)
+        for event_id in re.findall(r'\bid = (cwicdrugs\.\d+)',all_scripts):
+            self.assertIn(event_id,EVENTS)
+        for name in re.findall(r'\[(WOD\w+)\]',all_scripts):
+            self.assertIn('name = '+name+'\n',all_scripts)
+        for button in re.findall(r'buttonType = \{ name = "(wod_\w+)"',all_scripts):
+            self.assertIn(button+'_click = {',all_scripts)
+            self.assertIn(button,build.LOC)
+        self.assertNotRegex(' '.join(build.LOC.values()),r'\[\?wod_(market|local_harm|local_market|cases|integrity)\b')
+        self.assertTrue(all(p.read_bytes().replace(b'\r\n',b'\n')==b for p,b in build.OUT.items()))
+        for p in build.OUT:
+            if p.suffix!='.yml':script(p)
+        states={int(re.match(r'\d+',p.stem)[0]) for p in (M/'history/states').glob('*.txt') if re.match(r'\d+',p.stem)}
+        self.assertFalse(set(build.usa_ids).difference(states))
+        self.assertFalse(set(sum(build.REGIONS.values(),[])).difference(states))
+        for e in re.findall(r'\bid = (cwicdrugs\.\d+)', '\n'.join(p.read_text(encoding='utf-8-sig') for p in (M/'common/scripted_effects').glob('CWIC_drug*.txt'))):
+            self.assertIn(e,EVENTS)
+        for _,key,x,y,w,h,_ in build.BOXES:
+            self.assertTrue(0<=x<=1024-w and 0<=y<=515-h,key)
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)

@@ -1,0 +1,107 @@
+"""Create a disposable HOI4 profile for an accelerated policy smoke test.
+This does not launch the game, edit launcher settings or touch a normal campaign.
+"""
+from pathlib import Path
+import argparse
+import json
+import re
+
+MOD=Path(__file__).resolve().parents[2]/'Cold War Iron Curtain'
+
+def probe(year):
+    body=[]
+    def check(label,condition):
+        body.append('if = { limit = { '+condition+' } log = "CWIC_WOD|PASS|'+label+'" }'
+                    ' else = { log = "CWIC_WOD|FAIL|'+label+'" }')
+    def run(n):
+        body.extend(['wod_daily_congress = yes']*n)
+    check('startup','has_country_flag = wod_initialized check_variable = { wod_market^num = 23 }')
+    if year==1980:
+        check('history','has_country_flag = wod_act has_country_flag = wod_dea check_variable = { wod_cap = 10 } check_variable = { wod_schedule^0 = 1 }')
+    else:
+        check('history','NOT = { has_country_flag = wod_act } check_variable = { wod_cap = 0 }')
+    body.append('set_variable = { wod_cap = 8 } wod_ensure_country = yes')
+    check('idempotent','check_variable = { wod_cap = 8 }')
+    # This overlay uses artificial support levels and advances timers in place.
+    # An ordinary Congress decision must not be active when the fixture starts.
+    body.append('''set_country_flag = ak_hi_state
+        set_variable = { US_HOUSE_SIZE = 435 }
+        set_variable = { dem_house_caucus = 225 }
+        set_variable = { moderate_dem = 24 }
+        set_variable = { moderate_gop = 16 }
+        wod_open_draft = yes
+        set_variable = { wod_offer = 12 }
+        wod_committee_cap = yes
+        wod_request_floor = { stage = 3 }''')
+    run(16)
+    check('house','check_variable = { wod_phase = 5 } NOT = { has_country_flag = law_passing }')
+    body.append('set_country_flag = law_passing')
+    run(4)
+    check('blocked','check_variable = { wod_phase = 5 } check_variable = { wod_offer = 10 }')
+    body.append('clr_country_flag = law_passing')
+    run(1)
+    check('senate','check_variable = { wod_days = 15 } has_country_flag = wod_floor')
+    run(15)
+    check('enacted','has_country_flag = wod_act check_variable = { wod_cap = 10 } NOT = { has_country_flag = wod_pending }')
+    body.append('''set_variable = { healthcare_expenditure = 0.020 }
+        set_variable = { wod_health_cost = 0 }
+        set_variable = { wod_funded = 10 }
+        set_variable = { wod_transfer = 6 }
+        set_variable = { wod_miami = 6 }
+        set_variable = { wod_clinics = 8 }
+        set_variable = { wod_staff = 8 }
+        wod_rebalance = yes
+        wod_rebalance = yes
+        wod_update_services = yes
+        wod_florida_month = yes''')
+    check('net','check_variable = { wod_added = 4 } check_variable = { wod_health_cost = 0.004 } check_variable = { wod_rest = 4 }')
+    check('clinics','check_variable = { wod_admit_south = 48 } check_variable = { wod_admit_north = 32 }')
+    body.append('''set_variable = { wod_staff = 1 }
+        wod_update_services = yes
+        wod_market_month = yes
+        wod_place_month = yes''')
+    check('capacity','check_variable = { wod_served = 2 }')
+    check('district','check_variable = { wod_beds > 0 } 1638 = { has_state_flag = wod_place }')
+    body.append('log = "CWIC_WOD|END"')
+    return '''on_actions = {
+    on_daily_USA = {
+        effect = {
+            if = {
+                limit = { is_ai = yes NOT = { has_country_flag = wod_probe_started } NOT = { has_country_flag = law_passing } }
+                set_country_flag = wod_probe_started
+                '''+'\n                '.join(body)+'''
+            }
+        }
+    }
+}
+'''
+
+def profile(root,year):
+    root=root.resolve()
+    root.mkdir(parents=True,exist_ok=False)
+    overlay=root/'mod/policy_probe'
+    def put(path,data):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(data,encoding='utf8')
+    cwic=(MOD/'descriptor.mod').read_text(encoding='utf-8-sig')
+    put(root/'mod/cwic.mod',re.sub('(?m)^path=.*$',f'path="{MOD.as_posix()}"',cwic))
+    put(root/'mod/probe.mod','name="Drug Policy Smoke Test"\ndependencies={ "Cold War Iron Curtain Dev Build" }\n'
+        'replace_path="common/bookmarks"\nreplace_path="tests"\npath="'+overlay.as_posix()+'"\n')
+    (overlay/'tests').mkdir(parents=True)
+    bookmark='1980.txt' if year==1980 else 'the_gathering_storm.txt'
+    text=(MOD/'common/bookmarks'/bookmark).read_text(encoding='utf-8-sig')
+    if year==1980:
+        text=text.replace('default_country = "USA"','default_country = "USA"\n\t\tdefault = yes',1)
+        put(overlay/'common/defines/zzzz_probe.lua','NDefines.NGame.START_DATE = "1980.1.1.12"\n')
+    put(overlay/'common/bookmarks'/bookmark,text)
+    put(overlay/'common/on_actions/zz_wod_probe.txt',probe(year))
+    put(root/'dlc_load.json',json.dumps(dict(disabled_dlcs=[],enabled_mods=['mod/cwic.mod','mod/probe.mod'])))
+    print(f'"-userdir={root.as_posix()}" -hands_off -start_tag=USA -start_speed=5 -noaudio -skipintro -windowed')
+    return root
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory',type=Path,help='new profile directory that does not exist')
+    parser.add_argument('year',type=int,choices=[1949,1980])
+    args=parser.parse_args()
+    profile(args.directory,args.year)

@@ -1,0 +1,57 @@
+# CWIC Drug Policy
+
+The first playable case follows a federal treatment grant from a contested draft to the Miami and other Florida clinic returns. It runs inside CWIC. The offline renderer produces demonstrations with example data. Engine validation remains outstanding.
+
+## Play the Florida case
+
+1. Open **Decisions → Drug policy → Open Drug Policy**. A controlled state opens its local office. A foreign country's diplomacy view selects a partner.
+2. In a May 1949 campaign, take the Controlled Substances Act focus on the Nixon, Goldwater, Reagan, Rockefeller or Wallace path. **Laws → Draft reform** also opens in 1968. The 1970 cabinet event offers a fallback. A fresh January 1980 US start has an amendable framework and the DEA already in place. An ongoing game keeps its legislation when the year changes.
+3. In **Laws**, compare the law and draft. Cycle substances, schedules, penalties, jurisdiction and the treatment ceiling. Enter **Committee**. The fiscal bloc offers a $10m ceiling. Governors seek local discretion and Judiciary asks for diversion. Redrafting ends their commitments. Paid lobbying remains on file.
+4. **Call House** starts a request. Congress can handle ordinary business between stages. Each chamber gets 15 days once it has the floor. The Act uses CWIC's fixed 218/50 requirement. The independent grant requires 218 House votes and a Senate majority that follows statehood. **Amend +2** produces separate texts. Reconcile within 15 days, then win five days of final votes. Sign, veto, or request one 10-day override requiring two thirds in both chambers.
+5. Compare defeat with **Grant only**. A failed vote leaves current law and spending intact. A standalone grant changes the ceiling alone. Neither passage nor an enforcement declaration automatically spends the grant.
+6. For a $10m ceiling, use **Agencies → Grant +1** ten times, **Transfer +1** six times and **Miami +1** six times. With enough existing healthcare spending, Finance adds $4m monthly. $6m comes from other health services. Miami gets $6m and the other districts get $4m. The spending lines in CWIC use billions. With the economy disabled or emergency administration active, staff and facilities limit delivery without new charges.
+7. Give the clinics at least six teams and six facilities. Compare **Briefing** before and after a monthly update. Repeat with a different split or one team. Every district has a capacity limit. Admissions cannot exceed requests. People may also leave a waiting list without admission. **End funding** removes future charges and leaves cumulative records.
+8. Reserve money outside Miami and delegate grant orders. **Intelligence → Order audit** preserves the payment record for ten days. A second director can be reviewed while the first file is pending. Receipts may prove a shortfall without proving who approved it. Check agency and clinic returns separately.
+
+## Other campaigns
+
+- **Domestic map** covers all 50 US states and DC. The state button selects a reporting office. Browse the 60 city entries or select another controlled map area directly. Monitoring can establish a reporting office before its usual year. Population accounting uses each controlled map area once.
+- **Intelligence** separates 23 substance and form slots. Local offices survey four rotating slots each month. Seven-day reviews keep the original substance even if the selection changes. Missing reports, agency estimates and underlying pressure are separate.
+- **International** supports $2m monthly aid, an exchange of reports alone or refusal. The response stays with the original partners if the user changes the selection. A donor can end the payment. Any government can manage programs and propose legislation. Outside the US, cabinet approval and political power replace the congressional steps.
+- **History** has three authored events for each of 16 campaigns, with recurring disputes available after the first review. These cover the US, Mexico, Colombia, Peru, Bolivia, Cuba, Panama, Burma, Laos, Thailand, Afghanistan, Pakistan, Turkey, the Netherlands, Switzerland and Nigeria. Other countries share national controls, local offices and a regional decision. Scheduled historical events stop after December 2000. Monthly services, legislation, agreements and outstanding cases continue.
+
+## Development and checks
+
+Run from the repository root with Python 3.10 or later. The generator needs the standard library. The tests use the repository's GUI parser and Pillow. Set `HOI4_DIR` to the installed game directory for native assets and fonts. The generated files are committed so the player needs no build step.
+
+```powershell
+python -B _tools/war_on_drugs/build.py --check
+python -B _tools/war_on_drugs/test_policy.py
+python -B _tools/check_us_congress_gui.py --game-dir "$env:HOI4_DIR"
+python -B _tools/observer_1980/check_scripts.py
+python -B _tools/gui_preview/lint_fit.py CWIC_drug_policy.gui
+python -B _tools/war_on_drugs/preview.py "$env:TEMP/wod-preview"
+```
+
+Edit `build.py` and `campaigns.py` for the interface, geography, schedules, campaign choices, event dispatch and English text. Run `python -B _tools/war_on_drugs/build.py` to regenerate the nine outputs. The four handwritten policy effects under `common/scripted_effects` own legislation, funding and personnel, markets and diplomacy. The on-actions run startup, elections, control changes, and the normal monthly and congressional clocks.
+
+The offline tests execute a subset of the actual effects, including the shared Congress lifecycle and healthcare and policing calculations. Random choices are controlled. Some engine operations and the rest of the Finance refresh are test boundaries. Copying a test session checks state continuity only. It cannot verify a Clausewitz save.
+
+## Isolated engine check
+
+`native_probe.py` writes a disposable test profile only to a new directory. It prints the launch arguments for the installed HOI4 executable. The profile loads this worktree and an accelerated observer overlay with one bookmark. It leaves the user's normal launcher and saves alone.
+
+```powershell
+python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1949-test" 1949
+python -B _tools/war_on_drugs/native_probe.py "$env:TEMP/wod-1980-test" 1980
+```
+
+Run each separately with the economy enabled. In its own `logs/game.log`, expect eleven `CWIC_WOD|PASS` lines, zero `CWIC_WOD|FAIL` lines and `CWIC_WOD|END`. Check `logs/error.log` for `CWIC_drug`, `cwicdrugs` and `wod_`. This accelerated fixture overrides support and calls effects directly. Keep the overlay out of real campaigns.
+
+Manual checks still needed include activating the five focuses, pausing between chamber votes for a normal bill, saving and loading halfway through both audits, verifying monthly Finance and debt with and without the economy, testing intervention and refusal on both sides, and advancing uninterrupted games from each bookmark through 2001. Record elapsed time and memory against the same start on development revision `429f70d67f`.
+
+## Scope and calibration
+
+This is the first integration of the design. Campaign dates, director profiles, political weights, demand, detection, staffing and early scheduling are illustrative gameplay values. The national law model uses common penalties and jurisdiction across substances. The 1980 setup approximates its schedules. Three recurring officeholders represent career continuity. The two audit slots retain the current and preceding finding. Bilateral aid is limited to one active outgoing and one incoming agreement per country.
+
+The geography uses explicit CWIC map IDs and live population in thousands. The ordinary metro allocation uses 65 percent of an area's population divided among its named cities. Unlisted shares remain in the regional balance. Kansas City uses the smaller of its Missouri and Kansas source populations, split 60/40. These are modeling assumptions. A census-based roster, measured boundary shares, historical legal and agency research, deeper country narratives, independent director networks, AI balance and long-run performance remain further work.
