@@ -418,7 +418,7 @@ country_event = {
 	option = {
 		name = cwic80_russia.12.b
 		set_country_flag = cwic80_ryzhkov_elect_1991
-		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+		ai_chance = { factor = 25 modifier = { factor = 0 CWIC_transition_historical = yes } }
 	}
 }
 
@@ -432,15 +432,41 @@ country_event = {
 		name = cwic80_russia.13.a
 		if = {
 			limit = { has_country_flag = cwic80_yeltsin_elect_1991 }
-			set_politics = { ruling_party = conservative elections_allowed = yes }
-			promote_character = RUS_Boris_Yeltsin
+			# The inherited 1945 election date is already overdue in both campaigns.
+			# Seat the elected party with a mandate before changing the government.
+			add_popularity = { ideology = conservative popularity = 0.55 }
+			set_politics = {
+				ruling_party = conservative
+				last_election = "1991.6.12"
+				election_frequency = 60
+				elections_allowed = yes
+			}
+			# A transferred seat may lack the roster normally loaded from country history.
+			if = {
+				limit = { has_character = RUS_Boris_Yeltsin }
+				promote_character = RUS_Boris_Yeltsin
+			}
+			if = {
+				limit = { NOT = { has_country_leader = { name = "Boris Yeltsin" ruling_only = yes } } }
+				create_country_leader = {
+					name = "Boris Yeltsin"
+					picture = "gfx/leaders/RUS/Boris_Yeltsin.dds"
+					ideology = paternalistic_conservatism
+				}
+			}
 		}
 		else = {
-			set_politics = { ruling_party = communism elections_allowed = yes }
+			set_politics = {
+				ruling_party = communism
+				last_election = "1991.6.12"
+				election_frequency = 60
+				elections_allowed = yes
+			}
 			create_country_leader = { name = "Nikolai Ryzhkov" ideology = marxism_leninism }
 			set_country_flag = cwic80_opposition_cabinet
 		}
 		set_country_flag = cwic80_russian_president
+		log = "CWIC_UT|[GetDateText]|Russian oath|[RUS.GetLeader]"
 		ai_chance = { factor = 75 }
 	}
 }

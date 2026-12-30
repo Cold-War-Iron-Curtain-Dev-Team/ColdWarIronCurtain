@@ -6,51 +6,27 @@ country_event = {
 	desc = cwic80_world.1.d
 	picture = GFX_report_event_generic_parliament
 	is_triggered_only = yes
+	trigger = {
+		tag = DDR
+		has_global_flag = cwic_eu_ballot_pending
+		NOT = { has_global_flag = cwic_eu_neutral_draft }
+	}
 	option = {
 		name = cwic80_world.1.a
-		WGR = {
-			annex_country = {
-				target = DDR transfer_troops = yes
-			}
-			set_cosmetic_tag = WGR_Became_Germany set_country_flag = flavor90_reunification
-		}
-		set_global_flag = cwic80_german_unity
-		WGR = { news_event = flavor90.1 }
+		custom_effect_tooltip = cwic_eu_accession_tt
+		cwic_eu_accession = yes
 		ai_chance = {
 			factor = 85
-			modifier = {
-				factor = 0 NOT = {
-					has_game_rule = {
-						rule = CWIC_1980_GERMANY option = DEFAULT
-					}
-				}
-				NOT = {
-					has_game_rule = {
-						rule = CWIC_1980_GERMANY option = UNITY
-					}
-				}
-			}
+			modifier = { factor = 0 cwic_eu_separate = yes }
 		}
 	}
 	option = {
 		name = cwic80_world.1.b
-		set_global_flag = cwic80_german_treaty
-		add_stability = 0.02
+		cwic_eu_separate_governments = yes
 		ai_chance = {
 			factor = 25
-			modifier = { factor = 0 has_game_rule = { rule = CWIC_1980_GERMANY option = DEFAULT } cwic80_historical_ai = yes }
-			modifier = {
-				factor = 0 NOT = {
-					has_game_rule = {
-						rule = CWIC_1980_GERMANY option = DEFAULT
-					}
-				}
-				NOT = {
-					has_game_rule = {
-						rule = CWIC_1980_GERMANY option = SEPARATE
-					}
-				}
-			}
+			modifier = { factor = 0 cwic_eu_unity = yes }
+			modifier = { factor = 0 CWIC_transition_historical = yes cwic_eu_separate = no }
 		}
 	}
 }
@@ -270,28 +246,34 @@ country_event = {
 	id = cwic80_world.15
 	title = cwic80_world.15.t
 	desc = cwic80_world.15.d
-	picture = GFX_report_event_generic_parliament
+	picture = GFX_report_event_generic_conference
 	is_triggered_only = yes
+	trigger = { tag = SOV has_global_flag = cwic_eu_prague_pending }
 	option = {
 		name = cwic80_world.15.a
-		set_global_flag = cwic80_warsaw_protocol
-		if = { limit = { POL = { is_subject_of = SOV is_ai = yes } } set_autonomy = { target = POL autonomy_state = autonomy_free } }
-		if = { limit = { HUN = { is_subject_of = SOV is_ai = yes } } set_autonomy = { target = HUN autonomy_state = autonomy_free } }
-		if = { limit = { BUL = { is_subject_of = SOV is_ai = yes } } set_autonomy = { target = BUL autonomy_state = autonomy_free } }
-		if = { limit = { CZE = { is_subject_of = SOV is_ai = yes } } set_autonomy = { target = CZE autonomy_state = autonomy_free } }
-		if = { limit = { ROM = { is_subject_of = SOV is_ai = yes } } set_autonomy = { target = ROM autonomy_state = autonomy_free } }
-		if = {
-			limit = {
-				is_faction_leader = yes has_faction_template = faction_template_Warsaw_Treaty_Organization
-			}
-			dismantle_faction = yes
+		trigger = { cwic_eu_joint_command = no }
+		cwic_eu_end_pact = yes
+		ai_chance = {
+			factor = 75
+			modifier = { factor = 0 CWIC_transition_historical = yes cwic_eu_consultation = yes }
 		}
-		ai_chance = { factor = 75 }
 	}
 	option = {
 		name = cwic80_world.15.b
-		set_global_flag = cwic80_warsaw_renegotiation
-		add_political_power = -25
-		ai_chance = { factor = 25 modifier = { factor = 0 cwic80_historical_ai = yes } }
+		trigger = { cwic_eu_joint_command = no cwic_eu_consultation = yes }
+		if = {
+			limit = { cwic_eu_pact_ready = yes cwic_eu_joint_command = no cwic_eu_consultation = yes }
+			set_global_flag = cwic_eu_council
+			add_political_power = -25
+			cwic_eu_end_pact = yes
+		}
+		else = { clr_global_flag = cwic_eu_prague_pending }
+		ai_chance = { factor = 25 }
+	}
+	option = {
+		name = cwic80_world.15.c
+		trigger = { cwic_eu_joint_command = yes }
+		cwic_eu_renew_command = yes
+		ai_chance = { factor = 100 }
 	}
 }

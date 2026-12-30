@@ -427,25 +427,37 @@ country_event = { #Gorbachev in Hungary
 
 country_event = { #Andropov Falling Health
 	id = SOV_AND.24
-	immediate = { }
 	title = SOV_AND.24.t
 	desc = SOV_AND.24.desc
-	#picture = 
-	
+	picture = GFX_Andropov
 	is_triggered_only = yes
 	fire_only_once = yes
-	
-	option = { #Gorbachev
-		name = SOV_AND.24.a
-		ai_chance = { base = 1 }
-		set_country_flag = Gorbius_chosen
-		
+	trigger = {
+		tag = SOV
+		has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
 	}
-	option = { #Romanov
+	option = {
+		name = SOV_AND.24.a
+		custom_effect_tooltip = SOV_AND.24.tt
+		clr_country_flag = Romanov_chosen
+		set_country_flag = Gorbius_chosen
+		if = { limit = { has_completed_focus = SOV_Gorbachev_Ryzhkov_Team_Leadership } add_political_power = 15 }
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_REFORM option = ROMANOV } }
+		}
+	}
+	option = {
 		name = SOV_AND.24.b
-		ai_chance = { base = 1 }
+		custom_effect_tooltip = SOV_AND.24.tt
+		clr_country_flag = Gorbius_chosen
 		set_country_flag = Romanov_chosen
-		
+		if = { limit = { has_completed_focus = SOV_Romanov_Dolgikh_Team_Leadership } add_political_power = 15 }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0 CWIC_soviet_open_succession = no NOT = { has_game_rule = { rule = CWIC_1980_REFORM option = ROMANOV } } }
+			modifier = { factor = 0 NOT = { cwic_started_from_1980_bookmark = yes } is_historical_focus_on = yes }
+		}
 	}
 }
 
@@ -471,7 +483,7 @@ country_event = { #Choose Economic Team
 	immediate = { }
 	title = SOV_AND.26.t
 	desc = SOV_AND.26.desc
-	#picture = 
+	picture = GFX_Andropov
 	
 	is_triggered_only = yes
 	fire_only_once = yes

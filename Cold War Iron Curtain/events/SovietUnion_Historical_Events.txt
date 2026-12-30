@@ -193,49 +193,9 @@ country_event = { #KhrushchevRemoval
 }
 country_event = { #Brezhaccident
 	id = soviet_leader_change.3
-	immediate = { }
-	title = soviet_leader_change.3.t
-	desc = soviet_leader_change.3.desc
+	title = cwic_tashkent.t
+	desc = cwic_tashkent.d
 	picture = GFX_KhruschevRel_2
-	
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = soviet_leader_change.3.o.A
-		ai_chance = { factor = 50 }
-		hidden_effect = {
-			if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|SOV|date=[GetDateText]|stage=tashkent_death_route" }
-			# Historical choice: Brezhnev dies on 10 November 1982. The monthly
-			# pulse only fires soviet_leader_change.4 when this flag is set.
-			set_country_flag = SOV_brezhnev_death_pending
-		}
-	}
-	option = {
-		name = soviet_leader_change.3.o.B
-		ai_chance = {
-			factor = 50
-			modifier = {
-				factor = 0
-				is_historical_focus_on = yes
-			}
-		}
-		hidden_effect = {
-			country_event = {
-				id = brezhnev_last_year.1
-				days = 231
-				random_hours = 5
-			}
-		}
-	}
-}
-country_event = { #Brezhdeath
-	id = soviet_leader_change.4
-	immediate = { }
-	title = soviet_leader_change.4.t
-	desc = soviet_leader_change.4.desc
-	picture = GFX_KhruschevRel_2
-	
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = {
@@ -244,29 +204,46 @@ country_event = { #Brezhdeath
 	}
 
 	option = {
-		name = soviet_leader_change.4.o.A
-		hidden_effect = { clr_country_flag = SOV_brezhnev_death_pending }
-		if = {
-			limit = { has_idea = Yuri_Andropov }
-			remove_ideas = Yuri_Andropov
+		name = cwic_tashkent.a
+		custom_effect_tooltip = cwic_tashkent.a.tt
+		ai_chance = { factor = 90 }
+		hidden_effect = {
+			if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|SOV|date=[GetDateText]|stage=tashkent_death_route" }
+			set_country_flag = SOV_brezhnev_death_pending
 		}
-		if = { limit = { has_idea = SOV_BREZ_security_reorganisation } remove_ideas = SOV_BREZ_security_reorganisation }
+	}
+	option = {
+		name = cwic_tashkent.b
+		custom_effect_tooltip = cwic_tashkent.b.tt
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 CWIC_soviet_open_succession = no }
+		}
+		clr_country_flag = SOV_brezhnev_death_pending
+		set_country_flag = cwic_brezhnev_survived
+	}
+}
+country_event = { #Brezhdeath
+	id = soviet_leader_change.4
+	immediate = { }
+	title = soviet_leader_change.4.t
+	desc = cwic_brezhnev_death.d
+	picture = GFX_KhruschevRel_2
+	
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
+		NOT = { has_country_flag = cwic_brezhnev_survived }
+		NOT = { has_focus_tree = SOV_Brezhev_live_more }
+	}
+
+	option = {
+		name = cwic_brezhnev_death.a
+		cwic_end_brezhnev_tenure = yes
 		kill_country_leader = yes
-		create_country_leader = {
-			name = "Yuri Andropov"
-			picture = "Yuri_Andropov_80s.dds"
-			ideology = SOV_marxism_lenninism
-			traits = {
-				Unifying_Figure
-				Corruption_Buster
-				Ingenuous_Reformer
-			}
-		}
-		load_focus_tree = {
-			tree = SOV_Andropov
-			keep_completed = yes
-		}
-		complete_national_focus = SOV_Andropov_Elected_GenSec
+		cwic_seat_andropov = yes
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|SOV|date=[GetDateText]|stage=andropov_succession" }
 	}
 }
@@ -347,54 +324,70 @@ country_event = { #Andropov Death
 	id = soviet_leader_change.6
 	immediate = { }
 	title = soviet_leader_change.6.t2
-	desc = sov_death.3.d
+	desc = cwic_andropov_death.d
 	picture = GFX_politics
 
 	is_triggered_only = yes
 	fire_only_once = yes
 
+	trigger = {
+		tag = SOV
+		has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
+	}
 	option = {
 		name = soviet_leader_change.6.a2
 		retire_country_leader = yes
-		create_country_leader = {
-			name = "Konstantin Chernenko"
-			picture = "Konstantin_Chernenko_80s.dds"
-			ideology = SOV_marxism_lenninism
-			traits = {
-			}
-		}
+		clr_country_flag = Andropov_Failing_Health
+		cwic_seat_chernenko = yes
+		ai_chance = { factor = 90 }
+	}
+	# Only the deputy who actually chaired the meetings can bypass Chernenko.
+	option = {
+		name = cwic_andropov_death.gorbachev
+		trigger = { has_country_flag = Gorbius_chosen }
+		retire_country_leader = yes
+		clr_country_flag = Andropov_Failing_Health
+		add_stability = -0.04
+		cwic_seat_gorbachev = yes
 		ai_chance = {
-			factor = 95
+			factor = 10
+			modifier = { factor = 0 CWIC_soviet_open_succession = no }
 		}
-
+	}
+	option = {
+		name = cwic_andropov_death.romanov
+		trigger = { has_country_flag = Romanov_chosen }
+		retire_country_leader = yes
+		clr_country_flag = Andropov_Failing_Health
+		add_stability = -0.04
+		cwic_seat_romanov = yes
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 CWIC_soviet_open_succession = no }
+		}
 	}
 }
 country_event = { #Chernenko Death
 	id = soviet_leader_change.7
 	immediate = { }
 	title = soviet_leader_change.7.t2
-	desc = sov_death.4.d
+	desc = cwic_chernenko_death.d
 	picture = GFX_Chernenko_funeral
 
 	is_triggered_only = yes
 	fire_only_once = yes
 
+	trigger = {
+		tag = SOV
+		has_country_leader = { name = "Konstantin Chernenko" ruling_only = yes }
+	}
 	option = {
 		name = soviet_leader_change.7.a2
 		retire_country_leader = yes
-		create_country_leader = {
-			name = "Mikhail Gorbachev"
-			picture = "Mikhail_Gorbachev_80s_Lib.dds"
-			ideology = liberal_communism
-			traits = {
-			}
-		}
-		set_politics = {
-			ruling_party = communism
-			elections_allowed = no
-		}
+		cwic_seat_gorbachev = yes
 		ai_chance = {
 			factor = 90
+			modifier = { factor = 0.5 has_country_flag = Romanov_chosen }
 			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_REFORM option = ROMANOV } }
 		}
 
@@ -402,15 +395,11 @@ country_event = { #Chernenko Death
 	option = {
 		name = soviet_leader_change.7.b2
 		retire_country_leader = yes
-		create_country_leader = {
-			name = "Grigory Romanov"
-			picture = "Grigory_Romanov_80s.dds"
-			ideology = SOV_marxism_lenninism
-			traits = {
-			}
-		}
+		cwic_seat_romanov = yes
 		ai_chance = {
 			factor = 10
+			modifier = { factor = 5 has_country_flag = Romanov_chosen }
+			modifier = { factor = 1.5 has_global_flag = Solidarity_Crushed }
 			modifier = { factor = 0 is_historical_focus_on = yes NOT = { cwic_started_from_1980_bookmark = yes } }
 			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_REFORM option = REFORM } }
 			modifier = { factor = 0 cwic80_historical_ai = yes has_game_rule = { rule = CWIC_1980_REFORM option = DEFAULT } }
@@ -556,9 +545,15 @@ country_event = {
 
 	option = {
 		name = SUPER_EVENT_OPTION_GKCHP
-		add_stability = -0.25
-		add_war_support = -0.15
-		set_global_flag = SOV_august_coup_occurred
+		set_country_flag = cwic_ut_demonstrations
+		cwic_ut_coup_start = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = cwic80_union.2.b
+		set_country_flag = cwic_ut_ministries
+		cwic_ut_coup_start = yes
+		ai_chance = { factor = 30 modifier = { factor = 0 CWIC_transition_historical = yes } }
 	}
 }
 
@@ -573,13 +568,10 @@ news_event = {
 	show_major = { CWIC_news_world_fx = yes }
 
 	is_triggered_only = yes
-	# A major page runs its options again for every country that receives it, so the dissolution
-	# (option a) and the civil-war test (option b) are for the Soviet Union alone; everyone else
-	# gets option c, which does nothing. The super event is shown by cwic_collapse.101, which
-	# sends this page at the end of the Gdansk chain (CWIC_Soviet_Collapse_effects.txt).
+	# Treaty settlements send this as news after the transfer. Keep the legacy debug route separate.
 	option = {
 		name = Soviet_End.1.a
-		trigger = { original_tag = SOV NOT = { cwic_started_from_1980_bookmark = yes } }
+		trigger = { original_tag = SOV NOT = { cwic_started_from_1980_bookmark = yes } NOT = { has_global_flag = cwic_ut_talks } }
 		SOV = {
 				release = EST
 				release = LAT
@@ -858,7 +850,7 @@ news_event = {
 	}
 	option = {
 		name = Soviet_End.1.c
-		trigger = { OR = { cwic_started_from_1980_bookmark = yes NOT = { original_tag = SOV } } }
+		trigger = { OR = { cwic_started_from_1980_bookmark = yes has_global_flag = cwic_ut_talks NOT = { original_tag = SOV } } }
 	}
 	# The civil-war test: only for a Soviet player who has switched on the USSR debug tools
 	# (ZZZ_USSR_debug_breakup.txt). Soviet_End_civil_war stops the page from being sent again.

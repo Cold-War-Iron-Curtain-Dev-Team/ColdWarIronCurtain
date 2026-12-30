@@ -1,0 +1,1406 @@
+# Phase 1 filing, 2 field offices, 3 spring endorsements, 4 conventions,
+# 5 fall campaign, 6 president-elect, 7 in office. Every deadline is inclusive.
+# Separate ifs permit a save from before this module to catch up without replaying popups.
+us88_calendar = {
+	# Only a pending pre-module AI ballot has these flags. Do not rerun November.
+	if = {
+		limit = {
+			NOT = { check_variable = { us88_year = $YEAR$ } }
+			has_global_flag = us_elections_$YEAR$
+			OR = {
+				has_country_flag = cwic80_ballot_$YEAR$_historical
+				has_country_flag = cwic80_ballot_$YEAR$_alternative
+			}
+		}
+		set_variable = { us88_year = $YEAR$ }
+		us88_open = yes
+		if = {
+			limit = { check_variable = { us88_year = 1988 } }
+			if = {
+				limit = { has_country_flag = cwic80_ballot_1988_historical }
+				set_variable = { us88_winner = 9 }
+				set_variable = { us88_r_nom = 9 }
+				set_variable = { us88_record_bushsr = 4 }
+				clr_country_flag = cwic80_ballot_1988_historical
+			}
+			if = {
+				limit = { has_country_flag = cwic80_ballot_1988_alternative }
+				set_variable = { us88_winner = 1 }
+				set_variable = { us88_d_nom = 1 }
+				set_variable = { us88_record_dukakis = 4 }
+				clr_country_flag = cwic80_ballot_1988_alternative
+			}
+		}
+		if = {
+			limit = { check_variable = { us88_year = 1992 } }
+			if = {
+				limit = { has_country_flag = cwic80_ballot_1992_historical }
+				set_variable = { us88_winner = 4 }
+				set_variable = { us88_d_nom = 4 }
+				set_variable = { us88_record_clinton = 4 }
+				clr_country_flag = cwic80_ballot_1992_historical
+			}
+		}
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			if = {
+				limit = { has_country_flag = cwic80_ballot_1996_historical }
+				set_variable = { us88_winner = 4 }
+				set_variable = { us88_d_nom = 4 }
+				set_variable = { us88_record_clinton = 4 }
+				clr_country_flag = cwic80_ballot_1996_historical
+			}
+		}
+		set_variable = { us88_phase = 6 }
+	}
+	if = {
+		limit = {
+			NOT = { check_variable = { us88_year = $YEAR$ } }
+			NOT = { has_global_flag = us_elections_$YEAR$ }
+		}
+		set_variable = { us88_year = $YEAR$ }
+		us88_open = yes
+		if = {
+			limit = { us88_can_file = yes date < $PRE$.10.1 check_variable = { us88_terms_trump < 2 } }
+			country_event = us_elect.1
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_year = $YEAR$ } }
+		if = {
+			limit = {
+				NOT = { date < $PRE$.9.23 } date < $PRE$.10.10
+				us88_can_file = yes check_variable = { us88_terms_biden < 2 }
+				NOT = { has_country_flag = us88_asked_biden }
+			}
+			set_country_flag = us88_asked_biden
+			country_event = us_elect.2
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 1 } NOT = { date < $PRE$.11.15 } }
+			us88_close_filing = yes
+			if = { limit = { date < $YEAR$.1.15 } country_event = us_elect.3 }
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 2 } NOT = { date < $YEAR$.2.25 } }
+			us88_early = yes
+			if = { limit = { date < $YEAR$.4.1 } country_event = us_elect.4 }
+		}
+		if = {
+			limit = {
+				check_variable = { us88_phase = 3 }
+				NOT = { date < $YEAR$.3.16 }
+				NOT = { has_country_flag = us88_south_counted }
+			}
+			us88_south = yes
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 3 } NOT = { date < $YEAR$.7.15 } }
+			us88_conventions = yes
+			if = {
+				limit = { date < $YEAR$.8.1 }
+				country_event = us_elect.5
+				country_event = us_elect.6
+			}
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 4 } NOT = { date < $YEAR$.9.10 } }
+			us88_autumn = yes
+			if = { limit = { date < $YEAR$.10.15 } country_event = us_elect.7 }
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 5 } NOT = { date < $YEAR$.11.$DAY$ } }
+			us88_count = yes
+			set_global_flag = us_elections_$YEAR$
+			set_country_flag = cwic80_seen_ballot_$YEAR$
+			log = "CWIC US | [GetDateText] | election [?us88_year|0] | [GetUS88Winner]"
+			if = { limit = { date < $POST$.1.1 } country_event = us_elect.8 }
+		}
+		if = {
+			limit = { check_variable = { us88_phase = 6 } NOT = { date < $POST$.1.20 } }
+			us88_inaugurate = yes
+			log = "CWIC US | [GetDateText] | oath | [GetUS88Winner]"
+			country_event = us_elect.9
+		}
+	}
+}
+
+# ID 1-8 Democrats, 9-14 Republicans, 15-18 eligible 1984 incumbents.
+# Record 1 withdrawn, 2 primary loss, 3 national loss, 4 elected, 5 close convention loss.
+# 1 dukakis
+# 2 jackson
+# 3 gore
+# 4 clinton
+# 5 kennedy_jr
+# 6 larouche
+# 7 biden
+# 8 trump_d
+# 9 bushsr
+# 10 dole
+# 11 robertson
+# 12 duke
+# 13 buchanan
+# 14 trump_r
+# 15 mondale
+# 16 mcgovern
+# 17 brown
+# 18 reagen
+
+us88_seed = {
+	if = {
+		limit = { check_variable = { us88_terms_$C$ < 2 } }
+		set_variable = { us88_$C$ = $BASE$ }
+		# Already checked eligibility. Only the selected AI candidate has a guaranteed path.
+		if = { limit = { check_variable = { us88_choice = $ID$ } } add_to_variable = { us88_$C$ = 60 } }
+		if = {
+			limit = { check_variable = { us88_incumbent = $ID$ } }
+			add_to_variable = { us88_$C$ = 11 }
+			if = { limit = { us88_bad_record = yes } add_to_variable = { us88_$C$ = -10 } }
+			else_if = { limit = { has_country_flag = us88_kept_promise } add_to_variable = { us88_$C$ = 3 } }
+		}
+		else_if = { limit = { check_variable = { us88_record_$C$ = 5 } } add_to_variable = { us88_$C$ = 4 } }
+		else_if = { limit = { check_variable = { us88_record_$C$ = 3 } } add_to_variable = { us88_$C$ = 2 } }
+		else_if = { limit = { check_variable = { us88_record_$C$ = 2 } } add_to_variable = { us88_$C$ = -1 } }
+		if = {
+			limit = { NOT = { has_country_flag = us88_guided } }
+			random_list = {
+				25 = { add_to_variable = { us88_$C$ = -2 } }
+				50 = { add_to_variable = { us88_$C$ = 0 } }
+				25 = { add_to_variable = { us88_$C$ = 2 } }
+			}
+		}
+	}
+}
+
+
+us88_open = {
+	if = {
+		limit = { has_country_flag = us88_jobs_vote }
+		set_country_flag = us88_broken_promise
+		clr_country_flag = us88_jobs_vote
+	}
+	set_variable = { us88_phase = 1 }
+	set_variable = { us88_incumbent = 0 }
+	set_variable = { us88_choice = 0 }
+	set_variable = { us88_winner = 0 }
+	set_variable = { us88_file = 0 }
+	set_variable = { us88_perot = 0 }
+	clr_country_flag = us88_south_counted
+	clr_country_flag = us88_guided
+	clr_country_flag = us88_asked_biden
+	clr_country_flag = us88_filed_biden
+	clr_country_flag = us88_switched
+	clr_country_flag = us88_debate
+	clr_country_flag = us88_d_office
+	clr_country_flag = us88_r_office
+	clr_country_flag = us88_d_deal
+	clr_country_flag = us88_r_deal
+	clr_country_flag = us88_d_broker
+	clr_country_flag = us88_r_broker
+	clr_country_flag = us88_d_turnout
+	clr_country_flag = us88_r_turnout
+	set_variable = { us88_d_nom = 0 }
+	set_variable = { us88_d_pledge = 0 }
+	set_variable = { us88_d_campaign = 0 }
+	set_variable = { us88_r_nom = 0 }
+	set_variable = { us88_r_pledge = 0 }
+	set_variable = { us88_r_campaign = 0 }
+	set_variable = { us88_dukakis = 0 }
+	set_variable = { us88_promise_dukakis = 0 }
+	set_variable = { us88_terms_dukakis = 0 }
+	if = { limit = { has_global_flag = dukakis_88 } add_to_variable = { us88_terms_dukakis = 1 } }
+	if = { limit = { has_global_flag = dukakis_92 } add_to_variable = { us88_terms_dukakis = 1 } }
+	if = { limit = { has_global_flag = dukakis_96 } add_to_variable = { us88_terms_dukakis = 1 } }
+	set_variable = { us88_jackson = 0 }
+	set_variable = { us88_promise_jackson = 0 }
+	set_variable = { us88_terms_jackson = 0 }
+	if = { limit = { has_global_flag = jackson_88 } add_to_variable = { us88_terms_jackson = 1 } }
+	if = { limit = { has_global_flag = jackson_92 } add_to_variable = { us88_terms_jackson = 1 } }
+	if = { limit = { has_global_flag = jackson_96 } add_to_variable = { us88_terms_jackson = 1 } }
+	set_variable = { us88_gore = 0 }
+	set_variable = { us88_promise_gore = 0 }
+	set_variable = { us88_terms_gore = 0 }
+	if = { limit = { has_global_flag = gore_88 } add_to_variable = { us88_terms_gore = 1 } }
+	if = { limit = { has_global_flag = gore_92 } add_to_variable = { us88_terms_gore = 1 } }
+	if = { limit = { has_global_flag = gore_96 } add_to_variable = { us88_terms_gore = 1 } }
+	set_variable = { us88_clinton = 0 }
+	set_variable = { us88_promise_clinton = 0 }
+	set_variable = { us88_terms_clinton = 0 }
+	if = { limit = { has_global_flag = clinton_92 } add_to_variable = { us88_terms_clinton = 1 } }
+	if = { limit = { has_global_flag = clinton_96 } add_to_variable = { us88_terms_clinton = 1 } }
+	set_variable = { us88_kennedy_jr = 0 }
+	set_variable = { us88_promise_kennedy_jr = 0 }
+	set_variable = { us88_terms_kennedy_jr = 0 }
+	if = { limit = { has_global_flag = kennedy_jr_96 } add_to_variable = { us88_terms_kennedy_jr = 1 } }
+	set_variable = { us88_larouche = 0 }
+	set_variable = { us88_promise_larouche = 0 }
+	set_variable = { us88_terms_larouche = 0 }
+	if = { limit = { has_global_flag = larouche_96 } add_to_variable = { us88_terms_larouche = 1 } }
+	set_variable = { us88_biden = 0 }
+	set_variable = { us88_promise_biden = 0 }
+	set_variable = { us88_terms_biden = 0 }
+	if = { limit = { has_global_flag = biden_88 } add_to_variable = { us88_terms_biden = 1 } }
+	if = { limit = { has_global_flag = biden_92 } add_to_variable = { us88_terms_biden = 1 } }
+	if = { limit = { has_global_flag = biden_96 } add_to_variable = { us88_terms_biden = 1 } }
+	set_variable = { us88_trump_d = 0 }
+	set_variable = { us88_promise_trump_d = 0 }
+	set_variable = { us88_terms_trump = 0 }
+	if = {
+		limit = { OR = { has_global_flag = trump_d_88 has_global_flag = trump_r_88 } }
+		add_to_variable = { us88_terms_trump = 1 }
+	}
+	if = {
+		limit = { OR = { has_global_flag = trump_d_92 has_global_flag = trump_r_92 } }
+		add_to_variable = { us88_terms_trump = 1 }
+	}
+	if = {
+		limit = { OR = { has_global_flag = trump_d_96 has_global_flag = trump_r_96 } }
+		add_to_variable = { us88_terms_trump = 1 }
+	}
+	set_variable = { us88_bushsr = 0 }
+	set_variable = { us88_promise_bushsr = 0 }
+	set_variable = { us88_terms_bushsr = 0 }
+	if = { limit = { has_global_flag = bushsr_80 } add_to_variable = { us88_terms_bushsr = 1 } }
+	if = { limit = { has_global_flag = bushsr_84 } add_to_variable = { us88_terms_bushsr = 1 } }
+	if = { limit = { has_global_flag = bushsr_88 } add_to_variable = { us88_terms_bushsr = 1 } }
+	if = { limit = { has_global_flag = bushsr_92 } add_to_variable = { us88_terms_bushsr = 1 } }
+	if = { limit = { has_global_flag = bushsr_96 } add_to_variable = { us88_terms_bushsr = 1 } }
+	set_variable = { us88_dole = 0 }
+	set_variable = { us88_promise_dole = 0 }
+	set_variable = { us88_terms_dole = 0 }
+	if = { limit = { has_global_flag = dole_80 } add_to_variable = { us88_terms_dole = 1 } }
+	if = { limit = { has_global_flag = dole_88 } add_to_variable = { us88_terms_dole = 1 } }
+	if = { limit = { has_global_flag = dole_92 } add_to_variable = { us88_terms_dole = 1 } }
+	if = { limit = { has_global_flag = dole_96 } add_to_variable = { us88_terms_dole = 1 } }
+	set_variable = { us88_robertson = 0 }
+	set_variable = { us88_promise_robertson = 0 }
+	set_variable = { us88_terms_robertson = 0 }
+	if = { limit = { has_global_flag = robertson_88 } add_to_variable = { us88_terms_robertson = 1 } }
+	if = { limit = { has_global_flag = robertson_92 } add_to_variable = { us88_terms_robertson = 1 } }
+	if = { limit = { has_global_flag = robertson_96 } add_to_variable = { us88_terms_robertson = 1 } }
+	set_variable = { us88_duke = 0 }
+	set_variable = { us88_promise_duke = 0 }
+	set_variable = { us88_terms_duke = 0 }
+	if = { limit = { has_global_flag = duke_92 } add_to_variable = { us88_terms_duke = 1 } }
+	if = { limit = { has_global_flag = duke_96 } add_to_variable = { us88_terms_duke = 1 } }
+	set_variable = { us88_buchanan = 0 }
+	set_variable = { us88_promise_buchanan = 0 }
+	set_variable = { us88_terms_buchanan = 0 }
+	if = { limit = { has_global_flag = buchanan_96 } add_to_variable = { us88_terms_buchanan = 1 } }
+	set_variable = { us88_trump_r = 0 }
+	set_variable = { us88_promise_trump_r = 0 }
+	set_variable = { us88_mondale = 0 }
+	set_variable = { us88_promise_mondale = 0 }
+	set_variable = { us88_terms_mondale = 0 }
+	if = { limit = { has_global_flag = mondale_80 } add_to_variable = { us88_terms_mondale = 1 } }
+	if = { limit = { has_global_flag = mondale_84 } add_to_variable = { us88_terms_mondale = 1 } }
+	if = { limit = { has_global_flag = mondale_88 } add_to_variable = { us88_terms_mondale = 1 } }
+	set_variable = { us88_mcgovern = 0 }
+	set_variable = { us88_promise_mcgovern = 0 }
+	set_variable = { us88_terms_mcgovern = 0 }
+	if = { limit = { has_global_flag = mcgovern_72 } add_to_variable = { us88_terms_mcgovern = 1 } }
+	if = { limit = { has_global_flag = mcgovern_76 } add_to_variable = { us88_terms_mcgovern = 1 } }
+	if = { limit = { has_global_flag = mcgovern_84 } add_to_variable = { us88_terms_mcgovern = 1 } }
+	if = { limit = { has_global_flag = mcgovern_88 } add_to_variable = { us88_terms_mcgovern = 1 } }
+	set_variable = { us88_brown = 0 }
+	set_variable = { us88_promise_brown = 0 }
+	set_variable = { us88_terms_brown = 0 }
+	if = { limit = { has_global_flag = brown_76 } add_to_variable = { us88_terms_brown = 1 } }
+	if = { limit = { has_global_flag = brown_80 } add_to_variable = { us88_terms_brown = 1 } }
+	if = { limit = { has_global_flag = brown_84 } add_to_variable = { us88_terms_brown = 1 } }
+	if = { limit = { has_global_flag = brown_88 } add_to_variable = { us88_terms_brown = 1 } }
+	set_variable = { us88_reagen = 0 }
+	set_variable = { us88_promise_reagen = 0 }
+	set_variable = { us88_terms_reagen = 0 }
+	if = { limit = { has_global_flag = reagen_68 } add_to_variable = { us88_terms_reagen = 1 } }
+	if = { limit = { has_global_flag = reagen_72 } add_to_variable = { us88_terms_reagen = 1 } }
+	if = { limit = { has_global_flag = reagen_76 } add_to_variable = { us88_terms_reagen = 1 } }
+	if = { limit = { has_global_flag = reagen_80 } add_to_variable = { us88_terms_reagen = 1 } }
+	if = { limit = { has_global_flag = reagen_84 } add_to_variable = { us88_terms_reagen = 1 } }
+	if = { limit = { has_global_flag = reagen_88 } add_to_variable = { us88_terms_reagen = 1 } }
+	set_variable = { us88_terms_trump_d = us88_terms_trump }
+	set_variable = { us88_terms_trump_r = us88_terms_trump }
+	if = {
+		limit = { has_country_leader = { name = "Michael Dukakis" ruling_only = yes } }
+		set_variable = { us88_incumbent = 1 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Jesse Jackson" ruling_only = yes } }
+		set_variable = { us88_incumbent = 2 }
+	}
+	if = { limit = { has_country_leader = { name = "Al Gore" ruling_only = yes } } set_variable = { us88_incumbent = 3 } }
+	if = {
+		limit = { has_country_leader = { name = "Bill Clinton" ruling_only = yes } }
+		set_variable = { us88_incumbent = 4 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "John F. Kennedy Jr" ruling_only = yes } }
+		set_variable = { us88_incumbent = 5 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Lyndon LaRouche" ruling_only = yes } }
+		set_variable = { us88_incumbent = 6 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Joe Biden" ruling_only = yes } }
+		set_variable = { us88_incumbent = 7 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Donald Trump" ruling_only = yes } has_government = Social_Democratic }
+		set_variable = { us88_incumbent = 8 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "George H. W. Bush" ruling_only = yes } }
+		set_variable = { us88_incumbent = 9 }
+	}
+	if = { limit = { has_country_leader = { name = "Bob Dole" ruling_only = yes } } set_variable = { us88_incumbent = 10 } }
+	if = {
+		limit = { has_country_leader = { name = "Pat Robertson" ruling_only = yes } }
+		set_variable = { us88_incumbent = 11 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "David Duke" ruling_only = yes } }
+		set_variable = { us88_incumbent = 12 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Pat Buchanan" ruling_only = yes } }
+		set_variable = { us88_incumbent = 13 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Donald Trump" ruling_only = yes } has_government = conservative }
+		set_variable = { us88_incumbent = 14 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Walter Mondale" ruling_only = yes } }
+		set_variable = { us88_incumbent = 15 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "George McGovern" ruling_only = yes } }
+		set_variable = { us88_incumbent = 16 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Jerry Brown" ruling_only = yes } }
+		set_variable = { us88_incumbent = 17 }
+	}
+	if = {
+		limit = { has_country_leader = { name = "Ronald Reagan" ruling_only = yes } }
+		set_variable = { us88_incumbent = 18 }
+	}
+	if = {
+		limit = { is_ai = yes check_variable = { us88_year = 1988 } }
+		if = {
+			limit = { has_game_rule = { rule = CWIC_1980_USA_1988 option = CHALLENGER } check_variable = { us88_terms_dukakis < 2 } }
+			set_variable = { us88_choice = 1 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = CWIC_1980_USA_1988 option = HISTORICAL } check_variable = { us88_terms_bushsr < 2 } }
+			set_variable = { us88_choice = 9 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = CWIC_1980_USA_1988 option = BIDEN } check_variable = { us88_terms_biden < 2 } }
+			set_variable = { us88_choice = 7 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = CWIC_1980_USA_1988 option = TRUMP_D } check_variable = { us88_terms_trump_d < 2 } }
+			set_variable = { us88_choice = 8 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = CWIC_1980_USA_1988 option = TRUMP_R } check_variable = { us88_terms_trump_r < 2 } }
+			set_variable = { us88_choice = 14 }
+		}
+		if = {
+			limit = { us88_historical = yes check_variable = { us88_choice = 0 } has_global_flag = reagen_84 check_variable = { us88_incumbent = 18 } check_variable = { us88_terms_bushsr < 2 } has_global_flag = reagen_80 }
+			set_variable = { us88_choice = 9 }
+		}
+	}
+	if = {
+		limit = { is_ai = yes check_variable = { us88_year = 1992 } }
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_CLINTON } check_variable = { us88_terms_clinton < 2 } }
+			set_variable = { us88_choice = 4 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_GORE } check_variable = { us88_terms_gore < 2 } }
+			set_variable = { us88_choice = 3 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_JACKSON } check_variable = { us88_terms_jackson < 2 } }
+			set_variable = { us88_choice = 2 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_DUKAKIS } check_variable = { us88_terms_dukakis < 2 } }
+			set_variable = { us88_choice = 1 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_BUSH } check_variable = { us88_terms_bushsr < 2 } }
+			set_variable = { us88_choice = 9 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_DOLE } check_variable = { us88_terms_dole < 2 } }
+			set_variable = { us88_choice = 10 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_ROBERTSON } check_variable = { us88_terms_robertson < 2 } }
+			set_variable = { us88_choice = 11 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_DUKE } check_variable = { us88_terms_duke < 2 } }
+			set_variable = { us88_choice = 12 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_BIDEN } check_variable = { us88_terms_biden < 2 } }
+			set_variable = { us88_choice = 7 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_TRUMP_D } check_variable = { us88_terms_trump_d < 2 } }
+			set_variable = { us88_choice = 8 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1992_ELECTION option = USA_1992_TRUMP_R } check_variable = { us88_terms_trump_r < 2 } }
+			set_variable = { us88_choice = 14 }
+		}
+		if = {
+			limit = { us88_historical = yes check_variable = { us88_choice = 0 } has_global_flag = bushsr_88 check_variable = { us88_incumbent = 9 } check_variable = { us88_terms_clinton < 2 } }
+			set_variable = { us88_choice = 4 }
+		}
+	}
+	if = {
+		limit = { is_ai = yes check_variable = { us88_year = 1996 } }
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_CLINTON } check_variable = { us88_terms_clinton < 2 } }
+			set_variable = { us88_choice = 4 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_GORE } check_variable = { us88_terms_gore < 2 } }
+			set_variable = { us88_choice = 3 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_KENNEDY } check_variable = { us88_terms_kennedy_jr < 2 } }
+			set_variable = { us88_choice = 5 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_LAROUCHE } check_variable = { us88_terms_larouche < 2 } }
+			set_variable = { us88_choice = 6 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_DOLE } check_variable = { us88_terms_dole < 2 } }
+			set_variable = { us88_choice = 10 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_BUCHANAN } check_variable = { us88_terms_buchanan < 2 } }
+			set_variable = { us88_choice = 13 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_BIDEN } check_variable = { us88_terms_biden < 2 } }
+			set_variable = { us88_choice = 7 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_TRUMP_D } check_variable = { us88_terms_trump_d < 2 } }
+			set_variable = { us88_choice = 8 }
+		}
+		if = {
+			limit = { has_game_rule = { rule = USA_1996_ELECTION option = USA_1996_TRUMP_R } check_variable = { us88_terms_trump_r < 2 } }
+			set_variable = { us88_choice = 14 }
+		}
+		if = {
+			limit = { us88_historical = yes check_variable = { us88_choice = 0 } has_global_flag = clinton_92 check_variable = { us88_incumbent = 4 } check_variable = { us88_terms_clinton < 2 } }
+			set_variable = { us88_choice = 4 }
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_choice > 0 } }
+		set_country_flag = us88_guided
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1988 } }
+		us88_seed = { C = dukakis ID = 1 BASE = 23 }
+		us88_seed = { C = jackson ID = 2 BASE = 19 }
+		us88_seed = { C = gore ID = 3 BASE = 16 }
+		us88_seed = { C = bushsr ID = 9 BASE = 25 }
+		us88_seed = { C = dole ID = 10 BASE = 19 }
+		us88_seed = { C = robertson ID = 11 BASE = 15 }
+		if = {
+			limit = { check_variable = { us88_incumbent = 15 } }
+			us88_seed = { C = mondale ID = 15 BASE = 18 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 16 } }
+			us88_seed = { C = mcgovern ID = 16 BASE = 16 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 17 } }
+			us88_seed = { C = brown ID = 17 BASE = 18 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 18 } }
+			us88_seed = { C = reagen ID = 18 BASE = 19 }
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1992 } }
+		us88_seed = { C = clinton ID = 4 BASE = 24 }
+		us88_seed = { C = gore ID = 3 BASE = 19 }
+		us88_seed = { C = jackson ID = 2 BASE = 16 }
+		us88_seed = { C = dukakis ID = 1 BASE = 15 }
+		us88_seed = { C = bushsr ID = 9 BASE = 20 }
+		us88_seed = { C = dole ID = 10 BASE = 18 }
+		us88_seed = { C = robertson ID = 11 BASE = 14 }
+		us88_seed = { C = duke ID = 12 BASE = 8 }
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1996 } }
+		us88_seed = { C = clinton ID = 4 BASE = 21 }
+		us88_seed = { C = gore ID = 3 BASE = 19 }
+		if = {
+			limit = { OR = { has_global_flag = jfk_60 check_variable = { us88_choice = 5 } } }
+			us88_seed = { C = kennedy_jr ID = 5 BASE = 13 }
+		}
+		us88_seed = { C = larouche ID = 6 BASE = 8 }
+		us88_seed = { C = dole ID = 10 BASE = 24 }
+		us88_seed = { C = buchanan ID = 13 BASE = 18 }
+		if = {
+			limit = { check_variable = { us88_incumbent = 2 } }
+			us88_seed = { C = jackson ID = 2 BASE = 17 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 1 } }
+			us88_seed = { C = dukakis ID = 1 BASE = 17 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 11 } }
+			us88_seed = { C = robertson ID = 11 BASE = 17 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 9 } }
+			us88_seed = { C = bushsr ID = 9 BASE = 17 }
+		}
+		if = {
+			limit = { check_variable = { us88_incumbent = 12 } }
+			us88_seed = { C = duke ID = 12 BASE = 14 }
+		}
+	}
+}
+
+# party 1 Democratic, 2 Republican. A first Democratic filing also requires a break.
+us88_file_trump = {
+	set_variable = { us88_file = $PARTY$ }
+	if = {
+		limit = {
+			OR = {
+				AND = { check_variable = { us88_file = 1 } NOT = { check_variable = { us88_affiliation = 1 } } }
+				AND = { check_variable = { us88_file = 2 } check_variable = { us88_affiliation = 1 } }
+			}
+		}
+		set_country_flag = us88_switched
+		add_political_power = -15
+	}
+	set_variable = { us88_affiliation = $PARTY$ }
+}
+
+us88_close_filing = {
+	set_variable = { us88_phase = 2 }
+	if = {
+		limit = { has_country_flag = us88_guided }
+		if = { limit = { check_variable = { us88_choice = 8 } } us88_file_trump = { PARTY = 1 } }
+		else_if = { limit = { check_variable = { us88_choice = 14 } } us88_file_trump = { PARTY = 2 } }
+		else_if = { limit = { check_variable = { us88_incumbent = 8 } check_variable = { us88_terms_trump < 2 } } us88_file_trump = { PARTY = 1 } }
+		else_if = { limit = { check_variable = { us88_incumbent = 14 } check_variable = { us88_terms_trump < 2 } } us88_file_trump = { PARTY = 2 } }
+		if = {
+			limit = { OR = { check_variable = { us88_choice = 7 } AND = { us88_incumbent_biden = yes check_variable = { us88_terms_biden < 2 } } } }
+			set_country_flag = us88_filed_biden
+		}
+		else_if = { limit = { check_variable = { us88_year = 1988 } } set_variable = { us88_record_biden = 1 } }
+	}
+	if = {
+		limit = { check_variable = { us88_file = 1 } }
+		us88_seed = { C = trump_d ID = 8 BASE = 17 }
+		set_variable = { us88_promise_trump_d = 1 }
+		if = { limit = { has_country_flag = us88_switched } add_to_variable = { us88_trump_d = -3 } }
+		if = { limit = { has_idea = NAFTA_USA } add_to_variable = { us88_trump_d = 2 } }
+	}
+	else_if = {
+		limit = { check_variable = { us88_file = 2 } }
+		us88_seed = { C = trump_r ID = 14 BASE = 17 }
+		set_variable = { us88_promise_trump_r = 2 }
+		if = { limit = { has_country_flag = us88_switched } add_to_variable = { us88_trump_r = -3 } }
+		if = { limit = { has_country_flag = cwic92_forward } add_to_variable = { us88_trump_r = 2 } }
+	}
+	if = {
+		limit = { has_country_flag = us88_filed_biden }
+		us88_seed = { C = biden ID = 7 BASE = 17 }
+		if = { limit = { check_variable = { us88_record_biden = 1 } } add_to_variable = { us88_biden = 3 } }
+		if = { limit = { has_country_flag = us88_crime_passed } add_to_variable = { us88_biden = 2 } }
+	}
+	us88_tally = yes
+}
+
+# Rank actual entrants only. A tie goes to the first campaign in filing order,
+# with a floor fight open to the other ticket inside six delegate blocs.
+us88_rank = {
+	if = {
+		limit = { check_variable = { us88_$C$ > us88_$P$_high } }
+		set_variable = { us88_$P$_next = us88_$P$_high }
+		set_variable = { us88_$P$_second = us88_$P$_first }
+		set_variable = { us88_$P$_high = us88_$C$ }
+		set_variable = { us88_$P$_first = $ID$ }
+	}
+	else_if = {
+		limit = { check_variable = { us88_$C$ > us88_$P$_next } }
+		set_variable = { us88_$P$_next = us88_$C$ }
+		set_variable = { us88_$P$_second = $ID$ }
+	}
+}
+
+us88_tally = {
+	set_variable = { us88_d_high = 0 }
+	set_variable = { us88_d_first = 0 }
+	set_variable = { us88_d_next = 0 }
+	set_variable = { us88_d_second = 0 }
+	set_variable = { us88_r_high = 0 }
+	set_variable = { us88_r_first = 0 }
+	set_variable = { us88_r_next = 0 }
+	set_variable = { us88_r_second = 0 }
+	us88_rank = { C = dukakis P = d ID = 1 }
+	us88_rank = { C = jackson P = d ID = 2 }
+	us88_rank = { C = gore P = d ID = 3 }
+	us88_rank = { C = clinton P = d ID = 4 }
+	us88_rank = { C = kennedy_jr P = d ID = 5 }
+	us88_rank = { C = larouche P = d ID = 6 }
+	us88_rank = { C = biden P = d ID = 7 }
+	us88_rank = { C = trump_d P = d ID = 8 }
+	us88_rank = { C = bushsr P = r ID = 9 }
+	us88_rank = { C = dole P = r ID = 10 }
+	us88_rank = { C = robertson P = r ID = 11 }
+	us88_rank = { C = duke P = r ID = 12 }
+	us88_rank = { C = buchanan P = r ID = 13 }
+	us88_rank = { C = trump_r P = r ID = 14 }
+	us88_rank = { C = mondale P = d ID = 15 }
+	us88_rank = { C = mcgovern P = d ID = 16 }
+	us88_rank = { C = brown P = d ID = 17 }
+	us88_rank = { C = reagen P = r ID = 18 }
+	set_variable = { us88_d_gap = us88_d_high }
+	subtract_from_variable = { us88_d_gap = us88_d_next }
+	set_variable = { us88_r_gap = us88_r_high }
+	subtract_from_variable = { us88_r_gap = us88_r_next }
+}
+
+us88_reward_d = {
+	if = { limit = { check_variable = { us88_d_first = 1 } } add_to_variable = { us88_dukakis = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 2 } } add_to_variable = { us88_jackson = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 3 } } add_to_variable = { us88_gore = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 4 } } add_to_variable = { us88_clinton = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 5 } } add_to_variable = { us88_kennedy_jr = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 6 } } add_to_variable = { us88_larouche = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 7 } } add_to_variable = { us88_biden = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 8 } } add_to_variable = { us88_trump_d = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 15 } } add_to_variable = { us88_mondale = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 16 } } add_to_variable = { us88_mcgovern = 3 } }
+	if = { limit = { check_variable = { us88_d_first = 17 } } add_to_variable = { us88_brown = 3 } }
+}
+
+us88_reward_r = {
+	if = { limit = { check_variable = { us88_r_first = 9 } } add_to_variable = { us88_bushsr = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 10 } } add_to_variable = { us88_dole = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 11 } } add_to_variable = { us88_robertson = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 12 } } add_to_variable = { us88_duke = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 13 } } add_to_variable = { us88_buchanan = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 14 } } add_to_variable = { us88_trump_r = 3 } }
+	if = { limit = { check_variable = { us88_r_first = 18 } } add_to_variable = { us88_reagen = 3 } }
+}
+
+us88_early = {
+	set_variable = { us88_phase = 3 }
+	# One organizing opportunity per party, including the choice to sit it out.
+	if = {
+		limit = { is_ai = yes NOT = { has_country_flag = us88_guided } }
+		random_list = {
+			45 = { add_to_variable = { us88_d_campaign = 0 } }
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_dukakis = 0 } }
+				add_to_variable = { us88_dukakis = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_jackson = 0 } }
+				add_to_variable = { us88_jackson = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_gore = 0 } }
+				add_to_variable = { us88_gore = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_clinton = 0 } }
+				add_to_variable = { us88_clinton = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_kennedy_jr = 0 } }
+				add_to_variable = { us88_kennedy_jr = 10 }
+			}
+			2 = {
+				modifier = { factor = 0 check_variable = { us88_larouche = 0 } }
+				add_to_variable = { us88_larouche = 10 }
+			}
+			22 = {
+				modifier = { factor = 0 check_variable = { us88_biden = 0 } }
+				add_to_variable = { us88_biden = 10 }
+			}
+			22 = {
+				modifier = { factor = 0 check_variable = { us88_trump_d = 0 } }
+				add_to_variable = { us88_trump_d = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_mondale = 0 } }
+				add_to_variable = { us88_mondale = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_mcgovern = 0 } }
+				add_to_variable = { us88_mcgovern = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_brown = 0 } }
+				add_to_variable = { us88_brown = 10 }
+			}
+		}
+		random_list = {
+			45 = { add_to_variable = { us88_r_campaign = 0 } }
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_bushsr = 0 } }
+				add_to_variable = { us88_bushsr = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_dole = 0 } }
+				add_to_variable = { us88_dole = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_robertson = 0 } }
+				add_to_variable = { us88_robertson = 10 }
+			}
+			2 = {
+				modifier = { factor = 0 check_variable = { us88_duke = 0 } }
+				add_to_variable = { us88_duke = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_buchanan = 0 } }
+				add_to_variable = { us88_buchanan = 10 }
+			}
+			22 = {
+				modifier = { factor = 0 check_variable = { us88_trump_r = 0 } }
+				add_to_variable = { us88_trump_r = 10 }
+			}
+			10 = {
+				modifier = { factor = 0 check_variable = { us88_reagen = 0 } }
+				add_to_variable = { us88_reagen = 10 }
+			}
+		}
+	}
+	us88_tally = yes
+	us88_reward_d = yes
+	us88_reward_r = yes
+	us88_tally = yes
+}
+
+us88_south = {
+	set_country_flag = us88_south_counted
+	if = { limit = { check_variable = { us88_gore > 0 } } add_to_variable = { us88_gore = 2 } }
+	if = { limit = { check_variable = { us88_jackson > 0 } } add_to_variable = { us88_jackson = 2 } }
+	if = { limit = { check_variable = { us88_robertson > 0 } } add_to_variable = { us88_robertson = 2 } }
+	if = { limit = { check_variable = { us88_buchanan > 0 } } add_to_variable = { us88_buchanan = 2 } }
+	us88_tally = yes
+}
+
+us88_conventions = {
+	set_variable = { us88_phase = 4 }
+	us88_tally = yes
+	set_variable = { us88_d_nom = us88_d_first }
+	set_variable = { us88_r_nom = us88_r_first }
+}
+
+us88_classify = {
+	if = {
+		limit = { check_variable = { us88_$C$ > 0 } }
+		if = {
+			limit = { check_variable = { us88_$P$_nom = $ID$ } }
+			set_variable = { us88_$P$_pledge = us88_promise_$C$ }
+			if = { limit = { check_variable = { us88_incumbent = $ID$ } } add_to_variable = { us88_$P$_campaign = 3 } }
+		}
+		else_if = {
+			limit = {
+				check_variable = { us88_$P$_second > 0 }
+				check_variable = { us88_$P$_gap < 6 }
+				OR = { check_variable = { us88_$P$_second = $ID$ } check_variable = { us88_$P$_first = $ID$ } }
+			}
+			set_variable = { us88_record_$C$ = 5 }
+		}
+		else = { set_variable = { us88_record_$C$ = 2 } }
+	}
+}
+
+us88_autumn = {
+	set_variable = { us88_phase = 5 }
+	us88_classify = { C = dukakis P = d ID = 1 }
+	us88_classify = { C = jackson P = d ID = 2 }
+	us88_classify = { C = gore P = d ID = 3 }
+	us88_classify = { C = clinton P = d ID = 4 }
+	us88_classify = { C = kennedy_jr P = d ID = 5 }
+	us88_classify = { C = larouche P = d ID = 6 }
+	us88_classify = { C = biden P = d ID = 7 }
+	us88_classify = { C = trump_d P = d ID = 8 }
+	us88_classify = { C = bushsr P = r ID = 9 }
+	us88_classify = { C = dole P = r ID = 10 }
+	us88_classify = { C = robertson P = r ID = 11 }
+	us88_classify = { C = duke P = r ID = 12 }
+	us88_classify = { C = buchanan P = r ID = 13 }
+	us88_classify = { C = trump_r P = r ID = 14 }
+	us88_classify = { C = mondale P = d ID = 15 }
+	us88_classify = { C = mcgovern P = d ID = 16 }
+	us88_classify = { C = brown P = d ID = 17 }
+	us88_classify = { C = reagen P = r ID = 18 }
+	if = {
+		limit = { check_variable = { us88_year = 1988 } }
+		us88_clear_88 = yes
+		if = { limit = { check_variable = { us88_d_nom = 1 } } set_global_flag = dukakis_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_d_nom = 2 } } set_global_flag = jackson_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_d_nom = 3 } } set_global_flag = gore_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_r_nom = 9 } } set_global_flag = bush_sr_nominee_1988 }
+		if = { limit = { check_variable = { us88_r_nom = 10 } } set_global_flag = dole_nominee_1988 }
+		if = { limit = { check_variable = { us88_r_nom = 11 } } set_global_flag = robertson_nominee_1988 }
+		if = { limit = { check_variable = { us88_d_nom = 15 } } set_global_flag = mondale_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_d_nom = 16 } } set_global_flag = mcgovern_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_d_nom = 17 } } set_global_flag = brown_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_r_nom = 18 } } set_global_flag = reagen_nominee_1988 }
+		if = { limit = { check_variable = { us88_d_nom = 7 } } set_global_flag = biden_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_d_nom = 8 } } set_global_flag = trump_d_dem_nominee_88 }
+		if = { limit = { check_variable = { us88_r_nom = 14 } } set_global_flag = trump_r_nominee_1988 }
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1992 } }
+		USA90_clear_1992_nominees = yes
+		if = { limit = { check_variable = { us88_d_nom = 4 } } set_global_flag = clinton_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_d_nom = 3 } } set_global_flag = gore_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_d_nom = 2 } } set_global_flag = jackson_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_d_nom = 1 } } set_global_flag = dukakis_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_r_nom = 9 } } set_global_flag = bush_sr_nominee_1992 }
+		if = { limit = { check_variable = { us88_r_nom = 10 } } set_global_flag = dole_nominee_1992 }
+		if = { limit = { check_variable = { us88_r_nom = 11 } } set_global_flag = robertson_nominee_1992 }
+		if = { limit = { check_variable = { us88_r_nom = 12 } } set_global_flag = duke_nominee_1992 }
+		if = { limit = { check_variable = { us88_d_nom = 7 } } set_global_flag = biden_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_d_nom = 8 } } set_global_flag = trump_d_dem_nominee_92 }
+		if = { limit = { check_variable = { us88_r_nom = 14 } } set_global_flag = trump_r_nominee_1992 }
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1996 } }
+		USA90_clear_1996_nominees = yes
+		if = { limit = { check_variable = { us88_d_nom = 4 } } set_global_flag = clinton_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_d_nom = 3 } } set_global_flag = gore_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_d_nom = 5 } } set_global_flag = kennedy_jr_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_d_nom = 6 } } set_global_flag = larouche_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_r_nom = 10 } } set_global_flag = dole_nominee_1996 }
+		if = { limit = { check_variable = { us88_r_nom = 13 } } set_global_flag = buchanan_nominee_1996 }
+		if = { limit = { check_variable = { us88_d_nom = 2 } } set_global_flag = jackson_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_d_nom = 1 } } set_global_flag = dukakis_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_r_nom = 11 } } set_global_flag = robertson_nominee_1996 }
+		if = { limit = { check_variable = { us88_r_nom = 9 } } set_global_flag = bush_sr_nominee_1996 }
+		if = { limit = { check_variable = { us88_r_nom = 12 } } set_global_flag = duke_nominee_1996 }
+		if = { limit = { check_variable = { us88_d_nom = 7 } } set_global_flag = biden_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_d_nom = 8 } } set_global_flag = trump_d_dem_nominee_96 }
+		if = { limit = { check_variable = { us88_r_nom = 14 } } set_global_flag = trump_r_nominee_1996 }
+	}
+	log = "CWIC US | [GetDateText] | Democratic [GetUS88DNom] | Republican [GetUS88RNom]"
+	if = { limit = { check_variable = { us88_year = 1988 } } add_to_variable = { us88_r_campaign = 3 } }
+	else = {
+		add_to_variable = { us88_d_campaign = 3 }
+		# Separate independent/Reform protest vote. A borrowing or trade dispute can enlarge it.
+		set_variable = { us88_perot = 4 }
+		if = { limit = { check_variable = { us88_year = 1992 } } add_to_variable = { us88_perot = 4 } }
+		if = { limit = { us88_bad_record = yes } add_to_variable = { us88_perot = 2 } }
+		if = { limit = { has_idea = USA90_deficit_reduction } add_to_variable = { us88_perot = -2 } }
+		if = { limit = { has_idea = NAFTA_USA } add_to_variable = { us88_perot = 2 } }
+		if = { limit = { OR = { check_variable = { us88_d_nom = 8 } check_variable = { us88_r_nom = 14 } } } add_to_variable = { us88_perot = -2 } }
+		if = {
+			limit = { check_variable = { us88_perot > 3 } }
+			if = { limit = { NOT = { check_variable = { us88_d_pledge = 1 } } } add_to_variable = { us88_d_campaign = -2 } }
+			if = { limit = { NOT = { check_variable = { us88_r_pledge = 1 } } } add_to_variable = { us88_r_campaign = -2 } }
+		}
+		if = {
+			limit = { check_variable = { us88_perot > 7 } }
+			if = { limit = { has_government = conservative } add_to_variable = { us88_r_campaign = -2 } }
+			else_if = { limit = { has_government = Social_Democratic } add_to_variable = { us88_d_campaign = -2 } }
+		}
+	}
+	if = { limit = { has_country_flag = us88_d_broker } add_to_variable = { us88_d_campaign = -2 } }
+	if = {
+		limit = { has_government = Social_Democratic }
+		if = { limit = { us88_bad_record = yes } add_to_variable = { us88_d_campaign = -5 } }
+		else = { add_to_variable = { us88_d_campaign = 1 } }
+	}
+	if = { limit = { check_variable = { us88_d_pledge > 0 } } add_to_variable = { us88_d_campaign = 1 } }
+	if = { limit = { has_country_flag = us88_r_broker } add_to_variable = { us88_r_campaign = -2 } }
+	if = {
+		limit = { has_government = conservative }
+		if = { limit = { us88_bad_record = yes } add_to_variable = { us88_r_campaign = -5 } }
+		else = { add_to_variable = { us88_r_campaign = 1 } }
+	}
+	if = { limit = { check_variable = { us88_r_pledge > 0 } } add_to_variable = { us88_r_campaign = 1 } }
+	if = { limit = { check_variable = { us88_r_nom = 12 } } add_to_variable = { us88_r_campaign = -4 } }
+	if = { limit = { check_variable = { us88_d_nom = 6 } } add_to_variable = { us88_d_campaign = -4 } }
+}
+
+us88_result = {
+	if = {
+		limit = { check_variable = { us88_$P$_nom = $ID$ } }
+		if = { limit = { check_variable = { us88_winner = $ID$ } } set_variable = { us88_record_$C$ = 4 } }
+		else = { set_variable = { us88_record_$C$ = 3 } }
+	}
+}
+
+us88_count = {
+	if = {
+		limit = { NOT = { has_country_flag = us88_guided } }
+		random_list = {
+			25 = { add_to_variable = { us88_d_campaign = 2 } }
+			25 = { add_to_variable = { us88_r_campaign = 2 } }
+			50 = { add_to_variable = { us88_d_campaign = 0 } }
+		}
+	}
+	if = {
+		limit = {
+			has_country_flag = us88_guided
+			OR = { check_variable = { us88_choice = us88_d_nom } check_variable = { us88_choice = us88_r_nom } }
+		}
+		set_variable = { us88_winner = us88_choice }
+	}
+	else_if = {
+		limit = { check_variable = { us88_d_campaign > us88_r_campaign } }
+		set_variable = { us88_winner = us88_d_nom }
+	}
+	else_if = {
+		limit = { check_variable = { us88_r_campaign > us88_d_campaign } }
+		set_variable = { us88_winner = us88_r_nom }
+	}
+	else = {
+		random_list = {
+			50 = { set_variable = { us88_winner = us88_d_nom } }
+			50 = { set_variable = { us88_winner = us88_r_nom } }
+		}
+	}
+	set_variable = { us88_phase = 6 }
+	us88_result = { C = dukakis P = d ID = 1 }
+	us88_result = { C = jackson P = d ID = 2 }
+	us88_result = { C = gore P = d ID = 3 }
+	us88_result = { C = clinton P = d ID = 4 }
+	us88_result = { C = kennedy_jr P = d ID = 5 }
+	us88_result = { C = larouche P = d ID = 6 }
+	us88_result = { C = biden P = d ID = 7 }
+	us88_result = { C = trump_d P = d ID = 8 }
+	us88_result = { C = bushsr P = r ID = 9 }
+	us88_result = { C = dole P = r ID = 10 }
+	us88_result = { C = robertson P = r ID = 11 }
+	us88_result = { C = duke P = r ID = 12 }
+	us88_result = { C = buchanan P = r ID = 13 }
+	us88_result = { C = trump_r P = r ID = 14 }
+	us88_result = { C = mondale P = d ID = 15 }
+	us88_result = { C = mcgovern P = d ID = 16 }
+	us88_result = { C = brown P = d ID = 17 }
+	us88_result = { C = reagen P = r ID = 18 }
+}
+
+us88_clear_88 = {
+	clr_global_flag = dukakis_dem_nominee_88
+	clr_global_flag = jackson_dem_nominee_88
+	clr_global_flag = gore_dem_nominee_88
+	clr_global_flag = bush_sr_nominee_1988
+	clr_global_flag = dole_nominee_1988
+	clr_global_flag = robertson_nominee_1988
+	clr_global_flag = mondale_dem_nominee_88
+	clr_global_flag = mcgovern_dem_nominee_88
+	clr_global_flag = brown_dem_nominee_88
+	clr_global_flag = reagen_nominee_1988
+	clr_global_flag = biden_dem_nominee_88
+	clr_global_flag = trump_d_dem_nominee_88
+	clr_global_flag = trump_r_nominee_1988
+}
+
+us88_inaugurate = {
+	set_variable = { us88_phase = 7 }
+	clr_country_flag = us88_broken_promise
+	clr_country_flag = us88_kept_promise
+	clr_country_flag = us88_jobs_vote
+	clr_country_flag = us88_vp_bradley
+	clr_country_flag = us88_vp_gingrich
+	clr_country_flag = Trump88
+	clr_country_flag = Biden88
+	if = { limit = { check_variable = { us88_winner = us88_d_nom } } set_variable = { us88_mandate = us88_d_pledge } }
+	else = { set_variable = { us88_mandate = us88_r_pledge } }
+	retire_country_leader = yes
+	if = {
+		limit = { check_variable = { us88_winner = 1 } }
+		create_country_leader = {
+			name = "Michael Dukakis"
+			picture = "gfx/leaders/USA/Michael_Dukakis_89.dds"
+			ideology = democratic_america
+		}
+		add_to_variable = { us88_terms_dukakis = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = dukakis_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = dukakis_92 }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			set_global_flag = dukakis_96
+			set_country_flag = us88_return_96_d
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 2 } }
+		create_country_leader = {
+			name = "Jesse Jackson"
+			picture = "gfx/leaders/USA/Jesse_Jackson_80s.dds"
+			ideology = progressive_democrat
+		}
+		add_to_variable = { us88_terms_jackson = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = jackson_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = jackson_92 }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			set_global_flag = jackson_96
+			set_country_flag = us88_return_96_d
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 3 } }
+		if = {
+			limit = { NOT = { check_variable = { us88_year = 1988 } } }
+			create_country_leader = {
+				name = "Al Gore"
+				picture = "gfx/leaders/USA/Al_Gore_90s.dds"
+				ideology = atari_democrat
+			}
+		}
+		else = {
+			create_country_leader = {
+				name = "Al Gore"
+				picture = "gfx/leaders/USA/Al_Gore_80s.dds"
+				ideology = atari_democrat
+			}
+		}
+		add_to_variable = { us88_terms_gore = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = gore_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = gore_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = gore_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 4 } }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			create_country_leader = {
+				name = "Bill Clinton"
+				picture = "gfx/leaders/USA/Bill_Clinton_97.dds"
+				ideology = new_democrat
+			}
+		}
+		else = {
+			create_country_leader = {
+				name = "Bill Clinton"
+				picture = "gfx/leaders/USA/Bill_Clinton_93.dds"
+				ideology = new_democrat
+			}
+		}
+		add_to_variable = { us88_terms_clinton = 1 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = clinton_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = clinton_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 5 } }
+		create_country_leader = {
+			name = "John F. Kennedy Jr"
+			picture = "gfx/leaders/USA/John_F_Kennedy_Jr_90s.dds"
+			ideology = democratic_america
+		}
+		add_to_variable = { us88_terms_kennedy_jr = 1 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = kennedy_jr_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 6 } }
+		create_country_leader = {
+			name = "Lyndon LaRouche"
+			picture = "gfx/leaders/USA/Lyndon_LaRouche_90s.dds"
+			ideology = democratic_america
+		}
+		add_to_variable = { us88_terms_larouche = 1 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = larouche_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 7 } }
+		create_country_leader = {
+			name = "Joe Biden"
+			picture = "gfx/leaders/USA/Joe_Biden_80s.dds"
+			ideology = democratic_america
+		}
+		set_country_flag = us88_vp_bradley
+		if = {
+			limit = { check_variable = { us88_year = 1988 } }
+			set_country_flag = Biden88
+		}
+		add_to_variable = { us88_terms_biden = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = biden_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = biden_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = biden_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 8 } }
+		if = {
+			limit = { NOT = { check_variable = { us88_year = 1988 } } }
+			create_country_leader = {
+				name = "Donald Trump"
+				picture = "gfx/leaders/USA/Donald_Trump_90s.dds"
+				ideology = democratic_america
+			}
+		}
+		else = {
+			create_country_leader = {
+				name = "Donald Trump"
+				picture = "gfx/leaders/USA/Donald_Trump_80s.dds"
+				ideology = democratic_america
+			}
+		}
+		set_country_flag = us88_vp_bradley
+		add_to_variable = { us88_terms_trump = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = trump_d_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = trump_d_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = trump_d_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 9 } }
+		create_country_leader = {
+			name = "George H. W. Bush"
+			picture = "gfx/leaders/USA/George_HW_Bush_93.dds"
+			ideology = neoconservatism
+		}
+		add_to_variable = { us88_terms_bushsr = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = bushsr_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = bushsr_92 }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			set_global_flag = bushsr_96
+			set_country_flag = us88_return_96_r
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 10 } }
+		if = {
+			limit = { NOT = { check_variable = { us88_year = 1988 } } }
+			create_country_leader = {
+				name = "Bob Dole"
+				picture = "gfx/leaders/USA/Bob_Dole_90s.dds"
+				ideology = modern_republican
+			}
+		}
+		else = {
+			create_country_leader = {
+				name = "Bob Dole"
+				picture = "gfx/leaders/USA/Bob_Dole_80s.dds"
+				ideology = modern_republican
+			}
+		}
+		add_to_variable = { us88_terms_dole = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = dole_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = dole_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = dole_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 11 } }
+		create_country_leader = {
+			name = "Pat Robertson"
+			picture = "gfx/leaders/USA/Pat_Robertson_90s.dds"
+			ideology = moral_majority
+		}
+		add_to_variable = { us88_terms_robertson = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = robertson_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = robertson_92 }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			set_global_flag = robertson_96
+			set_country_flag = us88_return_96_r
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 12 } }
+		create_country_leader = {
+			name = "David Duke"
+			picture = "gfx/leaders/USA/David_Duke_90s.dds"
+			ideology = republican
+		}
+		add_to_variable = { us88_terms_duke = 1 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = duke_92 }
+		if = {
+			limit = { check_variable = { us88_year = 1996 } }
+			set_global_flag = duke_96
+			set_country_flag = us88_return_96_r
+		}
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 13 } }
+		create_country_leader = {
+			name = "Pat Buchanan"
+			picture = "gfx/leaders/USA/Pat_Buchanan_90s.dds"
+			ideology = republican
+		}
+		add_to_variable = { us88_terms_buchanan = 1 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = buchanan_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 14 } }
+		if = {
+			limit = { NOT = { check_variable = { us88_year = 1988 } } }
+			create_country_leader = {
+				name = "Donald Trump"
+				picture = "gfx/leaders/USA/Donald_Trump_90s.dds"
+				ideology = modern_republican
+			}
+		}
+		else = {
+			create_country_leader = {
+				name = "Donald Trump"
+				picture = "gfx/leaders/USA/Donald_Trump_80s.dds"
+				ideology = modern_republican
+			}
+		}
+		set_country_flag = us88_vp_gingrich
+		if = {
+			limit = { check_variable = { us88_year = 1988 } }
+			set_country_flag = Trump88
+		}
+		add_to_variable = { us88_terms_trump = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = trump_r_88 }
+		if = { limit = { check_variable = { us88_year = 1992 } } set_global_flag = trump_r_92 }
+		if = { limit = { check_variable = { us88_year = 1996 } } set_global_flag = trump_r_96 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 15 } }
+		create_country_leader = {
+			name = "Walter Mondale"
+			picture = "gfx/leaders/USA/Walter_Mondale_89.dds"
+			ideology = democratic_america
+		}
+		add_to_variable = { us88_terms_mondale = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = mondale_88 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 16 } }
+		create_country_leader = {
+			name = "George McGovern"
+			picture = "gfx/leaders/USA/George_McGovern_89.dds"
+			ideology = mcgovernism
+		}
+		add_to_variable = { us88_terms_mcgovern = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = mcgovern_88 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 17 } }
+		create_country_leader = {
+			name = "Jerry Brown"
+			picture = "gfx/leaders/USA/Jerry_Brown_80s.dds"
+			ideology = democratic_america
+		}
+		add_to_variable = { us88_terms_brown = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = brown_88 }
+	}
+	if = {
+		limit = { check_variable = { us88_winner = 18 } }
+		create_country_leader = {
+			name = "Ronald Reagan"
+			picture = "gfx/leaders/USA/Ronald_Reagan_85.dds"
+			ideology = republican
+		}
+		add_to_variable = { us88_terms_reagen = 1 }
+		if = { limit = { check_variable = { us88_year = 1988 } } set_global_flag = reagen_88 }
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1988 } }
+		set_country_flag = us88_office_1988
+		if = {
+			limit = { check_variable = { us88_winner = us88_d_nom } }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes last_election = "1988.11.8" election_frequency = 48 }
+		}
+		else = {
+			set_politics = { ruling_party = conservative elections_allowed = yes last_election = "1988.11.8" election_frequency = 48 }
+		}
+		us88_clear_88 = yes
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1992 } }
+		set_country_flag = us88_office_1992
+		if = {
+			limit = { check_variable = { us88_winner = us88_d_nom } }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes last_election = "1992.11.3" election_frequency = 48 }
+			load_focus_tree = USA_1992_DEMOCRATIC
+		}
+		else = {
+			set_politics = { ruling_party = conservative elections_allowed = yes last_election = "1992.11.3" election_frequency = 48 }
+			load_focus_tree = USA_1992_REPUBLICAN
+		}
+		USA90_finish_1992_election = yes
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1996 } }
+		set_country_flag = us88_office_1996
+		if = {
+			limit = { check_variable = { us88_winner = us88_d_nom } }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes last_election = "1996.11.5" election_frequency = 48 }
+			load_focus_tree = USA_1996_DEMOCRATIC
+		}
+		else = {
+			set_politics = { ruling_party = conservative elections_allowed = yes last_election = "1996.11.5" election_frequency = 48 }
+			load_focus_tree = USA_1996_REPUBLICAN
+		}
+		USA90_finish_1996_election = yes
+	}
+	if = {
+		limit = { check_variable = { us88_year = 1988 } }
+		if = { limit = { check_variable = { us88_winner = 1 } } load_focus_tree = USA_Dukakis_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 2 } } load_focus_tree = USA_Jackson_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 3 } } load_focus_tree = USA_Gore_First_Term_1988 }
+		if = { limit = { check_variable = { us88_winner = 7 } } load_focus_tree = USA_Biden_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 8 } } load_focus_tree = USA_Trump_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 9 } } load_focus_tree = USA_Bush_Sr_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 10 } } load_focus_tree = USA_Dole_1988 }
+		if = { limit = { check_variable = { us88_winner = 11 } } load_focus_tree = USA_Robertson_1988 }
+		if = { limit = { check_variable = { us88_winner = 14 } } load_focus_tree = USA_Trump_1988_First_Term }
+		if = { limit = { check_variable = { us88_winner = 15 } } load_focus_tree = USA_Mondale_1988_Second_Term_Alternative }
+		if = { limit = { check_variable = { us88_winner = 16 } } load_focus_tree = USA_McGovern_1988 }
+		if = { limit = { check_variable = { us88_winner = 17 } } load_focus_tree = USA_Brown_1984_Second_Term }
+		if = { limit = { check_variable = { us88_winner = 18 } } load_focus_tree = USA_Reagan_1984 }
+	}
+}
+
+us88_bill_record = {
+	if = {
+		limit = {
+			check_variable = { usa_last_bill_result = 1 }
+			OR = {
+				check_variable = { usa_last_bill = token:Crime_Control_Act_Vote }
+				check_variable = { usa_last_bill = token:Comprehensive_Crime_Control_Act_Vote }
+			}
+		}
+		set_country_flag = us88_crime_passed
+	}
+	if = {
+		limit = {
+			check_variable = { us88_mandate = 1 }
+			has_country_flag = us88_jobs_vote
+			OR = {
+				check_variable = { usa_last_bill = token:American_Manufacturing_Modernization_Act_Vote }
+				check_variable = { usa_last_bill = token:Automanufacturing_Domestic_Content_Bill_Vote }
+			}
+		}
+		clr_country_flag = us88_jobs_vote
+		if = {
+			limit = { check_variable = { usa_last_bill_result = 1 } }
+			set_country_flag = us88_kept_promise
+			clr_country_flag = us88_broken_promise
+			add_stability = 0.02
+		}
+		else = {
+			set_country_flag = us88_broken_promise
+			clr_country_flag = us88_kept_promise
+			add_stability = -0.02
+		}
+	}
+}

@@ -1,0 +1,87 @@
+on_actions = {
+	on_daily_SOV = {
+		effect = {
+			if = {
+				limit = {
+					date > 1990.6.11
+					NOT = { has_global_flag = Soviet_Dissolution }
+					NOT = { has_global_flag = Soviet_End_civil_war }
+					NOT = { has_global_flag = cwic_ut_liquidating }
+				}
+				if = {
+					limit = {
+						cwic_started_from_1949_bookmark = yes has_global_flag = CWIC_russia_sovereign
+						NOT = { has_global_flag = cwic80_settled }
+					}
+					cwic_ut_long_campaign = yes
+				}
+				if = {
+					limit = { has_global_flag = cwic_ut_talks NOT = { has_global_flag = cwic80_settled } }
+					cwic_ut_founding_tick = yes
+				}
+				else_if = {
+					limit = { cwic_ut_live = yes }
+					cwic_ut_membership_tick = yes
+				}
+			}
+		}
+	}
+	on_monthly_SOV = {
+		effect = {
+			if = { limit = { has_global_flag = cwic_ut_emergency } add_stability = -0.01 }
+			if = { limit = { cwic_ut_live = yes } cwic_ut_month = yes }
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					date > 1998.8.16 date < 1999.1.1
+					has_country_flag = cwic_ut_currency
+					NOT = { has_country_flag = cwic_ut_currency_shock }
+				}
+				set_country_flag = cwic_ut_currency_shock
+				add_stability = -0.015
+				subtract_from_variable = { currentMoney = 1 }
+			}
+		}
+	}
+	on_daily_RUS = {
+		effect = {
+			# Do not replay a missed presidential transition until a government
+			# exists and a premier has actually been chosen.
+			if = {
+				limit = {
+					cwic_started_from_1980_bookmark = yes has_global_flag = Soviet_Dissolution
+					date > 1999.8.16 date < 2000.5.7 has_global_flag = cwic_ut_booked
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = cwic80_seen_duma_confirmation }
+						OR = { has_country_flag = cwic80_premier_putin has_country_flag = cwic80_premier_primakov }
+					}
+					set_country_flag = cwic80_seen_duma_confirmation
+					set_country_flag = cwic80_premier_confirmed
+					add_political_power = 10
+				}
+				if = {
+					limit = {
+						date > 1999.12.31 has_country_flag = cwic80_premier_confirmed
+						has_country_leader = { name = "Boris Yeltsin" ruling_only = yes }
+						NOT = { has_country_flag = cwic80_seen_handover }
+					}
+					set_country_flag = cwic80_seen_handover
+					country_event = cwic80_russia.6
+				}
+				if = {
+					limit = {
+						date > 2000.3.26 has_country_flag = cwic80_acting_president
+						NOT = { has_country_flag = cwic80_seen_election_2000 }
+					}
+					set_country_flag = cwic80_seen_election_2000
+					country_event = cwic80_russia.7
+				}
+			}
+		}
+	}
+}

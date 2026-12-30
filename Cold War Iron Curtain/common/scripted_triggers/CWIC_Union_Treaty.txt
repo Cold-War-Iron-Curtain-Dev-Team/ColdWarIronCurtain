@@ -1,0 +1,119 @@
+# A declaration is a mandate to negotiate. Only cwic_ut_signed binds a republic.
+cwic_ut_republic = {
+	OR = {
+		tag = RUS tag = UKR tag = BLR tag = KAZ tag = UZB
+		tag = TAJ tag = TMS tag = KYR tag = AZR tag = ARM
+		tag = GEO tag = MOL tag = LIT tag = LAT tag = EST
+	}
+}
+
+cwic_ut_delegate = {
+	cwic_ut_republic = yes
+	is_subject_of = SOV
+}
+
+cwic_ut_open = {
+	has_global_flag = cwic_ut_talks
+	NOT = { has_global_flag = cwic80_settled }
+	NOT = { has_global_flag = Soviet_Dissolution }
+	NOT = { has_global_flag = cwic_ut_russia_out }
+}
+
+cwic_ut_live = {
+	country_exists = SOV
+	has_global_flag = cwic_ut_renewed
+	NOT = { has_global_flag = cwic_ut_russia_out }
+	NOT = { has_global_flag = Soviet_Dissolution }
+}
+
+cwic_ut_member_now = {
+	has_country_flag = cwic_ut_member
+	OR = {
+		is_subject_of = SOV
+		AND = { has_global_flag = cwic_ut_confederal is_subject = no }
+	}
+}
+
+cwic_ut_accession_window = {
+	cwic_ut_live = yes
+	OR = { date < 2000.1.1 has_global_flag = cwic_ut_rescue }
+}
+
+cwic_ut_eligible = {
+	cwic_ut_republic = yes
+	NOT = { tag = RUS }
+	is_subject = no
+	NOT = { has_country_flag = cwic_ut_member }
+	NOT = { has_war_with = SOV }
+	OR = { is_in_faction = no is_in_faction_with = SOV has_global_flag = cwic_ut_confederal }
+}
+
+cwic_ut_historical_exit = {
+	OR = {
+		AND = { cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_TREATY option = DISSOLUTION } }
+		AND = {
+			CWIC_transition_historical = yes
+			NOT = { has_global_flag = cwic80_hardline_government }
+			NOT = { has_global_flag = cwic_ut_compromise }
+			OR = { cwic_started_from_1949_bookmark = yes has_game_rule = { rule = CWIC_1980_TREATY option = DEFAULT } }
+		}
+	}
+}
+
+cwic_ut_union_rule = {
+	cwic_started_from_1980_bookmark = yes
+	has_game_rule = { rule = CWIC_1980_TREATY option = UNION }
+}
+
+cwic_ut_committee_rule = {
+	cwic_started_from_1980_bookmark = yes
+	has_game_rule = { rule = CWIC_1980_COUP option = HARDLINE }
+}
+
+cwic_ut_defeat_rule = {
+	OR = {
+		AND = { cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_COUP option = FAIL } }
+		AND = { CWIC_transition_historical = yes cwic_ut_committee_rule = no }
+	}
+}
+
+cwic_ut_can_enforce = {
+	OR = {
+		has_country_flag = cwic_ut_ministries
+		check_variable = { global.cwic_ut_loyal > 6 }
+		has_country_flag = cwic_ut_army
+		cwic_ut_committee_rule = yes
+	}
+}
+
+cwic_ut_quorum = {
+	NOT = { has_global_flag = cwic_ut_russia_out }
+	RUS = { cwic_ut_delegate = yes has_country_flag = cwic_ut_signed }
+	check_variable = { global.cwic_ut_signatures > 2 }
+}
+
+cwic_ut_ballot_passes = {
+	OR = {
+		AND = { has_global_flag = cwic_ut_central has_global_flag = cwic_ut_presidium_yes }
+		AND = { has_global_flag = cwic_ut_federal NOT = { check_variable = { global.cwic_ut_triple < global.cwic_ut_double } } }
+		AND = { has_global_flag = cwic_ut_confederal check_variable = { global.cwic_ut_yes = global.cwic_ut_members } }
+	}
+}
+
+cwic_ut_fleet_open = {
+	UKR = { is_subject = no owns_state = 1037 NOT = { has_country_flag = cwic_ut_member } }
+	OR = {
+		AND = { has_global_flag = Soviet_Dissolution country_exists = RUS }
+		cwic_ut_live = yes
+	}
+	NOT = { has_global_flag = CIS_black_sea_fleet_partitioned }
+	NOT = { has_global_flag = cwic_ut_fleet_refused }
+	NOT = { has_global_flag = cwic_ut_fleet_pending }
+}
+
+cwic_ut_holder = {
+	OR = {
+		AND = { tag = SOV cwic_ut_live = yes }
+		AND = { tag = RUS has_global_flag = Soviet_Dissolution }
+	}
+}
