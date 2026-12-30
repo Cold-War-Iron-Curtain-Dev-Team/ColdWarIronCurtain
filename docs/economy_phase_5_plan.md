@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; nothing is built in the mod yet.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; step 0 is live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -70,7 +70,7 @@ pool       = sum of controlled states + grants from abroad
 - A state that changes hands moves its physical factory; script must recalculate both sides (B13).
 - Public works can finish projects in a country with no factories at all (B13, B14).
 - Household orders sized by the materials at hand leave no idle factories; fixed shares do (B15 to B17).
-- Closing the game's own consumer goods deduction by defines works (B14). It changes Disabled too, so that rule must be gone first.
+- Closing the game's own consumer goods deduction by defines works (B14). It would have changed Disabled too; that rule is gone.
 
 ## Step 0: engine tests, done
 
@@ -118,6 +118,22 @@ As in Phase 4: each step works for the AI when it goes in. Each ends with the ch
 | **8. AI and content** | The AI invests where it is short; texts say what happens | Building targets read IC, not factory counts; no focus promises something it does not give |
 
 Steps 0 to 5 belong together. Steps 6 and 7 can be done before or after them.
+
+### Disabled retired
+
+Live since 2026-12-29. The game rule, its two triggers, the Disabled-only helpers, modifiers and texts, and the "Disabled" boxes in four windows are gone. About 190 places in 54 script files asked for the rule. They were folded by a parser: `cwic_economy_enabled` read as always true, `cwic_economy_disabled` as always false. A second pass compared the meaning of every file before and after; only the files cut on purpose differ.
+
+| Check | Result |
+|---|---|
+| Start against the saved baseline | 0 differences in 2,113 states, 1949 and 1980 |
+| Old and new mod side by side, 1949 | All 2,300 state and country rows equal, including live values; one script error fewer |
+| One year from 1949 | World output +3.0%, old mod +2.9% (one run each); trade accounts settle |
+| Trade fixtures: default, annexation chain, reserves | Pass, fresh and reloaded |
+| Censuses, gift and catalogue checks, unit tests | Pass (138 tests) |
+
+The censuses compare against contents approved long ago. A file whose only change was this retirement is pinned in `retired_rule.json` and read as it was before. After a reviewed change to one of these files, run `retired_rule.py FILE` to pin it again.
+
+The French texts of the rule are left for the French team; nothing reads them. Saves from before this change are not supported.
 
 ## Main risks
 

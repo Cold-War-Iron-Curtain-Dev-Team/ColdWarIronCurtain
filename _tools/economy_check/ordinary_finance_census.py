@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from special_project_census import MOD, first, parse, render, values  # noqa: E402
 import arms_gifts
 import loan_finance_census as loans  # noqa: E402
+import retired_rule  # noqa: E402
 
 ORACLE = '64710ea523'
 REPO = Path(__file__).resolve().parents[2]
@@ -96,7 +97,8 @@ def listing(rev, prefixes=('common/', 'events/')):
     """Relative paths of every .txt file below the prefixes at rev (None = worktree)."""
     if rev is None:
         base = REPO / MOD
-        return sorted(str(p.relative_to(base)) for prefix in prefixes for p in (base / prefix).rglob('*.txt'))
+        return sorted({*(str(p.relative_to(base)) for prefix in prefixes for p in (base / prefix).rglob('*.txt')),
+                       *(p for p in retired_rule.REMOVED if p.startswith(prefixes))})
     out = _git('ls-tree', '-r', '-z', '--name-only', rev, '--', *(f'{MOD}/{p}' for p in prefixes)).decode()
     return sorted(line[len(MOD) + 1:] for line in out.split('\0') if line.endswith('.txt'))
 
@@ -265,7 +267,7 @@ TIMED_FLAG = re.compile(r'(\bset_\w+_flag\s*=\s*\{(?! flag = Recent_MLA_State_De
 def read_many(rev, paths):
     """{path: text} with the BOM and the scripted gift charges removed, read in one git cat-file batch."""
     if rev is None:
-        texts = {p: arms_gifts.strip((REPO / MOD / p).read_bytes().decode('utf-8', errors='replace').removeprefix('\ufeff')
+        texts = {p: arms_gifts.strip(retired_rule.read(p).decode('utf-8', errors='replace').removeprefix('\ufeff')
                                      .replace('\r\n', '\n')) for p in paths}
         texts.update({p: TIMED_FLAG.sub(r'\1', texts[p]) for p in TIMED_FLAG_FILES & texts.keys()})
         balanced = [p for p in paths if BALANCE_SHA256.get(p) == hashlib.sha256(texts[p].encode()).hexdigest()]
@@ -3101,7 +3103,7 @@ def expected_focus_file(old, path):
 def raw_texts(rev, paths):
     """{path: text} exactly as stored (BOM and line endings kept)."""
     if rev is None:
-        return {p: (REPO / MOD / p).read_bytes().decode('utf-8', errors='replace') for p in paths}
+        return {p: retired_rule.read(p).decode('utf-8', errors='replace') for p in paths}
     return {p: _git('show', f'{rev}:{MOD}/{p}').decode('utf-8', errors='replace') for p in paths}
 
 

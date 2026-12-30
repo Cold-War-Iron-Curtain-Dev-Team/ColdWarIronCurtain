@@ -42,7 +42,7 @@ cwic_add_state_sectors = {
 	add_to_variable = { PREV.food_sector = cwic_s_food }
 }
 
-# State scope, PREV = owner, economy rule on. Output belongs to the state: it keeps its own productivity (cwic_prod x cwic_grw), its working
+# State scope, PREV = owner. Output belongs to the state: it keeps its own productivity (cwic_prod x cwic_grw), its working
 # capacity by group (cwic_cap: civilian, services, military, mills, farms, workforce; hundredths, before productivity) and the
 # unit value of its raw materials (cwic_rgo_v) when it changes hands. The first pass gives the same figures as cwic_calc_state_output.
 # Capacity closes a quarter of the gap to what the state could produce each month. Demolished levels go at once, damaged ones while damaged.
@@ -464,11 +464,8 @@ gdp_calculation_effect = {
 	set_variable = { mill_sector = 0 }
 	set_variable = { rgo_sector = 0 }
 	set_variable = { food_sector = 0 }
-	if = {
-		limit = { cwic_economy_enabled = yes }
-		clear_array = cwic_sec
-		resize_array = { array = cwic_sec value = 0 size = 9 }
-	}
+	clear_array = cwic_sec
+	resize_array = { array = cwic_sec value = 0 size = 9 }
 	set_variable = { IncomeTotal = 0 }
 	set_variable = { IncomeCheck = 0 }
 	cwic_update_display_millions = yes
@@ -514,7 +511,7 @@ gdp_calculation_effect = {
 	}
 	CWIC_econ_drift_vars = yes
 	if = {
-		limit = { cwic_economy_enabled = yes check_variable = { cwic_econ_skip = 0 } }
+		limit = { check_variable = { cwic_econ_skip = 0 } }
 		cwic_growth_inputs = yes
 	}
 	cwic_begin_gdp_growth_pass = yes
@@ -541,45 +538,27 @@ gdp_calculation_effect = {
 				check_variable = { cwic_gdp_owner_month = PREV.id }
 			}
 			add_to_variable = { ROOT.National_HDI = State_HDI_1000 }
-			if = {
-				limit = { cwic_economy_disabled = yes }
-				add_to_variable = { PREV.grossdomesticproduct = cwic_state_output }
-				cwic_add_state_sectors = yes
-			}
 		}
-		else_if = {
-			limit = { cwic_economy_enabled = yes }
+		else = {
 			cwic_update_state_output = yes
 			calculate_state_hdi = yes
 			cwic_calc_state_sectors = yes
 		}
-		else = {
-			cwic_calc_state_output = yes
-			calculate_state_hdi = yes
-		}
 		if = {
-			limit = { cwic_economy_disabled = yes }
-			add_to_temp_variable = { cwic_tax_development_sum = { value = cwic_state_output multiply = state_development } }
-			cwic_track_state_gdp_for_growth = yes
-		}
-		else_if = {
 			limit = { NOT = { cwic_state_occupied = yes } }
 			set_temp_variable = { cwic_st_use = 1 }
 			cwic_add_state_to_country = yes
 			cwic_track_state_gdp_for_growth = yes
 		}
 	}
-	if = {
-		limit = { cwic_economy_enabled = yes }
-		every_controlled_state = {
-			limit = {
-				NOT = { is_owned_by = PREV }
-				check_variable = { cwic_sec^num = 9 }
-				cwic_state_occupied = yes
-			}
-			set_temp_variable = { cwic_st_use = 0.5 }
-			cwic_add_state_to_country = yes
+	every_controlled_state = {
+		limit = {
+			NOT = { is_owned_by = PREV }
+			check_variable = { cwic_sec^num = 9 }
+			cwic_state_occupied = yes
 		}
+		set_temp_variable = { cwic_st_use = 0.5 }
+		cwic_add_state_to_country = yes
 	}
 	set_variable = { average_development = { value = cwic_development_sum divide = { value = num_owned_states max = 1 } } }
 	# Normalize against the same raw output used for both fresh and cached states.
@@ -587,11 +566,8 @@ gdp_calculation_effect = {
 		limit = { check_variable = { grossdomesticproduct > 0 } }
 		set_variable = { cwic_tax_development = { value = cwic_tax_development_sum divide = grossdomesticproduct max = 0 min = 4 } }
 		set_variable = { cwic_tax_sector_mix = { value = service_sector subtract = food_sector divide = grossdomesticproduct } }
-		if = {
-			limit = { cwic_economy_enabled = yes }
-			# Private services less farming; 0.19 is the world balance at both starts, so the average tax base stays put.
-			set_variable = { cwic_tax_sector_mix = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 subtract = cwic_sec^0 divide = grossdomesticproduct subtract = 0.19 multiply = 0.5 } }
-		}
+		# Private services less farming; 0.19 is the world balance at both starts, so the average tax base stays put.
+		set_variable = { cwic_tax_sector_mix = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 subtract = cwic_sec^0 divide = grossdomesticproduct subtract = 0.19 multiply = 0.5 } }
 	}
 	else = {
 		set_variable = { cwic_tax_development = 2 }
@@ -614,7 +590,7 @@ gdp_calculation_effect = {
 		}
 	}
 	if = {
-		limit = { cwic_economy_enabled = yes check_variable = { cwic_econ_skip = 0 } }
+		limit = { check_variable = { cwic_econ_skip = 0 } }
 		cwic_plant_update = yes
 		cwic_situations_update = yes
 	}
@@ -642,28 +618,25 @@ gdp_calculation_effect = {
 	set_variable = { rgo_sector_calc = rgo_sector }
 	divide_variable = { rgo_sector_calc = cwic_sector_divisor }
 	set_variable = { Rentier_Economic_Check = rgo_sector_calc }
+	# Share of raw materials in GDP, scaled so that Kuwait in 1949 (a fifth of GDP) stays a rentier state
+	set_variable = { Rentier_Economic_Check = { value = cwic_sec^1 divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } multiply = 3.5 min = 1 } }
+	# Overview pie: the nine sectors in six slices, each frame the running total in thousandths of GDP
+	set_temp_variable = { cwic_sc_gdp = { value = grossdomesticproduct multiply = 10 max = 0.001 } }
+	set_variable = { pie_sector_manufacturing = { value = cwic_sec^3 divide = cwic_sc_gdp } }
+	set_variable = { pie_sector_heavy = { value = cwic_sec^2 add = cwic_sec^4 divide = cwic_sc_gdp } }
+	set_variable = { pie_sector_extraction = { value = cwic_sec^1 divide = cwic_sc_gdp } }
+	set_variable = { pie_sector_agriculture = { value = cwic_sec^0 divide = cwic_sc_gdp } }
+	set_variable = { pie_sector_public = { value = cwic_sec^8 divide = cwic_sc_gdp } }
+	set_variable = { pie_sector_services = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 divide = cwic_sc_gdp } }
+	set_variable = { pie_frame_sector_civ = { value = pie_sector_manufacturing multiply = 1000 } }
+	set_variable = { pie_frame_sector_mil = { value = pie_sector_heavy multiply = 1000 add = pie_frame_sector_civ } }
+	set_variable = { pie_frame_sector_rgo = { value = pie_sector_extraction multiply = 1000 add = pie_frame_sector_mil } }
+	set_variable = { pie_frame_sector_agr = { value = pie_sector_agriculture multiply = 1000 add = pie_frame_sector_rgo } }
+	set_variable = { pie_frame_sector_mic = { value = pie_sector_public multiply = 1000 add = pie_frame_sector_agr } }
+	set_variable = { pie_frame_sector_srv = 1000 }
 	if = {
-		limit = { cwic_economy_enabled = yes }
-		# Share of raw materials in GDP, scaled so that Kuwait in 1949 (a fifth of GDP) stays a rentier state
-		set_variable = { Rentier_Economic_Check = { value = cwic_sec^1 divide = { value = grossdomesticproduct multiply = 10 max = 0.001 } multiply = 3.5 min = 1 } }
-		# Overview pie: the nine sectors in six slices, each frame the running total in thousandths of GDP
-		set_temp_variable = { cwic_sc_gdp = { value = grossdomesticproduct multiply = 10 max = 0.001 } }
-		set_variable = { pie_sector_manufacturing = { value = cwic_sec^3 divide = cwic_sc_gdp } }
-		set_variable = { pie_sector_heavy = { value = cwic_sec^2 add = cwic_sec^4 divide = cwic_sc_gdp } }
-		set_variable = { pie_sector_extraction = { value = cwic_sec^1 divide = cwic_sc_gdp } }
-		set_variable = { pie_sector_agriculture = { value = cwic_sec^0 divide = cwic_sc_gdp } }
-		set_variable = { pie_sector_public = { value = cwic_sec^8 divide = cwic_sc_gdp } }
-		set_variable = { pie_sector_services = { value = cwic_sec^5 add = cwic_sec^6 add = cwic_sec^7 divide = cwic_sc_gdp } }
-		set_variable = { pie_frame_sector_civ = { value = pie_sector_manufacturing multiply = 1000 } }
-		set_variable = { pie_frame_sector_mil = { value = pie_sector_heavy multiply = 1000 add = pie_frame_sector_civ } }
-		set_variable = { pie_frame_sector_rgo = { value = pie_sector_extraction multiply = 1000 add = pie_frame_sector_mil } }
-		set_variable = { pie_frame_sector_agr = { value = pie_sector_agriculture multiply = 1000 add = pie_frame_sector_rgo } }
-		set_variable = { pie_frame_sector_mic = { value = pie_sector_public multiply = 1000 add = pie_frame_sector_agr } }
-		set_variable = { pie_frame_sector_srv = 1000 }
-		if = {
-			limit = { is_ai = no check_variable = { show_current_sectors = 1 } }
-			cwic_sectors_page_refresh = yes
-		}
+		limit = { is_ai = no check_variable = { show_current_sectors = 1 } }
+		cwic_sectors_page_refresh = yes
 	}
 	set_variable = { cwic_corruption_tax_loss = 1 }
 	subtract_from_variable = { cwic_corruption_tax_loss = effective_tax_rate }
@@ -1095,13 +1068,7 @@ calculate_gdp_per_capita = {
 }
 
 decrease_global_oil_insecurity = {
-	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_inactive_tooltip = yes
-	}
-	else = {
 
-	}
 }
 increase_global_oil_insecurity = {
 	
@@ -1435,7 +1402,6 @@ CWIC_clean_initial_gdp_record = {
 		# At a campaign start the seeding passes leave no trace; a country founded later keeps what its states carry.
 		if = {
 			limit = {
-				cwic_economy_enabled = yes
 				OR = {
 					date < 1949.5.25
 					AND = {
@@ -1676,7 +1642,7 @@ cwic_plant_update = {
 		add_to_array = { cwic_plant_c = cwic_pl_t }
 	}
 }
-# Country scope, before the state pass, economy rule on. What the state pass needs to know about the owner.
+# Country scope, before the state pass. What the state pass needs to know about the owner.
 # Growth, in percent a year: investment x stability x (new methods + catching up), finished per state in cwic_state_grow.
 # Bonuses: cwic_bon^0-7 (factories, offices, arms factories, dockyards, foundries, metallurgy, farms, raw materials) and ^8 for
 # the whole economy, as factors. They count the change since the country's economy was set up, which starting GDP already

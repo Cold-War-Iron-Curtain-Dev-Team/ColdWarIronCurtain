@@ -1,6 +1,6 @@
-"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--disabled|--succession|--commitments|--sea|--inputs], build DIR
---reserves [--start 1980] [--disabled], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
-RELOAD.log with MODE enabled, disabled, succession, commitments, sea, reserves or reserves-disabled. Read the accounts of
+"""Phase 2 Trade engine fixture (T4 signed delivery): build DIR [--succession|--commitments|--sea|--inputs], build DIR
+--reserves [--start 1980], build DIR --natural [--start 1980], build DIR --war, or check --mode MODE FRESH.log
+RELOAD.log with MODE enabled, succession, commitments, sea or reserves. Read the accounts of
 --natural and --war with `trade_settlement.py`, and their consumer goods output with check --mode goods LOG LOG. Check --inputs
 with check --mode inputs GAME.log SAVE_DIR.
 
@@ -11,11 +11,11 @@ Hands-off USA, 1949 (day 1 = 23 May). Day 2 submits content-style requests throu
   (class 1, submitted later but allocated first).
 UNS allocates every request monthly; deliveries are the signed `cwic_trade_delivery` modifier, so `resource_imported@`
 and `resource_exported@` stay 0. Day 5 USA embargoes ENG through the CWIC array only. Day 12 calls the buyer settlement
-again unarmed and, in Full, armed (duplicate guard). Day 20 is the binary checkpoint. Day 38 SGP cash is set to 0
+again unarmed and armed (duplicate guard). Day 20 is the binary checkpoint. Day 38 SGP cash is set to 0
 (content requests stay compulsory). Day 45 USA embargoes SGP: the next allocation gives SGP's USA rows 0 and the next
 close ends them with reason 1. The reload runs to day 75.
 
---succession (Full only, day 30 checkpoint, run to day 110): day 2 records SUCCESSION_REQUESTS, then countries
+--succession (day 30 checkpoint, run to day 110): day 2 records SUCCESSION_REQUESTS, then countries
 vanish between allocation and billing. Day 10, after the 1 June closes and before the first allocation, PHI annexes
 RYU (nothing unbilled: cancelled). Day 12 MEX annexes PAN (inherits steel, a partial aluminium order and a
 zero-delivery chromium order) and DOM annexes COS (USA
@@ -28,7 +28,7 @@ extinguished). Day 73, after the 2 August allocation, COL annexes ECU. Day 104 M
 both clean. Debt: CUB annexes HAI mid-war and ARG annexes PRU after BRA makes it capitulate (day 12), which repudiates
 their whole debt; every other vanished country passes all its debt to its states' owners, so none keeps any on day 103.
 
---commitments (Full only, day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
+--commitments (day 20 checkpoint, run to day 75): held against available cash and FX. Day 2: PAN has cash for
 3 steel and places automatic orders of 3 (exactly its cash: rejected), 2 (accepted) and 2 (fits its cash but not what the
 first left: rejected); URG has no cash for a manual order; SGP places three manual orders of 1; NIC, HON and PAR order 2
 steel; ECU orders 1000000 aluminium as compulsory content with 0.5 X and no cash; BOL holds 8 X. With ample cash, GUA has no reserves and ELS
@@ -43,55 +43,53 @@ Day 14 MEX annexes HON. Day 25 BOL adopts a peg (2 X). Day 38 PAR's cash is spen
 checks that an issuer owing more than its reserves loses 0.02 trust; day 50 HUN leaves COMECON and becomes free, day 52
 SOV annexes ALB: both lose their clearing balance.
 
---reserves (either start and rule, day 20 checkpoint, run to day 95, three closes after every change): the reserve
-cases of --commitments alone. FIRST_RELEASE is released for the first time on day 8. With --disabled the same orders,
-releases and annexation run with a peg, a printed 15 D and a foreign loan and its payoff added, and no country may move
-any X after day 3.
+--reserves (either start, day 20 checkpoint, run to day 95, three closes after every change): the reserve
+cases of --commitments alone. FIRST_RELEASE is released for the first time on day 8.
 
---sea (Full only, day 20 checkpoint, run to day 75): losses, the war-risk premium and lost ports. The mod's convoy threat is
+--sea (day 20 checkpoint, run to day 75): losses, the war-risk premium and lost ports. The mod's convoy threat is
 replaced by SEA_THREAT, everything else is live. Day 2 records SEA_REQUESTS. Day 14 MEX annexes HON (buyer) and SAU annexes KUW
 (seller) with goods under way; day 15 SGP cancels its manual order. Day 5 to 45 Suez is closed: ITA's Gulf oil pays the
 surcharge, TUR's French steel does not. Day 21 CUB loses its naval bases after the June delivery: July moves nothing and day
 45 gives it one back. GUA never had one.
 
---inputs (Full only, run with -force_text_save to day 106): a full, a half-lost and an absent shipment, followed into production
+--inputs (run with -force_text_save to day 106): a full, a half-lost and an absent shipment, followed into production
 lines and a consumer goods recipe. INPUT_ORDERS are ISR's steel, read from its lines in the saves, and FRA's oil, which only its
 civilian vehicles use. A fixture modifier cancels both countries' own supply of that good and their reserves are held at -50 X, so no
 automatic order adds any. June is peaceful, July has threat 1 and the USA embargoes both on day 60. Each shipment is on the
 lines within days and in the recipe at the next close.
 
---automation (Full only, day 20 checkpoint, run to day 75): a human's import controls. The trigger cwic_trade_auto_rules is
+--automation (day 20 checkpoint, run to day 75): a human's import controls. The trigger cwic_trade_auto_rules is
 replaced by one without `is_ai = no`, so AI countries given priorities follow them. Day 13 runs the raw buyer for FRA (steel,
 oil, aluminium in that priority, no limit) and ITA (the same with a limit). Day 14 runs USA's consumer goods buyer with a limit
 and again without one: durables, electronics, basic goods in that priority, vehicles off. Day 38 sets BEL to steel only and
 switches SWE's automation off; the July matching stops their orders. JAP steps through every limit and priority.
 
---arms (Full only, day 30 checkpoint, run to day 106): arms contracts for one helicopter type that no army uses, so every unit can be
+--arms (day 30 checkpoint, run to day 106): arms contracts for one helicopter type that no army uses, so every unit can be
 counted. Sellers offer half of what they are given. SGP receives 4, 4 and 2; URG has no money at any delivery, so its contract ends
 after three misses; NIC is embargoed after its first batch; PAR cancels after one batch and BOL before any; MEX annexes HON after
 one batch; SAU annexes KUW, the seller, after two; GUA cannot pay; PER asks for more than CAN offers.
 
---terms (Full only, same days): the same helicopter on credit and as aid. BRA borrows for 4, 4 and 2, CHL is not liked enough, CUB is cut to
+--terms (same days): the same helicopter on credit and as aid. BRA borrows for 4, 4 and 2, CHL is not liked enough, CUB is cut to
 what 2% of its GDP leaves, HON's army needs none. PAR receives a whole gift, NIC's is cancelled after one batch and BOL turns
 communist before the first. AI aid and credit run alongside; BRA is kept too poor to buy on its own.
---licences (Full only, same days): SGP buys surplus at 55% in one batch, URG gets no credit for it, GUA pays Canada in full. BRA and CUB buy a
+--licences (same days): SGP buys surplus at 55% in one batch, URG gets no credit for it, GUA pays Canada in full. BRA and CUB buy a
 licence in cash and on credit, a second one, a stranger and an empty purse are refused, PAR's is cancelled and NIC's held back.
---joint (Full only, day 30 checkpoint, run to day 136): joint production of a USA model no army uses, 3 units a month. BRA and CUB, on
+--joint (day 30 checkpoint, run to day 136): joint production of a USA model no army uses, 3 units a month. BRA and CUB, on
 credit, hold too few units for two months, BRA's of its own make and CUB's Canadian, so the rest is billed. GUA has none, pays for a month
 and ends it; PAR never has the money. Both are left with a loan. NIC turns communist, which writes its units off.
---industry (Full only, same days): machinery and technical help. BRA buys 4 lots a month in cash, CUB on credit, GUA asks for 5 and gets the one
+--industry (same days): machinery and technical help. BRA buys 4 lots a month in cash, CUB on credit, GUA asks for 5 and gets the one
 it can take, CHL's credit and URG's empty purse are refused, PAR ends its contract and NIC turns communist. GUA pays for technical help and
 is refused a second programme, HON gets it as a gift, BOL's stops when it turns communist, FIN pays, and ENG is too poor to teach the USA.
 Day 135 runs the yearly catch-up growth twice for GUA and FIN: with the months of help, then without.
 
---gifts (Full only, same days): scripted weapon gifts. GUA gets rifles the USA has, more guns than it has and tanks it lacks, once as a gift and
+--gifts (same days): scripted weapon gifts. GUA gets rifles the USA has, more guns than it has and tanks it lacks, once as a gift and
 once as a sale; a gift to the USA itself and one between enemies cost nothing. The USA focus USA_50s_Back_Papa_Doc and the Czech focus
 CZE_Soviet_T55_Tanks run as written. Soviet advisors start technical help for ALB outside the three recipients and the allowance.
 The same run checks the size limits on money grants and printed money.
 
---natural (Full): the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
+--natural: the recorder only, one line per money-printing decision and per country every 30 days (GOODS_LOG), day 20
 checkpoint, run to day 410.
---war (Full, 1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
+--war (1949): --natural with the USA at war with the USSR from day 3, run to day 260, for the engine's own convoy threat.
 """
 import argparse
 import collections
@@ -100,7 +98,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 import arms_catalogue
 import arms_gifts
 import trade_settlement as ts
@@ -267,14 +265,12 @@ def at(day, body):
     return f'if = {{ limit = {{ check_variable = {{ global.trr_day = {day} }} }} {body} }}'
 
 
-def skeleton(out, disabled, start='1949', last='1950.1.1'):
+def skeleton(out, start='1949', last='1950.1.1'):
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/' + BOOKMARKS[start]
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     (out / 'common/defines/zz_trr.lua').write_text(
         'NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n'
         + ('NDefines.NGame.START_DATE = "1980.1.1.12"\n' if start == '1980' else ''))
@@ -291,9 +287,9 @@ def write_actions(out, actions):
     (out / 'common/on_actions/zz_trr.txt').write_text(actions, encoding='utf-8')
 
 
-def build(directory, disabled):
+def build(directory):
     out = Path(directory)
-    skeleton(out, disabled)
+    skeleton(out)
     tags = BUYERS + ('USA', 'CAN')
     snapshot = (' '.join(f'{t} = {{ {state(t)} {ROWS} }}' for t in tags)
                 + f' every_country = {{ limit = {{ has_country_flag = trr_sub }} {state("SUB")} {ROWS} }}')
@@ -303,10 +299,10 @@ def build(directory, disabled):
     actions = f'''on_actions = {{
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
-  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}')}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;enabled"')}
   {at(2, ' '.join(request(*r) for r in REQUESTS) + ' ' + SUBJECT)}
   {at(5, embargo % ('ENG', 'ENG'))}
-  {at(12, ' '.join(f'{t} = {{ cwic_trade_settle_buyer = yes if = {{ limit = {{ cwic_economy_enabled = yes }} set_temp_variable = {{ cwic_trade_settle_armed = 1 }} cwic_trade_settle_buyer = yes }} }}' for t in ('SGP', 'JAP', 'ENG')))}
+  {at(12, ' '.join(f'{t} = {{ cwic_trade_settle_buyer = yes set_temp_variable = {{ cwic_trade_settle_armed = 1 }} cwic_trade_settle_buyer = yes }}' for t in ('SGP', 'JAP', 'ENG')))}
   {at(38, 'SGP = { set_variable = { currentMoney = 0 } }')}
   {at(45, embargo % ('SGP', 'SGP'))}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
@@ -320,7 +316,7 @@ def build(directory, disabled):
 
 def build_succession(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     events = {2: ' '.join(request(*r) for r in SUCCESSION_REQUESTS),
               13: ('PAN = { set_temp_variable = { cwic_tsc_h = 1 } set_variable = { cwic_tsc_heir = MEX.id } '
                    'cwic_trade_succession = yes } RYU = { set_temp_variable = { cwic_tsc_h = 0 } cwic_trade_succession = yes } '
@@ -340,7 +336,7 @@ def build_succession(directory):
     actions = f'''on_actions = {{
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
-  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;succession" }}')}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;succession"')}
   {' '.join(at(day, body) for day, body in sorted(events.items()))}
   {at(SUCCESSION_CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
   if = {{ limit = {{ check_variable = {{ global.trr_day > 103 }} }} {snapshot} }}
@@ -350,12 +346,11 @@ def build_succession(directory):
 }}
 '''
     write_actions(out, actions)
-    hook = b'limit = { cwic_economy_enabled = yes } # CWIC_economy game rule\r\n\t\t\t\tFROM = {'
-    on_actions = (MOD / ON_ACTIONS).read_bytes()
-    if on_actions.count(hook) != 1:
+    hook = re.compile(rb'(\ton_annex = \{\r\n\t\teffect = \{\r\n\t\t\t)(FROM = \{.*?\r\n\t\t\t\})', re.S)
+    on_actions, found = hook.subn(rb'\1if = { limit = { NOT = { FROM = { tag = IRQ } } } \2 }', (MOD / ON_ACTIONS).read_bytes())
+    if found != 1:
         raise ValueError('on_annex trade succession hook not found')
-    (out / ON_ACTIONS).write_bytes(on_actions.replace(
-        hook, b'limit = { cwic_economy_enabled = yes NOT = { FROM = { tag = IRQ } } }\r\n\t\t\t\tFROM = {'))
+    (out / ON_ACTIONS).write_bytes(on_actions)
 
 
 def reserve_orders():
@@ -377,41 +372,30 @@ SHORT_OF_GOODS = ('on_daily_ITA = { effect = { ' + at(9, 'clr_country_flag = cg_
                   'cwic_cg_auto_import = yes set_variable = { cg_basic_monthly_balance = trr_bal }') + ' } }')
 
 
-def build_reserves(directory, start, disabled):
+def build_reserves(directory, start):
     out = Path(directory)
-    skeleton(out, disabled, start, f'{int(start) + 1}.1.1')
-    loan = ('set_temp_variable = { purchase_amount_temp = 2 } set_temp_variable = { loan_years_temp = 10 } '
-            'set_temp_variable = { loan_interest_temp = 3 } set_temp_variable = { lender_temp = 10 } '
-            'set_temp_variable = { loan_no_payout_temp = 0 } cwic_take_loan = yes ')
+    skeleton(out, start, f'{int(start) + 1}.1.1')
     events = {2: reserve_orders(), 8: first_release(FIRST_RELEASE[start]),
-              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }', 18: 'GUA = { release = ELS }'}
-    if disabled:
-        events[4] = ('BOL = { add_political_power = 200 cwic_action_adopt_currency_peg = yes } '
-                     'PAR = { cwic_money_print_large = yes } COL = { ' + loan + '} CUB = { ' + loan
-                     + 'set_temp_variable = { i = { value = debtTotalsArray^num subtract = 1 } } '
-                     'if = { limit = { check_variable = { i > -1 } } cwic_fx_loan_payoff = yes } } ' + request('SGP', 'USA', 5, 1))
-    else:
-        events[18] += ' ELS = { cwic_ft_obs_rebase = yes }'
+              16: 'GUA = { annex_country = { target = ELS transfer_troops = yes } }', 18: 'GUA = { release = ELS } ELS = { cwic_ft_obs_rebase = yes }'}
     snapshot = ('every_country = { log = "' + MARK + 'x;[?global.trr_day|.0];[THIS.GetTag];[?CWIC_fx_reserves|.5];'
                 '[?cwic_fx_liability|.5];[?cwic_fx_clearing|.5];[?cwic_fx_loans_pending|.5];[?CWIC_fx_regime|.0]" }')
-    mode = 'disabled' if disabled else 'enabled'
     write_actions(out, f'''on_actions = {{
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
-  {at(1, f'set_global_flag = cwic_ft_obs_enabled if = {{ limit = {{ cwic_economy_{mode} = yes }} log = "{MARK}mode;reserves-{mode};{start}" }}')}
+  {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;reserves;{start}"')}
   {' '.join(at(day, body) for day, body in sorted(events.items()))}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
   {' '.join(at(day, snapshot) for day in (3, *range(5, RESERVES_DONE + 1, 5)))}
   {at(RESERVES_DONE, f'log = "{MARK}done"')}
  }} }}
- {'' if disabled else SHORT_OF_GOODS}
+ {SHORT_OF_GOODS}
 }}
 ''')
 
 
 def build_sea(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     threatened_source(out)
     steel = ' '.join(f'{tag} = {{ log = "{MARK}steel;[?global.trr_day|.0];{tag};[?resource@steel|.3];[?cwic_td_steel|.3]" }}'
                      for tag in ('COL', 'PER'))
@@ -452,7 +436,7 @@ def threatened_source(out):
 
 def build_inputs(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     threatened_source(out)
     (out / 'tests/zz_trr.txt').write_text('last_date = 1950.1.1\ntests = { ' + ' '.join(
         f'trr_day_{day} = {{ success = {{ always = no }} fail = {{ check_variable = {{ global.trr_day > {day - 1} }} }} }}'
@@ -499,15 +483,15 @@ def calibration_rows():
 
 def build_natural(directory, start, war=False, years=0, extra=''):
     out = Path(directory)
-    skeleton(out, False, start, f'{int(start) + (years + 1 if years else 2)}.1.1')
+    skeleton(out, start, f'{int(start) + (years + 1 if years else 2)}.1.1')
     text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
     for size in ('small', 'medium', 'large'):
         head, name, tail = text.partition(f'cwic_money_print_{size} = {{')
-        post = re.search(r'\t\tadd_to_variable = \{ currentMoney = .*\r\n', tail[:tail.index('\n}')] if name else '')
+        post = re.search(r'\tadd_to_variable = \{ currentMoney = .*\r\n', tail[:tail.index('\n}')] if name else '')
         if not post:
             raise ValueError(f'cwic_money_print_{size} body not found')
         line = post[0]
-        log = f'\t\tlog = "{MARK}print;[?global.trr_day|.0];[THIS.GetTag];{size};[?currentMoney|.5];[?CWIC_inflation_mom|.5]"\r\n'
+        log = f'\tlog = "{MARK}print;[?global.trr_day|.0];[THIS.GetTag];{size};[?currentMoney|.5];[?CWIC_inflation_mom|.5]"\r\n'
         text = head + name + tail.replace(line, log + line, 1)
     (out / PRINTING).parent.mkdir(parents=True)
     (out / PRINTING).write_bytes(text.encode('utf-8'))
@@ -534,7 +518,7 @@ def build_natural(directory, start, war=False, years=0, extra=''):
 
 def build_commitments(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     promised = ('set_temp_variable = { trr_p = 0 } every_country = { add_to_temp_variable = { trr_p = cg_basic_promised } } '
                 f'log = "{MARK}promise;[?global.trr_day|.0];ALL;[?trr_p|.5]"')
     buy = ('clr_country_flag = cg_import_cd_basic clear_array = cg_basic_tried_sellers '
@@ -609,7 +593,7 @@ def import_controls(tag, priorities=(2,) * 10, limit=0):
 
 def build_automation(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     text = (MOD / AUTO_TRIGGERS).read_bytes().decode()
     head, name, tail = text.partition('cwic_trade_auto_rules = {')
     if not name or tail.count('is_ai = no') != 1:
@@ -663,7 +647,7 @@ def build_automation(directory):
 
 def build_arms(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     unit = arms_catalogue.catalogue()[0]
     model = next(i for i, m in enumerate(unit, 1) if m['type'] == ARMS_TYPE)
     give = lambda tag, n: f'{tag} = {{ set_technology = {{ {ARMS_TECH} = 1 popup = no }} add_equipment_to_stockpile = {{ type = {ARMS_TYPE} amount = {n} producer = {tag} }} cwic_arms_offers_refresh = yes }} '
@@ -699,7 +683,7 @@ def build_arms(directory):
 
 def build_terms(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     model = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == ARMS_TYPE)
     sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_m = {model} }} '
                    f'set_temp_variable = {{ cwic_arm_q = {q} }} set_temp_variable = {{ cwic_arm_b = {n} }} '
@@ -739,7 +723,7 @@ def build_terms(directory):
 
 def build_licences(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     old = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == ARMS_TYPE)
     sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_m = {old + step} }} '
                    f'set_temp_variable = {{ cwic_arm_q = {q} }} set_temp_variable = {{ cwic_arm_b = {n} }} set_temp_variable = {{ cwic_arm_trm = {trm} }} '
@@ -783,7 +767,7 @@ def build_licences(directory):
 
 def build_joint(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     model = next(i for i, m in enumerate(arms_catalogue.catalogue()[0], 1) if m['type'] == JOINT_TYPE)
     ask = lambda tag, trm: (f'{tag} = {{ set_temp_variable = {{ cwic_trq_in_seller = USA.id }} set_temp_variable = {{ cwic_arm_m = {model} }} '
                             f'set_temp_variable = {{ cwic_arm_trm = {trm} }} set_temp_variable = {{ cwic_arm_jnt = 1 }} cwic_arms_licence_sign = yes '
@@ -820,7 +804,7 @@ def build_joint(directory):
 
 def build_industry(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     sign = ''.join(f'{b} = {{ set_temp_variable = {{ cwic_trq_in_seller = {s}.id }} set_temp_variable = {{ cwic_arm_q = {q} }} '
                    f'set_temp_variable = {{ cwic_arm_b = {n} }} set_temp_variable = {{ cwic_arm_trm = {trm} }} cwic_ind_mach_sign = yes '
                    f'log = "{MARK}sign;{b};[?cwic_arm_res|.0];[?cwic_arm_q|.0]" }} ' for b, s, q, n, trm, *_ in MACHINERY_DEALS)
@@ -937,7 +921,7 @@ PAIRS = (('SAU', 'JOR', 'SAU_military_aid_to_jordan', 4), ('SAU', 'SYR', 'SAU_mi
 
 def build_gifts(directory):
     out = Path(directory)
-    skeleton(out, False)
+    skeleton(out)
     body = 'KPA = { declare_war_on = { target = USA type = annex_everything } } '
     for i, (to, donor, kind, units, sale, _) in enumerate(GIFTS):
         tank = kind.endswith('chassis_5')
@@ -1223,7 +1207,7 @@ def check_succession(paths):
             if v[0] in heirs and v[2] == 'July' and float(v[-1]):
                 failures.append(f'{v[0]} inherited {v[-1]} D from the country it conquered')
     if not any(f'{MARK}mode;succession' in l for l in fresh):
-        failures.append('fresh log is not the Full succession fixture')
+        failures.append('fresh log is not the succession fixture')
     for name, rows in (('fresh', fresh), ('reload', reload)):
         if not any(f'{MARK}done' in l for l in rows):
             failures.append(f'{name}: no completion marker')
@@ -1600,47 +1584,31 @@ def check_automation(paths):
     return bool(failures)
 
 
-def check_reserves(paths, disabled):
+def check_reserves(paths):
     import tempfile
     fresh, reload = (lines(p) for p in paths)
     failures = []
     head = next((l.split(f'{MARK}mode;', 1)[1].strip().split(';') for l in fresh if f'{MARK}mode;' in l), ('', ''))
-    if head[0] != ('reserves-disabled' if disabled else 'reserves-enabled'):
+    if head[0] != 'reserves':
         failures.append(f'fresh log is {head}')
     for name, rows in (('fresh', fresh), ('reload', reload)):
         if not any(f'{MARK}done' in l for l in rows):
             failures.append(f'{name}: no completion marker')
     cut = next((i for i, l in enumerate(fresh) if f'{MARK}checkpoint' in l), len(fresh))
-    if disabled:
-        for name, rows in (('fresh', fresh), ('reload', fresh[:cut] + reload)):
-            seen, days = {}, set()
-            for day, tag, v in records(rows, 'x'):
-                days.add(day)
-                if seen.setdefault(tag, v) != v:
-                    failures.append(f'{name} day {day} {tag}: X moved from {seen[tag]} to {v}')
-                if any(float(x) for x in v[1:4]):
-                    failures.append(f'{name} day {day} {tag}: liability, clearing or pending loans {v[1:4]}')
-            posted = [l for l in rows if any(f'CWIC_M1;{k};' in l for k in ('FX', 'POOL', 'INST', 'CLR'))]
-            if posted:
-                failures.append(f'{name}: {len(posted)} X postings, first {posted[0].strip()}')
-            if max(days, default=0) != RESERVES_DONE or not {'ELS', FIRST_RELEASE[head[1]]} <= seen.keys():
-                failures.append(f'{name}: snapshots end on day {max(days, default=0)} or lack a released country')
-            print(name, len(seen), 'countries,', sum(float(v[0]) > 0 for v in seen.values()), 'with reserves,', len(days), 'snapshots')
-    else:
-        with tempfile.TemporaryDirectory() as tmp:
-            prefix = Path(tmp) / 'prefix.log'
-            prefix.write_text(''.join(fresh[:cut]))
-            for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
-                ledger = []
-                try:
-                    errors = ts.check(logs, ledger=ledger)[1]
-                    cases = reserve_cases(ledger, FIRST_RELEASE[head[1]])
-                except (ValueError, ArithmeticError, LookupError) as exc:
-                    errors, cases = [repr(exc)], {}
-                failures += [f'{name}: {e}' for e in errors]
-                failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
-                failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
-                print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases')
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            ledger = []
+            try:
+                errors = ts.check(logs, ledger=ledger)[1]
+                cases = reserve_cases(ledger, FIRST_RELEASE[head[1]])
+            except (ValueError, ArithmeticError, LookupError) as exc:
+                errors, cases = [repr(exc)], {}
+            failures += [f'{name}: {e}' for e in errors]
+            failures += [f'{name}: {case}: not observed' for case, ok in cases.items() if not ok]
+            failures += [f'{name}: allocation billed late or never: {r}' for r in ledger if r.get('overdue')]
+            print(name, f'{sum(map(bool, cases.values()))} of {len(cases)} cases')
     print('\n'.join(failures) or f'check OK ({head})')
     return bool(failures)
 
@@ -1762,8 +1730,8 @@ def check(paths, mode):
 
 
 def check_logs(paths, mode):
-    if mode.startswith('reserves'):
-        return check_reserves(paths, mode.endswith('disabled'))
+    if mode == 'reserves':
+        return check_reserves(paths)
     if mode == 'succession':
         return check_succession(paths)
     if mode == 'commitments':
@@ -1794,7 +1762,6 @@ def check_logs(paths, mode):
         return 0
     fresh, reload = (lines(p) for p in paths)
     failures = []
-    full = mode == 'enabled'
     if not any(f'{MARK}mode;{mode}' in l for l in fresh):
         failures.append(f'fresh log is not {mode}')
     for name, rows in (('fresh', fresh), ('reload', reload)):
@@ -1817,61 +1784,55 @@ def check_logs(paths, mode):
             failures.append(f'day {day} {tag}: native trade not closed (imported/exported {s[4]} {s[5]} {s[9]} {s[10]})')
     legs = [l.split('CWIC_TR1;LEG;', 1)[1].strip().split(';') for l in fresh if 'CWIC_TR1;LEG;' in l]
     delivered = [(d, b, v) for d, b, v in rows if float(v[3]) > 0]
-    if not full:
-        if legs or any('CWIC_TR1;RCV;' in l for l in fresh + reload) or delivered:
-            failures.append('Disabled settled or delivered a trade leg')
-        if any(s[6] or s[8] for s in states.values()):
-            failures.append('Disabled carries a delivery modifier value')
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / 'prefix.log'
+        prefix.write_text(''.join(fresh[:cut]))
+        for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
+            summary, errors = ts.check(logs)
+            failures += [f'{name}: {e}' for e in errors]
+            print(name, {k: str(v) for k, v in sorted(summary.items())})
+    first = min((d for d, b, v in rows if b == 'SGP' and v[0] == 'USA' and v[1] == '5' and float(v[3]) == 3), default=None)
+    if first is None:
+        failures.append('SGP steel 3 <- USA was never allocated exactly 3')
     else:
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmp:
-            prefix = Path(tmp) / 'prefix.log'
-            prefix.write_text(''.join(fresh[:cut]))
-            for name, logs in (('fresh', paths[:1]), ('reload', (str(prefix), paths[1]))):
-                summary, errors = ts.check(logs)
-                failures += [f'{name}: {e}' for e in errors]
-                print(name, {k: str(v) for k, v in sorted(summary.items())})
-        first = min((d for d, b, v in rows if b == 'SGP' and v[0] == 'USA' and v[1] == '5' and float(v[3]) == 3), default=None)
-        if first is None:
-            failures.append('SGP steel 3 <- USA was never allocated exactly 3')
+        after = min((d for d, t in states if t == 'SGP' and d > first), default=None)
+        before = max((d for d, t in states if t == 'SGP' and 1 < d < first), default=1)
+        if after is None or states[after, 'SGP'][6] > -3:
+            failures.append(f'SGP cwic_td_steel after first allocation (day {first}): {states.get((after, "SGP"))}')
         else:
-            after = min((d for d, t in states if t == 'SGP' and d > first), default=None)
-            before = max((d for d, t in states if t == 'SGP' and 1 < d < first), default=1)
-            if after is None or states[after, 'SGP'][6] > -3:
-                failures.append(f'SGP cwic_td_steel after first allocation (day {first}): {states.get((after, "SGP"))}')
-            else:
-                print(f'SGP steel delivered from day {first}: td {states[after, "SGP"][6]}, '
-                      f'stock {states[before, "SGP"][3]} (day {before}) -> {states[after, "SGP"][3]} (day {after})')
-        for (day, tag), s in states.items():
-            if tag == 'CAN' and s[6] < -0.001:
-                failures.append(f'day {day} {tag}: seller with incoming steel {s[6]}')
-        big = lambda b, v: v[0] == 'ENG' and v[1] == '5' and float(v[2]) == 1000000 and float(v[3]) >= 0
-        cap = [(d, v) for d, b, v in rows if b == 'FRA' and big(b, v)]
-        sub = [(d, v) for d, b, v in rows if b not in CONTROLLED and big(b, v)]
-        if not cap or not sub:
-            failures.append(f'capacity fixture not allocated: FRA {cap[:1]} subject {sub[:1]}')
-        else:
-            for (d, k), (_, s) in zip(cap, sub):
-                if float(k[3]) >= 1000000 or float(s[3]) >= 1000000:
-                    failures.append(f'day {d}: uncapped allocation FRA {k[3]} subject {s[3]}')
-                if s[4] != '1' or k[4] != '3':
-                    failures.append(f'day {d}: classes subject {s[4]} FRA {k[4]}, expected 1 and 3')
-                if float(k[3]) > 0 and float(s[3]) < float(s[2]):
-                    failures.append(f'day {d}: ordinary FRA got {k[3]} before subject was filled ({s[3]} of {s[2]})')
-        june = [l for l in legs if l[0] == '1949' and l[1] == 'June' and l[2] in CONTROLLED]
-        eng = [l for l in legs if l[2] == 'ENG' and l[3] == 'USA']
-        if not eng or eng[0][10] != '1' or float(eng[0][7]) != 0:
-            failures.append(f'ENG embargoed request did not close unbilled: {eng[:1]}')
-        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and float(l[6]) == 3 and float(l[7]) > 0 for l in legs):
-            failures.append(f'no SGP steel leg billed for 3 from USA: {june}')
-        if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[10] == '1' for l in legs):
-            failures.append('SGP steel <- USA did not close for access after the day-45 embargo')
-        late = [s for (d, t), s in states.items() if t == 'SGP' and d >= 72]
-        if late and any(abs(s[6] + 2) > 0.001 for s in late):
-            failures.append(f'SGP td_steel after the embargo should be -2 (CAN only): {[s[6] for s in late]}')
-        after = lambda rows: [r for r in controlled(rows) if (r[0], r[1]) != ('1949', 'June')]
-        if after(fresh[cut:]) != after(reload):
-            failures.append('reload settlement differs from the uninterrupted run after the checkpoint')
+            print(f'SGP steel delivered from day {first}: td {states[after, "SGP"][6]}, '
+                  f'stock {states[before, "SGP"][3]} (day {before}) -> {states[after, "SGP"][3]} (day {after})')
+    for (day, tag), s in states.items():
+        if tag == 'CAN' and s[6] < -0.001:
+            failures.append(f'day {day} {tag}: seller with incoming steel {s[6]}')
+    big = lambda b, v: v[0] == 'ENG' and v[1] == '5' and float(v[2]) == 1000000 and float(v[3]) >= 0
+    cap = [(d, v) for d, b, v in rows if b == 'FRA' and big(b, v)]
+    sub = [(d, v) for d, b, v in rows if b not in CONTROLLED and big(b, v)]
+    if not cap or not sub:
+        failures.append(f'capacity fixture not allocated: FRA {cap[:1]} subject {sub[:1]}')
+    else:
+        for (d, k), (_, s) in zip(cap, sub):
+            if float(k[3]) >= 1000000 or float(s[3]) >= 1000000:
+                failures.append(f'day {d}: uncapped allocation FRA {k[3]} subject {s[3]}')
+            if s[4] != '1' or k[4] != '3':
+                failures.append(f'day {d}: classes subject {s[4]} FRA {k[4]}, expected 1 and 3')
+            if float(k[3]) > 0 and float(s[3]) < float(s[2]):
+                failures.append(f'day {d}: ordinary FRA got {k[3]} before subject was filled ({s[3]} of {s[2]})')
+    june = [l for l in legs if l[0] == '1949' and l[1] == 'June' and l[2] in CONTROLLED]
+    eng = [l for l in legs if l[2] == 'ENG' and l[3] == 'USA']
+    if not eng or eng[0][10] != '1' or float(eng[0][7]) != 0:
+        failures.append(f'ENG embargoed request did not close unbilled: {eng[:1]}')
+    if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and float(l[6]) == 3 and float(l[7]) > 0 for l in legs):
+        failures.append(f'no SGP steel leg billed for 3 from USA: {june}')
+    if not any(l[2] == 'SGP' and l[3] == 'USA' and l[5] == '5' and l[10] == '1' for l in legs):
+        failures.append('SGP steel <- USA did not close for access after the day-45 embargo')
+    late = [s for (d, t), s in states.items() if t == 'SGP' and d >= 72]
+    if late and any(abs(s[6] + 2) > 0.001 for s in late):
+        failures.append(f'SGP td_steel after the embargo should be -2 (CAN only): {[s[6] for s in late]}')
+    after = lambda rows: [r for r in controlled(rows) if (r[0], r[1]) != ('1949', 'June')]
+    if after(fresh[cut:]) != after(reload):
+        failures.append('reload settlement differs from the uninterrupted run after the checkpoint')
     print('\n'.join(failures) or f'check OK ({mode})')
     return bool(failures)
 
@@ -1885,21 +1846,18 @@ def main():
     for name in ('succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'gifts', 'sea', 'inputs', 'reserves', 'natural', 'war'):
         kind.add_argument('--' + name, action='store_true')
     kind.add_argument('--calibration', type=int, metavar='YEARS', help='--natural with a monthly sample, run for YEARS years')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--start', choices=tuple(BOOKMARKS), default='1949')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'gifts', 'sea', 'inputs', 'goods', 'reserves', 'reserves-disabled'), required=True)
+    c.add_argument('--mode', choices=('enabled', 'succession', 'commitments', 'automation', 'arms', 'terms', 'licences', 'joint', 'industry', 'gifts', 'sea', 'inputs', 'goods', 'reserves'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        if args.disabled and (args.succession or args.commitments or args.automation or args.arms or args.terms or args.licences or args.joint or args.industry or args.gifts or args.sea or args.inputs or args.natural or args.war):
-            parser.error('--disabled applies to the default and --reserves fixtures')
         if args.start != '1949' and not (args.reserves or args.natural or args.calibration):
             parser.error('--start applies to --reserves, --natural and --calibration')
         if args.reserves:
-            build_reserves(args.dir, args.start, args.disabled)
+            build_reserves(args.dir, args.start)
         elif args.calibration:
             build_natural(args.dir, args.start, years=args.calibration)
         elif args.natural or args.war:
@@ -1927,7 +1885,7 @@ def main():
         elif args.commitments:
             build_commitments(args.dir)
         else:
-            build(args.dir, args.disabled)
+            build(args.dir)
         return 0
     return check((args.fresh, args.reload), args.mode)
 

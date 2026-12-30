@@ -1,10 +1,9 @@
 """Build and inspect a disposable environment-campaign runtime overlay.
 
-    python _tools/economy_check/environment_finance_runtime.py build DIR [--disabled]
-    python _tools/economy_check/environment_finance_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/environment_finance_runtime.py build DIR 
+    python _tools/economy_check/environment_finance_runtime.py check FRESH.log RELOAD.log
 
 Run only in an isolated game profile. The overlay changes USA state pollution, cash and PP.
---disabled writes a BOM-free copy of the game rules with the CWIC_economy option bodies swapped.
 """
 import argparse
 from collections import Counter
@@ -25,7 +24,6 @@ LEDGER_VARS = ('currentMoney', 'currentDebt', 'currentDebtPayments', 'CWIC_fx_re
                'debtOwnerDomesticStatusArray^num', 'debtInterestArray^num', 'political_power', 'cwic_elective_cost')
 LEDGER = ';'.join(f'[?{name}|.5]' for name in LEDGER_VARS)
 ARRAYS = ('debtTotalsArray', 'debtPaymentArray', 'debtOwnerArray', 'debtOwnerDomesticStatusArray', 'debtInterestArray')
-RULES = 'common/game_rules/00_game_rules.txt'
 TIER_POLLUTION = {'disturbed': 150, 'degraded': 250, 'severe': 350, 'catastrophic': 450, 'deadzone': 550}
 
 
@@ -75,29 +73,14 @@ def campaign_log(kind):
             f'[?{CAMPAIGN_STATE}.local_water_recovery_initiative|0]"')
 
 
-def build(directory, disabled):
+def build(directory):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     mod = Path(__file__).resolve().parents[2] / census.MOD
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((mod / bookmark).read_bytes())
-    rules = (mod / RULES).read_bytes()
-    if rules.startswith(b'\xef\xbb\xbf'):
-        raise ValueError('game rules unexpectedly carry a BOM')
-    if disabled:
-        text = rules.decode('ascii')
-        full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-                '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-        off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-               '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-        if text.count(full + '\r\n\t' + off) != 1:
-            raise ValueError('CWIC_economy rule bodies not found exactly once')
-        text = text.replace(full + '\r\n\t' + off,
-                            'default = ' + off[len('option = '):] + '\r\n\toption = ' + full[len('default = '):])
-        rules = text.encode('ascii')
-    (out / RULES).write_bytes(rules)
     (out / 'common/defines/zz_efa.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n',
                                                    encoding='utf-8')
     (out / 'common/on_actions/zz_efa_accept.txt').write_text(f'''on_actions = {{
@@ -105,7 +88,6 @@ def build(directory, disabled):
   add_to_variable = {{ global.efa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.efa_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "EFA;mode;disabled" }} else = {{ log = "EFA;mode;enabled" }}
    set_variable = {{ efa_cash0 = currentMoney }}
    {matrix('fresh')}
    {CAMPAIGN_STATE} = {{ set_variable = {{ statelandpollution = 250 }} set_variable = {{ statewaterpollution = 250 }}
@@ -160,15 +142,13 @@ def parse_log(path):
     return pairs, arrays, marks, ticks
 
 
-def check(paths, mode):
+def check(paths):
     table = {(r['family'], r['tier']): r for r in rows()}
     failures, total = [], 0
     for index, path in enumerate(paths):
         pairs, arrays, marks, ticks = parse_log(path)
         phases = ('post',) if index else ('fresh', 'post')
-        if not index and marks['mode', mode] != 1:
-            failures.append(f'{path}: missing mode {mode}')
-        if index and (any(k[0] == 'fresh' for k in pairs) or marks['mode', mode]):
+        if index and (any(k[0] == 'fresh' for k in pairs)):
             failures.append(f'{path}: fresh campaign repeated during reload')
         for phase in phases:
             if marks['matrix_done', phase] != 1:
@@ -191,7 +171,7 @@ def check(paths, mode):
                     start_counter = D(3) if label == 'running' else D(0)
                     if (before[0], before[9], before[11]) != (start_cash, start_pp, start_counter):
                         failures.append(f'{path}: {key} wrong setup {before}')
-                    cash = before[0] - (cost if paid and mode == 'enabled' else 0)
+                    cash = before[0] - (cost if paid else 0)
                     expected = (cash, before[9] - (pp if paid else 0), D(12) if paid else start_counter)
                     if (after[0], after[9], after[11]) != expected:
                         failures.append(f'{path}: {key} cash/PP/counter {after[0]}/{after[9]}/{after[11]}, expected {expected}')
@@ -207,14 +187,12 @@ def check(paths, mode):
                         failures.append(f'{path}: {key} debt array entries changed or incomplete')
                     total += 1
         counters = [D(t[2]) for t in ticks if t[0] in ('start', 'change')]
-        if (not counters and not (index and mode == 'disabled')) or counters != sorted(counters, reverse=True):
+        if not counters or counters != sorted(counters, reverse=True):
             failures.append(f'{path}: campaign counter missing or not decreasing: {counters}')
-        if mode == 'disabled' and any(c != 12 for c in counters):
-            failures.append(f'{path}: Disabled campaign counter moved: {counters}')
-        if mode == 'enabled' and index and counters[0] != 11:
+        if index and (not counters or counters[0] != 11):
             failures.append(f'{path}: reload did not continue the saved campaign: {counters}')
     print(f'cases: {total}')
-    print('\n'.join(failures[:100]) or f'environment finance runtime check OK ({mode})')
+    print('\n'.join(failures[:100]) or 'environment finance runtime check OK')
     return bool(failures)
 
 
@@ -223,16 +201,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     build_parser = sub.add_parser('build')
     build_parser.add_argument('directory')
-    build_parser.add_argument('--disabled', action='store_true')
     check_parser = sub.add_parser('check')
-    check_parser.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     check_parser.add_argument('logs', nargs=2, metavar=('FRESH', 'RELOAD'))
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            build(args.directory, args.disabled)
+            build(args.directory)
             return 0
-        return int(check(args.logs, args.mode))
+        return int(check(args.logs))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

@@ -1,0 +1,54 @@
+"""Files whose only change was the retirement of the Economy Simulation rule and its Disabled option (2026-12-29).
+
+    python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
+
+A worktree file with exactly the pinned contents reads as its RULE_ORACLE text, so the migration censuses keep comparing
+against the contents they approved. The rule was removed by folding cwic_economy_enabled to yes and cwic_economy_disabled
+to no; each folded file was checked to mean the same as before.
+"""
+import functools
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+MOD = 'Cold War Iron Curtain'
+RULE_ORACLE = '52b2359102'
+PINS = Path(__file__).with_name('retired_rule.json')
+REMOVED = ('common/dynamic_modifiers/CWIC_game_rule_modifiers.txt', 'common/scripted_localisation/CWIC_economy_rule_loc.txt')
+
+
+def digest(raw):
+    return hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest()
+
+
+@functools.cache
+def pins():
+    return json.loads(PINS.read_text())
+
+
+@functools.cache
+def before(path):
+    return subprocess.run(['git', 'show', f'{RULE_ORACLE}:{MOD}/{path}'], cwd=REPO, capture_output=True, check=True).stdout
+
+
+def read(path):
+    """Worktree bytes, or the bytes before the retirement when that was the file's only change."""
+    file = REPO / MOD / path
+    if path in REMOVED and not file.exists():
+        return before(path)
+    raw = file.read_bytes()
+    if pins().get(path) != digest(raw):
+        return raw
+    return before(path).replace(b'\n', b'\r\n') if b'\r\n' in raw else before(path)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    kept = json.loads(PINS.read_text()) if PINS.exists() else {}
+    kept.update({p: digest((REPO / MOD / p).read_bytes()) for p in sys.argv[1:]})
+    PINS.write_text(json.dumps(dict(sorted(kept.items())), indent=1) + '\n')
+    print(len(kept), 'files pinned')

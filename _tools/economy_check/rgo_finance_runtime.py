@@ -1,15 +1,13 @@
 """Build and inspect a disposable runtime overlay for batch 2a (RGO development decisions).
 
-    python _tools/economy_check/rgo_finance_runtime.py build DIR [--disabled] [--human-speed]
-    python _tools/economy_check/rgo_finance_runtime.py check --mode enabled FRESH.log RELOAD.log [--no-clicks]
+    python _tools/economy_check/rgo_finance_runtime.py build DIR [--human-speed]
+    python _tools/economy_check/rgo_finance_runtime.py check FRESH.log RELOAD.log [--no-clicks]
 
 Run only in an isolated game profile. The fresh run (hands-off USA) pins each case country's cash
 through price - .00001 and the exact price (two days each), 0 and -1 (one day each), then price + .00001 until the AI
 buys, and checkpoints on day 12. The binary reload as the human USA pins USA at exactly 360 for two
 days (preview), then 360.00001 for a click, and runs until the fresh purchases have been rewarded.
-The overlay zeroes the case countries' cash at startup (before the Disabled seed can buy) and
-shortens global.RGOConstructionLength to 6 days. --disabled writes a BOM-free copy of the
-game rules with the CWIC_economy option bodies swapped.
+The overlay zeroes the case countries' cash at startup and shortens global.RGOConstructionLength to 6 days.
 """
 import argparse
 import re
@@ -22,7 +20,6 @@ import ordinary_finance_census as census
 
 D = Decimal
 MARKER = 'RFA;'
-RULES = 'common/game_rules/00_game_rules.txt'
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
 # tag: (price, technologies granted, states given infrastructure 5, AI desire flag)
 CASES = {'POL': ('120', ('excavation_I',), (87,), 'AI_desire_coal'),
@@ -113,28 +110,13 @@ def human():
             f'else = {{ USA = {{ set_variable = {{ currentMoney = 360.00001 }} }} }} }}')
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    if rules.startswith(b'\xef\xbb\xbf'):
-        raise ValueError('game rules unexpectedly carry a BOM')
-    if disabled:
-        text = rules.decode('ascii')
-        full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-                '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-        off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-               '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-        if text.count(full + '\r\n\t' + off) != 1:
-            raise ValueError('CWIC_economy rule bodies not found exactly once')
-        text = text.replace(full + '\r\n\t' + off,
-                            'default = ' + off[len('option = '):] + '\r\n\toption = ' + full[len('default = '):])
-        rules = text.encode('ascii')
-    (out / RULES).write_bytes(rules)
     if not human_speed:
         (out / 'common/defines/zz_rfa.lua').write_text(
             'NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n', encoding='utf-8')
@@ -148,7 +130,6 @@ def build(directory, disabled, human_speed):
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.rfa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.rfa_day = 1 }} }}
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "RFA;mode;disabled" }} else = {{ log = "RFA;mode;enabled" }}
    {setup()}
    log = "RFA;tiers;[?global.RGOTierOne|.5];[?global.RGOTierTwo|.5];[?global.RGOTierThree|.5];[?global.RGOConstructionLength]"
   }}
@@ -191,7 +172,7 @@ def parse_log(path):
     return rows, marks
 
 
-def check_fresh(rows, mode, failures):
+def check_fresh(rows, failures):
     """No purchase in the below/exact/0/-1 stages; one at price + .00001; cash after .00001 in Full only.
 
     The log runs before the daily pin, so day d shows the outcome of the cash pinned on day d - 1."""
@@ -218,7 +199,7 @@ def check_fresh(rows, mode, failures):
         date, after = series[day]
         _, before = series[day - 1]
         bought[tag] = day
-        want = D('0.00001') if mode == 'enabled' else D(price(tag, 'above'))
+        want = D('0.00001')
         if after[PAID] != 1:
             failures.append(f'{tag}: {after[PAID]} purchases at once')
         if after[CASH] != want and '1 June' not in date:
@@ -230,7 +211,7 @@ def check_fresh(rows, mode, failures):
     return bought
 
 
-def check_reload(rows, marks, mode, failures, clicks, bought):
+def check_reload(rows, marks, failures, clicks, bought):
     reload = {tag: rows['reload', tag] for tag in CASES}
     if not any(reload.values()):
         failures.append('reload: no logs')
@@ -259,19 +240,17 @@ def check_reload(rows, marks, mode, failures, clicks, bought):
             failures.append('human USA click at 360.00001 did not buy')
         else:
             date, after = usa[hits[0]]
-            want = D('0.00001') if mode == 'enabled' else D('360.00001')
+            want = D('0.00001')
             if after[CASH] != want:
                 failures.append(f'human USA cash after click {after[CASH]} on {date}, expected {want}')
             if after[DEBT] > usa[hits[0] - 1][1][DEBT]:
                 failures.append('human USA debt grew at the click')
 
 
-def check(paths, mode, clicks):
+def check(paths, clicks):
     fresh, fresh_marks = parse_log(paths[0])
     reload, reload_marks = parse_log(paths[1])
     failures = []
-    if fresh_marks.get(('mode', mode), 0) != 1:
-        failures.append(f'fresh run mode is not {mode}')
     if not any(k[:2] == ('done', 'fresh') for k in fresh_marks):
         failures.append('fresh run did not finish')
     if not any(k[:2] == ('done', 'reload') for k in reload_marks):
@@ -281,9 +260,9 @@ def check(paths, mode, clicks):
     for state in sorted({s for _, _, states, _ in CASES.values() for s in states}):
         if not any(k[:3] == ('infra', str(state), 'yes') for k in fresh_marks):
             failures.append(f'state {state} infrastructure not raised')
-    bought = check_fresh(fresh, mode, failures)
-    check_reload(reload, reload_marks, mode, failures, clicks, bought)
-    print('\n'.join(failures) or f'check OK: {mode}, {len(bought)} AI purchases at price + .00001, '
+    bought = check_fresh(fresh, failures)
+    check_reload(reload, reload_marks, failures, clicks, bought)
+    print('\n'.join(failures) or f'check OK: {len(bought)} AI purchases at price + .00001, '
                                  f'none at or below; rewards after reload{", human click" if clicks else ""}')
     return bool(failures)
 
@@ -293,17 +272,15 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     b = sub.add_parser('build')
     b.add_argument('directory')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('--no-clicks', action='store_true')
     c.add_argument('logs', nargs=2)
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.directory, args.disabled, args.human_speed)
+        build(args.directory, args.human_speed)
         return 0
-    return check(args.logs, args.mode, not args.no_clicks)
+    return check(args.logs, not args.no_clicks)
 
 
 if __name__ == '__main__':

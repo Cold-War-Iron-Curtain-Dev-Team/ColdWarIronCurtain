@@ -1,4 +1,4 @@
-"""Batch 7: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 7: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off with -start_tag=VIE in 1949 (day 1 = 23 May); a USA daily counter drives the stages.
 Day 1 runs the direct matrix through the production click and eligibility (the bodies the scripted GUI
@@ -19,7 +19,7 @@ import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 
 MARK = 'SFR;'
 # row: (PP, price, faction, own loyalty delta)
@@ -153,15 +153,13 @@ def day_log(kind):
             '[?political_power|.3];[?sfr_cd];[?sfr_ct];[?show_vie_sect_gui];[?sfr_bits]"')
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_sfr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     cases = ' '.join(case(label, row, cash, pp, **kwargs) for label, row, cash, pp, kwargs, _ in matrix())
@@ -204,7 +202,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.sfr_day = 1 }}
   if = {{ limit = {{ {day(1)} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
   }}
   VIE = {{
    if = {{ limit = {{ is_ai = no }} {human} }}
@@ -243,7 +240,7 @@ def records(path):
     return cases, days, other
 
 
-def check_cases(cases, full, failures):
+def check_cases(cases, failures):
     expected = [(label, row, ok) for label, row, _, _, _, ok in matrix()]
     expected += [(label, row, None) for label, row, _ in receipt_cases()] + [('final_court', 114, True)]
     seen = [(label, row) for label, row, _ in cases if label != 'checkpoint_buy']
@@ -255,7 +252,7 @@ def check_cases(cases, full, failures):
     for (label, row, ok), (_, _, got) in zip(expected, cases):
         name = f'{label} {row}'
         if ok is None:
-            want = got['cash0'] + (receipts[row] if full else 0)
+            want = got['cash0'] + receipts[row]
             if got['cash'] != want or got['recent'] != 1 or got['debt'] != got['debt0']:
                 failures.append(f'{name}: receipt route {got}, expected cash {want} and cooldown')
             continue
@@ -263,7 +260,7 @@ def check_cases(cases, full, failures):
         clicks = 2 if label.startswith('replay') else 1
         if got['elig'] != (1 if ok else 0):
             failures.append(f'{name}: eligibility {got["elig"]}, expected {ok}')
-        want_cash = got['cash0'] - price if ok and full else got['cash0']
+        want_cash = got['cash0'] - price if ok else got['cash0']
         want_pp = got['pp0'] - pp if ok else got['pp0']
         want = {'cash': want_cash, 'pp': want_pp, 'flag': 1 if ok else 0, 'recent': 1 if ok else 0,
                 'debt': got['debt0'], 'rows': got['rows0'], 'cost': 0,
@@ -278,14 +275,14 @@ def check_cases(cases, full, failures):
         paid += ok
         refused += not ok
     print(f'direct matrix: {paid} paid, {refused} refused, {len(receipt_cases())} receipt routes, '
-          f'{"Full" if full else "Disabled"}')
+          f'{"Full"}')
 
 
 def bits(row):
     return 1 << sorted(ROWS).index(row)
 
 
-def check_ai(days, full, failures):
+def check_ai(days, failures):
     ai = days.get('ai', {})
     funded = {d: r for d, r in ai.items() if d < 40}
     unfunded = {d: r for d, r in ai.items() if d > 40}
@@ -306,24 +303,19 @@ def check_ai(days, full, failures):
                 failures.append(f'AI d{d}: unfunded purchase {new}')
             if row['debt'] != window[min(window)]['debt'] or row['rows'] != window[min(window)]['rows']:
                 failures.append(f'AI d{d}: debt or rows moved {row}')
-            if not full and delta != 0:
-                failures.append(f'AI d{d}: Disabled cash moved by {delta}')
-            if full and new and delta not in {-cost + r for r in (0, 5, 6, 10, 11, 12)}:
+            if new and delta not in {-cost + r for r in (0, 5, 6, 10, 11, 12)}:
                 failures.append(f'AI d{d}: bought {new} for {cost} but cash moved {delta}')
             bought += [(d, r, delta) for r in new]
     print(f'AI funded window: {len([b for b in bought if b[0] < 40])} paid rows {[(d, r) for d, r, _ in bought]}')
 
 
-def check(paths, mode):
+def check(paths):
     (fcases, fdays, fother), (rcases, rdays, rother) = (records(p) for p in paths)
-    full = mode == 'enabled'
     failures = []
-    if ['mode', mode] not in fother:
-        failures.append(f'fresh log is not {mode}')
     for name, other in (('fresh', fother), ('reload', rother)):
         if not any(p[0] == 'done' for p in other):
             failures.append(f'{name}: no completion marker')
-    check_cases(fcases, full, failures)
+    check_cases(fcases, failures)
     probes = {int(p[1]): int(p[2]) for p in fother if p[0] == 'probe'}
     print(f'cooldown probe (502 eligibility by day after a d1 purchase): {probes}')
     if probes.get(2) != 0 or probes.get(3) != 0 or probes.get(4) != 1:
@@ -333,7 +325,7 @@ def check(paths, mode):
     print(f'fresh court timer (VIE_Courted_Binh_Xuyen from d1) first absent on d{court}')
     if state.get(1, {}).get('court_bx') != 1 or court is None:
         failures.append(f'court timer not observed from day 1 (first absent {court})')
-    check_ai(fdays, full, failures)
+    check_ai(fdays, failures)
     reload = rdays.get('state', {})
     if reload:
         first = reload[min(reload)]
@@ -347,7 +339,7 @@ def check(paths, mode):
             failures.append(f'reload court expiry d{lapse} differs from fresh d{court}')
     else:
         failures.append('reload: no state log')
-    print('\n'.join(failures) or f'check OK ({mode})')
+    print('\n'.join(failures) or 'check OK')
     return bool(failures)
 
 
@@ -356,17 +348,15 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled, args.human_speed)
+        build(args.dir, args.human_speed)
         return 0
-    return check((args.fresh, args.reload), args.mode)
+    return check((args.fresh, args.reload))
 
 
 if __name__ == '__main__':

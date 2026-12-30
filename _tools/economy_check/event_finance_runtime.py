@@ -1,4 +1,4 @@
-"""Batch 3: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 3: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off USA in 1949 (23 May). Day 1 fires the migrated, repeatable FIN90.2 (2 D, paying option
 first, AI 70/30) to AI countries holding -1, 0, exactly 2 and 2.00001 D, and USA80.5 (20 D, paying
@@ -13,12 +13,11 @@ USA at human speed and answer by hand:
 Leave it running to h20, past the June close.
 """
 import argparse
-import re
 import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 
 MARK = 'EFR;'
 FIN_VARS = '[?FIN_90S_DEPRESSION_SEVERITY|.5];[?FIN_90S_COALITION_SUPPORT|.5];[?FIN_90S_ALIGNMENT|.5]'
@@ -39,15 +38,13 @@ def log(tag, kind):
     return f'{tag} = {{ {DEMOSCENE} log = "{MARK}{kind};{tag};{STATE}" }}'
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_efr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     day1 = ' '.join(f'{tag} = {{ {FIN_SETUP} set_variable = {{ currentMoney = {cash} }} country_event = {event} }}'
@@ -73,7 +70,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.efr_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.efr_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
    {day1}
   }}
   if = {{ limit = {{ check_variable = {{ global.efr_day < 9 }} }} {watch} }}
@@ -110,12 +106,9 @@ def records(path):
     return out
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = (records(p) for p in paths)
     failures = []
-    full = mode == 'enabled'
-    if ('mode', mode, []) not in fresh:
-        failures.append(f'fresh log is not {mode}')
     for name, rec in (('fresh', fresh), ('reload', reload)):
         if not any(r[0] == 'done' for r in rec):
             failures.append(f'{name}: no completion marker')
@@ -135,7 +128,7 @@ def check(paths, mode):
             failures.append(f'{tag}: debt or rows changed')
         if D(cash) <= price and paid:
             failures.append(f'{tag}: took the paying option at {cash}')
-        want = (D(cash) - price if full else D(cash)) if paid else D(cash)
+        want = D(cash) - price if paid else D(cash)
         if end['cash'] != want:
             failures.append(f'{tag}: cash {end["cash"]} != {want} ({"paid" if paid else "free"})')
         if not paid and event == 'FIN90.2' and end['alignment'] != 42:
@@ -151,11 +144,11 @@ def check(paths, mode):
                 and stale['cash'] == D('.5')):
             failures.append(f'h2: stale FIN90.60 click did not take option a without posting: {stale}')
         if not (paid60['demoscene'] == 1 and paid60['severity'] == 44 and paid60['coalition'] == 53
-                and paid60['cash'] == (D('.00001') if full else D('.50001'))):
+                and paid60['cash'] == D('.00001')):
             failures.append(f'h3: paid FIN90.60 click wrong: {paid60}')
-        if cia['cash'] != (D('.00001') if full else D('50.00001')):
+        if cia['cash'] != D('.00001'):
             failures.append(f'h4: CIA_ETH.18 cash {cia["cash"]}')
-        if full and eth.get(D(5), 0) - eth.get(D(4), 0) != 50:
+        if eth.get(D(5), 0) - eth.get(D(4), 0) != 50:
             failures.append(f'h4: ETH did not receive 50 once: {eth.get(D(4))} -> {eth.get(D(5))}')
         if not (after['alignment'] == 42 and after['coalition'] == 53 and after['cash'] == 2):
             failures.append(f'FIN90.2 timeout did not take option b without posting: {after}')
@@ -165,7 +158,7 @@ def check(paths, mode):
     except KeyError as missing:
         failures.append(f'missing human tick {missing}')
     print(f'AI surplus answers that paid: {paid_ai}')
-    print('\n'.join(failures) or f'check OK ({mode})')
+    print('\n'.join(failures) or 'check OK')
     return bool(failures)
 
 
@@ -174,17 +167,15 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled, args.human_speed)
+        build(args.dir, args.human_speed)
         return 0
-    return check((args.fresh, args.reload), args.mode)
+    return check((args.fresh, args.reload))
 
 
 if __name__ == '__main__':

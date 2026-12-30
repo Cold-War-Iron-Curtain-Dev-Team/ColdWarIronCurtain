@@ -1,7 +1,7 @@
 """Build and inspect an isolated VIE finance runtime overlay.
 
-    python _tools/economy_check/vie_finance_runtime.py build DIR [--disabled] [--human-speed]
-    python _tools/economy_check/vie_finance_runtime.py check --mode enabled|disabled FRESH.log RELOAD.log
+    python _tools/economy_check/vie_finance_runtime.py build DIR [--human-speed]
+    python _tools/economy_check/vie_finance_runtime.py check FRESH.log RELOAD.log
 
 Use an isolated profile, the 1949 bookmark and binary saves. Start hands-off with AI VIE;
 keep the log through 2 June. The test checkpoint on day 8 saves after the fresh probes.
@@ -16,7 +16,6 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from special_project_census import first, parse, render
-import rgo_finance_runtime as rgo
 
 D = Decimal
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
@@ -129,11 +128,11 @@ def target_probes():
     return '\n   '.join(blocks)
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     items = definitions()
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules',
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines',
                 'common/decisions', 'tests'):
         (out / sub).mkdir(parents=True)
     decisions = 'common/decisions/VIE.txt'
@@ -143,18 +142,6 @@ def build(directory, disabled, human_speed):
     (out / decisions).write_bytes(source[:timer] + source[timer:].replace(b'days_remove = 120', b'days_remove = 5', 1))
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / rgo.RULES).read_bytes()
-    if disabled:
-        text = rules.decode('ascii')
-        full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-                '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-        off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-               '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-        if text.count(full + '\r\n\t' + off) != 1:
-            raise ValueError('CWIC economy rule bodies not found exactly once')
-        rules = text.replace(full + '\r\n\t' + off,
-                             'default = ' + off[9:] + '\r\n\toption = ' + full[10:]).encode('ascii')
-    (out / rgo.RULES).write_bytes(rules)
     if not human_speed:
         (out / 'common/defines/zz_vfa.lua').write_text(
             'NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n', encoding='utf-8')
@@ -163,7 +150,6 @@ def build(directory, disabled, human_speed):
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.vfa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.vfa_day = 1 }} }}
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "VFA;mode;disabled" }} else = {{ log = "VFA;mode;enabled" }}
    set_global_flag = cwic_ft_obs_enabled
    VIE = {{ {probes(items)}
     {target_probes()}
@@ -219,11 +205,9 @@ def read_log(path):
     return result
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = map(read_log, paths)
     errors = []
-    if ('mode', mode) not in {key[:2] for key in fresh}:
-        errors.append('fresh mode missing or incorrect')
     for logs, phase in ((fresh, 'fresh'), (reload, 'reload')):
         if not any(key[:2] == ('done', phase) for key in logs):
             errors.append(f'{phase}: June completion marker missing')
@@ -250,8 +234,8 @@ def check(paths, mode):
             a, b = row(name, stage + '_before'), row(name, stage + '_after')
             if a is None or b is None:
                 continue
-            delta = D(price) if stage == 'paid' and mode == 'enabled' else D(0)
-            if name == 'Huu_USA_Economic_Agreement' and stage == 'paid' and mode == 'enabled':
+            delta = D(price) if stage == 'paid' else D(0)
+            if name == 'Huu_USA_Economic_Agreement' and stage == 'paid':
                 delta -= D('.3')
             if b[0] != a[0] - delta:
                 errors.append(f'{name} {stage}: cash {a[0]} -> {b[0]}, expected {a[0] - delta}')
@@ -291,7 +275,7 @@ def check(paths, mode):
             errors.append(f'Michelin timer not {phase} on reload')
     for logs, actor, threshold, price in ((fresh, 'ai', 6, '.025'), (reload, 'human', 6, '.1')):
         hits = [(D(key[2]), records[0][0]) for key, records in logs.items() if key[:2] == (actor, 'paid')]
-        want = D('.00001') + (D(price) if mode == 'disabled' else 0)
+        want = D('.00001') + 0
         if not hits or hits[0][0] <= threshold or D(hits[0][1]) != want:
             errors.append(f'{actor}: expected purchase after pin {threshold} leaving {want}, got {hits[:1]}')
     print('\n'.join(errors) if errors else 'check OK: gates, effects, target isolation, AI Michelin, reload expiry and human agriculture')
@@ -303,16 +287,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     b = sub.add_parser('build')
     b.add_argument('directory')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('logs', nargs=2)
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.directory, args.disabled, args.human_speed)
+        build(args.directory, args.human_speed)
         return 0
-    return check(args.logs, args.mode)
+    return check(args.logs)
 
 
 if __name__ == '__main__':

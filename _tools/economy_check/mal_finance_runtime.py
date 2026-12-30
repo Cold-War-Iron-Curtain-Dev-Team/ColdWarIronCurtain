@@ -1,4 +1,4 @@
-"""Batch 2d: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 2d: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off MAL in 1949. Reload the day-eight checkpoint as MAL at human speed.
 Tax relief starts blocked at .2 D; advance a day, buy, then advance one day for exact
@@ -10,7 +10,7 @@ import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 from ordinary_finance_census import MAL_CATEGORY, MAL_FILE, first, parse, render
 
 TAX = 'MAL_enact_chinese_business_tax_relief'
@@ -65,15 +65,13 @@ def probes(items):
     return '\n'.join(blocks)
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/decisions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/decisions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_mfa.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     source = (MOD / MAL_FILE).read_text(encoding='utf-8-sig')
@@ -102,7 +100,6 @@ def build(directory, disabled, human_speed):
   MAL = {{
    if = {{ limit = {{ check_variable = {{ global.mfa_day = 1 }} }}
     set_global_flag = cwic_ft_obs_enabled
-    if = {{ limit = {{ cwic_economy_disabled = yes }} log = "MFA;mode;disabled" }} else = {{ log = "MFA;mode;enabled" }}
     every_owned_state = {{ add_extra_state_shared_building_slots = 5 }}
     {probes(items)}
     set_variable = {{ lower_middle_tax_level_value = 5 }} set_variable = {{ corporate_tax_level_value = 5 }}
@@ -149,7 +146,7 @@ def records(path):
     return result
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = map(records, paths)
     errors = []
 
@@ -163,8 +160,7 @@ def check(paths, mode):
         b = row(data, name, stage + '_after')
         want = dict(a)
         if paid:
-            if mode == 'enabled':
-                want['currentMoney'] -= D(amount)
+            want['currentMoney'] -= D(amount)
             want['political_power'] -= pp
             # The dynamic variable reports magnitude. Only the human tax click crosses to the Chinese side.
             side = 1 if stage == 'click' and name == ACTION else -1
@@ -186,8 +182,8 @@ def check(paths, mode):
             if b[field] != target:
                 errors.append(f'{name} {stage} {field}: {a[field]} -> {b[field]}, expected {target}')
 
-    if ('mode', mode) not in fresh or ('done', 'fresh') not in fresh or any(k == 'activation' for k, _ in fresh):
-        errors.append('wrong mode, incomplete fresh run or AI purchase')
+    if ('done', 'fresh') not in fresh or any(k == 'activation' for k, _ in fresh):
+        errors.append('incomplete fresh run or AI purchase')
     for name in CASES:
         for stage in ('negative', 'zero', 'below', 'exact', 'short_pp', 'paid', 'limit'):
             if stage == 'limit' and name not in (EDU, SCHOOL, SERVICE, TAX):
@@ -216,16 +212,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     b = sub.add_parser('build')
     b.add_argument('directory')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('logs', nargs=2)
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.directory, args.disabled, args.human_speed)
+        build(args.directory, args.human_speed)
         return 0
-    return check(args.logs, args.mode)
+    return check(args.logs)
 
 
 if __name__ == '__main__':

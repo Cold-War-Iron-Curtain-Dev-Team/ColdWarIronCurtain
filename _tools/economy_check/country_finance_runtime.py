@@ -1,4 +1,4 @@
-"""Batch 2e: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 2e: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off SOV in 1949 (23 May). Day 1 runs direct probes of fifteen migrated decisions in USA
 or SOV scope: cash -1, 0, one tick below, exact and one tick above, PP one short and exact, stale
@@ -12,12 +12,11 @@ focus replaced by a fixture flag) costs exactly 100 D, then 100.00001. Leave it 
 June close and the light-industry expiry.
 """
 import argparse
-import re
 import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 from ordinary_finance_census import COUNTRY_OWNERS, first, parse, render
 
 MARK = 'CDF;'
@@ -253,16 +252,14 @@ def overlay_categories(text):
     return head + tail.replace(old, 'visible = {\n\t\thas_country_flag = cdf_light\n\t}', 1)
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
     for sub in ('common/on_actions', 'common/decisions/categories', 'common/bookmarks', 'common/defines',
-                'common/game_rules', 'tests'):
+                'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_cdf.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     from ordinary_finance_census import Mod, census
@@ -295,7 +292,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.cdf_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.cdf_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
    USA = {{
     capital_scope = {{ save_event_target_as = cdf_a }}
     random_owned_state = {{ limit = {{ is_capital = no }} save_event_target_as = cdf_b }}
@@ -367,7 +363,7 @@ def records(path):
     return result
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = map(records, paths)
     errors = []
 
@@ -377,7 +373,7 @@ def check(paths, mode):
     def expect(data, name, stage, money=0, pp=0, m1=0, m2=0):
         a, b = row(data, name, stage + '_before'), row(data, name, stage + '_after')
         want = dict(a)
-        want['currentMoney'] += money if mode == 'enabled' else 0
+        want['currentMoney'] += money
         want['political_power'] += pp
         for key, delta in (('cdf_m1', m1), ('cdf_m2', m2)):
             if delta is None:
@@ -390,8 +386,8 @@ def check(paths, mode):
             if b[key] != want[key]:
                 errors.append(f'{name} {stage} {key}: {a[key]} -> {b[key]}, expected {want[key]}')
 
-    if ('mode', mode) not in fresh or ('done', 'fresh') not in fresh:
-        errors.append('wrong mode or incomplete fresh run')
+    if ('done', 'fresh') not in fresh:
+        errors.append('incomplete fresh run')
     for name, case in CASES.items():
         price, short, pp, delta = D(case[2]), case[4], case[5], case[10]
         stages = ['negative', 'zero', 'below', 'exact'] + (['short_pp'] if short is not None else []) + ['paid']
@@ -459,16 +455,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     b = sub.add_parser('build')
     b.add_argument('directory')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('logs', nargs=2)
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.directory, args.disabled, args.human_speed)
+        build(args.directory, args.human_speed)
         return 0
-    return check(args.logs, args.mode)
+    return check(args.logs)
 
 
 if __name__ == '__main__':

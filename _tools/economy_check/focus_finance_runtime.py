@@ -1,4 +1,4 @@
-"""Batch 4: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 4: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off with -start_tag=SWE in 1949 (day 1 = 23 May). Day 1 loads the real focus trees of the 17
 funded starts onto AI host countries, completes each target's prerequisite chain (rewards run) and gives
@@ -21,14 +21,13 @@ Unpause at top speed and run past the 1 August close. The daily h pins (25, then
 paid, then 0) only hold cash steady between steps.
 """
 import argparse
-import re
 import sys
 from decimal import Decimal as D
 from pathlib import Path
 
 import ordinary_finance_census as census
-from jap_finance_runtime import MOD, RULES, disabled_rules
-from special_project_census import first, values
+from jap_finance_runtime import MOD
+from special_project_census import values
 
 MARK = 'FFR;'
 PREFIX = 'common/national_focus/'
@@ -126,20 +125,18 @@ def plans():
     return '\n'.join(out) + '\n'
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     focuses = focus_index()
     for _, target, _, extra, _ in HOSTS.values():
         if 'cwic_try_elective_spend' not in census.render(focuses[target]):
             raise ValueError(f'{target}: migrated start not present')
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules',
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines',
                 'common/ai_strategy_plans', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_ffr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     (out / 'common/ai_strategy_plans/zz_ffr.txt').write_text(plans())
@@ -179,7 +176,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.ffr_day = 1 }}
   if = {{ limit = {{ {day(1)} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
    {' '.join(setups)}
   }}
   {watch}
@@ -217,7 +213,7 @@ def records(path):
 PRICES = {focus: D(price) for focus, (_, price, _) in census.FOCUS_PAID.items()}
 
 
-def check_host(tag, rows, full, failures, start_index=0):
+def check_host(tag, rows, failures, start_index=0):
     tree, target, cash, _, kind = HOSTS[tag]
     price, cash = PRICES[target], D(cash)
     rows = rows[start_index:]
@@ -235,7 +231,7 @@ def check_host(tag, rows, full, failures, start_index=0):
         failures.append(f'{tag}: {target} never paid at {cash} D')
         return
     before, after = rows[paid_at - 1], rows[paid_at]
-    want = cash - price if full else cash
+    want = cash - price
     if after['cash'] != want:
         failures.append(f'{tag}: cash after start {after["cash"]} != {want}')
     if after['debt'] != before['debt'] or after['rows'] != before['rows']:
@@ -253,7 +249,7 @@ def check_host(tag, rows, full, failures, start_index=0):
         first_block, second_block = rows[done]['r1'], rows[done]['r2']
         if not first_block or rows[done - 1]['r1'] == first_block and target != 'PDG_Construct_Hotels_in_Amaliado':
             failures.append(f'{tag}: first completion block missing ({rows[done - 1]["r1"]} -> {first_block})')
-        if REWARDS[target][1] and full and second_block <= rows[done - 1]['r2']:
+        if REWARDS[target][1] and second_block <= rows[done - 1]['r2']:
             failures.append(f'{tag}: second completion block missing ({rows[done - 1]["r2"]} -> {second_block})')
     if kind == 'restart':
         idle = [n for n in range(paid_at, done) if not rows[n]['progress']]
@@ -267,18 +263,15 @@ def check_host(tag, rows, full, failures, start_index=0):
             failures.append(f'{tag}: paid restart charged or borrowed again')
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = (records(p) for p in paths)
     failures = []
-    full = mode == 'enabled'
-    if not any(r[0] == 'mode' and r[1] == mode for r in fresh):
-        failures.append(f'fresh log is not {mode}')
     for name, rec in (('fresh', fresh), ('reload', reload)):
         if not any(r[0] == 'done' for r in rec):
             failures.append(f'{name}: no completion marker')
     for tag in HOSTS:
         rows = [r for kind, t, _, r in fresh if kind == 'ai' and t == tag]
-        check_host(tag, rows, full, failures)
+        check_host(tag, rows, failures)
         if HOSTS[tag][4] != 'refuse':
             again = [r for kind, t, _, r in reload if kind == 'ai' and t == tag]
             if again and not any(r['done'] for r in again) and any(r['done'] for r in rows):
@@ -298,7 +291,7 @@ def check(paths, mode):
         paid = next(n for n, r in enumerate(human) if r['paid'])
         post = human[paid]
         pre = human[paid - 1] if paid else post
-        cash_ok = post['cash'] == D('.00001') if full else post['cash'] >= 25
+        cash_ok = post['cash'] == D('.00001')
         if not cash_ok or post['debt'] != pre['debt'] or post['rows'] != pre['rows']:
             failures.append(f'human: paid start left {post["cash"]} D or borrowed')
         if any(r['debt'] - post['debt'] >= 25 for r in human[paid:]):
@@ -310,7 +303,7 @@ def check(paths, mode):
             failures.append('human: paid flag not consumed')
     except StopIteration:
         failures.append('human: 583 never paid')
-    print('\n'.join(failures) or f'check OK ({mode})')
+    print('\n'.join(failures) or 'check OK')
     return bool(failures)
 
 
@@ -319,17 +312,15 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled, args.human_speed)
+        build(args.dir, args.human_speed)
         return 0
-    return check((args.fresh, args.reload), args.mode)
+    return check((args.fresh, args.reload))
 
 
 if __name__ == '__main__':

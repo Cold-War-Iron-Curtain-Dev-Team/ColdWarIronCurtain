@@ -18,6 +18,8 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import retired_rule
+
 ORACLE = '57a001e474'
 MOD = 'Cold War Iron Curtain'
 COMPLICATIONS = 'common/special_projects/prototype_rewards/cwic_space_complication_rewards.txt'
@@ -64,7 +66,7 @@ UNFUNDED_KEYS = ('cwic_space_unfunded_setback_low_tt', 'cwic_space_unfunded_n1_f
 def read(rev, relative):
     path = f'{MOD}/{relative}'
     if rev is None:
-        return Path(__file__).resolve().parents[2].joinpath(path).read_text(encoding='utf-8-sig')
+        return retired_rule.read(relative).decode('utf-8-sig').replace('\r\n', '\n')
     root = Path(__file__).resolve().parents[2]
     raw = subprocess.run(['git', 'show', f'{rev}:{path}'], cwd=root, capture_output=True, check=True).stdout
     return raw.decode('utf-8-sig')

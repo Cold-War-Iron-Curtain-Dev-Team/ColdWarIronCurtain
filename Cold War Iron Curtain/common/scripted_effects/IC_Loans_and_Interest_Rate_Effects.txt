@@ -1508,35 +1508,32 @@ set_reserve_rate = {
 }
 
 cwic_debt_rebuild_projection = {
-	if = {
-		limit = { cwic_economy_enabled = yes }
-		set_variable = { currentDebt = 0 }
-		set_variable = { domesticTotalDebt = 0 }
-		set_variable = { currentDebtPayments = 0 }
-		for_each_loop = {
-			array = debtTotalsArray
-			index = cwic_row
+	set_variable = { currentDebt = 0 }
+	set_variable = { domesticTotalDebt = 0 }
+	set_variable = { currentDebtPayments = 0 }
+	for_each_loop = {
+		array = debtTotalsArray
+		index = cwic_row
+		if = {
+			limit = { check_variable = { debtTotalsArray^cwic_row > 0 } }
+			add_to_variable = { currentDebt = debtTotalsArray^cwic_row }
 			if = {
-				limit = { check_variable = { debtTotalsArray^cwic_row > 0 } }
-				add_to_variable = { currentDebt = debtTotalsArray^cwic_row }
-				if = {
-					limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row = 2 } }
-					add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_row }
-				}
-				set_temp_variable = { purchase_amount_temp = debtTotalsArray^cwic_row }
-				set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^cwic_row }
-				set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^cwic_row }
-				if = {
-					limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row > 1900 } }
-					set_temp_variable = { purchase_amount_temp = 0 }
-				}
-				cwic_next_bilateral_payment = yes
-				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
+				limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row = 2 } }
+				add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_row }
 			}
+			set_temp_variable = { purchase_amount_temp = debtTotalsArray^cwic_row }
+			set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^cwic_row }
+			set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^cwic_row }
+			if = {
+				limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_row > 1900 } }
+				set_temp_variable = { purchase_amount_temp = 0 }
+			}
+			cwic_next_bilateral_payment = yes
+			add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
 		}
-		set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
-		set_variable = { cwic_monthly_balance = display_balance }
 	}
+	set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
+	set_variable = { cwic_monthly_balance = display_balance }
 }
 
 cwic_loan_refresh_draft = {

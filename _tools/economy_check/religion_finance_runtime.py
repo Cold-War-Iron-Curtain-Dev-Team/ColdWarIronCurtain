@@ -1,11 +1,9 @@
 """Build and inspect a disposable religion-campaign runtime overlay.
 
-    python _tools/economy_check/religion_finance_runtime.py build DIR [--disabled]
-    python _tools/economy_check/religion_finance_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/religion_finance_runtime.py build DIR 
+    python _tools/economy_check/religion_finance_runtime.py check FRESH.log RELOAD.log
 
 Run only in an isolated game profile. The overlay changes USA cash, PP and ideas, Canada's sphere,
-and state categories, HDI and missions. --disabled writes a BOM-free copy of the game rules with
-the CWIC_economy option bodies swapped.
 """
 import argparse
 from collections import Counter
@@ -20,7 +18,6 @@ D = Decimal
 STEP = D('0.00001')
 MARKER = 'RFA;'
 CASE_STATE, SPHERE_STATE, CAMPAIGN_STATE = 360, 1610, 1742
-RULES = 'common/game_rules/00_game_rules.txt'
 CELLS = (('rural', '0.2', D(10), D('0.5')), ('city', '0.5', D(34), D('1.8')),
          ('megalopolis', '0.98', D('168.75'), D(9)))
 BOUNDARIES = ('below', 'exact', 'above', 'zero', 'negative')
@@ -80,29 +77,14 @@ def campaign_log(kind):
     return f'log = "RFA;tick;{kind};[GetDateText];[?{CAMPAIGN_STATE}.ReligionChristianityCatholicMission|0]"'
 
 
-def build(directory, disabled):
+def build(directory):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     mod = Path(__file__).resolve().parents[2] / census.MOD
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((mod / bookmark).read_bytes())
-    rules = (mod / RULES).read_bytes()
-    if rules.startswith(b'\xef\xbb\xbf'):
-        raise ValueError('game rules unexpectedly carry a BOM')
-    if disabled:
-        text = rules.decode('ascii')
-        full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-                '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-        off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-               '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-        if text.count(full + '\r\n\t' + off) != 1:
-            raise ValueError('CWIC_economy rule bodies not found exactly once')
-        text = text.replace(full + '\r\n\t' + off,
-                            'default = ' + off[len('option = '):] + '\r\n\toption = ' + full[len('default = '):])
-        rules = text.encode('ascii')
-    (out / RULES).write_bytes(rules)
     (out / 'common/defines/zz_rfa.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n',
                                                    encoding='utf-8')
     (out / 'common/on_actions/zz_rfa_accept.txt').write_text(f'''on_actions = {{
@@ -110,7 +92,6 @@ def build(directory, disabled):
   add_to_variable = {{ global.rfa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.rfa_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "RFA;mode;disabled" }} else = {{ log = "RFA;mode;enabled" }}
    CAN = {{ set_variable = {{ Sphere_Leader = USA.id }} }}
    remove_ideas = policy_religion_temp_3
    set_variable = {{ rfa_cash0 = currentMoney }}
@@ -167,12 +148,12 @@ def parse_log(path):
     return pairs, arrays, marks, ticks
 
 
-def expected(label, cell, before, mode):
+def expected(label, cell, before):
     """Expected after-row values for one case: cash, PP, cost, stored D, selection, open, mission."""
     _, _, pp_price, d_price = cell
     paid = label in ('above', 'sphere')
     prechecked = label in REFUSALS
-    return (before[CASH] - (d_price if paid and mode == 'enabled' else 0),
+    return (before[CASH] - (d_price if paid else 0),
             before[PP] - (pp_price if paid else 0),
             before[COST] if prechecked else D(0),
             d_price if label == 'stale_price' else before[STORED_D],
@@ -181,15 +162,13 @@ def expected(label, cell, before, mode):
             D(12) if paid else before[15])
 
 
-def check(paths, mode):
+def check(paths):
     failures, total = [], 0
     labels = [(cell, label) for cell in CELLS for label in BOUNDARIES + REFUSALS] + [(CELLS[0], 'sphere')]
     for index, path in enumerate(paths):
         pairs, arrays, marks, ticks = parse_log(path)
         phases = ('post',) if index else ('fresh', 'post')
-        if not index and marks['mode', mode] != 1:
-            failures.append(f'{path}: missing mode {mode}')
-        if index and (any(k[0] == 'fresh' for k in pairs) or marks['mode', mode]):
+        if index and (any(k[0] == 'fresh' for k in pairs)):
             failures.append(f'{path}: fresh campaign repeated during reload')
         for phase in phases:
             if marks['matrix_done', phase] != 1:
@@ -206,7 +185,7 @@ def check(paths, mode):
                 if (before[CASH], before[PP], before[STORED_D], before[15]) != setup:
                     failures.append(f'{path}: {key} wrong setup {before}')
                 got = (after[CASH], after[PP], after[COST], after[STORED_D], after[SELECTED], after[OPEN], after[15])
-                want = expected(label, cell, before, mode)
+                want = expected(label, cell, before)
                 if got != want:
                     failures.append(f'{path}: {key} cash/PP/cost/stored/selected/open/mission {got}, expected {want}')
                 if before[1:9] != after[1:9] or before[16:] != after[16:]:
@@ -217,16 +196,14 @@ def check(paths, mode):
                     failures.append(f'{path}: {key} debt array entries changed or incomplete')
                 total += 1
         counters = [D(t[2]) for t in ticks if t[0] in ('start', 'change')]
-        if (not counters and not (index and mode == 'disabled')) or counters != sorted(counters, reverse=True):
+        if not counters or counters != sorted(counters, reverse=True):
             failures.append(f'{path}: campaign counter missing or not decreasing: {counters}')
-        if mode == 'disabled' and any(c != 12 for c in counters):
-            failures.append(f'{path}: Disabled campaign counter moved: {counters}')
-        if mode == 'enabled' and index and (not counters or counters[0] != 11):
+        if index and (not counters or counters[0] != 11):
             failures.append(f'{path}: reload did not continue the saved campaign: {counters}')
-        if not index and mode == 'enabled' and (not counters or counters[0] != 12):
+        if not index and (not counters or counters[0] != 12):
             failures.append(f'{path}: campaign did not start at 12: {counters}')
     print(f'cases: {total}')
-    print('\n'.join(failures[:100]) or f'religion finance runtime check OK ({mode})')
+    print('\n'.join(failures[:100]) or 'religion finance runtime check OK')
     return bool(failures)
 
 
@@ -235,16 +212,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     build_parser = sub.add_parser('build')
     build_parser.add_argument('directory')
-    build_parser.add_argument('--disabled', action='store_true')
     check_parser = sub.add_parser('check')
-    check_parser.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     check_parser.add_argument('logs', nargs=2, metavar=('FRESH', 'RELOAD'))
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            build(args.directory, args.disabled)
+            build(args.directory)
             return 0
-        return int(check(args.logs, args.mode))
+        return int(check(args.logs))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

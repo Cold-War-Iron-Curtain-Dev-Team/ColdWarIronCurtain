@@ -1,7 +1,7 @@
 """Build and inspect a disposable, in-engine special-project Finance acceptance overlay.
 
     python _tools/economy_check/special_project_runtime.py build DIR
-    python _tools/economy_check/special_project_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/special_project_runtime.py check FRESH.log RELOAD.log
 
 The overlay adds a fast USA/SOV fixture project that lists every paid generic complication,
 re-hosts the four paid project-reward options verbatim, and resolves each one on the running
@@ -167,7 +167,6 @@ set_variable = {{ currentMoney = 50 }}
 		effect = {{
 			add_to_variable = {{ global.fa_day = 1 }}
 			if = {{ limit = {{ check_variable = {{ global.fa_day = 1 }} }}
-				if = {{ limit = {{ cwic_economy_disabled = yes }} log = "SPA;mode;disabled" }} else = {{ log = "SPA;mode;enabled" }}
 				if = {{ limit = {{ has_dlc = "Gotterdammerung" }} log = "SPA;dlc;yes" }} else = {{ log = "SPA;dlc;no" }}
 			}}
 			every_country = {{
@@ -232,35 +231,33 @@ def parse(path):
             k, before = pending.pop(parts[2])
             natural.append((parts[2], k, int(parts[4]), before, numbers(parts[5:])))
         else:
-            markers[';'.join(parts[:2]) if kind in ('mode', 'dlc', 'matrix_done') else kind] += 1
+            markers[';'.join(parts[:2]) if kind in ('dlc', 'matrix_done') else kind] += 1
     return forced_rows, natural, picks, markers
 
 
-def expected(reward, case, before, mode, costs):
+def expected(reward, case, before, costs):
     """Return the expected ledger after one forced resolution, or None for a free-form check."""
     after = list(before)
     after[TEMP] = D(0)
-    enabled = mode == 'enabled'
     if reward == 'sp_cwic_space_cx_1001' and case.startswith('repeat'):
-        after[CASH] -= costs[reward] if enabled else 0
+        after[CASH] -= costs[reward]
     elif case == 'pp_low':
         after[PP] -= 25
     elif case == 'legacy_short':
-        if enabled:
-            after[CASH], after[DEBT] = D(0), before[DEBT] + D('0.2') - before[CASH]
-            return after, 'borrow'
+        after[CASH], after[DEBT] = D(0), before[DEBT] + D('0.2') - before[CASH]
+        return after, 'borrow'
     elif case == 'legacy_grant':
-        after[CASH] += D('0.25') if enabled else 0
+        after[CASH] += D('0.25')
     elif reward == f'fa_x_{COMPULSORY}':
         cost = costs[reward]
-        if enabled and before[CASH] >= cost:
+        if before[CASH] >= cost:
             after[CASH] -= cost
-        elif enabled:
+        else:
             after[CASH], after[DEBT] = D(0), before[DEBT] + cost - before[CASH]
             return after, 'borrow'
     else:
         paid = case == 'above'
-        if paid and enabled:
+        if paid:
             after[CASH] -= costs[reward]
         if reward == 'fa_x_sp_ev_sov_n1_failures_a' and not paid:
             after[PP] += 50
@@ -284,7 +281,7 @@ def compare_ledger(label, before, after, want, special, failures):
             failures.append(f'{label}: {name} {before[index]} -> {after[index]}, expected {want[index]}')
 
 
-def check(paths, mode):
+def check(paths):
     cx, exceptions = tables()
     costs = {r['reward']: r['money_d'] for r in cx}
     costs.update({f'fa_x_{token}': r['money_d'] for token, r in exceptions.items()})
@@ -295,8 +292,8 @@ def check(paths, mode):
     for index, path in enumerate(paths):
         forced_rows, natural, picks, markers = parse(path)
         reload = index > 0
-        if not reload and (markers[f'mode;{mode}'] != 1 or markers['dlc;yes'] != 1):
-            failures.append(f'{path}: missing mode {mode} or active Gotterdammerung marker')
+        if not reload and markers['dlc;yes'] != 1:
+            failures.append(f'{path}: missing active Gotterdammerung marker')
         phases = ('post',) if reload else ('fresh', 'post')
         if reload and (markers['started'] or markers['matrix_done;fresh']):
             failures.append(f'{path}: reload repeated the fixture start or fresh matrix')
@@ -311,7 +308,7 @@ def check(paths, mode):
             if before is None or after is None:
                 failures.append(f'{label}: incomplete before/after pair')
                 continue
-            want, special = expected(reward, case, before, mode, costs)
+            want, special = expected(reward, case, before, costs)
             compare_ledger(label, before, after, want, special, failures)
             total['forced'] += 1
         for tag, k, paid, before, after in natural:
@@ -320,7 +317,7 @@ def check(paths, mode):
                 failures.append(f'{label}: paid {paid} at cash {WATCH_CASH[k]}')
             want = list(before)
             want[TEMP] = D(0)
-            if paid and mode == 'enabled':
+            if paid:
                 want[CASH] -= WATCH_COST
             compare_ledger(label, before, after, want, '', failures)
             total[f'natural_k{k}'] += 1
@@ -328,7 +325,7 @@ def check(paths, mode):
             print(f'{Path(path).name}: {tag} ai={ai} option {option}: {count}')
     print(f'forced resolutions {total["forced"]}; natural paid-path cases '
           + ', '.join(f'{k}={total[k]}' for k in sorted(total) if k.startswith('natural')))
-    print('\n'.join(failures[:50]) or f'special-project runtime check OK ({mode})')
+    print('\n'.join(failures[:50]) or 'special-project runtime check OK')
     return bool(failures)
 
 
@@ -338,14 +335,13 @@ def main():
     b = subs.add_parser('build')
     b.add_argument('directory')
     c = subs.add_parser('check')
-    c.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     c.add_argument('logs', nargs='+')
     args = parser.parse_args()
     try:
         if args.command == 'build':
             build(args.directory)
             return 0
-        return int(check(args.logs, args.mode))
+        return int(check(args.logs))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

@@ -26,8 +26,6 @@
 # Inflation from the economy itself (deficits, shortages, money printing) moves the
 # rate and so the idea too, for any country.
 #
-# With the CWIC_economy game rule off nothing here runs and the ideas stay static.
-#
 # Variables:
 #   CWIC_inflation_idea_tier         last synced tier (0..5)
 #   CWIC_inflation_structural_bp     structural monthly inflation from content, x10000
@@ -77,86 +75,80 @@ cwic_inflation_idea_tier_targets = {
 # Game start (and new economies mid-game): the starting idea sets the starting rate.
 # Called from cwic_seed_conventional_economy after cwic_seed_starting_inflation.
 cwic_inflation_idea_seed = {
+	cwic_inflation_idea_read_tier = yes
+	set_variable = { CWIC_inflation_idea_tier = infl_idea_tier }
+	set_variable = { CWIC_inflation_structural_bp = 0 }
 	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		cwic_inflation_idea_read_tier = yes
-		set_variable = { CWIC_inflation_idea_tier = infl_idea_tier }
-		set_variable = { CWIC_inflation_structural_bp = 0 }
-		if = {
-			limit = { check_variable = { infl_idea_tier > 0 } }
-			cwic_inflation_idea_tier_targets = yes
-			set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
-			set_variable = { CWIC_inflation_mom = infl_mid }
-		}
+		limit = { check_variable = { infl_idea_tier > 0 } }
+		cwic_inflation_idea_tier_targets = yes
+		set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
+		set_variable = { CWIC_inflation_mom = infl_mid }
 	}
 }
 
 # Monthly, from income_effect right after cwic_inflation_monthly_pulse.
 cwic_inflation_idea_monthly_sync = {
 	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		if = {
-			limit = { NOT = { has_variable = CWIC_inflation_idea_tier } }
-			cwic_inflation_idea_read_tier = yes
-			set_variable = { CWIC_inflation_idea_tier = infl_idea_tier }
-		}
-		if = {
-			limit = { NOT = { has_variable = CWIC_inflation_structural_bp } }
-			set_variable = { CWIC_inflation_structural_bp = 0 }
-		}
-
-		# 1) Structural inflation fades slowly
-		multiply_variable = { CWIC_inflation_structural_bp = 0.985 }
-		if = {
-			limit = { check_variable = { CWIC_inflation_structural_bp < 2 } }
-			set_variable = { CWIC_inflation_structural_bp = 0 }
-		}
-
-		# 2) Content changed the idea since last month: turn that into an economic change
+		limit = { NOT = { has_variable = CWIC_inflation_idea_tier } }
 		cwic_inflation_idea_read_tier = yes
-		if = {
-			limit = { check_variable = { infl_idea_tier < CWIC_inflation_idea_tier } }
-			cwic_inflation_idea_tier_targets = yes
-			if = {
-				limit = { check_variable = { CWIC_inflation_structural_bp > infl_sustain_bp } }
-				set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
-			}
-			if = {
-				limit = { check_variable = { CWIC_inflation_mom > infl_mid } }
-				set_variable = { CWIC_inflation_mom = infl_mid }
-			}
-		}
-		else_if = {
-			limit = { check_variable = { infl_idea_tier > CWIC_inflation_idea_tier } }
-			cwic_inflation_idea_tier_targets = yes
-			if = {
-				limit = { check_variable = { CWIC_inflation_structural_bp < infl_sustain_bp } }
-				set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
-			}
-			if = {
-				limit = { check_variable = { CWIC_inflation_mom < infl_mid } }
-				set_variable = { CWIC_inflation_mom = infl_mid }
-			}
-		}
 		set_variable = { CWIC_inflation_idea_tier = infl_idea_tier }
-
-		# 3) Tier from the real rate, with hysteresis
-		# up (ascending, so a jump of several tiers resolves in one month)
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 0 } check_variable = { CWIC_inflation_mom > 0.012 } } set_variable = { CWIC_inflation_idea_tier = 1 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 1 } check_variable = { CWIC_inflation_mom > 0.020 } } set_variable = { CWIC_inflation_idea_tier = 2 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 2 } check_variable = { CWIC_inflation_mom > 0.033 } } set_variable = { CWIC_inflation_idea_tier = 3 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 3 } check_variable = { CWIC_inflation_mom > 0.066 } } set_variable = { CWIC_inflation_idea_tier = 4 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 4 } check_variable = { CWIC_inflation_mom > 0.124 } } set_variable = { CWIC_inflation_idea_tier = 5 } }
-		# down (descending)
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 5 } check_variable = { CWIC_inflation_mom < 0.100 } } set_variable = { CWIC_inflation_idea_tier = 4 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 4 } check_variable = { CWIC_inflation_mom < 0.053 } } set_variable = { CWIC_inflation_idea_tier = 3 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 3 } check_variable = { CWIC_inflation_mom < 0.027 } } set_variable = { CWIC_inflation_idea_tier = 2 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 2 } check_variable = { CWIC_inflation_mom < 0.017 } } set_variable = { CWIC_inflation_idea_tier = 1 } }
-		if = { limit = { check_variable = { CWIC_inflation_idea_tier = 1 } check_variable = { CWIC_inflation_mom < 0.010 } } set_variable = { CWIC_inflation_idea_tier = 0 } }
-
-		# 4) Show the matching idea
-		cwic_inflation_idea_apply_tier = yes
 	}
+	if = {
+		limit = { NOT = { has_variable = CWIC_inflation_structural_bp } }
+		set_variable = { CWIC_inflation_structural_bp = 0 }
+	}
+
+	# 1) Structural inflation fades slowly
+	multiply_variable = { CWIC_inflation_structural_bp = 0.985 }
+	if = {
+		limit = { check_variable = { CWIC_inflation_structural_bp < 2 } }
+		set_variable = { CWIC_inflation_structural_bp = 0 }
+	}
+
+	# 2) Content changed the idea since last month: turn that into an economic change
+	cwic_inflation_idea_read_tier = yes
+	if = {
+		limit = { check_variable = { infl_idea_tier < CWIC_inflation_idea_tier } }
+		cwic_inflation_idea_tier_targets = yes
+		if = {
+			limit = { check_variable = { CWIC_inflation_structural_bp > infl_sustain_bp } }
+			set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
+		}
+		if = {
+			limit = { check_variable = { CWIC_inflation_mom > infl_mid } }
+			set_variable = { CWIC_inflation_mom = infl_mid }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { infl_idea_tier > CWIC_inflation_idea_tier } }
+		cwic_inflation_idea_tier_targets = yes
+		if = {
+			limit = { check_variable = { CWIC_inflation_structural_bp < infl_sustain_bp } }
+			set_variable = { CWIC_inflation_structural_bp = infl_sustain_bp }
+		}
+		if = {
+			limit = { check_variable = { CWIC_inflation_mom < infl_mid } }
+			set_variable = { CWIC_inflation_mom = infl_mid }
+		}
+	}
+	set_variable = { CWIC_inflation_idea_tier = infl_idea_tier }
+
+	# 3) Tier from the real rate, with hysteresis
+	# up (ascending, so a jump of several tiers resolves in one month)
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 0 } check_variable = { CWIC_inflation_mom > 0.012 } } set_variable = { CWIC_inflation_idea_tier = 1 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 1 } check_variable = { CWIC_inflation_mom > 0.020 } } set_variable = { CWIC_inflation_idea_tier = 2 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 2 } check_variable = { CWIC_inflation_mom > 0.033 } } set_variable = { CWIC_inflation_idea_tier = 3 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 3 } check_variable = { CWIC_inflation_mom > 0.066 } } set_variable = { CWIC_inflation_idea_tier = 4 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 4 } check_variable = { CWIC_inflation_mom > 0.124 } } set_variable = { CWIC_inflation_idea_tier = 5 } }
+	# down (descending)
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 5 } check_variable = { CWIC_inflation_mom < 0.100 } } set_variable = { CWIC_inflation_idea_tier = 4 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 4 } check_variable = { CWIC_inflation_mom < 0.053 } } set_variable = { CWIC_inflation_idea_tier = 3 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 3 } check_variable = { CWIC_inflation_mom < 0.027 } } set_variable = { CWIC_inflation_idea_tier = 2 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 2 } check_variable = { CWIC_inflation_mom < 0.017 } } set_variable = { CWIC_inflation_idea_tier = 1 } }
+	if = { limit = { check_variable = { CWIC_inflation_idea_tier = 1 } check_variable = { CWIC_inflation_mom < 0.010 } } set_variable = { CWIC_inflation_idea_tier = 0 } }
+
+	# 4) Show the matching idea
+	cwic_inflation_idea_apply_tier = yes
 }
 
 # Holds exactly the idea for CWIC_inflation_idea_tier

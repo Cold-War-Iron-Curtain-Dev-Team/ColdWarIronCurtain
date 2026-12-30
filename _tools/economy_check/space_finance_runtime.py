@@ -1,15 +1,14 @@
 """Build and inspect a disposable runtime overlay for batch 1 (space launches, joint mission).
 
-    python _tools/economy_check/space_finance_runtime.py build DIR [--disabled] [--human-speed]
-    python _tools/economy_check/space_finance_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/space_finance_runtime.py build DIR [--human-speed]
+    python _tools/economy_check/space_finance_runtime.py check FRESH.log RELOAD.log
 
 Run only in an isolated game profile. The fresh run (hands-off USA) drives AI launches for USA and
 SOV through pinned cash stages and sends the joint invitation to AI members at five cash levels.
 A binary reload as the human USA repeats the AI cases on other countries (SOV probe launch, five
 new members) and sends the joint invitation to USA four times: .2 left to time out, .50001 left to
-time out, then .5 and .50001 for clicks. --human-speed omits the unbound game-speed define, for the
-clicking reload. --disabled writes a BOM-free copy of the game rules with the CWIC_economy option
-bodies swapped.
+time out, then .5 and .50001 for clicks. --human-speed omits the unbound game-speed define for the
+clicking reload.
 """
 import argparse
 import sys
@@ -19,7 +18,6 @@ from pathlib import Path
 
 D = Decimal
 MARKER = 'SFA;'
-RULES = 'common/game_rules/00_game_rules.txt'
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
 LEDGER_VARS = ('currentMoney', 'currentDebt', 'currentDebtPayments', 'CWIC_fx_reserves', 'debtTotalsArray^num',
                'debtPaymentArray^num', 'debtOwnerArray^num', 'debtOwnerDomesticStatusArray^num',
@@ -95,28 +93,13 @@ def human_branch():
     return '\n   '.join(out)
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    if rules.startswith(b'\xef\xbb\xbf'):
-        raise ValueError('game rules unexpectedly carry a BOM')
-    if disabled:
-        text = rules.decode('ascii')
-        full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-                '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-        off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-               '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-        if text.count(full + '\r\n\t' + off) != 1:
-            raise ValueError('CWIC_economy rule bodies not found exactly once')
-        text = text.replace(full + '\r\n\t' + off,
-                            'default = ' + off[len('option = '):] + '\r\n\toption = ' + full[len('default = '):])
-        rules = text.encode('ascii')
-    (out / RULES).write_bytes(rules)
     if not human_speed:
         (out / 'common/defines/zz_sfa.lua').write_text(
             'NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n', encoding='utf-8')
@@ -134,7 +117,6 @@ def build(directory, disabled, human_speed):
   }}
   if = {{ limit = {{ check_variable = {{ global.sfa_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "SFA;mode;disabled" }} else = {{ log = "SFA;mode;enabled" }}
    {launch_setup()}
    {joint(FRESH_JOINT)}
   }}
@@ -185,7 +167,7 @@ MODIFIER = {'sat': 12, 'crew': 13, 'probe': 14}
 FLAG = 15
 
 
-def check_launches(rows, mode, failures):
+def check_launches(rows, failures):
     """Fresh AI stages: no purchase at or below the price; one at price + .00001, posting only in Full.
 
     The daily log runs before the pin, so days day+1..end show the outcome of the pinned days."""
@@ -215,13 +197,13 @@ def check_launches(rows, mode, failures):
             if not hits:
                 failures.append(f'{tag} stage {cash}: AI did not buy {bought}')
                 continue
-            want = D('0.00001') if mode == 'enabled' else D(cash)
+            want = D('0.00001')
             if hits[0][CASH] != want:
                 failures.append(f'{tag} {bought} at {cash}: cash after {hits[0][CASH]}, expected {want}')
     return total
 
 
-def check_joint(rows, marks, tags, key, mode, failures):
+def check_joint(rows, marks, tags, key, failures):
     total = 0
     for tag, cash in tags.items():
         before = [r for r in rows['jbefore', tag] if r[0] == cash]
@@ -237,7 +219,7 @@ def check_joint(rows, marks, tags, key, mode, failures):
         last = later[min(len(later) - 1, 2)]
         upkeep = marks.get(('upkeep', tag, 'yes'), 0)
         paid = D(cash) > D('0.5') and upkeep
-        want_cash = base[CASH] - (D('0.5') if paid and mode == 'enabled' else 0)
+        want_cash = base[CASH] - (D('0.5') if paid else 0)
         total += 1
         if (last[CASH], last[DEBT], last[4:9], last[FLAG]) != (want_cash, base[DEBT], base[4:9], D(1) if paid else D(0)):
             failures.append(f'{tag} at {cash}: cash/debt/rows/flag {last[CASH]} {last[DEBT]} {last[4:9]} {last[15]}, '
@@ -245,7 +227,7 @@ def check_joint(rows, marks, tags, key, mode, failures):
     return total
 
 
-def check_human(rows, mode, failures, clicks):
+def check_human(rows, failures, clicks):
     """USA invitations: paid only above .5 (cash falls by .5 in Full); debt and debt rows never grow.
 
     The June close falls inside the timeout windows, so debt is checked day over day, not against the start."""
@@ -273,7 +255,7 @@ def check_human(rows, mode, failures, clicks):
                 failures.append(f'human {label} at {cash}: debt or debt rows grew')
                 break
         if paid:
-            want = D('0.00001') if mode == 'enabled' else D(cash)
+            want = D('0.00001')
             if flagged[0][CASH] != want:
                 failures.append(f'human {label}: cash after payment {flagged[0][CASH]}, expected {want}')
         elif window[-1][CASH] != D(cash):
@@ -281,7 +263,7 @@ def check_human(rows, mode, failures, clicks):
     return total
 
 
-def check_probe(rows, mode, failures):
+def check_probe(rows, failures):
     """Reload: SOV pinned at exactly 3 for two days, then 3.00001."""
     series = sorted((day, values) for key, day, _, values in rows['launch', 'SOV'] if key == 'reload')
     hits = [v for _, v in series if v[MODIFIER['probe']]]
@@ -294,29 +276,25 @@ def check_probe(rows, mode, failures):
     if not hits:
         failures.append('reload: SOV did not buy the probe at 3.00001')
         return 2
-    want = D('0.00001') if mode == 'enabled' else D('3.00001')
+    want = D('0.00001')
     if hits[0][CASH] != want:
         failures.append(f'reload: SOV probe cash after {hits[0][CASH]}, expected {want}')
     return 2
 
 
-def check(paths, mode, clicks):
+def check(paths, clicks):
     failures, total = [], 0
     for index, path in enumerate(paths):
         rows, marks = parse_log(path)
         if not index:
-            if marks.get(('mode', mode)) != 1:
-                failures.append(f'{path}: missing mode {mode}')
-            total += check_launches(rows, mode, failures)
-            total += check_joint(rows, marks, FRESH_JOINT, '', mode, failures)
+            total += check_launches(rows, failures)
+            total += check_joint(rows, marks, FRESH_JOINT, '', failures)
             continue
-        if marks.get(('mode', mode)):
-            failures.append(f'{path}: fresh setup repeated during reload')
-        total += check_joint(rows, marks, RELOAD_JOINT, 'reload', mode, failures)
-        total += check_probe(rows, mode, failures)
-        total += check_human(rows, mode, failures, clicks)
+        total += check_joint(rows, marks, RELOAD_JOINT, 'reload', failures)
+        total += check_probe(rows, failures)
+        total += check_human(rows, failures, clicks)
     print(f'cases: {total}')
-    print('\n'.join(failures[:100]) or f'space finance runtime check OK ({mode})')
+    print('\n'.join(failures[:100]) or 'space finance runtime check OK')
     return bool(failures)
 
 
@@ -325,18 +303,16 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     build_parser = sub.add_parser('build')
     build_parser.add_argument('directory')
-    build_parser.add_argument('--disabled', action='store_true')
     build_parser.add_argument('--human-speed', action='store_true')
     check_parser = sub.add_parser('check')
-    check_parser.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     check_parser.add_argument('--no-clicks', action='store_true', help='reload without the two human clicks')
     check_parser.add_argument('logs', nargs=2, metavar=('FRESH', 'RELOAD'))
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            build(args.directory, args.disabled, args.human_speed)
+            build(args.directory, args.human_speed)
             return 0
-        return int(check(args.logs, args.mode, not args.no_clicks))
+        return int(check(args.logs, not args.no_clicks))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

@@ -9,7 +9,7 @@ A gift stays as written: the recipient always gets the full amount. Next to it g
     hidden_effect = { set_temp_variable = { cwic_gft_q = 500 } cwic_gft_<type> = yes cwic_gift_from_USA = yes }
 which IC_Arms_Effects.txt turns into units leaving the donor's stockpile and a bill for those it lacked.
 cwic_sale_from_* takes the units but never bills. The same run frees scripted licences from civilian factories and starts
-technical help next to technical advisor spirits. All of it does nothing with the Economy rule Disabled.
+technical help next to technical advisor spirits.
 
 strip() removes everything this tool writes; the censuses compare the rest with their oracles.
 """
@@ -27,6 +27,7 @@ DONORS = ('USA', 'SOV', 'FRA', 'ENG', 'PRC')
 
 CHARGE = re.compile(r' hidden_effect = \{ set_temp_variable = \{ cwic_gft_q = \S+ \} cwic_gft_\w+ = yes cwic_(?:gift|sale)_from_[A-Z]{3} = yes \}')
 HELP = re.compile(r' cwic_scripted_help_[A-Z]{3} = yes')
+# How licences were freed while the Economy Simulation rule existed; strip() still meets it in old revisions.
 LICENCE = 'if = { limit = { cwic_economy_disabled = yes } '
 
 # Files that are not gifts at all: captured weapons, test helpers and operations that already debit France.
@@ -179,7 +180,7 @@ def rewrite(path, text, known, report=None):
             free = re.sub(r'cost_factor\s*=\s*\d+', 'cost_factor = 0', old)
             if free == old:
                 free = old.replace('{', '{ cost_factor = 0', 1)
-            edits.append((start, end, f'{LICENCE}{old} }} else = {{ {free} }}'))
+            edits.append((start, end, free))
         elif name == 'add_timed_idea':
             end = close(plain, inside)
             donor = HELPERS.get(field(plain[inside:end - 1], 'idea'))

@@ -1,4 +1,4 @@
-"""Batch 5: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 5: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off as SOV in 1949 (day 1 = 23 May). The day-12 checkpoint (3 June) falls after the June close and
 before any batch 5 event fires; the three events are fire_only_once, so the fresh run and the reload each
@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 
 MARK = 'RER;'
 CHECKPOINT, AI_DAY = 12, 14
@@ -38,15 +38,13 @@ def log(tag, kind):
     return f'{tag} = {{ {MARKERS} log = "{MARK}{kind};{tag};{STATE}" }}'
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_rer.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     fire = ' '.join(f'{tag} = {{ set_variable = {{ currentMoney = {cash} }} {log(tag, "fired")} country_event = {event} }}'
@@ -67,7 +65,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.rer_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.rer_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
   }}
   if = {{ limit = {{ check_variable = {{ global.rer_day = {CHECKPOINT} }} }} set_variable = {{ global.rer_ckpt = 1 }} }}
   if = {{ limit = {{ SOV = {{ is_ai = yes }} }}
@@ -108,12 +105,9 @@ def answered(rows, before, tag):
     return next((r for r in rows if r['day'] > before['day'] and any(r[k] != before[k] for k in keys)), None)
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = (records(p) for p in paths)
     failures = []
-    full = mode == 'enabled'
-    if ('mode', mode, []) not in fresh:
-        failures.append(f'fresh log is not {mode}')
     for name, rec in (('fresh', fresh), ('reload', reload)):
         if not any(r[0] == 'done' for r in rec):
             failures.append(f'{name}: no completion marker')
@@ -125,10 +119,9 @@ def check(paths, mode):
             continue
         after = answered(rows, fired, tag)
         if after is None:
-            if full:
-                failures.append(f'{tag}: no answer observed')
+            failures.append(f'{tag}: no answer observed')
             after = rows[-1]
-        if after['cash'] != D(cash) + (grant if full else 0):
+        if after['cash'] != D(cash) + grant:
             failures.append(f'{tag}: cash {after["cash"]} after {event}, want the receiving option only')
         if after['debt'] != fired['debt'] or after['rows'] != fired['rows']:
             failures.append(f'{tag}: borrowed at {cash} D')
@@ -141,24 +134,24 @@ def check(paths, mode):
     human = {r['h']: r for k, _, r in reload if k == 'human'}
     try:
         h1, h2, h6, h7 = human[D(1)], human[D(2)], human[D(6)], human[D(7)]
-        if h2['cash'] != (D('.00001') if full else D('45.00001')) or not h2['dalian'] or h2['owner'] != 1:
+        if h2['cash'] != D('.00001') or not h2['dalian'] or h2['owner'] != 1:
             failures.append(f'h1: paid sov_jvs.5.a wrong: {h2}')
         if h2['debt'] != h1['debt'] or h2['rows'] != h1['rows']:
             failures.append('h1: sov_jvs.5.a borrowed')
-        if h7['cash'] != (D('240') if full else D('190')) or h7['education'] != h6['education']:
+        if h7['cash'] != D('240') or h7['education'] != h6['education']:
             failures.append(f'h6: stale KMT_50s_Mainland.25.a did not take option c without posting: {h7}')
         # SOV's own sov_jvs.4 (scheduled at startup, unchanged) may time out in the window and post 30 D,
         # so the timeout is judged on the day the BGS marker moves.
         moved = next((h for h in sorted(human) if h > 10 and human[h]['bgs'] != human[h - 1]['bgs']), None)
         if moved is None or human[moved]['bgs'] - human[moved - 1]['bgs'] != D('0.015') \
-                or human[moved]['cash'] - human[moved - 1]['cash'] != (10 if full else 0) \
+                or human[moved]['cash'] - human[moved - 1]['cash'] != 10 \
                 or human[moved]['debt'] != human[moved - 1]['debt']:
             failures.append(f'h10: Ollenhauer57.4 timeout did not take option a: {moved and human[moved]}')
         if len({(r['debt'], r['rows']) for h, r in human.items() if h <= 10}) != 1:
             failures.append('human debt or rows changed while the batch 5 events were answered')
     except KeyError as missing:
         failures.append(f'missing human tick {missing}')
-    print('\n'.join(failures) or f'check OK ({mode})')
+    print('\n'.join(failures) or 'check OK')
     return bool(failures)
 
 
@@ -167,17 +160,15 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled, args.human_speed)
+        build(args.dir, args.human_speed)
         return 0
-    return check((args.fresh, args.reload), args.mode)
+    return check((args.fresh, args.reload))
 
 
 if __name__ == '__main__':

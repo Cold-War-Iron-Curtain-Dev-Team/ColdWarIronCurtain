@@ -1,7 +1,7 @@
 """Build and inspect a disposable, in-engine Finance acceptance overlay.
 
     python _tools/economy_check/finance_runtime.py build DIR
-    python _tools/economy_check/finance_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/finance_runtime.py check FRESH.log RELOAD.log
 
 The overlay mutates DDR and must only be used in an isolated scratch profile. It derives
 card rows and historical controls from revision ac9fecb840. Controls compare sampled
@@ -286,9 +286,7 @@ log = "{MARKER}grant;[?currentMoney|.5]"
     legacy = prep('0.1') + snap('legacy_exact', 0, 0) + '''set_temp_variable = { money_change_temp = -0.1 }
 cwic_change_money = yes
 ''' + snap('legacy_exact', 1, 0)
-    fresh = f'''if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARKER}mode;disabled" }}
-else = {{ log = "{MARKER}mode;enabled" }}
-if = {{ limit = {{ is_ai = yes }} log = "{MARKER}actor;[THIS.GetTag];[GetDateText];ai" }}
+    fresh = f'''if = {{ limit = {{ is_ai = yes }} log = "{MARKER}actor;[THIS.GetTag];[GetDateText];ai" }}
 else = {{ log = "{MARKER}actor;[THIS.GetTag];[GetDateText];human" }}
 ''' + cases + direct + legacy + action('pre_save', 9, prep()) + f'''
 log = "{MARKER}fresh_done"
@@ -350,7 +348,7 @@ def number(text):
 
 def parse(paths):
     names = {number: name for name, number in CASES.items()}
-    rows, temps, api, markers, grants, modes, previews, actors = {}, {}, {}, [], [], [], {}, []
+    rows, temps, api, markers, grants, previews, actors = {}, {}, {}, [], [], {}, []
     for path in paths:
         for line in Path(path).read_text(encoding='utf-8-sig', errors='replace').splitlines():
             if MARKER not in line:
@@ -372,8 +370,6 @@ def parse(paths):
                 api[pieces[1]] = tuple(map(number, pieces[2:]))
             elif kind == 'grant':
                 grants.append(number(pieces[1]))
-            elif kind == 'mode':
-                modes.append(pieces[1])
             elif kind == 'preview':
                 previews[int(pieces[1])] = number(pieces[2])
             elif kind == 'actor':
@@ -384,7 +380,7 @@ def parse(paths):
                 continue
             else:
                 raise ValueError(f'{path}: unknown marker {kind}')
-    return rows, temps, api, [m for m in markers if m != 'observer_enabled'], grants, modes, previews, actors
+    return rows, temps, api, [m for m in markers if m != 'observer_enabled'], grants, previews, actors
 
 
 def classify(case):
@@ -392,10 +388,10 @@ def classify(case):
     return (kind, int(tail)) if tail.isdigit() else (case, 10)
 
 
-def check_accept(case, before, after, mode, reference, failures):
+def check_accept(case, before, after, reference, failures):
     kind, d = classify(case)
     reset = kind != 'repeat'
-    cost = D(COSTS[d] or 0) if mode == 'enabled' else D(0)
+    cost = D(COSTS[d] or 0)
     for field in LEDGER:
         if before[field] != after[field]:
             failures.append(f'{case}: {field} changed {before[field]} -> {after[field]}')
@@ -428,8 +424,8 @@ def check_accept(case, before, after, mode, reference, failures):
                                 f'{control_after[field] - control_before[field]}')
 
 
-def check(paths, mode):
-    rows, temps, api, markers, grants, modes, previews, actors = parse(paths)
+def check(paths):
+    rows, temps, api, markers, grants, previews, actors = parse(paths)
     failures = []
     if len(paths) != 2:
         failures.append('require separate fresh and reload log segments')
@@ -442,8 +438,6 @@ def check(paths, mode):
         failures.append(f'unexpected actor: {actors}')
     else:
         print('actor:', ';'.join(actors[0]))
-    if modes != [mode]:
-        failures.append(f'game rule mode {modes}, expected {mode}')
     expected_previews = {card: D(1) for card in CARDS}
     if previews != expected_previews:
         failures.append(f'stale previews were not all eligible: {previews}')
@@ -479,9 +473,9 @@ def check(paths, mode):
             if kind == 'success' and d not in RANDOM and reference and before != reference[0]:
                 failures.append(f'{case}: opening state differs from historical control')
             if d <= 12 and not kind.startswith('card_'):
-                check_accept(case, before, after, mode, reference, failures)
+                check_accept(case, before, after, reference, failures)
             else:
-                cost = D(COSTS[d] or 0) if mode == 'enabled' else D(0)
+                cost = D(COSTS[d] or 0)
                 if after['cash'] != before['cash'] - cost:
                     failures.append(f'{case}: incorrect cash debit')
                 if any(before[field] != after[field] for field in LEDGER):
@@ -523,7 +517,7 @@ def check(paths, mode):
             if row is None or row['cash'] != cash:
                 failures.append(f'{case}: opening cash was not {cash}')
         row = rows.get((f'above_{d}', 'after'))
-        if row is not None and row['cash'] != (STEP if mode == 'enabled' else D(COSTS[d]) + STEP):
+        if row is not None and row['cash'] != STEP:
             failures.append(f'above_{d}: closing cash {row["cash"]}')
         if rows.get((f'pp15_{d}', 'before'), {}).get('pp') != PP_COSTS[d]:
             failures.append(f'pp15_{d}: PP boundary setup did not reach {PP_COSTS[d]}')
@@ -543,13 +537,13 @@ def check(paths, mode):
     if before is None or after is None:
         failures.append('legacy exact: missing before/after')
     else:
-        expected = D(0) if mode == 'enabled' else before['cash']
+        expected = D(0)
         if after['cash'] != expected or after['debt'] != before['debt'] or after['totals_n'] != before['totals_n'] or after['fx'] != before['fx']:
             failures.append('legacy exact: unexpected cash, debt or FX')
     before, after = rows.get(('mandatory', 'before')), rows.get(('mandatory', 'after'))
     if before is None or after is None:
         failures.append('mandatory: missing before/after')
-    elif mode == 'enabled':
+    else:
         if after['debt'] != before['debt'] + D('.5'):
             failures.append('mandatory: expected 0.5 principal')
         for field in ('totals_n', 'payments_n', 'owners_n', 'status_n', 'interest_n'):
@@ -558,26 +552,24 @@ def check(paths, mode):
         for field in ('totals_0', 'payments_0', 'owners_0', 'status_0', 'interest_0', 'fx'):
             if before[field] != after[field]:
                 failures.append(f'mandatory: existing {field} changed')
-    elif any(before[field] != after[field] for field in FIELDS):
-        failures.append('mandatory: Disabled changed state')
     for case in ('api', 'grant'):
         before, after = rows.get((case, 'before')), rows.get((case, 'after'))
         if before is None or after is None:
             failures.append(f'{case}: missing financial snapshots')
         elif any(before[field] != after[field] for field in LEDGER):
             failures.append(f'{case}: debt schedule or FX changed')
-    expected_first = D('.9') if mode == 'enabled' else D('1')
+    expected_first = D('.9')
     expected_api = {'first': (expected_first, D(0), D(1)),
                     'again': (expected_first, D(0), D(0)),
                     'poor': (expected_first, D(0), D(0))}
     if api != expected_api:
         failures.append(f'API rows {api}, expected {expected_api}')
-    if grants != [D('1.25') if mode == 'enabled' else D('1')]:
+    if grants != [D('1.25')]:
         failures.append(f'grant {grants}')
     for failure in failures:
         print('FAIL', failure)
     if not failures:
-        print(f'PASS {mode}: {rejected} rejected, {accepted} accepted against legacy controls, API and grant; reload marker present')
+        print(f'PASS: {rejected} rejected, {accepted} accepted against legacy controls, API and grant; reload marker present')
     return bool(failures)
 
 
@@ -737,14 +729,13 @@ def main():
     b = subs.add_parser('build')
     b.add_argument('directory')
     c = subs.add_parser('check')
-    c.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     c.add_argument('logs', nargs='+')
     args = parser.parse_args()
     try:
         if args.command == 'build':
             build(args.directory)
             return 0
-        return int(check(args.logs, args.mode))
+        return int(check(args.logs))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

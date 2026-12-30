@@ -47,11 +47,8 @@ cwic_apply_consumer_goods_pressure_master = {
 	# ============================================================
 	set_temp_variable = { cg_outdated_cap = 1 }
 	set_temp_variable = { cg_outdated_free = 0 }
-	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		set_temp_variable = { cg_outdated_cap = 0.20 }
-		set_temp_variable = { cg_outdated_free = 1 }	# goods one decade behind are accepted
-	}
+	set_temp_variable = { cg_outdated_cap = 0.20 }
+	set_temp_variable = { cg_outdated_free = 1 }	# goods one decade behind are accepted
 
 	# ============================================================
 	# BASIC GOODS severity (outdated weight 0.50)
@@ -573,11 +570,8 @@ cwic_calculate_consumer_goods_monthly_demand = {
 	subtract_from_variable = { cg_consumer_electronics_readiness = 0.45 }
 	multiply_variable = { cg_consumer_electronics_readiness = 4 }
 	clamp_variable = { var = cg_consumer_electronics_readiness min = 0 max = 1 }
-	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		multiply_variable = { cg_vehicles_demand_raw = cg_vehicles_readiness }
-		multiply_variable = { cg_consumer_electronics_demand_raw = cg_consumer_electronics_readiness }
-	}
+	multiply_variable = { cg_vehicles_demand_raw = cg_vehicles_readiness }
+	multiply_variable = { cg_consumer_electronics_demand_raw = cg_consumer_electronics_readiness }
 
 	if = {
 		limit = { has_variable = cg_basic_demand_anchor }
@@ -981,10 +975,7 @@ cwic_cg_monthly_production_and_allotment = {
 
     # Share of the plan made without materials
     set_temp_variable = { cg_floor_base = 0.5 }
-    if = {
-        limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-        set_temp_variable = { cg_floor_base = 0.25 }
-    }
+    set_temp_variable = { cg_floor_base = 0.25 }
     set_temp_variable = { cg_floor_units = modifier@cg_input_floor }
     add_to_temp_variable = { cg_floor_units = cg_floor_base }
     clamp_temp_variable = { var = cg_floor_units min = cg_floor_base max = 1 }
@@ -1830,25 +1821,11 @@ cwic_cg_monthly_master_tick = {
 }
 cwic_cg_sync_resource_pools_from_vanilla = {
 
-	# Materials: only what production lines and exports leave over. With the economy disabled this runs once, at the
-	# start, and keeps the total supply its frozen baseline was built on.
-	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		set_variable = { cwic_res_steel_pool = resource@steel }
-		set_variable = { cwic_res_aluminium_pool = resource@aluminium }
-		set_variable = { cwic_res_oil_pool = resource@oil }
-		set_variable = { cwic_res_tungsten_pool = resource@tungsten }
-	}
-	else = {
-		set_variable = { cwic_res_steel_pool = resource_produced@steel }
-		add_to_variable = { cwic_res_steel_pool = resource_imported@steel }
-		set_variable = { cwic_res_aluminium_pool = resource_produced@aluminium }
-		add_to_variable = { cwic_res_aluminium_pool = resource_imported@aluminium }
-		set_variable = { cwic_res_oil_pool = resource_produced@oil }
-		add_to_variable = { cwic_res_oil_pool = resource_imported@oil }
-		set_variable = { cwic_res_tungsten_pool = resource_produced@tungsten }
-		add_to_variable = { cwic_res_tungsten_pool = resource_imported@tungsten }
-	}
+	# Materials: only what production lines and exports leave over
+	set_variable = { cwic_res_steel_pool = resource@steel }
+	set_variable = { cwic_res_aluminium_pool = resource@aluminium }
+	set_variable = { cwic_res_oil_pool = resource@oil }
+	set_variable = { cwic_res_tungsten_pool = resource@tungsten }
 	# Electricity: factories burn it, production lines do not
 	set_variable = { cwic_res_coal_pool = resource_produced@coal }
 	add_to_variable = { cwic_res_coal_pool = resource_imported@coal }
@@ -1985,7 +1962,6 @@ cwic_cg_calibrate_demand = {
 		set_temp_variable = { cg_modern_t = 1 }
 		if = {
 			limit = {
-				cwic_economy_enabled = yes # CWIC_economy game rule
 				check_variable = { Actual_Civilian_Factories > 0 }
 			}
 			set_temp_variable = { cg_lock_share = { value = num_of_military_factories add = num_of_civilian_factories } }
@@ -2060,26 +2036,14 @@ cwic_cg_calibrate_demand = {
 }
 
 cwic_cg_set_strategy = {
-	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_inactive_tooltip = yes
-	}
-	else = {
-		set_variable = { cg_strategy = cg_strategy_pick }
-		set_country_flag = { flag = cg_strategy_cd days = 180 value = 1 }
-	}
+	set_variable = { cg_strategy = cg_strategy_pick }
+	set_country_flag = { flag = cg_strategy_cd days = 180 value = 1 }
 }
 
 cwic_cg_grant_aid_shipment = {
 	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_inactive_tooltip = yes
-	}
-	else = {
-		if = {
-			limit = { NOT = { has_idea = cwic_cg_aid_shipment } }
-			add_timed_idea = { idea = cwic_cg_aid_shipment days = 180 }
-		}
+		limit = { NOT = { has_idea = cwic_cg_aid_shipment } }
+		add_timed_idea = { idea = cwic_cg_aid_shipment days = 180 }
 	}
 }
 
@@ -2089,34 +2053,28 @@ cwic_cg_grant_aid_shipment = {
 # ci_elec_out (output factor, 0.02-0.06 per step). Values accumulate in the
 # cwic_consumer_industry dynamic modifier.
 cwic_add_consumer_industry = {
-	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_disabled_add_consumer_industry = yes
-	}
-	else = {
-		if = { limit = { check_variable = { ci_light > 0 } } custom_effect_tooltip = CWIC_CI_LIGHT_TT }
-		if = { limit = { check_variable = { ci_precision > 0 } } custom_effect_tooltip = CWIC_CI_PRECISION_TT }
-		if = { limit = { check_variable = { ci_auto > 0 } } custom_effect_tooltip = CWIC_CI_AUTO_TT }
-		if = { limit = { check_variable = { ci_elec > 0 } } custom_effect_tooltip = CWIC_CI_ELEC_TT }
-		if = { limit = { check_variable = { ci_mgmt > 0 } } custom_effect_tooltip = CWIC_CI_MGMT_TT }
-		if = { limit = { check_variable = { ci_basic_out > 0 } } custom_effect_tooltip = CWIC_CI_BASIC_OUT_TT }
-		if = { limit = { check_variable = { ci_durable_out > 0 } } custom_effect_tooltip = CWIC_CI_DURABLE_OUT_TT }
-		if = { limit = { check_variable = { ci_vehicles_out > 0 } } custom_effect_tooltip = CWIC_CI_VEHICLES_OUT_TT }
-		if = { limit = { check_variable = { ci_elec_out > 0 } } custom_effect_tooltip = CWIC_CI_ELEC_OUT_TT }
-		hidden_effect = {
-			add_to_variable = { cwic_ci_cap_light = ci_light }
-			add_to_variable = { cwic_ci_cap_precision = ci_precision }
-			add_to_variable = { cwic_ci_cap_auto = ci_auto }
-			add_to_variable = { cwic_ci_cap_elec = ci_elec }
-			add_to_variable = { cwic_ci_cap_mgmt = ci_mgmt }
-			add_to_variable = { cwic_ci_basic_out = ci_basic_out }
-			add_to_variable = { cwic_ci_durable_out = ci_durable_out }
-			add_to_variable = { cwic_ci_vehicles_out = ci_vehicles_out }
-			add_to_variable = { cwic_ci_elec_out = ci_elec_out }
-			if = {
-				limit = { NOT = { has_dynamic_modifier = { modifier = cwic_consumer_industry } } }
-				add_dynamic_modifier = { modifier = cwic_consumer_industry }
-			}
+	if = { limit = { check_variable = { ci_light > 0 } } custom_effect_tooltip = CWIC_CI_LIGHT_TT }
+	if = { limit = { check_variable = { ci_precision > 0 } } custom_effect_tooltip = CWIC_CI_PRECISION_TT }
+	if = { limit = { check_variable = { ci_auto > 0 } } custom_effect_tooltip = CWIC_CI_AUTO_TT }
+	if = { limit = { check_variable = { ci_elec > 0 } } custom_effect_tooltip = CWIC_CI_ELEC_TT }
+	if = { limit = { check_variable = { ci_mgmt > 0 } } custom_effect_tooltip = CWIC_CI_MGMT_TT }
+	if = { limit = { check_variable = { ci_basic_out > 0 } } custom_effect_tooltip = CWIC_CI_BASIC_OUT_TT }
+	if = { limit = { check_variable = { ci_durable_out > 0 } } custom_effect_tooltip = CWIC_CI_DURABLE_OUT_TT }
+	if = { limit = { check_variable = { ci_vehicles_out > 0 } } custom_effect_tooltip = CWIC_CI_VEHICLES_OUT_TT }
+	if = { limit = { check_variable = { ci_elec_out > 0 } } custom_effect_tooltip = CWIC_CI_ELEC_OUT_TT }
+	hidden_effect = {
+		add_to_variable = { cwic_ci_cap_light = ci_light }
+		add_to_variable = { cwic_ci_cap_precision = ci_precision }
+		add_to_variable = { cwic_ci_cap_auto = ci_auto }
+		add_to_variable = { cwic_ci_cap_elec = ci_elec }
+		add_to_variable = { cwic_ci_cap_mgmt = ci_mgmt }
+		add_to_variable = { cwic_ci_basic_out = ci_basic_out }
+		add_to_variable = { cwic_ci_durable_out = ci_durable_out }
+		add_to_variable = { cwic_ci_vehicles_out = ci_vehicles_out }
+		add_to_variable = { cwic_ci_elec_out = ci_elec_out }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_consumer_industry } } }
+			add_dynamic_modifier = { modifier = cwic_consumer_industry }
 		}
 	}
 }
@@ -2125,57 +2083,45 @@ cwic_add_consumer_industry = {
 # is one civilian factory). Set ci_import_from to the exporter's id first. Skips
 # when the exporter is not offering enough or the pair is embargoed.
 cwic_import_consumer_vehicles = {
-	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_inactive_tooltip = yes
-	}
-	else = {
-		custom_effect_tooltip = CWIC_CI_VEHICLE_IMPORT_TT
-		hidden_effect = {
-			if = {
-				limit = {
-					var:ci_import_from = {
-						check_variable = { cg_vehicles_offer_applied > 3 }
-						cwic_trade_route_allowed = yes
-					}
+	custom_effect_tooltip = CWIC_CI_VEHICLE_IMPORT_TT
+	hidden_effect = {
+		if = {
+			limit = {
+				var:ci_import_from = {
+					check_variable = { cg_vehicles_offer_applied > 3 }
+					cwic_trade_route_allowed = yes
 				}
-				set_temp_variable = { cwic_trq_in_seller = ci_import_from }
-				set_temp_variable = { cwic_trq_in_item = 9 }
-				set_temp_variable = { cwic_trq_in_qty = 4 }
-				set_temp_variable = { cwic_trq_in_src = 3 }
-				cwic_trade_record_request = yes
 			}
+			set_temp_variable = { cwic_trq_in_seller = ci_import_from }
+			set_temp_variable = { cwic_trq_in_item = 9 }
+			set_temp_variable = { cwic_trq_in_qty = 4 }
+			set_temp_variable = { cwic_trq_in_src = 3 }
+			cwic_trade_record_request = yes
 		}
 	}
 }
 
 cwic_cg_ensure_office_parks = {
-	if = {
-		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
-		cwic_economy_inactive_tooltip = yes
-	}
-	else = {
-		custom_effect_tooltip = CG_ensure_office_parks_tt
-		hidden_effect = {
-			set_temp_variable = { cg_parks = 0 }
-			every_owned_state = {
-				add_to_temp_variable = { cg_parks = building_level@office_park }
-			}
-			for_loop_effect = {
-				start = 0
-				end = 3
-				if = {
-					limit = { check_variable = { cg_parks < 3 } }
-					capital_scope = {
-						add_extra_state_shared_building_slots = 1
-						add_building_construction = {
-							type = office_park
-							level = 1
-							instant_build = yes
-						}
+	custom_effect_tooltip = CG_ensure_office_parks_tt
+	hidden_effect = {
+		set_temp_variable = { cg_parks = 0 }
+		every_owned_state = {
+			add_to_temp_variable = { cg_parks = building_level@office_park }
+		}
+		for_loop_effect = {
+			start = 0
+			end = 3
+			if = {
+				limit = { check_variable = { cg_parks < 3 } }
+				capital_scope = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = office_park
+						level = 1
+						instant_build = yes
 					}
-					add_to_temp_variable = { cg_parks = 1 }
 				}
+				add_to_temp_variable = { cg_parks = 1 }
 			}
 		}
 	}

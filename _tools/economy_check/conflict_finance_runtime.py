@@ -1,7 +1,7 @@
 """Build and inspect a disposable conflict-finance runtime overlay.
 
     python _tools/economy_check/conflict_finance_runtime.py build DIR
-    python _tools/economy_check/conflict_finance_runtime.py check --mode enabled FRESH.log RELOAD.log
+    python _tools/economy_check/conflict_finance_runtime.py check FRESH.log RELOAD.log
 
 Run only in an isolated game profile. The overlay deliberately changes country and state data.
 """
@@ -235,7 +235,6 @@ units = {
   add_to_variable = {{ global.cfa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.cfa_day = 1 }} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "CFA;mode;disabled" }} else = {{ log = "CFA;mode;enabled" }}
   }}
   if = {{ limit = {{ check_variable = {{ global.cfa_day = 2 }} }} set_variable = {{ global.cfa_ckpt = 1 }} log = "CFA;checkpoint;[GetDateText]" }}
   if = {{ limit = {{ check_variable = {{ global.cfa_day = 3 }} }} set_variable = {{ global.cfa_ckpt = 2 }} }}
@@ -286,7 +285,7 @@ tests = { cfa_checkpoint = { success = { always = no } fail = { check_variable =
     print(out.resolve())
 
 
-def check(paths, mode):
+def check(paths):
     malaya, vie = tables()
     rows = {str(r['id']): r for r in malaya}
     vrows = {(r['system'], str(r['id'])): r for r in vie}
@@ -316,15 +315,13 @@ def check(paths, mode):
             else:
                 marks[tuple(parts)] += 1
         phases = ('post',) if index else ('fresh', 'post')
-        if not index and marks['mode', mode] != 1:
-            failures.append(f'{path}: missing mode {mode}')
-        if index and (any(k[1] == 'fresh' for k in pairs) or marks['mode', mode]):
+        if index and (any(k[1] == 'fresh' for k in pairs)):
             failures.append(f'{path}: fresh campaign repeated during reload')
         if index and marks['cooldown_reload', 'yes'] != 1:
             failures.append(f'{path}: cooldown not retained on reload')
         if not any(key[0] == 'gdp' for key in marks):
             failures.append(f'{path}: missing June GDP observation')
-        if mode == 'enabled' and not finance_closes:
+        if not finance_closes:
             failures.append(f'{path}: missing USA finance close')
         for phase in phases:
             for kind in ('malaya', 'vie'):
@@ -375,7 +372,7 @@ def check(paths, mode):
                 paid = case == 'above'
                 if before[0] != boundaries(cost)[case] or before[9] != 500:
                     failures.append(f'{path}: {key} incorrect AI boundary or PP')
-                if after[0] != before[0] - (cost if paid and mode == 'enabled' else 0) or before[1:9] != after[1:9]:
+                if after[0] != before[0] - (cost if paid else 0) or before[1:9] != after[1:9]:
                     failures.append(f'{path}: AI {tag} {case} ledger changed unexpectedly')
                 snapshot = arrays.get(key, {})
                 if snapshot.get('before', []) != snapshot.get('after', []) or len(snapshot.get('before', [])) != sum(before[4:9]):
@@ -393,7 +390,7 @@ def check(paths, mode):
                 failures.append(f'{path}: {key} incorrect starting cash or PP')
             if kind == 'row' and before[11] != D(key[5]):
                 failures.append(f'{path}: {key} incorrect MLA cash')
-            expected_cash = before[0] - (cost if paid and mode == 'enabled' else 0)
+            expected_cash = before[0] - (cost if paid else 0)
             if after[0] != expected_cash:
                 failures.append(f'{path}: {key} cash {before[0]} -> {after[0]}, expected {expected_cash}')
             if before[1:9] != after[1:9]:
@@ -414,7 +411,7 @@ def check(paths, mode):
                 if after[9] != before[9] - (25 if paid else 0):
                     failures.append(f'{path}: {key} PP {before[9]} -> {after[9]}')
                 mla_delta = D(0)
-                if paid and mode == 'enabled':
+                if paid:
                     if key[2] == '1000' and key[4] == 'normal':
                         mla_delta = D('0.06')
                     if key[2] == '1104' and before[11] > D('0.08'):
@@ -438,7 +435,7 @@ def check(paths, mode):
                     failures.append(f'{path}: {key} struggle score/phase {before[11:13]} -> {after[11:13]}')
             total[kind] += 1
     print(f'cases: Malaya {total["row"]}, VIE {total["vie"]}, AI {total["ai"]}')
-    print('\n'.join(failures[:100]) or f'conflict finance runtime check OK ({mode})')
+    print('\n'.join(failures[:100]) or 'conflict finance runtime check OK')
     return bool(failures)
 
 
@@ -448,14 +445,13 @@ def main():
     build_parser = sub.add_parser('build')
     build_parser.add_argument('directory')
     check_parser = sub.add_parser('check')
-    check_parser.add_argument('--mode', required=True, choices=('enabled', 'disabled'))
     check_parser.add_argument('logs', nargs=2, metavar=('FRESH', 'RELOAD'))
     args = parser.parse_args()
     try:
         if args.command == 'build':
             build(args.directory)
             return 0
-        return int(check(args.logs, args.mode))
+        return int(check(args.logs))
     except (OSError, ValueError, InvalidOperation, KeyError) as exc:
         print(f'ERROR {exc}', file=sys.stderr)
         return 2

@@ -1,196 +1,193 @@
 # Monthly industry/food update for one country. Building resource upkeep and resource
 # extraction bonuses are vanilla modifiers on buildings, ideas, techs and policies.
 industrial_pulse = {
-	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		# Building resource upkeep is on the buildings themselves (country_modifiers).
-		set_variable = { industrial_complex_quantity = 0 }
-		set_variable = { office_park_quantity = 0 }
-		set_variable = { synthetic_refinery_quantity = 0 }
-		set_variable = { agri_industrial_complex_quantity = 0 }
+	# Building resource upkeep is on the buildings themselves (country_modifiers).
+	set_variable = { industrial_complex_quantity = 0 }
+	set_variable = { office_park_quantity = 0 }
+	set_variable = { synthetic_refinery_quantity = 0 }
+	set_variable = { agri_industrial_complex_quantity = 0 }
 
-		# food variables
-		set_variable = { foodProduction = 0} # stores base production from agri-complexes
-		set_variable = { food_bonus = 0 } # stores food bonus from modifiers/techs etc
-		set_variable = { food_consumption = 0 } # stores food consumption from states
-		set_variable = { FoodFromPuppets = 0 } # used to store how much food we get from puppets, also used to store extras (when deposits get created)
-		set_variable = { FoodProdTotal = 0 } # base + bonus + imports 
-		set_variable = { ConsumptionTotal = 0 } # consumption + exports
-		set_variable = { FoodBalance = 0 } # food_bonus - food_consumption
-		set_variable = { FoodExported = 0 } # used just for correct topbar tooltip display (rounding issues)
-		set_variable = { FoodImported = 0 } # used just for correct topbar tooltip display (rounding issues)
+	# food variables
+	set_variable = { foodProduction = 0} # stores base production from agri-complexes
+	set_variable = { food_bonus = 0 } # stores food bonus from modifiers/techs etc
+	set_variable = { food_consumption = 0 } # stores food consumption from states
+	set_variable = { FoodFromPuppets = 0 } # used to store how much food we get from puppets, also used to store extras (when deposits get created)
+	set_variable = { FoodProdTotal = 0 } # base + bonus + imports 
+	set_variable = { ConsumptionTotal = 0 } # consumption + exports
+	set_variable = { FoodBalance = 0 } # food_bonus - food_consumption
+	set_variable = { FoodExported = 0 } # used just for correct topbar tooltip display (rounding issues)
+	set_variable = { FoodImported = 0 } # used just for correct topbar tooltip display (rounding issues)
 
         #general moddifers
-		#Tech Modifiers
-		set_variable = { farm_tech = 1 }
-		if = { limit = { has_tech = agriculture_I }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_II }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_III }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_IV }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_V }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_VI }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_VII }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-		if = { limit = { has_tech = agriculture_VIII }
-			add_to_variable = { farm_tech = 0.15 }
-		}
-
-		#Agricultural Dysnfunction
-		set_variable = { farm_output_modif = 1 }
-	
-		if = { limit = { has_idea = agricultural_dysfunction_0 }
-			multiply_variable = { farm_output_modif = 0.5 }
-		}
-		if = { limit = { has_idea = agricultural_dysfunction_1 }
-			multiply_variable = { farm_output_modif = 0.4 }
-		}
-		if = { limit = { has_idea = agricultural_dysfunction_2 }
-			multiply_variable = { farm_output_modif = 0.3 }
-		}
-		if = { limit = { has_idea = agricultural_dysfunction_3 }
-			multiply_variable = { farm_output_modif = 0.2 }
-		}
-		if = { limit = { has_idea = agricultural_dysfunction_4 }
-			multiply_variable = { farm_output_modif = 0.1 }
-		}
-		if = { limit = { has_idea = cotton_emphasis }
-			multiply_variable = { farm_output_modif = 0.35 }
-		}
-		if = { limit = { has_idea = banned_wheat_cultivation }
-			multiply_variable = { farm_output_modif = 0.5 }
-		}
-		if = { limit = { has_idea = Modernized_Cotton_Crops }
-			multiply_variable = { farm_output_modif = 0.15 }
-		}
-		if = { limit = { has_idea = sov_crop_rotation }
-			multiply_variable = { farm_output_modif = 1.1 }
-		}
-		if = { limit = { has_idea = sov_agr_subs }
-			multiply_variable = { farm_output_modif = 1.05 }
-		}
-		if = { limit = { has_idea = sov_agr_prod_choose }
-			multiply_variable = { farm_output_modif = 1.05 }
-		}
-		if = { limit = { has_idea = sov_agr_ca_pop }
-			multiply_variable = { farm_output_modif = 1.025 }
-		}
-		if = { limit = { has_idea = sov_agr_bur_reduce }
-			multiply_variable = { farm_output_modif = 1.025 }
-		}
-		if = { limit = { has_idea = sov_agr_proc_mod }
-			multiply_variable = { farm_output_modif = 1.05 }
-		}
-		if = { limit = { has_idea = sov_agr_mach_mod }
-			multiply_variable = { farm_output_modif = 1.05 }
-		}
-		if = { limit = { has_idea = sov_ex_meat_production }
-			multiply_variable = { farm_output_modif = 0.95 }
-		}
-		if = { limit = { has_idea = sov_sensible_meat }
-			multiply_variable = { farm_output_modif = 0.975 }
-		}
-
-		industrial_pulse_food_script = yes
-	
-
-		# initial calculations - production, bonus and consumption
-		add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }
-		add_to_variable = { foodProduction = agri_industrial_complex_quantity }
-		if = {	# permanent farm output bonus from content (cwic_add_food_production_factor)
-			limit = { check_variable = { cwic_food_production_factor > 0 } }
-			set_temp_variable = { cwic_food_factor_output = agri_industrial_complex_quantity }
-			multiply_temp_variable = { cwic_food_factor_output = cwic_food_production_factor }
-			add_to_variable = { FoodProdTotal = cwic_food_factor_output }
-			add_to_variable = { foodProduction = cwic_food_factor_output }
-		}
-		round_variable = food_bonus
-		add_to_variable = { FoodProdTotal = food_bonus }
-
-		add_to_variable = { FoodBalance = food_bonus }
-		set_variable = {
-			agri_consume_modifier = modifier@food_consumption_need
-		}
-		add_to_variable = {
-			agri_consume_modifier = 1
-		}
-		multiply_variable = {
-			food_consumption = agri_consume_modifier
-		}	
-		round_variable = food_consumption
-		subtract_from_variable = { FoodBalance = food_consumption }
-
-		if = {
-			limit = {
-				NOT = {
-					has_dynamic_modifier = { modifier = food_negative_in_capital }
-				}
-			}
-			add_dynamic_modifier = { modifier = food_negative_in_capital }
-		}
-
-		# Imports/Exports and Balance
-		add_to_variable = { FoodImported = resource_imported@rubber }
-		add_to_variable = { FoodExported = resource_exported@rubber }
-		round_variable = FoodExported
-		add_to_variable = { FoodProdTotal = FoodImported }
-		add_to_variable = { ConsumptionTotal = food_consumption }
-		add_to_variable = { ConsumptionTotal = FoodExported }
-
-		set_variable = { FoodProdTotalBonus = FoodProdTotal }
-		add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }	#requires double counting for non bonus
-		set_variable = { foodProdTotalDisplayTradeExempt = FoodProdTotal }
-		subtract_from_variable = { foodProdTotalDisplayTradeExempt = resource_imported@rubber }
-
-		set_variable = { FoodProdTotalDisplay = foodProdTotalDisplayTradeExempt }
-		add_to_variable = { FoodProdTotalDisplay = resource_imported@rubber }
-
-		set_variable = { food_consumption_dispaly = food_consumption }
-		add_to_variable = { food_consumption_dispaly = resource_exported@rubber }
-
-
-		set_variable = { FoodBalanceTotal = resource@rubber }	# the delivered food stockpile is authoritative
-		round_variable = FoodBalanceTotal
-	
-		# Final check for negative balance
-		if = {
-			limit = { check_variable = { FoodBalanceTotal < 0 } }
-			# because the resource_exported@rubber hasn't been updated yet (needs 1 day), reflecting the food_negative_in_capital modifier
-			add_to_variable = { FoodBalanceTotal = FoodExported }
-			set_variable = { FoodExported = 0 }
-		}
-
-		#Food Comparison for famine
-		# Food shortage severity calculation
-		# food_penalty = absolute negative food balance / total food consumption
-
-		calc_food_shortage_level = yes
-
-		# Force refresh of famine warning display
-		if = {
-			limit = {
-				check_variable = { food_penalty > 0 }
-			}
-
-			set_temp_variable = { show = 1 }
-			subtract_from_temp_variable = { show = show_food_main }
-			set_variable = { show_food_main = show }
-		}
-
-		country_event = { id = food_pulse.1 days = 1 } # call recalc in 1 day (because of added capital bonus which only reflects after daily tick)
+	#Tech Modifiers
+	set_variable = { farm_tech = 1 }
+	if = { limit = { has_tech = agriculture_I }
+		add_to_variable = { farm_tech = 0.15 }
 	}
+	if = { limit = { has_tech = agriculture_II }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_III }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_IV }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_V }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_VI }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_VII }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+	if = { limit = { has_tech = agriculture_VIII }
+		add_to_variable = { farm_tech = 0.15 }
+	}
+
+	#Agricultural Dysnfunction
+	set_variable = { farm_output_modif = 1 }
+	
+	if = { limit = { has_idea = agricultural_dysfunction_0 }
+		multiply_variable = { farm_output_modif = 0.5 }
+	}
+	if = { limit = { has_idea = agricultural_dysfunction_1 }
+		multiply_variable = { farm_output_modif = 0.4 }
+	}
+	if = { limit = { has_idea = agricultural_dysfunction_2 }
+		multiply_variable = { farm_output_modif = 0.3 }
+	}
+	if = { limit = { has_idea = agricultural_dysfunction_3 }
+		multiply_variable = { farm_output_modif = 0.2 }
+	}
+	if = { limit = { has_idea = agricultural_dysfunction_4 }
+		multiply_variable = { farm_output_modif = 0.1 }
+	}
+	if = { limit = { has_idea = cotton_emphasis }
+		multiply_variable = { farm_output_modif = 0.35 }
+	}
+	if = { limit = { has_idea = banned_wheat_cultivation }
+		multiply_variable = { farm_output_modif = 0.5 }
+	}
+	if = { limit = { has_idea = Modernized_Cotton_Crops }
+		multiply_variable = { farm_output_modif = 0.15 }
+	}
+	if = { limit = { has_idea = sov_crop_rotation }
+		multiply_variable = { farm_output_modif = 1.1 }
+	}
+	if = { limit = { has_idea = sov_agr_subs }
+		multiply_variable = { farm_output_modif = 1.05 }
+	}
+	if = { limit = { has_idea = sov_agr_prod_choose }
+		multiply_variable = { farm_output_modif = 1.05 }
+	}
+	if = { limit = { has_idea = sov_agr_ca_pop }
+		multiply_variable = { farm_output_modif = 1.025 }
+	}
+	if = { limit = { has_idea = sov_agr_bur_reduce }
+		multiply_variable = { farm_output_modif = 1.025 }
+	}
+	if = { limit = { has_idea = sov_agr_proc_mod }
+		multiply_variable = { farm_output_modif = 1.05 }
+	}
+	if = { limit = { has_idea = sov_agr_mach_mod }
+		multiply_variable = { farm_output_modif = 1.05 }
+	}
+	if = { limit = { has_idea = sov_ex_meat_production }
+		multiply_variable = { farm_output_modif = 0.95 }
+	}
+	if = { limit = { has_idea = sov_sensible_meat }
+		multiply_variable = { farm_output_modif = 0.975 }
+	}
+
+	industrial_pulse_food_script = yes
+	
+
+	# initial calculations - production, bonus and consumption
+	add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }
+	add_to_variable = { foodProduction = agri_industrial_complex_quantity }
+	if = {	# permanent farm output bonus from content (cwic_add_food_production_factor)
+		limit = { check_variable = { cwic_food_production_factor > 0 } }
+		set_temp_variable = { cwic_food_factor_output = agri_industrial_complex_quantity }
+		multiply_temp_variable = { cwic_food_factor_output = cwic_food_production_factor }
+		add_to_variable = { FoodProdTotal = cwic_food_factor_output }
+		add_to_variable = { foodProduction = cwic_food_factor_output }
+	}
+	round_variable = food_bonus
+	add_to_variable = { FoodProdTotal = food_bonus }
+
+	add_to_variable = { FoodBalance = food_bonus }
+	set_variable = {
+		agri_consume_modifier = modifier@food_consumption_need
+	}
+	add_to_variable = {
+		agri_consume_modifier = 1
+	}
+	multiply_variable = {
+		food_consumption = agri_consume_modifier
+	}	
+	round_variable = food_consumption
+	subtract_from_variable = { FoodBalance = food_consumption }
+
+	if = {
+		limit = {
+			NOT = {
+				has_dynamic_modifier = { modifier = food_negative_in_capital }
+			}
+		}
+		add_dynamic_modifier = { modifier = food_negative_in_capital }
+	}
+
+	# Imports/Exports and Balance
+	add_to_variable = { FoodImported = resource_imported@rubber }
+	add_to_variable = { FoodExported = resource_exported@rubber }
+	round_variable = FoodExported
+	add_to_variable = { FoodProdTotal = FoodImported }
+	add_to_variable = { ConsumptionTotal = food_consumption }
+	add_to_variable = { ConsumptionTotal = FoodExported }
+
+	set_variable = { FoodProdTotalBonus = FoodProdTotal }
+	add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }	#requires double counting for non bonus
+	set_variable = { foodProdTotalDisplayTradeExempt = FoodProdTotal }
+	subtract_from_variable = { foodProdTotalDisplayTradeExempt = resource_imported@rubber }
+
+	set_variable = { FoodProdTotalDisplay = foodProdTotalDisplayTradeExempt }
+	add_to_variable = { FoodProdTotalDisplay = resource_imported@rubber }
+
+	set_variable = { food_consumption_dispaly = food_consumption }
+	add_to_variable = { food_consumption_dispaly = resource_exported@rubber }
+
+
+	set_variable = { FoodBalanceTotal = resource@rubber }	# the delivered food stockpile is authoritative
+	round_variable = FoodBalanceTotal
+	
+	# Final check for negative balance
+	if = {
+		limit = { check_variable = { FoodBalanceTotal < 0 } }
+		# because the resource_exported@rubber hasn't been updated yet (needs 1 day), reflecting the food_negative_in_capital modifier
+		add_to_variable = { FoodBalanceTotal = FoodExported }
+		set_variable = { FoodExported = 0 }
+	}
+
+	#Food Comparison for famine
+	# Food shortage severity calculation
+	# food_penalty = absolute negative food balance / total food consumption
+
+	calc_food_shortage_level = yes
+
+	# Force refresh of famine warning display
+	if = {
+		limit = {
+			check_variable = { food_penalty > 0 }
+		}
+
+		set_temp_variable = { show = 1 }
+		subtract_from_temp_variable = { show = show_food_main }
+		set_variable = { show_food_main = show }
+	}
+
+	country_event = { id = food_pulse.1 days = 1 } # call recalc in 1 day (because of added capital bonus which only reflects after daily tick)
 }
 
 industrial_pulse_food_script = {

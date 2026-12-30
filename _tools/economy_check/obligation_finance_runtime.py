@@ -1,4 +1,4 @@
-"""Batch 6: build DIR [--disabled] [--human-speed] or check --mode enabled|disabled FRESH.log RELOAD.log.
+"""Batch 6: build DIR [--human-speed] or check FRESH.log RELOAD.log.
 
 Start hands-off with -start_tag=CAM in 1949 (day 1 = 23 May). Day 1 completes CAM_Expand_Indigenous_Units
 for CAM; day 5 unlocks Disaster_Relieft_Act for the USA. While CAM is AI the fixture starts the real
@@ -23,7 +23,7 @@ import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from jap_finance_runtime import MOD, RULES, disabled_rules
+from jap_finance_runtime import MOD
 
 MARK = 'OFR;'
 DECISION = 'CAM_Raise_Indigenous_Units'
@@ -70,15 +70,13 @@ def day(d):
     return f'check_variable = {{ global.ofr_day = {d} }}'
 
 
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules', 'tests'):
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'tests'):
         (out / sub).mkdir(parents=True)
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_ofr.lua').write_text('NDefines.NGame.GAME_SPEED_SECONDS = { 0, 0, 0, 0, 0 }\n')
     starts = ' '.join(f'if = {{ limit = {{ {day(d)} }} set_variable = {{ currentMoney = {cash} }} '
@@ -114,7 +112,6 @@ def build(directory, disabled, human_speed):
   add_to_variable = {{ global.ofr_day = 1 }}
   if = {{ limit = {{ {day(1)} }}
    set_global_flag = cwic_ft_obs_enabled
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "{MARK}mode;disabled" }} else = {{ log = "{MARK}mode;enabled" }}
    CAM = {{ complete_national_focus = CAM_Expand_Indigenous_Units }}
   }}
   {unlocks}
@@ -166,7 +163,7 @@ def expiry(days, start):
     return next((d for d in sorted(days) if d > start and days[d]['active'] == 0), None)
 
 
-def check_cam(cam, full, failures, label, starts, orders):
+def check_cam(cam, failures, label, starts, orders):
     """starts: scripted day -> cash; orders: activation day -> paid (expected delivery)."""
     days, starts_seen = cam.get('day', {}), cam.get('start', {})
     for d, cash in starts.items():
@@ -175,7 +172,7 @@ def check_cam(cam, full, failures, label, starts, orders):
             failures.append(f'{label} CAM d{d}: no scripted start')
             continue
         price_ok = D(cash) > D('0.5') and start['counter'] <= 3
-        want = (D(cash) - D('0.5') if full and price_ok else D(cash))
+        want = (D(cash) - D('0.5') if price_ok else D(cash))
         if start['cash'] != want or start['flag'] != (1 if price_ok else 0) or start['active'] != 1:
             failures.append(f'{label} CAM d{d} at {cash}: start {start}, expected cash {want}, paid {price_ok}')
         if d - 1 in days and not ledger(days[d - 1], start):
@@ -204,7 +201,7 @@ def check_cam(cam, full, failures, label, starts, orders):
               f'cash {before["cash"]} -> {after["cash"]}, debt {before["debt"]} -> {after["debt"]}')
 
 
-def check_bills(usa, full, failures, label, window):
+def check_bills(usa, failures, label, window):
     for bill, (_, _, outcome, cash, _, price) in BILLS.items():
         active = [d for d, r in usa.items() if r[f'active_{bill}'] == 1 and d in window]
         if not active:
@@ -217,7 +214,7 @@ def check_bills(usa, full, failures, label, window):
         passed = after[f'idea_{bill}'] == 1
         if passed != (outcome == 'pass') or after['result'] != (1 if outcome == 'pass' else 2):
             failures.append(f'{label} {bill}: expected {outcome}, got result {after["result"]} idea {passed}')
-        if outcome == 'fail' or not full:
+        if outcome == 'fail' :
             want_cash, want_debt = D(cash), before['debt']
         else:
             want_cash, want_debt = max(D(cash) - price, D(0)), before['debt'] + max(price - D(cash), D(0))
@@ -232,31 +229,28 @@ def check_bills(usa, full, failures, label, window):
               f'queue {"released" if after["passing"] == 0 or after["introduced"] > before["introduced"] else "held"}')
 
 
-def check(paths, mode):
+def check(paths):
     (fcam, fusa, fother), (rcam, rusa, rother) = (records(p) for p in paths)
-    full = mode == 'enabled'
     failures = []
-    if ['mode', mode] not in fother:
-        failures.append(f'fresh log is not {mode}')
     for name, other in (('fresh', fother), ('reload', rother)):
         if not any(p[0] == 'done' for p in other):
             failures.append(f'{name}: no completion marker')
     if fcam.get('day', {}).get(2, {}).get('focus') != 1:
         failures.append('CAM focus not completed on day 1')
-    check_cam(fcam, full, failures, 'fresh', STARTS, {d: D(c) > D('0.5') and d != 239 for d, c in STARTS.items()})
+    check_cam(fcam, failures, 'fresh', STARTS, {d: D(c) > D('0.5') and d != 239 for d, c in STARTS.items()})
     depleted = fcam.get('day', {}).get(93)
     if depleted and (depleted['cash'] != 0 or depleted['flag'] != 1):
         failures.append(f'fresh CAM: paid order not held through depletion {depleted}')
     ai_starts = [d for d in AI_WINDOW if fcam.get('day', {}).get(d, {}).get('active') == 1]
     print(f'fresh CAM AI window d{AI_WINDOW.start}-{AI_WINDOW.stop - 1} at 10 D: '
           + (f'active on {ai_starts}' if ai_starts else 'no unscripted start'))
-    check_bills(fusa, full, failures, 'fresh', range(1, 273))
+    check_bills(fusa, failures, 'fresh', range(1, 273))
     # Reload: the paid d64 order resumes and delivers without a second charge.
     days = rcam.get('day', {})
     first = days.get(min(days)) if days else None
     if not first or first['active'] != 1 or first['flag'] != 1 or first['cash'] != 0:
         failures.append(f'reload CAM: paid order not restored mid-timer {first}')
-    check_cam(rcam, full, failures, 'reload', {}, {64: True})
+    check_cam(rcam, failures, 'reload', {}, {64: True})
     exact = [days[d] for d in range(97, 101) if d in days]
     if not exact or any(r['active'] for r in exact) or any(r['cash'] != D('0.5') for r in exact):
         failures.append(f'reload CAM: exact .5 window started an order or cash moved {exact}')
@@ -265,16 +259,16 @@ def check(paths, mode):
         failures.append(f'reload CAM: expected one human click, saw {sorted(clicked)}')
     else:
         (d, row), = clicked.items()
-        if row['cash'] != (D('0.00001') if full else D('0.50001')) or row['flag'] != 1:
+        if row['cash'] != D('0.00001') or row['flag'] != 1:
             failures.append(f'reload CAM human click on d{d}: {row}')
         before = days.get(d - 1)
         if before and not ledger(before, row):
             failures.append(f'reload CAM human click on d{d}: debt or rows changed')
         print(f'reload CAM human click seen d{d}: cash {before and before["cash"]} -> {row["cash"]}, '
               f'counter {row["counter"]}')
-        check_cam(rcam, full, failures, 'reload', {}, {d: True})
-    check_bills(rusa, full, failures, 'reload', range(76, 261))
-    print('\n'.join(failures) or f'check OK ({mode})')
+        check_cam(rcam, failures, 'reload', {}, {d: True})
+    check_bills(rusa, failures, 'reload', range(76, 261))
+    print('\n'.join(failures) or 'check OK')
     return bool(failures)
 
 
@@ -283,17 +277,15 @@ def main():
     sub = parser.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build')
     b.add_argument('dir')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('fresh')
     c.add_argument('reload')
     args = parser.parse_args()
     if args.cmd == 'build':
-        build(args.dir, args.disabled, args.human_speed)
+        build(args.dir, args.human_speed)
         return 0
-    return check((args.fresh, args.reload), args.mode)
+    return check((args.fresh, args.reload))
 
 
 if __name__ == '__main__':

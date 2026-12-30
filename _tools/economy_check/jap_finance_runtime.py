@@ -1,7 +1,7 @@
 """Build and inspect an isolated JAP finance runtime overlay (batch 2c).
 
-    python _tools/economy_check/jap_finance_runtime.py build DIR [--disabled] [--human-speed]
-    python _tools/economy_check/jap_finance_runtime.py check --mode enabled|disabled FRESH.log RELOAD.log
+    python _tools/economy_check/jap_finance_runtime.py build DIR [--human-speed]
+    python _tools/economy_check/jap_finance_runtime.py check FRESH.log RELOAD.log
 
 Use an isolated profile, the 1949 bookmark and binary saves. Start hands-off with AI JAP and keep the
 log through 2 June; the test checkpoint on day 8 saves after the fresh stages. Day 1 completes the
@@ -23,7 +23,6 @@ from special_project_census import first, parse, render
 D = Decimal
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
 DECISIONS = 'common/decisions/JAP_decisions.txt'
-RULES = 'common/game_rules/00_game_rules.txt'
 MARKER = 'JFA;'
 FOCUSES = ('JAP_Reverse_Course', 'JAP_Relax_Export_Regulations', 'JAP_The_Income_Doubling_Plan',
            'JAP_We_Love_Amerika', 'JAP_Basic_Agricultural_Act', 'JAP_Basic_Small_Medium_Enterprise_Act',
@@ -106,29 +105,16 @@ def shorten(source):
     return source
 
 
-def disabled_rules(rules):
-    text = rules.decode('ascii')
-    full = ('default = {\r\n\t\tname = FULL\r\n\t\ttext = "RULE_OPTION_CWIC_ECONOMY_FULL"\r\n'
-            '\t\tdesc = "RULE_CWIC_ECONOMY_FULL_DESC"\r\n\t}')
-    off = ('option = {\r\n\t\tname = DISABLED\r\n\t\ttext = "RULE_OPTION_CWIC_DISABLED"\r\n'
-           '\t\tdesc = "RULE_CWIC_ECONOMY_DISABLED_DESC"\r\n\t\tallow_achievements = no\r\n\t}')
-    if text.count(full + '\r\n\t' + off) != 1:
-        raise ValueError('CWIC economy rule bodies not found exactly once')
-    return text.replace(full + '\r\n\t' + off, 'default = ' + off[9:] + '\r\n\toption = ' + full[10:]).encode('ascii')
-
-
-def build(directory, disabled, human_speed):
+def build(directory, human_speed):
     items = definitions()
     out = Path(directory)
     out.mkdir(parents=True, exist_ok=False)
-    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines', 'common/game_rules',
+    for sub in ('common/on_actions', 'common/bookmarks', 'common/defines',
                 'common/decisions', 'tests'):
         (out / sub).mkdir(parents=True)
     (out / DECISIONS).write_text(shorten((MOD / DECISIONS).read_text(encoding='utf-8')), encoding='utf-8')
     bookmark = 'common/bookmarks/the_gathering_storm.txt'
     (out / bookmark).write_bytes((MOD / bookmark).read_bytes())
-    rules = (MOD / RULES).read_bytes()
-    (out / RULES).write_bytes(disabled_rules(rules) if disabled else rules)
     if not human_speed:
         (out / 'common/defines/zz_jfa.lua').write_text(
             'NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }\n', encoding='utf-8')
@@ -142,7 +128,6 @@ def build(directory, disabled, human_speed):
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.jfa_day = 1 }}
   if = {{ limit = {{ check_variable = {{ global.jfa_day = 1 }} }}
-   if = {{ limit = {{ cwic_economy_disabled = yes }} log = "JFA;mode;disabled" }} else = {{ log = "JFA;mode;enabled" }}
    set_global_flag = cwic_ft_obs_enabled
    JAP = {{
     {' '.join(f'complete_national_focus = {f}' for f in FOCUSES)}
@@ -208,7 +193,7 @@ def numbers(record):
     return [D(x.replace(',', '')) for x in record]
 
 
-def check_probes(fresh, mode, errors):
+def check_probes(fresh, errors):
     def row(name, stage):
         records = fresh.get(('probe', name, stage), [])
         if len(records) != 1:
@@ -231,7 +216,7 @@ def check_probes(fresh, mode, errors):
             if a is None or b is None:
                 continue
             paid = stage == 'paid'
-            delta = D(price) if paid and mode == 'enabled' else D(0)
+            delta = D(price) if paid else D(0)
             if b[0] != a[0] - delta:
                 errors.append(f'{name} {stage}: cash {a[0]} -> {b[0]}, expected {a[0] - delta}')
             if b[1:3] != a[1:3] or b[5:] != a[5:]:
@@ -257,26 +242,24 @@ def check_probes(fresh, mode, errors):
                 errors.append(f'{name}: paid expiry did not deliver its outcome')
             if paid and kind == 'var':
                 grant = c[0] - b[0]
-                if (mode == 'enabled') != (grant > 0):
-                    errors.append(f'{name}: development receipt {grant} in {mode} mode')
+                if (True) != (grant > 0):
+                    errors.append(f'{name}: development receipt {grant}')
 
 
-def check(paths, mode):
+def check(paths):
     fresh, reload = map(read_log, paths)
     errors = []
-    if ('mode', mode) not in {key[:2] for key in fresh}:
-        errors.append('fresh mode missing or incorrect')
     for logs, phase in ((fresh, 'fresh'), (reload, 'reload')):
         if not any(key[:2] == ('done', phase) for key in logs):
             errors.append(f'{phase}: completion marker missing')
-    check_probes(fresh, mode, errors)
+    check_probes(fresh, errors)
     ai = {int(key[2]): (key[1], numbers(records[0])) for key, records in fresh.items() if key[0] == 'ai'}
     for day, cash in AI_STAGES.items():
         state = ai.get(day + 1)
         if not state or state[0] != 'unpaid' or state[1][0] != D(cash):
             errors.append(f'AI day {day}: expected no purchase at {cash}, got {state}')
     bought = sorted(day for day, (state, _) in ai.items() if state == 'paid')
-    want = D('.00001') + (D(5) if mode == 'disabled' else 0)
+    want = D('.00001') + 0
     if not bought or bought[0] <= 6 or ai[bought[0]][1][0] != want:
         errors.append(f'AI: expected one 5 D project bought after the 5.00001 pin leaving {want}, got {bought[:1]}')
     debts = {tuple(state[1][1:]) for state in ai.values()}
@@ -297,8 +280,8 @@ def check(paths, mode):
         if last[3] != 0 or last[4] <= first_tick[4]:
             errors.append(f'human: Fertilizer expiry did not consume the flag and add development: {last}')
         receipt = last[0] - first_tick[0]
-        if (mode == 'enabled') != (receipt > 0):
-            errors.append(f'human: development receipt {receipt} in {mode} mode')
+        if (True) != (receipt > 0):
+            errors.append(f'human: development receipt {receipt}')
         if {tuple(rec[1:3]) for t, (_, rec) in human.items() if t >= paid[0]} != {tuple(first_tick[1:3])}:
             errors.append('human: debt or rows changed after the purchase')
     for phase in ('active', 'expired'):
@@ -314,16 +297,14 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     b = sub.add_parser('build')
     b.add_argument('directory')
-    b.add_argument('--disabled', action='store_true')
     b.add_argument('--human-speed', action='store_true')
     c = sub.add_parser('check')
-    c.add_argument('--mode', choices=('enabled', 'disabled'), required=True)
     c.add_argument('logs', nargs=2)
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.directory, args.disabled, args.human_speed)
+        build(args.directory, args.human_speed)
         return 0
-    return check(args.logs, args.mode)
+    return check(args.logs)
 
 
 if __name__ == '__main__':

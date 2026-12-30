@@ -58,40 +58,34 @@ cwic_ft_obs_finish = {
 
 ic_financial_monthly_pulse = {
 	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		if = {
-			limit = { has_global_flag = cwic_ft_obs_enabled NOT = { has_country_flag = { flag = cwic_ft_obs_complete days < 28 } } }
-			cwic_ft_obs_begin = yes
-		}
-		set_temp_variable = { cwic_trade_settle_armed = 1 }
-		set_temp_variable = { cwic_fx_in_close = 1 }
-		income_effect = yes
-		if = {	# AI countries refresh resources and food every third month (cwic_econ_skip, see gdp_calculation_effect)
-			limit = { check_variable = { cwic_econ_skip = 0 } }
-			industrial_pulse = yes
-		}
+		limit = { has_global_flag = cwic_ft_obs_enabled NOT = { has_country_flag = { flag = cwic_ft_obs_complete days < 28 } } }
+		cwic_ft_obs_begin = yes
+	}
+	set_temp_variable = { cwic_trade_settle_armed = 1 }
+	set_temp_variable = { cwic_fx_in_close = 1 }
+	income_effect = yes
+	if = {	# AI countries refresh resources and food every third month (cwic_econ_skip, see gdp_calculation_effect)
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		industrial_pulse = yes
+	}
 
-		monthly_borrowing_and_interest_pulse = yes
-		cwic_imf_eligibility_update = yes
-		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_before_imf = currentMoney }
-		}
-		cwic_imf_tranche_payout = yes
-		if = {
-			limit = { check_variable = { cwic_ft_obs_active = 1 } }
-			set_temp_variable = { cwic_ft_obs_tranche = { value = currentMoney subtract = cwic_ft_obs_before_imf } }
-			cwic_fx_obs_economy = yes
-			cwic_ft_obs_finish = yes
-		}
-		set_temp_variable = { cwic_fx_in_close = 0 }
-		cwic_fx_open_reserves = yes
-		cwic_fx_settle_trade = yes
-		cwic_fx_settle_loans = yes
+	monthly_borrowing_and_interest_pulse = yes
+	cwic_imf_eligibility_update = yes
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_before_imf = currentMoney }
 	}
-	else = {
-		cwic_insurgency_funding_political_power_upkeep = yes
+	cwic_imf_tranche_payout = yes
+	if = {
+		limit = { check_variable = { cwic_ft_obs_active = 1 } }
+		set_temp_variable = { cwic_ft_obs_tranche = { value = currentMoney subtract = cwic_ft_obs_before_imf } }
+		cwic_fx_obs_economy = yes
+		cwic_ft_obs_finish = yes
 	}
+	set_temp_variable = { cwic_fx_in_close = 0 }
+	cwic_fx_open_reserves = yes
+	cwic_fx_settle_trade = yes
+	cwic_fx_settle_loans = yes
 }
 
 ic_pulse_monthly = {
@@ -20811,10 +20805,7 @@ ic_pulse = {
 # Global (world-wide) monthly tick. Hosted by on_monthly_VTC, with a fallback in on_monthly
 # when the Vatican no longer exists (see common/on_actions/00_on_actions.txt).
 cwic_global_monthly_tick = {
-	if = {
-		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		cwic_mnc_process_invites_global = yes
-	}
+	cwic_mnc_process_invites_global = yes
 	set_variable = { global.federation_european_union_entrance = 0 }
 	set_variable = { global.federation_european_union_count = 0 }
 	every_country = {
