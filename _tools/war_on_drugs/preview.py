@@ -11,6 +11,11 @@ class Fixture(gui.Eval):
     def one(self, k, op, v, ctx):
         if k=='controls_state':
             return True
+        if k.isdigit():
+            # A state's own figures: the fixture marks Florida and Illinois as reporting high strain.
+            return k in ('1638','1637')
+        if k=='var:wod_partner':
+            return v==[('tag','=','MEX')]
         return super().one(k,op,v,ctx)
     def text(self,key,ctx,literal=False):
         raw=key if literal else self.data.loc.get(key)
@@ -22,7 +27,8 @@ class Fixture(gui.Eval):
 def render(target):
     target.mkdir(parents=True,exist_ok=True)
     data=gui.Data()
-    for i,title in enumerate(build.tabs):
+    # Every page as the United States, then as a country without a congress.
+    for tag,i,title in [(tag,i,title) for tag in ('USA','MEX') for i,title in enumerate(build.tabs)]:
         x=Session()
         x.v.update(wod_penalty=1,wod_era=3,wod_open=1,wod_city_view=1,wod_metro=15,wod_expertise=7,wod_chief=0,
                    wod_control=1,wod_trust=5,wod_ceiling=6,wod_place_report=29,wod_beds=3,
@@ -43,6 +49,7 @@ def render(target):
             x.grant()
             x.run('wod_update_services')
             x.run('wod_florida_month')
+        x.v['wod_location']=1638
         x.v.update(wod_has_returns=1,wod_place_report=29,wod_beds=3,wod_last_year=34,
                    wod_place_crime=25,wod_place_trust=53,wod_place_custody=2,
                    wod_place_seen=1,wod_place_sample=25)
@@ -60,10 +67,10 @@ def render(target):
             if re.search(r'\^\d+$',key):
                 name,idx=key.split('^')
                 arrays.setdefault(name,[0]*len(build.METROS))[int(idx)]=value
-        s=gui.State(tag='USA',date=x.date,flags=x.flags,vars=x.v,arrays=arrays)
+        s=gui.State(tag=tag,date=x.date,flags=x.flags,vars=x.v,arrays=arrays)
         r=gui.Renderer(data,s,'CWIC_drug_policy.gui','CWIC_drug_policy.txt')
         r.ev=Fixture(data,s)
-        path=target/(title.replace(' ','-')+'.png')
+        path=target/(('' if tag=='USA' else 'Mexico-')+title.replace(' ','-')+'.png')
         r.render('wod_policy_window',str(path))
         assert not r.report,r.report
         print(path)

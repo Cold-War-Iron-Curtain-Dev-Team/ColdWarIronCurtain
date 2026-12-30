@@ -43,7 +43,10 @@ The window is drawn as a federal report: a paper page under a navy header, with 
 
 - `build.py` draws every picture itself with `_tools/gui_kit/draw.py` and writes them to `gfx/interface/drug_policy/`. Do not edit those pictures by hand.
 - Text on paper uses the font names `wod_ink_16` and `wod_head_20`, defined in `interface/CWIC_drug_policy.gfx`. They are existing faces in dark ink, with darker text colours. The game's shadowed faces smear when darkened, so they are used on navy only.
-- **Laws** and **Agencies** use the new panels. In **Laws**, the row of discs shows where the bill stands, and a button appears only while its stage is open. The other five pages keep their earlier layout inside the new frame until they are redrawn.
+- **Briefing** opens on four lines, one for each concern: the director, the bill, the selected district and the audit. A gold disc marks a line that needs a decision, and each line has a button to its page.
+- In **Laws**, the row of discs shows where the bill stands, and a button appears only while its stage is open.
+- On the **Domestic map**, a gold corner marks an office that reports strain above 20, the same test the Local review button uses, and a frame marks the office selected.
+- `preview.py` draws every page twice, as the United States and as Mexico, because the window opens for every country.
 - The open page is stored on the country. In multiplayer, players who share a country see the same page, and one player closing the window or changing page does the same for the others.
 
 ## Development and checks
