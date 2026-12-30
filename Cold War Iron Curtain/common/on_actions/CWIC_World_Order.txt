@@ -1,0 +1,119 @@
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					has_idea = cwic92_waybills
+					NOT = {
+						AND = {
+							cwic92_separate_republic = yes
+							OR = {
+								AND = { cwic_ut_live = yes has_country_flag = cwic92_union_transit NOT = { has_war_with = SOV } }
+								AND = { cwic92_russian_succession = yes has_country_flag = cwic92_russian_transit NOT = { has_war_with = RUS } }
+							}
+						}
+					}
+				}
+				remove_ideas = cwic92_waybills
+			}
+		}
+	}
+	# The republic can elect its own president beside a surviving Union.
+	on_monthly_BLR = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { date < 1994.07.11 } date < 1995.1.1 cwic92_separate_republic = yes
+					NOT = { has_global_flag = BLR_1994_election_held }
+					NOT = { has_country_flag = cwic80_seen_transfer_blr_1994_07_20 }
+				}
+				set_global_flag = BLR_1994_election_held
+				country_event = belarus_elections.1
+			}
+			if = {
+				limit = {
+					NOT = { date < 1995.05.15 } date < 1996.1.1 cwic92_separate_republic = yes
+					has_global_flag = BLR_1994_election_held
+					NOT = { has_global_flag = BLR_referendum_1995_held }
+				}
+				set_global_flag = BLR_referendum_1995_held
+				country_event = CIS_90.5
+			}
+		}
+	}
+	on_monthly_SOV = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = { NOT = { date < 1993.1.1 } date < 1993.2.1 }
+						AND = { NOT = { date < 2000.1.1 } date < 2000.2.1 }
+					}
+					cwic92_moscow_ready = yes
+				}
+				every_country = { limit = { cwic92_observed = yes } cwic92_record = yes }
+			}
+			if = {
+				limit = { NOT = { date < 1992.01.01 } date < 2000.1.1 }
+				cwic92_review = yes
+				if = {
+					limit = { cwic92_moscow_ready = yes NOT = { has_country_flag = cwic92_trade_asked } }
+					set_country_flag = cwic92_trade_asked
+					country_event = cwic92.11
+				}
+			}
+		}
+	}
+	on_monthly_RUS = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = { NOT = { date < 1993.1.1 } date < 1993.2.1 }
+						AND = { NOT = { date < 2000.1.1 } date < 2000.2.1 }
+					}
+					cwic92_moscow_ready = yes
+				}
+				every_country = { limit = { cwic92_observed = yes } cwic92_record = yes }
+			}
+			if = {
+				limit = { NOT = { date < 1992.01.01 } date < 2000.1.1 cwic92_moscow_ready = yes }
+				cwic92_review = yes
+				if = {
+					limit = { NOT = { has_country_flag = cwic92_trade_asked } }
+					set_country_flag = cwic92_trade_asked
+					country_event = cwic92.11
+				}
+				cwic92_conferences = yes
+			}
+		}
+	}
+	on_daily_RUS = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { date < 1999.12.08 } date < 2000.1.1 cwic92_union_state_possible = yes
+					NOT = { has_global_flag = cwic92_minsk_invited }
+				}
+				set_global_flag = cwic92_minsk_invited
+				country_event = cwic92.13
+				BLR = { country_event = cwic92.13 }
+			}
+			if = {
+				limit = {
+					NOT = { date < 1992.01.09 } date < 1999.5.4
+					OR = {
+						AND = { NOT = { date < 1992.01.10 } date < 1992.1.12 }
+						AND = { NOT = { date < 1992.05.15 } date < 1992.5.18 }
+						AND = { NOT = { date < 1992.05.23 } date < 1992.5.25 }
+						AND = { NOT = { date < 1994.12.05 } date < 1994.12.8 }
+						AND = { NOT = { date < 1999.04.02 } date < 1999.4.3 }
+						AND = { NOT = { date < 1999.05.03 } date < 1999.5.4 }
+					}
+					cwic92_moscow_ready = yes
+				}
+				cwic92_conferences = yes
+			}
+		}
+	}
+}

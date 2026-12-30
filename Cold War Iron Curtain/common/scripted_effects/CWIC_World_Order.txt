@@ -1,0 +1,338 @@
+# Called on the first monthly review after a settlement. A later dissolution
+# reopens the diplomatic review, but never pays for a second conversion plan.
+cwic92_review = {
+	if = {
+		limit = {
+			cwic92_moscow_ready = yes
+			NOT = { has_country_flag = cwic92_reviewed }
+		}
+		set_country_flag = cwic92_reviewed
+		set_global_flag = cwic92_review_open
+		if = { limit = { tag = RUS } set_global_flag = cwic92_successor_review }
+		if = {
+			limit = { cwic92_external_command = yes }
+			set_global_flag = cwic92_command_at_review
+		}
+		else = { clr_global_flag = cwic92_command_at_review }
+		if = {
+			limit = { tag = SOV has_country_flag = cwic89_retained_earnings }
+			set_global_flag = cwic92_enterprise_example
+		}
+		# Archive the institutional outcome separately from later accessions.
+		if = { limit = { tag = RUS } set_country_flag = cwic92_breakup }
+		else_if = {
+			limit = { cwic_ut_live = yes }
+			set_variable = { cwic92_initial_members = global.cwic_ut_members }
+			if = { limit = { has_global_flag = cwic_ut_central } set_country_flag = cwic92_central }
+			else = { set_country_flag = cwic92_negotiated }
+			if = { limit = { any_country = { cwic92_separate_republic = yes } } set_country_flag = cwic92_partial }
+		}
+		else = { set_country_flag = cwic92_intact }
+		if = { limit = { has_country_flag = cwic92_breakup has_global_flag = cwic92_successor_review } log = "CWIC92|[GetDateText]|order|dissolution" }
+		else_if = { limit = { has_country_flag = cwic92_intact } log = "CWIC92|[GetDateText]|order|intact" }
+		else_if = { limit = { has_country_flag = cwic92_central } log = "CWIC92|[GetDateText]|order|central|members=[?cwic92_initial_members]" }
+		else_if = { limit = { has_country_flag = cwic92_negotiated has_global_flag = cwic_ut_federal } log = "CWIC92|[GetDateText]|order|federal|members=[?cwic92_initial_members]" }
+		else = { log = "CWIC92|[GetDateText]|order|confederal|members=[?cwic92_initial_members]" }
+		if = { limit = { has_country_flag = cwic92_partial } log = "CWIC92|[GetDateText]|order|partial exit" }
+		every_country = {
+			limit = { cwic92_observed = yes }
+			cwic92_record = yes
+			if = {
+				limit = { is_subject = no OR = { tag = USA tag = PRC tag = POL tag = WGR } }
+				if = {
+					limit = { has_country_flag = cwic92_briefed }
+					country_event = cwic92.5
+				}
+				else = {
+					set_country_flag = cwic92_briefed
+					if = { limit = { tag = USA } country_event = cwic92.1 }
+					else_if = { limit = { tag = PRC } country_event = cwic92.2 }
+					else_if = { limit = { tag = POL } country_event = cwic92.3 }
+					else = { country_event = cwic92.4 }
+				}
+			}
+		}
+	}
+}
+
+# One row per government, followed by the instruments that still matter.
+# Human control is read after the Soviet player has selected a successor.
+cwic92_record = {
+	log = "CWIC92|[GetDateText]|[This.GetTag]|[This.GetLeader]|[This.GetRulingParty]|[This.GetFactionName]|controlled=[?num_of_controlled_states]"
+	if = { limit = { is_ai = no } log = "CWIC92|[This.GetTag]|human" }
+	if = { limit = { is_subject = no } log = "CWIC92|[This.GetTag]|independent" }
+	if = { limit = { cwic_ut_member_now = yes } log = "CWIC92|[This.GetTag]|member|dues=[?cwic_ut_dues]" }
+	if = { limit = { has_country_flag = cwic_ut_claim } log = "CWIC92|[This.GetTag]|claim=[?cwic_ut_receivable]" }
+	if = { limit = { has_country_flag = cwic_ut_currency } log = "CWIC92|[This.GetTag]|currency" }
+	if = { limit = { has_country_flag = cwic_eu_withdrawal_due } log = "CWIC92|[This.GetTag]|withdrawal due" }
+	if = { limit = { has_country_flag = cwic_eu_council_member } log = "CWIC92|[This.GetTag]|council" }
+	if = { limit = { has_country_flag = cwic80_cis_signatory } log = "CWIC92|[This.GetTag]|CIS" }
+	if = { limit = { has_country_flag = cwic80_tashkent_signatory } log = "CWIC92|[This.GetTag]|Tashkent" }
+	if = { limit = { has_country_flag = cwic92_base_funded } log = "CWIC92|[This.GetTag]|base grant" }
+	if = { limit = { has_idea = cwic92_waybills } log = "CWIC92|[This.GetTag]|transit" }
+	if = { limit = { has_country_flag = cwic80_seen_tashkent_guarantees } log = "CWIC92|[This.GetTag]|defence pair" }
+	if = { limit = { has_country_flag = cwic92_assured } log = "CWIC92|[This.GetTag]|Budapest" }
+	if = { limit = { has_country_flag = cwic92_border_posts } log = "CWIC92|[This.GetTag]|freight declined" }
+	if = { limit = { has_country_flag = cwic92_national_staff } log = "CWIC92|[This.GetTag]|national command" }
+	if = { limit = { has_country_flag = cwic92_watch } log = "CWIC92|[This.GetTag]|border deployment" }
+	if = { limit = { has_country_flag = cwic92_rehousing } log = "CWIC92|[This.GetTag]|housing" }
+	if = { limit = { has_country_flag = cwic92_mission } log = "CWIC92|[This.GetTag]|mission to Russia" }
+	if = { limit = { has_country_flag = cwic92_wait } log = "CWIC92|[This.GetTag]|mission deferred" }
+	if = { limit = { has_country_flag = cwic92_no_offer } log = "CWIC92|[This.GetTag]|assurances withheld" }
+	if = { limit = { has_country_flag = cwic92_union_state_no } log = "CWIC92|[This.GetTag]|Union State declined" }
+	if = { limit = { owns_state = 219 } log = "CWIC92|[This.GetTag]|Moscow" }
+	if = { limit = { owns_state = 137 } log = "CWIC92|[This.GetTag]|Crimea" }
+	if = { limit = { owns_state = 1037 } log = "CWIC92|[This.GetTag]|Sevastopol" }
+	if = { limit = { owns_state = 744 } log = "CWIC92|[This.GetTag]|Berlin" }
+}
+
+# Countries without an invitation may keep bilateral ties. An invited
+# country can reject the staff arrangement and still sign the later treaty.
+cwic92_minsk = {
+	every_country = {
+		limit = { cwic92_cis_partner = yes NOT = { has_country_flag = cwic92_staff_asked } }
+		set_country_flag = cwic92_staff_asked
+		country_event = cwic92.6
+	}
+	if = {
+		limit = {
+			cwic92_cis_partner = yes has_country_flag = cwic92_staff
+			any_country = {
+				NOT = { tag = RUS } cwic92_cis_partner = yes
+				has_country_flag = cwic92_staff NOT = { has_war_with = RUS }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = CIS_united_forces_formed } }
+			set_global_flag = CIS_united_forces_formed
+			news_event = CSTO.1
+		}
+		every_country = {
+			limit = {
+				cwic92_cis_partner = yes has_country_flag = cwic92_staff
+				OR = { tag = RUS NOT = { has_war_with = RUS } }
+				NOT = { has_country_flag = cwic92_seconded }
+			}
+			set_country_flag = cwic92_seconded
+			add_timed_idea = { idea = cwic92_liaison days = 365 }
+		}
+	}
+}
+
+cwic92_invite_defence = {
+	every_country = {
+		limit = { cwic92_tashkent_eligible = yes NOT = { has_country_flag = cwic80_seen_tashkent_signature } }
+		set_country_flag = cwic80_seen_tashkent_signature
+		country_event = cwic80_union.8
+	}
+}
+
+# Track each side separately. Renewal must never remove an older, unrelated
+# guarantee. No administrative event is allowed to dissolve a live faction.
+cwic92_guarantees = {
+	every_country = {
+		limit = {
+			cwic92_defence_pair = yes
+			NOT = { has_country_flag = cwic80_seen_tashkent_guarantees }
+		}
+		set_country_flag = cwic80_seen_tashkent_guarantees
+		if = {
+			limit = { NOT = { has_guaranteed = RUS } }
+			diplomatic_relation = { country = RUS relation = guarantee active = yes }
+			set_country_flag = cwic92_to_moscow
+		}
+		if = {
+			limit = { NOT = { is_guaranteed_by = RUS } }
+			RUS = { diplomatic_relation = { country = PREV relation = guarantee active = yes } }
+			set_country_flag = cwic92_from_moscow
+		}
+		log = "CWIC92|[GetDateText]|[This.GetTag]|reciprocal guarantees"
+	}
+	if = {
+		limit = {
+			NOT = { has_global_flag = CSTO_tashkent_treaty_signed }
+			any_country = { cwic92_defence_pair = yes has_country_flag = cwic80_seen_tashkent_guarantees }
+		}
+		set_global_flag = CSTO_tashkent_treaty_signed
+		news_event = CSTO.2
+	}
+}
+
+cwic92_unwind = {
+	if = {
+		limit = { has_country_flag = cwic92_to_moscow }
+		diplomatic_relation = { country = RUS relation = guarantee active = no }
+		clr_country_flag = cwic92_to_moscow
+	}
+	if = {
+		limit = { has_country_flag = cwic92_from_moscow }
+		RUS = { diplomatic_relation = { country = PREV relation = guarantee active = no } }
+		clr_country_flag = cwic92_from_moscow
+	}
+	clr_country_flag = cwic80_seen_tashkent_guarantees
+}
+
+cwic92_renew = {
+	every_country = {
+		limit = {
+			cwic92_cis_partner = yes has_country_flag = cwic80_tashkent_signatory
+			NOT = { has_country_flag = cwic92_renew_asked }
+		}
+		set_country_flag = cwic92_renew_asked
+		country_event = cwic92.10
+	}
+}
+
+cwic92_expiry = {
+	every_country = {
+		limit = {
+			has_country_flag = cwic80_seen_tashkent_guarantees
+			OR = {
+				cwic92_defence_pair = no
+				NOT = { has_country_flag = cwic92_extended }
+				NOT = { RUS = { has_country_flag = cwic92_extended } }
+			}
+		}
+		cwic92_unwind = yes
+	}
+	set_global_flag = cwic92_expired
+}
+
+# Lisbon requires all five mandates. No news event carries a settlement.
+cwic92_lisbon = {
+	if = {
+		limit = { cwic92_lisbon_table = yes NOT = { has_global_flag = CIS_lisbon_protocol_signed } }
+		every_country = {
+			limit = { cwic92_lisbon_party = yes NOT = { has_country_flag = cwic92_lisbon_asked } }
+			set_country_flag = cwic92_lisbon_asked
+			country_event = cwic92.7
+		}
+		if = {
+			limit = {
+				USA = { has_country_flag = cwic92_lisbon_yes }
+				RUS = { has_country_flag = cwic92_lisbon_yes }
+				BLR = { has_country_flag = cwic92_lisbon_yes }
+				UKR = { has_country_flag = cwic92_lisbon_yes }
+				KAZ = { has_country_flag = cwic92_lisbon_yes }
+			}
+			set_global_flag = CIS_lisbon_protocol_signed
+			every_country = {
+				limit = { cwic92_lisbon_party = yes }
+				add_political_power = 25
+				if = { limit = { cwic92_lisbon_heir = yes } add_stability = 0.025 }
+			}
+			news_event = CIS_90.1
+		}
+	}
+}
+
+# Three separate memoranda. Each beneficiary can withhold its own approval.
+cwic92_budapest = {
+	if = {
+		limit = { cwic92_can_assure = yes }
+		every_country = {
+			limit = { cwic92_sponsor = yes NOT = { has_country_flag = cwic92_offer_asked } }
+			set_country_flag = cwic92_offer_asked
+			country_event = cwic92.8
+		}
+		if = {
+			limit = { cwic92_assurances_ready = yes }
+			every_country = {
+				limit = {
+					cwic92_lisbon_heir = yes NOT = { has_war_with = ENG }
+					NOT = { has_country_flag = cwic92_assurance_asked }
+				}
+				set_country_flag = cwic92_assurance_asked
+				country_event = cwic92.9
+			}
+		}
+	}
+}
+
+cwic92_accept_assurance = {
+	if = {
+		limit = {
+			cwic92_assurances_ready = yes cwic92_lisbon_heir = yes
+			NOT = { has_war_with = ENG } NOT = { has_country_flag = cwic92_assured }
+		}
+		set_country_flag = cwic92_assured
+		add_ideas = CIS_budapest_memorandum_guarantee
+		add_stability = 0.03
+		add_political_power = 25
+		log = "CWIC92|[GetDateText]|[This.GetTag]|Budapest signed"
+		if = {
+			limit = { NOT = { has_global_flag = CIS_budapest_memorandum_signed } }
+			set_global_flag = CIS_budapest_memorandum_signed
+			news_event = CIS_90.2
+		}
+	}
+}
+
+# Run on the anniversary dates and monthly for delayed replies. Stop initial
+# offers when the conference closes. Never revive them after a late breakup.
+cwic92_conferences = {
+	if = { limit = { NOT = { date < 1992.01.10 } date < 1992.5.15 } cwic92_minsk = yes }
+	if = {
+		limit = { NOT = { date < 1992.05.15 } date < 1994.1.1 }
+		if = {
+			limit = {
+				NOT = { date < 1993.09.01 }
+				GEO = {
+					exists = yes cwic92_separate_republic = yes
+					NOT = { has_country_flag = cwic_ut_cis_invited }
+					NOT = { has_country_flag = cwic80_outside_cis }
+					NOT = { has_country_flag = cwic80_cis_signatory }
+				}
+			}
+			GEO = { country_event = cwic80_union.6 }
+		}
+		cwic92_invite_defence = yes
+	}
+	if = { limit = { NOT = { date < 1992.05.17 } date < 1994.5.1 } cwic92_guarantees = yes }
+	if = { limit = { NOT = { date < 1992.05.23 } date < 1994.12.5 } cwic92_lisbon = yes }
+	if = { limit = { NOT = { date < 1994.12.05 } date < 1996.1.1 } cwic92_budapest = yes }
+	if = {
+		limit = { NOT = { date < 1999.04.02 } date < 1999.5.1 has_global_flag = CSTO_tashkent_treaty_signed }
+		cwic92_renew = yes
+	}
+	if = {
+		limit = {
+			NOT = { date < 1999.05.03 } has_global_flag = CSTO_tashkent_treaty_signed
+			NOT = { has_global_flag = cwic92_expired }
+		}
+		cwic92_expiry = yes
+	}
+}
+
+# Either neighbour can be first. The clearing office opens only after both
+# finance ministries have committed to it.
+cwic92_crossing = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = cwic92_rail_open }
+			WGR = { exists = yes is_subject = no has_country_flag = cwic92_tariff }
+			POL = { exists = yes is_subject = no has_country_flag = cwic92_tariff NOT = { has_war_with = WGR } }
+		}
+		set_global_flag = cwic92_rail_open
+		POL = { add_timed_idea = { idea = cwic92_clearing days = 730 } }
+		WGR = { add_timed_idea = { idea = cwic92_clearing days = 730 } }
+	}
+}
+
+cwic92_open_transit = {
+	if = {
+		limit = {
+			cwic92_moscow_ready = yes
+			NOT = { has_country_flag = cwic92_corridor }
+		}
+		clr_country_flag = cwic92_customs
+		set_country_flag = cwic92_corridor
+		add_political_power = -25
+		every_country = {
+			limit = { cwic92_separate_republic = yes NOT = { has_war_with = PREV } }
+			if = { limit = { PREV = { tag = SOV } } set_country_flag = cwic92_union_invite }
+			else = { set_country_flag = cwic92_russian_invite }
+			country_event = cwic92.12
+		}
+	}
+}

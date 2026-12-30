@@ -33,7 +33,7 @@ def render():
     act(8, event("RUS","cwic80_russia.12"))
     act(9, event("RUS","cwic80_russia.13"))
     act(10, event("RUS","cwic80_union.4"))
-    act(11, "SOV = { cwic80_settle_union = yes }")
+    act(11, "SOV = { set_global_flag = cwic_ut_talks set_global_flag = cwic_ut_russia_out cwic_ut_dissolve = yes }")
     for tag in REPUBLICS:
         probe(12, "independent_"+tag, f"country_exists = {tag} {tag} = {{ is_subject = no has_country_flag = cwic80_sovereignty }}")
     probe(12, "settlement", 'NOT = { country_exists = SOV } RUS = { owns_state = 219 has_country_leader = { name = "Boris Yeltsin" ruling_only = yes } } UKR = { owns_state = 137 owns_state = 1037 owns_state = 193 } has_global_flag = Soviet_Dissolution')

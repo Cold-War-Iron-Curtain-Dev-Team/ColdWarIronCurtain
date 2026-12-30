@@ -1,7 +1,7 @@
 # =====================================================================
 # The road from Gdansk to the end of the Soviet Union.
 #
-# The Soviet Union only breaks up if Solidarity is born and survives. Every stage needs the
+# This shared collapse route requires a surviving Solidarity. Each Polish stage needs the
 # one before it; the dates are the earliest a stage can happen, never fixed dates:
 #
 #   1980.08.14  cwic_collapse.1   POL  the Lenin Shipyard strike      (b breaks it: the chain stops)
@@ -9,35 +9,58 @@
 #   1981.12.13  cwic_collapse.3   POL  martial law                     (a sets Solidarity_Crackdown)
 #                                 .4 news; .5 SOV if Warsaw will not act (b crushes Solidarity)
 #   1983.10.05  cwic_collapse.6   news the Nobel Prize for Walesa
+#   1986.09     cwic_collapse.7   POL  amnesty after martial law
+#   1988.08.31  cwic_collapse.8   POL  open contacts or wait; .9 SOV if allied
 #   1988.11.16  cwic_collapse.20  news Estonia declares sovereignty    (needs a reformer in Moscow)
-#   1989.02.06  cwic_collapse.10  POL  the Round Table                 (needs a reformer and a strong Solidarity)
+#   1989.02.06  cwic_collapse.10  POL  the Round Table                 (strength and political consent)
 #   1989.04.05  cwic_collapse.11  news the Round Table agreement
 #   1989.06.19  cwic_collapse.12  news the June vote
 #   1989.08.24  cwic_collapse.13  POL  a Solidarity premier            -> CWIC_poland_free
 #   1989.12.26  cwic_collapse.15  news the Ceausescus are executed     -> CWIC_ceausescus_executed
-#                                 (an AI Romania under Ceausescu; the Front takes power)
+#                                 (only after the Romanian choice in CWIC_Reform_1989)
 #   1989.12.30  cwic_collapse.14  news the Autumn of Nations           -> CWIC_autumn_of_nations
 #   1990.03.11  cwic_collapse.21  SOV  Lithuania; .22 news; .23 news (the blockade ends, 1990.07.02)
 #   1990.06.12  cwic_collapse.24  news Russia declares sovereignty     -> CWIC_russia_sovereign
 #   1991.08.19  SOV_August_Coup.1 SOV  the coup                        -> SOV_august_coup_occurred
-#   1991.12.25  Soviet_End.1      news the end of the Soviet Union     -> Soviet_Dissolution
+#   1991.12.25  cwic_collapse.101 SOV  ordinary treaty deadline
 #
 # What stops it:
 #   - the strike is broken in 1980 (cwic_collapse.1 option b): CWIC_collapse_halted;
-#   - Moscow crushes Solidarity (SOV_FP_Intervene_Against_Solidarnosc, or cwic_collapse.5
-#     option b): Solidarity_Crushed;
-#   - nobody reforms in Moscow (Gorbachev never comes to power): the chain waits at the
-#     Round Table for as long as that lasts.
-# If the chain stops, the coup and the dissolution never fire and the Soviet Union
-# goes on into the 1990s (CWIC_90S_CONTINUED_BIPOLAR_ORDER).
+#   - Moscow crushes Solidarity (cwic_collapse.5 option b): Solidarity_Crushed;
+#   - an August 1988 refusal can be reversed by reopening contacts or lifting a veto.
+# A Polish accommodation alone cannot open the Union-wide reform path.
+# The direct 1980 campaign has its own treaty and dissolution checks.
 #
-# How it runs: cwic_collapse_monthly_pulse (on_monthly, SOV) arms each stage about five
+# How it runs: cwic_collapse_monthly_pulse (on_monthly_SOV) arms each stage about five
 # weeks before its earliest date by setting cwic_collapse_wait_<stage>; the hidden waiter
 # cwic_collapse.100 then checks every day and fires the stage on its day.
 # Global variable cwic_solidarity (0 to 100) is Solidarity's strength; the American
 # focuses add to it through increase_solidarity_modifier.
 # Effects are defined before the effects that call them.
 # =====================================================================
+
+# A local concession is permission to negotiate in Poland only.
+# The reply event is sent only to a government with a stake in the outcome.
+cwic_pol_open_contacts = {
+	clr_global_flag = cwic_pol_contacts_refused
+	set_global_flag = cwic_pol_contacts_open
+	if = {
+		limit = { CWIC_poland_in_bloc = yes }
+		set_global_flag = cwic_pol_reply_pending
+		SOV = { country_event = cwic_collapse.9 }
+	}
+}
+
+cwic_pol_accept_assurances = {
+	clr_global_flag = cwic_pol_reply_pending
+	clr_global_flag = cwic_pol_veto
+	set_global_flag = cwic_pol_local_guarantee
+	custom_effect_tooltip = cwic_pol_accept_assurances_tt
+	if = {
+		limit = { POL = { is_ai = no } }
+		POL = { country_event = cwic_collapse.19 }
+	}
+}
 
 # Starts the waiter if something is waiting and it is not already running. The running flag
 # lasts three days and every tick renews it, so a lost waiter is restarted by the next pulse.
@@ -57,6 +80,54 @@ cwic_collapse_kick_waiter = {
 }
 
 cwic_collapse_monthly_pulse = {
+	# Succession runs even when the Polish strike was broken. The direct calendar
+	# and the long campaign keep their existing, mutually exclusive death calls.
+	if = {
+		limit = {
+			NOT = { date < 1982.3.1 } date < 1982.4.1
+			has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
+			NOT = { has_country_flag = SOV_brezhnev_death_pending }
+			NOT = { has_country_flag = cwic_brezhnev_survived }
+		}
+		set_global_flag = cwic_collapse_wait_tashkent
+	}
+	if = {
+		limit = {
+			NOT = { date < 1982.11.1 } date < 1982.12.1
+			has_country_flag = cwic_brezhnev_survived
+		}
+		set_global_flag = cwic_collapse_wait_plenum
+	}
+	# An unfinished alternate tree must not strand an AI or a returning player.
+	if = {
+		limit = {
+			NOT = { date < 1983.11.1 } date < 1985.3.1
+			has_focus_tree = SOV_Brezhev_live_more
+			has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
+			NOT = { has_country_flag = cwic_brezhnev_handover }
+		}
+		set_country_flag = cwic_brezhnev_handover
+		country_event = brezhnev_last_year.2
+	}
+	# The focus can put the succession on the agenda first. By December the
+	# Politburo must name a deputy even if the player pursued a different branch.
+	if = {
+		limit = {
+			NOT = { date < 1983.9.1 } date < 1984.2.1
+			has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
+			NOT = { has_country_flag = Gorbius_chosen }
+			NOT = { has_country_flag = Romanov_chosen }
+		}
+		set_country_flag = Andropov_Failing_Health
+		if = {
+			limit = {
+				NOT = { date < 1983.12.1 }
+				NOT = { has_country_flag = cwic_andropov_agenda }
+			}
+			set_country_flag = cwic_andropov_agenda
+			country_event = SOV_AND.24
+		}
+	}
 	# Gdansk: the strike begins on 14 August 1980
 	if = {
 		limit = {
@@ -90,6 +161,30 @@ cwic_collapse_monthly_pulse = {
 		set_global_flag = cwic_collapse_armed_nobel
 		set_global_flag = cwic_collapse_wait_nobel
 	}
+	# Release of political prisoners and the second strike wave. Both precede
+	# the Round Table and cannot recreate a movement destroyed in 1980 or 1981.
+	if = {
+		limit = {
+			NOT = { date < 1986.9.1 } date < 1986.10.1
+			CWIC_collapse_live = yes
+			CWIC_collapse_poland_communist = yes
+			has_global_flag = Solidarity_Crackdown
+			NOT = { has_global_flag = cwic_pol_amnesty_debated }
+		}
+		set_global_flag = cwic_pol_amnesty_debated
+		POL = { country_event = cwic_collapse.7 }
+	}
+	if = {
+		limit = {
+			NOT = { date < 1988.8.1 } date < 1988.9.1
+			CWIC_collapse_live = yes
+			CWIC_collapse_poland_communist = yes
+			has_global_flag = CWIC_martial_law_done
+			NOT = { has_global_flag = cwic_pol_strikes_debated }
+		}
+		set_global_flag = cwic_pol_strikes_debated
+		set_global_flag = cwic_collapse_wait_strikes
+	}
 	# Estonia declares sovereignty: 16 November 1988
 	if = {
 		limit = {
@@ -102,17 +197,12 @@ cwic_collapse_monthly_pulse = {
 		set_global_flag = cwic_collapse_armed_estonia
 		set_global_flag = cwic_collapse_wait_estonia
 	}
-	# the Round Table: from 6 February 1989, once Moscow has a reformer and Solidarity is strong
+	# The decision to meet can change between arming and dispatch.
 	if = {
 		limit = {
 			NOT = { date < 1989.1.2 }
-			CWIC_collapse_live = yes
-			has_global_flag = CWIC_martial_law_done
-			CWIC_collapse_reformer_in_moscow = yes
-			CWIC_collapse_solidarity_strong = yes
-			NOT = { has_global_flag = CWIC_round_table_opened }
+			CWIC_poland_can_negotiate = yes
 			NOT = { has_global_flag = cwic_collapse_armed_round_table }
-			NOT = { has_global_flag = cwic_collapse_rt_cooldown }
 		}
 		set_global_flag = cwic_collapse_armed_round_table
 		set_global_flag = cwic_collapse_wait_round_table
@@ -122,6 +212,8 @@ cwic_collapse_monthly_pulse = {
 		limit = {
 			NOT = { date < 1989.3.1 }
 			has_global_flag = CWIC_round_table_opened
+			CWIC_collapse_live = yes
+			CWIC_collapse_poland_communist = yes
 			NOT = { has_global_flag = cwic_collapse_armed_rt_deal }
 		}
 		set_global_flag = cwic_collapse_armed_rt_deal
@@ -132,6 +224,8 @@ cwic_collapse_monthly_pulse = {
 		limit = {
 			NOT = { date < 1989.5.15 }
 			has_global_flag = CWIC_round_table_signed
+			CWIC_collapse_live = yes
+			CWIC_collapse_poland_communist = yes
 			NOT = { has_global_flag = cwic_collapse_armed_vote }
 		}
 		set_global_flag = cwic_collapse_armed_vote
@@ -142,6 +236,8 @@ cwic_collapse_monthly_pulse = {
 		limit = {
 			NOT = { date < 1989.7.20 }
 			has_global_flag = CWIC_poland_voted
+			CWIC_collapse_live = yes
+			CWIC_collapse_poland_communist = yes
 			NOT = { has_global_flag = CWIC_poland_free }
 			NOT = { has_global_flag = cwic_collapse_armed_premier }
 			NOT = { has_global_flag = cwic_collapse_premier_cooldown }
@@ -154,25 +250,15 @@ cwic_collapse_monthly_pulse = {
 		limit = {
 			NOT = { date < 1989.11.25 }
 			has_global_flag = CWIC_poland_free
+			CWIC_eastern_opening = yes
+			OR = { date < 1990.1.1 cwic89_regional_change = yes }
 			NOT = { has_global_flag = cwic_collapse_armed_autumn }
 		}
 		set_global_flag = cwic_collapse_armed_autumn
 		set_global_flag = cwic_collapse_wait_autumn
 	}
-	# Romania: the Ceausescus are executed on 25 December 1989 (the page is dated the 26th).
-	# Only an AI Romania that Ceausescu still rules; a player's Romania is left alone.
-	if = {
-		limit = {
-			NOT = { date < 1989.11.20 }
-			date < 1989.12.26
-			has_global_flag = CWIC_poland_free
-			CWIC_collapse_romania_ready = yes
-			ROM = { has_country_leader = { name = "Nicolae Ceausescu" ruling_only = yes } }
-			NOT = { has_global_flag = cwic_collapse_armed_romania }
-		}
-		set_global_flag = cwic_collapse_armed_romania
-		set_global_flag = cwic_collapse_wait_romania
-	}
+	# Older saves may already have armed the retired Romanian takeover.
+	if = { limit = { has_global_flag = cwic_collapse_wait_romania } clr_global_flag = cwic_collapse_wait_romania }
 	# Lithuania: 11 March 1990
 	if = {
 		limit = {
@@ -233,147 +319,33 @@ cwic_collapse_monthly_pulse = {
 	cwic_collapse_kick_waiter = yes
 }
 
-# Romania after the Ceausescus (ROM scope): the National Salvation Front takes power under Ion
-# Iliescu. The same government the team's history file gives Romania on 1990.1.1.
-cwic_collapse_romania_revolution = {
-	kill_country_leader = yes
-	set_popularities = {
-		democratic = 0
-		communism = 0
-		fascism = 0
-		nationalist = 0
-		monarchism = 0
-		neutrality = 100
-		islamism = 0
-		radical_shiaism = 0
-		Social_Democratic = 0
-		Social_Liberalism = 0
-		Salafism = 0
-		Liberal_Conservatism = 0
-		conservative = 0
-		Christian_Democratic = 0
-		socialist = 0
-		centrist = 0
-		liberal = 0
-		trotskyism = 0
-		maoism = 0
-	}
-	set_politics = {
-		ruling_party = neutrality
-		elections_allowed = no
-	}
-	create_country_leader = {
-		name = "Ion Iliescu"
-		picture = "Ion_Iliescu.dds"
-		ideology = military_junta
-	}
-}
-
-cwic_collapse_autumn_transitions = {
-	if = {
-		limit = { country_exists = HUN }
-		HUN = {
-			if = {
-				limit = { is_ai = yes has_government = communism is_historical_focus_on = yes }
-				if = { limit = { has_faction_template = faction_template_Warsaw_Treaty_Organization } cwic_leave_faction = yes }
-				set_popularities = {
-					democratic = 0.01
-					communism = 0.01
-					fascism = 0.01
-					nationalist = 0.01
-					monarchism = 0.01
-					neutrality = 0.01
-					islamism = 0.01
-					radical_shiaism = 0.01
-					Social_Democratic = 45
-					Social_Liberalism = 0.01
-					Salafism = 0.01
-					Liberal_Conservatism = 0.01
-					conservative = 35
-					Christian_Democratic = 0.01
-					socialist = 0.01
-					centrist = 0.01
-					liberal = 20
-					trotskyism = 0.01
-					maoism = 0.01
-				}
-				set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
-				create_country_leader = { name = "Matyas Szuros" picture = "Matyas_Szuros_80s.dds" ideology = social_democrat }
-				if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=autumn_hun" }
-			}
-		}
-	}
-	if = {
-		limit = { country_exists = CZE }
-		CZE = {
-			if = {
-				limit = { is_ai = yes has_government = communism is_historical_focus_on = yes }
-				if = { limit = { has_faction_template = faction_template_Warsaw_Treaty_Organization } cwic_leave_faction = yes }
-				set_popularities = {
-					democratic = 0.01
-					communism = 0.01
-					fascism = 0.01
-					nationalist = 0.01
-					monarchism = 0.01
-					neutrality = 0.01
-					islamism = 0.01
-					radical_shiaism = 0.01
-					Social_Democratic = 25
-					Social_Liberalism = 0.01
-					Salafism = 0.01
-					Liberal_Conservatism = 0.01
-					conservative = 0.01
-					Christian_Democratic = 25
-					socialist = 0.01
-					centrist = 0.01
-					liberal = 50
-					trotskyism = 0.01
-					maoism = 0.01
-				}
-				set_politics = { ruling_party = liberal elections_allowed = yes }
-				create_country_leader = { name = "Vaclav Havel" picture = "Vaclav_Havel_80s.dds" ideology = liberal_democracy }
-				if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=autumn_cze" }
-			}
-		}
-	}
-	if = {
-		limit = { country_exists = BUL }
-		BUL = {
-			if = {
-				limit = { is_ai = yes has_government = communism is_historical_focus_on = yes }
-				if = { limit = { has_faction_template = faction_template_Warsaw_Treaty_Organization } cwic_leave_faction = yes }
-				set_popularities = {
-					democratic = 0.01
-					communism = 0.01
-					fascism = 0.01
-					nationalist = 0.01
-					monarchism = 0.01
-					neutrality = 0.01
-					islamism = 0.01
-					radical_shiaism = 0.01
-					Social_Democratic = 55
-					Social_Liberalism = 0.01
-					Salafism = 0.01
-					Liberal_Conservatism = 0.01
-					conservative = 45
-					Christian_Democratic = 0.01
-					socialist = 0.01
-					centrist = 0.01
-					liberal = 0.01
-					trotskyism = 0.01
-					maoism = 0.01
-				}
-				set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
-				create_country_leader = { name = "Petar Mladenov" picture = "Petar_Mladenov_90s.dds" ideology = social_democrat }
-				if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=autumn_bul" }
-			}
-		}
-	}
-}
-
 # One day of the waiter (cwic_collapse.100). Each stage fires on its day, after checking that
 # what it needs is still true.
 cwic_collapse_waiter_tick = {
+	if = {
+		limit = { has_global_flag = cwic_collapse_wait_tashkent NOT = { date < 1982.3.25 } }
+		clr_global_flag = cwic_collapse_wait_tashkent
+		if = {
+			limit = { has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes } }
+			country_event = soviet_leader_change.3
+		}
+	}
+	if = {
+		limit = { has_global_flag = cwic_collapse_wait_plenum NOT = { date < 1982.11.12 } }
+		clr_global_flag = cwic_collapse_wait_plenum
+		if = {
+			limit = { has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes } }
+			country_event = brezhnev_last_year.1
+		}
+	}
+	if = {
+		limit = { has_global_flag = cwic_collapse_wait_strikes NOT = { date < 1988.8.31 } }
+		clr_global_flag = cwic_collapse_wait_strikes
+		if = {
+			limit = { CWIC_collapse_live = yes CWIC_collapse_poland_communist = yes }
+			POL = { country_event = cwic_collapse.8 }
+		}
+	}
 	# the strike
 	if = {
 		limit = {
@@ -395,11 +367,11 @@ cwic_collapse_waiter_tick = {
 		}
 		clr_global_flag = cwic_collapse_wait_agreement
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=agreement" }
-		set_global_flag = CWIC_solidarity_born
-		add_to_variable = { global.cwic_solidarity = 50 }
-		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
 		if = {
-			limit = { country_exists = POL }
+			limit = { CWIC_collapse_poland_communist = yes NOT = { has_global_flag = CWIC_collapse_halted } }
+			set_global_flag = CWIC_solidarity_born
+			add_to_variable = { global.cwic_solidarity = 50 }
+			clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
 			POL = { news_event = cwic_collapse.2 }
 		}
 	}
@@ -463,12 +435,7 @@ cwic_collapse_waiter_tick = {
 		clr_global_flag = cwic_collapse_wait_round_table
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=round_table" }
 		if = {
-			limit = {
-				CWIC_collapse_live = yes
-				CWIC_collapse_reformer_in_moscow = yes
-				CWIC_collapse_solidarity_strong = yes
-				country_exists = POL
-			}
+			limit = { CWIC_poland_can_negotiate = yes }
 			POL = { news_event = cwic_collapse.10 }
 		}
 		else = { clr_global_flag = cwic_collapse_armed_round_table }	# the pulse tries again
@@ -482,9 +449,9 @@ cwic_collapse_waiter_tick = {
 		}
 		clr_global_flag = cwic_collapse_wait_rt_deal
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=rt_deal" }
-		set_global_flag = CWIC_round_table_signed
 		if = {
-			limit = { country_exists = POL }
+			limit = { CWIC_collapse_live = yes CWIC_collapse_poland_communist = yes }
+			set_global_flag = CWIC_round_table_signed
 			POL = { news_event = cwic_collapse.11 }
 		}
 	}
@@ -497,9 +464,9 @@ cwic_collapse_waiter_tick = {
 		}
 		clr_global_flag = cwic_collapse_wait_vote
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=vote" }
-		set_global_flag = CWIC_poland_voted
 		if = {
-			limit = { country_exists = POL }
+			limit = { CWIC_collapse_live = yes CWIC_collapse_poland_communist = yes }
+			set_global_flag = CWIC_poland_voted
 			POL = { news_event = cwic_collapse.12 }
 		}
 	}
@@ -513,28 +480,8 @@ cwic_collapse_waiter_tick = {
 		clr_global_flag = cwic_collapse_wait_premier
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=premier" }
 		if = {
-			limit = { country_exists = POL }
+			limit = { CWIC_collapse_live = yes CWIC_collapse_poland_communist = yes }
 			POL = { news_event = cwic_collapse.13 }
-		}
-	}
-	# Romania: the Ceausescus are executed
-	if = {
-		limit = {
-			has_global_flag = cwic_collapse_wait_romania
-			NOT = { date < 1989.12.26 }
-		}
-		clr_global_flag = cwic_collapse_wait_romania
-		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=romania" }
-		if = {
-			limit = {
-				date < 1990.1.1	# the page is about that Christmas
-				CWIC_collapse_romania_ready = yes
-			}
-			set_global_flag = CWIC_ceausescus_executed
-			ROM = {
-				cwic_collapse_romania_revolution = yes
-				news_event = cwic_collapse.15
-			}
 		}
 	}
 	# the Autumn of Nations
@@ -546,16 +493,19 @@ cwic_collapse_waiter_tick = {
 		}
 		clr_global_flag = cwic_collapse_wait_autumn
 		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=autumn" }
-		set_global_flag = CWIC_autumn_of_nations
-		cwic_collapse_autumn_transitions = yes
 		if = {
-			limit = { date < 1990.2.1 }	# the page is about the autumn of 1989
+			limit = { CWIC_eastern_opening = yes cwic89_regional_change = yes }
+			set_global_flag = CWIC_autumn_of_nations
 			if = {
-				limit = { country_exists = POL }
-				POL = { news_event = cwic_collapse.14 }
+				limit = { date < 1990.2.1 }	# the page is about the autumn of 1989
+				if = {
+					limit = { country_exists = POL }
+					POL = { news_event = cwic_collapse.14 }
+				}
+				else = { news_event = cwic_collapse.14 }
 			}
-			else = { news_event = cwic_collapse.14 }
 		}
+		else = { clr_global_flag = cwic_collapse_armed_autumn }
 	}
 	# Lithuania
 	if = {
@@ -644,7 +594,7 @@ cwic_collapse_waiter_tick = {
 				NOT = { has_global_flag = Soviet_Dissolution }
 				NOT = { has_global_flag = Soviet_End_civil_war }
 			}
-			SOV = { country_event = cwic_collapse.101 }	# plays the super event, then fires Soviet_End.1
+			SOV = { country_event = cwic_collapse.101 }	# close the ordinary round
 		}
 	}
 	# come back tomorrow while anything is still waiting
@@ -665,11 +615,12 @@ increase_solidarity_modifier = {
 		limit = {
 			NOT = { has_global_flag = CWIC_collapse_halted }
 			NOT = { has_global_flag = Solidarity_Crushed }
+			NOT = { has_global_flag = CWIC_poland_free }
 		}
 		add_to_variable = { global.cwic_solidarity = 10 }
 		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		custom_effect_tooltip = cwic_collapse_solidarity_up_tt
 	}
-	custom_effect_tooltip = cwic_collapse_solidarity_up_tt
 }
 
 # The CIA's own network inside Solidarity (USA80_The_Polish_Regime_Change_Project): the union
@@ -677,7 +628,12 @@ increase_solidarity_modifier = {
 increase_solidarity_militancy_modifier = {
 	increase_solidarity_modifier = yes
 	if = {
-		limit = { country_exists = POL }
+		limit = {
+			country_exists = POL
+			NOT = { has_global_flag = CWIC_collapse_halted }
+			NOT = { has_global_flag = Solidarity_Crushed }
+			NOT = { has_global_flag = CWIC_poland_free }
+		}
 		POL = { add_stability = -0.03 }
 	}
 }

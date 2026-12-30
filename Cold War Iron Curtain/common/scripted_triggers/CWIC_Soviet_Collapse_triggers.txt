@@ -4,26 +4,82 @@
 # common/scripted_effects/CWIC_Soviet_Collapse_effects.txt.
 # =====================================================================
 
-# Solidarity exists and nothing has stopped the chain: the strike was not broken in
-# 1980 (cwic_collapse.1 option b) and Moscow has not crushed the union (Solidarity_Crushed,
-# set by SOV_FP_Intervene_Against_Solidarnosc or cwic_collapse.5 option b).
+# The 1980 campaign rule governs this shared chain only in a 1980 game.
+CWIC_transition_historical = {
+	OR = {
+		cwic80_historical_ai = yes
+		AND = {
+			NOT = { cwic_started_from_1980_bookmark = yes }
+			is_historical_focus_on = yes
+		}
+	}
+}
+
+# An explicit 1980 succession rule needs Chernenko in office for the March vote.
+CWIC_soviet_open_succession = {
+	NOT = { CWIC_transition_historical = yes }
+	OR = {
+		NOT = { cwic_started_from_1980_bookmark = yes }
+		has_game_rule = { rule = CWIC_1980_REFORM option = DEFAULT }
+	}
+}
+
+# Breaking the strike, suppressing the legal union and imposing martial law differ.
 CWIC_collapse_live = {
 	has_global_flag = CWIC_solidarity_born
 	NOT = { has_global_flag = CWIC_collapse_halted }
 	NOT = { has_global_flag = Solidarity_Crushed }
 }
 
-# A reformer leads the Soviet Union. Gorbachev is created by name in soviet_leader_change.7
-# (after Chernenko) and in the Kaganovich chain; any other content that brings a reformer to
-# power can set the country flag CWIC_soviet_reformer on SOV.
+# Before the 1988 conference the incumbent determines the presumption.
+# Afterwards the mandate follows the sitting leadership, including a Romanov
+# who allowed contested elections. A later coup cannot inherit that mandate.
 CWIC_collapse_reformer_in_moscow = {
 	country_exists = SOV
 	SOV = {
+		NOT = { has_country_flag = cwic89_party_control }
 		OR = {
 			has_country_leader = { name = "Mikhail Gorbachev" ruling_only = yes }
 			has_country_flag = CWIC_soviet_reformer
+			AND = {
+				has_country_leader = { name = "Grigory Romanov" ruling_only = yes }
+				has_country_flag = cwic89_contested_seats
+			}
 		}
 	}
+}
+
+# Only the 1980s leadership contest opens this programme. Keep unrelated
+# Soviet trees, alternative governments and existing reform hooks independent.
+cwic89_presidium = {
+	tag = SOV
+	has_government = communism
+	OR = {
+		has_country_leader = { name = "Mikhail Gorbachev" ruling_only = yes }
+		has_country_leader = { name = "Grigory Romanov" ruling_only = yes }
+	}
+}
+
+# The supplies influence default AI votes only. An explicit treaty rule takes precedence.
+cwic89_supply_bargain = {
+	country_exists = SOV
+	has_game_rule = { rule = CWIC_1980_TREATY option = DEFAULT }
+	SOV = {
+		cwic89_presidium = yes
+		has_country_flag = cwic89_party_control
+		has_country_flag = cwic89_patronage
+	}
+}
+
+cwic89_guarantees_active = {
+	country_exists = SOV
+	SOV = { cwic89_presidium = yes has_country_flag = cwic89_guarantees }
+}
+
+# Scope is the country deciding whether it can count on Soviet backing.
+cwic89_backed = {
+	cwic89_guarantees_active = yes
+	OR = { is_subject_of = SOV is_in_faction_with = SOV }
 }
 
 # Poland is still a communist-ruled state, so the 1980 strike can happen.
@@ -34,25 +90,91 @@ CWIC_collapse_poland_communist = {
 
 # Solidarity's strength (global variable cwic_solidarity, 0 to 100) is high enough
 # for the Party to negotiate. History: 50 at Gdansk, -20 under martial law, +5 with the
-# 1983 Nobel Prize = 35. The American focuses add 10 each.
+# 1983 Nobel Prize = 35, +5 with the 1986 amnesty = 40. American support adds 10.
 CWIC_collapse_solidarity_strong = {
 	check_variable = { global.cwic_solidarity > 29 }
 }
 
-# Romania can have its December 1989: it is still communist and run by the AI. The pulse also
-# checks that Ceausescu rules when it arms the stage; the waiter does not, so the page still
-# fires if his history entry's expire date has already removed him.
-CWIC_collapse_romania_ready = {
-	country_exists = ROM
-	ROM = {
-		is_ai = yes
-		has_government = communism
+# Only a real Soviet ally or subject needs Moscow's consent. A separate Polish
+# accommodation never makes Romanov a reformer for the Lithuanian or coup checks.
+CWIC_poland_in_bloc = {
+	country_exists = SOV
+	country_exists = POL
+	POL = { OR = { is_in_faction_with = SOV is_subject_of = SOV } }
+}
+
+CWIC_poland_can_negotiate = {
+	CWIC_collapse_live = yes
+	CWIC_collapse_poland_communist = yes
+	has_global_flag = CWIC_martial_law_done
+	NOT = { has_global_flag = CWIC_poland_free }
+	NOT = { has_global_flag = CWIC_round_table_opened }
+	NOT = { has_global_flag = cwic_collapse_rt_cooldown }
+	NOT = { has_global_flag = cwic_pol_contacts_refused }
+	# A campaign saved before the new 1988 meeting can still use the old route.
+	OR = {
+		NOT = { has_global_flag = cwic_pol_strikes_debated }
+		has_global_flag = cwic_pol_contacts_open
+	}
+	CWIC_collapse_solidarity_strong = yes
+	OR = {
+		NOT = { CWIC_poland_in_bloc = yes }
+		AND = {
+			NOT = { has_global_flag = cwic_pol_reply_pending }
+			NOT = { has_global_flag = cwic_pol_veto }
+			OR = {
+				CWIC_collapse_reformer_in_moscow = yes
+				has_global_flag = cwic_pol_local_guarantee
+			}
+		}
+	}
+}
+
+# Default calendar outcomes must not silently reverse a failed Polish transition.
+# A pre-existing independent/non-communist settlement can supply its own opening.
+CWIC_eastern_opening = {
+	cwic89_guarantees_active = no
+	CWIC_collapse_reformer_in_moscow = yes
+	NOT = { has_global_flag = Solidarity_Crushed }
+	OR = {
+		has_global_flag = CWIC_poland_free
+		NOT = { CWIC_collapse_poland_communist = yes }
+	}
+}
+
+# A change of cabinet in one member cannot speak for every capital.
+# At least one further transition must have occurred after the Polish opening.
+cwic89_regional_change = {
+	OR = {
+		has_global_flag = Berlin_Wall_Fell
+		has_global_flag = cwic89_hungarian_republic
+		has_global_flag = cwic89_wall_open
+		has_global_flag = cwic89_civic_president
+		has_global_flag = cwic89_bulgarian_handover
+		has_global_flag = cwic89_front
+	}
+}
+
+# Preserve older saves where the original Wall report has already fired.
+cwic89_german_opening = {
+	country_exists = DDR
+	DDR = {
+		NOT = { has_country_flag = cwic89_border_closed }
+		NOT = { has_country_flag = cwic89_permits }
+		OR = {
+			has_global_flag = cwic89_wall_open
+			has_country_flag = flavorger_wall
+			NOT = { has_government = communism }
+		}
 	}
 }
 
 # Something is waiting for its day in the waiter cwic_collapse.100.
 CWIC_collapse_anything_waiting = {
 	OR = {
+		has_global_flag = cwic_collapse_wait_tashkent
+		has_global_flag = cwic_collapse_wait_plenum
+		has_global_flag = cwic_collapse_wait_strikes
 		has_global_flag = cwic_collapse_wait_gdansk
 		has_global_flag = cwic_collapse_wait_agreement
 		has_global_flag = cwic_collapse_wait_martial
@@ -63,7 +185,6 @@ CWIC_collapse_anything_waiting = {
 		has_global_flag = cwic_collapse_wait_vote
 		has_global_flag = cwic_collapse_wait_premier
 		has_global_flag = cwic_collapse_wait_autumn
-		has_global_flag = cwic_collapse_wait_romania
 		has_global_flag = cwic_collapse_wait_lithuania
 		has_global_flag = cwic_collapse_wait_blockade
 		has_global_flag = cwic_collapse_wait_russia

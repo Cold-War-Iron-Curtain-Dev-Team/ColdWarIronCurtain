@@ -1,0 +1,273 @@
+# The two calendars call the same effects. Each pending flag is set before
+# presenting a decision and cleared if the diplomatic situation changes.
+cwic_eu_separate_governments = {
+	set_global_flag = cwic80_german_treaty
+	clr_global_flag = cwic_eu_ballot_pending
+	if = {
+		limit = { country_exists = DDR country_exists = WGR }
+		DDR = { add_stability = 0.02 add_opinion_modifier = { target = WGR modifier = large_increase } }
+		WGR = { add_opinion_modifier = { target = DDR modifier = large_increase } }
+	}
+}
+
+cwic_eu_invite_powers = {
+	USA = { country_event = cwic_europe.4 }
+	FRA = { country_event = cwic_europe.5 }
+	ENG = { country_event = cwic_europe.6 }
+}
+
+cwic_eu_confirm_border = {
+	if = {
+		limit = {
+			country_exists = POL
+			has_global_flag = cwic_eu_border_requested
+			NOT = { has_global_flag = cwic_eu_border_confirmed }
+			OR = { has_global_flag = cwic80_german_unity has_global_flag = cwic_eu_confederation }
+			NOT = { has_war_with = POL }
+		}
+		set_global_flag = cwic_eu_border_confirmed
+		add_opinion_modifier = { target = POL modifier = large_increase }
+		POL = { add_opinion_modifier = { target = WGR modifier = large_increase } }
+		country_event = cwic_europe.17
+	}
+}
+
+# DDR scope. Bonn funds the bank conversion once, whichever date was chosen.
+cwic_eu_currency = {
+	if = {
+		limit = { NOT = { has_global_flag = cwic_eu_currency_union } }
+		set_global_flag = cwic_eu_currency_union
+		WGR = { add_political_power = -25 }
+		if = {
+			limit = { has_global_flag = cwic_eu_gradual }
+			add_stability = 0.03
+		}
+		else = {
+			add_stability = 0.01
+			add_timed_idea = { idea = cwic_eu_wage_shock days = 365 }
+		}
+	}
+}
+
+cwic_eu_underwrite = {
+	if = {
+		limit = { NOT = { has_global_flag = cwic_eu_financed } }
+		set_global_flag = cwic_eu_financed
+		add_political_power = -35
+		if = { limit = { has_global_flag = cwic_eu_housing } add_political_power = -25 }
+		if = { limit = { has_global_flag = cwic_eu_pensions } add_political_power = -20 }
+		if = { limit = { has_global_flag = cwic_eu_community } add_political_power = -15 }
+		if = { limit = { has_global_flag = cwic_eu_force_ceiling } add_war_support = -0.02 }
+		if = { limit = { has_global_flag = cwic_eu_border_requested } add_political_power = -10 }
+	}
+}
+
+cwic_eu_request_signature = {
+	if = {
+		limit = {
+			NOT = { date < 1990.9.12 }
+			date < 1991.10.3
+			cwic_eu_consensus = yes
+			NOT = { has_global_flag = cwic_eu_signed }
+			NOT = { has_global_flag = cwic_eu_signature_pending }
+		}
+		set_global_flag = cwic_eu_signature_pending
+		SOV = { country_event = cwic_europe.12 }
+	}
+}
+
+# DDR scope. An accession instrument and a confederal charter are distinct.
+cwic_eu_implement = {
+	if = {
+		limit = { cwic_eu_can_implement = yes }
+		set_global_flag = cwic_eu_ballot_pending
+		if = {
+			limit = { has_global_flag = cwic_eu_neutral_draft }
+			country_event = cwic_europe.13
+		}
+		else = { country_event = cwic80_world.1 }
+	}
+}
+
+# Recheck all terms at the point of action. A stale ballot must allow retry.
+cwic_eu_detach_east = {
+	if = {
+		limit = { is_subject_of = SOV }
+		SOV = { set_autonomy = { target = DDR autonomy_state = autonomy_free } }
+	}
+	if = { limit = { is_in_faction = yes } cwic_leave_faction = yes }
+}
+
+# WGR scope. In either settlement Bonn pays for withdrawal and reconstruction.
+cwic_eu_costs = {
+	set_country_flag = cwic_eu_withdrawal_due
+	add_timed_idea = { idea = cwic_eu_reconstruction days = 1095 }
+	if = { limit = { has_global_flag = cwic_eu_pensions } add_stability = 0.03 }
+	if = { limit = { has_global_flag = cwic_eu_force_ceiling } add_timed_idea = { idea = cwic_eu_drawdown days = 730 } }
+	if = { limit = { has_global_flag = cwic_eu_housing } SOV = { add_stability = 0.02 } }
+	if = { limit = { has_global_flag = cwic_eu_community } FRA = { add_opinion_modifier = { target = WGR modifier = large_increase } } }
+	if = { limit = { has_global_flag = cwic_eu_force_ceiling } ENG = { add_opinion_modifier = { target = WGR modifier = large_increase } } }
+}
+
+cwic_eu_accession = {
+	clr_global_flag = cwic_eu_ballot_pending
+	if = {
+		limit = { cwic_eu_can_implement = yes NOT = { has_global_flag = cwic_eu_neutral_draft } }
+		cwic_eu_currency = yes
+		cwic_eu_detach_east = yes
+		if = {
+			limit = { is_ai = no WGR = { is_ai = yes } }
+			WGR = { change_tag_from = DDR }
+		}
+		WGR = {
+			annex_country = { target = DDR transfer_troops = yes }
+			if = {
+				limit = { owns_state = 744 NOT = { country_exists = DDR } }
+				set_global_flag = cwic80_german_unity
+				set_country_flag = flavor90_reunification
+				set_country_flag = flavorger_unity
+				set_cosmetic_tag = WGR_Became_Germany
+				set_capital = { state = 744 }
+				cwic_eu_costs = yes
+				news_event = flavor90.1
+			}
+		}
+	}
+}
+
+cwic_eu_confederate = {
+	clr_global_flag = cwic_eu_ballot_pending
+	if = {
+		limit = { cwic_eu_can_implement = yes has_global_flag = cwic_eu_neutral_draft }
+		cwic_eu_currency = yes
+		cwic_eu_detach_east = yes
+		WGR = {
+			if = { limit = { is_nato_member = yes } NATO_leave = yes }
+			cwic_eu_costs = yes
+			add_opinion_modifier = { target = DDR modifier = large_increase }
+			add_timed_idea = { idea = cwic_eu_joint_council days = 1460 }
+		}
+		add_opinion_modifier = { target = WGR modifier = large_increase }
+		add_timed_idea = { idea = cwic_eu_joint_council days = 1460 }
+		set_global_flag = cwic_eu_confederation
+		news_event = cwic_europe.16
+	}
+}
+
+# The Budapest and Prague meetings use actual faction membership. Seats for
+# Union republics do not confer an additional vote in either meeting.
+cwic_eu_invite_members = {
+	every_other_country = {
+		limit = {
+			cwic_eu_pact_member = yes
+			cwic_eu_pact_reply = no
+			NOT = { has_country_flag = cwic_eu_invited }
+		}
+		set_country_flag = cwic_eu_invited
+		country_event = cwic_europe.21
+	}
+}
+
+cwic_eu_military_review = {
+	if = {
+		limit = {
+			NOT = { date < 1991.3.31 }
+			cwic_eu_pact_ready = yes
+			NOT = { has_global_flag = cwic_eu_military_reviewed }
+		}
+		set_global_flag = cwic_eu_military_reviewed
+		if = {
+			limit = { cwic_eu_joint_command = no }
+			set_global_flag = cwic_eu_command_closed
+			add_timed_idea = { idea = cwic_eu_recall days = 180 }
+		}
+		every_other_country = {
+			limit = { cwic_eu_pact_member = yes NOT = { has_country_flag = cwic_eu_retain } }
+			add_timed_idea = { idea = cwic_eu_recall days = 180 }
+		}
+	}
+}
+
+cwic_eu_prague = {
+	if = {
+		limit = {
+			NOT = { date < 1991.7.1 }
+			date < 1992.1.1
+			cwic_eu_pact_ready = yes
+			has_global_flag = cwic_eu_military_reviewed
+			NOT = { has_global_flag = cwic_eu_prague_pending }
+		}
+		set_global_flag = cwic_eu_prague_pending
+		country_event = cwic80_world.15
+	}
+}
+
+# First mark participants, then release them. Changing faction membership
+# while counting votes could otherwise change the outcome during processing.
+cwic_eu_settle_members = {
+	every_other_country = {
+		limit = { cwic_eu_pact_member = yes }
+		if = {
+			limit = { has_country_flag = cwic_eu_consult has_global_flag = cwic_eu_council }
+			set_country_flag = cwic_eu_council_member
+			add_timed_idea = { idea = cwic_eu_liaison days = 1095 }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = cwic_eu_retain } }
+			set_country_flag = cwic_eu_departing
+		}
+		else = { add_timed_idea = { idea = cwic_eu_exercises days = 730 } }
+	}
+	if = { limit = { DDR = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = DDR autonomy_state = autonomy_free } }
+	if = { limit = { POL = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = POL autonomy_state = autonomy_free } }
+	if = { limit = { HUN = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = HUN autonomy_state = autonomy_free } }
+	if = { limit = { CZE = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = CZE autonomy_state = autonomy_free } }
+	if = { limit = { BUL = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = BUL autonomy_state = autonomy_free } }
+	if = { limit = { ROM = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = ROM autonomy_state = autonomy_free } }
+	if = { limit = { ALB = { has_country_flag = cwic_eu_departing is_subject_of = SOV } } set_autonomy = { target = ALB autonomy_state = autonomy_free } }
+	every_other_country = {
+		limit = { has_country_flag = cwic_eu_departing }
+		clr_country_flag = cwic_eu_departing
+		if = { limit = { is_in_faction_with = SOV } cwic_leave_faction = yes }
+		add_political_power = 15
+	}
+}
+
+cwic_eu_end_pact = {
+	clr_global_flag = cwic_eu_prague_pending
+	if = {
+		limit = { cwic_eu_pact_ready = yes cwic_eu_joint_command = no }
+		cwic_eu_settle_members = yes
+		if = {
+			limit = { is_faction_leader = yes has_faction_template = faction_template_Warsaw_Treaty_Organization }
+			dismantle_faction = yes
+		}
+		set_global_flag = cwic80_warsaw_protocol
+		if = {
+			limit = { has_global_flag = cwic_eu_council }
+			set_global_flag = cwic80_warsaw_renegotiation
+			set_country_flag = cwic_eu_council_member
+			add_timed_idea = { idea = cwic_eu_liaison days = 1095 }
+		}
+		news_event = cwic_europe.23
+	}
+}
+
+cwic_eu_renew_command = {
+	clr_global_flag = cwic_eu_prague_pending
+	if = {
+		limit = { cwic_eu_pact_ready = yes cwic_eu_joint_command = yes }
+		if = { limit = { cwic_eu_consultation = yes } set_global_flag = cwic_eu_council }
+		cwic_eu_settle_members = yes
+		set_global_flag = cwic80_warsaw_renegotiation
+		set_global_flag = cwic_eu_command_renewed
+		if = {
+			limit = { has_global_flag = cwic_eu_council }
+			set_country_flag = cwic_eu_council_member
+			add_timed_idea = { idea = cwic_eu_liaison days = 1095 }
+		}
+		add_political_power = -40
+		add_timed_idea = { idea = cwic_eu_exercises days = 730 }
+		news_event = cwic_europe.24
+	}
+}

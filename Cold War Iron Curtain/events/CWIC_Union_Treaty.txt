@@ -1,0 +1,1018 @@
+add_namespace = cwic_ut
+
+country_event = {
+	id = cwic_ut.1
+	title = cwic_ut.1.t
+	desc = cwic_ut.1.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_open = yes cwic_ut_delegate = yes }
+	option = {
+		name = cwic_ut.1.a
+		set_country_flag = cwic_ut_revenue
+		if = { limit = { cwic_started_from_1949_bookmark = yes } set_country_flag = cwic80_treaty_vote }
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 0 cwic_started_from_1949_bookmark = yes is_historical_focus_on = yes OR = { tag = EST tag = LAT tag = LIT tag = GEO tag = UKR } }
+		}
+	}
+	option = {
+		name = cwic_ut.1.b
+		set_country_flag = cwic_ut_elections
+		if = { limit = { cwic_started_from_1949_bookmark = yes } set_country_flag = cwic80_exit_vote }
+		ai_chance = { factor = 35 }
+	}
+	option = {
+		name = cwic_ut.1.c
+		clr_country_flag = cwic80_treaty_vote
+		set_country_flag = cwic80_exit_vote
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes }
+			modifier = { factor = 20 OR = { tag = EST tag = LIT tag = LAT tag = GEO } }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.2
+	title = cwic_ut.2.t
+	desc = cwic_ut.2.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.2.a
+		set_country_flag = cwic80_union_referendum_held
+		add_political_power = 10
+		ai_chance = { factor = 80 }
+	}
+	option = {
+		name = cwic_ut.2.b
+		set_country_flag = cwic80_republican_drafts
+		add_political_power = -10
+		ai_chance = { factor = 20 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.3
+	title = cwic_ut.3.t
+	desc = cwic_ut.3.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.3.a
+		set_global_flag = cwic80_treaty_debated
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_ut.3.b
+		set_global_flag = cwic80_treaty_offered
+		add_political_power = -20
+		ai_chance = { factor = 25 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.4
+	title = cwic_ut.4.t
+	desc = cwic_ut.4.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.4.a
+		set_country_flag = cwic_ut_demonstrations
+		add_political_power = -10
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0 cwic_ut_committee_rule = yes }
+		}
+	}
+	option = {
+		name = cwic_ut.4.b
+		set_country_flag = cwic_ut_delay
+		add_stability = -0.01
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0 cwic_ut_defeat_rule = yes }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.5
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_global_flag = cwic_ut_emergency_powers }
+	immediate = {
+		every_country = {
+			limit = { cwic_ut_delegate = yes NOT = { tag = RUS } }
+			country_event = cwic80_union.9
+		}
+		if = {
+			limit = { RUS = { cwic_ut_delegate = yes } }
+			RUS = { country_event = cwic_ut.6 }
+		}
+		else = { country_event = { id = cwic_ut.7 days = 1 } }
+	}
+}
+
+country_event = {
+	id = cwic_ut.6
+	title = cwic_ut.6.t
+	desc = cwic_ut.6.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { has_global_flag = cwic_ut_emergency_powers }
+	option = {
+		name = cwic_ut.6.a
+		set_country_flag = cwic_ut_resisted
+		SOV = { set_country_flag = cwic_ut_demonstrations clr_country_flag = cwic_ut_army }
+		SOV = { country_event = { id = cwic_ut.7 days = 1 } }
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 3 has_country_flag = cwic80_yeltsin_elect_1991 }
+		}
+	}
+	option = {
+		name = cwic_ut.6.b
+		set_country_flag = cwic_ut_mediation
+		add_political_power = -15
+		SOV = { country_event = { id = cwic_ut.7 days = 1 } }
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0 cwic_ut_defeat_rule = yes }
+		}
+	}
+	option = {
+		name = cwic_ut.6.c
+		set_country_flag = cwic80_committee_recognized
+		SOV = { set_country_flag = cwic_ut_army }
+		SOV = { country_event = { id = cwic_ut.7 days = 1 } }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 4 has_country_flag = cwic80_ryzhkov_elect_1991 }
+			modifier = { factor = 0 cwic_ut_defeat_rule = yes }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.7
+	title = cwic_ut.7.t
+	desc = cwic_ut.7.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_open = yes NOT = { has_global_flag = cwic_ut_aftermath } }
+	immediate = {
+		set_variable = { global.cwic_ut_loyal = 0 }
+		every_country = {
+			limit = { cwic_ut_delegate = yes has_country_flag = cwic80_committee_recognized }
+			add_to_variable = { global.cwic_ut_loyal = 1 }
+		}
+	}
+	option = {
+		name = cwic_ut.7.a
+		set_global_flag = cwic80_coup_failed
+		add_stability = -0.08
+		cwic_ut_coup_finish = yes
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 0 cwic_ut_committee_rule = yes }
+			modifier = { factor = 3 has_country_flag = cwic_ut_demonstrations }
+			modifier = { factor = 0.3 has_country_flag = cwic_ut_ministries }
+		}
+	}
+	option = {
+		name = cwic_ut.7.b
+		trigger = { cwic_ut_can_enforce = yes }
+		set_global_flag = cwic80_hardline_government
+		add_stability = -0.15
+		cwic_ut_coup_finish = yes
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0 cwic_ut_defeat_rule = yes }
+			modifier = { factor = 3 has_country_flag = cwic_ut_army }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_demonstrations }
+			modifier = { factor = 2 check_variable = { global.cwic_ut_loyal > 5 } }
+		}
+	}
+	option = {
+		name = cwic_ut.7.c
+		trigger = { OR = { RUS = { has_country_flag = cwic_ut_mediation } has_country_flag = cwic_ut_demonstrations check_variable = { global.cwic_ut_loyal > 2 } } }
+		set_global_flag = cwic_ut_compromise
+		add_political_power = -45
+		add_stability = -0.04
+		cwic_ut_coup_finish = yes
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 0 OR = { cwic_ut_committee_rule = yes cwic_ut_defeat_rule = yes } }
+			modifier = { factor = 3 RUS = { has_country_flag = cwic_ut_mediation } }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.8
+	title = cwic_ut.8.t
+	desc = cwic_ut.8.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.8.a
+		set_country_flag = cwic_ut_pledge
+		add_political_power = -25
+		country_event = cwic_ut.9
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 2 has_country_flag = cwic_ut_army }
+		}
+	}
+	option = {
+		name = cwic_ut.8.b
+		country_event = cwic_ut.9
+		ai_chance = { factor = 55 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.9
+	title = cwic_ut.9.t
+	desc = cwic_ut.9.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.9.a
+		set_country_flag = cwic_ut_yanayev
+		set_politics = { ruling_party = communism elections_allowed = no }
+		create_country_leader = {
+			name = "Gennady Yanayev"
+			picture = "gfx/leaders/SOV/Gennady_Yanayev_90s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		country_event = cwic_ut.10
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 3 check_variable = { global.cwic_ut_loyal > 5 } }
+		}
+	}
+	option = {
+		name = cwic_ut.9.b
+		trigger = { OR = { has_country_flag = cwic_ut_ministries has_country_flag = cwic_ut_pledge has_country_flag = cwic_ut_army } }
+		set_country_flag = cwic_ut_kryuchkov
+		set_politics = { ruling_party = communism elections_allowed = no }
+		create_country_leader = {
+			name = "Vladimir Kryuchkov"
+			picture = "gfx/leaders/SOV/Vladimir_Kryuchkov_80s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		country_event = cwic_ut.10
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 2 has_country_flag = cwic_ut_pledge }
+		}
+	}
+	option = {
+		name = cwic_ut.9.c
+		set_country_flag = cwic_ut_pavlov
+		set_politics = { ruling_party = communism elections_allowed = no }
+		create_country_leader = {
+			name = "Valentin Pavlov"
+			picture = "gfx/leaders/SOV/Valentin_Pavlov_90s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		country_event = cwic_ut.10
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 3 has_country_flag = cwic89_retained_earnings }
+			modifier = { factor = 2 has_global_flag = cwic80_treaty_offered }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.10
+	title = cwic_ut.10.t
+	desc = cwic_ut.10.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.10.a
+		set_country_flag = cwic_ut_apparatus
+		set_global_flag = cwic_ut_cabinet_ready
+		add_political_power = 20
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 4 has_country_flag = cwic_ut_kryuchkov }
+			modifier = { factor = 0 cwic_ut_defeat_rule = yes }
+		}
+	}
+	option = {
+		name = cwic_ut.10.b
+		trigger = { NOT = { has_country_flag = cwic_ut_pledge } }
+		clr_global_flag = cwic_ut_emergency_powers
+		clr_country_flag = cwic_ut_pledge
+		set_global_flag = cwic_ut_cabinet_ready
+		add_political_power = -30
+		if = { limit = { has_country_flag = cwic_ut_kryuchkov } add_stability = -0.08 }
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_kryuchkov }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.11
+	title = cwic_ut.11.t
+	desc = cwic_ut.11.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_open = yes has_global_flag = cwic_ut_drafting }
+	option = {
+		name = cwic_ut.11.a
+		trigger = { NOT = { has_global_flag = cwic_ut_central } }
+		clr_global_flag = cwic_ut_cut
+		clr_global_flag = cwic_ut_central
+		clr_global_flag = cwic_ut_federal
+		clr_global_flag = cwic_ut_confederal
+		set_global_flag = cwic_ut_central
+		add_political_power = 10
+		cwic_ut_send_draft = yes
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 4 has_country_flag = cwic_ut_apparatus }
+			modifier = { factor = 3 has_country_flag = cwic_ut_kryuchkov }
+			modifier = { factor = 0 cwic_ut_union_rule = yes NOT = { has_global_flag = cwic_ut_voting } }
+		}
+	}
+	option = {
+		name = cwic_ut.11.b
+		trigger = { NOT = { has_global_flag = cwic_ut_federal } }
+		clr_global_flag = cwic_ut_cut
+		clr_global_flag = cwic_ut_central
+		clr_global_flag = cwic_ut_federal
+		clr_global_flag = cwic_ut_confederal
+		set_global_flag = cwic_ut_federal
+		if = { limit = { has_country_flag = cwic_ut_yanayev } add_stability = -0.04 }
+		else_if = { limit = { has_country_flag = cwic_ut_kryuchkov } add_stability = -0.08 add_political_power = -50 }
+		else_if = { limit = { has_country_flag = cwic_ut_pavlov } subtract_from_variable = { currentMoney = 5 } }
+		else = { add_political_power = -15 }
+		cwic_ut_send_draft = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 3 has_global_flag = cwic80_treaty_offered }
+			modifier = { factor = 2 has_country_flag = cwic_ut_pavlov }
+		}
+	}
+	option = {
+		name = cwic_ut.11.c
+		trigger = { NOT = { has_global_flag = cwic_ut_confederal } NOT = { has_global_flag = cwic_ut_emergency_powers } NOT = { has_country_flag = cwic_ut_pledge } }
+		clr_global_flag = cwic_ut_cut
+		clr_global_flag = cwic_ut_central
+		clr_global_flag = cwic_ut_federal
+		clr_global_flag = cwic_ut_confederal
+		set_global_flag = cwic_ut_confederal
+		add_political_power = -40
+		add_stability = -0.03
+		cwic_ut_send_draft = yes
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 2 has_global_flag = cwic_ut_compromise }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.12
+	title = cwic_ut.12.t
+	desc = { trigger = { has_global_flag = cwic_ut_cut } text = cwic_ut.amendment }
+	desc = { trigger = { NOT = { has_global_flag = cwic_ut_cut } } text = cwic_ut.12.desc }
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_open = yes cwic_ut_delegate = yes has_country_flag = cwic_ut_pending }
+	option = {
+		name = cwic_ut.12.a
+		trigger = { has_global_flag = cwic_ut_central }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.25 has_country_flag = cwic80_exit_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_elections has_global_flag = cwic_ut_central }
+			modifier = { factor = 2 has_country_flag = cwic_ut_revenue OR = { has_global_flag = cwic_ut_confederal has_global_flag = cwic_ut_cut } }
+			modifier = { factor = 2 has_global_flag = cwic80_treaty_offered }
+			modifier = { factor = 0.5 has_global_flag = cwic80_ukraine_mandate tag = UKR }
+			modifier = { factor = 0.5 has_country_flag = cwic_ut_resisted has_global_flag = cwic80_hardline_government }
+			modifier = { factor = 0 cwic_ut_historical_exit = yes OR = { tag = UKR tag = EST tag = LIT tag = LAT tag = GEO } }
+		}
+	}
+	option = {
+		name = cwic_ut.12.b
+		trigger = { has_global_flag = cwic_ut_federal }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.25 has_country_flag = cwic80_exit_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_elections has_global_flag = cwic_ut_central }
+			modifier = { factor = 2 has_country_flag = cwic_ut_revenue OR = { has_global_flag = cwic_ut_confederal has_global_flag = cwic_ut_cut } }
+			modifier = { factor = 2 has_global_flag = cwic80_treaty_offered }
+			modifier = { factor = 0.5 has_global_flag = cwic80_ukraine_mandate tag = UKR }
+			modifier = { factor = 0.5 has_country_flag = cwic_ut_resisted has_global_flag = cwic80_hardline_government }
+			modifier = { factor = 0 cwic_ut_historical_exit = yes OR = { tag = UKR tag = EST tag = LIT tag = LAT tag = GEO } }
+		}
+	}
+	option = {
+		name = cwic_ut.12.c
+		trigger = { has_global_flag = cwic_ut_confederal }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.25 has_country_flag = cwic80_exit_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_elections has_global_flag = cwic_ut_central }
+			modifier = { factor = 2 has_country_flag = cwic_ut_revenue OR = { has_global_flag = cwic_ut_confederal has_global_flag = cwic_ut_cut } }
+			modifier = { factor = 2 has_global_flag = cwic80_treaty_offered }
+			modifier = { factor = 0.5 has_global_flag = cwic80_ukraine_mandate tag = UKR }
+			modifier = { factor = 0.5 has_country_flag = cwic_ut_resisted has_global_flag = cwic80_hardline_government }
+			modifier = { factor = 0 cwic_ut_historical_exit = yes OR = { tag = UKR tag = EST tag = LIT tag = LAT tag = GEO } }
+		}
+	}
+	option = {
+		name = cwic_ut.12.d
+		clr_country_flag = cwic_ut_pending
+		set_country_flag = cwic_ut_rejected
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 0 cwic_ut_union_rule = yes OR = { tag = BLR tag = KAZ tag = UZB } }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.13
+	title = cwic_ut.13.t
+	desc = { trigger = { has_global_flag = cwic_ut_cut } text = cwic_ut.amendment_rus }
+	desc = { trigger = { NOT = { has_global_flag = cwic_ut_cut } } text = cwic_ut.13.desc }
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_open = yes cwic_ut_delegate = yes has_country_flag = cwic_ut_pending tag = RUS }
+	option = {
+		name = cwic_ut.13.a
+		trigger = { has_global_flag = cwic_ut_central }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0 cwic_ut_historical_exit = yes }
+			modifier = { factor = 2 has_global_flag = cwic_ut_cut }
+			modifier = { factor = 3 has_country_flag = cwic80_ryzhkov_elect_1991 }
+			modifier = { factor = 3 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_belovezha_exit }
+			modifier = { factor = 2 has_global_flag = cwic_ut_confederal }
+		}
+	}
+	option = {
+		name = cwic_ut.13.b
+		trigger = { has_global_flag = cwic_ut_federal }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0 cwic_ut_historical_exit = yes }
+			modifier = { factor = 2 has_global_flag = cwic_ut_cut }
+			modifier = { factor = 3 has_country_flag = cwic80_ryzhkov_elect_1991 }
+			modifier = { factor = 3 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_belovezha_exit }
+			modifier = { factor = 2 has_global_flag = cwic_ut_confederal }
+		}
+	}
+	option = {
+		name = cwic_ut.13.c
+		trigger = { has_global_flag = cwic_ut_confederal }
+		cwic_ut_record_signature = yes
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0 cwic_ut_historical_exit = yes }
+			modifier = { factor = 2 has_global_flag = cwic_ut_cut }
+			modifier = { factor = 3 has_country_flag = cwic80_ryzhkov_elect_1991 }
+			modifier = { factor = 3 has_country_flag = cwic80_treaty_vote }
+			modifier = { factor = 0.2 has_country_flag = cwic_ut_belovezha_exit }
+			modifier = { factor = 2 has_global_flag = cwic_ut_confederal }
+		}
+	}
+	option = {
+		name = cwic_ut.13.d
+		clr_country_flag = cwic_ut_signed
+		clr_country_flag = cwic_ut_pending
+		set_global_flag = cwic_ut_russia_out
+		set_global_flag = cwic80_dissolve
+		if = { limit = { has_global_flag = cwic_ut_emergency } SOV = { cwic_ut_dissolve = yes } }
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0 cwic_ut_union_rule = yes }
+			modifier = { factor = 2 has_country_flag = cwic80_exit_vote }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.14
+	title = cwic_ut.14.t
+	desc = cwic_ut.14.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.14.a
+		add_political_power = -25
+		add_stability = -0.02
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.15
+	title = cwic_ut.15.t
+	desc = cwic_ut.15.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { has_country_flag = cwic_ut_offer has_global_flag = cwic_ut_emergency }
+	option = {
+		name = cwic_ut.15.a
+		if = {
+			limit = { has_global_flag = cwic_ut_emergency has_country_flag = cwic_ut_offer cwic_ut_delegate = yes }
+			clr_country_flag = cwic_ut_offer
+			set_country_flag = cwic_ut_grant
+			SOV = { subtract_from_variable = { currentMoney = 3 } }
+			add_to_variable = { currentMoney = 3 }
+			cwic_ut_record_signature = yes
+		}
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 2 has_country_flag = cwic_ut_revenue }
+		}
+	}
+	option = {
+		name = cwic_ut.15.b
+		clr_country_flag = cwic_ut_offer
+		ai_chance = { factor = 35 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.16
+	title = cwic_ut.16.t
+	desc = cwic_ut.16.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.16.a
+		add_stability = 0.03
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.17
+	title = cwic_ut.17.t
+	desc = cwic_ut.17.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.17.a
+		add_political_power = -20
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.20
+	title = cwic_ut.20.t
+	desc = cwic_ut.20.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_accession_window = yes cwic_ut_eligible = yes }
+	option = {
+		name = cwic_ut.20.a
+		cwic_ut_apply = yes
+		ai_chance = {
+			factor = 45
+			modifier = { factor = 2 has_global_flag = cwic_ut_rescue }
+			modifier = { factor = 0.1 OR = { tag = EST tag = LIT tag = LAT tag = GEO } }
+		}
+	}
+	option = {
+		name = cwic_ut.20.b
+		set_country_flag = { flag = cwic_ut_applied days = 180 }
+		ai_chance = { factor = 55 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.21
+	title = cwic_ut.21.t
+	desc = cwic_ut.21.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.21.a
+		add_political_power = 10
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.22
+	title = cwic_ut.22.t
+	desc = cwic_ut.22.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.22.a
+		add_political_power = -5
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.23
+	title = cwic_ut.23.t
+	desc = cwic_ut.23.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_live = yes FROM = { cwic_ut_member_now = yes } }
+	option = {
+		name = cwic_ut.23.a
+		FROM = { set_country_flag = cwic_ut_exception add_stability = 0.02 }
+		add_political_power = -10
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 2 has_global_flag = cwic_ut_federal }
+		}
+	}
+	option = {
+		name = cwic_ut.23.b
+		FROM = { add_stability = -0.02 set_country_flag = { flag = cwic_ut_rebuff days = 365 } }
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.24
+	title = cwic_ut.24.t
+	desc = cwic_ut.24.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_live = yes has_global_flag = cwic_ut_central FROM = { cwic_ut_member_now = yes has_country_flag = cwic_ut_secession } }
+	option = {
+		name = cwic_ut.24.a
+		FROM = { cwic_ut_depart = yes }
+		ai_chance = { factor = 25 }
+	}
+	option = {
+		name = cwic_ut.24.b
+		FROM = { clr_country_flag = cwic_ut_secession set_country_flag = cwic_ut_exception add_stability = 0.01 }
+		add_political_power = -20
+		ai_chance = { factor = 40 }
+	}
+	option = {
+		name = cwic_ut.24.c
+		add_stability = -0.025
+		FROM = { clr_country_flag = cwic_ut_secession country_event = cwic_ut.25 }
+		ai_chance = { factor = 35 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.25
+	title = cwic_ut.25.t
+	desc = cwic_ut.25.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.25.a
+		trigger = { NOT = { has_country_flag = cwic_ut_exception } }
+		SOV = { country_event = cwic_ut.23 }
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = cwic_ut.25.b
+		add_stability = -0.04
+		SOV = { add_stability = -0.03 }
+		set_country_flag = { flag = cwic_ut_rebuff days = 365 }
+		ai_chance = { factor = 40 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.26
+	title = cwic_ut.26.t
+	desc = cwic_ut.26.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	immediate = {
+		set_variable = { cwic_ut_support = 46 }
+		if = { limit = { has_country_flag = cwic80_exit_vote } add_to_variable = { cwic_ut_support = 8 } }
+		if = { limit = { has_country_flag = cwic_ut_exception } subtract_from_variable = { cwic_ut_support = 9 } }
+		if = { limit = { has_country_flag = cwic_ut_rebuff } add_to_variable = { cwic_ut_support = 12 } }
+		if = { limit = { has_stability < 0.4 } add_to_variable = { cwic_ut_support = 5 } }
+		random_list = {
+			30 = { add_to_variable = { cwic_ut_support = 7 } }
+			40 = { add_to_variable = { cwic_ut_support = 0 } }
+			30 = { subtract_from_variable = { cwic_ut_support = 7 } }
+		}
+	}
+	option = {
+		name = cwic_ut.26.a
+		add_political_power = -30
+		add_to_variable = { cwic_ut_support = 8 }
+		country_event = { id = cwic_ut.27 days = 30 }
+		ai_chance = { factor = 55 }
+	}
+	option = {
+		name = cwic_ut.26.b
+		add_to_variable = { cwic_ut_support = -8 }
+		country_event = { id = cwic_ut.27 days = 30 }
+		ai_chance = { factor = 45 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.27
+	title = cwic_ut.27.t
+	desc = cwic_ut.27.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_live = yes cwic_ut_member_now = yes has_country_flag = cwic_ut_secession }
+	option = {
+		name = cwic_ut.27.a
+		trigger = { check_variable = { cwic_ut_support > 50 } }
+		cwic_ut_depart = yes
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_ut.27.b
+		trigger = { check_variable = { cwic_ut_support < 51 } }
+		clr_country_flag = cwic_ut_secession
+		add_stability = 0.02
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.28
+	title = cwic_ut.28.t
+	desc = cwic_ut.28.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_live = yes cwic_ut_member_now = yes }
+	option = {
+		name = cwic_ut.28.a
+		cwic_ut_depart = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = cwic_ut.28.b
+		clr_country_flag = cwic_ut_secession
+		ai_chance = { factor = 30 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.30
+	title = cwic_ut.30.t
+	desc = cwic_ut.30.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { has_country_flag = cwic_ut_claim }
+	option = {
+		name = cwic_ut.30.a
+		cwic_ut_request_cash = yes
+		ai_chance = { factor = 55 }
+	}
+	option = {
+		name = cwic_ut.30.b
+		cwic_ut_request_stores = yes
+		ai_chance = { factor = 25 }
+	}
+	option = {
+		name = cwic_ut.30.c
+		add_political_power = -5
+		ai_chance = { factor = 20 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.31
+	title = cwic_ut.31.t
+	desc = cwic_ut.31.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_holder = yes FROM = { has_country_flag = cwic_ut_claim is_subject = no NOT = { has_country_flag = cwic_ut_member } } }
+	option = {
+		name = cwic_ut.31.a
+		cwic_ut_settle_cash = yes
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = cwic_ut.31.b
+		FROM = { country_event = cwic_ut.34 }
+		ai_chance = { factor = 25 }
+	}
+	option = {
+		name = cwic_ut.31.c
+		FROM = { add_stability = -0.01 }
+		ai_chance = { factor = 15 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.32
+	title = cwic_ut.32.t
+	desc = cwic_ut.32.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_holder = yes FROM = { has_country_flag = cwic_ut_claim is_subject = no NOT = { has_country_flag = cwic_ut_member } } }
+	option = {
+		name = cwic_ut.32.a
+		send_equipment_fraction = { target = FROM value = 0.01 }
+		FROM = { clr_country_flag = cwic_ut_claim set_country_flag = cwic_ut_accounts_closed set_country_flag = cwic_ut_stores country_event = cwic_ut.33 }
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = cwic_ut.32.b
+		FROM = { country_event = cwic_ut.34 }
+		ai_chance = { factor = 25 }
+	}
+	option = {
+		name = cwic_ut.32.c
+		add_political_power = -5
+		ai_chance = { factor = 15 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.33
+	title = cwic_ut.33.t
+	desc = cwic_ut.33.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.33.a
+		add_political_power = 10
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.34
+	title = cwic_ut.34.t
+	desc = cwic_ut.34.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { has_country_flag = cwic_ut_claim FROM = { cwic_ut_holder = yes } }
+	option = {
+		name = cwic_ut.34.a
+		if = {
+			limit = { has_country_flag = cwic_ut_claim FROM = { cwic_ut_holder = yes } }
+			multiply_variable = { cwic_ut_receivable = 0.5 }
+			FROM = { subtract_from_variable = { currentMoney = PREV.cwic_ut_receivable } }
+			add_to_variable = { currentMoney = cwic_ut_receivable }
+			clr_country_flag = cwic_ut_claim
+			set_country_flag = cwic_ut_accounts_closed
+			set_country_flag = cwic_ut_currency
+			set_country_flag = cwic_ut_pensions
+			add_stability = 0.02
+		}
+		ai_chance = { factor = 65 }
+	}
+	option = {
+		name = cwic_ut.34.b
+		add_political_power = -5
+		ai_chance = { factor = 35 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.35
+	title = cwic_ut.35.t
+	desc = cwic_ut.35.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { owns_state = 1037 has_global_flag = cwic_ut_fleet_pending }
+	option = {
+		name = cwic_ut.35.a
+		clr_global_flag = cwic_ut_lease_premium
+		cwic_ut_send_lease = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = cwic_ut.35.b
+		set_global_flag = cwic_ut_lease_premium
+		cwic_ut_send_lease = yes
+		ai_chance = { factor = 20 }
+	}
+	option = {
+		name = cwic_ut.35.c
+		set_global_flag = cwic_ut_fleet_refused
+		clr_global_flag = cwic_ut_fleet_pending
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 CWIC_transition_historical = yes }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.36
+	title = cwic_ut.36.t
+	desc = cwic_ut.36.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_holder = yes has_global_flag = cwic_ut_fleet_pending }
+	option = {
+		name = cwic_ut.36.a
+		trigger = { NOT = { has_global_flag = cwic_ut_lease_premium } }
+		cwic_ut_fleet_settle = yes
+		ai_chance = { factor = 80 }
+	}
+	option = {
+		name = cwic_ut.36.b
+		trigger = { has_global_flag = cwic_ut_lease_premium }
+		cwic_ut_fleet_settle = yes
+		ai_chance = { factor = 65 }
+	}
+	option = {
+		name = cwic_ut.36.c
+		set_global_flag = cwic_ut_fleet_refused
+		clr_global_flag = cwic_ut_fleet_pending
+		ai_chance = {
+			factor = 20
+			modifier = { factor = 0 CWIC_transition_historical = yes }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_ut.37
+	title = cwic_ut.37.t
+	desc = cwic_ut.37.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic_ut.37.a
+		add_political_power = 5
+		ai_chance = { factor = 50 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.38
+	title = cwic_ut.38.t
+	desc = cwic_ut.38.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { cwic_ut_holder = yes UKR = { owns_state = 137 } NOT = { has_global_flag = cwic_ut_border_fixed } }
+	option = {
+		name = cwic_ut.38.a
+		set_global_flag = cwic_ut_border_fixed
+		UKR = { set_country_flag = cwic_ut_crimean_autonomy add_stability = 0.02 }
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic_ut.38.b
+		UKR = { country_event = cwic_ut.39 }
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0 CWIC_transition_historical = yes }
+		}
+	}
+	option = {
+		name = cwic_ut.38.c
+		add_political_power = -5
+		ai_chance = { factor = 10 }
+	}
+}
+
+country_event = {
+	id = cwic_ut.39
+	title = cwic_ut.39.t
+	desc = cwic_ut.39.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	trigger = { owns_state = 137 FROM = { cwic_ut_holder = yes } }
+	option = {
+		name = cwic_ut.39.a
+		if = {
+			limit = { owns_state = 137 FROM = { cwic_ut_holder = yes } NOT = { has_global_flag = cwic_ut_border_fixed } }
+			set_global_flag = cwic_ut_border_fixed
+			FROM = { transfer_state = 137 }
+			add_stability = -0.06
+		}
+		ai_chance = { factor = 15 }
+	}
+	option = {
+		name = cwic_ut.39.b
+		add_political_power = 5
+		ai_chance = { factor = 85 }
+	}
+}

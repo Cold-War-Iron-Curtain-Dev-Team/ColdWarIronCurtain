@@ -1,8 +1,15 @@
 """Exercise the campaign's scripted AI weights without launching the game."""
 from check_scripts import MOD, REPUBLICS, parse, read_text
 
+# Resolve the production conditions so that the historical checkbox and the
+# direct-start campaign rule can be exercised independently.
+transition = parse(read_text(MOD/"common/scripted_triggers/CWIC_Soviet_Collapse_triggers.txt"))[0]
 
-def allowed(node, *, historical, rules, flags, leader, tag, direct_start, historical_focus):
+
+europe = parse(read_text(MOD/"common/scripted_triggers/CWIC_European_Settlement.txt"))[0]
+
+
+def allowed(node, *, historical, rules, flags, leader, tag, direct_start, historical_focus, allied):
     def test(n):
         if n.key in ("AND", "limit", "trigger"):
             return all(test(c) for c in n.children)
@@ -12,6 +19,22 @@ def allowed(node, *, historical, rules, flags, leader, tag, direct_start, histor
             if len(n.children) != 1:
                 raise ValueError(f"Use an explicit AND or OR in the weight on line {n.line}")
             return not test(n.children[0])
+        if n.key in ("CWIC_transition_historical", "CWIC_soviet_open_succession"):
+            return all(test(child) for child in transition.get(n.key).children) == (n.value == "yes")
+        if n.key in ("cwic_eu_separate", "cwic_eu_unity", "cwic_eu_guided"):
+            return all(test(child) for child in europe.get(n.key).children) == (n.value == "yes")
+        # For regional AI cases the leader argument represents the government in Moscow.
+        if n.key in ("CWIC_collapse_reformer_in_moscow", "cwic89_backed", "cwic89_guarantees_active", "cwic89_presidium", "cwic89_supply_bargain"):
+            return all(test(child) for child in transition.get(n.key).children) == (n.value == "yes")
+        if n.key == "country_exists":
+            return n.value == "SOV"
+        if n.key == "SOV":
+            return allowed(n, historical=historical, rules=rules, flags=flags, leader=leader,
+                           tag="SOV", direct_start=direct_start, historical_focus=historical_focus, allied=allied)
+        if n.key == "has_government":
+            return tag == "SOV" and n.value == "communism"
+        if n.key in ("is_subject_of", "is_in_faction_with"):
+            return allied and n.value == "SOV"
         if n.key == "has_game_rule":
             return rules.get(n.scalar("rule"), "DEFAULT") == n.scalar("option")
         if n.key == "cwic80_historical_ai":
@@ -33,10 +56,10 @@ def allowed(node, *, historical, rules, flags, leader, tag, direct_start, histor
 
 
 def eligible(event, historical=True, rules=None, flags=(), leader="Boris Yeltsin", tag="RUS",
-             direct_start=True, historical_focus=True):
+             direct_start=True, historical_focus=True, allied=True):
     choices = []
     context = dict(historical=historical,rules=rules or {},flags=set(flags),leader=leader,
-                   tag=tag,direct_start=direct_start,historical_focus=historical_focus)
+                   tag=tag,direct_start=direct_start,historical_focus=historical_focus,allied=allied)
     for option in event.getall("option"):
         guard = option.get("trigger")
         if guard and not allowed(guard,**context):
@@ -59,6 +82,10 @@ def main():
     for file in ("SovietUnion_Historical_Events.txt","RUS_FSB_1990s.txt","CWIC_chernobyl_aftermath.txt"):
         for event in parse(read_text(MOD/"events"/file))[0].getall("country_event"):
             events[event.scalar("id")] = event
+    for file in ("CWIC_Soviet_Collapse.txt", "SOV_Andropov_Events.txt", "CWIC_Reform_1989.txt"):
+        root = parse(read_text(MOD/"events"/file))[0]
+        for event in root.getall("country_event") + root.getall("news_event"):
+            events[event.scalar("id")] = event
     errors = []
     cases = 0
     def check(eid, expected, **context):
@@ -73,13 +100,21 @@ def main():
         check(eid,"a")
         check(eid,"ab",historical=False)
         check(eid,"a",historical=False,rules={"CWIC_1980_TREATY":"DISSOLUTION"})
+        bargain = {"cwic89_party_control", "cwic89_patronage"}
+        backed = n in (24, 27, 29, 30, 31, 32)
+        check(eid, "b" if backed else "a", leader="Grigory Romanov", flags=bargain)
+        check(eid, "a", leader="Grigory Romanov", flags={"cwic89_party_control","cwic89_discipline"})
+        check(eid, "ab", leader="Grigory Romanov", flags=bargain, historical=False)
+        check(eid, "a", leader="Grigory Romanov", flags=bargain, rules={"CWIC_1980_TREATY":"DISSOLUTION"})
+        check(eid, "a" if n in (20,21,22,25,28,33) else "b", leader="Grigory Romanov",
+              flags=bargain, rules={"CWIC_1980_TREATY":"UNION"})
         # Republics whose legislatures historically rejected the center can refuse the alternative treaty.
         check(eid, "a" if n in (20,21,22,25,28,33) else "b",rules={"CWIC_1980_TREATY":"UNION"})
 
     for tag in sorted(REPUBLICS - {"RUS"}):
         recognizes_committee = tag in {"AZR","BLR","KAZ","KYR","TAJ","TMS","UZB"}
         check("cwic80_union.9", "a" if recognizes_committee else "b", tag=tag)
-        check("cwic80_union.9", "b", tag=tag, rules={"CWIC_1980_TREATY":"DISSOLUTION"})
+        check("cwic80_union.9", "a" if recognizes_committee else "b", tag=tag, rules={"CWIC_1980_TREATY":"DISSOLUTION"})
         check("cwic80_union.9", "ab", tag=tag, historical=False)
 
     for eid,rule,opts in [
@@ -133,6 +168,54 @@ def main():
         check(eid,all_opts,historical=False)
         check(eid,"a",historical=False,direct_start=False,historical_focus=True)
         check(eid,all_opts,historical=False,direct_start=False,historical_focus=False)
+    for direct in (False, True):
+        # For a direct start, deliberately set Historical AI opposite the campaign override.
+        for guided in (True, False):
+            ctx = dict(direct_start=direct, historical=direct and guided,
+                       historical_focus=not guided if direct else guided)
+            for leader, preferred in (("Mikhail Gorbachev","a"), ("Grigory Romanov","b")):
+                for stage in (1,2,3,4,5,8):
+                    check(f"cwic89.{stage}", preferred if guided else "ab", leader=leader, tag="SOV", **ctx)
+                for stage in (6,7,12,13,31,41,42,51):
+                    check(f"cwic89.{stage}", "a" if guided else "ab", leader=leader, **ctx)
+                for stage, tag in ((10,"HUN"),(11,"HUN"),(20,"DDR"),(21,"DDR"),(30,"CZE"),(40,"BUL"),(50,"ROM")):
+                    for guaranteed, allied in ((True, True), (True, False), (False, True)):
+                        flags = {"cwic89_guarantees"} if guaranteed else {"cwic89_restraint"}
+                        expected = "b" if guaranteed and allied else "a"
+                        check(f"cwic89.{stage}", expected if guided else ("abc" if stage == 21 else "ab"),
+                              leader=leader, flags=flags, allied=allied, tag=tag, **ctx)
+            for stage in ("cwic89.5", "cwic_collapse.9"):
+                check(stage, "b" if guided else "ab", leader="Mikhail Gorbachev", flags={"cwic89_party_control"}, **ctx)
+                check(stage, "a" if guided else "ab", leader="Grigory Romanov", flags={"cwic89_contested_seats"}, **ctx)
+            for stage in (1,3,5,7,8,10,13,16,17,18):
+                check(f"cwic_collapse.{stage}", "a" if guided else "ab", **ctx)
+            check("cwic_collapse.9", "a" if guided else "ab", leader="Mikhail Gorbachev", **ctx)
+            check("cwic_collapse.9", "b" if guided else "ab", leader="Grigory Romanov", **ctx)
+            check("soviet_leader_change.3", "a" if guided else "ab", **ctx)
+            check("SOV_AND.24", "a" if guided else "ab", **ctx)
+            check("soviet_leader_change.6", ("a2",), **ctx)
+            for flag, candidate in (("Gorbius_chosen","gorbachev"), ("Romanov_chosen","romanov")):
+                check("soviet_leader_change.6", ("a2",) if guided else ("a2",candidate), flags=(flag,), **ctx)
+                check("soviet_leader_change.7", ("a2",) if guided else ("a2","b2"), flags=(flag,), **ctx)
+        for rule in ("REFORM", "ROMANOV"):
+            for guided in (True, False):
+                ctx = dict(direct_start=direct, historical=guided and direct, historical_focus=guided,
+                           rules={"CWIC_1980_REFORM":rule})
+                restricted = direct or guided
+                deputy = "b" if direct and rule == "ROMANOV" else "a"
+                check("SOV_AND.24", deputy if restricted else "ab", **ctx)
+                check("soviet_leader_change.3", "a" if restricted else "ab", **ctx)
+                check("soviet_leader_change.6", ("a2",) if restricted else ("a2","romanov"),
+                      flags=("Romanov_chosen",), **ctx)
+    # The German game rule decides the wall in a 1980 start, whatever Moscow has guaranteed.
+    # In an earlier start the rule is ignored and the old weights apply.
+    for guided in (True, False):
+        for guaranteed, allied in ((True, True), (True, False), (False, True)):
+            ctx = dict(leader="Mikhail Gorbachev", tag="DDR", allied=allied, rules={"CWIC_1980_GERMANY":"UNITY"},
+                       flags={"cwic89_guarantees"} if guaranteed else {"cwic89_restraint"})
+            check("cwic89.21", "a", historical=guided, historical_focus=not guided, **ctx)
+            earlier = ("b" if guaranteed and allied else "a") if guided else "abc"
+            check("cwic89.21", earlier, direct_start=False, historical=False, historical_focus=guided, **ctx)
     for error in errors:
         print(error)
     print(f"AI choice cases={cases} failures={len(errors)}")

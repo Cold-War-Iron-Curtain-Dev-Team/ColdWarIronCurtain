@@ -2,16 +2,38 @@
 # Soviet Union from July 1980 until the Union is gone. See
 # common/scripted_effects/CWIC_Soviet_Collapse_effects.txt.
 on_actions = {
-	on_monthly = {
+	on_monthly_SOV = {
 		effect = {
 			if = {
 				limit = {
-					tag = SOV
 					NOT = { date < 1980.7.1 }
 					NOT = { has_global_flag = Soviet_Dissolution }
 					NOT = { has_global_flag = Soviet_End_civil_war }
 				}
 				cwic_collapse_monthly_pulse = yes
+			}
+		}
+	}
+	on_monthly_POL = {
+		effect = {
+			if = {
+				limit = {
+					cwic_started_from_1949_bookmark = yes
+					NOT = { date < 1980.9.1 } date < 1991.1.1
+				}
+				# Match the 1980 daily calendar's dates without importing its opening history.
+				if = {
+					limit = { date < 1980.10.1 }
+					country_event = { id = cwic_collapse.16 days = 5 }
+				}
+				else_if = {
+					limit = { NOT = { date < 1981.10.1 } date < 1981.11.1 }
+					country_event = { id = cwic_collapse.17 days = 17 }
+				}
+				else_if = {
+					limit = { NOT = { date < 1990.12.1 } has_global_flag = CWIC_poland_free }
+					country_event = { id = cwic_collapse.18 days = 21 }
+				}
 			}
 		}
 	}

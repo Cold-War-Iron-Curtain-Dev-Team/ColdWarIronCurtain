@@ -1,0 +1,346 @@
+add_namespace = cwic92
+
+# A budget choice responds to the command that still has allies in the field.
+country_event = {
+	id = cwic92.1
+	title = cwic92.1.t
+	desc = { trigger = { has_global_flag = cwic92_command_at_review } text = cwic92.1.command }
+	desc = { trigger = { NOT = { has_global_flag = cwic92_command_at_review } cwic92_russian_succession = yes } text = cwic92.1.breakup }
+	desc = { trigger = { NOT = { has_global_flag = cwic92_command_at_review } cwic92_russian_succession = no } text = cwic92.1.union }
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	option = {
+		name = cwic92.1.a
+		set_country_flag = cwic92_dividend
+		add_timed_idea = { idea = cwic92_conversion days = 730 }
+		if = { limit = { has_global_flag = cwic92_command_at_review } add_war_support = -0.04 }
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.2 has_global_flag = cwic92_command_at_review }
+			modifier = { factor = 0.2 has_war = yes }
+		}
+	}
+	option = {
+		name = cwic92.1.b
+		set_country_flag = cwic92_forward
+		add_timed_idea = { idea = cwic92_readiness days = 730 }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0 CWIC_transition_historical = yes cwic92_russian_succession = yes NOT = { has_global_flag = cwic92_command_at_review } has_war = no }
+			modifier = { factor = 3 has_global_flag = cwic92_command_at_review }
+		}
+	}
+}
+
+country_event = {
+	id = cwic92.2
+	title = cwic92.2.t
+	desc = { trigger = { cwic92_russian_succession = yes } text = cwic92.2.breakup }
+	desc = { trigger = { cwic92_russian_succession = no has_global_flag = cwic92_enterprise_example } text = cwic92.2.reform }
+	desc = { trigger = { cwic92_russian_succession = no NOT = { has_global_flag = cwic92_enterprise_example } } text = cwic92.2.plan }
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	option = {
+		name = cwic92.2.a
+		set_country_flag = cwic92_local_trials
+		add_timed_idea = { idea = cwic92_pilots days = 730 }
+		if = { limit = { has_global_flag = cwic92_enterprise_example } add_political_power = 15 }
+		ai_chance = { factor = 60 modifier = { factor = 2 has_global_flag = cwic92_enterprise_example } }
+	}
+	option = {
+		name = cwic92.2.b
+		set_country_flag = cwic92_ministry
+		add_timed_idea = { idea = cwic92_quota days = 730 }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0 CWIC_transition_historical = yes cwic92_russian_succession = yes }
+			modifier = { factor = 2 SOV = { exists = yes has_country_flag = cwic89_subsidies } }
+		}
+	}
+}
+
+country_event = {
+	id = cwic92.3
+	title = cwic92.3.t
+	desc = cwic92.3.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic92.3.a
+		trigger = { WGR = { exists = yes is_subject = no } NOT = { has_war_with = WGR } }
+		set_country_flag = cwic92_tariff
+		cwic92_crossing = yes
+		ai_chance = { factor = 65 modifier = { factor = 2 has_country_flag = cwic_eu_frontier } }
+	}
+	option = {
+		name = cwic92.3.b
+		set_country_flag = cwic92_watch
+		add_timed_idea = { idea = cwic92_readiness days = 365 }
+		if = { limit = { has_country_flag = cwic_eu_council_member } add_political_power = 15 }
+		ai_chance = { factor = 35 modifier = { factor = 2 has_global_flag = cwic92_command_at_review } }
+	}
+}
+
+country_event = {
+	id = cwic92.4
+	title = cwic92.4.t
+	desc = cwic92.4.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	option = {
+		name = cwic92.4.a
+		trigger = { POL = { exists = yes is_subject = no } NOT = { has_war_with = POL } }
+		set_country_flag = cwic92_tariff
+		cwic92_crossing = yes
+		ai_chance = { factor = 65 modifier = { factor = 2 has_global_flag = cwic_eu_border_confirmed } }
+	}
+	option = {
+		name = cwic92.4.b
+		set_country_flag = cwic92_rehousing
+		add_stability = 0.015
+		if = { limit = { has_country_flag = cwic_eu_withdrawal_due } add_political_power = 15 }
+		ai_chance = { factor = 35 modifier = { factor = 2 has_country_flag = cwic_eu_withdrawal_due } }
+	}
+}
+
+# A delayed breakup changes the negotiating partner. Existing appropriations stand.
+country_event = {
+	id = cwic92.5
+	title = cwic92.5.t
+	desc = cwic92.5.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic92.5.a
+		trigger = { cwic92_russian_succession = yes NOT = { has_war_with = RUS } }
+		set_country_flag = cwic92_mission
+		add_political_power = -10
+		add_opinion_modifier = { target = RUS modifier = offered_support }
+		ai_chance = { factor = 65 }
+	}
+	option = {
+		name = cwic92.5.b
+		set_country_flag = cwic92_wait
+		ai_chance = { factor = 35 }
+	}
+}
+
+country_event = {
+	id = cwic92.6
+	title = cwic92.6.t
+	desc = cwic92.6.d
+	picture = GFX_report_event_soviet_soldiers
+	is_triggered_only = yes
+	trigger = { cwic92_cis_partner = yes }
+	option = {
+		name = cwic92.6.a
+		set_country_flag = cwic92_staff
+		ai_chance = {
+			factor = 55
+			modifier = { factor = 0 CWIC_transition_historical = yes cwic92_founder = no }
+		}
+	}
+	option = {
+		name = cwic92.6.b
+		set_country_flag = cwic92_national_staff
+		add_political_power = 5
+		ai_chance = { factor = 45 modifier = { factor = 0 CWIC_transition_historical = yes cwic92_founder = yes } }
+	}
+}
+
+country_event = {
+	id = cwic92.7
+	title = cwic92.7.t
+	desc = cwic92.7.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	trigger = { cwic92_lisbon_party = yes cwic92_lisbon_table = yes }
+	option = {
+		name = cwic92.7.a
+		set_country_flag = cwic92_lisbon_yes
+		ai_chance = { factor = 80 }
+	}
+	option = {
+		name = cwic92.7.b
+		set_country_flag = cwic92_reservation
+		ai_chance = { factor = 20 modifier = { factor = 0 CWIC_transition_historical = yes } }
+	}
+}
+
+country_event = {
+	id = cwic92.8
+	title = cwic92.8.t
+	desc = cwic92.8.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	trigger = { cwic92_sponsor = yes cwic92_can_assure = yes }
+	option = {
+		name = cwic92.8.a
+		set_country_flag = cwic92_offer
+		add_political_power = -10
+		ai_chance = { factor = 85 }
+	}
+	option = {
+		name = cwic92.8.b
+		set_country_flag = cwic92_no_offer
+		ai_chance = { factor = 15 modifier = { factor = 0 CWIC_transition_historical = yes } }
+	}
+}
+
+country_event = {
+	id = cwic92.9
+	title = cwic92.9.t
+	desc = cwic92.9.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	trigger = { cwic92_assurances_ready = yes cwic92_lisbon_heir = yes }
+	option = {
+		name = cwic92.9.a
+		trigger = { NOT = { has_war_with = ENG } }
+		cwic92_accept_assurance = yes
+		ai_chance = { factor = 85 }
+	}
+	option = {
+		name = cwic92.9.b
+		set_country_flag = cwic92_assurance_refused
+		ai_chance = { factor = 15 modifier = { factor = 0 CWIC_transition_historical = yes NOT = { has_war_with = ENG } } }
+	}
+}
+
+country_event = {
+	id = cwic92.10
+	title = cwic92.10.t
+	desc = cwic92.10.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = cwic92.10.a
+		set_country_flag = cwic92_extended
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0 CWIC_transition_historical = yes OR = { tag = GEO tag = AZR tag = UZB } }
+		}
+	}
+	option = {
+		name = cwic92.10.b
+		set_country_flag = cwic92_lapse
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0 CWIC_transition_historical = yes NOT = { OR = { tag = GEO tag = AZR tag = UZB } } }
+		}
+	}
+}
+
+country_event = {
+	id = cwic92.11
+	title = cwic92.11.t
+	desc = cwic92.11.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	trigger = { cwic92_moscow_ready = yes }
+	option = {
+		name = cwic92.11.a
+		trigger = { any_country = { cwic92_separate_republic = yes } }
+		cwic92_open_transit = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = cwic92.11.b
+		set_country_flag = cwic92_customs
+		add_political_power = 10
+		ai_chance = { factor = 30 }
+	}
+}
+
+country_event = {
+	id = cwic92.12
+	title = cwic92.12.t
+	desc = cwic92.12.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	trigger = {
+		cwic92_separate_republic = yes
+		FROM = { cwic92_moscow_ready = yes has_country_flag = cwic92_corridor }
+		NOT = { has_war_with = FROM }
+	}
+	option = {
+		name = cwic92.12.a
+		trigger = {
+			cwic92_separate_republic = yes
+			FROM = { cwic92_moscow_ready = yes has_country_flag = cwic92_corridor }
+			NOT = { has_war_with = FROM }
+		}
+		add_political_power = -10
+		if = { limit = { FROM = { tag = SOV } } set_country_flag = cwic92_union_transit }
+		else = { set_country_flag = cwic92_russian_transit }
+		add_timed_idea = { idea = cwic92_waybills days = 730 }
+		FROM = { add_political_power = 3 }
+		ai_chance = { factor = 60 modifier = { factor = 2 has_country_flag = cwic_ut_currency } }
+	}
+	option = {
+		name = cwic92.12.b
+		set_country_flag = cwic92_border_posts
+		add_stability = 0.005
+		ai_chance = { factor = 40 }
+	}
+}
+
+country_event = {
+	id = cwic92.13
+	title = cwic92.13.t
+	desc = cwic92.13.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	trigger = { OR = { tag = RUS tag = BLR } cwic92_union_state_possible = yes }
+	option = {
+		name = cwic92.13.a
+		set_country_flag = cwic92_union_state_yes
+		if = {
+			limit = {
+				cwic92_union_state_possible = yes
+				BLR = { has_country_flag = cwic92_union_state_yes }
+				RUS = { has_country_flag = cwic92_union_state_yes }
+			}
+			set_global_flag = RUS_BLR_union_state_established
+			RUS = { add_ideas = RUS_BLR_union_state add_political_power = 60 }
+			BLR = { add_ideas = RUS_BLR_union_state add_political_power = 60 add_stability = 0.05 }
+			news_event = CIS_90.6
+		}
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = cwic92.13.b
+		set_country_flag = cwic92_union_state_no
+		ai_chance = { factor = 25 modifier = { factor = 0 CWIC_transition_historical = yes } }
+	}
+}
+
+country_event = {
+	id = cwic92.14
+	title = cwic92.14.t
+	desc = cwic92.14.d
+	picture = GFX_report_event_soviet_soldiers
+	is_triggered_only = yes
+	trigger = { has_country_flag = cwic92_base_asked }
+	option = {
+		name = cwic92.14.a
+		trigger = {
+			is_in_faction_with = FROM
+			has_faction_template = faction_template_Warsaw_Treaty_Organization
+			NOT = { has_country_flag = cwic_eu_departing }
+			NOT = { has_country_flag = cwic_eu_withdrawal_due }
+			FROM = { cwic92_moscow_ready = yes cwic92_external_command = yes check_variable = { currentMoney > 2.99 } }
+		}
+		FROM = { subtract_from_variable = { currentMoney = 3 } }
+		add_to_variable = { currentMoney = 3 }
+		set_country_flag = cwic92_base_funded
+		add_timed_idea = { idea = cwic_eu_exercises days = 365 }
+		ai_chance = { factor = 55 modifier = { factor = 3 has_country_flag = cwic_eu_retain } }
+	}
+	option = {
+		name = cwic92.14.b
+		set_country_flag = cwic92_base_declined
+		add_political_power = 10
+		ai_chance = { factor = 45 }
+	}
+}
