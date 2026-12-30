@@ -903,11 +903,20 @@ PRC_80s_send_the_army = {
 
 # Country scope, PRC. Loads PRC_80s in a running game and closes the Tangshan focuses that were started.
 PRC_80s_load_tree = {
-	load_focus_tree = { tree = PRC_80s keep_completed = yes }
+	# The load forgets every completed focus that PRC_80s does not contain. Read the Tangshan focuses first.
+	if = {
+		limit = { has_completed_focus = request_for_international_aid }
+		set_country_flag = PRC_tangshan_aid_accepted
+	}
+	if = {
+		limit = { has_completed_focus = send_relief_to_the_victims_ourselves }
+		set_country_flag = PRC_tangshan_aid_refused
+	}
 	if = {
 		limit = { has_completed_focus = tangshan_earthquake NOT = { has_completed_focus = reconstruction_of_tangshan } }
 		country_event = PRC_post_mao.6
 	}
+	load_focus_tree = { tree = PRC_80s keep_completed = yes }
 	mark_focus_tree_layout_dirty = yes
 }
 
