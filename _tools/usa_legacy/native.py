@@ -61,9 +61,10 @@ def create(root,mode,*,continue_save=False):
     put(mod/'cwic.mod',desc)
     put(mod/'probe.mod','name="USA campaign verification"\npath="'+overlay.as_posix()+'"\ndependencies={ "'+name+'" }\nreplace_path="common/bookmarks"\nreplace_path="tests"\n')
     put(root/'dlc_load.json',json.dumps(dict(disabled_dlcs=[],enabled_mods=['mod/cwic.mod','mod/probe.mod'])))
+    interval='MONTHLY' if mode=='1980' else 'YEARLY'
     put(root/'settings.txt','graphics={ size={ x=1280 y=720 } fullScreen=no borderless=no shadows=no multi_sampling=0 vsync=no }\n'
         'mapRenderingOptions={ draw_trees=no draw_hires_terrain=no draw_water_reflections=no draw_units=no draw_buildings=no draw_shadows=no draw_map_full_res=no texture_quality=2 }\n'
-        'autosave="YEARLY"\nautosave_tocloud=no\nmusic_volume=0.000000\n')
+        f'autosave="{interval}"\nautosave_tocloud=no\nmusic_volume=0.000000\n')
     book=read('common/bookmarks/'+('1980' if year==1980 else 'the_gathering_storm')+'.txt')
     if 'default = yes' not in book:book=book.replace('default_country = "USA"','default_country = "USA"\n\t\tdefault = yes')
     put(overlay/'common/bookmarks/era.txt',book)
@@ -78,7 +79,17 @@ def create(root,mode,*,continue_save=False):
         for j,y in enumerate(range(1980,2001,4),1):
             body+='\n'+once(str(y+1)+'.1.21',j,verify(flag('final_'+str(y)),str(y)))
         body+='\n'+once('2001.1.25',7,verify('has_country_flag = USA90_domestic_epilogue_shown','retrospective'))
-    put(overlay/'common/on_actions/usl_probe.txt','on_actions = { on_daily_USA = { effect = {\n'+body+'\n} } }\n')
+    monthly=''
+    if mode=='1980':
+        body=body.replace('[GetLeader]','[ROOT.GetLeader]')
+        monthly='''
+    on_monthly_USA = {
+        effect = {
+            log = "USLPLAY|[GetDateText]|[ROOT.GetLeader]|[GetCurrentVP]|term=[?usl_term]|editions=[?usl_editions]|movements=[?usl_organizers]|trust=[?usl_trust]|laws=[?usl_passed]|defeats=[?usl_failed]"
+        }
+    }
+'''
+    put(overlay/'common/on_actions/usl_probe.txt','on_actions = { on_daily_USA = { effect = {\n'+body+'\n} }'+monthly+' }\n')
     print('Profile ready:',root)
     start_arg='-continuelastsave' if continue_save else '-start_tag=USA'
     print('"-userdir='+root.as_posix()+'" -hands_off '+start_arg+' -start_speed=5 -noaudio -force_text_save -skipintro -windowed -width=1280 -height=720')

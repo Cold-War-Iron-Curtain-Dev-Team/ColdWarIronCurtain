@@ -72,7 +72,7 @@ The reload produced 12 British aircraft upgrade errors and three AI strategy err
 
 The script checker also passed all 168 ticket entries, four recount routes, cross-term sponsorship, eight farm vote and transfer combinations and both newspaper settings. The observer checks found zero script errors and passed all 253 AI cases. The Congress audit passed all 537 vote thresholds.
 
-These engine runs cover accelerated U.S. history. Full-length world progression, human interaction with the popups, visual focus layout and multiplayer remain untested.
+The table covers the accelerated tests. The [1980 campaign report](CAMPAIGN_1980.md) covers the full calendar, focus trees, Congress, newspaper and recount screens, including the normal-AI crash in October 1998. The two January 2001 endings required diagnostic continuations. Multiplayer remains untested.
 
 ### Reproduce the engine checks
 
@@ -96,7 +96,7 @@ The separate `usl_capture_save_only` sentinel deliberately triggers HOI4’s fai
 
 The observer uses the real bookmark, country history, AI and election options. A disposable overlay advances U.S. date gates through January 2001 in about eleven game days. It calls the convention or historical calendar events, runs 252 monthly pulses, suppresses newspaper popups and supplies four controlled pairs of chamber totals to the regular congressional effects. The recount retains the original event delays. The 1949 profile autosaves on June 1 during the certified transition. The reload profile copies that file and checks the pending president-elect, outgoing term and all seven vote arrays against the final save.
 
-For uninterrupted observation use `python _tools/usa_legacy/native.py 1949 D:/USL49Long` or `python _tools/usa_legacy/native.py 1980 D:/USL80Long`. These profiles log the opening, elections and retrospective through February 2001 on the world calendar. Their markers differ from the accelerated suite. Inspect their game and error logs directly.
+For uninterrupted observation use `python _tools/usa_legacy/native.py 1949 D:/USL49Long` or `python _tools/usa_legacy/native.py 1980 D:/USL80Long`. These profiles log the opening, elections and retrospective through February 2001 on the world calendar. Their markers differ from the accelerated suite. Inspect their game and error logs directly. For 1980, archive the February 1, 2001 text autosave and [audit the timeline and vote history](CAMPAIGN_1980.md#repeating-the-audit) with `campaign.py`.
 
 ## Historical references
 
