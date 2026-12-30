@@ -85,6 +85,14 @@ def res(date, rid, title, *parts, proposer='UNS'):
     R.append((date, rid, title, parts, proposer))
 
 
+def yu(cond, flag):
+    """While the Yugoslavia campaign runs, its own record decides. Otherwise the old test applies."""
+    if cond:
+        return (f'OR = {{ AND = {{ NOT = {{ has_global_flag = yu_active }} {cond} }} '
+                f'AND = {{ has_global_flag = yu_active has_global_flag = {flag} }} }}')
+    return f'OR = {{ NOT = {{ has_global_flag = yu_active }} has_global_flag = {flag} }}'
+
+
 def p(action, target='0', state=0, cond=''):
     return (action, target, state, cond)
 
@@ -172,19 +180,19 @@ res('1991.4.3', sc(687), 'UNSC Resolution 687: Disarmament of Iraq', p(8, 'IRQ',
 res('1991.4.5', sc(688), 'UNSC Resolution 688: Repression of the Iraqi Kurds', p(0, 'IRQ', cond=passed(661)))
 res('1991.4.29', sc(690), 'UNSC Resolution 690: Referendum in Western Sahara', p(16, 'WES'))
 res('1991.5.20', sc(693), 'UNSC Resolution 693: UN Observer Mission in El Salvador', p(10, 'ELS'))
-res('1991.9.25', sc(713), 'UNSC Resolution 713: Arms Embargo on Yugoslavia', p(6, 'YUG', cond=war('YUG')))
+res('1991.9.25', sc(713), 'UNSC Resolution 713: Arms Embargo on Yugoslavia', p(6, 'YUG', cond=yu(war('YUG'), 'yu_cro_war')))
 res('1992.1.23', sc(733), 'UNSC Resolution 733: Arms Embargo on Somalia', p(6, 'SOM', cond=war('SOM')))
 res('1992.2.21', sc(743), 'UNSC Resolution 743: UN Protection Force', p(10, 'CRO'))
 res('1992.2.28', sc(745), 'UNSC Resolution 745: UN Transitional Authority in Cambodia', p(10, 'CAM'))
 res('1992.3.31', sc(748), 'UNSC Resolution 748: Sanctions on Libya', p(6, 'LBA'))
 res('1992.4.24', sc(751), 'UNSC Resolution 751: UN Operation in Somalia', p(10, 'SOM'))
-res('1992.5.30', sc(757), 'UNSC Resolution 757: Sanctions on Yugoslavia', p(5, 'YUG', cond=war('YUG')))
+res('1992.5.30', sc(757), 'UNSC Resolution 757: Sanctions on Yugoslavia', p(5, 'YUG', cond=yu(war('YUG'), 'yu_bos_war')))
 res('1992.11.19', sc(788), 'UNSC Resolution 788: Arms Embargo on Liberia', p(6, 'LIB', cond=war('LIB')))
 res('1992.12.3', sc(794), 'UNSC Resolution 794: Unified Task Force in Somalia', p(12, 'SOM', cond=war('SOM')))
 res('1992.12.16', sc(797), 'UNSC Resolution 797: UN Operation in Mozambique', p(10, 'MZB'))
-res('1993.3.31', sc(816), 'UNSC Resolution 816: No-Fly Zone over Bosnia', p(12, 'BOS', cond='BOS = { has_war = yes }'))
+res('1993.3.31', sc(816), 'UNSC Resolution 816: No-Fly Zone over Bosnia', p(12, 'BOS', cond=yu('BOS = { has_war = yes }', 'yu_bos_war')))
 res('1993.5.11', sc(825), 'UNSC Resolution 825: North Korea and the NPT', p(7, 'KPA'))
-res('1993.5.25', sc(827), 'UNSC Resolution 827: Tribunal for the Former Yugoslavia', p(0, 'YUG', cond=war('YUG')))
+res('1993.5.25', sc(827), 'UNSC Resolution 827: Tribunal for the Former Yugoslavia', p(0, 'YUG', cond=yu(war('YUG'), 'yu_war_record')))
 res('1993.6.16', sc(841), 'UNSC Resolution 841: Sanctions on Haiti',
     p(5, 'HAI', cond=not_dem('HAI')), p(6, 'HAI', cond=not_dem('HAI')))
 res('1993.8.24', sc(858), 'UNSC Resolution 858: UN Observer Mission in Georgia', p(10, 'GEO'))
@@ -201,22 +209,22 @@ res('1994.9.29', sc(944), 'UNSC Resolution 944: Ending Sanctions on Haiti',
     p(14, 'HAI', cond='HAI = { has_government = democratic }'), p(15, 'HAI', cond='HAI = { has_government = democratic }'))
 res('1994.11.8', sc(955), 'UNSC Resolution 955: Tribunal for Rwanda', p(0, 'RWA', cond=war('RWA')))
 res('1994.12.16', sc(968), 'UNSC Resolution 968: UN Mission of Observers in Tajikistan', p(10, 'TAJ'))
-res('1995.12.15', sc(1031), 'UNSC Resolution 1031: Implementation Force in Bosnia', p(12, 'BOS'))
+res('1995.12.15', sc(1031), 'UNSC Resolution 1031: Implementation Force in Bosnia', p(12, 'BOS', cond=yu('', 'yu_dayton')))
 res('1996.1.15', sc(1037), 'UNSC Resolution 1037: Eastern Slavonia',
     p(9, 'CRO', 163, cond='163 = { NOT = { is_owned_by = CRO } }'))
 res('1996.4.26', sc(1054), 'UNSC Resolution 1054: Sanctions on Sudan', p(4, 'SUD'))
-res('1996.10.1', sc(1074), 'UNSC Resolution 1074: Ending Sanctions on Yugoslavia', p(14, 'YUG', cond='YUG = { has_war = no }'))
+res('1996.10.1', sc(1074), 'UNSC Resolution 1074: Ending Sanctions on Yugoslavia', p(14, 'YUG', cond=yu('YUG = { has_war = no }', 'yu_war_record')))
 res('1997.1.20', sc(1094), 'UNSC Resolution 1094: UN Verification Mission in Guatemala', p(10, 'GUA'))
 res('1997.3.28', sc(1101), 'UNSC Resolution 1101: Multinational Protection Force for Albania', p(12, 'ALB', cond=war('ALB')))
 res('1997.8.28', sc(1127), 'UNSC Resolution 1127: Travel Ban on UNITA', p(4, 'UNT'))
 res('1997.10.8', sc(1132), 'UNSC Resolution 1132: Sanctions on the Sierra Leone Junta',
     p(6, 'SIE', cond=war('SIE')), p(5, 'SIE', cond=war('SIE')))
-res('1998.3.31', sc(1160), 'UNSC Resolution 1160: Kosovo Arms Embargo', p(6, 'YUG'))
+res('1998.3.31', sc(1160), 'UNSC Resolution 1160: Kosovo Arms Embargo', p(6, 'YUG', cond=yu('', 'yu_kos_war')))
 res('1998.6.6', sc(1172), 'UNSC Resolution 1172: Indian and Pakistani Nuclear Tests',
     p(7, 'RAJ', cond='RAJ = { has_tech = atomic_weapons }'), p(7, 'PAK', cond='PAK = { has_tech = atomic_weapons }'))
 res('1998.6.12', sc(1173), 'UNSC Resolution 1173: UNITA Asset Freeze', p(3, 'UNT'))
 res('1998.6.26', sc(1177), 'UNSC Resolution 1177: The Ethiopia-Eritrea War', p(11, 'ETH', cond=war_with('ETH', 'ERI')))
-res('1998.9.23', sc(1199), 'UNSC Resolution 1199: The Situation in Kosovo', p(0, 'YUG'))
+res('1998.9.23', sc(1199), 'UNSC Resolution 1199: The Situation in Kosovo', p(0, 'YUG', cond=yu('', 'yu_kos_war')))
 res('1999.9.15', sc(1264), 'UNSC Resolution 1264: International Force for East Timor', p(12, 'TIM'))
 res('1999.10.15', sc(1267), 'UNSC Resolution 1267: Sanctions on the Taliban', p(3, 'TAL'), p(4, 'TAL'))
 res('1999.10.22', sc(1270), 'UNSC Resolution 1270: UN Mission in Sierra Leone', p(10, 'SIE'))
@@ -230,7 +238,7 @@ res('2000.5.17', sc(1298), 'UNSC Resolution 1298: Arms Embargo on Ethiopia and E
 res('2000.9.15', sc(1320), 'UNSC Resolution 1320: UN Mission in Ethiopia and Eritrea', p(10, 'ERI'))
 res('2000.12.19', sc(1333), 'UNSC Resolution 1333: Arms Embargo on the Taliban', p(6, 'TAL'))
 res('2001.3.7', sc(1343), 'UNSC Resolution 1343: Sanctions on Liberia', p(4, 'LIB'), p(5, 'LIB'))
-res('2001.9.10', sc(1367), 'UNSC Resolution 1367: Ending the Arms Embargo on Yugoslavia', p(15, 'YUG'))
+res('2001.9.10', sc(1367), 'UNSC Resolution 1367: Ending the Arms Embargo on Yugoslavia', p(15, 'YUG', cond=yu('', 'yu_kos_government')))
 res('2001.9.28', sc(1372), 'UNSC Resolution 1372: Lifting Sanctions on Sudan', p(19, 'SUD'))
 res('2001.12.20', sc(1386), 'UNSC Resolution 1386: International Security Assistance Force', p(12, 'AFG'))
 res('2002.5.17', sc(1412), 'UNSC Resolution 1412: Suspending the UNITA Travel Ban', p(19, 'UNT'))

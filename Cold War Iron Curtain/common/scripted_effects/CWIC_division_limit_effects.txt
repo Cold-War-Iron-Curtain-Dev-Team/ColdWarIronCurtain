@@ -22,15 +22,21 @@ CWIC_calculate_maximum_divisions = {
 		set_variable = { CWIC_max_divisions = 9999 }
 	}
 	else = {
+		# Count member output for command capacity without changing taxable GDP.
+		set_temp_variable = { cwic_force_base = grossdomesticproduct }
+		if = {
+			limit = { tag = YUG has_global_flag = yu_district has_variable = yu_capacity }
+			set_temp_variable = { cwic_force_base = yu_capacity }
+		}
 		# --- Tiered base from GDP ---
 		# Calibrated against: USA=2589, USSR=660, FRA=444, ENG=398, CHI=204, PRC=117
 		set_variable = {
 			CWIC_max_divisions = {
 				value = 16										# Minor
-				if = { limit = { value = grossdomesticproduct greater_than_or_equals = 50 } add = 14 }		# Secondary power: 30
-				if = { limit = { value = grossdomesticproduct greater_than_or_equals = 150 } add = 20 }		# Regional power: 50
-				if = { limit = { value = grossdomesticproduct greater_than_or_equals = 400 } add = 240 }		# Major power: 290
-				if = { limit = { value = grossdomesticproduct greater_than_or_equals = 2000 } add = 50 }		# Superpower: 340
+				if = { limit = { value = cwic_force_base greater_than_or_equals = 50 } add = 14 }		# Secondary power: 30
+				if = { limit = { value = cwic_force_base greater_than_or_equals = 150 } add = 20 }		# Regional power: 50
+				if = { limit = { value = cwic_force_base greater_than_or_equals = 400 } add = 240 }		# Major power: 290
+				if = { limit = { value = cwic_force_base greater_than_or_equals = 2000 } add = 50 }		# Superpower: 340
 
 				# Army model law bonus:
 				# volunteer_professional: +0   (small quality force, no bonus)

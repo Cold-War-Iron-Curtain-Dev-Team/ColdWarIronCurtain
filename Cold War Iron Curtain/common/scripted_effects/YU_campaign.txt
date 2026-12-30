@@ -1,0 +1,2268 @@
+yu_begin = {
+	set_global_flag = yu_active
+	set_country_flag = yu_participant
+	load_focus_tree = { tree = yu_YUG_tree keep_completed = yes }
+	set_variable = { global.yu_cohesion = 55 }
+	set_variable = { global.yu_loyalty = 65 }
+	set_variable = { yu_trust = 50 }
+	set_variable = { global.yu_fund = 0 }
+}
+
+yu_leave_SLV = {
+	if = {
+		limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { SLV = { is_subject_of = YUG } }
+			set_autonomy = { target = SLV autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { SLV = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { SLV.yu_paid > 0 } check_variable = { SLV.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = SLV size = 0.074 army_ratio = 0.074 stockpile_ratio = 0.089 air_ratio = 0.041 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = SLV size = 0.044 army_ratio = 0.044 stockpile_ratio = 0.053 air_ratio = 0.024 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { SLV = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } SLV = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = SLV size = 0.098 army_ratio = 0.098 stockpile_ratio = 0.118 air_ratio = 0.054 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = SLV size = 0.037 army_ratio = 0.037 stockpile_ratio = 0.044 air_ratio = 0.02 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.098 }
+			subtract_from_variable = { yu_cash_share = SLV.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { SLV.yu_unsettled = yu_cash_share }
+				multiply_variable = { SLV.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { SLV.currentMoney = yu_cash_share }
+			set_variable = { SLV.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		SLV = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = SLV relation = military_access active = no }
+		diplomatic_relation = { country = SLV relation = docking_rights active = no }
+		if = {
+			limit = { SLV = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.800 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_leave_CRO = {
+	if = {
+		limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { CRO = { is_subject_of = YUG } }
+			set_autonomy = { target = CRO autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { CRO = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { CRO.yu_paid > 0 } check_variable = { CRO.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = CRO size = 0.115 army_ratio = 0.115 stockpile_ratio = 0.138 air_ratio = 0.063 navy_ratio = 0.15 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = CRO size = 0.069 army_ratio = 0.069 stockpile_ratio = 0.083 air_ratio = 0.038 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { CRO = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } CRO = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = CRO size = 0.154 army_ratio = 0.154 stockpile_ratio = 0.185 air_ratio = 0.085 navy_ratio = 0.3 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = CRO size = 0.059 army_ratio = 0.059 stockpile_ratio = 0.071 air_ratio = 0.032 navy_ratio = 0.08 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.154 }
+			subtract_from_variable = { yu_cash_share = CRO.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { CRO.yu_unsettled = yu_cash_share }
+				multiply_variable = { CRO.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { CRO.currentMoney = yu_cash_share }
+			set_variable = { CRO.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		CRO = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = CRO relation = military_access active = no }
+		diplomatic_relation = { country = CRO relation = docking_rights active = no }
+		if = {
+			limit = { CRO = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.801 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_leave_BOS = {
+	if = {
+		limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { BOS = { is_subject_of = YUG } }
+			set_autonomy = { target = BOS autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { BOS = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { BOS.yu_paid > 0 } check_variable = { BOS.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = BOS size = 0.084 army_ratio = 0.084 stockpile_ratio = 0.101 air_ratio = 0.046 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = BOS size = 0.05 army_ratio = 0.05 stockpile_ratio = 0.06 air_ratio = 0.028 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { BOS = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } BOS = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = BOS size = 0.112 army_ratio = 0.112 stockpile_ratio = 0.134 air_ratio = 0.062 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = BOS size = 0.043 army_ratio = 0.043 stockpile_ratio = 0.052 air_ratio = 0.024 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.112 }
+			subtract_from_variable = { yu_cash_share = BOS.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { BOS.yu_unsettled = yu_cash_share }
+				multiply_variable = { BOS.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { BOS.currentMoney = yu_cash_share }
+			set_variable = { BOS.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		BOS = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = BOS relation = military_access active = no }
+		diplomatic_relation = { country = BOS relation = docking_rights active = no }
+		if = {
+			limit = { BOS = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.802 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_leave_SER = {
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { SER = { is_subject_of = YUG } }
+			set_autonomy = { target = SER autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { SER = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { SER.yu_paid > 0 } check_variable = { SER.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = SER size = 0.163 army_ratio = 0.163 stockpile_ratio = 0.196 air_ratio = 0.09 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = SER size = 0.098 army_ratio = 0.098 stockpile_ratio = 0.118 air_ratio = 0.054 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { SER = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } SER = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = SER size = 0.217 army_ratio = 0.217 stockpile_ratio = 0.26 air_ratio = 0.119 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = SER size = 0.082 army_ratio = 0.082 stockpile_ratio = 0.098 air_ratio = 0.045 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.217 }
+			subtract_from_variable = { yu_cash_share = SER.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { SER.yu_unsettled = yu_cash_share }
+				multiply_variable = { SER.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { SER.currentMoney = yu_cash_share }
+			set_variable = { SER.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		SER = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = SER relation = military_access active = no }
+		diplomatic_relation = { country = SER relation = docking_rights active = no }
+		if = {
+			limit = { SER = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.803 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_leave_MNT = {
+	if = {
+		limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { MNT = { is_subject_of = YUG } }
+			set_autonomy = { target = MNT autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { MNT = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { MNT.yu_paid > 0 } check_variable = { MNT.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = MNT size = 0.016 army_ratio = 0.016 stockpile_ratio = 0.019 air_ratio = 0.009 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = MNT size = 0.009 army_ratio = 0.009 stockpile_ratio = 0.011 air_ratio = 0.005 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { MNT = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } MNT = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = MNT size = 0.021 army_ratio = 0.021 stockpile_ratio = 0.025 air_ratio = 0.012 navy_ratio = 0.15 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = MNT size = 0.008 army_ratio = 0.008 stockpile_ratio = 0.01 air_ratio = 0.004 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.021 }
+			subtract_from_variable = { yu_cash_share = MNT.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { MNT.yu_unsettled = yu_cash_share }
+				multiply_variable = { MNT.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { MNT.currentMoney = yu_cash_share }
+			set_variable = { MNT.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		MNT = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = MNT relation = military_access active = no }
+		diplomatic_relation = { country = MNT relation = docking_rights active = no }
+		if = {
+			limit = { MNT = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.804 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_leave_MAC = {
+	if = {
+		limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } }
+		if = {
+			limit = { MAC = { is_subject_of = YUG } }
+			set_autonomy = { target = MAC autonomy_state = autonomy_free }
+		}
+		if = {
+			limit = { check_variable = { global.yu_cohesion < 25 } NOT = { MAC = { has_country_flag = yu_negotiated } } }
+			if = {
+				limit = { check_variable = { MAC.yu_paid > 0 } check_variable = { MAC.yu_arrears < 0.01 } }
+				transfer_units_fraction = { target = MAC size = 0.037 army_ratio = 0.037 stockpile_ratio = 0.044 air_ratio = 0.02 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = MAC size = 0.022 army_ratio = 0.022 stockpile_ratio = 0.026 air_ratio = 0.012 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		else = {
+			if = {
+				limit = { MAC = { OR = { has_country_flag = yu_negotiated check_variable = { yu_defence > 45 } } } OR = { check_variable = { global.yu_loyalty < 60 } MAC = { has_country_flag = yu_negotiated } } }
+				transfer_units_fraction = { target = MAC size = 0.049 army_ratio = 0.049 stockpile_ratio = 0.059 air_ratio = 0.027 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+			else = {
+				transfer_units_fraction = { target = MAC size = 0.019 army_ratio = 0.019 stockpile_ratio = 0.023 air_ratio = 0.01 navy_ratio = 0 keep_unit_leaders_trigger = { OR = { has_trait = old_guard has_character_flag = yu_reserved_officer } } }
+			}
+		}
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_cash_share = currentMoney }
+			multiply_variable = { yu_cash_share = 0.049 }
+			subtract_from_variable = { yu_cash_share = MAC.yu_arrears }
+			if = {
+				limit = { check_variable = { yu_cash_share < 0 } }
+				set_variable = { MAC.yu_unsettled = yu_cash_share }
+				multiply_variable = { MAC.yu_unsettled = -1 }
+				set_variable = { yu_cash_share = 0 }
+			}
+			subtract_from_variable = { currentMoney = yu_cash_share }
+			add_to_variable = { MAC.currentMoney = yu_cash_share }
+			set_variable = { MAC.yu_arrears = 0 }
+		}
+		add_to_variable = { global.yu_members = -1 }
+		add_to_variable = { global.yu_cohesion = -5 }
+		set_global_flag = cwic80_yug_republics
+		MAC = {
+			clr_country_flag = yu_member
+			set_country_flag = yu_independent
+			drop_cosmetic_tag = yes
+			clr_country_flag = yu_withhold
+			if = {
+				limit = { has_country_flag = yu_negotiated }
+				set_country_flag = { flag = yu_lease value = 1 days = 90 }
+			}
+			else = {
+				diplomatic_relation = { country = YUG relation = military_access active = no }
+				diplomatic_relation = { country = YUG relation = docking_rights active = no }
+			}
+			clr_country_flag = yu_display
+			if = {
+				limit = { tag = BOS }
+				clr_global_flag = yu_kar_seat
+				if = {
+					limit = { has_global_flag = yu_kar_chair }
+					YUG = { yu_end_chair = yes }
+				}
+			}
+		}
+		diplomatic_relation = { country = MAC relation = military_access active = no }
+		diplomatic_relation = { country = MAC relation = docking_rights active = no }
+		if = {
+			limit = { MAC = { has_country_flag = yu_negotiated } }
+			country_event = { id = yu.805 days = 91 }
+		}
+		yu_capacity_update = yes
+	}
+}
+
+yu_capacity_update = {
+	set_variable = { yu_capacity = grossdomesticproduct }
+	if = {
+		limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = SLV.grossdomesticproduct }
+	}
+	if = {
+		limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = CRO.grossdomesticproduct }
+	}
+	if = {
+		limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = BOS.grossdomesticproduct }
+	}
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = SER.grossdomesticproduct }
+	}
+	if = {
+		limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = MNT.grossdomesticproduct }
+	}
+	if = {
+		limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } }
+		add_to_variable = { yu_capacity = MAC.grossdomesticproduct }
+	}
+}
+
+yu_budget = {
+	set_variable = { yu_capacity = grossdomesticproduct }
+	if = {
+		limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } }
+		SLV = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } }
+		CRO = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } }
+		BOS = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } }
+		SER = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } }
+		MNT = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } }
+		MAC = {
+			add_to_variable = { YUG.yu_capacity = grossdomesticproduct }
+			if = {
+				limit = { cwic_economy_enabled = yes }
+				set_variable = { yu_due = grossdomesticproduct }
+				multiply_variable = { yu_due = 0.0005 }
+				if = {
+					limit = { has_global_flag = yu_loose has_country_flag = yu_ratified }
+					multiply_variable = { yu_due = 0.6 }
+				}
+				if = {
+					limit = { has_global_flag = yu_state_union }
+					multiply_variable = { yu_due = 0.65 }
+				}
+				clamp_variable = { var = yu_due min = 0.01 max = 2 }
+				if = {
+					limit = { OR = { has_country_flag = yu_withhold has_country_flag = yu_reluctant } }
+					add_to_variable = { yu_arrears = yu_due }
+					add_to_variable = { yu_trust = -1 }
+				}
+				else = {
+					if = {
+						limit = { check_variable = { currentMoney < yu_due } }
+						add_to_variable = { yu_arrears = yu_due }
+						set_country_flag = yu_shortfall
+					}
+					else = {
+						clr_country_flag = yu_shortfall
+						subtract_from_variable = { currentMoney = yu_due }
+						add_to_variable = { YUG.currentMoney = yu_due }
+						add_to_variable = { yu_paid = yu_due }
+					}
+				}
+			}
+		}
+	}
+}
+
+yu_district = {
+	set_global_flag = yu_district
+	set_country_flag = { flag = yu_choice value = 1 days = 365 }
+	set_variable = { global.yu_cash = currentMoney }
+	if = {
+		limit = { check_variable = { global.yu_cash < 0 } }
+		set_variable = { global.yu_cash = 0 }
+	}
+	set_variable = { global.yu_members = 6 }
+	if = {
+		limit = { 102 = { is_owned_by = YUG } }
+		102 = { transfer_state_to = SLV }
+	}
+	if = {
+		limit = { 1494 = { is_owned_by = YUG } }
+		1494 = { transfer_state_to = SLV }
+	}
+	if = {
+		limit = { 1495 = { is_owned_by = YUG } }
+		1495 = { transfer_state_to = SLV }
+	}
+	if = {
+		limit = { 1673 = { is_owned_by = YUG } }
+		1673 = { transfer_state_to = SLV }
+	}
+	puppet = SLV
+	set_autonomy = { target = SLV autonomy_state = autonomy_yu_republic }
+	SLV = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 102 }
+		load_focus_tree = { tree = yu_SLV_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_slv_grievance }
+			add_to_variable = { yu_trust = -12 }
+			add_to_variable = { yu_defence = 8 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = -4 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_SLV_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.14 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = SLV relation = military_access active = yes }
+	diplomatic_relation = { country = SLV relation = docking_rights active = yes }
+	if = {
+		limit = { 109 = { is_owned_by = YUG } }
+		109 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 103 = { is_owned_by = YUG } }
+		103 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 163 = { is_owned_by = YUG } }
+		163 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 736 = { is_owned_by = YUG } }
+		736 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 1490 = { is_owned_by = YUG } }
+		1490 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 1491 = { is_owned_by = YUG } }
+		1491 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 1492 = { is_owned_by = YUG } }
+		1492 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 1493 = { is_owned_by = YUG } }
+		1493 = { transfer_state_to = CRO }
+	}
+	if = {
+		limit = { 1669 = { is_owned_by = YUG } }
+		1669 = { transfer_state_to = CRO }
+	}
+	puppet = CRO
+	set_autonomy = { target = CRO autonomy_state = autonomy_yu_republic }
+	CRO = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 109 }
+		load_focus_tree = { tree = yu_CRO_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = -4 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_CRO_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.22 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = CRO relation = military_access active = yes }
+	diplomatic_relation = { country = CRO relation = docking_rights active = yes }
+	if = {
+		limit = { 104 = { is_owned_by = YUG } }
+		104 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 923 = { is_owned_by = YUG } }
+		923 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 1487 = { is_owned_by = YUG } }
+		1487 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 1488 = { is_owned_by = YUG } }
+		1488 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 1489 = { is_owned_by = YUG } }
+		1489 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 2114 = { is_owned_by = YUG } }
+		2114 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 2115 = { is_owned_by = YUG } }
+		2115 = { transfer_state_to = BOS }
+	}
+	if = {
+		limit = { 2116 = { is_owned_by = YUG } }
+		2116 = { transfer_state_to = BOS }
+	}
+	puppet = BOS
+	set_autonomy = { target = BOS autonomy_state = autonomy_yu_republic }
+	BOS = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 104 }
+		load_focus_tree = { tree = yu_BOS_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = -4 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_BOS_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.16 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = BOS relation = military_access active = yes }
+	diplomatic_relation = { country = BOS relation = docking_rights active = yes }
+	if = {
+		limit = { 1498 = { is_owned_by = YUG } }
+		1498 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 45 = { is_owned_by = YUG } }
+		45 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 108 = { is_owned_by = YUG } }
+		108 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 206 = { is_owned_by = YUG } }
+		206 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1065 = { is_owned_by = YUG } }
+		1065 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1185 = { is_owned_by = YUG } }
+		1185 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1482 = { is_owned_by = YUG } }
+		1482 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1496 = { is_owned_by = YUG } }
+		1496 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1497 = { is_owned_by = YUG } }
+		1497 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1499 = { is_owned_by = YUG } }
+		1499 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1500 = { is_owned_by = YUG } }
+		1500 = { transfer_state_to = SER }
+	}
+	if = {
+		limit = { 1501 = { is_owned_by = YUG } }
+		1501 = { transfer_state_to = SER }
+	}
+	puppet = SER
+	set_autonomy = { target = SER autonomy_state = autonomy_yu_republic }
+	SER = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 1498 }
+		load_focus_tree = { tree = yu_SER_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_provincial_compact }
+			add_to_variable = { yu_trust = 5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = 8 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_SER_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.31 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = SER relation = military_access active = yes }
+	diplomatic_relation = { country = SER relation = docking_rights active = yes }
+	if = {
+		limit = { 1485 = { is_owned_by = YUG } }
+		1485 = { transfer_state_to = MNT }
+	}
+	if = {
+		limit = { 105 = { is_owned_by = YUG } }
+		105 = { transfer_state_to = MNT }
+	}
+	if = {
+		limit = { 1486 = { is_owned_by = YUG } }
+		1486 = { transfer_state_to = MNT }
+	}
+	puppet = MNT
+	set_autonomy = { target = MNT autonomy_state = autonomy_yu_republic }
+	MNT = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 1485 }
+		load_focus_tree = { tree = yu_MNT_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = -4 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_MNT_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.03 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = MNT relation = military_access active = yes }
+	diplomatic_relation = { country = MNT relation = docking_rights active = yes }
+	if = {
+		limit = { 106 = { is_owned_by = YUG } }
+		106 = { transfer_state_to = MAC }
+	}
+	if = {
+		limit = { 1483 = { is_owned_by = YUG } }
+		1483 = { transfer_state_to = MAC }
+	}
+	if = {
+		limit = { 1484 = { is_owned_by = YUG } }
+		1484 = { transfer_state_to = MAC }
+	}
+	puppet = MAC
+	set_autonomy = { target = MAC autonomy_state = autonomy_yu_republic }
+	MAC = {
+		set_country_flag = yu_participant
+		set_country_flag = yu_member
+		inherit_technology = YUG
+		set_capital = { state = 106 }
+		load_focus_tree = { tree = yu_MAC_tree keep_completed = yes }
+		set_variable = { yu_trust = global.yu_cohesion }
+		set_variable = { yu_defence = 20 }
+		set_variable = { yu_paid = 0 }
+		set_variable = { yu_arrears = 0 }
+		set_variable = { yu_displaced = 0 }
+		if = {
+			limit = { has_global_flag = yu_investment }
+			add_to_variable = { yu_trust = 6 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts }
+			add_to_variable = { yu_trust = -5 }
+		}
+		if = {
+			limit = { has_global_flag = yu_cuts check_variable = { yu_trust < 35 } }
+			set_country_flag = { flag = yu_reluctant value = 1 days = 92 }
+		}
+		if = {
+			limit = { has_global_flag = yu_centralized }
+			add_to_variable = { yu_trust = -4 }
+		}
+		set_politics = { ruling_party = trotskyism elections_allowed = no }
+		diplomatic_relation = { country = YUG relation = military_access active = yes }
+		diplomatic_relation = { country = YUG relation = docking_rights active = yes }
+		set_cosmetic_tag = yu_MAC_republic
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			set_variable = { yu_opening = global.yu_cash }
+			multiply_variable = { yu_opening = 0.07 }
+			add_to_variable = { currentMoney = yu_opening }
+			subtract_from_variable = { YUG.currentMoney = yu_opening }
+		}
+	}
+	diplomatic_relation = { country = MAC relation = military_access active = yes }
+	diplomatic_relation = { country = MAC relation = docking_rights active = yes }
+	yu_setup_seats = yes
+	yu_capacity_update = yes
+	country_event = yu.7
+}
+
+yu_ratification = {
+	set_global_flag = cwic80_yug_federation
+	set_global_flag = yu_ratified
+	if = {
+		limit = { has_global_flag = yu_loose }
+		set_cosmetic_tag = yu_confederation
+	}
+	else = {
+		if = {
+			limit = { has_global_flag = yu_socialist }
+			set_cosmetic_tag = yu_socialist
+		}
+		else = {
+			set_cosmetic_tag = yu_renewed
+		}
+	}
+	if = {
+		limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } SLV = { has_country_flag = yu_ratified } }
+		SLV = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+	if = {
+		limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } CRO = { has_country_flag = yu_ratified } }
+		CRO = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+	if = {
+		limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } BOS = { has_country_flag = yu_ratified } }
+		BOS = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } SER = { has_country_flag = yu_ratified } }
+		SER = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+	if = {
+		limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } MNT = { has_country_flag = yu_ratified } }
+		MNT = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+	if = {
+		limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } MAC = { has_country_flag = yu_ratified } }
+		MAC = {
+			add_stability = 0.03
+			if = {
+				limit = { has_global_flag = yu_loose }
+				add_to_variable = { yu_defence = 10 }
+			}
+		}
+	}
+}
+
+yu_fry = {
+	yu_close_chamber = yes
+	set_global_flag = yu_fry
+	set_cosmetic_tag = yu_fry
+	yu_capacity_update = yes
+	set_politics = { ruling_party = Social_Democratic elections_allowed = no }
+	create_country_leader = { name = "Dobrica Ćosić" picture = "gfx/leaders/leader_unknown.dds" ideology = social_democrat }
+	country_event = yu.61
+	SER = { country_event = yu.62 }
+	MNT = { country_event = yu.62 }
+}
+
+yu_prepare_handover = {
+	if = {
+		limit = { NOT = { has_country_flag = yu_ending } country_exists = SER }
+		set_country_flag = yu_ending
+		set_global_flag = yu_closing
+		country_event = { id = yu.65 days = 2 }
+		log = "CWIC-YU|handover|release"
+		yu_close_chamber = yes
+		if = {
+			limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } }
+			if = {
+				limit = { SLV = { is_subject_of = YUG } }
+				set_autonomy = { target = SLV autonomy_state = autonomy_free }
+			}
+			SLV = {
+				clr_country_flag = yu_member
+				set_country_flag = yu_independent
+				drop_cosmetic_tag = yes
+			}
+		}
+		if = {
+			limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } }
+			if = {
+				limit = { CRO = { is_subject_of = YUG } }
+				set_autonomy = { target = CRO autonomy_state = autonomy_free }
+			}
+			CRO = {
+				clr_country_flag = yu_member
+				set_country_flag = yu_independent
+				drop_cosmetic_tag = yes
+			}
+		}
+		if = {
+			limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } }
+			if = {
+				limit = { BOS = { is_subject_of = YUG } }
+				set_autonomy = { target = BOS autonomy_state = autonomy_free }
+			}
+			BOS = {
+				clr_country_flag = yu_member
+				set_country_flag = yu_independent
+				drop_cosmetic_tag = yes
+			}
+		}
+		if = {
+			limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } }
+			if = {
+				limit = { MNT = { is_subject_of = YUG } }
+				set_autonomy = { target = MNT autonomy_state = autonomy_free }
+			}
+			MNT = {
+				clr_country_flag = yu_member
+				set_country_flag = yu_independent
+				drop_cosmetic_tag = yes
+			}
+		}
+		if = {
+			limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } }
+			if = {
+				limit = { MAC = { is_subject_of = YUG } }
+				set_autonomy = { target = MAC autonomy_state = autonomy_free }
+			}
+			MAC = {
+				clr_country_flag = yu_member
+				set_country_flag = yu_independent
+				drop_cosmetic_tag = yes
+			}
+		}
+		if = {
+			limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } }
+			set_variable = { global.yu_members = 1 }
+		}
+		else = {
+			set_variable = { global.yu_members = 0 }
+		}
+	}
+}
+
+yu_merge_YUG = {
+	if = {
+		limit = { country_exists = YUG country_exists = SER }
+		log = "CWIC-YU|handover|transfer"
+		clr_global_flag = yu_district
+		clr_global_flag = yu_fry
+		set_global_flag = yu_separated
+		SER = {
+			if = {
+				limit = { has_country_flag = yu_member }
+				clr_country_flag = yu_member
+				drop_cosmetic_tag = yes
+			}
+			set_country_flag = yu_independent
+			set_country_flag = yu_receive_capital
+		}
+		set_variable = { global.yu_members = 0 }
+		SER = {
+			add_to_variable = { currentMoney = YUG.currentMoney }
+			set_variable = { YUG.currentMoney = 0 }
+			annex_country = { target = YUG transfer_troops = yes }
+		}
+	}
+}
+
+yu_succession_check = {
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } MNT = { is_subject_of = YUG has_country_flag = yu_member } check_variable = { global.yu_members = 2 } NOT = { has_global_flag = yu_fry } NOT = { has_global_flag = yu_closing } NOT = { has_country_flag = yu_seen_charter_1992 } }
+		set_country_flag = yu_seen_charter_1992
+		country_event = yu.60
+	}
+	if = {
+		limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } MNT = { is_subject_of = YUG has_country_flag = yu_member } check_variable = { global.yu_members = 2 } NOT = { has_global_flag = yu_fry } NOT = { has_global_flag = yu_closing } has_global_flag = yu_charter SER = { has_country_flag = yu_sign } MNT = { has_country_flag = yu_sign } }
+		yu_fry = yes
+	}
+	if = {
+		limit = { OR = { check_variable = { global.yu_members < 2 } has_global_flag = yu_closing } NOT = { has_country_flag = yu_ending } country_exists = SER }
+		yu_prepare_handover = yes
+	}
+}
+
+yu_form_SRP = {
+	if = {
+		limit = { BOS = { owns_state = 923 } NOT = { country_exists = SRP } NOT = { has_global_flag = yu_formed_SRP } }
+		set_global_flag = yu_formed_SRP
+		923 = { add_core_of = SRP }
+		2116 = { add_core_of = SRP }
+		if = {
+			limit = { 923 = { is_owned_by = BOS } }
+			923 = { transfer_state_to = SRP }
+		}
+		if = {
+			limit = { 2116 = { is_owned_by = BOS } }
+			2116 = { transfer_state_to = SRP }
+		}
+		SRP = {
+			set_country_flag = yu_participant
+			inherit_technology = BOS
+			set_capital = { state = 923 }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			create_country_leader = { name = "Momčilo Krajišnik" picture = "gfx/leaders/leader_unknown.dds" ideology = conservatism }
+			load_focus_tree = { tree = yu_SRP_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_SRP_guard"
+		}
+		BOS = {
+			set_country_flag = { flag = yu_choose_SRP value = 1 days = 90 }
+		}
+	}
+}
+
+yu_form_HRB = {
+	if = {
+		limit = { BOS = { owns_state = 1489 } NOT = { country_exists = HRB } NOT = { has_global_flag = yu_formed_HRB } }
+		set_global_flag = yu_formed_HRB
+		1489 = { add_core_of = HRB }
+		if = {
+			limit = { 1489 = { is_owned_by = BOS } }
+			1489 = { transfer_state_to = HRB }
+		}
+		HRB = {
+			set_country_flag = yu_participant
+			inherit_technology = BOS
+			set_capital = { state = 1489 }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			create_country_leader = { name = "Mate Boban" picture = "gfx/leaders/leader_unknown.dds" ideology = conservatism }
+			load_focus_tree = { tree = yu_HRB_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_HRB_guard"
+		}
+		BOS = {
+			set_country_flag = { flag = yu_choose_HRB value = 1 days = 90 }
+		}
+	}
+}
+
+yu_form_WBH = {
+	if = {
+		limit = { BOS = { owns_state = 2115 } NOT = { country_exists = WBH } NOT = { has_global_flag = yu_formed_WBH } }
+		set_global_flag = yu_formed_WBH
+		2115 = { add_core_of = WBH }
+		if = {
+			limit = { 2115 = { is_owned_by = BOS } }
+			2115 = { transfer_state_to = WBH }
+		}
+		WBH = {
+			set_country_flag = yu_participant
+			inherit_technology = BOS
+			set_capital = { state = 2115 }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = no }
+			create_country_leader = { name = "Fikret Abdić" picture = "gfx/leaders/leader_unknown.dds" ideology = social_democrat }
+			load_focus_tree = { tree = yu_WBH_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_WBH_guard"
+		}
+		BOS = {
+			set_country_flag = { flag = yu_choose_WBH value = 1 days = 90 }
+		}
+	}
+}
+
+yu_form_FBH = {
+	if = {
+		limit = { BOS = { owns_state = 1488 } NOT = { country_exists = FBH } NOT = { has_global_flag = yu_formed_FBH } }
+		set_global_flag = yu_formed_FBH
+		1488 = { add_core_of = FBH }
+		if = {
+			limit = { 1488 = { is_owned_by = BOS } }
+			1488 = { transfer_state_to = FBH }
+		}
+		FBH = {
+			set_country_flag = yu_participant
+			inherit_technology = BOS
+			set_capital = { state = 1488 }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			create_country_leader = { name = "Krešimir Zubak" picture = "gfx/leaders/leader_unknown.dds" ideology = conservatism }
+			load_focus_tree = { tree = yu_FBH_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_FBH_guard"
+		}
+		BOS = {
+			set_country_flag = { flag = yu_choose_FBH value = 1 days = 90 }
+		}
+	}
+}
+
+yu_form_RSK = {
+	if = {
+		limit = { CRO = { owns_state = 1491 } NOT = { country_exists = RSK } NOT = { has_global_flag = yu_formed_RSK } }
+		set_global_flag = yu_formed_RSK
+		1491 = { add_core_of = RSK }
+		if = {
+			limit = { 1491 = { is_owned_by = CRO } }
+			1491 = { transfer_state_to = RSK }
+		}
+		RSK = {
+			set_country_flag = yu_participant
+			inherit_technology = CRO
+			set_capital = { state = 1491 }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			create_country_leader = { name = "Milan Babić" picture = "gfx/leaders/leader_unknown.dds" ideology = conservatism }
+			load_focus_tree = { tree = yu_RSK_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_RSK_guard"
+		}
+		CRO = {
+			set_country_flag = { flag = yu_choose_RSK value = 1 days = 90 }
+		}
+	}
+}
+
+yu_form_KOS = {
+	if = {
+		limit = { SER = { owns_state = 1065 } NOT = { country_exists = KOS } NOT = { has_global_flag = yu_formed_KOS } }
+		set_global_flag = yu_formed_KOS
+		1065 = { add_core_of = KOS }
+		1482 = { add_core_of = KOS }
+		if = {
+			limit = { 1065 = { is_owned_by = SER } }
+			1065 = { transfer_state_to = KOS }
+		}
+		if = {
+			limit = { 1482 = { is_owned_by = SER } }
+			1482 = { transfer_state_to = KOS }
+		}
+		KOS = {
+			set_country_flag = yu_participant
+			inherit_technology = SER
+			set_capital = { state = 1065 }
+			set_politics = { ruling_party = liberal elections_allowed = no }
+			create_country_leader = { name = "Ibrahim Rugova" picture = "gfx/leaders/leader_unknown.dds" ideology = liberalism }
+			load_focus_tree = { tree = yu_KOS_tree keep_completed = yes }
+			set_variable = { yu_trust = 30 }
+			set_variable = { yu_defence = 30 }
+			set_variable = { yu_displaced = 0 }
+			load_oob = "YU_KOS_guard"
+		}
+		SER = {
+			set_country_flag = { flag = yu_choose_KOS value = 1 days = 90 }
+		}
+	}
+}
+
+yu_bosnia_break = {
+	yu_form_SRP = yes
+	if = {
+		limit = { has_global_flag = yu_formed_SRP }
+		set_global_flag = yu_srp
+		clr_global_flag = yu_kar_seat
+		clr_global_flag = yu_kar_chair
+		if = {
+			limit = { has_country_flag = yu_bos_chair }
+			clr_country_flag = yu_bos_chair
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			create_country_leader = { name = "Alija Izetbegović" picture = "gfx/leaders/BOS/Alija_Izetbegovic.dds" ideology = conservatism }
+		}
+		country_event = yu.110
+		SRP = { country_event = { id = yu.111 days = 10 } }
+	}
+}
+
+yu_peace = {
+	if = {
+		limit = { country_exists = BOS country_exists = SRP BOS = { has_war_with = SRP } }
+		BOS = { white_peace = SRP }
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = HRB BOS = { has_war_with = HRB } }
+		BOS = { white_peace = HRB }
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = WBH BOS = { has_war_with = WBH } }
+		BOS = { white_peace = WBH }
+	}
+	if = {
+		limit = { country_exists = FBH country_exists = SRP FBH = { has_war_with = SRP } }
+		FBH = { white_peace = SRP }
+	}
+	if = {
+		limit = { country_exists = HRB country_exists = SRP HRB = { has_war_with = SRP } }
+		HRB = { white_peace = SRP }
+	}
+	if = {
+		limit = { country_exists = FBH country_exists = WBH FBH = { has_war_with = WBH } }
+		FBH = { white_peace = WBH }
+	}
+	if = {
+		limit = { country_exists = CRO country_exists = SRP CRO = { has_war_with = SRP } }
+		CRO = { white_peace = SRP }
+	}
+	if = {
+		limit = { country_exists = CRO country_exists = BOS CRO = { has_war_with = BOS } }
+		CRO = { white_peace = BOS }
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = YUG BOS = { has_war_with = YUG } }
+		BOS = { white_peace = YUG }
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = SER BOS = { has_war_with = SER } }
+		BOS = { white_peace = SER }
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = MNT BOS = { has_war_with = MNT } }
+		BOS = { white_peace = MNT }
+	}
+	if = {
+		limit = { country_exists = FBH country_exists = YUG FBH = { has_war_with = YUG } }
+		FBH = { white_peace = YUG }
+	}
+	if = {
+		limit = { country_exists = HRB country_exists = YUG HRB = { has_war_with = YUG } }
+		HRB = { white_peace = YUG }
+	}
+	clr_global_flag = yu_bos_war
+	clr_global_flag = yu_croat_war
+	yu_stand_down = yes
+	set_global_flag = yu_settled
+}
+
+yu_war_watch = {
+	if = {
+		limit = { has_global_flag = yu_bos_war NOT = { has_global_flag = yu_settled } OR = { NOT = { country_exists = BOS } NOT = { country_exists = SRP } } }
+		clr_global_flag = yu_bos_war
+		clr_global_flag = yu_croat_war
+		yu_stand_down = yes
+		set_global_flag = yu_settled
+		log = "CWIC-YU|[GetDateText]|[ROOT.GetTag]|bosnia_overrun"
+	}
+}
+
+yu_provincial = {
+	yu_peace = yes
+	set_global_flag = yu_provincial
+	if = {
+		limit = { country_exists = BOS country_exists = SRP }
+		BOS = {
+			puppet = SRP
+			set_autonomy = { target = SRP autonomy_state = autonomy_yu_republic }
+		}
+	}
+	if = {
+		limit = { country_exists = BOS country_exists = HRB }
+		BOS = {
+			puppet = HRB
+			set_autonomy = { target = HRB autonomy_state = autonomy_yu_republic }
+		}
+	}
+}
+
+yu_merge_HRB = {
+	if = {
+		limit = { country_exists = HRB country_exists = FBH }
+		if = {
+			limit = { country_exists = BOS country_exists = HRB BOS = { has_war_with = HRB } }
+			BOS = { white_peace = HRB }
+		}
+		FBH = {
+			add_to_variable = { currentMoney = HRB.currentMoney }
+			set_variable = { HRB.currentMoney = 0 }
+			annex_country = { target = HRB transfer_troops = yes }
+		}
+	}
+}
+
+yu_merge_WBH = {
+	if = {
+		limit = { country_exists = WBH country_exists = BOS }
+		if = {
+			limit = { country_exists = BOS country_exists = WBH BOS = { has_war_with = WBH } }
+			BOS = { white_peace = WBH }
+		}
+		BOS = {
+			add_to_variable = { currentMoney = WBH.currentMoney }
+			set_variable = { WBH.currentMoney = 0 }
+			annex_country = { target = WBH transfer_troops = yes }
+		}
+	}
+}
+
+yu_washington = {
+	if = {
+		limit = { country_exists = BOS country_exists = HRB BOS = { has_war_with = HRB } }
+		BOS = { white_peace = HRB }
+	}
+	clr_global_flag = yu_croat_war
+	yu_form_FBH = yes
+	if = {
+		limit = { country_exists = FBH }
+		set_global_flag = yu_washington
+		if = {
+			limit = { country_exists = HRB }
+			HRB = { country_event = yu.125 }
+		}
+		if = {
+			limit = { FBH = { is_subject = no } }
+			BOS = {
+				puppet = FBH
+				set_autonomy = { target = FBH autonomy_state = autonomy_yu_republic }
+			}
+		}
+	}
+}
+
+yu_dayton = {
+	yu_peace = yes
+	set_global_flag = yu_dayton
+	set_global_flag = cwic80_dayton
+	set_global_flag = USA90_dayton_accords
+	add_ideas = cwic80_dayton_constitution
+	if = {
+		limit = { NOT = { country_exists = FBH } }
+		yu_washington = yes
+	}
+	else = {
+		if = {
+			limit = { country_exists = HRB }
+			HRB = { country_event = yu.125 }
+		}
+	}
+	if = {
+		limit = { country_exists = WBH }
+		WBH = { country_event = yu.126 }
+	}
+	if = {
+		limit = { 1487 = { is_owned_by = BOS } }
+		1487 = { transfer_state_to = FBH }
+	}
+	if = {
+		limit = { 1489 = { is_owned_by = BOS } }
+		1489 = { transfer_state_to = FBH }
+	}
+	if = {
+		limit = { 2114 = { is_owned_by = BOS } }
+		2114 = { transfer_state_to = FBH }
+	}
+	if = {
+		limit = { 2115 = { is_owned_by = BOS } }
+		2115 = { transfer_state_to = FBH }
+	}
+	puppet = SRP
+	set_autonomy = { target = SRP autonomy_state = autonomy_yu_republic }
+	if = {
+		limit = { FBH = { is_subject = no } }
+		puppet = FBH
+		set_autonomy = { target = FBH autonomy_state = autonomy_yu_republic }
+	}
+	set_capital = { state = 104 }
+	set_variable = { global.yu_relief = 12 }
+	set_variable = { global.yu_veto = 0 }
+	set_country_flag = yu_joint_command
+	FBH = { set_country_flag = yu_entity_forces }
+	SRP = { set_country_flag = yu_entity_forces }
+	set_country_flag = { flag = yu_postwar_choice value = 1 days = 90 }
+	country_event = yu.132
+	FBH = { country_event = yu.133 }
+	SRP = { country_event = yu.133 }
+}
+
+yu_peace_check = {
+	if = {
+		limit = { has_global_flag = yu_dayton_offer has_global_flag = yu_sign_SRP has_global_flag = yu_sign_FBH NOT = { has_global_flag = yu_settled } country_exists = SRP NOT = { date < 1995.12.14 } OR = { country_exists = FBH owns_state = 1488 } }
+		yu_dayton = yes
+	}
+}
+
+yu_merge_RSK = {
+	if = {
+		limit = { country_exists = RSK country_exists = CRO }
+		if = {
+			limit = { country_exists = CRO country_exists = RSK CRO = { has_war_with = RSK } }
+			CRO = { white_peace = RSK }
+		}
+		clr_global_flag = yu_cro_war
+		set_global_flag = yu_return_cro
+		CRO = {
+			add_to_variable = { currentMoney = RSK.currentMoney }
+			set_variable = { RSK.currentMoney = 0 }
+			annex_country = { target = RSK transfer_troops = yes }
+		}
+	}
+}
+
+yu_setup_seats = {
+	set_global_flag = yu_chamber
+	set_variable = { global.yu_chair = 3 }
+	set_variable = { global.yu_SER_loyalty = 4 }
+	set_variable = { global.yu_SER_ties = 0 }
+	set_variable = { global.yu_SER_pressure = 0 }
+	set_variable = { global.yu_SER_vote = 0 }
+	set_variable = { global.yu_CRO_loyalty = -5 }
+	set_variable = { global.yu_CRO_ties = 0 }
+	set_variable = { global.yu_CRO_pressure = 0 }
+	set_variable = { global.yu_CRO_vote = 0 }
+	set_variable = { global.yu_SLV_loyalty = -4 }
+	set_variable = { global.yu_SLV_ties = 0 }
+	set_variable = { global.yu_SLV_pressure = 0 }
+	set_variable = { global.yu_SLV_vote = 0 }
+	set_variable = { global.yu_BOS_loyalty = -3 }
+	set_variable = { global.yu_BOS_ties = 0 }
+	set_variable = { global.yu_BOS_pressure = 0 }
+	set_variable = { global.yu_BOS_vote = 0 }
+	set_variable = { global.yu_MAC_loyalty = -2 }
+	set_variable = { global.yu_MAC_ties = 0 }
+	set_variable = { global.yu_MAC_pressure = 0 }
+	set_variable = { global.yu_MAC_vote = 0 }
+	set_variable = { global.yu_MNT_loyalty = 3 }
+	set_variable = { global.yu_MNT_ties = 0 }
+	set_variable = { global.yu_MNT_pressure = 0 }
+	set_variable = { global.yu_MNT_vote = 0 }
+	set_variable = { global.yu_KOS_loyalty = 1 }
+	set_variable = { global.yu_KOS_ties = 0 }
+	set_variable = { global.yu_KOS_pressure = 0 }
+	set_variable = { global.yu_KOS_vote = 0 }
+	set_variable = { global.yu_VOJ_loyalty = 4 }
+	set_variable = { global.yu_VOJ_ties = 0 }
+	set_variable = { global.yu_VOJ_pressure = 0 }
+	set_variable = { global.yu_VOJ_vote = 0 }
+}
+
+yu_open_motion = {
+	set_global_flag = yu_motion
+	set_variable = { global.yu_days = 14 }
+	set_variable = { global.yu_yes = 0 }
+	set_variable = { global.yu_no = 0 }
+	set_variable = { global.yu_SER_vote = 0 }
+	set_variable = { global.yu_SER_pressure = 0 }
+	set_variable = { global.yu_CRO_vote = 0 }
+	set_variable = { global.yu_CRO_pressure = 0 }
+	set_variable = { global.yu_SLV_vote = 0 }
+	set_variable = { global.yu_SLV_pressure = 0 }
+	set_variable = { global.yu_BOS_vote = 0 }
+	set_variable = { global.yu_BOS_pressure = 0 }
+	set_variable = { global.yu_MAC_vote = 0 }
+	set_variable = { global.yu_MAC_pressure = 0 }
+	set_variable = { global.yu_MNT_vote = 0 }
+	set_variable = { global.yu_MNT_pressure = 0 }
+	set_variable = { global.yu_KOS_vote = 0 }
+	set_variable = { global.yu_KOS_pressure = 0 }
+	set_variable = { global.yu_VOJ_vote = 0 }
+	set_variable = { global.yu_VOJ_pressure = 0 }
+	set_country_flag = { flag = yu_voted value = 1 days = 120 }
+}
+
+yu_start_budget = {
+	clr_global_flag = yu_emergency_motion
+	set_global_flag = yu_compact_motion
+	yu_open_motion = yes
+}
+
+yu_count = {
+	if = {
+		limit = { has_global_flag = yu_motion }
+		set_variable = { global.yu_yes = 0 }
+		set_variable = { global.yu_no = 0 }
+		if = {
+			limit = { check_variable = { global.yu_SER_vote = 0 } SER = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_SER_vacant } }
+			set_variable = { global.yu_SER_score = global.yu_SER_loyalty }
+			add_to_variable = { global.yu_SER_score = global.yu_SER_pressure }
+			add_to_variable = { global.yu_SER_score = global.yu_SER_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_SER_score = -1 }
+				add_to_variable = { global.yu_SER_score = global.yu_SER_pressure }
+				add_to_variable = { global.yu_SER_score = global.yu_SER_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_SER_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_SER_score > 0 } }
+				set_variable = { global.yu_SER_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_SER_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_SER_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_SER_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_CRO_vote = 0 } CRO = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_CRO_vacant } }
+			set_variable = { global.yu_CRO_score = global.yu_CRO_loyalty }
+			add_to_variable = { global.yu_CRO_score = global.yu_CRO_pressure }
+			add_to_variable = { global.yu_CRO_score = global.yu_CRO_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_CRO_score = -1 }
+				add_to_variable = { global.yu_CRO_score = global.yu_CRO_pressure }
+				add_to_variable = { global.yu_CRO_score = global.yu_CRO_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_CRO_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_CRO_score > 0 } }
+				set_variable = { global.yu_CRO_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_CRO_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_CRO_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_CRO_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_SLV_vote = 0 } SLV = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_SLV_vacant } }
+			set_variable = { global.yu_SLV_score = global.yu_SLV_loyalty }
+			add_to_variable = { global.yu_SLV_score = global.yu_SLV_pressure }
+			add_to_variable = { global.yu_SLV_score = global.yu_SLV_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_SLV_score = -1 }
+				add_to_variable = { global.yu_SLV_score = global.yu_SLV_pressure }
+				add_to_variable = { global.yu_SLV_score = global.yu_SLV_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_SLV_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_SLV_score > 0 } }
+				set_variable = { global.yu_SLV_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_SLV_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_SLV_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_SLV_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_BOS_vote = 0 } BOS = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_BOS_vacant } }
+			set_variable = { global.yu_BOS_score = global.yu_BOS_loyalty }
+			add_to_variable = { global.yu_BOS_score = global.yu_BOS_pressure }
+			add_to_variable = { global.yu_BOS_score = global.yu_BOS_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_BOS_score = -1 }
+				add_to_variable = { global.yu_BOS_score = global.yu_BOS_pressure }
+				add_to_variable = { global.yu_BOS_score = global.yu_BOS_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_BOS_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_BOS_score > 0 } }
+				set_variable = { global.yu_BOS_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_BOS_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_BOS_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_BOS_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_MAC_vote = 0 } MAC = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_MAC_vacant } }
+			set_variable = { global.yu_MAC_score = global.yu_MAC_loyalty }
+			add_to_variable = { global.yu_MAC_score = global.yu_MAC_pressure }
+			add_to_variable = { global.yu_MAC_score = global.yu_MAC_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_MAC_score = -1 }
+				add_to_variable = { global.yu_MAC_score = global.yu_MAC_pressure }
+				add_to_variable = { global.yu_MAC_score = global.yu_MAC_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_MAC_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_MAC_score > 0 } }
+				set_variable = { global.yu_MAC_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_MAC_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_MAC_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_MAC_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_MNT_vote = 0 } MNT = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_MNT_vacant } }
+			set_variable = { global.yu_MNT_score = global.yu_MNT_loyalty }
+			add_to_variable = { global.yu_MNT_score = global.yu_MNT_pressure }
+			add_to_variable = { global.yu_MNT_score = global.yu_MNT_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_MNT_score = -1 }
+				add_to_variable = { global.yu_MNT_score = global.yu_MNT_pressure }
+				add_to_variable = { global.yu_MNT_score = global.yu_MNT_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_MNT_score = 3 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_MNT_score > 0 } }
+				set_variable = { global.yu_MNT_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_MNT_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_MNT_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_MNT_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_KOS_vote = 0 } SER = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_kos_government } NOT = { has_global_flag = yu_KOS_vacant } }
+			set_variable = { global.yu_KOS_score = global.yu_KOS_loyalty }
+			add_to_variable = { global.yu_KOS_score = global.yu_KOS_pressure }
+			add_to_variable = { global.yu_KOS_score = global.yu_KOS_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_KOS_score = -1 }
+				add_to_variable = { global.yu_KOS_score = global.yu_KOS_pressure }
+				add_to_variable = { global.yu_KOS_score = global.yu_KOS_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_KOS_score = 3 }
+			}
+			if = {
+				limit = { has_global_flag = yu_centralized }
+				add_to_variable = { global.yu_KOS_score = 1 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_KOS_score > 0 } }
+				set_variable = { global.yu_KOS_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_KOS_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_KOS_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_KOS_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_VOJ_vote = 0 } SER = { is_subject_of = YUG has_country_flag = yu_member } NOT = { has_global_flag = yu_VOJ_vacant } }
+			set_variable = { global.yu_VOJ_score = global.yu_VOJ_loyalty }
+			add_to_variable = { global.yu_VOJ_score = global.yu_VOJ_pressure }
+			add_to_variable = { global.yu_VOJ_score = global.yu_VOJ_ties }
+			if = {
+				limit = { has_global_flag = yu_compact_motion }
+				multiply_variable = { global.yu_VOJ_score = -1 }
+				add_to_variable = { global.yu_VOJ_score = global.yu_VOJ_pressure }
+				add_to_variable = { global.yu_VOJ_score = global.yu_VOJ_pressure }
+			}
+			if = {
+				limit = { has_global_flag = yu_compact_motion check_variable = { global.yu_cohesion > 60 } }
+				add_to_variable = { global.yu_VOJ_score = 3 }
+			}
+			if = {
+				limit = { has_global_flag = yu_centralized }
+				add_to_variable = { global.yu_VOJ_score = 1 }
+			}
+			if = {
+				limit = { check_variable = { global.yu_VOJ_score > 0 } }
+				set_variable = { global.yu_VOJ_vote = 1 }
+			}
+			else = {
+				set_variable = { global.yu_VOJ_vote = -1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { global.yu_VOJ_vote > 0 } }
+			add_to_variable = { global.yu_yes = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { global.yu_VOJ_vote < 0 } }
+				add_to_variable = { global.yu_no = 1 }
+			}
+		}
+		clr_global_flag = yu_motion
+		if = {
+			limit = { check_variable = { global.yu_yes > 4 } }
+			add_to_variable = { global.yu_cohesion = 4 }
+			if = {
+				limit = { has_global_flag = yu_emergency_motion }
+				set_global_flag = yu_emergency
+				add_to_variable = { global.yu_loyalty = 12 }
+				country_event = yu.609
+			}
+			else = {
+				add_to_variable = { global.yu_fund = 3 }
+			}
+			country_event = yu.603
+		}
+		else = {
+			add_to_variable = { global.yu_cohesion = -4 }
+			if = {
+				limit = { check_variable = { global.yu_yes = 4 } check_variable = { global.yu_no = 4 } }
+				set_global_flag = yu_deadlock
+			}
+			country_event = yu.604
+		}
+		if = {
+			limit = { SLV = { is_subject_of = YUG has_country_flag = yu_member } }
+			SLV = { country_event = yu.605 }
+		}
+		if = {
+			limit = { CRO = { is_subject_of = YUG has_country_flag = yu_member } }
+			CRO = { country_event = yu.605 }
+		}
+		if = {
+			limit = { BOS = { is_subject_of = YUG has_country_flag = yu_member } }
+			BOS = { country_event = yu.605 }
+		}
+		if = {
+			limit = { SER = { is_subject_of = YUG has_country_flag = yu_member } }
+			SER = { country_event = yu.605 }
+		}
+		if = {
+			limit = { MNT = { is_subject_of = YUG has_country_flag = yu_member } }
+			MNT = { country_event = yu.605 }
+		}
+		if = {
+			limit = { MAC = { is_subject_of = YUG has_country_flag = yu_member } }
+			MAC = { country_event = yu.605 }
+		}
+	}
+}
+
+yu_chamber_tick = {
+	if = {
+		limit = { has_global_flag = yu_chamber has_global_flag = yu_motion }
+		add_to_variable = { global.yu_days = -1 }
+		if = {
+			limit = { check_variable = { global.yu_days < 1 } }
+			yu_count = yes
+		}
+	}
+}
+
+yu_close_chamber = {
+	clr_global_flag = yu_chamber
+	clr_global_flag = yu_motion
+	clr_global_flag = yu_emergency_motion
+	clr_global_flag = yu_compact_motion
+	set_variable = { global.yu_days = 0 }
+}
+
+yu_end_chair = {
+	clr_global_flag = yu_kar_chair
+	set_politics = { ruling_party = trotskyism } promote_character = YUG_janez_drnovsek
+}
+
+yu_stand_down = {
+	if = {
+		limit = { country_exists = SRP SRP = { has_idea = yu_conference } }
+		SRP = {
+			remove_ideas = yu_conference
+		}
+	}
+	if = {
+		limit = { country_exists = BOS BOS = { has_idea = yu_conference } }
+		BOS = {
+			remove_ideas = yu_conference
+		}
+	}
+	if = {
+		limit = { country_exists = FBH FBH = { has_idea = yu_conference } }
+		FBH = {
+			remove_ideas = yu_conference
+		}
+	}
+	if = {
+		limit = { country_exists = HRB HRB = { has_idea = yu_conference } }
+		HRB = {
+			remove_ideas = yu_conference
+		}
+	}
+	if = {
+		limit = { country_exists = WBH WBH = { has_idea = yu_conference } }
+		WBH = {
+			remove_ideas = yu_conference
+		}
+	}
+}
+
+yu_appropriation = {
+	if = {
+		limit = { has_global_flag = yu_appropriation has_global_flag = yu_reply_FBH has_global_flag = yu_reply_SRP }
+		clr_global_flag = yu_appropriation
+		if = {
+			limit = { check_variable = { global.yu_delegates > 1 } check_variable = { global.yu_veto = 0 } }
+			add_to_variable = { global.yu_relief = 6 }
+			set_global_flag = yu_budget_passed
+		}
+		else = {
+			clr_global_flag = yu_budget_passed
+		}
+		country_event = yu.306
+		FBH = { country_event = yu.306 }
+		SRP = { country_event = yu.306 }
+	}
+}
+
+yu_defence_check = {
+	if = {
+		limit = { has_global_flag = yu_dayton NOT = { has_global_flag = yu_common_defence } NOT = { has_global_flag = yu_separate_commands } FBH = { has_country_flag = yu_entity_forces has_country_flag = yu_defence_consent } SRP = { has_country_flag = yu_entity_forces has_country_flag = yu_defence_consent } }
+		set_global_flag = yu_common_defence
+		FBH = { diplomatic_relation = { country = BOS relation = military_access active = yes } }
+		SRP = { diplomatic_relation = { country = BOS relation = military_access active = yes } }
+		add_to_variable = { yu_trust = 5 }
+	}
+}
