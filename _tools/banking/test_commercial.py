@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from test_banking import ONE, PACK, get
+from test_banking import EFFECTS, ENGINE_PATH, ONE, PACK, get, load_blocks
 from test_lending import country, close, SCREEN, CHOICES
 
 
@@ -593,6 +593,44 @@ class Commercial(unittest.TestCase):
         c.run("cwic_choose_loan_source")
         self.assertEqual(c.value("bank_name_prompt"),10*ONE)
         self.assertEqual(c.value("cb_loan_host"),0)
+
+    def test_last_resort_keeps_the_emergency_line(self):
+        # Every ordinary line is short, so the first pass picks the last resort. Retrying
+        # the same short lines must not leave the loan on a bank that has no room.
+        c=opened()
+        c.scopes={ONE:c}
+        c.saved.update({k+".id":ONE for k in ("THIS","FRA","ENG","JAP","SWI","WGR","USA")})
+        c.temp["cwic_loan_need"]=1000*ONE
+        c.run("cwic_choose_loan_source")
+        self.assertEqual(c.value("bank_name_prompt"),9*ONE)
+        self.assertEqual(c.value("current_index"),ONE)
+
+    def test_ai_repayment_reaches_the_lending_bank(self):
+        key="cwic_ai_repay_domestic_debt"
+        EFFECTS.setdefault(key,load_blocks(ENGINE_PATH.with_name("IC_Economic_Scripted_Effects.txt"))[key])
+        c=opened()
+        c.scopes={ONE:c}
+        c.saved.update({"THIS.id":ONE,"show_loan_screen":ONE,"cwic_quote_bank":2*ONE,"cwic_quote_amount":20000})
+        c.run("cwic_quote_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("cb_s_face^0"),200*ONE)
+        c.temp["cwic_fr_idle"]=2*c.value("debtTotalsArray^0")
+        c.run("cwic_ai_repay_domestic_debt")
+        self.assertEqual(c.value("debtTotalsArray^0"),0)
+        self.assertEqual(c.value("cb_s_ref^num"),0)
+
+    def test_inherited_claim_is_foreign(self):
+        c=opened()
+        c.saved.update({"THIS.id":17*ONE})
+        c.temp.update(cb_route=0,cb_face=80*ONE,cb_grade=5*ONE,cb_borrower=17*ONE,
+                      cb_home=ONE,cb_central=0,cb_cash=0,cb_issue=0)
+        c.run("cb_register")
+        c.temp.update(cb_parent=ONE,cb_face=20*ONE,cb_borrower=42*ONE)
+        c.run("cb_split_claim")
+        self.assertEqual(c.saved["cb_s_home"],[ONE,0])
+        c.temp.update(cb_parent=ONE,cb_face=20*ONE,cb_borrower=17*ONE)
+        c.run("cb_split_claim")
+        self.assertEqual(c.saved["cb_s_home"],[ONE,0,ONE])
 
     def test_purchase_order_and_profit_distribution(self):
         for strategy, cash, issue in [(0,900000,396000),(1,856000,440000),(2,1000000,296000)]:
