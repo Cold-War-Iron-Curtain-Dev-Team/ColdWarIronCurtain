@@ -81,6 +81,8 @@ class Treasury(Country):
                 self.lent_exchange.append(self.temp["cwic_fxl_amt"])
             elif key == "force_update_dynamic_modifier":
                 self.refresh.append(key)
+            elif key == "cwic_change_money" and key in self.effects:
+                self.execute(self.effects[key])  # A test may load the shipped routine over the fixture's.
             else:
                 start = i - 1
                 if key == "if":
@@ -298,6 +300,22 @@ class Accounts(unittest.TestCase):
         self.assertEqual(c.value("available_liquidity"), 0)
         self.assertEqual(c.value("cwic_next_debt_service"), c.value("cwic_quote_due"))
         self.assertEqual(c.value("currentDebtPayments"), 0)
+
+    def test_a_loan_pays_in_full_but_a_grant_stops_at_a_tenth_of_gdp(self):
+        c = self.c
+        path = COMMON / "scripted_effects/IC_Economic_Scripted_Effects.txt"
+        shipped = {k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))}
+        c.effects["cwic_change_money"] = shipped["cwic_change_money"]
+        c.saved.update(cwic_quote_bank=2*ONE, available_liquidity=100*ONE, grossdomesticproduct=100*ONE)
+        c.run("cwic_open_loan_draft")
+        c.saved["cwic_quote_amount"] = 60*ONE
+        c.run("cwic_quote_loan_draft")
+        c.run("cwic_confirm_loan_draft")
+        self.assertEqual(c.value("currentMoney"), 160*ONE)
+        self.assertEqual(c.value("currentDebt"), 60*ONE)
+        c.temp["money_change_temp"] = 60*ONE
+        c.execute([("cwic_change_money", "=", "yes")])
+        self.assertEqual(c.value("currentMoney"), 170*ONE)
 
     def test_domestic_spread_changes_only_new_contracts(self):
         c = self.c

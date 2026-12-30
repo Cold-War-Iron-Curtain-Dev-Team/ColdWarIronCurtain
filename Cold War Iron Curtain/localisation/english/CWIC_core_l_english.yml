@@ -20,7 +20,7 @@
  IND_PIE:0 "§gIncome Tax:§! $$[?ROOT.total_personal_income_tax|G2]B"
  AGRI_PIE:0 "§bCorporate Tax:§! $$[?ROOT.total_corporate_tax|G2]B"
  TAX_PIE:0 "§OTrade:§! $$[?ROOT.trade_income|G2]B"
- SERVICE_PIE:0 "§PTourism:§! $$[?ROOT.TI_Display|G2]B"
+ SERVICE_PIE:0 "§PTourism & other§! $$[?ROOT.cwic_other_income|G2]B"
  
  EDU_PIE:0 "§OEducation:§! $$[?education_expenditure|R2]B"
  SEC_PIE:0 "§PPolicing:§! $$[?policing_expenditure|R2]B"
@@ -28,7 +28,7 @@
  HEA_PIE:0 "§1Healthcare:§! $$[?healthcare_expenditure|R2]B"
  PUB_SERV_PIE:0 "§4Public Services:§! $$[?public_services_expenditure|R2]B"
  MIL_PIE:0 "§gMilitary:§! $$[?military_total_exp|R2]B"
- expense_text:0 "§LMisc:§! $$[?domestic_cost|R2]B"
+ expense_text:0 "§LOther costs§! $$[?cwic_other_expense|R2]B"
  trade_cost_text:0 "§RImports:§! $[?resource_cost|R2]B"
  
 ##PIE TOOLTIPS
@@ -52,7 +52,7 @@
  Econ_Details_2_Title:0 "Black Market Pressure: §R[?.CWIC_black_market_pressure|%]§!"
  Econ_Details_3_Title:0 "FX Reserves: §C[?.CWIC_fx_reserves]§!B"
  Econ_Details_4_Title:0 "Interest-GDP Ratio: §Y[?.CWIC_debt_service_gdp_ratio|%]§!"
- Econ_Details_5_Title:0 "Deficit-GDP Ratio: §Y[?.CWIC_deficit_gdp_ratio|%]§!"
+ Econ_Details_5_Title:0 "Borrowing need / GDP  §Y[?.CWIC_deficit_gdp_ratio|%]§!"
  Econ_Details_6_Title:0 "Extractive Industry Sector: §Y[?.Rentier_Economic_Check|%]§!"
 
  Econ_Details_1_TT:0 "§YMonthly Inflation§!\nHow fast prices are rising each month. §g1% a month is about 12% a year.§!\n--------------\n§YInflationary Crisis§! above §Y0.75%§!, worse at §O1%§!, §R2%§! and §R3.5%§!."
@@ -63,7 +63,7 @@
 
  Econ_Details_4_TT:0 "§YInterest-to-GDP Ratio§!\nYearly interest on government debt as a share of GDP. Principal repayments are not counted.\n--------------\n§YFiscal Crisis§! above §Y5%§!, worse at §O10%§!, §R15%§! and §R20%§!."
 
- Econ_Details_5_TT:0 "§YDeficit-to-GDP Ratio§!\nYearly budget deficit as a share of GDP.\n--------------\n§YFiscal Crisis§! above §Y4%§!, worse at §O8%§!, §R15%§! and §R18%§!."
+ Econ_Details_5_TT:0 "§YAnnualized borrowing need / GDP§!\nCash shortfall after operating income and debt payments, multiplied by 12 and divided by GDP. Cash on hand covers the shortfall first.\n--------------\n§YFiscal Crisis§! above §Y4%§!, worse at §O8%§!, §R15%§! and §R18%§!."
 
  Econ_Details_6_TT:0 "§YExtractive Industry Sector§!\nShare of GDP from oil, gas, coal and mining.\n--------------\nAbove §Y45%§!, poor governance can trigger the §YResource Curse§!. It gets worse at §O55%§!, §R60%§! and §R75%§!.\nAbove §Y70%§! you can switch to a §YRentier§! economy; below §Y60%§! you can switch back."
  
@@ -94,8 +94,8 @@
  core_gdp_delayed:0 "Civilian Factories:       $[?civindvalue|G3]B\nMilitary Factories:       $[?milvalue|G3]B\nNaval Industry:          $[?dockvalue|G3]B\nOffice Parks:              $[?ofpvalue|G3]T\nAgricultural Industry: $[?farmvalue|G3]T\nMineral Extraction:     $[?refineryvalue|G3]T"
 
  core_cash:0 "Budget: [?currentMoney|+1]B"
- core_debt_instant:0 "Debt: [?currentDebt|R2]B (§G-§![?currentDebtPayments|G2]B)"
- core_debt:0 "§GINCOME§!\nIncome Tax:     $[?ui_income_tax|G2]B\nCorporate Tax:  $[?total_corporate_tax|G2]B\nTrade:          $[?trade_income|G2]B\nTourism:        $[?TI_Display|G2]B\n--------------\n§REXPENSES§!\nEducation:      $[?education_expenditure|R2]B\nPolicing:       $[?policing_expenditure|R2]B\nPublic Services:$[?public_services_expenditure|R2]B\nMilitary:       $[?military_total_exp|R2]B\nDebt Servicing: $[?currentDebtPayments|R2]B\nMiscellaneous:  $[?custom_expenses|R2]B\n--------------\n§YBALANCE§!: $[?display_balance|+=2]B"
+ core_debt_instant:0 "Debt  [?currentDebt|R2]B   Paid last month  [?currentDebtPayments|Y2]B"
+ core_debt:0 "§YMONTHLY ESTIMATE§!\nIncome tax     $[?ui_income_tax|G2]B\nCorporate tax  $[?total_corporate_tax|G2]B\nTrade          $[?trade_income|G2]B\nTourism        $[?TI_Display|G2]B\nOther income   $[?custom_income|G2]B\n§REXPENSES§!\nEducation      $[?education_expenditure|R2]B\nPolicing       $[?policing_expenditure|R2]B\nPublic services, welfare and health  $[?public_expenditure_total|R2]B\nMilitary       $[?military_total_exp|R2]B\nDevelopment    $[?development_expenditure|R2]B\nImports and other costs  $[?domestic_cost|R2]B\n§YOperating income§!  $[GetBalanceDisplay]\nNext principal and interest  $[?cwic_next_debt_service|R2]B\n§YAfter debt§!  $[?display_balance|+=2]B\n--------------\n§YLAST MONTH§!\nOperating income  $[?cwic_settled_operating|+=2]B\nPrincipal and interest paid  $[?currentDebtPayments|R2]B\nAfter debt, before financing  $[?cwic_monthly_balance|+=2]B"
  
  food_famine_extreme:0 "§RA MAJORITY OF YOUR COUNTRY IS STARVING!§!"
  food_famine:0 "§RYOUR COUNTRY IS EXPERIENCING A FAMINE!§!"
@@ -314,10 +314,10 @@ CWIC_challenge_petrodollar_desc:0 "Promote our currency as the pricing standard 
  CWIC_CRISIS_SEVERITY_EXTREME:0 "Extreme"
 
 
- CWIC_POTENTIAL_CRISIS_fiscal_LOW_TRIGGERS:0 "§YFiscal Crisis - Low§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Budget deficit above §Y4% GDP§!\n  §W•§! Interest payments above §Y5% GDP§!\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
- CWIC_POTENTIAL_CRISIS_fiscal_MEDIUM_TRIGGERS:0 "§YFiscal Crisis - Medium§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Budget deficit above §Y8% GDP§!\n  §W•§! Interest payments above §Y10% GDP§!\n  §W•§! Credit rating §YCCC§! or worse\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
- CWIC_POTENTIAL_CRISIS_fiscal_HIGH_TRIGGERS:0 "§YFiscal Crisis - High§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Budget deficit above §Y15% GDP§!\n  §W•§! Interest payments above §Y15% GDP§!\n  §W•§! Credit rating §YCC§! or worse\n  §W•§! Treasury smaller than this month's debt payments\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
- CWIC_POTENTIAL_CRISIS_fiscal_EXTREME_TRIGGERS:0 "§YFiscal Crisis - Extreme§!\n§gAny one of:§!\n  §W•§! §RDefault§!\n  §W•§! Market lockout with credit rating §YC§! or worse\n  §W•§! Budget deficit above §Y18% GDP§!\n  §W•§! Interest payments above §Y20% GDP§!\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
+ CWIC_POTENTIAL_CRISIS_fiscal_LOW_TRIGGERS:0 "§YFiscal Crisis - Low§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Annualized borrowing need above §Y4% GDP§!\n  §W•§! Annualized interest above §Y5% GDP§!\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
+ CWIC_POTENTIAL_CRISIS_fiscal_MEDIUM_TRIGGERS:0 "§YFiscal Crisis - Medium§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Annualized borrowing need above §Y8% GDP§!\n  §W•§! Annualized interest above §Y10% GDP§!\n  §W•§! Credit rating §YCCC§! or worse\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
+ CWIC_POTENTIAL_CRISIS_fiscal_HIGH_TRIGGERS:0 "§YFiscal Crisis - High§!\n§gAny one of:§!\n  §W•§! §RDefault§! or §Rmarket lockout§!\n  §W•§! Annualized borrowing need above §Y15% GDP§!\n  §W•§! Annualized interest above §Y15% GDP§!\n  §W•§! Credit rating §YCC§! or worse\n  §W•§! Treasury smaller than this month's debt payments\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
+ CWIC_POTENTIAL_CRISIS_fiscal_EXTREME_TRIGGERS:0 "§YFiscal Crisis - Extreme§!\n§gAny one of:§!\n  §W•§! §RDefault§!\n  §W•§! Market lockout with credit rating §YC§! or worse\n  §W•§! Annualized borrowing need above §Y18% GDP§!\n  §W•§! Annualized interest above §Y20% GDP§!\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
 
  CWIC_POTENTIAL_CRISIS_economic_contraction_LOW_TRIGGERS:0 "§YEconomic Contraction - Low§!\n§gAny one of:§!\n  §W•§! Yearly GDP growth below §R-1%§!\n  §W•§! Yearly real GDP growth below §R-1%§!\n  §W•§! Monthly GDP growth, annualized, below §R-4%§!\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
  CWIC_POTENTIAL_CRISIS_economic_contraction_MEDIUM_TRIGGERS:0 "§YEconomic Contraction - Medium§!\n§gAny one of:§!\n  §W•§! Yearly GDP growth below §R-2.5%§!\n  §W•§! Yearly real GDP growth below §R-2.5%§!\n  §W•§! Monthly GDP growth, annualized, below §R-8%§!\n  §W•§! Credit rating §YCCC§! or worse, inflation below §Y0.1%§! and a negative treasury\n§gMust hold for 3 months before it starts or gets worse, and eases one level per 3 months once below.§!"
@@ -369,10 +369,10 @@ CWIC_challenge_petrodollar_desc:0 "Promote our currency as the pricing standard 
  CWIC_POTENTIAL_CRISIS_stagflation_HIGH_TRIGGERS:0 "§YStagflation - High§!\n§gRequires all:§!\n  §W•§! High inflationary crisis\n  §W•§! High economic contraction\n  §W•§! At least medium energy crisis"
  CWIC_POTENTIAL_CRISIS_stagflation_EXTREME_TRIGGERS:0 "§YStagflation - Extreme§!\n§gRequires all:§!\n  §W•§! Extreme inflationary crisis\n  §W•§! High economic contraction\n  §W•§! High energy crisis"
 
- CWIC_POTENTIAL_CRISIS_debt_trap_LOW_TRIGGERS:0 "§YDebt Trap - Low§!\n§gRequires all:§!\n  §W•§! Low fiscal crisis\n  §W•§! Low financial / credit crisis\n  §W•§! Budget deficit above §Y25% GDP§!"
- CWIC_POTENTIAL_CRISIS_debt_trap_MEDIUM_TRIGGERS:0 "§YDebt Trap - Medium§!\n§gRequires all:§!\n  §W•§! Medium fiscal crisis\n  §W•§! Medium financial / credit crisis\n  §W•§! Budget deficit above §Y25% GDP§!"
- CWIC_POTENTIAL_CRISIS_debt_trap_HIGH_TRIGGERS:0 "§YDebt Trap - High§!\n§gRequires all:§!\n  §W•§! High fiscal crisis\n  §W•§! At least medium financial / credit crisis\n  §W•§! At least medium trade shock\n  §W•§! Budget deficit above §Y25% GDP§!"
- CWIC_POTENTIAL_CRISIS_debt_trap_EXTREME_TRIGGERS:0 "§YDebt Trap - Extreme§!\n§gRequires all:§!\n  §W•§! Extreme fiscal crisis\n  §W•§! High financial / credit crisis\n  §W•§! High trade shock\n  §W•§! Budget deficit above §R25% GDP§!"
+ CWIC_POTENTIAL_CRISIS_debt_trap_LOW_TRIGGERS:0 "§YDebt Trap - Low§!\n§gRequires all:§!\n  §W•§! Low fiscal crisis\n  §W•§! Low financial / credit crisis\n  §W•§! Annualized borrowing need above §Y25% GDP§!"
+ CWIC_POTENTIAL_CRISIS_debt_trap_MEDIUM_TRIGGERS:0 "§YDebt Trap - Medium§!\n§gRequires all:§!\n  §W•§! Medium fiscal crisis\n  §W•§! Medium financial / credit crisis\n  §W•§! Annualized borrowing need above §Y25% GDP§!"
+ CWIC_POTENTIAL_CRISIS_debt_trap_HIGH_TRIGGERS:0 "§YDebt Trap - High§!\n§gRequires all:§!\n  §W•§! High fiscal crisis\n  §W•§! At least medium financial / credit crisis\n  §W•§! At least medium trade shock\n  §W•§! Annualized borrowing need above §Y25% GDP§!"
+ CWIC_POTENTIAL_CRISIS_debt_trap_EXTREME_TRIGGERS:0 "§YDebt Trap - Extreme§!\n§gRequires all:§!\n  §W•§! Extreme fiscal crisis\n  §W•§! High financial / credit crisis\n  §W•§! High trade shock\n  §W•§! Annualized borrowing need above §R25% GDP§!"
 
  CWIC_POTENTIAL_CRISIS_collapse_spiral_LOW_TRIGGERS:0 "§YCollapse Spiral - Low§!\n§gRequires all:§!\n  §W•§! Medium governance crisis\n  §W•§! Medium economic contraction\n  §W•§! At least three medium macro crises"
  CWIC_POTENTIAL_CRISIS_collapse_spiral_MEDIUM_TRIGGERS:0 "§YCollapse Spiral - Medium§!\n§gRequires all:§!\n  §W•§! High governance crisis\n  §W•§! Medium economic contraction\n  §W•§! At least three medium macro crises"
@@ -551,7 +551,7 @@ CWIC_challenge_petrodollar_desc:0 "Promote our currency as the pricing standard 
 
  CWIC_ACTIVE_CRISIS_TOOLTIP:0 "§Y[CWIC_ACTIVE_CRISIS_TITLE]§!\n§gSeverity:§! [CWIC_ACTIVE_CRISIS_SEVERITY]\n\n§YPrerequisites for Next Severity:§!\n[CWIC_ACTIVE_CRISIS_NEXT_SEVERITY_TRIGGERS]\n\n§YCurrent Effects:§!\n[CWIC_ACTIVE_CRISIS_CURRENT_EFFECTS]\n\n§YCurrent Situation:§!\n[CWIC_ACTIVE_CRISIS_DESCRIPTION]\n\n§YRecommended Levers:§!\n[CWIC_ACTIVE_CRISIS_LEVERS]"
  CWIC_ACTIVE_CRISIS_NO_LEVER_DATA:0 "§gNo recommendations available.§!"
- CWIC_ACTIVE_CRISIS_fiscal_LEVERS:0 "- Starts when the budget deficit passes §Y4%§! of GDP or interest payments pass §Y5%§! of GDP.\n- Close the deficit: raise taxes or cut spending on §YFiscal Policy§!. Avoid new loans and let old ones run off.\n- This crisis eases slowly: one severity level per §Y3§! months once you are back under the line."
+ CWIC_ACTIVE_CRISIS_fiscal_LEVERS:0 "- Starts when annualized borrowing needs pass §Y4%§! of GDP or interest payments pass §Y5%§! of GDP.\n- Close the deficit: raise taxes or cut spending on §YFiscal Policy§!. Avoid new loans and let old ones run off.\n- This crisis eases slowly: one severity level per §Y3§! months once you are back under the line."
  CWIC_ACTIVE_CRISIS_economic_contraction_LEVERS:0 "- Starts when GDP shrinks by more than §Y1%§! a year.\n- Lower taxes or raise civilian spending on §YFiscal Policy§! to support demand.\n- Drop Productivity drains you no longer need: §YMonetary Tightening§!, capital, price and dual-rate controls all cost Productivity every month.\n- This crisis eases slowly: one severity level per §Y3§! months once growth recovers."
  CWIC_ACTIVE_CRISIS_inflation_LEVERS:0 "- Starts when monthly inflation passes §Y0.75%§! or Black Market Pressure passes §Y25%§!. Prerequisites above show what makes it worse.\n- Stop printing money. Use §YMonetary Tightening§! or §YCapital Controls§! to cut inflation, or §YCurrency Reform§! in an emergency.\n- If Black Market Pressure is the cause, use §YRaids§!, an §YEnforcement Campaign§! or an §YAmnesty§! on Economic Policy."
  CWIC_ACTIVE_CRISIS_deflation_LEVERS:0 "- Prices are falling while the economy shrinks or interest rates are high.\n- End §YMonetary Tightening§! and lift controls on Economic Policy. Printing money adds inflation and can restart price growth.\n- Support growth through §YFiscal Policy§!."
@@ -888,7 +888,7 @@ CWIC_challenge_petrodollar_desc:0 "Promote our currency as the pricing standard 
  MONEY_TAX:0 "£budget_gold Taxes"
  MONEY_COMMERCIAL:0 "£politics_unemplsub Services"
  PIE_CHART_MIL:0 "£dollarsmall [?ROOT.land_army_expenditure|R2]B"
- PIE_CHART_ARMY:0 "§RNavy Spending§!"
+ PIE_CHART_ARMY:0 "§RArmy Spending§!"
  PIE_CHART_NAVY:0 "§RNavy Spending§!"
  PIE_CHART_AIRFORCE:0 "§RAir Force Spending§!"
  PIE_CHART_INDUSTRY:0 "§RIndustry Income§!"
@@ -896,8 +896,8 @@ CWIC_challenge_petrodollar_desc:0 "Promote our currency as the pricing standard 
  PIE_CHART_TAXES:0 "§RTaxes Income§!"
  PIE_CHART_SERVICES:0 "§RServices Income§!"
  PIE_CHART_TOTAL_INCOME:0 "£dollar3 [ROOT.GetIncomeDisplay]"
- PIE_CHART_TOTAL_EXPORT:0 "£dollar3 [?ROOT.totalexp|R2]B"
- PIE_CHART_TOTAL:0 "£dollar3 [ROOT.GetBalanceDisplay]"
+ PIE_CHART_TOTAL_EXPORT:0 "£dollar3 [?ROOT.cwic_chart_expenses|R2]B"
+ PIE_CHART_TOTAL:0 "Operating income  £dollar3 [ROOT.GetBalanceDisplay]"
  TOTAL_PUBLIC:0 "£dollarsmall [?ROOT.public_gui_total|R2]B"
  TOTAL_DOMESTIC:0 "£dollarsmall [?ROOT.domestic_cost|R2]B"
  TOTAL_EXPENDITURE:0 "£dollarsmall [?ROOT.edu_cost|R2]B"
