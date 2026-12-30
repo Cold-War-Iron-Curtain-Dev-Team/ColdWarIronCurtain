@@ -23,13 +23,16 @@ country_event = {
 	}
 }
 
-# The historical deadline closes the ordinary round. Ratification or a rescue
-# may still be pending, so the actual handover owns the news and super event.
+# Hidden: the end of the Soviet Union. Shows the super event to every player, then sends the
+# dissolution page (Soviet_End.1, which does the dissolving) from the Soviet Union.
 country_event = {
 	id = cwic_collapse.101
 	hidden = yes
 	is_triggered_only = yes
-	immediate = { cwic_ut_deadline = yes }
+	immediate = {
+		Super_Event_Fall_of_Soviet_Union_Play = yes
+		news_event = Soviet_End.1
+	}
 }
 
 # --- 1. The strike, 14 August 1980 (Poland) ------------------------------------------
@@ -62,12 +65,11 @@ news_event = {
 		name = cwic_collapse.1.b
 		custom_effect_tooltip = cwic_collapse.1.b.tt
 		set_global_flag = CWIC_collapse_halted
-		set_variable = { global.cwic_solidarity = 0 }
 		add_stability = -0.10
 		add_political_power = 50
 		ai_chance = {
 			factor = 5
-			modifier = { factor = 0 CWIC_transition_historical = yes }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 }
@@ -121,13 +123,6 @@ news_event = {
 		custom_effect_tooltip = cwic_collapse.3.a.tt
 		set_global_flag = CWIC_martial_law_done
 		set_global_flag = Solidarity_Crackdown
-		if = {
-			limit = { has_country_flag = cwic_pol_wage_pledge }
-			clr_country_flag = cwic_pol_wage_pledge
-			custom_effect_tooltip = cwic_pol_break_pledge_tt
-			add_political_power = -35
-			add_stability = -0.04
-		}
 		add_to_variable = { global.cwic_solidarity = -20 }
 		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
 		add_stability = 0.05
@@ -139,17 +134,16 @@ news_event = {
 		name = cwic_collapse.3.b
 		custom_effect_tooltip = cwic_collapse.3.b.tt
 		set_global_flag = CWIC_martial_law_done
-		set_global_flag = cwic_pol_legal_union
 		add_to_variable = { global.cwic_solidarity = 15 }
 		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
 		add_stability = -0.05
 		if = {
-			limit = { CWIC_poland_in_bloc = yes }
+			limit = { country_exists = SOV }
 			SOV = { news_event = cwic_collapse.5 }
 		}
 		ai_chance = {
 			factor = 5
-			modifier = { factor = 0 CWIC_transition_historical = yes }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 }
@@ -173,7 +167,7 @@ news_event = {
 # --- 5. Warsaw will not act (Soviet Union) ----------------------------------------------
 # Counterfactual throughout: it follows only cwic_collapse.3 option b. No sources; the text
 # states nothing about real deliberations in Moscow. Option b sends the existing "Solidarity
-# Crushed" page (Brezhnev_POL.1).
+# Crushed" page (Brezhnev_POL.1), as the focus SOV_FP_Intervene_Against_Solidarnosc does.
 news_event = {
 	id = cwic_collapse.5
 	title = cwic_collapse.5.t
@@ -190,9 +184,7 @@ news_event = {
 	option = {
 		name = cwic_collapse.5.b
 		custom_effect_tooltip = cwic_collapse.5.b.tt
-		clr_global_flag = cwic_pol_legal_union
 		set_global_flag = Solidarity_Crushed
-		set_variable = { global.cwic_solidarity = 0 }
 		add_political_power = -50
 		add_war_support = -0.05
 		if = {
@@ -200,10 +192,7 @@ news_event = {
 			POL = { add_stability = -0.15 }
 		}
 		news_event = Brezhnev_POL.1
-		ai_chance = {
-			factor = 40
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
+		ai_chance = { factor = 40 }
 	}
 }
 
@@ -217,14 +206,7 @@ news_event = {
 news_event = {
 	id = cwic_collapse.6
 	title = cwic_collapse.6.t
-	desc = {
-		trigger = { has_global_flag = cwic_pol_legal_union }
-		text = cwic_collapse.6.legal
-	}
-	desc = {
-		trigger = { NOT = { has_global_flag = cwic_pol_legal_union } }
-		text = cwic_collapse.6.d
-	}
+	desc = cwic_collapse.6.d
 	picture = GFX_news_event_cwic_col_06_walesa_1983
 	major = yes
 	show_major = { CWIC_news_regional = yes }
@@ -235,108 +217,8 @@ news_event = {
 	}
 }
 
-# The amnesty, summer strike wave and 31 August meeting. Alternative answers
-# and the explicit Soviet exchange are design branches. Polish State Archives:
-# https://archiwa.gov.pl/wp-content/uploads/2022/03/Na_drodze_do_wolnosci_katalog_wystawy.pdf
-country_event = {
-	id = cwic_collapse.7
-	title = cwic_collapse.7.t
-	desc = cwic_collapse.7.d
-	picture = GFX_news_event_cwic_col_03_martial_law_1981
-	is_triggered_only = yes
-	fire_only_once = yes
-	option = {
-		name = cwic_collapse.7.a
-		add_political_power = -20
-		add_stability = 0.02
-		set_country_flag = cwic_pol_amnesty
-		add_to_variable = { global.cwic_solidarity = 5 }
-		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
-		custom_effect_tooltip = cwic_collapse.7.a.tt
-		ai_chance = { factor = 85 }
-	}
-	option = {
-		name = cwic_collapse.7.b
-		add_political_power = 15
-		add_stability = -0.03
-		add_to_variable = { global.cwic_solidarity = -15 }
-		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
-		custom_effect_tooltip = cwic_collapse.7.b.tt
-		ai_chance = {
-			factor = 15
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
-	}
-}
-
-country_event = {
-	id = cwic_collapse.8
-	title = cwic_collapse.8.t
-	desc = cwic_collapse.8.d
-	picture = GFX_news_event_cwic_col_01_gdansk_strike_1980
-	is_triggered_only = yes
-	fire_only_once = yes
-	option = {
-		name = cwic_collapse.8.a
-		custom_effect_tooltip = cwic_collapse.8.a.tt
-		if = {
-			limit = { NOT = { has_country_flag = cwic_pol_amnesty } NOT = { has_global_flag = cwic_pol_legal_union } }
-			add_political_power = -25
-		}
-		cwic_pol_open_contacts = yes
-		ai_chance = { factor = 85 }
-	}
-	option = {
-		name = cwic_collapse.8.b
-		custom_effect_tooltip = cwic_collapse.8.b.tt
-		set_global_flag = cwic_pol_contacts_refused
-		add_political_power = 20
-		add_stability = -0.05
-		ai_chance = {
-			factor = 15
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
-	}
-}
-
-country_event = {
-	id = cwic_collapse.9
-	title = cwic_collapse.9.t
-	desc = cwic_collapse.9.d
-	picture = GFX_Brezhnev_Pol_100
-	is_triggered_only = yes
-	fire_only_once = yes
-	option = {
-		name = cwic_collapse.9.a
-		cwic_pol_accept_assurances = yes
-		if = {
-			limit = { CWIC_collapse_reformer_in_moscow = no }
-			add_political_power = -40
-		}
-		ai_chance = {
-			factor = 80
-			modifier = { factor = 0.15 CWIC_collapse_reformer_in_moscow = no }
-			modifier = { factor = 0 CWIC_transition_historical = yes CWIC_collapse_reformer_in_moscow = no }
-		}
-	}
-	option = {
-		name = cwic_collapse.9.b
-		custom_effect_tooltip = cwic_collapse.9.b.tt
-		clr_global_flag = cwic_pol_reply_pending
-		set_global_flag = cwic_pol_veto
-		POL = {
-			add_stability = -0.04
-			if = { limit = { is_ai = no } country_event = cwic_collapse.19 }
-		}
-		ai_chance = {
-			factor = 20
-			modifier = { factor = 0 CWIC_transition_historical = yes CWIC_collapse_reformer_in_moscow = yes }
-		}
-	}
-}
-
 # --- 10. The Round Table, from 6 February 1989 (Poland) -------------------------------
-# A strong union and room to negotiate are checked again on the day talks open.
+# Written as of the opening of the talks. Needs a reformer in Moscow and a strong Solidarity.
 # Sources:
 #   Wikipedia, "Polish Round Table Agreement",
 #     https://en.wikipedia.org/wiki/Polish_Round_Table_Agreement (read 3 December 2026).
@@ -346,14 +228,7 @@ country_event = {
 news_event = {
 	id = cwic_collapse.10
 	title = cwic_collapse.10.t
-	desc = {
-		trigger = { has_global_flag = cwic_pol_legal_union }
-		text = cwic_collapse.10.legal
-	}
-	desc = {
-		trigger = { NOT = { has_global_flag = cwic_pol_legal_union } }
-		text = cwic_collapse.10.d
-	}
+	desc = cwic_collapse.10.d
 	picture = GFX_news_event_cwic_col_10_round_table_1989
 	is_triggered_only = yes
 
@@ -375,7 +250,7 @@ news_event = {
 		clr_global_flag = cwic_collapse_armed_round_table
 		ai_chance = {
 			factor = 5
-			modifier = { factor = 0 CWIC_transition_historical = yes }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 }
@@ -394,14 +269,7 @@ news_event = {
 news_event = {
 	id = cwic_collapse.11
 	title = cwic_collapse.11.t
-	desc = {
-		trigger = { has_global_flag = cwic_pol_legal_union }
-		text = cwic_collapse.11.legal
-	}
-	desc = {
-		trigger = { NOT = { has_global_flag = cwic_pol_legal_union } }
-		text = cwic_collapse.11.d
-	}
+	desc = cwic_collapse.11.d
 	picture = GFX_news_event_cwic_col_10_round_table_1989
 	major = yes
 	show_major = { CWIC_news_world = yes }
@@ -457,10 +325,6 @@ news_event = {
 		name = cwic_collapse.13.a
 		custom_effect_tooltip = cwic_collapse.13.a.tt
 		set_global_flag = CWIC_poland_free
-		if = {
-			limit = { has_country_flag = cwic_pol_wage_pledge }
-			add_stability = 0.02
-		}
 		set_party_name = {
 			ideology = Christian_Democratic
 			long_name = "Solidarnosc"
@@ -491,7 +355,7 @@ news_event = {
 		clr_global_flag = cwic_collapse_armed_premier
 		ai_chance = {
 			factor = 5
-			modifier = { factor = 0 CWIC_transition_historical = yes }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 }
@@ -509,27 +373,32 @@ news_event = {
 #     1989"; "Timisoara was the first city to react on 16 December"; "On Christmas Day,
 #     Romanian television showed the Ceausescus facing a hasty trial, and then being executed
 #     by firing squad."
-# Report only what the participating governments actually chose.
+# The Romanian sentence is only in .d, shown when cwic_collapse.15 has fired; .d_b leaves it out.
 news_event = {
 	id = cwic_collapse.14
 	title = cwic_collapse.14.t
 	desc = {
-		trigger = { has_global_flag = cwic89_wall_open has_global_flag = cwic89_civic_president }
+		trigger = { has_global_flag = CWIC_ceausescus_executed }
 		text = cwic_collapse.14.d
 	}
 	desc = {
-		trigger = { NOT = { AND = { has_global_flag = cwic89_wall_open has_global_flag = cwic89_civic_president } } }
+		trigger = { NOT = { has_global_flag = CWIC_ceausescus_executed } }
 		text = cwic_collapse.14.d_b
 	}
 	picture = GFX_news_event_cwic_col_14_autumn_1989
 	major = yes
 	show_major = { CWIC_news_world = yes }
 	is_triggered_only = yes
-	option = { name = cwic_collapse.14.a }
+
+	option = {
+		name = cwic_collapse.14.a
+	}
 }
 
 # --- 15. The Ceausescus are executed, 25 December 1989 (world) -------------------------
-# The Romanian government must have chosen the military tribunal in cwic89.51.
+# Written as of 26 December 1989. The waiter sends it only to an AI Romania that Ceausescu
+# still ruled when the stage was armed, after handing Romania to the National Salvation Front
+# (cwic_collapse_romania_revolution: Ion Iliescu, as in the team's 1990 history entry).
 # Sources:
 #   UPI, Nesho Djuric, "Ousted Romanian president reported executed", 25 December 1989,
 #     https://www.upi.com/Archives/1989/12/25/Ousted-Romanian-president-reported-executed/1530630565200/
@@ -623,7 +492,7 @@ news_event = {
 		release = LIT
 		ai_chance = {
 			factor = 5
-			modifier = { factor = 0 CWIC_transition_historical = yes }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 }
@@ -684,132 +553,5 @@ news_event = {
 
 	option = {
 		name = cwic_collapse.24.a
-	}
-}
-
-# The 1949 monthly hook and the direct-start daily calendar share the same
-# choices. Check the officeholder on delivery before replacing a government.
-country_event = {
-	id = cwic_collapse.16
-	title = cwic_collapse.16.t
-	desc = cwic_collapse.16.d
-	picture = GFX_Brezhnev_POL_1
-	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = {
-		tag = POL
-		CWIC_collapse_live = yes
-		has_government = communism
-		has_country_leader = { name = "Edward Gierek" ruling_only = yes }
-	}
-	option = {
-		name = cwic_collapse.16.a
-		retire_country_leader = yes
-		create_country_leader = {
-			name = "Stanisław Kania"
-			ideology = marxism_leninism
-			picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
-		}
-		ai_chance = { factor = 90 }
-	}
-	option = {
-		name = cwic_collapse.16.b
-		add_political_power = -35
-		add_stability = -0.02
-		increase_solidarity_modifier = yes
-		ai_chance = {
-			factor = 10
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
-	}
-}
-
-country_event = {
-	id = cwic_collapse.17
-	title = cwic_collapse.17.t
-	desc = cwic_collapse.17.d
-	picture = GFX_news_event_cwic_col_03_martial_law_1981
-	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = {
-		tag = POL
-		CWIC_collapse_live = yes
-		has_government = communism
-		has_country_leader = { name = "Stanisław Kania" ruling_only = yes }
-	}
-	option = {
-		name = cwic_collapse.17.a
-		retire_country_leader = yes
-		create_country_leader = {
-			name = "Wojciech Jaruzelski"
-			ideology = marxism_leninism
-			picture = "gfx/leaders/POL/Wojciech_Jaruzelski.dds"
-		}
-		ai_chance = { factor = 85 }
-	}
-	option = {
-		name = cwic_collapse.17.b
-		add_political_power = -25
-		increase_solidarity_modifier = yes
-		ai_chance = {
-			factor = 15
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
-	}
-}
-
-# CWIC shows the premier after the 1989 transfer. A presidential election
-# changes the displayed office. It cannot undo a failed or postponed transfer.
-country_event = {
-	id = cwic_collapse.18
-	title = cwic_collapse.18.t
-	desc = cwic_collapse.18.d
-	picture = GFX_news_event_cwic_col_12_vote_1989
-	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = {
-		tag = POL
-		has_global_flag = CWIC_poland_free
-		has_country_leader = { name = "Tadeusz Mazowiecki" ruling_only = yes }
-	}
-	option = {
-		name = cwic_collapse.18.a
-		retire_country_leader = yes
-		create_country_leader = {
-			name = "Lech Walesa"
-			ideology = christian_democracy
-			picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
-		}
-		add_political_power = 25
-		ai_chance = { factor = 90 }
-	}
-	option = {
-		name = cwic_collapse.18.b
-		add_stability = 0.03
-		add_political_power = -25
-		ai_chance = {
-			factor = 10
-			modifier = { factor = 0 CWIC_transition_historical = yes }
-		}
-	}
-}
-
-# Inform the player of the other government's answer, including a later reversal.
-country_event = {
-	id = cwic_collapse.19
-	title = cwic_collapse.19.t
-	desc = {
-		trigger = { has_global_flag = cwic_pol_veto }
-		text = cwic_collapse.19.veto
-	}
-	desc = {
-		trigger = { NOT = { has_global_flag = cwic_pol_veto } }
-		text = cwic_collapse.19.consent
-	}
-	picture = GFX_Brezhnev_Pol_100
-	is_triggered_only = yes
-	option = {
-		name = cwic_collapse.19.a
-		ai_chance = { factor = 1 }
 	}
 }

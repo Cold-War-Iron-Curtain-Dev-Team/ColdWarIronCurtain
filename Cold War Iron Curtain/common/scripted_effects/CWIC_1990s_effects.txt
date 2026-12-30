@@ -223,8 +223,6 @@ USA90_nafta_push = {
 }
 
 USA90_clear_1992_dem_nominees = {
-	clr_global_flag = biden_dem_nominee_92
-	clr_global_flag = trump_d_dem_nominee_92
 	clr_global_flag = jackson_dem_nominee_92
 	clr_global_flag = gore_dem_nominee_92
 	clr_global_flag = dukakis_dem_nominee_92
@@ -232,7 +230,6 @@ USA90_clear_1992_dem_nominees = {
 }
 
 USA90_clear_1992_gop_nominees = {
-	clr_global_flag = trump_r_nominee_1992
 	clr_global_flag = bush_sr_nominee_1992
 	clr_global_flag = robertson_nominee_1992
 	clr_global_flag = dole_nominee_1992
@@ -245,10 +242,6 @@ USA90_clear_1992_nominees = {
 }
 
 USA90_clear_1996_dem_nominees = {
-	clr_global_flag = biden_dem_nominee_96
-	clr_global_flag = trump_d_dem_nominee_96
-	clr_global_flag = jackson_dem_nominee_96
-	clr_global_flag = dukakis_dem_nominee_96
 	clr_global_flag = gore_dem_nominee_96
 	clr_global_flag = clinton_dem_nominee_96
 	clr_global_flag = kennedy_jr_dem_nominee_96
@@ -256,10 +249,6 @@ USA90_clear_1996_dem_nominees = {
 }
 
 USA90_clear_1996_gop_nominees = {
-	clr_global_flag = trump_r_nominee_1996
-	clr_global_flag = robertson_nominee_1996
-	clr_global_flag = bush_sr_nominee_1996
-	clr_global_flag = duke_nominee_1996
 	clr_global_flag = dole_nominee_1996
 	clr_global_flag = buchanan_nominee_1996
 }
@@ -520,7 +509,17 @@ RUS90_monthly_fsb_pulse = {
 }
 
 CIS90_monthly_pulse = {
-	# Military and arms agreements run separately in CWIC_World_Order.
+	# 1. CIS United Armed Forces (Minsk Accord, Jan 1992)
+	if = {
+		limit = {
+			date > 1992.01.10
+			NOT = { has_global_flag = CIS_united_forces_formed }
+			NOT = { cwic_started_from_1980_bookmark = yes }
+		}
+		set_global_flag = CIS_united_forces_formed
+		news_event = CSTO.1
+	}
+
 	# 2. PMR: Transnistria Declares Independence (March 1992)
 	if = {
 		limit = {
@@ -530,6 +529,26 @@ CIS90_monthly_pulse = {
 		}
 		set_global_flag = PMR_independence_declared
 		MOL = { country_event = PMR.1 }
+	}
+
+	# 3. Lisbon Protocol (START I non-nuclear protocol, May 1992)
+	if = {
+		limit = {
+			date > 1992.05.20
+			NOT = { has_global_flag = CIS_lisbon_protocol_signed }
+		}
+		news_event = CIS_90.1
+	}
+
+	# 4. CSTO: Tashkent Collective Security Treaty (May 1992)
+	if = {
+		limit = {
+			date > 1992.05.15
+			NOT = { has_global_flag = CSTO_tashkent_treaty_signed }
+			NOT = { cwic_started_from_1980_bookmark = yes }
+		}
+		set_global_flag = CSTO_tashkent_treaty_signed
+		news_event = CSTO.2
 	}
 
 	# 5. Transnistria War Armistice (July 1992)
@@ -550,21 +569,55 @@ CIS90_monthly_pulse = {
 		news_event = CIS_90.8
 	}
 
+	# 7. Belarus Presidential Election: Lukashenko (July 1994)
+	if = {
+		limit = {
+			date > 1994.07.10
+			NOT = { has_global_flag = BLR_1994_election_held }
+			country_exists = BLR
+		}
+		set_global_flag = BLR_1994_election_held
+		BLR = { country_event = belarus_elections.1 }
+	}
+
 	# 8. Ukraine Presidential Election: Kuchma (July 1994)
 	if = {
 		limit = {
-			date > 1994.07.15 date < 1995.1.1
+			date > 1994.07.15
 			NOT = { has_global_flag = UKR_1994_election_held }
-			UKR = { exists = yes is_subject = no NOT = { has_country_flag = cwic_ut_member } }
+			country_exists = UKR
 		}
 		set_global_flag = UKR_1994_election_held
 		UKR = { country_event = CIS_90.3 }
 	}
 
-	# 11. Invite both governments. An earlier settlement or refusal is binding.
+	# 9. Budapest Memorandum on Security Assurances (December 1994)
 	if = {
-		limit = { date > 1997.05.28 cwic_ut_fleet_open = yes }
-		cwic_ut_fleet_talks = yes
+		limit = {
+			date > 1994.12.05
+			NOT = { has_global_flag = CIS_budapest_memorandum_signed }
+		}
+		news_event = CIS_90.2
+	}
+
+	# 10. Belarusian Referendum on State Symbols & Integration (May 1995)
+	if = {
+		limit = {
+			date > 1995.05.14
+			NOT = { has_global_flag = BLR_referendum_1995_held }
+			country_exists = BLR
+		}
+		set_global_flag = BLR_referendum_1995_held
+		BLR = { country_event = CIS_90.5 }
+	}
+
+	# 11. Black Sea Fleet Partition Treaty (May 1997)
+	if = {
+		limit = {
+			date > 1997.05.28
+			NOT = { has_global_flag = CIS_black_sea_fleet_partitioned }
+		}
+		news_event = CIS_90.4
 	}
 
 	# 12. Moscow Peace Accord: End of Tajikistani Civil War (June 1997)
@@ -585,6 +638,15 @@ CIS90_monthly_pulse = {
 		}
 		set_global_flag = KAZ_capital_event_fired
 		KAZ = { country_event = CIS_90.10 }
+	}
+
+	# 14. Union State of Russia and Belarus Treaty (December 1999)
+	if = {
+		limit = {
+			date > 1999.12.08
+			NOT = { has_global_flag = RUS_BLR_union_state_established }
+		}
+		news_event = CIS_90.6
 	}
 }
 
@@ -796,7 +858,6 @@ cwic90_country_monthly_pulse = {
 	if = {
 		limit = {
 			tag = RUS
-			has_global_flag = Soviet_Dissolution
 			NOT = { cwic_started_from_1980_bookmark = yes }
 			date > 1993.09.21
 			NOT = { has_global_flag = Russian_Constitutional_Crisis }
@@ -807,9 +868,13 @@ cwic90_country_monthly_pulse = {
 	if = {
 		limit = {
 			tag = RUS
-			has_global_flag = Soviet_Dissolution
 		}
 		RUS90_monthly_fsb_pulse = yes
-		CIS90_monthly_pulse = yes
+		if = {
+			limit = {
+				has_global_flag = Soviet_Dissolution
+			}
+			CIS90_monthly_pulse = yes
+		}
 	}
 }

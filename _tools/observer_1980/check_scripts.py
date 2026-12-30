@@ -112,10 +112,6 @@ def main():
             require(effect.key not in effects,f"Duplicate scripted effect {effect.key}")
             effects[effect.key] = effect
             inspect_rules(effect)
-    # Both starts now call the same application, CIS and handover routines.
-    for p in (MOD/"common/scripted_effects").glob("CWIC_Union_*.txt"):
-        inspect_rules(script(p))
-    inspect_rules(script(MOD/"common/scripted_effects/CWIC_World_Order.txt"))
     seen_calls = Counter()
     calendar = {}
     for hook in hooks.children:
