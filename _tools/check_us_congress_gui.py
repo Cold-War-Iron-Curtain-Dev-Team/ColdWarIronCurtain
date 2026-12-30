@@ -102,7 +102,8 @@ def assets(kind,bases):
     if name:index[name]=node
  return index
 sprites=assets('spriteType|textSpriteType|progressbarType|corneredTileSpriteType|bitmapfont',[G,R])
-window=named(get(trees['interface/WMD.gui'],'guiTypes'),'US_CONGRESS_UI')
+dock=named(get(trees['interface/WMD.gui'],'guiTypes'),'US_CONGRESS_UI')
+window=dock
 def tex_size(name):
  n=sprites.get(name)
  if not n:return None
@@ -125,7 +126,7 @@ def find_named(nodes,name):
  raise AssertionError('Missing named node '+name)
 gui_tree=get(trees['common/scripted_guis/US_CONGRESS.txt'],'scripted_gui')
 overview=get(gui_tree,'US_CONGRESS')
-widgets=find_named(get(trees['interface/WMD.gui'],'guiTypes'),'US_CONGRESS_UI')
+widgets=window
 triggers={k:v for block,op,body in overview if block=='triggers' for k,op,v in body}
 custom={k:v for k,o,v in trees['common/scripted_triggers/USA_congress_gui_triggers.txt']}
 custom.update({k:v for k,o,v in parse(read('common/scripted_triggers/IC_state_decision_triggers.txt'))})
@@ -139,7 +140,7 @@ polview=named(get(trees['interface/countrypoliticsview.gui'],'guiTypes'),'countr
 polview_width=float(get(get(polview,'size'),'width'))
 assert get(polview,'clipping')=='no','Politics view must not clip the docked Congress window'
 assert get(overview,'parent_window_token')=='politics_tab' and get(overview,'parent_scripted_gui') is None
-assert _xy(window)==(polview_width,0.0) and get(window,'orientation') is None and get(window,'origo') is None,('Congress window not docked',_xy(window))
+assert _xy(dock)==(polview_width,0.0) and get(dock,'clipping')=='no' and get(window,'orientation') is None and get(window,'origo') is None,('Congress window not docked',_xy(window))
 assert get(gui_tree,'US_CONGRESS_BILLS') is None,'Bills are introduced from native decisions, not a dialog'
 def _clip_hidden(nodes,x0=0.0):
  for k,o,v in nodes:
@@ -391,11 +392,25 @@ for key,node in decision_by_key.items():
  assert setup.get('usa_current_legislation_short')=='token:USA_CONGRESS_SHORT_'+key and setup.get('usa_current_bill_effects')=='token:USA_CONGRESS_EFFECTS_'+key,key
  vote_bills.append({'key':key,'house':int(float(setup['usa_vote_house_required'])),'senate':int(float(setup['usa_vote_senate_required'])),
   'short_key':'USA_CONGRESS_SHORT_'+key,'duration':int(float(setup.get('usa_vote_duration',50)))})
+# These timers can still finish in old saves. New proposals use the _Vote decisions.
+legacy_timers={'Ethics_in_Government_Act','Comprehensive_Crime_Control_Act'}
 queue_branches=get(effects['USA_start_next_congress_bill'],'if')
 queue=[(get(v,'activate_decision'),[item for item in get(v,'limit') if item[0]!='NOT']) for k,o,v in queue_branches if k in ('if','else_if')]
 unlock={key:limit for key,limit in queue}
 queue_eligibility={get(v,'activate_decision'):get(v,'limit') for k,o,v in queue_branches if k in ('if','else_if')}
 properties={k:v for kind,o,body in overview if kind=='properties' for k,o,v in body}
+# The same map, labels and hit targets travel together on smaller displays.
+panel_state=env()
+for side,expected in [('left',-512),('right',0)]:
+ assert test(triggers['congress_shift_'+side+'_visible'],panel_state)
+ assert not test(triggers['congress_shift_'+('left' if side=='right' else 'right')+'_visible'],panel_state)
+ run(get(get(overview,'effects'),'congress_shift_'+side+'_click'),panel_state)
+ assert panel_state['vars']['usa_congress_shift']==expected
+ for kind,_,control in window:
+  if kind.lower() not in ('buttontype','icontype','instanttextboxtype'):continue
+  field=get(properties[get(control,'name')],'x').split('?')[0]
+  assert panel_state['vars'][field]==_xy(control)[0]+expected,(get(control,'name'),side)
+ assert 0<=polview_width+expected and polview_width+expected+1000<=(1280 if side=='left' else 1920)
 for mode,selected,label in [(0,0,'overview'),(0,378,'state'),(1,378,'general'),(2,378,'primary'),(0,0,'democratic_states'),(0,0,'republican_states'),(0,0,'lobby_result'),(0,378,'lobby_result_state'),(0,0,'votes_needed'),(0,0,'last_vote_failed'),(0,0,'unavailable'),(0,0,'no_bill'),(0,0,'veto_vote')]:
  variables={'show_usa_congress_alt':mode,'USA_SEN_POL_DETAILS':selected,'dem_house_caucus':263,'gop_house_caucus':172,'senate_dem_caucus':55,'senate_gop_caucus':41,'supseat':218,'US_HOUSE_SIZE':435,'supseat_sen':55,'US_SENATE':96,'moderate_dem':30,'progressive_dem':7,'dixiecrat_dem':18,'moderate_gop':16,'conservative_gop':9,'liberal_gop':16,'Dem_Canidates^num':3,'usa_current_legislation':'The_Price_Anderson_Nuclear_Industries_Indemnity_Act'}
  if label.startswith('lobby_result'):variables.update(usa_lobby_result_target=1,usa_lobby_result_votes=30)
@@ -483,10 +498,13 @@ assert get(get(custom['USA_congress_can_start_bill_manually'],'custom_trigger_to
 for bill in vote_bills:
  key=bill['key']
  node=decision_by_key[key]
- assert get(node,'visible')==[('OR','=',[
-  ('has_decision','=',key),
-  ('AND','=',queue_eligibility[key]),
- ])],('Pending decision visibility has different unlock conditions than the automatic queue',key)
+ if key in legacy_timers:
+  assert get(node,'visible')==[('has_decision','=',key)] and key not in queue_eligibility,key
+ else:
+  assert get(node,'visible')==[('OR','=',[
+   ('has_decision','=',key),
+   ('AND','=',queue_eligibility[key]),
+  ])],('Pending decision visibility has different unlock conditions than the automatic queue',key)
  assert not test(get(node,'available'),env()) and get(node,'cost') is None,('Bill decision can be taken by hand',key)
  assert get(get(node,'remove_effect'),'custom_effect_tooltip')=='USA_CONGRESS_DECISION_VOTE_TT'
  assert get(node,'fire_only_once')=='yes' and int(get(node,'days_remove'))==bill['duration'],('Countdown and decision timer disagree',bill['key'])
@@ -494,11 +512,11 @@ for bill in vote_bills:
  assert setup[-1]==('USA_begin_congress_vote','=','yes'),('Bill setup must end by starting the vote',bill['key'])
  assert outcome[0][0]=='USA_record_congress_vote' and outcome[-1][0]=='USA_finish_congress_vote',('Bill outcome must record then finish',bill['key'])
  assert bill['short_key'] in loc and 'USA_CONGRESS_EFFECTS_'+bill['key'] in loc,('Missing bill localisation',bill['key'])
-assert len(queue)==len(vote_bills)==len(unlock),('Every bill needs exactly one queue line',len(queue),len(vote_bills))
+assert len(queue)==len(unlock) and set(unlock)==decision_by_key.keys()-legacy_timers,'Every new bill needs exactly one queue line'
 tokens=set(re.findall(r'\b\w+\b',read('common/synchronized_dynamic_tokens/CWIC_US_Congress.txt')))
 missing_tokens=[t for b in vote_bills for t in (b['key'],b['short_key'],'USA_CONGRESS_EFFECTS_'+b['key']) if t not in tokens]
 assert not missing_tokens,('Missing synchronized tokens',missing_tokens[:5])
-print(f'PASS: {len(vote_bills)} bills use the same pending conditions for visibility and automatic introduction.')
+print(f'PASS: {len(queue)} queue entries match decision visibility and {len(legacy_timers)} retired timers can only finish.')
 
 
 # Each state setup must write to the same representative IDs used by the map.
@@ -861,6 +879,22 @@ end_bill(second,e)
 del e['decision_timers'][second]
 run(daily,e)
 assert e['arrays']['usa_introduced_congress_bills']==[first,second] and 'law_passing' not in e['flags'],'A finished bill must never restart'
+
+# One proposal must yield one vote, even after reloading an old timer.
+for legacy in legacy_timers:
+ key=legacy+'_Vote'
+ for prior in [None,legacy,key]:
+  e=env(vars={'US_HOUSE_SIZE':435},flags={key},game_day=500,arrays={},decision_timers={},decisions=decision_by_key,stub_unknown=True,stub_effects=setup_stubs)
+  if prior:e['arrays']['usa_introduced_congress_bills']=[prior]
+  assert not test(get(decision_by_key[legacy],'visible'),e)
+  assert test(get(decision_by_key[key],'visible'),e)==(prior is None)
+  run(daily,e)
+  assert e['decision_timers']==({key:50} if prior is None else {}),(key,prior)
+  if not prior:
+   end_bill(key,e)
+   del e['decision_timers'][key]
+   run(daily,e)
+   assert not e['decision_timers'] and e['arrays']['usa_introduced_congress_bills']==[key],key
 
 # A 1990s result affects only the resolved bill, and another unlocked bill still enters the queue.
 first='Crime_Control_Act_Vote'

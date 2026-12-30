@@ -2225,6 +2225,13 @@ global_gdp_set = {
 	}
 }
 american_house_election = {
+	# The old yearly pulse is inactive. Read the existing election-year
+	# adjustments before drawing seats and use the latest state table
+	# for the Senate class that follows (the last table is from 1996).
+	if = {
+		limit = { date > 1979.12.31 date < 2001.1.1 }
+		american_house_pvi_set = yes
+	}
 	set_variable = {
 		US_HOUSE_SIZE = 435
 	}
@@ -2420,88 +2427,110 @@ american_house_pvi_set = {
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1980 }
+			date > 1979.12.31
+			date < 1981.1.1
 		}
+		senate_pvi_set_1980 = yes
 		set_variable = { gerrymandering_d_bias = 0.05 }
 		set_variable = { national_d_pvi_enviroment = 0.05 }
 		set_variable = { national_r_pvi_enviroment = -0.05 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1982 }
+			date > 1981.12.31
+			date < 1983.1.1
 		}
+		senate_pvi_set_1980 = yes
 		set_variable = { gerrymandering_d_bias = 0.06 }
 		set_variable = { national_d_pvi_enviroment = 0.06 }
 		set_variable = { national_r_pvi_enviroment = -0.06 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1984 }
+			date > 1983.12.31
+			date < 1985.1.1
 		}
+		senate_pvi_set_1984 = yes
 		set_variable = { gerrymandering_d_bias = 0.05 }
 		set_variable = { national_d_pvi_enviroment = 0.08 }
 		set_variable = { national_r_pvi_enviroment = -0.08 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1986 }
+			date > 1985.12.31
+			date < 1987.1.1
 		}
+		senate_pvi_set_1984 = yes
 		set_variable = { gerrymandering_d_bias = 0.04 }
 		set_variable = { national_d_pvi_enviroment = 0.08 }
 		set_variable = { national_r_pvi_enviroment = -0.08 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1988 }
+			date > 1987.12.31
+			date < 1989.1.1
 		}
+		senate_pvi_set_1988 = yes
 		set_variable = { gerrymandering_d_bias = 0.06 }
 		set_variable = { national_d_pvi_enviroment = 0.09 }
 		set_variable = { national_r_pvi_enviroment = -0.09 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1990 }
+			date > 1989.12.31
+			date < 1991.1.1
 		}
+		senate_pvi_set_1988 = yes
 		set_variable = { gerrymandering_d_bias = 0.07 }
 		set_variable = { national_d_pvi_enviroment = 0.08 }
 		set_variable = { national_r_pvi_enviroment = -0.08 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1992 }
+			date > 1991.12.31
+			date < 1993.1.1
 		}
+		senate_pvi_set_1992 = yes
 		set_variable = { gerrymandering_d_bias = 0.06 }
 		set_variable = { national_d_pvi_enviroment = 0.07 }
 		set_variable = { national_r_pvi_enviroment = -0.07 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1994 }
+			date > 1993.12.31
+			date < 1995.1.1
 		}
+		senate_pvi_set_1992 = yes
 		set_variable = { gerrymandering_d_bias = 0 }
 		set_variable = { national_d_pvi_enviroment = -0.01 }
 		set_variable = { national_r_pvi_enviroment = 0.01 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1996 }
+			date > 1995.12.31
+			date < 1997.1.1
 		}
+		senate_pvi_set_1996 = yes
 		set_variable = { gerrymandering_d_bias = 0 }
 		set_variable = { national_d_pvi_enviroment = 0.01 }
 		set_variable = { national_r_pvi_enviroment = -0.01 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 1998 }
+			date > 1997.12.31
+			date < 1999.1.1
 		}
+		senate_pvi_set_1996 = yes
 		set_variable = { gerrymandering_d_bias = 0 }
 		set_variable = { national_d_pvi_enviroment = 0 }
 		set_variable = { national_r_pvi_enviroment = 0 }
 	}
 	else_if = {
 		limit = {
-			check_variable = { global.year = 2000 }
+			date > 1999.12.31
+			date < 2001.1.1
 		}
+		senate_pvi_set_1996 = yes
 		set_variable = { gerrymandering_d_bias = 0 }
 		set_variable = { national_d_pvi_enviroment = -0.02 }
 		set_variable = { national_r_pvi_enviroment = 0.02 }
@@ -2889,12 +2918,14 @@ senate_election_class_I = {
 	}
 	senate_caucus_calc = yes
 }
+# ic_pulse can run from another country's decision. In a state scope ROOT
+# can be the caller of that decision, so read both national inputs from USA.
 senate_election_state_III_effect = {
 	set_variable = {
-		state_pvi_enviroment = ROOT.base_dem_performance
+		state_pvi_enviroment = USA.base_dem_performance
 	}
 	subtract_from_variable = {
-		state_pvi_enviroment = ROOT.gerrymandering_d_bias
+		state_pvi_enviroment = USA.gerrymandering_d_bias
 	}
 	add_to_variable = {
 		state_pvi_enviroment = unique_state_adjustment
@@ -2949,10 +2980,10 @@ senate_election_state_III_effect = {
 }
 senate_election_state_II_effect = {
 	set_variable = {
-		state_pvi_enviroment = ROOT.base_dem_performance
+		state_pvi_enviroment = USA.base_dem_performance
 	}
 	subtract_from_variable = {
-		state_pvi_enviroment = ROOT.gerrymandering_d_bias
+		state_pvi_enviroment = USA.gerrymandering_d_bias
 	}
 	add_to_variable = { 
 		state_pvi_enviroment = d_pvi
@@ -3004,10 +3035,10 @@ senate_election_state_II_effect = {
 }
 senate_election_state_I_effect = {
 	set_variable = {
-		state_pvi_enviroment = ROOT.base_dem_performance
+		state_pvi_enviroment = USA.base_dem_performance
 	}
 	subtract_from_variable = {
-		state_pvi_enviroment = ROOT.gerrymandering_d_bias
+		state_pvi_enviroment = USA.gerrymandering_d_bias
 	}
 	add_to_variable = { 
 		state_pvi_enviroment = d_pvi
