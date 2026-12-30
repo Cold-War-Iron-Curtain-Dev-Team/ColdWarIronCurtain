@@ -1,0 +1,443 @@
+# A protected minimum, never an extra pool. The borrower retains the original
+# debt schedule in billions. Only explicitly attributed claims enter this book.
+cb_limits = {
+	set_temp_variable = { cb_domestic = cb_limit^cb_b }
+	multiply_temp_variable = { cb_domestic = 0.01 }
+	multiply_temp_variable = { cb_domestic = cb_target }
+	set_variable = { cb_exportroom^cb_b = cb_limit^cb_b }
+	subtract_from_variable = { cb_exportroom^cb_b = cb_domestic }
+	subtract_from_variable = { cb_exportroom^cb_b = cb_foreign^cb_b }
+	set_variable = { cb_excess^cb_b = cb_exportroom^cb_b }
+	multiply_variable = { cb_excess^cb_b = -1 }
+	clamp_variable = { var = cb_excess^cb_b min = 0 }
+	clamp_variable = { var = cb_exportroom^cb_b min = 0 max = cb_room^cb_b }
+	multiply_temp_variable = { cb_domestic = 0.01 }
+	multiply_temp_variable = { cb_domestic = cb_business }
+	subtract_from_temp_variable = { cb_domestic = cb_outstanding^cb_b }
+	subtract_from_temp_variable = { cb_domestic = cb_held^cb_b }
+	subtract_from_temp_variable = { cb_domestic = cb_bad^cb_b }
+	clamp_temp_variable = { var = cb_domestic min = 0 }
+	set_variable = { cb_publicroom^cb_b = cb_room^cb_b }
+	subtract_from_variable = { cb_publicroom^cb_b = cb_domestic }
+	clamp_variable = { var = cb_publicroom^cb_b min = 0 }
+	if = {
+		limit = { OR = { NOT = { check_variable = { cb_equity^cb_b > 0 } } check_variable = { cb_closed^cb_b > 0 } } }
+		set_variable = { cb_publicroom^cb_b = 0 }
+		set_variable = { cb_exportroom^cb_b = 0 }
+		set_variable = { cb_room^cb_b = 0 }
+	}
+}
+
+# Existing lender codes select a market. A single solvent bank must fit
+# the full request. Temporary variables cross country scopes like cwic_dt_*.
+cb_route_offer = {
+	set_variable = { cb_loan_host = 0 }
+	set_variable = { cb_loan_slot = 0 }
+	if = {
+		limit = { check_variable = { bank_name_prompt > 1 } check_variable = { bank_name_prompt < 9 } }
+		set_temp_variable = { cb_home = 0 }
+		if = { limit = { check_variable = { bank_name_prompt = 2 } } set_variable = { cb_loan_host = THIS.id } set_temp_variable = { cb_home = 1 } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 3 } } set_variable = { cb_loan_host = FRA.id } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 4 } } set_variable = { cb_loan_host = ENG.id } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 5 } } set_variable = { cb_loan_host = JAP.id } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 6 } } set_variable = { cb_loan_host = SWI.id } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 7 } } set_variable = { cb_loan_host = WGR.id } }
+		else_if = { limit = { check_variable = { bank_name_prompt = 8 } } set_variable = { cb_loan_host = USA.id } }
+		set_temp_variable = { cb_best_room = 0 }
+		set_temp_variable = { cb_route = 0 }
+		var:cb_loan_host = {
+			cb_init = yes
+			if = { limit = { has_country_flag = cwic_cb_active } cb_select_source = yes }
+		}
+		set_variable = { cb_loan_slot = cb_route }
+		divide_temp_variable = { cb_best_room = 1000 }
+		clamp_variable = { var = cwic_loan_room max = cb_best_room }
+	}
+}
+
+cb_select_source = {
+	cb_rollup = yes
+	for_each_loop = {
+		array = cb_name index = cb_src
+		set_temp_variable = { cb_space = cb_exportroom^cb_src }
+		if = { limit = { check_variable = { cb_home = 1 } } set_temp_variable = { cb_space = cb_publicroom^cb_src } }
+		if = {
+			limit = { check_variable = { cb_space > cb_best_room } }
+			set_temp_variable = { cb_best_room = cb_space }
+			set_temp_variable = { cb_route = cb_src }
+		}
+	}
+}
+
+# A zero link means legacy, bilateral, bond or multilateral. Pad lazily so
+# other writers can continue to append to the original five arrays.
+cb_pad_debt = {
+	set_temp_variable = { cb_missing = debtTotalsArray^num }
+	subtract_from_temp_variable = { cb_missing = cb_d_ref^num }
+	for_loop_effect = {
+		value = cb_pad end = cb_missing
+		add_to_array = { cb_d_ref = 0 }
+		add_to_array = { cb_d_host = 0 }
+	}
+}
+
+cb_link_debt = {
+	cb_pad_debt = yes
+	set_temp_variable = { cb_d = debtTotalsArray^num }
+	subtract_from_temp_variable = { cb_d = 1 }
+	set_variable = { cb_d_ref^cb_d = cb_ref }
+	set_variable = { cb_d_host^cb_d = cb_host }
+}
+
+cb_drop_debt = {
+	if = {
+		limit = { check_variable = { cb_d < cb_d_ref^num } }
+		remove_from_array = { array = cb_d_host index = cb_d }
+		remove_from_array = { array = cb_d_ref index = cb_d }
+	}
+}
+
+cb_book_debt = {
+	set_temp_variable = { cb_host = cb_loan_host }
+	set_temp_variable = { cb_route = cb_loan_slot }
+	set_temp_variable = { cb_borrower = THIS.id }
+	set_temp_variable = { cb_grade = Credit_Rating }
+	set_temp_variable = { cb_home = 0 }
+	if = { limit = { check_variable = { bank_name_prompt = 2 } } set_temp_variable = { cb_home = 1 } }
+	set_temp_variable = { cb_face = loan_amount }
+	multiply_temp_variable = { cb_face = 1000 }
+	set_temp_variable = { cb_central = 0 }
+	set_temp_variable = { cb_cash = 0 }
+	set_temp_variable = { cb_issue = 0 }
+	set_temp_variable = { cb_ref = 0 }
+	var:cb_host = { cb_register = yes }
+	cb_link_debt = yes
+}
+
+cb_register = {
+	add_to_variable = { cb_seq = 1 }
+	set_temp_variable = { cb_ref = cb_seq }
+	cb_append_sov = yes
+	cb_rollup = yes
+}
+
+cb_repay_debt = {
+	if = {
+		limit = { check_variable = { i < cb_d_ref^num } }
+		if = {
+			limit = { check_variable = { cb_d_ref^i > 0 } }
+			set_temp_variable = { cb_host = cb_d_host^i }
+			set_temp_variable = { cb_ref = cb_d_ref^i }
+			set_temp_variable = { cb_grade = Credit_Rating }
+			set_temp_variable = { cb_pay = cwic_released }
+			multiply_temp_variable = { cb_pay = 1000 }
+			multiply_temp_variable = { cb_coupon = 1000 }
+			var:cb_host = { cb_match_payment = yes }
+		}
+	}
+}
+
+cb_match_payment = {
+	set_temp_variable = { cb_s = -1 }
+	for_each_loop = {
+		array = cb_s_ref index = cb_lookup
+		if = { limit = { check_variable = { cb_s_ref^cb_lookup = cb_ref } } set_temp_variable = { cb_s = cb_lookup } }
+	}
+	if = {
+		limit = { check_variable = { cb_s > -1 } check_variable = { cb_pay > 0 } }
+		set_variable = { cb_s_rating^cb_s = cb_grade }
+		set_temp_variable = { cb_b = cb_s_slot^cb_s }
+		clamp_temp_variable = { var = cb_pay max = cb_s_face^cb_s }
+		set_temp_variable = { cb_part = cb_s_central^cb_s }
+		divide_temp_variable = { cb_part = cb_s_face^cb_s }
+		set_temp_variable = { cb_cbank = cb_pay }
+		multiply_temp_variable = { cb_cbank = cb_part }
+		if = { limit = { check_variable = { cb_pay = cb_s_face^cb_s } } set_temp_variable = { cb_cbank = cb_s_central^cb_s } }
+		clamp_temp_variable = { var = cb_cbank max = cb_s_central^cb_s }
+		set_temp_variable = { cb_com = cb_pay }
+		subtract_from_temp_variable = { cb_com = cb_cbank }
+		set_temp_variable = { cb_gain = cb_coupon }
+		multiply_temp_variable = { cb_gain = cb_part }
+		set_temp_variable = { cb_interest = cb_coupon }
+		subtract_from_temp_variable = { cb_interest = cb_gain }
+		if = {
+			limit = { check_variable = { cb_loss_event = 1 } }
+			subtract_from_variable = { cb_equity^cb_b = cb_com }
+			subtract_from_variable = { cb_net = cb_com }
+		}
+		else = {
+			cb_earn = yes
+			if = { limit = { check_variable = { cb_cbank > 0 } } cb_allocate = yes }
+		}
+		subtract_from_variable = { cb_s_face^cb_s = cb_pay }
+		subtract_from_variable = { cb_s_central^cb_s = cb_cbank }
+		if = {
+			limit = { check_variable = { cb_s_central^cb_s = 0 } }
+			subtract_from_variable = { cb_retained = cb_s_cash^cb_s }
+			subtract_from_variable = { cb_retained = cb_s_issue^cb_s }
+			set_variable = { cb_s_cash^cb_s = 0 }
+			set_variable = { cb_s_issue^cb_s = 0 }
+		}
+		if = { limit = { check_variable = { cb_s_face^cb_s = 0 } } cb_erase_sov = yes }
+	}
+}
+
+# The selected bank can sell at most its excess. Prefer its first eligible
+# foreign borrower unless the player cycles the portfolio.
+cb_price_purchase = {
+	set_variable = { cb_sale = 0 }
+	set_variable = { cb_price = 0 }
+	set_variable = { cb_client = 0 }
+	set_variable = { cb_discount = 0 }
+	set_variable = { cb_fiscal = 0 }
+	set_variable = { cb_print = 0 }
+	set_variable = { cb_ticket = 0 }
+	for_each_loop = {
+		array = cb_s_ref index = cb_scan
+		if = {
+			limit = {
+				check_variable = { cb_s_slot^cb_scan = cb_pick } check_variable = { cb_s_home^cb_scan = 0 }
+				check_variable = { cb_s_face^cb_scan > cb_s_central^cb_scan }
+				OR = { check_variable = { cb_ticket = 0 } check_variable = { cb_s_ref^cb_scan = cb_choice } }
+			}
+			set_temp_variable = { cb_x = cb_scan }
+			set_variable = { cb_ticket = cb_s_ref^cb_scan }
+		}
+	}
+	if = {
+		limit = { check_variable = { cb_ticket > 0 } }
+		set_variable = { cb_client = cb_s_debtor^cb_x }
+		set_variable = { cb_sale = cb_s_face^cb_x }
+		subtract_from_variable = { cb_sale = cb_s_central^cb_x }
+		clamp_variable = { var = cb_sale max = cb_excess^cb_pick }
+		set_variable = { cb_discount = 40 }
+		if = { limit = { check_variable = { cb_s_rating^cb_x > 8 } } set_variable = { cb_discount = 1 } }
+		else_if = { limit = { check_variable = { cb_s_rating^cb_x > 6 } } set_variable = { cb_discount = 5 } }
+		else_if = { limit = { check_variable = { cb_s_rating^cb_x > 4 } } set_variable = { cb_discount = 10 } }
+		else_if = { limit = { check_variable = { cb_s_rating^cb_x > 2 } } set_variable = { cb_discount = 25 } }
+		set_variable = { cb_price = 100 }
+		subtract_from_variable = { cb_price = cb_discount }
+		divide_variable = { cb_price = 100 }
+		multiply_variable = { cb_price = cb_sale }
+		set_variable = { cb_fiscal = cb_price }
+		clamp_variable = { var = cb_fiscal max = cb_budget }
+		set_temp_variable = { cb_afford = currentMoney }
+		subtract_from_temp_variable = { cb_afford = 0.00001 }
+		clamp_temp_variable = { var = cb_afford min = 0 }
+		multiply_temp_variable = { cb_afford = 1000 }
+		clamp_variable = { var = cb_fiscal max = cb_afford }
+		divide_variable = { cb_fiscal = 1000 }
+		multiply_variable = { cb_fiscal = 1000 }
+		set_variable = { cb_print = cb_price }
+		subtract_from_variable = { cb_print = cb_fiscal }
+	}
+}
+
+cb_cycle_claim = {
+	set_variable = { cb_choice = 0 }
+	for_each_loop = { array = cb_s_ref index = cb_scan
+		if = {
+			limit = { check_variable = { cb_choice = 0 } check_variable = { cb_s_ref^cb_scan > cb_ticket }
+				check_variable = { cb_s_slot^cb_scan = cb_pick } check_variable = { cb_s_home^cb_scan = 0 }
+				check_variable = { cb_s_face^cb_scan > cb_s_central^cb_scan } }
+			set_variable = { cb_choice = cb_s_ref^cb_scan }
+		}
+	}
+	cb_price_purchase = yes
+}
+
+cb_purchase = {
+	set_temp_variable = { cb_old = cb_ticket }
+	set_temp_variable = { cb_old_price = cb_price }
+	set_temp_variable = { cb_old_print = cb_print }
+	set_temp_variable = { cb_old_sale = cb_sale }
+	cb_rollup = yes
+	cb_price_purchase = yes
+	if = {
+		limit = {
+			cwic_bank_enabled = yes check_variable = { cb_sale > 0 }
+			check_variable = { cb_old = cb_ticket } check_variable = { cb_old_price = cb_price }
+			check_variable = { cb_old_print = cb_print } check_variable = { cb_old_sale = cb_sale }
+			OR = { check_variable = { cb_print = 0 } check_variable = { cb_consent = 1 } }
+		}
+		set_temp_variable = { cwic_elective_paid = 1 }
+		if = {
+			limit = { check_variable = { cb_fiscal > 0 } }
+			set_temp_variable = { cwic_elective_cost = cb_fiscal }
+			divide_temp_variable = { cwic_elective_cost = 1000 }
+			cwic_try_elective_spend = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			add_to_variable = { cb_s_central^cb_x = cb_sale }
+			add_to_variable = { cb_s_cash^cb_x = cb_fiscal }
+			add_to_variable = { cb_s_issue^cb_x = cb_print }
+			add_to_variable = { cb_cash_due = cb_fiscal }
+			set_temp_variable = { cb_created = cb_print }
+			cb_issue_money = yes
+			set_temp_variable = { cb_cut = cb_sale }
+			subtract_from_temp_variable = { cb_cut = cb_price }
+			subtract_from_variable = { cb_equity^cb_pick = cb_cut }
+			subtract_from_variable = { cb_net = cb_cut }
+			cb_post_capital = yes
+			set_variable = { cb_consent = 0 }
+			cb_rollup = yes
+			cb_preview = yes
+		}
+	}
+}
+
+cb_issue_money = {
+	add_to_variable = { cb_money_out = cb_created }
+	if = {
+		limit = { check_variable = { grossdomesticproduct > 0 } check_variable = { cb_created > 0 } }
+		set_temp_variable = { cb_pressure = cb_created }
+		divide_temp_variable = { cb_pressure = grossdomesticproduct }
+		divide_temp_variable = { cb_pressure = 1000 }
+		add_to_variable = { CWIC_inflation_mom = cb_pressure }
+	}
+}
+
+cb_allocate = {
+	set_temp_variable = { cb_cost_left = cb_s_cash^cb_s }
+	add_to_temp_variable = { cb_cost_left = cb_s_issue^cb_s }
+	set_temp_variable = { cb_return = cb_cbank }
+	clamp_temp_variable = { var = cb_return max = cb_cost_left }
+	add_to_temp_variable = { cb_gain = cb_cbank }
+	subtract_from_temp_variable = { cb_gain = cb_return }
+	set_temp_variable = { cb_to_cash = cb_return }
+	if = {
+		limit = { check_variable = { cb_return = cb_cost_left } }
+		set_temp_variable = { cb_to_cash = cb_s_cash^cb_s }
+	}
+	else_if = {
+		limit = { check_variable = { cb_strategy = 2 } }
+		subtract_from_temp_variable = { cb_to_cash = cb_s_issue^cb_s }
+	}
+	else_if = {
+		limit = { check_variable = { cb_strategy = 0 } }
+		divide_temp_variable = { cb_to_cash = cb_cost_left }
+		multiply_temp_variable = { cb_to_cash = cb_s_cash^cb_s }
+	}
+	clamp_temp_variable = { var = cb_to_cash min = 0 max = cb_s_cash^cb_s }
+	set_temp_variable = { cb_burn = cb_return }
+	subtract_from_temp_variable = { cb_burn = cb_to_cash }
+	clamp_temp_variable = { var = cb_burn max = cb_s_issue^cb_s }
+	set_temp_variable = { cb_to_cash = cb_return }
+	subtract_from_temp_variable = { cb_to_cash = cb_burn }
+	subtract_from_variable = { cb_s_cash^cb_s = cb_to_cash }
+	subtract_from_variable = { cb_s_issue^cb_s = cb_burn }
+	subtract_from_variable = { cb_cash_due = cb_to_cash }
+	subtract_from_variable = { cb_money_out = cb_burn }
+	add_to_variable = { cwic_bl_cash_carry = cb_to_cash }
+	add_to_variable = { cb_retained = cb_gain }
+	if = {
+		limit = { check_variable = { cb_retained > 0 } }
+		clamp_temp_variable = { var = cb_gain max = cb_retained }
+		multiply_temp_variable = { cb_gain = cb_remit }
+		divide_temp_variable = { cb_gain = 100 }
+		subtract_from_variable = { cb_retained = cb_gain }
+		add_to_variable = { cwic_bl_cash_carry = cb_gain }
+	}
+}
+
+# Split an attributed loan into separate creditor references on succession.
+# The existing debt transfer sets cwic_dt_total in billions and the receiver.
+cb_split_debt = {
+	set_temp_variable = { cb_ref = 0 }
+	if = {
+		limit = { check_variable = { i < cb_d_ref^num } check_variable = { cwic_dt_total > 0 } }
+		if = {
+			limit = { check_variable = { cb_d_ref^i > 0 } }
+			set_temp_variable = { cb_host = cb_d_host^i }
+			set_temp_variable = { cb_parent = cb_d_ref^i }
+			set_temp_variable = { cb_face = cwic_dt_total }
+			multiply_temp_variable = { cb_face = 1000 }
+			if = {
+				limit = { check_variable = { cwic_dt_repudiate = 1 } }
+				set_temp_variable = { cwic_released = cwic_dt_total }
+				set_temp_variable = { cb_coupon = 0 }
+				set_temp_variable = { cb_loss_event = 1 }
+				cb_repay_debt = yes
+			}
+			else = {
+				event_target:cwic_dt_receiver = {
+					set_temp_variable = { cb_borrower = THIS.id }
+					set_temp_variable = { cb_grade = Credit_Rating }
+				}
+				var:cb_host = { cb_split_claim = yes }
+			}
+		}
+	}
+}
+
+cb_split_claim = {
+	set_temp_variable = { cb_s = -1 }
+	for_each_loop = {
+		array = cb_s_ref index = cb_lookup
+		if = { limit = { check_variable = { cb_s_ref^cb_lookup = cb_parent } } set_temp_variable = { cb_s = cb_lookup } }
+	}
+	if = {
+		limit = { check_variable = { cb_s > -1 } }
+		set_temp_variable = { cb_route = cb_s_slot^cb_s }
+		set_temp_variable = { cb_home = cb_s_home^cb_s }
+		set_temp_variable = { cb_fraction = cb_face }
+		divide_temp_variable = { cb_fraction = cb_s_face^cb_s }
+		set_temp_variable = { cb_central = cb_s_central^cb_s }
+		multiply_temp_variable = { cb_central = cb_fraction }
+		subtract_from_variable = { cb_s_central^cb_s = cb_central }
+		set_temp_variable = { cb_cash = cb_s_cash^cb_s }
+		multiply_temp_variable = { cb_cash = cb_fraction }
+		subtract_from_variable = { cb_s_cash^cb_s = cb_cash }
+		set_temp_variable = { cb_issue = cb_s_issue^cb_s }
+		multiply_temp_variable = { cb_issue = cb_fraction }
+		subtract_from_variable = { cb_s_issue^cb_s = cb_issue }
+		subtract_from_variable = { cb_s_face^cb_s = cb_face }
+		if = { limit = { check_variable = { cb_s_face^cb_s = 0 } } cb_erase_sov = yes }
+		cb_register = yes
+	}
+}
+
+cb_retry_source = {
+	set_temp_variable = { cb_previous = bank_name_prompt }
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 10 } } }
+		set_variable = { bank_name_prompt = 10 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 8 } } }
+		set_variable = { bank_name_prompt = 8 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 3 } } }
+		set_variable = { bank_name_prompt = 3 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 4 } } }
+		set_variable = { bank_name_prompt = 4 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 5 } } }
+		set_variable = { bank_name_prompt = 5 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 7 } } }
+		set_variable = { bank_name_prompt = 7 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 6 } } }
+		set_variable = { bank_name_prompt = 6 }
+		cwic_load_loan_offer = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_loan_room < cwic_loan_need } NOT = { check_variable = { cb_previous = 9 } } }
+		set_variable = { bank_name_prompt = 9 }
+		cwic_load_loan_offer = yes
+	}
+}

@@ -39,6 +39,11 @@ LENDING = ENGINE_PATH.with_name("CWIC_Banking_Lending.txt")
 PROJECTS = ENGINE_PATH.with_name("CWIC_Banking_Projects.txt")
 PROJECT_TRIGGERS = TRIGGERS_PATH.with_name(PROJECTS.name)
 BANKING_TXT_FILES = [
+    LENDING.with_name("CWIC_Commercial_Buttons.txt"), LENDING.with_name("CWIC_Commercial_Records.txt"),
+    LENDING.with_name("CWIC_Commercial_Credit.txt"),
+    LENDING.with_name("CWIC_Commercial_Reform.txt"),
+    LENDING.with_name("CWIC_Commercial_Industry.txt"),
+    LENDING.with_name("CWIC_Commercial_Banks.txt"), TRIGGERS_PATH.with_name("CWIC_Commercial_Banks.txt"),
     LENDING, bb.OFFERS, bb.CATEGORY, bb.DECISIONS,
     PROJECTS,
     PROJECT_TRIGGERS,
@@ -71,14 +76,24 @@ def load_blocks(path):
 EFFECTS = {
     **load_blocks(ENGINE_PATH),
     **load_blocks(LENDING),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Buttons.txt")),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Records.txt")),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Credit.txt")),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Reform.txt")),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Industry.txt")),
+    **load_blocks(LENDING.with_name("CWIC_Commercial_Banks.txt")),
     **load_blocks(PROJECTS),
     **load_blocks(API_PATH),
     **load_blocks(bb.TABLES),
 }
+EFFECTS["cwic_credit_bilateral_loan_lender"] = load_blocks(ENGINE_PATH.with_name("IC_Financial_Scripted_Effects_for_Content.txt"))["cwic_credit_bilateral_loan_lender"]
 LOANS = load_blocks(ENGINE_PATH.with_name("IC_Loans_and_Interest_Rate_Effects.txt"))
-for key in ("cwic_apply_domestic_capacity", "cwic_refresh_domestic_rate", "domestic_bond_calc"):
+EFFECTS["cwic_refresh_projected_balance"] = load_blocks(ENGINE_PATH.with_name("IncomeGenerator.txt"))["cwic_refresh_projected_balance"]
+for key in ("cwic_choose_loan_source", "cwic_load_loan_offer", "cwic_price_standard_loan",
+            "cwic_book_standard_loan", "loan_set_assigning_borrowable", "cwic_refresh_debt_summary",
+            "cwic_quote_loan_draft", "cwic_confirm_loan_draft", "cwic_release_loan_capacity", "loan_payoff_change_to_liquidity", "cwic_restore_loan_liquidity_on_payoff", "cwic_apply_domestic_capacity", "cwic_refresh_domestic_rate", "domestic_bond_calc"):
     EFFECTS[key] = LOANS[key]
-TRIGGERS = {**load_blocks(bb.OFFERS), **load_blocks(TRIGGERS_PATH), **load_blocks(PROJECT_TRIGGERS)}
+TRIGGERS = {**load_blocks(TRIGGERS_PATH.with_name("CWIC_Commercial_Banks.txt")), **load_blocks(bb.OFFERS), **load_blocks(TRIGGERS_PATH), **load_blocks(PROJECT_TRIGGERS)}
 PACK = br.load()
 
 
@@ -113,20 +128,42 @@ class BankCountry:
 
     def value(self, token):
         if isinstance(token, list):
-            raise AssertionError(f"Unexpected inline expression: {token}")
+            result = 0
+            for key, _, value in token:
+                result = {"value": lambda _, v: v, "add": fp.add, "subtract": fp.subtract,
+                          "multiply": fp.multiply, "divide": fp.divide, "min": min, "max": max}[key](result, self.value(value))
+            return result
         if re.fullmatch(r"-?\d+(\.\d+)?", token):
             return fp.raw(token, plain=True)
+        if "^" in token:
+            array, index = token.split("^")
+            rows = self.saved.get(array, [])
+            if index == "num":
+                return len(rows)*ONE
+            return rows[self.value(index)//ONE]
         if token in self.temp:
             return self.temp[token]
         return self.saved.get(token, 0)
 
     def _store(self, var, val, is_temp):
-        if is_temp:
+        if "^" in var:
+            array, index = var.split("^")
+            self.saved[array][self.value(index)//ONE] = val
+        elif is_temp:
             self.temp[var] = val
         else:
             self.saved[var] = val
 
     def condition(self, key, _op, arg):
+        if key.startswith("var:"):
+            other = self.scopes[self.value(key[4:])]
+            other.temp = self.temp
+            other.previous = self
+            return other.limit(arg)
+        if key in ("is_owned_by", "is_controlled_by"):
+            return getattr(self, "owner" if key=="is_owned_by" else "controller") is self.previous
+        if key == "free_building_slots":
+            return self.space > 0
         if key == "tag":
             return self.tag == arg
         if key == "date":
@@ -152,6 +189,8 @@ class BankCountry:
             return get(arg, "modifier") in self.modifiers
         if key == "has_idea":
             return arg in self.ideas
+        if key == "is_historical_focus_on":
+            return arg == "yes"
         if key == "is_ai":
             return self.ai == (arg == "yes")
         if key == "has_war":
@@ -196,6 +235,49 @@ class BankCountry:
                 if not taken:
                     taken = True
                     self.execute(arg)
+            elif key.startswith("var:") or key in ("owner","controller"):
+                other = self.scopes[self.value(key[4:])] if key.startswith("var:") else getattr(self,key)
+                other.temp = self.temp
+                other.previous = self
+                other.execute(arg)
+            elif key == "add_building_construction":
+                self.space -= 1
+                self.built.append(get(arg,"type"))
+            elif key == "clear_array":
+                self.saved[arg]=[]
+            elif key == "cwic_update_display_millions":
+                # National finance text only. The actual summary is evaluated above.
+                continue
+            elif key == "add_to_array":
+                name, _, val = arg[0]
+                self.saved.setdefault(name, []).append(self.value(val))
+            elif key == "remove_from_array":
+                self.saved[get(arg, "array")].pop(self.value(get(arg, "index"))//ONE)
+            elif key in ("for_each_loop", "for_loop_effect"):
+                if key == "for_each_loop":
+                    count = len(self.saved.get(get(arg, "array"), []))
+                    index = get(arg, "index")
+                else:
+                    count = self.value(get(arg, "end"))//ONE
+                    index = get(arg, "value")
+                row = get(arg, "value") if key == "for_each_loop" else None
+                old_row = self.temp.get(row)
+                old = self.temp.get(index)
+                body = [r for r in arg if r[0] not in ("array","index","value","end")]
+                for i in range(count):
+                    self.temp[index] = i*ONE
+                    if row is not None:
+                        self.temp[row] = self.saved[get(arg,"array")][i]
+                    self.execute(body)
+                if row is not None:
+                    if old_row is None:
+                        self.temp.pop(row,None)
+                    else:
+                        self.temp[row]=old_row
+                if old is not None:
+                    self.temp[index] = old
+                else:
+                    self.temp.pop(index, None)
             elif key in ("set_variable", "set_temp_variable"):
                 name, _, val = arg[0]
                 self._store(name, self.value(val), key == "set_temp_variable")

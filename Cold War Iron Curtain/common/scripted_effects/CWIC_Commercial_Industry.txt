@@ -1,0 +1,230 @@
+# Facility codes 0 ordinary order, 1 civilian, 2 agriculture, 3 military.
+# A new plant needs a full reference investment. Never hand out a factory
+# for a token order. Financing supplies one work point per month.
+cb_pick_site = {
+	cb_cancel = yes
+	set_temp_variable = { cb_next_site = 0 }
+	set_temp_variable = { cb_first = 0 }
+	set_temp_variable = { cb_type = cb_facility }
+	every_owned_state = {
+		limit = { is_controlled_by = PREV cb_site_space = yes }
+		set_temp_variable = { cb_candidate_site = THIS }
+		if = {
+			limit = { OR = { check_variable = { cb_first = 0 } check_variable = { cb_candidate_site < cb_first } } }
+			set_temp_variable = { cb_first = cb_candidate_site }
+		}
+		if = {
+			limit = { check_variable = { cb_candidate_site > PREV.cb_site } OR = { check_variable = { cb_next_site = 0 } check_variable = { cb_candidate_site < cb_next_site } } }
+			set_temp_variable = { cb_next_site = cb_candidate_site }
+		}
+	}
+	if = { limit = { check_variable = { cb_next_site = 0 } } set_temp_variable = { cb_next_site = cb_first } }
+	set_variable = { cb_site = cb_next_site }
+	cb_rollup = yes
+	cb_preview = yes
+}
+
+cb_industry_quote = {
+	set_variable = { cb_industry = industrial_complex_quantity }
+	if = { limit = { check_variable = { cb_facility = 2 } } set_variable = { cb_industry = agri_industrial_complex_quantity } }
+	else_if = { limit = { check_variable = { cb_facility = 3 } } set_variable = { cb_industry = num_of_military_factories } }
+	else_if = { limit = { check_variable = { cb_facility = 0 } check_variable = { cb_base_build > cb_base_output } } set_variable = { cb_industry = office_park_quantity } }
+	set_variable = { cb_scale = cb_industry }
+	divide_variable = { cb_scale = 100 }
+	clamp_variable = { var = cb_scale min = 1 }
+	set_variable = { cb_site_ok = 1 }
+	if = {
+		limit = { check_variable = { cb_facility > 0 } }
+		set_variable = { cb_site_ok = 0 }
+		set_temp_variable = { cb_type = cb_facility }
+		if = {
+			limit = { check_variable = { cb_site > 0 } NOT = { check_variable = { cb_amount < cb_base } }
+				var:cb_site = { is_owned_by = PREV is_controlled_by = PREV cb_site_space = yes } }
+			set_variable = { cb_site_ok = 1 }
+		}
+		if = { limit = { check_variable = { cb_industry = 0 } } add_to_variable = { cb_floor = 1 } }
+	}
+}
+
+cb_build_month = {
+	set_temp_variable = { cb_site_id = cb_l_site^cb_i }
+	set_temp_variable = { cb_type = cb_l_facility^cb_i }
+	set_temp_variable = { cb_owner = 0 }
+	set_temp_variable = { cb_control = 0 }
+	set_temp_variable = { cb_space_ok = 0 }
+	var:cb_site_id = {
+		owner = { set_temp_variable = { cb_owner = THIS.id } }
+		controller = { set_temp_variable = { cb_control = THIS.id } }
+		if = { limit = { cb_site_space = yes } set_temp_variable = { cb_space_ok = 1 } }
+	}
+	set_temp_variable = { cb_developer = THIS.id }
+	if = { limit = { check_variable = { cb_l_host^cb_i > 0 } } set_temp_variable = { cb_developer = cb_l_host^cb_i } }
+	if = {
+		limit = { check_variable = { cb_owner = cb_developer } check_variable = { cb_control = cb_owner } check_variable = { cb_space_ok = 1 } }
+		add_to_variable = { cb_l_work^cb_i = 1 }
+		add_to_variable = { cb_l_work^cb_i = cb_l_factories^cb_i }
+		if = {
+			limit = { check_variable = { cb_l_work^cb_i > 11 } }
+			set_variable = { cb_l_factories^cb_i = 0 }
+			set_variable = { cb_l_work^cb_i = 12 }
+			set_variable = { cb_l_done^cb_i = 1 }
+			var:cb_site_id = {
+				if = { limit = { check_variable = { cb_type = 1 } } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+				else_if = { limit = { check_variable = { cb_type = 2 } } add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
+				else = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+		}
+	}
+	else = { set_variable = { cb_l_factories^cb_i = 0 } }
+}
+
+cb_assign = {
+	if = {
+		limit = { cb_unfinished = yes check_variable = { cb_l_status^cb_cursor = 0 } }
+		# The engine updates the modifier between days. Reuse one total for
+		# clicks made while paused so a second assignment cannot reuse a factory.
+		if = {
+			limit = { OR = { NOT = { has_variable = cb_support_day } NOT = { check_variable = { cb_support_day = global.num_days } } } }
+			set_variable = { cb_support_day = global.num_days }
+			set_variable = { cb_civ_total = num_of_civilian_factories_available_for_projects }
+			add_to_variable = { cb_civ_total = cb_factory_use }
+		}
+		set_temp_variable = { cb_open_civs = cb_civ_total }
+		subtract_from_temp_variable = { cb_open_civs = cb_factory_use }
+		if = {
+			limit = { check_variable = { cb_open_civs > 0 } }
+			add_to_variable = { cb_l_factories^cb_cursor = 1 }
+		}
+		cb_rollup = yes
+	}
+}
+
+# Bank takeover freezes construction. Restructuring extends only a live
+# repayment schedule. Liquidation consumes the security once. Current
+# industrial demand, condition, age and stress determine realized value.
+cb_workout = {
+	if = {
+		limit = { check_variable = { cb_cursor < cb_l_id^num } }
+		if = {
+			limit = { check_variable = { cb_l_status^cb_cursor = 1 } }
+			if = {
+				limit = { check_variable = { cb_dispose = 1 } }
+				set_variable = { cb_l_status^cb_cursor = 2 }
+				set_variable = { cb_l_done^cb_cursor = 1 }
+				set_variable = { cb_l_duration^cb_cursor = 0 }
+				set_variable = { cb_l_factories^cb_cursor = 0 }
+				cb_liquidate_security = yes
+			}
+			else = {
+				set_variable = { cb_l_status^cb_cursor = 0 }
+				set_variable = { cb_l_age^cb_cursor = 0 }
+				if = {
+					limit = { check_variable = { cb_dispose = 0 } check_variable = { cb_l_term^cb_cursor > 0 } }
+					add_to_variable = { cb_l_term^cb_cursor = 12 }
+				}
+			}
+			cb_rollup = yes
+			cb_preview = yes
+		}
+	}
+}
+
+cb_liquidate_security = {
+	set_temp_variable = { cb_resale = 0.8 }
+	if = { limit = { check_variable = { cb_l_facility^cb_cursor = 3 } } set_temp_variable = { cb_resale = 0.55 } }
+	else_if = { limit = { check_variable = { cb_l_facility^cb_cursor = 2 } } set_temp_variable = { cb_resale = 0.7 } }
+	if = { limit = { check_variable = { cb_growth < 0 } } subtract_from_temp_variable = { cb_resale = 0.2 } }
+	else_if = { limit = { check_variable = { cb_growth > 399.99999 } } add_to_temp_variable = { cb_resale = 0.1 } }
+	if = { limit = { cwic_bl_impaired = yes } subtract_from_temp_variable = { cb_resale = 0.1 } }
+	if = { limit = { check_variable = { cb_l_output^cb_cursor > 0 } check_variable = { industrial_complex_quantity > 100 } } add_to_temp_variable = { cb_resale = 0.05 } }
+	set_temp_variable = { cb_age_cut = global.num_days }
+	subtract_from_temp_variable = { cb_age_cut = cb_l_opened^cb_cursor }
+	divide_temp_variable = { cb_age_cut = 3650 }
+	subtract_from_temp_variable = { cb_resale = cb_age_cut }
+	clamp_temp_variable = { var = cb_resale min = 0.05 max = 1 }
+	multiply_temp_variable = { cb_resale = cb_l_security^cb_cursor }
+	set_variable = { cb_l_security^cb_cursor = 0 }
+	set_temp_variable = { cb_b = cb_l_bank^cb_cursor }
+	for_each_loop = {
+		array = cb_a_due index = cb_a
+		if = {
+			limit = { check_variable = { cb_a_contract^cb_a = cb_l_id^cb_cursor } check_variable = { cb_resale > 0 } }
+			set_temp_variable = { cb_recovery = cb_resale }
+			clamp_temp_variable = { var = cb_recovery max = cb_a_due^cb_a }
+			subtract_from_temp_variable = { cb_resale = cb_recovery }
+			subtract_from_variable = { cb_l_unpaid^cb_cursor = cb_recovery }
+			subtract_from_variable = { cb_a_due^cb_a = cb_recovery }
+			add_to_variable = { cb_recovered = cb_recovery }
+			cb_refund_guarantee = yes
+		}
+	}
+	clamp_variable = { var = cb_l_unpaid^cb_cursor min = 0 }
+}
+
+# A change of controller alone cannot transfer a project. At most one
+# incoming offer at a time per recipient. The original bank keeps the note.
+cb_send_site = {
+	if = {
+		limit = { cb_unfinished = yes }
+		set_temp_variable = { cb_at = cb_l_site^cb_cursor }
+		set_temp_variable = { cb_to = 0 }
+		var:cb_at = { owner = { set_temp_variable = { cb_to = THIS.id } } }
+		set_temp_variable = { cb_sender = THIS.id }
+		set_temp_variable = { cb_note = cb_l_id^cb_cursor }
+		set_temp_variable = { cb_balance = cb_l_principal^cb_cursor }
+		add_to_temp_variable = { cb_balance = cb_l_reserve^cb_cursor }
+		set_temp_variable = { cb_lender = cb_l_bank^cb_cursor }
+		if = {
+			limit = { check_variable = { cb_to > 0 } NOT = { check_variable = { cb_to = THIS.id } }
+				check_variable = { cb_l_host^cb_cursor = 0 }
+				NOT = { check_variable = { cb_balance > cb_exportroom^cb_lender } } }
+			var:cb_to = {
+				if = {
+					limit = { OR = { check_variable = { cb_incoming = 0 } check_variable = { cb_until < global.num_days } } }
+					set_variable = { cb_incoming = cb_sender }
+					set_variable = { cb_in_note = cb_note }
+					set_variable = { cb_in_amount = cb_balance }
+					set_variable = { cb_in_site = cb_at }
+					set_variable = { cb_until = global.num_days }
+					add_to_variable = { cb_until = 60 }
+				}
+			}
+		}
+	}
+}
+
+cb_accept_site = {
+	if = {
+		limit = { check_variable = { cb_incoming > 0 } check_variable = { cb_until > global.num_days }
+			var:cb_in_site = { is_owned_by = PREV is_controlled_by = PREV } }
+		set_temp_variable = { cb_to = THIS.id }
+		set_temp_variable = { cb_note = cb_in_note }
+		set_temp_variable = { cb_at = cb_in_site }
+		set_temp_variable = { cb_max_debt = cb_in_amount }
+		var:cb_incoming = {
+			cb_rollup = yes
+			for_each_loop = {
+				array = cb_l_id index = cb_transfer
+				if = {
+					limit = {
+						check_variable = { cb_l_id^cb_transfer = cb_note } check_variable = { cb_l_site^cb_transfer = cb_at }
+						check_variable = { cb_l_done^cb_transfer = 0 } check_variable = { cb_l_host^cb_transfer = 0 }
+					}
+					set_temp_variable = { cb_lender = cb_l_bank^cb_transfer }
+					set_temp_variable = { cb_balance = cb_l_principal^cb_transfer }
+					add_to_temp_variable = { cb_balance = cb_l_reserve^cb_transfer }
+					if = {
+						limit = {
+							NOT = { check_variable = { cb_balance > cb_exportroom^cb_lender } }
+							NOT = { check_variable = { cb_balance > cb_max_debt } }
+						}
+						set_variable = { cb_l_host^cb_transfer = cb_to }
+						set_variable = { cb_l_factories^cb_transfer = 0 }
+					}
+				}
+			}
+			cb_rollup = yes
+		}
+	}
+	set_variable = { cb_incoming = 0 }
+}

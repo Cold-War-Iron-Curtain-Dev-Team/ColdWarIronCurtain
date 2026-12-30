@@ -1,0 +1,309 @@
+# Receivership leaves existing loans in run-off. Closed institutions have
+# zero weight and cannot raise new deposits or grant new loans.
+cb_failure_cost = {
+	set_variable = { cb_short = 0 }
+	subtract_from_variable = { cb_short = cb_equity^cb_pick }
+	clamp_variable = { var = cb_short min = 0 }
+	set_variable = { cb_assets = cb_deposits^cb_pick }
+	subtract_from_variable = { cb_assets = cb_short }
+	clamp_variable = { var = cb_assets min = 0 }
+	set_variable = { cb_protection = cb_deposits^cb_pick }
+	multiply_variable = { cb_protection = 0.01 }
+	multiply_variable = { cb_protection = cb_insurance }
+	subtract_from_variable = { cb_protection = cb_assets }
+	clamp_variable = { var = cb_protection min = 0 }
+	set_variable = { cb_rescue_fx = cb_rescue_amount }
+	divide_variable = { cb_rescue_fx = 1000 }
+}
+
+cb_bankruptcy = {
+	cb_rollup = yes
+	cb_failure_cost = yes
+	if = {
+		limit = { cb_distressed = yes }
+		cb_cancel = yes
+		add_to_variable = { cb_claims = cb_protection }
+		add_to_variable = { cb_uninsured = cb_deposits^cb_pick }
+		subtract_from_variable = { cb_uninsured = cb_assets }
+		subtract_from_variable = { cb_uninsured = cb_protection }
+		set_variable = { cb_closed^cb_pick = 1 }
+		set_temp_variable = { cb_exit = cb_deposits^cb_pick }
+		divide_temp_variable = { cb_exit = 1000 }
+		subtract_from_variable = { cwic_bank_deposits = cb_exit }
+		clamp_variable = { var = cwic_bank_deposits min = 0 }
+		subtract_from_variable = { cb_weight_sum = cb_weight^cb_pick }
+		set_variable = { cb_weight^cb_pick = 0 }
+		if = {
+			limit = { NOT = { check_variable = { cb_weight_sum > 0 } } }
+			set_temp_variable = { cb_key = 47 }
+			set_temp_variable = { cb_pct = 100 }
+			set_temp_variable = { cb_role = 0 }
+			cb_append_bank = yes
+			set_variable = { cb_weight_sum = 1 }
+		}
+		cb_rollup = yes
+		cb_preview = yes
+	}
+}
+
+cb_emergency_cover = {
+	set_temp_variable = { cb_extra = cb_rescue_amount }
+	clamp_temp_variable = { var = cb_extra max = cb_uninsured }
+	subtract_from_variable = { cb_uninsured = cb_extra }
+	add_to_variable = { cb_claims = cb_extra }
+}
+
+# 0 pays depositors, 1 replenishes a commercial bank, 2 covers a central
+# bank deficit. Funding 0 uses Treasury, 1 issues money, 2 books real debt.
+cb_rescue = {
+	set_temp_variable = { cb_aid = cb_rescue_amount }
+	if = { limit = { check_variable = { cb_recipient = 0 } } clamp_temp_variable = { var = cb_aid max = cb_claims } }
+	else_if = {
+		limit = { check_variable = { cb_recipient = 2 } }
+		set_temp_variable = { cb_deficit = 0 }
+		subtract_from_temp_variable = { cb_deficit = cb_retained }
+		clamp_temp_variable = { var = cb_aid max = cb_deficit }
+	}
+	if = {
+		limit = {
+			cwic_bank_enabled = yes check_variable = { cb_aid > 0 }
+			OR = { NOT = { check_variable = { cb_recipient = 1 } } cb_distressed = yes }
+		}
+		set_temp_variable = { cb_aid_b = cb_aid }
+		divide_temp_variable = { cb_aid_b = 1000 }
+		set_temp_variable = { cwic_elective_paid = 0 }
+		if = {
+			limit = { check_variable = { cb_funding = 1 } }
+			set_temp_variable = { cb_created = cb_aid }
+			cb_issue_money = yes
+			set_temp_variable = { cwic_elective_paid = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { cb_aid_b > 0 } }
+			if = {
+				limit = { check_variable = { cb_funding = 2 } }
+				set_temp_variable = { cwic_loan_need = cb_aid_b }
+				cwic_choose_loan_source = yes
+				if = {
+					limit = { NOT = { check_variable = { cwic_loan_room < cb_aid_b } } }
+					set_variable = { potential_loan_total = cb_aid_b }
+					set_temp_variable = { cwic_loan_term_years = purchase_length^current_index }
+					cwic_price_standard_loan = yes
+					cwic_book_standard_loan = yes
+					set_temp_variable = { cwic_elective_paid = 1 }
+				}
+			}
+			else = {
+				set_temp_variable = { cwic_elective_cost = cb_aid_b }
+				cwic_try_elective_spend = yes
+			}
+			set_temp_variable = { cb_aid = cb_aid_b }
+			multiply_temp_variable = { cb_aid = 1000 }
+		}
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			if = {
+				limit = { check_variable = { cb_recipient = 0 } }
+				subtract_from_variable = { cb_claims = cb_aid }
+				add_to_variable = { cb_compensated = cb_aid }
+			}
+			else_if = {
+				limit = { check_variable = { cb_recipient = 1 } }
+				add_to_variable = { cb_equity^cb_pick = cb_aid }
+				add_to_variable = { cb_net = cb_aid }
+				cb_post_capital = yes
+			}
+			else = { add_to_variable = { cb_retained = cb_aid } }
+			cb_rollup = yes
+			cb_preview = yes
+		}
+	}
+}
+
+cb_divide_bank = {
+	if = {
+		limit = { cb_reorganize = yes check_variable = { cb_weight^cb_pick > 0.01 } check_variable = { cb_equity^cb_pick > 0 } }
+		cb_cancel = yes
+		set_temp_variable = { cb_key = cb_charter }
+		add_to_temp_variable = { cb_key = 54 }
+		set_temp_variable = { cb_pct = cb_share^cb_pick }
+		set_temp_variable = { cb_role = 1 }
+		if = { limit = { check_variable = { cb_charter = 3 } } set_temp_variable = { cb_role = 2 } }
+		set_temp_variable = { cb_child = cb_name^num }
+		cb_append_bank = yes
+		set_variable = { cb_weight^cb_child = cb_weight^cb_pick }
+		divide_variable = { cb_weight^cb_child = 2 }
+		subtract_from_variable = { cb_weight^cb_pick = cb_weight^cb_child }
+		set_variable = { cb_equity^cb_child = cb_equity^cb_pick }
+		divide_variable = { cb_equity^cb_child = 2 }
+		subtract_from_variable = { cb_equity^cb_pick = cb_equity^cb_child }
+		set_variable = { cb_income^cb_child = cb_income^cb_pick }
+		divide_variable = { cb_income^cb_child = 2 }
+		subtract_from_variable = { cb_income^cb_pick = cb_income^cb_child }
+		cb_rollup = yes
+		cb_preview = yes
+	}
+}
+
+# Keep source and target IDs stable, retire the source, redirect each
+# obligation once. No loan is issued or serviced as part of the transaction.
+cb_merge = {
+	if = {
+		limit = {
+			check_variable = { cb_target_bank < cb_name^num }
+			NOT = { check_variable = { cb_target_bank = cb_pick } }
+			check_variable = { cb_closed^cb_pick = 0 }
+			check_variable = { cb_closed^cb_target_bank = 0 }
+			check_variable = { cb_equity^cb_target_bank > 0 }
+			OR = { cb_distressed = yes AND = { cb_reorganize = yes NOT = { check_variable = { cb_share^cb_target_bank < 75 } } } check_variable = { cb_historical = 1 } }
+		}
+		cb_cancel = yes
+		set_temp_variable = { cb_combined = cb_value^cb_pick }
+		add_to_temp_variable = { cb_combined = cb_value^cb_target_bank }
+		if = {
+			limit = { check_variable = { cb_combined > 0 } }
+			set_temp_variable = { cb_part = cb_value^cb_pick }
+			divide_temp_variable = { cb_part = cb_combined }
+			set_temp_variable = { cb_diff = cb_share^cb_pick }
+			subtract_from_temp_variable = { cb_diff = cb_share^cb_target_bank }
+			multiply_temp_variable = { cb_diff = cb_part }
+			add_to_variable = { cb_share^cb_target_bank = cb_diff }
+		}
+		add_to_variable = { cb_equity^cb_target_bank = cb_equity^cb_pick }
+		set_variable = { cb_equity^cb_pick = 0 }
+		add_to_variable = { cb_income^cb_target_bank = cb_income^cb_pick }
+		set_variable = { cb_income^cb_pick = 0 }
+		add_to_variable = { cb_guarantees^cb_target_bank = cb_guarantees^cb_pick }
+		set_variable = { cb_guarantees^cb_pick = 0 }
+		add_to_variable = { cb_weight^cb_target_bank = cb_weight^cb_pick }
+		set_variable = { cb_weight^cb_pick = 0 }
+		for_each_loop = { array = cb_l_bank index = cb_mov
+			if = { limit = { check_variable = { cb_l_bank^cb_mov = cb_pick } } set_variable = { cb_l_bank^cb_mov = cb_target_bank } }
+		}
+		for_each_loop = { array = cb_a_lender index = cb_mov
+			if = { limit = { check_variable = { cb_a_lender^cb_mov = cb_pick } } set_variable = { cb_a_lender^cb_mov = cb_target_bank } }
+		}
+		for_each_loop = { array = cb_s_slot index = cb_mov
+			if = { limit = { check_variable = { cb_s_slot^cb_mov = cb_pick } } set_variable = { cb_s_slot^cb_mov = cb_target_bank } }
+		}
+		set_variable = { cb_closed^cb_pick = 2 }
+		set_variable = { cb_pick = cb_target_bank }
+		cb_rollup = yes
+		cb_preview = yes
+	}
+}
+
+cb_decline_history = {
+	set_temp_variable = { cb_was = cb_change }
+	cb_check_history = yes
+	if = {
+		limit = { check_variable = { cb_change = cb_was } check_variable = { cb_change > 0 } }
+		cb_mark_history = yes
+		cb_check_history = yes
+	}
+}
+
+cb_accept_history = {
+	set_temp_variable = { cb_was = cb_change }
+	set_temp_variable = { cb_amount_was = cb_event_cost }
+	cb_rollup = yes
+	cb_check_history = yes
+	if = {
+		limit = { cwic_bank_enabled = yes check_variable = { cb_change = cb_was } check_variable = { cb_change > 0 } check_variable = { cb_event_cost = cb_amount_was } }
+		set_temp_variable = { cwic_elective_paid = 1 }
+		if = {
+			limit = { check_variable = { cb_event_cost > 0 } }
+			set_temp_variable = { cwic_elective_cost = cb_event_cost }
+			divide_temp_variable = { cwic_elective_cost = 1000 }
+			clamp_temp_variable = { var = cwic_elective_cost min = 0.00001 }
+			cwic_try_elective_spend = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			cb_cancel = yes
+			cb_mark_history = yes
+			set_variable = { cb_pick = cb_origin }
+			if = {
+				limit = { check_variable = { cb_operation = 3 } }
+				set_temp_variable = { cb_historical = 1 }
+				set_variable = { cb_target_bank = cb_survivor }
+				cb_merge = yes
+				set_temp_variable = { cb_historical = 0 }
+			}
+			else_if = {
+				limit = { check_variable = { cb_operation = 2 } }
+				set_variable = { cb_pick = cb_name^num }
+				set_temp_variable = { cb_key = cb_successor }
+				set_temp_variable = { cb_pct = 100 }
+				set_temp_variable = { cb_role = 1 }
+				if = { limit = { check_variable = { cb_successor = 14 } } set_temp_variable = { cb_role = 0 } }
+				cb_append_bank = yes
+				add_to_variable = { cb_weight_sum = 1 }
+				set_variable = { cb_equity^cb_pick = cb_event_cost }
+				add_to_variable = { cwic_bank_capital = 0.01 }
+			}
+			else_if = { limit = { check_variable = { cb_operation = 1 } } set_variable = { cb_share^cb_pick = 100 } }
+			set_variable = { cb_name^cb_pick = cb_successor }
+			cb_rollup = yes
+			cb_preview = yes
+			cb_check_history = yes
+		}
+	}
+}
+
+# Only the change from the pre-existing aggregate banking engine belongs
+# here. Commercial earnings and share issues already changed a specific bank.
+cb_distribute_capital = {
+	set_temp_variable = { cb_change_m = cwic_bank_capital }
+	subtract_from_temp_variable = { cb_change_m = cb_before }
+	multiply_temp_variable = { cb_change_m = 1000 }
+	set_temp_variable = { cb_remainder = cb_change_m }
+	set_temp_variable = { cb_w = cb_weight_sum }
+	for_each_loop = {
+		array = cb_weight index = cb_alloc
+		if = {
+			limit = { check_variable = { cb_weight^cb_alloc > 0 } }
+			set_temp_variable = { cb_piece = cb_change_m }
+			divide_temp_variable = { cb_piece = cb_weight_sum }
+			multiply_temp_variable = { cb_piece = cb_weight^cb_alloc }
+			if = { limit = { check_variable = { cb_w = cb_weight^cb_alloc } } set_temp_variable = { cb_piece = cb_remainder } }
+			subtract_from_temp_variable = { cb_w = cb_weight^cb_alloc }
+			subtract_from_temp_variable = { cb_remainder = cb_piece }
+			add_to_variable = { cb_equity^cb_alloc = cb_piece }
+		}
+	}
+}
+
+cb_manage_distress = {
+	for_each_loop = {
+		array = cb_l_id index = cb_problem
+		if = {
+			limit = { check_variable = { cb_l_status^cb_problem = 1 } }
+			set_variable = { cb_cursor = cb_problem }
+			set_temp_variable = { cb_dispose = 0 }
+			if = { limit = { check_variable = { cb_l_term^cb_problem = 0 } } set_temp_variable = { cb_dispose = 1 } }
+			cb_workout = yes
+		}
+	}
+	for_each_loop = {
+		array = cb_name index = cb_problem
+		if = {
+			limit = { check_variable = { cb_closed^cb_problem = 0 } NOT = { check_variable = { cb_equity^cb_problem > 0 } } }
+			set_variable = { cb_pick = cb_problem }
+			set_variable = { cb_recipient = 1 }
+			set_variable = { cb_funding = 0 }
+			set_variable = { cb_rescue_amount = 1 }
+			subtract_from_variable = { cb_rescue_amount = cb_equity^cb_pick }
+			cb_rescue = yes
+			if = { limit = { cb_distressed = yes } cb_bankruptcy = yes }
+		}
+	}
+	if = {
+		limit = { check_variable = { cb_claims > 0.00999 } check_variable = { currentMoney > 0.1 } }
+		set_variable = { cb_rescue_amount = currentMoney }
+		multiply_variable = { cb_rescue_amount = 100 }
+		set_variable = { cb_recipient = 0 }
+		set_variable = { cb_funding = 0 }
+		cb_rescue = yes
+	}
+}

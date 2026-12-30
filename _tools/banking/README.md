@@ -1,6 +1,6 @@
 # CWIC banking and overseas investment
 
-The confirmed delivery order is central banking followed by overseas project finance. The earlier "Integrate Market System" discussion proposed banking and customs and named three starting institutions. It gave no approved rules or balance values. **The implementation choices below are provisional for review.** The existing code supplies the four regimes, baseline banking simulation, lender schedules, and Japan's resource project rules. This work leaves customs, International Markets, country campaigns, and individual commercial-bank balance sheets outside the change.
+The national banking system, overseas projects and [individual commercial banks](COMMERCIAL.md) share the Finance window. The loan catalogue supplies starting terms. Bank weights, initial ownership, risk and profitability are provisional game parameters.
 
 ## 1. Central banking
 
@@ -60,7 +60,7 @@ Japan keeps all 30 JRD missions, original interface, firms, host assessment, out
 
 ## 3. Domestic lending
 
-Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. The Treasury and a partner institution lend to domestic firms. The U.S., U.K., Japan, France, West Germany and Switzerland each have two national programmes. Other countries have two general options. The screen tracks repayments, interest, losses and time to maturity. See [Domestic lending](LENDING.md) for the catalogue, historical sources, settlement rules, content hooks and test plan.
+Open **Finance → Banking → Lending** or **Decisions → Domestic Lending**. The Treasury and a partner institution lend to domestic firms. The U.S., U.K., Japan, France, West Germany and Switzerland each have two national programmes. Other countries have two general options. The screen tracks concurrent contracts, offers, shares, bank failures and central bank purchases. See [Commercial banking](COMMERCIAL.md) for the controls and settlement rules and [Domestic lending](LENDING.md) for the original proposal catalogue and migration context.
 
 ## Content author guide
 
