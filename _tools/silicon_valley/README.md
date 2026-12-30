@@ -191,6 +191,10 @@ To change a person, a firm's decision, a bill or a president's line, edit the da
 
 To change the window, edit `build_screen.py` and rebuild; then check the text fit and look at the pictures.
 
+The window is drawn as an engineering drawing: a drafting-blue sheet with white line work and a title block. It is 1400 by 820 and is laid out for screens of 1600 by 900 or larger. `build_screen.py` draws every picture itself with `_tools/gui_kit/draw.py`, and takes the wires on the Board page from the engine's own effects, so do not edit the pictures by hand.
+
+The open page is stored on the country. In multiplayer, players who share the United States see the same page, and one player changing page does the same for the others.
+
 ```powershell
 python -B _tools/silicon_valley/build_board.py
 python -B _tools/silicon_valley/build_board.py --check
