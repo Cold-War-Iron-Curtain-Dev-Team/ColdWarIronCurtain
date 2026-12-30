@@ -238,6 +238,11 @@ SOV_KAG_reduce_domestic_bonds = {
 				multiply_temp_variable = { sov_kag_forgiven_principal = 0.10 }
 				set_temp_variable = { sov_kag_forgiven_payment = debtPaymentArray^i }
 				multiply_temp_variable = { sov_kag_forgiven_payment = 0.10 }
+				# A commercial bank that holds this loan takes the forgiven part as a loss.
+				set_temp_variable = { cwic_released = sov_kag_forgiven_principal }
+				hidden_effect = {
+					if = { limit = { check_variable = { cb_d_ref^num > 0 } } set_temp_variable = { cb_loss_event = 1 } set_temp_variable = { cb_coupon = 0 } cb_repay_debt = yes }
+				}
 				subtract_from_variable = { debtTotalsArray^i = sov_kag_forgiven_principal }
 				subtract_from_variable = { debtPaymentArray^i = sov_kag_forgiven_payment }
 			}
