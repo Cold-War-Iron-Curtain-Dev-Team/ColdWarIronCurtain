@@ -46,7 +46,6 @@ WINDOW = "USA_sv_board_window"
 POLITICS_ID = 53            # the board's entry in country_politics_list
 WIDTH, HEIGHT = 1400, 820   # laid out for a screen of 1600 by 900 or larger
 PAGE_X, PAGE_Y, PAGE_W, PAGE_H = 20, 100, 1360, 640
-OLD_PAGE_W = 1140           # the pages not yet redrawn for the wider sheet sit centred at this width
 TAB_W, TAB_H = 186, 32
 TITLE_BLOCK = (20, 750, 1360, 58)       # x, y, width, height of the strip along the bottom of the sheet
 TITLE_CELLS = (("cards", 0, 500), ("attention", 500, 280), ("programs", 780, 160), ("crises", 940, 140), ("sheet", 1080, 280))
@@ -315,6 +314,28 @@ def wiring():
     return moves, feeds
 
 
+TAG_COLOURS = {"green": (GREEN, "§G"), "amber": (AMBER, "§Y"), "red": (RED, "§R"), "blue": (BLUE, ""), "grey": (EDGE, "§g")}
+
+
+def tag_sprite(colour, width):
+    """The frame of a status tag: a dark field edged in the status colour, with a block of it on the left."""
+    art = Canvas(width, 20, BAND)
+    art.frame(0, 0, width, 20, TAG_COLOURS[colour][0])
+    art.rect(0, 0, 6, 20, TAG_COLOURS[colour][0])
+    return sprite(f"GFX_USA_sv_tag_{colour}_{width}", f"tag_{colour}_{width}.png", art.png())
+
+
+def exclusive(triggers):
+    """For triggers tried in order, the trigger under which each one is the first to hold. None stands for 'otherwise'."""
+    out, earlier = [], []
+    for trigger in triggers:
+        parts = ([trigger] if trigger else []) + [f"NOT = {{ AND = {{ {old} }} }}" for old in earlier]
+        out.append(" ".join(parts) or "always = yes")
+        if trigger:
+            earlier.append(trigger)
+    return out
+
+
 def button_sprite(width, height):
     return sprite(f"GFX_USA_sv_button_{width}x{height}", f"button_{width}x{height}.png",
                   framed(width, height, BUTTON, BUTTON_EDGE), '\t\teffectFile = "gfx/FX/buttonstate.lua"\n')
@@ -365,9 +386,25 @@ class Box:
         extra += "\n\talwaystransparent = yes" if through else ""
         self.items.append(f'iconType = {{\n\tname = "{name}"\n\tspriteType = "{sprite_name}"\n\tposition = {{ x = {x} y = {y} }}{extra}\n}}')
 
-    def bar(self, name, x, y, width, height, colour, variable):
-        self.icon(name, x, y, bar_sprite(width, height, colour))
+    def bar(self, name, x, y, width, height, colour, variable, tip=None):
+        self.icon(name, x, y, bar_sprite(width, height, colour), tip=tip)
         PROPS[name] = f"frame = {variable}"
+
+    def tags(self, name, x, y, entries, width=104, base=True):
+        """A status tag: one word in a frame. entries: (trigger or None, colour, word); the first that holds is shown.
+
+        The frame is grey. A red or amber status, which wants the player's eye, lays its own frame over it."""
+        if base:
+            self.icon(f"{name}_frame", x, y, tag_sprite("grey", width))
+        firsts, words = exclusive([trigger for trigger, _colour, _word in entries]), []
+        for index, (trigger, colour, word) in enumerate(entries):
+            if colour in ("red", "amber"):
+                self.icon(f"{name}_{index}", x, y, tag_sprite(colour, width))
+                TRIGGERS[f"{name}_{index}_visible"] = firsts[index]
+            code = TAG_COLOURS[colour][1]
+            slug = re.sub(r"\W+", "_", word.lower()).strip("_")
+            words.append((trigger, loc(f"USA_sv_ui_tag_{colour}_{slug}", code + word + ("§!" if code else ""))))
+        self.text(f"{name}_word", x + 8, y + 1, width - 10, 18, selector(f"USA_sv_ui_{name}", words), align="centre", through=True)
 
     def button(self, name, x, y, width, height, label=None, tip=None, font="hoi_16mbs", extra="", art=None):
         lines = [f'buttonType = {{\n\tname = "{name}"\n\tposition = {{ x = {x} y = {y} }}\n\tquadTextureSprite = "{art or button_sprite(width, height)}"']
@@ -475,7 +512,9 @@ def board_tab(page):
         y = meter_y[key] - 30
         meters.text(f"sv_meter_{key}_name", 14, y, 200, 18, loc(f"USA_sv_ui_meter_{key}", name), "hoi_18mbs")
         meters.text(f"sv_meter_{key}_value", 266, y, 100, 18, f"[?USA_sv_{key}|0]", "hoi_18mbs", "right")
-        meters.bar(f"sv_meter_{key}_bar", 14, y + 24, 352, 12, "blue", f"USA_sv_ui_{key}")
+        pulls = [f"{LEVER_NAMES[lever]} ({weight:+g} a step)" for (lever, meter), weight in moves.items() if meter == key]
+        tip = loc(f"USA_sv_ui_meter_{key}_tip", ("Its target is moved by " + " and ".join(pulls) + ".") if pulls else "No lever moves its target.")
+        meters.bar(f"sv_meter_{key}_bar", 14, y + 24, 352, 12, "blue", f"USA_sv_ui_{key}", tip)
         meters.text(f"sv_meter_{key}_note", 14, y + 42, 352, 36, loc(f"USA_sv_ui_meter_{key}_note", note))
 
     # The three sites, on the right, each with the wires of the meters that feed it.
@@ -487,7 +526,9 @@ def board_tab(page):
         card.text(f"sv_site_{key}_place", 14, 36, 352, 18, selector(f"USA_sv_ui_place_{key}", site_place(key)))
         card.text(f"sv_site_{key}_label", 14, 62, 200, 18, loc("USA_sv_ui_momentum", "Momentum"))
         card.text(f"sv_site_{key}_value", 266, 62, 100, 18, f"[?USA_sv_{key}|0]", align="right")
-        card.bar(f"sv_site_{key}_bar", 14, 84, 352, 12, colour, f"USA_sv_ui_{key}")
+        names = {meter: label for meter, label, _note in METERS}
+        draws = [f"{names[meter]} {round(abs(share) * 100)}%" + (" against it" if share < 0 else "") for (meter, site), share in feeds.items() if site == key]
+        card.bar(f"sv_site_{key}_bar", 14, 84, 352, 12, colour, f"USA_sv_ui_{key}", loc(f"USA_sv_ui_site_{key}_tip", "Its Momentum target is drawn from " + ", ".join(draws) + "."))
         # A mark on the bar at the Momentum the next breakthrough needs.
         done = [f"has_country_flag = {flag}"] if flag else []
         for item in sorted((c for c in CARDS if c["site"] == key), key=lambda c: tuple(int(p) for p in c["date"].split("."))):
@@ -560,20 +601,25 @@ def next_card(site, flag):
 
 
 def case_state(page, date, pending, moot):
-    """Where one showdown stands, as the entries of a selector."""
-    entries = []
+    """Where one showdown stands: (trigger, colour, word, text key), tried in order."""
+    rows = []
     for index, letter in enumerate("abc"):
         try:
             answer = hand_text(f"USA_SV.{page}.{letter}")
         except AssertionError:
             break
-        entries.append((f"has_country_flag = USA_sv_sd_{page} check_variable = {{ USA_sv_ans_{page} = {index + 1} }}",
-                        loc(f"USA_sv_ui_case_{page}_{letter}", f"Decided: §Y{answer}§!")))
-    entries.append((f"has_country_flag = USA_sv_sd_{page}", loc("USA_sv_ui_case_open", "§RBefore you now.§! Answer the page.")))
+        rows.append((f"has_country_flag = USA_sv_sd_{page} check_variable = {{ USA_sv_ans_{page} = {index + 1} }}", "green", "Decided",
+                     loc(f"USA_sv_ui_case_{page}_{letter}", f"§Y{answer}§!")))
+    rows.append((f"has_country_flag = USA_sv_sd_{page}", "red", "Before you", loc("USA_sv_ui_case_open", "Answer the page.")))
     if moot:
-        entries.append((moot, loc("USA_sv_ui_case_moot", "§gWill not arise.§!")))
-    entries.append((None, loc(f"USA_sv_ui_case_{page}_due", pending or f"Expected {date}.")))
-    return entries
+        rows.append((moot, "grey", "Will not arise", loc("USA_sv_ui_none", "")))
+    rows.append((None, "blue", "Expected", loc(f"USA_sv_ui_case_{page}_due", pending) if pending else loc("USA_sv_ui_none", "")))
+    return rows
+
+
+def cases_waiting():
+    """Holds while a showdown is before the player and has no answer."""
+    return "OR = { " + " ".join(f"AND = {{ has_country_flag = USA_sv_sd_{page} check_variable = {{ USA_sv_ans_{page} = 0 }} }}" for page, *_ in PAGES) + " }"
 
 
 def next_case():
@@ -590,90 +636,94 @@ def next_case():
 
 def laws_table(page):
     """The nineteen bills before Congress that touch the field."""
-    table = page.box("sv_laws", 0, 0, 1140, 640, panel(1140, 640))
+    table = page.box("sv_laws", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H))
     TRIGGERS["sv_laws_visible"] = "check_variable = { USA_sv_view_docket = 1 }"
-    table.text("sv_laws_title", 14, 10, 700, 22, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"), "hoi_20bs")
-    columns = ((14, 430, "bill", "Bill"), (454, 230, "state", "Where it stands"), (694, 270, "stakes", "Who has a stake"), (974, 152, "moves", "If it passes"))
+    table.text("sv_laws_title", 14, 10, 900, 22, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"), HEAD_FONT)
+    columns = ((14, 470, "bill", "Bill"), (494, 300, "state", "Where it stands"), (804, 350, "stakes", "Who has a stake"), (1164, 182, "moves", "If it passes"))
     for x, width, key, text in columns:
         table.text(f"sv_laws_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_laws_head_{key}", text), "hoi_18mbs")
-    table.icon("sv_laws_rule", 14, 62, rule(1112, 1, EDGE, "rule"))
+    table.icon("sv_laws_rule", 14, 62, rule(PAGE_W - 28, 1, EDGE, "rule"))
     for index, law in enumerate(EXTENSIONS["docket"]):
         y, name = 70 + index * 27, f"sv_law_{law['id']}"
-        table.text(f"{name}_bill", 14, y, 430, 18, law["title"])
-        table.text(f"{name}_state", 454, y, 230, 18, law["status"])
-        table.text(f"{name}_stakes", 694, y, 270, 18, loc(f"USA_sv_ui_law_stakes_{law['id']}", ", ".join(BLOC_NAMES[bloc] for bloc in law["stakes"])))
-        table.text(f"{name}_moves", 974, y, 152, 18, loc(f"USA_sv_ui_law_moves_{law['meter']}", f"{law['meter'].title()} §G+1§!"))
-    table.text("sv_laws_note", 14, 588, 1110, 38, loc("USA_sv_ui_laws_note", "A bill that is defeated lowers its meter by 1 instead. An allied bloc with a stake adds to a bill's support in the House and a hostile one takes from it; while the vote is short, an ally can be called on from The Firms."))
+        table.text(f"{name}_bill", 14, y, 470, 18, law["title"])
+        table.text(f"{name}_state", 494, y, 300, 18, law["status"])
+        table.text(f"{name}_stakes", 804, y, 350, 18, loc(f"USA_sv_ui_law_stakes_{law['id']}", ", ".join(BLOC_NAMES[bloc] for bloc in law["stakes"])))
+        table.text(f"{name}_moves", 1164, y, 182, 18, loc(f"USA_sv_ui_law_moves_{law['meter']}", f"{law['meter'].title()} §G+1§!"))
+    table.text("sv_laws_note", 14, 594, PAGE_W - 28, 38, loc("USA_sv_ui_laws_note", "A bill that is defeated lowers its meter by 1 instead. An allied bloc with a stake adds to a bill's support in the House and a hostile one takes from it; while the vote is short, an ally can be called on from The Firms."))
 
 
 def docket_tab(page):
-    table = page.box("sv_docket", 0, 0, 1140, 640, panel(1140, 640))
+    table = page.box("sv_docket", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H))
     TRIGGERS["sv_docket_visible"] = "check_variable = { USA_sv_view_docket = 0 }"
     laws_table(page)
-    switch(page, "sv_view_docket", 926, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
-    table.text("sv_docket_title", 14, 10, 700, 22, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"), "hoi_20bs")
-    for x, width, key, text in ((14, 170, "date", "Date"), (190, 380, "case", "Case"), (580, 540, "state", "Where it stands")):
+    switch(page, "sv_view_docket", PAGE_W - 214, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
+    table.text("sv_docket_title", 14, 10, 900, 22, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"), HEAD_FONT)
+    for x, width, key, text in ((14, 170, "date", "Date"), (190, 430, "case", "Case"), (630, 700, "state", "Where it stands")):
         table.text(f"sv_docket_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_docket_head_{key}", text), "hoi_18mbs")
-    table.icon("sv_docket_rule", 14, 62, rule(1112, 1, EDGE, "rule"))
+    table.icon("sv_docket_rule", 14, 62, rule(PAGE_W - 28, 1, EDGE, "rule"))
     for index, (number, date, pending, moot) in enumerate(PAGES):
-        y = 70 + index * 43
+        y, state = 70 + index * 43, case_state(number, date, pending, moot)
         table.text(f"sv_case_{number}_date", 14, y, 170, 18, loc(f"USA_sv_ui_case_{number}_date", date))
-        table.text(f"sv_case_{number}_title", 190, y, 380, 18, loc(f"USA_sv_ui_case_{number}_title", hand_text(f"USA_SV.{number}.t")), "hoi_18mbs")
-        table.text(f"sv_case_{number}_state", 580, y, 544, 38, selector(f"USA_sv_ui_case_{number}", case_state(number, date, pending, moot)))
+        table.text(f"sv_case_{number}_title", 190, y, 430, 18, loc(f"USA_sv_ui_case_{number}_title", hand_text(f"USA_SV.{number}.t")), "hoi_18mbs")
+        table.tags(f"sv_case_{number}_tag", 630, y - 1, [(trigger, colour, word) for trigger, colour, word, _key in state], 124)
+        table.text(f"sv_case_{number}_state", 766, y, 580, 38, selector(f"USA_sv_ui_case_{number}", [(trigger, key) for trigger, _colour, _word, key in state]))
 
 
 def bloc_state(bloc):
-    """What a bloc is to Washington, as the entries of a selector."""
-    key, entries = bloc["key"], []
+    """What a bloc is to Washington: (trigger, colour, word, what follows from it), tried in order."""
+    key, rows = bloc["key"], []
     if bloc.get("open_flag"):
-        entries.append((f"NOT = {{ has_country_flag = {bloc['open_flag']} }}", loc("USA_sv_ui_state_unfounded", "§gNot yet founded.§!")))
+        rows.append((f"NOT = {{ has_country_flag = {bloc['open_flag']} }}", "grey", "Not founded", "§gIt has not been founded yet.§!"))
     if bloc.get("from"):
-        entries.append((f"NOT = {{ date > {bloc['from']} }}", loc("USA_sv_ui_state_abroad", "§gNot yet in the American market.§!")))
-    hostile = "§RHostile.§! It answers nothing Washington asks of it."
+        rows.append((f"NOT = {{ date > {bloc['from']} }}", "grey", "Abroad", "§gNot yet in the American market.§!"))
+    hostile = "It answers nothing Washington asks of it."
     if bloc.get("site"):
-        hostile = f"§RHostile.§! Its breakthroughs need {BLOC_TABLE['hostile_bar']} more Momentum while it stays so."
-    words = (hostile,
-             "§OCool.§! It expects nothing from Washington.",
-             "§YNeutral.§!",
-             "§GWarm.§! It counts Washington a friend.",
-             "§GAllied.§! It will hear Washington out.",
-             "§RIt holds the government.§! The Antitrust Division is stood down and the field closes.")
-    for state, text in enumerate(words):
-        tag = "site" if state == 0 and bloc.get("site") else "any"
-        entries.append((f"check_variable = {{ USA_sv_state_{key} = {state} }}", loc(f"USA_sv_ui_state_{state}_{tag}", text)))
-    entries.append((None, loc("USA_sv_ui_state_2_any", "§YNeutral.§!")))
-    return entries
+        hostile = f"Its breakthroughs need {BLOC_TABLE['hostile_bar']} more Momentum while it stays so."
+    neutral = f"Allied when Standing is above {BLOC_TABLE['allied_above']}, hostile when it is below {BLOC_TABLE['hostile_below']}."
+    words = (("red", "Hostile", hostile), ("amber", "Cool", "It expects nothing from Washington."), ("blue", "Neutral", neutral),
+             ("green", "Warm", "It counts Washington a friend."), ("green", "Allied", "It will hear Washington out."),
+             ("red", "In power", "It holds the government. The Antitrust Division is stood down and the field closes."))
+    for state, (colour, word, text) in enumerate(words):
+        rows.append((f"check_variable = {{ USA_sv_state_{key} = {state} }}", colour, word, text))
+    rows.append((None, "blue", "Neutral", neutral))
+    return rows
 
 
 def firms_tab(page):
     colours = {key: colour for key, _name, _flag, colour in SITES}
+    zero = rule(2, 16, LINE, "zero")
+    share_tip = loc("USA_sv_ui_share_tip", f"The six shares always sum to 100. Each month a share moves {BLOC_TABLE['share_step']} of a point toward what the bloc's strength and the size of its trade earn it.")
+    stand_tip = loc("USA_sv_ui_standing_tip", f"From -100 to 100; the white mark is 0. Each month it moves {BLOC_TABLE['standing_step']} of a point toward what the levers earn it. A showdown's answer and a request granted or refused move it at once. A request left to lapse costs {-BLOC_TABLE['lapse_standing']}.")
     for index, bloc in enumerate(BLOCS):
-        key = bloc["key"]
+        key, state = bloc["key"], bloc_state(bloc)
         asks = [ask for ask in ASKS if ask["bloc"] == key]
-        card = page.box(f"sv_firm_{key}", (index % 3) * 384, (index // 3) * 326, 372, 314, panel(372, 314, "card"))
-        card.text(f"sv_firm_{key}_name", 14, 10, 344, 22, f"USA_sv_bloc_{key}", "hoi_20bs")
-        card.text(f"sv_firm_{key}_for", 14, 36, 344, 36, f"USA_sv_bloc_{key}_for")
+        card = page.box(f"sv_firm_{key}", (index % 3) * 458, (index // 3) * 326, 444, 314, panel(444, 314, "card"))
+        card.text(f"sv_firm_{key}_name", 14, 10, 300, 22, f"USA_sv_bloc_{key}", HEAD_FONT)
+        card.tags(f"sv_firm_{key}_tag", 326, 9, [(trigger, colour, word) for trigger, colour, word, _text in state])
+        card.text(f"sv_firm_{key}_for", 14, 36, 416, 36, f"USA_sv_bloc_{key}_for")
         card.text(f"sv_firm_{key}_share_label", 14, 78, 240, 18, loc("USA_sv_ui_share", "Share of the field"))
-        card.text(f"sv_firm_{key}_share_value", 258, 78, 100, 18, loc(f"USA_sv_ui_share_value_{key}", f"[?USA_sv_share_{key}|0]%"), align="right")
-        card.bar(f"sv_firm_{key}_share_bar", 14, 100, 344, 12, colours.get(key, "blue"), f"USA_sv_ui_share_{key}")
+        card.text(f"sv_firm_{key}_share_value", 330, 78, 100, 18, loc(f"USA_sv_ui_share_value_{key}", f"[?USA_sv_share_{key}|0]%"), align="right")
+        card.bar(f"sv_firm_{key}_share_bar", 14, 100, 416, 12, colours.get(key, "blue"), f"USA_sv_ui_share_{key}", share_tip)
         card.text(f"sv_firm_{key}_stand_label", 14, 120, 240, 18, loc("USA_sv_ui_standing", "Standing with Washington"))
-        card.text(f"sv_firm_{key}_stand_value", 258, 120, 100, 18, f"[?USA_sv_stand_{key}|+0]", align="right")
-        card.bar(f"sv_firm_{key}_stand_bar", 14, 142, 344, 8, "amber", f"USA_sv_ui_stand_{key}")
-        card.text(f"sv_firm_{key}_state", 14, 158, 344, 54, selector(f"USA_sv_ui_state_{key}", bloc_state(bloc)))
-        card.text(f"sv_firm_{key}_ask_head", 14, 216, 200, 18, loc("USA_sv_ui_ask_head", "Its request"), "hoi_18mbs")
+        card.text(f"sv_firm_{key}_stand_value", 330, 120, 100, 18, f"[?USA_sv_stand_{key}|+0]", align="right")
+        card.bar(f"sv_firm_{key}_stand_bar", 14, 142, 416, 8, "amber", f"USA_sv_ui_stand_{key}", stand_tip)
+        card.icon(f"sv_firm_{key}_zero", 14 + 207, 138, zero, through=True)
+        card.text(f"sv_firm_{key}_state", 14, 158, 416, 36, selector(f"USA_sv_ui_state_{key}", [
+            (trigger, loc(f"USA_sv_ui_state_{key}_{row}", text)) for row, (trigger, _colour, _word, text) in enumerate(state)]))
+        card.text(f"sv_firm_{key}_ask_head", 14, 204, 200, 18, loc("USA_sv_ui_ask_head", "Its request"), "hoi_18mbs")
         if key in build_board.refusal_reach(BLOC_TABLE):     # only where its requests come close enough together
-            card.text(f"sv_firm_{key}_refusals", 200, 218, 158, 18, loc(f"USA_sv_ui_refusals_{key}", f"Refusals counted: [?USA_sv_ui_refuse_{key}|0] of {BLOC_TABLE['refusals_to_hostile']}"), align="right")
+            card.text(f"sv_firm_{key}_refusals", 230, 206, 200, 18, loc(f"USA_sv_ui_refusals_{key}", f"Refusals counted: [?USA_sv_ui_refuse_{key}|0] of {BLOC_TABLE['refusals_to_hostile']}"), align="right")
         entries = [(f"check_variable = {{ USA_sv_ask_{key} = {ask['id']} }}",
                     loc(f"USA_sv_ui_ask_{ask['id']}", f"§Y{ask['title']}§!\\nAnswer by {month_year(ask['until'])}, or it lapses."))
                    for ask in asks]
         entries.append((None, loc("USA_sv_ui_ask_none", "It asks nothing of Washington at present.")))
-        card.text(f"sv_firm_{key}_ask", 14, 238, 344, 38, selector(f"USA_sv_ui_ask_{key}", entries))
+        card.text(f"sv_firm_{key}_ask", 14, 226, 416, 38, selector(f"USA_sv_ui_ask_{key}", entries))
         for part, letter, label, x in (("grant", "a", "Grant", 14), ("refuse", "b", "Refuse", 122)):
             name = f"sv_firm_{key}_{part}"
             tips = [(f"check_variable = {{ USA_sv_ask_{key} = {ask['id']} }}", f"USA_SVA.{ask['id']}.{letter}_tt") for ask in asks]
             tips.append((None, "USA_sv_ui_ask_none"))
             tip = loc(f"USA_sv_ui_{part}_tip_{key}", selector(f"USA_sv_ui_{part}_words_{key}", tips))
-            card.button(name, x, 282, 100, 26, loc(f"USA_sv_ui_{part}", label), tip)
+            card.button(name, x, 276, 100, 26, loc(f"USA_sv_ui_{part}", label), tip)
             TRIGGERS[f"{name}_visible"] = f"check_variable = {{ USA_sv_ask_{key} > 0 }}"
             EFFECTS[f"{name}_click"] = f"USA_sv_bloc_{key}_{part} = yes"
         favour_button(card, next(row for row in EXTENSIONS["firms"] if row["bloc"] == key))
@@ -683,7 +733,7 @@ def favour_button(card, row):
     """An ally with a stake in the technology bill on the floor can be asked to lobby the House for it."""
     key = row["bloc"]
     name = f"sv_firm_{key}_favour"
-    card.button(name, 230, 282, 128, 26, loc("USA_sv_ui_favour", "Call in a favor"), loc(f"USA_sv_ui_favour_tip_{key}", row["tooltip"]))
+    card.button(name, 302, 276, 128, 26, loc("USA_sv_ui_favour", "Call in a favor"), loc(f"USA_sv_ui_favour_tip_{key}", row["tooltip"]))
     stakes = " ".join(f"check_variable = {{ usa_current_legislation = token:{law['token']} }}" for law in EXTENSIONS["docket"] if key in law["stakes"])
     TRIGGERS[f"{name}_visible"] = f"has_country_flag = law_passing OR = {{ {stakes} }}"
     TRIGGERS[f"{name}_click_enabled"] = f"{row['click_enabled']} = yes"
@@ -699,86 +749,122 @@ def switch(box, name, x, y, variable, first, second):
         EFFECTS[f"{button}_click"] = f"set_variable = {{ {variable} = {side} }}"
 
 
+def initials(name):
+    """The first letters of a first name and a surname: J. C. R. Licklider is JL, Thomas Watson Jr. is TW."""
+    words = [word for word in name.replace(".", " ").split() if word.lower() not in ("jr", "sr")]
+    return (words[0][0] + words[-1][0]).upper()
+
+
 def people_tab(page):
-    head = page.box("sv_people_head", 0, 0, 1140, 36)
-    head.text("sv_people_title", 2, 6, 900, 22, loc("USA_sv_ui_people_title", "Those Who Made the Field"), "hoi_20bs")
+    head = page.box("sv_people_head", 0, 0, PAGE_W, 36)
+    head.text("sv_people_title", 2, 6, 900, 22, loc("USA_sv_ui_people_title", "Those Who Made the Field"), HEAD_FONT)
     TRIGGERS["sv_people_title_visible"] = "check_variable = { USA_sv_view_people = 0 }"
-    head.text("sv_choices_title", 2, 6, 900, 22, loc("USA_sv_ui_choices_title", "What the Firms Decided"), "hoi_20bs")
+    head.text("sv_choices_title", 2, 6, 900, 22, loc("USA_sv_ui_choices_title", "What the Firms Decided"), HEAD_FONT)
     TRIGGERS["sv_choices_title_visible"] = "check_variable = { USA_sv_view_people = 1 }"
-    switch(head, "sv_view_people", 940, 4, "USA_sv_view_people", "Show the people", "Show the decisions")
+    switch(head, "sv_view_people", PAGE_W - 200, 4, "USA_sv_view_people", "Show the people", "Show the decisions")
 
-    cards = page.box("sv_people", 0, 40, 1140, 600)
+    # The people stand in runs by employer, each run under its heading. Those not in their role at present are shaded.
+    cards = page.box("sv_people", 0, 40, PAGE_W, 600)
     TRIGGERS["sv_people_visible"] = "check_variable = { USA_sv_view_people = 0 }"
-    for index, person in enumerate(EXTENSIONS["people"]):
-        key = f"sv_person_{person['id']}"
-        card = cards.box(key, (index % 5) * 230, (index // 5) * 151, 220, 145, panel(220, 145, "card"))
-        card.icon(f"{key}_portrait", 8, 8, PORTRAIT, 0.35, person["effect"])
-        PROPS[f"{key}_portrait"] = f'image = "{person["portrait"]}"'
-        card.text(f"{key}_name", 70, 8, 144, 20, person["name"], "hoi_18mbs")
-        card.text(f"{key}_employer", 70, 30, 144, 18, person["employer"])
-        card.text(f"{key}_status", 70, 50, 144, 18, person["status"])
-        card.text(f"{key}_agenda", 8, 86, 206, 56, person["agenda"])
+    order = ("bell", "arpa", "valley", "ibm", "r128", "ms", "japan", "justice")
+    records = {person["id"]: person for person in json.loads((HERE / "extensions/people.json").read_text(encoding="utf-8"))}
+    assert {record["bloc"] for record in records.values()} <= set(order), "a person's employer has no place on the page"
+    people = sorted(EXTENSIONS["people"], key=lambda person: order.index(records[person["id"]]["bloc"]))     # a stable sort: the file's order within a run
+    frame = Canvas(56, 56, TRACK)
+    frame.frame(0, 0, 56, 56, EDGE)
+    frame.corners(0, 0, 56, 56, LINE, 8, 2)
+    badge = sprite("GFX_USA_sv_initials", "initials.png", frame.png())
+    shade = sprite("GFX_USA_sv_shade_262x126", "shade_262x126.png", Canvas(262, 126, (6, 18, 40, 150)).png())
+    for index, person in enumerate(people):
+        record, key = records[person["id"]], f"sv_person_{person['id']}"
+        column, top = index % 5, (index // 5) * 148
+        if column == 0 or records[people[index - 1]["id"]]["bloc"] != record["bloc"]:      # a run starts here
+            run = 1
+            while column + run < 5 and index + run < len(people) and records[people[index + run]["id"]]["bloc"] == record["bloc"]:
+                run += 1
+            cards.text(f"{key}_group", column * 274 + 2, top, 258, 18, f"USA_sv_employer_{record['bloc']}", "hoi_18mbs")
+            cards.icon(f"{key}_group_rule", column * 274, top + 19, rule(run * 274 - 12, 1, LINE, "group"))
+        card = cards.box(key, column * 274, top + 22, 262, 126, panel(262, 126, "card"))
+        if record["portrait"]:
+            card.icon(f"{key}_portrait", 8, 8, PORTRAIT, 0.26, person["effect"])
+            PROPS[f"{key}_portrait"] = f'image = "{person["portrait"]}"'
+        else:       # no photograph that the mod may use: the initials, in a drafting frame
+            card.icon(f"{key}_badge", 8, 8, badge, tip=person["effect"])
+            card.text(f"{key}_initials", 8, 26, 56, 22, loc(f"USA_sv_ui_initials_{person['id']}", initials(record["name"])), "ZX_Eurostile_18", "centre", through=True)
+        card.text(f"{key}_name", 72, 8, 184, 20, person["name"], "hoi_18mbs")
+        card.text(f"{key}_employer", 72, 30, 184, 18, person["employer"])
+        card.text(f"{key}_status", 72, 50, 184, 18, person["status"])
+        card.text(f"{key}_agenda", 8, 70, 246, 54, person["agenda"])
+        card.icon(f"{key}_shade", 0, 0, shade, through=True)
+        TRIGGERS[f"{key}_shade_visible"] = f"OR = {{ check_variable = {{ USA_sv_person_{person['id']}_status = 0 }} check_variable = {{ USA_sv_person_{person['id']}_status = 2 }} }}"
 
-    choices = page.box("sv_choices", 0, 40, 1140, 600, panel(1140, 600))
+    choices = page.box("sv_choices", 0, 40, PAGE_W, 600, panel(PAGE_W, 600))
     TRIGGERS["sv_choices_visible"] = "check_variable = { USA_sv_view_people = 1 }"
-    choices.text("sv_choices_note", 14, 10, 1110, 36, loc("USA_sv_ui_choices_note", "Six decisions were the firms' own to make. An allied firm asks Washington first and will hear its advice; any other decides by its market and by how it stands with Washington."))
+    choices.text("sv_choices_note", 14, 10, PAGE_W - 28, 36, loc("USA_sv_ui_choices_note", "Six decisions were the firms' own to make. An allied firm asks Washington first and will hear its advice; any other decides by its market and by how it stands with Washington."))
     for index, choice in enumerate(EXTENSIONS["decisions"]):
         y, key = 62 + index * 88, f"sv_choice_{choice['key']}"
-        choices.icon(f"{key}_rule", 14, y - 8, rule(1112, 1, EDGE, "rule"))
+        choices.icon(f"{key}_rule", 14, y - 8, rule(PAGE_W - 28, 1, EDGE, "rule"))
         choices.text(f"{key}_date", 14, y, 170, 18, loc(f"USA_sv_ui_choice_date_{choice['key']}", month_year(choice["date"])))
         choices.text(f"{key}_firm", 190, y, 200, 18, f"USA_sv_bloc_{choice['bloc']}")
-        choices.text(f"{key}_title", 400, y, 720, 20, choice["title"], "hoi_18mbs")
-        choices.text(f"{key}_result", 400, y + 26, 720, 36, choice["result"])
+        choices.text(f"{key}_title", 400, y, 940, 20, choice["title"], "hoi_18mbs")
+        choices.text(f"{key}_result", 400, y + 26, 940, 36, choice["result"])
 
 
 def program_state(program):
+    """Where a program stands: (trigger, colour, word, text key), tried in order."""
     key, cost = program["key"], program["cost"]
     done, seeded, need = (f"has_country_flag = USA_sv_prog_{kind}_{key}" for kind in ("done", "seeded", "need"))
-    return [
-        (done, loc("USA_sv_ui_prog_done", "§GDelivered.§!")),
-    ] + ([(f"check_variable = {{ USA_sv_prog_{key} > 0 }} {seeded}", loc("USA_sv_ui_prog_seeded", "Under way since before this campaign."))] if program["need"] else []) + [
-        (f"check_variable = {{ USA_sv_prog_{key} > 0 }}", loc(f"USA_sv_ui_prog_run_{key}", f"Under way: [?USA_sv_ui_prog_{key}|0] per cent.")),
-        (f"NOT = {{ USA_sv_agency_{program['agency']} = yes }}", loc("USA_sv_ui_prog_no_agency", "§gIts agency does not exist.§!")),
-        (f"NOT = {{ date > {program['start']} }}", loc(f"USA_sv_ui_prog_due_{key}", f"Expected {month_year(program['start'])}. Takes {cost} Attention.")),
-        (f"NOT = {{ date < {program['closes']} }}", loc("USA_sv_ui_prog_missed", "§RMissed.§! The moment has passed.") if program["need"]
-         else loc("USA_sv_ui_prog_refused", "§gRefused, as on the record.§!")),
-    ] + ([
-        (need, loc(f"USA_sv_ui_prog_behind_{key}", f"§RBehind§! since {month_year(program['need'])}. Takes {cost} Attention.")),
-        (None, loc(f"USA_sv_ui_prog_open_{key}", f"§YOpen.§! Takes {cost} Attention. Needed by {month_year(program['need'])}.")),
-    ] if program["need"] else [
-        (None, loc(f"USA_sv_ui_prog_open_{key}", f"§YOpen§! until {month_year(program['closes'])}. Takes {cost} Attention.")),
-    ])
+    running = f"check_variable = {{ USA_sv_prog_{key} > 0 }}"
+    rows = [(done, "green", "Delivered", loc("USA_sv_ui_none", ""))]
+    if program["need"]:
+        rows.append((f"{running} {seeded}", "blue", "Under way", loc("USA_sv_ui_prog_seeded", "Since before this campaign.")))
+    rows += [(running, "blue", "Under way", loc(f"USA_sv_ui_prog_run_{key}", f"[?USA_sv_ui_prog_{key}|0] per cent done.")),
+             (f"NOT = {{ USA_sv_agency_{program['agency']} = yes }}", "grey", "No agency", loc("USA_sv_ui_prog_no_agency", "§gIts agency does not exist.§!")),
+             (f"NOT = {{ date > {program['start']} }}", "grey", "Expected", loc(f"USA_sv_ui_prog_due_{key}", f"{month_year(program['start'])}. Takes {cost} Attention."))]
+    if program["need"]:
+        rows += [(f"NOT = {{ date < {program['closes']} }}", "red", "Missed", loc("USA_sv_ui_prog_missed", "§gThe moment has passed.§!")),
+                 (need, "red", "Behind", loc(f"USA_sv_ui_prog_behind_{key}", f"Since {month_year(program['need'])}. Takes {cost} Attention.")),
+                 (None, "amber", "Open", loc(f"USA_sv_ui_prog_open_{key}", f"Takes {cost} Attention. Needed by {month_year(program['need'])}."))]
+    else:
+        rows += [(f"NOT = {{ date < {program['closes']} }}", "grey", "Refused", loc("USA_sv_ui_prog_refused", "§gAs on the record.§!")),
+                 (None, "amber", "Open", loc(f"USA_sv_ui_prog_open_{key}", f"Until {month_year(program['closes'])}. Takes {cost} Attention."))]
+    return rows
 
 
 def washington_tab(page):
     table = PROGRAM_TABLE
-    strip = page.box("sv_attention", 0, 0, 1140, 52, panel(1140, 52))
-    strip.text("sv_attention_value", 14, 14, 330, 22, loc("USA_sv_ui_attention", f"Attention to give: §Y[?USA_sv_attention|0]§! of {table['attention_most']}"), "hoi_20bs")
-    strip.text("sv_attention_note", 350, 8, 776, 38, loc("USA_sv_ui_attention_note", f"{table['attention_a_year']} more each January. A lever step, a program or a staffed case takes it, and so does a lever held at its top setting, each January. A program answers a need that arrives on its day whether Washington is ready or not."))
+    strip = page.box("sv_attention", 0, 0, PAGE_W, 52, panel(PAGE_W, 52))
+    strip.text("sv_attention_value", 14, 15, 330, 22, loc("USA_sv_ui_attention", f"Attention to give: §Y[?USA_sv_attention|0]§! of {table['attention_most']}"), "hoi_20bs")
+    strip.text("sv_attention_note", 350, 8, PAGE_W - 364, 38, loc("USA_sv_ui_attention_note", f"{table['attention_a_year']} more each January. A lever step, a program or a staffed case takes it, and so does a lever held at its top setting, each January. A program answers a need that arrives on its day whether Washington is ready or not."))
     for index, agency in enumerate(table["agencies"]):
         akey = agency["key"]
-        card = page.box(f"sv_agency_{akey}", (index % 3) * 384, 64 + (index // 3) * 294, 372, 282, panel(372, 282, "card"))
-        card.text(f"sv_agency_{akey}_name", 14, 10, 344, 22, f"USA_sv_agency_{akey}", "hoi_20bs")
+        card = page.box(f"sv_agency_{akey}", (index % 3) * 458, 64 + (index // 3) * 294, 444, 282, panel(444, 282, "card"))
+        card.text(f"sv_agency_{akey}_name", 14, 10, 416, 22, f"USA_sv_agency_{akey}", "hoi_20bs")
         entries = []
         if agency.get("lost_flag"):
             entries.append((f"has_country_flag = {agency['lost_flag']}", loc("USA_sv_ui_agency_lost", "§RThe law that would found it failed in Congress.§!")))
         if agency.get("from"):
             entries.append((f"NOT = {{ date > {agency['from']} }}", loc("USA_sv_ui_agency_early", "§gNot yet founded.§!")))
         entries.append((None, f"USA_sv_agency_{akey}_line"))
-        card.text(f"sv_agency_{akey}_line", 14, 34, 344, 18, selector(f"USA_sv_ui_agency_{akey}", entries))
+        card.text(f"sv_agency_{akey}_line", 14, 34, 416, 18, selector(f"USA_sv_ui_agency_{akey}", entries))
         row = 0
         for program in table["programs"]:
             if program["agency"] != akey:
                 continue
-            key = program["key"]
-            line = card.box(f"sv_prog_{key}", 14, 58 + row * 44, 344, 43)
-            line.text(f"sv_prog_{key}_name", 0, 0, 270, 18, f"USA_sv_prog_{key}", "hoi_18mbs")
-            line.text(f"sv_prog_{key}_state", 0, 19, 344, 18, selector(f"USA_sv_ui_prog_state_{key}", program_state(program)))
-            line.bar(f"sv_prog_{key}_bar", 0, 38, 344, 4, "blue", f"USA_sv_ui_prog_{key}")
+            key, state = program["key"], program_state(program)
+            # A program that can no longer be started is written in grey.
+            gone = next(first for first, (_trigger, _colour, word, _key) in zip(exclusive([trigger for trigger, *_ in state]), state) if word in ("Missed", "Refused"))
+            line = card.box(f"sv_prog_{key}", 14, 58 + row * 44, 416, 43)
+            line.text(f"sv_prog_{key}_name", 0, 0, 344, 18, selector(f"USA_sv_ui_prog_name_{key}", [
+                (gone, loc(f"USA_sv_ui_prog_gone_{key}", f"§g$USA_sv_prog_{key}$§!")), (None, f"USA_sv_prog_{key}")]), "hoi_18mbs")
+            line.tags(f"sv_prog_{key}_tag", 0, 19, [(trigger, colour, word) for trigger, colour, word, _key in state])
+            line.text(f"sv_prog_{key}_state", 112, 20, 304, 18, selector(f"USA_sv_ui_prog_state_{key}", [(trigger, text) for trigger, _colour, _word, text in state]))
+            line.bar(f"sv_prog_{key}_bar", 112, 40, 304, 3, "blue", f"USA_sv_ui_prog_{key}")
             TRIGGERS[f"sv_prog_{key}_bar_visible"] = f"check_variable = {{ USA_sv_prog_{key} > 0 }} NOT = {{ has_country_flag = USA_sv_prog_done_{key} }}"
-            line.button(f"sv_prog_{key}_start", 280, -2, 64, 22, loc("USA_sv_ui_start", "Start"), f"USA_sv_prog_{key}_tip")
+            # Start is offered only while the program is open: its agency stands, its day has come and it has not closed.
+            line.button(f"sv_prog_{key}_start", 352, -2, 64, 22, loc("USA_sv_ui_start", "Start"), f"USA_sv_prog_{key}_tip")
             TRIGGERS[f"sv_prog_{key}_start_visible"] = (f"check_variable = {{ USA_sv_prog_{key} = 0 }} NOT = {{ has_country_flag = USA_sv_prog_done_{key} }} "
-                                                         f"date < {program['closes']}")
+                                                         f"date < {program['closes']} date > {program['start']} USA_sv_agency_{program['agency']} = yes")
             TRIGGERS[f"sv_prog_{key}_start_click_enabled"] = f"USA_sv_can_start_{key} = yes"
             EFFECTS[f"sv_prog_{key}_start_click"] = f"USA_sv_start_{key} = yes"
             row += 1
@@ -786,13 +872,14 @@ def washington_tab(page):
             for trial in table["trials"]:
                 key = trial["key"]
                 paid = f"has_country_flag = USA_sv_case_paid_{key}"
-                line = card.box(f"sv_trial_{key}", 14, 58 + row * 44, 344, 43)
-                line.text(f"sv_trial_{key}_name", 0, 0, 270, 18, f"USA_sv_trial_{key}", "hoi_18mbs")
-                line.text(f"sv_trial_{key}_state", 0, 19, 344, 18, selector(f"USA_sv_ui_trial_state_{key}", [
-                    (paid, loc("USA_sv_ui_trial_over", "The case is over.")),
-                    (f"has_country_flag = {trial['flag']}", loc(f"USA_sv_ui_trial_open_{key}", f"Before the courts. Staffed [?USA_sv_case_{key}|0] of {table['trial_most']}.")),
-                    (None, loc("USA_sv_ui_trial_none", "§gNo case before the courts.§!"))]))
-                line.button(f"sv_trial_{key}_staff", 280, -2, 64, 22, loc("USA_sv_ui_staff", "Staff"),
+                state = [(paid, "grey", "Closed", loc("USA_sv_ui_none", "")),
+                         (f"has_country_flag = {trial['flag']}", "amber", "In court", loc(f"USA_sv_ui_trial_open_{key}", f"Staffed [?USA_sv_case_{key}|0] of {table['trial_most']}.")),
+                         (None, "grey", "No case", loc("USA_sv_ui_none", ""))]
+                line = card.box(f"sv_trial_{key}", 14, 58 + row * 44, 416, 43)
+                line.text(f"sv_trial_{key}_name", 0, 0, 344, 18, f"USA_sv_trial_{key}", "hoi_18mbs")
+                line.tags(f"sv_trial_{key}_tag", 0, 19, [(trigger, colour, word) for trigger, colour, word, _key in state])
+                line.text(f"sv_trial_{key}_state", 112, 20, 304, 18, selector(f"USA_sv_ui_trial_state_{key}", [(trigger, text) for trigger, _colour, _word, text in state]))
+                line.button(f"sv_trial_{key}_staff", 352, -2, 64, 22, loc("USA_sv_ui_staff", "Staff"),
                             loc("USA_sv_ui_staff_tip", f"Put more of the Antitrust Division's lawyers on the case. Takes {table['trial_cost']} Attention, once a year. If the case is seen through to a remedy, each step adds §G+1§! to Openness for good. A case that is dropped returns nothing."))
                 TRIGGERS[f"sv_trial_{key}_staff_visible"] = f"has_country_flag = {trial['flag']} NOT = {{ {paid} }} check_variable = {{ USA_sv_ans_{trial['page']} = 0 }}"
                 TRIGGERS[f"sv_trial_{key}_staff_click_enabled"] = f"USA_sv_can_staff_{key} = yes"
@@ -806,67 +893,73 @@ def crises_tab(page):
     for index, crisis in enumerate(table["crises"]):
         key = crisis["key"]
         is_open, done, lost = (f"check_variable = {{ USA_sv_crisis_{key} = {value} }}" for value in (1, 2, 3))
-        card = page.box(f"sv_crisis_{key}", (index % 4) * 288, (index // 4) * 326, 276, 314, panel(276, 314, "card"))
-        card.text(f"sv_crisis_{key}_name", 14, 10, 248, 22, f"USA_sv_crisis_{key}", "hoi_18mbs")
-        card.text(f"sv_crisis_{key}_state", 14, 34, 248, 36, selector(f"USA_sv_ui_crisis_state_{key}", [
-            (f"has_country_flag = USA_sv_crisis_seeded_{key}", loc("USA_sv_ui_crisis_seeded", "§gOver before this campaign began.§!")),
-            (done, loc("USA_sv_ui_crisis_passed", "§GWeathered.§!")),
-            (lost, loc("USA_sv_ui_crisis_lost", "§RLost.§!")),
-            (is_open, loc(f"USA_sv_ui_crisis_open_{key}", f"§ROpen.§! [?USA_sv_ui_crisis_left_{key}|0] of {crisis['months']} months left on the clock.")),
-            (None, loc(f"USA_sv_ui_crisis_due_{key}", f"Expected {month_year(crisis['opens'])}."))]))
-        card.bar(f"sv_crisis_{key}_clock", 14, 74, 248, 4, "red", f"USA_sv_ui_crisis_clock_{key}")
+        state = [(f"has_country_flag = USA_sv_crisis_seeded_{key}", "grey", "Past", loc("USA_sv_ui_crisis_seeded", "§gOver before this campaign began.§!")),
+                 (done, "green", "Weathered", loc("USA_sv_ui_none", "")),
+                 (lost, "red", "Lost", loc("USA_sv_ui_none", "")),
+                 (is_open, "red", "Open", loc(f"USA_sv_ui_crisis_open_{key}", f"[?USA_sv_ui_crisis_left_{key}|0] of {crisis['months']} months left.")),
+                 (None, "grey", "Expected", loc(f"USA_sv_ui_crisis_due_{key}", month_year(crisis["opens"])))]
+        card = page.box(f"sv_crisis_{key}", (index % 4) * 343, (index // 4) * 326, 331, 314, panel(331, 314, "card"))
+        card.text(f"sv_crisis_{key}_name", 14, 10, 303, 22, f"USA_sv_crisis_{key}", "hoi_20bs")
+        card.tags(f"sv_crisis_{key}_tag", 14, 38, [(trigger, colour, word) for trigger, colour, word, _key in state])
+        card.text(f"sv_crisis_{key}_state", 126, 39, 191, 36, selector(f"USA_sv_ui_crisis_state_{key}", [(trigger, text) for trigger, _colour, _word, text in state]))
+        card.bar(f"sv_crisis_{key}_clock", 14, 78, 303, 4, "red", f"USA_sv_ui_crisis_clock_{key}")
         TRIGGERS[f"sv_crisis_{key}_clock_visible"] = is_open
-        card.text(f"sv_crisis_{key}_test", 14, 86, 248, 74, f"USA_sv_crisis_{key}_test")
+        card.text(f"sv_crisis_{key}_test", 14, 90, 303, 74, f"USA_sv_crisis_{key}_test")
         if "measure" in crisis:
             now = (f"Now §Y[?USA_sv_ui_crisis_{key}|0]§!; {crisis['bar']} or more is needed." if crisis["sense"] == "at_least"
                    else f"Now §Y[?USA_sv_ui_crisis_{key}|0]§!; {crisis['bar']} or less is needed.")
         else:
             now = f"Now §Y[?USA_sv_ui_crisis_{key}|0]§! of the {crisis['bar']} needed."
-        card.text(f"sv_crisis_{key}_now", 14, 164, 248, 18, loc(f"USA_sv_ui_crisis_now_{key}", now))
+        card.text(f"sv_crisis_{key}_now", 14, 166, 303, 18, loc(f"USA_sv_ui_crisis_now_{key}", now))
         TRIGGERS[f"sv_crisis_{key}_now_visible"] = is_open
-        card.text(f"sv_crisis_{key}_stakes", 14, 186, 248, 56, f"USA_sv_crisis_{key}_stakes")
+        card.text(f"sv_crisis_{key}_stakes", 14, 188, 303, 56, f"USA_sv_crisis_{key}_stakes")
         for row, response in enumerate(crisis["responses"]):
             name, did = f"sv_crisis_{key}_{response['key']}", f"has_country_flag = USA_sv_crisis_did_{key}_{response['key']}"
-            card.button(name, 14, 246 + row * 32, 248, 26, f"USA_sv_crisis_{key}_{response['key']}", f"USA_sv_crisis_{key}_{response['key']}_tip")
+            card.button(name, 14, 248 + row * 32, 303, 26, f"USA_sv_crisis_{key}_{response['key']}", f"USA_sv_crisis_{key}_{response['key']}_tip")
             TRIGGERS[f"{name}_visible"] = f"{is_open} NOT = {{ {did} }}"
             TRIGGERS[f"{name}_click_enabled"] = f"USA_sv_can_respond_{key}_{response['key']} = yes"
             EFFECTS[f"{name}_click"] = f"USA_sv_crisis_respond_{key}_{response['key']} = yes"
-            card.text(f"{name}_done", 14, 250 + row * 32, 248, 18, loc("USA_sv_ui_crisis_did", "§GDone.§!"))
+            card.text(f"{name}_done", 14, 252 + row * 32, 303, 18, loc("USA_sv_ui_crisis_did", "§GDone.§!"))
             TRIGGERS[f"{name}_done_visible"] = did
 
 
 def forecast_tab(page):
     table = PATH_TABLE
     paths, year = table["paths"], int(table["close"].split(".")[0]) + 1
-    top = page.box("sv_forecast_top", 0, 0, 1140, 96, panel(1140, 96))
+    top = page.box("sv_forecast_top", 0, 0, PAGE_W, 96, panel(PAGE_W, 96))
     top.text("sv_forecast_head", 14, 10, 700, 18, selector("USA_sv_ui_forecast_head", [
         ("has_country_flag = USA_sv_closed", loc("USA_sv_ui_forecast_closed", "The board has closed. The ending:")),
         (None, loc("USA_sv_ui_forecast_heading", "As things stand, the country is heading toward:"))]))
-    top.text("sv_forecast_lead", 14, 34, 1110, 24, loc("USA_sv_ui_forecast_lead", "§Y[USA_sv_lead_name]§!: [USA_sv_lead_line]"), "hoi_18mbs")
-    top.text("sv_forecast_second", 14, 64, 1110, 18, loc("USA_sv_ui_forecast_second", "Behind it: [USA_sv_second_name]."))
-    rows = page.box("sv_paths", 0, 108, 660, 532, panel(660, 532))
-    rows.text("sv_paths_title", 14, 10, 500, 22, loc("USA_sv_ui_paths_title", "The Nine Paths"), "hoi_20bs")
+    top.text("sv_forecast_lead", 14, 34, PAGE_W - 28, 24, loc("USA_sv_ui_forecast_lead", "§Y[USA_sv_lead_name]§!: [USA_sv_lead_line]"), "hoi_18mbs")
+    top.text("sv_forecast_second", 14, 64, PAGE_W - 28, 18, loc("USA_sv_ui_forecast_second", "Behind it: [USA_sv_second_name]."))
+    rows = page.box("sv_paths", 0, 108, 800, 532, panel(800, 532))
+    rows.text("sv_paths_title", 14, 10, 500, 22, loc("USA_sv_ui_paths_title", "The Nine Paths"), HEAD_FONT)
+    glow = sprite("GFX_USA_sv_lead_row", "lead_row.png", Canvas(784, 52, AMBER[:3] + (34,)).png())
     for index, path in enumerate(paths):
         key, y = path["key"], 40 + index * 54
+        leads = f"check_variable = {{ USA_sv_lead = {path['number']} }}"
+        rows.icon(f"sv_path_{key}_lead", 8, y - 4, glow, through=True)       # the path in front is lit
+        TRIGGERS[f"sv_path_{key}_lead_visible"] = leads
         rows.text(f"sv_path_{key}_name", 14, y, 380, 18, f"USA_sv_path_{key}", "hoi_18mbs")
-        rows.text(f"sv_path_{key}_score", 480, y, 110, 18, loc(f"USA_sv_ui_path_score_{key}", f"[?USA_sv_score_{key}|0]"), align="right")
-        rows.button(f"sv_path_{key}_why", 602, y - 2, 44, 22, loc("USA_sv_ui_why", "Why"), f"USA_sv_path_{key}_tip")
-        rows.bar(f"sv_path_{key}_bar", 14, y + 22, 632, 6, "amber", f"USA_sv_ui_score_{key}")
+        rows.tags(f"sv_path_{key}_tag", 400, y - 1, [(leads, "amber", "Leading")], 96, base=False)
+        rows.text(f"sv_path_{key}_score", 610, y, 110, 18, loc(f"USA_sv_ui_path_score_{key}", f"[?USA_sv_score_{key}|0]"), align="right")
+        rows.button(f"sv_path_{key}_why", 742, y - 2, 44, 22, loc("USA_sv_ui_why", "Why"), f"USA_sv_path_{key}_tip")
+        rows.bar(f"sv_path_{key}_bar", 14, y + 22, 772, 6, "amber", f"USA_sv_ui_score_{key}")
         entries = [(path["closed"], loc(f"USA_sv_ui_path_closed_{key}", f"§gClosed: {path['closed_words']}§!"))] if "closed" in path else []
-        rows.text(f"sv_path_{key}_line", 14, y + 31, 632, 18, selector(f"USA_sv_ui_path_line_{key}", entries + [(None, f"USA_sv_path_{key}_line")]))
-    eras = page.box("sv_eras", 672, 108, 468, 250, panel(468, 250))
-    eras.text("sv_eras_title", 14, 10, 440, 22, loc("USA_sv_ui_eras_title", "Verdicts of the Eras"), "hoi_20bs")
+        rows.text(f"sv_path_{key}_line", 14, y + 31, 772, 18, selector(f"USA_sv_ui_path_line_{key}", entries + [(None, f"USA_sv_path_{key}_line")]))
+    eras = page.box("sv_eras", 812, 108, 548, 250, panel(548, 250))
+    eras.text("sv_eras_title", 14, 10, 520, 22, loc("USA_sv_ui_eras_title", "Verdicts of the Eras"), HEAD_FONT)
     for index, era in enumerate(table["checkpoints"]):
         y, due = 44 + index * 66, int(era["date"].split(".")[0]) + 1
-        eras.text(f"sv_era_{era['id']}_name", 14, y, 440, 18, f"USA_sv_era_{era['id']}_name", "hoi_18mbs")
-        eras.text(f"sv_era_{era['id']}_verdict", 14, y + 22, 440, 18, selector(f"USA_sv_ui_era_{era['id']}", [
+        eras.text(f"sv_era_{era['id']}_name", 14, y, 520, 18, f"USA_sv_era_{era['id']}_name", "hoi_18mbs")
+        eras.text(f"sv_era_{era['id']}_verdict", 14, y + 22, 520, 18, selector(f"USA_sv_ui_era_{era['id']}", [
             (f"check_variable = {{ USA_sv_era_{era['id']} = {path['number']} }}", f"USA_sv_path_{path['key']}") for path in paths
         ] + [(None, loc(f"USA_sv_ui_era_due_{era['id']}", f"§gTo be judged in January {due}.§!"))]))
-    ledger = page.box("sv_fc_ledger", 672, 370, 468, 270, panel(468, 270))
-    ledger.text("sv_fc_ledger_title", 14, 10, 440, 22, loc("USA_sv_ui_fc_ledger_title", "The Ledger"), "hoi_20bs")
-    ledger.text("sv_fc_ledger_cards", 14, 44, 440, 18, loc("USA_sv_ui_fc_ledger_cards", "Breakthroughs landed: §G[?USA_sv_landed|0]§!   lost: §R[?USA_sv_lost|0]§!"))
-    ledger.text("sv_fc_ledger_crises", 14, 68, 440, 18, loc("USA_sv_ui_fc_ledger_crises", "Crises weathered: §G[?USA_sv_ui_crises_passed|0]§!   lost: §R[?USA_sv_ui_crises_lost|0]§!   open: §Y[?USA_sv_crises_open|0]§!"))
-    ledger.text("sv_fc_ledger_note", 14, 104, 440, 150, loc("USA_sv_ui_fc_ledger_note", f"A path's score is counted afresh each month from what has been decided and from how the field stands; the Why button beside a path lists what counts. Each era's verdict adds {table['era_bonus']} to the path that led. The path in front when the board closes, in January {year}, is the ending, and leaves the country a national spirit."))
+    ledger = page.box("sv_fc_ledger", 812, 370, 548, 270, panel(548, 270))
+    ledger.text("sv_fc_ledger_title", 14, 10, 520, 22, loc("USA_sv_ui_fc_ledger_title", "The Ledger"), HEAD_FONT)
+    ledger.text("sv_fc_ledger_cards", 14, 44, 520, 18, loc("USA_sv_ui_fc_ledger_cards", "Breakthroughs landed: §G[?USA_sv_landed|0]§!   lost: §R[?USA_sv_lost|0]§!"))
+    ledger.text("sv_fc_ledger_crises", 14, 68, 520, 18, loc("USA_sv_ui_fc_ledger_crises", "Crises weathered: §G[?USA_sv_ui_crises_passed|0]§!   lost: §R[?USA_sv_ui_crises_lost|0]§!   open: §Y[?USA_sv_crises_open|0]§!"))
+    ledger.text("sv_fc_ledger_note", 14, 104, 520, 150, loc("USA_sv_ui_fc_ledger_note", f"A path's score is counted afresh each month from what has been decided and from how the field stands; the Why button beside a path lists what counts. Each era's verdict adds {table['era_bonus']} to the path that led. The path in front when the board closes, in January {year}, is the ending, and leaves the country a national spirit."))
 
 
 BUILDERS = {"board": board_tab, "firms": firms_tab, "people": people_tab, "washington": washington_tab, "crises": crises_tab, "forecast": forecast_tab,
@@ -902,8 +995,12 @@ def build():
             window.text(f"sv_tab_{key}_count", x + TAB_W - 30, 65, 24, 18, f"[?{variable}|0]", align="centre", through=True)
             for part in ("badge", "count"):
                 TRIGGERS[f"sv_tab_{key}_{part}_visible"] = f"check_variable = {{ {variable} > 0 }}"
-        wide = key == "board"
-        page = window.box(f"sv_page_{key}", PAGE_X if wide else PAGE_X + (PAGE_W - OLD_PAGE_W) // 2, PAGE_Y, PAGE_W if wide else OLD_PAGE_W, PAGE_H)
+        if key == "docket":
+            window.icon("sv_tab_docket_badge", x + TAB_W - 30, 62, badge_sprite(RED, "red"), through=True)
+            window.text("sv_tab_docket_count", x + TAB_W - 30, 65, 24, 18, loc("USA_sv_ui_waiting_mark", "!"), align="centre", through=True)
+            for part in ("badge", "count"):
+                TRIGGERS[f"sv_tab_docket_{part}_visible"] = cases_waiting()
+        page = window.box(f"sv_page_{key}", PAGE_X, PAGE_Y, PAGE_W, PAGE_H)
         TRIGGERS[f"sv_page_{key}_visible"] = f"check_variable = {{ USA_sv_tab = {index} }}"
         BUILDERS[key](page)
 
