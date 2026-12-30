@@ -608,7 +608,8 @@ wide=draft+' '+cond('grant_only = 0')
 stage=phase(1,2)
 late='date > 1985.12.31'
 # Where the bill stands. Each stage is a disc: hollow while to come, navy once passed, gold where the bill is now.
-define('Clock',[(cond('days > 0'),'Days left  [?wod_days|0]      ')],'')
+# A queued vote can still carry the remaining conference or veto response days.
+define('Clock',[(phase(4,6,7,9,10,13)+' '+cond('days > 0'),'Days left  [?wod_days|0]      ')],'')
 panel(2,'trk',X0,Y0,1080,128,'[WODProposal]')
 label(2,'bill',X0+500,Y0+10,'[WODPhase]      [WODClock][WODAct]',566,24,align='right')
 for who,word,gap,STAGES in [(usa,'u',156,[('Draft',(1,)),('Committee',(2,)),('House',(3,4)),('Senate',(5,6)),('Conference',(7,15,13)),('President',(8,9,14,10)),('In force',(12,))]),
@@ -662,7 +663,11 @@ label(2,'hint',X0+14,Y0+420,'[WODNext]',1050,24,usa)
 label(2,'cabinet',X0+14,Y0+420,'[WODInstitution]',1050,24,other)
 for chamber,word,need in (('House','house','h_need'),('Senate','senate','s_need')):
     define(chamber+'Tally',[(f'check_variable = {{ wod_{word} < wod_{need} }}','§RShort§!')],'§GEnough§!')
-label(2,'votes',X0+14,Y0+448,'§gHouse§!  [?wod_house|0] of [?wod_h_need|0] needed  [WODHouseTally]       §gSenate§!  [?wod_senate|0] of [?wod_s_need|0] needed  [WODSenateTally]       §gHouse text§!  USD [?wod_house_text|0]m       §gSenate text§!  USD [?wod_senate_text|0]m',1050,24,usa+' '+cond('phase > 1')+' NOT = { '+phase(11,12)+' }')
+# Both original texts stay on file. The offer is the single text sent for final votes or signature.
+define('VoteText',[(phase(5,6,7),'§gHouse text§!  USD [?wod_house_text|0]m       §gSenate text§!  USD [?wod_senate_text|0]m'),
+                   (phase(8,9,10,13,14,15),'§gAgreed ceiling§!  USD [?wod_offer|0]m')],
+                  '§gProposed ceiling§!  USD [?wod_offer|0]m')
+label(2,'votes',X0+14,Y0+448,'§gHouse§!  [?wod_house|0] of [?wod_h_need|0] needed  [WODHouseTally]       §gSenate§!  [?wod_senate|0] of [?wod_s_need|0] needed  [WODSenateTally]       [WODVoteText]',1050,24,usa+' '+cond('phase > 1')+' NOT = { '+phase(11,12)+' }')
 def act(key,col,s,action,check,show,tip='',kind='plain'):
     btn(2,key,X0+14+col*152,Y0+484,s,action,check,show,tip,size=144,kind=kind)
 idle=noflag('pending')

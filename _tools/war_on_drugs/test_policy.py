@@ -25,6 +25,7 @@ EFFECTS.update({k:v for k,_,v in script('common/scripted_effects/USA_congress_vo
 EFFECTS.update({k:v for k,_,v in script('common/scripted_effects/IC_Econ_2024.txt')
                 if k in ('calc_healthcare_expenditure','calc_policing_expenditure')})
 GUI=get(get(script('common/scripted_guis/CWIC_drug_policy.txt'),'scripted_gui'),'wod_policy_interface')
+TEXT={get(v,'name'):v for k,_,v in script('common/scripted_localisation/CWIC_drug_policy.txt') if k=='defined_text'}
 EVENTS={get(v,'id'):v for k,_,v in script('events/CWIC_drug_policy.txt') if k=='country_event'}
 
 class Session:
@@ -69,6 +70,7 @@ class Session:
                 allowed=self.test(v)
                 self.area=previous
                 return allowed
+            if k=='always':return v=='yes'
             if k=='country_exists':return v in self.world and self.world[v].alive
             if k=='has_war_with':return False
             if k in self.world:return self.world[k].test(v)
@@ -175,6 +177,11 @@ class Session:
                 self.v[key]={'set':lambda:b,'add_to':lambda:a+b,'subtract_from':lambda:a-b,
                              'multiply':lambda:a*b,'divide':lambda:a/b,'modulo':lambda:a%b}[action]()
             else:raise AssertionError((k,v))
+    def text(self,name):
+        for k,_,entry in TEXT[name]:
+            if k=='text' and self.test(get(entry,'trigger')):
+                return build.LOC[get(entry,'localization_key')]
+        raise AssertionError('No matching text for '+name)
     def click(self,button):
         key='wod_ui_'+button
         triggers=get(GUI,'triggers')
@@ -271,6 +278,48 @@ class Policy(unittest.TestCase):
         self.assertNotIn('wod_act',x.flags)
         self.assertEqual(x.val('wod_authority'),0)
         self.assertEqual(x.signals.count('USA90_apply_congress_result'),2)
+    def test_legislative_clock(self):
+        x=Session()
+        self.assertIn('[WODClock]',build.LOC['wod_ui_bill'])
+        for phase in range(16):
+            x.v.update(wod_phase=phase,wod_days=15)
+            self.assertEqual('[?wod_days|0]' in x.text('WODClock'),phase in (4,6,7,9,10,13),phase)
+            x.v['wod_days']=0
+            self.assertEqual(x.text('WODClock'),'')
+
+    def test_conference_display(self):
+        self.assertIn('[WODVoteText]',build.LOC['wod_ui_votes'])
+        self.assertNotIn('_text|',build.LOC['wod_ui_votes'])
+        x=Session()
+        x.committee()
+        x.click('amend')
+        x.days(16)
+        self.assertIn('[?wod_house_text|0]',x.text('WODVoteText'))
+        self.assertIn('[?wod_senate_text|0]',x.text('WODVoteText'))
+        for choice,amount in [('house_conf',10),('middle',11),('sen_conf',12)]:
+            bill=deepcopy(x)
+            bill.click(choice)
+            def check(phase,days):
+                self.assertEqual(bill.val('wod_phase'),phase)
+                self.assertEqual(bill.val('wod_offer'),amount)
+                self.assertEqual(bill.text('WODVoteText').count('[?wod_offer|0]'),1)
+                self.assertNotIn('_text|',bill.text('WODVoteText'))
+                self.assertEqual(bool(bill.text('WODClock')),bool(days))
+                if days:self.assertEqual(bill.val('wod_days'),days)
+            for queued,active,duration in [(15,13,5),(14,10,10)]:
+                bill.flags.add('law_passing')
+                bill.days(3)
+                check(queued,0)
+                bill.flags.remove('law_passing')
+                bill.days(1)
+                check(active,duration)
+                if active==13:
+                    bill.days(5)
+                    check(8,0)
+                    bill.choose(2,1)
+                    check(9,10)
+                    bill.click('override')
+
     def test_enrolled_text_and_failure(self):
         for override in (False,True):
             x=Session()
