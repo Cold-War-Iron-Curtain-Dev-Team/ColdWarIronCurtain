@@ -149,4 +149,8 @@ Mouse checks covered Finance, Banking, Lending and the ledger in both campaigns.
 
 ### Earlier 1980 save
 
-A February 1980 autosave from the earlier test build consistently crashed HOI4 after the 2 February 22:00 checkpoint. Two runs used the banking test, first with 1949 history initialized and then with matching 1980 history. A third run loaded the same file with 1980 history and only a passive date and balance logger. All three reported the same access violation. The control recorded Finance closed, two contracts and USD 177.44M committed. Opening Banking is unnecessary to reproduce this failure. The cause is unresolved. The bank simulation was still enabled in the control. The successful runs do not establish compatibility with all older saves.
+The 1 February 1980 save crashed three times after 22:00 on 2 February, including once with Finance closed. The Soviet navy was reorganizing a task force on Lake Ladoga (province 2332). Both White Sea–Baltic Canal links routed ships through it, but the province had been classified as a non-navigable lake. The engine could not obtain a valid naval origin for the distance calculation.
+
+Keep 2332 navigable across map rebuilds. Its shoreline also needs coastal flags, valid naval positions and no corner-only land contact. Run `python -m unittest discover -s _tools/heightmap -p test_mapfix.py` from the repository root to check the route and coast.
+
+With the repaired map, HOI4 loaded the unchanged February file, passed the 3 February Banking check and produced a 1 March autosave. All 1,529 ship IDs survived, including all 20 ships on Ladoga. Task force 434 reached province 11745 with its 19 ships. All 24 banking checks passed, and 602 banks across 211 countries reconciled. This verifies the specific failing save.

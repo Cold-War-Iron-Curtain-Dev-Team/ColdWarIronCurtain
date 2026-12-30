@@ -103,6 +103,25 @@ def adjacency(ids):
     return nb
 
 
+def crossing_links(lines):
+    """Passable map crossings also connect provinces with no shared pixels."""
+    links = {}
+    for line in lines:
+        fields = line.split(";")
+        if len(fields) < 3 or not fields[0].isdigit() or not fields[1].isdigit() or fields[2] == "impassable":
+            continue
+        a, b = map(int, fields[:2])
+        links.setdefault(a, set()).add(b)
+        links.setdefault(b, set()).add(a)
+    return links
+
+
+def enclosed_seas(kind, nb, links):
+    # White Sea Canal traffic passes through Ladoga despite its full ring of land.
+    return {p for p, typ in kind.items() if typ == "sea" and
+            not any(kind.get(q) == "sea" for q in set(nb.get(p, {})) | links.get(p, set()))}
+
+
 def centre_crashes(ps, S, H, W):
     """True when HoI4's strategic-region centre code divides by zero (hoi4.exe, see rva 0x1640fa0/0x1641450): the mean
     of the province box centres lies in no province box and exactly on the x centre line of the region box. Checked for
@@ -161,14 +180,16 @@ def main():
     Image.fromarray(to_rgb(k), "RGB").save(P)
     nb = adjacency(ids)
 
-    # a sea pocket with no sea neighbour cuts its naval region in two: make it a lake
-    lakes = 0
-    for pid, i in row.items():
-        if kind[pid] == "sea" and not any(kind.get(q) == "sea" for q in nb.get(pid, {})):
-            p = lines[i].split(";")
-            p[4], p[5], p[6], p[7] = "lake", "false", "lakes", "0"
-            lines[i] = ";".join(p); kind[pid] = "lake"; lakes += 1
-    print("enclosed sea provinces made lakes:", lakes)
+    with open("map/adjacencies.csv", encoding="utf-8-sig", errors="ignore") as crossings:
+        links = crossing_links(crossings)
+    lakes = enclosed_seas(kind, nb, links)
+    for pid in lakes:
+        i = row[pid]
+        p = lines[i].split(";")
+        p[4:8] = ["lake", "false", "lakes", "0"]
+        lines[i] = ";".join(p)
+        kind[pid] = "lake"
+    print("enclosed sea provinces made lakes:", len(lakes))
 
     changed = 0
     for pid, i in row.items():
@@ -228,11 +249,6 @@ def main():
     print("provinces moved to their state's region:", moved)
     # a land region holding a few sea provinces counts as naval for the engine, which then wants it in one piece
     # (adjacencies.csv crossings count): if it is not, its sea provinces go to the sea region they touch most
-    links = {}
-    for l in open("map/adjacencies.csv", encoding="utf-8", errors="ignore"):
-        q = l.split(";")
-        if len(q) > 2 and q[0].isdigit() and q[1].isdigit() and q[2] != "impassable":
-            links.setdefault(int(q[0]), set()).add(int(q[1])); links.setdefault(int(q[1]), set()).add(int(q[0]))
     for r in files:
         ms = set(members(r))
         seas = [p for p in ms if kind.get(p) == "sea"]
