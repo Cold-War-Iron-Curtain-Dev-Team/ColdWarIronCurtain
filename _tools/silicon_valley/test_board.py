@@ -152,6 +152,7 @@ class Screen(unittest.TestCase):
         layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
         selectors = {first(block, "name") for _, _, block in parse_file(build_screen.OUT_SLOC)}
         selectors |= {first(block, "name") for path in (MOD / "common/scripted_localisation").glob(PREFIX + "*.txt") for _, _, block in parse_file(path)}
+        selectors |= {"GetDateText"}        # the game's own: the date in the sheet's title block
         texts = re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]*)"', layout)
         for text in texts + [value for key, value in ((k, v) for k, v in self.loc_values().items())]:
             for selector in re.findall(r"\[(?!\?)([A-Za-z_0-9.]+)\]", text):
