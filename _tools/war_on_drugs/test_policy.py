@@ -807,6 +807,34 @@ class Policy(unittest.TestCase):
             self.assertIn(e,EVENTS)
         for _,key,x,y,w,h,_ in build.BOXES:
             self.assertTrue(0<=x<=1024-w and 0<=y<=515-h,key)
+    def test_withdrawal_is_not_a_defeat(self):
+        x=Session()
+        x.click('draft')
+        x.click('committee')
+        x.click('withdraw')
+        self.assertNotIn('wod_pending',x.flags)
+        self.assertEqual((x.val('wod_phase'),x.val('wod_defeats')),(0,0))
+        self.assertNotIn('USA90_apply_congress_result',x.signals)
+        self.assertNotIn('cwicdrugs.3',x.signals)
+        x.click('draft')
+        self.assertEqual(x.val('wod_phase'),1)
+    def test_costs_return_after_insurgency(self):
+        x=Session()
+        x.v.update(wod_cap=10,wod_funded=6,wod_enforce=4)
+        x.run('wod_rebalance')
+        cost=(x.val('wod_health_cost'),x.val('wod_police_cost'))
+        self.assertGreater(min(cost),0)
+        x.flags.add('active_insurgency')
+        x.run('wod_rebalance')
+        self.assertEqual((x.val('wod_health_cost'),x.val('wod_police_cost')),(0,0))
+        restore=[n for n in EFFECTS['wod_monthly'] if n[0]=='if' and 'wod_costs_suspended' in str(n)]
+        self.assertEqual(len(restore),1)
+        x.exec(restore)
+        self.assertEqual(x.val('wod_police_cost'),0)
+        x.flags.discard('active_insurgency')
+        x.exec(restore)
+        self.assertEqual((x.val('wod_health_cost'),x.val('wod_police_cost')),cost)
+        self.assertNotIn('wod_costs_suspended',x.flags)
 
 if __name__=='__main__':
     unittest.main(verbosity=2)

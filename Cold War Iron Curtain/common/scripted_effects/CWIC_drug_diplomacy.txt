@@ -8,6 +8,7 @@ wod_propose_aid = {
             var:wod_partner = {
                 exists = yes
                 NOT = { tag = PREV }
+                NOT = { has_war_with = PREV }
                 NOT = { has_country_flag = wod_offer_received }
                 NOT = { has_country_flag = wod_aid_recipient }
             }
@@ -98,6 +99,19 @@ wod_transition = {
     if = {
         limit = { has_country_flag = wod_aid_donor NOT = { var:wod_aid_target = { exists = yes } } }
         wod_end_aid = yes
+    }
+    # War ends an aid arrangement.
+    if = {
+        limit = { has_country_flag = wod_aid_donor var:wod_aid_target = { exists = yes has_war_with = PREV } }
+        wod_end_aid = yes
+    }
+    # A donor that was annexed and later released still holds its side of an arrangement the recipient dropped.
+    if = {
+        limit = { has_country_flag = wod_aid_donor var:wod_aid_target = { exists = yes NOT = { has_country_flag = wod_aid_recipient } } }
+        clr_country_flag = wod_aid_donor
+        set_variable = { wod_aid_out = 0 }
+        set_variable = { wod_talks = 0 }
+        wod_rebalance = yes
     }
     if = {
         limit = { has_country_flag = wod_aid_recipient NOT = { var:wod_aid_source = { exists = yes } } }

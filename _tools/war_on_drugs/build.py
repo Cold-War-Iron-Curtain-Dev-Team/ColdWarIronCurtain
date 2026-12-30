@@ -216,14 +216,14 @@ effect('metro_month',[f'''if = {{
     'set_variable = { wod_ks_share = wod_reported^18 } subtract_from_variable = { wod_ks_share = wod_mo_share }'])
 # Entry, procedure and audit events. A pending case is resolved once even after a reshuffle.
 OPEN='close_all_windows = yes clr_country_flag = wod_return set_variable = { wod_open = 1 }'
-event(1,'A bill goes to committee','A federal drug bill has reached the committee. Governors want treatment grants. Some members will support the bill only with a spending cap. The existing law remains in force until a final vote and signature.',[
-    ('Review the draft',OPEN+' set_variable = { wod_tab = 2 }',1),('Leave it in committee','',0)])
-event(2,'The enrolled bill','Both chambers have sent the same text to the White House. The treatment ceiling is $[?wod_offer|0] million a month. A veto will leave existing programs in place unless Congress overrides it.',[
+event(1,'A drug bill is ready for committee','The administration has a draft of a federal drug bill. Governors want grants for treatment. Some members of Congress will vote for it only if spending is capped. Existing law stays in force until both chambers pass the bill and the President signs it.',[
+    ('Review the draft',OPEN+' set_variable = { wod_tab = 2 }',1),('Leave the draft for later','',0)])
+event(2,'The drug bill awaits a signature','Both chambers have sent the same text to the White House. The treatment ceiling is $[?wod_offer|0] million a month. A veto will leave existing programs in place unless Congress overrides it.',[
     ('Sign the bill','wod_pass_bill = yes',100),
     ('Veto and return it to Congress','set_variable = { wod_phase = 9 } set_variable = { wod_days = 10 } set_variable = { wod_urgent = 1 }',0)],
     trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
-event(3,'The legislative outcome','[WODVerdict] The current grant ceiling is $[?wod_cap|0] million a month. New spending requires an allocation. A separate grant changes only the treatment program.',[
-    ('Review the outcome',OPEN+' set_variable = { wod_tab = 2 }',1),('File the report','',1)])
+event(3,'The fate of the drug bill','[WODVerdict] The ceiling on treatment grants stands at $[?wod_cap|0] million a month, and nothing is spent until it is allocated in Agencies. A grant-only bill can still change the ceiling and nothing else.',[
+    ('Read the law as it stands',OPEN+' set_variable = { wod_tab = 2 }',1),('Record the result and move on','',1)])
 event(4,'','',[],hidden=True,trigger='has_country_flag = wod_auditing',immediate='wod_audit_done = yes')
 event(11,'','',[],hidden=True,trigger='has_country_flag = wod_second_pending',immediate="""
         clr_country_flag = wod_second_pending
@@ -250,36 +250,36 @@ event(5,'','',[],hidden=True,trigger='has_country_flag = wod_inquiry',immediate=
         }
         else = { set_variable = { wod_review_status = 3 } }
         set_variable = { wod_urgent = 1 }''')
-event(6,'A proposal from [From.GetName]','[From.GetName] offers a monthly grant for treatment and access to its reporting network. Accepting the full agreement requires reciprocal access to published assessments. A narrower agreement would exchange reports without the financial commitment.',[
+event(6,'A proposal from [From.GetName]','[From.GetName] offers a monthly grant for treatment and access to its reporting network. If we take the money, it will expect to read our published assessments in return. We can also exchange reports and decline the grant.',[
     ('Accept the grant and share assessments','wod_aid_accept = yes','50 modifier = { factor = 0.3 check_variable = { wod_partner_trust < 3 } } modifier = { factor = 1.5 check_variable = { wod_partner_trust > 6 } }'),
     ('Exchange reports only','wod_aid_reports = yes',30),
     ('Decline the offer','wod_aid_refuse = yes',20)],trigger='has_country_flag = wod_offer_received var:wod_offer_from = { exists = yes has_country_flag = wod_offer_sent }')
-event(7,'Local clinics request a review','Reports from the selected district suggest an increase in demand. The reporting network may have changed. A review can help establish which programs are under pressure.',[
-    ('Inspect the local returns',OPEN+' set_variable = { wod_tab = 1 }',1),('Leave the file with the ministry','',1)])
-event(8,'The agency question','Several federal offices claim responsibility for drug enforcement. Merging them would simplify coordination and concentrate authority. Keeping them separate would protect regional discretion and require more investment in information sharing.',[
-    ('Create a joint Drug Enforcement Administration','set_country_flag = wod_dea add_to_variable = { wod_staff = 2 } add_to_variable = { wod_network^wod_chief = 1 }',80),
+event(7,'Local clinics request a review','Clinics in the district we are watching report a sharp rise in cases. Part of the rise may come from new clinics joining the reporting network. An inspection would show which services cannot keep up.',[
+    ('Inspect the local returns',OPEN+' set_variable = { wod_tab = 1 }',1),('Leave it with the local office','',1)])
+event(8,'One drug agency or several?','The Bureau of Narcotics and Dangerous Drugs and the Customs Service both investigate drug smuggling, and their agents quarrel over the same cases. A merger would put every federal drug agent under one administrator in the Justice Department. Keeping the bureaus apart leaves each its own files and its own regional offices.',[
+    ('Create a single Drug Enforcement Administration','set_country_flag = wod_dea add_to_variable = { wod_staff = 2 } add_to_variable = { wod_network^wod_chief = 1 }',80),
     ('Keep the bureaus separate','add_to_variable = { wod_clinics = 2 } add_political_power = 10',20)])
-event(9,'A decision on the proposed policy','[WODInstitution] The draft changes legal controls and sets a monthly ceiling of $[?wod_offer|0] million. Existing spending will be brought within the new ceiling.',[
+event(9,'The drug law goes up for approval','[WODInstitution] The draft changes the drug law and caps treatment grants at $[?wod_offer|0] million a month. Spending above the cap will be cut back to it.',[
     ('Secure the votes and adopt the measure','if = { limit = { has_elections = yes } add_political_power = -25 } else = { add_political_power = -10 } wod_pass_bill = yes',65),
-    ('Return the proposal','wod_reject_bill = yes',35)],trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
+    ('Send the draft back','wod_reject_bill = yes',35)],trigger='has_country_flag = wod_pending check_variable = { wod_phase = 8 }')
 # Titles, tensions and decisions are original game scenarios, not claims about observed outcomes.
 CAMPAIGNS=[
- ('USA',1968,'The federal bargain','State health officers want a federal guarantee. Committee members prefer a ceiling they can defend to voters.','Convene the drafting committee','set_country_flag = wod_reform_open wod_open_draft = yes','Expand state reporting first','set_country_flag = wod_reform_open add_to_variable = { wod_research = 1 }'),
- ('MEX',1969,'Terms of assistance','Provincial officials want control over outside assistance. A federal inspector wants the right to examine any office receiving foreign help.','Give inspectors access','set_variable = { wod_control = 2 }','Keep the grants provincial','add_to_variable = { wod_clinics = 2 }'),
- ('COL',1979,'The extradition file','A court asks for protection before hearing a politically sensitive petition. Ministers argue over whether to seek help abroad or strengthen domestic proceedings.','Fund court protection','add_to_variable = { wod_staff = 3 }','Request foreign judicial assistance','add_to_variable = { wod_partner_trust = 3 }'),
- ('PRU',1965,'A valley development fund','A valley council wants a say in development grants. National planners prefer to direct funds through the capital.','Give the council a seat','add_to_variable = { wod_clinics = 3 }','Strengthen central review','add_to_variable = { wod_research = 2 }'),
- ('BOL',1971,'Representation in the highlands','Indigenous representatives ask that the government distinguish traditional uses of coca from the illicit market when funding local services.','Negotiate community agreements','add_stability = 0.01 add_to_variable = { wod_prevent = 1 }','Retain a national standard','add_to_variable = { wod_staff = 2 }'),
- ('CUB',1952,'The capital and its receipts','The revenue office in Havana reports a windfall. Its inspectors cannot explain several concessions. A review could cost the government political support.','Open the books','set_variable = { wod_control = 2 }','Keep the concessions','add_political_power = 20 subtract_from_variable = { wod_integrity^wod_chief = 2 }'),
- ('PAN',1977,'Names in the inquiry','Foreign investigators have named senior officials. Releasing their evidence could compromise witnesses. A closed hearing would invite accusations of favoritism.','Establish a public commission','set_variable = { wod_control = 2 }','Hear testimony privately','add_to_variable = { wod_staff = 2 }'),
+ ('USA',1968,'The federal bargain','State health officers want Washington to guarantee money for treatment every year. The members of Congress who must vote for it want a ceiling they can defend to their voters.','Convene the drafting committee','set_country_flag = wod_reform_open wod_open_draft = yes','Expand state reporting first','set_country_flag = wod_reform_open add_to_variable = { wod_research = 1 }'),
+ ('MEX',1969,'Who controls the foreign aid?','State governors want to decide how foreign anti-drug aid is spent in their states. A federal inspector wants the right to open the books of any office that takes it.','Give inspectors access','set_variable = { wod_control = 2 }','Leave the grants with the states','add_to_variable = { wod_clinics = 2 }'),
+ ('COL',1979,'A court asks for protection','A court asks for protection before it will hear a request to extradite an accused trafficker. Ministers disagree over whether to pay for guards at home or to ask a foreign government for help with the case.','Fund court protection','add_to_variable = { wod_staff = 3 }','Request foreign judicial assistance','add_to_variable = { wod_partner_trust = 3 }'),
+ ('PRU',1965,'A valley development fund','A council in one of the coca-growing valleys wants a say in how development grants are spent there. Planners in Lima would rather keep the money under the national ministries.','Give the council a seat','add_to_variable = { wod_clinics = 3 }','Have Lima review every grant','add_to_variable = { wod_research = 2 }'),
+ ('BOL',1971,'Traditional coca in the highlands','Indigenous representatives ask the government to treat the coca their communities have always chewed differently from the coca sold to traffickers. The ministry would rather apply one rule to every district it funds.','Negotiate community agreements','add_stability = 0.01 add_to_variable = { wod_prevent = 1 }','Keep one national standard','add_to_variable = { wod_staff = 2 }'),
+ ('CUB',1952,'A windfall in Havana','The revenue office in Havana reports a windfall. Its inspectors cannot explain several of the concessions behind it. The men who hold them are among the government\'s backers.','Open the books','set_variable = { wod_control = 2 }','Keep the concessions','add_political_power = 20 subtract_from_variable = { wod_integrity^wod_chief = 2 }'),
+ ('PAN',1977,'Names in the inquiry','Foreign investigators have named senior officials in a trafficking case. Publishing their evidence could expose the witnesses. A closed hearing would look like protection for the men named.','Establish a public commission','set_variable = { wod_control = 2 }','Hear testimony privately','add_to_variable = { wod_staff = 2 }'),
  ('BRM',1951,'A compact for the border districts','Local leaders offer to keep clinics open in contested districts if they can appoint staff. The cabinet wants a single chain of command.','Honor local appointments','add_to_variable = { wod_clinics = 3 }','Send ministry personnel','add_to_variable = { wod_staff = 2 }'),
- ('LAO',1961,'Who keeps the registers?','Local officials fear that a change of government would expose the names in their patient registers. The ministry wants comparable reports.','Keep records locally','add_stability = 0.01','Share anonymous returns','add_to_variable = { wod_research = 2 }'),
- ('SIA',1969,'A northern development office','Northern districts ask for roads and clinics. Treasury officials insist that the next appropriation include an independent review.','Open district clinics','add_to_variable = { wod_clinics = 2 }','Accept the audit requirement','set_variable = { wod_control = 2 }'),
- ('AFG',1979,'Keeping clinics open','Control of the roads has become uncertain. District physicians want supplies placed under local trustees. The cabinet wants control of distribution.','Back local trustees','add_to_variable = { wod_clinics = 2 }','Retain national supervision','add_to_variable = { wod_staff = 2 }'),
- ('PAK',1979,'Provincial consent','The frontier administration will share reports if its officers retain authority over local appointments. The ministry is reluctant to concede.','Agree on joint appointments','add_to_variable = { wod_partner_trust = 3 }','Keep the federal list','add_to_variable = { wod_staff = 2 }'),
- ('TUR',1971,'Compensation for farming districts','Farming communities want guaranteed compensation before accepting restrictions. Finance officials prefer a limited pilot subject to review.','Guarantee local investment','add_to_variable = { wod_prevent = 2 }','Commission a pilot','add_to_variable = { wod_research = 1 }'),
- ('HOL',1976,'Discretion for municipalities','Mayors want discretion in cannabis enforcement. Police chiefs ask for a uniform national policy. Either approach will face a parliamentary review.','Allow local discretion','set_variable = { wod_schedule^0 = 6 }','Keep uniform controls','set_variable = { wod_schedule^0 = 5 }'),
- ('SWI',1991,'A cantonal response','Cantonal officials propose combining prevention and treatment with harm reduction. Other officials want a stronger police presence.','Fund treatment and outreach','add_to_variable = { wod_clinics = 2 } add_to_variable = { wod_prevent = 1 }','Strengthen policing','add_to_variable = { wod_enforce = 2 }'),
- ('NGA',1989,'A national agency charter','Parliamentary and civil service advisers disagree on the new agency\'s reporting obligations. Foreign donors want an audit before committing funds.','Mandate independent audits','set_variable = { wod_control = 2 }','Prioritize regional offices','add_to_variable = { wod_staff = 3 }')]
+ ('LAO',1961,'Who keeps the registers?','Local officials fear that a change of government would expose the names in their patient registers. The ministry wants every province to report on the same form.','Keep records locally','add_stability = 0.01','Share anonymous returns','add_to_variable = { wod_research = 2 }'),
+ ('SIA',1969,'A northern development office','Northern districts ask for roads and clinics. The finance ministry insists that the next appropriation come with an independent audit.','Open district clinics','add_to_variable = { wod_clinics = 2 }','Accept the audit requirement','set_variable = { wod_control = 2 }'),
+ ('AFG',1979,'Keeping clinics open','The government can no longer count on the roads. District physicians want medical supplies placed under local trustees. The cabinet wants every shipment to go through the capital.','Back local trustees','add_to_variable = { wod_clinics = 2 }','Keep supplies under the ministry','add_to_variable = { wod_staff = 2 }'),
+ ('PAK',1979,'Appointments on the frontier','The frontier administration will share its reports if its own officers go on making local appointments. The ministry wants those posts filled from the federal list.','Agree on joint appointments','add_to_variable = { wod_partner_trust = 3 }','Keep the federal list','add_to_variable = { wod_staff = 2 }'),
+ ('TUR',1971,'Compensation for the poppy farmers','Poppy farmers want compensation guaranteed before they accept limits on planting. The finance ministry would rather pay in a few districts first and see what it costs.','Guarantee the compensation','add_to_variable = { wod_prevent = 2 }','Pay in a few districts first','add_to_variable = { wod_research = 1 }'),
+ ('HOL',1976,'Cannabis and the mayors','Mayors want to decide how strictly the cannabis laws are enforced in their own towns. Police chiefs ask for one rule for the whole country. Parliament will review whichever is chosen.','Allow local discretion','set_variable = { wod_schedule^0 = 6 }','Keep uniform controls','set_variable = { wod_schedule^0 = 5 }'),
+ ('SWI',1991,'The open drug scenes','Cantonal health officers propose to add clean needles and street outreach to prevention and treatment. Other officials want more police where users gather in the open.','Fund treatment and outreach','add_to_variable = { wod_clinics = 2 } add_to_variable = { wod_prevent = 1 }','Put more police on the streets','add_to_variable = { wod_enforce = 2 }'),
+ ('NGA',1989,'A charter for the drug agency','Advisers disagree over whom the new drug agency should report to. Foreign donors want an audit before they commit funds.','Require independent audits','set_variable = { wod_control = 2 }','Open the regional offices first','add_to_variable = { wod_staff = 3 }')]
 assert REVIEWS.keys()=={c[0] for c in CAMPAIGNS}
 history=[]
 reviews=[]
@@ -300,8 +300,8 @@ for i,(tag,year,title,body,a,act,b,alt) in enumerate(CAMPAIGNS):
           (right,counter+alternative+' set_variable = { wod_path = 2 } wod_rebalance = yes',45)])
     closing,question=historical.CLOSINGS[tag]
     event(n+2,closing,question+' [WODPath]',
-          [('Extend the agreement','if = { limit = { check_variable = { wod_path = 1 } } add_to_variable = { wod_clinics = 1 } } else = { add_to_variable = { wod_staff = 1 } } add_stability = 0.005',55),
-           ('Reopen the case','country_event = { id = cwicdrugs.'+str(n+1)+' days = 7 }',45)])
+          [('Renew the settlement as it stands','if = { limit = { check_variable = { wod_path = 1 } } add_to_variable = { wod_clinics = 1 } } else = { add_to_variable = { wod_staff = 1 } } add_stability = 0.005',55),
+           ('Reopen the settlement in cabinet','country_event = { id = cwicdrugs.'+str(n+1)+' days = 7 }',45)])
     reviews.append(f'if = {{ limit = {{ tag = {tag} }} country_event = {{ id = cwicdrugs.{n+1} }} }}')
     for j,y in enumerate([year,min(1996,max(1983,year+4)),1999 if i%2 else 2000]):
         guard='NOT = { has_country_flag = wod_reform_open }' if tag=='USA' and j==0 else ''
@@ -315,9 +315,9 @@ for i,(tag,year,title,body,a,act,b,alt) in enumerate(CAMPAIGNS):
     }}''')
 history.append('if = { limit = { tag = USA date > 1973.6.30 NOT = { has_country_flag = wod_dea_review } NOT = { has_country_flag = wod_dea } } set_country_flag = wod_dea_review country_event = { id = cwicdrugs.8 } }')
 history.append('if = { limit = { NOT = { has_country_flag = wod_regional_review } date > 1960.12.31 NOT = { OR = { '+' '.join('tag = '+c[0] for c in CAMPAIGNS)+' } } } set_country_flag = wod_regional_review country_event = { id = cwicdrugs.10 } }')
-event(10,'A regional early warning network','Neighboring administrations propose a shared register of emergency trends. Domestic clinics ask for a local program that can operate even if talks collapse.',[
-    ('Support the network','add_to_variable = { wod_partner_trust = 2 } add_to_variable = { wod_research = 1 } wod_rebalance = yes',55),
-    ('Build local capacity','add_to_variable = { wod_clinics = 2 }',45)])
+event(10,'A regional early warning network','Neighboring governments propose to pool hospital reports of drug emergencies, so that a new drug seen in one country is known to the others. Our own clinics ask for a program at home that would keep running if the talks fail.',[
+    ('Join the shared register','add_to_variable = { wod_partner_trust = 2 } add_to_variable = { wod_research = 1 } wod_rebalance = yes',55),
+    ('Put the money into our own clinics','add_to_variable = { wod_clinics = 2 }',45)])
 historical.install(event,effect,define,history)
 effect('history',history)
 effect('cabinet_review',reviews)
@@ -332,8 +332,8 @@ enum('Oversight','control',['Discretion','Spending limits','Prior approval'])
 enum('Audit','audit_result',['No audit','Review under way / 10 days','No breach found','Signed shortfall','Shortfall / no signature'])
 enum('Review','review_status',['No review','Review under way / 7 days','Report received','Insufficient evidence'])
 enum('ReviewItem','inquiry_item',[s[0] for s in SUB])
-enum('Path','path',['Existing ministries will carry out the work.','The first coalition still backs the settlement.','Regional critics want to reopen the bargain.'])
-enum('Talks','talks',['No outstanding proposal','Awaiting reply','Information exchange','Aid agreement','Offer declined'])
+enum('Path','path',['Existing agencies will carry out the work.','The first coalition still backs the settlement.','Regional critics want to reopen the bargain.'])
+enum('Talks','talks',['No outstanding proposal','Awaiting reply','Report exchange','Aid agreement','Offer declined'])
 enum('Penalties','penalty_draft',['Diversion','Standard sentences','Enhanced sentences'])
 enum('Powers','authority_draft',['Local discretion','Joint jurisdiction','Central authority'])
 enum('LawPenalties','penalty',['Diversion','Standard sentences','Enhanced sentences'])
@@ -343,19 +343,19 @@ define('Agency',[('tag = USA has_country_flag = wod_dea','Drug Enforcement Admin
 define('Act',[('has_country_flag = wod_act tag = USA','Controlled Substances Act in force'),('has_country_flag = wod_act','National law in force'),('tag = USA','No comprehensive federal Act')],'Existing national controls')
 define('Proposal',[('check_variable = { wod_grant_only = 1 }','Treatment grants only')],'Comprehensive reform')
 define('Money',[('cwic_economy_disabled = yes','Economy disabled / staff and facilities limit services'),('has_country_flag = active_insurgency','Emergency administration / staff and facilities limit services')],'Monthly budget / millions of dollars')
-define('Brief',[('has_country_flag = wod_resignation','The director declined to submit new orders. Manage services directly or review the appointment in Agencies.'),('has_country_flag = wod_unreliable_returns check_variable = { wod_control < 2 }','Capital concessions compromise agency returns. Require prior approval to restore independent reporting.'),('has_country_flag = wod_pending','Review the bill in Laws. A vote can wait while Congress handles other business.'),('has_country_flag = wod_warning','Local reports suggest a rise in demand. Inspect the district before drawing conclusions.'),('check_variable = { wod_audit_result = 3 }','An audit found a shortfall. Review the spending record in Intelligence.')],'No urgent order. Compare reports before changing a program.')
-define('Market',[('check_variable = { wod_seen^wod_substance = 1 }','Latest estimate  [?wod_estimate^wod_substance|0] / 100     Previous  [?wod_prior^wod_substance|0]     Months since report  [?wod_age^wod_substance|0]')],'No credible estimate yet. A gap in reporting does not establish absence.')
+define('Brief',[('has_country_flag = wod_resignation','The director declined to submit new orders. Manage services directly or review the appointment in Agencies.'),('has_country_flag = wod_unreliable_returns check_variable = { wod_control < 2 }','The Havana concessions distort agency returns. Set Oversight to Prior approval to restore reporting.'),('has_country_flag = wod_pending','Review the bill in Laws. A vote can wait while other business is handled.'),('has_country_flag = wod_warning','Reported strain is high in the selected district. Inspect it before drawing conclusions.'),('check_variable = { wod_audit_result = 3 }','An audit found a shortfall. Review the spending record in Intelligence.')],'No urgent order. Compare reports before changing a program.')
+define('Market',[('check_variable = { wod_seen^wod_substance = 1 }','Latest estimate  [?wod_estimate^wod_substance|0] / 100     Previous  [?wod_prior^wod_substance|0]     Months since report  [?wod_age^wod_substance|0]')],'No credible estimate yet. A lack of reports does not mean a lack of use.')
 define('Place',[('controls_state = var:wod_location','[?wod_location.GetName]')],'Outside current control')
 define('MetroLine',[('check_variable = { wod_city_view = 0 }','Regional office selected'),('check_variable = { wod_listed^wod_metro = 1 } check_variable = { wod_metro_seen^wod_metro = 0 }','[WODMetro] / awaiting city returns'),('check_variable = { wod_listed^wod_metro = 1 } controls_state = var:wod_location','[WODMetro]    Reported strain  [?wod_reported^wod_metro|0]    Outreach  [?wod_outreach^wod_metro|0]')],'[WODMetro] / no permanent report yet.')
-define('Breach',[('check_variable = { wod_audit_result = 4 }','Reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m. Receipts do not identify who authorized the transfer.'),('check_variable = { wod_audit_result = 3 }','[WODCaseChief] / reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m')],'A queue alone cannot establish a breach of spending rules.')
+define('Breach',[('check_variable = { wod_audit_result = 4 }','Reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m. Receipts do not identify who authorized the transfer.'),('check_variable = { wod_audit_result = 3 }','[WODCaseChief] / reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m')],'A waiting list alone does not prove money was misspent.')
 for field,label in [('grants','Grants'),('ops','Operations')]:
     define(label,[('has_country_flag = wod_delegate_'+field,'Delegated')],'Direct')
 define('NewsLaw',[('USA = { has_country_flag = wod_act }','Federal officials will use the powers approved by Congress under the Controlled Substances Act.')],'The administration will have to work within existing law. A comprehensive federal bill has yet to take effect.')
-define('NewsTrend',[('USA = { check_variable = { wod_seen^3 = 1 } check_variable = { wod_estimate^3 > 30 } }','Participating hospitals have raised concerns about crack cocaine. Coverage varies across districts.')],'Officials disagree over how far local reports reflect conditions nationwide.')
+define('NewsTrend',[('USA = { check_variable = { wod_seen^3 = 1 } check_variable = { wod_estimate^3 > 30 } }','Hospitals in the reporting network are seeing crack cocaine in their emergency rooms. Coverage varies across districts.')],'Officials disagree over how far local reports reflect conditions nationwide.')
 define('NewsAgency',[('USA = { has_country_flag = wod_dea }','the Drug Enforcement Administration')],'the existing federal narcotics offices')
 loc('wod_grant_title','Treatment Grants')
-loc('wod_grant_details','Authorize treatment grants only. Appropriations require a separate allocation. Powers, penalties and schedules stay in force.')
-loc('wod_act_details','Adopt the agreed schedules, penalties, jurisdiction and treatment ceiling. First enactment only grants 30 political power and a 540-day national spirit.')
+loc('wod_grant_details','Authorize treatment grants only. No money is spent until it is allocated. Powers, penalties and schedules stay in force.')
+loc('wod_act_details','Adopt the agreed schedules, penalties, jurisdiction and treatment ceiling. First enactment also grants 30 political power and a 540-day national spirit.')
 loc('wod_draft_tt','Open Drug Policy to negotiate the Controlled Substances Act. Existing legislation remains in force until enactment.')
 loc('wod_decisions','Drug policy')
 loc('wod_decisions_desc','Review public health, drug legislation and international cooperation.')
@@ -462,7 +462,7 @@ for j,sign in enumerate([len(METROS)-1,1]):
     row(1,'city'+str(j),j,450,['Previous city','Next city'][j],step('metro',sign,len(METROS))+' wod_pick_metro = yes','',usa)
 row(1,'cityservice',2,450,'Outreach',spending('outreach^wod_metro'),pp(5)+' '+cond('city_view = 1')+' '+cond('listed^wod_metro = 1')+' '+local,usa,'Invest 5 political power in local outreach.')
 row(1,'beds',3,450,'Add clinic','add_political_power = -5 var:wod_location = { add_to_variable = { wod_local_beds = 1 } } add_to_variable = { wod_clinics = 1 } wod_set_focus = yes',local+' '+pp(5),'','Open a local clinic for 5 political power.')
-row(1,'incident',4,450,'Local review','set_variable = { wod_city_view = 0 } random_controlled_state = { limit = { has_state_flag = wod_place check_variable = { wod_local_report > 20 } } PREV = { set_variable = { wod_location = PREV } } } wod_set_focus = yes',mid,'','Seek a district with elevated reported strain.')
+row(1,'incident',4,450,'Local review','set_variable = { wod_city_view = 0 } random_controlled_state = { limit = { has_state_flag = wod_place check_variable = { wod_local_report > 20 } } PREV = { set_variable = { wod_location = PREV } } } wod_set_focus = yes',mid,'','Select a district with high reported strain.')
 label(1,'district',24,109,'§YLOCAL PROGRAMS§!    Select a regional office or choose a controlled state on the world map.',show=other)
 label(1,'district2',24,147,'Clinics remain with their communities after a change of control. A new administration needs fresh reports.',show=other)
 row(1,'capital',0,197,'Capital','capital_scope = { PREV = { set_variable = { wod_location = PREV } } } wod_set_focus = yes','',other)
@@ -489,9 +489,9 @@ define('Next',[(noflag('pending')+' '+noflag('reform_open')+' date < 1968.1.1 '+
                (phase(4),'Lobby the House for 25 PP. The House text is locked when this vote closes.'),
                (phase(6),'Lobby the Senate for 25 PP. An amendment requires a conference and final votes.'),
                (phase(7),'Choose House terms, Senate terms or a compromise before the deadline. Both chambers must approve.'),
-               (phase(8),'The enrolled bill awaits a presidential decision.'),
+               (phase(8),'The bill is with the President to sign or veto.'),
                (phase(9),'Request an override or let the veto stand. The override needs two thirds in each chamber.'),
-               (phase(10,13),'Both chambers are voting on identical text. Lobbying costs 25 PP per purchase.')],
+               (phase(10,13),'Both chambers are voting on identical text. Lobbying costs 25 PP each time.')],
                'A comprehensive bill can change schedules, penalties and powers. A grant bill changes funding authority alone.')
 label(2,'hint',24,220,'[WODNext]',show=usa)
 row(2,'draft',0,260,'Draft reform','set_country_flag = wod_reform_open wod_open_draft = yes',noflag('pending')+' OR = { NOT = { tag = USA } has_country_flag = wod_reform_open date > 1967.12.31 }')
@@ -501,12 +501,12 @@ for j,(title,v,num) in enumerate([('Schedule','draft^wod_substance',8),('Penalti
     row(2,'edit'+str(j),j+3,260,title,step(v,1,num)+' wod_count_support = yes',wide,'','Cycle the draft provision. The change takes effect only after enactment.')
 row(2,'limit',6,260,'Grant ceiling',step('offer',2,22)+' wod_count_support = yes',draft)
 row(2,'committee',0,301,'Committee','set_variable = { wod_phase = 2 } wod_count_support = yes',draft,usa)
-row(2,'cap',1,301,'Accept cap','wod_committee_cap = yes',phase(2),usa,'Limit grants to $10m. Fiscal moderates contribute 18 House and 5 Senate votes. The larger spending penalty no longer applies.')
+row(2,'cap',1,301,'Accept cap','wod_committee_cap = yes',phase(2),usa,'Limit grants to $10m. Fiscal moderates add 18 House and 5 Senate votes. The uncapped spending penalty no longer applies.')
 row(2,'house',2,301,'Call House','set_variable = { wod_phase = 3 } wod_request_floor = yes',phase(2),usa)
 row(2,'lobby_h',3,301,'Lobby House',spending('house_lobby',25).replace('wod_house_lobby = 1','wod_house_lobby = 22')+' wod_count_support = yes',phase(2,3,4,10,13)+' '+pp(25),usa,'Secure 22 additional votes for 25 political power.')
 row(2,'lobby_s',4,301,'Lobby Senate','add_political_power = -25 add_to_variable = { wod_senate_lobby = 5 } wod_count_support = yes',phase(5,6,10,13)+' '+pp(25),usa,'Secure 5 additional votes for 25 political power.')
 row(2,'amend',5,301,'Amend +2','set_variable = { wod_amended = 1 } add_to_variable = { wod_senate_text = 2 } wod_count_support = yes',phase(5,6)+' '+cond('amended = 0'),usa,'Raise the proposed Senate grant limit by $2m. A conference must reconcile the texts.')
-row(2,'withdraw',6,301,'Withdraw','wod_reject_bill = yes',stage)
+row(2,'withdraw',6,301,'Withdraw','wod_withdraw_bill = yes',stage)
 row(2,'house_conf',0,342,'House terms','set_variable = { wod_offer = wod_house_text } set_variable = { wod_amended = 0 } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
 row(2,'sen_conf',1,342,'Senate terms','set_variable = { wod_offer = wod_senate_text } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
 row(2,'middle',2,342,'Compromise','set_variable = { wod_offer = wod_house_text } add_to_variable = { wod_offer = 1 } set_variable = { wod_phase = 15 } wod_request_floor = yes',phase(7),usa)
@@ -514,13 +514,13 @@ row(2,'override',3,342,'Override','set_variable = { wod_override = 1 } set_varia
 row(2,'closebill',4,342,'Accept veto','wod_reject_bill = yes',phase(9),usa)
 row(2,'ratify',0,301,'Seek approval','set_variable = { wod_phase = 8 } country_event = { id = cwicdrugs.9 }',draft+' OR = { AND = { has_elections = yes '+pp(25)+' } AND = { has_elections = no '+pp(10)+' } }',other)
 committee=phase(2)+' '+cond('grant_only = 0')
-row(2,'federalism',3,395,'Governors','set_variable = { wod_states_deal = 1 } set_variable = { wod_authority_draft = 0 } wod_count_support = yes',committee+' '+cond('states_deal = 0'),usa,'Governors seek local discretion. Gain 9 House and 3 Senate supporters. Replaces the proposed jurisdiction and its voting effects.')
-row(2,'judiciary',4,395,'Judiciary','set_variable = { wod_courts_deal = 1 } set_variable = { wod_penalty_draft = 0 } wod_count_support = yes',committee+' '+cond('courts_deal = 0'),usa,'Offer diversion in place of sentences. Gain 6 House and 2 Senate supporters in addition to the change in sentencing policy.')
-row(2,'redraft',5,395,'Redraft','set_variable = { wod_phase = 1 } set_variable = { wod_states_deal = 0 } set_variable = { wod_courts_deal = 0 } set_variable = { wod_concession = 0 } wod_count_support = yes',phase(2),usa,'Return the text to the editor. Committee commitments lapse. Paid lobbying stays on file.')
+row(2,'federalism',3,395,'Governors','set_variable = { wod_states_deal = 1 } set_variable = { wod_authority_draft = 0 } wod_count_support = yes',committee+' '+cond('states_deal = 0'),usa,'Governors seek local discretion. Gain 9 House and 3 Senate votes. Replaces the proposed jurisdiction and its voting effects.')
+row(2,'judiciary',4,395,'Judiciary','set_variable = { wod_courts_deal = 1 } set_variable = { wod_penalty_draft = 0 } wod_count_support = yes',committee+' '+cond('courts_deal = 0'),usa,'Offer diversion to treatment in place of sentences. Gain 6 House and 2 Senate votes on top of the sentencing change.')
+row(2,'redraft',5,395,'Redraft','set_variable = { wod_phase = 1 } set_variable = { wod_states_deal = 0 } set_variable = { wod_courts_deal = 0 } set_variable = { wod_concession = 0 } wod_count_support = yes',phase(2),usa,'Reopen the draft for editing. Committee commitments lapse. Paid lobbying stays on file.')
 enum('Ratio','ratio',['Equal','100 to 1'])
 enum('RatioDraft','ratio_draft',['Equal','100 to 1'])
-row(2,'ratio',6,395,'Cocaine rule',step('ratio_draft',1,2)+' wod_count_support = yes',wide,usa+' date > 1985.12.31','Change the quantity ratio for powder and crack cocaine. The proposed 100 to 1 threshold adds six House votes and loses two Senate votes. It raises the custody index only for active, scheduled crack cases.')
-row(2,'early',0,395,'Executive relief','add_political_power = -10 add_to_variable = { wod_staff = 1 } set_country_flag = { flag = wod_relief days = 180 }',pp(10)+' '+noflag('relief'),'','Reassign a team for 10 political power without expanding statutory powers. Six months between orders.')
+row(2,'ratio',6,395,'Cocaine rule',step('ratio_draft',1,2)+' wod_count_support = yes',wide,usa+' date > 1985.12.31','Change the weight ratio for powder and crack cocaine. A 100 to 1 threshold adds six House votes and loses two Senate votes. It raises the custody index only while crack is on the market and scheduled.')
+row(2,'early',0,395,'Executive order','add_political_power = -10 add_to_variable = { wod_staff = 1 } set_country_flag = { flag = wod_relief days = 180 }',pp(10)+' '+noflag('relief'),'','Reassign one team for 10 political power. No new law is needed. Six months between orders.')
 row(2,'fundlink',1,395,'Set funding','set_variable = { wod_tab = 3 }')
 row(2,'govlink',2,395,'Briefing','set_variable = { wod_tab = 0 }')
 define('Blocked',[('tag = USA check_variable = { wod_cap = 0 } check_variable = { wod_phase = 11 }','No authorization. Choose Grant only to seek treatment funding separately.'),('tag = USA check_variable = { wod_cap = 0 }','No treatment grants authorized yet.')],'')
@@ -537,7 +537,7 @@ for i,(key,title,var,delta) in enumerate([
     action=f'add_to_variable = {{ wod_{var} = {delta} }} wod_rebalance = yes'
     if var=='reserved': action=step('reserved',1,5)
     row(3,key,i,126,title,action,condition,usa if i>3 else '','Reserve cycles from $0m to $4m for clinics outside Miami.' if i==6 else 'Adjust the allocation in millions. Finance charges only net new spending.')
-label(3,'split',24,163,'Miami  USD [?wod_miami|0]m    Other districts  USD [?wod_rest|0]m    Reserved outside Miami  USD [?wod_reserved|0]m     Authority limit  USD [?wod_ceiling|0]m',show=usa)
+label(3,'split',24,163,'Miami  USD [?wod_miami|0]m    Other districts  USD [?wod_rest|0]m    Reserved outside Miami  USD [?wod_reserved|0]m     Director limit  USD [?wod_ceiling|0]m',show=usa)
 label(3,'staff',24,194,'Staff   [?wod_staff|0]     Clinics   [?wod_clinics|0]     Prevention   [?wod_prevent|0]     Research   [?wod_research|0]     Policing   [?wod_enforce|0]     Intelligence   [?wod_intel|0]')
 for j,(s,v) in enumerate([('Prevention','prevent'),('Research','research'),('Policing','enforce'),('Intelligence','intel')]):
     row(3,'spend'+str(j),j,226,s,step(v,1,11)+' wod_rebalance = yes',noflag('delegate_ops') if j>1 else '','','Cycles monthly appropriation from $0m to $10m. Returns to zero after $10m.')
@@ -545,8 +545,8 @@ row(3,'hire',4,226,'Hire staff',spending('staff',10),pp(10),'','Recruit one team
 row(3,'clinic',5,226,'Add clinic',spending('clinics',10),pp(10),'','Expand the network for 10 political power.')
 row(3,'ceiling',6,226,'Director limit',step('ceiling',1,13),full,'','Cycle the delegated grant limit from zero to $12 million.')
 label(3,'chief',24,272,'§Y[WODDirector]§!      Skill   [?wod_expertise|0]      Loyalty   [?wod_trust|0]      Contacts   [?wod_contacts|0]      Ambition   [?wod_ambition|0]')
-label(3,'authority',24,306,'Oversight    [WODOversight]       Grant awards    [WODGrants]       Enforcement    [WODOperations]')
-row(3,'replace',0,345,'Appoint next','add_political_power = -15 subtract_from_variable = { wod_loyalty^wod_chief = 1 } '+step('chief')+' wod_seed_director = yes clr_country_flag = wod_delegate_ops clr_country_flag = wod_delegate_grants',full+' '+pp(15),'','Rotate among three returning officials. Costs 15 PP. Review delegation after each appointment.')
+label(3,'authority',24,306,'Oversight    [WODOversight]      Grant orders    [WODGrants]      Police orders    [WODOperations]')
+row(3,'replace',0,345,'Appoint next','add_political_power = -15 subtract_from_variable = { wod_loyalty^wod_chief = 1 } '+step('chief')+' wod_seed_director = yes clr_country_flag = wod_delegate_ops clr_country_flag = wod_delegate_grants',full+' '+pp(15),'','Appoint the next of three career officials. Costs 15 PP. Each appointment ends delegation.')
 row(3,'control',1,345,'Oversight',step('control'),full)
 row(3,'delgrant',2,345,'Grant orders',toggle('delegate_grants'),full)
 row(3,'delops',3,345,'Police orders',toggle('delegate_ops'),full)
@@ -570,17 +570,17 @@ label(4,'finding',24,235,'§Y[WODReview]§!    [WODFinding]')
 label(4,'evidence',24,266,'§YInspector\'s office§!    [WODAudit]     Scandals    [?wod_scandals|0]')
 label(4,'breach',24,301,'[WODBreach]')
 row(4,'audit',0,344,'Order audit','add_political_power = -10 wod_open_audit = yes',mid+' '+pp(10)+' '+noflag('second_pending')+' OR = { NOT = { has_country_flag = wod_auditing } NOT = { check_variable = { wod_chief = wod_case_chief } } }','','Preserve the payment record and check receipts in ten days. Costs 10 PP.')
-row(4,'hearings',1,344,'Hold hearing','add_political_power = -15 set_variable = { wod_control = 2 } clr_country_flag = wod_delegate_grants clr_country_flag = wod_delegate_ops add_stability = 0.005 set_variable = { wod_audit_result = 0 }',pp(15)+' '+cond('audit_result = 3'),'','Review the case and reclaim orders. Costs 15 PP.')
+row(4,'hearings',1,344,'Hold hearing','add_political_power = -15 set_variable = { wod_control = 2 } clr_country_flag = wod_delegate_grants clr_country_flag = wod_delegate_ops add_stability = 0.005 set_variable = { wod_audit_result = 0 }',pp(15)+' '+cond('audit_result = 3'),'','Hear the case and end delegation. Costs 15 PP.')
 define('Parallel',[('has_country_flag = wod_second_pending','Second file pending. The first review retains its original deadline.'),('check_variable = { wod_previous_audit > 2 }','Earlier review found a shortfall. Reserved USD [?wod_previous_due|0]m / confirmed USD [?wod_previous_paid|0]m.')],'')
 label(4,'parallel',24,381,'[WODParallel]')
 label(4,'help',24,413,'Estimates may change when a new hospital joins the network. Inspect the source before you act.')
-label(4,'privacy',24,455,'Clinical and agency records can disagree. A completed report remains on file after an appointment.')
+label(4,'privacy',24,455,'Clinical and agency records can disagree. A finished report stays on file under a new director.')
 label(5,'partner',24,96,'§YINTERNATIONAL COOPERATION§!      Partner   [?wod_partner.GetName]      Trust   [?wod_partner_trust|0]       [WODTalks]')
 label(5,'talkinfo',24,130,'Choose a partner below or use the Drug Policy button on a country\'s diplomacy screen.')
 for i,(tag,*_) in enumerate(CAMPAIGNS):
     row(5,'partner_'+tag,i%7,176+(i//7)*34,{'LAO':'Laos','SIA':'Thailand','USA':'United States'}.get(tag,'$'+tag+'$'),f'set_variable = {{ wod_partner = {tag} }}',f'country_exists = {tag} NOT = {{ tag = {tag} }}')
-label(5,'aid',24,295,'Outward aid  USD [?wod_aid_out|0]m      Received  USD [?wod_aid_in|0]m     Exchange of published assessments lasts one year.')
-row(5,'propose',0,343,'Offer aid','wod_propose_aid = yes',mid+' '+noflag('offer_sent')+' '+noflag('aid_donor')+' var:wod_partner = { exists = yes NOT = { tag = PREV } NOT = { has_country_flag = wod_offer_received } NOT = { has_country_flag = wod_aid_recipient } }','','Offer $2m monthly and reporting cooperation. The partner can accept, decline or agree to information exchange only.')
+label(5,'aid',24,295,'Aid given  USD [?wod_aid_out|0]m      Received  USD [?wod_aid_in|0]m     An exchange of reports lasts one year.')
+row(5,'propose',0,343,'Offer aid','wod_propose_aid = yes',mid+' '+noflag('offer_sent')+' '+noflag('aid_donor')+' var:wod_partner = { exists = yes NOT = { tag = PREV } NOT = { has_war_with = PREV } NOT = { has_country_flag = wod_offer_received } NOT = { has_country_flag = wod_aid_recipient } }','','Offer $2m a month and an exchange of reports. The partner can accept, decline or exchange reports only.')
 row(5,'stop',1,343,'End aid','wod_end_aid = yes',flag('aid_donor'))
 row(5,'next',2,343,'Neighbor','random_neighbor_country = { PREV = { set_variable = { wod_partner = PREV } } }')
 define('Outgoing',[('has_country_flag = wod_aid_donor','Aid recipient   [?wod_aid_target.GetName]'),('has_country_flag = wod_offer_sent','Offer sent to   [?wod_offer_to.GetName]')],'No payment obligation')
@@ -591,7 +591,7 @@ label(6,'record',24,98,'§YNATIONAL RECORD§!    [WODAct]      Measures enacted 
 label(6,'last',24,144,'Last completed vote    /    [WODVerdict]')
 label(6,'years',24,190,'Months observed   [?wod_months|0]     Earlier district return   [?wod_last_year|0]     Latest   [?wod_place_report|0]')
 label(6,'pop',24,212,'US population in controlled areas   [?wod_national_pop|0]k    Included in urban estimates   [?wod_urban_pop|0]k',show=usa)
-label(6,'tenure',24,236,'[WODDirector]       Months in service   [?wod_tenure^wod_chief|0]      Completed misconduct cases   [?wod_scandals|0]')
+label(6,'tenure',24,236,'[WODDirector]       Months in service   [?wod_tenure^wod_chief|0]      Scandals   [?wod_scandals|0]')
 label(6,'ledger',24,260,'Florida grants to date   USD [?wod_total_grants|0]m    Transferred   USD [?wod_total_transferred|0]m    New   USD [?wod_total_added|0]m',show=usa)
 label(6,'legacy',24,292,'[WODPath]')
 label(6,'filetitle',24,329,'§YCABINET RECORD§!     [WODFileTitle]')

@@ -210,6 +210,17 @@ wod_reject_bill = {
     set_temp_variable = { wod_final_result = 2 }
     wod_finish_bill = yes
 }
+# The sponsor pulls a draft before any chamber has voted. That is not a defeat:
+# no vote is recorded, the public mandate is untouched and no result is announced.
+wod_withdraw_bill = {
+    if = {
+        limit = { has_country_flag = wod_pending check_variable = { wod_phase < 3 } }
+        clr_country_flag = wod_pending
+        set_variable = { wod_days = 0 }
+        set_variable = { wod_phase = 0 }
+        set_variable = { wod_urgent = 1 }
+    }
+}
 wod_finish_bill = {
     if = {
         limit = { has_country_flag = wod_pending }
