@@ -1,7 +1,7 @@
 """Regenerate checked-in game scripts. The game needs no Python runtime."""
 import sys
 sys.dont_write_bytecode=True
-import agendas, culture, elections, politics
+import agendas, congress, culture, elections, politics
 from core import write, finish, loc
 from tickets import key, races
 
@@ -19,6 +19,7 @@ def register_presidents():
 def main():
     loc.clear()
     register_presidents()
+    congress.build()
     roots=agendas.build()
     elections_extra=elections.build(roots)
     cultural,pulse=culture.build()

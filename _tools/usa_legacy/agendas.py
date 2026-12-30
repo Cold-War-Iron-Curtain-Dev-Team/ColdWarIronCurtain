@@ -3,7 +3,33 @@ from tickets import *
 
 NF="common/national_focus/"
 pic="GFX_generic_focus_usa_capitol_accord"
-economy="GFX_generic_focus_economics_market_screen"
+# The congressional decision uses the original token. Short labels fit the tree.
+BILL_LABELS = {
+    'Alternative_Energy_Development_Fund_Act': 'Alternative Energy Fund',
+    'Alternative_Energy_Tax_Incentives_Act': 'Clean Energy Tax Credits',
+    'American_Manufacturing_Modernization_Act': 'Modernize American Factories',
+    'American_Millenium_Rail_Act': 'American Millennium Rail Act',
+    'Childhood_Healthcare_Access_Expansion_Act': 'Health Coverage for Children',
+    'Congressional_Term_Limits_Constitutional_Amendment': 'Term Limits Amendment',
+    'Consumer_Protection_Act84': 'Consumer Protection Act',
+    'Federal_Housing_Authority_Reform_Act': 'Federal Housing Reform',
+    'Fostercare_and_Adoption_Reform_Act': 'Foster Care and Adoption',
+    'Kennedy_Gephardt_Medicare_Reform_Act': 'Medicare Reform',
+    'Manufacturing_Modernization_and_Re_Training_Act': 'Factory Jobs and Retraining',
+    'Minimum_Wage_Increase_Act84': 'Minimum Wage Increase Act',
+    'Peace_Corp_Expansion_Act': 'Peace Corps Expansion Act',
+    'Safeguarding_American_Manufacturing_Act': 'Protect American Manufacturing',
+    'Urban_Corporate_Investment_Incentive_Act': 'Urban Investment Incentives',
+    'Water_Resources_Modernization_Act': 'Modernize Water Systems',
+}
+
+def bill_name(bill):
+    name=re.sub(r'Act\d{2}$','Act',bill.replace('_',' '))
+    for raw,display in [('Peace Corp ', 'Peace Corps '),('Millenium','Millennium'),
+                        ('Fostercare','Foster Care'),('Re Training','Retraining')]:
+        name=name.replace(raw,display)
+    return name
+
 def focus(id,title,desc,x,y,cost,reward,parents='',extra='',icon=pic):
     label(id,title)
     label(id+'_desc',desc)
@@ -36,13 +62,13 @@ def shared_agenda(k,term,y,standalone):
     # Each term has a different issue, constituency and vote. Never presume passage.
     s=focus(root,title,conflict,x,row,4,mark('agenda_'+use)+'\n'+fire(500+2*list(profiles).index(k)+term),icon="GFX_generic_focus_usa_the_administration")
     a,bargain=root+'_floor',root+'_deal'
-    s+=focus(a,'Take the case to the country',f'{holder} can take the dispute to local television and radio. A public pledge will rally supporters but makes a defeat harder to explain.',x-2,row+1,4,mark('public_'+use)+' add_political_power = 30',root,'mutually_exclusive = { focus = '+bargain+' }')
+    s+=focus(a,'Take the case to the country',f'{holder} can take the dispute to local television and radio. A public pledge will rally supporters but makes a defeat harder to explain.',x-2,row+1,4,mark('public_'+use)+' add_political_power = 30',root,'mutually_exclusive = { focus = '+bargain+' }',icon='GFX_generic_focus_usa_presidential_broadcast')
     s+=focus(bargain,'A place at the table',f'{entry} in office gives {holder} a window to bargain with committee chairs. Bring the opposition into the room and share the credit.',x+2,row+1,4,mark('bargain_'+use)+' '+inc('floor_work')+' add_stability = 0.005 add_political_power = -10',root,'mutually_exclusive = { focus = '+a+' }')
     result=bill_key(b)
-    s+=focus(root+'_bill',b.replace('_',' '),f'The administration must send its plan through both chambers. If Congress has already considered this measure, review the recorded vote instead of introducing it twice.',x,row+2,6,bill_action(b),a+' '+bargain,icon=economy)
-    s+=focus(root+'_won','Deliver the appropriation',f'The bill passed. {holder} must see that the money and the implementing orders reach the people who made passage possible.',x-2,row+3,5,'add_stability = 0.01 '+inc('delivered')+' '+mark('delivery_'+use),root+'_bill','available = { has_country_flag = '+result+'_passed }')
-    s+=focus(root+'_lost','Return to the districts','The original measure failed in Congress. Hold hearings outside Washington to preserve part of the coalition without claiming the bill became law.',x+2,row+3,5,'add_political_power = 25 '+mark('repair_'+use)+' '+inc('compromises'),root+'_bill','available = { has_country_flag = '+result+'_failed }')
-    s+=focus(root+'_record','Report on '+title,'Publish the vote and its consequences while local organizers can still challenge the account. Earlier action without a surviving roll call stays unverified.',x,row+4,5,'add_political_power = 25 '+inc('hearings'),root+'_won '+root+'_lost')
+    s+=focus(root+'_bill',BILL_LABELS.get(b,bill_name(b)),f'The administration must steer the {bill_name(b)} through both chambers. If Congress has already considered this measure, review the recorded vote instead of introducing it twice.',x,row+2,6,bill_action(b),a+' '+bargain,icon="GFX_generic_focus_usa_capitol_papers")
+    s+=focus(root+'_won','Deliver the appropriation',f'The bill passed. {holder} must see that the money and the implementing orders reach the people who made passage possible.',x-2,row+3,5,'add_stability = 0.01 '+inc('delivered')+' '+mark('delivery_'+use),root+'_bill','available = { has_country_flag = '+result+'_passed }',icon='GFX_generic_focus_usa_bill_passed')
+    s+=focus(root+'_lost','Return to the districts','The original measure failed in Congress. Hold hearings outside Washington to preserve part of the coalition without claiming the bill became law.',x+2,row+3,5,'add_political_power = 25 '+mark('repair_'+use)+' '+inc('compromises'),root+'_bill','available = { has_country_flag = '+result+'_failed }',icon='GFX_generic_focus_usa_bill_rejected')
+    s+=focus(root+'_record','Publish the roll call',f'Publish the vote on the {bill_name(b)} and explain its consequences while local organizers can still challenge the account. Earlier action without a surviving roll call stays unverified.',x,row+4,5,'add_political_power = 25 '+inc('hearings'),root+'_won '+root+'_lost',icon='GFX_generic_focus_politics_newspaper')
     return root,s
 def agenda_events():
     script=''
@@ -104,7 +130,7 @@ def build():
                     shared.append('USA90'+short+'_'+party_root[short])
                 else:
                     shared.append('USL_session_'+suffix(y))
-                generated+=effect('focus_tree','id = '+name+'\ncountry = { factor = 0 }\ndefault = no\n'+'\n'.join('shared_focus = '+f for f in shared))
+                generated+=effect('focus_tree','id = '+name+'\ncountry = { factor = 0 }\ndefault = no\ninitial_show_position = { focus = '+root+' }\n'+'\n'.join('shared_focus = '+f for f in shared))
                 roots[k,y,t]=name
     # A common legislative calendar fills the space alongside new alternatives.
     sessions={1980:[('Dependence on imported oil','Energy_Independence_Act'),('Rebuild the safety net','Minimum_Wage_Increase_Act80')],
@@ -118,7 +144,7 @@ def build():
         x,row=(5,6) if y<1990 else (14,0)
         generated+=focus(r,'The '+str(y+1)+' legislative session','Committee assignments have changed. Meet the whips before the new Congress puts the White House program to a vote.',x,row,5,'add_political_power = 40')
         for i,(title,b) in enumerate(options):
-            generated+=focus(r+str(i),title,'Ask the leadership to introduce the '+b.replace('_',' ')+'. A prior roll call remains part of the public record.',x-2+i*4,row+1,7,bill_action(b),r)
+            generated+=focus(r+str(i),title,'Ask the leadership to introduce the '+bill_name(b)+'. A prior roll call remains part of the public record.',x-2+i*4,row+1,7,bill_action(b),r)
         generated+=focus(r+'_midterms','The midterm districts','Listen to both delegations. Members who backed the White House need a reason to face their constituents.',x,row+2,5,'add_political_power = 25 '+inc('outreach'),r+'0 '+r+'1')
         if y>=1992:
             generated+=focus(r+'_trade','Revisit North American trade','Decide whether to pursue a continental agreement in light of earlier negotiations.',x,row+3,6,'USA90_nafta_push = yes',r+'_midterms','bypass = { USA90_nafta_closed = yes }')
@@ -127,8 +153,11 @@ def build():
         p=path.relative_to(MOD)
         old=read(p)
         src=re.sub(r'(?m)^[ \t]*shared_focus = USL_\w+\n','',old)
+        src=re.sub(r'(?m)^[ \t]*initial_show_position = \{ focus = USL_\w+ \}\n','',src)
         if tree in additions:
-            src=src.replace('default = no','default = no\n\tshared_focus = '+additions[tree],1)
+            # Without an anchor these wide trees open on an empty stretch of the CIA branch.
+            anchor='initial_show_position = { focus = '+additions[tree]+' }'
+            src=src.replace('default = no','default = no\n\t'+anchor+'\n\tshared_focus = '+additions[tree],1)
             assert 'shared_focus = '+additions[tree] in src,tree
         if src!=old:write(p,src)
     write(NF+'USA_civic_terms.txt',generated)

@@ -172,6 +172,9 @@ def build(roots):
             options.append(choice(joined(k,y),action,weight,elected(k,g,y)))
         cond=f'tag = USA date > {y}.1.1 date < {y+1}.1.1 '+unless(flag('ballot_'+str(y)))+' '+unless(flag('final_'+str(y)))
         if y<2000:cond+=f' NOT = {{ cwic80_guided_election_{y} = yes }}'
+        # The four-year engine hook can arrive on November 4. The daily
+        # check also dispatches this same ballot from Election Day onward.
+        if y==2000:cond+=' NOT = { date < 2000.11.7 }'
         if y>=1992:cond+=f' NOT = {{ has_country_flag = USA90_{y}_election_resolved }}'
         init=f'set_global_flag = us_elections_{y} '+mark('ballot_'+str(y))
         # A missing convention (late save, long event timeout) still gets an eligible ticket.

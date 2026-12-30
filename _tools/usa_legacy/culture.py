@@ -24,7 +24,10 @@ def build():
             heading,stories=articles[i*2:i*2+2]
             assert stories.count('~')==2
             schedule(y,m,str(n),inc('editions')+' '+when('is_ai = no '+unless(flag('quiet')),'country_event = uslife.'+str(n)))
-            events.append(event(n,heading,'§YAcross America  /  '+['June','December'][i]+' '+year+'§!\\n\\n'+stories.replace('~','\\n\\n'),[choice('Save the clipping.','',None),choice('Skip future editions. We can resume them in Decisions.',mark('quiet'),None)],pic='GFX_report_event_journalists_speech'))
+            buttons=[choice('Save the clipping.','',None)]
+            if n<341:
+                buttons.append(choice('Pause editions. Resume in Decisions.',mark('quiet'),None))
+            events.append(event(n,heading,'§YAcross America  /  '+['June','December'][i]+' '+year+'§!\\n\\n'+stories.replace('~','\\n\\n'),buttons,pic='GFX_report_event_journalists_speech'))
     # Organizers turn out on their own. Invitations expire at the end of a window.
     movements=[
         (1980,3,1982,'labor','Meet the shop stewards','A shorter week keeps more families on the payroll. A union delegation wants a federal commitment to retraining.','labor'),
@@ -51,8 +54,9 @@ def build():
         schedule(y,m,k,mark(k+'_organizing')+' '+inc('organizers'))
         decision('meet_'+k,t,d,flag(k+'_organizing')+' '+unless(flag(group+'_backing'))+f' date < {end+1}.1.1',25,mark(group+'_backing')+' '+inc('trust',2)+' '+inc('outreach'))
         schedule(end,12,k+'_report',when(flag(group+'_backing'),inc('floor_work'),inc('trust',-1))+' '+clear(k+'_organizing'))
-    decision('silent','Pause Across America','Keep political decisions and movement activity running while skipping the newspaper features.','is_ai = no '+unless(flag('quiet')),0,mark('quiet'),0,False)
-    decision('resume','Resume Across America','Receive the next June or December edition.','is_ai = no '+flag('quiet'),0,clear('quiet'),0,False)
+    delivery='is_ai = no '+unless(flag('seen_341'))+' '
+    decision('silent','Pause Across America','Keep political decisions and movement activity running while skipping the newspaper features.',delivery+unless(flag('quiet')),0,mark('quiet'),0,False)
+    decision('resume','Resume Across America','Receive the next June or December edition.',delivery+flag('quiet'),0,clear('quiet'),0,False)
     decision('trade_review','Reopen the North American talks','A prior commitment blocks talks. Spend political capital to ask the other governments for fresh terms.',flag('trade_closed')+' has_country_flag = No_NAFTA88 NOT = { has_idea = NAFTA_USA }',60,clear('trade_closed')+' clr_country_flag = No_NAFTA88 '+mark('trade_reversed')+' set_variable = { NAFTA_Support_International = 0 } usl_resume_trade = yes',1)
     decision('relief','Ask Congress for farm relief','Price supports have been removed. Bring the borrowers’ request to a vote.','date > 1988.11.30 '+law('Farm_Subsidy_Elimination')+' NOT = { has_country_flag = Farmer_Relief_Act_Vote } '+unless('is_in_array = { array = usa_introduced_congress_bills value = token:Farmer_Relief_Act_Vote }'),35,bill_action('Farmer_Relief_Act'))
     write('common/decisions/USA_civic.txt',effect(cat,decisions))

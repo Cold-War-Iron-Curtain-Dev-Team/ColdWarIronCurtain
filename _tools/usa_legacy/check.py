@@ -156,15 +156,65 @@ def verify_sources():
             if c.key in ('focus','shared_focus') and c.value:assert c.value in shared,c.value
         if n.key=='shared_focus' and n.scalar('id').startswith('USL_'):
             assert n.scalar('id') in keys and n.scalar('id')+'_desc' in keys
+    # Each seven-step agenda needs distinct art for alternatives and outcomes.
+    sprites=dict(re.findall(r'name\s*=\s*"([^"]+)"\s+texturefile\s*=\s*"([^"]+)"',
+                            read('interface/CWIC_Generic_Icons.gfx')))
+    icons={n.scalar('id'):n.scalar('icon') for n in focus
+           if n.key=='shared_focus' and n.scalar('id').startswith('USL_')}
+    for k in set(icons.values()):
+        assert k in sprites and (MOD/sprites[k]).is_file(),k
+    labels=dict(re.findall(r'(?m)^ (USL_\w+):0 "(.+)"$',loc))
+    for k in icons:
+        if k.endswith('_bill'):
+            root=k.removesuffix('_bill')
+            art=[icons[root+s] for s in ('','_floor','_deal','_bill','_won','_lost','_record')]
+            assert len(set(art))==7,root
+            assert len(labels[k])<=32 and not re.search(r'Act\d+|_',labels[k]),labels[k]
     for n in effects.values():
         for c in n.iter():
             if c.key=='load_focus_tree':assert c.value in files or c.value in ids,c.value
-    for name,path in files.items():
-        for f in re.findall('shared_focus = (USL_\\w+)',read(path)):assert f in ids,(path,f)
+    # Both the existing and the generated trees open on the domestic agenda.
+    anchored=set()
+    for path in set(files.values())|{MOD/'common/national_focus/USA_civic_terms.txt'}:
+        for t in blocks(read(path),'focus_tree'):
+            for f in re.findall(r'shared_focus = (USL_\w+)',t):
+                assert f in ids,(path,f)
+                if f.startswith('USL_session_'):continue
+                assert 'initial_show_position = { focus = '+f+' }' in t,(path,f)
+                anchored.add(f)
+    assert anchored=={k.removesuffix('_bill') for k in icons if k.endswith('_bill')}
     for path in ['common/decisions/categories/USA_civic.txt','common/decisions/USA_civic.txt','common/on_actions/USA_civic.txt','common/scripted_localisation/USA_civic.txt','interface/USA_civic.gfx','common/scripted_effects/CWIC_1980_calendar_USA.txt']:
         tree(path)
     for key in stock:assert 'usl_install_'+key in effects,key
     q=read('common/scripted_effects/USA_congress_bill_queue.txt')
+    # Direct-start history completes old focuses, which normally queue bills.
+    # Every inherited trigger must be retired before the first daily vote.
+    hist=read('history/countries/USA - United States.txt')
+    old=blocks(hist,r'1960\.1\.1')[0]
+    opening=next(b for b in blocks(hist,r'1980\.1\.1') if 'USA_1980s_crises_start_1980' in b)
+    done=set(re.findall(r'complete_national_focus = (\w+)',old))
+    inherited={k for f in blocks(read('common/national_focus/USA_Eisenhower_1956.txt'),'focus')
+               if re.search(r'\bid = (\w+)',f)[1] in done for k in re.findall(r'set_country_flag = (\w+)',f)}
+    queued=inherited & set(re.findall(r'has_country_flag = (\w+).*?activate_decision = \w+',q))
+    assert queued and queued==set(re.findall(r'clr_country_flag = (\w+)',opening))
+    assert 'set_country_flag = ak_hi_state' in opening and 'USA_refresh_congress_senate_size = yes' in opening
+    assert 'senate_pvi_set_1980 = yes' in opening and 'senate_caucus_calc = yes' in opening
+    init=read('common/scripted_effects/Initialization.txt')
+    house=blocks(init,'american_house_election')[0]
+    assert house.index('american_house_pvi_set = yes') < house.index('base_dem_performance = 0.50')
+    years=blocks(init,'american_house_pvi_set')[0]
+    for y in range(1980,2001,2):
+        row,=[r for r in blocks(years,'else_if') if f'date > {y-1}.12.31' in r]
+        cohort=min(1996,y-y%4)
+        assert f'date < {y+1}.1.1' in row and f'senate_pvi_set_{cohort} = yes' in row
+        assert 'national_d_pvi_enviroment =' in row and 'gerrymandering_d_bias =' in row
+        assert blocks(init,f'senate_pvi_set_{cohort}')
+    for state,seats in [('463',{'1':'2','2':'1'}),('629',{'0':'1','2':'1'})]:
+        assert dict(re.findall(r'senator\^(\d) = (\d)',blocks(opening,state)[0]))==seats
+    for cls in ('I','II','III'):
+        vote=blocks(init,'senate_election_state_'+cls+'_effect')[0]
+        assert 'USA.base_dem_performance' in vote and 'USA.gerrymandering_d_bias' in vote
+        assert 'ROOT.' not in vote
     for v in profiles.values():
         for b in (v[2],v[5]):
             assert 'has_country_flag = '+b+'_Vote' in q and 'activate_decision = '+bill_token(b) in q,b
@@ -231,7 +281,7 @@ def tickets_check():
             assert (MOD/portrait_file(pic)).is_file(),pic
             r=Run()
             nominate(r,k,g,y)
-            r.date=str(y)+'.11.4'
+            r.date='2000.11.7' if y==2000 else f'{y}.11.4'
             options=r.options('usa.'+str(y)+'3')
             opt=events['usa.'+str(y)+'3'].getall('option')[field.index((k,g))]
             assert opt in options,(k,y)
@@ -279,7 +329,7 @@ def elections_check():
                     if f'usl_party{party_id}_{y}' in r.flags:break
                     page=r.queue.pop()
                 else:raise AssertionError(('loop',page,k))
-            r.date=str(y)+'.11.4'
+            r.date='2000.11.7' if y==2000 else f'{y}.11.4'
             opts=r.options('usa.'+str(y)+'3')
             assert len(opts)==1,(k,len(opts),r.globals)
             r.execute(opts[0])
@@ -290,7 +340,7 @@ def elections_check():
         for y in races:
             r.date=str(y)+'.8.1'
             for g in (1,2):r.pick('usa.'+str(y)+str(g))
-            r.date=str(y)+'.11.4'
+            r.date='2000.11.7' if y==2000 else f'{y}.11.4'
             opt=r.options('usa.'+str(y)+'3')
             assert len(opt)>=2,(y,len(opt))
             r.execute(opt[int(y<=1988)])
@@ -299,6 +349,8 @@ def elections_check():
         assert len(r.loads)==5 and 'usl_inaugurated' in r.flags
     for final in ('halt','remand','review','decline'):
         r=Run()
+        r.date='2000.11.4'
+        assert not r.allowed(events['usa.20003'])
         r.date='2000.11.7'
         r.pick('usa.20003',-1)
         assert r.queue==['uslife.200'] and 'usl_inaugurated' not in r.flags
@@ -310,6 +362,8 @@ def elections_check():
             if final!='halt':r.pick(r.queue.pop(),0)
         assert not r.actions['retire_country_leader'] and 'usl_certified' in r.flags
         daily=tree('common/on_actions/USA_civic.txt').get('on_actions').get('on_daily_USA').get('effect')
+        # The daily pulse can run at 22:00, later than midnight on Jan 19.
+        assert 'NOT = { date < 2001.1.20 }' in read('common/on_actions/USA_civic.txt')
         r.date='2001.1.19'
         r.execute(daily)
         assert 'usl_inaugurated' not in r.flags
@@ -402,6 +456,11 @@ def farm_check():
                 assert r.arrays['usl_sponsors']==['token:usl_reagen_84','token:usl_'+k+'_88']
                 assert r.arrays['usl_results']==[2-int(passed),2-int(relief)]
                 assert r.vars['usl_passed']==int(passed)+int(relief)
+    for n in range(300,342):
+        assert len(events[f'uslife.{n}'].getall('option'))==(1 if n==341 else 2)
+    decisions=read('common/decisions/USA_civic.txt')
+    for mode in ('silent','resume'):
+        assert 'NOT = { has_country_flag = usl_seen_341 }' in blocks(decisions,'usl_'+mode)[0]
     for quiet in (True,False):
         r=Run()
         if quiet:r.flags.add('usl_quiet')
