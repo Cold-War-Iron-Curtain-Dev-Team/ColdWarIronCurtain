@@ -251,7 +251,7 @@ function bootStrip(fonts) {
   return {strip, frames: frames.length};
 }
 
-// The machine profile for src/reference_cwic.js, with window-relative positions.
+// The machine profile for src/library_cwic.js, with window-relative positions.
 function profile(fonts, prefix = 'cwic_ref') {
   const at = (x, y) => ({x: SCREEN.x + x, y: SCREEN.y + y});
   const g = n => 'GFX_' + prefix + '_' + KEY + '_' + n;

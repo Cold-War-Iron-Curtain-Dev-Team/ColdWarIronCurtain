@@ -32,7 +32,7 @@ Use the two chapter buttons to play the first or second three-second segment. Th
 
 Open Factbook Studio from [HyperCurtain](HyperCurtain.html). The preview applies edits to existing articles in memory. Save the .ct file explicitly to keep your edits. Adding or removing entries requires a rebuild. Media inspection accepts a local file, shows the trim and poster position and exports editing notes. Loading a file does not package it in CWIC. The source must be reviewed and added to the media ledger first.
 
-The publication dialect lives in [src/publication.js](src/publication.js) and the book in [world.ct](factbook/world.ct). An ARTICLE starts a record. TEXT appends a paragraph. Inline links use double brackets with a target and optional label. SEE supplies sidebar entries. SOURCE gives an article its citation. MOVIE declares a manifest ID, PLAY links a movie to a page, TOUR orders entries, THEME registers each computer and VISUAL selects a transition and duration in milliseconds.
+The publication dialect lives in [factbook/publication.js](factbook/publication.js) and the book in [world.ct](factbook/world.ct). An ARTICLE starts a record. TEXT appends a paragraph. Inline links use double brackets with a target and optional label. SEE supplies sidebar entries. SOURCE gives an article its citation. MOVIE declares a manifest ID, PLAY links a movie to a page, TOUR orders entries, THEME registers each computer and VISUAL selects a transition and duration in milliseconds.
 
 ```text
 SOURCE nato|https://www.nato.int/
@@ -44,8 +44,8 @@ SEE country.USA country.ENG
 From this folder, use Node 22 and run the following commands.
 
 ```powershell
-node cli.js check factbook/world.ct --target cwic
-node cli.js run factbook/world.ct --click history.nato --click link:country.USA --click os:mac9 --json
+node factbook/cli.js check factbook/world.ct --target cwic
+node factbook/cli.js run factbook/world.ct --click history.nato --click link:country.USA --click os:mac9 --json
 node build.js
 node --test --test-reporter=spec
 node ship.js --check

@@ -82,11 +82,11 @@ if (!process.argv.includes('--finance-only')) {
 }
 
 // The reference library (publications/library.ctp), read through its period machines:
-// src/reference.js reads it, src/reference_cwic.js lays it out and src/mac1987.js draws the
+// src/reference.js reads it, src/library_cwic.js lays it out and src/mac1987.js draws the
 // 1987 Macintosh. The book button opens it while one of its editions is in service (see
 // cwic_ref_in_service in CWIC_Opening_Screen_scripted_gui.txt).
 if (!process.argv.includes('--finance-only')) {
-  const P = require('./src/reference'), X = require('./src/reference_cwic'), Mac = require('./src/mac1987');
+  const P = require('./src/reference'), X = require('./src/library_cwic'), Mac = require('./src/mac1987');
   const dir = path.join(__dirname,'publications');
   const pub = P.compile(fs.readFileSync(path.join(dir,'library.ctp'),'utf8'),
     {file:'publications/library.ctp', read:f=>fs.readFileSync(path.join(dir,'..',f),'utf8')});

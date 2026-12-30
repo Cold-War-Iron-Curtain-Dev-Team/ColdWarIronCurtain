@@ -1,5 +1,5 @@
 'use strict';
-const {compile}=require('./compile'),P=require('../src/publication');
+const {compile}=require('./compile'),P=require('./publication');
 const fs=require('node:fs');
 module.exports=function(command,source,args){
   const p=compile(source),index=P.index(p),report=P.validate(p);
@@ -32,3 +32,8 @@ module.exports=function(command,source,args){
   if(command==='json'&&args.length===1){fs.writeFileSync(args[0],JSON.stringify(p,null,2)+'\n',{flag:'wx'});return}
   throw Error('Publication commands: check, run, json. For mounted CWIC output use factbook/render.py and factbook/native.py.');
 };
+if(require.main===module){
+  const [command,file,...args]=process.argv.slice(2);
+  if(!file){console.error('node factbook/cli.js check|run FILE.ct');process.exitCode=1}
+  else module.exports(command,fs.readFileSync(file,'utf8'),args);
+}

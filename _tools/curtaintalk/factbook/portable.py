@@ -7,8 +7,8 @@ mod=tool.parents[1]/'Cold War Iron Curtain'
 
 def build(out):
     book=json.loads((here/'catalogue.js').read_text(encoding='utf8').split('=',1)[1].strip(';\n'))
-    files=['World-Factbook.html']+['src/'+k+'.js' for k in ['language','program','runtime','raster','publication']]
-    files+=['factbook/'+f for f in ['world.ct','catalogue.js','resources.js','studio.js','reader.js','reader.css','media.json']]
+    files=['World-Factbook.html']+['src/'+k+'.js' for k in ['language','program','runtime','raster']]
+    files+=['factbook/'+f for f in ['world.ct','publication.js','catalogue.js','resources.js','studio.js','reader.js','reader.css','media.json']]
     files+=sorted(f.relative_to(tool).as_posix() for f in (here/'assets').rglob('*') if f.is_file())
     art={a['image'] for a in book['articles'] if a.get('image')}
     art.update('sound/events/'+t['boot']+'.wav' for t in book['themes'])

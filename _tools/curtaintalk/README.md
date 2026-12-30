@@ -4,6 +4,8 @@
 
 **[Open the CWIC Reference Encyclopedia](CWIC-Reference.html)** for the standalone Mac OS 8–style reader. [Read the source notes](ENCYCLOPEDIA.md) or [open HyperCurtain](HyperCurtain.html) to try stacks, **The Computer Room** multimedia publication, and the **Cold War Reference Library** dated `.ctp` publication.
 
+**[Open the World Factbook](World-Factbook.html)** for the encyclopedia on a Windows 95 Packard Bell. [Read its notes](FACTBOOK.md).
+
 **[Your First CurtainTalk Program and language reference](LANGUAGE.md)** covers events, objects, expressions, variables, loops, functions, commands, timing, execution limits, CLI replay and export compatibility. The original drawing and animation language remains available below.
 
 **CurtainTalk (CT)** is a small, line-oriented language for interactive multimedia documents called stacks. **HyperCurtain** is the offline editor and player. Authors use the same `.ct` file to draw a low-resolution card, time a transition and link a button to another card. CWIC is the first export target.
@@ -12,7 +14,7 @@
 
 **Start here** · [Run the editor](#try-it-in-a-minute) · [Language reference](#the-language) · [Build and test](#build-and-test) · [CWIC testing guide](CWIC_TESTING.md)
 
-The authoring tools live under `_tools/curtaintalk/`. The branch also ships the existing Finance startup sequences. To try another stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
+The authoring tools live under `_tools/curtaintalk/`. The branch also ships the World Factbook, the older Macintosh encyclopedia, the 1987 reference library and the Finance startup sequences. The book by News opens them. To try another stack in HOI4, export and install it using the [testing guide](CWIC_TESTING.md).
 
 | Example | What to try |
 | --- | --- |

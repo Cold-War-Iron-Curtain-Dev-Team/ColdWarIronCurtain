@@ -1,107 +1,192 @@
 'use strict';
-// CurtainTalk publication target. A publication addresses a catalogue by ID. It does
-// not create a VM state for every possible article, history and theme combination.
+// A publication is indexed by author IDs. Only ordinary stacks use state expansion.
 const Publication=(()=>{
-  const link=/\[\[([a-z0-9_.-]+)(?:\|([^\]\n]+))?\]\]/ig;
-  const effects=['dissolve','iris','wipe','blinds','zoom','checkerboard','barn','slide','fade'];
-  function read(source){
-    const p={version:4,articles:[],themes:[],tour:[],sources:{},films:[],transitions:{}};
-    let current=null;
-    const lines=source.replace(/^\uFEFF/,'').split(/\r?\n/);
-    for(const [idx,l] of lines.entries()){
-      const s=l.trim(),line=idx+1;
-      if(!s||s.startsWith('#'))continue;
-      const [op,...fields]=s.split(/\s+/),arg=s.slice(op.length).trim();
-      const [a,b,c,d,e,f]=arg.split(/\s*\|\s*/);
-      function fail(msg){throw Error('Line '+line+' · '+msg)}
-      switch(op){
-        case 'PUBLICATION':p.name=arg;break;
-        case 'THEME':p.themes.push({id:a,name:b,system:c,boot:d});break;
-        case 'SOURCE':p.sources[a]=b;break;
-        case 'TOUR':p.tour.push(...fields);break;
-        case 'VISUAL':if(!effects.includes(fields[1])||!(+fields[2]>=0&&+fields[2]<=3000))fail('Invalid transition');
-          p.transitions[fields[0]]={kind:fields[1],ms:+fields[2]};break;
-        case 'ARTICLE':
-          if(!/^[\w.-]+$/.test(a)||!b||!c||!p.sources[e])fail('Expected ID, collection, title, year and named source');
-          current={id:a,group:b,title:c,year:+d||null,source:p.sources[e],tag:f||'',line,body:'',see:[]};
-          p.articles.push(current);break;
-        case 'TEXT':if(!current)fail('TEXT requires an article');current.body+=(current.body?'\n\n':'')+arg;break;
-        case 'SEE':if(!current)fail('SEE requires an article');current.see.push(...fields);break;
-        case 'PLAY':if(!current)fail('PLAY requires an article');current.media=arg;break;
-        case 'MOVIE':p.films.push(a);break;
-        default:fail('Unknown publication command '+op);
+  const effects=['cut','dissolve','wipe','iris','blinds','checkerboard','barn','push','slide','crossfade','zoom','page','filmstrip'];
+  const kinds=['PHOTO','MOVIE','AUDIO'];
+  const id=/^[a-z][a-z0-9_]{0,47}$/;
+  const fail=(line,msg)=>{throw Object.assign(new Error('Line '+line+' · '+msg),{line});};
+  function tokens(row,line){
+    const out=[],re=/\s*(?:("(?:\\.|[^"\\])*")|([^\s"#]+)|(#.*$))/gy;
+    while(re.lastIndex<row.trimEnd().length){
+      const m=re.exec(row);
+      if(!m)fail(line,'Check the quoted string.');
+      if(m[3])break;
+      let value=m[2];
+      if(m[1])try{value=JSON.parse(m[1]);}catch{fail(line,'Use JSON string escapes.');}
+      out.push({value,quoted:!!m[1],start:re.lastIndex-(m[1]||m[2]).length,end:re.lastIndex});
+    }
+    return out;
+  }
+  function patch(source,expected,line,values){
+    if(source!==expected)fail(line,'Document changed. Select the object again.');
+    const rows=source.split(/(\r\n|\n|\r)/),n=2*(line-1);
+    let row=rows[n];
+    const spans=tokens(row,line);
+    for(const key of Object.keys(values).map(Number).sort((a,b)=>b-a)){
+      const s=spans[key];
+      if(!s)fail(line,'No editable token here.');
+      row=row.slice(0,s.start)+(s.quoted?JSON.stringify(String(values[key])):values[key])+row.slice(s.end);
+    }
+    rows[n]=row;
+    return rows.join('');
+  }
+  function links(str){
+    const pieces=[];let start=0;
+    for(const m of str.matchAll(/\[\[([a-z][a-z0-9_]*)\|([^\]\n]+)\]\]/g)){
+      pieces.push({text:str.slice(start,m.index)},{text:m[2],to:m[1]});start=m.index+m[0].length;
+    }
+    return pieces.concat({text:str.slice(start)});
+  }
+  // Fixed metrics give the offline reader and native sprites identical link hit areas.
+  function wrap(obj){
+    const max=Math.floor(obj.w/12),runs=[];
+    let x=0,y=0;
+    for(const part of links(obj.value))for(let word of part.text.split(/(\s+)/).filter(Boolean)){
+      if(/^\s/.test(word)){if(x)x++;continue;}
+      if(x&&x+word.length>max){x=0;y++;}
+      while(word){
+        const chunk=word.slice(0,max);
+        runs.push({x:obj.x+x*12,y:obj.y+y*22,text:chunk,to:part.to});
+        x+=chunk.length;word=word.slice(max);
+        if(word){x=0;y++;}
       }
     }
-    if(!p.name)throw Error('Missing PUBLICATION');
-    return p;
+    return runs;
   }
-  function spans(text){
-    const parts=[];let n=0;
-    for(const m of text.matchAll(link)){
-      if(n<m.index)parts.push({text:text.slice(n,m.index)});
-      parts.push({to:m[1],text:m[2]||m[1]});n=m.index+m[0].length;
-    }
-    if(n<text.length)parts.push({text:text.slice(n)});
-    return parts;
-  }
-  function validate(p){
-    const all=new Map(),incoming={},films=new Set(p.media.map(f=>f.id));
-    for(const r of p.articles){
-      if(all.has(r.id)||!r.body||!r.title)throw Error('Duplicate or empty article '+r.id+' line '+r.line);
-      all.set(r.id,r);
-    }
-    for(const r of p.articles){
-      if(r.media&&!films.has(r.media))throw Error('Missing movie '+r.media+' at '+r.id);
-      for(const to of [...(r.see||[]),...spans(r.body).filter(s=>s.to).map(s=>s.to)]){
-        if(!all.has(to))throw Error('Unknown link '+to+' in '+r.id+' line '+r.line);
-        (incoming[to]??=[]).push(r.id);
+  function compile(source){
+    const doc={articles:[],index:new Map(),cast:new Map(),tours:[],sources:[],templates:new Map()};
+    let page,section='',visual={effect:'crossfade',ms:320},template;
+    const rows=source.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+    for(let i=0;i<rows.length;i++){
+      const line=i+1,t=tokens(rows[i],line),[cmd,...a]=t.map(x=>x.value);
+      if(!cmd)continue;
+      const check=(ok,msg)=>{if(!ok)fail(line,msg||'Invalid '+cmd+' declaration.');};
+      const num=(s,max=86400000)=>{check(/^\d+$/.test(s)&&+s<=max,'Expected an integer up to '+max);return Number(s);};
+      const name=s=>{check(id.test(s||''),'Expected a lowercase identifier.');return s;};
+      if(!doc.id&&cmd!=='PUBLICATION')fail(line,'Start with PUBLICATION.');
+      if(cmd==='PUBLICATION'){
+        check(!doc.id&&a.length===2);doc.id=name(a[0]);doc.title=a[1];continue;
       }
-      if(spans(r.body).some(s=>!s.to&&/\[\[|\]\]/.test(s.text)))throw Error('Bad link in '+r.id);
-    }
-    for(const id of [...p.tour,...p.media.map(m=>m.article)])if(!all.has(id))throw Error('Missing tour or film article '+id);
-    for(const id of p.films)if(!films.has(id))throw Error('Undeclared film '+id);
-    for(const r of p.articles)if(r.tag&&!all.has('country.'+r.tag))throw Error('No country '+r.tag+' on '+r.id);
-    return {incoming,unreferenced:[...all.keys()].filter(x=>!incoming[x])};
-  }
-  function index(p){
-    const byId=new Map(p.articles.map(a=>[a.id,a]));
-    const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const texts=p.articles.map(r=>norm([r.id,r.title,r.group,r.year,r.body,r.alias].join(' ')));
-    return {byId,search(q,category='',region=''){
-      const terms=norm(q).trim().split(/\s+/);
-      return p.articles.filter((r,i)=>(!category||r.group===category)&&(!region||region===r.region)&&terms.every(t=>texts[i].includes(t)))
-        .sort((a,b)=>Number(norm(b.title).startsWith(terms[0]))-Number(norm(a.title).startsWith(terms[0]))||a.title.localeCompare(b.title,'en'));
-    }};
-  }
-  function session(p,saved={}){
-    const {byId}=index(p);
-    const pane=()=>({id:null,offset:0,back:[],next:[]});
-    const s={edition:'win95',booted:[],favorites:[],recent:[],transition:'normal',main:pane(),compare:pane(),...saved};
-    if(!p.themes.some(t=>t.id===s.edition))s.edition=p.themes[0].id;
-    for(const slot of ['main','compare'])if(!byId.has(s[slot]?.id))s[slot]=pane();
-    function open(id,slot='compare'){
-      if(!byId.has(id))throw Error('Unknown article '+id);
-      const w=s[slot];
-      if(w.id&&w.id!==id)w.back=[...w.back.slice(-31),{id:w.id,offset:w.offset}];
-      Object.assign(w,{id,offset:0,next:[]});
-      s.recent=[id,...s.recent.filter(x=>x!==id)].slice(0,32);
-    }
-    function history(slot,dir){
-      const w=s[slot],to=dir==='back'?'next':'back';
-      while(w[dir].length){
-        const next=w[dir].pop();if(!byId.has(next.id))continue;
-        w[to].push({id:w.id,offset:w.offset});Object.assign(w,next);break;
+      if(cmd==='SOURCE'){check(a.length===2);doc.sources.push({id:name(a[0]),text:a[1],line});continue;}
+      if(cmd==='THEME'){check(a.length===1);doc.theme=a[0];continue;}
+      if(cmd==='SECTION'){check(a.length===1);section=a[0];continue;}
+      if(cmd==='TOUR'){check(a.length>=3);doc.tours.push({id:name(a[0]),title:a[1],route:a.slice(2),line});continue;}
+      if(cmd==='VISUAL'){
+        check(effects.includes(a[0])&&a.length===2);visual={effect:a[0],ms:num(a[1],10000)};
+        if(page)page.visual=visual;
+        continue;
       }
+      if(kinds.includes(cmd)){
+        const [key,file,credit,rights,start='0',end='0']=a;
+        check(a.length>=4&&a.length<=6&&!doc.cast.has(name(key))&&credit&&rights);
+        check(file&&!/[:\\\x00-\x1f]/.test(file)&&file.split('/').every(s=>s&&s!=='.'&&s!=='..'),'Use a project-relative media path.');
+        const media={id:key,file,credit,rights,start:num(start),end:num(end),kind:cmd,line,chapters:[]};
+        check(!media.end||media.end>media.start);doc.cast.set(key,media);continue;
+      }
+      if(cmd==='CHAPTER'){
+        const m=doc.cast.get(a[0]);check(m?.kind==='MOVIE'&&a.length===4);
+        const ms=num(a[1]);check(m.chapters.length?ms>m.chapters.at(-1).ms:ms===0,'Chapters must increase from 0.');
+        m.chapters.push({ms,title:a[2],caption:a[3],line});continue;
+      }
+      if(cmd==='TEMPLATE'){
+        check(!page&&!template&&a.length===1&&!doc.templates.has(name(a[0])));
+        template={objects:[],line};doc.templates.set(a[0],template);continue;
+      }
+      if(cmd==='ARTICLE'){
+        check(!page&&!template&&[2,4].includes(a.length)&&!doc.index.has(name(a[0])));
+        const base=doc.templates.get(a[3]);if(a.length===4)check(a[2]==='USE'&&base);
+        page={id:a[0],title:a[1],section,visual,line,objects:(base?.objects||[]).map(o=>({...o,shared:true})),cues:[],requires:[]};
+        doc.articles.push(page);doc.index.set(page.id,page);continue;
+      }
+      if(cmd==='END'){
+        check((page||template)&&a[0]===(page?'ARTICLE':'TEMPLATE'));
+        (page||template).end=line;page=template=null;continue;
+      }
+      check(page||template,'Put this inside an article or template.');
+      if(cmd==='REQUIRE'){check(page&&a.length);page.requires=a;continue;}
+      if(cmd==='RECEIPT'){check(page&&a.length===1);page.receipt=name(a[0]);continue;}
+      if(cmd==='PLAY'||cmd==='AT'||cmd==='ON'){
+        check(page);
+        const event=cmd==='AT'?'time':cmd==='PLAY'?'time':a[0];
+        const [op,target,...args]=cmd==='PLAY'?[cmd,...a]:a.slice(1);
+        check(['time','ENDED','CHAPTER','LINK','VISIT'].includes(event)&&['PLAY','GO','SHOW','HIDE','MOVE','OPACITY'].includes(op));
+        check(target&&args.length===({MOVE:3,OPACITY:2}[op]||0));
+        page.cues.push({event,at:cmd==='AT'?num(a[0]):0,op,target,args:args.map(v=>num(v)),line});continue;
+      }
+      check(['TEXT','HEADING','CAPTION','BUTTON','HOTSPOT','PLACE','BOX','SEE'].includes(cmd),'Unknown instruction '+cmd);
+      const objects=(page||template).objects,auto=a.length===1||cmd==='SEE';
+      if(auto){
+        check((cmd==='TEXT'&&a.length===1)||(cmd==='SEE'&&a.length===2));
+        const y=Math.max(78,...objects.map(o=>o.y+o.h+6));
+        a.splice(0,a.length,'item_'+line,'30',String(y),'730',cmd==='SEE'?'32':'66',...(cmd==='SEE'?[a[1],a[0]]:a));
+      }
+      check(a.length===(['BUTTON','SEE'].includes(cmd)?7:6)&&!objects.some(o=>o.id===name(a[0])));
+      const [x,y,w,h]=a.slice(1,5).map(s=>num(s,800));
+      check(w>=12&&h>=12&&y>=62&&x+w<=800&&y+h<=414,'Place objects within the 800 x 352 content area at y=62.');
+      const o={id:name(a[0]),kind:cmd,x,y,w,h,value:a[5],to:cmd==='HOTSPOT'?a[5]:a[6],line,auto};
+      if(cmd==='BOX')check(/^#[a-fA-F0-9]{6}$/.test(o.value));
+      if(['TEXT','CAPTION','HEADING'].includes(cmd)){
+        o.runs=wrap(o);check(o.runs.every(r=>r.y+14<=y+h),'Text overflows '+o.id+'.');
+        check(!links(o.value).some(p=>!p.to&&/\[\[|\]\]/.test(p.text)),'Check inline link syntax.');
+      }
+      objects.push(o);
     }
-    return {state:s,open,history,replace(){if(s.compare.id){open(s.compare.id,'main');s.main.offset=s.compare.offset;s.compare=pane()}},
-      swap(){if(s.compare.id)[s.main,s.compare]=[s.compare,s.main]},
-      closeComparison(){s.compare=pane()},
-      boot(edition=s.edition,force=false){
-        if(!p.themes.some(e=>e.id===edition))throw Error('Unknown theme '+edition);
-        s.edition=edition;const cold=!s.booted.includes(edition);
-        if(cold)s.booted.push(edition);return cold||force;
-      }};
+    if(page||template)fail((page||template).line,'Missing END.');
+    if(!doc.articles.length)fail(1,'Add an article.');
+    const dest=(key,line)=>{if(!doc.index.has(key))fail(line,'Missing article '+key);};
+    for(const t of doc.tours)for(const key of t.route)dest(key,t.line);
+    for(const p of doc.articles){
+      p.requires.forEach(k=>dest(k,p.line));
+      for(const o of p.objects){
+        if(o.to)dest(o.to,o.line);
+        if(o.kind==='PLACE'&&!doc.cast.has(o.value))fail(o.line,'Missing media '+o.value);
+        for(const r of o.runs||[])if(r.to)dest(r.to,o.line);
+      }
+      for(const c of p.cues){
+        if(c.op==='GO')dest(c.target,c.line);
+        else if(c.op==='PLAY'){if(!doc.cast.has(c.target))fail(c.line,'Missing media '+c.target);}
+        else if(!p.objects.some(o=>o.id===c.target))fail(c.line,'Unknown object '+c.target);
+      }
+      p.cues.sort((a,b)=>a.at-b.at);
+    }
+    // A cycle of automatic page changes would trap the reader.
+    const checked=new Set();
+    for(const p of doc.articles){
+      let q=p;const path=new Set();
+      while(q&&!checked.has(q)){
+        if(path.has(q))fail(q.line,'Automatic navigation cycle.');
+        path.add(q);q=doc.index.get(q.cues.find(c=>c.event==='time'&&c.op==='GO')?.target);
+      }
+      for(const item of path)checked.add(item);
+    }
+    return doc;
   }
-  return {read,spans,validate,index,session,effects};
+  function session(doc,saved={}){
+    const valid=k=>doc.index.has(k);
+    const visited=new Set((saved.visited||[]).filter(valid)),bookmarks=new Set((saved.bookmarks||[]).filter(valid));
+    const home=doc.articles[0].id,back=[],forward=[];
+    let current=home,tour=doc.tours.find(t=>t.id===saved.tour)||doc.tours[0];
+    const unlocked=k=>doc.index.get(k)?.requires.every(id=>visited.has(id));
+    if(unlocked(saved.current))current=saved.current;
+    visited.add(current);
+    function go(key,mode='link'){
+      if(!valid(key))throw Error('Unknown article '+key);
+      if(!unlocked(key))return false;
+      if(key===current)return true;
+      (mode==='back'?forward:back).push(current);
+      if(mode==='link')forward.length=0;
+      current=key;visited.add(key);return true;
+    }
+    function next(delta=1){
+      const route=tour?.route||doc.articles.map(a=>a.id),i=route.indexOf(current);
+      return go(route[i+delta]||home);
+    }
+    return {get page(){return doc.index.get(current);},get tour(){return tour;},visited,bookmarks,go,unlocked,next,
+      start(id){tour=doc.tours.find(t=>t.id===id)||doc.tours[0];return go(tour?.route[0]||home);},
+      back:()=>back.length&&go(back.pop(),'back'),forward:()=>forward.length&&go(forward.pop(),'forward'),
+      home:()=>go(home),mark(){if(!bookmarks.delete(current))bookmarks.add(current);},
+      save:()=>({current,visited:[...visited],bookmarks:[...bookmarks],tour:tour?.id})};
+  }
+  return {compile,session,patch,tokens,links,wrap,effects,kinds,is:s=>/^\uFEFF?(?:\s*(?:#[^\n]*)?\r?\n)*\s*PUBLICATION\s+[a-z][a-z0-9_]{0,47}\s+"/.test(s)};
 })();
 if(typeof module!=='undefined')module.exports=Publication;

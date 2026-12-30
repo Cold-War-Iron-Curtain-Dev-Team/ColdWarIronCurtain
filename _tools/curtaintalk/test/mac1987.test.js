@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const M = require('../src/mac1987');
-const X = require('../src/reference_cwic');
+const X = require('../src/library_cwic');
 const P = require('../src/reference');
 
 const fonts = M.faces();

@@ -23,6 +23,19 @@ test('measures a line in the built font and refuses a missing glyph',()=>{
   assert.throws(()=>F.measure(fnt,'\u4e2d'),/no glyph/);
 });
 
+test('parseFnt extracts metadata and speeds repeated measurements',()=>{
+  const {fnt}=topaz();
+  const parsed=F.parseFnt(fnt);
+  assert.equal(parsed.face,'Topaz Unicode KS13');
+  assert.equal(parsed.size,16);
+  assert.equal(parsed.lineHeight,16);
+  assert.equal(parsed.base,14);
+  assert.equal(parsed.file,'cwic_topaz_16.dds');
+  assert.equal(F.parseFnt(parsed),parsed);
+  assert.equal(F.measure(parsed,'NATO 1949'),9*8);
+  assert.throws(()=>F.measure(parsed,'\u4e2d'),/no glyph/);
+});
+
 test('a proportional font takes each advance from DWIDTH',()=>{
   const bdf=['STARTFONT 2.1','FONT_ASCENT 9','FONT_DESCENT 3','CHARS 2',
     'STARTCHAR i','ENCODING 105','DWIDTH 3 0','BBX 1 7 1 0','BITMAP','80','00','80','80','80','80','80','ENDCHAR',

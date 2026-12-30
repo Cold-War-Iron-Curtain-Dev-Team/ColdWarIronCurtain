@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),P=require('../src/publication');
+const fs=require('node:fs'),path=require('node:path'),P=require('./publication');
 const text=f=>fs.readFileSync(path.join(__dirname,f),'utf8').replace(/\r\n/g,'\n');
 const data=f=>JSON.parse(text(f));
 const classic=['starts','factions','treaties','comecon','doctrine','museum','budget','taxes','debt','inflation','crises','markets'];

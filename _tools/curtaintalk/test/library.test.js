@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const P = require('../src/reference');
-const X = require('../src/reference_cwic');
+const X = require('../src/library_cwic');
 const M = require('../src/mac1987');
 
 const dir = path.join(__dirname, '..', 'publications');
