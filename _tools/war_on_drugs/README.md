@@ -26,7 +26,7 @@ The 1960 licensing case needs the Narcotics Manufacturing Act to pass in Congres
 The US opening in June 1949 asks whether to keep treatment teams at Lexington and Fort Worth or finance local follow-up visits. The February 1980 opening asks which hospitals should be represented in the reporting network. Records from those two starts stay separate. The 31 additional decisions each have a twelve-month window, an eligibility test and a permanent record of the chosen order. **History → Earlier record** and **Later record** browse these entries. The month shown identifies the historical window. The completed vote displayed above it is the last legislative outcome.
 
 - In 1969, a US choice over Operation Intercept opens a Mexican response. The two governments share summaries only if Mexico agrees. The 1985 investigation requires the DEA to exist. The US memorial decision follows the Mexican case.
-- In 1986, a government with the Act in force can draft equal weight thresholds for cocaine or propose a 100-to-1 distinction. In **Laws**, change the **Cocaine rule** before entering committee. Enactment requires the same votes as other reforms. Watch the custody index in **Briefing** and district returns on the map. The March 1995 review can reopen the question. No episode forces an epidemic or assumes that Congress passed a proposal.
+- In 1986, a government with the Act in force can draft equal weight thresholds for cocaine or propose a 100-to-1 distinction. In **Laws**, change the **Cocaine** line of the draft before entering committee. Enactment requires the same votes as other reforms. Watch the custody index in **Briefing** and district returns on the map. The March 1995 review can reopen the question. No episode forces an epidemic or assumes that Congress passed a proposal.
 - In 2000, the US can offer Colombia a treatment partnership through the existing aid system. Its terms and payments are subject to consent and the recipient can choose the local priority.
 - The chronology and the 16 country closing reviews use original scenarios. See [historical sources and design decisions](SOURCES.md) for the records behind them.
 
@@ -36,6 +36,15 @@ The US opening in June 1949 asks whether to keep treatment teams at Lexington an
 - **Intelligence** separates 23 substance and form slots. Local offices survey four rotating slots each month. Seven-day reviews keep the original substance even if the selection changes. Missing reports, agency estimates and underlying pressure are separate.
 - **International** supports $2m monthly aid, an exchange of reports alone or refusal. The response stays with the original partners if the user changes the selection. A donor can end the payment. Any government can manage programs and propose legislation. Outside the US, cabinet approval and political power replace the congressional steps.
 - **History** has three authored events for each of 16 campaigns, with recurring disputes available after the first review. These cover the US, Mexico, Colombia, Peru, Bolivia, Cuba, Panama, Burma, Laos, Thailand, Afghanistan, Pakistan, Turkey, the Netherlands, Switzerland and Nigeria. Other countries share national controls, local offices and a regional decision. Scheduled historical events stop after December 2000. Monthly services, legislation, agreements and outstanding cases continue.
+
+## The window
+
+The window is drawn as a federal report: a paper page under a navy header, with index tabs down the right side. It is 1320 by 800 and is laid out for screens of 1600 by 900 or larger.
+
+- `build.py` draws every picture itself with `_tools/gui_kit/draw.py` and writes them to `gfx/interface/drug_policy/`. Do not edit those pictures by hand.
+- Text on paper uses the font names `wod_ink_16` and `wod_head_20`, defined in `interface/CWIC_drug_policy.gfx`. They are existing faces in dark ink, with darker text colours. The game's shadowed faces smear when darkened, so they are used on navy only.
+- **Laws** and **Agencies** use the new panels. In **Laws**, the row of discs shows where the bill stands, and a button appears only while its stage is open. The other five pages keep their earlier layout inside the new frame until they are redrawn.
+- The open page is stored on the country. In multiplayer, players who share a country see the same page, and one player closing the window or changing page does the same for the others.
 
 ## Development and checks
 

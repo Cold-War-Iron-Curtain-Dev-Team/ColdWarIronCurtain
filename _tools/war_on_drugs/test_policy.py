@@ -785,7 +785,8 @@ class Policy(unittest.TestCase):
         self.assertEqual(len(build.METROS),60)
         self.assertEqual(len(set(build.US.values())),51)
         self.assertEqual(len(EVENTS),len(build.EVENTS)-1)
-        all_scripts=' '.join(p.read_text(encoding='utf-8-sig') for p in list(build.OUT) +
+        texts=[p for p in build.OUT if p.suffix!='.png']
+        all_scripts=' '.join(p.read_text(encoding='utf-8-sig') for p in texts +
                              list((M/'common/scripted_effects').glob('CWIC_drug*.txt')))
         for name in set(re.findall(r'\b(wod_\w+)\s*=\s*yes\b',all_scripts)):
             self.assertIn(name,EFFECTS)
@@ -797,8 +798,13 @@ class Policy(unittest.TestCase):
             self.assertIn(button+'_click = {',all_scripts)
             self.assertIn(button,build.LOC)
         self.assertNotRegex(' '.join(build.LOC.values()),r'\[\?wod_(market|local_harm|local_market|cases|integrity)\b')
-        self.assertTrue(all(p.read_bytes().replace(b'\r\n',b'\n')==b for p,b in build.OUT.items()))
-        for p in build.OUT:
+        self.assertTrue(all((p.read_bytes() if p.suffix=='.png' else p.read_bytes().replace(b'\r\n',b'\n'))==b for p,b in build.OUT.items()))
+        # Every picture the window names is drawn by the generator, and every drawn picture is a real PNG.
+        for sprite in set(re.findall(r'(?:spriteType|quadTextureSprite) = "(GFX_wod_\w+)"',all_scripts)):
+            self.assertIn('name = "'+sprite+'"',all_scripts)
+        for texture in set(re.findall(r'texturefile = "(gfx/interface/drug_policy/[^"]+)"',all_scripts)):
+            self.assertTrue(build.OUT[M/texture].startswith(b'\x89PNG'))
+        for p in texts:
             if p.suffix!='.yml':script(p)
         states={int(re.match(r'\d+',p.stem)[0]) for p in (M/'history/states').glob('*.txt') if re.match(r'\d+',p.stem)}
         self.assertFalse(set(build.usa_ids).difference(states))
@@ -806,7 +812,7 @@ class Policy(unittest.TestCase):
         for e in re.findall(r'\bid = (cwicdrugs\.\d+)', '\n'.join(p.read_text(encoding='utf-8-sig') for p in (M/'common/scripted_effects').glob('CWIC_drug*.txt'))):
             self.assertIn(e,EVENTS)
         for _,key,x,y,w,h,_ in build.BOXES:
-            self.assertTrue(0<=x<=1024-w and 0<=y<=515-h,key)
+            self.assertTrue(0<=x<=build.WIDTH-w and 0<=y<=build.HEIGHT-h,key)
     def test_withdrawal_is_not_a_defeat(self):
         x=Session()
         x.click('draft')
