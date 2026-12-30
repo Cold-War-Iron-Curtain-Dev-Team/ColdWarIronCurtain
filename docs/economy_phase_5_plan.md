@@ -1,0 +1,133 @@
+# Phase 5 plan: industrial capacity, extraction and steel
+
+**D1 to D9 approved 2026-12-29. Engine tests done; nothing is built in the mod yet.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+
+## In one paragraph
+
+Today every factory is either civilian or military for good, and the number hardly moves in thirty years: the USA has 268 + 92 in 1949 and 267 + 92 in 1980, while its output triples. Phase 5 turns both kinds into one pool, Industrial Capacity (IC). The pool grows when the economy behind it grows. The player divides it between households, construction and arms, and it takes time to move. Mines and wells get a limit set by the deposit. Steelworks need the right coal.
+
+## Decisions
+
+| | Question | Decision |
+|---|---|---|
+| D1 | Where does IC come from? | **Factories standing in a state x how well its economy performs**, not from sector output alone as in spec §6.1. See [below](#why-not-the-formula-in-the-spec) |
+| D2 | How fast does IC grow with output? | Half as fast. Output up 40% gives about 18% more IC. To be tuned; the two starts argue for slow growth |
+| D3 | Do the factory buildings go away? | No. They stay as places that can be bombed, built and granted, but no longer give capacity themselves (see [T1](#step-0-engine-tests-done)). The civilian or military label only sets the opening split of the pool |
+| D4 | What happens to about 1,900 factory grants in content? | They add to the pool. Factories granted in a state need no change. The 433 offsite grants (292 civilian, 141 military) stop working with T1 and are moved by a script to one pool variable. Texts that become wrong are changed |
+| D5 | How fast can a country mobilise? | 5% of the pool a month towards arms, more slowly or quickly by economic law. Back to civilian work at once |
+| D6 | Dockyards | Stay separate and physical |
+| D7 | The rule "Disabled" | **Retired in Phase 5**, as spec Q7 says (user, 2026-12-29). It goes first, because the later steps change building files and defines that both rules share |
+| D8 | Merge the two kinds of infrastructure (spec §5.4)? | Not in Phase 5; there is no gain in play |
+| D9 | Where does the player see it? | One Industry view, reachable directly, not a seventh step on the Sectors button. You approve a mockup first. The rest of the GUI waits for the [final polish](economy_industrial_capacity_spec.md#102-final-gui-polish) |
+
+## Why not the formula in the spec
+
+The spec takes sector output times a weight times one constant. Applied to the saved starts, with the constant set so that the world total matches:
+
+| Civilian + military factories, 1949 | Now | Spec formula |
+|---|---:|---:|
+| USA | 360 | 575 |
+| USSR | 183 | 189 |
+| Japan | 36 | 82 |
+| West Germany | 24 | 50 |
+| India | 47 | 61 |
+| South Korea | 11 | 4 |
+| Egypt | 15 | 5 |
+| Singapore | 6 | 1 |
+| Kuwait | 1 | 0 |
+
+- **Small countries lose their industry.** 113 of 187 countries in 1949 and 126 of 211 in 1980 would have less than one factory. Today 38 and 52 have none.
+- **The constant is not a constant.** The two starts need 0.170 and 0.044 IC per billion of weighted output, a factor of 3.9. A game played from 1949 would reach 1980 with several times the factories of a 1980 start.
+- **A curve fits no better.** The best power curve explains 59 to 68% of the differences and gives the USA 46 factories.
+- **Factory grants would lose most of their value.** One granted civilian factory would add 0.39 IC in the USA, 0.22 in the USSR, 0.15 in Japan and 0.05 in India.
+
+With D1 every country starts with exactly today's factories, a grant is still worth about one factory, a conquered state brings its own capacity, and bombing removes it.
+
+```
+state IC   = undamaged civilian and military factories x performance
+performance = (state output per unit of plant now / at the start) ^ 0.5
+pool       = sum of controlled states + grants from abroad
+```
+
+**Open point:** a country with no factories gets nothing from this formula, however rich it becomes. Step 4 gives it public works. Whether output alone should also create a first factory is to be tested with Kuwait.
+
+## What the game has now
+
+| Area | Today | Problem |
+|---|---|---|
+| Factories in states, 1949 / 1980 | 1,270 / 1,281 civilian, 533 / 551 military, 163 / 168 dockyards | Constant over thirty years |
+| Factories in output | 12% of world output in 1949, 9% in 1980 | Growing output brings no capacity |
+| Consumer goods | 25 points for each factory the game sets aside, from an estimate that adds at least 10% of all factories | Two factories were counted that did not exist in a test with Singapore |
+| Consumer goods modifiers | 1,238 `consumer_goods_factor` and 21 `consumer_goods_expected_value` in 150 files (B14) | Must keep their meaning |
+| Grants in content | Focuses: 865 civilian and 382 military in states, 178 and 114 offsite. Decisions, events and ideas: about 380 more | Too many to rewrite; reason for D4 |
+| Mines and wells | About 170 `add_resource` lines in 8 decision files | No common limit, no plant, no time to build |
+| Steel | 12 mills at the start. A mill gives 3 steel and 1 aluminium for 1 oil | Coal plays no part in steel |
+| Power | Built into the game; coal gives energy, factories use it (B9, B10) | Works. Leave it alone |
+
+## Already proven in the engine
+
+- Offsite factories can be added and removed by script in exact numbers, survive a reload and staff both construction and arms lines (B13).
+- A state that changes hands moves its physical factory; script must recalculate both sides (B13).
+- Public works can finish projects in a country with no factories at all (B13, B14).
+- Household orders sized by the materials at hand leave no idle factories; fixed shares do (B15 to B17).
+- Closing the game's own consumer goods deduction by defines works (B14). It changes Disabled too, so that rule must be gone first.
+
+## Step 0: engine tests, done
+
+Nine new games and five reloads on 2026-12-29, throwaway overlays, 1949 and 1980, AI in control.
+
+| | Question | Result |
+|---|---|---|
+| T1 | Can script take away factories that stand in a state? | **No.** Offsite numbers stop at zero: the USA kept 92 military factories after a grant of -32, and giving the 32 back left it with 124. **What works:** the state buildings lose `military_production` and `general_production`, and two hidden building types, held offsite, carry all capacity |
+| T2 | Can the game's own consumer goods deduction be closed? | Yes. With both minimum defines and all expected values at zero, every civilian factory of the ten sampled countries was free, at both starts |
+| T3 | Do arms lines keep their efficiency? | Yes, if moves are small. The USSR moved 3 of 69 every ten days: average 42.7 before, 44.9 and 43.8 during. The USA lost 32 of 92 at once and got them back: total line efficiency on day 48 was 17% below that of an unchanged game on day 35 |
+| T4 | Can an extraction site be a building only a decision can place? | Yes. AI countries placed 666 in 78 countries, up to the limit of three per state. Each gives its resource, and damaged ones enter the repair queue by themselves. **A script cannot put it in the construction queue**, so the decision carries cost and time |
+| T5 | What does a correction in all countries cost? | Little: ten daily corrections in all countries took at most about a second or two of real time. Monthly is enough |
+
+Hidden capacity, measured (civilian / military):
+
+| | Start | Day 11 | Day 46 | Day 76 on |
+|---|---:|---:|---:|---:|
+| USA, 1949 | 268 / 92 | 300 / 60 | 268 / 92 | 158 / 202 |
+| USA, 1980 | 267 / 92 | 299 / 60 | 267 / 92 | 157 / 202 |
+| Singapore, both | 1 / 5 | 6 / 0 | 1 / 5 | 1 / 5 |
+
+A Polish state given to Czechoslovakia took its 1 + 3 factories along and brought them back. Held numbers and later moves survived reloads.
+
+What the tests add to the work:
+
+- **Conversion must go.** AI countries queued about twice as many civilian to military conversions (74 projects against 35), which mean nothing in one pool. Without `base_cost_conversion` there were none, and the AI spent the capacity on farms, offices and power.
+- **73 negative offsite grants in content** have the same trap as T1: where they hit zero, a later return gives factories for free. The pool variable fixes this.
+- **A country can have more than it holds.** The USSR has 3 and France 1 above the granted number, probably from subjects. Not traced.
+- **Existing fault, also without these changes:** after a reload the USA and Britain gain 6 civilian factories within days. To be traced in step 1, because step 2 promises that nothing is counted twice.
+
+## Steps
+
+As in Phase 4: each step works for the AI when it goes in. Each ends with the checks in the handoff, `state_baseline.py check`, a fresh game and a reload at both starts, and a three-year run when growth or money changes.
+
+| | What you will see | Done when |
+|---|---|---|
+| **0. Retire Disabled** | The rule disappears from the game rules; the economy is always on | No reader of the rule is left; `state_baseline.py` shows 0 differences in Full at both starts |
+| **1. Capacity book** | A mockup, then the Industry view: your IC, where it comes from by state, what limits it. Nothing in play changes | Every country's IC equals today's factories at both starts |
+| **2. One pool** | Factories in states stop giving capacity directly; offsite grants move to the pool; conversion goes. You set how much goes to arms and how much to civilian work. Moving towards arms takes time | The USA goes from 92 to about 200 military factories in a believable time during Korea; day-one construction and arms output match today; no factory is counted twice after a conquest or reload |
+| **3. Households first** | Basic goods take the first share, sized by the materials at hand; a floor is kept for construction | Coverage of basic goods no worse than now; no idle factories; every consumer goods bonus still has an effect |
+| **4. Small countries** | Local public works that never stop, and larger projects paid with money | Singapore, Kuwait, Ghana and a country with no factories all build something at 0, 0.4, 0.9 and 1.7 IC |
+| **5. Capacity follows the economy** | Growing countries gain IC, declining ones lose it | Eleven-year runs stay at 4.4 to 5.0% from 1949 and 2.9 to 3.5% from 1980; construction speed and army sizes stay sane |
+| **6. Mines and wells** | Each site has a deposit, a cost and a building time. A country cannot dig what is not there | All old decisions go through one rule; a lost state takes its mine with it; an unchanged mine at a steady price earns the same |
+| **7. Steel and coal** | Steelworks need ore, power and suitable coal, bought or mined | Starting steel output unchanged at both starts; East Germany with lignite only cannot run old works at full output |
+| **8. AI and content** | The AI invests where it is short; texts say what happens | Building targets read IC, not factory counts; no focus promises something it does not give |
+
+Steps 0 to 5 belong together. Steps 6 and 7 can be done before or after them.
+
+## Main risks
+
+| Risk | Guard |
+|---|---|
+| **A growth loop.** Output gives IC, IC builds factories, factories give output. World growth was settled today | Step 5 comes last of the group and can be reverted alone. `growth_sources.py` shows what factories and offices add; now 0.7 points a year |
+| **Arms and armies grow with IC.** Unit costs are set for today's fixed numbers | D2, plus division and equipment counts in the long runs |
+| **Mobilising slows growth.** Growth reads the share of civilian factories left free, so arms would lower it | Wanted, but checked: a country at war must not collapse |
+| **Players lose track.** Factory numbers in the top bar move by themselves | The Industry view and tooltips name each change and its cause |
+
+## Not in Phase 5
+
+Plans, economic models and COMECON coordination, new resources such as copper and bauxite, sovereign funds, a grid between countries (Phase 6 or later), and any wider GUI rework.
