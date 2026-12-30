@@ -201,6 +201,9 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
+    'common/scripted_localisation/Industry_Panel_Scripted_Loc.txt': '073d4e0ee4abdf4a9b82ca9eb9dab2f3eb1628c4fd3aed69ce8b6eb93fb279af',
+    'common/scripted_guis/Industry_Panel.txt': '48ab1f163af67b46d8f5c1c464874716ab3639defbacedfbac75884046ac4f3a',
+    'common/scripted_effects/IC_Industrial_Capacity.txt': '6f0ac8eb91dba7f2175309860075e7bbd3b4232db68e25610904d5fae7d316c1',
     'interface/World_Report.gui': 'ee6e4a829f10f6f6b5e8b3a42b6b42df4778fa7161996b6a4aff75b01abe1817',
     'common/scripted_localisation/Sector_Branches_scripted_loc.txt': '99bf159dd83c9f5f681e9c2406492f454f813ef8f1651382b9b082fd199721c5',
     'common/scripted_guis/World_Report.txt': '30c6ac521c09e407db2838879a25455fa5ebdede59d8979945567d33c0d97351',

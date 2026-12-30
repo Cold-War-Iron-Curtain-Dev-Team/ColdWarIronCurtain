@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; step 0 is live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 and 1 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -98,8 +98,8 @@ What the tests add to the work:
 
 - **Conversion must go.** AI countries queued about twice as many civilian to military conversions (74 projects against 35), which mean nothing in one pool. Without `base_cost_conversion` there were none, and the AI spent the capacity on farms, offices and power.
 - **73 negative offsite grants in content** have the same trap as T1: where they hit zero, a later return gives factories for free. The pool variable fixes this.
-- **A country can have more than it holds.** The USSR has 3 and France 1 above the granted number, probably from subjects. Not traced.
-- **Existing fault, also without these changes:** after a reload the USA and Britain gain 6 civilian factories within days. To be traced in step 1, because step 2 promises that nothing is counted twice.
+- **A country can have more than it holds.** The USSR has 3 and France 1 more than stand in their states, probably from subjects. They are missing on the day after a reload and return the next day.
+- **Existing fault, also without these changes:** after a reload the USA and Britain gain 6 civilian factories within days. [Traced and fixed in step 1](#capacity-book-live).
 
 ## Steps
 
@@ -134,6 +134,27 @@ Live since 2026-12-29. The game rule, its two triggers, the Disabled-only helper
 The censuses compare against contents approved long ago. A file whose only change was this retirement is pinned in `retired_rule.json` and read as it was before. After a reviewed change to one of these files, run `retired_rule.py FILE` to pin it again.
 
 The French texts of the rule are left for the French team; nothing reads them. Saves from before this change are not supported.
+
+### Capacity book, live
+
+Live since 2026-12-30. A button in the Construction window opens the Industry panel ([approved design](mockups/industry_panel_final.png)). A triangle shows how industry is split between arms, construction and households, with our history and the four largest rivals as options. A second page lists the states with industry and what holds it back: damage, power, oil, steel. Nothing in play changes.
+
+| Figure | How it is counted |
+|---|---|
+| Capacity | Working civilian and military factories. The game's own counts include damaged ones, so these are subtracted |
+| Households | Working civilian factories minus those the game leaves free; matches the Construction window |
+| Outside our states | Capacity minus the working factories in controlled states: grants, subjects, occupation |
+
+| Check | Result |
+|---|---|
+| Start against the saved baseline | 0 differences, 1949 and 1980 |
+| Totals | The panel adds up for every country logged |
+| Mouse test | All buttons work |
+| Trade and ordinary finance censuses, gift and catalogue checks, unit tests | Pass (138 tests) |
+
+**Extra factories after a reload: production licences.** Scripted licences are granted with `cost_factor = 0`. The engine forgets this when it loads a save and charges the buyer 6 civilian factories, which the seller then receives. In a 1949 game reloaded on day 36, France, Italy and Portugal paid at once; Britain gained 12 and France 5 around day 90. Licences never cost factories here, so `BASE_LICENSE_IC_COST` and `LICENSE_IC_COST_YEAR_INCREASE` are now 0. The same save replayed to day 150 shows no gain. These runs had no DLC.
+
+Left alone: Repair Priority opens on top of the panel, and China shows its fallback five-striped flag in 1980 (an existing gap in the flags).
 
 ## Main risks
 

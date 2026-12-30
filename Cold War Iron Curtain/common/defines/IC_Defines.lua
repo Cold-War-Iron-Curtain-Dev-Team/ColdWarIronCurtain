@@ -177,6 +177,8 @@ NDefines.NProduction.MAX_CIV_FACTORIES_PER_LINE = 10
 NDefines.NProduction.BASE_FACTORY_SPEED_NAV = 2.5 -- Double construction time for ships, vanilla 25
 NDefines.NProduction.POWERED_FACTORY_SPEED_NAV = 3.125 -- keep vanilla +25% powered bonus on the halved base, vanilla 2.5
 NDefines.NProduction.INFRA_MAX_CONSTRUCTION_COST_EFFECT = 0.7
+NDefines.NProduction.BASE_LICENSE_IC_COST = 0 -- vanilla 1; licences never tie up factories. The engine forgets a script's cost_factor = 0 on reload
+NDefines.NProduction.LICENSE_IC_COST_YEAR_INCREASE = 0 -- vanilla 1
 NDefines.NProduction.EQUIPMENT_MODULE_ADD_XP_COST = 2.0
 NDefines.NProduction.EQUIPMENT_MODULE_REPLACE_XP_COST = 2.0
 NDefines.NProduction.EQUIPMENT_MODULE_CONVERT_XP_COST = 2.0

@@ -6,6 +6,8 @@ Stay on `econ-ic-rework`. **Current through the work after `77594f2881`, 2026-12
 
 ## Start here
 
+**Phase 5, 2026-12-30.** Steps 0 and 1 of the [Phase 5 plan](economy_phase_5_plan.md) are live: the Disabled rule is gone and the [Industry panel](economy_phase_5_plan.md#capacity-book-live) shows capacity. Licences no longer take civilian factories after a reload. New script files need an entry in `ADDED_SHA256` of `ordinary_finance_census.py`; a reviewed change to a file in `retired_rule.json` needs `retired_rule.py FILE`. Next is step 2, one pool.
+
 **Long-run growth, 2026-12-29.** The world grew too fast after the third year. Schooling counted twice, and all states gained their first development level in the same months. Now a level takes ten years to reach its full output and schooling gained since the start lifts output 40% as much. Eleven years from 1949: 6.0 to 4.9% a year, highest year 8.1 to 6.1%. From 1980: 3.9 to 3.0% ([causes, fix and figures](economy_phase_4_plan.md#long-run-growth)). To see where growth comes from: `growth_sources.py build DIR --years 11 [--start 1980]`, `STEAM=1 sandbox.sh go`, then `growth_sources.py report LOG --tag SOV`.
 
 **Do not forget:** the very last step of the whole rework is the [final GUI polish](economy_industrial_capacity_spec.md#102-final-gui-polish), not started.

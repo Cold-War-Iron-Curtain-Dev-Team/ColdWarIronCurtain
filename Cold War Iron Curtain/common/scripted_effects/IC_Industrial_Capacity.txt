@@ -1,0 +1,185 @@
+# Industrial Capacity: one pool of civilian and military factories, shared by households, construction and arms.
+cwic_industry_split = {
+	set_temp_variable = { cwic_ic_dc = 0 }
+	set_temp_variable = { cwic_ic_dm = 0 }
+	every_controlled_state = {	# the game's counts include damaged factories
+		add_to_temp_variable = { cwic_ic_dc = damaged_building_level@industrial_complex }
+		add_to_temp_variable = { cwic_ic_dm = damaged_building_level@arms_factory }
+	}
+	set_variable = { cwic_ic_arm = { value = num_of_military_factories subtract = cwic_ic_dm max = 0 } }
+	set_variable = { cwic_ic_con = { value = num_of_civilian_factories subtract = cwic_ic_dc max = 0 } }
+	set_variable = { cwic_ic = { value = cwic_ic_arm add = cwic_ic_con } }
+	set_variable = { cwic_ic_hh = { value = cwic_ic_con subtract = num_of_civilian_factories_available_for_projects } }
+	clamp_variable = { var = cwic_ic_hh min = 0 max = cwic_ic_con }
+	subtract_from_variable = { cwic_ic_con = cwic_ic_hh }
+}
+
+# In: temp cwic_ic_a and cwic_ic_h, the shares of arms and households. Out: temp cwic_ic_x and cwic_ic_y, the point on the
+# triangle (top corner 200 98, side 290, height 251; _tools/industry_panel/build_art.py draws it).
+cwic_industry_point = {
+	set_temp_variable = { cwic_ic_x = { value = 1 subtract = cwic_ic_a subtract = cwic_ic_h subtract = cwic_ic_h multiply = 145 add = 200 } }
+	set_temp_variable = { cwic_ic_y = { value = 1 subtract = cwic_ic_a multiply = 251 add = 98 } }
+	round_temp_variable = cwic_ic_x
+	round_temp_variable = cwic_ic_y
+}
+
+cwic_industry_shares = {
+	set_temp_variable = { cwic_ic_a = { value = cwic_ic_arm divide = { value = cwic_ic max = 1 } } }
+	set_temp_variable = { cwic_ic_h = { value = cwic_ic_hh divide = { value = cwic_ic max = 1 } } }
+}
+
+cwic_industry_remember = {
+	cwic_industry_split = yes
+	if = {
+		limit = { check_variable = { cwic_ic > 0 } }
+		cwic_industry_shares = yes
+		add_to_array = { cwic_ich_a = cwic_ic_a }
+		add_to_array = { cwic_ich_h = cwic_ic_h }
+	}
+}
+
+# Monthly, for human players: the trail gains a point every quarter.
+cwic_industry_month = {
+	add_to_variable = { cwic_ich_wait = 1 }
+	if = {
+		limit = { check_variable = { cwic_ich_wait > 2 } }
+		set_variable = { cwic_ich_wait = 0 }
+		cwic_industry_remember = yes
+	}
+	if = {
+		limit = { check_variable = { show_industry_panel = 1 } }
+		cwic_industry_page = yes
+	}
+}
+
+cwic_industry_page = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_ich_a^num > 0 } } }
+		cwic_industry_remember = yes
+	}
+	cwic_industry_split = yes
+	cwic_industry_shares = yes
+	set_variable = { cwic_icp_arm_p = { value = cwic_ic_a multiply = 100 } }
+	set_variable = { cwic_icp_hh_p = { value = cwic_ic_h multiply = 100 } }
+	round_variable = cwic_icp_arm_p
+	round_variable = cwic_icp_hh_p
+	set_variable = { cwic_icp_con_p = 0 }
+	if = {
+		limit = { check_variable = { cwic_ic > 0 } }
+		set_variable = { cwic_icp_con_p = { value = 100 subtract = cwic_icp_arm_p subtract = cwic_icp_hh_p } }
+	}
+	set_variable = { cwic_icp_lx = { value = cwic_ic_h multiply = -290 add = 141 } }
+	round_variable = cwic_icp_lx
+	cwic_industry_point = yes
+	set_variable = { cwic_icp_nx = { value = cwic_ic_x subtract = 11 } }
+	set_variable = { cwic_icp_ny = { value = cwic_ic_y subtract = 11 } }
+	set_variable = { cwic_icp_nlx = { value = cwic_ic_x subtract = 54 } }
+	set_variable = { cwic_icp_nly = { value = cwic_ic_y subtract = 9 } }
+	# Up to 12 points of the trail, spread over the whole campaign
+	clear_array = cwic_icp_hx
+	clear_array = cwic_icp_hy
+	set_temp_variable = { cwic_ic_n = { value = cwic_ich_a^num min = 12 } }
+	set_temp_variable = { cwic_ic_step = 1 }
+	if = {
+		limit = { check_variable = { cwic_ich_a^num > 12 } }
+		set_temp_variable = { cwic_ic_step = { value = cwic_ich_a^num subtract = 1 divide = 11 } }
+	}
+	for_loop_effect = {
+		end = cwic_ic_n
+		value = i
+		set_temp_variable = { cwic_ic_k = { value = i multiply = cwic_ic_step } }
+		round_temp_variable = cwic_ic_k
+		set_temp_variable = { cwic_ic_a = cwic_ich_a^cwic_ic_k }
+		set_temp_variable = { cwic_ic_h = cwic_ich_h^cwic_ic_k }
+		cwic_industry_point = yes
+		subtract_from_temp_variable = { cwic_ic_x = 4 }
+		subtract_from_temp_variable = { cwic_ic_y = 4 }
+		add_to_array = { cwic_icp_hx = cwic_ic_x }
+		add_to_array = { cwic_icp_hy = cwic_ic_y }
+	}
+	# The four largest other countries
+	clear_array = cwic_icp_riv
+	clear_array = cwic_icp_rx
+	clear_array = cwic_icp_ry
+	clear_array = cwic_icp_rt
+	clear_array = cwic_icp_ra
+	clear_array = cwic_icp_rc
+	clear_array = cwic_icp_rh
+	clear_temp_array = cwic_ic_ids
+	clear_temp_array = cwic_ic_size
+	every_other_country = {
+		limit = { check_variable = { num_of_civilian_factories > 0 } }
+		add_to_temp_array = { cwic_ic_ids = THIS.id }
+		set_temp_variable = { cwic_ic_t = { value = num_of_civilian_factories add = num_of_military_factories } }
+		add_to_temp_array = { cwic_ic_size = cwic_ic_t }
+	}
+	set_temp_variable = { cwic_ic_n = { value = cwic_ic_ids^num min = 4 } }
+	for_loop_effect = {
+		end = cwic_ic_n
+		value = i
+		find_highest_in_array = { array = cwic_ic_size value = cwic_ic_m index = cwic_ic_k }
+		add_to_array = { cwic_icp_riv = cwic_ic_ids^cwic_ic_k }
+		set_temp_variable = { cwic_ic_size^cwic_ic_k = -1 }
+	}
+	for_each_scope_loop = {
+		array = cwic_icp_riv
+		cwic_industry_split = yes
+		cwic_industry_shares = yes
+		cwic_industry_point = yes
+		multiply_temp_variable = { cwic_ic_a = 100 }
+		multiply_temp_variable = { cwic_ic_h = 100 }
+		round_temp_variable = cwic_ic_a
+		round_temp_variable = cwic_ic_h
+		set_temp_variable = { cwic_ic_t = { value = 100 subtract = cwic_ic_a subtract = cwic_ic_h } }
+		add_to_array = { PREV.cwic_icp_rt = cwic_ic }
+		add_to_array = { PREV.cwic_icp_ra = cwic_ic_a }
+		add_to_array = { PREV.cwic_icp_rc = cwic_ic_t }
+		add_to_array = { PREV.cwic_icp_rh = cwic_ic_h }
+		subtract_from_temp_variable = { cwic_ic_x = 5 }
+		subtract_from_temp_variable = { cwic_ic_y = 9 }
+		add_to_array = { PREV.cwic_icp_rx = cwic_ic_x }
+		add_to_array = { PREV.cwic_icp_ry = cwic_ic_y }
+	}
+	# Where it comes from
+	cwic_industry_split = yes
+	set_variable = { cwic_icd_dmg = { value = cwic_ic_dc add = cwic_ic_dm } }
+	set_variable = { cwic_icd_oth = cwic_ic }
+	clear_array = cwic_icd_sort
+	clear_temp_array = cwic_ic_ids
+	clear_temp_array = cwic_ic_size
+	every_controlled_state = {
+		set_temp_variable = { cwic_ic_t = { value = building_level@industrial_complex add = building_level@arms_factory } }
+		if = {
+			limit = { check_variable = { cwic_ic_t > 0 } }
+			set_variable = { cwic_ic_state = { value = non_damaged_building_level@industrial_complex add = non_damaged_building_level@arms_factory } }
+			subtract_from_variable = { PREV.cwic_icd_oth = cwic_ic_state }
+			add_to_temp_array = { cwic_ic_ids = THIS.id }
+			add_to_temp_array = { cwic_ic_size = cwic_ic_state }
+		}
+	}
+	for_loop_effect = {
+		end = cwic_ic_ids^num
+		value = i
+		find_highest_in_array = { array = cwic_ic_size value = cwic_ic_m index = cwic_ic_k }
+		add_to_array = { cwic_icd_sort = cwic_ic_ids^cwic_ic_k }
+		set_temp_variable = { cwic_ic_size^cwic_ic_k = -1 }
+	}
+	cwic_industry_rows = yes
+	set_variable = { cwic_icd_pow = { value = energy_ratio multiply = 100 max = 0 min = 100 } }
+	round_variable = cwic_icd_pow
+	set_variable = { cwic_icd_oil = { value = 0 subtract = resource@oil max = 0 } }
+	set_variable = { cwic_icd_stl = { value = 0 subtract = resource@steel max = 0 } }
+}
+
+cwic_industry_rows = {
+	set_temp_variable = { cwic_ic_last = { value = cwic_icd_sort^num subtract = 11 max = 0 } }
+	clamp_variable = { var = cwic_icd_off min = 0 max = cwic_ic_last }
+	clear_array = cwic_icd_rows
+	set_temp_variable = { cwic_ic_end = { value = cwic_icd_off add = 11 min = cwic_icd_sort^num } }
+	for_loop_effect = {
+		start = cwic_icd_off
+		end = cwic_ic_end
+		value = k
+		add_to_array = { cwic_icd_rows = cwic_icd_sort^k }
+	}
+}
