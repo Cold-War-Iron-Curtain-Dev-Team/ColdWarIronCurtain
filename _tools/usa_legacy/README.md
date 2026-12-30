@@ -72,7 +72,7 @@ The reload produced 12 British aircraft upgrade errors and three AI strategy err
 
 The script checker also passed all 168 ticket entries, four recount routes, cross-term sponsorship, eight farm vote and transfer combinations and both newspaper settings. The observer checks found zero script errors and passed all 253 AI cases. The Congress audit passed all 537 vote thresholds.
 
-The table covers the accelerated tests. The [1980 campaign report](CAMPAIGN_1980.md) covers the full calendar, focus trees, Congress, newspaper and recount screens, including the normal-AI crash in October 1998. The two January 2001 endings required diagnostic continuations. Multiplayer remains untested.
+The table covers the accelerated tests. The [1980 campaign report](CAMPAIGN_1980.md) covers the full calendar, focus trees, Congress, newspaper and recount screens, including the October 1998 crash and the naval UAV correction. The normal AI replay ran from the archived October save through February 1, 2001 with Bush and Cheney in office. The separate Gore and Lieberman replay used diagnostic settings. Multiplayer remains untested.
 
 ### Reproduce the engine checks
 

@@ -25,6 +25,42 @@ def date_bounds(guard):
     return lower, upper
 
 
+def check_uav_roles(script, require):
+    # AI air-wing creation needs a default equipment role that can resolve
+    # to the matching sub-unit. A mission or an allowed type alone won't do.
+    units = script(MOD/"common/units/air.txt").get("sub_units")
+    equipment = script(MOD/"common/units/equipment/uav.txt").get("equipments")
+    techs = script(MOD/"common/technologies/helicopter.txt").get("technologies")
+
+    def values(field):
+        if field is None:
+            return set()
+        if field.value:
+            return {field.value.lower()}
+        return {item.value.lower() for item in field.children if item.value}
+
+    for family in ("naval_uav", "cas_uav"):
+        unit = units.get(family)
+        key = family + "_equipment"
+        base = equipment.get(key)
+        if not (unit and unit.get("need") and unit.get("need").get(key)
+                and base and base.scalar("is_archetype") == "yes"):
+            require(False, f"{family} must have a unit requiring {key} and a matching archetype")
+            continue
+        for generation in (1, 2, 3):
+            tech = techs.get(f"{family}_{generation}")
+            model = f"{key}_{generation}"
+            variant = equipment.get(model)
+            require(tech and model in values(tech.get("enable_equipments")), f"Missing unlock for {model}")
+            if not variant or variant.scalar("archetype") != key:
+                require(False, f"{model} must inherit {key}")
+                continue
+            default = values(variant.get("type") or base.get("type"))
+            allowed = values(variant.get("allowed_types") or base.get("allowed_types"))
+            roles = values(unit.get("type"))
+            require(default & allowed & roles, f"{model} has no shared default, allowed and unit role for {family}")
+
+
 def main():
     errors = []
     total = Counter()
@@ -37,6 +73,8 @@ def main():
         root, problems = parse(read_text(path))
         errors.extend(f"{path.name}:{line} {description}" for line, description in problems)
         return root
+
+    check_uav_roles(script, require)
 
     loc_path = MOD / "localisation/english/CWIC_1980_campaign_l_english.yml"
     require(loc_path.read_bytes().startswith(b"\xef\xbb\xbf"), "English localisation is missing its UTF-8 BOM")

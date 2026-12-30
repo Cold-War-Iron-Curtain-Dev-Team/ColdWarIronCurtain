@@ -1,6 +1,23 @@
 # 1980 U.S. campaign and in-game review
 
-## Setup
+## Normal AI replay from October 1998
+
+**The corrected branch passed January 2001 with normal AI.** The game ran continuously from October 1, 1998 at 02:00 through the February 1, 2001 autosave. It wrote 28 consecutive monthly saves with no crash, no second load and no `:3461 (SubUnitDef)` assertion.
+
+The naval UAV equipment defaulted to `fighter`, although both its allowed role and the unit requiring it specified `naval_bomber`. Only the equipment default changed in the playable mod. The observer script checker now checks the unit, equipment, research unlock and inherited roles for all three generations of naval and close-air-support UAVs. Before the correction it rejected all three naval models. Afterward both families passed.
+
+| Run | British naval UAV research | Result |
+| --- | --- | --- |
+| Control at `4962bd4207` | Completed October 9, 1998 | Crashed October 24 at 04:00 with `:3461 (SubUnitDef)` and a Windows access violation |
+| Corrected default | Completed October 9, 1998 | The November save contained a British `naval_uav_equipment_1` model. The campaign passed the previous October 1998, November 1998 and November 2000 failure dates. |
+
+Both launches used the same unedited October save, hands-off mode, speed five, normal AI and identical test overlays. The overlay selected the 1980 bookmark, uncapped game speed and recorded checkpoints and research. Neither launch used `-noai` or changes to military AI settings. The save's SHA-256 was `86d7bc8ec7086174020b44df00c40f554698aeff8912659636dfad9c5e674918`.
+
+The ballot opened November 7, 2000. The count was challenged and the court stopped it. George W. Bush took office on January 20, 2001. The handover and retrospective checks passed on January 21 and 25. The February 1 save showed Bush and Dick Cheney, trust 87, 42 editions and eight completed movements. Joining the source profile through October 1 to this one continuation verified 253 monthly samples, six installations and 45 votes, including one across administrations. Any crash report printed for the source profile predates this replay.
+
+The replay still logged one separate `:83` warning while resetting the variant builder on October 15, 1999. The game continued. The log does not identify the model behind that warning. This test covers the archived campaign and the hands-off outcome. The player-selected Gore ending below was tested separately with diagnostic settings.
+
+## Original setup
 
 I ran the January 1980 USA bookmark in HOI4 1.20.2.1 (0f3f) on Windows. The initial run used branch revision `261c7ff045` with a separate user directory, historical AI, speed five, text autosaves and a logging overlay. The overlay selected the bookmark and removed the speed cap. The world advanced hour by hour. I did not run the 1949 bookmark in this review.
 
@@ -28,11 +45,11 @@ The October 1, 1998 save contained 37 newspaper editions, all eight organizing d
 * In the revised player replay I withheld the call, requested a manual count, challenged the standards, allowed a uniform review and certified Gore and Lieberman. The Florida text and shortened choices fit. I saw the closing event identify Clinton as outgoing president and Gore as the incoming president. The screen correctly showed 29 successes, 16 defeats and 91 public trust.
 * The last December issue still offered to skip future editions. I removed the option and retired the two delivery decisions once issue 42 was recorded. I also replaced an unresolved industrial subsidies icon and gave the second 3dfx report a distinct headline and lead about sales. The two existing reports and their effects remain in place. These last edits received source checks only.
 
-## Campaign interruption and verification
+## Earlier crash and diagnostic continuations
 
-**The standard AI run crashed.** The original game stopped at 24:00 on October 19, 1998 with `Important assertion failed: :3461 (SubUnitDef)` and a Windows access violation. The same save reproduced the failure in late October on the edited branch, including with a human USA. Replaying from January 1998, disabling the AI division design targets, restricting its equipment upgrades or changing its headquarters limit did not fix the crash. The log does not identify a particular unit or country.
+Before the naval UAV correction, the original game stopped at 24:00 on October 19, 1998 with `Important assertion failed: :3461 (SubUnitDef)` and a Windows access violation. The same save reproduced the failure in late October on the edited branch, including with a human USA. Replaying from January 1998, disabling the AI division design targets, restricting its equipment upgrades or changing its headquarters limit did not fix the crash. The log does not identify a particular unit or country.
 
-For a reproduction, load the October 1, 1998 text autosave with the normal AI enabled, unpause at speed five, and watch the last lines of `logs/error.log` and the generated `crashes/*/exception.txt`. On the test system, a separate launch with just `-noai` passed October. Turning normal AI back on in a new process failed on November 14, 1998. Restarting with normal AI from the November 2000 checkpoint failed on November 17, 2000. The branch contains no changes to global military AI settings. Other game errors, including missing portraits and resource exchange assertions, remain in the logs.
+To reproduce the old crash at `4962bd4207`, load the October 1, 1998 text autosave with the normal AI enabled, unpause at speed five, and watch the last lines of `logs/error.log` and the generated `crashes/*/exception.txt`. On the test system, a separate launch with just `-noai` passed October. Turning normal AI back on in a new process failed on November 14, 1998. Restarting with normal AI from the November 2000 checkpoint failed on November 17, 2000. The branch contains no changes to global military AI settings. Other game errors, including missing portraits and resource exchange assertions, remain in the logs.
 
 | Segment | Settings and evidence |
 | --- | --- |
@@ -40,7 +57,7 @@ For a reproduction, load the October 1, 1998 text autosave with the normal AI en
 | October 1, 1998 through November 1, 2000 | Diagnostic continuation using `-noai` with temporary limits on headquarters deployment and equipment design in a test overlay. |
 | November 1, 2000 through February 1, 2001 | Two replays using `-noai` without the extra military defines. One was hands-off and one used player choices. |
 
-The audit compared the two reload files byte for byte with the preceding checkpoints. Each timeline contained all 253 monthly samples, six January 20 installations, five midterm records, 42 distinct issues, eight completed movements and the same 45 votes. The January 21 and January 25 checks passed in both endings. None of these checks proves normal-AI stability after October 1998.
+The audit compared the two reload files byte for byte with the preceding checkpoints. Each timeline contained all 253 monthly samples, six January 20 installations, five midterm records, 42 distinct issues, eight completed movements and the same 45 votes. The January 21 and January 25 checks passed in both endings. These earlier diagnostic runs are separate from the normal AI replay above.
 
 | Ending | President and vice president on February 1, 2001 | Public trust |
 | --- | --- | ---: |
