@@ -436,6 +436,7 @@ Additional sector acceptance cases:
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
 | 5 | Weighted IC, CG, public works, districts, extraction and processing. Pass §5.7 engine checks and demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI, RGO decisions and factory grants including `US_HOUSE.txt` |
 | 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate all three presets, mixed delegation, human/AI handover, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
+| Last | [Final GUI polish](#102-final-gui-polish). **Not started.** Comes after Phase 5, Phase 6 and anything else still planned. Layout only. | Finance tabs, `Sector_Pages.gui`, branch pages, World tab |
 
 ### 10.0 Content API: effects and triggers
 
@@ -470,3 +471,24 @@ Preparation A, B and D can proceed independently of Phase 1.5 review. Test paire
 - **Phase 6:** integrate plans, bloc clearing agreements, power, complete comparative reporting and long-run AI evaluation. Victory scoring remains optional and requires a separate decision. Do not defer basic AI handling of any earlier feature to this phase.
 
 Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates and plan penalties.
+
+### 10.2 Final GUI polish
+
+**Not started.** The very last step of this plan: after Phase 5, Phase 6 and anything else still planned.
+
+Playtest note from the mod owner, December 2026: the features are very good, but the GUI is a little rough. Projects, farming and the other views are hard to read inside one tab, and navigation needs improvement.
+
+It covers:
+
+- the Finance tabs;
+- the views of the Sectors page (growth, plant, projects, farming, ownership, outlook), which can only be stepped through one at a time with a single button;
+- the four branch pages;
+- the World tab.
+
+Done when:
+
+- every view can be reached directly;
+- projects and farming have enough room to read without paging through small panels;
+- the mod owner has approved a mockup before anything is built.
+
+Layout only: no changes to economy rules or numbers.

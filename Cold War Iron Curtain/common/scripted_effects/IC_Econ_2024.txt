@@ -48,6 +48,21 @@ cwic_add_state_sectors = {
 # Capacity closes a quarter of the gap to what the state could produce each month. Demolished levels go at once, damaged ones while damaged.
 cwic_update_state_output = {
 	cwic_calc_state_inputs = yes
+	# Development gained since the start raises output over ten years (cwic_dev follows state_development by a tenth of a level a year; losses
+	# count at once). Schooling gained since the start raises the level of output by 40% of what schooling is worth at the start, because
+	# cwic_state_grow already counts it as faster growth.
+	if = {
+		limit = { NOT = { has_variable = cwic_dev } }
+		set_variable = { cwic_dev = state_development }
+		set_variable = { cwic_Y_start = cwic_Y }
+	}
+	else = {
+		set_temp_variable = { cwic_st_d = { value = cwic_gr_step divide = 120 } }
+		add_to_variable = { cwic_dev = { value = state_development subtract = cwic_dev min = cwic_st_d } }
+		set_variable = { cwic_base = { value = cwic_dev multiply = 0.85 add = 1.25 } }
+		set_variable = { cwic_Y = { value = cwic_Y subtract = cwic_Y_start multiply = 0.4 add = cwic_Y_start } }
+		set_variable = { cwic_pi = { value = 1.1 pow = cwic_Y multiply = cwic_base multiply = { value = building_level@state_infrastructure add = building_level@infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 1 } } }
+	}
 	# A correction of the owner's level at the start moves the state in proportion; a new owner's level does not.
 	set_temp_variable = { cwic_st_idx = PREV.cwic_start_productivity }
 	if = {

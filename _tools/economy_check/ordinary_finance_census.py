@@ -134,7 +134,7 @@ BALANCE_SHA256 = {
     'common/national_focus/YAN_50s_Victory.txt': 'c0bb8a2d1ff364e207f568c30196e5741e561cc7def7a2ecfd4866eb5a1df04d',
     'common/on_actions/00_on_actions.txt': 'a09e199823f1fcd0dba2be01c203cf00bea7fed50d5e17a64fe42aad6dd3ba2e',
     'common/scripted_effects/IC_Consumer_Goods.txt': '26239b708dcaa19e478670d71728324f11c94c292ecf2fda9f1b4aa5e8016765',
-    'common/scripted_effects/IC_Econ_2024.txt': '3b8c87b0a789c3e16a1fc46ac54670b342c4dcd7355d80cce401f6faf0239c99',
+    'common/scripted_effects/IC_Econ_2024.txt': '68a802b105d7452b6465f040fbfabc3723561cd082ebe6b4946e77f0698f7b91',
     'common/scripted_effects/IC_Economic_Scripted_Effects.txt': '3a78472b7d6bcaf744d7590661f3a7b475a8f0111fab9b9dd9b96b7c0c4c556a',
     'common/scripted_effects/IC_Industrial_Pulse.txt': '0dd767116fada3bbac3b632fd4237f8c7fdf41b6f90bbb8d74ed3876e450f955',
     'common/scripted_effects/IC_Inflation_Effect.txt': '668231984ccf738331611afd986b7ccfb1437a24d1c960d253b2d628a6fc8a41',

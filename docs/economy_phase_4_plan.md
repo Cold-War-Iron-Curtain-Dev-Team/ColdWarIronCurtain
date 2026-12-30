@@ -1,6 +1,6 @@
 # Phase 4 plan: sectors, state output, modernisation
 
-**Approved 2026-12-27 with every recommendation below. All nine steps are live; the playtest is next.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
+**Approved 2026-12-27 with every recommendation below. All nine steps are live and playtested. [Long-run growth](#long-run-growth) was fixed on 2026-12-29.** [Spec §5](economy_industrial_capacity_spec.md#5-state-output-sectors-and-development) stays authoritative. The workbook compared here is the [first draft](economy_sector_modernization_draft.xlsx); no newer revision or playtest notes were supplied. Repeat the comparison when one arrives.
 
 ## Decisions (approved)
 
@@ -187,7 +187,7 @@ South Korea grew 4.29% from 1980. From 1949 its figure depends on how the Korean
 
 Checked: all four starting baselines at 0 differences; each bonus at +15% raises its own sector by 15% and no other (metallurgy has no plant in the three countries tested); technical help fresh and after reload (`trade_runtime.py --industry`); the page in a player game.
 
-Open: Kuwait's oil is still undervalued, so it barely grows. Runs longer than three years are not tested.
+Open: Kuwait's oil is still undervalued, so it barely grows. Longer runs led to two changes, see [long-run growth](#long-run-growth).
 
 ## Step 4: modernity
 
@@ -415,6 +415,78 @@ Not included: search by name, and the ranks of a chosen region other than your o
 | Projects started / finished in eleven years | 2153 / 1735 | 2699 / 2179 |
 | Countries below zero reserves / without cash at the end | 0 / 1 (Central African Republic) | 0 / 0 |
 
-**Open balance question.** From 1949 the world grows faster after the third year: 7.5% and 8.2% in the fourth and fifth, then 5.4 to 6.3%. Projects are too small to explain it, so it comes from the growth rules of step 3 and from building. There is no eleven-year run from 1949 before step 9 to compare with. The target is 4.7%. Settle it after the playtest.
+**Balance question, settled 2026-12-29.** See [long-run growth](#long-run-growth).
 
 Checked in game: ranks, places and yearly figures in every January of both runs; the decade news with the data of 1990; a save and reload in June 1950 (same ranks, output within 0.1% six months later); all four starting baselines at 0 differences; the World tab with its filters, comparison, scrolling and tooltips, the four branch pages, four projects at once, stopping one and a month of payments in a player game as Brazil. Not seen in game: the faction filter and a finished project of a new branch on a player's page.
+
+## Long-run growth
+
+Settled 2026-12-29. World growth from 1949 rose from 5.3% a year over three years to 6.0% over eleven, with 8.1% at the peak. `growth_sources.py` now splits every state's output into its factors each quarter and adds the changes up. The parts sum to world growth.
+
+| Points of world growth, 1949 start | Mean before | Highest year before | Mean after |
+|---|---:|---:|---:|
+| Growth rules of step 3 | 1.67 | 1.73 | 1.71 |
+| Schooling | 1.38 | 1.47 | 0.54 |
+| Bonuses | 0.80 | 1.27 | 0.77 |
+| Office parks | 0.60 | 1.01 | 0.58 |
+| State development | 0.48 | 2.42 | 0.23 |
+| Population | 0.47 | 0.50 | 0.47 |
+| Infrastructure | 0.31 | 1.33 | 0.30 |
+| Farms, factories, arms, projects, raw materials and the rest | 0.37 | | 0.34 |
+| Total | 6.08 | 8.15 | 4.94 |
+
+Territory adds nothing to the world figure: land that changes hands keeps its output. Occupied land counts half, at most 0.08 points in a year.
+
+### Causes
+
+| What | Cause |
+|---|---|
+| Schooling | It counted twice. Step 3 made it decide how fast a state grows, but the older formula still raised the level of all output with it, by 1.4% a year almost everywhere |
+| 1952-54 peak | Every state starts with empty development progress and fills it at the same 2% a month, so the first levels arrived together after 50 months. A level raised a state's output by 29 to 68% within a few months. The same happened in 1983-84 from the 1980 start |
+| USSR +14% and +12% | Development, 13 points. About 110 of its developing states gained their level in the same months |
+| Colombia +38% and +19% | Development, 47 points: 25 states at once |
+| USA +8% in 1953-54 | The highway bill adds one level of infrastructure to every state: 4 points. That is content and stays |
+| Lebanon +208% | Not a growth fault. Raid-like damage had shut its two factories and its only office park, and output fell from 18 to 6 billion. In 1952 the park was repaired and a focus added two more. The damage source was not identified. Damage takes 0.1 to 0.4% of world output |
+| China, Austria, North Vietnam | Land changing hands |
+
+### Fix
+
+Both changes are in `cwic_update_state_output`. The rule Disabled does not run it.
+
+| Rule | How |
+|---|---|
+| State development | `cwic_dev` follows `state_development` by a tenth of a level a year. A new level still gives its building slots at once and its full output after ten years. A lost level counts at once |
+| Schooling | Schooling gained since the start raises the level of output by 40% of what it did. Its effect on the speed of growth is unchanged. `cwic_Y_start` holds the start |
+
+Growth rules, bonuses with their 15% cap, construction and taxes did not change.
+
+### Result
+
+Growth in % a year, eleven-year games, one run each. All with DLC except the 1949 run before the fix, whose years match the earlier run with DLC within 0.2 points.
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Whole run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1949 before | 3.9 | 5.7 | 6.4 | 7.7 | 8.1 | 6.4 | 5.7 | 5.9 | 5.5 | 5.6 | 6.0 |
+| 1949 after | 3.4 | 4.9 | 5.4 | 5.1 | 6.1 | 5.4 | 4.7 | 4.9 | 4.7 | 5.0 | 4.9 |
+| 1980 before | 2.5 | 4.3 | 3.6 | 4.5 | 4.7 | 4.3 | 4.0 | 3.8 | 4.1 | 4.0 | 3.9 |
+| 1980 after | 2.1 | 3.4 | 3.0 | 3.1 | 3.4 | 3.1 | 3.0 | 3.1 | 3.1 | 3.1 | 3.0 |
+
+| Ten years, % a year | USA | USSR | Japan | West Germany | UK | France | India | Brazil | Colombia | South Korea |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1949 before | 4.5 | 7.1 | 7.5 | 6.3 | 6.5 | 5.7 | 4.5 | 5.0 | 8.8 | 7.4 |
+| 1949 after | 3.7 | 5.4 | 6.4 | 6.0 | 5.7 | 4.6 | 3.6 | 4.1 | 6.9 | 6.5 |
+| 1980 before | 3.4 | 5.6 | 4.2 | 3.1 | 3.7 | 4.0 | 4.5 | 4.0 | 3.2 | 4.4 |
+| 1980 after | 2.6 | 3.7 | 3.4 | 2.5 | 2.8 | 3.1 | 3.6 | 3.2 | 2.6 | 3.4 |
+
+These include land won and lost. The 1949 average sits near the upper end of its range (4.4 to 5.0) because a weaker schooling effect would push 1980 below 2.9.
+
+| World at the end | 1949 before | 1949 after | 1980 before | 1980 after |
+|---|---:|---:|---:|---:|
+| Cash, % of GDP | 6.3 | 6.1 | 5.4 | 5.6 |
+| Debt, % of GDP | 18.8 | 20.9 | 5.3 | 5.7 |
+| Reserves, billion | 2329 | 2301 | 6726 | 6481 |
+| Countries without cash / below zero reserves | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Checked: all four starting baselines at 0 differences; a save and reload in December 1949 with one state raised and one lowered a level (development the same to the last digit, output within 0.25% six months later); accounts of both long runs balance.
+
+`trade_settlement.py ledger` stopped at the first resource-rights order whose size had changed, although that size follows the state's output. It now follows it too. It is clean from 1980. From 1949 it still reports contracts of a fractional size, as before, and hold differences of up to 0.012 D in months when such an order changes size; the run before the fix shows both.

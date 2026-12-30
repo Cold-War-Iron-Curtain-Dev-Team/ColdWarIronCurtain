@@ -497,7 +497,7 @@ def calibration_rows():
             f'{pops} log = "{MARK}price;[?global.trr_day|.0];[GetYear];[GetMonth];{prices}"')
 
 
-def build_natural(directory, start, war=False, years=0):
+def build_natural(directory, start, war=False, years=0, extra=''):
     out = Path(directory)
     skeleton(out, False, start, f'{int(start) + (years + 1 if years else 2)}.1.1')
     text = (MOD / PRINTING).read_bytes().decode('utf-8-sig')
@@ -516,13 +516,14 @@ def build_natural(directory, start, war=False, years=0):
     fields = ';'.join(f'[?{v}|.3]' for v in GOODS_LOG)
     monthly = (f' on_monthly_UNS = {{ effect = {{ set_global_flag = trr_cal_due }} }}' if years else '')
     sample = (f'if = {{ limit = {{ has_global_flag = {{ flag = trr_cal_due days > 1 }} }} clr_global_flag = trr_cal_due '
-              f'{calibration_rows()} }} log = "{MARK}tick;[?global.trr_day|.0]"' if years else '')
+              f'{calibration_rows()} {extra} }} log = "{MARK}tick;[?global.trr_day|.0]"' if years else '')
     write_actions(out, f'''on_actions = {{{monthly}
  on_daily_USA = {{ effect = {{
   add_to_variable = {{ global.trr_day = 1 }}
   {sample}
   if = {{ limit = {{ OR = {{ {goods} }} }} every_country = {{ log = "{MARK}goods;[?global.trr_day|.0];[THIS.GetTag];{fields}" }} }}
   {at(1, f'set_global_flag = cwic_ft_obs_enabled log = "{MARK}mode;natural;{start}"')}
+  {at(2, extra) if extra else ''}
   {at(3, 'USA = { declare_war_on = { target = SOV type = annex_everything } }') if war else ''}
   {at(CHECKPOINT, f'log = "{MARK}checkpoint" set_variable = {{ global.trr_ckpt = 1 }}')}
   {at(last, f'log = "{MARK}done"')}

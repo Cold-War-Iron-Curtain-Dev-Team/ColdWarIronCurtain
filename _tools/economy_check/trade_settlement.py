@@ -566,7 +566,7 @@ def check(paths, allow_unseen=False, ledger=None):
                     summary['stopped_without_port'] += lost == -1
                 else:
                     premium = Decimal(0)
-                if req['src'] == 1 and not qty:
+                if req['src'] == 1 and not qty or req['src'] == 6:      # a royalty row follows the state's output
                     req['qty'] = qty
                 if qty != req['qty'] or not 0 <= got <= qty:
                     raise LogError(f'{where}: allocation outside request {rid}')
