@@ -132,14 +132,23 @@ custom.update({k:v for k,o,v in parse(read('common/scripted_triggers/IC_state_de
 effects={k:v for k,o,v in trees['common/scripted_effects/Initialization.txt']}
 effects.update({k:v for f in (vote_effect_file,queue_effect_file,usa90_effect_file) for k,o,v in trees[f]})
 
-# Congress is docked to the right edge of the politics view and opens there by default for the player.
+# Politics carries the compact summary. The shared full window fits the minimum viewport.
 def _xy(node):
  p=get(node,'position');return float(get(p,'x')),float(get(p,'y'))
 polview=named(get(trees['interface/countrypoliticsview.gui'],'guiTypes'),'countrypoliticsview')
 polview_width=float(get(get(polview,'size'),'width'))
 assert get(polview,'clipping')=='no','Politics view must not clip the docked Congress window'
-assert get(overview,'parent_window_token')=='politics_tab' and get(overview,'parent_scripted_gui') is None
-assert _xy(window)==(polview_width,0.0) and get(window,'orientation') is None and get(window,'origo') is None,('Congress window not docked',_xy(window))
+dock=get(gui_tree,'USA_congress_dock')
+summary=named(get(trees['interface/WMD.gui'],'guiTypes'),get(dock,'window_name'))
+assert get(dock,'parent_window_token')=='politics_tab' and _xy(summary)==(polview_width,0.0)
+assert get(overview,'parent_window_token') is None and get(overview,'parent_scripted_gui') is None
+assert get(window,'orientation')==get(window,'origo')=='center'
+assert polview_width+float(get(get(summary,'size'),'width'))<=1280
+for i,(axis,screen) in enumerate([('width',1280),('height',720)]):
+ assert float(get(get(window,'size'),axis))+2*abs(_xy(window)[i])<=screen,('Full Congress clipped',axis)
+for k,_,button in summary:
+ if k.lower()=='buttontype':
+  assert get(get(dock,'effects'),get(button,'name')+'_click')
 assert get(gui_tree,'US_CONGRESS_BILLS') is None,'Bills are introduced from native decisions, not a dialog'
 def _clip_hidden(nodes,x0=0.0):
  for k,o,v in nodes:
@@ -159,7 +168,7 @@ for hook in ('on_startup','on_daily'):
 # Vote-logic simulations below exercise on_daily; the UI-only opener is covered above.
 effects.update(gui_effects)
 effects['USA_open_congress_by_default']=[]
-print('PASS: Congress docks to the politics view edge, opens by default once per game and no politics widget leaks past the clip edge.')
+print('PASS: Politics summary and full Congress fit 1280x720. The summary opens once per game.')
 loc_funcs={get(v,'name'):v for f in ['common/scripted_localisation/USA_congress_gui_localisation.txt','common/scripted_localisation/IC_localisation.txt',lobby_loc_file,vote_loc_file] for k,o,v in trees[f] if k=='defined_text'}
 def resolve(value,env):
  if isinstance(value,(float,int)):return value
@@ -588,6 +597,12 @@ for power,flags in [(49.5,{'law_passing'}),(100,set())]:
  e=env(vars={'moderate_dem':13,'supseat_sen':5},flags=flags,pp=power)
  run(get(lobby_clicks,'senate_mod_lobbying_click'),e)
  assert e['pp']==power and e['vars']['supseat_sen']==5
+# The engine serializes a selected Alaska state scope as a negative reference.
+for selected in (0,463,-10737.41361):
+ e=env(vars={'show_usa_congress_alt':0,'USA_SEN_POL_DETAILS':selected})
+ assert visibility('STATE_NAME',e)==(selected!=0)
+ assert visibility('congress_clear_state',e)==(selected!=0)
+ assert visibility('last_vote_header',e)==(selected==0)
 for mode in (0,1,2):
  e=env(vars={'show_usa_congress_alt':mode,'USA_SEN_POL_DETAILS':378})
  for name in ('state_dem_campaign','state_dem_launch_newspaper_ads','state_dem_launch_radio_ads','state_dem_launch_television_ads','state_dem_invest_in_local_campaign','state_action_fundraise'):
@@ -701,6 +716,13 @@ for suffix,sid in [('Alaska',463),('Hawaii',629)]:
 for sid,flags,senators,want in [(367,set(),{'senator^1':1,'senator^2':1},'DEM'),(463,set(),{},'TERRITORY'),(629,set(),{},'TERRITORY'),(686,set(),{},'TERRITORY'),(1200,set(),{},'DC'),(463,{'ak_hi_state'},{'senator^1':1,'senator^2':2},'SPLIT')]:
  e=env(vars={'id':float(sid),**senators},flags=flags,country_vars={'show_usa_congress_alt':0})
  assert select_func('GetUSACongressHoverDelegation',e)=='USA_CONGRESS_HOVER_'+want
+# The detail pane must distinguish an absent rating from a measured tie, as the map does.
+for ratings,want in [({},'NONE'),({'d_pvi':0,'r_pvi':0},'EVEN'),({'d_pvi':0.5,'r_pvi':0.5},'EVEN'),({'d_pvi':0.6,'r_pvi':0.4},'DEM'),({'d_pvi':0.4,'r_pvi':0.6},'GOP')]:
+ assert select_func('GetUSACongressHoverPVI',env(vars=ratings))=='USA_CONGRESS_HOVER_PVI_'+want
+ for selected,mode in [(-10737.41361,0),(0,0),(378,1),(378,2)]:
+  e=env(vars={'show_usa_congress_alt':mode,'USA_SEN_POL_DETAILS':selected},state_vars=ratings)
+  shown=[label for name,label in [('NO','NONE'),('EVEN','EVEN'),('D','DEM'),('R','GOP')] if visibility(name+'_PVI_TITLE',e)]
+  assert shown==([want] if selected and not mode else []),(ratings,selected,mode,shown)
 for date,want in [('1949.1.1','ORIGINAL_OR'),('1960.1.1','UNION_OR'),('1988.1.1','ORIGINAL_OR')]:
  assert select_func('GetUSACongressOregonMotto',env(date=date))=='USA_CONGRESS_MOTTO_'+want
 print('PASS: all 52 historical map regions have one fill and a correctly scoped motto tooltip; statehood transitions work.')
@@ -880,6 +902,22 @@ for passed in (True,False):
  run(daily,e)
  assert e['vars']['usa_current_legislation']==second
 
+# Opening the full panel must leave the dock hidden until return.
+for mode in (0,1,2):
+ e=env(vars={'show_usa_congress':1,'usa_congress_expanded':mode})
+ assert test(get(dock,'visible'),e)==(mode==0)
+ assert test(get(overview,'visible'),e)==(mode>0)
+ e['vars']['show_usa_congress']=0
+ assert not test(get(dock,'visible'),e) and not test(get(overview,'visible'),e)
+# A completed admission cannot return through either entrance even if the focus flag survives.
+admission='The_Admission_of_Alaska_and_Hawaii'
+for admitted in (False,True):
+ e=env(vars={'US_HOUSE_SIZE':435}, flags={'Admission_of_Alaska_and_Hawaii_vote'}|({'ak_hi_state'} if admitted else set()),
+       game_day=500,decisions=decision_by_key,stub_unknown=True,stub_effects=setup_stubs)
+ assert test(get(decision_by_key[admission],'visible'),e)==(not admitted)
+ run(daily,e)
+ assert (admission in e.get('decision_timers',{}))==(not admitted)
+
 # Exactly one outcome; a simple Senate majority follows statehood.
 key='The_Admission_of_Alaska_and_Hawaii'
 for senate_votes,expected in ((48,'parliament.1'),(49,'us_congress.100')):
@@ -908,6 +946,17 @@ e['game_day']=550;end_bill(key,e)
 assert e['events']==['parliament.1'] and 'law_passing' not in e['flags']
 e=start_bill('McCarran_Walter_Act_Override')
 assert expand('[GetUSACongressVoteCountdown]',e)=='Vote in 40 days' and e['decision_timers']=={'McCarran_Walter_Act_Override':40}
+
+# Reopening Congress between midnight and the US tick must match Drug Policy.
+e=start_bill('Agricultural_Act_of_1949')
+e['flags'].add('wod_floor')
+e['vars'].update(wod_days=13,usa_vote_deadline=512)
+for day,days in ((500,13),(501,13),(501,12),(512,1)):
+ e['game_day']=day
+ e['vars']['wod_days']=days
+ run(effects['USA_refresh_congress_vote_totals'],e)
+ assert e['vars']['usa_vote_days_remaining']==days and e['vars']['usa_vote_deadline']==512
+ assert e['vars']['wod_days']==days and e['decision_timers']=={'Agricultural_Act_of_1949':50}
 
 # At full support, labels and bar frames use chamber size while tooltips show the threshold.
 key='Central_Intelligence_Agency_Act'

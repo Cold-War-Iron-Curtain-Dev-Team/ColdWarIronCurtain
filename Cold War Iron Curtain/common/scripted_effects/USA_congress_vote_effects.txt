@@ -49,9 +49,17 @@ USA_refresh_congress_vote_totals = {
             divide_variable = { usa_vote_senate_required = 2 }
             add_to_variable = { usa_vote_senate_required = 1 }
         }
-        set_variable = { usa_vote_days_remaining = usa_vote_deadline }
-        subtract_from_variable = { usa_vote_days_remaining = global.num_days }
-        clamp_variable = { var = usa_vote_days_remaining min = 0 max = 50 }
+        # Drug Policy advances on the US daily tick. The calendar rolls over
+        # separately, so reopening Congress must not subtract another day.
+        if = {
+            limit = { has_country_flag = wod_floor }
+            set_variable = { usa_vote_days_remaining = wod_days }
+        }
+        else = {
+            set_variable = { usa_vote_days_remaining = usa_vote_deadline }
+            subtract_from_variable = { usa_vote_days_remaining = global.num_days }
+            clamp_variable = { var = usa_vote_days_remaining min = 0 max = 50 }
+        }
         set_variable = { usa_vote_house_needed = usa_vote_house_required }
         subtract_from_variable = { usa_vote_house_needed = supseat }
         clamp_variable = { var = usa_vote_house_needed min = 0 max = 10000 }

@@ -215,7 +215,7 @@ effect('metro_month',[f'''if = {{
     'set_variable = { wod_mo_share = wod_reported^18 } multiply_variable = { wod_mo_share = 0.60 } round_variable = wod_mo_share',
     'set_variable = { wod_ks_share = wod_reported^18 } subtract_from_variable = { wod_ks_share = wod_mo_share }'])
 # Entry, procedure and audit events. A pending case is resolved once even after a reshuffle.
-OPEN='close_all_windows = yes set_variable = { wod_open = 1 }'
+OPEN='close_all_windows = yes clr_country_flag = wod_return set_variable = { wod_open = 1 }'
 event(1,'A bill goes to committee','A federal drug bill has reached the committee. Governors want treatment grants. Some members will support the bill only with a spending cap. The existing law remains in force until a final vote and signature.',[
     ('Review the draft',OPEN+' set_variable = { wod_tab = 2 }',1),('Leave it in committee','',0)])
 event(2,'The enrolled bill','Both chambers have sent the same text to the White House. The treatment ceiling is $[?wod_offer|0] million a month. A veto will leave existing programs in place unless Congress overrides it.',[
@@ -347,7 +347,7 @@ define('Brief',[('has_country_flag = wod_resignation','The director declined to 
 define('Market',[('check_variable = { wod_seen^wod_substance = 1 }','Latest estimate  [?wod_estimate^wod_substance|0] / 100     Previous  [?wod_prior^wod_substance|0]     Months since report  [?wod_age^wod_substance|0]')],'No credible estimate yet. A gap in reporting does not establish absence.')
 define('Place',[('controls_state = var:wod_location','[?wod_location.GetName]')],'Outside current control')
 define('MetroLine',[('check_variable = { wod_city_view = 0 }','Regional office selected'),('check_variable = { wod_listed^wod_metro = 1 } check_variable = { wod_metro_seen^wod_metro = 0 }','[WODMetro] / awaiting city returns'),('check_variable = { wod_listed^wod_metro = 1 } controls_state = var:wod_location','[WODMetro]    Reported strain  [?wod_reported^wod_metro|0]    Outreach  [?wod_outreach^wod_metro|0]')],'[WODMetro] / no permanent report yet.')
-define('Breach',[('check_variable = { wod_audit_result = 4 }','Reserved $[?wod_case_due|0]m / confirmed $[?wod_case_paid|0]m. Receipts do not identify who authorized the transfer.'),('check_variable = { wod_audit_result = 3 }','[WODCaseChief] / reserved $[?wod_case_due|0]m / confirmed $[?wod_case_paid|0]m')],'A queue alone cannot establish a breach of spending rules.')
+define('Breach',[('check_variable = { wod_audit_result = 4 }','Reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m. Receipts do not identify who authorized the transfer.'),('check_variable = { wod_audit_result = 3 }','[WODCaseChief] / reserved USD [?wod_case_due|0]m / confirmed USD [?wod_case_paid|0]m')],'A queue alone cannot establish a breach of spending rules.')
 for field,label in [('grants','Grants'),('ops','Operations')]:
     define(label,[('has_country_flag = wod_delegate_'+field,'Delegated')],'Direct')
 define('NewsLaw',[('USA = { has_country_flag = wod_act }','Federal officials will use the powers approved by Congress under the Controlled Substances Act.')],'The administration will have to work within existing law. A comprehensive federal bill has yet to take effect.')
@@ -439,7 +439,7 @@ label(0,'chair',24,246,'Agency return   [?wod_chair_report|0] waiting          M
 label(0,'international',24,178,'§YDISTRICT   /   [WODPlace]§!     [WODDistrictReport]',show=other)
 label(0,'gov',24,212,'[WODInstitution]',show=other)
 label(0,'dir',24,289,'§Y[WODAgency]§!      [WODDirector]      Grants  [WODGrants]      Operations  [WODOperations]')
-label(0,'money',24,324,'Treatment  $[?wod_funded|0]m       Transferred  $[?wod_transfer|0]m       Added  $[?wod_added|0]m       Legal ceiling  $[?wod_cap|0]m')
+label(0,'money',24,324,'Treatment  USD [?wod_funded|0]m       Transferred  USD [?wod_transfer|0]m       Added  USD [?wod_added|0]m       Legal ceiling  USD [?wod_cap|0]m')
 label(0,'fo',24,362,'Coverage   [?wod_coverage|0] / 20        [WODAudit]        [WODMoney]')
 define('PublicImpact',[('tag = USA date > 1985.12.31','Federal custody index  [?wod_custody|1]     Added by the cocaine threshold  [?wod_threshold_load|1]     [WODRatio] by weight')],'Waiting lists count requests for treatment. Staffing limits how many patients a clinic can admit.')
 label(0,'how',24,404,'[WODPublicImpact]')
@@ -447,10 +447,10 @@ row(0,'review',0,455,'Review laws','set_variable = { wod_tab = 2 }')
 row(0,'alloc',1,455,'Allocate','set_variable = { wod_tab = 3 }')
 row(0,'case',2,455,'Review file','set_variable = { wod_tab = 4 }')
 row(0,'finance',3,455,'Finance','set_country_flag = wod_return close_all_windows = yes set_variable = { show_finance = 1 } set_variable = { show_current_overview = 1 } set_variable = { show_current_fiscal = 0 } set_variable = { show_current_borrowing = 0 } set_variable = { show_current_loans = 0 }','cwic_economy_enabled = yes')
-row(0,'congress',4,455,'Congress','set_country_flag = wod_return close_all_windows = yes set_variable = { show_usa_congress = 1 } set_variable = { show_usa_congress_alt = 0 } USA_refresh_congress_overview = yes','',usa,'Opens the Congress overview on the Politics panel. Use Drug Policy to return to this file.')
+row(0,'congress',4,455,'Congress','set_country_flag = wod_return close_all_windows = yes set_variable = { show_usa_congress = 1 } set_variable = { show_usa_congress_alt = 0 } set_variable = { USA_SEN_POL_DETAILS = 0 } set_variable = { usa_congress_expanded = 2 } USA_refresh_congress_overview = yes','',usa,'Open the full Congress overview. Close it to return to Drug Policy.')
 row(0,'dismiss',5,455,'Acknowledge','set_variable = { wod_urgent = 0 } set_variable = { wod_tab = 0 }')
 for code,(x,y,v) in US.items():
-    btn(1,'state_'+code,14+x*83,88+y*30,code,f'set_variable = {{ wod_location = {v} }} set_variable = {{ wod_city_view = 0 }} wod_set_focus = yes',f'controls_state = {v}',usa,'Select the regional reporting office in $STATE_'+str(v)+'$.',83)
+    btn(1,'state_'+code,14+x*83,88+y*30,code,f'set_variable = {{ wod_location = {v} }} set_variable = {{ wod_city_view = 0 }} wod_set_focus = yes',f'controls_state = {v}',usa,f'Select the regional reporting office in [{v}.GetName].',83)
 define('DistrictReport',[(cond('has_returns = 1'),'Reported strain   [?wod_place_report|0]      Crime   [?wod_place_crime|0]      Trust   [?wod_place_trust|0]      Custody   [?wod_place_custody|0]')],'Awaiting district returns')
 label(1,'state',24,335,'§Y[WODPlace]§!      Clinics   [?wod_beds|0]      [WODDistrictReport]')
 define('Crossborder',[(cond('metro_seen^18 = 1'),'Kansas City returns    MO [?wod_mo_share|0]    KS [?wod_ks_share|0]')],'Kansas City / awaiting returns')
@@ -479,9 +479,11 @@ define('ThresholdDraft',[('tag = USA date > 1985.12.31','    Cocaine  [WODRatioD
 label(2,'current',24,126,'§YLAW§!       [WODSubstance]   /   [WODSchedule]      [WODLawPenalties]     [WODLawPowers]     Grants $[?wod_cap|0]m[WODThreshold]')
 label(2,'proposal',24,156,'§YDRAFT§!    [WODDraftSchedule]     [WODPenalties]     [WODPowers]     Grants $[?wod_offer|0]m[WODThresholdDraft]',show=flag('pending')+' '+cond('grant_only = 0'))
 label(2,'partial',24,156,'§YDRAFT§!    Treatment only    $[?wod_offer|0]m     Existing schedules, penalties and powers remain unchanged.',show=flag('pending')+' '+cond('grant_only = 1'))
-label(2,'votes',24,190,'House  [?wod_house|0] / [?wod_h_need|0]       Senate  [?wod_senate|0] / [?wod_s_need|0]       House text  $[?wod_house_text|0]m     Senate text  $[?wod_senate_text|0]m',show=usa)
+label(2,'votes',24,190,'House  [?wod_house|0] / [?wod_h_need|0]       Senate  [?wod_senate|0] / [?wod_s_need|0]       House text  USD [?wod_house_text|0]m     Senate text  USD [?wod_senate_text|0]m',show=usa+' '+cond('phase > 0'))
 label(2,'cabinet',24,190,'[WODInstitution]',show=other)
-define('Next',[(phase(1),'Edit the draft, then send it to committee. Uncapped proposals above $10m lose 14 House and 4 Senate votes.'),
+define('Next',[(noflag('pending')+' '+noflag('reform_open')+' date < 1968.1.1 '+cond('era = 0'),'Grant bills need national management. Comprehensive reform opens in 1968 or through a national focus.'),
+               (noflag('pending')+' '+noflag('reform_open')+' date < 1968.1.1','Grant bills are available now. Comprehensive reform opens in 1968 or through a national focus.'),
+               (phase(1),'Edit the draft, then send it to committee. Uncapped proposals above $10m lose 14 House and 4 Senate votes.'),
                (phase(2),'Fiscal moderates favor a $10m cap. Governors seek local powers. Judiciary favors diversion. Lobbying costs 25 PP.'),
                (phase(3,5,14,15),'Waiting for the floor. The voting clock starts when the current business is complete.'),
                (phase(4),'Lobby the House for 25 PP. The House text is locked when this vote closes.'),
@@ -535,7 +537,7 @@ for i,(key,title,var,delta) in enumerate([
     action=f'add_to_variable = {{ wod_{var} = {delta} }} wod_rebalance = yes'
     if var=='reserved': action=step('reserved',1,5)
     row(3,key,i,126,title,action,condition,usa if i>3 else '','Reserve cycles from $0m to $4m for clinics outside Miami.' if i==6 else 'Adjust the allocation in millions. Finance charges only net new spending.')
-label(3,'split',24,163,'Miami  $[?wod_miami|0]m    Other districts  $[?wod_rest|0]m    Reserved outside Miami  $[?wod_reserved|0]m     Authority limit  $[?wod_ceiling|0]m',show=usa)
+label(3,'split',24,163,'Miami  USD [?wod_miami|0]m    Other districts  USD [?wod_rest|0]m    Reserved outside Miami  USD [?wod_reserved|0]m     Authority limit  USD [?wod_ceiling|0]m',show=usa)
 label(3,'staff',24,194,'Staff   [?wod_staff|0]     Clinics   [?wod_clinics|0]     Prevention   [?wod_prevent|0]     Research   [?wod_research|0]     Policing   [?wod_enforce|0]     Intelligence   [?wod_intel|0]')
 for j,(s,v) in enumerate([('Prevention','prevent'),('Research','research'),('Policing','enforce'),('Intelligence','intel')]):
     row(3,'spend'+str(j),j,226,s,step(v,1,11)+' wod_rebalance = yes',noflag('delegate_ops') if j>1 else '','','Cycles monthly appropriation from $0m to $10m. Returns to zero after $10m.')
@@ -569,7 +571,7 @@ label(4,'evidence',24,266,'§YInspector\'s office§!    [WODAudit]     Scandals 
 label(4,'breach',24,301,'[WODBreach]')
 row(4,'audit',0,344,'Order audit','add_political_power = -10 wod_open_audit = yes',mid+' '+pp(10)+' '+noflag('second_pending')+' OR = { NOT = { has_country_flag = wod_auditing } NOT = { check_variable = { wod_chief = wod_case_chief } } }','','Preserve the payment record and check receipts in ten days. Costs 10 PP.')
 row(4,'hearings',1,344,'Hold hearing','add_political_power = -15 set_variable = { wod_control = 2 } clr_country_flag = wod_delegate_grants clr_country_flag = wod_delegate_ops add_stability = 0.005 set_variable = { wod_audit_result = 0 }',pp(15)+' '+cond('audit_result = 3'),'','Review the case and reclaim orders. Costs 15 PP.')
-define('Parallel',[('has_country_flag = wod_second_pending','Second file pending. The first review retains its original deadline.'),('check_variable = { wod_previous_audit > 2 }','Earlier review found a shortfall. Reserved $[?wod_previous_due|0]m / confirmed $[?wod_previous_paid|0]m.')],'')
+define('Parallel',[('has_country_flag = wod_second_pending','Second file pending. The first review retains its original deadline.'),('check_variable = { wod_previous_audit > 2 }','Earlier review found a shortfall. Reserved USD [?wod_previous_due|0]m / confirmed USD [?wod_previous_paid|0]m.')],'')
 label(4,'parallel',24,381,'[WODParallel]')
 label(4,'help',24,413,'Estimates may change when a new hospital joins the network. Inspect the source before you act.')
 label(4,'privacy',24,455,'Clinical and agency records can disagree. A completed report remains on file after an appointment.')
@@ -577,7 +579,7 @@ label(5,'partner',24,96,'§YINTERNATIONAL COOPERATION§!      Partner   [?wod_pa
 label(5,'talkinfo',24,130,'Choose a partner below or use the Drug Policy button on a country\'s diplomacy screen.')
 for i,(tag,*_) in enumerate(CAMPAIGNS):
     row(5,'partner_'+tag,i%7,176+(i//7)*34,{'LAO':'Laos','SIA':'Thailand','USA':'United States'}.get(tag,'$'+tag+'$'),f'set_variable = {{ wod_partner = {tag} }}',f'country_exists = {tag} NOT = {{ tag = {tag} }}')
-label(5,'aid',24,295,'Outward aid  $[?wod_aid_out|0]m      Received  $[?wod_aid_in|0]m     Exchange of published assessments lasts one year.')
+label(5,'aid',24,295,'Outward aid  USD [?wod_aid_out|0]m      Received  USD [?wod_aid_in|0]m     Exchange of published assessments lasts one year.')
 row(5,'propose',0,343,'Offer aid','wod_propose_aid = yes',mid+' '+noflag('offer_sent')+' '+noflag('aid_donor')+' var:wod_partner = { exists = yes NOT = { tag = PREV } NOT = { has_country_flag = wod_offer_received } NOT = { has_country_flag = wod_aid_recipient } }','','Offer $2m monthly and reporting cooperation. The partner can accept, decline or agree to information exchange only.')
 row(5,'stop',1,343,'End aid','wod_end_aid = yes',flag('aid_donor'))
 row(5,'next',2,343,'Neighbor','random_neighbor_country = { PREV = { set_variable = { wod_partner = PREV } } }')
@@ -590,15 +592,15 @@ label(6,'last',24,144,'Last completed vote    /    [WODVerdict]')
 label(6,'years',24,190,'Months observed   [?wod_months|0]     Earlier district return   [?wod_last_year|0]     Latest   [?wod_place_report|0]')
 label(6,'pop',24,212,'US population in controlled areas   [?wod_national_pop|0]k    Included in urban estimates   [?wod_urban_pop|0]k',show=usa)
 label(6,'tenure',24,236,'[WODDirector]       Months in service   [?wod_tenure^wod_chief|0]      Completed misconduct cases   [?wod_scandals|0]')
-label(6,'ledger',24,260,'Florida grants to date   $[?wod_total_grants|0]m    Transferred   $[?wod_total_transferred|0]m    New   $[?wod_total_added|0]m',show=usa)
+label(6,'ledger',24,260,'Florida grants to date   USD [?wod_total_grants|0]m    Transferred   USD [?wod_total_transferred|0]m    New   USD [?wod_total_added|0]m',show=usa)
 label(6,'legacy',24,292,'[WODPath]')
 label(6,'filetitle',24,329,'§YCABINET RECORD§!     [WODFileTitle]')
 label(6,'fileorder',24,361,'Decision    /    [WODFileOrder]',show=cond('record_num > 0'))
 row(6,'older',2,440,'Earlier record','subtract_from_variable = { wod_cursor = 1 } wod_read_file = yes',cond('cursor > 0'))
 row(6,'newer',3,440,'Later record','add_to_variable = { wod_cursor = 1 } wod_read_file = yes',cond('record_num < wod_archive^num'))
-eligible='OR = { '+' '.join('tag = '+tag for tag in REVIEWS)+' }'
+eligible=flag('story_1')+' OR = { '+' '.join('tag = '+tag for tag in REVIEWS)+' }'
 label(6,'cabinet_title',24,408,'Cabinet file    [WODCabinet]',show=eligible)
-row(6,'publicreview',1,440,'Reopen file','add_political_power = -10 set_country_flag = { flag = wod_review_delay days = 730 } wod_cabinet_review = yes',flag('story_1')+' '+noflag('review_delay')+' '+pp(10),eligible,'Revisit the national settlement after the first review. Costs 10 PP. Two years between reviews.')
+row(6,'publicreview',1,440,'Reopen file','add_political_power = -10 set_country_flag = { flag = wod_review_delay days = 730 } wod_cabinet_review = yes',noflag('review_delay')+' '+pp(10),eligible,'Revisit the national settlement after the first review. Costs 10 PP. Two years between reviews.')
 row(6,'briefreturn',0,440,'Briefing','set_variable = { wod_tab = 0 }')
 def lines(ls): return '\n        '.join(ls)
 assert len({b[1] for b in BOXES})==len(BOXES)
@@ -629,18 +631,21 @@ script='''scripted_gui = {
         }
     }'''
 for name,context,parent,x,y,title,vis,action in [
- ('return','player_context','top_bar',862,87,'Drug Policy','is_ai = no NOT = { check_variable = { wod_open = 1 } } OR = { check_variable = { wod_urgent = 1 } has_country_flag = wod_return }',
-  OPEN+' clr_country_flag = wod_return set_variable = { wod_urgent = 0 } wod_set_focus = yes'),
+ ('return','player_context',None,-210,-48,'Drug Policy','is_ai = no NOT = { check_variable = { wod_open = 1 } } OR = { check_variable = { wod_urgent = 1 } has_country_flag = wod_return }',
+  OPEN+' set_variable = { wod_urgent = 0 } wod_set_focus = yes'),
  ('state','selected_state_context','selected_state_view',260,72,'Drug Policy','is_controlled_by = ROOT',
   'ROOT = { wod_ensure_country = yes '+OPEN+' set_variable = { wod_tab = 1 } set_variable = { wod_city_view = 0 } set_variable = { wod_location = PREV } wod_set_focus = yes }'),
  ('foreign','selected_country_context','selected_country_view_diplomacy',265,465,'Drug Policy','NOT = { tag = ROOT }',
   'ROOT = { wod_ensure_country = yes '+OPEN+' set_variable = { wod_tab = 5 } set_variable = { wod_partner = PREV } }')]:
+    # The return action belongs beside the map controls, outside the alert grid.
+    anchor='' if parent else 'orientation = LOWER_RIGHT\n        '
+    attach='parent_window_token = '+parent+'\n        ' if parent else ''
     k='wod_jump_'+name
     loc(k,title)
     layout+=f'''
     containerWindowType = {{
         name = "{k}_window"
-        position = {{ x = {x} y = {y} }}
+        {anchor}position = {{ x = {x} y = {y} }}
         size = {{ width = 120 height = 29 }}
         buttonType = {{ name = "{k}" position = {{ x = 0 y = 0 }} quadTextureSprite = "GFX_sort_button_120x29" font = "hoi_16mbs" buttonText = "{k}" clicksound = click_default }}
     }}'''
@@ -648,8 +653,7 @@ for name,context,parent,x,y,title,vis,action in [
     {k}_gui = {{
         context_type = {context}
         window_name = "{k}_window"
-        parent_window_token = {parent}
-        visible = {{ {vis} }}
+        {attach}visible = {{ {vis} }}
         ai_enabled = {{ always = no }}
         effects = {{ {k}_click = {{ {action} }} }}
     }}'''

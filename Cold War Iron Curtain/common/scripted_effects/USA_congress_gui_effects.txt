@@ -14,6 +14,20 @@ USA_open_congress_by_default = {
 	}
 }
 
+# The full panel can be opened from the Politics summary (1) or Drug Policy (2).
+# Return to the originating screen without changing the legislative calendar.
+USA_close_full_congress = {
+	if = {
+		limit = { check_variable = { usa_congress_expanded = 2 } }
+		close_all_windows = yes
+		clr_country_flag = wod_return
+		set_variable = { wod_open = 1 }
+	}
+	else = {
+		set_variable = { usa_congress_expanded = 0 }
+	}
+}
+
 # Refresh derived display data without running another election or adding bill support.
 USA_refresh_congress_overview = {
 	senate_caucus_calc = yes
@@ -37,7 +51,7 @@ USA_refresh_congress_overview = {
 		378 = { ic_election_map_effect = yes }
 	}
 	if = {
-		limit = { check_variable = { USA_SEN_POL_DETAILS > 0 } }
+		limit = { NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } } }
 		var:USA_SEN_POL_DETAILS = {
 			ic_election_map_effect = yes
 		}

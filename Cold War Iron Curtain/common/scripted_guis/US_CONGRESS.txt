@@ -592,16 +592,40 @@ scripted_gui = {
 
 
 
+	USA_congress_dock = {
+		context_type = player_context
+		window_name = "USA_congress_dock_window"
+		parent_window_token = politics_tab
+		visible = {
+			tag = USA
+			check_variable = { show_usa_congress = 1 }
+			check_variable = { usa_congress_expanded = 0 }
+		}
+		triggers = {
+			congress_dock_days_visible = { has_country_flag = law_passing }
+			congress_dock_house_visible = { has_country_flag = law_passing }
+			congress_dock_senate_visible = { has_country_flag = law_passing }
+			congress_dock_totals_visible = { check_variable = { usa_last_bill_result > 0 } }
+		}
+		effects = {
+			congress_expand_click = {
+				set_variable = { usa_congress_expanded = 1 }
+				USA_refresh_congress_overview = yes
+			}
+			congress_hide_dock_click = { set_variable = { show_usa_congress = 0 } }
+		}
+	}
+
 	US_CONGRESS = {
 
 		context_type = player_context
 		window_name = "US_CONGRESS_UI"
-		parent_window_token = politics_tab
         # No dirty variable: live flags and seat totals must refresh while open.
 
 		visible = {
             tag = USA
             check_variable = { show_usa_congress = 1 }
+            check_variable = { usa_congress_expanded > 0 }
 		}
         properties = {
             house_vote_bar = { frame = usa_house_vote_bar_frame }
@@ -920,30 +944,30 @@ scripted_gui = {
 
             state_dem_campaign_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             state_dem_launch_newspaper_ads_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             state_dem_launch_radio_ads_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             state_dem_launch_television_ads_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             state_dem_invest_in_local_campaign_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             state_action_fundraise_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
             }
             STATE_DELEGATION_NONE_visible = {
                 check_variable = { USA.show_usa_congress_alt = 0 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
                 var:USA_SEN_POL_DETAILS = {
                     NOT = {
                         OR = {
@@ -998,34 +1022,35 @@ scripted_gui = {
             }
             STATE_DEMOGRAPHICS_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             STATE_DEMO1_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             STATE_DEMO2_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             STATE_DEMO3_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             STATE_DEMO4_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             STATE_DEMO5_visible = {
                 check_variable = { USA.show_usa_congress_alt = 2 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
+            # A selected state scope can be negative. Zero alone means no selection.
             STATE_NAME_visible = {
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             congress_clear_state_visible = {
                 check_variable = { USA.show_usa_congress_alt = 0 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
             }
             DEM_Alabama_visible = {
                 367 = { dem_leaning_state_conditions = yes }
@@ -1765,7 +1790,7 @@ scripted_gui = {
             }
             STATE_DELEGATION_DEM_visible = {
                 check_variable = { USA.show_usa_congress_alt = 0 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
                 var:USA_SEN_POL_DETAILS = {
                     OR = {
                         check_variable = { senator^0 = 1 }
@@ -1779,7 +1804,7 @@ scripted_gui = {
             }
             STATE_DELEGATION_GOP_visible = {
                 check_variable = { USA.show_usa_congress_alt = 0 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
                 var:USA_SEN_POL_DETAILS = {
                     OR = {
                         check_variable = { senator^0 = 2 }
@@ -1835,8 +1860,19 @@ scripted_gui = {
             }
             EVEN_PVI_TITLE_visible = {
                 check_variable = { USA.show_usa_congress_alt = 0 }
-                check_variable = { USA_SEN_POL_DETAILS > 0 }
-                var:USA_SEN_POL_DETAILS = { check_variable = { d_pvi = r_pvi } }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
+                var:USA_SEN_POL_DETAILS = {
+                    OR = { has_variable = d_pvi has_variable = r_pvi }
+                    check_variable = { d_pvi = r_pvi }
+                }
+            }
+            NO_PVI_TITLE_visible = {
+                check_variable = { USA.show_usa_congress_alt = 0 }
+                NOT = { check_variable = { USA_SEN_POL_DETAILS = 0 } }
+                var:USA_SEN_POL_DETAILS = {
+                    NOT = { has_variable = d_pvi }
+                    NOT = { has_variable = r_pvi }
+                }
             }
 			GOP_California_visible = {
 				378 = {
@@ -3188,12 +3224,8 @@ scripted_gui = {
                 }
                 generate_campaign_map_numbers_dem = yes
             }
-            closebutton_click = {
-                set_variable = { show_usa_congress = 0 }
-            }
-			exitbutton_click = {
-                set_variable = { show_usa_congress = 0 }
-			}
+            closebutton_click = { USA_close_full_congress = yes }
+            exitbutton_click = { USA_close_full_congress = yes }
 
             house_lobbying_click = {
                 set_temp_variable = { usa_lobby_target = 10 }

@@ -717,6 +717,58 @@ class Policy(unittest.TestCase):
         self.assertEqual(x.val('wod_reported^15'),62)
         self.assertEqual(x.val('wod_listed^0'),0)
         self.assertNotRegex((M/'common/scripted_effects/CWIC_drug_data.txt').read_text(),r'\b\d+\.(?:wod_|state_population_k)')
+    def test_early_controls_and_cabinet(self):
+        x=Session()
+        x.date=(1949,5,23)
+        x.flags.difference_update({'wod_reform_open','ak_hi_state'})
+        x.v['wod_era']=0
+        for key in ('draft','grant'):
+            with self.assertRaises(ValueError): x.click(key)
+        self.assertFalse(x.val('wod_phase'))
+        x.click('tab6')
+        for key in ('cabinet_title','publicreview'):
+            show=get(get(GUI,'triggers'),'wod_ui_'+key+'_visible')
+            self.assertFalse(x.test(show))
+            x.flags.add('wod_story_1')
+            self.assertTrue(x.test(show))
+            x.flags.remove('wod_story_1')
+        x.date=(1968,1,1)
+        x.click('tab2')
+        x.click('draft')
+        self.assertEqual(x.val('wod_phase'),1)
+
+    def test_interface_regressions(self):
+        for key,txt in build.LOC.items():
+            self.assertLess(txt.count('$[?'),2,key)
+        tips=[s for k,s in build.LOC.items() if k.startswith('wod_ui_state_') and k.endswith('_tt')]
+        self.assertEqual(len(tips),51)
+        for tip in tips: self.assertRegex(tip,r'\[\d+\.GetName\]')
+        jump=get(get(script('common/scripted_guis/CWIC_drug_policy.txt'),'scripted_gui'),'wod_jump_return_gui')
+        self.assertIsNone(get(jump,'parent_window_token'))
+        self.assertIn('usa_congress_expanded',repr(get(get(GUI,'effects'),'wod_ui_congress_click')))
+
+    def test_bookmark_congress(self):
+        # Each historical focus that requests a bill must be settled before the 1980 queue starts.
+        history=(M/'history/countries/USA - United States.txt').read_text(encoding='utf-8-sig')
+        early,late=history.split('\n1980.1.1 = {',1)
+        self.assertNotIn('set_country_flag = ak_hi_state',early)
+        setup=late.split('\n}',1)[0]
+        self.assertIn('set_country_flag = ak_hi_state',setup)
+        self.assertIn('USA_refresh_congress_senate_size = yes',setup)
+        for state,seats in ((463,{'senator^1':'2','senator^2':'1'}),(629,{'senator^0':'1','senator^2':'1'})):
+            block=get(parse(setup),str(state))
+            self.assertEqual({k:v for effect,_,args in block if effect=='set_variable' for k,_,v in args},seats)
+        completed=set(re.findall(r'complete_national_focus = (\w+)',early))
+        requests=set()
+        for key,_,focus in get(script('common/national_focus/USA_Eisenhower_1956.txt'),'focus_tree'):
+            if key=='focus' and get(focus,'id') in completed:
+                requests.update(v for k,_,v in get(focus,'completion_reward',[]) if k=='set_country_flag')
+        queue=(M/'common/scripted_effects/USA_congress_bill_queue.txt').read_text()
+        requests.intersection_update(re.findall(r'has_country_flag = (\w+)',queue))
+        self.assertIn('Admission_of_Alaska_and_Hawaii_vote',requests)
+        self.assertIn('Narcotics_Manufacturing_Act_vote',requests)
+        self.assertTrue(requests.issubset(set(re.findall(r'clr_country_flag = (\w+)',setup))))
+
     def test_shapes(self):
         import native_probe
         for year in (1949,1980):

@@ -13,6 +13,12 @@ The first playable case follows a federal treatment grant from a contested draft
 7. Give the clinics at least six teams and six facilities. Compare **Briefing** before and after a monthly update. Repeat with a different split or one team. Every district has a capacity limit. Admissions cannot exceed requests. People may also leave a waiting list without admission. **End funding** removes future charges and leaves cumulative records.
 8. Reserve money outside Miami and delegate grant orders. **Intelligence → Order audit** preserves the payment record for ten days. A second director can be reviewed while the first file is pending. Receipts may prove a shortfall without proving who approved it. Check agency and clinic returns separately.
 
+## Finding Congress
+
+Open **Politics → Congress Overview → Open Congress** for the full chamber map. Closing the map returns to the summary beside Politics. **Drug Policy → Briefing → Congress** opens the same map directly. Close it to return to the briefing. When visiting Finance from the briefing, use **Drug Policy** near the lower right to return.
+
+A fresh 1949 US campaign starts with 96 seats in the Senate. The usual statehood vote adds Alaska and Hawaii. A fresh 1980 campaign starts with both delegations seated and the old vote requests cleared. Loading a save made before this change skips country history and can preserve a vote already on the floor.
+
 ## Historical decisions and the cabinet record
 
 The 1960 licensing case needs the Narcotics Manufacturing Act to pass in Congress. Reconciling factory returns frees an examiner if the cabinet then funds a common hospital return in 1961.
