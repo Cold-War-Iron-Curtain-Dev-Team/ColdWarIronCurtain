@@ -173,6 +173,47 @@ class WorldMapTests(unittest.TestCase):
             self.assertFalse(expected - counts, f"Missing {typ}: {expected - counts}")
             self.assertFalse(counts - expected, f"Extra {typ}: {counts - expected}")
 
+    def test_dornod_front_follows_the_gobi_border(self):
+        # The Gobi strip is across the border in 1949 and on Mongolia's
+        # side in 1980. A one-pixel shortcut bypassed it in the 1949 front.
+        self.assertNotIn(10638, self.edges[1743])
+        chain = (17204, 12690, 4745, 17203, 16621, 1811, 1871)
+        self.assertTrue(set(chain) <= self.neighbours[1743])
+        for p, q in zip(chain, chain[1:]):
+            self.assertIn(q, self.neighbours[p])
+        self.assertTrue({4745, 10638, 16621} <= self.neighbours[17203])
+
+    def test_lake_erie_islands_do_not_bridge_the_border(self):
+        # Keep Detroit-Windsor open. The Ohio and Ontario islands should
+        # touch only their own lake province, not the opposite shore.
+        self.assertIn(6710, self.neighbours[9667])
+        self.assertFalse(self.edges[3685] & {9667, 18012})
+        self.assertNotIn(13154, self.edges[9667])
+        self.assertIn(13154, self.neighbours[3685])
+        self.assertIn(18012, self.neighbours[9667])
+
+        h = self.ids.shape[0]
+        islands = np.s_[h-1847:h-1842, 1165:1169]
+        pixels = self.ids[islands]
+        self.assertEqual(set(np.unique(pixels)), {3685, 9667, 13154, 18012})
+        land = np.isin(pixels, [3685, 9667])
+        with Image.open(MAP / "heightmap.bmp") as heights, Image.open(MAP / "rivers.bmp") as rivers:
+            np.testing.assert_array_equal(np.asarray(heights)[islands] > 95, land)
+            np.testing.assert_array_equal(np.asarray(rivers)[islands], np.where(land, 255, 254))
+
+    def test_vietnam_laos_front_keeps_the_border_crossings(self):
+        # The link from coastal 1302 straight to Khammouane skipped
+        # Savannakhet and made the 1980 front double back into Salavan.
+        self.assertNotIn(10195, self.edges[1302])
+        self.assertIn(10195, self.neighbours[10238])
+        routes = set()
+        for line in self.crossings:
+            row = line.split(";")
+            if len(row) > 8 and row[8] == "INDOCHINESE_WAR_LAOS" and row[2] != "impassable":
+                routes.add(frozenset(map(int, row[:2])))
+        for pair in ((7280, 10195), (1302, 10238), (1302, 12210), (4379, 12210)):
+            self.assertIn(frozenset(pair), routes)
+
     def test_railways_and_supply_nodes(self):
         for line in script(MAP / "railways.txt").splitlines():
             if not line.strip():
