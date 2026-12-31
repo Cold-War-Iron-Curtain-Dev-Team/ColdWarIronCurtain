@@ -59,6 +59,21 @@ def setting(root, key, value):
 
 
 class SettlementChecks(unittest.TestCase):
+    def test_british_aircraft_upgrade_levels(self):
+        # Over-limit variants can load at campaign start but fail on save reload.
+        upgrades = script("common/units/equipment/upgrades/air_upgrades.txt").get("upgrades")
+        history = script("history/countries/ENG - Britain.txt")
+        variants = {v.scalar("name"): v for v in history.getall("create_equipment_variant")}
+        for name in ("Spitfire Mk.21/22/24", "de Havilland Hornet", "Bristol Brigand"):
+            levels = variants[name].get("upgrades")
+            self.assertIsNotNone(levels, name)
+            for key in ("plane_gun_upgrade", "plane_range_upgrade",
+                        "plane_engine_upgrade", "plane_reliability_upgrade"):
+                with self.subTest(variant=name, upgrade=key):
+                    level = int(levels.scalar(key))
+                    self.assertGreaterEqual(level, 0)
+                    self.assertLessEqual(level, int(upgrades.get(key).scalar("max_level")))
+
     def test_prc_handover_is_limited_to_korean_states(self):
         events = script("events/prc.txt")
         for event_id, recipient, required, optional in (
