@@ -59,6 +59,40 @@ def setting(root, key, value):
 
 
 class SettlementChecks(unittest.TestCase):
+    def test_vietnam_decision_spending_on_reload(self):
+        # Plan entries serialize 'decision' as a numeric ID that the loader rejects.
+        for tag, plan, file, amount in (
+            ("VIN", "VIN_Historical_1949_60", "indochina_communist", "60"),
+            ("VIE", "VIE_Historical_1949_55", "VIE", "50"),
+        ):
+            with self.subTest(tag=tag):
+                historical = script(f"common/ai_strategy_plans/{tag}_historical_strategy_plan.txt").get(plan)
+                self.assertNotIn("pp_spend_amount", [s.scalar("type") for s in historical.getall("ai_strategy")])
+                rule = script(f"common/ai_strategy/{file}.txt").get(f"{tag}_historical_decision_spending")
+                self.assertEqual(rule.get("allowed").scalar("original_tag"), tag)
+                self.assertEqual(rule.scalar("abort_when_not_enabled"), "yes")
+                enable = rule.get("enable")
+                self.assertEqual(enable.scalar("is_historical_focus_on"), "yes")
+                cutoff = enable.get("NOT").get("date")
+                self.assertEqual(cutoff.op, ">")
+                self.assertEqual(day(cutoff.value), day(historical.get("abort").scalar("date")))
+                if tag == "VIN":
+                    self.assertEqual(enable.scalar("has_focus_tree"), "VIN_1950s")
+                else:
+                    options = enable.get("OR").getall("has_game_rule")
+                    self.assertCountEqual([(n.scalar("rule"), n.scalar("option")) for n in options],
+                                          [("VIE_ai_pm_selection", v) for v in ("DEFAULT", "VIE_AI_PMSEL_HISTORICAL")])
+                spending, = rule.getall("ai_strategy")
+                self.assertEqual(spending.scalar("type"), "pp_spend_amount")
+                self.assertEqual(spending.scalar("id"), "decision")
+                self.assertEqual(spending.scalar("value"), amount)
+
+    def test_burma_struggle_army_has_unit_target(self):
+        plan = script("common/ai_strategy_plans/BRM_strategy_plan.txt").get("BRM_struggle_army")
+        army = setting(plan, "type", "build_army")
+        self.assertEqual(army.scalar("id"), "infantry")
+        self.assertEqual(army.scalar("value"), "100")
+
     def test_british_aircraft_upgrade_levels(self):
         # Over-limit variants can load at campaign start but fail on save reload.
         upgrades = script("common/units/equipment/upgrades/air_upgrades.txt").get("upgrades")
