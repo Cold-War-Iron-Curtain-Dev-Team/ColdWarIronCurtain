@@ -1,0 +1,424 @@
+# Mines and wells. Minerals: 0 oil, 1 aluminium, 2 tungsten, 3 steel, 4 chromium, 5 coal. A site is a hidden building (cwic_site_*): two units
+# a level, six levels at most, never in the construction queue. The decisions in resource_prospecting.txt carry cost and time.
+# State arrays: cwic_dep output at the start, cwic_dn_m/_a/_t named deposits (mineral, units, excavation technology they need),
+# cwic_dep_left units that can still be opened, cwic_dep_lv/_u/_c levels, units and price of the next site, cwic_dep_run levels under way until day cwic_dep_end
+# (they count as taken; a lost state is free again after that day),
+# cwic_dep_on 1 while on offer: an entry stays on screen after its state leaves the list of the decision.
+# Country arrays: cwic_ms_s0 to cwic_ms_s5 states on offer per mineral, the AI has one state in all.
+
+cwic_deposits_init = {
+	every_state = {
+		limit = { NOT = { check_variable = { cwic_dep^num = 6 } } }
+		set_temp_variable = { cwic_ms_x = { value = resource@oil add = resource@aluminium add = resource@tungsten add = resource@steel add = resource@chromium add = resource@coal } }
+		if = {
+			limit = { check_variable = { cwic_ms_x > 0 } }
+			cwic_deposit_arrays = yes
+			set_variable = { cwic_dep^0 = resource@oil }
+			set_variable = { cwic_dep^1 = resource@aluminium }
+			set_variable = { cwic_dep^2 = resource@tungsten }
+			set_variable = { cwic_dep^3 = resource@steel }
+			set_variable = { cwic_dep^4 = resource@chromium }
+			set_variable = { cwic_dep^5 = resource@coal }
+		}
+	}
+	cwic_deposits_named = yes
+}
+
+cwic_deposit_arrays = {
+	resize_array = { array = cwic_dep value = 0 size = 6 }
+	resize_array = { array = cwic_dep_left value = 0 size = 6 }
+	resize_array = { array = cwic_dep_lv value = 0 size = 6 }
+	resize_array = { array = cwic_dep_u value = 0 size = 6 }
+	resize_array = { array = cwic_dep_c value = 0 size = 6 }
+	resize_array = { array = cwic_dep_run value = 0 size = 6 }
+	resize_array = { array = cwic_dep_on value = 0 size = 6 }
+	resize_array = { array = cwic_dep_end value = 0 size = 6 }
+}
+
+# State scope, temps cwic_ms_m, cwic_ms_g = excavation technology needed, cwic_ms_a = units.
+cwic_deposit_add = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_dep^num = 6 } } }
+		cwic_deposit_arrays = yes
+	}
+	add_to_array = { cwic_dn_m = cwic_ms_m }
+	add_to_array = { cwic_dn_t = cwic_ms_g }
+	add_to_array = { cwic_dn_a = cwic_ms_a }
+}
+
+# The sites of the decisions this rule replaced, with their amounts.
+cwic_deposits_named = {
+	46 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Muntenia
+	48 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 8 } cwic_deposit_add = yes }	# Sofia
+	62 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 8 } cwic_deposit_add = yes }	# Halle
+	66 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Wroclawskie
+	70 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Severocesky kraj
+	72 = { set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Zpadocesky kraj
+	83 = { set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes }	# Crisana
+	87 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Lodzkie
+	92 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Lubelskie
+	155 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Szekesfehervar
+	192 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Odesskaya Oblast
+	212 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes }	# Plovdiv
+	261 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Columbus
+	325 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 9 } cwic_deposit_add = yes }	# Yunnan
+	328 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 18 } cwic_deposit_add = yes }	# West Jilin
+	358 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Albany
+	360 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 90 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Central Pennsylvania
+	361 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Baltimore
+	362 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Piedmont
+	365 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Atlanta
+	366 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 48 } cwic_deposit_add = yes }	# Tampa
+	367 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Mobile
+	368 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Nashville
+	369 = { set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Louisville
+	375 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 50 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 50 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 4 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Hill Country
+	376 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# New Mexico
+	377 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 72 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 48 } cwic_deposit_add = yes }	# Arizona
+	378 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 50 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 4 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 36 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 4 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# San Francisco Bay
+	379 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Nevada
+	381 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Wyoming
+	383 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Western Kansas
+	384 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 4 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Nebraska
+	387 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Idaho
+	390 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# South Dakota
+	393 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Lansing
+	396 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Indianapolis
+	600 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 13 } cwic_deposit_add = yes }	# East Jiangxi
+	644 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 5 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 5 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes }	# Chukotskiy Natsionalnyy Okrug
+	664 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Vychodn Slovensko
+	714 = { set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 33 } cwic_deposit_add = yes }	# Heihe
+	716 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 1 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 24 } cwic_deposit_add = yes }	# Liaoning
+	746 = { set_temp_variable = { cwic_ms_m = 2 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes }	# Hamgyongnam-do
+	859 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 25 } cwic_deposit_add = yes }	# Charleston
+	1012 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes }	# Vlore
+	1269 = { set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 8 } cwic_deposit_add = yes }	# Pcs
+	1352 = { set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Gera
+	1355 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 1 } set_temp_variable = { cwic_ms_a = 12 } cwic_deposit_add = yes }	# Cottbus
+	1475 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Haskovo
+	1477 = { set_temp_variable = { cwic_ms_m = 5 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 8 } cwic_deposit_add = yes }	# Alba
+	1479 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 10 } cwic_deposit_add = yes }	# Szeged
+	1481 = { set_temp_variable = { cwic_ms_m = 3 } set_temp_variable = { cwic_ms_g = 3 } set_temp_variable = { cwic_ms_a = 6 } cwic_deposit_add = yes set_temp_variable = { cwic_ms_m = 4 } set_temp_variable = { cwic_ms_g = 2 } set_temp_variable = { cwic_ms_a = 8 } cwic_deposit_add = yes }	# Elbasan
+	1855 = { set_temp_variable = { cwic_ms_m = 0 } set_temp_variable = { cwic_ms_g = 0 } set_temp_variable = { cwic_ms_a = 16 } cwic_deposit_add = yes }	# Southern Paracel Islands
+}
+
+# Country scope: excavation technology 0 to 7 into temp cwic_ms_t.
+cwic_excavation_level = {
+	set_temp_variable = { cwic_ms_t = 0 }
+	if = { limit = { has_tech = excavation_VII } set_temp_variable = { cwic_ms_t = 7 } }
+	else_if = { limit = { has_tech = excavation_VI } set_temp_variable = { cwic_ms_t = 6 } }
+	else_if = { limit = { has_tech = excavation_V } set_temp_variable = { cwic_ms_t = 5 } }
+	else_if = { limit = { has_tech = excavation_IV } set_temp_variable = { cwic_ms_t = 4 } }
+	else_if = { limit = { has_tech = excavation_III } set_temp_variable = { cwic_ms_t = 3 } }
+	else_if = { limit = { has_tech = excavation_II } set_temp_variable = { cwic_ms_t = 2 } }
+	else_if = { limit = { has_tech = excavation_I } set_temp_variable = { cwic_ms_t = 1 } }
+}
+
+# State scope, temp cwic_ms_t: what can still be opened, and the next site. 10% of the output at the start, 10% more with each of the first
+# five excavation technologies, and the named deposits, less the sites that stand. A site costs three years of sales at the first price.
+cwic_deposit_read = {
+	clear_temp_array = cwic_ms_b
+	clear_temp_array = cwic_ms_p
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_oil }
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_aluminium }
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_tungsten }
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_steel }
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_chromium }
+	add_to_temp_array = { cwic_ms_b = building_level@cwic_site_coal }
+	add_to_temp_array = { cwic_ms_p = global.oilStartPrice }
+	add_to_temp_array = { cwic_ms_p = global.aluminiumStartPrice }
+	add_to_temp_array = { cwic_ms_p = global.rareEarthStartPrice }
+	add_to_temp_array = { cwic_ms_p = global.steelStartPrice }
+	add_to_temp_array = { cwic_ms_p = global.chromiumStartPrice }
+	add_to_temp_array = { cwic_ms_p = global.coalBasePrice }
+	set_temp_variable = { cwic_ms_share = { value = cwic_ms_t min = 5 add = 1 multiply = 0.1 } }
+	for_loop_effect = {
+		end = 6
+		value = m
+		set_temp_variable = { cwic_ms_l = { value = cwic_dep^m multiply = cwic_ms_share } }
+		if = {
+			limit = { check_variable = { cwic_dn_m^num > 0 } }
+			for_loop_effect = {
+				end = cwic_dn_m^num
+				value = j
+				if = {
+					limit = {
+						check_variable = { cwic_dn_m^j = m }
+						NOT = { check_variable = { cwic_dn_t^j > cwic_ms_t } }
+					}
+					add_to_temp_variable = { cwic_ms_l = cwic_dn_a^j }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_dep_run^m > 0 } }
+			if = {
+				limit = { check_variable = { cwic_dep_end^m > global.num_days } }
+				add_to_temp_variable = { cwic_ms_b^m = cwic_dep_run^m }
+			}
+			else = {
+				set_variable = { cwic_dep_run^m = 0 }
+			}
+		}
+		set_temp_variable = { cwic_ms_l = { value = cwic_ms_b^m multiply = -2 add = cwic_ms_l max = 0 } }
+		if = {
+			limit = { check_variable = { cwic_ms_l < 1 } }
+			set_temp_variable = { cwic_ms_l = 0 }
+		}
+		set_variable = { cwic_dep_on^m = 0 }
+		set_variable = { cwic_dep_left^m = cwic_ms_l }
+		set_temp_variable = { cwic_ms_n = { value = cwic_ms_l min = 12 multiply = 0.5 add = 0.499 } }
+		round_temp_variable = cwic_ms_n
+		set_variable = { cwic_dep_lv^m = cwic_ms_n }
+		if = {	# the entry of a site under way keeps its size and price when it was the last of the deposit
+			limit = {
+				OR = {
+					check_variable = { cwic_ms_n > 0 }
+					check_variable = { cwic_dep_run^m < 1 }
+				}
+			}
+			set_variable = { cwic_dep_u^m = { value = cwic_ms_n multiply = 2 } }
+			set_variable = { cwic_dep_c^m = { value = cwic_ms_n multiply = 0.072 multiply = cwic_ms_p^m } }
+		}
+	}
+}
+
+# State scope, temps cwic_ms_m and cwic_ms_n = levels.
+cwic_site_build = {
+	if = {
+		limit = { check_variable = { cwic_ms_n > 0 } }
+		for_loop_effect = {
+			end = cwic_ms_n
+			cwic_site_build_one = yes
+		}
+	}
+}
+cwic_site_build_one = {
+	if = { limit = { check_variable = { cwic_ms_m = 0 } } add_building_construction = { type = cwic_site_oil level = 1 instant_build = yes } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 1 } } add_building_construction = { type = cwic_site_aluminium level = 1 instant_build = yes } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 2 } } add_building_construction = { type = cwic_site_tungsten level = 1 instant_build = yes } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 3 } } add_building_construction = { type = cwic_site_steel level = 1 instant_build = yes } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 4 } } add_building_construction = { type = cwic_site_chromium level = 1 instant_build = yes } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 5 } } add_building_construction = { type = cwic_site_coal level = 1 instant_build = yes } }
+}
+
+# State scope, temps cwic_ms_m and cwic_ms_a = units: a site a plan has paid for in another way. The deposit limits it like any other.
+cwic_site_grant = {
+	if = {
+		limit = { check_variable = { cwic_dep^num = 6 } }
+		owner = { cwic_excavation_level = yes }
+		cwic_deposit_read = yes
+		set_temp_variable = { cwic_ms_n = { value = cwic_dep_left^cwic_ms_m min = cwic_ms_a multiply = 0.5 add = 0.499 } }
+		round_temp_variable = cwic_ms_n
+		cwic_site_build = yes
+	}
+}
+
+# Decisions. ROOT = country, FROM = state, temp cwic_ms_m.
+cwic_site_start = {
+	hidden_effect = {
+		cwic_excavation_level = yes
+		FROM = {
+			cwic_deposit_read = yes	# the offer may be old; this also takes it off the list
+			set_temp_variable = { cwic_ms_n = cwic_dep_lv^cwic_ms_m }
+			set_temp_variable = { cwic_elective_cost = 0 }
+			if = {
+				limit = { check_variable = { cwic_ms_n > 0 } }
+				set_temp_variable = { cwic_elective_cost = cwic_dep_c^cwic_ms_m }
+			}
+			set_variable = { cwic_dep_run^cwic_ms_m = 0 }
+		}
+	}
+	cwic_try_elective_spend = yes
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { cwic_elective_paid = 1 } }
+			FROM = {
+				set_variable = { cwic_dep_run^cwic_ms_m = cwic_ms_n }
+				set_variable = { cwic_dep_end^cwic_ms_m = { value = global.num_days add = 367 } }
+			}
+			set_country_flag = { flag = cwic_site_busy value = 1 days = 365 }
+		}
+		if = {
+			limit = { is_ai = no }
+			cwic_sites_list = yes
+		}
+	}
+}
+cwic_site_finish = {
+	FROM = {
+		set_temp_variable = { cwic_ms_n = cwic_dep_run^cwic_ms_m }
+		set_variable = { cwic_dep_run^cwic_ms_m = 0 }
+		cwic_site_build = yes
+	}
+	if = {
+		limit = { is_ai = no }
+		cwic_sites_list = yes
+	}
+}
+
+# Country scope: the lists the decisions read.
+cwic_sites_clear = {
+	clear_array = cwic_ms_s0
+	clear_array = cwic_ms_s1
+	clear_array = cwic_ms_s2
+	clear_array = cwic_ms_s3
+	clear_array = cwic_ms_s4
+	clear_array = cwic_ms_s5
+}
+cwic_sites_add = {	# temps cwic_ms_m, cwic_ms_id = state
+	var:cwic_ms_id = { set_variable = { cwic_dep_on^cwic_ms_m = 1 } }
+	if = { limit = { check_variable = { cwic_ms_m = 0 } } add_to_array = { cwic_ms_s0 = cwic_ms_id } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 1 } } add_to_array = { cwic_ms_s1 = cwic_ms_id } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 2 } } add_to_array = { cwic_ms_s2 = cwic_ms_id } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 3 } } add_to_array = { cwic_ms_s3 = cwic_ms_id } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 4 } } add_to_array = { cwic_ms_s4 = cwic_ms_id } }
+	else_if = { limit = { check_variable = { cwic_ms_m = 5 } } add_to_array = { cwic_ms_s5 = cwic_ms_id } }
+}
+
+# Player: the five largest deposits of each mineral.
+cwic_sites_list = {
+	cwic_sites_clear = yes
+	cwic_excavation_level = yes
+	every_owned_state = {
+		limit = { is_controlled_by = PREV check_variable = { cwic_dep^num = 6 } }
+		cwic_deposit_read = yes
+	}
+	for_loop_effect = {
+		end = 6
+		value = cwic_ms_m
+		clear_temp_array = cwic_ms_ti
+		clear_temp_array = cwic_ms_tl
+		every_owned_state = {
+			limit = {
+				is_controlled_by = PREV
+				check_variable = { cwic_dep^num = 6 }
+				check_variable = { cwic_dep_left^cwic_ms_m > 0 }
+			}
+			add_to_temp_array = { cwic_ms_ti = THIS.id }
+			add_to_temp_array = { cwic_ms_tl = cwic_dep_left^cwic_ms_m }
+		}
+		for_loop_effect = {
+			end = 5
+			if = {
+				limit = { check_variable = { cwic_ms_ti^num > 0 } }
+				find_highest_in_array = { array = cwic_ms_tl value = cwic_ms_x index = cwic_ms_k }
+				set_temp_variable = { cwic_ms_id = cwic_ms_ti^cwic_ms_k }
+				cwic_sites_add = yes
+				remove_from_temp_array = { array = cwic_ms_ti index = cwic_ms_k }
+				remove_from_temp_array = { array = cwic_ms_tl index = cwic_ms_k }
+			}
+		}
+	}
+}
+
+# AI: one site at a time, the largest it can pay for, weighted by price against the start and doubled for what it is short of. Nothing below
+# 80% of the first price unless it is short.
+cwic_sites_ai = {
+	cwic_sites_clear = yes
+	if = {
+		limit = { NOT = { has_country_flag = cwic_site_busy } check_variable = { grossdomesticproduct > 0 } }
+		cwic_excavation_level = yes
+		clear_temp_array = cwic_ms_w
+		set_temp_variable = { cwic_ms_x = { value = global.oilBasePrice divide = { value = global.oilStartPrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@oil < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_x = { value = global.aluminiumBasePrice divide = { value = global.aluminiumStartPrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@aluminium < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_x = { value = global.rareEarthBasePrice divide = { value = global.rareEarthStartPrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@tungsten < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_x = { value = global.steelBasePrice divide = { value = global.steelStartPrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@steel < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_x = { value = global.chromiumBasePrice divide = { value = global.chromiumStartPrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@chromium < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_x = { value = global.coalBasePrice divide = { value = global.coalBasePrice max = 0.01 } } }
+		if = {
+			limit = { check_variable = { resource@coal < 0 } }
+			multiply_temp_variable = { cwic_ms_x = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_ms_x < 0.8 } }
+			set_temp_variable = { cwic_ms_x = 0 }
+		}
+		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
+		set_temp_variable = { cwic_ms_cash = { value = grossdomesticproduct multiply = -0.05 add = currentMoney } }
+		set_temp_variable = { cwic_ms_best = 0 }
+		every_owned_state = {
+			limit = { is_controlled_by = PREV check_variable = { cwic_dep^num = 6 } }
+			cwic_deposit_read = yes
+			for_loop_effect = {
+				end = 6
+				value = m
+				set_temp_variable = { cwic_ms_x = { value = cwic_dep_left^m multiply = 0.001 add = cwic_dep_lv^m multiply = cwic_ms_w^m } }
+				if = {
+					limit = {
+						check_variable = { cwic_ms_x > cwic_ms_best }
+						check_variable = { cwic_dep_lv^m > 0 }
+						check_variable = { cwic_dep_c^m < cwic_ms_cash }
+					}
+					set_temp_variable = { cwic_ms_best = cwic_ms_x }
+					set_temp_variable = { cwic_ms_pick = m }
+					set_temp_variable = { cwic_ms_id = THIS.id }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_ms_best > 0 } }
+			set_temp_variable = { cwic_ms_m = cwic_ms_pick }
+			cwic_sites_add = yes
+		}
+	}
+}
+
+# World tick, after deliveries. An AI country looks once a quarter, with its full economy pass.
+cwic_sites_world = {
+	every_country = {
+		if = {
+			limit = { is_ai = no }
+			cwic_sites_list = yes
+		}
+		else_if = {
+			limit = { check_variable = { cwic_econ_tick < 1 } }
+			cwic_sites_ai = yes
+		}
+	}
+}

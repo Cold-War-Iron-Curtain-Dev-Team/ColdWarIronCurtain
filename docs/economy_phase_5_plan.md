@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 5 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 6 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -117,7 +117,7 @@ As in Phase 4: each step works for the AI when it goes in. Each ends with the ch
 | **7. Steel and coal** | Steelworks need ore, power and suitable coal, bought or mined | Starting steel output unchanged at both starts; East Germany with lignite only cannot run old works at full output |
 | **8. AI and content** | The AI invests where it is short; texts say what happens | Building targets read IC, not factory counts; no focus promises something it does not give |
 
-Steps 0 to 5 belong together. Steps 6 and 7 can be done before or after them.
+Steps 0 to 5 belong together. Step 7 is next.
 
 ### Disabled retired
 
@@ -271,9 +271,47 @@ Live since 2026-12-31. The state formula (`cwic_update_state_output`) keeps the 
 | Countries whose factories are worth less than at the start | 9 of 151 | 2 of 174 |
 | Countries with negative cash | 0 | 0 |
 
-The 1949 result is at the top of its range. Later steps that add growth from 1949 have to take it from somewhere; the exponent is the place to tune.
+The 1949 result is at the top of its range. The exponent proved too weak to tune it; see [step 6](#mines-and-wells-live).
 
 Checked in game: Poland at half its productivity (26 factories to 18) and Belgium at four times (10 to 20); a first factory in Togo; a reload with identical pools in all countries; starting output at 0 differences at both starts; both panel pages as the USA. Not seen by a player: the button of the first factory.
+
+### Mines and wells, live
+
+Live since 2026-12-31, in `IC_Extraction_Effects.txt` and `resource_prospecting.txt`. The 74 old development decisions and the old prospecting decisions are gone. One rule covers oil, light metals, rare earths, ore, uranium and coal in every state.
+
+| Rule | Value |
+|---|---|
+| Deposit | The state's output at the start. 10% more of it can be opened, and 10% more for each excavation technology, 60% at most |
+| Named deposits | 75 rows with 1,553 units, taken from the old decisions with their old amounts. They open with the excavation level nearest to the old technology |
+| Site | At most 12 units, one year. A level of a hidden building gives 2 units, so a deposit can be passed by less than 2 |
+| Price | Three years of sales at the starting world price. 12 units: coal $0.216B, ore or light metals $0.432B, oil $0.648B, rare earths $0.864B, uranium $4.32B |
+| Player | Category Mines and Wells: one entry per state, the five largest deposits per mineral |
+| AI | One site at a time, by shortage and price, above its cash reserve |
+| Lost state | A finished site goes with it. Work in progress stops and the money is gone |
+| Damage | Lowers the yield until repaired |
+| Workers | Sites need none, or a new well would slow the rest of a small state |
+| Other decisions | Six in `PRC_50s.txt` and two in `HUM.txt` keep their political power cost and draw on the deposit (`cwic_site_grant`) |
+| Outside the rule | Food, and the French shipments. Focuses, events and ideas can still create a mine without a deposit until step 8 |
+
+The Chosin deposit was in state 749, which is in Brazil. It is now in 746.
+
+**Performance fix.** Performance never reads staffing below 50%. Qatar's few factories were worth 3.11 times the start after eleven years because its population filled empty jobs; now 1.44.
+
+Found in the engine:
+- `custom_cost_trigger` gets no `FROM` in a state-targeted decision, so the price is checked in `available`.
+- An offer stays on screen after its state leaves `target_array`; `visible` has to hide it.
+- `cancel_effect` did not run when a state was lost.
+- The state window has room for nine building types. Every further type in `common/buildings` was drawn over the slots line, also the two from [step 2](#one-pool-live). `hide_if_missing_tech` and `only_display_if_exists` do not hide them; `max_slots_vertical = 3` on the grid does. New script-only types must stay in files after `00_buildings.txt`.
+
+| Eleven-year games | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (step 5) | 5.08 and 5.14 (4.97) | 3.26 (3.23) |
+| Site levels opened | 726 and 689 | 1,260 |
+| Countries with negative cash | 0 | 0 |
+
+**From 1949 growth is above the 5.0 ceiling in both runs.** Step 5 had one run, so its 4.97 may have been a low draw. The exponent of performance is too weak to correct it: going from none to 0.5 added about 0.07 points. Decided 2026-12-31: tune after step 7, which will probably lower growth; the growth rules (1.7 points a year) are the stronger place. The sites give about a sixth of the raw material units added in 1949 to 1960, or roughly 0.01 points of growth a year.
+
+Checked in game: a finished oil field moving with its state from Romania to Czechoslovakia; a Polish site that stopped when the state was lost; deposits running out; damage and repair; a reload with the same sites; starting output at 0 differences at both starts; as the USA, the list, the tooltip, a purchase and the state window.
 
 ## Main risks
 

@@ -201,6 +201,8 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
+    'common/buildings/03_extraction_sites.txt': 'de0df21b91598b3c2233ed9fcee429d230868aaa6694ec032b205368c9d2d01d',
+    'common/scripted_effects/IC_Extraction_Effects.txt': '51dbafa8edbfbcc825d664eb1192c1720a0d5bf37861f10c8d0ebfa9fad50031',
     'common/scripted_effects/IC_Public_Works.txt': '0973bb5a618ea20797198e021ca9ee0f0cef9e7f4ea649c7f58cb64a531d0a5d',
     'common/on_actions/CWIC_industrial_capacity_on_actions.txt': '7934b7ee351f5f15db0cf409bbc850e885e705ea343061d207bd953c1642966c',
     'common/buildings/02_industrial_capacity.txt': '2aa2f769cba2fc29a06686827876211ce611cfc20482637cd659dd1aad5dd196',
@@ -225,7 +227,7 @@ ADDED_SHA256 = {
     'common/scripted_guis/Sector_Pages.txt': '4c6a4ad5f7559da917c904ad3556de3d2d43af45833c4b43747a56f8d0d64702',
     'common/scripted_localisation/Sector_Pages_scripted_loc.txt': '746ad530e94b083f168796b0c3e0640b329ef24a77fe8ff5a54c72d666d6a8f4',
     'common/scripted_effects/IC_Arms_Gift_Models.txt': '5dfe95e647ba2358cce4e29575282992a597844acf4e4a4c934516eda5fb7a59',
-    'common/scripted_effects/IC_Econ_2024.txt': 'cf8935446970747e061b3cdf1e7cb6f2d3ddea5371f83478196dcc479bca808f',
+    'common/scripted_effects/IC_Econ_2024.txt': 'c71f3abe0ce9af41ca29a29559dfef32e8136c4f0587a021ca3bd1673c4807f2',
     'common/opinion_modifiers/CWIC_arms_opinion_modifiers.txt': 'c3626d1c49f56a192c78fbd16c6a7e84c6a36c771c610291631cecd3e8ae6294',
     'common/ai_strategy/CWIC_arms_market.txt': '36fa54c7727a649b3b1032bc5e40251735a2b7cb510aa4cd20a93f8bce742918',
     'common/scripted_effects/IC_Arms_Catalogue.txt': '0ebba4cbbb0c5dccd3664029571dc4f204af1ed497e4f11ed8c4c2c7e399894a',

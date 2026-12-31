@@ -1,111 +1,297 @@
+# One rule for all mines and wells: see IC_Extraction_Effects.txt.
 prospect_for_resources = {
-	the_rains_fall_in_africa = {
-		
-		#icon = tungsten
-
-		allowed = {
-			tag = POR
+	cwic_site_open_oil = {
+		icon = oil
+		state_target = yes
+		target_array = cwic_ms_s0
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
-
-
-		#highlight_provinces = {
-		#	16038 8219 16017 13904 13900 15998 16001 16006 16008 16013 16018 16031 16039 16032 16022 16023 16025 16037 16034
-		#}
-
-		available = {
-			always = no
-		}
-
 		visible = {
-			tag = POR
+			FROM = { check_variable = { cwic_dep_on^0 > 0 } }
 		}
-		fire_only_once = no
-
+		available = {	# the engine gives custom_cost_trigger no FROM, so the price is checked here
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_oil_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^0 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^0 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
 		cost = 0
-	}
-	develop_chosen_tungsten_deposits = { #749
-		
-		icon = tungsten
-
-		allowed = {
-
-		}
-
-		highlight_states = {
-			highlight_state_targets = {
-				state = 749
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
 			}
 		}
-
-		available = {
-			has_tech = excavation_III
-			num_of_civilian_factories_available_for_projects > 4
-			owns_state = 749
-			controls_state = 749
-		}
-
-		visible = {
-			owns_state = 749
-			controls_state = 749
-			749 = {
-				NOT = {
-					has_state_flag = { 
-						flag = chosin_tungsten_developed 
-						value = 5
-					}
-				}
-			}
-		}
-
-		fire_only_once = yes
-
-		cost = 25
-		days_remove = chosin_tungsten_duration
-
-		modifier = {
-			civilian_factory_use = 5
-		}
-
-		ai_will_do = {
-			factor = 1
-		}
-
-		remove_effect = {
-			add_to_variable = { var = chosin_tungsten_duration value = 30 }
-			749 = {
-				if = {
-					limit = {
-						NOT = {
-							has_state_flag = chosin_tungsten_developed
-						}
-					}
-					set_state_flag = {
-						flag = chosin_tungsten_developed
-						value = 1
-					}
-				}
-				else = {
-					modify_state_flag = {
-						flag = chosin_tungsten_developed
-						value = 1
-					}
-				}
-			}
-			749 = {
-				add_resource = {
-					type = tungsten
-					amount = 6
-				}
-			}
-		}
-
 		complete_effect = {
-			if = {
-				limit = {
-					check_variable = { var = chosin_tungsten_duration value = 30 compare = less_than }
-				}
-				set_variable = { var = chosin_tungsten_duration value = 30 }
+			set_temp_variable = { cwic_ms_m = 0 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_oil_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 0 }
+				cwic_site_finish = yes
 			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+	cwic_site_open_aluminium = {
+		icon = aluminium
+		state_target = yes
+		target_array = cwic_ms_s1
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		visible = {
+			FROM = { check_variable = { cwic_dep_on^1 > 0 } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_aluminium_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^1 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^1 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		cost = 0
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
+			}
+		}
+		complete_effect = {
+			set_temp_variable = { cwic_ms_m = 1 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_aluminium_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 1 }
+				cwic_site_finish = yes
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+	cwic_site_open_tungsten = {
+		icon = tungsten
+		state_target = yes
+		target_array = cwic_ms_s2
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		visible = {
+			FROM = { check_variable = { cwic_dep_on^2 > 0 } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_tungsten_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^2 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^2 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		cost = 0
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
+			}
+		}
+		complete_effect = {
+			set_temp_variable = { cwic_ms_m = 2 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_tungsten_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 2 }
+				cwic_site_finish = yes
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+	cwic_site_open_steel = {
+		icon = steel
+		state_target = yes
+		target_array = cwic_ms_s3
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		visible = {
+			FROM = { check_variable = { cwic_dep_on^3 > 0 } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_steel_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^3 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^3 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		cost = 0
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
+			}
+		}
+		complete_effect = {
+			set_temp_variable = { cwic_ms_m = 3 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_steel_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 3 }
+				cwic_site_finish = yes
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+	cwic_site_open_chromium = {
+		icon = chromium
+		state_target = yes
+		target_array = cwic_ms_s4
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		visible = {
+			FROM = { check_variable = { cwic_dep_on^4 > 0 } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_chromium_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^4 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^4 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		cost = 0
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
+			}
+		}
+		complete_effect = {
+			set_temp_variable = { cwic_ms_m = 4 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_chromium_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 4 }
+				cwic_site_finish = yes
+			}
+		}
+		ai_will_do = {
+			factor = 10
+		}
+	}
+	cwic_site_open_coal = {
+		icon = coal
+		state_target = yes
+		target_array = cwic_ms_s5
+		target_trigger = {
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		visible = {
+			FROM = { check_variable = { cwic_dep_on^5 > 0 } }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_cost_coal_tt
+				FROM = {
+					check_variable = { cwic_dep_lv^5 > 0 }
+					set_temp_variable = { cwic_project_cost = cwic_dep_c^5 }
+				}
+				check_variable = { currentMoney > cwic_project_cost }
+			}
+			hidden_trigger = {
+				cwic_ai_keeps_project_reserve = yes
+				OR = { is_ai = no NOT = { has_country_flag = cwic_site_busy } }
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		cost = 0
+		fire_only_once = no
+		days_remove = 365
+		cancel_trigger = {
+			custom_trigger_tooltip = {
+				tooltip = cwic_site_lost_tt
+				FROM = { OR = { NOT = { is_owned_by = ROOT } NOT = { is_controlled_by = ROOT } } }
+			}
+		}
+		complete_effect = {
+			set_temp_variable = { cwic_ms_m = 5 }
+			cwic_site_start = yes
+		}
+		remove_effect = {
+			custom_effect_tooltip = cwic_site_done_coal_tt
+			hidden_effect = {
+				set_temp_variable = { cwic_ms_m = 5 }
+				cwic_site_finish = yes
+			}
+		}
+		ai_will_do = {
+			factor = 10
 		}
 	}
 }

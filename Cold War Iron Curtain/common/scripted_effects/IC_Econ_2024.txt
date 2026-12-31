@@ -1,8 +1,10 @@
 # State scope, ROOT = country. What a state has to work with; shared by the live and the frozen (rule off) formula.
 cwic_calc_state_inputs = {
 	set_variable = { cwic_ru = { value = resource@oil add = resource@aluminium add = resource@tungsten add = resource@steel add = resource@chromium add = resource@coal } }
+	# Sites opened since the start need no workers of their own, or a new well would slow the rest of a small state
+	set_variable = { cwic_ru_site = { value = non_damaged_building_level@cwic_site_oil add = non_damaged_building_level@cwic_site_aluminium add = non_damaged_building_level@cwic_site_tungsten add = non_damaged_building_level@cwic_site_steel add = non_damaged_building_level@cwic_site_chromium add = non_damaged_building_level@cwic_site_coal multiply = 2 min = cwic_ru } }
 	set_variable = { cwic_wf = { value = state_population_k multiply = 0.7275 } }
-	set_variable = { cwic_jobs = { value = building_level@industrial_complex multiply = 27 add = { value = building_level@arms_factory multiply = 9.45 } add = { value = building_level@dockyard multiply = 9.45 } add = { value = building_level@office_park multiply = 56.7 } add = { value = building_level@steel_factory multiply = 5.67 } add = { value = building_level@tungsten_factory multiply = 4.05 } add = { value = cwic_ru multiply = 4.05 } add ={ value = building_level@agri_industrial_complex multiply = 14.175 } add = { value = resource@rubber multiply = 14.175 } } }
+	set_variable = { cwic_jobs = { value = building_level@industrial_complex multiply = 27 add = { value = building_level@arms_factory multiply = 9.45 } add = { value = building_level@dockyard multiply = 9.45 } add = { value = building_level@office_park multiply = 56.7 } add = { value = building_level@steel_factory multiply = 5.67 } add = { value = building_level@tungsten_factory multiply = 4.05 } add = { value = cwic_ru subtract = cwic_ru_site multiply = 4.05 } add ={ value = building_level@agri_industrial_complex multiply = 14.175 } add = { value = resource@rubber multiply = 14.175 } } }
 	set_variable = { cwic_E = 1 }
 	if = {
 		limit = { check_variable = { cwic_jobs > 0 } }
@@ -92,8 +94,9 @@ cwic_update_state_output = {
 		set_variable = { cwic_grw = 100 }
 	}
 	cwic_state_grow = yes
-	# Performance: output per unit of plant against the start. Industrial Capacity follows it half as fast.
-	set_variable = { cwic_ic_pn = { value = cwic_pi multiply = cwic_E multiply = cwic_grw divide = 100 } }
+	# Performance: output per unit of plant against the start. Industrial Capacity follows it half as fast. Staffing counts from one half,
+	# or the few factories of an almost empty state would grow several times over with its population.
+	set_variable = { cwic_ic_pn = { value = cwic_E max = 0.5 multiply = cwic_pi multiply = cwic_grw divide = 100 } }
 	if = {
 		limit = { NOT = { has_variable = cwic_ic_p0 } }
 		set_variable = { cwic_ic_p0 = cwic_ic_pn }
