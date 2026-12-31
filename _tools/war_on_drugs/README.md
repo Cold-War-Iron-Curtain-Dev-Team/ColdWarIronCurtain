@@ -39,13 +39,13 @@ The US opening in June 1949 asks whether to keep treatment teams at Lexington an
 
 ## The window
 
-The window is drawn as a federal report: a paper page under a navy header, with index tabs down the right side. It is 1320 by 800 and is laid out for screens of 1600 by 900 or larger.
+The window has the mod's house look, taken from the Geneva Conference window: a flat dark shell, darker panels, light ink, and colour only where it says something. The numbers of that look are in `_tools/gui_kit/draw.py`. The tabs are down the right side, each with its page's colour on its edge, and a stamp in the header says where the bill stands. It is 1320 by 800 and is laid out for screens of 1600 by 900 or larger.
 
 - `build.py` draws every picture itself with `_tools/gui_kit/draw.py` and writes them to `gfx/interface/drug_policy/`. Do not edit those pictures by hand.
-- Text on paper uses the font names `wod_ink_16` and `wod_head_20`, defined in `interface/CWIC_drug_policy.gfx`. They are existing faces in dark ink, with darker text colours. The game's shadowed faces smear when darkened, so they are used on navy only.
-- **Briefing** opens on four lines, one for each concern: the director, the bill, the selected district and the audit. A gold disc marks a line that needs a decision, and each line has a button to its page.
-- In **Laws**, the row of discs shows where the bill stands, and a button appears only while its stage is open.
-- On the **Domestic map**, a gold corner marks an office that reports strain above 20, the same test the Local review button uses, and a frame marks the office selected.
+- All text uses the mod's own fonts: `hoi_36header` for the title, `hoi_20bs` for headings and `hoi_16mbs` for the rest.
+- **Briefing** opens on four lines, one for each concern: the director, the bill, the selected district and the audit. An amber dot marks a line that needs a decision, and each line has a button to its page.
+- In **Laws**, the row of numbered dots shows where the bill stands: grey once passed, amber where it is now, and a button appears only while its stage is open.
+- On the **Domestic map**, an amber corner marks an office that reports strain above 20, the same test the Local review button uses, and a frame marks the office selected.
 - `preview.py` draws every page twice, as the United States and as Mexico, because the window opens for every country.
 - The open page is stored on the country. In multiplayer, players who share a country see the same page, and one player closing the window or changing page does the same for the others.
 

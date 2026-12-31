@@ -4,6 +4,7 @@ Run with standard Python 3.10+ from any directory. Hand-written effects live in 
 from pathlib import Path
 import math, re, sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'gui_kit'))
+import draw
 from draw import Canvas
 from campaigns import REVIEWS
 import historical
@@ -374,17 +375,14 @@ write('common/decisions/CWIC_drug_policy.txt','''wod_decisions = {
     }
 }''')
 
-# ---------------------------------------------------------------- the window's look: a federal report
-# A paper page under a navy header, dark ink, ruled panels and index tabs down the right side.
-# Every texture is drawn here with _tools/gui_kit/draw.py and written to gfx/interface/drug_policy.
+# ---------------------------------------------------------------- the window's look: the mod's house look
+# As in the Geneva Conference window: a flat dark shell, darker panels, light ink, and colour only where it says something.
+# The numbers are in _tools/gui_kit/draw.py. Every texture is drawn here and written to gfx/interface/drug_policy.
 WIDTH,HEIGHT=1320,800      # laid out for a screen of 1600 by 900 or larger
 X0,Y0=24,84                # top left corner of a page
 ART_DIR='gfx/interface/drug_policy'
-PAPER=(230,224,208,255); SHEET=(240,236,225,255); NAVY=(22,40,82,255); INK=(27,36,51,255)
-RULE=(150,143,126,255); GOLD=(168,124,44,255); PLAIN=(214,207,190,255); DANGER=(160,40,32,255); WHITE=(246,244,236,255)
-SECTION=[(22,40,82,255),(46,104,70,255),(140,44,40,255),(168,124,44,255),(72,62,110,255),(28,98,120,255),(96,88,76,255)]
-# Body text and figures are the game's plain face in dark ink. Its shadowed faces smear when darkened, so they are used on navy only.
-INK_FONT,HEAD_FONT,WHITE_FONT,TITLE_FONT='wod_ink_16','wod_head_20','hoi_16mbs','hoi_24header'
+SECTION=[draw.BLUE,draw.GREEN,draw.RED_LIGHT,draw.AMBER,(150,124,190,255),(84,160,170,255),draw.DIM]      # one colour for each page's tab
+INK_FONT,HEAD_FONT,TITLE_FONT='hoi_16mbs','hoi_20bs','hoi_36header'
 SPRITES=[]
 SPRITE_NAMES=set()
 def art(name,canvas,button=False):
@@ -396,55 +394,60 @@ def art(name,canvas,button=False):
         SPRITES.append(f'    spriteType = {{\n        name = "{name}"\n        texturefile = "{ART_DIR}/{name[4:]}.png"{extra}\n    }}')
     return name
 def window_art():
-    c=Canvas(WIDTH,HEIGHT,PAPER)
-    c.rect(0,0,WIDTH,64,NAVY)
-    c.hline(0,64,WIDTH,GOLD,2)
-    c.hline(0,68,WIDTH,RULE)
-    c.rect(1112,69,WIDTH-1112,HEIGHT-69,(222,215,197,255))      # the column of index tabs
-    c.vline(1112,69,HEIGHT-69,RULE)
-    c.ring(42,32,22,WHITE,2)                                    # an emblem of no real agency: a star in a ring
-    c.ring(42,32,17,GOLD)
+    c=draw.shell(WIDTH,HEIGHT,70)
+    c.vline(1112,80,HEIGHT-94,draw.EDGE)                        # the column of tabs
+    c.ring(42,35,22,draw.AMBER,2)                               # an emblem of no real agency: a star in a ring
+    c.ring(42,35,17,draw.MUTE)
     for i in range(5):
         a=-math.pi/2+i*2*math.pi/5
         b=a+2*2*math.pi/5
-        c.line(round(42+13*math.cos(a)),round(32+13*math.sin(a)),round(42+13*math.cos(b)),round(32+13*math.sin(b)),WHITE)
-    c.frame(0,0,WIDTH,HEIGHT,NAVY,2)
+        c.line(round(42+13*math.cos(a)),round(35+13*math.sin(a)),round(42+13*math.cos(b)),round(35+13*math.sin(b)),draw.AMBER)
     return art('GFX_wod_window',c)
 def panel_art(w,h):
-    c=Canvas(w,h,SHEET)
-    c.frame(0,0,w,h,RULE)
-    c.hline(12,36,w-24,NAVY)
+    c=Canvas(w,h,draw.PANEL)
+    c.frame(0,0,w,h,draw.EDGE)
+    c.rect(12,35,w-24,2,draw.INK)                               # the heavy rule under the heading
     return art(f'GFX_wod_panel_{w}x{h}',c)
 def button_art(kind,w,h=30):
-    fill,edge={'primary':(NAVY,NAVY),'danger':(SHEET,DANGER)}.get(kind,(PLAIN,NAVY))
-    c=Canvas(w,h,fill)
-    c.frame(0,0,w,h,edge,2 if kind=='danger' else 1)
-    if kind.startswith('tab'):                                  # an index tab with its section's colour on the edge
-        c.rect(0,0,w,h,SHEET)
-        c.frame(0,0,w,h,RULE)
-        c.rect(0,0,8,h,SECTION[int(kind[3:])])
+    if kind.startswith('tab'):                                  # a tab: a chip with its page's colour on the edge
+        c=draw.chip(w,h,SECTION[int(kind[3:])])
+    else:
+        c=draw.button(w,h,{'primary':draw.AMBER,'danger':draw.RED_LIGHT}.get(kind,draw.MUTE))
     return art(f'GFX_wod_btn_{kind}_{w}x{h}',c,True)
-def step_art(state):
-    """One stage of a bill on the tracker: still to come, passed, or where the bill is now."""
+def step_art(state,number=None):
+    """A dot: still to come, passed, or current. With a number it is one stage of a bill on the tracker."""
+    fill,ring,ink={'todo':((30,30,30,255),draw.EDGE,draw.MUTE),'done':(draw.MUTE,(205,205,200,255),draw.RIM),'now':(draw.AMBER,(255,243,196,255),draw.RIM)}[state]
     c=Canvas(28,28)
-    c.disc(14,14,12,{'todo':SHEET,'done':NAVY,'now':GOLD}[state])
-    c.ring(14,14,12,RULE if state=='todo' else NAVY,2)
-    return art('GFX_wod_step_'+state,c)
+    c.disc(14,14,12,fill)
+    c.ring(14,14,12,ring,2)
+    if number:
+        c.letters(12,11,str(number),ink)
+    return art('GFX_wod_step_'+state+(str(number) if number else ''),c)
 def line_art(w,h,colour,word):
     return art(f'GFX_wod_{word}_{w}x{h}',Canvas(w,h,colour))
+def dots_art(w):
+    """The dotted line between two rows of a list."""
+    c=Canvas(w,1)
+    c.hline(0,0,w,draw.EDGE,1,3)
+    return art(f'GFX_wod_dots_{w}',c)
 def mark_art():
-    """The gold corner on a map tile whose office reports high strain."""
-    c=Canvas(10,10,GOLD)
-    c.frame(0,0,10,10,NAVY)
+    """The amber corner on a map tile whose office reports high strain."""
+    c=Canvas(10,10,draw.AMBER)
+    c.frame(0,0,10,10,draw.RIM)
     return art('GFX_wod_mark',c)
 def pip_art(lit):
-    c=Canvas(9,14,NAVY if lit else SHEET)
-    c.frame(0,0,9,14,NAVY if lit else RULE)
+    c=Canvas(9,14,draw.AMBER if lit else draw.TRACK)
+    c.frame(0,0,9,14,draw.INK if lit else draw.EDGE)
     return art('GFX_wod_pip_'+('on' if lit else 'off'),c)
 def frame_art(w,h):
-    c=Canvas(w,h)
-    c.frame(0,0,w,h,NAVY,3)
+    """Laid over what is selected: a tab, a map tile, a partner."""
+    c=Canvas(w,h,draw.AMBER[:3]+(40,))
+    c.frame(0,0,w,h,draw.AMBER,2)
+    c.rect(w-9,3,6,6,draw.AMBER)
     return art(f'GFX_wod_frame_{w}x{h}',c)
+def stamp_art(word,colour):
+    """A stamp in the header for where the bill stands."""
+    return art('GFX_wod_stamp_'+word.lower().replace(' ','_'),draw.stamp(word,150,36,colour,-4,True))
 
 GUI=[]
 TRIG=[]
@@ -481,8 +484,7 @@ def btn(t,key,x,y,s,action,check='',show='',tip='',size=140,kind='plain',h=30):
     condition=' '.join(v for v in (page(t),show,check) if v)
     if condition: action='if = { limit = { '+condition+' } '+action+' }'
     CLICKS.append(f'{key}_click = {{ {action} }}')
-    font=WHITE_FONT if kind=='primary' else INK_FONT
-    GUI.append(f'buttonType = {{ name = "{key}" position = {{ x = {x} y = {y} }} quadTextureSprite = "{button_art(kind,size,h)}" buttonFont = "{font}" buttonText = "{key}" clicksound = click_default {txt} }}')
+    GUI.append(f'buttonType = {{ name = "{key}" position = {{ x = {x} y = {y} }} quadTextureSprite = "{button_art(kind,size,h)}" buttonFont = "{INK_FONT}" buttonText = "{key}" clicksound = click_default {txt} }}')
     BOXES.append((t,key,x,y,size,h,show))
 
 def field(t,key,x,y,name,value,show='',w=330):
@@ -517,9 +519,13 @@ mid=cond('era > 0')
 local='controls_state = var:wod_location'
 tabs=['Briefing','Domestic map','Laws','Agencies','Intelligence','International','History']
 enum('Tab','tab',tabs)
-label(None,'title',78,10,'Drug Policy',400,30,font=TITLE_FONT)
-label(None,'subtitle',78,38,'[WODEra]      [WODPhase]',700,22,font='hoi_18mbs')
-btn(None,'close',1186,17,'Close','set_variable = { wod_open = 0 }',size=110)
+label(None,'title',78,6,'DRUG POLICY',500,40,font=TITLE_FONT)
+label(None,'subtitle',78,44,'[WODEra]      [WODPhase]',700,22,font='hoi_18mbs')
+btn(None,'close',1186,20,'Close','set_variable = { wod_open = 0 }',size=110)
+# A stamp for where the bill stands.
+for word,colour,nums in [('No bill',draw.MUTE,(0,)),('Draft',draw.AMBER,(1,)),('Committee',draw.AMBER,(2,)),('Floor vote',draw.ORANGE,(3,4,5,6,10,13,14,15)),('Conference',draw.ORANGE,(7,)),
+                         ('Signature',draw.AMBER,(8,)),('Vetoed',draw.RED_LIGHT,(9,)),('Defeated',draw.RED_LIGHT,(11,)),('Enacted',draw.GREEN,(12,))]:
+    icon(None,'stamp_'+word.lower().replace(' ','_'),1000,0,stamp_art(word,colour),phase(*nums))
 for i,s in enumerate(tabs):
     current=define('Navigation'+str(i),[(page(i),'§Y'+s+'§!')],s)
     btn(None,'tab'+str(i),1126,Y0+i*52,current,f'set_variable = {{ wod_tab = {i} }} wod_set_focus = yes',size=180,kind='tab'+str(i),h=44)
@@ -538,6 +544,7 @@ define('NeedAudit',[(cond('audit_result = 3'),'An audit found a shortfall. Revie
 for j,(text,alarm,key,name,tab) in enumerate([('[WODNeedDirector]',director_alarm,'alloc','Open Agencies',3),('[WODNeedBill]',bill_alarm,'review','Open Laws',2),
                                                ('[WODNeedDistrict]',flag('warning'),'districts','Open Domestic map',1),('[WODNeedAudit]',cond('audit_result = 3'),'case','Open Intelligence',4)]):
     y=Y0+46+j*31
+    if j: icon(0,f'need{j}_dots',X0+54,y-2,dots_art(1012))
     icon(0,f'need{j}_off',X0+14,y,step_art('todo'))
     icon(0,f'need{j}_on',X0+14,y,step_art('now'),alarm)
     label(0,f'need{j}',X0+54,y+3,text,840,24)
@@ -607,7 +614,7 @@ draft=cond('phase = 1')
 wide=draft+' '+cond('grant_only = 0')
 stage=phase(1,2)
 late='date > 1985.12.31'
-# Where the bill stands. Each stage is a disc: hollow while to come, navy once passed, gold where the bill is now.
+# Where the bill stands. Each stage is a numbered dot: dark while to come, grey once passed, amber where the bill is now.
 # A queued vote can still carry the remaining conference or veto response days.
 define('Clock',[(phase(4,6,7,9,10,13)+' '+cond('days > 0'),'Days left  [?wod_days|0]      ')],'')
 panel(2,'trk',X0,Y0,1080,128,'[WODProposal]')
@@ -616,13 +623,13 @@ for who,word,gap,STAGES in [(usa,'u',156,[('Draft',(1,)),('Committee',(2,)),('Ho
                             (other,'o',440,[('Draft',(1,)),('Approval',(8,)),('In force',(12,))])]:
     span=gap*(len(STAGES)-1)
     left=X0+540-span//2-14
-    icon(2,f'trk_{word}_line',left+14,Y0+63,line_art(span,3,RULE,'line'),who)
+    icon(2,f'trk_{word}_line',left+14,Y0+63,line_art(span,4,(58,58,56,255),'line'),who)
     for i,(name,nums) in enumerate(STAGES):
         x=left+i*gap
         after=[n for _,later in STAGES[i+1:] for n in later]
-        icon(2,f'trk_{word}_todo{i}',x,Y0+50,step_art('todo'),who)
-        if after: icon(2,f'trk_{word}_done{i}',x,Y0+50,step_art('done'),who+' '+phase(*after))
-        icon(2,f'trk_{word}_now{i}',x,Y0+50,step_art('now'),who+' '+phase(*nums))
+        icon(2,f'trk_{word}_todo{i}',x,Y0+50,step_art('todo',i+1),who)
+        if after: icon(2,f'trk_{word}_done{i}',x,Y0+50,step_art('done',i+1),who+' '+phase(*after))
+        icon(2,f'trk_{word}_now{i}',x,Y0+50,step_art('now',i+1),who+' '+phase(*nums))
         label(2,f'trk_{word}_name{i}',x-46,Y0+86,name,120,24,who,align='centre')
 # The law in force, and beside it the draft with a button on each line that can be changed.
 define('Threshold',[('tag = USA '+late,'[WODRatio] by weight')],'')
@@ -867,11 +874,7 @@ for name,context,parent,x,y,title,vis,action in [
         ai_enabled = {{ always = no }}
         effects = {{ {k}_click = {{ {action} }} }}
     }}'''
-# Dark ink for the paper page: the mod's serif face under new names, with text colours that stay readable on paper.
-TONES='textcolors = { Y = { 138 92 12 } H = { 138 92 12 } R = { 160 40 32 } G = { 30 104 56 } g = { 104 98 86 } W = { 27 36 51 } T = { 27 36 51 } }'
-FONTS=['    bitmapfont = { name = "wod_ink_16" fontfiles = { "gfx/fonts/hoi_18" "gfx/fonts/hoi_18_cryllic" } color = 0xff1b2433 '+TONES+' }',
-       '    bitmapfont = { name = "wod_head_20" path = "gfx/fonts/PoynterText_Regular_20" color = 0xff16284f '+TONES+' }']
-write('interface/CWIC_drug_policy.gfx','spriteTypes = {\n'+'\n'.join(SPRITES)+'\n}\nbitmapfonts = {\n'+'\n'.join(FONTS)+'\n}')
+write('interface/CWIC_drug_policy.gfx','spriteTypes = {\n'+'\n'.join(SPRITES)+'\n}')
 write('interface/CWIC_drug_policy.gui',layout+'\n}')
 write('common/scripted_guis/CWIC_drug_policy.txt',script+'\n}')
 write('common/scripted_localisation/CWIC_drug_policy.txt',TEXT)
