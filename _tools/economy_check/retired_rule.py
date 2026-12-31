@@ -1,5 +1,6 @@
-"""Files whose only changes since RULE_ORACLE were reviewed and touch no money: the retirement of the Economy Simulation rule
-and its Disabled option (2026-12-29), and the move of factory grants to the Industrial Capacity pool (2026-12-30, ic_grants.py).
+"""Files whose only changes since RULE_ORACLE were reviewed and leave the money rules alone: the retirement of the Economy Simulation rule
+and its Disabled option (2026-12-29), and the move of factory grants to the Industrial Capacity pool (2026-12-30, ic_grants.py),
+and households set aside by script instead of the game (2026-12-30).
 
     python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
 

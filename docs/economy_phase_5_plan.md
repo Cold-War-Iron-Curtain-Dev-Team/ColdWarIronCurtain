@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 2 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 3 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -189,6 +189,32 @@ The game always offers conversion in the Construction window. Its map buttons ar
 | Mouse test | Buttons, target marker, months to go, cap, handing back |
 
 These runs had no DLC.
+
+### Households first, live
+
+Live since 2026-12-30. The game no longer sets factories aside for consumer goods; the monthly goods tick does.
+
+| Rule | Value |
+|---|---|
+| What households ask | As before: at least 10% of all factories, set by laws, ideas and leaders. The 1,238 `consumer_goods_factor` lines are untouched |
+| Base share in laws and ideas | The 21 `consumer_goods_expected_value` lines are now `cwic_household_share`. Use that in new content; the game's own modifier does nothing |
+| What is set aside | Only the factories whose output had materials that month. The rest build |
+| Fractions | Carried to the next month, so Singapore's only factory works about half the time on goods |
+| Floor for construction | A fifth of all civilian factories |
+| Basic goods | Get enough points for demand at home before other goods, as far as steel allows |
+
+The factories are held with `civilian_factory_use` (`cwic_hh_lock`), which follows by the next day. The game's own consumer goods share was tested first: it refreshes only about once a month or when the factory count changes. Its row in the Construction window cannot be removed and now points to the Households row.
+
+| Check at day 200 | 1949, step 2 | 1949, step 3 | 1980, step 2 | 1980, step 3 |
+|---|---:|---:|---:|---:|
+| Civilian factories set aside | 515 | 432 | 516 | 412 |
+| Free for construction | 761 | 821 | 769 | 871 |
+| Average coverage of basic goods | 99.3% | 99.7% | 98.5% | 99.8% |
+| Average coverage of durable goods | 99.5% | 98.0% | 99.1% | 99.6% |
+
+Three years from 1949, one run each: world output 25,044 in step 2 and 25,064 in step 3, 711 and 791 factories free for construction, 1,716 and 1,731 divisions, basic coverage 98.3% and 98.7%, durable coverage 98.4% and 97.3%. Singapore drops from 92% to 79% basic coverage because its only factory now also builds; step 4 has to look at this.
+
+Starting output shows 0 differences at both starts, reloads match, and the panel was tested as the USA. In 1949 basic coverage is lower in Hungary (96%, the construction floor) and Nationalist China (73% against 85%, losing its war). DLC was active in these runs.
 
 ## Main risks
 

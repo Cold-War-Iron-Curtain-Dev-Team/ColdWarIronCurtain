@@ -320,43 +320,35 @@ cwic_apply_consumer_goods_pressure_master = {
 	force_update_dynamic_modifier = yes
 }
 
+# What households ask: a share of all our factories, set by laws, ideas and leaders. Construction keeps at least a fifth.
+# Factories that wait for construction work also make goods.
 calculate_civilian_factory_production_total_factories = {
-
-    # Start with factories the player can use for construction
-    set_variable = {
-        Actual_Civilian_Factories = num_of_available_civilian_factories
-    }
-
-    # Compute factories locked to consumer goods
-	set_temp_variable = {
-		total_milcivs = {
-			value = num_of_military_factories
-			add = num_of_civilian_factories
-		}
+	set_variable = { cwic_hh_ask = { value = modifier@consumer_goods_factor add = 1 multiply = modifier@cwic_household_share max = 0.1 } }
+	multiply_variable = { cwic_hh_ask = { value = num_of_civilian_factories add = num_of_military_factories } }
+	set_variable = { cwic_hh_ask = { value = cwic_hh_ask max = 0 min = { value = num_of_civilian_factories multiply = 0.8 } } }
+	set_variable = { Actual_Civilian_Factories = num_of_available_civilian_factories }
+	if = {
+		limit = { NOT = { has_variable = cwic_hh_lock } }
+		subtract_from_variable = { Actual_Civilian_Factories = cwic_hh_ask }
 	}
-    set_temp_variable = { 
-		cg_locked = {
-			value = modifier@consumer_goods_factor 
-			add = 1
-			multiply = modifier@consumer_goods_expected_value
-			max = 0.1
-			multiply = total_milcivs
-		}
+	clamp_variable = { var = Actual_Civilian_Factories min = 0 }
+	add_to_variable = { Actual_Civilian_Factories = cwic_hh_ask }
+	clamp_variable = { var = Actual_Civilian_Factories max = num_of_civilian_factories }
+}
+
+# In: cwic_hh_need, the factories whose output had materials this month. Whole factories are set aside, the rest is carried over.
+cwic_hh_set_lock = {
+	add_to_variable = { cwic_hh_owed = cwic_hh_need }
+	set_variable = { cwic_hh_lock = cwic_hh_owed }
+	round_variable = cwic_hh_lock
+	clamp_variable = { var = cwic_hh_lock min = 0 max = num_of_civilian_factories }
+	subtract_from_variable = { cwic_hh_owed = cwic_hh_lock }
+	clamp_variable = { var = cwic_hh_owed min = -1 max = 1 }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = cwic_households } } }
+		add_dynamic_modifier = { modifier = cwic_households }
 	}
-    round_temp_variable = cg_locked
-
-    # Add locked consumer goods factories back in
-    add_to_variable = {
-        Actual_Civilian_Factories = cg_locked
-    }
-
-    # Safety clamp (rounding can occasionally overshoot by 1)
-    if = {
-        limit = { check_variable = { Actual_Civilian_Factories > num_of_civilian_factories } }
-        set_variable = { Actual_Civilian_Factories = num_of_civilian_factories }
-    }
-
-    clear_variable = cg_locked
+	force_update_dynamic_modifier = yes
 }
 
 
@@ -875,6 +867,24 @@ cwic_cg_monthly_production_and_allotment = {
 	divide_temp_variable = { w_vehicles = w_sum }
 	divide_temp_variable = { w_elec = w_sum }
 
+	# Basic goods first: enough points for demand at home, as far as our steel goes
+	set_temp_variable = { cg_first = { value = ROOT.cg_basic_demand subtract = ROOT.cg_basic_imports max = 0 } }
+	set_temp_variable = { cg_tmp = { value = ROOT.cg_basic_producible_tier multiply = 0.01 add = 0.03 } }
+	set_temp_variable = { cg_first = { value = cg_first min = { value = ROOT.cwic_res_steel_pool divide = cg_tmp } } }
+	set_temp_variable = { cg_tmp = { value = ROOT.cg_basic_producible_tier multiply = 0.1 add = 1.125 } }
+	multiply_temp_variable = { cg_first = cg_tmp }
+	set_temp_variable = { cg_tmp = { value = modifier@cg_basic_output_factor max = -0.5 min = 0.5 add = 1 multiply = ROOT.Actual_Civilian_Factories multiply = 25 max = 1 } }
+	divide_temp_variable = { cg_first = cg_tmp }
+	clamp_temp_variable = { var = cg_first max = 1 }
+	if = {
+		limit = { check_variable = { w_basic < cg_first } }
+		set_temp_variable = { cg_tmp = { value = 1 subtract = cg_first divide = { value = 1 subtract = w_basic } } }
+		multiply_temp_variable = { w_durable = cg_tmp }
+		multiply_temp_variable = { w_vehicles = cg_tmp }
+		multiply_temp_variable = { w_elec = cg_tmp }
+		set_temp_variable = { w_basic = cg_first }
+	}
+
 
 	# ============================================================
 	# 6) Convert factories -> production points
@@ -1379,6 +1389,19 @@ cwic_cg_monthly_production_and_allotment = {
 	set_variable = { cg_consumer_electronics_produced_this_month = units_elec }
 	if = { limit = { check_variable = { allow_vehicles = 0 } } set_variable = { cg_vehicles_produced_this_month = 0 } }
 	if = { limit = { check_variable = { allow_elec = 0 } } set_variable = { cg_consumer_electronics_produced_this_month = 0 } }
+
+	# Factories behind this output. Those without materials go back to construction
+	set_temp_variable = { cg_used = 0 }
+	set_temp_variable = { cg_tmp = { value = modifier@cg_basic_output_factor max = -0.5 min = 0.5 add = 1 } }
+	add_to_temp_variable = { cg_used = { value = units_basic multiply = cost_basic divide = cg_tmp } }
+	set_temp_variable = { cg_tmp = { value = modifier@cg_durable_output_factor max = -0.5 min = 0.5 add = 1 } }
+	add_to_temp_variable = { cg_used = { value = units_durable multiply = cost_durable divide = cg_tmp } }
+	set_temp_variable = { cg_tmp = { value = modifier@cg_vehicles_output_factor max = -0.5 min = 0.5 add = 1 } }
+	add_to_temp_variable = { cg_used = { value = units_vehicles multiply = cost_vehicles divide = cg_tmp } }
+	set_temp_variable = { cg_tmp = { value = modifier@cg_electronics_output_factor max = -0.5 min = 0.5 add = 1 } }
+	add_to_temp_variable = { cg_used = { value = units_elec multiply = cost_elec divide = cg_tmp } }
+	set_variable = { cwic_hh_need = { value = cg_used divide = 25 min = cwic_hh_ask } }
+	cwic_hh_set_lock = yes
 
 	# Cleanup temps
 	# ============================================================
@@ -1964,8 +1987,7 @@ cwic_cg_calibrate_demand = {
 			limit = {
 				check_variable = { Actual_Civilian_Factories > 0 }
 			}
-			set_temp_variable = { cg_lock_share = { value = num_of_military_factories add = num_of_civilian_factories } }
-			multiply_temp_variable = { cg_lock_share = { value = modifier@consumer_goods_factor add = 1 multiply = modifier@consumer_goods_expected_value max = 0.1 } }
+			set_temp_variable = { cg_lock_share = cwic_hh_ask }
 			divide_temp_variable = { cg_lock_share = Actual_Civilian_Factories }
 			clamp_temp_variable = { var = cg_lock_share min = 0.25 max = 1 }
 			multiply_temp_variable = { cg_t = cg_lock_share }

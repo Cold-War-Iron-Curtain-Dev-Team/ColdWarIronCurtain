@@ -203,9 +203,9 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 ADDED_SHA256 = {
     'common/on_actions/CWIC_industrial_capacity_on_actions.txt': '7934b7ee351f5f15db0cf409bbc850e885e705ea343061d207bd953c1642966c',
     'common/buildings/02_industrial_capacity.txt': '2aa2f769cba2fc29a06686827876211ce611cfc20482637cd659dd1aad5dd196',
-    'common/scripted_localisation/Industry_Panel_Scripted_Loc.txt': 'cc902c1d42bef973dff8f815cd469c9a36f5a05191b1c939daec8bcd49efa2d6',
+    'common/scripted_localisation/Industry_Panel_Scripted_Loc.txt': '891d5eb770196508e5b76953f5db46ca7ff2479bc761b714d8ebdf49edeccbf7',
     'common/scripted_guis/Industry_Panel.txt': 'bbf512456c985cbb1d2a434c683955b840d29c9133a29e12b8d4cc9692e2b1c1',
-    'common/scripted_effects/IC_Industrial_Capacity.txt': '8f376ceae84cdf0b759676c0f2cccd1fa20426064870dbe648525c9913578730',
+    'common/scripted_effects/IC_Industrial_Capacity.txt': '7de90b66285a2cc922fd2c5bc5c9e07f00d06a342fdd7c201f5e484da421f504',
     'interface/World_Report.gui': 'ee6e4a829f10f6f6b5e8b3a42b6b42df4778fa7161996b6a4aff75b01abe1817',
     'common/scripted_localisation/Sector_Branches_scripted_loc.txt': '99bf159dd83c9f5f681e9c2406492f454f813ef8f1651382b9b082fd199721c5',
     'common/scripted_guis/World_Report.txt': '30c6ac521c09e407db2838879a25455fa5ebdede59d8979945567d33c0d97351',
