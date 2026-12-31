@@ -9,15 +9,80 @@ cwic_brucellosis_response_category = {
 			custom_effect_tooltip = cwic_brucellosis_establish_herd_control_tt
 		}
 	}
+	cwic_brucellosis_start_routine = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			check_variable = { CWIC_brucellosis_vax_national_eligible_states > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_routine_program } }
+		}
+		available = {
+			check_variable = { CWIC_brucellosis_vax_national_eligible_states > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_brucellosis_routine_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_brucellosis_routine_program } }
+		custom_cost_text = cwic_brucellosis_start_routine_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_brucellosis_routine_program } } }
 
-	cwic_brucellosis_improve_dairy_safety = {
-		cost = 25
-		fire_only_once = yes
-		available = { check_variable = { CWIC_brucellosis_national_burden > 0 } }
-		ai_will_do = { factor = 1 }
+		}
 		complete_effect = {
-			hidden_effect = { set_country_flag = cwic_brucellosis_dairy_safety }
-			custom_effect_tooltip = cwic_brucellosis_improve_dairy_safety_tt
+			hidden_effect = {
+				cwic_brucellosis_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_brucellosis_routine_program DURATION = -1 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_brucellosis_start_routine_tt
+		}
+	}
+	cwic_brucellosis_stop_routine = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_routine_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_routine_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_brucellosis_routine_program } }
+			custom_effect_tooltip = cwic_brucellosis_stop_routine_tt
+		}
+	}
+	cwic_brucellosis_start_mass = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			check_variable = { CWIC_brucellosis_vax_national_eligible_states > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_mass_program } }
+		}
+		available = {
+			check_variable = { CWIC_brucellosis_vax_national_eligible_states > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_brucellosis_mass_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_brucellosis_mass_program } }
+		custom_cost_text = cwic_brucellosis_start_mass_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_brucellosis_mass_program } } }
+			modifier = { factor = 0 NOT = { check_variable = { CWIC_brucellosis_vax_undercovered_states > 0 } } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_brucellosis_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_brucellosis_mass_program DURATION = 18 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_brucellosis_start_mass_tt
+		}
+	}
+	cwic_brucellosis_stop_mass = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_mass_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_mass_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_brucellosis_mass_program } }
+			custom_effect_tooltip = cwic_brucellosis_stop_mass_tt
 		}
 	}
 }

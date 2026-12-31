@@ -1,0 +1,87 @@
+# Livestock vaccination only. Eligible agricultural building levels, not
+# human population, are the variable monetary cost basis. Existing historical
+# human and livestock baselines are not rewritten or directly reduced.
+cwic_brucellosis_quote_vaccination = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_brucellosis_routine_program TARGET = 1 WEIGHT = CWIC_brucellosis_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_brucellosis_mass_program TARGET = 0.95 WEIGHT = CWIC_brucellosis_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.003 PP = 25 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_brucellosis_routine_program WEIGHT = CWIC_brucellosis_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_brucellosis_mass_program WEIGHT = CWIC_brucellosis_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.002 }
+}
+
+cwic_brucellosis_update_vaccination_programs = {
+	if = {
+		limit = { has_variable = CWIC_brucellosis_vax_national_eligible_states }
+		cwic_vaccination_prepare_veterinary_delivery = yes
+		set_temp_variable = { cwic_brucellosis_vax_available = 0 }
+		if = {
+			limit = { check_variable = { CWIC_brucellosis_vax_national_eligible_states > 0 } }
+			set_temp_variable = { cwic_brucellosis_vax_available = 1 }
+		}
+		else = {
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_routine_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_brucellosis_routine_program } }
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_brucellosis_mass_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_brucellosis_mass_program } }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_brucellosis_routine_program AVAILABLE = cwic_brucellosis_vax_available WEIGHT = CWIC_brucellosis_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_brucellosis_mass_program AVAILABLE = cwic_brucellosis_vax_available WEIGHT = CWIC_brucellosis_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+cwic_brucellosis_vaccinate_state = {
+	if = {
+		limit = { OR = { cwic_brucellosis_vaccine_target = yes has_variable = CWIC_brucellosis_vax_vaccinated_points } }
+		if = {
+			limit = { NOT = { has_variable = CWIC_brucellosis_vax_vaccinated_points } }
+			# No historical coverage dataset has been seeded. Track additional
+			# program-derived protection without lowering the opening baseline.
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_brucellosis_vax VACCINATED = 0 IMMUNE = 0 }
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_brucellosis_vax_available = 0 }
+			if = { limit = { cwic_brucellosis_vaccine_target = yes } set_temp_variable = { cwic_brucellosis_vax_available = 1 } }
+			# Herd replacement is independent of human demography. No emergency
+			# or human vaccination program for existing chronic infections.
+			cwic_vaccination_advance_state = { VACCINE = CWIC_brucellosis_vax ROUTINE = CWIC_brucellosis_routine_program MASS = CWIC_brucellosis_mass_program EMERGENCY = CWIC_brucellosis_unused_emergency AVAILABLE = cwic_brucellosis_vax_available LOCAL_DELIVERY = 1 COHORT = 0.02 TURNOVER = 0.015 WANING = 0.003 EFFICACY = 0.8 MASS_RATE = 0.14 EMERGENCY_RATE = 0 AT_RISK = 0 }
+		}
+	}
+}
+
+cwic_brucellosis_rollup_vaccination = {
+	if = {
+		limit = { cwic_brucellosis_vaccine_target = yes }
+		set_temp_variable = { cwic_brucellosis_vax_agri = building_level@agri_industrial_complex }
+		clamp_temp_variable = { var = cwic_brucellosis_vax_agri min = 0 }
+		if = {
+			limit = { NOT = { check_variable = { CWIC_brucellosis_vax_vaccinated_share > 0.85 } } }
+			add_to_variable = { PREV.CWIC_brucellosis_vax_undercovered_states = 1 }
+		}
+		# States with a seeded livestock record but no building levels still
+		# receive coverage, with costs limited to fixed program overhead.
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_brucellosis_vax UNIT_WEIGHT = cwic_brucellosis_vax_agri COHORT = 0.02 AT_RISK = 0 }
+	}
+}
+
+cwic_brucellosis_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_brucellosis_vax }
+	cwic_brucellosis_quote_vaccination = yes
+}
+
+# State scope. Herd vaccination lowers future livestock and human zoonotic
+# equilibrium targets separately, after existing non-vaccine herd control.
+# Human-only records cannot benefit. These are conservative game coefficients.
+cwic_brucellosis_apply_vaccine_targets = {
+	if = {
+		limit = {
+			cwic_brucellosis_vaccine_target = yes
+			has_variable = CWIC_brucellosis_vax_immune_share
+		}
+		set_temp_variable = { cwic_brucellosis_vax_livestock_factor = CWIC_brucellosis_vax_immune_share }
+		multiply_temp_variable = { cwic_brucellosis_vax_livestock_factor = -0.65 }
+		add_to_temp_variable = { cwic_brucellosis_vax_livestock_factor = 1 }
+		multiply_temp_variable = { cwic_brucellosis_herd_multiplier = cwic_brucellosis_vax_livestock_factor }
+		set_temp_variable = { cwic_brucellosis_vax_human_factor = CWIC_brucellosis_vax_immune_share }
+		multiply_temp_variable = { cwic_brucellosis_vax_human_factor = -0.45 }
+		add_to_temp_variable = { cwic_brucellosis_vax_human_factor = 1 }
+		multiply_variable = { CWIC_brucellosis_equilibrium_multiplier = cwic_brucellosis_vax_human_factor }
+	}
+}

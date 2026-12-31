@@ -41,46 +41,36 @@ cwic_rinderpest_update_and_rollup_state = {
 
 cwic_rinderpest_update_natural_risk = {
 	if = {
-		limit = { PREV = { has_country_flag = cwic_rinderpest_veterinary_campaign } }
-		add_to_variable = { CWIC_rinderpest_vaccination_coverage = 3 }
-		clamp_variable = { var = CWIC_rinderpest_vaccination_coverage max = 100 }
-	}
-	else_if = {
-		limit = { check_variable = { CWIC_rinderpest_vaccination_coverage > 0 } }
-		subtract_from_variable = { CWIC_rinderpest_vaccination_coverage = 1 }
-	}
-	if = {
 		limit = {
-			check_variable = { CWIC_rinderpest_burden = 0 }
-			check_variable = { CWIC_rinderpest_vaccination_coverage > 79 }
-		}
-		add_to_variable = { CWIC_rinderpest_protected_clear_months = 1 }
-		if = {
-			limit = { check_variable = { CWIC_rinderpest_protected_clear_months > 23 } }
-			clr_state_flag = cwic_rinderpest_natural_risk
-		}
-	}
-	else = {
-		set_variable = { CWIC_rinderpest_protected_clear_months = 0 }
-		if = {
-			limit = { check_variable = { CWIC_rinderpest_burden = 0 } }
-			# Low-frequency recurrence in existing scenario risk areas.
-			random = {
-				chance = 1
-				set_variable = { CWIC_rinderpest_burden = 18 }
+			NOT = { cwic_rinderpest_active_record = yes }
+			NOT = {
+				AND = {
+					has_variable = CWIC_rinderpest_vax_immune_share
+					NOT = { check_variable = { CWIC_rinderpest_vax_immune_share < 0.8 } }
+				}
 			}
 		}
+		# Preserve the original low-frequency recurrence and 80% suppression.
+		# Partial effective protection reduces the remaining game probability.
+		set_temp_variable = { cwic_rinderpest_recurrence_factor = 1 }
+		if = {
+			limit = { has_variable = CWIC_rinderpest_vax_immune_share }
+			subtract_from_temp_variable = { cwic_rinderpest_recurrence_factor = CWIC_rinderpest_vax_immune_share }
+			clamp_temp_variable = { var = cwic_rinderpest_recurrence_factor min = 0 max = 1 }
+		}
+		multiply_temp_variable = { cwic_rinderpest_recurrence_factor = 0.01 }
+		set_temp_variable = { cwic_rinderpest_roll = random }
+		if = {
+			limit = { check_variable = { cwic_rinderpest_roll < cwic_rinderpest_recurrence_factor } }
+			set_variable = { CWIC_rinderpest_burden = 18 }
+		}
 	}
+	cwic_rinderpest_review_local_clearance = yes
 }
 
 cwic_rinderpest_reduce_burden = {
-	if = {
-		limit = { PREV = { has_country_flag = cwic_rinderpest_veterinary_campaign } }
-		multiply_variable = { CWIC_rinderpest_burden = 0.7 }
-	}
-	else = {
-		multiply_variable = { CWIC_rinderpest_burden = 0.9 }
-	}
+	# Vaccination protects future herds; it does not cure existing infection.
+	multiply_variable = { CWIC_rinderpest_burden = 0.9 }
 	if = {
 		limit = { check_variable = { CWIC_rinderpest_burden < 0.05 } }
 		set_variable = { CWIC_rinderpest_burden = 0 }

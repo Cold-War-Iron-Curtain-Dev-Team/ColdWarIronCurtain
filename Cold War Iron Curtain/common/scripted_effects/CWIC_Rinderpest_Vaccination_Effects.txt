@@ -1,0 +1,134 @@
+# Veterinary vaccination: eligible agricultural building levels are the
+# variable cost basis, never human population. Zero-building risk states
+# remain eligible through the program's fixed administrative overhead.
+cwic_rinderpest_prepare_vaccination = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_rinderpest_vax_initialized } }
+		set_variable = { CWIC_rinderpest_vax_initialized = 1 }
+		if = {
+			limit = {
+				has_country_flag = cwic_rinderpest_veterinary_campaign
+				NOT = { has_variable = CWIC_rinderpest_mass_program_months_remaining }
+			}
+			# Grandfather the legacy setup purchase, with a provisional 12-month
+			# funded campaign because the old flag has no persistent duration field.
+			set_variable = { CWIC_rinderpest_mass_program_months_remaining = 12 }
+			set_variable = { CWIC_rinderpest_mass_program_target = 1 }
+			set_variable = { CWIC_rinderpest_mass_program_coverage = 0 }
+		}
+		clr_country_flag = cwic_rinderpest_veterinary_campaign
+	}
+}
+
+cwic_rinderpest_quote_vaccination = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_rinderpest_routine_program TARGET = 1 WEIGHT = CWIC_rinderpest_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_rinderpest_mass_program TARGET = 1 WEIGHT = CWIC_rinderpest_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.003 PP = 30 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_rinderpest_emergency_program TARGET = 1 WEIGHT = CWIC_rinderpest_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.004 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_rinderpest_surveillance_program TARGET = 1 WEIGHT = CWIC_rinderpest_surveillance_weight FIXED = 0.001 RATE = 0.001 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_rinderpest_routine_program WEIGHT = CWIC_rinderpest_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_rinderpest_mass_program WEIGHT = CWIC_rinderpest_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.002 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_rinderpest_emergency_program WEIGHT = CWIC_rinderpest_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_rinderpest_surveillance_program WEIGHT = CWIC_rinderpest_surveillance_weight FIXED = 0.001 RATE = 0.001 }
+}
+
+cwic_rinderpest_update_vaccination_programs = {
+	if = {
+		limit = { has_variable = CWIC_rinderpest_vax_national_eligible_states }
+		cwic_vaccination_prepare_veterinary_delivery = yes
+		set_temp_variable = { cwic_rinderpest_vax_available = 0 }
+		set_temp_variable = { cwic_rinderpest_emergency_available = 0 }
+		set_temp_variable = { cwic_rinderpest_surveillance_available = 0 }
+		if = { limit = { check_variable = { CWIC_rinderpest_vax_national_eligible_states > 0 } } set_temp_variable = { cwic_rinderpest_vax_available = 1 } }
+		else = {
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_rinderpest_routine_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_rinderpest_routine_program } }
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_rinderpest_mass_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_rinderpest_mass_program } }
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_rinderpest_emergency_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_rinderpest_emergency_program } }
+		}
+		if = { limit = { check_variable = { CWIC_rinderpest_vax_outbreak_unvaccinated_states > 0 } } set_temp_variable = { cwic_rinderpest_emergency_available = 1 } }
+		if = { limit = { check_variable = { CWIC_rinderpest_surveillance_states > 0 } } set_temp_variable = { cwic_rinderpest_surveillance_available = 1 } }
+		else_if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_rinderpest_surveillance_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_rinderpest_surveillance_program } }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_rinderpest_routine_program AVAILABLE = cwic_rinderpest_vax_available WEIGHT = CWIC_rinderpest_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_rinderpest_emergency_program AVAILABLE = cwic_rinderpest_emergency_available WEIGHT = CWIC_rinderpest_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_rinderpest_mass_program AVAILABLE = cwic_rinderpest_vax_available WEIGHT = CWIC_rinderpest_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.2 DECAY = 0.1 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_rinderpest_surveillance_program AVAILABLE = cwic_rinderpest_surveillance_available WEIGHT = CWIC_rinderpest_surveillance_weight FIXED = 0.001 RATE = 0.001 BASELINE_SHARE = 0 DELIVERY = cwic_vax_veterinary_delivery GROWTH = 0.15 DECAY = 0.1 }
+	}
+}
+
+cwic_rinderpest_vaccinate_state = {
+	if = {
+		limit = { OR = { cwic_rinderpest_vaccine_target = yes has_variable = CWIC_rinderpest_vax_vaccinated_points has_variable = CWIC_rinderpest_vaccination_coverage } }
+		if = {
+			limit = { NOT = { has_variable = CWIC_rinderpest_vax_vaccinated_points } }
+			set_temp_variable = { cwic_rinderpest_seed = 0 }
+			if = {
+				limit = { has_variable = CWIC_rinderpest_vaccination_coverage }
+				set_temp_variable = { cwic_rinderpest_seed = CWIC_rinderpest_vaccination_coverage }
+				divide_temp_variable = { cwic_rinderpest_seed = 100 }
+				clamp_temp_variable = { var = cwic_rinderpest_seed min = 0 max = 1 }
+			}
+			# Old coverage represented effective protection; preserve this once.
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_rinderpest_vax VACCINATED = cwic_rinderpest_seed IMMUNE = cwic_rinderpest_seed }
+			clear_variable = CWIC_rinderpest_vaccination_coverage
+			# Legacy quiet months did not verify surveillance funding.
+			clear_variable = CWIC_rinderpest_protected_clear_months
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_rinderpest_state_available = 0 }
+			set_temp_variable = { cwic_rinderpest_at_risk = 0 }
+			if = { limit = { cwic_rinderpest_vaccine_target = yes } set_temp_variable = { cwic_rinderpest_state_available = 1 } }
+			if = { limit = { cwic_rinderpest_active_record = yes } set_temp_variable = { cwic_rinderpest_at_risk = 1 } }
+			# Cohort and turnover describe herd replacement, not births of people.
+			cwic_vaccination_advance_state = { VACCINE = CWIC_rinderpest_vax ROUTINE = CWIC_rinderpest_routine_program MASS = CWIC_rinderpest_mass_program EMERGENCY = CWIC_rinderpest_emergency_program AVAILABLE = cwic_rinderpest_state_available LOCAL_DELIVERY = 1 COHORT = 0.02 TURNOVER = 0.015 WANING = 0 EFFICACY = 0.96 MASS_RATE = 0.18 EMERGENCY_RATE = 0.25 AT_RISK = cwic_rinderpest_at_risk }
+		}
+	}
+}
+
+cwic_rinderpest_rollup_vaccination = {
+	if = {
+		limit = { has_variable = CWIC_rinderpest_vax_verified_eliminated check_variable = { CWIC_rinderpest_vax_verified_eliminated = 1 } NOT = { has_state_flag = cwic_rinderpest_natural_risk } }
+		add_to_variable = { PREV.CWIC_rinderpest_vax_cleared_states = 1 }
+	}
+	if = {
+		limit = { cwic_rinderpest_vaccine_target = yes }
+		set_temp_variable = { cwic_rinderpest_vax_agri = building_level@agri_industrial_complex }
+		clamp_temp_variable = { var = cwic_rinderpest_vax_agri min = 0 }
+		set_temp_variable = { cwic_rinderpest_at_risk = 0 }
+		if = {
+			limit = { cwic_rinderpest_active_record = yes }
+			set_temp_variable = { cwic_rinderpest_at_risk = 1 }
+			if = {
+				limit = { NOT = { check_variable = { CWIC_rinderpest_vax_vaccinated_share > 0.999 } } }
+				add_to_variable = { PREV.CWIC_rinderpest_vax_outbreak_unvaccinated_states = 1 }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { CWIC_rinderpest_vax_immune_share > 0.82 } } }
+			add_to_variable = { PREV.CWIC_rinderpest_vax_underprotected_states = 1 }
+		}
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_rinderpest_vax UNIT_WEIGHT = cwic_rinderpest_vax_agri COHORT = 0.02 AT_RISK = cwic_rinderpest_at_risk }
+		if = {
+			limit = { has_state_flag = cwic_rinderpest_natural_risk }
+			add_to_variable = { PREV.CWIC_rinderpest_surveillance_weight = cwic_rinderpest_vax_agri }
+			add_to_variable = { PREV.CWIC_rinderpest_surveillance_states = 1 }
+		}
+	}
+}
+
+cwic_rinderpest_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_rinderpest_vax }
+	cwic_rinderpest_quote_vaccination = yes
+}
+
+# Local clearance retains the original 24-month threshold. Actual funded
+# veterinary surveillance is a separate condition, not a vaccine efficacy bonus.
+cwic_rinderpest_review_local_clearance = {
+	set_temp_variable = { cwic_rinderpest_quiet = 1 }
+	if = { limit = { cwic_rinderpest_active_record = yes } set_temp_variable = { cwic_rinderpest_quiet = 0 } }
+	cwic_vaccination_get_program_reach = { PROGRAM = CWIC_rinderpest_surveillance_program }
+	cwic_vaccination_review_state_elimination = { VACCINE = CWIC_rinderpest_vax QUIET = cwic_rinderpest_quiet SURVEILLANCE = cwic_vax_program_reach SURVEILLANCE_REQUIRED = 0.45 PROTECTION_REQUIRED = 0.8 MONTHS_REQUIRED = 24 }
+	if = {
+		limit = { check_variable = { CWIC_rinderpest_vax_verified_eliminated = 1 } }
+		clr_state_flag = cwic_rinderpest_natural_risk
+	}
+}

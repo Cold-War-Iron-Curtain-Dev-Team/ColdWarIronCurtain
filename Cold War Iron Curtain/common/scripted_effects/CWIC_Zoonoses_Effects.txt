@@ -103,8 +103,9 @@ cwic_brucellosis_update_targets = {
 		set_temp_variable = { cwic_brucellosis_herd_multiplier = 0.5 }
 	}
 	set_variable = { CWIC_brucellosis_equilibrium_multiplier = cwic_brucellosis_herd_multiplier }
-	if = {
-		limit = { PREV = { has_country_flag = cwic_brucellosis_dairy_safety } }
-		multiply_variable = { CWIC_brucellosis_equilibrium_multiplier = 0.5 }
-	}
+	cwic_brucellosis_apply_vaccine_targets = yes
+	# Food safety affects the human equilibrium independently of herd control.
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_food }
+	set_temp_variable = { cwic_sanitation_equilibrium_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.5 add = 1 } }
+	multiply_variable = { CWIC_brucellosis_equilibrium_multiplier = cwic_sanitation_equilibrium_adjustment }
 }

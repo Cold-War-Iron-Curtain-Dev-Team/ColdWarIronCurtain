@@ -1,15 +1,162 @@
 cwic_smallpox_response_category = {
-	cwic_smallpox_begin_national_program = {
-		cost = 35
-		fire_only_once = yes
+	cwic_smallpox_start_routine = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			check_variable = { CWIC_smallpox_vax_national_routine_annual_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_routine_program } }
+		}
 		available = {
 			cwic_smallpox_natural_circulation_allowed = yes
-			any_owned_state = { cwic_smallpox_state_needs_control = yes }
+			check_variable = { CWIC_smallpox_vax_national_routine_annual_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_routine_program }
 		}
-		ai_will_do = { factor = 1 }
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_routine_program } }
+		custom_cost_text = cwic_smallpox_start_routine_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_smallpox_routine_program } } }
+
+		}
 		complete_effect = {
-			hidden_effect = { set_country_flag = cwic_smallpox_national_program }
-			custom_effect_tooltip = cwic_smallpox_begin_national_program_tt
+			hidden_effect = {
+				cwic_smallpox_quote_programs = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_smallpox_routine_program DURATION = -1 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_smallpox_start_routine_tt
+		}
+	}
+	cwic_smallpox_stop_routine = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_routine_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_routine_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_routine_program } }
+			custom_effect_tooltip = cwic_smallpox_stop_routine_tt
+		}
+	}
+	cwic_smallpox_start_mass = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			check_variable = { CWIC_smallpox_vax_national_unvaccinated_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_mass_program } }
+		}
+		available = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			check_variable = { CWIC_smallpox_vax_national_unvaccinated_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_mass_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_mass_program } }
+		custom_cost_text = cwic_smallpox_start_mass_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_smallpox_mass_program } } }
+			modifier = { factor = 0 NOT = { any_owned_state = { has_state_flag = cwic_smallpox_outbreak_eligible NOT = { check_variable = { CWIC_smallpox_vax_immune_share > 0.88 } } } } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_smallpox_quote_programs = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_smallpox_mass_program DURATION = 24 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_smallpox_start_mass_tt
+		}
+	}
+	cwic_smallpox_stop_mass = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_mass_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_mass_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_mass_program } }
+			custom_effect_tooltip = cwic_smallpox_stop_mass_tt
+		}
+	}
+	cwic_smallpox_start_emergency = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+
+			check_variable = { CWIC_smallpox_vax_national_outbreak_unvaccinated_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_emergency_program } }
+		}
+		available = {
+
+			check_variable = { CWIC_smallpox_vax_national_outbreak_unvaccinated_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_emergency_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_emergency_program } }
+		custom_cost_text = cwic_smallpox_start_emergency_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_smallpox_emergency_program } } }
+
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_smallpox_quote_programs = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_smallpox_emergency_program DURATION = 6 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_smallpox_start_emergency_tt
+		}
+	}
+	cwic_smallpox_stop_emergency = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_emergency_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_emergency_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_emergency_program } }
+			custom_effect_tooltip = cwic_smallpox_stop_emergency_tt
+		}
+	}
+	cwic_smallpox_start_surveillance = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			check_variable = { CWIC_smallpox_surveillance_weight > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_surveillance_program } }
+		}
+		available = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			check_variable = { CWIC_smallpox_surveillance_weight > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_surveillance_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_smallpox_surveillance_program } }
+		custom_cost_text = cwic_smallpox_start_surveillance_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_smallpox_surveillance_program } } }
+
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_smallpox_quote_programs = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_smallpox_surveillance_program DURATION = -1 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_smallpox_start_surveillance_tt
+		}
+	}
+	cwic_smallpox_stop_surveillance = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_surveillance_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_surveillance_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_surveillance_program } }
+			custom_effect_tooltip = cwic_smallpox_stop_surveillance_tt
 		}
 	}
 }

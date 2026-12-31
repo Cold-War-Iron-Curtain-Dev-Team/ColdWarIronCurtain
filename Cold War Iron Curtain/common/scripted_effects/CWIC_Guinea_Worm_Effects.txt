@@ -28,10 +28,12 @@ cwic_guinea_worm_update_state_record = {
 cwic_guinea_worm_update_protection = {
 	set_temp_variable = { cwic_guinea_worm_protection_target = building_level@water_infrastructure }
 	divide_temp_variable = { cwic_guinea_worm_protection_target = 12 }
-	if = {
-		limit = { PREV = { has_country_flag = cwic_guinea_worm_community_program } }
-		add_to_temp_variable = { cwic_guinea_worm_protection_target = 0.34 }
-	}
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_routine }
+	multiply_temp_variable = { cwic_sanitation_local_coverage = 0.17 }
+	add_to_temp_variable = { cwic_guinea_worm_protection_target = cwic_sanitation_local_coverage }
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_hygiene }
+	multiply_temp_variable = { cwic_sanitation_local_coverage = 0.34 }
+	add_to_temp_variable = { cwic_guinea_worm_protection_target = cwic_sanitation_local_coverage }
 	clamp_temp_variable = { var = cwic_guinea_worm_protection_target min = 0 max = 1 }
 	if = {
 		limit = { NOT = { has_variable = CWIC_guinea_worm_protection } }

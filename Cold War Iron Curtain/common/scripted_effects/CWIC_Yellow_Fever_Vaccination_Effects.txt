@@ -1,0 +1,116 @@
+# Yellow fever vaccination is available from the opening bookmark. Only
+# historically eligible or actively affected states enter the cost denominator.
+# All rates and starting coverage proxies are provisional game-balance inputs.
+cwic_yellow_fever_prepare_vaccination = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_yellow_fever_vax_initialized } }
+		set_variable = { CWIC_yellow_fever_vax_initialized = 1 }
+		# One-time bookmark estimates, not researched state vaccination statistics.
+		# Old mid-game saves have no persistent vaccine coverage to migrate.
+		if = {
+			limit = { date < 1949.2.1 }
+			set_variable = { CWIC_yellow_fever_vax_bootstrap = CWIC_healthcare_effective_capacity }
+			divide_variable = { CWIC_yellow_fever_vax_bootstrap = 125 }
+			multiply_variable = { CWIC_yellow_fever_vax_bootstrap = 0.25 }
+			add_to_variable = { CWIC_yellow_fever_vax_bootstrap = 0.05 }
+		}
+		else_if = {
+			limit = { date > 1979.12.31 date < 1980.2.1 }
+			set_variable = { CWIC_yellow_fever_vax_bootstrap = CWIC_healthcare_effective_capacity }
+			divide_variable = { CWIC_yellow_fever_vax_bootstrap = 125 }
+			multiply_variable = { CWIC_yellow_fever_vax_bootstrap = 0.5 }
+			add_to_variable = { CWIC_yellow_fever_vax_bootstrap = 0.1 }
+		}
+	}
+}
+
+cwic_yellow_fever_quote_programs = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_yellow_fever_routine_program TARGET = 0.95 WEIGHT = CWIC_yellow_fever_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_yellow_fever_mass_program TARGET = 0.95 WEIGHT = CWIC_yellow_fever_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.004 PP = 25 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_yellow_fever_emergency_program TARGET = 1 WEIGHT = CWIC_yellow_fever_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_yellow_fever_routine_program WEIGHT = CWIC_yellow_fever_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_yellow_fever_mass_program WEIGHT = CWIC_yellow_fever_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_yellow_fever_emergency_program WEIGHT = CWIC_yellow_fever_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 }
+}
+
+cwic_yellow_fever_update_programs = {
+	if = {
+		limit = { has_variable = CWIC_yellow_fever_vax_national_eligible_units }
+		set_temp_variable = { cwic_yellow_fever_prevention_available = 0 }
+		set_temp_variable = { cwic_yellow_fever_emergency_available = 0 }
+		if = {
+			limit = { check_variable = { CWIC_yellow_fever_vax_national_eligible_units > 0 } }
+			set_temp_variable = { cwic_yellow_fever_prevention_available = 1 }
+		}
+		if = {
+			limit = { check_variable = { CWIC_yellow_fever_vax_national_outbreak_unvaccinated_units > 0 } }
+			set_temp_variable = { cwic_yellow_fever_emergency_available = 1 }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_yellow_fever_routine_program AVAILABLE = cwic_yellow_fever_prevention_available WEIGHT = CWIC_yellow_fever_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_yellow_fever_emergency_program AVAILABLE = cwic_yellow_fever_emergency_available WEIGHT = CWIC_yellow_fever_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_yellow_fever_mass_program AVAILABLE = cwic_yellow_fever_prevention_available WEIGHT = CWIC_yellow_fever_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+cwic_yellow_fever_vaccinate_state = {
+	if = {
+		limit = {
+			state_population_k > 0
+			OR = { cwic_yellow_fever_vaccine_target = yes has_variable = CWIC_yellow_fever_vax_vaccinated_points }
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_yellow_fever_vax_vaccinated_points } }
+			set_temp_variable = { cwic_yellow_fever_seed = 0 }
+			if = {
+				limit = { PREV = { has_variable = CWIC_yellow_fever_vax_bootstrap } }
+				set_temp_variable = { cwic_yellow_fever_seed = PREV.CWIC_yellow_fever_vax_bootstrap }
+			}
+			clamp_temp_variable = { var = cwic_yellow_fever_seed min = 0 max = 1 }
+			set_temp_variable = { cwic_yellow_fever_seed_immune = cwic_yellow_fever_seed }
+			multiply_temp_variable = { cwic_yellow_fever_seed_immune = 0.96 }
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_yellow_fever_vax VACCINATED = cwic_yellow_fever_seed IMMUNE = cwic_yellow_fever_seed_immune }
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_yellow_fever_available = 0 }
+			set_temp_variable = { cwic_yellow_fever_at_risk = 0 }
+			if = { limit = { cwic_yellow_fever_vaccine_target = yes } set_temp_variable = { cwic_yellow_fever_available = 1 } }
+			if = { limit = { cwic_vector_record_active = { RECORD = CWIC_yellow_fever } } set_temp_variable = { cwic_yellow_fever_at_risk = 1 } }
+			# Local access affects campaign delivery only; it does not redefine
+			# mosquito suitability or multiply national health capacity again.
+			set_temp_variable = { cwic_yellow_fever_local_delivery = building_level@infrastructure }
+			multiply_temp_variable = { cwic_yellow_fever_local_delivery = 0.05 }
+			add_to_temp_variable = { cwic_yellow_fever_local_delivery = 0.75 }
+			clamp_temp_variable = { var = cwic_yellow_fever_local_delivery min = 0.75 max = 1 }
+			cwic_vaccination_advance_state = { VACCINE = CWIC_yellow_fever_vax ROUTINE = CWIC_yellow_fever_routine_program MASS = CWIC_yellow_fever_mass_program EMERGENCY = CWIC_yellow_fever_emergency_program AVAILABLE = cwic_yellow_fever_available LOCAL_DELIVERY = cwic_yellow_fever_local_delivery COHORT = 0.003 TURNOVER = 0.002 WANING = 0 EFFICACY = 0.96 MASS_RATE = 0.2 EMERGENCY_RATE = 0.25 AT_RISK = cwic_yellow_fever_at_risk }
+		}
+	}
+}
+
+cwic_yellow_fever_rollup_vaccination = {
+	if = {
+		limit = { state_population_k > 0 cwic_yellow_fever_vaccine_target = yes }
+		set_temp_variable = { cwic_yellow_fever_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_yellow_fever_vax_pop = 1000 }
+		set_temp_variable = { cwic_yellow_fever_at_risk = 0 }
+		if = { limit = { cwic_vector_record_active = { RECORD = CWIC_yellow_fever } } set_temp_variable = { cwic_yellow_fever_at_risk = 1 } }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_yellow_fever_vax UNIT_WEIGHT = cwic_yellow_fever_vax_pop COHORT = 0.003 AT_RISK = cwic_yellow_fever_at_risk }
+	}
+}
+
+cwic_yellow_fever_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_yellow_fever_vax }
+	clear_variable = CWIC_yellow_fever_vax_bootstrap
+	cwic_yellow_fever_quote_programs = yes
+}
+
+# State scope, separate from the shared mosquito-control multiplier. Existing
+# outbreak eligibility and active waves are never removed by vaccination.
+cwic_yellow_fever_prepare_vaccine_factor = {
+	set_temp_variable = { cwic_yellow_fever_vaccine_factor = 1 }
+	if = {
+		limit = { has_variable = CWIC_yellow_fever_vax_immune_share }
+		subtract_from_temp_variable = { cwic_yellow_fever_vaccine_factor = CWIC_yellow_fever_vax_immune_share }
+		clamp_temp_variable = { var = cwic_yellow_fever_vaccine_factor min = 0 max = 1 }
+	}
+}

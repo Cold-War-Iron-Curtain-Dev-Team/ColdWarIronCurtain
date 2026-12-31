@@ -1,0 +1,443 @@
+# Generic vaccination framework -- no disease-specific dates or coefficients.
+# Country-scope program funding/coverage is provided by the common
+# countermeasure framework; vaccination records live in state scope and
+# follow the territory on ownership changes. No additional state iteration.
+#
+# VACCINE: unique persistent state/country prefix. PROGRAM: national program
+# prefix. Each disease adapter chooses routine, mass and emergency programs,
+# the vaccine profile and availability, and its own protection endpoint.
+# Fractions below are 0-1. Monthly COHORT = share of the population newly
+# eligible; TURNOVER = fraction replaced; WANING = loss of valid protection
+# and vaccination status (eligible for another dose). EFFICACY applies only
+# to newly administered vaccinations; changing technology does not retroactively
+# upgrade existing immunity.
+#
+# Adapter registration order (no disease adapters are active in this module):
+# 1. Register funded national program updates in cwic_countermeasure_monthly_pulse.
+#    Use the prior completed eligible-weight snapshot for cost calculations.
+#    Start/stop and setup transactions are owned by the common framework.
+# 2. In cwic_disease_update_records, reset country aggregates before the owned-state pass.
+# 3. In state scope, initialize known coverage and select profile before advance_state.
+#    Supply the monthly cohort, local access and vaccine-specific parameters.
+#    A missing routine/mass/emergency program uses an unused program prefix.
+# 4. Run the disease lifecycle; optionally review local elimination afterward.
+#    Roll up eligible states in both mutually exclusive existing state passes.
+# 5. Finalize country aggregates after the pass. No extra state loop is required.
+#    Use routine annual units, unvaccinated units or outbreak unvaccinated units
+#    as candidate cost bases for routine, mass or emergency programs, respectively.
+#    The adapter calibrates prices, time availability and coverage targets.
+#
+# Vaccinated share = valid vaccination status, not lifetime doses. Immune share
+# = effective protection against the adapter's specified endpoint. Natural
+# immunity, when modeled, is separate and must not be added without overlap
+# correction. Do not interpret protection against severe disease as prevention
+# of transmission. Clinical/mortality and outbreak effects belong to adapters.
+
+# Country scope. Optional quote/update wrappers keep vaccine efficacy out of
+# program reach. WEIGHT uses the adapter's chosen unit (e.g. millions of people
+# or agricultural building levels), with costs quoted in billions per unit.
+cwic_vaccination_quote_program = {
+	cwic_countermeasure_quote_setup = { PROGRAM = $PROGRAM$ TARGET = $TARGET$ WEIGHT = $WEIGHT$ FIXED = $FIXED$ RATE = $RATE$ PP = $PP$ }
+}
+
+cwic_vaccination_update_program = {
+	cwic_countermeasure_update_program = { PROGRAM = $PROGRAM$ AVAILABLE = $AVAILABLE$ WEIGHT = $WEIGHT$ FIXED = $FIXED$ RATE = $RATE$ BASELINE_SHARE = $BASELINE_SHARE$ DELIVERY = $DELIVERY$ EFFICACY = 1 GROWTH = $GROWTH$ DECAY = $DECAY$ }
+}
+
+# State scope. Seed from known bookmark or legacy coverage ONLY if no
+# existing record. If no historical data is supplied, pass zero for both.
+cwic_vaccination_initialize_state = {
+	# Retain working immunity at 0-10,000 points to avoid losing small cohort
+	# increments early in a program to fraction-level fixed-point rounding.
+	if = {
+		limit = { NOT = { has_variable = $VACCINE$_vaccinated_points } }
+		set_variable = { $VACCINE$_vaccinated_points = $VACCINATED$ }
+		if = {
+			limit = { has_variable = $VACCINE$_vaccinated_share }
+			set_variable = { $VACCINE$_vaccinated_points = $VACCINE$_vaccinated_share }
+		}
+		multiply_variable = { $VACCINE$_vaccinated_points = 10000 }
+	}
+	if = {
+		limit = { NOT = { has_variable = $VACCINE$_immune_points } }
+		set_variable = { $VACCINE$_immune_points = $IMMUNE$ }
+		if = {
+			limit = { has_variable = $VACCINE$_immune_share }
+			set_variable = { $VACCINE$_immune_points = $VACCINE$_immune_share }
+		}
+		multiply_variable = { $VACCINE$_immune_points = 10000 }
+	}
+	if = {
+		limit = { NOT = { has_variable = $VACCINE$_monthly_dose_points } }
+		set_variable = { $VACCINE$_monthly_dose_points = 0 }
+	}
+	cwic_vaccination_sync_state_shares = { VACCINE = $VACCINE$ }
+}
+
+# State scope. Public fractions are derived outputs and not fed back into
+# the working point balances. One point represents 0.01 percentage points.
+cwic_vaccination_sync_state_shares = {
+	clamp_variable = { var = $VACCINE$_vaccinated_points min = 0 max = 10000 }
+	clamp_variable = { var = $VACCINE$_immune_points min = 0 max = 10000 }
+	clamp_variable = { var = $VACCINE$_monthly_dose_points min = 0 max = 10000 }
+	if = {
+		limit = { check_variable = { $VACCINE$_immune_points > $VACCINE$_vaccinated_points } }
+		set_variable = { $VACCINE$_immune_points = $VACCINE$_vaccinated_points }
+	}
+	set_variable = { $VACCINE$_vaccinated_share = $VACCINE$_vaccinated_points }
+	divide_variable = { $VACCINE$_vaccinated_share = 10000 }
+	set_variable = { $VACCINE$_immune_share = $VACCINE$_immune_points }
+	divide_variable = { $VACCINE$_immune_share = 10000 }
+	set_variable = { $VACCINE$_monthly_dose_share = $VACCINE$_monthly_dose_points }
+	divide_variable = { $VACCINE$_monthly_dose_share = 10000 }
+}
+
+# Optional seasonal/strain/episode change, state scope. PROFILE is a numeric
+# adapter-supplied identifier. RETENTION is the fraction of existing valid
+# vaccination/protection retained for the new profile. First assignment
+# preserves any seeded immunity. Repeated calls with the same ID do nothing.
+cwic_vaccination_set_profile = {
+	set_temp_variable = { cwic_vax_profile = $PROFILE$ }
+	if = {
+		limit = { NOT = { has_variable = $VACCINE$_profile } }
+		set_variable = { $VACCINE$_profile = cwic_vax_profile }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = { check_variable = { $VACCINE$_profile = cwic_vax_profile } }
+		}
+		set_temp_variable = { cwic_vax_retention = $RETENTION$ }
+		clamp_temp_variable = { var = cwic_vax_retention min = 0 max = 1 }
+		if = {
+			limit = { OR = { has_variable = $VACCINE$_vaccinated_points has_variable = $VACCINE$_vaccinated_share } }
+			cwic_vaccination_initialize_state = { VACCINE = $VACCINE$ VACCINATED = 0 IMMUNE = 0 }
+			multiply_variable = { $VACCINE$_vaccinated_points = cwic_vax_retention }
+			multiply_variable = { $VACCINE$_immune_points = cwic_vax_retention }
+			cwic_vaccination_sync_state_shares = { VACCINE = $VACCINE$ }
+		}
+		set_variable = { $VACCINE$_profile = cwic_vax_profile }
+	}
+}
+
+# State scope. Get only this month's actually funded delivery, not residual
+# program coverage. The current funded target already incorporates funding and
+# administrative delivery; do not multiply funding a second time. A campaign
+# on its final funded tick still delivers even if months_remaining is now zero.
+# PREV is the country; PROGRAM may be an unused prefix for an absent program.
+cwic_vaccination_get_program_reach = {
+	set_temp_variable = { cwic_vax_program_reach = 0 }
+	if = {
+		limit = {
+			PREV = {
+				has_variable = $PROGRAM$_last_update_month
+				check_variable = { $PROGRAM$_last_update_month = global.CWIC_influenza_calendar_month }
+				check_variable = { $PROGRAM$_funding_ratio > 0 }
+				check_variable = { $PROGRAM$_achievable_target > 0 }
+			}
+		}
+		set_temp_variable = { cwic_vax_program_reach = PREV.$PROGRAM$_coverage }
+		if = {
+			limit = { check_variable = { cwic_vax_program_reach > PREV.$PROGRAM$_achievable_target } }
+			set_temp_variable = { cwic_vax_program_reach = PREV.$PROGRAM$_achievable_target }
+		}
+		clamp_temp_variable = { var = cwic_vax_program_reach min = 0 max = 1 }
+	}
+}
+
+# State scope. DOSES is in working points (0-10000) and cannot exceed the
+# remaining unvaccinated pool. Sequential routine, mass and emergency administration
+# use this same pool, so overlapping campaigns cannot count the same people.
+cwic_vaccination_apply_doses = {
+	set_temp_variable = { cwic_vax_new_doses = $DOSES$ }
+	clamp_temp_variable = { var = cwic_vax_new_doses min = 0 max = 10000 }
+	set_temp_variable = { cwic_vax_remaining = 10000 }
+	subtract_from_temp_variable = { cwic_vax_remaining = $VACCINE$_vaccinated_points }
+	clamp_temp_variable = { var = cwic_vax_remaining min = 0 max = 10000 }
+	if = {
+		limit = { check_variable = { cwic_vax_new_doses > cwic_vax_remaining } }
+		set_temp_variable = { cwic_vax_new_doses = cwic_vax_remaining }
+	}
+	add_to_variable = { $VACCINE$_vaccinated_points = cwic_vax_new_doses }
+	add_to_variable = { $VACCINE$_monthly_dose_points = cwic_vax_new_doses }
+	set_temp_variable = { cwic_vax_dose_efficacy = $EFFICACY$ }
+	clamp_temp_variable = { var = cwic_vax_dose_efficacy min = 0 max = 1 }
+	multiply_temp_variable = { cwic_vax_new_doses = cwic_vax_dose_efficacy }
+	add_to_variable = { $VACCINE$_immune_points = cwic_vax_new_doses }
+}
+
+# State scope. RATE = fraction of remaining eligible population that a mass
+# or emergency campaign can reach per month at full operational delivery.
+cwic_vaccination_apply_campaign = {
+	set_temp_variable = { cwic_vax_campaign_rate = $RATE$ }
+	clamp_temp_variable = { var = cwic_vax_campaign_rate min = 0 max = 1 }
+	if = {
+		limit = { check_variable = { cwic_vax_campaign_rate > 0 } }
+		cwic_vaccination_get_program_reach = { PROGRAM = $PROGRAM$ }
+		set_temp_variable = { cwic_vax_campaign_doses = 10000 }
+		subtract_from_temp_variable = { cwic_vax_campaign_doses = $VACCINE$_vaccinated_points }
+		clamp_temp_variable = { var = cwic_vax_campaign_doses min = 0 max = 10000 }
+		multiply_temp_variable = { cwic_vax_campaign_doses = cwic_vax_campaign_rate }
+		multiply_temp_variable = { cwic_vax_campaign_doses = cwic_vax_program_reach }
+		multiply_temp_variable = { cwic_vax_campaign_doses = cwic_vax_local_delivery }
+		cwic_vaccination_apply_doses = { VACCINE = $VACCINE$ DOSES = cwic_vax_campaign_doses EFFICACY = $EFFICACY$ }
+	}
+}
+
+# State scope. A disease adapter calls BEFORE its lifecycle, once per advancing
+# month for every eligible state or existing immunity record. Existing
+# immunity undergoes turnover/waning even with no active vaccination or no
+# current vaccine availability. No financial transactions run in state scope.
+# LOCAL_DELIVERY is the local access factor, separate from national program
+# delivery. AT_RISK enables the emergency program only in selected states.
+cwic_vaccination_advance_state = {
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			has_variable = global.CWIC_influenza_calendar_month
+			NOT = {
+				AND = {
+					has_variable = $VACCINE$_last_update_month
+					check_variable = { $VACCINE$_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		cwic_vaccination_initialize_state = { VACCINE = $VACCINE$ VACCINATED = 0 IMMUNE = 0 }
+		set_variable = { $VACCINE$_last_update_month = global.CWIC_influenza_calendar_month }
+		set_variable = { $VACCINE$_monthly_dose_points = 0 }
+
+		set_temp_variable = { cwic_vax_turnover = $TURNOVER$ }
+		clamp_temp_variable = { var = cwic_vax_turnover min = 0 max = 1 }
+		set_temp_variable = { cwic_vax_waning = $WANING$ }
+		clamp_temp_variable = { var = cwic_vax_waning min = 0 max = 1 }
+		set_temp_variable = { cwic_vax_retained = 1 }
+		subtract_from_temp_variable = { cwic_vax_retained = cwic_vax_turnover }
+		multiply_variable = { $VACCINE$_vaccinated_points = cwic_vax_retained }
+		multiply_variable = { $VACCINE$_immune_points = cwic_vax_retained }
+		set_temp_variable = { cwic_vax_retained = 1 }
+		subtract_from_temp_variable = { cwic_vax_retained = cwic_vax_waning }
+		multiply_variable = { $VACCINE$_vaccinated_points = cwic_vax_retained }
+		multiply_variable = { $VACCINE$_immune_points = cwic_vax_retained }
+
+		set_temp_variable = { cwic_vax_available = $AVAILABLE$ }
+		set_temp_variable = { cwic_vax_local_delivery = $LOCAL_DELIVERY$ }
+		clamp_temp_variable = { var = cwic_vax_local_delivery min = 0 max = 1 }
+		if = {
+			limit = { check_variable = { cwic_vax_available = 1 } }
+			set_temp_variable = { cwic_vax_routine_doses = $COHORT$ }
+			clamp_temp_variable = { var = cwic_vax_routine_doses min = 0 max = 1 }
+			if = {
+				limit = { check_variable = { cwic_vax_routine_doses > 0 } }
+				cwic_vaccination_get_program_reach = { PROGRAM = $ROUTINE$ }
+				multiply_temp_variable = { cwic_vax_routine_doses = 10000 }
+				multiply_temp_variable = { cwic_vax_routine_doses = cwic_vax_program_reach }
+				multiply_temp_variable = { cwic_vax_routine_doses = cwic_vax_local_delivery }
+				cwic_vaccination_apply_doses = { VACCINE = $VACCINE$ DOSES = cwic_vax_routine_doses EFFICACY = $EFFICACY$ }
+			}
+
+			cwic_vaccination_apply_campaign = { VACCINE = $VACCINE$ PROGRAM = $MASS$ RATE = $MASS_RATE$ EFFICACY = $EFFICACY$ }
+			set_temp_variable = { cwic_vax_at_risk = $AT_RISK$ }
+			if = {
+				limit = { check_variable = { cwic_vax_at_risk = 1 } }
+				cwic_vaccination_apply_campaign = { VACCINE = $VACCINE$ PROGRAM = $EMERGENCY$ RATE = $EMERGENCY_RATE$ EFFICACY = $EFFICACY$ }
+			}
+		}
+		cwic_vaccination_sync_state_shares = { VACCINE = $VACCINE$ }
+	}
+}
+
+# Optional state-scope elimination review, AFTER the disease lifecycle. Quiet
+# means absence of the adapter-defined circulation, not absence of healthcare
+# demand or zero reported cases alone. Use a disease-specific protection and
+# surveillance threshold plus consecutive months of sustained quiet.
+# This marker is verification only: it does not erase disease, prevent
+# importation, declare global eradication, or automatically end vaccination.
+# Verification lapses if any required condition ceases to be met.
+cwic_vaccination_review_state_elimination = {
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			has_variable = global.CWIC_influenza_calendar_month
+			NOT = {
+				AND = {
+					has_variable = $VACCINE$_last_review_month
+					check_variable = { $VACCINE$_last_review_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { $VACCINE$_last_review_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_vax_quiet = $QUIET$ }
+		set_temp_variable = { cwic_vax_surveillance = $SURVEILLANCE$ }
+		set_temp_variable = { cwic_vax_surveillance_required = $SURVEILLANCE_REQUIRED$ }
+		set_temp_variable = { cwic_vax_protection_required = $PROTECTION_REQUIRED$ }
+		set_temp_variable = { cwic_vax_months_required = $MONTHS_REQUIRED$ }
+		clamp_temp_variable = { var = cwic_vax_surveillance min = 0 max = 1 }
+		clamp_temp_variable = { var = cwic_vax_surveillance_required min = 0 max = 1 }
+		clamp_temp_variable = { var = cwic_vax_protection_required min = 0 max = 1 }
+		multiply_temp_variable = { cwic_vax_protection_required = 10000 }
+		round_temp_variable = cwic_vax_months_required
+		clamp_temp_variable = { var = cwic_vax_months_required min = 1 }
+		if = {
+			limit = {
+				check_variable = { cwic_vax_quiet = 1 }
+				has_variable = $VACCINE$_immune_points
+				NOT = {
+					OR = {
+						check_variable = { cwic_vax_surveillance < cwic_vax_surveillance_required }
+						check_variable = { $VACCINE$_immune_points < cwic_vax_protection_required }
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { has_variable = $VACCINE$_quiet_months } }
+				set_variable = { $VACCINE$_quiet_months = 0 }
+			}
+			if = {
+				limit = { check_variable = { $VACCINE$_quiet_months < cwic_vax_months_required } }
+				add_to_variable = { $VACCINE$_quiet_months = 1 }
+			}
+			set_variable = { $VACCINE$_verified_eliminated = 0 }
+			if = {
+				limit = { NOT = { check_variable = { $VACCINE$_quiet_months < cwic_vax_months_required } } }
+				set_variable = { $VACCINE$_verified_eliminated = 1 }
+			}
+		}
+		else = {
+			set_variable = { $VACCINE$_quiet_months = 0 }
+			set_variable = { $VACCINE$_verified_eliminated = 0 }
+		}
+	}
+}
+
+# Country scope. Call before the shared owned-state pass, every refresh.
+# Unit weight is chosen consistently by the adapter (e.g. millions of people
+# or agricultural asset levels). The resulting weighted dose units are not
+# automatically literal injections or headcounts.
+cwic_vaccination_reset_rollup = {
+	set_variable = { $VACCINE$_national_eligible_units = 0 }
+	set_variable = { $VACCINE$_national_vaccinated_units = 0 }
+	set_variable = { $VACCINE$_national_immune_units = 0 }
+	set_variable = { $VACCINE$_national_unvaccinated_units = 0 }
+	set_variable = { $VACCINE$_national_unprotected_units = 0 }
+	set_variable = { $VACCINE$_national_routine_monthly_units = 0 }
+	set_variable = { $VACCINE$_national_routine_annual_units = 0 }
+	set_variable = { $VACCINE$_national_outbreak_units = 0 }
+	set_variable = { $VACCINE$_national_outbreak_unvaccinated_units = 0 }
+	set_variable = { $VACCINE$_national_monthly_dose_units = 0 }
+	set_variable = { $VACCINE$_national_eligible_states = 0 }
+	set_variable = { $VACCINE$_national_verified_states = 0 }
+	set_variable = { $VACCINE$_national_vaccinated_share = 0 }
+	set_variable = { $VACCINE$_national_immune_share = 0 }
+}
+
+# State scope, after lifecycle and optional elimination review. Only call
+# once per eligible state; the country aggregates are rebuilt from scratch.
+# Zero-record eligible states belong in the denominator, not just vaccinated
+# states. AT_RISK is the same emergency-target definition the adapter uses
+# for administration. Rollups can run on nonadvancing refreshes.
+cwic_vaccination_rollup_state = {
+	set_temp_variable = { cwic_vax_roll_weight = $UNIT_WEIGHT$ }
+	clamp_temp_variable = { var = cwic_vax_roll_weight min = 0 }
+	set_temp_variable = { cwic_vax_roll_vaccinated = 0 }
+	set_temp_variable = { cwic_vax_roll_immune = 0 }
+	if = {
+		limit = { has_variable = $VACCINE$_vaccinated_points }
+		set_temp_variable = { cwic_vax_roll_vaccinated = $VACCINE$_vaccinated_points }
+	}
+	if = {
+		limit = { has_variable = $VACCINE$_immune_points }
+		set_temp_variable = { cwic_vax_roll_immune = $VACCINE$_immune_points }
+	}
+	clamp_temp_variable = { var = cwic_vax_roll_vaccinated min = 0 max = 10000 }
+	clamp_temp_variable = { var = cwic_vax_roll_immune min = 0 max = 10000 }
+	divide_temp_variable = { cwic_vax_roll_vaccinated = 10000 }
+	multiply_temp_variable = { cwic_vax_roll_vaccinated = cwic_vax_roll_weight }
+	divide_temp_variable = { cwic_vax_roll_immune = 10000 }
+	multiply_temp_variable = { cwic_vax_roll_immune = cwic_vax_roll_weight }
+	add_to_variable = { PREV.$VACCINE$_national_eligible_units = cwic_vax_roll_weight }
+	add_to_variable = { PREV.$VACCINE$_national_vaccinated_units = cwic_vax_roll_vaccinated }
+	add_to_variable = { PREV.$VACCINE$_national_immune_units = cwic_vax_roll_immune }
+	add_to_variable = { PREV.$VACCINE$_national_eligible_states = 1 }
+
+	set_temp_variable = { cwic_vax_roll_cohort = $COHORT$ }
+	clamp_temp_variable = { var = cwic_vax_roll_cohort min = 0 max = 1 }
+	multiply_temp_variable = { cwic_vax_roll_cohort = cwic_vax_roll_weight }
+	add_to_variable = { PREV.$VACCINE$_national_routine_monthly_units = cwic_vax_roll_cohort }
+	set_temp_variable = { cwic_vax_roll_annual = $COHORT$ }
+	multiply_temp_variable = { cwic_vax_roll_annual = 12 }
+	clamp_temp_variable = { var = cwic_vax_roll_annual min = 0 max = 1 }
+	multiply_temp_variable = { cwic_vax_roll_annual = cwic_vax_roll_weight }
+	add_to_variable = { PREV.$VACCINE$_national_routine_annual_units = cwic_vax_roll_annual }
+
+	set_temp_variable = { cwic_vax_roll_at_risk = $AT_RISK$ }
+	if = {
+		limit = { check_variable = { cwic_vax_roll_at_risk = 1 } }
+		add_to_variable = { PREV.$VACCINE$_national_outbreak_units = cwic_vax_roll_weight }
+		set_temp_variable = { cwic_vax_roll_target = cwic_vax_roll_weight }
+		subtract_from_temp_variable = { cwic_vax_roll_target = cwic_vax_roll_vaccinated }
+		clamp_temp_variable = { var = cwic_vax_roll_target min = 0 }
+		add_to_variable = { PREV.$VACCINE$_national_outbreak_unvaccinated_units = cwic_vax_roll_target }
+	}
+	if = {
+		limit = {
+			has_variable = global.CWIC_influenza_calendar_month
+			has_variable = $VACCINE$_last_update_month
+			check_variable = { $VACCINE$_last_update_month = global.CWIC_influenza_calendar_month }
+			has_variable = $VACCINE$_monthly_dose_points
+		}
+		set_temp_variable = { cwic_vax_roll_doses = $VACCINE$_monthly_dose_points }
+		divide_temp_variable = { cwic_vax_roll_doses = 10000 }
+		multiply_temp_variable = { cwic_vax_roll_doses = cwic_vax_roll_weight }
+		add_to_variable = { PREV.$VACCINE$_national_monthly_dose_units = cwic_vax_roll_doses }
+	}
+	if = {
+		limit = { has_variable = $VACCINE$_verified_eliminated check_variable = { $VACCINE$_verified_eliminated = 1 } }
+		add_to_variable = { PREV.$VACCINE$_national_verified_states = 1 }
+	}
+}
+
+# Country scope. After the state pass, finalize weighted immunity/coverage and
+# program cost bases. The next funding pulse uses this completed snapshot.
+cwic_vaccination_finish_rollup = {
+	set_variable = { $VACCINE$_national_unvaccinated_units = $VACCINE$_national_eligible_units }
+	subtract_from_variable = { $VACCINE$_national_unvaccinated_units = $VACCINE$_national_vaccinated_units }
+	clamp_variable = { var = $VACCINE$_national_unvaccinated_units min = 0 }
+	set_variable = { $VACCINE$_national_unprotected_units = $VACCINE$_national_eligible_units }
+	subtract_from_variable = { $VACCINE$_national_unprotected_units = $VACCINE$_national_immune_units }
+	clamp_variable = { var = $VACCINE$_national_unprotected_units min = 0 }
+	set_variable = { $VACCINE$_national_vaccinated_share = 0 }
+	set_variable = { $VACCINE$_national_immune_share = 0 }
+	if = {
+		limit = { check_variable = { $VACCINE$_national_eligible_units > 0 } }
+		set_variable = { $VACCINE$_national_vaccinated_share = $VACCINE$_national_vaccinated_units }
+		divide_variable = { $VACCINE$_national_vaccinated_share = $VACCINE$_national_eligible_units }
+		clamp_variable = { var = $VACCINE$_national_vaccinated_share min = 0 max = 1 }
+		set_variable = { $VACCINE$_national_immune_share = $VACCINE$_national_immune_units }
+		divide_variable = { $VACCINE$_national_immune_share = $VACCINE$_national_eligible_units }
+		clamp_variable = { var = $VACCINE$_national_immune_share min = 0 max = 1 }
+	}
+}
+
+# Country scope. Quote full monthly upkeep and a three-month AI cash reserve.
+cwic_vaccination_quote_upkeep = {
+	set_variable = { $PROGRAM$_quoted_upkeep = $WEIGHT$ }
+	multiply_variable = { $PROGRAM$_quoted_upkeep = $RATE$ }
+	multiply_variable = { $PROGRAM$_quoted_upkeep = $PROGRAM$_quoted_target }
+	add_to_variable = { $PROGRAM$_quoted_upkeep = $FIXED$ }
+	set_variable = { $PROGRAM$_ai_reserve = $PROGRAM$_quoted_upkeep }
+	multiply_variable = { $PROGRAM$_ai_reserve = 3 }
+	add_to_variable = { $PROGRAM$_ai_reserve = $PROGRAM$_quoted_setup }
+}
+
+# Country scope. Temporary veterinary service-delivery proxy, independent of
+# human healthcare capacity, until dedicated veterinary infrastructure exists.
+cwic_vaccination_prepare_veterinary_delivery = {
+	set_temp_variable = { cwic_vax_veterinary_delivery = 0.5 }
+	if = {
+		limit = { has_variable = National_HDI }
+		set_temp_variable = { cwic_vax_veterinary_hdi = National_HDI }
+		clamp_temp_variable = { var = cwic_vax_veterinary_hdi min = 0 max = 1 }
+		multiply_temp_variable = { cwic_vax_veterinary_hdi = 0.5 }
+		add_to_temp_variable = { cwic_vax_veterinary_delivery = cwic_vax_veterinary_hdi }
+	}
+}

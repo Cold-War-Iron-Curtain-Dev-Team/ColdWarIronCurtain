@@ -1,0 +1,26 @@
+# Requires a fresh setup quote. Country-scope; the caller checks disease
+# eligibility and availability separately. No cash requirement with economy off.
+cwic_countermeasure_can_start = {
+	has_variable = $PROGRAM$_quoted_setup
+	has_variable = $PROGRAM$_quoted_pp
+	has_variable = $PROGRAM$_quoted_target
+	check_variable = { $PROGRAM$_quoted_target > 0 }
+	NOT = {
+		AND = {
+			has_variable = $PROGRAM$_months_remaining
+			OR = {
+				check_variable = { $PROGRAM$_months_remaining = -1 }
+				check_variable = { $PROGRAM$_months_remaining > 0 }
+			}
+		}
+	}
+	NOT = { has_political_power < var:$PROGRAM$_quoted_pp }
+	OR = {
+		cwic_economy_disabled = yes
+		check_variable = { $PROGRAM$_quoted_setup = 0 }
+		AND = {
+			has_variable = currentMoney
+			NOT = { check_variable = { currentMoney < $PROGRAM$_quoted_setup } }
+		}
+	}
+}

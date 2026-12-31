@@ -1,0 +1,99 @@
+# Baseline eligibility persists at zero live burden, allowing prevention.
+cwic_vcontrol_endemic_eligible = {
+	OR = {
+		has_variable = $DISEASE$_baseline_burden
+		AND = { has_variable = $DISEASE$_burden check_variable = { $DISEASE$_burden > 0 } }
+		AND = { has_variable = $DISEASE$_healthcare_demand check_variable = { $DISEASE$_healthcare_demand > 0 } }
+	}
+}
+
+cwic_vcontrol_mosquito_eligible = {
+	OR = {
+		cwic_vector_state_has_eligibility = yes
+		cwic_vector_state_has_record = yes
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_malaria }
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_lymphatic_filariasis }
+	}
+}
+
+cwic_vcontrol_indoor_eligible = {
+	OR = {
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_malaria }
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_leishmaniasis }
+	}
+}
+
+cwic_vcontrol_environment_eligible = {
+	OR = {
+		cwic_vcontrol_mosquito_eligible = yes
+		cwic_vcontrol_indoor_eligible = yes
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_sleeping_sickness }
+		cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_onchocerciasis }
+	}
+}
+
+cwic_vcontrol_blackfly_unlocked = { date > 1973.12.31 }
+
+cwic_vcontrol_can_establish = {
+	has_variable = CWIC_vcontrol_weights_ready
+	check_variable = { $PROGRAM$_weight > 0 }
+	any_owned_state = { always = yes }
+}
+
+cwic_vcontrol_program_active = {
+	has_variable = $PROGRAM$_months_remaining
+	OR = { check_variable = { $PROGRAM$_months_remaining = -1 } check_variable = { $PROGRAM$_months_remaining > 0 } }
+}
+
+cwic_vcontrol_any_eligible = {
+	has_variable = CWIC_vcontrol_weights_ready
+	any_owned_state = { always = yes }
+	OR = {
+		check_variable = { CWIC_vcontrol_mosquito_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_mosquito }
+		check_variable = { CWIC_vcontrol_emergency_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_emergency }
+		check_variable = { CWIC_vcontrol_indoor_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_indoor }
+		check_variable = { CWIC_vcontrol_tsetse_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_tsetse }
+		check_variable = { CWIC_vcontrol_sand_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_sand }
+		check_variable = { CWIC_vcontrol_blackfly_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_blackfly }
+		check_variable = { CWIC_vcontrol_environment_weight > 0 }
+		cwic_vcontrol_program_active = { PROGRAM = CWIC_vcontrol_environment }
+	}
+}
+
+cwic_vcontrol_ai_has_reserve = {
+	OR = {
+		cwic_economy_disabled = yes
+		AND = { has_variable = currentMoney NOT = { check_variable = { currentMoney < $PROGRAM$_ai_reserve } } }
+	}
+}
+
+cwic_vcontrol_ai_mosquito_needed = {
+	OR = {
+		cwic_vector_country_has_outbreak = yes
+		check_variable = { CWIC_malaria_national_burden > 0.2 }
+		check_variable = { CWIC_lymphatic_filariasis_national_burden > 0.2 }
+	}
+}
+cwic_vcontrol_ai_indoor_needed = {
+	OR = {
+		check_variable = { CWIC_malaria_national_burden > 0.2 }
+		check_variable = { CWIC_leishmaniasis_national_burden > 0.2 }
+	}
+}
+cwic_vcontrol_ai_tsetse_needed = { check_variable = { CWIC_sleeping_sickness_national_burden > 0.2 } }
+cwic_vcontrol_ai_sand_needed = { check_variable = { CWIC_leishmaniasis_national_burden > 0.2 } }
+cwic_vcontrol_ai_blackfly_needed = { check_variable = { CWIC_onchocerciasis_national_burden > 0.2 } }
+cwic_vcontrol_ai_environment_needed = {
+	OR = {
+		cwic_vcontrol_ai_mosquito_needed = yes
+		cwic_vcontrol_ai_indoor_needed = yes
+		cwic_vcontrol_ai_tsetse_needed = yes
+		cwic_vcontrol_ai_blackfly_needed = yes
+	}
+}

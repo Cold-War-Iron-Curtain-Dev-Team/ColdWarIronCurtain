@@ -8,6 +8,11 @@ cwic_smallpox_initialize_bookmark = {
 
 cwic_smallpox_review_global_status = {
 	if = {
+		limit = { NOT = { has_global_flag = cwic_smallpox_vax_review_initialized } }
+		set_global_flag = cwic_smallpox_vax_review_initialized
+		set_variable = { global.CWIC_smallpox_clean_reviews = 0 }
+	}
+	if = {
 		limit = {
 			NOT = { has_global_flag = cwic_smallpox_eradicated }
 			date > 1966.12.31
@@ -59,21 +64,173 @@ cwic_smallpox_certify_eradication = {
 	news_event = { id = cwic_smallpox.1 }
 }
 
+# Vaccination and surveillance adapter; cost rates are provisional game
+# coefficients in billions per eligible million. Legacy progress is migrated
+# once into the new persistent vaccination records, never counted twice.
 cwic_smallpox_prepare_country = {
-	set_temp_variable = { cwic_smallpox_control_gain = 0.001 }
 	if = {
-		limit = { date > 1966.12.31 }
-		set_temp_variable = { cwic_smallpox_control_gain = CWIC_healthcare_effective_capacity }
-		divide_temp_variable = { cwic_smallpox_control_gain = 100000 }
-		add_to_temp_variable = { cwic_smallpox_control_gain = 0.0065 }
+		limit = { NOT = { has_variable = CWIC_smallpox_vax_initialized } }
+		set_variable = { CWIC_smallpox_vax_initialized = 1 }
+		set_variable = { CWIC_smallpox_vax_bootstrap = CWIC_healthcare_effective_capacity }
+		divide_variable = { CWIC_smallpox_vax_bootstrap = 125 }
+		clamp_variable = { var = CWIC_smallpox_vax_bootstrap min = 0 max = 1 }
+		if = {
+			limit = { cwic_smallpox_natural_circulation_allowed = yes }
+			if = {
+				limit = { has_country_flag = cwic_smallpox_national_program }
+				# Honor the legacy decision's setup purchase. Ongoing funding is new.
+				set_variable = { CWIC_smallpox_routine_program_months_remaining = -1 }
+				set_variable = { CWIC_smallpox_routine_program_target = 1 }
+				set_variable = { CWIC_smallpox_routine_program_coverage = 0.5 }
+				set_variable = { CWIC_smallpox_mass_program_months_remaining = 24 }
+				set_variable = { CWIC_smallpox_mass_program_target = 1 }
+				set_variable = { CWIC_smallpox_mass_program_coverage = 0 }
+				set_variable = { CWIC_smallpox_surveillance_program_months_remaining = -1 }
+				set_variable = { CWIC_smallpox_surveillance_program_target = 1 }
+				set_variable = { CWIC_smallpox_surveillance_program_coverage = 0 }
+			}
+			else_if = {
+				# Opening-bookmark proxy for established routine vaccination.
+				limit = { date < 1949.2.1 check_variable = { CWIC_smallpox_vax_bootstrap > 0.4 } }
+				set_variable = { CWIC_smallpox_routine_program_months_remaining = -1 }
+				set_variable = { CWIC_smallpox_routine_program_target = 1 }
+				set_variable = { CWIC_smallpox_routine_program_coverage = 0.5 }
+			}
+		}
+		clr_country_flag = cwic_smallpox_national_program
 	}
+}
+
+cwic_smallpox_quote_programs = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_smallpox_routine_program TARGET = 1 WEIGHT = CWIC_smallpox_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 PP = 20 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_smallpox_mass_program TARGET = 1 WEIGHT = CWIC_smallpox_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.004 PP = 35 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_smallpox_emergency_program TARGET = 1 WEIGHT = CWIC_smallpox_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_smallpox_surveillance_program TARGET = 1 WEIGHT = CWIC_smallpox_surveillance_weight FIXED = 0.001 RATE = 0.002 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_smallpox_routine_program WEIGHT = CWIC_smallpox_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_smallpox_mass_program WEIGHT = CWIC_smallpox_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_smallpox_emergency_program WEIGHT = CWIC_smallpox_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_smallpox_surveillance_program WEIGHT = CWIC_smallpox_surveillance_weight FIXED = 0.001 RATE = 0.001 }
+}
+
+cwic_smallpox_update_programs = {
 	if = {
-		limit = { has_country_flag = cwic_smallpox_national_program }
-		set_temp_variable = { cwic_smallpox_program_bonus = CWIC_healthcare_effective_capacity }
-		divide_temp_variable = { cwic_smallpox_program_bonus = 10000 }
-		add_to_temp_variable = { cwic_smallpox_program_bonus = 0.012 }
-		add_to_temp_variable = { cwic_smallpox_control_gain = cwic_smallpox_program_bonus }
+		limit = { has_variable = CWIC_smallpox_vax_national_eligible_units }
+		set_temp_variable = { cwic_smallpox_natural_available = 0 }
+		if = { limit = { cwic_smallpox_natural_circulation_allowed = yes } set_temp_variable = { cwic_smallpox_natural_available = 1 } }
+		else = {
+			# Certification ends natural-circulation programs, not residual immunity.
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_routine_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_routine_program } }
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_mass_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_mass_program } }
+			if = { limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_smallpox_surveillance_program } } cwic_countermeasure_stop_program = { PROGRAM = CWIC_smallpox_surveillance_program } }
+		}
+		set_temp_variable = { cwic_smallpox_emergency_available = 0 }
+		if = { limit = { check_variable = { CWIC_smallpox_vax_national_outbreak_unvaccinated_units > 0 } } set_temp_variable = { cwic_smallpox_emergency_available = 1 } }
+		set_temp_variable = { cwic_smallpox_vaccine_delivery = CWIC_countermeasure_health_delivery }
+		# The 1967 international campaign era improves minimum logistical reach,
+		# but does not provide free administrations or waive program funding.
+		if = { limit = { date > 1966.12.31 } clamp_temp_variable = { var = cwic_smallpox_vaccine_delivery min = 0.45 max = 1 } }
+		set_temp_variable = { cwic_smallpox_surveillance_delivery = CWIC_countermeasure_health_delivery }
+		multiply_temp_variable = { cwic_smallpox_surveillance_delivery = 0.5 }
+		add_to_temp_variable = { cwic_smallpox_surveillance_delivery = 0.5 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_smallpox_routine_program AVAILABLE = cwic_smallpox_natural_available WEIGHT = CWIC_smallpox_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.005 BASELINE_SHARE = 0 DELIVERY = cwic_smallpox_vaccine_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_smallpox_emergency_program AVAILABLE = cwic_smallpox_emergency_available WEIGHT = CWIC_smallpox_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 BASELINE_SHARE = 0 DELIVERY = cwic_smallpox_vaccine_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_smallpox_mass_program AVAILABLE = cwic_smallpox_natural_available WEIGHT = CWIC_smallpox_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = cwic_smallpox_vaccine_delivery GROWTH = 0.2 DECAY = 0.1 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_smallpox_surveillance_program AVAILABLE = cwic_smallpox_natural_available WEIGHT = CWIC_smallpox_surveillance_weight FIXED = 0.001 RATE = 0.001 BASELINE_SHARE = 0 DELIVERY = cwic_smallpox_surveillance_delivery GROWTH = 0.15 DECAY = 0.1 }
 	}
+}
+
+# State initialization differentiates historically affected and unaffected
+# areas using the existing eligibility flag, not invented historical datasets.
+cwic_smallpox_vaccinate_state = {
+	if = {
+		limit = { OR = { state_population_k > 0 has_state_flag = cwic_smallpox_outbreak_eligible } }
+		if = {
+			limit = { NOT = { has_variable = CWIC_smallpox_vax_vaccinated_points } }
+			set_temp_variable = { cwic_smallpox_seed = 0 }
+			if = {
+				limit = { PREV = { has_variable = CWIC_smallpox_vax_bootstrap } }
+				set_temp_variable = { cwic_smallpox_seed = PREV.CWIC_smallpox_vax_bootstrap }
+				if = {
+					limit = { NOT = { cwic_smallpox_natural_circulation_allowed = yes } }
+					multiply_temp_variable = { cwic_smallpox_seed = 0.4 }
+					add_to_temp_variable = { cwic_smallpox_seed = 0.55 }
+				}
+				else_if = {
+					limit = { has_state_flag = cwic_smallpox_outbreak_eligible }
+					multiply_temp_variable = { cwic_smallpox_seed = 0.4 }
+					add_to_temp_variable = { cwic_smallpox_seed = 0.15 }
+				}
+				else = {
+					multiply_temp_variable = { cwic_smallpox_seed = 0.45 }
+					add_to_temp_variable = { cwic_smallpox_seed = 0.45 }
+				}
+			}
+			if = {
+				limit = { has_variable = CWIC_smallpox_control_progress check_variable = { CWIC_smallpox_control_progress > cwic_smallpox_seed } }
+				set_temp_variable = { cwic_smallpox_seed = CWIC_smallpox_control_progress }
+			}
+			clamp_temp_variable = { var = cwic_smallpox_seed min = 0 max = 1 }
+			set_temp_variable = { cwic_smallpox_seed_immune = cwic_smallpox_seed }
+			multiply_temp_variable = { cwic_smallpox_seed_immune = 0.96 }
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_smallpox_vax VACCINATED = cwic_smallpox_seed IMMUNE = cwic_smallpox_seed_immune }
+			clear_variable = CWIC_smallpox_control_progress
+			# Old readiness was a permanent flag, not a surveillance result.
+			clr_state_flag = cwic_smallpox_surveillance_ready
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_smallpox_at_risk = 0 }
+			if = { limit = { cwic_smallpox_state_has_active_record = yes } set_temp_variable = { cwic_smallpox_at_risk = 1 } }
+			set_temp_variable = { cwic_smallpox_vax_available = 0 }
+			if = {
+				limit = { OR = { cwic_smallpox_natural_circulation_allowed = yes check_variable = { cwic_smallpox_at_risk = 1 } } }
+				set_temp_variable = { cwic_smallpox_vax_available = 1 }
+			}
+			cwic_vaccination_advance_state = { VACCINE = CWIC_smallpox_vax ROUTINE = CWIC_smallpox_routine_program MASS = CWIC_smallpox_mass_program EMERGENCY = CWIC_smallpox_emergency_program AVAILABLE = cwic_smallpox_vax_available LOCAL_DELIVERY = 1 COHORT = 0.003 TURNOVER = 0.002 WANING = 0.001 EFFICACY = 0.96 MASS_RATE = 0.2 EMERGENCY_RATE = 0.25 AT_RISK = cwic_smallpox_at_risk }
+		}
+	}
+}
+
+# Review after the outbreak lifecycle. Funded surveillance is distinct from
+# immunization. The generic review can lapse; certification remains global.
+cwic_smallpox_review_state_control = {
+	if = {
+		limit = {
+			cwic_smallpox_natural_circulation_allowed = yes
+			has_state_flag = cwic_smallpox_outbreak_eligible
+			check_variable = { cwic_disease_advance_month = 1 }
+		}
+		set_temp_variable = { cwic_smallpox_quiet = 1 }
+		if = { limit = { cwic_smallpox_state_has_active_record = yes } set_temp_variable = { cwic_smallpox_quiet = 0 } }
+		cwic_vaccination_get_program_reach = { PROGRAM = CWIC_smallpox_surveillance_program }
+		cwic_vaccination_review_state_elimination = { VACCINE = CWIC_smallpox_vax QUIET = cwic_smallpox_quiet SURVEILLANCE = cwic_vax_program_reach SURVEILLANCE_REQUIRED = 0.45 PROTECTION_REQUIRED = 0.85 MONTHS_REQUIRED = 3 }
+		if = {
+			limit = { check_variable = { CWIC_smallpox_vax_verified_eliminated = 1 } }
+			set_state_flag = cwic_smallpox_surveillance_ready
+		}
+		else = { clr_state_flag = cwic_smallpox_surveillance_ready }
+	}
+}
+
+cwic_smallpox_rollup_vaccination = {
+	if = {
+		limit = { OR = { state_population_k > 0 has_state_flag = cwic_smallpox_outbreak_eligible } }
+		set_temp_variable = { cwic_smallpox_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_smallpox_vax_pop = 1000 }
+		set_temp_variable = { cwic_smallpox_at_risk = 0 }
+		if = { limit = { cwic_smallpox_state_has_active_record = yes } set_temp_variable = { cwic_smallpox_at_risk = 1 } }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_smallpox_vax UNIT_WEIGHT = cwic_smallpox_vax_pop COHORT = 0.003 AT_RISK = cwic_smallpox_at_risk }
+		if = {
+			limit = { cwic_smallpox_natural_circulation_allowed = yes has_state_flag = cwic_smallpox_outbreak_eligible }
+			add_to_variable = { PREV.CWIC_smallpox_surveillance_weight = cwic_smallpox_vax_pop }
+		}
+	}
+}
+
+cwic_smallpox_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_smallpox_vax }
+	clear_variable = CWIC_smallpox_vax_bootstrap
+	cwic_smallpox_quote_programs = yes
 }
 
 cwic_smallpox_update_state = {
@@ -95,10 +252,6 @@ cwic_smallpox_update_state = {
 		}
 		set_variable = { CWIC_smallpox_last_update_month = global.CWIC_influenza_calendar_month }
 		if = {
-			limit = { cwic_smallpox_state_needs_control = yes }
-			cwic_smallpox_update_state_control = yes
-		}
-		if = {
 			limit = { has_variable = CWIC_smallpox_wave_onset }
 			cwic_smallpox_advance_wave = yes
 		}
@@ -117,22 +270,13 @@ cwic_smallpox_update_state = {
 	}
 }
 
-cwic_smallpox_update_state_control = {
-	if = {
-		limit = { NOT = { has_variable = CWIC_smallpox_control_progress } }
-		set_variable = { CWIC_smallpox_control_progress = 0 }
-	}
-	add_to_variable = { CWIC_smallpox_control_progress = cwic_smallpox_control_gain }
-	clamp_variable = { var = CWIC_smallpox_control_progress min = 0 max = 1 }
-	if = {
-		limit = { check_variable = { CWIC_smallpox_control_progress > 0.899 } }
-		set_state_flag = cwic_smallpox_surveillance_ready
-	}
-}
-
 cwic_smallpox_roll_wave = {
 	set_temp_variable = { cwic_smallpox_risk = 1 }
-	subtract_from_temp_variable = { cwic_smallpox_risk = CWIC_smallpox_control_progress }
+	if = {
+		limit = { has_variable = CWIC_smallpox_vax_immune_share }
+		subtract_from_temp_variable = { cwic_smallpox_risk = CWIC_smallpox_vax_immune_share }
+	}
+	clamp_temp_variable = { var = cwic_smallpox_risk min = 0 max = 1 }
 	multiply_temp_variable = { cwic_smallpox_risk = 0.018 }
 	set_temp_variable = { cwic_smallpox_roll = random }
 	if = {

@@ -1,0 +1,38 @@
+# Shared public health surveillance services (country scope).
+# Rates are provisional balance values in billions per million inhabitants.
+# Reuse the sanitation population snapshot: no separate state iteration.
+# Coverage is operational reach, not a probability of detecting an outbreak.
+# Disease adapters will consume these values separately from true burden,
+# historic recognition, immunity, treatment and mortality calculations.
+
+cwic_surveillance_quote_programs = {
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_surveillance_routine TARGET = 0.9 WEIGHT = CWIC_sanitation_population_millions FIXED = 0.003 RATE = 0.0008 PP = 25 }
+	set_variable = { CWIC_surveillance_routine_quoted_upkeep = { value = CWIC_sanitation_population_millions multiply = 0.0004 multiply = 0.9 add = 0.001 } }
+	set_variable = { CWIC_surveillance_routine_ai_reserve = { value = CWIC_surveillance_routine_quoted_upkeep multiply = 3 add = CWIC_surveillance_routine_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_surveillance_screening TARGET = 0.9 WEIGHT = CWIC_sanitation_population_millions FIXED = 0.006 RATE = 0.0015 PP = 35 }
+	set_variable = { CWIC_surveillance_screening_quoted_upkeep = { value = CWIC_sanitation_population_millions multiply = 0.0008 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_surveillance_screening_ai_reserve = { value = CWIC_surveillance_screening_quoted_upkeep multiply = 3 add = CWIC_surveillance_screening_quoted_setup } }
+}
+
+cwic_surveillance_update_programs = {
+	if = {
+		limit = { has_variable = CWIC_sanitation_weights_ready }
+		# Reporting administration is distinct from clinical delivery.
+		set_variable = { CWIC_surveillance_routine_delivery = 0.5 }
+		if = {
+			limit = { has_variable = National_HDI }
+			set_temp_variable = { cwic_surveillance_hdi = National_HDI }
+			clamp_temp_variable = { var = cwic_surveillance_hdi min = 0 max = 1 }
+			multiply_temp_variable = { cwic_surveillance_hdi = 0.5 }
+			add_to_variable = { CWIC_surveillance_routine_delivery = cwic_surveillance_hdi }
+		}
+		set_temp_variable = { cwic_surveillance_available = 0 }
+		if = {
+			limit = { cwic_surveillance_can_establish = yes }
+			set_temp_variable = { cwic_surveillance_available = 1 }
+		}
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_surveillance_routine AVAILABLE = cwic_surveillance_available WEIGHT = CWIC_sanitation_population_millions FIXED = 0.001 RATE = 0.0004 BASELINE_SHARE = 0 DELIVERY = CWIC_surveillance_routine_delivery EFFICACY = 1 GROWTH = 0.08 DECAY = 0.03 }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_surveillance_screening AVAILABLE = cwic_surveillance_available WEIGHT = CWIC_sanitation_population_millions FIXED = 0.002 RATE = 0.0008 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery EFFICACY = 1 GROWTH = 0.06 DECAY = 0.04 }
+	}
+}

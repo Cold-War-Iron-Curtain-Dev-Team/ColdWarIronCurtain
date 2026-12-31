@@ -1,0 +1,321 @@
+# CWIC public health program framework -- country scope.
+# No disease-specific coefficients or availability dates belong here.
+# Programs supply unique persistent variable prefixes (PROGRAM), their own
+# eligible WEIGHT (e.g. millions of people, agricultural levels, or other
+# explicitly documented units), monetary rates in billions per weight unit,
+# and independent policy target, delivery, funding, speed and efficacy inputs.
+#
+# Coverage/target/delivery/funding/efficacy are 0-1. Growth and decay are maximum
+# absolute coverage changes per month, not relative percentage changes.
+# Coverage is operational program reach, NOT biological immunity: vaccine
+# immunity, disease-specific treatment outcomes and eradication remain in the
+# relevant disease modules. Availability is a current caller-supplied 0/1.
+#
+# Initialization and nonadvancing disease refreshes never charge money or
+# progress coverage. All program registrations are explicit calls below,
+# with a stable priority order when several programs compete for cash.
+# No state loops: use national rollups from the shared disease pass or cached
+# economic inputs, or prepare a local weighting in a disease-specific wrapper.
+#
+# Each program owns setup and upkeep rates. BASELINE_SHARE is the fraction of
+# upkeep already allocated from ordinary sector spending by the caller; do
+# not allocate the same budget to several programs. Only incremental upkeep
+# is debited from cash, after the normal financial pulse. Its requested/paid/
+# unfunded totals are separate from ordinary healthcare expenditure.
+# Economy disabled: no cash debit, monetary funding constraint waived, PP
+# remains required. No forced borrowing.
+
+# Prepare a quote, without changing an active program or spending resources.
+# TARGET is desired coverage; WEIGHT is the eligible population/asset weight.
+# FIXED is startup overhead, RATE is incremental startup cost at full reach.
+# PP is chosen by program type, not multiplied by population.
+cwic_countermeasure_quote_setup = {
+	set_variable = { $PROGRAM$_quoted_target = $TARGET$ }
+	clamp_variable = { var = $PROGRAM$_quoted_target min = 0 max = 1 }
+	set_variable = { $PROGRAM$_quoted_pp = $PP$ }
+	clamp_variable = { var = $PROGRAM$_quoted_pp min = 0 }
+	set_temp_variable = { cwic_cm_quote_weight = $WEIGHT$ }
+	clamp_temp_variable = { var = cwic_cm_quote_weight min = 0 }
+	set_temp_variable = { cwic_cm_quote_fixed = $FIXED$ }
+	clamp_temp_variable = { var = cwic_cm_quote_fixed min = 0 }
+	set_temp_variable = { cwic_cm_quote_rate = $RATE$ }
+	clamp_temp_variable = { var = cwic_cm_quote_rate min = 0 }
+	set_variable = { $PROGRAM$_quoted_setup = cwic_cm_quote_weight }
+	multiply_variable = { $PROGRAM$_quoted_setup = cwic_cm_quote_rate }
+	multiply_variable = { $PROGRAM$_quoted_setup = $PROGRAM$_quoted_target }
+	add_to_variable = { $PROGRAM$_quoted_setup = cwic_cm_quote_fixed }
+}
+
+# Call immediately after preparing the quote; caller owns tech/era/eligibility
+# gates in the decision and must leave displayed decision cost at zero if this
+# effect pays PP. DURATION = -1 for ongoing, positive months for campaigns.
+# Start is all-or-nothing; never overwrite a running program.
+cwic_countermeasure_start_program = {
+	set_temp_variable = { cwic_cm_start_duration = $DURATION$ }
+	set_temp_variable = { cwic_cm_start_available = $AVAILABLE$ }
+	set_temp_variable = { cwic_cm_start_success = 0 }
+	if = {
+		limit = {
+			cwic_countermeasure_can_start = { PROGRAM = $PROGRAM$ }
+			check_variable = { cwic_cm_start_available = 1 }
+			OR = {
+				check_variable = { cwic_cm_start_duration = -1 }
+				check_variable = { cwic_cm_start_duration > 0 }
+			}
+		}
+		if = {
+			limit = { check_variable = { $PROGRAM$_quoted_pp > 0 } }
+			set_temp_variable = { cwic_cm_pp_payment = $PROGRAM$_quoted_pp }
+			multiply_temp_variable = { cwic_cm_pp_payment = -1 }
+			add_political_power = temp.cwic_cm_pp_payment
+		}
+		if = {
+			limit = {
+				cwic_economy_enabled = yes
+				check_variable = { $PROGRAM$_quoted_setup > 0 }
+			}
+			set_temp_variable = { money_change_temp = $PROGRAM$_quoted_setup }
+			multiply_temp_variable = { money_change_temp = -1 }
+			cwic_change_money = yes
+			add_to_variable = { CWIC_countermeasure_total_setup_paid = $PROGRAM$_quoted_setup }
+		}
+		set_variable = { $PROGRAM$_target = $PROGRAM$_quoted_target }
+		set_variable = { $PROGRAM$_months_remaining = cwic_cm_start_duration }
+		if = {
+			limit = { NOT = { has_variable = $PROGRAM$_coverage } }
+			set_variable = { $PROGRAM$_coverage = 0 }
+		}
+		set_variable = { $PROGRAM$_funding_ratio = 0 }
+		set_temp_variable = { cwic_cm_start_success = 1 }
+	}
+}
+
+# Voluntarily end funding. Retain reach so the program can decay naturally.
+cwic_countermeasure_stop_program = {
+	set_variable = { $PROGRAM$_months_remaining = 0 }
+	set_variable = { $PROGRAM$_target = 0 }
+	set_variable = { $PROGRAM$_funding_ratio = 0 }
+}
+
+# Snapshot delivery inputs for program-specific adapters. Healthcare capacity
+# is normalized against the current framework maximum (125 points).
+# Use previous completed month's overload factor to avoid circular demand and
+# capacity calculations. Veterinary/environmental programs choose independent
+# delivery inputs instead of using hospital pressure.
+cwic_countermeasure_prepare_delivery = {
+	set_variable = { CWIC_countermeasure_health_delivery = CWIC_healthcare_effective_capacity }
+	divide_variable = { CWIC_countermeasure_health_delivery = 125 }
+	clamp_variable = { var = CWIC_countermeasure_health_delivery min = 0 max = 1 }
+	if = {
+		limit = { has_variable = CWIC_healthcare_routine_service_factor }
+		set_temp_variable = { cwic_cm_routine_factor = CWIC_healthcare_routine_service_factor }
+		clamp_temp_variable = { var = cwic_cm_routine_factor min = 0 max = 1 }
+		multiply_variable = { CWIC_countermeasure_health_delivery = cwic_cm_routine_factor }
+	}
+}
+
+# Calculate bills from current (not initial) eligible weight and policy target.
+# Costs scale with intended program provision, not success in reducing disease.
+cwic_countermeasure_calculate_upkeep = {
+	set_temp_variable = { cwic_cm_upkeep_weight = $WEIGHT$ }
+	clamp_temp_variable = { var = cwic_cm_upkeep_weight min = 0 }
+	set_temp_variable = { cwic_cm_upkeep_fixed = $FIXED$ }
+	clamp_temp_variable = { var = cwic_cm_upkeep_fixed min = 0 }
+	set_temp_variable = { cwic_cm_upkeep_rate = $RATE$ }
+	clamp_temp_variable = { var = cwic_cm_upkeep_rate min = 0 }
+	set_variable = { $PROGRAM$_monthly_cost = cwic_cm_upkeep_weight }
+	multiply_variable = { $PROGRAM$_monthly_cost = cwic_cm_upkeep_rate }
+	multiply_variable = { $PROGRAM$_monthly_cost = $PROGRAM$_target }
+	add_to_variable = { $PROGRAM$_monthly_cost = cwic_cm_upkeep_fixed }
+}
+
+# Fund this month's program without borrowing. Baseline share is an allocation
+# already covered by ordinary expenditure, not an extra source of free money.
+cwic_countermeasure_fund_upkeep = {
+	set_variable = { $PROGRAM$_monthly_requested = 0 }
+	set_variable = { $PROGRAM$_monthly_paid = 0 }
+	set_variable = { $PROGRAM$_monthly_baseline = 0 }
+	set_variable = { $PROGRAM$_monthly_unfunded = 0 }
+	set_variable = { $PROGRAM$_funding_ratio = 1 }
+	if = {
+		limit = {
+			cwic_economy_enabled = yes
+			check_variable = { $PROGRAM$_monthly_cost > 0 }
+		}
+		set_temp_variable = { cwic_cm_baseline_share = $BASELINE_SHARE$ }
+		clamp_temp_variable = { var = cwic_cm_baseline_share min = 0 max = 1 }
+		set_variable = { $PROGRAM$_monthly_baseline = $PROGRAM$_monthly_cost }
+		multiply_variable = { $PROGRAM$_monthly_baseline = cwic_cm_baseline_share }
+		set_variable = { $PROGRAM$_monthly_requested = $PROGRAM$_monthly_cost }
+		subtract_from_variable = { $PROGRAM$_monthly_requested = $PROGRAM$_monthly_baseline }
+		clamp_variable = { var = $PROGRAM$_monthly_requested min = 0 }
+		if = {
+			limit = {
+				has_variable = currentMoney
+				check_variable = { currentMoney > 0 }
+			}
+			set_variable = { $PROGRAM$_monthly_paid = $PROGRAM$_monthly_requested }
+			if = {
+				limit = { check_variable = { $PROGRAM$_monthly_paid > currentMoney } }
+				set_variable = { $PROGRAM$_monthly_paid = currentMoney }
+			}
+			if = {
+				limit = { check_variable = { $PROGRAM$_monthly_paid > 0 } }
+				set_temp_variable = { money_change_temp = $PROGRAM$_monthly_paid }
+				multiply_temp_variable = { money_change_temp = -1 }
+				cwic_change_money = yes
+			}
+		}
+		set_variable = { $PROGRAM$_monthly_unfunded = $PROGRAM$_monthly_requested }
+		subtract_from_variable = { $PROGRAM$_monthly_unfunded = $PROGRAM$_monthly_paid }
+		set_variable = { $PROGRAM$_funding_ratio = $PROGRAM$_monthly_baseline }
+		add_to_variable = { $PROGRAM$_funding_ratio = $PROGRAM$_monthly_paid }
+		divide_variable = { $PROGRAM$_funding_ratio = $PROGRAM$_monthly_cost }
+		clamp_variable = { var = $PROGRAM$_funding_ratio min = 0 max = 1 }
+	}
+	add_to_variable = { CWIC_countermeasure_monthly_requested = $PROGRAM$_monthly_requested }
+	add_to_variable = { CWIC_countermeasure_monthly_paid = $PROGRAM$_monthly_paid }
+	add_to_variable = { CWIC_countermeasure_monthly_baseline = $PROGRAM$_monthly_baseline }
+	add_to_variable = { CWIC_countermeasure_monthly_unfunded = $PROGRAM$_monthly_unfunded }
+}
+
+# Move current reach toward achievable target without an instantaneous jump.
+# If an intervention requires durable immunity or persistent infrastructure,
+# preserve that separately in the disease module rather than here.
+cwic_countermeasure_advance_coverage = {
+	set_temp_variable = { cwic_cm_growth_limit = $GROWTH$ }
+	clamp_temp_variable = { var = cwic_cm_growth_limit min = 0 max = 1 }
+	set_temp_variable = { cwic_cm_decay_limit = $DECAY$ }
+	clamp_temp_variable = { var = cwic_cm_decay_limit min = 0 max = 1 }
+	if = {
+		limit = { check_variable = { $PROGRAM$_coverage < $PROGRAM$_achievable_target } }
+		set_temp_variable = { cwic_cm_coverage_change = $PROGRAM$_achievable_target }
+		subtract_from_temp_variable = { cwic_cm_coverage_change = $PROGRAM$_coverage }
+		if = {
+			limit = { check_variable = { cwic_cm_coverage_change > cwic_cm_growth_limit } }
+			set_temp_variable = { cwic_cm_coverage_change = cwic_cm_growth_limit }
+		}
+		add_to_variable = { $PROGRAM$_coverage = cwic_cm_coverage_change }
+	}
+	else_if = {
+		limit = { check_variable = { $PROGRAM$_coverage > $PROGRAM$_achievable_target } }
+		set_temp_variable = { cwic_cm_coverage_change = $PROGRAM$_coverage }
+		subtract_from_temp_variable = { cwic_cm_coverage_change = $PROGRAM$_achievable_target }
+		if = {
+			limit = { check_variable = { cwic_cm_coverage_change > cwic_cm_decay_limit } }
+			set_temp_variable = { cwic_cm_coverage_change = cwic_cm_decay_limit }
+		}
+		subtract_from_variable = { $PROGRAM$_coverage = cwic_cm_coverage_change }
+	}
+	clamp_variable = { var = $PROGRAM$_coverage min = 0 max = 1 }
+}
+
+# Register a program here through the dispatcher, with current eligibility and
+# monthly inputs. Only previously established programs are processed.
+# AVAILABLE suspends provision without erasing the policy; a timed campaign
+# still uses elapsed calendar months. EFFICACY is independent of affordability.
+cwic_countermeasure_update_program = {
+	if = {
+		limit = {
+			has_variable = $PROGRAM$_months_remaining
+			NOT = {
+				AND = {
+					has_variable = $PROGRAM$_last_update_month
+					check_variable = { $PROGRAM$_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { $PROGRAM$_last_update_month = global.CWIC_influenza_calendar_month }
+		set_variable = { $PROGRAM$_monthly_cost = 0 }
+		set_variable = { $PROGRAM$_monthly_requested = 0 }
+		set_variable = { $PROGRAM$_monthly_paid = 0 }
+		set_variable = { $PROGRAM$_monthly_baseline = 0 }
+		set_variable = { $PROGRAM$_monthly_unfunded = 0 }
+		set_variable = { $PROGRAM$_funding_ratio = 0 }
+		set_variable = { $PROGRAM$_achievable_target = 0 }
+		set_temp_variable = { cwic_cm_available = $AVAILABLE$ }
+		if = {
+			limit = {
+				check_variable = { cwic_cm_available = 1 }
+				OR = {
+					check_variable = { $PROGRAM$_months_remaining = -1 }
+					check_variable = { $PROGRAM$_months_remaining > 0 }
+				}
+			}
+			cwic_countermeasure_calculate_upkeep = { PROGRAM = $PROGRAM$ WEIGHT = $WEIGHT$ FIXED = $FIXED$ RATE = $RATE$ }
+			cwic_countermeasure_fund_upkeep = { PROGRAM = $PROGRAM$ BASELINE_SHARE = $BASELINE_SHARE$ }
+			set_temp_variable = { cwic_cm_delivery = $DELIVERY$ }
+			clamp_temp_variable = { var = cwic_cm_delivery min = 0 max = 1 }
+			set_variable = { $PROGRAM$_achievable_target = $PROGRAM$_target }
+			multiply_variable = { $PROGRAM$_achievable_target = cwic_cm_delivery }
+			multiply_variable = { $PROGRAM$_achievable_target = $PROGRAM$_funding_ratio }
+			clamp_variable = { var = $PROGRAM$_achievable_target min = 0 max = 1 }
+			add_to_variable = { CWIC_countermeasure_monthly_program_count = 1 }
+		}
+		cwic_countermeasure_advance_coverage = { PROGRAM = $PROGRAM$ GROWTH = $GROWTH$ DECAY = $DECAY$ }
+		set_temp_variable = { cwic_cm_efficacy = $EFFICACY$ }
+		clamp_temp_variable = { var = cwic_cm_efficacy min = 0 max = 1 }
+		set_variable = { $PROGRAM$_effective_coverage = $PROGRAM$_coverage }
+		multiply_variable = { $PROGRAM$_effective_coverage = cwic_cm_efficacy }
+		if = {
+			limit = { check_variable = { cwic_cm_available = 0 } }
+			set_variable = { $PROGRAM$_effective_coverage = 0 }
+		}
+		if = {
+			limit = { check_variable = { $PROGRAM$_months_remaining > 0 } }
+			subtract_from_variable = { $PROGRAM$_months_remaining = 1 }
+		}
+	}
+}
+
+# Called during the existing country disease refresh, after healthcare
+# capacity but before disease state updates. A single absolute calendar-month
+# guard protects the treasury, ledger and coverage from repeat refreshes.
+cwic_countermeasure_monthly_pulse = {
+	# Save migration and initialization: populate reporting fields only.
+	if = {
+		limit = { NOT = { has_variable = CWIC_countermeasure_framework_version } }
+		set_variable = { CWIC_countermeasure_framework_version = 1 }
+		set_variable = { CWIC_countermeasure_monthly_requested = 0 }
+		set_variable = { CWIC_countermeasure_monthly_paid = 0 }
+		set_variable = { CWIC_countermeasure_monthly_baseline = 0 }
+		set_variable = { CWIC_countermeasure_monthly_unfunded = 0 }
+		set_variable = { CWIC_countermeasure_monthly_program_count = 0 }
+		set_variable = { CWIC_countermeasure_total_setup_paid = 0 }
+		cwic_countermeasure_prepare_delivery = yes
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			has_variable = global.CWIC_influenza_calendar_month
+			NOT = {
+				AND = {
+					has_variable = CWIC_countermeasure_last_month
+					check_variable = { CWIC_countermeasure_last_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_countermeasure_last_month = global.CWIC_influenza_calendar_month }
+		set_variable = { CWIC_countermeasure_monthly_requested = 0 }
+		set_variable = { CWIC_countermeasure_monthly_paid = 0 }
+		set_variable = { CWIC_countermeasure_monthly_baseline = 0 }
+		set_variable = { CWIC_countermeasure_monthly_unfunded = 0 }
+		set_variable = { CWIC_countermeasure_monthly_program_count = 0 }
+		cwic_countermeasure_prepare_delivery = yes
+
+		cwic_sanitation_update_programs = yes
+		cwic_vcontrol_update_programs = yes
+		cwic_polio_update_programs = yes
+		cwic_measles_update_programs = yes
+		cwic_smallpox_update_programs = yes
+		cwic_influenza_update_vaccination_programs = yes
+		cwic_yellow_fever_update_programs = yes
+		cwic_tb_update_vaccination_programs = yes
+		cwic_typhoid_update_programs = yes
+	cwic_cholera_update_vaccination_programs = yes
+		cwic_rinderpest_update_vaccination_programs = yes
+		cwic_brucellosis_update_vaccination_programs = yes
+		cwic_surveillance_update_programs = yes
+		# Register subsequent disease-specific program adapters here.
+	}
+}

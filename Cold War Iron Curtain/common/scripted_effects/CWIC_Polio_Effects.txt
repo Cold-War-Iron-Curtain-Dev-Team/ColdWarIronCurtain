@@ -1,43 +1,108 @@
+# Vaccination adapter. All cost coefficients are provisional game-balance
+# values (billions per eligible million), not clinical or historical prices.
+# The previous national coverage is a one-time seed, never a recurring bonus.
 cwic_polio_prepare_country = {
-	set_temp_variable = { cwic_polio_susceptibility = 1 }
 	if = {
-		limit = { date > 1955.4.11 }
-		# Era and healthcare capacity approximate routine coverage, including on
-		# the 1980 bookmark. National campaigns can raise coverage above it.
-		set_variable = { CWIC_polio_routine_coverage = CWIC_healthcare_effective_capacity }
-		divide_variable = { CWIC_polio_routine_coverage = 125 }
+		limit = { date > 1955.4.11 NOT = { has_variable = CWIC_polio_vax_initialized } }
+		set_variable = { CWIC_polio_vax_initialized = 1 }
+		set_variable = { CWIC_polio_vax_bootstrap = 0 }
 		if = {
-			limit = { date > 1974.12.31 }
-			multiply_variable = { CWIC_polio_routine_coverage = 0.9 }
+			limit = { has_variable = CWIC_polio_routine_coverage }
+			set_variable = { CWIC_polio_vax_bootstrap = CWIC_polio_routine_coverage }
 		}
 		else_if = {
-			limit = { date > 1961.12.31 }
-			multiply_variable = { CWIC_polio_routine_coverage = 0.65 }
+			# Later bookmark only; ongoing campaigns must actually deliver doses.
+			limit = { date > 1979.12.31 date < 1981.1.1 }
+			set_variable = { CWIC_polio_vax_bootstrap = CWIC_healthcare_effective_capacity }
+			divide_variable = { CWIC_polio_vax_bootstrap = 125 }
+			multiply_variable = { CWIC_polio_vax_bootstrap = 0.9 }
 		}
-		else = { multiply_variable = { CWIC_polio_routine_coverage = 0.35 } }
-
-		set_temp_variable = { cwic_polio_coverage = CWIC_polio_routine_coverage }
 		if = {
-			limit = { has_country_flag = cwic_polio_vaccination_program }
-			if = {
-				limit = {
-					NOT = { check_variable = { CWIC_polio_vaccination_month = global.CWIC_influenza_calendar_month } }
-				}
-				set_variable = { CWIC_polio_vaccination_month = global.CWIC_influenza_calendar_month }
-				set_temp_variable = { cwic_polio_vaccination_gain = CWIC_healthcare_effective_capacity }
-				divide_temp_variable = { cwic_polio_vaccination_gain = 1400 }
-				clamp_temp_variable = { var = cwic_polio_vaccination_gain min = 0.015 max = 0.08 }
-				add_to_variable = { CWIC_polio_vaccination_coverage = cwic_polio_vaccination_gain }
-				clamp_variable = { var = CWIC_polio_vaccination_coverage min = 0 max = 0.985 }
+			limit = {
+				has_country_flag = cwic_polio_vaccination_program
+				has_variable = CWIC_polio_vaccination_coverage
+				check_variable = { CWIC_polio_vaccination_coverage > CWIC_polio_vax_bootstrap }
 			}
-			if = {
-				limit = { check_variable = { CWIC_polio_vaccination_coverage > cwic_polio_coverage } }
-				set_temp_variable = { cwic_polio_coverage = CWIC_polio_vaccination_coverage }
-			}
+			set_variable = { CWIC_polio_vax_bootstrap = CWIC_polio_vaccination_coverage }
 		}
-		subtract_from_temp_variable = { cwic_polio_susceptibility = cwic_polio_coverage }
-		multiply_temp_variable = { cwic_polio_susceptibility = cwic_polio_susceptibility }
+		clamp_variable = { var = CWIC_polio_vax_bootstrap min = 0 max = 0.985 }
+		if = {
+			limit = {
+				has_country_flag = cwic_polio_vaccination_program
+				NOT = { has_variable = CWIC_polio_routine_program_months_remaining }
+			}
+			# Honor an already purchased program without charging setup again.
+			set_variable = { CWIC_polio_routine_program_months_remaining = -1 }
+			set_variable = { CWIC_polio_routine_program_target = 0.98 }
+			set_variable = { CWIC_polio_routine_program_coverage = 0.8 }
+		}
+		clr_country_flag = cwic_polio_vaccination_program
+		clear_variable = CWIC_polio_routine_coverage
+		clear_variable = CWIC_polio_vaccination_coverage
+		clear_variable = CWIC_polio_vaccination_month
 	}
+}
+
+cwic_polio_quote_programs = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_polio_routine_program TARGET = 0.98 WEIGHT = CWIC_polio_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.006 PP = 20 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_polio_mass_program TARGET = 0.95 WEIGHT = CWIC_polio_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.004 PP = 35 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_polio_emergency_program TARGET = 1 WEIGHT = CWIC_polio_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_polio_routine_program WEIGHT = CWIC_polio_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.006 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_polio_mass_program WEIGHT = CWIC_polio_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_polio_emergency_program WEIGHT = CWIC_polio_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 }
+}
+
+# Country funding step; previous state snapshot supplies the cost basis.
+cwic_polio_update_programs = {
+	if = {
+		limit = { date > 1955.4.11 has_variable = CWIC_polio_vax_national_eligible_units }
+		set_temp_variable = { cwic_polio_emergency_available = 0 }
+		if = {
+			limit = { check_variable = { CWIC_polio_vax_national_outbreak_unvaccinated_units > 0 } }
+			set_temp_variable = { cwic_polio_emergency_available = 1 }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_polio_routine_program AVAILABLE = 1 WEIGHT = CWIC_polio_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.006 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_polio_emergency_program AVAILABLE = cwic_polio_emergency_available WEIGHT = CWIC_polio_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_polio_mass_program AVAILABLE = 1 WEIGHT = CWIC_polio_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+# State scope, before the outbreak lifecycle. Initialization runs on nonadvancing
+# bookmark refreshes, but actual administrations are guarded by the generic effect.
+cwic_polio_vaccinate_state = {
+	if = {
+		limit = { date > 1955.4.11 state_population_k > 0 }
+		set_temp_variable = { cwic_polio_seed = 0 }
+		if = {
+			limit = { PREV = { has_variable = CWIC_polio_vax_bootstrap } }
+			set_temp_variable = { cwic_polio_seed = PREV.CWIC_polio_vax_bootstrap }
+		}
+		cwic_vaccination_initialize_state = { VACCINE = CWIC_polio_vax VACCINATED = cwic_polio_seed IMMUNE = cwic_polio_seed }
+		set_temp_variable = { cwic_polio_at_risk = 0 }
+		if = { limit = { cwic_polio_state_has_active_record = yes } set_temp_variable = { cwic_polio_at_risk = 1 } }
+		# Generic game proxy for routine cohorts and population turnover, not a
+		# demographic model. No routine biological waning for this adapter.
+		set_temp_variable = { cwic_polio_vax_efficacy = 0.9 }
+		if = { limit = { date > 1961.12.31 } set_temp_variable = { cwic_polio_vax_efficacy = 0.98 } }
+		cwic_vaccination_advance_state = { VACCINE = CWIC_polio_vax ROUTINE = CWIC_polio_routine_program MASS = CWIC_polio_mass_program EMERGENCY = CWIC_polio_emergency_program AVAILABLE = 1 LOCAL_DELIVERY = 1 COHORT = 0.003 TURNOVER = 0.002 WANING = 0 EFFICACY = cwic_polio_vax_efficacy MASS_RATE = 0.15 EMERGENCY_RATE = 0.25 AT_RISK = cwic_polio_at_risk }
+	}
+}
+
+cwic_polio_rollup_vaccination = {
+	if = {
+		limit = { date > 1955.4.11 state_population_k > 0 }
+		set_temp_variable = { cwic_polio_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_polio_vax_pop = 1000 }
+		set_temp_variable = { cwic_polio_at_risk = 0 }
+		if = { limit = { cwic_polio_state_has_active_record = yes } set_temp_variable = { cwic_polio_at_risk = 1 } }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_polio_vax UNIT_WEIGHT = cwic_polio_vax_pop COHORT = 0.003 AT_RISK = cwic_polio_at_risk }
+	}
+}
+
+cwic_polio_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_polio_vax }
+	clear_variable = CWIC_polio_vax_bootstrap
+	if = { limit = { date > 1955.4.11 } cwic_polio_quote_programs = yes }
 }
 
 cwic_polio_update_state = {
@@ -97,6 +162,13 @@ cwic_polio_update_state = {
 }
 
 cwic_polio_roll_outbreak = {
+	set_temp_variable = { cwic_polio_susceptibility = 1 }
+	if = {
+		limit = { has_variable = CWIC_polio_vax_immune_share }
+		subtract_from_temp_variable = { cwic_polio_susceptibility = CWIC_polio_vax_immune_share }
+		clamp_temp_variable = { var = cwic_polio_susceptibility min = 0 max = 1 }
+		multiply_temp_variable = { cwic_polio_susceptibility = cwic_polio_susceptibility }
+	}
 	set_temp_variable = { cwic_polio_local_chance = 0 }
 	set_temp_variable = { cwic_polio_import_chance = 0.055 }
 	if = {

@@ -1,0 +1,114 @@
+# BCG adapter: the vaccinated/immune shares represent an abstract eligible
+# childhood cohort, not the entire population or immunity against all TB.
+# All cohort, cost, effectiveness and burden coefficients are game proxies.
+cwic_tb_prepare_vaccination = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_tb_bcg_initialized } }
+		set_variable = { CWIC_tb_bcg_initialized = 1 }
+		# Approximate existing coverage once, including old saves with no BCG data.
+		# The reference is not a free reduction of historically seeded TB burden.
+		set_variable = { CWIC_tb_bcg_bootstrap = CWIC_healthcare_effective_capacity }
+		divide_variable = { CWIC_tb_bcg_bootstrap = 125 }
+		if = {
+			limit = { date > 1974.12.31 }
+			multiply_variable = { CWIC_tb_bcg_bootstrap = 0.5 }
+			add_to_variable = { CWIC_tb_bcg_bootstrap = 0.25 }
+		}
+		else = {
+			multiply_variable = { CWIC_tb_bcg_bootstrap = 0.4 }
+			add_to_variable = { CWIC_tb_bcg_bootstrap = 0.1 }
+		}
+		clamp_variable = { var = CWIC_tb_bcg_bootstrap min = 0 max = 0.75 }
+	}
+}
+
+cwic_tb_quote_vaccination = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_tb_bcg_routine TARGET = 1 WEIGHT = CWIC_tb_bcg_national_routine_annual_units FIXED = 0.001 RATE = 0.004 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_tb_bcg_catchup TARGET = 0.95 WEIGHT = CWIC_tb_bcg_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 PP = 25 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_tb_bcg_routine WEIGHT = CWIC_tb_bcg_national_routine_annual_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_tb_bcg_catchup WEIGHT = CWIC_tb_bcg_national_unvaccinated_units FIXED = 0.001 RATE = 0.003 }
+}
+
+cwic_tb_update_vaccination_programs = {
+	if = {
+		limit = { has_variable = CWIC_tb_bcg_national_eligible_units }
+		set_temp_variable = { cwic_tb_bcg_available = 0 }
+		if = {
+			limit = { check_variable = { CWIC_tb_bcg_national_eligible_units > 0 } }
+			set_temp_variable = { cwic_tb_bcg_available = 1 }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_tb_bcg_routine AVAILABLE = cwic_tb_bcg_available WEIGHT = CWIC_tb_bcg_national_routine_annual_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_tb_bcg_catchup AVAILABLE = cwic_tb_bcg_available WEIGHT = CWIC_tb_bcg_national_unvaccinated_units FIXED = 0.001 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+cwic_tb_vaccinate_state = {
+	if = {
+		limit = {
+			state_population_k > 0
+			OR = { cwic_tb_bcg_state_target = yes has_variable = CWIC_tb_bcg_vaccinated_points }
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_tb_bcg_vaccinated_points } }
+			set_temp_variable = { cwic_tb_bcg_seed = 0 }
+			if = {
+				limit = { PREV = { has_variable = CWIC_tb_bcg_bootstrap } }
+				set_temp_variable = { cwic_tb_bcg_seed = PREV.CWIC_tb_bcg_bootstrap }
+			}
+			set_temp_variable = { cwic_tb_bcg_seed_immune = cwic_tb_bcg_seed }
+			multiply_temp_variable = { cwic_tb_bcg_seed_immune = 0.75 }
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_tb_bcg VACCINATED = cwic_tb_bcg_seed IMMUNE = cwic_tb_bcg_seed_immune }
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_tb_bcg_reference_immune_share } }
+			# The endemic baseline already embodies historical conditions.
+			# Record a fixed starting protection reference, once per state.
+			set_variable = { CWIC_tb_bcg_reference_immune_share = CWIC_tb_bcg_immune_share }
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_tb_bcg_available = 0 }
+			if = { limit = { cwic_tb_bcg_state_target = yes } set_temp_variable = { cwic_tb_bcg_available = 1 } }
+			# Monthly entrants and aging out refer to the childhood cohort,
+			# not the whole population. No emergency/therapeutic BCG program.
+			cwic_vaccination_advance_state = { VACCINE = CWIC_tb_bcg ROUTINE = CWIC_tb_bcg_routine MASS = CWIC_tb_bcg_catchup EMERGENCY = CWIC_tb_bcg_unused_emergency AVAILABLE = cwic_tb_bcg_available LOCAL_DELIVERY = 1 COHORT = 0.012 TURNOVER = 0.012 WANING = 0 EFFICACY = 0.75 MASS_RATE = 0.12 EMERGENCY_RATE = 0 AT_RISK = 0 }
+		}
+	}
+}
+
+cwic_tb_rollup_vaccination = {
+	if = {
+		limit = { state_population_k > 0 cwic_tb_bcg_state_target = yes }
+		# A fixed 20% pediatric population proxy is deliberately separate from
+		# total state population and may be replaced by age-specific data later.
+		set_temp_variable = { cwic_tb_bcg_eligible_pop = state_population_k }
+		divide_temp_variable = { cwic_tb_bcg_eligible_pop = 1000 }
+		multiply_temp_variable = { cwic_tb_bcg_eligible_pop = 0.2 }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_tb_bcg UNIT_WEIGHT = cwic_tb_bcg_eligible_pop COHORT = 0.012 AT_RISK = 0 }
+	}
+}
+
+cwic_tb_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_tb_bcg }
+	clear_variable = CWIC_tb_bcg_bootstrap
+	cwic_tb_quote_vaccination = yes
+}
+
+# State scope. Only incremental protection of the childhood cohort reduces
+# future severe-disease burden. Do not directly remove existing infection,
+# change treatment progress, or treat BCG as protection against adult TB.
+cwic_tb_apply_bcg_equilibrium = {
+	if = {
+		limit = {
+			has_variable = CWIC_tb_bcg_immune_share
+			has_variable = CWIC_tb_bcg_reference_immune_share
+		}
+		set_temp_variable = { cwic_tb_bcg_gain = CWIC_tb_bcg_immune_share }
+		subtract_from_temp_variable = { cwic_tb_bcg_gain = CWIC_tb_bcg_reference_immune_share }
+		clamp_temp_variable = { var = cwic_tb_bcg_gain min = 0 max = 1 }
+		# Conservative aggregate effect, since the disease record is not age-stratified.
+		multiply_temp_variable = { cwic_tb_bcg_gain = -0.25 }
+		add_to_temp_variable = { cwic_tb_bcg_gain = 1 }
+		multiply_variable = { CWIC_tb_equilibrium_multiplier = cwic_tb_bcg_gain }
+	}
+}

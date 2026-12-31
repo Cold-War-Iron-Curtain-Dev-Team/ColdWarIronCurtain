@@ -1,0 +1,107 @@
+# Typhoid vaccination is available from the opening bookmark. The target is
+# historically eligible or currently affected states, not the entire nation.
+# All coverage, cost and waning parameters are provisional game coefficients.
+cwic_typhoid_prepare_vaccination = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_typhoid_vax_initialized } }
+		set_variable = { CWIC_typhoid_vax_initialized = 1 }
+		# Modest one-time bookmark estimates; no historical coverage dataset
+		# or prior persistent vaccination program exists for typhoid.
+		if = {
+			limit = { date < 1949.2.1 }
+			set_variable = { CWIC_typhoid_vax_bootstrap = CWIC_healthcare_effective_capacity }
+			divide_variable = { CWIC_typhoid_vax_bootstrap = 125 }
+			multiply_variable = { CWIC_typhoid_vax_bootstrap = 0.15 }
+			add_to_variable = { CWIC_typhoid_vax_bootstrap = 0.05 }
+		}
+		else_if = {
+			limit = { date > 1979.12.31 date < 1980.2.1 }
+			set_variable = { CWIC_typhoid_vax_bootstrap = CWIC_healthcare_effective_capacity }
+			divide_variable = { CWIC_typhoid_vax_bootstrap = 125 }
+			multiply_variable = { CWIC_typhoid_vax_bootstrap = 0.25 }
+			add_to_variable = { CWIC_typhoid_vax_bootstrap = 0.05 }
+		}
+	}
+}
+
+cwic_typhoid_quote_programs = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_typhoid_routine_program TARGET = 0.85 WEIGHT = CWIC_typhoid_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.004 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_typhoid_mass_program TARGET = 0.9 WEIGHT = CWIC_typhoid_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.004 PP = 25 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_typhoid_emergency_program TARGET = 1 WEIGHT = CWIC_typhoid_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.005 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_typhoid_routine_program WEIGHT = CWIC_typhoid_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.003 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_typhoid_mass_program WEIGHT = CWIC_typhoid_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_typhoid_emergency_program WEIGHT = CWIC_typhoid_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 }
+}
+
+cwic_typhoid_update_programs = {
+	if = {
+		limit = { has_variable = CWIC_typhoid_vax_national_eligible_units }
+		set_temp_variable = { cwic_typhoid_prevention_available = 0 }
+		set_temp_variable = { cwic_typhoid_emergency_available = 0 }
+		if = { limit = { check_variable = { CWIC_typhoid_vax_national_eligible_units > 0 } } set_temp_variable = { cwic_typhoid_prevention_available = 1 } }
+		if = { limit = { check_variable = { CWIC_typhoid_vax_national_outbreak_unvaccinated_units > 0 } } set_temp_variable = { cwic_typhoid_emergency_available = 1 } }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_typhoid_routine_program AVAILABLE = cwic_typhoid_prevention_available WEIGHT = CWIC_typhoid_vax_national_routine_annual_units FIXED = 0.001 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.1 DECAY = 0.08 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_typhoid_emergency_program AVAILABLE = cwic_typhoid_emergency_available WEIGHT = CWIC_typhoid_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_typhoid_mass_program AVAILABLE = cwic_typhoid_prevention_available WEIGHT = CWIC_typhoid_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+cwic_typhoid_vaccinate_state = {
+	if = {
+		limit = {
+			state_population_k > 0
+			OR = { cwic_typhoid_vaccine_target = yes has_variable = CWIC_typhoid_vax_vaccinated_points }
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_typhoid_vax_vaccinated_points } }
+			set_temp_variable = { cwic_typhoid_seed = 0 }
+			if = {
+				limit = { PREV = { has_variable = CWIC_typhoid_vax_bootstrap } }
+				set_temp_variable = { cwic_typhoid_seed = PREV.CWIC_typhoid_vax_bootstrap }
+			}
+			set_temp_variable = { cwic_typhoid_seed_immune = cwic_typhoid_seed }
+			multiply_temp_variable = { cwic_typhoid_seed_immune = 0.7 }
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_typhoid_vax VACCINATED = cwic_typhoid_seed IMMUNE = cwic_typhoid_seed_immune }
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_typhoid_vax_available = 0 }
+			set_temp_variable = { cwic_typhoid_at_risk = 0 }
+			if = { limit = { cwic_typhoid_vaccine_target = yes } set_temp_variable = { cwic_typhoid_vax_available = 1 } }
+			if = { limit = { cwic_typhoid_state_has_active_record = yes } set_temp_variable = { cwic_typhoid_at_risk = 1 } }
+			# The routine cohort includes periodic revaccination, not just births.
+			# Some protection lapses over time; sanitation remains independently useful.
+			cwic_vaccination_advance_state = { VACCINE = CWIC_typhoid_vax ROUTINE = CWIC_typhoid_routine_program MASS = CWIC_typhoid_mass_program EMERGENCY = CWIC_typhoid_emergency_program AVAILABLE = cwic_typhoid_vax_available LOCAL_DELIVERY = 1 COHORT = 0.02 TURNOVER = 0.002 WANING = 0.02 EFFICACY = 0.7 MASS_RATE = 0.14 EMERGENCY_RATE = 0.2 AT_RISK = cwic_typhoid_at_risk }
+		}
+	}
+}
+
+cwic_typhoid_rollup_vaccination = {
+	if = {
+		limit = { state_population_k > 0 cwic_typhoid_vaccine_target = yes }
+		set_temp_variable = { cwic_typhoid_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_typhoid_vax_pop = 1000 }
+		set_temp_variable = { cwic_typhoid_at_risk = 0 }
+		if = { limit = { cwic_typhoid_state_has_active_record = yes } set_temp_variable = { cwic_typhoid_at_risk = 1 } }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_typhoid_vax UNIT_WEIGHT = cwic_typhoid_vax_pop COHORT = 0.02 AT_RISK = cwic_typhoid_at_risk }
+	}
+}
+
+cwic_typhoid_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_typhoid_vax }
+	clear_variable = CWIC_typhoid_vax_bootstrap
+	cwic_typhoid_quote_programs = yes
+}
+
+# Apply only to the chance of a new outbreak, separately from the existing
+# waterborne/sanitation and food-safety multipliers. Existing waves are not cured.
+cwic_typhoid_apply_vaccine_prevention = {
+	if = {
+		limit = { has_variable = CWIC_typhoid_vax_immune_share }
+		set_temp_variable = { cwic_typhoid_vaccine_factor = 1 }
+		subtract_from_temp_variable = { cwic_typhoid_vaccine_factor = CWIC_typhoid_vax_immune_share }
+		clamp_temp_variable = { var = cwic_typhoid_vaccine_factor min = 0 max = 1 }
+		multiply_temp_variable = { cwic_typhoid_local_chance = cwic_typhoid_vaccine_factor }
+		multiply_temp_variable = { cwic_typhoid_neighbor_chance = cwic_typhoid_vaccine_factor }
+	}
+}

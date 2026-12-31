@@ -1,0 +1,164 @@
+# Environmental health program adapters. All rates are provisional game balance
+# in billions per eligible million people (food: population plus agricultural
+# capacity proxy). Monetary upkeep is additional to existing policy expenditure.
+# Availability is kept separate for later tech/policy gates.
+#
+# State weights are rebuilt by the existing disease state pass. Countries for
+# which that pass would otherwise be skipped use a weights-only pass instead.
+# Upkeep uses the latest completed snapshot; decisions use the same snapshot.
+
+cwic_sanitation_reset_weights = {
+	# Accumulate thousands, then convert the national totals once to millions.
+	set_variable = { CWIC_sanitation_population_k = 0 }
+	set_variable = { CWIC_sanitation_underserved_k = 0 }
+	set_variable = { CWIC_sanitation_outbreak_k = 0 }
+	set_variable = { CWIC_sanitation_food_assets = 0 }
+}
+
+# State scope; use the economy's population-relative water infrastructure
+# convention for cost weighting, without replacing disease-specific water effects.
+cwic_sanitation_rollup_state_weights = {
+	set_temp_variable = { cwic_sanitation_state_pop = state_population_k }
+	add_to_variable = { PREV.CWIC_sanitation_population_k = cwic_sanitation_state_pop }
+	set_temp_variable = { cwic_sanitation_water_needed = state_population_k }
+	divide_temp_variable = { cwic_sanitation_water_needed = 2000 }
+	round_temp_variable = cwic_sanitation_water_needed
+	clamp_temp_variable = { var = cwic_sanitation_water_needed min = 1 max = 12 }
+	set_temp_variable = { cwic_sanitation_water_gap = building_level@water_infrastructure }
+	divide_temp_variable = { cwic_sanitation_water_gap = cwic_sanitation_water_needed }
+	clamp_temp_variable = { var = cwic_sanitation_water_gap min = 0 max = 1 }
+	multiply_temp_variable = { cwic_sanitation_water_gap = -1 }
+	add_to_temp_variable = { cwic_sanitation_water_gap = 1 }
+	multiply_temp_variable = { cwic_sanitation_water_gap = cwic_sanitation_state_pop }
+	add_to_variable = { PREV.CWIC_sanitation_underserved_k = cwic_sanitation_water_gap }
+	add_to_variable = { PREV.CWIC_sanitation_food_assets = building_level@agri_industrial_complex }
+	if = {
+		limit = {
+			OR = {
+				cwic_cholera_state_has_active_record = yes
+				cwic_typhoid_state_has_active_record = yes
+			}
+		}
+		# Count an affected state once, even with both diseases present.
+		add_to_variable = { PREV.CWIC_sanitation_outbreak_k = cwic_sanitation_state_pop }
+	}
+}
+
+cwic_sanitation_finish_weights = {
+	set_variable = { CWIC_sanitation_population_millions = { value = CWIC_sanitation_population_k divide = 1000 } }
+	set_variable = { CWIC_sanitation_underserved_millions = { value = CWIC_sanitation_underserved_k divide = 1000 } }
+	set_variable = { CWIC_sanitation_outbreak_millions = { value = CWIC_sanitation_outbreak_k divide = 1000 } }
+	# Routine services also maintain already-served communities at a lower cost.
+	set_variable = { CWIC_sanitation_routine_weight = { value = CWIC_sanitation_population_millions multiply = 0.2 } }
+	set_temp_variable = { cwic_sanitation_underserved_weight = { value = CWIC_sanitation_underserved_millions multiply = 0.8 } }
+	add_to_variable = { CWIC_sanitation_routine_weight = cwic_sanitation_underserved_weight }
+	# Food inspections scale with population and a modest agricultural asset proxy.
+	set_variable = { CWIC_sanitation_food_weight = { value = CWIC_sanitation_food_assets multiply = 0.1 add = CWIC_sanitation_population_millions } }
+	# Emergency campaigns cover affected communities plus 10% of remaining
+	# population as a preparedness reserve (not an additional full national bill).
+	set_variable = { CWIC_sanitation_emergency_weight = { value = CWIC_sanitation_population_millions subtract = CWIC_sanitation_outbreak_millions multiply = 0.1 add = CWIC_sanitation_outbreak_millions } }
+	set_variable = { CWIC_sanitation_weights_ready = 1 }
+	cwic_sanitation_quote_programs = yes
+}
+
+cwic_sanitation_quote_programs = {
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_sanitation_routine TARGET = 0.9 WEIGHT = CWIC_sanitation_routine_weight FIXED = 0.006 RATE = 0.004 PP = 35 }
+	# Full monthly bill at the proposed target, for decision display.
+	set_variable = { CWIC_sanitation_routine_quoted_upkeep = { value = CWIC_sanitation_routine_weight multiply = 0.002 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_sanitation_routine_ai_reserve = { value = CWIC_sanitation_routine_quoted_upkeep multiply = 3 add = CWIC_sanitation_routine_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_sanitation_hygiene TARGET = 0.9 WEIGHT = CWIC_sanitation_population_millions FIXED = 0.002 RATE = 0.001 PP = 20 }
+	# Full monthly bill at the proposed target, for decision display.
+	set_variable = { CWIC_sanitation_hygiene_quoted_upkeep = { value = CWIC_sanitation_population_millions multiply = 0.001 multiply = 0.9 add = 0.001 } }
+	set_variable = { CWIC_sanitation_hygiene_ai_reserve = { value = CWIC_sanitation_hygiene_quoted_upkeep multiply = 3 add = CWIC_sanitation_hygiene_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_sanitation_food TARGET = 0.9 WEIGHT = CWIC_sanitation_food_weight FIXED = 0.004 RATE = 0.002 PP = 25 }
+	# Full monthly bill at the proposed target, for decision display.
+	set_variable = { CWIC_sanitation_food_quoted_upkeep = { value = CWIC_sanitation_food_weight multiply = 0.001 multiply = 0.9 add = 0.001 } }
+	set_variable = { CWIC_sanitation_food_ai_reserve = { value = CWIC_sanitation_food_quoted_upkeep multiply = 3 add = CWIC_sanitation_food_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_sanitation_emergency TARGET = 1 WEIGHT = CWIC_sanitation_emergency_weight FIXED = 0.003 RATE = 0.003 PP = 25 }
+	# Full monthly bill at the proposed target, for decision display.
+	set_variable = { CWIC_sanitation_emergency_quoted_upkeep = { value = CWIC_sanitation_emergency_weight multiply = 0.002 multiply = 1 add = 0.002 } }
+	set_variable = { CWIC_sanitation_emergency_ai_reserve = { value = CWIC_sanitation_emergency_quoted_upkeep multiply = 3 add = CWIC_sanitation_emergency_quoted_setup } }
+}
+
+# Grandfather previously purchased permanent policies without another setup
+# charge. Future upkeep and coverage changes use the new rules. Legacy timed
+# emergency flags retain their existing effect until natural expiry.
+cwic_sanitation_migrate_legacy = {
+	if = {
+		limit = { has_country_flag = cwic_schistosomiasis_sanitation_program }
+		if = {
+			limit = { NOT = { has_variable = CWIC_sanitation_routine_months_remaining } }
+			cwic_sanitation_adopt_legacy_program = { PROGRAM = CWIC_sanitation_routine }
+		}
+		clr_country_flag = cwic_schistosomiasis_sanitation_program
+	}
+	if = {
+		limit = { has_country_flag = cwic_guinea_worm_community_program }
+		if = {
+			limit = { NOT = { has_variable = CWIC_sanitation_hygiene_months_remaining } }
+			cwic_sanitation_adopt_legacy_program = { PROGRAM = CWIC_sanitation_hygiene }
+		}
+		clr_country_flag = cwic_guinea_worm_community_program
+	}
+	if = {
+		limit = { has_country_flag = cwic_brucellosis_dairy_safety }
+		if = {
+			limit = { NOT = { has_variable = CWIC_sanitation_food_months_remaining } }
+			cwic_sanitation_adopt_legacy_program = { PROGRAM = CWIC_sanitation_food }
+		}
+		clr_country_flag = cwic_brucellosis_dairy_safety
+	}
+}
+
+cwic_sanitation_adopt_legacy_program = {
+	set_variable = { $PROGRAM$_months_remaining = -1 }
+	set_variable = { $PROGRAM$_target = 0.9 }
+	set_variable = { $PROGRAM$_coverage = 1 }
+	set_variable = { $PROGRAM$_effective_coverage = 1 }
+	set_variable = { $PROGRAM$_funding_ratio = 1 }
+}
+
+cwic_sanitation_update_programs = {
+	if = {
+		limit = { has_variable = CWIC_sanitation_weights_ready }
+		# Environmental delivery is independent of hospital overload; HDI is
+		# an interim administrative capacity proxy, not a medical capability.
+		set_variable = { CWIC_sanitation_delivery = 0.5 }
+		if = {
+			limit = { has_variable = National_HDI }
+			set_temp_variable = { cwic_sanitation_hdi = National_HDI }
+			clamp_temp_variable = { var = cwic_sanitation_hdi min = 0 max = 1 }
+			multiply_temp_variable = { cwic_sanitation_hdi = 0.5 }
+			add_to_variable = { CWIC_sanitation_delivery = cwic_sanitation_hdi }
+		}
+		set_temp_variable = { cwic_sanitation_available = 0 }
+		if = { limit = { any_owned_state = { always = yes } } set_temp_variable = { cwic_sanitation_available = 1 } }
+
+		# Emergency response gets first claim on limited cash, then routine
+		# services, community outreach and food safety.
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_sanitation_emergency AVAILABLE = cwic_sanitation_available WEIGHT = CWIC_sanitation_emergency_weight FIXED = 0.002 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_sanitation_delivery EFFICACY = 1 GROWTH = 0.5 DECAY = 1 }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_sanitation_routine AVAILABLE = cwic_sanitation_available WEIGHT = CWIC_sanitation_routine_weight FIXED = 0.002 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_sanitation_delivery EFFICACY = 1 GROWTH = 0.06 DECAY = 0.025 }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_sanitation_hygiene AVAILABLE = cwic_sanitation_available WEIGHT = CWIC_sanitation_population_millions FIXED = 0.001 RATE = 0.001 BASELINE_SHARE = 0 DELIVERY = CWIC_sanitation_delivery EFFICACY = 1 GROWTH = 0.1 DECAY = 0.05 }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_sanitation_food AVAILABLE = cwic_sanitation_available WEIGHT = CWIC_sanitation_food_weight FIXED = 0.001 RATE = 0.001 BASELINE_SHARE = 0 DELIVERY = CWIC_sanitation_delivery EFFICACY = 1 GROWTH = 0.07 DECAY = 0.035 }
+	}
+}
+
+# State scope, called only from the existing disease lifecycle. Coverage is
+# scaled by local infrastructure (0.75-1); all efficacy coefficients are
+# abstract game-balance values. Do not change underlying water building levels.
+cwic_sanitation_get_local_coverage = {
+	set_temp_variable = { cwic_sanitation_local_coverage = 0 }
+	if = {
+		limit = { PREV = { has_variable = $PROGRAM$_effective_coverage } }
+		set_temp_variable = { cwic_sanitation_local_coverage = PREV.$PROGRAM$_effective_coverage }
+		set_temp_variable = { cwic_sanitation_local_access = building_level@infrastructure }
+		multiply_temp_variable = { cwic_sanitation_local_access = 0.05 }
+		add_to_temp_variable = { cwic_sanitation_local_access = 0.75 }
+		clamp_temp_variable = { var = cwic_sanitation_local_access min = 0.75 max = 1 }
+		multiply_temp_variable = { cwic_sanitation_local_coverage = cwic_sanitation_local_access }
+		clamp_temp_variable = { var = cwic_sanitation_local_coverage min = 0 max = 1 }
+	}
+}

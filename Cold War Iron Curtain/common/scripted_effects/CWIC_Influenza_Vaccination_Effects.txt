@@ -1,0 +1,214 @@
+# Seasonal and pandemic vaccination are independent state records.
+# Cost coefficients are provisional game values in billions per eligible million.
+# The existing regional wave calendar and epidemic availability flags are authoritative.
+cwic_influenza_prepare_vaccination = {
+	# Migrate the old purchased rollout once, during its corresponding active episode.
+	if = {
+		limit = { NOT = { has_variable = CWIC_influenza_vax_initialized } }
+		set_variable = { CWIC_influenza_vax_initialized = 1 }
+		if = {
+			limit = {
+				has_global_flag = cwic_influenza_vaccine_available
+				has_variable = CWIC_influenza_vaccine_episode
+				check_variable = { CWIC_influenza_vaccine_episode = global.CWIC_influenza_episode }
+			}
+			set_variable = { CWIC_influenza_pandemic_bootstrap = 0 }
+			if = {
+				limit = { has_variable = CWIC_influenza_vaccine_progress }
+				set_variable = { CWIC_influenza_pandemic_bootstrap = CWIC_influenza_vaccine_progress }
+				clamp_variable = { var = CWIC_influenza_pandemic_bootstrap min = 0 max = 0.45 }
+			}
+			set_variable = { CWIC_influenza_pandemic_program_episode = global.CWIC_influenza_episode }
+			set_variable = { CWIC_influenza_pandemic_program_months_remaining = 12 }
+			set_variable = { CWIC_influenza_pandemic_program_target = 0.9 }
+			set_variable = { CWIC_influenza_pandemic_program_coverage = 0 }
+		}
+		clear_variable = CWIC_influenza_vaccine_episode
+		clear_variable = CWIC_influenza_vaccine_progress
+	}
+}
+
+cwic_influenza_quote_vaccination = {
+	# The policy target is included by the common quote/upkeep formula, so
+	# 25% and 75% target policies weight the same eligible denominator differently.
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_influenza_seasonal_vulnerable TARGET = 0.25 WEIGHT = CWIC_influenza_seasonal_vax_national_eligible_units FIXED = 0.001 RATE = 0.004 PP = 15 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_influenza_seasonal_broad TARGET = 0.75 WEIGHT = CWIC_influenza_seasonal_vax_national_eligible_units FIXED = 0.002 RATE = 0.004 PP = 25 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_influenza_pandemic_program TARGET = 0.9 WEIGHT = CWIC_influenza_pandemic_vax_national_unvaccinated_units FIXED = 0.002 RATE = 0.006 PP = 35 }
+	# Seasonal upkeep uses the next-month regional campaign footprint, not a full
+	# national annual-population charge every month.
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_influenza_seasonal_vulnerable WEIGHT = CWIC_influenza_seasonal_window_units FIXED = 0.001 RATE = 0.003 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_influenza_seasonal_broad WEIGHT = CWIC_influenza_seasonal_window_units FIXED = 0.001 RATE = 0.003 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_influenza_pandemic_program WEIGHT = CWIC_influenza_pandemic_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.006 }
+	if = {
+		limit = { check_variable = { CWIC_influenza_seasonal_window_units = 0 } }
+		set_variable = { CWIC_influenza_seasonal_vulnerable_quoted_upkeep = 0 }
+		set_variable = { CWIC_influenza_seasonal_broad_quoted_upkeep = 0 }
+		set_variable = { CWIC_influenza_seasonal_vulnerable_ai_reserve = CWIC_influenza_seasonal_vulnerable_quoted_setup }
+		set_variable = { CWIC_influenza_seasonal_broad_ai_reserve = CWIC_influenza_seasonal_broad_quoted_setup }
+	}
+}
+
+cwic_influenza_update_vaccination_programs = {
+	if = {
+		limit = { has_variable = CWIC_influenza_seasonal_vax_national_eligible_units }
+		set_temp_variable = { cwic_influenza_vulnerable_available = 0 }
+		set_temp_variable = { cwic_influenza_broad_available = 0 }
+		if = {
+			limit = { check_variable = { CWIC_influenza_seasonal_window_units > 0 } }
+			# Defensive mutual exclusion even if both programs were activated by a script.
+			if = {
+				limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+				set_temp_variable = { cwic_influenza_broad_available = 1 }
+			}
+			else = { set_temp_variable = { cwic_influenza_vulnerable_available = 1 } }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_influenza_seasonal_vulnerable AVAILABLE = cwic_influenza_vulnerable_available WEIGHT = CWIC_influenza_seasonal_window_units FIXED = 0.001 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.2 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_influenza_seasonal_broad AVAILABLE = cwic_influenza_broad_available WEIGHT = CWIC_influenza_seasonal_window_units FIXED = 0.001 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.2 }
+		set_temp_variable = { cwic_influenza_pandemic_available = 0 }
+		if = {
+			limit = {
+				has_global_flag = cwic_influenza_vaccine_available
+				has_variable = CWIC_influenza_pandemic_program_episode
+				check_variable = { CWIC_influenza_pandemic_program_episode = global.CWIC_influenza_episode }
+			}
+			set_temp_variable = { cwic_influenza_pandemic_available = 1 }
+		}
+		else_if = {
+			limit = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_pandemic_program } }
+			cwic_countermeasure_stop_program = { PROGRAM = CWIC_influenza_pandemic_program }
+		}
+		cwic_vaccination_update_program = { PROGRAM = CWIC_influenza_pandemic_program AVAILABLE = cwic_influenza_pandemic_available WEIGHT = CWIC_influenza_pandemic_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.006 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.4 DECAY = 0.2 }
+	}
+}
+
+# Same nearest-peak season ID as the existing regional scheduling code.
+# MONTH is an absolute calendar month. Campaigns are four months before the
+# typical peak, or five in regions with a broader seasonal window.
+cwic_influenza_vaccine_window = {
+	set_temp_variable = { cwic_influenza_vax_season = $MONTH$ }
+	subtract_from_temp_variable = { cwic_influenza_vax_season = CWIC_influenza_typical_peak }
+	divide_temp_variable = { cwic_influenza_vax_season = 12 }
+	round_temp_variable = cwic_influenza_vax_season
+	set_temp_variable = { cwic_influenza_vax_peak = cwic_influenza_vax_season }
+	multiply_temp_variable = { cwic_influenza_vax_peak = 12 }
+	add_to_temp_variable = { cwic_influenza_vax_peak = CWIC_influenza_typical_peak }
+	set_temp_variable = { cwic_influenza_vax_offset = $MONTH$ }
+	subtract_from_temp_variable = { cwic_influenza_vax_offset = cwic_influenza_vax_peak }
+	set_temp_variable = { cwic_influenza_vax_cohort = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_influenza_vax_offset > -6 }
+			check_variable = { cwic_influenza_vax_offset < -1 }
+		}
+		set_temp_variable = { cwic_influenza_vax_cohort = 0.25 }
+		if = { limit = { check_variable = { CWIC_influenza_broad_window = 1 } } set_temp_variable = { cwic_influenza_vax_cohort = 0.2 } }
+	}
+	else_if = {
+		limit = {
+			check_variable = { CWIC_influenza_broad_window = 1 }
+			check_variable = { cwic_influenza_vax_offset = -1 }
+		}
+		set_temp_variable = { cwic_influenza_vax_cohort = 0.2 }
+	}
+}
+
+cwic_influenza_vaccinate_state = {
+	if = {
+		limit = { state_population_k > 0 OR = { cwic_influenza_state_is_eligible = yes cwic_influenza_state_has_record = yes has_variable = CWIC_influenza_seasonal_vax_vaccinated_points } }
+		if = { limit = { NOT = { has_variable = CWIC_influenza_region } } cwic_influenza_assign_region = yes }
+		if = {
+			limit = { check_variable = { CWIC_influenza_region > 0 } }
+			if = {
+				limit = { NOT = { has_variable = CWIC_influenza_seasonal_vax_vaccinated_points } }
+				cwic_vaccination_initialize_state = { VACCINE = CWIC_influenza_seasonal_vax VACCINATED = 0 IMMUNE = 0 }
+			}
+			if = {
+				limit = { NOT = { has_variable = CWIC_influenza_pandemic_vax_vaccinated_points } }
+				set_temp_variable = { cwic_influenza_pandemic_seed = 0 }
+				if = {
+					limit = { PREV = { has_variable = CWIC_influenza_pandemic_bootstrap } }
+					set_temp_variable = { cwic_influenza_pandemic_seed = PREV.CWIC_influenza_pandemic_bootstrap }
+				}
+				cwic_vaccination_initialize_state = { VACCINE = CWIC_influenza_pandemic_vax VACCINATED = cwic_influenza_pandemic_seed IMMUNE = cwic_influenza_pandemic_seed }
+			}
+			if = {
+				limit = { check_variable = { cwic_disease_advance_month = 1 } has_variable = global.CWIC_influenza_calendar_month }
+				cwic_influenza_vaccine_window = { MONTH = global.CWIC_influenza_calendar_month }
+				cwic_vaccination_set_profile = { VACCINE = CWIC_influenza_seasonal_vax PROFILE = cwic_influenza_vax_season RETENTION = 0.25 }
+				set_temp_variable = { cwic_influenza_seasonal_available = 0 }
+				if = { limit = { check_variable = { cwic_influenza_vax_cohort > 0 } } set_temp_variable = { cwic_influenza_seasonal_available = 1 } }
+				if = {
+					limit = { PREV = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } } }
+					cwic_vaccination_advance_state = { VACCINE = CWIC_influenza_seasonal_vax ROUTINE = CWIC_influenza_seasonal_broad MASS = CWIC_influenza_unused_mass EMERGENCY = CWIC_influenza_unused_emergency AVAILABLE = cwic_influenza_seasonal_available LOCAL_DELIVERY = 1 COHORT = cwic_influenza_vax_cohort TURNOVER = 0.002 WANING = 0.025 EFFICACY = 0.65 MASS_RATE = 0 EMERGENCY_RATE = 0 AT_RISK = 0 }
+				}
+				else = {
+					cwic_vaccination_advance_state = { VACCINE = CWIC_influenza_seasonal_vax ROUTINE = CWIC_influenza_seasonal_vulnerable MASS = CWIC_influenza_unused_mass EMERGENCY = CWIC_influenza_unused_emergency AVAILABLE = cwic_influenza_seasonal_available LOCAL_DELIVERY = 1 COHORT = cwic_influenza_vax_cohort TURNOVER = 0.002 WANING = 0.025 EFFICACY = 0.65 MASS_RATE = 0 EMERGENCY_RATE = 0 AT_RISK = 0 }
+				}
+				set_temp_variable = { cwic_influenza_pandemic_available = 0 }
+				if = {
+					limit = { check_variable = { global.CWIC_influenza_episode > 0 } }
+					cwic_vaccination_set_profile = { VACCINE = CWIC_influenza_pandemic_vax PROFILE = global.CWIC_influenza_episode RETENTION = 0 }
+					if = { limit = { has_global_flag = cwic_influenza_vaccine_available } set_temp_variable = { cwic_influenza_pandemic_available = 1 } }
+				}
+				cwic_vaccination_advance_state = { VACCINE = CWIC_influenza_pandemic_vax ROUTINE = CWIC_influenza_unused_routine MASS = CWIC_influenza_pandemic_program EMERGENCY = CWIC_influenza_unused_emergency AVAILABLE = cwic_influenza_pandemic_available LOCAL_DELIVERY = 1 COHORT = 0 TURNOVER = 0.002 WANING = 0.015 EFFICACY = 0.8 MASS_RATE = 0.2 EMERGENCY_RATE = 0 AT_RISK = 0 }
+			}
+		}
+	}
+}
+
+cwic_influenza_rollup_vaccination = {
+	if = {
+		limit = { state_population_k > 0 has_variable = CWIC_influenza_region check_variable = { CWIC_influenza_region > 0 } OR = { cwic_influenza_state_is_eligible = yes cwic_influenza_state_has_record = yes has_variable = CWIC_influenza_seasonal_vax_vaccinated_points } }
+		set_temp_variable = { cwic_influenza_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_influenza_vax_pop = 1000 }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_influenza_seasonal_vax UNIT_WEIGHT = cwic_influenza_vax_pop COHORT = 0 AT_RISK = 0 }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_influenza_pandemic_vax UNIT_WEIGHT = cwic_influenza_vax_pop COHORT = 0 AT_RISK = 0 }
+		# Funding runs before state updates. Forecast the next campaign footprint
+		# so the region's first vaccination month has a valid cost base.
+		if = {
+			limit = { has_variable = global.CWIC_influenza_calendar_month }
+			set_temp_variable = { cwic_influenza_vax_next_month = global.CWIC_influenza_calendar_month }
+			add_to_temp_variable = { cwic_influenza_vax_next_month = 1 }
+			cwic_influenza_vaccine_window = { MONTH = cwic_influenza_vax_next_month }
+			if = { limit = { check_variable = { cwic_influenza_vax_cohort > 0 } } add_to_variable = { PREV.CWIC_influenza_seasonal_window_units = cwic_influenza_vax_pop } }
+		}
+	}
+}
+
+cwic_influenza_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_influenza_seasonal_vax }
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_influenza_pandemic_vax }
+	clear_variable = CWIC_influenza_pandemic_bootstrap
+	cwic_influenza_quote_vaccination = yes
+}
+
+# Apply once to newly calculated seasonal output, never to the epidemic
+# component or to stored peak values. Game impact factors, not clinical estimates.
+cwic_influenza_apply_seasonal_vaccine = {
+	if = {
+		limit = { has_variable = CWIC_influenza_seasonal_vax_immune_share }
+		set_temp_variable = { cwic_influenza_seasonal_burden_factor = CWIC_influenza_seasonal_vax_immune_share }
+		multiply_temp_variable = { cwic_influenza_seasonal_burden_factor = -0.65 }
+		add_to_temp_variable = { cwic_influenza_seasonal_burden_factor = 1 }
+		set_temp_variable = { cwic_influenza_seasonal_demand_factor = 1 }
+		subtract_from_temp_variable = { cwic_influenza_seasonal_demand_factor = CWIC_influenza_seasonal_vax_immune_share }
+		if = { limit = { has_variable = CWIC_influenza_burden } multiply_variable = { CWIC_influenza_burden = cwic_influenza_seasonal_burden_factor } }
+		if = { limit = { has_variable = CWIC_influenza_healthcare_demand } multiply_variable = { CWIC_influenza_healthcare_demand = cwic_influenza_seasonal_demand_factor } }
+	}
+}
+
+cwic_influenza_prepare_pandemic_vaccine_factors = {
+	set_temp_variable = { cwic_influenza_pandemic_burden_factor = 1 }
+	set_temp_variable = { cwic_influenza_pandemic_demand_factor = 1 }
+	if = {
+		limit = {
+			has_variable = CWIC_influenza_pandemic_vax_profile
+			check_variable = { CWIC_influenza_pandemic_vax_profile = global.CWIC_influenza_episode }
+			has_variable = CWIC_influenza_pandemic_vax_immune_share
+		}
+		set_temp_variable = { cwic_influenza_pandemic_burden_factor = CWIC_influenza_pandemic_vax_immune_share }
+		multiply_temp_variable = { cwic_influenza_pandemic_burden_factor = -0.65 }
+		add_to_temp_variable = { cwic_influenza_pandemic_burden_factor = 1 }
+		subtract_from_temp_variable = { cwic_influenza_pandemic_demand_factor = CWIC_influenza_pandemic_vax_immune_share }
+	}
+}

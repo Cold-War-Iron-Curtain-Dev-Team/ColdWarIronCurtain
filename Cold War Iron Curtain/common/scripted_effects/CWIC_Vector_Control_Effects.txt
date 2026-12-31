@@ -1,0 +1,222 @@
+# Vector control: abstract game-balance rates, in billions per eligible million.
+# Specialist and environmental weighting includes a per-state geographic proxy,
+# not surveyed land area. All programs reuse the common funded coverage system.
+cwic_vcontrol_reset_weights = {
+	set_variable = { CWIC_vcontrol_mosquito_weight = 0 }
+	set_variable = { CWIC_vcontrol_emergency_weight = 0 }
+	set_variable = { CWIC_vcontrol_indoor_weight = 0 }
+	set_variable = { CWIC_vcontrol_tsetse_weight = 0 }
+	set_variable = { CWIC_vcontrol_sand_weight = 0 }
+	set_variable = { CWIC_vcontrol_blackfly_weight = 0 }
+	set_variable = { CWIC_vcontrol_environment_weight = 0 }
+	set_variable = { CWIC_vcontrol_tsetse_legacy_weighted = 0 }
+	set_variable = { CWIC_vcontrol_tsetse_legacy_states = 0 }
+	set_variable = { CWIC_vcontrol_sand_legacy_weighted = 0 }
+	set_variable = { CWIC_vcontrol_sand_legacy_states = 0 }
+	set_variable = { CWIC_vcontrol_blackfly_legacy_weighted = 0 }
+	set_variable = { CWIC_vcontrol_blackfly_legacy_states = 0 }
+}
+
+# State scope; the union of eligible diseases counts a state only once.
+cwic_vcontrol_rollup_state_weights = {
+	set_temp_variable = { cwic_vcontrol_pop = state_population_k }
+	divide_temp_variable = { cwic_vcontrol_pop = 1000 }
+	if = {
+		limit = { cwic_vcontrol_mosquito_eligible = yes }
+		add_to_variable = { PREV.CWIC_vcontrol_mosquito_weight = cwic_vcontrol_pop }
+		if = {
+			limit = { cwic_vector_state_has_record = yes }
+			add_to_variable = { PREV.CWIC_vcontrol_emergency_weight = cwic_vcontrol_pop }
+		}
+		else = {
+			set_temp_variable = { cwic_vcontrol_reserve = cwic_vcontrol_pop }
+			multiply_temp_variable = { cwic_vcontrol_reserve = 0.1 }
+			add_to_variable = { PREV.CWIC_vcontrol_emergency_weight = cwic_vcontrol_reserve }
+		}
+	}
+	if = {
+		limit = { cwic_vcontrol_indoor_eligible = yes }
+		add_to_variable = { PREV.CWIC_vcontrol_indoor_weight = cwic_vcontrol_pop }
+	}
+	if = {
+		limit = { cwic_vcontrol_environment_eligible = yes }
+		set_temp_variable = { cwic_vcontrol_geo = cwic_vcontrol_pop }
+		multiply_temp_variable = { cwic_vcontrol_geo = 0.5 }
+		add_to_temp_variable = { cwic_vcontrol_geo = 0.25 }
+		add_to_variable = { PREV.CWIC_vcontrol_environment_weight = cwic_vcontrol_geo }
+	}
+	if = {
+		limit = { cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_sleeping_sickness } }
+		cwic_vcontrol_rollup_specialist = { PROGRAM = CWIC_vcontrol_tsetse GEO = 0.25 LEGACY = CWIC_sleeping_sickness_tsetse_control_months MAX_MONTHS = 24 }
+		if = { limit = { has_state_flag = cwic_sleeping_sickness_tsetse_control } clr_state_flag = cwic_sleeping_sickness_tsetse_control }
+	}
+	if = {
+		limit = { cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_leishmaniasis } }
+		cwic_vcontrol_rollup_specialist = { PROGRAM = CWIC_vcontrol_sand GEO = 0 LEGACY = CWIC_leishmaniasis_sand_fly_control_months MAX_MONTHS = 24 }
+	}
+	if = {
+		limit = { cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_onchocerciasis } }
+		cwic_vcontrol_rollup_specialist = { PROGRAM = CWIC_vcontrol_blackfly GEO = 0.2 LEGACY = CWIC_onchocerciasis_vector_control_months MAX_MONTHS = 12 }
+		if = { limit = { has_state_flag = cwic_onchocerciasis_vector_control } clr_state_flag = cwic_onchocerciasis_vector_control }
+	}
+}
+
+# Migrate previously purchased local programs using weighted existing reach.
+cwic_vcontrol_rollup_specialist = {
+	set_temp_variable = { cwic_vcontrol_special_weight = cwic_vcontrol_pop }
+	add_to_temp_variable = { cwic_vcontrol_special_weight = $GEO$ }
+	add_to_variable = { PREV.$PROGRAM$_weight = cwic_vcontrol_special_weight }
+	if = {
+		limit = { has_variable = $LEGACY$ }
+		set_temp_variable = { cwic_vcontrol_legacy_share = $LEGACY$ }
+		divide_temp_variable = { cwic_vcontrol_legacy_share = $MAX_MONTHS$ }
+		clamp_temp_variable = { var = cwic_vcontrol_legacy_share min = 0 max = 1 }
+		multiply_temp_variable = { cwic_vcontrol_legacy_share = cwic_vcontrol_special_weight }
+		add_to_variable = { PREV.$PROGRAM$_legacy_weighted = cwic_vcontrol_legacy_share }
+		add_to_variable = { PREV.$PROGRAM$_legacy_states = 1 }
+		clear_variable = $LEGACY$
+	}
+}
+
+cwic_vcontrol_adopt_legacy = {
+	if = {
+		limit = {
+			check_variable = { $PROGRAM$_legacy_states > 0 }
+			check_variable = { $PROGRAM$_weight > 0 }
+			NOT = { has_variable = $PROGRAM$_months_remaining }
+		}
+		set_variable = { $PROGRAM$_months_remaining = -1 }
+		set_variable = { $PROGRAM$_target = 0.9 }
+		set_variable = { $PROGRAM$_coverage = $PROGRAM$_legacy_weighted }
+		divide_variable = { $PROGRAM$_coverage = $PROGRAM$_weight }
+		clamp_variable = { var = $PROGRAM$_coverage min = 0 max = 1 }
+		set_variable = { $PROGRAM$_effective_coverage = $PROGRAM$_coverage }
+		set_variable = { $PROGRAM$_funding_ratio = 1 }
+	}
+}
+
+cwic_vcontrol_finish_weights = {
+	cwic_vcontrol_adopt_legacy = { PROGRAM = CWIC_vcontrol_tsetse }
+	cwic_vcontrol_adopt_legacy = { PROGRAM = CWIC_vcontrol_sand }
+	cwic_vcontrol_adopt_legacy = { PROGRAM = CWIC_vcontrol_blackfly }
+	set_variable = { CWIC_vcontrol_weights_ready = 1 }
+	cwic_vcontrol_quote_programs = yes
+}
+
+cwic_vcontrol_quote_programs = {
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_mosquito TARGET = 0.9 WEIGHT = CWIC_vcontrol_mosquito_weight FIXED = 0.006 RATE = 0.004 PP = 35 }
+	set_variable = { CWIC_vcontrol_mosquito_quoted_upkeep = { value = CWIC_vcontrol_mosquito_weight multiply = 0.002 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_mosquito_ai_reserve = { value = CWIC_vcontrol_mosquito_quoted_upkeep multiply = 3 add = CWIC_vcontrol_mosquito_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_emergency TARGET = 1 WEIGHT = CWIC_vcontrol_emergency_weight FIXED = 0.004 RATE = 0.004 PP = 30 }
+	set_variable = { CWIC_vcontrol_emergency_quoted_upkeep = { value = CWIC_vcontrol_emergency_weight multiply = 0.003 multiply = 1 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_emergency_ai_reserve = { value = CWIC_vcontrol_emergency_quoted_upkeep multiply = 3 add = CWIC_vcontrol_emergency_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_indoor TARGET = 0.9 WEIGHT = CWIC_vcontrol_indoor_weight FIXED = 0.008 RATE = 0.005 PP = 40 }
+	set_variable = { CWIC_vcontrol_indoor_quoted_upkeep = { value = CWIC_vcontrol_indoor_weight multiply = 0.003 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_indoor_ai_reserve = { value = CWIC_vcontrol_indoor_quoted_upkeep multiply = 3 add = CWIC_vcontrol_indoor_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_tsetse TARGET = 0.9 WEIGHT = CWIC_vcontrol_tsetse_weight FIXED = 0.005 RATE = 0.006 PP = 35 }
+	set_variable = { CWIC_vcontrol_tsetse_quoted_upkeep = { value = CWIC_vcontrol_tsetse_weight multiply = 0.002 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_tsetse_ai_reserve = { value = CWIC_vcontrol_tsetse_quoted_upkeep multiply = 3 add = CWIC_vcontrol_tsetse_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_sand TARGET = 0.9 WEIGHT = CWIC_vcontrol_sand_weight FIXED = 0.004 RATE = 0.004 PP = 30 }
+	set_variable = { CWIC_vcontrol_sand_quoted_upkeep = { value = CWIC_vcontrol_sand_weight multiply = 0.002 multiply = 0.9 add = 0.001 } }
+	set_variable = { CWIC_vcontrol_sand_ai_reserve = { value = CWIC_vcontrol_sand_quoted_upkeep multiply = 3 add = CWIC_vcontrol_sand_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_blackfly TARGET = 0.9 WEIGHT = CWIC_vcontrol_blackfly_weight FIXED = 0.008 RATE = 0.006 PP = 40 }
+	set_variable = { CWIC_vcontrol_blackfly_quoted_upkeep = { value = CWIC_vcontrol_blackfly_weight multiply = 0.003 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_blackfly_ai_reserve = { value = CWIC_vcontrol_blackfly_quoted_upkeep multiply = 3 add = CWIC_vcontrol_blackfly_quoted_setup } }
+
+	cwic_countermeasure_quote_setup = { PROGRAM = CWIC_vcontrol_environment TARGET = 0.9 WEIGHT = CWIC_vcontrol_environment_weight FIXED = 0.009 RATE = 0.004 PP = 40 }
+	set_variable = { CWIC_vcontrol_environment_quoted_upkeep = { value = CWIC_vcontrol_environment_weight multiply = 0.002 multiply = 0.9 add = 0.002 } }
+	set_variable = { CWIC_vcontrol_environment_ai_reserve = { value = CWIC_vcontrol_environment_quoted_upkeep multiply = 3 add = CWIC_vcontrol_environment_quoted_setup } }
+}
+
+cwic_vcontrol_update_programs = {
+	if = {
+		limit = { has_variable = CWIC_vcontrol_weights_ready }
+		# Field delivery depends on administrative capacity rather than hospital overload.
+		set_variable = { CWIC_vcontrol_delivery = 0.5 }
+		if = {
+			limit = { has_variable = National_HDI }
+			set_temp_variable = { cwic_vcontrol_hdi = National_HDI }
+			clamp_temp_variable = { var = cwic_vcontrol_hdi min = 0 max = 1 }
+			multiply_temp_variable = { cwic_vcontrol_hdi = 0.5 }
+			add_to_variable = { CWIC_vcontrol_delivery = cwic_vcontrol_hdi }
+		}
+		set_temp_variable = { cwic_vcontrol_available = 0 }
+		set_temp_variable = { cwic_vcontrol_blackfly_available = 0 }
+		if = {
+			limit = { any_owned_state = { always = yes } }
+			set_temp_variable = { cwic_vcontrol_available = 1 }
+			if = { limit = { cwic_vcontrol_blackfly_unlocked = yes } set_temp_variable = { cwic_vcontrol_blackfly_available = 1 } }
+		}
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_emergency_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_emergency AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_emergency_weight FIXED = 0.002 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.5 DECAY = 1 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_mosquito_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_mosquito AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_mosquito_weight FIXED = 0.002 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.07 DECAY = 0.04 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_indoor_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_indoor AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_indoor_weight FIXED = 0.002 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.06 DECAY = 0.05 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_tsetse_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_tsetse AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_tsetse_weight FIXED = 0.002 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.05 DECAY = 0.025 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_sand_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_sand AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_sand_weight FIXED = 0.001 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.07 DECAY = 0.035 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_blackfly_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_blackfly_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_blackfly AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_blackfly_weight FIXED = 0.002 RATE = 0.003 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.08 DECAY = 0.035 }
+		set_temp_variable = { cwic_vcontrol_program_available = cwic_vcontrol_available }
+		if = { limit = { NOT = { check_variable = { CWIC_vcontrol_environment_weight > 0 } } } set_temp_variable = { cwic_vcontrol_program_available = 0 } }
+		cwic_countermeasure_update_program = { PROGRAM = CWIC_vcontrol_environment AVAILABLE = cwic_vcontrol_program_available WEIGHT = CWIC_vcontrol_environment_weight FIXED = 0.002 RATE = 0.002 BASELINE_SHARE = 0 DELIVERY = CWIC_vcontrol_delivery EFFICACY = 1 GROWTH = 0.04 DECAY = 0.015 }
+	}
+}
+
+# Apply operational reach to the endemic target. Baselines remain intact.
+cwic_vcontrol_apply_equilibrium = {
+	cwic_sanitation_get_local_coverage = { PROGRAM = $PROGRAM$ }
+	set_temp_variable = { cwic_vcontrol_eq_factor = { value = cwic_sanitation_local_coverage multiply = $REDUCTION$ multiply = -1 add = 1 } }
+	multiply_variable = { $DISEASE$_equilibrium_multiplier = cwic_vcontrol_eq_factor }
+}
+
+cwic_vcontrol_prepare_malaria = {
+	if = {
+		limit = {
+			check_variable = { cwic_malaria_advance_equilibrium = 1 }
+			cwic_vcontrol_endemic_eligible = { DISEASE = CWIC_malaria }
+			# Respect completed legacy campaigns; no new automatic eradication.
+			NOT = { AND = { has_variable = CWIC_malaria_equilibrium_multiplier check_variable = { CWIC_malaria_equilibrium_multiplier = 0 } } }
+		}
+		set_variable = { CWIC_malaria_equilibrium_multiplier = 1 }
+		cwic_vcontrol_apply_equilibrium = { PROGRAM = CWIC_vcontrol_mosquito DISEASE = CWIC_malaria REDUCTION = 0.5 }
+		cwic_vcontrol_apply_equilibrium = { PROGRAM = CWIC_vcontrol_indoor DISEASE = CWIC_malaria REDUCTION = 0.45 }
+		cwic_vcontrol_apply_equilibrium = { PROGRAM = CWIC_vcontrol_environment DISEASE = CWIC_malaria REDUCTION = 0.25 }
+	}
+}
+
+# Prevention only; do not modify historical anchors, clinical severity or dates.
+cwic_vcontrol_apply_acute_prevention = {
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_vcontrol_mosquito }
+	set_temp_variable = { cwic_vcontrol_risk_factor = { value = cwic_sanitation_local_coverage multiply = -0.4 add = 1 } }
+	multiply_temp_variable = { cwic_vector_risk_factor = cwic_vcontrol_risk_factor }
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_vcontrol_environment }
+	set_temp_variable = { cwic_vcontrol_risk_factor = { value = cwic_sanitation_local_coverage multiply = -0.2 add = 1 } }
+	multiply_temp_variable = { cwic_vector_risk_factor = cwic_vcontrol_risk_factor }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_vector_mosquito_control } }
+		multiply_temp_variable = { cwic_vector_risk_factor = 0.55 }
+	}
+	else = {
+		cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_vcontrol_emergency }
+		if = {
+			limit = { NOT = { cwic_vector_state_has_record = yes } }
+			multiply_temp_variable = { cwic_sanitation_local_coverage = 0.25 }
+		}
+		set_temp_variable = { cwic_vcontrol_risk_factor = { value = cwic_sanitation_local_coverage multiply = -0.45 add = 1 } }
+		multiply_temp_variable = { cwic_vector_risk_factor = cwic_vcontrol_risk_factor }
+	}
+}

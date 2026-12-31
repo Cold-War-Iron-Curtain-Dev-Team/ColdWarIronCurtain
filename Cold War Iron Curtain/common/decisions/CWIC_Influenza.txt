@@ -2,6 +2,7 @@ cwic_influenza_response_category = {
 	cwic_influenza_fund_hospital_surge = {
 		cost = 25
 		fire_only_once = no
+		visible = { has_country_flag = cwic_influenza_epidemic_alert }
 		available = {
 			has_country_flag = cwic_influenza_epidemic_alert
 			NOT = { has_country_flag = cwic_influenza_hospital_surge }
@@ -14,28 +15,128 @@ cwic_influenza_response_category = {
 			custom_effect_tooltip = cwic_influenza_fund_hospital_surge_tt
 		}
 	}
-
-	cwic_influenza_begin_vaccine_rollout = {
-		cost = 35
+	cwic_influenza_start_seasonal_vulnerable = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
 		fire_only_once = no
-		visible = { has_global_flag = cwic_influenza_vaccine_available }
-		available = {
-			has_country_flag = cwic_influenza_epidemic_alert
-			has_global_flag = cwic_influenza_vaccine_available
-			NOT = {
-				AND = {
-					has_variable = CWIC_influenza_vaccine_episode
-					check_variable = { CWIC_influenza_vaccine_episode = global.CWIC_influenza_episode }
-				}
-			}
+		visible = {
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+			check_variable = { CWIC_influenza_seasonal_vax_national_eligible_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
 		}
-		ai_will_do = { factor = 1 }
+		available = {
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+			check_variable = { CWIC_influenza_seasonal_vax_national_eligible_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_seasonal_vulnerable }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+		custom_cost_text = cwic_influenza_start_seasonal_vulnerable_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_influenza_seasonal_vulnerable } } }
+			modifier = { factor = 0 AND = { check_variable = { CWIC_healthcare_effective_capacity > 70 } cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_influenza_seasonal_broad } } }
+		}
 		complete_effect = {
 			hidden_effect = {
-				set_variable = { CWIC_influenza_vaccine_episode = global.CWIC_influenza_episode }
-				set_variable = { CWIC_influenza_vaccine_progress = 0 }
+				cwic_influenza_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_influenza_seasonal_vulnerable DURATION = -1 AVAILABLE = 1 }
+
 			}
-			custom_effect_tooltip = cwic_influenza_begin_vaccine_rollout_tt
+			custom_effect_tooltip = cwic_influenza_start_seasonal_vulnerable_tt
+		}
+	}
+	cwic_influenza_stop_seasonal_vulnerable = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+			custom_effect_tooltip = cwic_influenza_stop_seasonal_vulnerable_tt
+		}
+	}
+	cwic_influenza_start_seasonal_broad = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+			check_variable = { CWIC_influenza_seasonal_vax_national_eligible_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+		}
+		available = {
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_vulnerable } }
+			check_variable = { CWIC_influenza_seasonal_vax_national_eligible_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_seasonal_broad }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_seasonal_broad } }
+		custom_cost_text = cwic_influenza_start_seasonal_broad_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_influenza_seasonal_broad } } }
+			modifier = { factor = 0 NOT = { check_variable = { CWIC_healthcare_effective_capacity > 70 } } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_influenza_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_influenza_seasonal_broad DURATION = -1 AVAILABLE = 1 }
+
+			}
+			custom_effect_tooltip = cwic_influenza_start_seasonal_broad_tt
+		}
+	}
+	cwic_influenza_stop_seasonal_broad = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_seasonal_broad } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_influenza_seasonal_broad } }
+			custom_effect_tooltip = cwic_influenza_stop_seasonal_broad_tt
+		}
+	}
+	cwic_influenza_start_pandemic = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			has_global_flag = cwic_influenza_vaccine_available
+			check_variable = { CWIC_influenza_pandemic_vax_national_unvaccinated_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_pandemic_program } }
+		}
+		available = {
+			has_global_flag = cwic_influenza_vaccine_available
+			check_variable = { CWIC_influenza_pandemic_vax_national_unvaccinated_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_pandemic_program }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_influenza_pandemic_program } }
+		custom_cost_text = cwic_influenza_start_pandemic_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_influenza_pandemic_program } } }
+			modifier = { factor = 0 check_variable = { CWIC_influenza_pandemic_vax_national_vaccinated_share > 0.9 } }
+			modifier = { factor = 0 NOT = { OR = { has_country_flag = cwic_influenza_epidemic_alert AND = { has_variable = CWIC_influenza_reported_episode check_variable = { CWIC_influenza_reported_episode = global.CWIC_influenza_episode } } } } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_influenza_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_influenza_pandemic_program DURATION = 12 AVAILABLE = 1 }
+				if = { limit = { check_variable = { CWIC_influenza_pandemic_program_months_remaining > 0 } } set_variable = { CWIC_influenza_pandemic_program_episode = global.CWIC_influenza_episode } }
+			}
+			custom_effect_tooltip = cwic_influenza_start_pandemic_tt
+		}
+	}
+	cwic_influenza_stop_pandemic = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_pandemic_program } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_influenza_pandemic_program } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_influenza_pandemic_program } }
+			custom_effect_tooltip = cwic_influenza_stop_pandemic_tt
 		}
 	}
 }

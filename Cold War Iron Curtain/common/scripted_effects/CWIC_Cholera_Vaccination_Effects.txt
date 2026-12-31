@@ -1,0 +1,89 @@
+# Cholera vaccination complements sanitation; it does not replace it.
+# Targeted preventive and emergency campaigns, not universal routine vaccination.
+# All protection, waning, era and monetary coefficients are provisional game values.
+cwic_cholera_quote_vaccination = {
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_cholera_preventive_program TARGET = 0.9 WEIGHT = CWIC_cholera_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 PP = 20 }
+	cwic_vaccination_quote_program = { PROGRAM = CWIC_cholera_emergency_program TARGET = 1 WEIGHT = CWIC_cholera_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.006 PP = 15 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_cholera_preventive_program WEIGHT = CWIC_cholera_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 }
+	cwic_vaccination_quote_upkeep = { PROGRAM = CWIC_cholera_emergency_program WEIGHT = CWIC_cholera_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 }
+}
+
+cwic_cholera_update_vaccination_programs = {
+	if = {
+		limit = { has_variable = CWIC_cholera_vax_national_eligible_units }
+		set_temp_variable = { cwic_cholera_preventive_available = 0 }
+		set_temp_variable = { cwic_cholera_vax_emergency_available = 0 }
+		if = { limit = { check_variable = { CWIC_cholera_vax_national_eligible_units > 0 } } set_temp_variable = { cwic_cholera_preventive_available = 1 } }
+		if = { limit = { check_variable = { CWIC_cholera_vax_national_outbreak_unvaccinated_units > 0 } } set_temp_variable = { cwic_cholera_vax_emergency_available = 1 } }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_cholera_emergency_program AVAILABLE = cwic_cholera_vax_emergency_available WEIGHT = CWIC_cholera_vax_national_outbreak_unvaccinated_units FIXED = 0.001 RATE = 0.008 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.5 DECAY = 0.3 }
+		cwic_vaccination_update_program = { PROGRAM = CWIC_cholera_preventive_program AVAILABLE = cwic_cholera_preventive_available WEIGHT = CWIC_cholera_vax_national_unvaccinated_units FIXED = 0.001 RATE = 0.004 BASELINE_SHARE = 0 DELIVERY = CWIC_countermeasure_health_delivery GROWTH = 0.2 DECAY = 0.1 }
+	}
+}
+
+cwic_cholera_vaccinate_state = {
+	if = {
+		limit = {
+			state_population_k > 0
+			OR = { cwic_cholera_vaccine_target = yes has_variable = CWIC_cholera_vax_vaccinated_points }
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_cholera_vax_vaccinated_points } }
+			# No sourced historical coverage exists in state history.
+			cwic_vaccination_initialize_state = { VACCINE = CWIC_cholera_vax VACCINATED = 0 IMMUNE = 0 }
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_temp_variable = { cwic_cholera_vax_available = 0 }
+			set_temp_variable = { cwic_cholera_vax_at_risk = 0 }
+			if = { limit = { cwic_cholera_vaccine_target = yes } set_temp_variable = { cwic_cholera_vax_available = 1 } }
+			if = { limit = { cwic_cholera_state_has_active_record = yes } set_temp_variable = { cwic_cholera_vax_at_risk = 1 } }
+			# Early and later vaccine eras are temporary balancing gates, not
+			# historical efficacy claims. Only new doses gain the later value.
+			set_temp_variable = { cwic_cholera_vax_efficacy = 0.45 }
+			if = { limit = { date > 1990.12.31 } set_temp_variable = { cwic_cholera_vax_efficacy = 0.65 } }
+			cwic_vaccination_advance_state = { VACCINE = CWIC_cholera_vax ROUTINE = CWIC_cholera_unused_routine MASS = CWIC_cholera_preventive_program EMERGENCY = CWIC_cholera_emergency_program AVAILABLE = cwic_cholera_vax_available LOCAL_DELIVERY = 1 COHORT = 0 TURNOVER = 0.002 WANING = 0.04 EFFICACY = cwic_cholera_vax_efficacy MASS_RATE = 0.18 EMERGENCY_RATE = 0.3 AT_RISK = cwic_cholera_vax_at_risk }
+		}
+	}
+}
+
+cwic_cholera_rollup_vaccination = {
+	if = {
+		limit = { state_population_k > 0 cwic_cholera_vaccine_target = yes }
+		set_temp_variable = { cwic_cholera_vax_pop = state_population_k }
+		divide_temp_variable = { cwic_cholera_vax_pop = 1000 }
+		set_temp_variable = { cwic_cholera_vax_at_risk = 0 }
+		if = { limit = { cwic_cholera_state_has_active_record = yes } set_temp_variable = { cwic_cholera_vax_at_risk = 1 } }
+		cwic_vaccination_rollup_state = { VACCINE = CWIC_cholera_vax UNIT_WEIGHT = cwic_cholera_vax_pop COHORT = 0 AT_RISK = cwic_cholera_vax_at_risk }
+	}
+}
+
+cwic_cholera_finish_vaccination = {
+	cwic_vaccination_finish_rollup = { VACCINE = CWIC_cholera_vax }
+	cwic_cholera_quote_vaccination = yes
+}
+
+# Independent protection layer; the shared waterborne calculation is unchanged.
+cwic_cholera_apply_vaccine_prevention = {
+	if = {
+		limit = { has_variable = CWIC_cholera_vax_immune_share }
+		set_temp_variable = { cwic_cholera_vax_risk_factor = 1 }
+		subtract_from_temp_variable = { cwic_cholera_vax_risk_factor = CWIC_cholera_vax_immune_share }
+		clamp_temp_variable = { var = cwic_cholera_vax_risk_factor min = 0 max = 1 }
+		multiply_temp_variable = { cwic_cholera_local_chance = cwic_cholera_vax_risk_factor }
+		multiply_temp_variable = { cwic_cholera_neighbor_chance = cwic_cholera_vax_risk_factor }
+	}
+}
+
+# Monthly wave output is an aggregate disease contribution, not a count of
+# infected people. Partial coverage limits additional impact; it never prevents
+# a scripted historical onset or clears an active record. The original peak
+# and duration remain untouched, so the effect cannot compound between ticks.
+cwic_cholera_apply_vaccine_wave_protection = {
+	if = {
+		limit = { has_variable = CWIC_cholera_vax_immune_share }
+		set_temp_variable = { cwic_cholera_vax_wave_factor = CWIC_cholera_vax_immune_share }
+		multiply_temp_variable = { cwic_cholera_vax_wave_factor = -0.5 }
+		add_to_temp_variable = { cwic_cholera_vax_wave_factor = 1 }
+		multiply_temp_variable = { cwic_cholera_wave_weight = cwic_cholera_vax_wave_factor }
+	}
+}

@@ -3,7 +3,7 @@
 # Outbreak eligibility is separate from active records.
 #
 # MONTHLY ORDER
-# 1. Recalculate healthcare capacity from existing national inputs.
+# 1. Recalculate healthcare capacity and advance registered countermeasures.
 # 2. Update contributions from persistent disease records.
 # 3. Reset and rebuild national totals from disease-record contributions.
 # 4. Calculate available healthcare capacity and healthcare pressure.
@@ -38,6 +38,8 @@ cwic_disease_initialize = {
 
 cwic_disease_refresh = {
 	cwic_disease_calculate_healthcare_capacity = yes
+	cwic_sanitation_migrate_legacy = yes
+	cwic_countermeasure_monthly_pulse = yes
 	cwic_disease_update_records = yes
 	cwic_disease_aggregate_national_burden = yes
 	cwic_disease_apply_incident_healthcare_demand = yes
@@ -91,6 +93,35 @@ cwic_disease_calculate_healthcare_capacity = {
 }
 
 cwic_disease_update_records = {
+	cwic_sanitation_reset_weights = yes
+	cwic_vcontrol_reset_weights = yes
+	cwic_polio_prepare_country = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_polio_vax }
+	cwic_measles_prepare_country = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_measles_vax }
+	cwic_smallpox_prepare_country = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_smallpox_vax }
+	set_variable = { CWIC_smallpox_surveillance_weight = 0 }
+	cwic_influenza_prepare_vaccination = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_influenza_seasonal_vax }
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_influenza_pandemic_vax }
+	set_variable = { CWIC_influenza_seasonal_window_units = 0 }
+	cwic_yellow_fever_prepare_vaccination = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_yellow_fever_vax }
+	cwic_tb_prepare_vaccination = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_tb_bcg }
+	cwic_typhoid_prepare_vaccination = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_typhoid_vax }
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_cholera_vax }
+	cwic_rinderpest_prepare_vaccination = yes
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_rinderpest_vax }
+	set_variable = { CWIC_rinderpest_vax_outbreak_unvaccinated_states = 0 }
+	set_variable = { CWIC_rinderpest_vax_underprotected_states = 0 }
+	set_variable = { CWIC_rinderpest_surveillance_weight = 0 }
+	set_variable = { CWIC_rinderpest_surveillance_states = 0 }
+	set_variable = { CWIC_rinderpest_vax_cleared_states = 0 }
+	cwic_vaccination_reset_rollup = { VACCINE = CWIC_brucellosis_vax }
+	set_variable = { CWIC_brucellosis_vax_undercovered_states = 0 }
 	cwic_disease_reset_additional_rollups = yes
 	set_variable = { CWIC_disease_demographic_burden = 0 }
 	set_variable = { CWIC_disease_exceptional_demographic_burden = 0 }
@@ -102,8 +133,6 @@ cwic_disease_update_records = {
 	if = {
 		limit = { check_variable = { cwic_disease_advance_month = 1 } }
 		cwic_influenza_prepare_country_response = yes
-		cwic_polio_prepare_country = yes
-		cwic_smallpox_prepare_country = yes
 		cwic_schistosomiasis_prepare_country = yes
 		if = {
 			limit = { date > 1978.12.31 }
@@ -114,10 +143,23 @@ cwic_disease_update_records = {
 	set_variable = { CWIC_malaria_national_demand = 0 }
 	clr_country_flag = cwic_malaria_active
 	set_temp_variable = { cwic_malaria_campaign_tick = 0 }
-	set_temp_variable = { cwic_malaria_advance_equilibrium = cwic_disease_advance_month }
+	set_temp_variable = { cwic_malaria_advance_equilibrium = 0 }
 	if = {
 		limit = {
 			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_malaria_country_last_update_month
+					check_variable = { CWIC_malaria_country_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_malaria_country_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_malaria_advance_equilibrium = 1 }
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_malaria_advance_equilibrium = 1 }
 			has_variable = CWIC_malaria_campaign_months_remaining
 		}
 		set_temp_variable = { cwic_malaria_campaign_tick = 1 }
@@ -152,10 +194,6 @@ cwic_disease_update_records = {
 				}
 			}
 		}
-		if = {
-			limit = { check_variable = { cwic_disease_advance_month = 1 } }
-			cwic_measles_prepare_month = yes
-		}
 		set_temp_variable = { cwic_disease_rollup_population_k = 0 }
 		set_temp_variable = { cwic_disease_rollup_agriculture = 0 }
 		every_owned_state = {
@@ -163,6 +201,16 @@ cwic_disease_update_records = {
 			add_to_temp_variable = { cwic_disease_rollup_population_k = state_population_k }
 			# All three agricultural disease rollups use the same capacity denominator.
 			add_to_temp_variable = { cwic_disease_rollup_agriculture = building_level@agri_industrial_complex }
+			cwic_polio_vaccinate_state = yes
+			cwic_measles_vaccinate_state = yes
+			cwic_smallpox_vaccinate_state = yes
+			cwic_influenza_vaccinate_state = yes
+			cwic_yellow_fever_vaccinate_state = yes
+			cwic_tb_vaccinate_state = yes
+			cwic_typhoid_vaccinate_state = yes
+			cwic_cholera_vaccinate_state = yes
+			cwic_rinderpest_vaccinate_state = yes
+			cwic_brucellosis_vaccinate_state = yes
 			cwic_crop_rust_update_and_rollup_state = yes
 			cwic_brucellosis_update_and_rollup_state = yes
 			if = {
@@ -224,6 +272,19 @@ cwic_disease_update_records = {
 				cwic_disease_rollup_state_acute_disruption = yes
 				cwic_disease_rollup_state_demographics = yes
 			}
+			cwic_sanitation_rollup_state_weights = yes
+			cwic_vcontrol_rollup_state_weights = yes
+			cwic_polio_rollup_vaccination = yes
+			cwic_measles_rollup_vaccination = yes
+			cwic_smallpox_review_state_control = yes
+			cwic_smallpox_rollup_vaccination = yes
+			cwic_influenza_rollup_vaccination = yes
+			cwic_yellow_fever_rollup_vaccination = yes
+			cwic_tb_rollup_vaccination = yes
+			cwic_typhoid_rollup_vaccination = yes
+			cwic_cholera_rollup_vaccination = yes
+			cwic_rinderpest_rollup_vaccination = yes
+			cwic_brucellosis_rollup_vaccination = yes
 		}
 		if = {
 			limit = { check_variable = { cwic_disease_rollup_population_k > 0 } }
@@ -243,6 +304,49 @@ cwic_disease_update_records = {
 			divide_variable = { CWIC_brucellosis_national_livestock_burden = cwic_disease_rollup_agriculture }
 		}
 	}
+	else = {
+		# No disease updates necessary; still refresh preventive program weights
+		# so programs can be established even without a live disease burden.
+		# Mutually exclusive with the existing owned-state pass above.
+		every_owned_state = {
+			cwic_polio_vaccinate_state = yes
+			cwic_measles_vaccinate_state = yes
+			cwic_smallpox_vaccinate_state = yes
+			cwic_influenza_vaccinate_state = yes
+			cwic_yellow_fever_vaccinate_state = yes
+			cwic_tb_vaccinate_state = yes
+			cwic_typhoid_vaccinate_state = yes
+			cwic_cholera_vaccinate_state = yes
+			cwic_rinderpest_vaccinate_state = yes
+			cwic_brucellosis_vaccinate_state = yes
+			cwic_sanitation_rollup_state_weights = yes
+			cwic_vcontrol_rollup_state_weights = yes
+			cwic_polio_rollup_vaccination = yes
+			cwic_measles_rollup_vaccination = yes
+			cwic_smallpox_review_state_control = yes
+			cwic_smallpox_rollup_vaccination = yes
+			cwic_influenza_rollup_vaccination = yes
+			cwic_yellow_fever_rollup_vaccination = yes
+			cwic_tb_rollup_vaccination = yes
+			cwic_typhoid_rollup_vaccination = yes
+			cwic_cholera_rollup_vaccination = yes
+			cwic_rinderpest_rollup_vaccination = yes
+			cwic_brucellosis_rollup_vaccination = yes
+		}
+	}
+	cwic_sanitation_finish_weights = yes
+	cwic_surveillance_quote_programs = yes
+	cwic_vcontrol_finish_weights = yes
+	cwic_polio_finish_vaccination = yes
+	cwic_measles_finish_vaccination = yes
+	cwic_smallpox_finish_vaccination = yes
+	cwic_influenza_finish_vaccination = yes
+	cwic_yellow_fever_finish_vaccination = yes
+	cwic_tb_finish_vaccination = yes
+	cwic_typhoid_finish_vaccination = yes
+	cwic_cholera_finish_vaccination = yes
+	cwic_rinderpest_finish_vaccination = yes
+	cwic_brucellosis_finish_vaccination = yes
 	cwic_guinea_worm_refresh_country_status = yes
 	if = {
 		limit = {
@@ -251,10 +355,7 @@ cwic_disease_update_records = {
 		}
 		cwic_influenza_finish_country_response = yes
 	}
-	if = {
-		limit = { has_country_flag = cwic_malaria_active }
-		cwic_malaria_update_campaign_cost = yes
-	}
+
 	if = {
 		limit = { check_variable = { cwic_malaria_campaign_tick = 1 } }
 		subtract_from_variable = { CWIC_malaria_campaign_months_remaining = 1 }
@@ -377,23 +478,6 @@ cwic_malaria_update_state_impact = {
 	if = {
 		limit = { has_variable = CWIC_malaria_local_construction_penalty }
 		clear_variable = CWIC_malaria_local_construction_penalty
-	}
-}
-
-cwic_malaria_update_campaign_cost = {
-	if = {
-		limit = { check_variable = { CWIC_malaria_national_burden > 30 } }
-		set_variable = { CWIC_malaria_campaign_pp_cost = 75 }
-		set_variable = { CWIC_malaria_campaign_money_cost = 0.150 }
-	}
-	else_if = {
-		limit = { check_variable = { CWIC_malaria_national_burden > 10 } }
-		set_variable = { CWIC_malaria_campaign_pp_cost = 50 }
-		set_variable = { CWIC_malaria_campaign_money_cost = 0.075 }
-	}
-	else = {
-		set_variable = { CWIC_malaria_campaign_pp_cost = 25 }
-		set_variable = { CWIC_malaria_campaign_money_cost = 0.025 }
 	}
 }
 

@@ -34,4 +34,80 @@ cwic_tb_response_category = {
 			custom_effect_tooltip = cwic_tb_expand_treatment_tt
 		}
 	}
+	cwic_tb_start_bcg_routine = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			check_variable = { CWIC_tb_bcg_national_eligible_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_routine } }
+		}
+		available = {
+			check_variable = { CWIC_tb_bcg_national_eligible_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_tb_bcg_routine }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_tb_bcg_routine } }
+		custom_cost_text = cwic_tb_start_bcg_routine_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_tb_bcg_routine } } }
+
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_tb_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_tb_bcg_routine DURATION = -1 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_tb_start_bcg_routine_tt
+		}
+	}
+	cwic_tb_stop_bcg_routine = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_routine } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_routine } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_tb_bcg_routine } }
+			custom_effect_tooltip = cwic_tb_stop_bcg_routine_tt
+		}
+	}
+	cwic_tb_start_bcg_catchup = {
+		icon = GFX_decision_water_infrastructure
+		cost = 0
+		fire_only_once = no
+		visible = {
+			check_variable = { CWIC_tb_bcg_national_unvaccinated_units > 0 }
+			NOT = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_catchup } }
+		}
+		available = {
+			check_variable = { CWIC_tb_bcg_national_unvaccinated_units > 0 }
+			cwic_countermeasure_can_start = { PROGRAM = CWIC_tb_bcg_catchup }
+		}
+		custom_cost_trigger = { cwic_countermeasure_can_start = { PROGRAM = CWIC_tb_bcg_catchup } }
+		custom_cost_text = cwic_tb_start_bcg_catchup_cost
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 NOT = { cwic_vaccination_ai_has_reserve = { PROGRAM = CWIC_tb_bcg_catchup } } }
+			modifier = { factor = 0 check_variable = { CWIC_tb_bcg_national_vaccinated_share > 0.85 } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				cwic_tb_quote_vaccination = yes
+				cwic_countermeasure_start_program = { PROGRAM = CWIC_tb_bcg_catchup DURATION = 18 AVAILABLE = 1 }
+			}
+			custom_effect_tooltip = cwic_tb_start_bcg_catchup_tt
+		}
+	}
+	cwic_tb_stop_bcg_catchup = {
+		cost = 0
+		fire_only_once = no
+		visible = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_catchup } }
+		available = { cwic_vaccination_program_active = { PROGRAM = CWIC_tb_bcg_catchup } }
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			hidden_effect = { cwic_countermeasure_stop_program = { PROGRAM = CWIC_tb_bcg_catchup } }
+			custom_effect_tooltip = cwic_tb_stop_bcg_catchup_tt
+		}
+	}
 }

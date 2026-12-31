@@ -42,10 +42,40 @@ cwic_waterborne_calculate_sanitation = {
 	set_temp_variable = { cwic_waterborne_severity_factor = cwic_waterborne_water_level }
 	multiply_temp_variable = { cwic_waterborne_severity_factor = -0.05 }
 	add_to_temp_variable = { cwic_waterborne_severity_factor = 1 }
+	# Structural water infrastructure remains the first layer. Shared
+	# sanitation and outreach reduce the residual risks rather than replacing it.
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_routine }
+	set_temp_variable = { cwic_sanitation_risk_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.3 add = 1 } }
+	set_temp_variable = { cwic_sanitation_severity_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.1 add = 1 } }
+	multiply_temp_variable = { cwic_waterborne_risk_factor = cwic_sanitation_risk_adjustment }
+	multiply_temp_variable = { cwic_waterborne_severity_factor = cwic_sanitation_severity_adjustment }
+	cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_hygiene }
+	set_temp_variable = { cwic_sanitation_risk_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.2 add = 1 } }
+	multiply_temp_variable = { cwic_waterborne_risk_factor = cwic_sanitation_risk_adjustment }
 	if = {
+		# Honor a legacy paid emergency decision until its timed flag expires.
 		limit = { PREV = { has_country_flag = cwic_cholera_emergency_sanitation } }
 		multiply_temp_variable = { cwic_waterborne_risk_factor = 0.65 }
 		multiply_temp_variable = { cwic_waterborne_severity_factor = 0.85 }
+	}
+	else = {
+		cwic_sanitation_get_local_coverage = { PROGRAM = CWIC_sanitation_emergency }
+		if = {
+			limit = {
+				NOT = {
+					OR = {
+						cwic_cholera_state_has_active_record = yes
+						cwic_typhoid_state_has_active_record = yes
+					}
+				}
+			}
+			# Smaller preparedness effect outside affected states.
+			multiply_temp_variable = { cwic_sanitation_local_coverage = 0.25 }
+		}
+		set_temp_variable = { cwic_sanitation_risk_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.35 add = 1 } }
+		set_temp_variable = { cwic_sanitation_severity_adjustment = { value = cwic_sanitation_local_coverage multiply = -0.15 add = 1 } }
+		multiply_temp_variable = { cwic_waterborne_risk_factor = cwic_sanitation_risk_adjustment }
+		multiply_temp_variable = { cwic_waterborne_severity_factor = cwic_sanitation_severity_adjustment }
 	}
 }
 
@@ -73,6 +103,7 @@ cwic_cholera_roll_outbreak = {
 	add_to_temp_variable = { cwic_cholera_neighbor_chance = 0.16 }
 	multiply_temp_variable = { cwic_cholera_local_chance = cwic_waterborne_risk_factor }
 	multiply_temp_variable = { cwic_cholera_neighbor_chance = cwic_waterborne_risk_factor }
+	cwic_cholera_apply_vaccine_prevention = yes
 	set_temp_variable = { cwic_cholera_roll = random }
 	if = {
 		limit = { check_variable = { cwic_cholera_roll < cwic_cholera_local_chance } }
@@ -142,6 +173,7 @@ cwic_cholera_adopt_opening_wave = {
 cwic_cholera_apply_wave_phase = {
 	set_temp_variable = { cwic_cholera_wave_weight = cwic_waterborne_severity_factor }
 	multiply_temp_variable = { cwic_cholera_wave_weight = $SHARE$ }
+	cwic_cholera_apply_vaccine_wave_protection = yes
 	set_variable = { CWIC_cholera_burden = CWIC_cholera_peak_burden }
 	set_variable = { CWIC_cholera_healthcare_demand = CWIC_cholera_peak_demand }
 	multiply_variable = { CWIC_cholera_burden = cwic_cholera_wave_weight }
