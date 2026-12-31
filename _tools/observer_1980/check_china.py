@@ -114,7 +114,7 @@ class China:
         taken = False
         for n in block.children:
             k, val = n.key, n.value
-            if k == "limit":
+            if k == "limit" or (block.key == "option" and k in ("name", "ai_chance")):
                 continue
             if k in ("if", "else_if", "else"):
                 if k == "if":
@@ -187,6 +187,50 @@ class Campaign(unittest.TestCase):
             for entry in entries:
                 self.assertIn(entry.key, keys)
                 self.assertIn(entry.key + "_desc", keys)
+
+    def test_power_token(self):
+        tokens = [line.split("#", 1)[0].strip()
+                  for path in (MOD / "common/synchronized_dynamic_tokens").glob("*.txt")
+                  for line in read_text(path).splitlines()]
+        self.assertEqual(tokens.count("commercial_nuclear_reactor"), 1)
+
+    def test_contract_support(self):
+        contracts = next(n for n in effects.get("cn_calendar_PRC").children
+                         if n.scalar("set_country_flag") == "cn_contracts")
+        for start, expected in [(50, (60, 55)), (93, (100, 98)), (100, (100, 100))]:
+            with self.subTest(start=start):
+                c = China()
+                c.v["cn_support_Anhui"] = c.v["cn_support_Sichuan"] = start
+                c.finished.add("PRC_80s_Let_Anhui_Go_First")
+                c.today = (1980, 1, 31)
+                self.assertFalse(c.test(contracts.get("limit")))
+                c.today = (1980, 2, 1)
+                self.assertTrue(c.test(contracts.get("limit")))
+                c.apply(contracts)
+                self.assertEqual((c.v["cn_support_Anhui"], c.v["cn_support_Sichuan"]), expected)
+                self.assertFalse(c.test(contracts.get("limit")))
+
+    def test_provincial_support_bounds(self):
+        c = China()
+        c.v["cn_support_Anhui"] = 110  # A save from before the contracts cap.
+        c.v["cn_support_Sichuan"] = -1
+        c.run("cn_roll")
+        self.assertEqual((c.v["cn_support_Anhui"], c.v["cn_support_Sichuan"]), (100, 0))
+        c.economy = False
+        c.v["cn_index"] = 12  # Anhui
+        for offer in (1, 2, 3):
+            c.v["cn_support_Anhui"] = 99
+            c.v["cn_offer"] = offer
+            c.run("cn_accept_offer")
+            self.assertEqual(c.v["cn_support_Anhui"], 100)
+
+    def test_reform_support(self):
+        event = next(e for e in events.getall("country_event") if e.scalar("id") == "china90.3")
+        option = next(o for o in event.getall("option") if o.scalar("name") == "china90.3.option_a")
+        c = China()
+        c.v["cn_support_Anhui"] = c.v["cn_support_Guangdong"] = 99
+        c.apply(option)
+        self.assertEqual((c.v["cn_support_Anhui"], c.v["cn_support_Guangdong"]), (100, 100))
 
     def test_map(self):
         self.assertFalse(districts & external)
