@@ -764,25 +764,27 @@ class Policy(unittest.TestCase):
             x=Session()
             x.date=date
             x.run('wod_open_metros')
-            x.v.update(wod_tab=1,wod_city_view=1)
-            for i,(name,_,_) in enumerate(build.METROS):
-                x.v['wod_metro']=i
-                self.assertEqual(x.test(show),i==kc and date[0]==1980,(date,name))
-            x.v['wod_metro']=kc
-            if date[0]==1980:
-                self.assertIn('awaiting returns',x.text('WODCrossborder'))
+            x.v.update(wod_tab=1,wod_city_view=1,wod_metro=kc,wod_location=build.METROS[kc][1])
+            # The city line alone explains missing or pending returns.
+            status='awaiting city returns' if date[0]==1980 else 'no permanent report yet'
+            self.assertIn(status,x.text('WODMetroLine'))
+            self.assertFalse(x.test(show),date)
             # An early hotspot can open Kansas City before its census year.
             x.v.update({'1700.wod_local_report':61,'wod_coverage':8})
             x.run('wod_metro_month')
-            self.assertTrue(x.test(show))
-            self.assertIn('[?wod_mo_share|0]',x.text('WODCrossborder'))
-            self.assertIn('[?wod_ks_share|0]',x.text('WODCrossborder'))
+            for i,(name,_,_) in enumerate(build.METROS):
+                x.v['wod_metro']=i
+                self.assertEqual(x.test(show),i==kc,(date,name))
+            x.v['wod_metro']=kc
+            self.assertIn('Reported strain',x.text('WODMetroLine'))
             self.assertEqual(x.val('wod_mo_share')+x.val('wod_ks_share'),x.val(f'wod_reported^{kc}'))
             # Regional offices retain the previous city index.
             x.v['wod_city_view']=0
             self.assertFalse(x.test(show))
             x.v.update(wod_city_view=1,wod_metro=15)
             self.assertFalse(x.test(show))
+        self.assertIn('[?wod_mo_share|0]',build.LOC['wod_ui_crossborder'])
+        self.assertIn('[?wod_ks_share|0]',build.LOC['wod_ui_crossborder'])
 
     def test_metro_scope(self):
         x=Session()

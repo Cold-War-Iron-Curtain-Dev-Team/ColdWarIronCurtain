@@ -602,13 +602,13 @@ district(1,'there',X0+14,Y0+386)
 tool(1,'beds',0,Y0+496,'Add clinic  5 PP','add_political_power = -5 var:wod_location = { add_to_variable = { wod_local_beds = 1 } } add_to_variable = { wod_clinics = 1 } wod_set_focus = yes',local+' '+pp(5),'','Open a local clinic for 5 political power.')
 tool(1,'incident',1,Y0+496,'Local review','set_variable = { wod_city_view = 0 } random_controlled_state = { limit = { has_state_flag = wod_place check_variable = { wod_local_report > 20 } } PREV = { set_variable = { wod_location = PREV } } } wod_set_focus = yes',mid,'','Select a district with high reported strain.')
 panel(1,'cty',X0+550,Y0+316,530,222,'Cities',usa)
-define('Crossborder',[(cond(f'metro_seen^{KC_METRO} = 1'),'Kansas City returns    MO [?wod_mo_share|0]    KS [?wod_ks_share|0]')],'Kansas City / awaiting returns')
 define('Remainder',[(cond('office > -1'),'[WODStateCode] residents outside listed metros   [?wod_residual^wod_office|0]k')],'Outside the US census area')
 define('CityPopulation',[(cond('city_view = 1')+' '+cond('listed^wod_metro = 1'),'[WODMetro] estimate   [?wod_residents^wod_metro|0]k')],'Browse cities for local estimates')
-kc_view=' '.join([usa,cond('city_view = 1'),cond(f'metro = {KC_METRO}'),cond(f'listed^{KC_METRO} = 1')])
-for j,(key,text,show) in enumerate([('metro','[WODMetroLine]',usa),('citypop','[WODCityPopulation]',usa),
-                                    ('localhelp','[WODRemainder]',usa),('crossborder','[WODCrossborder]',kc_view)]):
-    label(1,key,X0+564,Y0+364+j*26,text,500,24,show)
+for j,(key,text) in enumerate([('metro','[WODMetroLine]'),('citypop','[WODCityPopulation]'),('localhelp','[WODRemainder]')]):
+    label(1,key,X0+564,Y0+364+j*26,text,500,24,usa)
+kc_report=' '.join([usa,cond('city_view = 1'),cond(f'metro = {KC_METRO}'),
+                    cond(f'listed^{KC_METRO} = 1'),cond(f'metro_seen^{KC_METRO} = 1')])
+label(1,'crossborder',X0+564,Y0+442,'Kansas City returns    MO [?wod_mo_share|0]    KS [?wod_ks_share|0]',500,24,kc_report)
 for j,sign in enumerate([len(METROS)-1,1]):
     btn(1,'city'+str(j),X0+564+j*152,Y0+496,['Previous city','Next city'][j],step('metro',sign,len(METROS))+' wod_pick_metro = yes','',usa,size=144)
 btn(1,'cityservice',X0+564+304,Y0+496,'Outreach  5 PP',spending('outreach^wod_metro'),pp(5)+' '+cond('city_view = 1')+' '+cond('listed^wod_metro = 1')+' '+local,usa,'Invest 5 political power in local outreach.',size=144)
