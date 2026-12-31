@@ -30,7 +30,7 @@ class Treasury(Country):
         for name in ("IC_Loans_and_Interest_Rate_Effects", "IncomeGenerator",
                      "pie_chart_scripted_effects", "IC_Financial_Scripted_Effects_for_Content",
                      "CWIC_GDP_Growth_Effects", "IC_Inflation_Effect", "IC_Trade_Scripted_Effects",
-                     "IC_FX_Effects"):
+                     "IC_FX_Effects", "IC_Arms_Procurement_Effects"):
             path = COMMON / "scripted_effects" / (name + ".txt")
             self.effects.update({k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))})
         path = COMMON / "scripted_effects/IC_scripted_effects.txt"
@@ -316,6 +316,31 @@ class Accounts(unittest.TestCase):
         c.temp["money_change_temp"] = 60*ONE
         c.execute([("cwic_change_money", "=", "yes")])
         self.assertEqual(c.value("currentMoney"), 170*ONE)
+
+    def test_an_arms_sale_and_its_refund_are_not_capped_like_grants(self):
+        c = self.c
+        path = COMMON / "scripted_effects/IC_Economic_Scripted_Effects.txt"
+        shipped = {k: v for k, _, v in parse(path.read_text(encoding="utf-8-sig"))}
+        c.effects["cwic_change_money"] = shipped["cwic_change_money"]
+        c.saved.update(currentMoney=100*ONE, grossdomesticproduct=100*ONE)
+        c.temp["cwic_arms_price"] = 60*ONE
+        c.run("cwic_arms_receive")
+        self.assertEqual(c.value("currentMoney"), 160*ONE)
+        c.saved["cwic_arms_paid_last"] = 60*ONE
+        c.run("cwic_arms_refund")
+        self.assertEqual(c.value("currentMoney"), 220*ONE)
+        c.temp["money_change_temp"] = 60*ONE
+        c.execute([("cwic_change_money", "=", "yes")])  # The next grant is capped again.
+        self.assertEqual(c.value("currentMoney"), 230*ONE)
+
+    def test_arms_procurement_calls_only_effects_that_exist(self):
+        text = (COMMON / "decisions/CWIC_Arms_Procurement.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(set(re.findall(r"\b(cwic_arms_\w+) = yes", text)) - set(self.c.effects) - self.triggers(), set())
+
+    @staticmethod
+    def triggers():
+        return {k for p in (COMMON / "scripted_triggers").glob("*.txt")
+                for k in re.findall(r"(?m)^(cwic_arms_\w+) = \{", p.read_text(encoding="utf-8-sig", errors="replace"))}
 
     def test_domestic_spread_changes_only_new_contracts(self):
         c = self.c
