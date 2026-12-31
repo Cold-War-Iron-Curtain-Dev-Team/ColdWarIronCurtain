@@ -1,0 +1,29 @@
+on_actions = {
+	# The bookmarks make the first count; startup scripts may move factories after it
+	on_startup = {
+		effect = { every_country = { cwic_ic_update = yes } }
+	}
+	on_monthly = {
+		effect = { cwic_ic_update = yes }
+	}
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { OR = { is_ai = no has_war = yes NOT = { has_variable = cwic_ic_checked } } }
+				set_variable = { cwic_ic_checked = 1 }
+				cwic_ic_update = yes
+				if = {
+					limit = { is_ai = no check_variable = { show_industry_panel = 1 } }
+					cwic_industry_page = yes
+				}
+			}
+		}
+	}
+	# ROOT is the new controller, FROM the old one
+	on_state_control_changed = {
+		effect = {
+			cwic_ic_update = yes
+			FROM = { cwic_ic_update = yes }
+		}
+	}
+}

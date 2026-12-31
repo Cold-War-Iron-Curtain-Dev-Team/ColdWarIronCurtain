@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 and 1 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 2 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -155,6 +155,40 @@ Live since 2026-12-30. A button in the Construction window opens the Industry pa
 **Extra factories after a reload: production licences.** Scripted licences are granted with `cost_factor = 0`. The engine forgets this when it loads a save and charges the buyer 6 civilian factories, which the seller then receives. In a 1949 game reloaded on day 36, France, Italy and Portugal paid at once; Britain gained 12 and France 5 around day 90. Licences never cost factories here, so `BASE_LICENSE_IC_COST` and `LICENSE_IC_COST_YEAR_INCREASE` are now 0. The same save replayed to day 150 shows no gain. These runs had no DLC.
 
 Left alone: Repair Priority opens on top of the panel, and China shows its fallback five-striped flag in 1980 (an existing gap in the flags).
+
+### One pool, live
+
+Live since 2026-12-30. All civilian and military factories in the states we control, plus granted ones, form one pool. The panel sets how much of it makes arms.
+
+| Rule | Value |
+|---|---|
+| Opening split | The civilian and military labels of the factories, so day one is unchanged |
+| Towards arms | 2.5 to 10% of the pool a month by economic law; 4% for the USA in 1949 |
+| Back to civilian work | At once |
+| New or captured military factories | Make arms at once |
+| Highest arms target for a player | 90% of the pool minus households |
+| AI at war | 5 to 45 points above its label by economic law, at most 70% |
+| AI great power with ten or more volunteer divisions in another war (pool of 100 or more) | 30 points above its label, at most 70% |
+| Subjects' share to the overlord | Unchanged; the game takes it from the pool |
+
+Two hidden offsite buildings carry the pool in the engine, and only `cwic_ic_update` may change them. The first count is made in the bookmark `effect` block. From `on_startup` the game shows 0 factories for countries without troops, such as Japan, until a reload.
+
+Content grants use `add_to_variable = { cwic_ic_gc = N tooltip = cwic_ic_gc_tt }` for civilian factories and `cwic_ic_gm` for military ones. `ic_grants.py` moved 436 grants in 158 files; `--check` must report 0 left. A state building grant needs no change.
+
+The game always offers conversion in the Construction window. Its map buttons are now hidden and its tooltip points to the panel. The AI can still convert at the old price, which only changes its label.
+
+| Check | Result |
+|---|---|
+| First day, all countries | Civilian, military and free factories as before: all 187 in 1949 and all 211 in 1980 (North Korea from day two). In a second 1949 run INO and WPA were one factory apart in opposite directions, as when a state changes hands |
+| Start against the saved baseline | 0 differences, 1949 and 1980 |
+| Korea, AI USA | 99 to 209 military factories in about seven months from mid-1950, and back to 99 within a month of the war ending |
+| State handed over, annexation, release, civil war | Capacity moves the same day; nothing counted twice |
+| Reload | 1980 identical; 1949 differs only by the war in China and the subjects' share on the first day |
+| Three years from 1949, old and new mod | World output 25,088 and 25,111. Military factories 636 and 737, divisions 1,635 and 1,756, 90 of these 121 in Nationalist China (one run each) |
+| South Korea | Held on in two long runs and in the old mod, overrun in early 1951 in the third. Watch this when balancing |
+| Mouse test | Buttons, target marker, months to go, cap, handing back |
+
+These runs had no DLC.
 
 ## Main risks
 

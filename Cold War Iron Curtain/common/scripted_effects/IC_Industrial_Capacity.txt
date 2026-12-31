@@ -1,15 +1,151 @@
 # Industrial Capacity: one pool of civilian and military factories, shared by households, construction and arms.
-cwic_industry_split = {
-	set_temp_variable = { cwic_ic_dc = 0 }
-	set_temp_variable = { cwic_ic_dm = 0 }
-	every_controlled_state = {	# the game's counts include damaged factories
-		add_to_temp_variable = { cwic_ic_dc = damaged_building_level@industrial_complex }
-		add_to_temp_variable = { cwic_ic_dm = damaged_building_level@arms_factory }
+# Two hidden offsite buildings carry it. The factories in states and the grants (cwic_ic_gc civilian, cwic_ic_gm military)
+# set its size, and their civilian or military label sets the share of arms until the player picks a target.
+
+# Counts the pool, moves it towards the arms target and passes the result to the engine.
+cwic_ic_update = {
+	if = {
+		limit = { is_ai = no }
+		cwic_industry_split = yes
 	}
-	set_variable = { cwic_ic_arm = { value = num_of_military_factories subtract = cwic_ic_dm max = 0 } }
-	set_variable = { cwic_ic_con = { value = num_of_civilian_factories subtract = cwic_ic_dc max = 0 } }
+	else = { cwic_ic_outside = yes }
+	set_temp_variable = { cwic_ic_c = cwic_ic_gc }
+	set_temp_variable = { cwic_ic_m = cwic_ic_gm }
+	every_controlled_state = {
+		set_temp_variable = { cwic_ic_f = { value = modifier@local_factories add = 1 max = 0 } }
+		add_to_temp_variable = { cwic_ic_c = { value = non_damaged_building_level@industrial_complex multiply = cwic_ic_f } }
+		add_to_temp_variable = { cwic_ic_m = { value = non_damaged_building_level@arms_factory multiply = cwic_ic_f } }
+	}
+	round_temp_variable = cwic_ic_c
+	round_temp_variable = cwic_ic_m
+	clamp_temp_variable = { var = cwic_ic_c min = 0 }
+	clamp_temp_variable = { var = cwic_ic_m min = 0 }
+	set_variable = { cwic_ic_pool = { value = cwic_ic_c add = cwic_ic_m } }
+	set_temp_variable = { cwic_ic_lab = { value = cwic_ic_m divide = { value = cwic_ic_pool max = 1 } } }
+	cwic_ic_law = yes
+	set_variable = { cwic_ic_tgt = cwic_ic_lab }
+	if = {
+		limit = { is_ai = no }
+		# Households and a tenth of the pool stay civilian
+		set_variable = { cwic_ic_top = { value = cwic_ic_hh divide = { value = cwic_ic_pool max = 1 } multiply = -1 add = 0.9 max = cwic_ic_lab } }
+		if = {
+			limit = { has_variable = cwic_ic_want }
+			set_variable = { cwic_ic_tgt = { value = cwic_ic_want min = cwic_ic_top } }
+		}
+	}
+	else_if = {
+		limit = { has_war = yes }
+		set_variable = { cwic_ic_tgt = { value = cwic_ic_lab add = cwic_ic_war min = 0.7 max = cwic_ic_lab } }
+	}
+	else_if = {	# a great power with ten or more divisions in another country's war, such as the USA in Korea
+		limit = {
+			check_variable = { cwic_ic_pool > 99 }
+			any_other_country = {
+				has_war = yes
+				has_volunteers_amount_from = { tag = PREV count > 9 }
+			}
+		}
+		set_variable = { cwic_ic_tgt = { value = cwic_ic_lab add = 0.3 min = 0.7 max = cwic_ic_lab } }
+	}
+	if = {
+		limit = { NOT = { has_variable = cwic_ic_day } }
+		set_variable = { cwic_ic_day = global.num_days }
+		set_variable = { cwic_ic_lb = 0 }
+		set_variable = { cwic_ic_share = 0 }
+	}
+	# Military factories just built or captured serve arms at once, and so does a return to civilian work. More than that takes time
+	add_to_variable = { cwic_ic_share = { value = cwic_ic_lab subtract = cwic_ic_lb max = 0 } }
+	set_variable = { cwic_ic_lb = cwic_ic_lab }
+	clamp_variable = { var = cwic_ic_share min = 0 max = cwic_ic_tgt }
+	if = {
+		limit = { check_variable = { cwic_ic_share < cwic_ic_tgt } }
+		set_temp_variable = { cwic_ic_d = { value = global.num_days subtract = cwic_ic_day min = 31 divide = 30 multiply = cwic_ic_speed } }
+		add_to_variable = { cwic_ic_share = cwic_ic_d }
+		clamp_variable = { var = cwic_ic_share max = cwic_ic_tgt }
+	}
+	set_variable = { cwic_ic_day = global.num_days }
+	set_temp_variable = { cwic_ic_m = { value = cwic_ic_share multiply = cwic_ic_pool } }
+	round_temp_variable = cwic_ic_m
+	set_temp_variable = { cwic_ic_c = { value = cwic_ic_pool subtract = cwic_ic_m } }
+	set_temp_variable = { cwic_ic_d = { value = cwic_ic_c subtract = cwic_ic_hc } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_ic_d = 0 } } }
+		add_offsite_building = { type = cwic_civilian_capacity level = cwic_ic_d }
+		set_variable = { cwic_ic_moved = { value = global.num_days add = 1 } }
+	}
+	set_temp_variable = { cwic_ic_d = { value = cwic_ic_m subtract = cwic_ic_hm } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_ic_d = 0 } } }
+		add_offsite_building = { type = cwic_military_capacity level = cwic_ic_d }
+		set_variable = { cwic_ic_moved = { value = global.num_days add = 1 } }
+	}
+	set_variable = { cwic_ic_hc = cwic_ic_c }
+	set_variable = { cwic_ic_hm = cwic_ic_m }
+	if = {
+		limit = { is_ai = no }
+		cwic_update_true_factory_display = yes
+	}
+}
+
+# Economic law. cwic_ic_speed: share of the pool that can move to arms in a month. cwic_ic_war: how much more an AI country at war wants there.
+cwic_ic_law = {
+	set_variable = { cwic_ic_speed = 0.04 }
+	set_temp_variable = { cwic_ic_war = 0.05 }
+	if = {
+		limit = { OR = { has_idea = undisturbed_isolation has_idea = isolation } }
+		set_variable = { cwic_ic_speed = 0.025 }
+	}
+	else_if = {
+		limit = { has_idea = low_economic_mobilisation }
+		set_variable = { cwic_ic_speed = 0.05 }
+		set_temp_variable = { cwic_ic_war = 0.1 }
+	}
+	else_if = {
+		limit = { has_idea = partial_economic_mobilisation }
+		set_variable = { cwic_ic_speed = 0.06 }
+		set_temp_variable = { cwic_ic_war = 0.2 }
+	}
+	else_if = {
+		limit = { has_idea = war_economy }
+		set_variable = { cwic_ic_speed = 0.075 }
+		set_temp_variable = { cwic_ic_war = 0.35 }
+	}
+	else_if = {
+		limit = { has_idea = tot_economic_mobilisation }
+		set_variable = { cwic_ic_speed = 0.1 }
+		set_temp_variable = { cwic_ic_war = 0.45 }
+	}
+}
+
+# What the engine adds to or takes from our own pool, such as the share of a subject. Its counts follow a change a day later.
+cwic_ic_outside = {
+	if = {
+		limit = { check_variable = { global.num_days > cwic_ic_moved } }
+		set_variable = { cwic_ic_oc = { value = num_of_civilian_factories subtract = cwic_ic_hc } }
+		set_variable = { cwic_ic_om = { value = num_of_military_factories subtract = cwic_ic_hm } }
+	}
+}
+
+# A player's order. In: temp cwic_ic_step, factories more or fewer for arms.
+cwic_ic_ask = {
+	set_temp_variable = { cwic_ic_n = { value = cwic_ic_tgt multiply = cwic_ic_pool } }
+	round_temp_variable = cwic_ic_n
+	set_variable = { cwic_ic_want = { value = cwic_ic_n add = cwic_ic_step divide = { value = cwic_ic_pool max = 1 } max = 0 min = cwic_ic_top } }
+	cwic_ic_update = yes
+	cwic_industry_page = yes
+}
+
+cwic_industry_split = {
+	cwic_ic_outside = yes
+	set_temp_variable = { cwic_ic_dc = 0 }
+	every_controlled_state = {
+		add_to_temp_variable = { cwic_ic_dc = damaged_building_level@industrial_complex }
+		add_to_temp_variable = { cwic_ic_dc = damaged_building_level@arms_factory }
+	}
+	set_variable = { cwic_ic_arm = { value = cwic_ic_hm add = cwic_ic_om max = 0 } }
+	set_variable = { cwic_ic_con = { value = cwic_ic_hc add = cwic_ic_oc max = 0 } }
 	set_variable = { cwic_ic = { value = cwic_ic_arm add = cwic_ic_con } }
-	set_variable = { cwic_ic_hh = { value = cwic_ic_con subtract = num_of_civilian_factories_available_for_projects } }
+	set_variable = { cwic_ic_hh = { value = num_of_civilian_factories subtract = num_of_civilian_factories_available_for_projects } }
 	clamp_variable = { var = cwic_ic_hh min = 0 max = cwic_ic_con }
 	subtract_from_variable = { cwic_ic_con = cwic_ic_hh }
 }
@@ -75,6 +211,22 @@ cwic_industry_page = {
 	set_variable = { cwic_icp_ny = { value = cwic_ic_y subtract = 11 } }
 	set_variable = { cwic_icp_nlx = { value = cwic_ic_x subtract = 54 } }
 	set_variable = { cwic_icp_nly = { value = cwic_ic_y subtract = 9 } }
+	# The target: arms and construction once the move is complete, households as today
+	set_temp_variable = { cwic_ic_n = { value = cwic_ic_tgt multiply = cwic_ic_pool } }
+	round_temp_variable = cwic_ic_n
+	subtract_from_temp_variable = { cwic_ic_n = cwic_ic_hm }
+	set_variable = { cwic_icp_ta = { value = cwic_ic_arm add = cwic_ic_n } }
+	set_variable = { cwic_icp_tc = { value = cwic_ic_con subtract = cwic_ic_n max = 0 } }
+	set_variable = { cwic_icp_mo = { value = cwic_ic_tgt subtract = cwic_ic_share divide = cwic_ic_speed add = 0.49 max = 1 } }
+	round_variable = cwic_icp_mo
+	set_variable = { cwic_icp_rate = { value = cwic_ic_speed multiply = cwic_ic_pool } }
+	set_temp_variable = { cwic_ic_a = { value = cwic_icp_ta divide = { value = cwic_ic max = 1 } } }
+	cwic_industry_point = yes
+	set_variable = { cwic_icp_tx = { value = cwic_ic_x subtract = 13 } }
+	set_variable = { cwic_icp_ty = { value = cwic_ic_y subtract = 13 } }
+	set_variable = { cwic_icp_tlx = { value = cwic_ic_x subtract = 68 } }
+	set_variable = { cwic_icp_tly = { value = cwic_ic_y subtract = 9 } }
+	set_variable = { cwic_icp_gap = { value = cwic_icp_nly subtract = cwic_icp_tly } }
 	# Up to 12 points of the trail, spread over the whole campaign
 	clear_array = cwic_icp_hx
 	clear_array = cwic_icp_hy
@@ -142,7 +294,7 @@ cwic_industry_page = {
 	}
 	# Where it comes from
 	cwic_industry_split = yes
-	set_variable = { cwic_icd_dmg = { value = cwic_ic_dc add = cwic_ic_dm } }
+	set_variable = { cwic_icd_dmg = cwic_ic_dc }
 	set_variable = { cwic_icd_oth = cwic_ic }
 	clear_array = cwic_icd_sort
 	clear_temp_array = cwic_ic_ids

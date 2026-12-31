@@ -1,4 +1,5 @@
-"""Files whose only change was the retirement of the Economy Simulation rule and its Disabled option (2026-12-29).
+"""Files whose only changes since RULE_ORACLE were reviewed and touch no money: the retirement of the Economy Simulation rule
+and its Disabled option (2026-12-29), and the move of factory grants to the Industrial Capacity pool (2026-12-30, ic_grants.py).
 
     python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
 
@@ -35,14 +36,15 @@ def before(path):
 
 
 def read(path):
-    """Worktree bytes, or the bytes before the retirement when that was the file's only change."""
+    """Worktree bytes, or the bytes at RULE_ORACLE when only reviewed changes were made since."""
     file = REPO / MOD / path
     if path in REMOVED and not file.exists():
         return before(path)
     raw = file.read_bytes()
     if pins().get(path) != digest(raw):
         return raw
-    return before(path).replace(b'\n', b'\r\n') if b'\r\n' in raw else before(path)
+    text = before(path).replace(b'\r\n', b'\n')
+    return text.replace(b'\n', b'\r\n') if b'\r\n' in raw else text
 
 
 if __name__ == '__main__':

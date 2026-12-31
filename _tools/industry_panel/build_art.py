@@ -80,6 +80,8 @@ def main():
     draw("panel", W, H, body)
     draw("details", W, H, frame([(52, 304, ""), (362, 236, "")]))
     draw("now", 22, 22, '<circle cx="11" cy="11" r="8" fill="#fff" stroke="#111" stroke-width="2.4"/>')
+    draw("target", 26, 26, '<circle cx="13" cy="13" r="10" fill="none" stroke="#111" stroke-width="5"/>'
+         '<circle cx="13" cy="13" r="10" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="13" cy="13" r="4" fill="#fff" stroke="#111"/>')
     draw("past", 8, 8, '<circle cx="4" cy="4" r="2.9" fill="#fff" stroke="#111" opacity=".85"/>')
     draw("button_on", 86, 24, rect(1, 1, 84, 22, "none", YELLOW))
 
