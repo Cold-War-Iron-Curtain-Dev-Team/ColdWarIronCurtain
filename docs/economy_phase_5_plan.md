@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 4 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 5 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -49,7 +49,7 @@ performance = (state output per unit of plant now / at the start) ^ 0.5
 pool       = sum of controlled states + grants from abroad
 ```
 
-**Open point:** a country with no factories gets nothing from this formula, however rich it becomes. Step 4 gives it public works. Whether output alone should also create a first factory is to be tested with Kuwait.
+**Open point:** a country with no factories gets nothing from this formula, however rich it becomes. Step 4 gives it public works, and since step 5 these can build its first factory. Output alone creates none.
 
 ## What the game has now
 
@@ -200,7 +200,7 @@ Live since 2026-12-30. The game no longer sets factories aside for consumer good
 | Base share in laws and ideas | The 21 `consumer_goods_expected_value` lines are now `cwic_household_share`. Use that in new content; the game's own modifier does nothing |
 | What is set aside | Only the factories whose output had materials that month. The rest build |
 | Fractions | Carried to the next month, so Singapore's only factory works about half the time on goods |
-| Floor for construction | A fifth of all civilian factories |
+| Floor for construction | A fifth of all civilian factories. None with one or two of them, since step 5: public works build there |
 | Basic goods | Get enough points for demand at home before other goods, as far as steel allows |
 
 The factories are held with `civilian_factory_use` (`cwic_hh_lock`), which follows by the next day. The game's own consumer goods share was tested first: it refreshes only about once a month or when the factory count changes. Its row in the Construction window cannot be removed and now points to the Households row.
@@ -212,7 +212,7 @@ The factories are held with `civilian_factory_use` (`cwic_hh_lock`), which follo
 | Average coverage of basic goods | 99.3% | 99.7% | 98.5% | 99.8% |
 | Average coverage of durable goods | 99.5% | 98.0% | 99.1% | 99.6% |
 
-Three years from 1949, one run each: world output 25,044 in step 2 and 25,064 in step 3, 711 and 791 factories free for construction, 1,716 and 1,731 divisions, basic coverage 98.3% and 98.7%, durable coverage 98.4% and 97.3%. Singapore drops from 92% to 79% basic coverage because its only factory now also builds; step 4 left this as it is: the works do not need that factory, so the construction floor could be lifted for countries with one or two.
+Three years from 1949, one run each: world output 25,044 in step 2 and 25,064 in step 3, 711 and 791 factories free for construction, 1,716 and 1,731 divisions, basic coverage 98.3% and 98.7%, durable coverage 98.4% and 97.3%. Singapore drops from 92% to 79% basic coverage because its only factory now also builds; lifting the construction floor for countries with one or two civilian factories, with step 5, brought it to 100%.
 
 Starting output shows 0 differences at both starts, reloads match, and the panel was tested as the USA. In 1949 basic coverage is lower in Hungary (96%, the construction floor) and Nationalist China (73% against 85%, losing its war). DLC was active in these runs.
 
@@ -243,7 +243,37 @@ Three years from 1949, one run: 217 levels finished, 90 countries hired builders
 
 Checked in game: Singapore without its factory; Togo without any; Ghana with an empty treasury; a Kuwaiti site handed to Iraq; a reload; starting output at 0 differences at both starts; the Works page as Togo with every button.
 
-Not included: factories, power stations and other buildings, foreign contractors, and works paid with loans. Whether a rich country without industry gets its first factory is decided in step 5.
+Not included: factories, power stations and other buildings, foreign contractors, and works paid with loans. A first factory came with [step 5](#capacity-follows-the-economy-live).
+
+### Capacity follows the economy, live
+
+Live since 2026-12-31. The state formula (`cwic_update_state_output`) keeps the performance of each state in `cwic_ic_q`, and `cwic_ic_update` multiplies the state's factories by it.
+
+| Rule | Value |
+|---|---|
+| Performance | (productivity now / at the start) ^ 0.5. Productivity is development, schooling, infrastructure, labour supply and growth: output per unit of plant |
+| Why not output itself | A new building adds output and plant alike, so it does not raise performance and there is no loop. Damage counts once, through the factories |
+| Labour | More jobs than workers lower it, so building beyond the workforce gives less |
+| Pool | Undamaged factories x performance, summed over controlled states and rounded, plus grants at face value |
+| Limits | 0.25 to 4 |
+| Start and conquest | 100% everywhere on day one. The value stays with the state when it changes hands |
+| Split between arms and civilian work | Still set by the labels of the factories, without performance |
+| First factory | Public works can build one, 30,000 work, in a state with a free slot, only while the country has no industry at all. Price as for the other works |
+| Panel | The list of states has a column Worth |
+
+| Eleven-year games, one run each | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (before) | 4.97 (4.9) | 3.23 (3.0) |
+| Average performance at the end | 1.17 | 1.11 |
+| Civilian + military factories, start and end | 1,811 / 2,709 | 1,839 / 2,106 |
+| of these standing in states | 1,803 / 2,237 | 1,832 / 1,879 |
+| Divisions, start and end | 1,785 / 1,737 | 2,121 / 2,125 |
+| Countries whose factories are worth less than at the start | 9 of 151 | 2 of 174 |
+| Countries with negative cash | 0 | 0 |
+
+The 1949 result is at the top of its range. Later steps that add growth from 1949 have to take it from somewhere; the exponent is the place to tune.
+
+Checked in game: Poland at half its productivity (26 factories to 18) and Belgium at four times (10 to 20); a first factory in Togo; a reload with identical pools in all countries; starting output at 0 differences at both starts; both panel pages as the USA. Not seen by a player: the button of the first factory.
 
 ## Main risks
 

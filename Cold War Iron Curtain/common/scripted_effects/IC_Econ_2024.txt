@@ -92,6 +92,14 @@ cwic_update_state_output = {
 		set_variable = { cwic_grw = 100 }
 	}
 	cwic_state_grow = yes
+	# Performance: output per unit of plant against the start. Industrial Capacity follows it half as fast.
+	set_variable = { cwic_ic_pn = { value = cwic_pi multiply = cwic_E multiply = cwic_grw divide = 100 } }
+	if = {
+		limit = { NOT = { has_variable = cwic_ic_p0 } }
+		set_variable = { cwic_ic_p0 = cwic_ic_pn }
+	}
+	set_variable = { cwic_ic_q = { value = cwic_ic_pn divide = { value = cwic_ic_p0 max = 0.01 } max = 0.06 min = 16 } }
+	set_variable = { cwic_ic_q = { value = cwic_ic_q pow = 0.5 } }
 	set_temp_variable = { cwic_st_p = { value = cwic_grw divide = 100 multiply = cwic_prod } }
 	set_temp_variable = { cwic_pe = { value = cwic_pi multiply = cwic_E multiply = cwic_st_p } }
 	set_temp_variable = { cwic_st_k = { value = cwic_pi multiply = cwic_E multiply = 100 } }

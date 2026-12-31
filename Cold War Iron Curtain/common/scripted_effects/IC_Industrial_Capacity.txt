@@ -1,6 +1,6 @@
 # Industrial Capacity: one pool of civilian and military factories, shared by households, construction and arms.
 # Two hidden offsite buildings carry it. The factories in states and the grants (cwic_ic_gc civilian, cwic_ic_gm military)
-# set its size, and their civilian or military label sets the share of arms until the player picks a target.
+# set its size, each state's factories times its performance (cwic_ic_q, from cwic_update_state_output). Their civilian or military label sets the share of arms until the player picks a target.
 
 # Counts the pool, moves it towards the arms target and passes the result to the engine.
 cwic_ic_update = {
@@ -11,17 +11,29 @@ cwic_ic_update = {
 	else = { cwic_ic_outside = yes }
 	set_temp_variable = { cwic_ic_c = cwic_ic_gc }
 	set_temp_variable = { cwic_ic_m = cwic_ic_gm }
+	set_temp_variable = { cwic_ic_n = 0 }
 	every_controlled_state = {
 		set_temp_variable = { cwic_ic_f = { value = modifier@local_factories add = 1 max = 0 } }
-		add_to_temp_variable = { cwic_ic_c = { value = non_damaged_building_level@industrial_complex multiply = cwic_ic_f } }
-		add_to_temp_variable = { cwic_ic_m = { value = non_damaged_building_level@arms_factory multiply = cwic_ic_f } }
+		set_temp_variable = { cwic_ic_a = { value = non_damaged_building_level@industrial_complex multiply = cwic_ic_f } }
+		set_temp_variable = { cwic_ic_h = { value = non_damaged_building_level@arms_factory multiply = cwic_ic_f } }
+		add_to_temp_variable = { cwic_ic_c = cwic_ic_a }
+		add_to_temp_variable = { cwic_ic_m = cwic_ic_h }
+		if = {	# what performance adds or takes
+			limit = { has_variable = cwic_ic_q }
+			add_to_temp_variable = { cwic_ic_n = { value = cwic_ic_q subtract = 1 multiply = { value = cwic_ic_a add = cwic_ic_h } } }
+		}
 	}
 	round_temp_variable = cwic_ic_c
 	round_temp_variable = cwic_ic_m
 	clamp_temp_variable = { var = cwic_ic_c min = 0 }
 	clamp_temp_variable = { var = cwic_ic_m min = 0 }
-	set_variable = { cwic_ic_pool = { value = cwic_ic_c add = cwic_ic_m } }
-	set_temp_variable = { cwic_ic_lab = { value = cwic_ic_m divide = { value = cwic_ic_pool max = 1 } } }
+	set_temp_variable = { cwic_ic_t = { value = cwic_ic_c add = cwic_ic_m } }
+	set_temp_variable = { cwic_ic_lab = { value = cwic_ic_m divide = { value = cwic_ic_t max = 1 } } }
+	set_variable = { cwic_ic_perf = { value = cwic_ic_n divide = { value = cwic_ic_t max = 1 } add = 1 } }
+	add_to_temp_variable = { cwic_ic_t = cwic_ic_n }
+	round_temp_variable = cwic_ic_t
+	clamp_temp_variable = { var = cwic_ic_t min = 0 }
+	set_variable = { cwic_ic_pool = cwic_ic_t }
 	cwic_ic_law = yes
 	set_variable = { cwic_ic_tgt = cwic_ic_lab }
 	if = {
@@ -81,8 +93,12 @@ cwic_ic_update = {
 	}
 	set_variable = { cwic_ic_hc = cwic_ic_c }
 	set_variable = { cwic_ic_hm = cwic_ic_m }
-	# Households give way when we lose factories or arms take them, down to a fifth for construction
-	set_temp_variable = { cwic_ic_n = { value = cwic_ic_c add = cwic_ic_oc multiply = 0.8 max = 0 add = 0.49 } }
+	# Households give way when we lose factories or arms take them, down to a fifth for construction where there are more than two
+	set_temp_variable = { cwic_ic_n = { value = cwic_ic_c add = cwic_ic_oc max = 0 } }
+	if = {
+		limit = { check_variable = { cwic_ic_n > 2 } }
+		set_temp_variable = { cwic_ic_n = { value = cwic_ic_n multiply = 0.8 add = 0.49 } }
+	}
 	round_temp_variable = cwic_ic_n
 	if = {
 		limit = { check_variable = { cwic_hh_lock > cwic_ic_n } }
@@ -316,6 +332,12 @@ cwic_industry_page = {
 		if = {
 			limit = { check_variable = { cwic_ic_t > 0 } }
 			set_variable = { cwic_ic_state = { value = non_damaged_building_level@industrial_complex add = non_damaged_building_level@arms_factory } }
+			set_variable = { cwic_ic_pct = 100 }
+			if = {
+				limit = { has_variable = cwic_ic_q }
+				multiply_variable = { cwic_ic_state = cwic_ic_q }
+				multiply_variable = { cwic_ic_pct = cwic_ic_q }
+			}
 			subtract_from_variable = { PREV.cwic_icd_oth = cwic_ic_state }
 			add_to_temp_array = { cwic_ic_ids = THIS.id }
 			add_to_temp_array = { cwic_ic_size = cwic_ic_state }
@@ -329,6 +351,8 @@ cwic_industry_page = {
 		set_temp_variable = { cwic_ic_size^cwic_ic_k = -1 }
 	}
 	cwic_industry_rows = yes
+	round_variable = cwic_icd_oth
+	set_variable = { cwic_icp_perf = { value = cwic_ic_perf multiply = 100 } }
 	set_variable = { cwic_icd_pow = { value = energy_ratio multiply = 100 max = 0 min = 100 } }
 	round_variable = cwic_icd_pow
 	set_variable = { cwic_icd_oil = { value = 0 subtract = resource@oil max = 0 } }

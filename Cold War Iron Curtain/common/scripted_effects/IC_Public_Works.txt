@@ -1,6 +1,7 @@
 # Public works: every country raises roads, utilities or water in one state at a time, whatever its industry does.
 # Local labour gives 150 points of work a month, as much as one powered factory. Hired builders add 600 more while they are paid.
-# Country: cwic_pw_on whether there is a site, cwic_pw_s its state, cwic_pw_b kind (0 municipal, 1 state, 2 water infrastructure), cwic_pw_hire builders wanted,
+# Country: cwic_pw_on whether there is a site, cwic_pw_s its state, cwic_pw_b kind (0 municipal, 1 state, 2 water infrastructure,
+# 3 first factory of a country without industry), cwic_pw_hire builders wanted,
 # cwic_pw_paid whether they came last month. State array cwic_pw_x: work done per kind; it stays when the site or the owner changes.
 
 # State scope, temp cwic_pw_k (kind). Temps out: cwic_pw_lv level, _top highest level, _all work for the next level, _left work still
@@ -22,13 +23,30 @@ cwic_works_size = {
 		set_temp_variable = { cwic_pw_top = 12 }
 		set_temp_variable = { cwic_pw_all = { value = cwic_pw_lv multiply = 2000 add = 10000 } }
 	}
+	else_if = {
+		limit = { check_variable = { cwic_pw_k = 3 } }
+		set_temp_variable = { cwic_pw_lv = building_level@industrial_complex }
+		set_temp_variable = { cwic_pw_top = 0 }
+		set_temp_variable = { cwic_pw_all = 30000 }
+		if = {
+			limit = {
+				PREV = { check_variable = { cwic_ic_pool < 1 } }
+				free_building_slots = { building = industrial_complex size > 0 }
+			}
+			set_temp_variable = { cwic_pw_top = { value = cwic_pw_lv add = 1 } }
+		}
+	}
 	set_temp_variable = { cwic_pw_left = cwic_pw_all }
 	if = {
-		limit = { check_variable = { cwic_pw_x^num = 3 } }
+		limit = { check_variable = { cwic_pw_x^num = 4 } }
 		set_temp_variable = { cwic_pw_left = { value = cwic_pw_all subtract = cwic_pw_x^cwic_pw_k max = 1 } }
 	}
 	set_temp_variable = { cwic_pw_add = { value = building_level@infrastructure add = building_level@state_infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 1 } }
 	set_temp_variable = { cwic_pw_add = { value = 0.05 divide = cwic_pw_add } }
+	if = {
+		limit = { check_variable = { cwic_pw_k = 3 } }
+		set_temp_variable = { cwic_pw_add = { value = cwic_pi multiply = cwic_E multiply = cwic_prod multiply = cwic_grw divide = 50 multiply = PREV.cwic_mciv divide = { value = cwic_state_output max = 0.0001 } } }
+	}
 	set_temp_variable = { cwic_pw_cost = { value = cwic_state_output multiply = cwic_pw_add multiply = 0.3 max = 0.0001 } }
 }
 
@@ -56,7 +74,7 @@ cwic_works_site = {
 		every_owned_state = {
 			limit = { has_variable = cwic_state_output NOT = { cwic_state_occupied = yes } }
 			for_loop_effect = {
-				end = 3
+				end = 4
 				value = cwic_pw_k
 				cwic_works_size = yes
 				set_temp_variable = { cwic_pw_t = { value = cwic_pw_left divide = 1000 max = 0.1 } }
@@ -124,8 +142,8 @@ cwic_works_month = {
 		set_temp_variable = { cwic_pw_end = 0 }
 		var:cwic_pw_s = {
 			if = {
-				limit = { NOT = { check_variable = { cwic_pw_x^num = 3 } } }
-				resize_array = { array = cwic_pw_x value = 0 size = 3 }
+				limit = { NOT = { check_variable = { cwic_pw_x^num = 4 } } }
+				resize_array = { array = cwic_pw_x value = 0 size = 4 }
 			}
 			add_to_variable = { cwic_pw_x^cwic_pw_k = cwic_pw_do }
 			if = {
@@ -140,8 +158,12 @@ cwic_works_month = {
 					limit = { check_variable = { cwic_pw_k = 1 } }
 					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
 				}
-				else = {
+				else_if = {
+					limit = { check_variable = { cwic_pw_k = 2 } }
 					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+				else = {
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 				}
 			}
 		}
@@ -201,7 +223,7 @@ cwic_works_page = {
 			}
 		}
 		for_loop_effect = {
-			end = 3
+			end = 4
 			value = cwic_pw_k
 			var:cwic_pwv_v = { cwic_works_size = yes }
 			add_to_array = { cwic_pwv_lv = cwic_pw_lv }

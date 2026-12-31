@@ -320,12 +320,18 @@ cwic_apply_consumer_goods_pressure_master = {
 	force_update_dynamic_modifier = yes
 }
 
-# What households ask: a share of all our factories, set by laws, ideas and leaders. Construction keeps at least a fifth.
+# What households ask: a share of all our factories, set by laws, ideas and leaders. Construction keeps at least a fifth, except
+# in countries with one or two civilian factories: public works build there.
 # Factories that wait for construction work also make goods.
 calculate_civilian_factory_production_total_factories = {
 	set_variable = { cwic_hh_ask = { value = modifier@consumer_goods_factor add = 1 multiply = modifier@cwic_household_share max = 0.1 } }
 	multiply_variable = { cwic_hh_ask = { value = num_of_civilian_factories add = num_of_military_factories } }
-	set_variable = { cwic_hh_ask = { value = cwic_hh_ask max = 0 min = { value = num_of_civilian_factories multiply = 0.8 } } }
+	set_temp_variable = { cwic_hh_cap = 0.8 }
+	if = {
+		limit = { check_variable = { num_of_civilian_factories < 3 } }
+		set_temp_variable = { cwic_hh_cap = 1 }
+	}
+	set_variable = { cwic_hh_ask = { value = cwic_hh_ask max = 0 min = { value = num_of_civilian_factories multiply = cwic_hh_cap } } }
 	set_variable = { Actual_Civilian_Factories = num_of_available_civilian_factories }
 	if = {
 		limit = { NOT = { has_variable = cwic_hh_lock } }
