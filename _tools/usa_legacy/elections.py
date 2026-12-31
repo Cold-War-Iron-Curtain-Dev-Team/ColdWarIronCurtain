@@ -79,7 +79,7 @@ def vp_hooks():
                         gfx+='\tspriteType = { name = "'+target+'" texturefile = "gfx/leaders/USA/'+portrait+'.dds" }\n'
                     else:target='GFX_USA_congress_vp_unknown'
                 else:
-                    target=label('usl_vp_'+v+suffix_v, vp_text(v) if not suffix_v else vp_text(v)+' serves as vice president and presides over the Senate. A tie can put the administration on the spot.')
+                    target=label('usl_vp_'+v+suffix_v, vp_text(v) if not suffix_v else vp_text(v)+' serves as vice president and presides over the Senate, casting the deciding vote when it ties.')
             hook+='\ttext = { trigger = { has_country_flag = usl_vp_'+v+' date < 2004.11.1 } localization_key = '+target+' }\n'
         text=text.replace(line,line+hook+'\t# USL end\n')
     write(path,text)
@@ -129,7 +129,7 @@ def build(roots):
         eff+=effect(f'usl_close_{y}','\n'.join(clear_noms))
         for g in [0,1]:
             title=['Democratic','Republican'][g]+' National Convention, '+str(y)
-            desc='State delegations have brought competing demands to the floor. The nomination sets the ticket. Voters will decide which party governs.'
+            desc='State delegations have brought competing demands to the floor. The nominee will carry them into the fall campaign.'
             people=[k for k,h in field if g==h]
             pages=[people[j:j+3] for j in range(0,len(people),3)]
             def pageid(i):
@@ -188,7 +188,7 @@ def build(roots):
             options.append(choice('The count is disputed. Withhold the call.',when(unless(flag('certified')),mark('disputed')+' '+fire(200)), '5 modifier = { factor = 1000 is_historical_focus_on = yes usl_historic_contest = yes }'))
         desc='The conventions are over. Which ticket carries the election?'
         if y==1988:desc+=' [USLFarms]'
-        if y==2000:desc+=' A clear result settles the race now. In a disputed race the count remains open until the challenges are resolved. The incumbent serves through January 20.'
+        if y==2000:desc+=' A clear result settles the race now. A disputed count stays open until the challenges are resolved. The incumbent serves until January 20.'
         us+=event(str(y)+'3','The Presidential Election of '+str(y),desc,options,trigger=cond,immediate=init,namespace='usa')
     path='events/USA.txt'
     orig=read(path)

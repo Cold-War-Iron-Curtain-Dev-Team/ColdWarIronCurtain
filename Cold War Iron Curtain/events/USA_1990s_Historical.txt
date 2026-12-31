@@ -292,6 +292,10 @@ country_event = {
 	}
 	option = {
 		name = USA_HIST90.9.b
+		trigger = {
+			NOT = { has_country_flag = Comprehensive_Crime_Control_Act_Vote }
+			NOT = { is_in_array = { array = usa_introduced_congress_bills value = token:Comprehensive_Crime_Control_Act_Vote } }
+		}
 		set_country_flag = USA90_crime_bill_no_awb
 		set_country_flag = Comprehensive_Crime_Control_Act_Vote
 		custom_effect_tooltip = usl_queue_tt
@@ -410,8 +414,20 @@ country_event = {
 
 	option = {
 		name = USA_HIST90.13.a
-		set_country_flag = Personal_Responsibility_and_Work_Act_Vote
-		custom_effect_tooltip = usl_queue_tt
+		# Unlobbied, this bill is 21 House votes short and the AI never lobbies.
+		if = {
+			limit = { is_ai = yes }
+			add_timed_idea = { idea = USA90_welfare_reform days = 730 }
+			add_to_variable = { USA_90S_PUBLIC_MANDATE = 5 }
+			set_country_flag = USA90_welfare_reform_passed
+			set_country_flag = usl_law_personal_responsibility_and_work_act_passed
+			USA90_clamp_variables = yes
+			USA90_update_state_ideas = yes
+		}
+		else = {
+			set_country_flag = Personal_Responsibility_and_Work_Act_Vote
+			custom_effect_tooltip = usl_queue_tt
+		}
 		ai_chance = { factor = 75 }
 	}
 	option = {

@@ -130,7 +130,7 @@ def eligible(k,y):
     if y==1992 and k in ('lucey','laxalt','bradley'):conditions.append('has_global_flag = '+history(k,1988))
     if y==2000 and k=='nader':conditions.append(flag('green_ballot'))
     if k=='ted_kennedy' and y==1984:conditions.append('has_global_flag = ted_kennedy_80')
-    if k=='kennedy_jr':conditions.append('has_global_flag = jfk_60' if y==1996 else flag('kennedy_safe'))
+    if k=='kennedy_jr':conditions.append('OR = { has_global_flag = jfk_60 '+force(k,y)+' }' if y==1996 else flag('kennedy_safe'))
     if k=='anderson_ind' and y==1984:conditions.append('has_global_flag = anderson_ind_80')
     if k=='anderson_gop' and y==1984:conditions.append('has_global_flag = anderson_gop_80')
     if k=='biden' and y==1988:conditions.append(flag('biden_stays'))
@@ -141,7 +141,8 @@ def eligible(k,y):
     if k=='perot' and y<2000:conditions.append(unless(flag('perot_out_'+suffix(y))))
     if k in ('iacocca','cronkite') and y==1988: conditions.append(flag('draft_'+k))
     # Late return routes for candidates whose constituencies have dispersed.
-    if (k in ('muskie','shriver','wilson','landgrebe','mondale') and y>=1984
+    if (k in ('muskie','shriver','wilson','landgrebe') and y>=1984
+          or k=='mondale' and y>=1988
           or k in ('brooke','stevenson','udall') and y>=1988
           or y==1992 and k in ('carey','askew','glenn','simon','inouye','baker','haig','rumsfeld','chafee','dupont','cronkite','iacocca')
           or y==1996 and k in ('dukakis','brown','cuomo','gephardt','robertson')

@@ -319,7 +319,6 @@ def elections_check():
             r=Run()
             r.date=str(y)+'.8.1'
             r.rule=force(k,y).split('option = ')[1].split()[0]
-            r.globals.add('jfk_60')
             for party_id in [0,1]:
                 page=f'usa.{y}{party_id+1}'
                 for step in range(12):
