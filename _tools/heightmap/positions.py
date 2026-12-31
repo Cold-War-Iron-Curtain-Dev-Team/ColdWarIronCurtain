@@ -2,11 +2,11 @@
 
 Run from the mod root:  python ../_tools/heightmap/positions.py <warp.npz> [--write]
 - height (4th column) = new heightmap grey / 10, never below the 9.5 water plane (how the existing files were made)
-- a building outside its own state (column 1) moves to the nearest pixel inside it; buildings standing on water (naval,
-  floating harbours) stay. Unit stacks are not moved: ships in port, movement and attack spots sit off their province
+- a building outside its own state (column 1) moves to the nearest pixel inside it; naval markers follow the shore
+  and floating harbors stay in adjacent sea provinces. Unit stacks are not moved: ships in port, movement and attack spots sit off their province
 - victory point markers (unitstacks type 38) move to the real city (gcps_vp.json, located through the warp), or the
   nearest point inside the province when the real spot falls outside it
-x/z, rotation and the rest of each line are kept. Without --write it only prints what would change.
+Existing markers keep their rotation. Without --write this only reports proposed changes.
 """
 import glob, json, os, re, sys, numpy as np
 from PIL import Image
@@ -44,75 +44,102 @@ def nearest_inside(sets, label, x, y):
 PER_COAST = ("naval_base_spawn", "coastal_bunker", "naval_headquarters", "naval_supply_hub")  # one per coastal province
 
 
-def naval_rebuild(lines, ids, kinds, st, height):
-    """One entry of each PER_COAST type per coastal land province (the engine's nudger wants a port in every one),
-    standing on a shore pixel of that province facing its sea. Existing entries are reused (nearest shore of their
-    state); missing ones are added. Returns the new line list."""
-    H, W = ids.shape
-    sea = np.isin(ids, [k for k, v in kinds.items() if v == "sea"])
-    land = np.isin(ids, [k for k, v in kinds.items() if v == "land"])
-    cy, cx, cs = [], [], []
+def shorelines(ids, kinds):
+    """Each coastal land province maps to (land x/y, sea ID, water x/y) edges."""
+    h, w = ids.shape
+    sea = np.isin(ids, [p for p, kind in kinds.items() if kind == "sea"])
+    land = np.isin(ids, [p for p, kind in kinds.items() if kind == "land"])
+    edges = {}
     for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-        sh = np.roll(np.roll(ids, -dy, 0), -dx, 1)
-        ssh = np.roll(np.roll(sea, -dy, 0), -dx, 1)
-        m = land & ssh
-        if dy == -1: m[0] = False
-        if dy == 1: m[-1] = False
-        y, x = np.nonzero(m)
-        cy.append(y); cx.append(x); cs.append(sh[y, x])
-    cy, cx, cs = np.concatenate(cy), np.concatenate(cx), np.concatenate(cs)
-    cp = ids[cy, cx]
-    cst = st[cp]
-    tree = {}
-    for s in np.unique(cst):
-        i = np.flatnonzero(cst == s)
-        tree[int(s)] = (cKDTree(np.c_[cx[i], cy[i]]), i)
-    by_prov = {}
-    for i, q in enumerate(cp):
-        by_prov.setdefault(int(q), []).append(i)
+        mask = land & np.roll(sea, (-dy, -dx), (0, 1))
+        if dy:
+            mask[-1 if dy == 1 else 0] = False  # only longitude wraps
+        for y, x in zip(*np.nonzero(mask)):
+            x, y = int(x), int(y)
+            wx, wy = (x + dx) % w, y + dy
+            edge = (x, y, int(ids[wy, wx]), wx, wy)
+            edges.setdefault(int(ids[y, x]), []).append(edge)
+    return edges
 
-    def place(i, owner, typ, rot=None):
-        x, y, s = cx[i], cy[i], int(cs[i])
-        if rot is None:  # face the sea (vanilla convention: atan2(dz, dx) + pi/2)
-            sy, sx = np.nonzero(sea[max(0, y - 3):y + 4, max(0, x - 3):x + 4] & (ids[max(0, y - 3):y + 4, max(0, x - 3):x + 4] == s))
-            dx, dz = sx.mean() - min(3, x), -(sy.mean() - min(3, y))
-            rot = np.arctan2(dz, dx) + np.pi / 2
-        X, Z = x + .5, H - y - .5
-        return f"{owner};{typ};{X:.2f};{height(X, Z):.2f};{Z:.2f};{rot:.2f};{s if typ == 'naval_base_spawn' else 0}"
 
-    keep, rest = {}, []
+def naval_rebuild(lines, ids, kinds, st, height):
+    """Keep one set of naval markers per coastal province, preserving valid exits.
+
+    Land markers belong on the shore. Floating harbors instead name a land
+    province in the final column and stand offshore in a bordering sea.
+    """
+    h, w = ids.shape
+    shores = shorelines(ids, kinds)
+    markers = PER_COAST + ("floating_harbor",)
+    keep = {}
+    output = list(lines)
     for n, line in enumerate(lines):
-        p = line.split(";")
-        if len(p) < 7 or p[1] not in PER_COAST:
-            rest.append(line); continue
-        owner = int(p[0])
-        if owner not in tree:
-            continue  # state has no coast now: drop
-        t, idx = tree[owner]
-        x, y = float(p[2]), H - float(p[4])
-        d, j = t.query([x - .5, y - .5])
-        i = idx[j]
-        key = (int(cp[i]), p[1])
-        if key not in keep or d < keep[key][0]:
-            want = int(p[6]) if p[1] == "naval_base_spawn" and p[6].isdigit() else None
-            if want is not None:  # keep the port's sea if this shore touches it
-                alt = [k for k in by_prov[int(cp[i])] if int(cs[k]) == want]
-                if alt:
-                    i = min(alt, key=lambda k: (cx[k] - x) ** 2 + (cy[k] - y) ** 2)
-            keep[key] = (d, place(i, owner, p[1], float(p[5])))
-    added = 0
-    for q, ii in by_prov.items():
-        if st[q] == 0:
+        fields = line.split(";")
+        if len(fields) < 7 or fields[1] not in markers:
             continue
-        seas = np.bincount(cs[ii])
-        best_sea = np.argmax(seas)
-        on = [i for i in ii if cs[i] == best_sea]
-        mid = on[len(on) // 2]
-        for typ in PER_COAST:
-            if (q, typ) not in keep:
-                keep[(q, typ)] = (0, place(mid, int(st[q]), typ)); added += 1
-    print(f"  coastal provinces {len(by_prov)}, per-province naval entries {len(keep)} ({added} added)")
-    return rest + [v for _, v in sorted(keep.values(), key=lambda t: int(t[1].split(';')[0]))]
+        output[n] = None
+        typ = fields[1]
+        x, y = int(float(fields[2])) % w, h - 1 - int(float(fields[4]))
+        if not 0 <= y < h:
+            continue
+        at = int(ids[y, x])
+        floating = typ == "floating_harbor"
+        province = int(fields[6]) if floating else at
+        if province not in shores or not st[province]:
+            continue
+        edges = shores[province]
+        target = at if floating else int(fields[6])
+        same_sea = [e for e in edges if e[2] == target]
+        if floating and not same_sea:
+            continue  # the replacement will use the port's exit
+        if typ == "naval_base_spawn" and same_sea:
+            edges = same_sea
+
+        def distance(e):
+            dx = abs(e[0] - x)
+            return min(dx, w - dx) ** 2 + (e[1] - y) ** 2
+
+        edge = min(edges, key=distance)
+        wrong_exit = typ == "naval_base_spawn" and not same_sea
+        rank = (wrong_exit, distance(edge))
+        key = (province, typ)
+        if key in keep and keep[key][0] <= rank:
+            continue
+        fields[0] = str(st[province])
+        if not floating:
+            if distance(edge):
+                X, Z = edge[0] + .5, h - edge[1] - .5
+                fields[2:5] = [f"{X:.2f}", f"{height(X, Z):.2f}", f"{Z:.2f}"]
+            if typ == "naval_base_spawn":
+                fields[6] = str(edge[2])
+        keep[key] = (rank, n, ";".join(fields), edge)
+
+    for _, n, line, _ in keep.values():
+        output[n] = line
+    added = 0
+    for p, edges in sorted(shores.items()):
+        if not st[p]:
+            continue
+        if (p, "naval_base_spawn") in keep:
+            edge = keep[p, "naval_base_spawn"][3]
+        else:
+            best = np.argmax(np.bincount([e[2] for e in edges]))
+            choices = [e for e in edges if e[2] == best]
+            edge = choices[len(choices) // 2]
+        x, y, sea, wx, wy = edge
+        dx = (wx - x + w // 2) % w - w // 2
+        rot = np.arctan2(y - wy, dx) + np.pi / 2
+        for typ in markers:
+            if (p, typ) in keep:
+                continue
+            floating = typ == "floating_harbor"
+            X, Z = (wx + .5, h - wy - .5) if floating else (x + .5, h - y - .5)
+            target = p if floating else sea if typ == "naval_base_spawn" else 0
+            output.append(f"{st[p]};{typ};{X:.2f};{height(X, Z):.2f};{Z:.2f};{rot:.2f};{target}")
+            added += 1
+    print(f"  coastal provinces {len(shores)}, naval markers {len(keep) + added} ({added} added)")
+    return [line for line in output if line is not None]
+
 
 
 def main(warp_npz, write=False):

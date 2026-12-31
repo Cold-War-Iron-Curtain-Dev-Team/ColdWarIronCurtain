@@ -195,9 +195,7 @@ def main():
     for pid, i in row.items():
         p = lines[i].split(";")
         other = "sea" if kind[pid] == "land" else "land" if kind[pid] == "sea" else None
-        if other is None:
-            continue
-        c = "true" if any(kind.get(q) == other for q in nb.get(pid, {})) else "false"
+        c = "true" if other and any(kind.get(q) == other for q in nb.get(pid, {})) else "false"
         if p[5] != c:
             p[5] = c; lines[i] = ";".join(p); changed += 1
     open("map/definition.csv", "wb").write("\r\n".join(lines).encode("latin-1"))
