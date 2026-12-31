@@ -79,6 +79,9 @@ def main():
     body += icon(goods.replace("//", "/"), 1, 1, 10, 312, 42, 34, "hue-rotate(255deg) saturate(1.5) brightness(1.1)")
     draw("panel", W, H, body)
     draw("details", W, H, frame([(52, 304, ""), (362, 236, "")]))
+    draw("works", W, H, frame([(52, 100, GOLD), (158, 46, "")] + [(212+74*i, 68, "") for i in range(3)] + [(434, 52, BLUE), (490, 52, BLUE), (546, 52, "")])
+         + rect(27.5, 104.5, 345, 11, "#000", "#3c4642"))
+    draw("bar", 344, 10, rect(0, 0, 344, 10, GOLD))
     draw("now", 22, 22, '<circle cx="11" cy="11" r="8" fill="#fff" stroke="#111" stroke-width="2.4"/>')
     draw("target", 26, 26, '<circle cx="13" cy="13" r="10" fill="none" stroke="#111" stroke-width="5"/>'
          '<circle cx="13" cy="13" r="10" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="13" cy="13" r="4" fill="#fff" stroke="#111"/>')

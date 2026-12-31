@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 3 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 4 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -212,9 +212,38 @@ The factories are held with `civilian_factory_use` (`cwic_hh_lock`), which follo
 | Average coverage of basic goods | 99.3% | 99.7% | 98.5% | 99.8% |
 | Average coverage of durable goods | 99.5% | 98.0% | 99.1% | 99.6% |
 
-Three years from 1949, one run each: world output 25,044 in step 2 and 25,064 in step 3, 711 and 791 factories free for construction, 1,716 and 1,731 divisions, basic coverage 98.3% and 98.7%, durable coverage 98.4% and 97.3%. Singapore drops from 92% to 79% basic coverage because its only factory now also builds; step 4 has to look at this.
+Three years from 1949, one run each: world output 25,044 in step 2 and 25,064 in step 3, 711 and 791 factories free for construction, 1,716 and 1,731 divisions, basic coverage 98.3% and 98.7%, durable coverage 98.4% and 97.3%. Singapore drops from 92% to 79% basic coverage because its only factory now also builds; step 4 left this as it is: the works do not need that factory, so the construction floor could be lifted for countries with one or two.
 
 Starting output shows 0 differences at both starts, reloads match, and the panel was tested as the USA. In 1949 basic coverage is lower in Hungary (96%, the construction floor) and Nationalist China (73% against 85%, losing its war). DLC was active in these runs.
+
+### Public works, live
+
+Live since 2026-12-30, in `IC_Public_Works.txt`. Every country builds infrastructure at one site at a time, whatever its industry does. The Works page of the Industry panel shows it.
+
+| Rule | Value |
+|---|---|
+| What can be built | One level of municipal, state or water infrastructure in an own state that is not occupied |
+| Work needed | The building's own cost: 8,000 + 500, 6,000 + 1,000 or 10,000 + 2,000 per level |
+| Local labour | 150 a month, as much as one powered factory. Free, the same in every country, and outside Industrial Capacity |
+| Hired builders | 600 more a month, paid monthly from the treasury. Without money they stay away and labour goes on |
+| Price | Three years of the output the level adds, as for investment projects. Work done by local labour costs nothing |
+| Progress | Kept in the state (`cwic_pw_x`) when the site or the owner changes |
+| Site | The player's choice. Otherwise the level that adds most output for the work left. When a level is done the work goes on by itself |
+| AI | Hires builders with fewer than five factories free to build, a year's pay above the 5% cash reserve, and a bill within 10% of the surplus plus 0.4% of the cash above 6% of GDP |
+
+Works never read the number of factories, so 0, 0.4, 0.9 or 1.7 IC makes no difference to them.
+
+| 200-day games | 1949 | 1980 |
+|---|---:|---:|
+| Countries without a civilian factory, all building | 41 | 54 |
+| Countries that hired builders | 88 | 42 |
+| Countries with negative cash | 0 | 0 |
+
+Three years from 1949, one run: 217 levels finished, 90 countries hired builders for 9 billion in all, none had negative cash. World output 25,126 against 25,064 in step 3, 791 factories free for construction in both, 1,728 and 1,731 divisions. Togo and Kuwait finished three levels each. Singapore and Ghana could not afford builders and were about two thirds and four fifths through their first water level.
+
+Checked in game: Singapore without its factory; Togo without any; Ghana with an empty treasury; a Kuwaiti site handed to Iraq; a reload; starting output at 0 differences at both starts; the Works page as Togo with every button.
+
+Not included: factories, power stations and other buildings, foreign contractors, and works paid with loans. Whether a rich country without industry gets its first factory is decided in step 5.
 
 ## Main risks
 
