@@ -8,6 +8,7 @@
 # 3. Reset and rebuild national totals from disease-record contributions.
 # 4. Calculate available healthcare capacity and healthcare pressure.
 # 5. Reconcile healthcare pressure tiers, systemic disruption and national disease modifiers.
+# 6. Refresh the public health reporting snapshot.
 #
 # CONTRACT FOR FUTURE DISEASE MODULES
 # Each disease behavior module owns its persistent contribution variables.
@@ -44,6 +45,7 @@ cwic_disease_refresh = {
 	cwic_disease_update_healthcare_overload = yes
 	cwic_disease_update_national_disruption = yes
 	cwic_disease_update_national_modifier = yes
+	cwic_disease_refresh_reporting = yes
 }
 
 cwic_disease_calculate_healthcare_capacity = {
@@ -461,6 +463,7 @@ cwic_disease_update_national_modifier = {
 	add_to_temp_variable = { cwic_disease_disability = CWIC_polio_national_disability }
 	add_to_temp_variable = { cwic_disease_disability = CWIC_lymphatic_filariasis_national_disability }
 	clamp_temp_variable = { var = cwic_disease_disability min = 0 max = 100 }
+	set_variable = { CWIC_disease_report_disability_burden = cwic_disease_disability }
 	set_variable = { CWIC_disease_agriculture_modifier = 0 }
 	if = {
 		limit = { has_variable = CWIC_disease_agricultural_burden }
@@ -470,6 +473,7 @@ cwic_disease_update_national_modifier = {
 	add_to_variable = { CWIC_disease_agriculture_modifier = CWIC_crop_rust_national_burden }
 	add_to_variable = { CWIC_disease_agriculture_modifier = CWIC_brucellosis_national_livestock_burden }
 	clamp_variable = { var = CWIC_disease_agriculture_modifier min = 0 max = 100 }
+	set_variable = { CWIC_disease_report_agriculture_burden = CWIC_disease_agriculture_modifier }
 	multiply_variable = { CWIC_disease_agriculture_modifier = -0.002 }
 	set_variable = { CWIC_disease_workforce_modifier = CWIC_disease_total_burden }
 	add_to_variable = { CWIC_disease_workforce_modifier = cwic_disease_disability }

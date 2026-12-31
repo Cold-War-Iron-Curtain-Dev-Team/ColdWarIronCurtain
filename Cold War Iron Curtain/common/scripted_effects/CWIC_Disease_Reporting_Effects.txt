@@ -1,0 +1,103 @@
+# Public health reporting contract (country scope).
+# Runs after all national calculations, at initialization and monthly refresh.
+# No state iteration and no writes to simulation inputs.
+#
+# Four parallel arrays share the same row index. Names are stable localization
+# tokens, not positional IDs; rows may disappear or shift as disease resolves.
+# Category: 1 = human health; 2 = agricultural health.
+# Burden and demand are abstract game points, not case counts or percentages.
+# Demand -1 = attribution unavailable; agricultural rows have zero human demand.
+# Presence means positive reported burden or attributable demand, NOT an epidemic.
+# Underlying national health totals need not equal visible row sums: screening,
+# clinical recognition, incident demand, and national caps affect the two views.
+#
+# Dashboard scalar sources (already maintained by the framework):
+# Human health: CWIC_disease_total_burden, CWIC_disease_healthcare_demand
+# Capacity: CWIC_healthcare_effective_capacity, CWIC_healthcare_available_capacity
+# Overload: CWIC_disease_healthcare_pressure (ratio, capped at 3),
+# CWIC_healthcare_pressure_tier (0-5), CWIC_healthcare_unmet_demand,
+# CWIC_healthcare_demand_coverage and CWIC_healthcare_routine_service_factor (0-1).
+# Agriculture/disability: CWIC_disease_report_agriculture_burden and
+# CWIC_disease_report_disability_burden (0-100, captured before modifier conversion).
+# Acute impact: CWIC_disease_national_acute_burden,
+# CWIC_disease_national_acute_affected_share (0-1), CWIC_disease_systemic_disruption.
+# Demography: CWIC_disease_demographic_burden,
+# CWIC_disease_exceptional_demographic_burden and
+# CWIC_disease_national_direct_population_loss (game population removed).
+# Direct population loss is for the advancing pulse, not a cumulative total.
+# Individual national economic modifier variables remain authoritative.
+
+cwic_disease_refresh_reporting = {
+	clear_array = CWIC_disease_report_names
+	clear_array = CWIC_disease_report_categories
+	clear_array = CWIC_disease_report_burdens
+	clear_array = CWIC_disease_report_demands
+	set_variable = { CWIC_disease_report_human_count = 0 }
+	set_variable = { CWIC_disease_report_agriculture_count = 0 }
+
+	# Human health. These are the existing population-weighted national rollups.
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_malaria CATEGORY = 1 BURDEN = CWIC_malaria_national_burden DEMAND = CWIC_malaria_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_dengue CATEGORY = 1 BURDEN = CWIC_dengue_national_burden DEMAND = CWIC_dengue_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_yellow_fever CATEGORY = 1 BURDEN = CWIC_yellow_fever_national_burden DEMAND = CWIC_yellow_fever_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_chikungunya CATEGORY = 1 BURDEN = CWIC_chikungunya_national_burden DEMAND = CWIC_chikungunya_national_demand }
+	# Report only the screened share. Clinical demand is not separately observed.
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_sleeping_sickness CATEGORY = 1 BURDEN = CWIC_sleeping_sickness_national_reported_burden DEMAND = -1 }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_leishmaniasis CATEGORY = 1 BURDEN = CWIC_leishmaniasis_national_burden DEMAND = CWIC_leishmaniasis_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_schistosomiasis CATEGORY = 1 BURDEN = CWIC_schistosomiasis_national_burden DEMAND = CWIC_schistosomiasis_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_guinea_worm CATEGORY = 1 BURDEN = CWIC_guinea_worm_national_burden DEMAND = CWIC_guinea_worm_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_onchocerciasis CATEGORY = 1 BURDEN = CWIC_onchocerciasis_national_burden DEMAND = CWIC_onchocerciasis_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_lymphatic_filariasis CATEGORY = 1 BURDEN = CWIC_lymphatic_filariasis_national_burden DEMAND = CWIC_lymphatic_filariasis_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_cholera CATEGORY = 1 BURDEN = CWIC_cholera_national_burden DEMAND = CWIC_cholera_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_typhoid CATEGORY = 1 BURDEN = CWIC_typhoid_national_burden DEMAND = CWIC_typhoid_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_tb CATEGORY = 1 BURDEN = CWIC_tb_national_burden DEMAND = CWIC_tb_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_influenza CATEGORY = 1 BURDEN = CWIC_influenza_national_burden DEMAND = CWIC_influenza_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_smallpox CATEGORY = 1 BURDEN = CWIC_smallpox_national_burden DEMAND = CWIC_smallpox_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_ebola_bundibugyo CATEGORY = 1 BURDEN = CWIC_ebola_bundibugyo_national_burden DEMAND = CWIC_ebola_bundibugyo_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_marburg CATEGORY = 1 BURDEN = CWIC_marburg_national_burden DEMAND = CWIC_marburg_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_anthrax CATEGORY = 1 BURDEN = CWIC_anthrax_national_burden DEMAND = CWIC_anthrax_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_plague CATEGORY = 1 BURDEN = CWIC_plague_national_burden DEMAND = CWIC_plague_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_tularemia CATEGORY = 1 BURDEN = CWIC_tularemia_national_burden DEMAND = CWIC_tularemia_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_brucellosis CATEGORY = 1 BURDEN = CWIC_brucellosis_national_burden DEMAND = CWIC_brucellosis_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_polio CATEGORY = 1 BURDEN = CWIC_polio_national_burden DEMAND = CWIC_polio_national_demand }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_measles CATEGORY = 1 BURDEN = CWIC_measles_national_burden DEMAND = CWIC_measles_national_demand }
+	# Do not expose undiscovered HIV or attribute hidden clinical demand to it.
+	if = {
+		limit = { cwic_hiv_recognition_available = yes }
+		cwic_disease_append_report_row = { NAME = cwic_disease_report_name_hiv_aids CATEGORY = 1 BURDEN = CWIC_hiv_national_detected_burden DEMAND = -1 }
+	}
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_ebola_zaire CATEGORY = 1 BURDEN = CWIC_ebola_zaire_national_burden DEMAND = CWIC_ebola_zaire_national_demand }
+
+	# Agricultural rollups are already weighted by agricultural building levels.
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_rinderpest CATEGORY = 2 BURDEN = CWIC_rinderpest_national_burden DEMAND = 0 }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_crop_rust CATEGORY = 2 BURDEN = CWIC_crop_rust_national_burden DEMAND = 0 }
+	cwic_disease_append_report_row = { NAME = cwic_disease_report_name_brucellosis_livestock CATEGORY = 2 BURDEN = CWIC_brucellosis_national_livestock_burden DEMAND = 0 }
+
+	# Version 1 snapshot has been built; older saves populate on the next refresh.
+	set_variable = { CWIC_disease_report_version = 1 }
+}
+
+cwic_disease_append_report_row = {
+	set_temp_variable = { cwic_disease_report_row_burden = $BURDEN$ }
+	set_temp_variable = { cwic_disease_report_row_demand = $DEMAND$ }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_disease_report_row_burden > 0 }
+				check_variable = { cwic_disease_report_row_demand > 0 }
+			}
+		}
+		set_temp_variable = { cwic_disease_report_row_name = token:$NAME$ }
+		set_temp_variable = { cwic_disease_report_row_category = $CATEGORY$ }
+		add_to_array = { CWIC_disease_report_names = cwic_disease_report_row_name }
+		add_to_array = { CWIC_disease_report_categories = cwic_disease_report_row_category }
+		add_to_array = { CWIC_disease_report_burdens = cwic_disease_report_row_burden }
+		add_to_array = { CWIC_disease_report_demands = cwic_disease_report_row_demand }
+		if = {
+			limit = { check_variable = { cwic_disease_report_row_category = 1 } }
+			add_to_variable = { CWIC_disease_report_human_count = 1 }
+		}
+		else = {
+			add_to_variable = { CWIC_disease_report_agriculture_count = 1 }
+		}
+	}
+}
