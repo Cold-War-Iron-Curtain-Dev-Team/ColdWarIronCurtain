@@ -757,6 +757,33 @@ class Policy(unittest.TestCase):
         for effect in (M/'common/scripted_effects').glob('CWIC_drug*.txt'):
             self.assertNotRegex(effect.read_text(),r'\$\w+\$')
 
+    def test_kansas_city_report_visibility(self):
+        show=get(get(GUI,'triggers'),'wod_ui_crossborder_visible')
+        kc=next(i for i,(name,_,_) in enumerate(build.METROS) if name=='Kansas City')
+        for date in ((1949,5,23),(1980,1,1)):
+            x=Session()
+            x.date=date
+            x.run('wod_open_metros')
+            x.v.update(wod_tab=1,wod_city_view=1)
+            for i,(name,_,_) in enumerate(build.METROS):
+                x.v['wod_metro']=i
+                self.assertEqual(x.test(show),i==kc and date[0]==1980,(date,name))
+            x.v['wod_metro']=kc
+            if date[0]==1980:
+                self.assertIn('awaiting returns',x.text('WODCrossborder'))
+            # An early hotspot can open Kansas City before its census year.
+            x.v.update({'1700.wod_local_report':61,'wod_coverage':8})
+            x.run('wod_metro_month')
+            self.assertTrue(x.test(show))
+            self.assertIn('[?wod_mo_share|0]',x.text('WODCrossborder'))
+            self.assertIn('[?wod_ks_share|0]',x.text('WODCrossborder'))
+            self.assertEqual(x.val('wod_mo_share')+x.val('wod_ks_share'),x.val(f'wod_reported^{kc}'))
+            # Regional offices retain the previous city index.
+            x.v['wod_city_view']=0
+            self.assertFalse(x.test(show))
+            x.v.update(wod_city_view=1,wod_metro=15)
+            self.assertFalse(x.test(show))
+
     def test_metro_scope(self):
         x=Session()
         x.v.update({'1638.wod_local_harm':52,'1638.wod_local_report':61,'wod_coverage':8})
