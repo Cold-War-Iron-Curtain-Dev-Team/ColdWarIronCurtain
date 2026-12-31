@@ -702,8 +702,8 @@ btn(2,'early',X0+14,Y0+588,'Executive order','add_political_power = -10 add_to_v
 btn(2,'fundlink',X0+166,Y0+588,'Set funding','set_variable = { wod_tab = 3 }',size=144)
 btn(2,'govlink',X0+318,Y0+588,'Briefing','set_variable = { wod_tab = 0 }',size=144)
 define('Blocked',[('tag = USA check_variable = { wod_cap = 0 } check_variable = { wod_phase = 11 }','No authorization. Choose Grant only to seek treatment funding separately.'),('tag = USA check_variable = { wod_cap = 0 }','No treatment grants authorized yet.')],'')
-label(2,'verdict',X0+480,Y0+580,'[WODVerdict]',586,24)
-label(2,'blocked',X0+480,Y0+606,'[WODBlocked]',586,24)
+label(2,'verdict',X0+480,Y0+586,'[WODVerdict]',586,24)
+label(2,'blocked',X0+480,Y0+610,'[WODBlocked]',586,24)
 
 # Agencies. Each line of the budget carries its own buttons.
 panel(3,'gr',X0,Y0,1080,216,'Treatment grants')
@@ -748,7 +748,7 @@ btn(3,'brief',X0+904,Y0+440,'Budget review','set_variable = { wod_tab = 0 }',siz
 define('Management',[(full,'Direct orders stay in effect until changed. Delegated services are reviewed monthly.')],'You can manage services directly. Appointments and delegation open with national management.')
 panel(3,'nt',X0,Y0+502,1080,134,'Notes')
 label(3,'access',X0+14,Y0+544,'[WODManagement]',1050,24)
-label(3,'availability',X0+14,Y0+572,'[WODBlocked]     A transfer reduces other health services.',1050,24)
+label(3,'availability',X0+14,Y0+572,'A transfer reduces other health services.     [WODBlocked]',1050,24)
 label(3,'cliniclimit',X0+14,Y0+600,'Capacity last month   [?wod_capacity|0] teams       Services delivered   [?wod_served|0]       Incoming aid   USD [?wod_aid_in|0]m',1050,24)
 # Intelligence. One substance at a time, then what the local survey and the inspectors say.
 panel(4,'sub',X0,Y0,1080,150,'[WODSubstance]')
@@ -804,7 +804,8 @@ for j,(name,value) in enumerate([('Law','[WODAct]'),('Measures enacted','[?wod_l
     field(6,['record','laws','defeats','last'][j],X0+14,Y0+44+j*26,name,value,w=330)
 label(6,'legacy',X0+14,Y0+154,'[WODPath]',500,24)
 panel(6,'srv',X0+550,Y0,530,190,'Service record')
-for j,(name,value) in enumerate([('Months observed','[?wod_months|0]'),('District return','§gEarlier§!  [?wod_last_year|0]       §gLatest§!  [?wod_place_report|0]'),('Director','[WODDirector]'),('In service','[?wod_tenure^wod_chief|0] months'),('Scandals','[?wod_scandals|0]')]):
+define('ServiceUnit',[('check_variable = { wod_tenure^wod_chief = 1 }','month')],'months')
+for j,(name,value) in enumerate([('Months observed','[?wod_months|0]'),('District return','§gEarlier§!  [?wod_last_year|0]       §gLatest§!  [?wod_place_report|0]'),('Director','[WODDirector]'),('In service','[?wod_tenure^wod_chief|0] [WODServiceUnit]'),('Scandals','[?wod_scandals|0]')]):
     field(6,['years','returns','tenure','service','scandals'][j],X0+564,Y0+44+j*26,name,value,w=320)
 eligible=flag('story_1')+' OR = { '+' '.join('tag = '+tag for tag in REVIEWS)+' }'
 panel(6,'cab',X0,Y0+202,1080,196,'Cabinet record')
