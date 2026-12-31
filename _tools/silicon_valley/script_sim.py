@@ -175,7 +175,7 @@ class Board:
         self.modifiers, self.ideas, self.focuses = set(), set(), set()
         self.arrays = {}
         self.political_power = 500.0
-        self.gui_triggers, self.gui_effects = {}, {}
+        self.gui_triggers, self.gui_effects, self.gui_visible = {}, {}, {}
         self.stats = Counter()
         self.log = []            # (date, event id, option letter or None)
         self.foreign = []        # (date, scope, effects) given to another country or a state; not run
@@ -220,6 +220,7 @@ class Board:
                     self.decisions[name] = decision
         for path in sorted((MOD / "common/scripted_guis").glob(PREFIX.rstrip("_") + "*.txt")):
             for _name, _, gui in first(parse_file(path), "scripted_gui", []):
+                self.gui_visible[first(gui, "window_name")] = first(gui, "visible", [])       # when each window is shown
                 self.gui_triggers.update({name: body for name, _, body in first(gui, "triggers", [])})
                 self.gui_effects.update({name: body for name, _, body in first(gui, "effects", [])})
         for path in sorted((MOD / "common/on_actions").glob(PREFIX + "*.txt")):

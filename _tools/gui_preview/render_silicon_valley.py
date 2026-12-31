@@ -41,7 +41,15 @@ def main():
         state.vars.update({'USA_sv_tab': index, 'USA_sv_view_people': 0, 'USA_sv_view_docket': 0, **view})
         renderer = G.Renderer(data, state, 'USA_Silicon_Valley_Board.gui', 'USA_Silicon_Valley_Board.txt')
         path = os.path.join(out, 'silicon_valley_%s_%s.png' % (key, date.replace('.', '-')))
-        renderer.render(build_screen.WINDOW, path)
+        canvas = renderer.render(build_screen.WINDOW, path)
+        # Each page is a child window with its own scripted GUI: draw those whose conditions hold, at their place.
+        for name, block in renderer.sgui.items():
+            if G.get(block, 'parent_scripted_gui') == 'USA_sv_board_gui' and renderer.ev.all(G.get(block, 'visible', []), state):
+                place = G.get(renderer.window(name), 'position', [])
+                renderer.ctx_sgui = block
+                renderer.container(canvas, renderer.window(name), 24 + int(G.num(G.get(place, 'x'))), 24 + int(G.num(G.get(place, 'y'))),
+                                   (0, 0, canvas.w, canvas.h), state)
+        G.save_png(path, canvas.w, canvas.h, canvas.d)
         print('wrote', path)
         for line in sorted(set(renderer.report)):
             print('   ', line)

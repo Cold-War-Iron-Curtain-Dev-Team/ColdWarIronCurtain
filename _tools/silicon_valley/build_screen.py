@@ -375,6 +375,22 @@ class Box:
     def __init__(self, name, x, y, width, height, background=None, top=False):
         self.name, self.x, self.y, self.width, self.height = name, x, y, width, height
         self.background, self.top, self.items = background, top, []
+        self.own, self.visible = False, None
+
+    def apart(self, condition):
+        """Make this box a window of its own, shown under `condition`, and return it.
+
+        The game does not hide a box inside a window by a _visible trigger: run in 1.19, every page of this
+        screen was drawn at once and the last covered the rest. A trigger hides a text, an icon or a button.
+        So whatever is shown and hidden as a whole is a child window with a scripted GUI of its own, as in the
+        mod's other screens (parent_scripted_gui)."""
+        self.own, self.visible = True, condition
+        return self
+
+    def gate(self, condition):
+        """Show what this box holds only under `condition`, element by element, for a box too small to be a window."""
+        for name in sorted(names_in(self)):
+            TRIGGERS[f"{name}_visible"] = " ".join(part for part in (TRIGGERS.get(f"{name}_visible"), condition) if part)
 
     def box(self, name, x, y, width, height, background=None):
         child = Box(name, x, y, width, height, background)
@@ -427,8 +443,9 @@ class Box:
         lines.append(f"{extra}\tclicksound = click_default\n}}")
         self.items.append("\n".join(lines))
 
-    def lines(self):
-        out = [f'containerWindowType = {{\n\tname = "{self.name}"\n\tposition = {{ x = {self.x} y = {self.y} }}\n'
+    def lines(self, x=None, y=None):
+        """The layout script. x, y: where to put it in place of its own position, for a window of its own."""
+        out = [f'containerWindowType = {{\n\tname = "{self.name}"\n\tposition = {{ x = {self.x if x is None else x} y = {self.y if y is None else y} }}\n'
                f'\tsize = {{ width = {self.width} height = {self.height} }}']
         if self.top:
             out.append("\tOrientation = center\n\tmoveable = yes\n\tfade_time = 300\n\tfade_type = linear")
@@ -436,10 +453,38 @@ class Box:
         if self.background:
             out.append(f'\tbackground = {{ name = "Background" spriteType = "{self.background}" }}')
         for item in self.items:
+            if isinstance(item, Box) and item.own:      # written beside the window, not inside it
+                continue
             body = item.lines() if isinstance(item, Box) else item
             out.append("\n".join("\t" + line for line in body.split("\n")))
         out.append("}")
         return "\n".join(out)
+
+
+def names_in(box):
+    """The texts, icons and buttons a window holds itself, leaving out those of a window of its own inside it."""
+    names = set()
+    for item in box.items:
+        if not isinstance(item, Box):
+            names.update(re.findall(r'name = "(\w+)"', item))
+        elif not item.own:
+            names |= names_in(item)
+    return names
+
+
+def child_windows(root):
+    """Every box that is a window of its own: (box, x and y from the root's corner, the conditions of it and of those around it)."""
+    found = []
+
+    def walk(box, x, y, conditions):
+        for item in box.items:
+            if isinstance(item, Box):
+                here = conditions + ([item.visible] if item.own else [])
+                if item.own:
+                    found.append((item, x + item.x, y + item.y, here))
+                walk(item, x + item.x, y + item.y, here)
+    walk(root, 0, 0, [])
+    return found
 
 
 def loc(key, text):
@@ -514,7 +559,7 @@ def board_tab(page):
         wire = trace_sprite(f"lever_{key}", 80, 350, [(30 + group.index(key) * 16, lever_y[key], meter_y[target[key]] + spread, moves[(key, target[key])] < 0)])
         page.icon(f"sv_wire_lever_{key}", 420, 0, wire, through=True)
         if LEVER_FROM[key]:
-            TRIGGERS[f"sv_lever_row_{key}_visible"] = f"date > {LEVER_FROM[key]}"
+            row.gate(f"date > {LEVER_FROM[key]}")
             TRIGGERS[f"sv_wire_lever_{key}_visible"] = f"date > {LEVER_FROM[key]}"
 
     # The four national meters, in the middle.
@@ -648,8 +693,7 @@ def next_case():
 
 def laws_table(page):
     """The nineteen bills before Congress that touch the field."""
-    table = page.box("sv_laws", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H))
-    TRIGGERS["sv_laws_visible"] = "check_variable = { USA_sv_view_docket = 1 }"
+    table = page.box("sv_laws", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H)).apart("check_variable = { USA_sv_view_docket = 1 }")
     table.heading("sv_laws_title", 14, 10, 900, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"))
     columns = ((14, 470, "bill", "Bill"), (494, 300, "state", "Where it stands"), (804, 350, "stakes", "Who has a stake"), (1164, 182, "moves", "If it passes"))
     for x, width, key, text in columns:
@@ -662,13 +706,13 @@ def laws_table(page):
         table.text(f"{name}_stakes", 804, y, 350, 18, loc(f"USA_sv_ui_law_stakes_{law['id']}", ", ".join(BLOC_NAMES[bloc] for bloc in law["stakes"])))
         table.text(f"{name}_moves", 1164, y, 182, 18, loc(f"USA_sv_ui_law_moves_{law['meter']}", f"{law['meter'].title()} §G+1§!"))
     table.text("sv_laws_note", 14, 594, PAGE_W - 28, 38, loc("USA_sv_ui_laws_note", "A bill that is defeated lowers its meter by 1 instead. An allied bloc with a stake adds to a bill's support in the House and a hostile one takes from it; while the vote is short, an ally can be called on from The Firms."))
+    return table
 
 
 def docket_tab(page):
-    table = page.box("sv_docket", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H))
-    TRIGGERS["sv_docket_visible"] = "check_variable = { USA_sv_view_docket = 0 }"
-    laws_table(page)
-    switch(page, "sv_view_docket", PAGE_W - 214, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
+    table = page.box("sv_docket", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H)).apart("check_variable = { USA_sv_view_docket = 0 }")
+    laws = laws_table(page)
+    switch((laws, table), "sv_view_docket", PAGE_W - 214, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
     table.heading("sv_docket_title", 14, 10, 900, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"))
     for x, width, key, text in ((14, 170, "date", "Date"), (190, 430, "case", "Case"), (630, 700, "state", "Where it stands")):
         table.text(f"sv_docket_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_docket_head_{key}", text), "hoi_18mbs")
@@ -753,10 +797,13 @@ def favour_button(card, row):
 
 
 def switch(box, name, x, y, variable, first, second):
-    """Two buttons that turn a page over: each leads to the side that is not shown."""
+    """Two buttons that turn a page over: each leads to the side that is not shown.
+
+    box: where both go, or (the box shown on the second side, the box shown on the first) to put each on its own side."""
+    boxes = box if isinstance(box, tuple) else (box, box)
     for side, label in enumerate((first, second)):
         button = f"{name}_{side}"
-        box.button(button, x, y, 200, 26, loc(f"USA_sv_ui_{button}", label))
+        boxes[side].button(button, x, y, 200, 26, loc(f"USA_sv_ui_{button}", label))
         TRIGGERS[f"{button}_visible"] = f"check_variable = {{ {variable} = {1 - side} }}"
         EFFECTS[f"{button}_click"] = f"set_variable = {{ {variable} = {side} }}"
 
@@ -776,8 +823,7 @@ def people_tab(page):
     switch(head, "sv_view_people", PAGE_W - 200, 4, "USA_sv_view_people", "Show the people", "Show the decisions")
 
     # The people stand in runs by employer, each run under its heading. Those not in their role at present are shaded.
-    cards = page.box("sv_people", 0, 40, PAGE_W, 600)
-    TRIGGERS["sv_people_visible"] = "check_variable = { USA_sv_view_people = 0 }"
+    cards = page.box("sv_people", 0, 40, PAGE_W, 600).apart("check_variable = { USA_sv_view_people = 0 }")
     order = ("bell", "arpa", "valley", "ibm", "r128", "ms", "japan", "justice")
     records = {person["id"]: person for person in json.loads((HERE / "extensions/people.json").read_text(encoding="utf-8"))}
     assert {record["bloc"] for record in records.values()} <= set(order), "a person's employer has no place on the page"
@@ -807,8 +853,7 @@ def people_tab(page):
         card.icon(f"{key}_shade", 0, 0, shade, through=True)
         TRIGGERS[f"{key}_shade_visible"] = f"OR = {{ check_variable = {{ USA_sv_person_{person['id']}_status = 0 }} check_variable = {{ USA_sv_person_{person['id']}_status = 2 }} }}"
 
-    choices = page.box("sv_choices", 0, 40, PAGE_W, 600, panel(PAGE_W, 600))
-    TRIGGERS["sv_choices_visible"] = "check_variable = { USA_sv_view_people = 1 }"
+    choices = page.box("sv_choices", 0, 40, PAGE_W, 600, panel(PAGE_W, 600)).apart("check_variable = { USA_sv_view_people = 1 }")
     choices.text("sv_choices_note", 14, 10, PAGE_W - 28, 36, loc("USA_sv_ui_choices_note", "Six decisions were the firms' own to make. An allied firm asks Washington first and will hear its advice; any other decides by its market and by how it stands with Washington."))
     for index, choice in enumerate(EXTENSIONS["decisions"]):
         y, key = 62 + index * 88, f"sv_choice_{choice['key']}"
@@ -1018,8 +1063,7 @@ def build():
             window.text("sv_tab_docket_count", x + TAB_W - 30, 65, 24, 18, loc("USA_sv_ui_waiting_mark", "!"), align="centre", through=True)
             for part in ("badge", "count"):
                 TRIGGERS[f"sv_tab_docket_{part}_visible"] = cases_waiting()
-        page = window.box(f"sv_page_{key}", PAGE_X, PAGE_Y, PAGE_W, PAGE_H)
-        TRIGGERS[f"sv_page_{key}_visible"] = f"check_variable = {{ USA_sv_tab = {index} }}"
+        page = window.box(f"sv_page_{key}", PAGE_X, PAGE_Y, PAGE_W, PAGE_H).apart(f"check_variable = {{ USA_sv_tab = {index} }}")
         BUILDERS[key](page)
 
     # The title block along the bottom of the sheet, the same on every page.
@@ -1042,18 +1086,33 @@ def build():
         for index, (key, label) in enumerate(TABS)]), "hoi_18mbs")
 
     gfx = NOTE + "spriteTypes = {\n" + "\n".join(SPRITES) + "\n}\n"
-    gui = "guiTypes = {\n\t" + NOTE.strip() + "\n" + "\n".join("\t" + line for line in window.lines().split("\n")) + "\n}\n"
+    # The window, then each page as a window of its own, placed from the window's top left corner.
+    children = child_windows(window)
+    gui = "guiTypes = {\n\t" + NOTE.strip() + "\n" + "\n".join(
+        "\t" + line for body in [window.lines()] + [box.lines(x, y) for box, x, y, _conditions in children] for line in body.split("\n")) + "\n}\n"
+    # One scripted GUI for the window and one for each child window; each is given the triggers, effects and
+    # properties of the elements it holds.
+    shown = "USA_sv_player_trigger = yes check_variable = { USA_sv_show = 1 }"
+    guis = [("USA_sv_board_gui", window, [f'window_name = "{WINDOW}"', f"visible = {{ {shown} }}"])]
+    guis += [(f"USA_sv_gui_{box.name}", box, [f'window_name = "{box.name}"', 'parent_scripted_gui = "USA_sv_board_gui"',
+                                              f"visible = {{ {shown} {' '.join(conditions)} }}"]) for box, _x, _y, conditions in children]
     sgui = [NOTE + "# The screen of the American technology base. Layout: interface/USA_Silicon_Valley_Board.gui.",
             "# Opened from the politics tab (country_politics_list id %d, common/scripted_guis/Parliament.txt)." % POLITICS_ID,
-            "scripted_gui = {", "\tUSA_sv_board_gui = {", "\t\tcontext_type = player_context", f'\t\twindow_name = "{WINDOW}"',
-            "\t\tvisible = {", "\t\t\tUSA_sv_player_trigger = yes", "\t\t\tcheck_variable = { USA_sv_show = 1 }", "\t\t}",
-            "\t\tai_enabled = { always = no }", "\t\tproperties = {"]
-    sgui += [f"\t\t\t{name} = {{ {body} }}" for name, body in PROPS.items()]
-    sgui += ["\t\t}", "\t\ttriggers = {"]
-    sgui += [f"\t\t\t{name} = {{ {body} }}" for name, body in TRIGGERS.items()]
-    sgui += ["\t\t}", "\t\teffects = {"]
-    sgui += [f"\t\t\t{name} = {{ {body} }}" for name, body in EFFECTS.items()]
-    sgui += ["\t\t}", "\t}", "}"]
+            "# Each page is a child window: the game does not hide a box inside a window by a _visible trigger.",
+            "scripted_gui = {"]
+    placed = set()
+    for name, box, head in guis:
+        held = names_in(box)
+        sgui += [f"\t{name} = {{", "\t\tcontext_type = player_context"] + ["\t\t" + line for line in head] + ["\t\tai_enabled = { always = no }"]
+        for word, registry in (("properties", PROPS), ("triggers", TRIGGERS), ("effects", EFFECTS)):
+            mine = {key: body for key, body in registry.items() if re.sub(r"_(visible|click_enabled|click)$", "", key) in held or key in held}
+            placed.update((word, key) for key in mine)
+            if mine:
+                sgui += [f"\t\t{word} = {{"] + [f"\t\t\t{key} = {{ {body} }}" for key, body in mine.items()] + ["\t\t}"]
+        sgui.append("\t}")
+    sgui.append("}")
+    lost = [key for word, registry in (("properties", PROPS), ("triggers", TRIGGERS), ("effects", EFFECTS)) for key in registry if (word, key) not in placed]
+    assert not lost, f"these name no text, icon or button of the screen: {lost}"
     sloc = [NOTE.strip()]
     for name, entries in SLOC:
         sloc.append(f"defined_text = {{\n\tname = {name}")

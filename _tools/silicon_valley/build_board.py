@@ -108,9 +108,10 @@ def effects(data):
     sites = data["sites"]
     out = [NOTE]
     out.append("# A campaign that starts after a card's date has it already: no event and no reward.")
+    out.append("# It counts as landed, so the window's count agrees with the cards that are left.")
     out.append("USA_sv_seed_breakthroughs = {")
     for card in data["cards"]:
-        out.append(f"\tif = {{ limit = {{ date > {card['date']} }} set_country_flag = USA_sv_bt_{card['id']} }}")
+        out.append(f"\tif = {{ limit = {{ date > {card['date']} }} set_country_flag = USA_sv_bt_{card['id']} add_to_variable = {{ USA_sv_landed = 1 }} }}")
     out.append("}\n")
     out.append("# Once a month. A card comes up on its date. Its site lands it if Momentum meets the bar; if not it")
     out.append(f"# waits {WAIT} months and tries again in the month after, and the {SLIPS}rd failure loses it.")

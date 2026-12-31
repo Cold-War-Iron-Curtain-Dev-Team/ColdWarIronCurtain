@@ -98,8 +98,9 @@ class Screen(unittest.TestCase):
         board.vars["USA_sv_show"] = 1.0
         self.assertTrue(board.click("sv_tab_docket"))
         self.assertEqual(board.vars["USA_sv_tab"], float([key for key, _ in build_screen.TABS].index("docket")))
-        self.assertTrue(board.test(board.gui_triggers["sv_page_docket_visible"], {}))
-        self.assertFalse(board.test(board.gui_triggers["sv_page_board_visible"], {}))
+        self.assertTrue(board.test(board.gui_visible["sv_page_docket"], {}))
+        self.assertFalse(board.test(board.gui_visible["sv_page_board"], {}))
+        self.assertEqual([name for name, body in board.gui_visible.items() if name.startswith("sv_page_") and board.test(body, {})], ["sv_page_docket"])
         self.assertTrue(board.click("sv_close"))
         self.assertEqual(board.vars["USA_sv_show"], 0.0)
 
@@ -113,11 +114,33 @@ class Screen(unittest.TestCase):
     def test_every_element_named_by_the_scripted_gui_is_in_the_layout(self):
         layout = build_screen.OUT_GUI.read_text(encoding="utf-8")
         names = set(re.findall(r'name = "(\w+)"', layout))
-        gui = first(first(parse_file(build_screen.OUT_SGUI), "scripted_gui"), "USA_sv_board_gui")
-        for name, _, _ in first(gui, "properties"):
-            self.assertIn(name, names)
-        for name, _, _ in first(gui, "triggers") + first(gui, "effects"):
-            self.assertIn(re.sub(r"_(visible|click_enabled|click)$", "", name), names)
+        for _name, _, gui in first(parse_file(build_screen.OUT_SGUI), "scripted_gui"):
+            for name, _, _ in first(gui, "properties", []):
+                self.assertIn(name, names)
+            for name, _, _ in first(gui, "triggers", []) + first(gui, "effects", []):
+                self.assertIn(re.sub(r"_(visible|click_enabled|click)$", "", name), names)
+
+    def test_no_trigger_hides_a_box_and_each_page_is_a_window_of_its_own(self):
+        # Run in the game, a _visible trigger on a box inside the window did nothing: every page was drawn at once.
+        layout = parse_file(build_screen.OUT_GUI)
+        windows = {first(body, "name"): body for kind, _, body in first(layout, "guiTypes") if kind == "containerWindowType"}
+
+        def boxes(body):
+            for kind, _, inner in body:
+                if kind == "containerWindowType":
+                    yield first(inner, "name")
+                    yield from boxes(inner)
+        inside = {name for body in windows.values() for name in boxes(body)}
+        guis = first(parse_file(build_screen.OUT_SGUI), "scripted_gui")
+        for _name, _, gui in guis:
+            self.assertIn(first(gui, "window_name"), windows)
+            for name, _, _ in first(gui, "triggers", []):
+                self.assertNotIn(re.sub(r"_visible$", "", name), inside | set(windows))
+            held = set(re.findall(r'name = "(\w+)"', build_screen.OUT_GUI.read_text(encoding="utf-8").split(f'name = "{first(gui, "window_name")}"')[1].split("\n\tcontainerWindowType")[0]))
+            for name, _, _ in first(gui, "triggers", []) + first(gui, "effects", []):
+                self.assertIn(re.sub(r"_(visible|click_enabled|click)$", "", name), held)      # it must be in that gui's own window
+        pages = [first(gui, "window_name") for _name, _, gui in guis if first(gui, "parent_scripted_gui", None)]
+        self.assertTrue({f"sv_page_{key}" for key, _ in build_screen.TABS} <= set(pages))
 
     def test_the_people_and_the_docket_turn_over(self):
         for name in ("sv_view_people", "sv_view_docket"):
@@ -184,6 +207,11 @@ class RecordsCourse(unittest.TestCase):
         self.assertEqual({cid: state for cid, state in result.items() if state != "landed"}, {})
         self.assertEqual(self.from_1949.vars["USA_sv_landed"], len(model.CARDS))
         self.assertEqual(self.from_1949.vars["USA_sv_lost"], 0)
+
+    def test_a_late_start_counts_the_cards_it_already_has(self):
+        """A late start counts the cards before its bookmark as landed, so the window's count ends at all of them."""
+        self.assertEqual(self.from_1980.vars["USA_sv_landed"], len(model.CARDS))
+        self.assertEqual(self.from_1980.vars["USA_sv_lost"], 0)
 
     def test_1980_lands_every_card_still_to_come(self):
         result = model.cards(self.from_1980)

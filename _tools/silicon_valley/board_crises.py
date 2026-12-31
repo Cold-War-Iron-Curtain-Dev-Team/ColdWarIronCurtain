@@ -299,6 +299,9 @@ def events(table):
         key, number = crisis["key"], crisis["id"]
         out.append(f"# {crisis['name']}: {crisis['date_note']}{'' if crisis['checked'] else ' (not yet through the history check)'}")
         out.append(f"#   Source: {crisis['source']}")
+        # The mod's newspaper page has a tall slot (185 by 460). The base game's general news pictures are
+        # wide and lie over the text, so a page with no picture of its own takes GFX_news_event_001.
+        assert not crisis["picture"].startswith("GFX_news_event_generic_"), f"crisis {number}: wide news picture"
         out.append("news_event = {")
         out.append(f"\tid = USA_SVC.{OPEN_ID + number}")
         out.append(f"\ttitle = USA_SVC.{OPEN_ID + number}.t")

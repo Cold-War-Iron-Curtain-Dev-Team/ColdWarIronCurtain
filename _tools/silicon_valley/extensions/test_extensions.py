@@ -139,7 +139,7 @@ class Package(unittest.TestCase):
                                      "USA_sv_firms_openness", "USA_sv_firms_talent", "USA_sv_firms_valley"):
                             self.assertEqual(b.vars[name], seat.vars[name], name)
             b.advance("2005.1.1")
-            self.assertEqual(b.vars["USA_sv_landed"], count)
+            self.assertEqual(b.vars["USA_sv_landed"], 29)     # a late start counts the cards it already had
             self.assertEqual(b.vars["USA_sv_lost"], 0)
             self.assertTrue(all(b.vars["USA_sv_fork_" + f["key"]] == 1 for f in FORKS))
             self.assertFalse(any(event.startswith("USA_SVF.") for _, event, _ in b.log))
