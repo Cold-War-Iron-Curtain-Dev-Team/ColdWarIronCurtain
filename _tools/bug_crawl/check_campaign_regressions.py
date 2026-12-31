@@ -225,6 +225,52 @@ class CampaignChecks(unittest.TestCase):
         cls.iraq = script("common/scripted_effects/CWIC_1980_calendar_G_L.txt").get("cwic80_calendar_IRQ")
         cls.scripts = list(active_scripts())
 
+    def test_1980_country_history_survives_startup(self):
+        bridge = script("common/scripted_effects/CWIC_bookmark_bridge_effects.txt")
+        cleanup = bridge.get("cwic_1980_start_cleanup").get("if")
+        self.assertEqual(cleanup.get("limit").scalar("cwic_started_from_1980_bookmark"), "yes")
+        countries = cleanup.get("every_country")
+        repair = countries.get("cwic_repair_1980_focus_tree")
+        fallback = countries.get("if")
+        self.assertEqual(repair.value, "yes")
+        self.assertLess(repair.line, fallback.line)
+        self.assertEqual(fallback.get("limit").get("NOT").scalar("cwic_has_1980_era_focus_tree"), "yes")
+        self.assertEqual(fallback.scalar("load_focus_tree"), "generic_focus_60")
+        self.assertEqual(countries.get("else").scalar("cwic_1980_seed_focus_history"), "yes")
+
+        # A country may load several trees in history. Only the last one at
+        # the bookmark should be protected from the generic fallback.
+        triggers = script("common/scripted_triggers/CWIC_bookmark_bridge_triggers.txt")
+        allowed = triggers.get("cwic_has_1980_era_focus_tree").get("OR")
+        tags = {n.value for n in allowed.getall("tag")}
+        trees = {n.value for n in allowed.getall("has_focus_tree")}
+        for rel, root in self.scripts:
+            if not rel.startswith("history/countries/") or rel.split("/")[-1][:3] in tags:
+                continue
+            loads = [(day(block.key), n.line, n.value or n.scalar("tree"))
+                     for block in root.children if re.fullmatch(r"\d+\.\d+\.\d+", block.key or "")
+                     and date(1960, 1, 1) <= day(block.key) <= date(1980, 1, 1)
+                     for n in block.getall("load_focus_tree")]
+            if loads:
+                self.assertIn(max(loads)[2], trees, rel)
+
+    def test_1980_past_elections_are_recorded_without_rewards(self):
+        trees = {tree.scalar("id"): {focus.scalar("id") for focus in tree.getall("focus")}
+                 for rel, root in self.scripts if rel.startswith("common/national_focus/")
+                 for tree in root.getall("focus_tree")}
+        transitions = script("common/scripted_effects/CWIC_focus_tree_transitions.txt")
+        seed = transitions.get("cwic_1980_seed_focus_history")
+        recorded = {}
+        for branch in seed.children:
+            limit = branch.get("limit")
+            tag, tree = limit.scalar("tag"), limit.scalar("has_focus_tree")
+            self.assertEqual({n.key for n in branch.children}, {"limit", "unlock_national_focus"})
+            recorded[tag] = {n.value for n in branch.getall("unlock_national_focus")}
+            self.assertFalse(recorded[tag] - trees[tree], (tag, recorded[tag] - trees[tree]))
+        self.assertIn("ENG_60s_Conservative_Victory_70", recorded["ENG"])
+        self.assertIn("KOR_60s_The_Second_Korean_Republic", recorded["KOR"])
+        self.assertIn("SAF_60s_Nasionale_Victory_1970", recorded["SAF"])
+
     def test_valid_dates_and_nonempty_windows(self):
         for name, root in (("ic_pulse", self.pulse), ("USA", self.usa)):
             for guard in root.iter():
