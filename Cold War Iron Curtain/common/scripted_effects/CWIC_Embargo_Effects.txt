@@ -1,0 +1,19 @@
+# COUNTRY scope = embargoer, PREV = target. Hidden.
+# Call as: TARGET = { PREV = { cwic_embargo = yes } } from the embargoer's scope.
+# cwic_embargoes is the record that trade reads. cwic_sync_trade_embargoes lifts any embargo that is not on it.
+cwic_embargo = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { tag = PREV } PREV = { exists = yes } }
+			if = {
+				limit = { NOT = { is_in_array = { array = cwic_embargoes value = PREV.id } } }
+				add_to_array = { cwic_embargoes = PREV.id }
+			}
+			cwic_sync_native_embargo = yes
+			if = {
+				limit = { NOT = { is_in_array = { array = cwic_emb_block value = PREV.id } } }
+				cwic_apply_embargo_block = yes
+			}
+		}
+	}
+}
