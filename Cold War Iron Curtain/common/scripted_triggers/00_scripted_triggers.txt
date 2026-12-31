@@ -142,7 +142,108 @@ cwic_faction_has_reserved_leader = {
 
 cwic_faction_is_protected = {
 	OR = {
-		has_faction_template = faction_template_nato
+		is_nato_member = yes
+		cwic_in_warsaw_pact = yes
+	}
+}
+
+# Without No Compromise, No Surrender the engine gives every faction its own generic
+# template, so has_faction_template never matches ours. The cwic_founded_* flags, set
+# where each faction is created, identify it instead.
+cwic_in_cominform = {
+	OR = {
+		has_faction_template = faction_template_cominform
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			is_in_faction = yes
+			SOV = { has_country_flag = cwic_founded_cominform }
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
+	}
+}
+
+cwic_in_warsaw_pact = {
+	OR = {
 		has_faction_template = faction_template_Warsaw_Treaty_Organization
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			is_in_faction = yes
+			SOV = { has_country_flag = cwic_founded_warsaw_pact }
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
+	}
+}
+
+cwic_leads_viet_minh = {
+	is_faction_leader = yes
+	OR = {
+		has_faction_template = faction_template_viet_minh
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			has_country_flag = cwic_founded_viet_minh
+		}
+	}
+}
+
+cwic_leads_peoples_liberation_front = {
+	is_faction_leader = yes
+	OR = {
+		has_faction_template = faction_template_peoples_liberation_front
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			has_country_flag = cwic_founded_peoples_liberation_front
+		}
+	}
+}
+
+# A coalition made from one of the two generic templates.
+cwic_leads_generic_coalition = {
+	is_faction_leader = yes
+	OR = {
+		has_faction_template = faction_template_wartime_coalition
+		has_faction_template = faction_template_generic
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			NOT = { has_country_flag = cwic_founded_nato }
+			NOT = { has_country_flag = cwic_founded_cominform }
+			NOT = { has_country_flag = cwic_founded_warsaw_pact }
+			NOT = { has_country_flag = cwic_founded_viet_minh }
+			NOT = { has_country_flag = cwic_founded_peoples_liberation_front }
+		}
+	}
+}
+
+GCC_joint_force_ready = {
+	date > 1983.12.31
+	SAU = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	KUW = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	BHR = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	QAT = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	UAE = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	OMA = {
+		has_country_flag = GCC_joint_force_approved
+	}
+	SAU = {
+		has_country_flag = GCC_facilities_done
+	}
+	custom_trigger_tooltip = {
+		tooltip = fgtt_gcc_GCC_force_contributor_count_tt
+		check_variable = { global.GCC_force_contributor_count > 3 }
 	}
 }
