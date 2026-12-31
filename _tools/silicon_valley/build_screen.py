@@ -4,7 +4,7 @@
     python -B _tools/silicon_valley/build_screen.py --check   fail if an output is stale
 
 Outputs (do not edit by hand), under "Cold War Iron Curtain/":
-    gfx/interface/silicon_valley/*.png          the drawing-sheet art, drawn here with _tools/gui_kit/draw.py
+    gfx/interface/silicon_valley/*.png          the window's art, drawn here with _tools/gui_kit/draw.py
     interface/USA_Silicon_Valley_Board.gfx
     interface/USA_Silicon_Valley_Board.gui
     common/scripted_guis/USA_Silicon_Valley_Board.txt
@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "gui_kit"))
 
+import draw  # noqa: E402
 from draw import Canvas, png  # noqa: E402
 
 import board_crises  # noqa: E402
@@ -50,28 +51,24 @@ TAB_W, TAB_H = 186, 32
 TITLE_BLOCK = (20, 750, 1360, 58)       # x, y, width, height of the strip along the bottom of the sheet
 TITLE_CELLS = (("cards", 0, 500), ("attention", 500, 280), ("programs", 780, 160), ("crises", 940, 140), ("sheet", 1080, 280))
 ATTENTION_MAX = 6           # USA_sv_attention is clamped to this (USA_Silicon_Valley_Board_effects.txt)
-HEAD_FONT = "ZX_Eurostile_16"
+HEAD_FONT = "hoi_20bs"
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
 
 # ---------------------------------------------------------------- palette (RGBA)
-# An engineering drawing: a drafting-blue sheet, white line work, amber for what needs attention.
-BG = (15, 40, 78, 252)              # the sheet
-GRID = (23, 52, 96, 255)
-GRID_HEAVY = (31, 64, 112, 255)
-BAND = (10, 28, 58, 255)            # the header strip and the title block
-LINE = (226, 236, 248, 255)         # line work
-EDGE = (112, 146, 190, 255)         # lighter line work: panel edges
-PANEL = (11, 31, 63, 255)
-CARD = (13, 36, 72, 255)
-TRACK = (6, 20, 44, 255)
-BUTTON = (30, 66, 118, 255)
-BUTTON_EDGE = (176, 204, 236, 255)
-GREEN = (104, 200, 130, 255)
-AMBER = (246, 196, 84, 255)
-BLUE = (140, 204, 240, 255)
-RED = (236, 96, 80, 255)
-CLEAR = (0, 0, 0, 0)
+# The mod's house look, as in the Geneva Conference window. The numbers are in _tools/gui_kit/draw.py.
+BG = draw.SHELL
+BAND = draw.PANEL                   # the strip along the bottom, the field of a badge
+LINE = draw.INK                     # rules and line drawings
+WIRE = draw.DIM                     # the wires of the board, lighter rules
+EDGE = draw.EDGE                    # panel edges
+PANEL = draw.PANEL
+CARD = draw.CARD
+TRACK = draw.TRACK
+GREEN = draw.GREEN
+AMBER = draw.AMBER                  # what is selected, lit or wants attention
+BLUE = draw.BLUE
+RED = draw.RED_LIGHT
 
 LEVERS = [lever["key"] for lever in json.loads((HERE / "levers.json").read_text(encoding="utf-8"))["levers"]]
 LEVER_FROM = {lever["key"]: lever.get("from") for lever in json.loads((HERE / "levers.json").read_text(encoding="utf-8"))["levers"]}
@@ -158,42 +155,49 @@ def sprite(name, file, data, extra=""):
 
 
 def panel(width, height, kind="panel"):
-    """A box on the sheet: a darker field, a thin edge and a drafting mark at each corner."""
+    """A box on the window: a darker field with a thin edge. A card is a box inside a page, a shade lighter."""
     name = f"GFX_USA_sv_{kind}_{width}x{height}"
     if name in SPRITE_NAMES:
         return name
     art = Canvas(width, height, {"panel": PANEL, "card": CARD}[kind])
     art.frame(0, 0, width, height, EDGE)
-    art.corners(0, 0, width, height, LINE, 10, 2)
     return sprite(name, f"{kind}_{width}x{height}.png", art.png())
 
 
 def sheet():
-    """The window: the gridded sheet, its border with scale marks, the header strip and the title block."""
-    art = Canvas(WIDTH, HEIGHT, BG)
-    art.grid(8, 8, WIDTH - 16, HEIGHT - 16, 20, GRID, 5, GRID_HEAVY)
-    art.rect(8, 8, WIDTH - 16, 44, BAND)
-    art.hline(8, 52, WIDTH - 16, EDGE)
-    art.frame(3, 3, WIDTH - 6, HEIGHT - 6, EDGE)
-    art.frame(7, 7, WIDTH - 14, HEIGHT - 14, LINE, 2)
-    for mark in range(100, WIDTH - 8, 100):         # scale marks along the edges
-        art.vline(mark, 3, 5, LINE)
-        art.vline(mark, HEIGHT - 8, 5, LINE)
-    for mark in range(100, HEIGHT - 8, 100):
-        art.hline(3, mark, 5, LINE)
-        art.hline(WIDTH - 8, mark, 5, LINE)
+    """The window: the shell, the line under the header and the strip along the bottom."""
+    art = draw.shell(WIDTH, HEIGHT, 52)
     x, y, width, height = TITLE_BLOCK
-    art.rect(x, y, width, height, BAND)
-    art.frame(x, y, width, height, LINE, 2)
+    art.rect(x, y, width, height, PANEL)
+    art.frame(x, y, width, height, EDGE)
     for _key, left, _span in TITLE_CELLS[1:]:
-        art.vline(x + left, y, height, LINE)
+        art.vline(x + left, y + 1, height - 2, EDGE)
     return sprite("GFX_USA_sv_window", "window.png", art.png())
 
 
+def close_sprite():
+    art = draw.chip(36, 36)
+    art.cross(11, 11, 14, draw.MUTE)
+    return sprite("GFX_USA_sv_close", "close.png", art.png(), '\t\teffectFile = "gfx/FX/buttonstate.lua"\n')
+
+
+def stamp_sprite(word, colour):
+    """A stamp for the header: the one thing on the board that wants an answer, or that nothing does."""
+    slug = word.lower().replace(" ", "_")
+    return sprite(f"GFX_USA_sv_stamp_{slug}", f"stamp_{slug}.png", draw.stamp(word, 150, 36, colour, -4, True).png())
+
+
+def tab_on_sprite():
+    """Laid over the tab of the page that is open."""
+    art = Canvas(TAB_W, TAB_H, AMBER[:3] + (40,))
+    art.frame(0, 0, TAB_W, TAB_H, AMBER, 2)
+    art.rect(TAB_W - 9, 3, 6, 6, AMBER)
+    return sprite("GFX_USA_sv_tab_on", "tab_on.png", art.png())
+
+
 def tab_sprite(key):
-    """A sheet tab with its line drawing on the left."""
-    art = Canvas(TAB_W, TAB_H, BUTTON)
-    art.frame(0, 0, TAB_W, TAB_H, BUTTON_EDGE)
+    """A tab: a chip with its line drawing on the left."""
+    art = draw.chip(TAB_W, TAB_H)
     x, y = 9, (TAB_H - 20) // 2
     if key == "board":          # two boxes wired to a third
         art.frame(x, y + 1, 7, 6, LINE)
@@ -212,11 +216,11 @@ def tab_sprite(key):
     elif key == "people":       # a head and shoulders
         art.ring(x + 10, y + 6, 4, LINE)
         art.ring(x + 10, y + 21, 9, LINE)
-        art.rect(x, y + 19, 21, 8, BUTTON)
+        art.rect(x, y + 19, 21, 8, draw.CHIP)
         art.hline(x + 1, y + 18, 19, LINE)
     elif key == "washington":   # a dome on columns
         art.ring(x + 10, y + 9, 6, LINE)
-        art.rect(x + 2, y + 9, 17, 8, BUTTON)
+        art.rect(x + 2, y + 9, 17, 8, draw.CHIP)
         art.hline(x + 2, y + 9, 17, LINE)
         for column in (4, 8, 12, 16):
             art.vline(x + column, y + 10, 7, LINE)
@@ -273,11 +277,11 @@ def trace_sprite(name, width, height, runs, marks=()):
     art = Canvas(width, height)
     for turn, start, end, dashed in runs:
         dash = 4 if dashed else 0
-        art.hline(0, start, turn, LINE, 2, dash)
-        art.vline(turn, min(start, end), abs(end - start) + 2, LINE, 2, dash)
-        art.hline(turn, end, width - turn - 5, LINE, 2, dash)
-        art.arrow(width - 1, end, LINE, 5)
-        art.disc(turn, start, 3, LINE)
+        art.hline(0, start, turn, WIRE, 2, dash)
+        art.vline(turn, min(start, end), abs(end - start) + 2, WIRE, 2, dash)
+        art.hline(turn, end, width - turn - 5, WIRE, 2, dash)
+        art.arrow(width - 1, end, WIRE, 5)
+        art.disc(turn, start, 3, WIRE)
     for x, y, text in marks:
         art.letters(x, y, text, AMBER)
     return sprite(f"GFX_USA_sv_trace_{name}", f"trace_{name}.png", art.png())
@@ -286,8 +290,8 @@ def trace_sprite(name, width, height, runs, marks=()):
 def legend_sprite(kind):
     """A sample of a line, for the key to the sheet."""
     art = Canvas(44, 24)
-    art.hline(0, 11, 38, LINE, 2, 4 if kind == "dashed" else 0)
-    art.arrow(43, 11, LINE, 5)
+    art.hline(0, 11, 38, WIRE, 2, 4 if kind == "dashed" else 0)
+    art.arrow(43, 11, WIRE, 5)
     return sprite(f"GFX_USA_sv_legend_{kind}", f"legend_{kind}.png", art.png())
 
 
@@ -314,15 +318,15 @@ def wiring():
     return moves, feeds
 
 
-TAG_COLOURS = {"green": (GREEN, "§G"), "amber": (AMBER, "§Y"), "red": (RED, "§R"), "blue": (BLUE, ""), "grey": (EDGE, "§g")}
+TAG_COLOURS = {"green": (GREEN, "§G"), "amber": (AMBER, "§Y"), "red": (RED, "§R"), "blue": (BLUE, ""), "grey": (draw.MUTE, "§g")}
 
 
 def tag_sprite(colour, width):
-    """The frame of a status tag: a dark field edged in the status colour, with a block of it on the left."""
-    art = Canvas(width, 20, BAND)
-    art.frame(0, 0, width, 20, TAG_COLOURS[colour][0])
-    art.rect(0, 0, 6, 20, TAG_COLOURS[colour][0])
-    return sprite(f"GFX_USA_sv_tag_{colour}_{width}", f"tag_{colour}_{width}.png", art.png())
+    """The frame of a status tag: a small rubber stamp in the status colour. Its word is live text."""
+    name = f"GFX_USA_sv_tag_{colour}_{width}"
+    if name in SPRITE_NAMES:        # drawing a stamp is slow, and a page asks for the same one many times
+        return name
+    return sprite(name, f"tag_{colour}_{width}.png", draw.stamp("", width, 20, TAG_COLOURS[colour][0]).png())
 
 
 def exclusive(triggers):
@@ -337,8 +341,11 @@ def exclusive(triggers):
 
 
 def button_sprite(width, height):
-    return sprite(f"GFX_USA_sv_button_{width}x{height}", f"button_{width}x{height}.png",
-                  framed(width, height, BUTTON, BUTTON_EDGE), '\t\teffectFile = "gfx/FX/buttonstate.lua"\n')
+    name = f"GFX_USA_sv_button_{width}x{height}"
+    if name in SPRITE_NAMES:
+        return name
+    return sprite(name, f"button_{width}x{height}.png",
+                  draw.button(width, height).png(), '\t\teffectFile = "gfx/FX/buttonstate.lua"\n')
 
 
 def rule(width, height, colour, word):
@@ -354,7 +361,7 @@ def bar_sprite(width, height, colour):
         rgba = {"green": GREEN, "amber": AMBER, "blue": BLUE, "red": RED}[colour]
         fill, empty = f"bar_{colour}_{width}x{height}.png", f"bar_empty_{width}x{height}.png"
         ART_FILES[fill] = png(width, height, lambda y: bytes(rgba) * width)
-        ART_FILES[empty] = framed(width, height, TRACK, EDGE)
+        ART_FILES[empty] = framed(width, height, TRACK, (56, 56, 56, 255))
         SPRITES.append(f'\tprogressbartype = {{\n\t\tname = "{name}"\n\t\tcolor = {{ 1.0 1.0 1.0 }}\n\t\tcolortwo = {{ 1.0 1.0 1.0 }}\n'
                        f'\t\ttextureFile1 = "{ART}/{fill}"\n\t\ttextureFile2 = "{ART}/{empty}"\n'
                        f'\t\tsize = {{ x = {width} y = {height} }}\n\t\teffectFile = "gfx/FX/progress.lua"\n\t\tsteps = 100\n\t}}')
@@ -381,6 +388,11 @@ class Box:
                           f'\ttext = "{text}"\n\tmaxWidth = {width}\n\tmaxHeight = {height}\n\tformat = {align}\n'
                           f'\tfixedsize = yes\n\ttextureFile = ""\n\tborderSize = {{ x = 0 y = 0 }}{extra}\n}}')
 
+    def heading(self, name, x, y, width, text):
+        """A panel's heading, with the heavy rule under it."""
+        self.text(name, x, y, width, 22, text, HEAD_FONT)
+        self.icon(f"{name}_rule", x - 2, y + 24, rule(width + 4, 2, LINE, "head"))
+
     def icon(self, name, x, y, sprite_name, scale=None, tip=None, through=False):
         extra = (f"\n\tscale = {scale}" if scale else "") + (f'\n\tpdx_tooltip = "{tip}"' if tip else "")
         extra += "\n\talwaystransparent = yes" if through else ""
@@ -391,9 +403,9 @@ class Box:
         PROPS[name] = f"frame = {variable}"
 
     def tags(self, name, x, y, entries, width=104, base=True):
-        """A status tag: one word in a frame. entries: (trigger or None, colour, word); the first that holds is shown.
+        """A status tag: one word in a stamp. entries: (trigger or None, colour, word); the first that holds is shown.
 
-        The frame is grey. A red or amber status, which wants the player's eye, lays its own frame over it."""
+        The stamp is grey. A red or amber status, which wants the player's eye, lays its own stamp over it."""
         if base:
             self.icon(f"{name}_frame", x, y, tag_sprite("grey", width))
         firsts, words = exclusive([trigger for trigger, _colour, _word in entries]), []
@@ -403,8 +415,8 @@ class Box:
                 TRIGGERS[f"{name}_{index}_visible"] = firsts[index]
             code = TAG_COLOURS[colour][1]
             slug = re.sub(r"\W+", "_", word.lower()).strip("_")
-            words.append((trigger, loc(f"USA_sv_ui_tag_{colour}_{slug}", code + word + ("§!" if code else ""))))
-        self.text(f"{name}_word", x + 8, y + 1, width - 10, 18, selector(f"USA_sv_ui_{name}", words), align="centre", through=True)
+            words.append((trigger, loc(f"USA_sv_ui_tag_{colour}_{slug}", code + word.upper() + ("§!" if code else ""))))
+        self.text(f"{name}_word", x + 2, y + 1, width - 4, 18, selector(f"USA_sv_ui_{name}", words), align="centre", through=True)
 
     def button(self, name, x, y, width, height, label=None, tip=None, font="hoi_16mbs", extra="", art=None):
         lines = [f'buttonType = {{\n\tname = "{name}"\n\tposition = {{ x = {x} y = {y} }}\n\tquadTextureSprite = "{art or button_sprite(width, height)}"']
@@ -481,7 +493,7 @@ def board_tab(page):
 
     # Washington's levers, on the left.
     levers = page.box("sv_levers", 0, 0, 420, 350, panel(420, 350))
-    levers.text("sv_levers_title", 14, 10, 392, 22, loc("USA_sv_ui_levers_title", "Washington's Levers"), HEAD_FONT)
+    levers.heading("sv_levers_title", 14, 10, 392, loc("USA_sv_ui_levers_title", "Washington's Levers"))
     levers.text("sv_levers_cost", 14, 322, 392, 18, loc("USA_sv_ui_levers_cost", f"§gA step takes {LEVER_COST} Attention, once a year.§!"))
     for key in levers_order:
         row = levers.box(f"sv_lever_row_{key}", 14, lever_y[key] - 14, 396, 44)
@@ -507,7 +519,7 @@ def board_tab(page):
 
     # The four national meters, in the middle.
     meters = page.box("sv_meters", 500, 0, 380, 396, panel(380, 396))
-    meters.text("sv_meters_title", 14, 10, 352, 22, loc("USA_sv_ui_meters_title", "The Country"), HEAD_FONT)
+    meters.heading("sv_meters_title", 14, 10, 352, loc("USA_sv_ui_meters_title", "The Country"))
     for key, name, note in meters_order:
         y = meter_y[key] - 30
         meters.text(f"sv_meter_{key}_name", 14, y, 200, 18, loc(f"USA_sv_ui_meter_{key}", name), "hoi_18mbs")
@@ -522,7 +534,7 @@ def board_tab(page):
     for key, name, flag, colour in SITES:
         top, height = site_top[key], site_height[key]
         card = page.box(f"sv_site_{key}", 980, top, 380, height, panel(380, height, "card"))
-        card.text(f"sv_site_{key}_name", 14, 10, 352, 22, loc(f"USA_sv_ui_site_{key}", name), HEAD_FONT)
+        card.heading(f"sv_site_{key}_name", 14, 10, 352, loc(f"USA_sv_ui_site_{key}", name))
         card.text(f"sv_site_{key}_place", 14, 36, 352, 18, selector(f"USA_sv_ui_place_{key}", site_place(key)))
         card.text(f"sv_site_{key}_label", 14, 62, 200, 18, loc("USA_sv_ui_momentum", "Momentum"))
         card.text(f"sv_site_{key}_value", 266, 62, 100, 18, f"[?USA_sv_{key}|0]", align="right")
@@ -554,14 +566,14 @@ def board_tab(page):
 
     # What the country gets for it, under the levers.
     ledger = page.box("sv_ledger", 0, 362, 420, 278, panel(420, 278))
-    ledger.text("sv_ledger_title", 14, 10, 392, 22, loc("USA_sv_ui_ledger_title", "The Ledger"), HEAD_FONT)
+    ledger.heading("sv_ledger_title", 14, 10, 392, loc("USA_sv_ui_ledger_title", "The Ledger"))
     ledger.text("sv_ledger_reward", 14, 44, 392, 110, loc("USA_sv_ui_ledger_reward", "Standing reward: research speed §G+[?USA_sv_mod_research|%1]§!, office park construction §G+[?USA_sv_mod_office_park|%1]§!. It follows the Momentum of the three sites."), "hoi_18mbs")
     ledger.text("sv_ledger_case_head", 14, 170, 392, 18, loc("USA_sv_ui_ledger_case_head", "Next on the docket"), "hoi_18mbs")
     ledger.text("sv_ledger_case", 14, 194, 392, 60, selector("USA_sv_ui_next_case", next_case()))
 
     # How to read the sheet, under the meters.
     key_box = page.box("sv_key", 500, 408, 380, 232, panel(380, 232))
-    key_box.text("sv_key_title", 14, 10, 352, 22, loc("USA_sv_ui_key_title", "Reading the Sheet"), HEAD_FONT)
+    key_box.heading("sv_key_title", 14, 10, 352, loc("USA_sv_ui_key_title", "Reading the Board"))
     for index, (word, art, x, text) in enumerate((
             ("solid", legend_sprite("solid"), 14, "A solid line raises what it reaches."),
             ("dashed", legend_sprite("dashed"), 14, "A dashed line works against what it reaches."),
@@ -638,7 +650,7 @@ def laws_table(page):
     """The nineteen bills before Congress that touch the field."""
     table = page.box("sv_laws", 0, 0, PAGE_W, PAGE_H, panel(PAGE_W, PAGE_H))
     TRIGGERS["sv_laws_visible"] = "check_variable = { USA_sv_view_docket = 1 }"
-    table.text("sv_laws_title", 14, 10, 900, 22, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"), HEAD_FONT)
+    table.heading("sv_laws_title", 14, 10, 900, loc("USA_sv_ui_laws_title", "Technology Bills Before Congress"))
     columns = ((14, 470, "bill", "Bill"), (494, 300, "state", "Where it stands"), (804, 350, "stakes", "Who has a stake"), (1164, 182, "moves", "If it passes"))
     for x, width, key, text in columns:
         table.text(f"sv_laws_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_laws_head_{key}", text), "hoi_18mbs")
@@ -657,7 +669,7 @@ def docket_tab(page):
     TRIGGERS["sv_docket_visible"] = "check_variable = { USA_sv_view_docket = 0 }"
     laws_table(page)
     switch(page, "sv_view_docket", PAGE_W - 214, 6, "USA_sv_view_docket", "Show the cases", "Show the laws")
-    table.text("sv_docket_title", 14, 10, 900, 22, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"), HEAD_FONT)
+    table.heading("sv_docket_title", 14, 10, 900, loc("USA_sv_ui_docket_title", "Cases Between Washington and the Industry"))
     for x, width, key, text in ((14, 170, "date", "Date"), (190, 430, "case", "Case"), (630, 700, "state", "Where it stands")):
         table.text(f"sv_docket_head_{key}", x, 40, width, 18, loc(f"USA_sv_ui_docket_head_{key}", text), "hoi_18mbs")
     table.icon("sv_docket_rule", 14, 62, rule(PAGE_W - 28, 1, EDGE, "rule"))
@@ -698,7 +710,7 @@ def firms_tab(page):
         key, state = bloc["key"], bloc_state(bloc)
         asks = [ask for ask in ASKS if ask["bloc"] == key]
         card = page.box(f"sv_firm_{key}", (index % 3) * 458, (index // 3) * 326, 444, 314, panel(444, 314, "card"))
-        card.text(f"sv_firm_{key}_name", 14, 10, 300, 22, f"USA_sv_bloc_{key}", HEAD_FONT)
+        card.heading(f"sv_firm_{key}_name", 14, 10, 300, f"USA_sv_bloc_{key}")
         card.tags(f"sv_firm_{key}_tag", 326, 9, [(trigger, colour, word) for trigger, colour, word, _text in state])
         card.text(f"sv_firm_{key}_for", 14, 36, 416, 36, f"USA_sv_bloc_{key}_for")
         card.text(f"sv_firm_{key}_share_label", 14, 78, 240, 18, loc("USA_sv_ui_share", "Share of the field"))
@@ -757,9 +769,9 @@ def initials(name):
 
 def people_tab(page):
     head = page.box("sv_people_head", 0, 0, PAGE_W, 36)
-    head.text("sv_people_title", 2, 6, 900, 22, loc("USA_sv_ui_people_title", "Those Who Made the Field"), HEAD_FONT)
+    head.heading("sv_people_title", 2, 6, 900, loc("USA_sv_ui_people_title", "Those Who Made the Field"))
     TRIGGERS["sv_people_title_visible"] = "check_variable = { USA_sv_view_people = 0 }"
-    head.text("sv_choices_title", 2, 6, 900, 22, loc("USA_sv_ui_choices_title", "What the Firms Decided"), HEAD_FONT)
+    head.heading("sv_choices_title", 2, 6, 900, loc("USA_sv_ui_choices_title", "What the Firms Decided"))
     TRIGGERS["sv_choices_title_visible"] = "check_variable = { USA_sv_view_people = 1 }"
     switch(head, "sv_view_people", PAGE_W - 200, 4, "USA_sv_view_people", "Show the people", "Show the decisions")
 
@@ -770,11 +782,8 @@ def people_tab(page):
     records = {person["id"]: person for person in json.loads((HERE / "extensions/people.json").read_text(encoding="utf-8"))}
     assert {record["bloc"] for record in records.values()} <= set(order), "a person's employer has no place on the page"
     people = sorted(EXTENSIONS["people"], key=lambda person: order.index(records[person["id"]]["bloc"]))     # a stable sort: the file's order within a run
-    frame = Canvas(56, 56, TRACK)
-    frame.frame(0, 0, 56, 56, EDGE)
-    frame.corners(0, 0, 56, 56, LINE, 8, 2)
-    badge = sprite("GFX_USA_sv_initials", "initials.png", frame.png())
-    shade = sprite("GFX_USA_sv_shade_262x126", "shade_262x126.png", Canvas(262, 126, (6, 18, 40, 150)).png())
+    badge = sprite("GFX_USA_sv_initials", "initials.png", draw.chip(56, 56).png())
+    shade = sprite("GFX_USA_sv_shade_262x126", "shade_262x126.png", Canvas(262, 126, (14, 14, 14, 160)).png())
     for index, person in enumerate(people):
         record, key = records[person["id"]], f"sv_person_{person['id']}"
         column, top = index % 5, (index // 5) * 148
@@ -783,14 +792,14 @@ def people_tab(page):
             while column + run < 5 and index + run < len(people) and records[people[index + run]["id"]]["bloc"] == record["bloc"]:
                 run += 1
             cards.text(f"{key}_group", column * 274 + 2, top, 258, 18, f"USA_sv_employer_{record['bloc']}", "hoi_18mbs")
-            cards.icon(f"{key}_group_rule", column * 274, top + 19, rule(run * 274 - 12, 1, LINE, "group"))
+            cards.icon(f"{key}_group_rule", column * 274, top + 19, rule(run * 274 - 12, 1, WIRE, "group"))
         card = cards.box(key, column * 274, top + 22, 262, 126, panel(262, 126, "card"))
         if record["portrait"]:
             card.icon(f"{key}_portrait", 8, 8, PORTRAIT, 0.26, person["effect"])
             PROPS[f"{key}_portrait"] = f'image = "{person["portrait"]}"'
-        else:       # no photograph that the mod may use: the initials, in a drafting frame
+        else:       # no photograph that the mod may use: the initials, in a chip
             card.icon(f"{key}_badge", 8, 8, badge, tip=person["effect"])
-            card.text(f"{key}_initials", 8, 26, 56, 22, loc(f"USA_sv_ui_initials_{person['id']}", initials(record["name"])), "ZX_Eurostile_18", "centre", through=True)
+            card.text(f"{key}_initials", 8, 26, 56, 22, loc(f"USA_sv_ui_initials_{person['id']}", initials(record["name"])), "hoi_20bs", "centre", through=True)
         card.text(f"{key}_name", 72, 8, 184, 20, person["name"], "hoi_18mbs")
         card.text(f"{key}_employer", 72, 30, 184, 18, person["employer"])
         card.text(f"{key}_status", 72, 50, 184, 18, person["status"])
@@ -933,8 +942,10 @@ def forecast_tab(page):
     top.text("sv_forecast_lead", 14, 34, PAGE_W - 28, 24, loc("USA_sv_ui_forecast_lead", "§Y[USA_sv_lead_name]§!: [USA_sv_lead_line]"), "hoi_18mbs")
     top.text("sv_forecast_second", 14, 64, PAGE_W - 28, 18, loc("USA_sv_ui_forecast_second", "Behind it: [USA_sv_second_name]."))
     rows = page.box("sv_paths", 0, 108, 800, 532, panel(800, 532))
-    rows.text("sv_paths_title", 14, 10, 500, 22, loc("USA_sv_ui_paths_title", "The Nine Paths"), HEAD_FONT)
-    glow = sprite("GFX_USA_sv_lead_row", "lead_row.png", Canvas(784, 52, AMBER[:3] + (34,)).png())
+    rows.heading("sv_paths_title", 14, 10, 500, loc("USA_sv_ui_paths_title", "The Nine Paths"))
+    lit = Canvas(784, 52, AMBER[:3] + (22,))
+    lit.frame(0, 0, 784, 52, AMBER, 2)
+    glow = sprite("GFX_USA_sv_lead_row", "lead_row.png", lit.png())
     for index, path in enumerate(paths):
         key, y = path["key"], 40 + index * 54
         leads = f"check_variable = {{ USA_sv_lead = {path['number']} }}"
@@ -948,7 +959,7 @@ def forecast_tab(page):
         entries = [(path["closed"], loc(f"USA_sv_ui_path_closed_{key}", f"§gClosed: {path['closed_words']}§!"))] if "closed" in path else []
         rows.text(f"sv_path_{key}_line", 14, y + 31, 772, 18, selector(f"USA_sv_ui_path_line_{key}", entries + [(None, f"USA_sv_path_{key}_line")]))
     eras = page.box("sv_eras", 812, 108, 548, 250, panel(548, 250))
-    eras.text("sv_eras_title", 14, 10, 520, 22, loc("USA_sv_ui_eras_title", "Verdicts of the Eras"), HEAD_FONT)
+    eras.heading("sv_eras_title", 14, 10, 520, loc("USA_sv_ui_eras_title", "Verdicts of the Eras"))
     for index, era in enumerate(table["checkpoints"]):
         y, due = 44 + index * 66, int(era["date"].split(".")[0]) + 1
         eras.text(f"sv_era_{era['id']}_name", 14, y, 520, 18, f"USA_sv_era_{era['id']}_name", "hoi_18mbs")
@@ -956,7 +967,7 @@ def forecast_tab(page):
             (f"check_variable = {{ USA_sv_era_{era['id']} = {path['number']} }}", f"USA_sv_path_{path['key']}") for path in paths
         ] + [(None, loc(f"USA_sv_ui_era_due_{era['id']}", f"§gTo be judged in January {due}.§!"))]))
     ledger = page.box("sv_fc_ledger", 812, 370, 548, 270, panel(548, 270))
-    ledger.text("sv_fc_ledger_title", 14, 10, 520, 22, loc("USA_sv_ui_fc_ledger_title", "The Ledger"), HEAD_FONT)
+    ledger.heading("sv_fc_ledger_title", 14, 10, 520, loc("USA_sv_ui_fc_ledger_title", "The Ledger"))
     ledger.text("sv_fc_ledger_cards", 14, 44, 520, 18, loc("USA_sv_ui_fc_ledger_cards", "Breakthroughs landed: §G[?USA_sv_landed|0]§!   lost: §R[?USA_sv_lost|0]§!"))
     ledger.text("sv_fc_ledger_crises", 14, 68, 520, 18, loc("USA_sv_ui_fc_ledger_crises", "Crises weathered: §G[?USA_sv_ui_crises_passed|0]§!   lost: §R[?USA_sv_ui_crises_lost|0]§!   open: §Y[?USA_sv_crises_open|0]§!"))
     ledger.text("sv_fc_ledger_note", 14, 104, 520, 150, loc("USA_sv_ui_fc_ledger_note", f"A path's score is counted afresh each month from what has been decided and from how the field stands; the Why button beside a path lists what counts. Each era's verdict adds {table['era_bonus']} to the path that led. The path in front when the board closes, in January {year}, is the ending, and leaves the country a national spirit."))
@@ -974,19 +985,26 @@ def build():
     SPRITE_NAMES.clear()
 
     window = Box(WINDOW, -WIDTH // 2, -HEIGHT // 2, WIDTH, HEIGHT, sheet(), top=True)
-    window.text("sv_title", 24, 19, 560, 24, loc("USA_sv_ui_title", "The American Technology Base"), "ZX_Eurostile_18")
-    window.text("sv_date", 600, 21, 700, 18, loc("USA_sv_ui_subtitle", "§gBell Laboratories, Silicon Valley and Microsoft§!"))
-    window.items.append('buttonType = {\n\tname = "sv_close"\n\tposition = { x = %d y = 12 }\n\tquadTextureSprite = "GFX_closebutton"\n'
-                        '\tshortcut = "ESCAPE"\n\tclicksound = click_close\n\tpdx_tooltip = "CLOSE"\n}' % (WIDTH - 48))
+    window.text("sv_title", 24, 8, 640, 40, loc("USA_sv_ui_title", "THE AMERICAN TECHNOLOGY BASE"), "hoi_36header")
+    window.text("sv_date", 680, 22, 440, 18, loc("USA_sv_ui_subtitle", "§gBell Laboratories, Silicon Valley and Microsoft§!"))
+    window.items.append('buttonType = {\n\tname = "sv_close"\n\tposition = { x = %d y = 10 }\n\tquadTextureSprite = "%s"\n'
+                        '\tshortcut = "ESCAPE"\n\tclicksound = click_close\n\tpdx_tooltip = "CLOSE"\n}' % (WIDTH - 52, close_sprite()))
     EFFECTS["sv_close_click"] = "set_variable = { USA_sv_show = 0 }"
 
-    # The sheet tabs. A tab with something waiting carries a count.
-    marker = rule(TAB_W, 3, AMBER, "tab_on")
+    # A stamp in the header: a case that waits for an answer, an open crisis, or neither.
+    stamps = (("sv_stamp_case", cases_waiting(), "Showdown", RED), ("sv_stamp_crisis", "check_variable = { USA_sv_crises_open > 0 }", "Crisis", draw.ORANGE),
+              ("sv_stamp_calm", None, "Routine", GREEN))
+    for (name, _trigger, word, colour), first in zip(stamps, exclusive([trigger for _name, trigger, _word, _colour in stamps])):
+        window.icon(name, WIDTH - 258, -6, stamp_sprite(word, colour), through=True)
+        TRIGGERS[f"{name}_visible"] = first
+
+    # The tabs. A tab with something waiting carries a count.
+    marker = tab_on_sprite()
     waiting = {"washington": ("USA_sv_ui_open_programs", AMBER, "amber"), "crises": ("USA_sv_crises_open", RED, "red")}
     for index, (key, label) in enumerate(TABS):
         x = PAGE_X + index * (TAB_W + 8)
         window.button(f"sv_tab_{key}", x, 58, TAB_W, TAB_H, loc(f"USA_sv_ui_tab_{key}", label), font="hoi_18mbs", art=tab_sprite(key))
-        window.icon(f"sv_tab_{key}_on", x, 58 + TAB_H + 1, marker)
+        window.icon(f"sv_tab_{key}_on", x, 58, marker, through=True)
         EFFECTS[f"sv_tab_{key}_click"] = f"set_variable = {{ USA_sv_tab = {index} }}"
         TRIGGERS[f"sv_tab_{key}_on_visible"] = f"check_variable = {{ USA_sv_tab = {index} }}"
         if key in waiting:
@@ -1020,7 +1038,7 @@ def build():
     window.text("sv_tb_crises", cell["crises"] + 12, top + 30, 120, 20, "[?USA_sv_crises_open|0]", "hoi_18mbs")
     window.text("sv_tb_sheet_head", cell["sheet"] + 12, top + 7, 256, 18, loc("USA_sv_ui_tb_sheet_head", "§g[GetDateText]§!"))
     window.text("sv_tb_sheet", cell["sheet"] + 12, top + 30, 256, 20, selector("USA_sv_ui_sheet", [
-        (f"check_variable = {{ USA_sv_tab = {index} }}", loc(f"USA_sv_ui_sheet_{key}", f"Sheet {index + 1} of {len(TABS)}: {label}"))
+        (f"check_variable = {{ USA_sv_tab = {index} }}", loc(f"USA_sv_ui_sheet_{key}", f"Page {index + 1} of {len(TABS)}: {label}"))
         for index, (key, label) in enumerate(TABS)]), "hoi_18mbs")
 
     gfx = NOTE + "spriteTypes = {\n" + "\n".join(SPRITES) + "\n}\n"

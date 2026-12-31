@@ -191,12 +191,12 @@ To change a person, a firm's decision, a bill or a president's line, edit the da
 
 To change the window, edit `build_screen.py` and rebuild; then check the text fit and look at the pictures.
 
-The window is drawn as an engineering drawing: a drafting-blue sheet with white line work and a title block. It is 1400 by 820 and is laid out for screens of 1600 by 900 or larger. `build_screen.py` draws every picture itself with `_tools/gui_kit/draw.py`, and takes the wires on the Board page from the engine's own effects, so do not edit the pictures by hand.
+The window has the mod's house look, taken from the Geneva Conference window: a flat dark shell, darker panels, light ink, and colour only where it says something. The numbers of that look are in `_tools/gui_kit/draw.py`. A stamp in the header says whether a showdown waits for an answer, a crisis is open, or neither. It is 1400 by 820 and is laid out for screens of 1600 by 900 or larger. `build_screen.py` draws every picture itself with `_tools/gui_kit/draw.py`, and takes the wires on the Board page from the engine's own effects, so do not edit the pictures by hand.
 
 How the pages read:
 
-- A status is a tag with one word, such as Open, Behind, Missed, Expected or Decided. The tag's frame is grey; a red or amber status, which wants a decision, lays its own frame over it.
-- **The People** stand in runs by employer, each under a heading. A person who is not in the role at present is shaded. A person with no photograph the mod may use gets initials in a drafting frame; set `portrait` in `extensions/people.json` to replace one.
+- A status is a tag with one word, such as Open, Behind, Missed, Expected or Decided. The tag is drawn as a small stamp. It is grey; a red or amber status, which wants a decision, lays its own stamp over it.
+- **The People** stand in runs by employer, each under a heading. A person who is not in the role at present is shaded. A person with no photograph the mod may use gets initials in a chip; set `portrait` in `extensions/people.json` to replace one.
 - On **Washington**, Start appears only while a program is open: its agency stands, its day has come and it has not closed. A program that can no longer be started is written in grey.
 - On **The Firms**, the white mark on the Standing bar is 0. On **The Forecast**, the path in front is lit. The Docket's tab carries a red mark while a showdown waits for an answer.
 - Hover over a meter, a site's Momentum bar, a Share bar or a Standing bar to read what moves it.
