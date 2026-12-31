@@ -239,7 +239,7 @@ Works never read the number of factories, so 0, 0.4, 0.9 or 1.7 IC makes no diff
 | Countries that hired builders | 88 | 42 |
 | Countries with negative cash | 0 | 0 |
 
-Three years from 1949, one run: 217 levels finished, 90 countries hired builders for 9 billion in all, none had negative cash. World output 25,126 against 25,064 in step 3, 791 factories free for construction in both, 1,728 and 1,731 divisions. Togo and Kuwait finished three levels each. Singapore and Ghana could not afford builders and were about two thirds and four fifths through their first water level.
+Three years from 1949, one run: 217 levels finished, 90 countries hired builders for 9 billion in all, none had negative cash. World output 25,126 against 25,064 in step 3, 791 factories free for construction in both, 1,728 and 1,731 divisions. Togo and Kuwait finished three levels each. Singapore and Ghana could not afford builders and were about two thirds and three quarters through one level of state infrastructure.
 
 Checked in game: Singapore without its factory; Togo without any; Ghana with an empty treasury; a Kuwaiti site handed to Iraq; a reload; starting output at 0 differences at both starts; the Works page as Togo with every button.
 
