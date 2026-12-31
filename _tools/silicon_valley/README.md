@@ -2,7 +2,7 @@
 
 A USA minigame about Bell Labs, Silicon Valley and Microsoft. It is added beside the dated `USA_TECH` events and the alternate personal computer timelines and changes neither. A game rule, **The American Technology Base**, turns it off.
 
-Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, the nine paths with their endings, the people, the firms' own decisions, Congress and the president, the focus branch, and a seven-page screen are written and pass the offline checks and the unit tests. Nothing has been run in the game. The work follows a staged plan; the list at the end says which stages are done.
+Status: the engine, the levers, the breakthroughs, the showdowns, the six blocs, Attention and the agencies' programs, the eight crises, the nine paths with their endings, the people, the firms' own decisions, Congress and the president, the focus branch, and a seven-page screen are written and pass the offline checks and the unit tests. The window has been opened in the game at the 1980 bookmark; no campaign has been played. The work follows a staged plan; the list at the end says which stages are done.
 
 ## How to play
 
