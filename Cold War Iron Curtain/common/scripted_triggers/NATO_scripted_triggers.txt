@@ -2,15 +2,35 @@
 # NAT is a tag alias for the NATO faction leader (country_tag_aliases/NATO_tag_aliases.txt);
 # the integration tracks and the council state are variables on NAT.
 
-# Membership: any country in the NATO faction.
+# Membership: any country in the NATO faction. Without No Compromise, No Surrender the
+# template check never matches, so NATO is the faction of the USA while it holds the founder flag.
+# Keep the NAT alias in country_tag_aliases/NATO_tag_aliases.txt in step with this.
 is_nato_member = {
-	has_faction_template = faction_template_nato
+	OR = {
+		has_faction_template = faction_template_nato
+		AND = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			is_in_faction = yes
+			USA = { has_country_flag = cwic_founded_nato }
+			OR = {
+				tag = USA
+				is_in_faction_with = USA
+			}
+		}
+	}
+}
+
+NATO_exists = {
+	any_country = {
+		is_faction_leader = yes
+		is_nato_member = yes
+	}
 }
 
 # Members with a seat (and a vote) on the North Atlantic Council: members that are not subjects.
 NATO_council_member = {
-	has_faction_template = faction_template_nato
 	is_subject = no
+	is_nato_member = yes
 }
 
 NATO_can_take_leadership = {
@@ -19,7 +39,7 @@ NATO_can_take_leadership = {
 		NOT = {
 			any_country = {
 				original_tag = USA
-				has_faction_template = faction_template_nato
+				is_nato_member = yes
 				has_capitulated = no
 				is_subject = no
 			}
@@ -267,10 +287,7 @@ NATO_issue_5_can_start = {
 	date > 1950.9.1
 	date < 1955.6.1
 	country_exists = WGR
-	any_country = {
-		has_faction_template = faction_template_nato
-		is_faction_leader = yes
-	}
+	NATO_exists = yes
 	WGR = {
 		NOT = { is_nato_member = yes }
 		NOT = { has_government = communism }

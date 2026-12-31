@@ -9,12 +9,14 @@ control_my_states = {
 #####################################################################
 # NATO on the vanilla faction system
 #
-# Membership    = being in the faction made from faction_template_nato.
+# Membership    = is_nato_member: the faction made from faction_template_nato, or, without
+#                 No Compromise, No Surrender, the faction of the cwic_founded_nato holder.
 # NAT           = tag alias for the NATO faction leader (NATO_tag_aliases.txt).
 # Integration   = NAT.NATO_military_cooperation / NATO_political_integration /
 #                 NATO_espionage_integration (0-100). Their average, NAT.NATO_integration,
 #                 drives the NATO manifest (faction_manifest_nato_atlantic_integration),
-#                 whose progress tiers hold the member bonuses.
+#                 whose progress tiers hold the member bonuses. Without the DLC there are no
+#                 goals; the NATO_integration_benefits dynamic modifier gives the same bonuses.
 # Council       = NAT.NATO_issue_id is the issue being voted on. Members vote through
 #                 event NATO_council.1, NAT tallies in NATO_council.10.
 # NAT.NATO_member_countries is a cache of the council members (non-subject faction
@@ -24,14 +26,7 @@ control_my_states = {
 # Scope: country joining NATO
 NATO_join = {
 	if = {
-		limit = {
-			NOT = {
-				any_country = {
-					has_faction_template = faction_template_nato
-					is_faction_leader = yes
-				}
-			}
-		}
+		limit = { NATO_exists = no }
 		USA = { NATO_found_faction = yes }
 	}
 	if = {
@@ -47,8 +42,8 @@ NATO_join = {
 			limit = { is_in_faction = no }
 			random_country = {
 				limit = {
-					has_faction_template = faction_template_nato
 					is_faction_leader = yes
+					is_nato_member = yes
 				}
 				add_to_faction = PREV
 			}
@@ -70,14 +65,10 @@ NATO_found_faction = {
 	if = {
 		limit = {
 			is_in_faction = no
-			NOT = {
-				any_country = {
-					has_faction_template = faction_template_nato
-					is_faction_leader = yes
-				}
-			}
+			NATO_exists = no
 		}
 		create_faction_from_template = faction_template_nato
+		set_country_flag = cwic_founded_nato
 		NATO_add_track_goals = yes
 	}
 }
@@ -101,19 +92,20 @@ NATO_dissolve = {
 	if = {
 		limit = {
 			is_faction_leader = yes
-			has_faction_template = faction_template_nato
+			is_nato_member = yes
 		}
 		log = "CWIC_HIST_AFK|NATO_DISSOLVED|[This.GetTag]|[GetDateText]"
 		dismantle_faction = yes
+		USA = { clr_country_flag = cwic_founded_nato }
 	}
 }
 
 NATO_remove_pulled_subjects = {
 	every_country = {
 		limit = {
-			has_faction_template = faction_template_nato
-			is_faction_leader = no
 			is_subject = yes
+			is_faction_leader = no
+			is_nato_member = yes
 			NOT = { has_country_flag = NATO_treaty_member }
 		}
 		set_country_flag = NATO_exit_pulled_subject
@@ -132,6 +124,10 @@ NATO_clear_member_state = {
 	if = {
 		limit = { has_idea = NATO_outside_integrated_command_idea }
 		remove_ideas = NATO_outside_integrated_command_idea
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = NATO_integration_benefits } }
+		remove_dynamic_modifier = { modifier = NATO_integration_benefits }
 	}
 	clear_variable = NATO_vote_value
 	clear_variable = NATO_vote_intention
@@ -182,6 +178,22 @@ NATO_sync_membership = {
 		}
 		remove_ideas = NATO_outside_integrated_command_idea
 	}
+	if = {
+		limit = { NOT = { has_dlc = "No Compromise, No Surrender" } }
+		every_country = {
+			if = {
+				limit = { is_nato_member = yes }
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = NATO_integration_benefits } } }
+					add_dynamic_modifier = { modifier = NATO_integration_benefits }
+				}
+			}
+			else_if = {
+				limit = { has_dynamic_modifier = { modifier = NATO_integration_benefits } }
+				remove_dynamic_modifier = { modifier = NATO_integration_benefits }
+			}
+		}
+	}
 }
 
 # Keeps the three tracks in 0-100 and updates the manifest value. Any scope.
@@ -214,6 +226,171 @@ NATO_clamp_bars = {
 	add_to_variable = { NAT.NATO_integration = NAT.NATO_political_integration }
 	add_to_variable = { NAT.NATO_integration = NAT.NATO_espionage_integration }
 	divide_variable = { NAT.NATO_integration = 3 }
+	if = {
+		limit = { NOT = { has_dlc = "No Compromise, No Surrender" } }
+		NATO_update_integration_benefits = yes
+	}
+}
+
+# Any scope. Values of the NATO_integration_benefits dynamic modifier. Mirrors the tiers in
+# common/factions/goals/NATO_goals.txt; change both together.
+NATO_update_integration_benefits = {
+	set_variable = { global.NATO_benefit_core_defence = 0.1 }
+	set_variable = { global.NATO_benefit_political_power = 0.1 }
+	set_variable = { global.NATO_benefit_drift_defence = 0.6 }
+	set_variable = { global.NATO_benefit_planning = 0 }
+	set_variable = { global.NATO_benefit_army_quality = 0 }
+	set_variable = { global.NATO_benefit_leader_cost = 0 }
+	set_variable = { global.NATO_benefit_leader_level = 0 }
+	set_variable = { global.NATO_benefit_command_power = 0 }
+	set_variable = { global.NATO_benefit_experience = 0 }
+	set_variable = { global.NATO_benefit_training = 0 }
+	set_variable = { global.NATO_benefit_rapid_response = 0 }
+	set_variable = { global.NATO_benefit_garrison_damage = 0 }
+	set_variable = { global.NATO_benefit_resistance_decay = 0 }
+	set_variable = { global.NATO_benefit_resistance_growth = 0 }
+	set_variable = { global.NATO_benefit_intel_network = 0 }
+	set_variable = { global.NATO_benefit_decryption_factor = 0 }
+	set_variable = { global.NATO_benefit_encryption_factor = 0 }
+	set_variable = { global.NATO_benefit_decryption = 0 }
+	set_variable = { global.NATO_benefit_stability = 0 }
+	set_variable = { global.NATO_benefit_research = 0 }
+	set_variable = { global.NATO_benefit_war_support = 0 }
+
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_military_cooperation < 20 } } }
+		set_variable = { global.NATO_benefit_planning = 0.25 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_military_cooperation < 40 } } }
+		set_variable = { global.NATO_benefit_army_quality = 0.05 }
+		add_to_variable = { global.NATO_benefit_core_defence = 0.05 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_military_cooperation < 50 } } }
+		set_variable = { global.NATO_benefit_leader_cost = -0.25 }
+		set_variable = { global.NATO_benefit_leader_level = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_military_cooperation < 75 } } }
+		set_variable = { global.NATO_benefit_command_power = 0.2 }
+		set_variable = { global.NATO_benefit_experience = 0.05 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_military_cooperation < 90 } } }
+		set_variable = { global.NATO_benefit_training = -0.15 }
+		set_variable = { global.NATO_benefit_rapid_response = 0.25 }
+		add_to_variable = { global.NATO_benefit_garrison_damage = 0.05 }
+	}
+
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_espionage_integration < 15 } } }
+		add_to_variable = { global.NATO_benefit_garrison_damage = 0.05 }
+		set_variable = { global.NATO_benefit_resistance_decay = -0.25 }
+		set_variable = { global.NATO_benefit_resistance_growth = 0.15 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_espionage_integration < 35 } } }
+		set_variable = { global.NATO_benefit_intel_network = 0.1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_espionage_integration < 50 } } }
+		set_variable = { global.NATO_benefit_decryption_factor = 0.05 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_espionage_integration < 75 } } }
+		set_variable = { global.NATO_benefit_encryption_factor = 0.05 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_espionage_integration < 90 } } }
+		set_variable = { global.NATO_benefit_decryption = 0.05 }
+	}
+
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_political_integration < 15 } } }
+		add_to_variable = { global.NATO_benefit_political_power = 0.05 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_political_integration < 35 } } }
+		add_to_variable = { global.NATO_benefit_stability = 0.02 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_political_integration < 50 } } }
+		set_variable = { global.NATO_benefit_research = 0.02 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_political_integration < 75 } } }
+		add_to_variable = { global.NATO_benefit_stability = 0.03 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { NAT.NATO_political_integration < 90 } } }
+		add_to_variable = { global.NATO_benefit_political_power = 0.05 }
+		set_variable = { global.NATO_benefit_war_support = 0.01 }
+	}
+}
+
+# Any scope, once per campaign. Saves made without No Compromise, No Surrender before the
+# founder flags existed: rebuild NATO from the treaty flags and mark the other factions.
+cwic_repair_factions_without_ncns = {
+	if = {
+		limit = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			NOT = { has_global_flag = cwic_faction_identity_checked }
+		}
+		set_global_flag = cwic_faction_identity_checked
+		if = {
+			limit = {
+				USA = {
+					has_country_flag = NATO_treaty_member
+					NOT = { has_country_flag = cwic_founded_nato }
+					OR = {
+						is_in_faction = no
+						is_faction_leader = yes
+					}
+				}
+			}
+			USA = {
+				if = {
+					limit = { is_faction_leader = yes }
+					set_country_flag = cwic_founded_nato
+				}
+				else = { NATO_found_faction = yes }
+			}
+			every_country = {
+				limit = {
+					has_country_flag = NATO_treaty_member
+					is_in_faction = no
+				}
+				NATO_join = yes
+			}
+			NATO_sync_membership = yes
+		}
+		if = {
+			limit = {
+				SOV = {
+					is_faction_leader = yes
+					NOT = { has_country_flag = cwic_founded_cominform }
+					NOT = { has_country_flag = cwic_founded_warsaw_pact }
+				}
+			}
+			SOV = {
+				if = {
+					limit = { has_global_flag = cwic_bookmark_1980_start }
+					set_country_flag = cwic_founded_warsaw_pact
+				}
+				else = { set_country_flag = cwic_founded_cominform }
+			}
+		}
+		if = {
+			limit = {
+				VIN = {
+					is_faction_leader = yes
+					NOT = { has_country_flag = cwic_founded_viet_minh }
+				}
+			}
+			VIN = { set_country_flag = cwic_founded_viet_minh }
+		}
+	}
 }
 
 #####################################################################
@@ -350,9 +527,12 @@ NATO_try_start_issues = {
 # Scope: NATO faction leader. Puts the three integration track goals in their slots.
 # Call once per new faction (faction creation / game start).
 NATO_add_track_goals = {
-	add_faction_goal = faction_goal_nato_military_cooperation
-	add_faction_goal = faction_goal_nato_clandestine_integration
-	add_faction_goal = faction_goal_nato_political_integration
+	if = {
+		limit = { has_dlc = "No Compromise, No Surrender" }
+		add_faction_goal = faction_goal_nato_military_cooperation
+		add_faction_goal = faction_goal_nato_clandestine_integration
+		add_faction_goal = faction_goal_nato_political_integration
+	}
 }
 
 # Scope: NAT. Puts temp var NATO_new_issue_id to the council.

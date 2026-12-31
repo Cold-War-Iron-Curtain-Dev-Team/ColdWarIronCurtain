@@ -670,20 +670,23 @@ coalition_init = {
 	set_variable = { coalition_founders_total = 1 }
 	set_variable = { coalition_founders_present = 1 }
 	if = {
-		limit = { check_variable = { coalition_objective = 1 } }
-		add_faction_goal = faction_goal_coalition_repel_invasion
-	}
-	else_if = {
-		limit = { check_variable = { coalition_objective = 2 } }
-		add_faction_goal = faction_goal_coalition_preserve_government
-	}
-	else_if = {
-		limit = { check_variable = { coalition_objective = 3 } }
-		add_faction_goal = faction_goal_coalition_secure_withdrawal
-	}
-	else_if = {
-		limit = { check_variable = { coalition_objective = 4 } }
-		add_faction_goal = faction_goal_coalition_defeat_target
+		limit = { has_dlc = "No Compromise, No Surrender" }
+		if = {
+			limit = { check_variable = { coalition_objective = 1 } }
+			add_faction_goal = faction_goal_coalition_repel_invasion
+		}
+		else_if = {
+			limit = { check_variable = { coalition_objective = 2 } }
+			add_faction_goal = faction_goal_coalition_preserve_government
+		}
+		else_if = {
+			limit = { check_variable = { coalition_objective = 3 } }
+			add_faction_goal = faction_goal_coalition_secure_withdrawal
+		}
+		else_if = {
+			limit = { check_variable = { coalition_objective = 4 } }
+			add_faction_goal = faction_goal_coalition_defeat_target
+		}
 	}
 	if = {
 		limit = {
@@ -758,12 +761,7 @@ coalition_dissolve = {
 		clear_variable = coalition_founders_total
 		clear_variable = coalition_founders_present
 		if = {
-			limit = {
-				OR = {
-					has_faction_template = faction_template_wartime_coalition
-					has_faction_template = faction_template_generic
-				}
-			}
+			limit = { cwic_leads_generic_coalition = yes }
 			cwic_dismantle_faction = yes
 		}
 	}
@@ -796,6 +794,82 @@ cwic_dismantle_faction = {
 			NOT = { cwic_faction_is_protected = yes }
 		}
 		dismantle_faction = yes
+		cwic_clear_founder_flags = yes
+	}
+}
+
+cwic_clear_founder_flags = {
+	clr_country_flag = cwic_founded_nato
+	clr_country_flag = cwic_founded_cominform
+	clr_country_flag = cwic_founded_warsaw_pact
+	clr_country_flag = cwic_founded_viet_minh
+	clr_country_flag = cwic_founded_peoples_liberation_front
+}
+
+# Scope: SOV, monthly. Faction goals need No Compromise, No Surrender; without it this gives
+# the goal outcomes that other content depends on.
+SOV_faction_goals_without_ncns = {
+	if = {
+		limit = {
+			NOT = { has_dlc = "No Compromise, No Surrender" }
+			is_faction_leader = yes
+		}
+		if = {
+			limit = { cwic_in_cominform = yes }
+			if = {
+				limit = {
+					has_country_flag = SOV_Press_Campaign_Coordinated
+					NOT = { has_country_flag = SOV_Press_Campaign_Rewarded }
+				}
+				set_country_flag = SOV_Press_Campaign_Rewarded
+				add_timed_idea = {
+					idea = Cominform_Press_Discipline
+					days = 1825
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { CWIC_comecon_construct_actions > 9 }
+					NOT = { has_country_flag = SOV_Reconstruction_Agreements_Rewarded }
+				}
+				set_country_flag = SOV_Reconstruction_Agreements_Rewarded
+				add_timed_idea = {
+					idea = Cominform_Reconstruction_Works
+					days = 1825
+				}
+			}
+			if = {
+				limit = { date > 1955.5.13 }
+				country_event = { id = sov.2000 days = 1 }
+			}
+		}
+		else_if = {
+			limit = {
+				cwic_in_warsaw_pact = yes
+				has_country_flag = SOV_Unified_Command_Established
+				NOT = { has_country_flag = SOV_Unified_Command_Rewarded }
+			}
+			set_country_flag = SOV_Unified_Command_Rewarded
+			army_experience = 25
+		}
+	}
+}
+
+GCC_establish_joint_force = {
+	every_country = {
+		limit = {
+			is_in_faction_with = SAU
+			has_country_flag = GCC_force_contributor
+		}
+		army_experience = 15
+	}
+	if = {
+		limit = {
+			NOT = { has_global_flag = GCC_force_established }
+		}
+		set_global_flag = GCC_force_established
+		set_variable = { global.GCC_force_months = 0 }
+		clr_global_flag = GCC_force_break
 	}
 }
 
@@ -858,6 +932,15 @@ GCC_lifecycle_monthly = {
 		if = {
 			limit = { country_exists = SAU }
 			SAU = { GCC_recount_members = yes }
+		}
+		if = {
+			limit = {
+				NOT = { has_dlc = "No Compromise, No Surrender" }
+				NOT = { has_global_flag = GCC_force_established }
+				SAU = { is_faction_leader = yes }
+				GCC_joint_force_ready = yes
+			}
+			GCC_establish_joint_force = yes
 		}
 		every_country = {
 			limit = {
