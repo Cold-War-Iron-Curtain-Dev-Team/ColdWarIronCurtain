@@ -1,0 +1,162 @@
+cn_district = {
+	add_to_variable = { cn_total = 1 }
+	if = {
+	    limit = { owns_state = $STATE$ controls_state = $STATE$ }
+	    add_to_variable = { cn_local = 1 }
+	    if = {
+	        limit = { cwic_economy_enabled = yes }
+	        add_to_variable = { cn_gross = $STATE$.cwic_state_output?0 }
+	    }
+	    if = {
+	        limit = { cn_mandate = yes }
+	        if = {
+	            limit = { OR = { has_country_flag = cn_census NOT = { has_country_flag = cn_voted_$STATE$ } } }
+	            set_country_flag = cn_voted_$STATE$
+	            set_variable = { cn_choice_$STATE$ = cn_ticket }
+	        }
+	    }
+	    if = {
+	        limit = { has_country_flag = cn_voted_$STATE$ }
+	        add_to_variable = { cn_filled = 1 }
+	        if = { limit = { check_variable = { cn_choice_$STATE$ = 1 } } add_to_variable = { cn_party = 1 } }
+	        else_if = { limit = { check_variable = { cn_choice_$STATE$ = 2 } } add_to_variable = { cn_civic = 1 } }
+	        else = { add_to_variable = { cn_centre = 1 } }
+	    }
+	}
+	else = { clr_country_flag = cn_voted_$STATE$ }
+}
+
+cn_province = {
+	set_variable = { cn_local = 0 }
+	set_variable = { cn_gross = 0 }
+	set_variable = { cn_ticket = 1 }
+	if = {
+	    limit = { has_country_flag = cn_open_list check_variable = { cn_support_$NAME$ < 57 } OR = { check_variable = { cn_aut_$NAME$ > 1 } check_variable = { cn_industry = 1 } } }
+	    set_variable = { cn_ticket = 3 }
+	}
+	else_if = {
+	    limit = {
+	        OR = {
+	            check_variable = { cn_support_$NAME$ < 46 }
+	            AND = { has_country_flag = cn_campaign_rights check_variable = { cn_support_$NAME$ < 57 } }
+	            AND = { has_country_flag = cn_campaign_jobs check_variable = { cn_support_$NAME$ < 51 } }
+	        }
+	    }
+	    set_variable = { cn_ticket = 2 }
+	}
+}
+
+cn_record = {
+	set_variable = { cn_size_$NAME$ = cn_local }
+	set_variable = { cn_out_$NAME$ = cn_gross }
+	add_to_variable = { cn_eligible = cn_local }
+	if = {
+	    limit = { check_variable = { cn_local > 0 } }
+	    if = { limit = { check_variable = { cn_support_$NAME$ > 55 } } add_to_variable = { cn_allies = 1 } }
+	    if = { limit = { has_country_flag = cn_trial_$NAME$ } add_to_variable = { cn_trials = 1 } }
+	    if = { limit = { check_variable = { cn_aut_$NAME$ > 0 } } add_to_variable = { cn_compacts = 1 } }
+	    multiply_variable = { cn_gross = cn_tax_$NAME$ }
+	    add_to_variable = { cn_remitted = cn_gross }
+	}
+}
+
+cn_local_policy = {
+	if = {
+	    limit = { check_variable = { cn_size_$NAME$ > 0 } }
+	    if = {
+	        limit = { has_country_flag = cn_trial_$NAME$ }
+	        if = {
+	            limit = { OR = { cwic_economy_enabled = no check_variable = { cn_out_$NAME$ > cn_base_$NAME$ } } }
+	            add_to_variable = { cn_support_$NAME$ = 3 }
+	            if = { limit = { NOT = { has_country_flag = cn_proof_$NAME$ } } set_country_flag = cn_proof_$NAME$ add_to_variable = { cn_evidence = 1 } }
+	        }
+	        else = { add_to_variable = { cn_support_$NAME$ = -2 } }
+	    }
+	    else_if = {
+	        limit = { check_variable = { cn_aut_$NAME$ < 2 } }
+	        if = {
+	            limit = { OR = { AND = { check_variable = { cn_industry = 1 } has_country_flag = cn_open } AND = { check_variable = { cn_industry = 2 } NOT = { has_country_flag = cn_open } } } }
+	            add_to_variable = { cn_support_$NAME$ = 3 }
+	        }
+	        else_if = { limit = { check_variable = { cn_industry = 3 } has_completed_focus = PRC_80s_Let_Anhui_Go_First } add_to_variable = { cn_support_$NAME$ = 2 } }
+	        else = { add_to_variable = { cn_support_$NAME$ = -1 } }
+	    }
+	    if = { limit = { cwic_economy_enabled = yes check_variable = { CWIC_inflation_mom > 0.00833 } } add_to_variable = { cn_support_$NAME$ = -3 } }
+	    if = {
+	        limit = { has_country_flag = cn_shock NOT = { has_country_flag = cn_hit_$NAME$ } }
+	        if = { limit = { check_variable = { cn_industry = 1 } } add_to_variable = { cn_support_$NAME$ = -12 } }
+	        else_if = { limit = { check_variable = { cn_industry = 2 } has_country_flag = cn_layoffs } add_to_variable = { cn_support_$NAME$ = -9 } }
+	        else = { add_to_variable = { cn_support_$NAME$ = -3 } }
+	        set_country_flag = cn_hit_$NAME$
+	    }
+	    clamp_variable = { var = cn_support_$NAME$ min = 0 max = 100 }
+	}
+}
+
+cn_divide = {
+	if = { limit = { check_variable = { cn_structure = 1 } } set_variable = { cn_aut_$NAME$ = 0 } set_variable = { cn_tax_$NAME$ = 0.65 } }
+	else_if = { limit = { check_variable = { cn_structure = 2 } } set_variable = { cn_aut_$NAME$ = 1 } set_variable = { cn_tax_$NAME$ = 0.5 } }
+	else_if = { limit = { check_variable = { cn_structure = 4 } } set_variable = { cn_aut_$NAME$ = 3 } set_variable = { cn_tax_$NAME$ = 0.3 } }
+	else_if = { limit = { check_variable = { cn_aut_$NAME$ < 1 } } set_variable = { cn_aut_$NAME$ = 1 } }
+}
+
+cn_review = {
+	set_variable = { cn_local = cn_size_$NAME$ }
+	set_variable = { cn_share = cn_tax_$NAME$ }
+	set_variable = { cn_power = cn_aut_$NAME$ }
+	set_variable = { cn_rating = cn_support_$NAME$ }
+	set_variable = { cn_value = cn_out_$NAME$ }
+	clr_country_flag = cn_tested
+	clr_country_flag = cn_aided
+	if = { limit = { has_country_flag = cn_trial_$NAME$ } set_country_flag = cn_tested }
+	if = { limit = { has_country_flag = cn_relief_$NAME$ } set_country_flag = cn_aided }
+}
+
+cn_terms = {
+	if = {
+	    limit = { check_variable = { cn_offer = 1 } NOT = { has_country_flag = cn_trial_$NAME$ } }
+	    set_country_flag = cn_trial_$NAME$
+	    set_variable = { cn_base_$NAME$ = cn_out_$NAME$ }
+	    add_to_variable = { cn_support_$NAME$ = 7 }
+	    add_political_power = -30
+	    if = { limit = { cwic_economy_enabled = yes } cn_invest_$NAME$ = yes }
+	}
+	else_if = {
+	    limit = { check_variable = { cn_offer = 2 } check_variable = { cn_aut_$NAME$ < 3 } }
+	    add_to_variable = { cn_aut_$NAME$ = 1 }
+	    add_to_variable = { cn_tax_$NAME$ = -0.1 }
+	    add_to_variable = { cn_support_$NAME$ = 8 }
+	    add_political_power = -20
+	}
+	else_if = {
+	    limit = { check_variable = { cn_offer = 3 } check_variable = { cn_fund > 0 } NOT = { has_country_flag = cn_relief_$NAME$ } }
+	    add_to_variable = { cn_fund = -1 }
+	    set_country_flag = cn_relief_$NAME$
+	    add_to_variable = { cn_support_$NAME$ = 12 }
+	    add_stability = 0.01
+	    if = { limit = { cwic_economy_enabled = yes } cn_invest_$NAME$ = yes }
+	}
+}
+
+cn_proposal = {
+	PRC = {
+	    add_to_variable = { cn_revision = 1 }
+	    set_variable = { cn_treaty = $MODEL$ }
+	    clr_country_flag = cn_signed
+	}
+	CHI = {
+	    set_variable = { cn_revision = PRC.cn_revision }
+	    set_variable = { cn_treaty = PRC.cn_treaty }
+	    clr_country_flag = cn_signed
+	}
+	clr_global_flag = cn_offer_pending
+	set_global_flag = cn_draft
+	if = { limit = { tag = CHI } PRC = { country_event = china90.57 } }
+	else = { CHI = { country_event = china90.57 } }
+}
+
+cn_external_seat = {
+	add_to_variable = { cn_eligible = 1 }
+	if = { limit = { cn_mandate = yes } set_country_flag = cn_external_$ID$ }
+	if = { limit = { has_country_flag = cn_external_$ID$ } add_to_variable = { cn_filled = 1 } add_to_variable = { cn_centre = 1 } }
+}

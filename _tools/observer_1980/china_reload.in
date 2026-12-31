@@ -1,0 +1,38 @@
+on_actions = {
+  on_daily_PRC = { effect = {
+    if = { limit = { NOT = { date < 1980.2.2 } date < 1980.2.3 }
+      if = { limit = { cn_zhao = yes has_country_flag = cn_elected has_country_flag = cn_ready check_variable = { cn_ballots = 1 } check_variable = { cn_support_Anhui > 90 } CHI = { is_subject_of = PRC } HOK = { is_subject_of = PRC } MCA = { is_subject_of = PRC } } log = "CNRELOAD|preserved|PASS" } else = { log = "CNRELOAD|preserved|FAIL" }
+      log = "CNRELOAD|before|[PRC.GetLeader] [?cn_eligible] [?cn_filled] [?cn_support_Anhui] [?cn_ballots]"
+      set_autonomy = { target = CHI autonomy_state = autonomy_free }
+      clr_country_flag = cn_term
+      set_variable = { cn_system = 2 }
+      set_country_flag = cn_polling
+      cn_ballot = yes
+    }
+    if = { limit = { NOT = { date < 1980.2.3 } date < 1980.2.4 }
+      if = { limit = { has_country_flag = cn_term check_variable = { cn_filled = cn_eligible } check_variable = { cn_ballots = 2 } } log = "CNRELOAD|term|PASS" } else = { log = "CNRELOAD|term|FAIL" }
+      set_variable = { cn_system = 0 } set_variable = { cn_loyalty = 6 } set_variable = { PRC_party_unity = 90 }
+      set_global_flag = cn_trade set_global_flag = cn_draft set_variable = { cn_treaty = 3 } set_variable = { cn_structure = 4 } set_variable = { cn_revision = 3 } set_country_flag = cn_signed set_variable = { cn_signed_version = 3 }
+      CHI = { set_variable = { cn_treaty = 3 } set_variable = { cn_revision = 2 } set_country_flag = cn_signed set_variable = { cn_signed_version = 2 } set_variable = { cn_mandate = 5 } add_stability = 0.80 }
+    }
+    if = { limit = { NOT = { date < 1980.2.4 } date < 1980.2.5 }
+      if = { limit = { cn_signed_both = no cn_approval = yes CHI = { cn_approval = yes } } log = "CNRELOAD|revision|PASS" } else = { log = "CNRELOAD|revision|FAIL" }
+      CHI = { set_variable = { cn_revision = 3 } set_variable = { cn_signed_version = 3 } }
+    }
+    if = { limit = { NOT = { date < 1980.2.5 } date < 1980.2.6 }
+      if = { limit = { cn_signed_both = yes } log = "CNRELOAD|ratified|PASS" } else = { log = "CNRELOAD|ratified|FAIL" }
+      log = "CNRELOAD|approval|[?CHI.stability] [?cn_revision] [?CHI.cn_revision] [?cn_eligible] [?cn_filled]"
+      cn_implement = yes
+    }
+    if = { limit = { NOT = { date < 1980.2.6 } date < 1980.2.7 }
+      if = { limit = { CHI = { is_subject_of = PRC owns_state = 593 } has_global_flag = cn_federated has_global_flag = cn_trade } log = "CNRELOAD|federal|PASS" } else = { log = "CNRELOAD|federal|FAIL" }
+      set_variable = { cn_system = 2 }
+      cn_roll = yes cn_supplementary = yes
+    }
+    if = { limit = { NOT = { date < 1980.2.7 } date < 1980.2.8 }
+      if = { limit = { has_country_flag = cn_external_593 check_variable = { cn_filled = cn_eligible } check_variable = { cn_ballots = 2 } has_country_flag = cn_term } log = "CNRELOAD|supplement|PASS" } else = { log = "CNRELOAD|supplement|FAIL" }
+      log = "CNRELOAD|final|[?cn_eligible] [?cn_filled] [?cn_ballots] [?cn_majority]"
+      set_country_flag = cn_probe2_done
+    }
+  } }
+}

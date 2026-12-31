@@ -1,0 +1,46 @@
+on_actions = {
+	on_daily_PRC = {
+		effect = {
+			if = { limit = { cn_mainland = yes } cn_setup = yes }
+			PRC_post_mao_calendar = yes
+			if = { limit = { cn_mainland = yes } cn_calendar_PRC = yes }
+			if = { limit = { date > 1997.6.30 date < 2001.1.1 } cn_handover_HOK = yes cn_handover_MCA = yes }
+		}
+	}
+	on_daily_CHI = { effect = { if = { limit = { cn_island = yes } cn_calendar_CHI = yes } } }
+	on_monthly_PRC = {
+		effect = {
+			if = {
+				limit = { cn_mainland = yes has_country_flag = cn_ready }
+				cn_roll = yes
+				if = {
+					limit = { NOT = { check_variable = { cn_last_year = global.year } } }
+					set_variable = { cn_last_year = global.year }
+					cn_annual = yes
+				}
+				cn_supplementary = yes
+			}
+		}
+	}
+	on_weekly_PRC = {
+		effect = { if = { limit = { has_focus_tree = PRC_80s } PRC_80s_count_objectives = yes } }
+	}
+	# a Chinese government that won a civil war keeps its own tag
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { original_tag = PRC NOT = { tag = PRC } NOT = { has_civil_war = yes } }
+				PRC_post_mao_calendar = yes
+				PRC_80s_count_objectives = yes
+			}
+		}
+	}
+	on_civil_war_end = {
+		effect = {
+			if = {
+				limit = { original_tag = PRC has_country_flag = PRC_commanders_rebels }
+				country_event = PRC_post_mao.197
+			}
+		}
+	}
+}

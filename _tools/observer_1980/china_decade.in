@@ -1,0 +1,33 @@
+on_actions = {
+  on_daily_PRC = { effect = {
+    if = { limit = { NOT = { date < 1980.2.8 } date < 1980.2.9 }
+      # Reset the island to its pre-treaty status for an independent succession test.
+      set_autonomy = { target = CHI autonomy_state = autonomy_free }
+      clr_global_flag = cn_federated clr_country_flag = cn_unified
+      CHI = { set_politics = { ruling_party = centrist elections_allowed = no } }
+    }
+    if = { limit = { NOT = { date < 1980.2.9 } date < 1980.2.10 }
+      if = { limit = { CHI = { cn_chiang = yes cn_island = yes } } log = "CNLATE|office|PASS" } else = { log = "CNLATE|office|FAIL" }
+      log = "CNLATE|incumbent|[CHI.GetLeader]"
+    }
+    if = { limit = { NOT = { date < 1980.2.14 } date < 1980.2.15 }
+      if = { limit = { CHI = { has_country_flag = cn_succession cn_lee = yes } has_country_flag = cn_split_Hainan check_variable = { cn_size_Hainan > 0 } } log = "CNLATE|succession|PASS" } else = { log = "CNLATE|succession|FAIL" }
+      log = "CNLATE|leadership|[CHI.GetLeader] [?cn_size_Hainan]"
+    }
+    if = { limit = { NOT = { date < 1980.2.17 } date < 1980.2.18 }
+      if = { limit = { CHI = { has_country_flag = cn_foundry has_country_flag = cn_organize has_country_flag = cn_lily has_country_flag = cn_revision } } log = "CNLATE|reform|PASS" } else = { log = "CNLATE|reform|FAIL" }
+      CHI = { set_country_flag = cn_direct set_country_flag = cn_civil }
+    }
+    if = { limit = { NOT = { date < 1980.2.21 } date < 1980.2.22 }
+      if = { limit = { CHI = { has_country_flag = cn_voted has_country_flag = cn_popular has_country_flag = flavorchi_election } has_country_flag = cn_tax has_country_flag = cn_restructure } log = "CNLATE|election|PASS" } else = { log = "CNLATE|election|FAIL" }
+      log = "CNLATE|winner|[CHI.GetLeader]"
+    }
+    if = { limit = { NOT = { date < 1980.2.23 } date < 1980.2.24 }
+      if = { limit = { has_country_flag = cn_shock CHI = { has_country_flag = cn_shock } has_country_flag = cn_split_Chongqing check_variable = { cn_size_Chongqing > 0 } } log = "CNLATE|crisis|PASS" } else = { log = "CNLATE|crisis|FAIL" }
+      set_variable = { cn_probe_reserve = CWIC_fx_reserves } set_variable = { cn_probe_credit = Credit_Rating }
+      cn_crisis = yes cn_calendar_PRC = yes
+      if = { limit = { check_variable = { cn_probe_reserve = CWIC_fx_reserves } check_variable = { cn_probe_credit = Credit_Rating } HOK = { is_subject_of = PRC } MCA = { is_subject_of = PRC } has_country_flag = cn_term check_variable = { cn_ballots = 2 } } log = "CNLATE|continuity|PASS" } else = { log = "CNLATE|continuity|FAIL" }
+      set_country_flag = cn_late_done
+    }
+  } }
+}

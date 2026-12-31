@@ -1,0 +1,168 @@
+cn_mainland = {
+	tag = PRC has_focus_tree = PRC_80s date > 1979.12.31 date < 2000.1.1
+}
+
+cn_island = {
+	tag = CHI owns_state = 593 controls_state = 593 NOT = { owns_state = 608 } date > 1979.12.31 date < 2000.1.1
+}
+
+cn_reform = {
+	has_country_flag = PRC_post_mao_deng NOT = { has_country_flag = PRC_post_mao_gang }
+}
+
+cn_mandate = {
+	OR = { has_country_flag = cn_census has_country_flag = cn_supplement }
+}
+
+cn_hu = {
+	has_country_leader = { character = PRC_Hu_Yaobang ruling_only = yes }
+}
+
+cn_zhao = {
+	has_country_leader = { character = PRC_Zhao_Ziyang ruling_only = yes }
+}
+
+cn_jiang = {
+	has_country_leader = { character = PRC_Jiang_Zemin ruling_only = yes }
+}
+
+cn_fang = {
+	has_country_leader = { character = PRC_Fang_Lizhi ruling_only = yes }
+}
+
+cn_zhao_available = {
+	has_character = PRC_Zhao_Ziyang NOT = { has_country_flag = cn_detained }
+}
+
+cn_jiang_available = {
+	has_character = PRC_Jiang_Zemin NOT = { has_country_flag = cn_jiang_retired }
+}
+
+cn_hu_backed = {
+	OR = { check_variable = { cn_allies > 7 } AND = { has_country_flag = cn_league check_variable = { cn_reformers > cn_elders } } }
+}
+
+cn_fracture = {
+	check_variable = { cn_loyalty < 2 } check_variable = { cn_confrontations > 1 } OR = { has_stability < 0.35 check_variable = { cn_trust < 2 } check_variable = { PRC_party_unity < 40 } } has_civil_war = no
+}
+
+cn_soviet_end = {
+	OR = { has_global_flag = Soviet_Dissolution has_global_flag = cwic80_dissolve AND = { NOT = { country_exists = SOV } country_exists = RUS } }
+}
+
+cn_exceptional = {
+	date > 1992.10.11 check_variable = { cn_loyalty > 1 } has_stability > 0.39
+	OR = { has_country_flag = PRC_dialogue_held has_country_flag = PRC_quiet_spring has_completed_focus = PRC_80s_The_Round_Table }
+	OR = { has_country_flag = cn_tour check_variable = { cn_evidence > 1 } has_completed_focus = PRC_80s_Let_Others_Compete }
+	check_variable = { cn_allies > 5 } check_variable = { cn_trust > 4 }
+}
+
+cn_opening_possible = {
+	check_variable = { cn_system = 0 } NOT = { has_country_flag = cn_convention }
+	OR = { cn_exceptional = yes AND = { date > 1993.12.31 check_variable = { cn_loyalty > 0 } OR = { check_variable = { cn_reformers > 3 } has_country_flag = cn_interim check_variable = { cn_compacts > 2 } } } }
+}
+
+cn_safe_poll = {
+	has_civil_war = no has_capitulated = no has_stability > 0.19 controls_state = 608 check_variable = { cn_eligible > 0 }
+}
+
+cn_live_poll = {
+	check_variable = { cn_system > 0 } NOT = { has_country_flag = cn_convention } NOT = { has_country_flag = cn_preparations } NOT = { has_country_flag = cn_polling } NOT = { has_country_flag = cn_term } date > 1992.10.11
+}
+
+cn_party_candidate = {
+	OR = { cn_zhao_available = yes cn_jiang_available = yes }
+}
+
+cn_civic_candidate = {
+	has_character = PRC_Fang_Lizhi NOT = { has_country_flag = cn_proscribed }
+}
+
+cn_zhu_available = {
+	cn_reform = yes NOT = { has_country_flag = cn_rival } NOT = { has_country_flag = cn_cabinet } OR = { cn_jiang = yes has_country_flag = cn_open }
+}
+
+cn_chiang = {
+	has_country_leader = { name = "Chiang Ching-Kuo" ruling_only = yes }
+}
+
+cn_lee = {
+	OR = { has_country_leader = { name = "Lee Teng Hui" ruling_only = yes } has_country_leader = { name = "Lee Teng-Hui" ruling_only = yes } has_country_leader = { name = "Lee Teng-hui" ruling_only = yes } }
+}
+
+cn_nationalists = {
+	has_government = centrist OR = { cn_chiang = yes cn_lee = yes has_country_leader = { name = "Hau Pei-tsun" ruling_only = yes } }
+	NOT = { has_country_flag = CHI_Formosa_DPP_1954 } NOT = { has_country_flag = CHI_Formosa_DPP_1958 }
+}
+
+cn_channel = {
+	country_exists = PRC country_exists = CHI PRC = { cn_mainland = yes owns_state = 608 controls_state = 608 has_civil_war = no has_capitulated = no NOT = { has_war_with = CHI } }
+	CHI = { cn_island = yes has_civil_war = no has_capitulated = no }
+	NOT = { has_global_flag = cn_merged }
+}
+
+cn_partners = {
+	cn_channel = yes PRC = { is_subject = no } CHI = { is_subject = no } NOT = { has_global_flag = cn_exercises }
+}
+
+cn_map_safe = {
+	cn_partners = yes
+	CHI = { owns_state = 524 controls_state = 524 owns_state = 1547 controls_state = 1547 owns_state = 1648 controls_state = 1648
+	    NOT = { any_owned_state = { NOT = { is_controlled_by = CHI } } } }
+	PRC = { has_war = no } CHI = { has_war = no }
+}
+
+cn_valid = {
+	cn_partners = yes has_global_flag = cn_draft
+	PRC = { check_variable = { cn_treaty > 0 } check_variable = { cn_treaty = CHI.cn_treaty } check_variable = { cn_revision = CHI.cn_revision } }
+	OR = { PRC = { check_variable = { cn_treaty < 3 } } AND = { cn_map_safe = yes PRC = { check_variable = { cn_treaty = 3 } check_variable = { cn_structure > 2 } } } AND = { cn_map_safe = yes PRC = { check_variable = { cn_treaty = 4 } check_variable = { cn_structure < 3 } } OR = { CHI = { is_ai = yes } PRC = { is_ai = yes } } } }
+}
+
+cn_approval = {
+	OR = {
+	    AND = { tag = PRC check_variable = { cn_system = 0 } check_variable = { cn_loyalty > 2 } OR = { check_variable = { PRC_party_unity > 39 } check_variable = { cn_allies > 5 } } }
+	    AND = { tag = PRC check_variable = { cn_system > 0 } has_country_flag = cn_elected NOT = { has_country_flag = cn_polling } OR = {
+	        AND = { check_variable = { cn_system < 3 } NOT = { check_variable = { cn_votes < cn_majority } } }
+	        AND = { check_variable = { cn_system > 2 } check_variable = { cn_trust > 3 } has_stability > 0.4 }
+	    } }
+	    AND = { tag = CHI has_country_flag = cn_direct check_variable = { cn_mandate > 2 } has_stability > 0.39 }
+	    AND = { tag = CHI NOT = { has_country_flag = cn_direct } has_country_flag = cn_civil check_variable = { cn_mandate > 1 } NOT = { has_country_flag = cn_veto } }
+	    AND = { tag = CHI NOT = { has_country_flag = cn_direct } NOT = { has_country_flag = cn_civil } check_variable = { cn_mandate > 2 } has_stability > 0.34 }
+	}
+}
+
+cn_signed_both = {
+	cn_valid = yes PRC = { cn_approval = yes has_country_flag = cn_signed check_variable = { cn_signed_version = cn_revision } }
+	CHI = { cn_approval = yes has_country_flag = cn_signed check_variable = { cn_signed_version = cn_revision } }
+	OR = { NOT = { has_global_flag = cn_national_role } AND = { PRC = { is_ai = yes } CHI = { is_ai = no } } }
+	OR = { PRC = { check_variable = { cn_treaty < 4 } } CHI = { is_ai = yes } has_global_flag = cn_national_role }
+}
+
+cn_control_HOK = {
+	country_exists = ENG NOT = { has_war_with = ENG } NOT = { has_war_with = HOK }
+	OR = {
+	    ENG = { owns_state = 326 controls_state = 326 }
+	    AND = { country_exists = HOK HOK = { is_subject_of = ENG owns_state = 326 controls_state = 326 } }
+	}
+}
+
+cn_due_HOK = {
+	cn_control_HOK = yes has_global_flag = PRC_HK_joint_declaration NOT = { has_country_flag = PRC_hong_kong_returned } NOT = { has_country_flag = cn_decline_HOK } OR = { AND = { NOT = { has_country_flag = cn_delay_HOK } NOT = { date < 1997.7.1 } } NOT = { date < 1998.7.1 } }
+}
+
+cn_control_MCA = {
+	country_exists = POR NOT = { has_war_with = POR } NOT = { has_war_with = MCA }
+	OR = {
+	    POR = { owns_state = 729 controls_state = 729 }
+	    AND = { country_exists = MCA MCA = { is_subject_of = POR owns_state = 729 controls_state = 729 } }
+	}
+}
+
+cn_due_MCA = {
+	cn_control_MCA = yes has_global_flag = PRC_MCA_joint_declaration NOT = { has_country_flag = PRC_macau_returned } NOT = { has_country_flag = cn_decline_MCA } OR = { AND = { NOT = { has_country_flag = cn_delay_MCA } NOT = { date < 1999.12.20 } } NOT = { date < 2000.12.20 } }
+}
+
+cn_deng_alive = {
+	NOT = { has_global_flag = Deng_Purged }
+	date < 1997.2.19
+}
