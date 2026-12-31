@@ -86,6 +86,14 @@ class WorldMapTests(unittest.TestCase):
         cls.regions, cls.region = membership(MAP / "strategicregions")
         cls.crossings = script(MAP / "adjacencies.csv").splitlines()[1:]
         cls.edges = defaultdict(set, {p: s.copy() for p, s in cls.neighbours.items()})
+        # Block bitmap contacts first. A named conditional route can still
+        # provide a crossing between the same two provinces.
+        for line in cls.crossings:
+            row = line.split(";")
+            if len(row) >= 3 and row[2] == "impassable":
+                p, q = map(int, row[:2])
+                cls.edges[p].discard(q)
+                cls.edges[q].discard(p)
         for p, links in crossing_links(cls.crossings).items():
             cls.edges[p].update(links)
 
@@ -200,6 +208,15 @@ class WorldMapTests(unittest.TestCase):
         with Image.open(MAP / "heightmap.bmp") as heights, Image.open(MAP / "rivers.bmp") as rivers:
             np.testing.assert_array_equal(np.asarray(heights)[islands] > 95, land)
             np.testing.assert_array_equal(np.asarray(rivers)[islands], np.where(land, 255, 254))
+
+    def test_riau_islands_have_no_land_bridge_to_sumatra(self):
+        # When Djambi changes hands, the Batam front should still have
+        # the same controlled crossing to Singapore, independent of Sumatra.
+        self.assertNotIn(1345, self.edges[12113])
+        self.assertIn(12299, self.edges[12113])
+        self.assertTrue(any(row[8] == "MALACCA_STRAIT"
+                            for row in (line.split(";") for line in self.crossings)
+                            if len(row) > 8 and set(row[:2]) == {"12113", "12299"}))
 
     def test_vietnam_laos_front_keeps_the_border_crossings(self):
         # The link from coastal 1302 straight to Khammouane skipped

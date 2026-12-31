@@ -818,11 +818,23 @@ country_event = {
 	option = {
 		name = FUL_Unification.1.a
 
-		set_autonomy = {
-			target = FUL
-			autonomous_state = autonomy_integrated_puppet
-			end_wars = no
-			end_civil_wars = no
+		# Resetting an already integrated subject makes it leave and rejoin
+		# the command, invalidating both fronts on the Cambodian border.
+		if = {
+			limit = {
+				FUL = {
+					OR = {
+						NOT = { is_subject_of = VIE }
+						NOT = { has_autonomy_state = autonomy_integrated_puppet }
+					}
+				}
+			}
+			set_autonomy = {
+				target = FUL
+				autonomous_state = autonomy_integrated_puppet
+				end_wars = no
+				end_civil_wars = no
+			}
 		}
 		FUL = {
 			set_cosmetic_tag = FUL_VIE_FRA
