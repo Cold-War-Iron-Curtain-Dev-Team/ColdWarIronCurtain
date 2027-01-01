@@ -518,10 +518,28 @@ cwic_repair_1960_focus_tree = {
 	}
 }
 
-# Older 1980 saves can still have the automatic starter assigned. Later and
-# alternate trees are handled by their campaign effects.
+# Called at 1980 startup and by the one-time repair for older 1980 saves.
+# Match the stale tree as well as the tag so a later transition is never reset.
 cwic_repair_1980_focus_tree = {
 	if = {
+		limit = { tag = SOV has_focus_tree = SOV_Stalin }
+		load_focus_tree = { tree = SOV_Brezhnevite keep_completed = yes }
+	}
+	else_if = {
+		limit = {
+			tag = FRA
+			OR = { has_focus_tree = FRA_1950s has_focus_tree = FRA_1960s }
+		}
+		load_focus_tree = { tree = FRA_1970s keep_completed = yes }
+	}
+	else_if = {
+		limit = {
+			tag = FIN
+			OR = { has_focus_tree = FIN_1950s has_focus_tree = 60s_FIN }
+		}
+		load_focus_tree = { tree = 70s_FIN keep_completed = yes }
+	}
+	else_if = {
 		limit = { tag = ENG has_focus_tree = UK50 }
 		load_focus_tree = { tree = ENG_60s keep_completed = yes }
 	}
@@ -541,8 +559,17 @@ cwic_repair_1980_focus_tree = {
 		load_focus_tree = { tree = INDIA_70s keep_completed = yes }
 	}
 	else_if = {
-		limit = { tag = PRC has_focus_tree = PRC_National_Focus }
-		load_focus_tree = { tree = PRC_70s keep_completed = yes }
+		limit = {
+			tag = PRC
+			OR = {
+				has_focus_tree = PRC_National_Focus
+				has_focus_tree = PRC_60s
+				has_focus_tree = PRC_70s
+			}
+		}
+		load_focus_tree = { tree = PRC_80s keep_completed = yes }
+		PRC_80s_complete_seventies = yes
+		mark_focus_tree_layout_dirty = yes
 	}
 	else_if = {
 		limit = { tag = KOR has_focus_tree = KOR_Syngman_Rhee_1948 }
@@ -555,5 +582,84 @@ cwic_repair_1980_focus_tree = {
 	else_if = {
 		limit = { tag = BUL has_focus_tree = 1950s_BUL }
 		load_focus_tree = { tree = BUL_60s keep_completed = yes }
+	}
+	else_if = {
+		limit = { tag = SAU has_focus_tree = SAU_1950s }
+		load_focus_tree = { tree = Saudi_60s keep_completed = yes }
+	}
+	else_if = {
+		limit = { tag = PAK has_focus_tree = 50s_PAK }
+		load_focus_tree = { tree = PAK_70s_Zia keep_completed = yes }
+	}
+	else_if = {
+		limit = { tag = BAN has_focus_tree = BAN_70s_First_General_Election }
+		load_focus_tree = { tree = BAN_70s_Ziaur_Rahman_Regime keep_completed = yes }
+	}
+	else_if = {
+		limit = {
+			tag = YUG
+			OR = { has_focus_tree = YUG_50sR has_focus_tree = 60s_YUG }
+		}
+		load_focus_tree = { tree = YUG_70s keep_completed = yes }
+	}
+}
+
+# Fresh 1980 starts only. Mark past political milestones without running
+# rewards that would hold old elections or install former governments.
+cwic_1980_seed_focus_history = {
+	if = {
+		limit = { tag = ENG has_focus_tree = ENG_60s }
+		unlock_national_focus = ENG_60s_Prime_Minister_MacMillan
+		unlock_national_focus = ENG_60s_Elections_of_1964
+		unlock_national_focus = ENG_60s_Labour_Victory
+		unlock_national_focus = ENG_60s_Elections_of_1966
+		unlock_national_focus = ENG_60s_Labour_Victory_66
+		unlock_national_focus = ENG_60s_Elections_of_1970
+		unlock_national_focus = ENG_60s_Conservative_Victory_70
+	}
+	else_if = {
+		limit = { tag = KOR has_focus_tree = KOR_60s }
+		# Country history already records the three presidential elections.
+		unlock_national_focus = KOR_60s_April_Revolution
+		unlock_national_focus = KOR_60s_The_Second_Korean_Republic
+		unlock_national_focus = KOR_60s_The_May_16_Coup
+		unlock_national_focus = KOR_60s_Third_Republic_of_Korea
+		unlock_national_focus = KOR_60s_Joint_Announcement_on_Korean_Unification
+		unlock_national_focus = KOR_60s_Announce_Martial_Law
+		unlock_national_focus = KOR_60s_End_of_Elections
+		unlock_national_focus = KOR_60s_Dissolve_the_Assembly
+		unlock_national_focus = KOR_60s_Yusin_Constitution
+	}
+	else_if = {
+		limit = { tag = SAF has_focus_tree = SAF_1960s }
+		unlock_national_focus = SAF_60s_The_Refferendum
+		unlock_national_focus = SAF_60s_Republic_of_South_Africa_Constitution_Act
+		unlock_national_focus = SAF_60s_Leaving_the_Commonwealth
+		unlock_national_focus = SAF_60s_Adopt_the_Rand
+		unlock_national_focus = SAF_60s_The_Sharpeville_Massacre
+		unlock_national_focus = SAF_60s_The_Winds_of_Change
+		unlock_national_focus = SAF_60s_1961_Elections
+		unlock_national_focus = SAF_60s_Nasionale_Victory_1961
+		unlock_national_focus = SAF_60s_Elections_of_1966
+		unlock_national_focus = SAF_60s_Nasionale_Victory_66
+		unlock_national_focus = SAF_60s_The_Assasination_of_Dr_Verwoerd
+		unlock_national_focus = SAF_60s_PM_B_J_Vorster
+		unlock_national_focus = SAF_60s_The_Six_Days_War
+		unlock_national_focus = SAF_60s_Elections_of_1970
+		unlock_national_focus = SAF_60s_Nasionale_Victory_1970
+		unlock_national_focus = SAF_60s_Bantu_Homelands_Citizenship_Act
+	}
+	else_if = {
+		limit = { tag = SAU has_focus_tree = Saudi_60s }
+		unlock_national_focus = SAU_fatwa_dismissing_king_saud
+	}
+	else_if = {
+		limit = { tag = BUL has_focus_tree = BUL_60s }
+		unlock_national_focus = BUL_60s_Enact_the_Zhivkov_Theses
+		unlock_national_focus = BUL_60s_The_Bulgarian_Dept_Crisis
+	}
+	else_if = {
+		limit = { tag = YUG has_focus_tree = YUG_70s }
+		unlock_national_focus = YUG_intervene_in_the_maspok
 	}
 }

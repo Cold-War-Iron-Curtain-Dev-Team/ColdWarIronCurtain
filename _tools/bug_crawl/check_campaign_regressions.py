@@ -59,6 +59,55 @@ def setting(root, key, value):
 
 
 class SettlementChecks(unittest.TestCase):
+    def test_vietnam_decision_spending_on_reload(self):
+        # Plan entries serialize 'decision' as a numeric ID that the loader rejects.
+        for tag, plan, file, amount in (
+            ("VIN", "VIN_Historical_1949_60", "indochina_communist", "60"),
+            ("VIE", "VIE_Historical_1949_55", "VIE", "50"),
+        ):
+            with self.subTest(tag=tag):
+                historical = script(f"common/ai_strategy_plans/{tag}_historical_strategy_plan.txt").get(plan)
+                self.assertNotIn("pp_spend_amount", [s.scalar("type") for s in historical.getall("ai_strategy")])
+                rule = script(f"common/ai_strategy/{file}.txt").get(f"{tag}_historical_decision_spending")
+                self.assertEqual(rule.get("allowed").scalar("original_tag"), tag)
+                self.assertEqual(rule.scalar("abort_when_not_enabled"), "yes")
+                enable = rule.get("enable")
+                self.assertEqual(enable.scalar("is_historical_focus_on"), "yes")
+                cutoff = enable.get("NOT").get("date")
+                self.assertEqual(cutoff.op, ">")
+                self.assertEqual(day(cutoff.value), day(historical.get("abort").scalar("date")))
+                if tag == "VIN":
+                    self.assertEqual(enable.scalar("has_focus_tree"), "VIN_1950s")
+                else:
+                    options = enable.get("OR").getall("has_game_rule")
+                    self.assertCountEqual([(n.scalar("rule"), n.scalar("option")) for n in options],
+                                          [("VIE_ai_pm_selection", v) for v in ("DEFAULT", "VIE_AI_PMSEL_HISTORICAL")])
+                spending, = rule.getall("ai_strategy")
+                self.assertEqual(spending.scalar("type"), "pp_spend_amount")
+                self.assertEqual(spending.scalar("id"), "decision")
+                self.assertEqual(spending.scalar("value"), amount)
+
+    def test_burma_struggle_army_has_unit_target(self):
+        plan = script("common/ai_strategy_plans/BRM_strategy_plan.txt").get("BRM_struggle_army")
+        army = setting(plan, "type", "build_army")
+        self.assertEqual(army.scalar("id"), "infantry")
+        self.assertEqual(army.scalar("value"), "100")
+
+    def test_british_aircraft_upgrade_levels(self):
+        # Over-limit variants can load at campaign start but fail on save reload.
+        upgrades = script("common/units/equipment/upgrades/air_upgrades.txt").get("upgrades")
+        history = script("history/countries/ENG - Britain.txt")
+        variants = {v.scalar("name"): v for v in history.getall("create_equipment_variant")}
+        for name in ("Spitfire Mk.21/22/24", "de Havilland Hornet", "Bristol Brigand"):
+            levels = variants[name].get("upgrades")
+            self.assertIsNotNone(levels, name)
+            for key in ("plane_gun_upgrade", "plane_range_upgrade",
+                        "plane_engine_upgrade", "plane_reliability_upgrade"):
+                with self.subTest(variant=name, upgrade=key):
+                    level = int(levels.scalar(key))
+                    self.assertGreaterEqual(level, 0)
+                    self.assertLessEqual(level, int(upgrades.get(key).scalar("max_level")))
+
     def test_prc_handover_is_limited_to_korean_states(self):
         events = script("events/prc.txt")
         for event_id, recipient, required, optional in (
@@ -175,6 +224,52 @@ class CampaignChecks(unittest.TestCase):
         cls.usa = script("events/USA.txt")
         cls.iraq = script("common/scripted_effects/CWIC_1980_calendar_G_L.txt").get("cwic80_calendar_IRQ")
         cls.scripts = list(active_scripts())
+
+    def test_1980_country_history_survives_startup(self):
+        bridge = script("common/scripted_effects/CWIC_bookmark_bridge_effects.txt")
+        cleanup = bridge.get("cwic_1980_start_cleanup").get("if")
+        self.assertEqual(cleanup.get("limit").scalar("cwic_started_from_1980_bookmark"), "yes")
+        countries = cleanup.get("every_country")
+        repair = countries.get("cwic_repair_1980_focus_tree")
+        fallback = countries.get("if")
+        self.assertEqual(repair.value, "yes")
+        self.assertLess(repair.line, fallback.line)
+        self.assertEqual(fallback.get("limit").get("NOT").scalar("cwic_has_1980_era_focus_tree"), "yes")
+        self.assertEqual(fallback.scalar("load_focus_tree"), "generic_focus_60")
+        self.assertEqual(countries.get("else").scalar("cwic_1980_seed_focus_history"), "yes")
+
+        # A country may load several trees in history. Only the last one at
+        # the bookmark should be protected from the generic fallback.
+        triggers = script("common/scripted_triggers/CWIC_bookmark_bridge_triggers.txt")
+        allowed = triggers.get("cwic_has_1980_era_focus_tree").get("OR")
+        tags = {n.value for n in allowed.getall("tag")}
+        trees = {n.value for n in allowed.getall("has_focus_tree")}
+        for rel, root in self.scripts:
+            if not rel.startswith("history/countries/") or rel.split("/")[-1][:3] in tags:
+                continue
+            loads = [(day(block.key), n.line, n.value or n.scalar("tree"))
+                     for block in root.children if re.fullmatch(r"\d+\.\d+\.\d+", block.key or "")
+                     and date(1960, 1, 1) <= day(block.key) <= date(1980, 1, 1)
+                     for n in block.getall("load_focus_tree")]
+            if loads:
+                self.assertIn(max(loads)[2], trees, rel)
+
+    def test_1980_past_elections_are_recorded_without_rewards(self):
+        trees = {tree.scalar("id"): {focus.scalar("id") for focus in tree.getall("focus")}
+                 for rel, root in self.scripts if rel.startswith("common/national_focus/")
+                 for tree in root.getall("focus_tree")}
+        transitions = script("common/scripted_effects/CWIC_focus_tree_transitions.txt")
+        seed = transitions.get("cwic_1980_seed_focus_history")
+        recorded = {}
+        for branch in seed.children:
+            limit = branch.get("limit")
+            tag, tree = limit.scalar("tag"), limit.scalar("has_focus_tree")
+            self.assertEqual({n.key for n in branch.children}, {"limit", "unlock_national_focus"})
+            recorded[tag] = {n.value for n in branch.getall("unlock_national_focus")}
+            self.assertFalse(recorded[tag] - trees[tree], (tag, recorded[tag] - trees[tree]))
+        self.assertIn("ENG_60s_Conservative_Victory_70", recorded["ENG"])
+        self.assertIn("KOR_60s_The_Second_Korean_Republic", recorded["KOR"])
+        self.assertIn("SAF_60s_Nasionale_Victory_1970", recorded["SAF"])
 
     def test_valid_dates_and_nonempty_windows(self):
         for name, root in (("ic_pulse", self.pulse), ("USA", self.usa)):
