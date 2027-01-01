@@ -7,7 +7,10 @@ const formats='mov,matroska,webm,avi,wav,ogg,mp3,flac,image2,png_pipe,jpeg_pipe,
 function tool(name,args,input){
   const exe=path.join(sdk,name+(process.platform==='win32'?'.exe':''));
   if(fs.existsSync(path.join(__dirname,'../extension.js'))&&!fs.existsSync(exe))throw Error('Bundled '+name+' missing. Reinstall the matching extension.');
-  try{return execFileSync(fs.existsSync(exe)?exe:name,['-v','error',...args],{
+  // Keep shipped ADPCM reproducible when the system video encoder uses a
+  // different resampler. Packaged extensions always use their own binaries.
+  const fallback=name==='ffmpeg'&&args.includes('adpcm_ms')&&process.env.HC_AUDIO_FFMPEG||name;
+  try{return execFileSync(fs.existsSync(exe)?exe:fallback,['-v','error',...args],{
     input,windowsHide:true,timeout:180000,maxBuffer:128*1024*1024,stdio:['pipe','pipe','pipe']});}
   catch(e){throw Error(name+' · '+(e.stderr?.toString().trim().slice(-600)||e.message));}
 }
@@ -65,7 +68,10 @@ function inspect(a,preset){
   return obj;
 }
 function sound(a,start,duration){
-  return transcode(a,['-vn','-ac','1','-ar','44100','-c:a','adpcm_ms','-f','wav'],start,duration);
+  // 1024-byte mono ADPCM blocks carry 2036 samples. Older FFmpeg muxers
+  // write the default encoder bitrate into the WAV header unless set explicitly.
+  const rate = Math.floor(44100 * 1024 / 2036) * 8;
+  return transcode(a,['-vn','-ac','1','-ar','44100','-c:a','adpcm_ms','-b:a',String(rate),'-f','wav'],start,duration);
 }
 function strip(a,start,duration,w,h,rate=12){
   const count=Math.max(1,Math.ceil(duration*rate/1000));

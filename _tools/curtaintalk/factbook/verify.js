@@ -1,7 +1,7 @@
 'use strict';
 // Publication receipts cover generated binary resources and the sources needed to rebuild them.
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
-const {compile}=require('./compile'),pub=require('../src/publication');
+const {compile}=require('./compile'),pub=require('./publication');
 const mod=path.resolve(__dirname,'../../../Cold War Iron Curtain'),receipt=path.join(__dirname,'manifest.json');
 function checksum(file){
   const ext=path.extname(file);
@@ -36,7 +36,7 @@ function check(update=false){
  }
  const entries=files(),manifest={};
  for(const file of entries)manifest[file]=checksum(path.join(mod,file));
- for(const file of ['world.ct','films.json','media.json','records.json','layout.json','render.py','native.py','pages.py','art.py','win95.py','compile.js','atlas.py','extract.py','media.py','../src/publication.js',...fs.readdirSync(path.join(__dirname,'assets'),{recursive:true}).filter(f=>fs.statSync(path.join(__dirname,'assets',f)).isFile()).map(f=>'assets/'+f)]){
+ for(const file of ['world.ct','films.json','media.json','records.json','layout.json','render.py','native.py','pages.py','art.py','win95.py','compile.js','atlas.py','extract.py','media.py','publication.js',...fs.readdirSync(path.join(__dirname,'assets'),{recursive:true}).filter(f=>fs.statSync(path.join(__dirname,'assets',f)).isFile()).map(f=>'assets/'+f)]){
    manifest['source/'+file.replaceAll('\\','/')]=checksum(path.join(__dirname,file));
  }
  if(update)fs.writeFileSync(receipt,JSON.stringify(manifest,null,2)+'\n');

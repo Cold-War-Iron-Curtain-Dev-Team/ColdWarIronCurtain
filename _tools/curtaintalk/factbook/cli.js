@@ -1,5 +1,5 @@
 'use strict';
-const {compile}=require('./compile'),P=require('../src/publication');
+const {compile}=require('./compile'),P=require('./publication');
 const fs=require('node:fs');
 module.exports=function(command,source,args){
   const p=compile(source),index=P.index(p),report=P.validate(p);

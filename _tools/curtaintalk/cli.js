@@ -15,6 +15,12 @@ function run(args) {
   if(!input)usage();
   if(command==='font')return require('./src/reference_cli').fontCli([input,...flags]);
   const raw=fs.readFileSync(input,'utf8');
+  if(/^\s*(APPLICATION|MODULE)\s+/im.test(raw)){
+    if(command!=='check')throw Error('Use Application Studio to run applications');
+    const doc=require('./platform/language').compile(raw);
+    console.log(doc.id+' · '+doc.controls.length+' controls');return;
+  }
+  if(/^\s*PUBLICATION\s+[^"\r\n]+$/im.test(raw)&&/^\s*THEME\s+[^\r\n|]+\|/im.test(raw))return require('./factbook/cli')(command,raw,flags);
   if(input.toLowerCase().endsWith('.ctp')||require('./src/reference').is(raw))return require('./src/reference_cli').run(raw,command,input,flags);
   if(require('./src/publication').is(raw))return require('./src/publication-cli')(raw,command,input,flags);
   let stack=L.compile(raw);

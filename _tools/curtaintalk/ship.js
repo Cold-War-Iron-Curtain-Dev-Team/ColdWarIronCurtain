@@ -91,7 +91,7 @@ if (!process.argv.includes('--finance-only')) {
   const pub = P.compile(fs.readFileSync(path.join(dir,'library.ctp'),'utf8'),
     {file:'publications/library.ctp', read:f=>fs.readFileSync(path.join(dir,'..',f),'utf8')});
   const fonts = Mac.faces();
-  Object.assign(files, X.build(pub,{machines:{mac1987:Mac.profile(fonts)}}).files, Mac.files(fonts));
+  Object.assign(files, X.build(pub,{machines:{mac1987:Mac.profile(fonts)},expanded:true}).files, Mac.files(fonts));
   folders.push('gfx/interface/cwic_ref');
 }
 
