@@ -24,7 +24,7 @@ def log(month='June', tag='USA', year=1949, epoch=1, **changes):
         'cg_durable': '2;4;.24;.5;.00048;.00048;3;1;1;10;5',
         'cg_vehicles': '2;4;.8;.5;.0016;.0016;3;1;1;10;5',
         'cg_electronics': '2;4;.75;.5;.0015;.0015;3;1;1;10;5',
-        'coal': '12;9', 'trade': '.802;.00403;.80603;.6;.6;.20603;.401;.00403;.40503;-.19497',
+        'coal': '0;0;.6;0;0;0;3', 'trade': '.802;.00403;.80603;.6;.6;.20603;.401;.00403;.40503;-.19497',
         'flows': '109.12398;83.15237;0;0;25.97161;13.07833;6.16443;19.24276;0;0;0;0;0',
         'settle': '0;0;0', 'reserves': '0;0;0;0;0;0', 'capacity': '1;0;1;0;0;.8;0', 'gap': None, 'close': JUNE,
     }
@@ -87,10 +87,10 @@ class SnapshotTests(unittest.TestCase):
         for data in (log(tag='US'), log(year='bad'), log(month='Juin'), log(month=13),
                      log(epoch=0), log(epoch='1.5'), log(epoch=2), log(close='3'+JUNE[1:]),
                      log(close='4'+JUNE[1:]), log(capacity='1;1;1;1;1;1;2'), log(unknown='1'),
-                     log(coal='1'), log(coal='1;2;3'), log(coal='-1;2'), log(oil='1;2;3;0;0;0;4'),
+                     log(coal='1'), log(coal='1;2;3'), log(coal='-1;2;3;0;0;0;3'), log(oil='1;2;3;0;0;0;4'),
                      log(oil='1;2;3;0;0;0;1.5'), log(oil='1;2;3;.1;0;0;1'), log(oil='1;2;3;0;0;0;2'),
                      log(oil='1;2;3;1.1;0;0;3'), log(oil='1;2;-3;1;0;0;3'), 'CWIC_FT1;USA;1949;\n',
-                     *(log(coal=f'{v};1') for v in ('', 'NaN', 'Infinity', '1e9', '1,23', '1.000001'))):
+                     *(log(coal=f'{v};1;0;0;0;0;3') for v in ('', 'NaN', 'Infinity', '1e9', '1,23', '1.000001'))):
             with self.subTest(data=data[:70]):
                 error = self.report(data, code=2)['error']
                 self.assertEqual(error['kind'], 'malformed')
@@ -100,7 +100,7 @@ class SnapshotTests(unittest.TestCase):
         for data in ('startup only', 'debug skip', 'disabled'):
             self.assertEqual(self.report(data, code=2)['error']['kind'], 'absent')
         for data in (log()[:-2], log(close=None), log(gap=PRIOR), log(close=JULY), log().replace('USA', 'ENG', 1),
-                     *(log(**{item: None}) for item in ft.RAW + ft.CG + ('coal',))):
+                     *(log(**{item: None}) for item in ft.RAW + ft.CG)):
             self.assertEqual(self.report(data, code=2)['error']['kind'], 'partial')
         for data in (log()+log(), log().splitlines(True)[0]+log(), log()+log('06')):
             self.assertEqual(self.report(data, code=2)['error']['kind'], 'duplicate')

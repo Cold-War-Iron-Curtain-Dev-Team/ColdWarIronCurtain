@@ -201,12 +201,13 @@ RIGHTS_SHA256 = {'common/decisions/HOK.txt': '8c8801988dfe96c3623c702e9c142f1258
 
 # Reviewed files the oracle lacks (2026-12-25): 1980 starting technologies, no money effect.
 ADDED_SHA256 = {
+    'common/scripted_effects/IC_Steel_Effects.txt': '5827a6851735aa674e11ef94f9252f28e6c4faffcf02719a45f0cf7276138d36',
     'common/buildings/03_extraction_sites.txt': 'de0df21b91598b3c2233ed9fcee429d230868aaa6694ec032b205368c9d2d01d',
     'common/scripted_effects/IC_Extraction_Effects.txt': '51dbafa8edbfbcc825d664eb1192c1720a0d5bf37861f10c8d0ebfa9fad50031',
     'common/scripted_effects/IC_Public_Works.txt': '0973bb5a618ea20797198e021ca9ee0f0cef9e7f4ea649c7f58cb64a531d0a5d',
     'common/on_actions/CWIC_industrial_capacity_on_actions.txt': '7934b7ee351f5f15db0cf409bbc850e885e705ea343061d207bd953c1642966c',
     'common/buildings/02_industrial_capacity.txt': '2aa2f769cba2fc29a06686827876211ce611cfc20482637cd659dd1aad5dd196',
-    'common/scripted_localisation/Industry_Panel_Scripted_Loc.txt': '004d136fee90d9402b8f71d432c39ec80046431691c81ac88e171107309634c3',
+    'common/scripted_localisation/Industry_Panel_Scripted_Loc.txt': '87736c9dd7a18eae0612ecfcaef138171fcdc39f5e409ab17da1b2fafd16e8b7',
     'common/scripted_guis/Industry_Panel.txt': '14f1df5393a25c2f058e48084cf66039c85da1053acedb9cbc60a14c51fce484',
     'common/scripted_effects/IC_Industrial_Capacity.txt': 'ac47dcbf350539d035c77c63e144689669bbce79de13e7d53e6d4b8281c94950',
     'interface/World_Report.gui': 'ee6e4a829f10f6f6b5e8b3a42b6b42df4778fa7161996b6a4aff75b01abe1817',

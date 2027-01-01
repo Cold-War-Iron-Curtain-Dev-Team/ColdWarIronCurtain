@@ -152,9 +152,9 @@ CAL_LOG = (['currentMoney', 'currentDebt', 'currentDebtPayments', 'CWIC_fx_reser
             'num_of_civilian_factories', 'num_of_military_factories', 'num_of_naval_factories', 'cg_crisis_severity']
            + [f'{v}_{k}' for k in ('demand', 'produced_this_month', 'coverage') for v in CATEGORIES.values()]
            + [f'cwic_tfree_{m}' for m in ('oil', 'aluminium', 'rubber', 'tungsten', 'steel', 'chromium',
-                                           'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')])
+                                           'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics', 'coal')])
 CAL_CASES = ('USA', 'RAJ', 'KUW', 'SGP', 'SOV', 'KOR', 'JAP', 'EGY', 'BRA', 'ENG', 'GHA')
-CAL_RAW = ('oil', 'aluminium', 'food', 'rareEarth', 'steel', 'chromium')
+CAL_RAW = ('oil', 'aluminium', 'food', 'rareEarth', 'steel', 'chromium', 'coal')
 CAL_CG = ('cgBasic', 'cgDurable', 'cgVehicles', 'cgElectronics')
 BOOKMARKS = {'1949': 'the_gathering_storm.txt', '1980': '1980.txt'}
 FIRST_RELEASE = {'1949': 'CHA', '1980': 'EST'}

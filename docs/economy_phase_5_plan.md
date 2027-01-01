@@ -114,7 +114,7 @@ As in Phase 4: each step works for the AI when it goes in. Each ends with the ch
 | **4. Small countries** | Local public works that never stop, and larger projects paid with money | Singapore, Kuwait, Ghana and a country with no factories all build something at 0, 0.4, 0.9 and 1.7 IC |
 | **5. Capacity follows the economy** | Growing countries gain IC, declining ones lose it | Eleven-year runs stay at 4.4 to 5.0% from 1949 and 2.9 to 3.5% from 1980; construction speed and army sizes stay sane |
 | **6. Mines and wells** | Each site has a deposit, a cost and a building time. A country cannot dig what is not there | All old decisions go through one rule; a lost state takes its mine with it; an unchanged mine at a steady price earns the same |
-| **7. Steel and coal** | Steelworks need ore, power and suitable coal, bought or mined | Starting steel output unchanged at both starts; East Germany with lignite only cannot run old works at full output |
+| **7. Steel and coal** | Steelworks need power and suitable coal, bought or mined (ore left out, see [below](#steel-and-coal-live)) | Starting steel output unchanged at both starts; East Germany with lignite only cannot run old works at full output |
 | **8. AI and content** | The AI invests where it is short; texts say what happens | Building targets read IC, not factory counts; no focus promises something it does not give |
 
 Steps 0 to 5 belong together. Step 7 is next.
@@ -284,7 +284,7 @@ Live since 2026-12-31, in `IC_Extraction_Effects.txt` and `resource_prospecting.
 | Deposit | The state's output at the start. 10% more of it can be opened, and 10% more for each excavation technology, 60% at most |
 | Named deposits | 75 rows with 1,553 units, taken from the old decisions with their old amounts. They open with the excavation level nearest to the old technology |
 | Site | At most 12 units, one year. A level of a hidden building gives 2 units, so a deposit can be passed by less than 2 |
-| Price | Three years of sales at the starting world price. 12 units: coal $0.216B, ore or light metals $0.432B, oil $0.648B, rare earths $0.864B, uranium $4.32B |
+| Price | Three years of sales at the starting world price. 12 units: coal $0.259B, ore or light metals $0.432B, oil $0.648B, rare earths $0.864B, uranium $4.32B |
 | Player | Category Mines and Wells: one entry per state, the five largest deposits per mineral |
 | AI | One site at a time, by shortage and price, above its cash reserve |
 | Lost state | A finished site goes with it. Work in progress stops and the money is gone |
@@ -312,6 +312,45 @@ Found in the engine:
 **From 1949 growth is above the 5.0 ceiling in both runs.** Step 5 had one run, so its 4.97 may have been a low draw. The exponent of performance is too weak to correct it: going from none to 0.5 added about 0.07 points. Decided 2026-12-31: tune after step 7, which will probably lower growth; the growth rules (1.7 points a year) are the stronger place. The sites give about a sixth of the raw material units added in 1949 to 1960, or roughly 0.01 points of growth a year.
 
 Checked in game: a finished oil field moving with its state from Romania to Czechoslovakia; a Polish site that stopped when the state was lost; deposits running out; damage and repair; a reload with the same sites; starting output at 0 differences at both starts; as the USA, the list, the tooltip, a purchase and the state window.
+
+### Steel and coal, live
+
+Live since 2026-12-31, in `IC_Steel_Effects.txt`. Steelworks burn coking coal each month, and coal is traded like the other raw materials.
+
+| Rule | Value |
+|---|---|
+| Steel | Construction Metals also hold ore, copper and other metals. 97 states have works, each with the share of its output that is steel (`cwic_ck_s`: Pittsburgh 1, Lorraine 0.6, the Iron Range none). Foundry districts count wherever they stand; ore mines opened by script do not |
+| Need | 5 coal for 100 steel, up to 40% less with modern plant (the average year of the materials branch, full saving at 1989) |
+| Lignite | 33 states, among them all of East Germany (`cwic_ck_lig`). It makes power, but no coke, and is not traded |
+| Order of use | Power, consumer goods, steelworks. Steelworks never take coal that power needs |
+| Stock | Six months at the start and with new or conquered works. A third of what is missing is ordered each month |
+| Short of coal or power | The works move a quarter of the way to the share they can run each month, 30% at least, and recover at the same pace. Power counts against the best supply the country has had |
+| Trade | Coal is item 12 of the order book, base price 0.6 (11 is arms). A country sells only coking coal its own works and goods do not need. The AI buys for its works by itself; a player with automated purchasing too |
+| Player | Coal has a row, a price and a ledger line on the Trade screen; *Goods need* shows what the works take, their stock and what is lost. The Industry panel names slow steelworks |
+
+**Ore is left out** (approved 2026-12-31). It would need its own resource: today ore and steel are one.
+
+From `development-branch`, with this step: coal at 0.6, and lower factory energy use (`ENERGY_SCALING_COST_BY_FACTORY_COUNT` 0.008, stronger power stations). Italy, Sweden and the other countries that started short of power now have enough. Coal sites follow the price: 12 units cost $0.259B.
+
+Found in the engine:
+- `resource@X` in a state leaves out national bonuses; the country's `resource_produced@X` has them. The rule scales by the ratio of the two.
+- `state_resources_steel_factor` adds to the other factors of the state, so the brake is multiplied by what they make together. That is measured in the first short month (1.07 in East Germany and Japan).
+- `country_resource_cost_coal` rounds fractions down, and a negative balance cuts power before anything else.
+- `resource@` shows deliveries and charges only on the next day.
+
+| Eleven-year games | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (step 6) | 4.91 (5.08 and 5.14) | 3.17 (3.26) |
+| Target | 4.4 to 5.0 | 2.9 to 3.5 |
+| Countries with negative cash, or short of power after the first month | 0 | 0 |
+| Countries with slow steelworks | 0 | 0 |
+| Coal traded, units a month, second month to last year | 44 to 182 | 73 to 129 |
+
+Three small corrections came after the 1949 run: coal need follows national bonuses, new works bring six months of stock instead of three, and the usual share sold is set at the start. Without a shortage they only change how much coal is used and traded. The first one is in the 1980 run.
+
+Tested: East Germany cut off from imports (steel from 77 to 51 in four months, towards 30%, back up when trade resumed); a power loss in Japan; short and working states changing hands; a new foundry in Ireland; a reload in the middle of a shortage with the same figures; starting output at 0 differences at both starts; as Italy, the Trade screen with an order, a refusal and the tooltip, and the Industry panel.
+
+**Also from `development-branch`, in its own commit:** budget and tax changes cost 5 political power instead of 15, and monetary and currency measures about a quarter of before. **Held back:** the education change (`edf6aa88390d`), until growth is tuned. **Checked, still to merge:** the Vietnam focuses (`63396b684af5`) move inflation, corruption, black market and the productivity penalty, no money, and every effect they use exists here. To check before a full merge: company starting cash (`e252bac6b34d`) and the consumer goods floor (`31e22a4b952a`, `1f91b007a6de`). A trial merge gives 37 conflicts.
 
 ## Main risks
 

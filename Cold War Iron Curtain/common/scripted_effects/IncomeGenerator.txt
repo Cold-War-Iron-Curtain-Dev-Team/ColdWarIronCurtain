@@ -1259,16 +1259,19 @@ ic_calc_trade_exports = {
 	set_variable = { tungsten_imports = cwic_trs_tungsten_cost }
 	set_variable = { chromium_exports = cwic_trs_chromium_inc }
 	set_variable = { chromium_imports = cwic_trs_chromium_cost }
+	set_variable = { coal_exports = cwic_trs_coal_inc }
+	set_variable = { coal_imports = cwic_trs_coal_cost }
 	set_variable = { rubber_exports = cwic_trs_rubber_inc }
 	set_variable = { rubber_imports = cwic_trs_rubber_cost }
-	set_variable = { resource_import_bill = { value = oil_imports add = steel_imports add = aluminium_imports add = tungsten_imports add = chromium_imports add = rubber_imports } }
+	set_variable = { resource_import_bill = { value = oil_imports add = steel_imports add = aluminium_imports add = tungsten_imports add = chromium_imports add = rubber_imports add = coal_imports } }
 	set_variable = { oil_trade_net = { value = oil_exports subtract = oil_imports } }
 	set_variable = { steel_trade_net = { value = steel_exports subtract = steel_imports } }
 	set_variable = { aluminium_trade_net = { value = aluminium_exports subtract = aluminium_imports } }
 	set_variable = { tungsten_trade_net = { value = tungsten_exports subtract = tungsten_imports } }
 	set_variable = { chromium_trade_net = { value = chromium_exports subtract = chromium_imports } }
+	set_variable = { coal_trade_net = { value = coal_exports subtract = coal_imports } }
 	set_variable = { rubber_trade_net = { value = rubber_exports subtract = rubber_imports } }
-	set_variable = { resource_trade_net = { value = oil_trade_net add = steel_trade_net add = aluminium_trade_net add = tungsten_trade_net add = chromium_trade_net add = rubber_trade_net } }
+	set_variable = { resource_trade_net = { value = oil_trade_net add = steel_trade_net add = aluminium_trade_net add = tungsten_trade_net add = chromium_trade_net add = rubber_trade_net add = coal_trade_net } }
 	set_variable = { cg_basic_export_income = cwic_trs_cg_basic_inc }
 	set_variable = { cg_durable_export_income = cwic_trs_cg_durable_inc }
 	set_variable = { cg_vehicles_export_income = cwic_trs_cg_vehicles_inc }
@@ -1328,6 +1331,10 @@ ic_calc_trade_imports = {
 		if = { limit = { has_variable = global.cwic_tdw_chromium } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
 		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];chromium;[?cwic_trs_chromium_cost|.5];[?cwic_trs_chromium_inc|.5];[?global.chromiumBasePrice|.5];[?global.cwic_tdw_chromium|.5];[?chromium_imports|.5];[?chromium_exports|.5];[?cwic_ft_obs_quote|.5]"
 		set_temp_variable = { cwic_ft_obs_quote = 0 }
+		if = { limit = { has_variable = global.coalBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
+		if = { limit = { has_variable = global.cwic_tdw_coal } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
+		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];coal;[?cwic_trs_coal_cost|.5];[?cwic_trs_coal_inc|.5];[?global.coalBasePrice|.5];[?global.cwic_tdw_coal|.5];[?coal_imports|.5];[?coal_exports|.5];[?cwic_ft_obs_quote|.5]"
+		set_temp_variable = { cwic_ft_obs_quote = 0 }
 		if = { limit = { has_variable = global.foodBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
 		if = { limit = { has_variable = global.cwic_tdw_rubber } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
 		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];rubber;[?cwic_trs_rubber_cost|.5];[?cwic_trs_rubber_inc|.5];[?global.foodBasePrice|.5];[?global.cwic_tdw_rubber|.5];[?rubber_imports|.5];[?rubber_exports|.5];[?cwic_ft_obs_quote|.5]"
@@ -1347,7 +1354,6 @@ ic_calc_trade_imports = {
 		if = { limit = { has_variable = global.cgElectronicsBasePrice } add_to_temp_variable = { cwic_ft_obs_quote = 1 } }
 		if = { limit = { has_variable = global.cwic_tdw_cg_electronics } add_to_temp_variable = { cwic_ft_obs_quote = 2 } }
 		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];cg_electronics;[?cwic_trs_cg_electronics_cost|.5];[?cwic_trs_cg_electronics_inc|.5];[?global.cgElectronicsBasePrice|.5];[?global.cwic_tdw_cg_electronics|.5];[?cg_electronics_import_cost|.5];[?cg_electronics_export_income|.5];[?cwic_ft_obs_quote|.5];[?cg_consumer_electronics_coverage_now|.5];[?cg_consumer_electronics_coverage|.5];[?cg_consumer_electronics_produced_this_month|.5];[?cg_consumer_electronics_demand|.5]"
-		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];coal;[?resource_imported@coal|.5];[?resource_exported@coal|.5]"
 		set_temp_variable = { cwic_ft_obs_net = { value = trade_income subtract = resource_cost } }
 		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];trade;[?resource_import_bill|.5];[?consumer_goods_import_cost|.5];[?resource_cost|.5];[?resource_income|.5];[?consumer_goods_export_income|.5];[?trade_income|.5];[?cwic_ft_obs_net|.5]"
 		log = "CWIC_FT1;[THIS.GetTag];[GetYear];[GetMonth];[?cwic_ft_obs_epoch|.0];settle;[?cwic_trade_settled_cost|.5];[?cwic_trade_settled_income|.5];[?cwic_trq_id^num|.0]"

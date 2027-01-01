@@ -1,0 +1,334 @@
+# Steelworks burn coking coal: 5 units for 100 of steel, less with modern plant. Construction Metals also hold ore and copper, so only
+# the share cwic_ck_s of a state counts as steel. Lignite (cwic_ck_lig = 1) makes power but no coke and is not traded.
+# State: cwic_ck_w steel at full work, cwic_ck_p all metals at full work, cwic_ck_d share lost now, cwic_ck_f the modifier value,
+# cwic_ck_m what the other bonuses multiply output by (measured in the first short month, cwic_ck_c = 1 once done).
+# Country: cwic_ck_k coking coal mined, cwic_ck_need a month at full work, cwic_ck_use taken this month, cwic_ck_stock, cwic_ck_ask wanted next month,
+# cwic_ck_fill share of the need met, cwic_ck_pw best power supply so far, cwic_ck_l work level, cwic_ck_lost steel lost,
+# cwic_ck_rs and cwic_ck_rc national output over the sum of the states, steel and coal.
+
+cwic_steel_init = {
+	cwic_steel_states = yes
+	every_country = {
+		set_variable = { cwic_ck_l = 1 }
+		set_variable = { cwic_ck_fill = 1 }
+		cwic_steel_scan = yes
+		set_variable = { cwic_ck_stock = { value = cwic_ck_need multiply = 6 } }
+		cwic_steel_ask = yes
+	}
+}
+
+# Monthly, after deliveries: resource@coal still holds last month's trade and use.
+cwic_steel_world = {
+	every_country = {
+		if = {
+			limit = { NOT = { has_variable = cwic_ck_l } }
+			set_variable = { cwic_ck_l = 1 }
+			set_variable = { cwic_ck_need = 0 }
+		}
+		set_temp_variable = { cwic_ck_t = cwic_ck_need }
+		cwic_steel_scan = yes
+		# New or conquered works bring six months of coal, up to a full stock
+		set_temp_variable = { cwic_ck_t = { value = cwic_ck_need subtract = cwic_ck_t max = 0 multiply = 6 add = cwic_ck_stock } }
+		set_variable = { cwic_ck_stock = { value = cwic_ck_need multiply = 6 min = cwic_ck_t max = cwic_ck_stock } }
+		set_temp_variable = { cwic_ck_o = cwic_ck_use }
+		set_variable = { cwic_ck_use = 0 }
+		set_variable = { cwic_ck_fill = 1 }
+		set_variable = { cwic_ck_lost = 0 }
+		if = {
+			limit = { check_variable = { cwic_ck_need > 0 } }
+			cwic_steel_burn = yes
+		}
+		else = {
+			set_variable = { cwic_ck_stock = 0 }
+			set_variable = { cwic_ck_l = 1 }
+		}
+		cwic_steel_ask = yes
+		cwic_steel_apply = yes
+		if = {
+			limit = { NOT = { check_variable = { cwic_ck_use = cwic_ck_o } } }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = cwic_steelworks_coal } } }
+				add_dynamic_modifier = { modifier = cwic_steelworks_coal }
+			}
+			else = { force_update_dynamic_modifier = yes }
+		}
+	}
+}
+
+cwic_steel_scan = {
+	set_variable = { cwic_ck_k = 0 }
+	set_variable = { cwic_ck_steel = 0 }
+	set_variable = { cwic_ck_rs = 0 }
+	set_variable = { cwic_ck_rc = 0 }
+	every_controlled_state = {
+		limit = {
+			OR = {
+				check_variable = { resource@coal > 0 }
+				check_variable = { resource@steel > 0 }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { cwic_ck_lig = 1 } } }
+			add_to_variable = { PREV.cwic_ck_k = resource@coal }
+		}
+		cwic_steel_state = yes
+		add_to_variable = { PREV.cwic_ck_steel = cwic_ck_w }
+		add_to_variable = { PREV.cwic_ck_rs = resource@steel }
+		add_to_variable = { PREV.cwic_ck_rc = resource@coal }
+	}
+	# A state shows its output without the national bonuses
+	if = {
+		limit = { check_variable = { cwic_ck_rs > 0 } }
+		set_variable = { cwic_ck_rs = { value = resource_produced@steel add = cwic_tdp_steel divide = cwic_ck_rs max = 0.5 min = 3 } }
+		multiply_variable = { cwic_ck_steel = cwic_ck_rs }
+	}
+	if = {
+		limit = { check_variable = { cwic_ck_rc > 0 } }
+		set_variable = { cwic_ck_rc = { value = resource_produced@coal add = cwic_tdp_coal add = cwic_ck_use divide = cwic_ck_rc max = 0.5 min = 3 } }
+		multiply_variable = { cwic_ck_k = cwic_ck_rc }
+	}
+	set_temp_variable = { cwic_ck_y = { value = global.year subtract = 10 } }
+	if = {
+		limit = { check_variable = { cwic_plant^num = 16 } }
+		set_temp_variable = { cwic_ck_y = cwic_plant^0 }
+	}
+	set_temp_variable = { cwic_ck_y = { value = cwic_ck_y subtract = 1939 divide = 50 max = 0 min = 1 multiply = -0.4 add = 1 } }
+	set_variable = { cwic_ck_need = { value = cwic_ck_steel multiply = 0.05 multiply = cwic_ck_y } }
+	if = {
+		limit = { check_variable = { cwic_ck_need < 0.2 } }
+		set_variable = { cwic_ck_need = 0 }
+	}
+}
+
+# State scope. A foundry district is steel wherever it stands; an ore mine opened by script is not.
+cwic_steel_state = {
+	if = {
+		limit = {
+			check_variable = { cwic_ck_d > 0.02 }
+			NOT = { check_variable = { cwic_ck_c = 1 } }
+			check_variable = { cwic_ck_p > resource@steel }
+		}
+		set_temp_variable = { cwic_ck_x = { value = 1 subtract = { value = resource@steel divide = cwic_ck_p } max = 0.01 } }
+		set_variable = { cwic_ck_m = { value = cwic_ck_m multiply = cwic_ck_d divide = cwic_ck_x max = 0.5 min = 4 } }
+		set_variable = { cwic_ck_c = 1 }
+	}
+	else = {
+		set_variable = { cwic_ck_p = { value = 1 subtract = cwic_ck_d } }
+		set_variable = { cwic_ck_p = { value = resource@steel divide = cwic_ck_p } }
+	}
+	set_variable = { cwic_ck_w = { value = building_level@cwic_site_steel multiply = -2 add = cwic_ck_p max = 0 multiply = cwic_ck_s } }
+	set_temp_variable = { cwic_ck_x = { value = building_level@steel_factory multiply = 3 } }
+	set_variable = { cwic_ck_w = { value = cwic_ck_w max = cwic_ck_x min = cwic_ck_p } }
+}
+
+cwic_steel_burn = {
+	# Power and consumer goods come first
+	set_temp_variable = { cwic_ck_a = { value = resource@coal add = cwic_tdp_coal subtract = cwic_td_coal add = cwic_ck_o subtract = cwic_res_coal_0 add = cwic_res_coal_pool } }
+	set_temp_variable = { cwic_ck_b = { value = cwic_ck_k subtract = cwic_td_coal } }
+	set_temp_variable = { cwic_ck_a = { value = cwic_ck_a min = cwic_ck_b max = 0 } }
+	set_temp_variable = { cwic_ck_b = { value = cwic_ck_need multiply = 6 subtract = cwic_ck_stock max = 0 divide = 3 } }
+	set_variable = { cwic_ck_use = { value = cwic_ck_need add = cwic_ck_b min = cwic_ck_a } }
+	add_to_variable = { cwic_ck_stock = cwic_ck_use }
+	subtract_from_variable = { cwic_ck_stock = cwic_ck_need }
+	if = {
+		limit = { check_variable = { cwic_ck_stock < 0 } }
+		set_variable = { cwic_ck_fill = { value = cwic_ck_stock divide = cwic_ck_need add = 1 max = 0 } }
+		set_variable = { cwic_ck_stock = 0 }
+	}
+	set_variable = { cwic_ck_stock = { value = cwic_ck_need multiply = 12 min = cwic_ck_stock } }
+	set_variable = { cwic_ck_pw = { value = cwic_ck_pw max = energy_ratio max = 0.1 } }
+	set_temp_variable = { cwic_ck_b = { value = energy_ratio divide = cwic_ck_pw min = cwic_ck_fill max = 0.3 min = 1 } }
+	set_variable = { cwic_ck_l = { value = cwic_ck_b subtract = cwic_ck_l multiply = 0.25 add = cwic_ck_l } }
+	set_temp_variable = { cwic_ck_x = { value = cwic_ck_b subtract = cwic_ck_l } }
+	if = {
+		limit = { check_variable = { cwic_ck_x < 0.01 } check_variable = { cwic_ck_x > -0.01 } }
+		set_variable = { cwic_ck_l = cwic_ck_b }
+	}
+}
+
+# What the works want next month: their need, and a third of what the six-month stock lacks.
+cwic_steel_ask = {
+	set_variable = { cwic_ck_ask = { value = cwic_ck_need multiply = 6 subtract = cwic_ck_stock max = 0 divide = 3 add = cwic_ck_need } }
+}
+
+cwic_steel_apply = {
+	every_controlled_state = {
+		limit = {
+			OR = {
+				check_variable = { cwic_ck_d > 0 }
+				AND = {
+					check_variable = { PREV.cwic_ck_l < 1 }
+					check_variable = { cwic_ck_w > 0 }
+				}
+			}
+		}
+		set_temp_variable = { cwic_ck_x = cwic_ck_d }
+		set_variable = { cwic_ck_d = { value = 1 subtract = PREV.cwic_ck_l max = 0 multiply = cwic_ck_w divide = { value = cwic_ck_p max = 0.01 } } }
+		if = {
+			limit = { check_variable = { cwic_ck_d > 0.001 } }
+			if = {
+				limit = { NOT = { check_variable = { cwic_ck_m > 0 } } }
+				set_variable = { cwic_ck_m = 1.1 }
+			}
+			set_variable = { cwic_ck_f = { value = cwic_ck_d multiply = cwic_ck_m multiply = -1 } }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = cwic_steelworks_short } } }
+				add_dynamic_modifier = { modifier = cwic_steelworks_short }
+			}
+			else_if = {
+				limit = { NOT = { check_variable = { cwic_ck_d = cwic_ck_x } } }
+				force_update_dynamic_modifier = yes
+			}
+			add_to_variable = { PREV.cwic_ck_lost = { value = cwic_ck_p multiply = cwic_ck_d multiply = PREV.cwic_ck_rs } }
+		}
+		else = {
+			set_variable = { cwic_ck_d = 0 }
+			set_variable = { cwic_ck_f = 0 }
+			set_variable = { cwic_ck_c = 0 }
+			remove_dynamic_modifier = { modifier = cwic_steelworks_short }
+		}
+	}
+}
+
+# Output cwic_ck_v, before trade: coking coal left over after power and consumer goods, less what the works want.
+cwic_coke_balance = {
+	set_variable = { cwic_ck_v = { value = resource@coal add = cwic_td_coal add = cwic_ck_use subtract = cwic_res_coal_0 add = cwic_res_coal_pool min = cwic_ck_k subtract = cwic_ck_ask } }
+}
+
+cwic_coke_spare = {
+	cwic_coke_balance = yes
+	clamp_variable = { var = cwic_ck_v min = 0 }
+}
+
+cwic_steel_states = {
+	1693 = { set_variable = { cwic_ck_s = 1 } }	# Pittsburgh
+	1740 = { set_variable = { cwic_ck_s = 1 } }	# Gary
+	1636 = { set_variable = { cwic_ck_s = 1 } }	# Cleveland
+	1698 = { set_variable = { cwic_ck_s = 1 } }	# Youngstown
+	1637 = { set_variable = { cwic_ck_s = 1 } }	# Chicago
+	859 = { set_variable = { cwic_ck_s = 1 } }	# Charleston
+	1728 = { set_variable = { cwic_ck_s = 1 } }	# Eastern Kentucky
+	51 = { set_variable = { cwic_ck_s = 1 } }	# Nordrhein
+	1629 = { set_variable = { cwic_ck_s = 1 } }	# Westfalen
+	64 = { set_variable = { cwic_ck_s = 1 } }	# Frankfurt
+	1353 = { set_variable = { cwic_ck_s = 1 } }	# Karl-Marx-Stadt
+	1349 = { set_variable = { cwic_ck_s = 1 } }	# Magdeburg
+	53 = { set_variable = { cwic_ck_s = 1 } }	# Saarland
+	735 = { set_variable = { cwic_ck_s = 1 } }	# Nord-Pas-de-Calais
+	34 = { set_variable = { cwic_ck_s = 1 } }	# Wallonie
+	57 = { set_variable = { cwic_ck_s = 1 } }	# Hainaut
+	1507 = { set_variable = { cwic_ck_s = 1 } }	# Flanders
+	130 = { set_variable = { cwic_ck_s = 1 } }	# Yorkshire and the Humber
+	122 = { set_variable = { cwic_ck_s = 1 } }	# Wales
+	131 = { set_variable = { cwic_ck_s = 1 } }	# North East England
+	128 = { set_variable = { cwic_ck_s = 1 } }	# West Midlands
+	133 = { set_variable = { cwic_ck_s = 1 } }	# Lanark
+	132 = { set_variable = { cwic_ck_s = 1 } }	# North West England
+	74 = { set_variable = { cwic_ck_s = 1 } }	# Severomoravsky kraj
+	9 = { set_variable = { cwic_ck_s = 1 } }	# Stredocesky kraj
+	67 = { set_variable = { cwic_ck_s = 1 } }	# Katowickie
+	90 = { set_variable = { cwic_ck_s = 1 } }	# Krakowskie
+	43 = { set_variable = { cwic_ck_s = 1 } }	# Budapest
+	79 = { set_variable = { cwic_ck_s = 1 } }	# Galati
+	84 = { set_variable = { cwic_ck_s = 1 } }	# Brasov
+	572 = { set_variable = { cwic_ck_s = 1 } }	# Chelyabinskaya Oblast
+	227 = { set_variable = { cwic_ck_s = 1 } }	# Stalinskaya Oblast
+	569 = { set_variable = { cwic_ck_s = 1 } }	# Kemerovskaya Oblast
+	200 = { set_variable = { cwic_ck_s = 1 } }	# Zaporozhskaya Oblast
+	152 = { set_variable = { cwic_ck_s = 1 } }	# Ost-Wien
+	682 = { set_variable = { cwic_ck_s = 1 } }	# Golden Horseshoe
+	285 = { set_variable = { cwic_ck_s = 1 } }	# New South Wales
+	1605 = { set_variable = { cwic_ck_s = 1 } }	# Fukuoka-Kitakyushu
+	1608 = { set_variable = { cwic_ck_s = 1 } }	# Keihanshin
+	1599 = { set_variable = { cwic_ck_s = 1 } }	# Chukyo
+	1607 = { set_variable = { cwic_ck_s = 1 } }	# Hiroshima
+	1136 = { set_variable = { cwic_ck_s = 1 } }	# Liguria
+	162 = { set_variable = { cwic_ck_s = 1 } }	# Toscana
+	159 = { set_variable = { cwic_ck_s = 1 } }	# Lombardia
+	117 = { set_variable = { cwic_ck_s = 1 } }	# Campania
+	173 = { set_variable = { cwic_ck_s = 1 } }	# Vascongadas
+	174 = { set_variable = { cwic_ck_s = 1 } }	# Asturias
+	165 = { set_variable = { cwic_ck_s = 1 } }	# Catalunya
+	1560 = { set_variable = { cwic_ck_s = 1 } }	# Jharkhand
+	431 = { set_variable = { cwic_ck_s = 1 } }	# West Bengal
+	716 = { set_variable = { cwic_ck_s = 1 } }	# Liaoning
+	1792 = { set_variable = { cwic_ck_s = 1 } }	# Wuhan
+	328 = { set_variable = { cwic_ck_s = 1 } }	# West Jilin
+	715 = { set_variable = { cwic_ck_s = 1 } }	# Hsingan
+	601 = { set_variable = { cwic_ck_s = 1 } }	# Chongqing
+	500 = { set_variable = { cwic_ck_s = 1 } }	# Rio de Janeiro
+	876 = { set_variable = { cwic_ck_s = 1 } }	# Nuevo Leon
+	278 = { set_variable = { cwic_ck_s = 1 } }	# Buenos Aires
+	1233 = { set_variable = { cwic_ck_s = 1 } }	# Gauteng
+	7 = { set_variable = { cwic_ck_s = 1 } }	# North Holland
+	751 = { set_variable = { cwic_ck_s = 1 } }	# Busan
+	750 = { set_variable = { cwic_ck_s = 1 } }	# Seoul
+	745 = { set_variable = { cwic_ck_s = 1 } }	# Pyongannam-do
+	1712 = { set_variable = { cwic_ck_s = 0.8 } }	# Birmingham
+	1687 = { set_variable = { cwic_ck_s = 0.8 } }	# Buffalo
+	42 = { set_variable = { cwic_ck_s = 0.8 } }	# Rheinland
+	98 = { set_variable = { cwic_ck_s = 0.8 } }	# Kieleckie
+	398 = { set_variable = { cwic_ck_s = 0.8 } }	# Molotovskaya Oblast
+	651 = { set_variable = { cwic_ck_s = 0.8 } }	# Bashkirskaya ASSR
+	536 = { set_variable = { cwic_ck_s = 0.8 } }	# Hokkaido
+	1632 = { set_variable = { cwic_ck_s = 0.8 } }	# Osnabruck
+	356 = { set_variable = { cwic_ck_s = 0.8 } }	# Kastamonu
+	27 = { set_variable = { cwic_ck_s = 0.9 } }	# Bourgogne
+	71 = { set_variable = { cwic_ck_s = 0.7 } }	# Stredne Slovensko
+	653 = { set_variable = { cwic_ck_s = 0.7 } }	# Sverdlovskaya Oblast
+	46 = { set_variable = { cwic_ck_s = 0.7 } }	# Muntenia
+	480 = { set_variable = { cwic_ck_s = 0.7 } }	# Coahuila
+	970 = { set_variable = { cwic_ck_s = 0.7 } }	# Vastmanland
+	974 = { set_variable = { cwic_ck_s = 0.7 } }	# Dalarna
+	56 = { set_variable = { cwic_ck_s = 0.6 } }	# Niedersachsen
+	20 = { set_variable = { cwic_ck_s = 0.6 } }	# Lorraine
+	129 = { set_variable = { cwic_ck_s = 0.6 } }	# East Midlands
+	226 = { set_variable = { cwic_ck_s = 0.6 } }	# Dnepropetrovskaya Oblast
+	55 = { set_variable = { cwic_ck_s = 0.5 } }	# Kassel
+	614 = { set_variable = { cwic_ck_s = 0.5 } }	# Hebei
+	37 = { set_variable = { cwic_ck_s = 0.5 } }	# Kobenhavn
+	1234 = { set_variable = { cwic_ck_s = 0.5 } }	# Mpumalanga
+	382 = { set_variable = { cwic_ck_s = 0.5 } }	# Colorado
+	404 = { set_variable = { cwic_ck_s = 0.4 } }	# Karagandinskaya Oblast
+	380 = { set_variable = { cwic_ck_s = 0.3 } }	# Utah
+	31 = { set_variable = { cwic_ck_s = 0.3 } }	# Midi-Pyrenees
+	567 = { set_variable = { cwic_ck_s = 0.3 } }	# Kutaisi
+	436 = { set_variable = { cwic_ck_s = 0.3 } }	# Chhattisgarh
+	496 = { set_variable = { cwic_ck_s = 0.3 } }	# Minas Gerais
+	568 = { set_variable = { cwic_ck_s = 0.2 } }	# Krasnoyarskiy Kray
+	2089 = { set_variable = { cwic_ck_s = 0.2 } }	# Primorskiy Kray
+	137 = { set_variable = { cwic_ck_s = 0.2 } }	# Krymskaya Oblast
+	1349 = { set_variable = { cwic_ck_lig = 1 } }	# Magdeburg
+	1353 = { set_variable = { cwic_ck_lig = 1 } }	# Karl-Marx-Stadt
+	1354 = { set_variable = { cwic_ck_lig = 1 } }	# Leipzig
+	1355 = { set_variable = { cwic_ck_lig = 1 } }	# Cottbus
+	70 = { set_variable = { cwic_ck_lig = 1 } }	# Severocesky kraj
+	72 = { set_variable = { cwic_ck_lig = 1 } }	# Zapadocesky kraj
+	1672 = { set_variable = { cwic_ck_lig = 1 } }	# Western Macedonia
+	107 = { set_variable = { cwic_ck_lig = 1 } }	# Grad Beograd
+	1495 = { set_variable = { cwic_ck_lig = 1 } }	# Stajerska
+	1065 = { set_variable = { cwic_ck_lig = 1 } }	# Kosovo
+	1487 = { set_variable = { cwic_ck_lig = 1 } }	# Tuzla
+	211 = { set_variable = { cwic_ck_lig = 1 } }	# Burgas
+	48 = { set_variable = { cwic_ck_lig = 1 } }	# Sofia
+	155 = { set_variable = { cwic_ck_lig = 1 } }	# Szekesfehervar
+	43 = { set_variable = { cwic_ck_lig = 1 } }	# Budapest
+	339 = { set_variable = { cwic_ck_lig = 1 } }	# Izmir
+	347 = { set_variable = { cwic_ck_lig = 1 } }	# Izmit
+	469 = { set_variable = { cwic_ck_lig = 1 } }	# Saskatoon
+	389 = { set_variable = { cwic_ck_lig = 1 } }	# North Dakota
+	223 = { set_variable = { cwic_ck_lig = 1 } }	# Tulskaya Oblast
+	568 = { set_variable = { cwic_ck_lig = 1 } }	# Krasnoyarskiy Kray
+	215 = { set_variable = { cwic_ck_lig = 1 } }	# Kirovogradskaya Oblast
+	1052 = { set_variable = { cwic_ck_lig = 1 } }	# Narva
+	517 = { set_variable = { cwic_ck_lig = 1 } }	# Victoria
+	423 = { set_variable = { cwic_ck_lig = 1 } }	# Tamil Nadu
+	758 = { set_variable = { cwic_ck_lig = 1 } }	# Steiermark
+	114 = { set_variable = { cwic_ck_lig = 1 } }	# Sardegna
+	1941 = { set_variable = { cwic_ck_lig = 1 } }	# Northern Thailand
+	81 = { set_variable = { cwic_ck_lig = 1 } }	# Oltenia
+	284 = { set_variable = { cwic_ck_lig = 1 } }	# North Island
+	175 = { set_variable = { cwic_ck_lig = 1 } }	# La Mancha
+	52 = { set_variable = { cwic_ck_lig = 1 } }	# Oberbayern
+	833 = { set_variable = { cwic_ck_lig = 1 } }	# Sumatera Barat
+}

@@ -17,7 +17,8 @@ from pathlib import Path
 
 from trade_runtime import CAL_CASES, CAL_CG, CAL_LOG, CAL_RAW, CATEGORIES
 
-ITEMS = ('oil', 'aluminium', 'rubber', 'tungsten', 'steel', 'chromium', 'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')
+ITEMS = ('oil', 'aluminium', 'rubber', 'tungsten', 'steel', 'chromium', 'cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics',
+         'arms', 'coal')
 CLASSES = {1: 'subject', 2: 'targeted', 3: 'ordinary'}
 # Annual growth 1950-1980, Maddison Project 2023 (economy_industrial_capacity_spec.md section 9) where it gives one.
 HISTORY = {'USA': 3.61, 'RAJ': 3.74, 'KUW': 5.13, 'SGP': 7.66}

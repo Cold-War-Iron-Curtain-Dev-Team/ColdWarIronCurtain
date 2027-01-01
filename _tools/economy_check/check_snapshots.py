@@ -7,13 +7,12 @@ import json
 import re
 import sys
 
-RAW = ('oil', 'steel', 'aluminium', 'tungsten', 'chromium', 'rubber')
+RAW = ('oil', 'steel', 'aluminium', 'tungsten', 'chromium', 'rubber', 'coal')
 CG = ('cg_basic', 'cg_durable', 'cg_vehicles', 'cg_electronics')
 ITEM = 'imports offers price ratio buyer seller mask'
 FIELDS = {
     **dict.fromkeys(RAW, ITEM),
     **dict.fromkeys(CG, ITEM + ' coverage_now coverage produced demand'),
-    'coal': 'imports offers',
     'trade': 'raw cg bill cap charged relief raw_sales cg_sales sales net',
     'settle': 'cost income open',
     'flows': 'gross expense reparations subsidy operating principal interest service draw booked tranche discarded inherited',

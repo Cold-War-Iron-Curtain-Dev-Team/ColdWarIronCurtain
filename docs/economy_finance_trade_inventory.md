@@ -215,6 +215,8 @@ Fresh campaigns only. `5e178f944d` replaced the twelve `create_import` calls, na
 
 Terminal rows bill at the payer's next close (reason 4) or close unbilled under the access rule (reason 1). CG promises are released. `cwic_trade_receivable`, `cwic_trade_rcv_raw` and `cwic_trv_<item>` move to the heir or are written off (`SUC;REC`), and `cwic_td_<item>` is zeroed. A released country therefore starts with no rows or claims. `trade_runtime.py --succession` exercises the cases ([evidence](economy_phase_2_preparation.md#re-matching-cost-shadow-ledger-and-trade-succession-2026-12-21)).
 
+**Coal since 2026-12-31** is item 12: 1 to 6 are the other raw materials, 7 to 10 consumer goods, 11 arms. `cwic_trade_next_raw` steps from 6 to 12. Supply and need come from `cwic_coke_spare` and `cwic_coke_balance` in `IC_Steel_Effects.txt`, because lignite is not traded.
+
 **Raw purchasing since 2026-12-20.** `cwic_trade_purchase_world` runs once a month in UNS's block before the world allocation. It re-matches every automatic raw order of AI countries and humans with `trade_automation = 2` against a shared ledger of uncommitted seller surplus, rationing each need to the world capacity share and then topping up from unclaimed capacity, up to ten allowed sellers per item, largest first. `trade_finance_census.py --compare` checks the placement, gate and ledger ([evidence](economy_phase_2_preparation.md#shadow-fx-and-raw-purchasing-experiments-2026-12-20)).
 
 Market refunds, `cwic_tn_*` compensation, SoldRatio seller credits, `cwic_lb_*`/`cwic_nt_*` valuation and the 30% import cap are retired. `trade_finance_census.py --compare` checks the approved T4 fingerprints and earlier caller contract. Historical tables below are not a list of paths to restore.

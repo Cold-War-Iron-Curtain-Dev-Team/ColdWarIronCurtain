@@ -2,7 +2,8 @@
 and its Disabled option (2026-12-29), and the move of factory grants to the Industrial Capacity pool (2026-12-30, ic_grants.py),
 households set aside by script instead of the game (2026-12-30),
 the monthly call of public works (2026-12-30) and the performance of each state (2026-12-30), and one rule for mines and wells
-(2026-12-31): the old development decisions are gone and other resource decisions draw on the deposit.
+(2026-12-31): the old development decisions are gone and other resource decisions draw on the deposit. Coal as a traded good and the coal use of
+steelworks (2026-12-31), and lower political power costs of economic policies (2026-12-31).
 
     python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
 
