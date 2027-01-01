@@ -133,32 +133,6 @@ wod_copy_law_to_draft = {
     set_variable = { wod_draft^22 = wod_schedule^22 }
 }
 
-wod_commit_schedules = {
-    set_variable = { wod_schedule^0 = wod_draft^0 }
-    set_variable = { wod_schedule^1 = wod_draft^1 }
-    set_variable = { wod_schedule^2 = wod_draft^2 }
-    set_variable = { wod_schedule^3 = wod_draft^3 }
-    set_variable = { wod_schedule^4 = wod_draft^4 }
-    set_variable = { wod_schedule^5 = wod_draft^5 }
-    set_variable = { wod_schedule^6 = wod_draft^6 }
-    set_variable = { wod_schedule^7 = wod_draft^7 }
-    set_variable = { wod_schedule^8 = wod_draft^8 }
-    set_variable = { wod_schedule^9 = wod_draft^9 }
-    set_variable = { wod_schedule^10 = wod_draft^10 }
-    set_variable = { wod_schedule^11 = wod_draft^11 }
-    set_variable = { wod_schedule^12 = wod_draft^12 }
-    set_variable = { wod_schedule^13 = wod_draft^13 }
-    set_variable = { wod_schedule^14 = wod_draft^14 }
-    set_variable = { wod_schedule^15 = wod_draft^15 }
-    set_variable = { wod_schedule^16 = wod_draft^16 }
-    set_variable = { wod_schedule^17 = wod_draft^17 }
-    set_variable = { wod_schedule^18 = wod_draft^18 }
-    set_variable = { wod_schedule^19 = wod_draft^19 }
-    set_variable = { wod_schedule^20 = wod_draft^20 }
-    set_variable = { wod_schedule^21 = wod_draft^21 }
-    set_variable = { wod_schedule^22 = wod_draft^22 }
-}
-
 wod_schedule_support = {
     if = { limit = { check_variable = { wod_draft^0 > 5 } } subtract_from_variable = { wod_house = 2 } subtract_from_variable = { wod_senate = 0.5 } }
     if = { limit = { check_variable = { wod_draft^1 > 5 } } subtract_from_variable = { wod_house = 2 } subtract_from_variable = { wod_senate = 0.5 } }
@@ -2806,6 +2780,256 @@ wod_metro_month = {
     }
     set_variable = { wod_mo_share = wod_reported^18 } multiply_variable = { wod_mo_share = 0.60 } round_variable = wod_mo_share
     set_variable = { wod_ks_share = wod_reported^18 } subtract_from_variable = { wod_ks_share = wod_mo_share }
+}
+
+wod_ensure_code = {
+    if = { limit = { NOT = { has_country_flag = wod_code_ready } }
+    set_country_flag = wod_code_ready
+    resize_array = { array = wod_house_schedule size = 23 value = 0 }
+    resize_array = { array = wod_senate_schedule size = 23 value = 0 }
+    resize_array = { array = wod_sentence size = 23 value = 0 }
+    resize_array = { array = wod_sentence_bill size = 23 value = 0 }
+    resize_array = { array = wod_house_sentence size = 23 value = 0 }
+    resize_array = { array = wod_senate_sentence size = 23 value = 0 }
+    resize_array = { array = wod_powers size = 23 value = 0 }
+    resize_array = { array = wod_powers_bill size = 23 value = 0 }
+    resize_array = { array = wod_house_powers size = 23 value = 0 }
+    resize_array = { array = wod_senate_powers size = 23 value = 0 }
+    if = { limit = { check_variable = { wod_grant_only = 1 } } set_variable = { wod_kind = 1 } }
+    if = { limit = { has_country_flag = wod_pending check_variable = { wod_phase > 4 } }
+    set_temp_variable = { wod_old_h = wod_house_text } set_temp_variable = { wod_old_s = wod_senate_text }
+    wod_save_house = yes wod_save_senate = yes
+    set_variable = { wod_house_text = wod_old_h } set_variable = { wod_senate_text = wod_old_s }
+    if = { limit = { check_variable = { wod_phase < 8 } } set_variable = { wod_offer = wod_senate_text } } }
+    if = { limit = { check_variable = { wod_laws > 0 } } wod_record_baseline = yes }
+    }
+}
+
+wod_save_house = {
+    set_variable = { wod_house_penalty = wod_penalty_draft }
+    set_variable = { wod_house_authority = wod_authority_draft }
+    set_variable = { wod_house_ratio = wod_ratio_draft }
+    set_variable = { wod_house_text = wod_offer }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_house_schedule^wod_slot = wod_draft^wod_slot }
+        set_variable = { wod_house_sentence^wod_slot = wod_sentence_bill^wod_slot }
+        set_variable = { wod_house_powers^wod_slot = wod_powers_bill^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_take_house = {
+    set_variable = { wod_penalty_draft = wod_house_penalty }
+    set_variable = { wod_authority_draft = wod_house_authority }
+    set_variable = { wod_ratio_draft = wod_house_ratio }
+    set_variable = { wod_offer = wod_house_text }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_draft^wod_slot = wod_house_schedule^wod_slot }
+        set_variable = { wod_sentence_bill^wod_slot = wod_house_sentence^wod_slot }
+        set_variable = { wod_powers_bill^wod_slot = wod_house_powers^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_save_senate = {
+    set_variable = { wod_senate_penalty = wod_penalty_draft }
+    set_variable = { wod_senate_authority = wod_authority_draft }
+    set_variable = { wod_senate_ratio = wod_ratio_draft }
+    set_variable = { wod_senate_text = wod_offer }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_senate_schedule^wod_slot = wod_draft^wod_slot }
+        set_variable = { wod_senate_sentence^wod_slot = wod_sentence_bill^wod_slot }
+        set_variable = { wod_senate_powers^wod_slot = wod_powers_bill^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_take_senate = {
+    set_variable = { wod_penalty_draft = wod_senate_penalty }
+    set_variable = { wod_authority_draft = wod_senate_authority }
+    set_variable = { wod_ratio_draft = wod_senate_ratio }
+    set_variable = { wod_offer = wod_senate_text }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_draft^wod_slot = wod_senate_schedule^wod_slot }
+        set_variable = { wod_sentence_bill^wod_slot = wod_senate_sentence^wod_slot }
+        set_variable = { wod_powers_bill^wod_slot = wod_senate_powers^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_restore_text = {
+    set_variable = { wod_penalty_draft = wod_penalty }
+    set_variable = { wod_authority_draft = wod_authority }
+    set_variable = { wod_ratio_draft = wod_ratio }
+    set_variable = { wod_offer = wod_cap }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_draft^wod_slot = wod_schedule^wod_slot }
+        set_variable = { wod_sentence_bill^wod_slot = wod_sentence^wod_slot }
+        set_variable = { wod_powers_bill^wod_slot = wod_powers^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_enact_schedule = {
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_schedule^wod_slot = wod_draft^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_enact_sentence = {
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_sentence^wod_slot = wod_sentence_bill^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_enact_powers = {
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_powers^wod_slot = wod_powers_bill^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_compare_text = {
+    set_variable = { wod_amended = 0 }
+    if = { limit = { OR = { NOT = { check_variable = { wod_penalty_draft = wod_house_penalty } } NOT = { check_variable = { wod_authority_draft = wod_house_authority } } NOT = { check_variable = { wod_ratio_draft = wod_house_ratio } } NOT = { check_variable = { wod_offer = wod_house_text } } } } set_variable = { wod_amended = 1 } }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        if = { limit = { OR = { NOT = { check_variable = { wod_draft^wod_slot = wod_house_schedule^wod_slot } } NOT = { check_variable = { wod_sentence_bill^wod_slot = wod_house_sentence^wod_slot } } NOT = { check_variable = { wod_powers_bill^wod_slot = wod_house_powers^wod_slot } } } } set_variable = { wod_amended = 1 } }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_record_text = {
+    set_variable = { wod_entry = wod_book_kind^num }
+    add_to_array = { wod_book_year = global.year }
+    add_to_array = { wod_book_penalty = wod_penalty }
+    add_to_array = { wod_book_authority = wod_authority }
+    add_to_array = { wod_book_ratio = wod_ratio }
+    add_to_array = { wod_book_cap = wod_cap }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        add_to_array = { wod_book_schedule = wod_schedule^wod_slot }
+        add_to_array = { wod_book_sentence = wod_sentence^wod_slot }
+        add_to_array = { wod_book_powers = wod_powers^wod_slot }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_record_baseline = {
+    wod_record_text = yes
+    add_to_array = { wod_book_kind = 5 }
+    add_to_array = { wod_book_house = 0 }
+    add_to_array = { wod_book_senate = 0 }
+    add_to_array = { wod_book_override = 0 }
+}
+
+wod_record_law = {
+    wod_record_text = yes
+    add_to_array = { wod_book_kind = wod_kind }
+    add_to_array = { wod_book_house = wod_house }
+    add_to_array = { wod_book_senate = wod_senate }
+    add_to_array = { wod_book_override = wod_override }
+}
+
+wod_find_article = {
+    set_variable = { wod_article = wod_entry }
+    multiply_variable = { wod_article = 23 }
+    add_to_variable = { wod_article = wod_substance }
+    set_variable = { wod_folio = wod_entry } add_to_variable = { wod_folio = 1 }
+}
+
+wod_clear_sentence = {
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_sentence_bill^wod_slot = 0 }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_clear_powers = {
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        set_variable = { wod_powers_bill^wod_slot = 0 }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+}
+
+wod_score_promises = {
+    set_temp_variable = { wod_prison_cases = 0 }
+    set_temp_variable = { wod_federal_cases = 0 }
+    set_temp_variable = { wod_slot = 0 }
+    while_loop_effect = { limit = { check_variable = { wod_slot < 23 } }
+        if = { limit = { check_variable = { wod_sentence_bill^wod_slot > 1 } } set_temp_variable = { wod_prison_cases = 1 } }
+        if = { limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 3 } } check_variable = { wod_sentence_bill^wod_slot = 3 } } subtract_from_variable = { wod_house = 2 } subtract_from_variable = { wod_senate = 0.5 } }
+        if = { limit = { check_variable = { wod_powers_bill^wod_slot > 1 } } set_temp_variable = { wod_federal_cases = 1 } }
+        if = { limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 4 } } check_variable = { wod_powers_bill^wod_slot = 3 } } subtract_from_variable = { wod_house = 2 } subtract_from_variable = { wod_senate = 0.5 } }
+        add_to_temp_variable = { wod_slot = 1 }
+    }
+    set_variable = { wod_fiscal_backing = 0 }
+    if = { limit = { check_variable = { wod_concession = 1 } check_variable = { wod_offer < 10.01 } }
+        set_variable = { wod_fiscal_backing = 1 }
+        add_to_variable = { wod_house = 18 } add_to_variable = { wod_senate = 5 }
+        add_to_variable = { wod_house = wod_fiscal_trust }
+        if = { limit = { check_variable = { wod_fiscal_trust > 1 } } add_to_variable = { wod_senate = 1 } }
+        if = { limit = { check_variable = { wod_fiscal_trust < -1 } } subtract_from_variable = { wod_senate = 1 } }
+    }
+    set_variable = { wod_states_backing = 0 }
+    if = { limit = { check_variable = { wod_states_deal = 1 } check_variable = { wod_authority_draft = 0 } check_variable = { wod_federal_cases = 0 } }
+        set_variable = { wod_states_backing = 1 }
+        add_to_variable = { wod_house = 9 } add_to_variable = { wod_senate = 3 }
+        add_to_variable = { wod_house = wod_states_trust }
+        if = { limit = { check_variable = { wod_states_trust > 1 } } add_to_variable = { wod_senate = 1 } }
+        if = { limit = { check_variable = { wod_states_trust < -1 } } subtract_from_variable = { wod_senate = 1 } }
+    }
+    set_variable = { wod_courts_backing = 0 }
+    if = { limit = { check_variable = { wod_courts_deal = 1 } check_variable = { wod_penalty_draft = 0 } check_variable = { wod_prison_cases = 0 } }
+        set_variable = { wod_courts_backing = 1 }
+        add_to_variable = { wod_house = 6 } add_to_variable = { wod_senate = 2 }
+        add_to_variable = { wod_house = wod_courts_trust }
+        if = { limit = { check_variable = { wod_courts_trust > 1 } } add_to_variable = { wod_senate = 1 } }
+        if = { limit = { check_variable = { wod_courts_trust < -1 } } subtract_from_variable = { wod_senate = 1 } }
+    }
+    set_variable = { wod_rights_backing = 0 }
+    if = { limit = { check_variable = { wod_rights_deal = 1 } check_variable = { wod_draft^0 = 6 } }
+        set_variable = { wod_rights_backing = 1 }
+        add_to_variable = { wod_house = 7 } add_to_variable = { wod_senate = 2 }
+        add_to_variable = { wod_house = wod_rights_trust }
+        if = { limit = { check_variable = { wod_rights_trust > 1 } } add_to_variable = { wod_senate = 1 } }
+        if = { limit = { check_variable = { wod_rights_trust < -1 } } subtract_from_variable = { wod_senate = 1 } }
+    }
+}
+
+wod_settle_promises = {
+    if = { limit = { check_variable = { wod_concession = 1 } }
+        if = { limit = { check_variable = { wod_fiscal_backing = 0 } } subtract_from_variable = { wod_fiscal_trust = 2 } }
+        else_if = { limit = { check_variable = { wod_last_result = 1 } } add_to_variable = { wod_fiscal_trust = 1 } }
+        clamp_variable = { var = wod_fiscal_trust min = -3 max = 3 }
+    }
+    if = { limit = { check_variable = { wod_states_deal = 1 } }
+        if = { limit = { check_variable = { wod_states_backing = 0 } } subtract_from_variable = { wod_states_trust = 2 } }
+        else_if = { limit = { check_variable = { wod_last_result = 1 } } add_to_variable = { wod_states_trust = 1 } }
+        clamp_variable = { var = wod_states_trust min = -3 max = 3 }
+    }
+    if = { limit = { check_variable = { wod_courts_deal = 1 } }
+        if = { limit = { check_variable = { wod_courts_backing = 0 } } subtract_from_variable = { wod_courts_trust = 2 } }
+        else_if = { limit = { check_variable = { wod_last_result = 1 } } add_to_variable = { wod_courts_trust = 1 } }
+        clamp_variable = { var = wod_courts_trust min = -3 max = 3 }
+    }
+    if = { limit = { check_variable = { wod_rights_deal = 1 } }
+        if = { limit = { check_variable = { wod_rights_backing = 0 } } subtract_from_variable = { wod_rights_trust = 2 } }
+        else_if = { limit = { check_variable = { wod_last_result = 1 } } add_to_variable = { wod_rights_trust = 1 } }
+        clamp_variable = { var = wod_rights_trust min = -3 max = 3 }
+    }
 }
 
 wod_propose_disparity = {

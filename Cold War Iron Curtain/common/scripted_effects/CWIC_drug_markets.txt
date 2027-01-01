@@ -72,7 +72,58 @@ wod_sample_market = {
     set_variable = { wod_seen^wod_i = 1 }
     set_variable = { wod_age^wod_i = 0 }
 }
+# Resolve enacted exceptions independently of market activity or sampling.
+# Zero means the default. Explicit exceptions are the legal value plus one.
+wod_apply_article = {
+    set_temp_variable = { wod_article_force = wod_effective }
+    if = {
+        limit = { check_variable = { wod_powers^wod_i > 0 } }
+        set_temp_variable = { wod_article_force = wod_enforce }
+        clamp_temp_variable = { var = wod_article_force min = 0 max = wod_staff }
+        if = { limit = { check_variable = { wod_powers^wod_i = 1 } } clamp_temp_variable = { var = wod_article_force min = 0 max = 3 } }
+        else_if = { limit = { check_variable = { wod_powers^wod_i = 2 } } clamp_temp_variable = { var = wod_article_force min = 0 max = 6 } }
+        add_to_temp_variable = { wod_article_force = wod_powers^wod_i }
+        subtract_from_temp_variable = { wod_article_force = 1 }
+        if = { limit = { tag = USA } add_to_temp_variable = { wod_article_force = USA_war_on_drugs_level } }
+    }
+    set_temp_variable = { wod_article_penalty = wod_penalty }
+    if = {
+        limit = { check_variable = { wod_sentence^wod_i > 0 } }
+        set_temp_variable = { wod_article_penalty = wod_sentence^wod_i }
+        subtract_from_temp_variable = { wod_article_penalty = 1 }
+    }
+    set_temp_variable = { wod_article_load = 0 }
+    if = {
+        limit = { check_variable = { wod_schedule^wod_i > 0 } check_variable = { wod_schedule^wod_i < 6 } }
+        set_temp_variable = { wod_article_load = 6 }
+        subtract_from_temp_variable = { wod_article_load = wod_schedule^wod_i }
+        multiply_temp_variable = { wod_article_load = 0.2 }
+        multiply_temp_variable = { wod_article_load = wod_article_penalty }
+        multiply_temp_variable = { wod_article_load = wod_article_force }
+    }
+}
+# Only reported activity contributes to the public estimate. A stale report
+# stays fixed if the underlying market silently appears or disappears.
+wod_report_custody = {
+    if = {
+        limit = { check_variable = { wod_seen^wod_i = 1 } }
+        add_to_variable = { wod_custody_reports = 1 }
+        if = {
+            limit = { check_variable = { wod_estimate^wod_i > 0 } }
+            add_to_variable = { wod_reported_custody = wod_article_load }
+            if = {
+                limit = { check_variable = { wod_i = 3 } check_variable = { wod_ratio = 1 } }
+                set_variable = { wod_reported_threshold = wod_article_load }
+                add_to_variable = { wod_reported_custody = wod_article_load }
+            }
+        }
+    }
+}
 wod_market_month = {
+    wod_ensure_code = yes
+    set_variable = { wod_reported_custody = 0 }
+    set_variable = { wod_reported_threshold = 0 }
+    set_variable = { wod_custody_reports = 0 }
     set_temp_variable = { wod_i = 0 }
     set_temp_variable = { wod_sum = 0 }
     set_temp_variable = { wod_custody_month = 0 }
@@ -80,14 +131,13 @@ wod_market_month = {
     set_temp_variable = { wod_care = wod_served }
     add_to_temp_variable = { wod_care = wod_prevent }
     multiply_temp_variable = { wod_care = 0.15 }
-    set_temp_variable = { wod_pressure = wod_effective }
-    multiply_temp_variable = { wod_pressure = 0.12 }
     set_temp_variable = { wod_external = wod_spill }
     multiply_temp_variable = { wod_external = 0.1 }
     while_loop_effect = {
         limit = { check_variable = { wod_i < wod_market^num } }
         if = {
             limit = { check_variable = { wod_available^wod_i = 1 } }
+            wod_apply_article = yes
             if = {
                 limit = { check_variable = { wod_seen^wod_i = 1 } }
                 add_to_variable = { wod_age^wod_i = 1 }
@@ -112,15 +162,15 @@ wod_market_month = {
                     set_temp_variable = { wod_severity = 6 }
                     subtract_from_temp_variable = { wod_severity = wod_schedule^wod_i }
                     multiply_temp_variable = { wod_severity = 0.2 }
-                    set_temp_variable = { wod_reduction = wod_pressure }
+                    set_temp_variable = { wod_reduction = wod_article_force }
+                    multiply_temp_variable = { wod_reduction = 0.12 }
                     multiply_temp_variable = { wod_reduction = wod_severity }
                     subtract_from_temp_variable = { wod_change = wod_reduction }
-                    multiply_temp_variable = { wod_severity = wod_penalty }
+                    set_temp_variable = { wod_severity = wod_article_load }
                     # Sentencing affects the custody index, never the market estimate.
                     if = {
                         limit = { check_variable = { wod_i = 3 } check_variable = { wod_ratio = 1 } }
                         set_variable = { wod_threshold_load = wod_severity }
-                        multiply_variable = { wod_threshold_load = wod_effective }
                         multiply_temp_variable = { wod_severity = 2 }
                     }
                     add_to_temp_variable = { wod_custody_month = wod_severity }
@@ -155,6 +205,7 @@ wod_market_month = {
                 random = { chance = 70 wod_sample_market = yes }
             }
             else = { random = { chance = 22 wod_sample_market = yes } }
+            wod_report_custody = yes
         }
         add_to_temp_variable = { wod_i = 1 }
     }
@@ -166,7 +217,6 @@ wod_market_month = {
     set_variable = { wod_crime = wod_health }
     subtract_from_variable = { wod_crime = wod_effective }
     clamp_variable = { var = wod_crime min = 0 max = 100 }
-    multiply_temp_variable = { wod_custody_month = wod_effective }
     set_variable = { wod_custody = wod_custody_month }
     set_variable = { wod_safety = 75 }
     subtract_from_variable = { wod_safety = wod_crime }
@@ -214,7 +264,13 @@ wod_place_month = {
     set_temp_variable = { wod_local_police = wod_effective }
     set_temp_variable = { wod_local_monitor = wod_coverage }
     set_temp_variable = { wod_local_law = wod_penalty }
-    set_temp_variable = { wod_disparity_load = wod_threshold_load }
+    set_temp_variable = { wod_disparity_load = 0 }
+    if = {
+        limit = { check_variable = { wod_ratio = 1 } }
+        set_temp_variable = { wod_i = 3 }
+        wod_apply_article = yes
+        set_temp_variable = { wod_disparity_load = wod_article_load }
+    }
     set_temp_variable = { wod_item = wod_months }
     multiply_temp_variable = { wod_item = 4 }
     set_temp_variable = { wod_batch = 0 }
@@ -267,7 +323,7 @@ wod_place_month = {
         # Attribute extra court workload only where a local market was sampled.
         if = {
             limit = { check_variable = { wod_disparity_load > 0 } check_variable = { wod_local_seen^3 = 1 } }
-            set_temp_variable = { wod_court_load = wod_local_market^3 }
+            set_temp_variable = { wod_court_load = wod_local_sample^3 }
             multiply_temp_variable = { wod_court_load = 0.01 }
             multiply_temp_variable = { wod_court_load = wod_disparity_load }
             add_to_variable = { wod_local_custody = wod_court_load }

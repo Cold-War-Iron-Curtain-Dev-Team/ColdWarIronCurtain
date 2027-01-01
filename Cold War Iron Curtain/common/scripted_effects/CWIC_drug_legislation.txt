@@ -9,21 +9,22 @@ wod_open_draft = {
         limit = { NOT = { has_country_flag = wod_pending } }
         set_country_flag = wod_pending
         set_variable = { wod_phase = 1 }
+        set_variable = { wod_kind = 0 }
         set_variable = { wod_grant_only = 0 }
-        wod_copy_law_to_draft = yes
-        set_variable = { wod_ratio_draft = wod_ratio }
+        wod_restore_text = yes
         set_variable = { wod_house_text = 0 }
         set_variable = { wod_senate_text = 0 }
-        set_variable = { wod_offer = wod_cap }
-        if = { limit = { check_variable = { wod_offer < 1 } } set_variable = { wod_offer = 12 } }
-        set_variable = { wod_penalty_draft = wod_penalty }
-        set_variable = { wod_authority_draft = wod_authority }
+        if = {
+            limit = { NOT = { has_country_flag = wod_act } NOT = { has_country_flag = wod_grants_law } check_variable = { wod_cap = 0 } }
+            set_variable = { wod_offer = 12 }
+        }
         if = {
             limit = { tag = USA NOT = { has_country_flag = wod_act } }
-            wod_propose_schedules = yes
-            set_variable = { wod_authority_draft = 1 }
-            set_variable = { wod_penalty_draft = 1 }
+            if = { limit = { NOT = { has_country_flag = wod_schedule_law } } wod_propose_schedules = yes }
+            if = { limit = { NOT = { has_country_flag = wod_powers_law } } set_variable = { wod_authority_draft = 1 } }
+            if = { limit = { NOT = { has_country_flag = wod_sentencing_law } } set_variable = { wod_penalty_draft = 1 } }
         }
+        set_variable = { wod_rights_deal = 0 }
         set_variable = { wod_concession = 0 }
         set_variable = { wod_states_deal = 0 }
         set_variable = { wod_courts_deal = 0 }
@@ -45,14 +46,39 @@ wod_offer_act = {
         if = { limit = { is_ai = no } country_event = { id = cwicdrugs.1 } }
     }
 }
+# 0 omnibus, 1 grants, 2 scheduling, 3 sentencing, 4 jurisdiction.
 wod_narrow_bill = {
-    wod_open_draft = yes
-    set_variable = { wod_grant_only = 1 }
-    set_variable = { wod_offer = 8 }
-    wod_count_support = yes
+    if = {
+        limit = { NOT = { has_country_flag = wod_pending } }
+        wod_open_draft = yes
+        wod_restore_text = yes
+        set_variable = { wod_kind = 1 }
+        set_variable = { wod_grant_only = 1 }
+        set_variable = { wod_offer = 8 }
+        wod_count_support = yes
+    }
+}
+wod_standalone = {
+    if = {
+        limit = { NOT = { has_country_flag = wod_pending } }
+        wod_open_draft = yes
+        wod_restore_text = yes
+        set_variable = { wod_kind = wod_scope_choice }
+        if = {
+            limit = { check_variable = { wod_kind = 2 } NOT = { has_country_flag = wod_act } NOT = { has_country_flag = wod_schedule_law } }
+            wod_propose_schedules = yes
+        }
+        wod_count_support = yes
+    }
 }
 wod_count_support = {
-    # Whips use the current caucuses. Grant votes cannot trade away unrelated clauses.
+    wod_ensure_code = yes
+    if = {
+        limit = { OR = { check_variable = { wod_phase = 5 } check_variable = { wod_phase = 6 } } }
+        wod_save_senate = yes
+        wod_compare_text = yes
+    }
+    else_if = { limit = { check_variable = { wod_phase = 7 } } wod_compare_text = yes }
     set_variable = { wod_house = 196 }
     set_variable = { wod_senate = 41 }
     set_variable = { wod_h_need = 218 }
@@ -60,10 +86,10 @@ wod_count_support = {
     if = {
         limit = { tag = USA }
         USA_refresh_congress_senate_size = yes
-        # The Act has a fixed 218/50 rule in US_HOUSE. A standalone grant
+        # The Act has a fixed 218/50 rule in US_HOUSE. Each narrower bill
         # follows the Senate majority as statehood changes the chamber.
         if = {
-            limit = { check_variable = { wod_grant_only = 1 } }
+            limit = { check_variable = { wod_kind > 0 } }
             set_variable = { wod_s_need = US_SENATE }
             divide_variable = { wod_s_need = 2 }
             add_to_variable = { wod_s_need = 1 }
@@ -77,57 +103,47 @@ wod_count_support = {
         add_to_variable = { wod_house = wod_coalition }
     }
     if = {
-        limit = { check_variable = { wod_grant_only = 1 } }
+        limit = { check_variable = { wod_kind > 0 } }
         add_to_variable = { wod_house = 16 }
         add_to_variable = { wod_senate = 5 }
     }
-    else = {
+    if = {
+        limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 4 } } }
         if = {
             limit = { check_variable = { wod_authority_draft = 1 } }
             add_to_variable = { wod_house = 7 }
             add_to_variable = { wod_senate = 2 }
         }
-        if = {
+        else_if = {
             limit = { check_variable = { wod_authority_draft = 2 } }
             subtract_from_variable = { wod_house = 14 }
             subtract_from_variable = { wod_senate = 4 }
         }
+    }
+    if = {
+        limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 3 } } }
         if = {
             limit = { check_variable = { wod_penalty_draft = 2 } }
             subtract_from_variable = { wod_house = 10 }
             subtract_from_variable = { wod_senate = 3 }
         }
-        if = {
-            limit = { check_variable = { wod_penalty_draft = 0 } }
-            add_to_variable = { wod_house = 5 }
-        }
-        if = {
-            limit = { check_variable = { wod_states_deal = 1 } }
-            add_to_variable = { wod_house = 9 }
-            add_to_variable = { wod_senate = 3 }
-        }
-        if = {
-            limit = { check_variable = { wod_courts_deal = 1 } }
-            add_to_variable = { wod_house = 6 }
-            add_to_variable = { wod_senate = 2 }
-        }
+        else_if = { limit = { check_variable = { wod_penalty_draft = 0 } } add_to_variable = { wod_house = 5 } }
         if = {
             limit = { check_variable = { wod_ratio_draft = 1 } }
             add_to_variable = { wod_house = 6 }
             subtract_from_variable = { wod_senate = 2 }
         }
+    }
+    if = {
+        limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 2 } } }
         wod_schedule_support = yes
     }
     if = {
-        limit = { check_variable = { wod_offer > 10 } }
+        limit = { check_variable = { wod_kind < 2 } check_variable = { wod_offer > 10 } }
         subtract_from_variable = { wod_house = 14 }
         subtract_from_variable = { wod_senate = 4 }
     }
-    if = {
-        limit = { check_variable = { wod_concession = 1 } }
-        add_to_variable = { wod_house = 18 }
-        add_to_variable = { wod_senate = 5 }
-    }
+    wod_score_promises = yes
     if = {
         limit = { check_variable = { wod_contacts > 4 } }
         add_to_variable = { wod_senate = 2 }
@@ -135,7 +151,7 @@ wod_count_support = {
     add_to_variable = { wod_house = wod_house_lobby }
     add_to_variable = { wod_senate = wod_senate_lobby }
     if = {
-        limit = { check_variable = { wod_amended = 1 } }
+        limit = { check_variable = { wod_amended = 1 } check_variable = { wod_offer > wod_house_text } }
         add_to_variable = { wod_senate = 4 }
         subtract_from_variable = { wod_house = 6 }
     }
@@ -160,14 +176,23 @@ wod_count_support = {
         clamp_variable = { var = wod_house min = 0 max = US_HOUSE_SIZE }
     }
     clamp_variable = { var = wod_senate min = 0 max = US_SENATE }
+    # Senate amendments cannot rewrite the House roll call.
+    if = {
+        limit = { OR = { check_variable = { wod_phase = 5 } check_variable = { wod_phase = 6 } } }
+        set_variable = { wod_house = wod_house_passed }
+    }
+    if = { limit = { has_country_flag = wod_floor } wod_floor_display = yes }
 }
 wod_request_floor = {
     set_variable = { wod_wait = 0 }
     wod_count_support = yes
 }
 wod_committee_cap = {
-    clamp_variable = { var = wod_offer min = 0 max = 10 }
-    set_variable = { wod_concession = 1 }
+    if = {
+        limit = { check_variable = { wod_kind < 2 } }
+        clamp_variable = { var = wod_offer min = 0 max = 10 }
+        set_variable = { wod_concession = 1 }
+    }
     wod_count_support = yes
 }
 wod_floor_start = {
@@ -182,17 +207,33 @@ wod_floor_start = {
         set_variable = { usa_current_legislation_short = token:wod_grant_title }
         set_variable = { usa_current_bill_effects = token:wod_grant_details }
     }
+    else_if = {
+        limit = { check_variable = { wod_kind = 2 } }
+        set_variable = { usa_current_legislation = token:wod_schedule_title }
+        set_variable = { usa_current_legislation_short = token:wod_schedule_title }
+        set_variable = { usa_current_bill_effects = token:wod_schedule_details }
+    }
+    else_if = {
+        limit = { check_variable = { wod_kind = 3 } }
+        set_variable = { usa_current_legislation = token:wod_sentencing_title }
+        set_variable = { usa_current_legislation_short = token:wod_sentencing_title }
+        set_variable = { usa_current_bill_effects = token:wod_sentencing_details }
+    }
+    else_if = {
+        limit = { check_variable = { wod_kind = 4 } }
+        set_variable = { usa_current_legislation = token:wod_jurisdiction_title }
+        set_variable = { usa_current_legislation_short = token:wod_jurisdiction_title }
+        set_variable = { usa_current_bill_effects = token:wod_jurisdiction_details }
+    }
     set_variable = { usa_vote_deadline = global.num_days }
     add_to_variable = { usa_vote_deadline = wod_days }
-    wod_floor_display = yes
+    wod_count_support = yes
 }
 wod_floor_display = {
-    wod_count_support = yes
     set_variable = { usa_vote_house_required = wod_h_need }
     set_variable = { usa_vote_senate_required = wod_s_need }
     set_variable = { supseat = wod_house }
     set_variable = { supseat_sen = wod_senate }
-    if = { limit = { check_variable = { wod_phase = 6 } } set_variable = { supseat = wod_house_passed } }
     USA_refresh_congress_vote_totals = yes
 }
 wod_release_floor = {
@@ -201,6 +242,17 @@ wod_release_floor = {
         clr_country_flag = wod_floor
         USA_finish_congress_vote = yes
     }
+}
+# Ordinary drug statutes use their own 50-day Congress votes. Capture their
+# result without touching a staged draft, its deadlines or the mandate.
+wod_record_ordinary = {
+    add_to_variable = { wod_laws = 1 }
+    wod_record_text = yes
+    add_to_array = { wod_book_kind = wod_ordinary }
+    add_to_array = { wod_book_house = usa_last_house_support }
+    add_to_array = { wod_book_senate = usa_last_senate_support }
+    add_to_array = { wod_book_override = 0 }
+    wod_find_article = yes
 }
 wod_pass_bill = {
     set_temp_variable = { wod_final_result = 1 }
@@ -224,6 +276,7 @@ wod_withdraw_bill = {
 wod_finish_bill = {
     if = {
         limit = { has_country_flag = wod_pending }
+        wod_ensure_code = yes
         wod_release_floor = yes
         clr_country_flag = wod_pending
         set_variable = { wod_days = 0 }
@@ -240,6 +293,24 @@ wod_finish_bill = {
                 set_variable = { usa_last_bill_short = token:wod_grant_title }
                 set_variable = { usa_last_bill_effects = token:wod_grant_details }
             }
+            else_if = {
+                limit = { check_variable = { wod_kind = 2 } }
+                set_variable = { usa_last_bill = token:wod_schedule_title }
+                set_variable = { usa_last_bill_short = token:wod_schedule_title }
+                set_variable = { usa_last_bill_effects = token:wod_schedule_details }
+            }
+            else_if = {
+                limit = { check_variable = { wod_kind = 3 } }
+                set_variable = { usa_last_bill = token:wod_sentencing_title }
+                set_variable = { usa_last_bill_short = token:wod_sentencing_title }
+                set_variable = { usa_last_bill_effects = token:wod_sentencing_details }
+            }
+            else_if = {
+                limit = { check_variable = { wod_kind = 4 } }
+                set_variable = { usa_last_bill = token:wod_jurisdiction_title }
+                set_variable = { usa_last_bill_short = token:wod_jurisdiction_title }
+                set_variable = { usa_last_bill_effects = token:wod_jurisdiction_details }
+            }
             set_variable = { usa_last_house_support = wod_house }
             set_variable = { usa_last_senate_support = wod_senate }
             set_variable = { usa_last_house_required = wod_h_need }
@@ -247,26 +318,47 @@ wod_finish_bill = {
             set_variable = { usa_last_house_total = US_HOUSE_SIZE }
             set_variable = { usa_last_senate_total = US_SENATE }
             set_variable = { usa_last_bill_result = wod_final_result }
+            wod_settle_promises = yes
             if = { limit = { has_country_flag = USA90_initialized } USA90_apply_congress_result = yes }
         }
         if = {
             limit = { check_variable = { wod_last_result = 1 } }
             set_variable = { wod_phase = 12 }
-            set_variable = { wod_cap = wod_offer }
             add_to_variable = { wod_laws = 1 }
             if = {
-                limit = { check_variable = { wod_grant_only = 0 } }
+                limit = { check_variable = { wod_kind < 2 } }
+                set_variable = { wod_cap = wod_offer }
+                set_country_flag = wod_grants_law
+            }
+            if = {
+                limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 2 } } }
+                wod_enact_schedule = yes
+                set_country_flag = wod_schedule_law
+            }
+            if = {
+                limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 3 } } }
+                set_variable = { wod_penalty = wod_penalty_draft }
+                set_variable = { wod_ratio = wod_ratio_draft }
+                wod_enact_sentence = yes
+                set_country_flag = wod_sentencing_law
+            }
+            if = {
+                limit = { OR = { check_variable = { wod_kind = 0 } check_variable = { wod_kind = 4 } } }
+                set_variable = { wod_authority = wod_authority_draft }
+                wod_enact_powers = yes
+                set_country_flag = wod_powers_law
+            }
+            if = {
+                limit = { check_variable = { wod_kind = 0 } }
                 if = {
                     limit = { tag = USA NOT = { has_country_flag = wod_act } }
                     add_political_power = 30
                     add_timed_idea = { idea = Controlled_Substances_Act days = 540 }
                 }
                 set_country_flag = wod_act
-                set_variable = { wod_penalty = wod_penalty_draft }
-                set_variable = { wod_authority = wod_authority_draft }
-                set_variable = { wod_ratio = wod_ratio_draft }
-                wod_commit_schedules = yes
             }
+            wod_record_law = yes
+            wod_find_article = yes
             wod_rebalance = yes
         }
         else = {
@@ -288,8 +380,7 @@ wod_resolve_floor = {
         if = { limit = { check_variable = { wod_house < wod_h_need } } wod_reject_bill = yes }
         else = {
             set_variable = { wod_house_passed = wod_house }
-            set_variable = { wod_house_text = wod_offer }
-            set_variable = { wod_senate_text = wod_offer }
+            wod_save_house = yes
             set_variable = { wod_phase = 5 } wod_request_floor = yes
         }
     }
@@ -300,6 +391,7 @@ wod_resolve_floor = {
         else_if = {
             limit = { check_variable = { wod_amended = 1 } }
             set_variable = { wod_phase = 7 }
+            wod_count_support = yes
             set_variable = { wod_days = 15 }
         }
         else = { wod_sign_ready = yes }
@@ -312,10 +404,11 @@ wod_resolve_floor = {
     else = { wod_sign_ready = yes }
 }
 wod_daily_congress = {
+    wod_ensure_code = yes
     if = {
         limit = { has_country_flag = wod_floor }
         subtract_from_variable = { wod_days = 1 }
-        wod_floor_display = yes
+        wod_count_support = yes
         if = { limit = { check_variable = { wod_days < 1 } } wod_resolve_floor = yes }
     }
     else_if = {
