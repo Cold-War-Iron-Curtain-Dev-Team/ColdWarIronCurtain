@@ -587,6 +587,8 @@ gdp_calculation_effect = {
 	divide_variable = { grossdomesticproduct = 10 }
 	# State contributions are scaled by 1000. Credit ratings use HDI on the 0–1 scale.
 	divide_variable = { National_HDI = 1000 }
+	# The economy's rules were set before HDI counted literacy more; this is HDI on their scale.
+	set_variable = { cwic_hdi_rule = { value = National_HDI add = 0.02 divide = 1.16 } }
 	calculate_gdp_per_capita = yes
 	if = {
 		limit = { original_tag = USA }
@@ -1136,12 +1138,12 @@ calculate_state_hdi = {
 education_hdi_calc = {
 	set_variable = {
 		HDI_EDU = {
-			value = college_educated
-			multiply = 10
-			add = { value = high_school_educated multiply = 6 }
-			add = { value = primary_educated multiply = 4 }
-			add = { value = literate_educated multiply = 2 }
-			divide = 2200
+			value = literate_educated
+			multiply = 3
+			add = { value = primary_educated multiply = 3 }
+			add = { value = high_school_educated multiply = 2.5 }
+			add = { value = college_educated multiply = 1.5 }
+			divide = 1000
 		}
 	}
 }
@@ -1731,13 +1733,13 @@ cwic_growth_inputs = {
 	set_variable = { cwic_gr_inv = { value = num_of_civilian_factories_available_for_projects add = cwic_mach_in add = 2 divide = { value = num_of_civilian_factories add = 4 } add = 0.4 max = 0.5 min = 1.5 } }
 	set_variable = { cwic_gr_ord = { value = stability multiply = 0.2 add = 0.85 } }
 	set_temp_variable = { cwic_gr_io = { value = cwic_gr_inv multiply = cwic_gr_ord } }
-	# New methods come faster until 1973
-	set_temp_variable = { cwic_gr_fr = 0.26 }
+	set_temp_variable = { cwic_gr_fr = 0.5 }
+	# Room to catch up with the leader's income per head, faster until 1973; planned economies take over foreign methods at half the pace.
+	set_temp_variable = { cwic_gr_pace = 1.25 }
 	if = {
 		limit = { check_variable = { global.year < 1974 } }
-		set_temp_variable = { cwic_gr_fr = 0.65 }
+		set_temp_variable = { cwic_gr_pace = 1.5 }
 	}
-	# Room to catch up with the leader's income per head; planned economies take over foreign methods at half the pace.
 	set_temp_variable = { cwic_gr_gap = 0 }
 	set_variable = { cwic_gr_lead = 100 }
 	if = {
@@ -1745,7 +1747,7 @@ cwic_growth_inputs = {
 			check_variable = { grossdomesticproductcapita > 0.001 }
 			check_variable = { grossdomesticproductcapita < global.cwic_ref_gdp_pc }
 		}
-		set_temp_variable = { cwic_gr_gap = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 min = 4 multiply = 1.7 } }
+		set_temp_variable = { cwic_gr_gap = { value = global.cwic_ref_gdp_pc divide = grossdomesticproductcapita log = 2.718281828 min = 4 multiply = cwic_gr_pace } }
 		set_variable = { cwic_gr_lead = { value = grossdomesticproductcapita divide = global.cwic_ref_gdp_pc multiply = 100 } }
 	}
 	if = {
@@ -1765,11 +1767,12 @@ cwic_growth_inputs = {
 	set_variable = { cwic_gr_edu = 0 }
 	set_variable = { cwic_gr_inf = 0 }
 }
-# State scope, PREV = owner, after cwic_growth_inputs. Education decides how much of the new methods and of the gap a state can use,
+# State scope, PREV = owner, after cwic_growth_inputs. Education decides how much of the new methods and of the gap a state can use (advanced
+# schooling counts most, unlike in HDI_EDU),
 # infrastructure how fast. Technical help adds half as much again to what it can take over, at least a quarter.
 # Leaves the yearly growth in temp cwic_st_g.
 cwic_state_grow = {
-	set_temp_variable = { cwic_st_e = { value = HDI_EDU divide = 0.3 min = 1.2 } }
+	set_temp_variable = { cwic_st_e = { value = college_educated multiply = 10 add = { value = high_school_educated multiply = 6 } add = { value = primary_educated multiply = 4 } add = { value = literate_educated multiply = 2 } divide = 660 min = 1.2 } }
 	set_temp_variable = { cwic_st_h = { value = cwic_st_e multiply = 1.5 max = 0.25 subtract = cwic_st_e multiply = cwic_gr_tec add = cwic_st_e } }
 	set_temp_variable = { cwic_st_r = { value = building_level@state_infrastructure add = building_level@infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 0.85 min = 1.15 } }
 	set_temp_variable = { cwic_st_g = { value = cwic_gr_gap multiply = cwic_st_h add = { value = cwic_gr_fr multiply = cwic_st_e } multiply = cwic_gr_io multiply = cwic_st_r min = 8 } }

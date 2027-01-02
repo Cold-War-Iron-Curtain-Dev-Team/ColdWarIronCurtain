@@ -362,7 +362,7 @@ cwic_calculate_consumer_goods_monthly_demand = {
 
 	# ============================================================
 	# Inputs expected on ROOT:
-	# - National_HDI (0.0..1.0)
+	# - cwic_hdi_rule (0.0..1.0)
 	# - state_population_k of owned core states
 	# - global.year
 	# Outputs:
@@ -373,7 +373,7 @@ cwic_calculate_consumer_goods_monthly_demand = {
 	# ----------------------------
 	# Clamp HDI defensively
 	# ----------------------------
-	set_temp_variable = { cg_hdi = ROOT.National_HDI }
+	set_temp_variable = { cg_hdi = ROOT.cwic_hdi_rule }
 	if = { limit = { check_variable = { cg_hdi < 0 } } set_temp_variable = { cg_hdi = 0 } }
 	if = { limit = { check_variable = { cg_hdi > 1 } } set_temp_variable = { cg_hdi = 1 } }
 
@@ -422,19 +422,14 @@ cwic_calculate_consumer_goods_monthly_demand = {
 
 	# ============================================================
 	# 2) HDI adjustment to expected tier (soft push)
-	# Low HDI tends to accept older standards, high HDI expects newer.
+	# Low HDI tends to accept older standards.
 	# - HDI < 0.35 : -1 tier
-	# - HDI > 0.80 : +1 tier
 	# ============================================================
 	set_temp_variable = { cg_hdi_tier_adj = 0 }
 
 	if = {
 		limit = { check_variable = { cg_hdi < 0.35 } }
 		set_temp_variable = { cg_hdi_tier_adj = -1 }
-	}
-	else_if = {
-		limit = { check_variable = { cg_hdi > 0.80 } }
-		set_temp_variable = { cg_hdi_tier_adj = 1 }
 	}
 
 	# ============================================================
@@ -638,7 +633,7 @@ cwic_cg_monthly_production_and_allotment = {
 	# ============================================================
 	# 1) Clamp HDI (0..1)
 	# ============================================================
-	set_temp_variable = { cg_hdi = ROOT.National_HDI }
+	set_temp_variable = { cg_hdi = ROOT.cwic_hdi_rule }
 	if = { limit = { check_variable = { cg_hdi < 0 } } set_temp_variable = { cg_hdi = 0 } }
 	if = { limit = { check_variable = { cg_hdi > 1 } } set_temp_variable = { cg_hdi = 1 } }
 
@@ -1984,7 +1979,7 @@ cwic_cg_calibrate_demand = {
 			check_variable = { cg_basic_produced_this_month > 0 }
 		}
 		set_temp_variable = { cg_t = 0.92 }
-		if = { limit = { check_variable = { National_HDI > 0.499 } } set_temp_variable = { cg_t = 0.8 } }
+		if = { limit = { check_variable = { cwic_hdi_rule > 0.499 } } set_temp_variable = { cg_t = 0.8 } }
 		set_temp_variable = { cg_home = 1 }
 		subtract_from_temp_variable = { cg_home = modifier@consumer_goods_export_rate }
 		clamp_temp_variable = { var = cg_home min = 0.1 max = 1 }

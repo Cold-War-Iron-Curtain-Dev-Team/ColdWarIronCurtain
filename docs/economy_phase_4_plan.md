@@ -157,15 +157,16 @@ A rate of 8% a month was tried first and cost 0.3 to 0.8 points of growth a year
 
 Live. `cwic_apply_catch_up_growth` is gone. Every monthly pass (`cwic_growth_inputs` for the country, `cwic_state_grow` for each state) moves the state's growth index `cwic_grw`, which starts at 100 and multiplies its output. Raw materials keep their fixed unit value and do not take it.
 
-Growth in % a year = investment x stability x infrastructure x (new methods x education + 1.7 x gap x education), at most 8.
+Growth in % a year = investment x stability x infrastructure x (new methods x education + pace x gap x education), at most 8.
 
 | Part | Rule |
 |---|---|
-| Education | state `HDI_EDU` / 0.3, at most 1.2. Technical help adds half as much again to what a state can copy, at least 0.25 |
+| Education | (10 college + 6 secondary + 4 primary + 2 literate) / 660, in percent of people, at most 1.2. Kept apart from `HDI_EDU`, which weighs literacy more since [2027-01-02](#education-and-growth-tuning). Technical help adds half as much again to what a state can copy, at least 0.25 |
 | Infrastructure | 0.85 + 0.05 per level of the three kinds, at most 1.15 |
 | Investment | 0.4 + (civilian factories free for projects + imported machinery + 2) / (civilian factories + 4), from 0.5 to 1.5 |
 | Stability | 0.85 + 0.2 x stability |
-| New methods | 0.65 until 1973, 0.26 after |
+| New methods | 0.5 (0.65 until 1973 and 0.26 after, before the [tuning](#education-and-growth-tuning)) |
+| Pace | 1.5 until 1973, 1.25 after (1.7 before the tuning) |
 | Gap | ln(best US GDP per head so far / own), at most 4; half for planned economies |
 
 **Content bonuses** work now. Each counts the change since the start, because starting GDP already contains the starting values. The target is capped at 15% either way per sector and the economy follows by 0.15 points a month. A country's start lasts until its first monthly pass; for AI countries until their third, because they set taxes and leave opening shortages in that time. `food_income_bonus` counts too.
@@ -490,3 +491,28 @@ These include land won and lost. The 1949 average sits near the upper end of its
 Checked: all four starting baselines at 0 differences; a save and reload in December 1949 with one state raised and one lowered a level (development the same to the last digit, output within 0.25% six months later); accounts of both long runs balance.
 
 `trade_settlement.py ledger` stopped at the first resource-rights order whose size had changed, although that size follows the state's output. It now follows it too. It is clean from 1980. From 1949 it still reports contracts of a fractional size, as before, and hold differences of up to 0.012 D in months when such an order changes size; the run before the fix shows both.
+
+## Education and growth tuning
+
+Live since 2027-01-02; the last growth setting still needs its long games. Takes in the education change of `development-branch` (`edf6aa88390d`) with slower paces, gives the 1980 start the education of 1980, and tunes growth with both.
+
+| Rule | Value |
+|---|---|
+| Education index `HDI_EDU` | 30% literacy, 30% primary, 25% secondary, 15% college |
+| Yearly growth | Secondary 0.05 and college 0.015 times the national gain rate (`edf6aa88390d` has 0.08 for both). A level keeps 30% of its pace however low the level below it is. None can exceed the one below |
+| Result | USA college 22% in 1990 and 30% in 2010. With 0.08 the world would have gone from 1.3% to 23% in eleven years |
+| Rules that read national HDI | Taxes, credit, starting money, consumer goods, foreign companies and AI goods strategy use `cwic_hdi_rule` = (HDI + 0.02) / 1.16, HDI on the scale they were set for |
+| State development | Needs HDI 0.32, 0.57, 0.79 and 0.89 (0.30, 0.50, 0.70 and 0.80 before), which about the same states reach |
+| Religion | Costs and mission strength follow the HDI shown, so they moved with it |
+
+**Education in 1980.** State history holds the levels of 1949, and the 1980 start used them unchanged. `cwic_seed_education_1980` now raises every country to its level of 1980 before the economy is set up, keeping the differences between its states. The figures are in `reference_education_1980.csv` (literacy from Our World in Data, schooling from Barro and Lee); change them there and run `sim/gen_education_1980.py`. Countries without data use a neighbour; the literacy of the USSR and North Korea and the schooling of Nigeria are estimates. World literacy at the start went from 50 to 68%. GDP of countries with a target of their own stays within about 1%; 67 without one moved, Angola by -28%. 113 countries start with a better credit rating. `state_baseline_1980.csv` was saved again.
+
+**Growth.** With real schooling the USA has little left to gain from it, and grew 1.6% a year from 1980. So new methods count more and catching up less.
+
+| Growth, % a year | 1949, ten years | 1980, eleven years | USA from 1980 |
+|---|---:|---:|---:|
+| Target | 4.4 to 5.0 | 2.9 to 3.5 | |
+| Education change, new methods 0.4 until 1973 and 0.26 after, pace 1.7 | 4.86 | 3.33 | 1.6 |
+| Now: new methods 0.5, pace 1.5 and 1.25 | about 4.85 expected | about 3.3 expected | about 2.0 expected |
+
+No country had negative cash at a sample in the two measured games. **Not run yet:** both eleven-year games with the settings of the last row.

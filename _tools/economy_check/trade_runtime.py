@@ -819,7 +819,7 @@ def build_industry(directory):
               'add_to_temp_variable = { trr_i = 1 } } cwic_arms_cancel = yes }')
     red = 'set_politics = { ruling_party = communism elections_allowed = no }'
     grow = ('cwic_growth_inputs = yes set_temp_variable = { trr_t = cwic_gr_tec } capital_scope = { cwic_state_grow = yes '
-            'set_temp_variable = { trr_e = HDI_EDU } set_temp_variable = { trr_r = cwic_st_r } } ')
+            'set_temp_variable = { trr_e = { value = college_educated multiply = 10 add = { value = high_school_educated multiply = 6 } add = { value = primary_educated multiply = 4 } add = { value = literate_educated multiply = 2 } divide = 2200 } } set_temp_variable = { trr_r = cwic_st_r } } ')
     catch = ''.join(f'{t} = {{ set_temp_variable = {{ cwic_gr_hold = 0 }} set_temp_variable = {{ cwic_econ_steps = 2 }} '
                     f'set_variable = {{ cwic_tec_seen = cwic_tec_m }} subtract_from_variable = {{ cwic_tec_seen = 1 }} ' + ''.join(
                         f'{grow} log = "{MARK}catch;{t};{share};[?trr_t|.5];[?cwic_st_g|.5];[?trr_e|.5];[?trr_r|.5];[?cwic_gr_inv|.5];[?cwic_gr_ord|.5];'
@@ -882,8 +882,8 @@ def check_industry(paths):
             tec, got, edu, roads, invest, order, pc, ref, axis = map(float, values)
             school = min(1.2, edu / .3)
             use = school + (max(.25, school * 1.5) - school) * float(share)
-            gap = 1.7 * min(4, math.log(ref / pc)) * (.5 if axis < 7 else 1) if pc < ref else 0
-            want = min(8, (gap * use + .65 * school) * invest * order * roads)
+            gap = 1.5 * min(4, math.log(ref / pc)) * (.5 if axis < 7 else 1) if pc < ref else 0
+            want = min(8, (gap * use + .5 * school) * invest * order * roads)
             if abs(tec - float(share)) > .001 or abs(got - want) > .01:
                 failures.append(f'{name}: {tag} grows {got:.3f}% a year with help {tec}, expected {want:.3f}% with {share}')
         if len(catch) != 4:

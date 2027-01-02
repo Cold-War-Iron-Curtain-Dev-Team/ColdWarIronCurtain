@@ -5,6 +5,7 @@ the monthly call of public works (2026-12-30) and the performance of each state 
 (2026-12-31): the old development decisions are gone and other resource decisions draw on the deposit. Coal as a traded good and the coal use of
 steelworks (2026-12-31), lower political power costs of economic policies (2026-12-31); what an AI country builds, minerals of content counted
 against the deposit (site_grants.py), and bonuses that now act on freight and on arms speed (2027-01-01).
+Education weights and paces, rules on the older HDI scale, the education of 1980 and the growth tuning (2027-01-02).
 
     python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
 
