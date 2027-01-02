@@ -1,6 +1,6 @@
 # Phase 5 plan: industrial capacity, extraction and steel
 
-**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 6 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
+**D1 to D9 approved 2026-12-29. Engine tests done; steps 0 to 8 are live.** [Spec §5.4, §5.7 and §6](economy_industrial_capacity_spec.md#6-industrial-capacity-and-allocation) stay authoritative except where a decision below changes them. Earlier engine tests are [B9 to B20](economy_phase_2_preparation.md#b13-factory-independence-and-public-works).
 
 ## In one paragraph
 
@@ -117,7 +117,7 @@ As in Phase 4: each step works for the AI when it goes in. Each ends with the ch
 | **7. Steel and coal** | Steelworks need power and suitable coal, bought or mined (ore left out, see [below](#steel-and-coal-live)) | Starting steel output unchanged at both starts; East Germany with lignite only cannot run old works at full output |
 | **8. AI and content** | The AI invests where it is short; texts say what happens | Building targets read IC, not factory counts; no focus promises something it does not give |
 
-Steps 0 to 5 belong together. Step 7 is next.
+Steps 0 to 5 belong together. All eight steps are live.
 
 ### Disabled retired
 
@@ -175,7 +175,7 @@ Two hidden offsite buildings carry the pool in the engine, and only `cwic_ic_upd
 
 Content grants use `add_to_variable = { cwic_ic_gc = N tooltip = cwic_ic_gc_tt }` for civilian factories and `cwic_ic_gm` for military ones. `ic_grants.py` moved 436 grants in 158 files; `--check` must report 0 left. A state building grant needs no change.
 
-The game always offers conversion in the Construction window. Its map buttons are now hidden and its tooltip points to the panel. The AI can still convert at the old price, which only changes its label.
+Conversion is gone for everyone since [step 8](#ai-and-content-live): `base_cost_conversion` is removed from both factories. Until then the AI converted most countries' first civilian factory into an arms factory.
 
 | Check | Result |
 |---|---|
@@ -291,7 +291,7 @@ Live since 2026-12-31, in `IC_Extraction_Effects.txt` and `resource_prospecting.
 | Damage | Lowers the yield until repaired |
 | Workers | Sites need none, or a new well would slow the rest of a small state |
 | Other decisions | Six in `PRC_50s.txt` and two in `HUM.txt` keep their political power cost and draw on the deposit (`cwic_site_grant`) |
-| Outside the rule | Food, and the French shipments. Focuses, events and ideas can still create a mine without a deposit until step 8 |
+| Outside the rule | Food, and the French shipments. Focuses, events, ideas and decisions that grant a mineral give it at once and free, and since [step 8](#ai-and-content-live) it counts against the deposit |
 
 The Chosin deposit was in state 749, which is in Brazil. It is now in 746.
 
@@ -351,6 +351,45 @@ Three small corrections came after the 1949 run: coal need follows national bonu
 Tested: East Germany cut off from imports (steel from 77 to 51 in four months, towards 30%, back up when trade resumed); a power loss in Japan; short and working states changing hands; a new foundry in Ireland; a reload in the middle of a shortage with the same figures; starting output at 0 differences at both starts; as Italy, the Trade screen with an order, a refusal and the tooltip, and the Industry panel.
 
 **Also from `development-branch`, in its own commit:** budget and tax changes cost 5 political power instead of 15, and monetary and currency measures about a quarter of before. **Held back:** the education change (`edf6aa88390d`), until growth is tuned. **Checked, still to merge:** the Vietnam focuses (`63396b684af5`) move inflation, corruption, black market and the productivity penalty, no money, and every effect they use exists here. To check before a full merge: company starting cash (`e252bac6b34d`) and the consumer goods floor (`31e22a4b952a`, `1f91b007a6de`). A trial merge gives 37 conflicts.
+
+### AI and content, live
+
+Live since 2027-01-01. AI countries build what they are short of, and content does what its text says.
+
+| Rule | Value |
+|---|---|
+| Factories or offices | `ai_economic_planning` chooses each month, if more than 60,000 people are out of work, oil is not short and power is above 95%. Offices up to one for four units of Industrial Capacity in 1950, two for four from 1975; otherwise factories. Short of steel: offices |
+| Where | `cwic_ai_queue` queues one in the own state with a free slot where idle workers would produce most |
+| Pace | An eighth of the free factories is saved up each month (`cwic_ai_bank`, 20 for each free factory); a factory costs 30,000, an office park 35,000 |
+| Shortages | `CWIC_building_strategies.txt` holds positive entries that switch on with a shortage: food, power, steel, rare earths. Steelworks and rare earths only from 10 units of Industrial Capacity, and only until the shortage is covered |
+| Nothing short, no one idle | Infrastructure |
+| Coal sites | The AI weights coal by 4 when power lacks it or when spare coking coal (`cwic_ck_v`) is below 15% of what its own steelworks need, so that buyers keep their supplier |
+| Minerals from content | A grant by a focus, event, idea or decision counts against the deposit of the state (`cwic_dep_og_*`). After adding one, run `site_grants.py`; `--check` must report 0 |
+| Trade opinion | `trade_opinion_factor` changes the freight a buyer pays, by half at most |
+| Conversion cost | `conversion_cost_civ_to_mil_factor` changes how fast industry turns to arms |
+
+Gone: the old building targets (`CWIC_dynamic_building_targets.txt`, the `ai_*` globals), which were below what already stood; the script that queued one to three water works a month; `base_cost_conversion`; and `min_export`, mil-to-civ conversion, faction trade opinion and `resource_trade_cost` lines without effect.
+
+Found in the engine:
+- A `build_building` strategy without a target means *convert* for buildings that have `base_cost_conversion`.
+- A building granted to a state without free slots still appears.
+- Imports bring a balance to 0, so a strategy that ends at a higher surplus keeps an importer building for ever. The first long run went from 14 steelworks to over 200.
+
+| Long games | 1949 | 1980 |
+|---|---:|---:|
+| World growth, % a year (step 7) | 5.03 over ten years (4.91) | 3.05 (3.17) |
+| Target | 4.4 to 5.0 | 2.9 to 3.5 |
+| Countries with negative cash | 0 | 0 |
+| Divisions, start to end | 1,785 to 1,823 | 2,121 to 2,178 |
+| Steelworks buildings, start to end | 14 to 68 | 17 to 44 |
+
+The 1949 figure is at the top of its range. An earlier run with the same pace gave 4.98 over eleven years. Cutting the pace from 37.5 to 30 and then 20 for each free factory changed growth by no more than two runs differ, so growth has to be tuned elsewhere. Jordan, at 84 to 89% of its power, was the only country short for long.
+
+Tested: an oil grant taking 8 units from its deposit; arms speed and freight with the bonuses; Brazil building a farm while short of food; Japan, short of power, queueing a power plant behind older projects; the USA opening a coal site in a forced shortage, after seven months; starting output at 0 differences at both starts; a reload. As Italy: the Construction window without conversion, the bonus texts, the `+1` tooltip, the refusal when no seller has stock, and policy buttons at 5 political power. Not seen: the shortened refusals for cash and reserves.
+
+Known gaps:
+- `trade_cost_for_target_factor` (738 lines, 516 of them in hidden customs-union ideas) and `overlord_trade_cost_factor` (22) belong to vanilla trade, which is closed. Script has no known way to read targeted bonuses.
+- 1,559 focuses have empty rewards: unfinished content.
 
 ## Main risks
 

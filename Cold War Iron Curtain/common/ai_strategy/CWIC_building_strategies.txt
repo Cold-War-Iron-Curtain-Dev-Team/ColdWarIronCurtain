@@ -1,191 +1,84 @@
-# ---------- FOOD / AGRICULTURE ----------
-food_surplus = {
-	enable = {
-		check_variable = { resource@rubber > 90 }
-	}
-	abort = {
-		check_variable = { resource@rubber < 60 }
-	}
+# What an AI country builds: only what it is short of. Entries are positive and switch on with the shortage; the game ignores
+# an entry while that building is under construction, and picks the state itself unless a target is given.
+# Factories and offices are chosen monthly by ai_economic_planning (IC_Flag_Building_Effects.txt), which also queues them.
 
-	ai_strategy = { type = build_building id = water_infrastructure     value = -250 }
-	ai_strategy = { type = build_building id = agri_industrial_complex  value = -25 }
-	ai_strategy = { type = build_building id = industrial_complex       value = 2 }
-}
-
-food_deficit_better = {
-	enable = {
-		check_variable = { resource@rubber < 60 }
-	}
-	abort = {
-		check_variable = { resource@rubber > 75 }
-	}
-
-	ai_strategy = { type = build_building id = water_infrastructure     value = 250 }
-	ai_strategy = { type = build_building id = agri_industrial_complex  value = 40 }
-	ai_strategy = { type = build_building id = industrial_complex       value = 1 }
-}
-
+# ---------- FOOD ----------
 food_deficit = {
-	enable = {
-		check_variable = { resource@rubber < 1 }
-	}
-	abort = {
-		check_variable = { resource@rubber > 30 }
-	}
-
+	enable = { check_variable = { resource@rubber < 0 } }
+	abort = { check_variable = { resource@rubber > 10 } }
+	ai_strategy = { type = build_building id = agri_industrial_complex  value = 200 }
 	ai_strategy = { type = build_building id = water_infrastructure     value = 40 }
-	ai_strategy = { type = build_building id = agri_industrial_complex  value = 250 }
-	ai_strategy = { type = build_building id = industrial_complex       value = 0 }
+}
+food_tight = {
+	enable = { check_variable = { resource@rubber < 15 } }
+	abort = { check_variable = { resource@rubber > 30 } }
+	ai_strategy = { type = build_building id = agri_industrial_complex  value = 15 }
+	ai_strategy = { type = build_building id = water_infrastructure     value = 15 }
 }
 
-# ---------- ENERGY ----------
-energy_surplus = {
-	enable = {
-		energy_ratio > 0.99
-	}
-	abort = {
-		energy_ratio < 0.95
-	}
-
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = -25 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = -15 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = -10 }
-	ai_strategy = { type = build_building id = fusion_powerplant        value = -10 }
-}
-
+# ---------- POWER ----------
 energy_deficit = {
-	enable = {
-		energy_ratio < 0.9
-	}
-	abort = {
-		energy_ratio > 0.97
-	}
-
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 25 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = 15 }
+	enable = { energy_ratio < 0.98 }
+	abort = { energy_ratio > 0.995 }
+	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 60 }
 	ai_strategy = { type = build_building id = nuclear_powerplant       value = 10 }
-	ai_strategy = { type = build_building id = fusion_powerplant        value = 10 }
 }
-
+energy_deficit_renewables = {
+	enable = { energy_ratio < 0.98 OR = { date > 1990.1.1 check_variable = { resource@oil < 0 } } }
+	abort = { energy_ratio > 0.995 }
+	ai_strategy = { type = build_building id = renewable_powerplant     value = 60 }
+	ai_strategy = { type = build_building id = fusion_powerplant        value = 20 }
+}
 energy_crisis = {
-	enable = {
-		energy_ratio < 0.6
-	}
-	abort = {
-		energy_ratio > 0.75
-	}
-
+	enable = { energy_ratio < 0.8 }
+	abort = { energy_ratio > 0.9 }
 	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 250 }
 	ai_strategy = { type = build_building id = renewable_powerplant     value = 120 }
-	ai_strategy = { type = build_building id = office_park             value = -150 }
 }
 
-# ---------- MONEY BALANCE ----------
-money_deficit_severe = {
-	enable = {
-		check_variable = { IncomeCheck < -10 }
-	}
-	abort = {
-		check_variable = { IncomeCheck > -2 }
-	}
-
-	ai_strategy = { type = build_building id = office_park             value = 200 }
-	ai_strategy = { type = build_building id = industrial_complex      value = 50 }
-	ai_strategy = { type = build_building id = arms_factory            value = 10 }
-
-	ai_strategy = { type = build_building id = state_infrastructure     value = -15 }
-	ai_strategy = { type = build_building id = infrastructure           value = -10 }
-}
-
-money_deficit_mild = {
-	enable = {
-		check_variable = { IncomeCheck < 0 }
-		check_variable = { IncomeCheck > -11 }
-	}
-	abort = {
-		check_variable = { IncomeCheck > 5 }
-	}
-
-	ai_strategy = { type = build_building id = office_park             value = 80 }
-	ai_strategy = { type = build_building id = industrial_complex      value = 20 }
-	ai_strategy = { type = build_building id = arms_factory            value = 5 }
-}
-
-money_surplus = {
-	enable = {
-		check_variable = { IncomeCheck > 25 }
-	}
-	abort = {
-		check_variable = { IncomeCheck < 10 }
-	}
-
-	ai_strategy = { type = build_building id = office_park             value = -10 }
-	ai_strategy = { type = build_building id = state_infrastructure     value = 10 }
-	ai_strategy = { type = build_building id = infrastructure           value = 10 }
-	ai_strategy = { type = build_building id = industrial_complex       value = 10 }
-}
-
-# ---------- RESOURCE DEFICITS----------
+# ---------- METALS ----------
+# Small countries buy theirs. Imports bring a balance to 0, so a higher end point would keep an importer building for ever.
 steel_deficit = {
-	enable = { check_variable = { resource@steel < 10 } }
-	abort  = { check_variable = { resource@steel > 25 } }
+	enable = { check_variable = { resource@steel < 0 } check_variable = { cwic_ic_pool > 9 } }
+	abort  = { check_variable = { resource@steel > 3 } }
 	ai_strategy = { type = build_building id = steel_factory            value = 75 }
 }
 tungsten_deficit = {
-	enable = { check_variable = { resource@tungsten < 5 } }
-	abort  = { check_variable = { resource@tungsten > 15 } }
+	enable = { check_variable = { resource@tungsten < 0 } check_variable = { cwic_ic_pool > 9 } }
+	abort  = { check_variable = { resource@tungsten > 3 } }
 	ai_strategy = { type = build_building id = tungsten_factory         value = 75 }
 }
 
-# ---------- GLOBAL BASELINE FOR MODDED ECONOMY BUILDINGS ----------
-cwic_building_targets_baseline = {
-	enable = { always = yes }
-	abort = { always = no }
-
-	ai_strategy = { type = build_building id = office_park              value = 2 }
-	ai_strategy = { type = build_building id = industrial_complex       value = 2 }
-	ai_strategy = { type = build_building id = arms_factory             value = 0 }
-	ai_strategy = { type = build_building id = agri_industrial_complex  value = 1 }
-	ai_strategy = { type = build_building id = water_infrastructure     value = 0 }
-	ai_strategy = { type = build_building id = state_infrastructure     value = 0 }
-	ai_strategy = { type = build_building id = infrastructure           value = 0 }
-
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 1 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = 0 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = 0 }
-	ai_strategy = { type = build_building id = fusion_powerplant        value = 0 }
+# ---------- INDUSTRIAL CAPACITY AND INCOME ----------
+cwic_build_factories = {
+	enable = { check_variable = { cwic_ai_build = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = build_building id = industrial_complex       value = 20 }
+	ai_strategy = { type = build_building id = office_park              value = 5 }
+}
+cwic_build_offices = {
+	enable = { check_variable = { cwic_ai_build = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = build_building id = office_park              value = 20 }
+	ai_strategy = { type = build_building id = industrial_complex       value = 5 }
+}
+cwic_build_arms = {
+	enable = { has_war = yes check_variable = { cwic_ai_idle > 60 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = build_building id = arms_factory             value = 15 }
+}
+money_deficit = {
+	enable = { check_variable = { IncomeCheck < -2 } check_variable = { cwic_ai_build > 0 } }
+	abort = { OR = { check_variable = { IncomeCheck > 2 } check_variable = { cwic_ai_build < 1 } } }
+	ai_strategy = { type = build_building id = office_park              value = 60 }
 }
 
-# ---------- RENEWABLE TRANSITION BY YEAR ----------
-cwic_energy_pre_1970 = {
-	enable = { date < 1970.1.1 }
+# ---------- NO HANDS FOR NEW INDUSTRY ----------
+cwic_build_infrastructure = {
+	enable = { check_variable = { cwic_ai_build < 1 } energy_ratio > 0.95 }
 	abort_when_not_enabled = yes
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 10 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = -5 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = 2 }
-}
-cwic_energy_1970s_80s = {
-	enable = { date > 1970.1.1 date < 1990.1.1 }
-	abort_when_not_enabled = yes
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 6 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = 3 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = 4 }
-}
-cwic_energy_1990s_00s = {
-	enable = { date > 1990.1.1 date < 2008.1.1 }
-	abort_when_not_enabled = yes
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 3 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = 8 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = 5 }
-	ai_strategy = { type = build_building id = fusion_powerplant        value = 5 }
-}
-cwic_energy_2010_plus = {
-	enable = { date > 2008.1.1 }
-	abort_when_not_enabled = yes
-	ai_strategy = { type = build_building id = fossil_fuel_powerplant   value = 1 }
-	ai_strategy = { type = build_building id = renewable_powerplant     value = 15 }
-	ai_strategy = { type = build_building id = nuclear_powerplant       value = 6 }
-	ai_strategy = { type = build_building id = fusion_powerplant        value = 8 }
+	ai_strategy = { type = build_building id = state_infrastructure     value = 20 }
+	ai_strategy = { type = build_building id = infrastructure           value = 20 }
 }
 
 # ---------- SOVIET 1950s "FOCUS REQUIREMENT" HELPERS ----------

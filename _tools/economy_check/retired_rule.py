@@ -3,7 +3,8 @@ and its Disabled option (2026-12-29), and the move of factory grants to the Indu
 households set aside by script instead of the game (2026-12-30),
 the monthly call of public works (2026-12-30) and the performance of each state (2026-12-30), and one rule for mines and wells
 (2026-12-31): the old development decisions are gone and other resource decisions draw on the deposit. Coal as a traded good and the coal use of
-steelworks (2026-12-31), and lower political power costs of economic policies (2026-12-31).
+steelworks (2026-12-31), lower political power costs of economic policies (2026-12-31); what an AI country builds, minerals of content counted
+against the deposit (site_grants.py), and bonuses that now act on freight and on arms speed (2027-01-01).
 
     python retired_rule.py FILE...   pin the current contents of these files (paths below the mod folder) after a review
 
@@ -24,7 +25,8 @@ RULE_ORACLE = '52b2359102'
 PINS = Path(__file__).with_name('retired_rule.json')
 REMOVED = ('common/dynamic_modifiers/CWIC_game_rule_modifiers.txt', 'common/scripted_localisation/CWIC_economy_rule_loc.txt',
            'common/decisions/rgo_development_northamerica.txt', 'common/decisions/rgo_development_eastern_bloc.txt',
-           'common/decisions/rgo_development_indevalpha.txt', 'localisation/english/rgo_eastern_bloc_l_english.yml')
+           'common/decisions/rgo_development_indevalpha.txt', 'localisation/english/rgo_eastern_bloc_l_english.yml',
+           'common/ai_strategy/CWIC_dynamic_building_targets.txt')
 
 
 def digest(raw):

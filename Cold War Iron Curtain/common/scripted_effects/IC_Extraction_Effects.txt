@@ -22,6 +22,14 @@ cwic_deposits_init = {
 		}
 	}
 	cwic_deposits_named = yes
+	every_state = {	# what history grants is already in the output at the start
+		clear_variable = cwic_dep_og_oil
+		clear_variable = cwic_dep_og_aluminium
+		clear_variable = cwic_dep_og_tungsten
+		clear_variable = cwic_dep_og_steel
+		clear_variable = cwic_dep_og_chromium
+		clear_variable = cwic_dep_og_coal
+	}
 }
 
 cwic_deposit_arrays = {
@@ -115,7 +123,7 @@ cwic_excavation_level = {
 }
 
 # State scope, temp cwic_ms_t: what can still be opened, and the next site. 10% of the output at the start, 10% more with each of the first
-# five excavation technologies, and the named deposits, less the sites that stand. A site costs three years of sales at the first price.
+# five excavation technologies, and the named deposits, less the sites that stand and what content has opened (cwic_dep_og_*, see site_grants.py). A site costs three years of sales at the first price.
 cwic_deposit_read = {
 	clear_temp_array = cwic_ms_b
 	clear_temp_array = cwic_ms_p
@@ -130,7 +138,14 @@ cwic_deposit_read = {
 	add_to_temp_array = { cwic_ms_p = global.rareEarthStartPrice }
 	add_to_temp_array = { cwic_ms_p = global.steelStartPrice }
 	add_to_temp_array = { cwic_ms_p = global.chromiumStartPrice }
-	add_to_temp_array = { cwic_ms_p = global.coalBasePrice }
+	add_to_temp_array = { cwic_ms_p = global.coalStartPrice }
+	clear_temp_array = cwic_ms_og
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_oil }
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_aluminium }
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_tungsten }
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_steel }
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_chromium }
+	add_to_temp_array = { cwic_ms_og = cwic_dep_og_coal }
 	set_temp_variable = { cwic_ms_share = { value = cwic_ms_t min = 5 add = 1 multiply = 0.1 } }
 	for_loop_effect = {
 		end = 6
@@ -160,7 +175,8 @@ cwic_deposit_read = {
 				set_variable = { cwic_dep_run^m = 0 }
 			}
 		}
-		set_temp_variable = { cwic_ms_l = { value = cwic_ms_b^m multiply = -2 add = cwic_ms_l max = 0 } }
+		set_temp_variable = { cwic_ms_og^m = { value = cwic_ms_og^m max = 0 } }
+		set_temp_variable = { cwic_ms_l = { value = cwic_ms_b^m multiply = -2 add = cwic_ms_l subtract = cwic_ms_og^m max = 0 } }
 		if = {
 			limit = { check_variable = { cwic_ms_l < 1 } }
 			set_temp_variable = { cwic_ms_l = 0 }
@@ -370,10 +386,11 @@ cwic_sites_ai = {
 			set_temp_variable = { cwic_ms_x = 0 }
 		}
 		add_to_temp_array = { cwic_ms_w = cwic_ms_x }
-		set_temp_variable = { cwic_ms_x = { value = global.coalBasePrice divide = { value = global.coalBasePrice max = 0.01 } } }
+		set_temp_variable = { cwic_ms_ck = { value = cwic_ck_need multiply = 0.15 } }	# spare coal to keep (cwic_ck_v, from the trade pass), or buyers lose their supplier when its steelworks grow
+		set_temp_variable = { cwic_ms_x = { value = global.coalBasePrice divide = { value = global.coalStartPrice max = 0.01 } } }
 		if = {
-			limit = { check_variable = { resource@coal < 0 } }
-			multiply_temp_variable = { cwic_ms_x = 2 }
+			limit = { OR = { check_variable = { resource@coal < 0 } check_variable = { cwic_ck_v < cwic_ms_ck } } }
+			multiply_temp_variable = { cwic_ms_x = 4 }	# coal sites are small: at 2 an ore mine nobody needs still wins
 		}
 		else_if = {
 			limit = { check_variable = { cwic_ms_x < 0.8 } }

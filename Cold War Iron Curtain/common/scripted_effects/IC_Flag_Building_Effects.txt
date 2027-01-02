@@ -1,243 +1,79 @@
 
+# Monthly, AI countries. Construction follows what the country is short of. Power, food, steel and rare earths are in
+# CWIC_building_strategies.txt; here it picks factories or offices and queues them where people are out of work.
+# cwic_ai_idle thousands without work, cwic_ai_build 1 factories, 2 offices, 0 neither, cwic_ai_bank construction saved up for the next one.
 ai_economic_planning = {
-	#Calculates the building targets read by common/ai_strategy/CWIC_dynamic_building_targets.txt.
-	#The targets are recomputed from scratch each run and stay in the ai_*_target variables;
-	#add_ai_strategy is not used here because its entries are permanent and stack.
-	clr_country_flag = ai_country_is_well_off
-	#if = { limit = { is_ai = yes } emergency_policy_replanning = yes } #AI Reduces Policies if Overbudget
-	#ai_fossil_fuel_powerplant_target is total economic buildings x the ai_power_Ratio global define
-	set_variable = {
-		ai_fossil_fuel_powerplant_target = ROOT.industrial_complex_total
-	}
-	multiply_variable = {
-		ai_fossil_fuel_powerplant_target = 1.2
-	}
-	add_to_variable = {
-		ai_fossil_fuel_powerplant_target = ROOT.dockyard_total
-	}
-	add_to_variable = {
-		ai_fossil_fuel_powerplant_target = ROOT.office_park_total
-	}
-	multiply_variable = {
-		ai_fossil_fuel_powerplant_target = global.ai_power_ratio
-	}
-	#Calculations for the large economy power plant building targets
-	set_variable = {
-		ai_fossil_fuel_powerplant_target_reduced = ai_fossil_fuel_powerplant_target
-	}
-	set_variable = {
-		alpha = 1
-	}
-	subtract_from_variable = {
-		alpha = global.ai_renewable_ratio
-	}
-	subtract_from_variable = {
-		alpha = global.ai_nuclear_ratio
-	}
-	multiply_variable = {
-		ai_fossil_fuel_powerplant_target_reduced = alpha
-	}
-	set_variable = {
-		ai_renewable_powerplant_target = ai_fossil_fuel_powerplant_target
-	}
-	set_variable = {
-		ai_nuclear_powerplant_target = ai_fossil_fuel_powerplant_target
-	}
-	multiply_variable = {
-		ai_renewable_powerplant_target = global.ai_renewable_ratio
-	}
-	multiply_variable = {
-		ai_nuclear_powerplant_target = global.ai_nuclear_ratio
-	}
-	#office target = factories x global define ratio
-	set_variable = {
-		ai_office_park_target = ROOT.industrial_complex_total
-	}
-	multiply_variable = {
-		ai_office_park_target = global.ai_office_ratio
-	}
-	#AI will spend the ai_agri_investment on factories on agri-industry until they reach a positive food balance
-	set_variable = {
-		ai_agri_industrial_complex_target = ROOT.farm_total
-	}
-
-	divide_variable = {
-		ai_agri_industrial_complex_target = 25
-	}
-
-	set_variable = {
-		beta = ROOT.num_of_civilian_factories_available_for_projects
-	}
-	add_to_variable = {
-		beta = 1
-	}
-	divide_variable = {
-		beta = 7
-	}
-	multiply_variable = {
-		beta = global.ai_agri_investment
-	}
-
-	multiply_variable = {
-		ai_agri_industrial_complex_target = beta
-	}
-
 	if = {
-		limit = { check_variable = { ai_agri_industrial_complex_target > 100 } }
-		set_variable = { ai_agri_industrial_complex_target = 100 }
-	}
-	round_variable = ai_fossil_fuel_powerplant_target
-	round_variable = ai_fossil_fuel_powerplant_target_reduced
-	round_variable = ai_renewable_powerplant_target
-	round_variable = ai_nuclear_powerplant_target
-	round_variable = ai_office_park_target
-	round_variable = ai_agri_industrial_complex_target
-	#ONLY BUILD NUCLEAR/RENEWABLES IF PAST THE AI POINT#
-	if = {
-		limit = {
-			num_of_civilian_factories_available_for_projects > global.ai_renewable_point
+		limit = { is_ai = yes }
+		clr_country_flag = ai_country_is_well_off
+		set_temp_variable = { cwic_ai_t = { value = num_owned_controlled_states divide = 1.5 } }
+		if = {	# research: two offices for every three states
+			limit = { check_variable = { office_park_total > cwic_ai_t } }
+			set_country_flag = ai_country_is_well_off
 		}
-		set_variable = {
-			ai_fossil_fuel_powerplant_target = ai_fossil_fuel_powerplant_target_reduced
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				var = num_of_civilian_factories_available_for_projects
-				value = global.ai_renewable_point
-				compare = less_than_or_equals
-			}
-		}
-		set_variable = {
-			ai_nuclear_powerplant_target = 0
-		}
-		set_variable = {
-			ai_renewable_powerplant_target = 0
-		}
-	}
-	#DO NOT BUILD MORE FARMS THAN YOU NEED x 1.1#
-	set_variable = {
-		food_compo = food_consumption
-	}
-	multiply_variable = {
-		food_compo = 1.1
-	}
-	if = {
-		limit = {
-			check_variable = {
-				foodCheck > food_compo
-			}
-		}
-		set_variable = {
-			ai_agri_industrial_complex_target = ROOT.farm_total
-		}
-	}
-	#Keep the targets inside the range the ai_strategy bit entries can represent
-	clamp_variable = { var = ai_office_park_target min = 0 max = 1023 }
-	clamp_variable = { var = ai_fossil_fuel_powerplant_target_reduced min = 0 max = 1023 }
-	clamp_variable = { var = ai_renewable_powerplant_target min = 0 max = 1023 }
-	clamp_variable = { var = ai_nuclear_powerplant_target min = 0 max = 1023 }
-	clamp_variable = { var = ai_agri_industrial_complex_target min = 0 max = 1023 }
-	#CONTROLLED WATER INFRASTRUCTURE GROWTH
-	#At the ai_water_point variable's number of factories that can construct in the country, the AI will start to build water infrastructure
-	set_variable = {
-		gamma = 1.5
-	}	#Will build 2 per month at gamma x the ai_water_point
-	multiply_variable = {
-		gamma = global.ai_water_point
-	}
-	set_variable = {
-		delta = 2.5
-	}	#Will build 3 per month at delta x the ai_water_point
-	multiply_variable = {
-		delta = global.ai_water_point
-	}
-	if = {
-		limit = {
-			check_variable = {
-				num_of_civilian_factories_available_for_projects > global.ai_water_point
-			}
-			is_ai = yes
-		}
-		random_owned_controlled_state = {
+		set_variable = { cwic_ai_build = 0 }
+		set_variable = { cwic_ai_idle = 0 }
+		every_controlled_state = { add_to_variable = { PREV.cwic_ai_idle = cwic_idle } }
+		if = {	# a factory employs 27,000, an office park 56,700; both burn oil
 			limit = {
-				agri_industrial_complex > 0
-				free_building_slots = {
-					building = water_infrastructure
-					size > 0
-					include_locked = no
+				check_variable = { cwic_ai_idle > 60 }
+				check_variable = { resource@oil > -1 }
+				energy_ratio > 0.95
+			}
+			set_variable = { cwic_ai_build = 1 }
+			# One office park for four units of Industrial Capacity in 1950, two for four from 1975
+			set_temp_variable = { cwic_ai_t = { value = global.year subtract = 1950 multiply = 0.01 max = 0 min = 0.25 add = 0.25 multiply = cwic_ic_pool } }
+			if = {
+				limit = {
+					OR = {
+						check_variable = { office_park_total < cwic_ai_t }
+						check_variable = { resource@steel < 0 }
+					}
 				}
+				set_variable = { cwic_ai_build = 2 }
 			}
-			add_building_construction = {
-				type = water_infrastructure
-				level = 1
-				instant_build = no				#ADDS TO QUEUE
+		}
+		if = {
+			limit = { check_variable = { cwic_ai_build > 0 } }
+			# An eighth of the free factories; one does 150 a month
+			add_to_variable = { cwic_ai_bank = { value = num_of_civilian_factories_available_for_projects multiply = 20 } }
+			clamp_variable = { var = cwic_ai_bank max = 90000 }
+			if = {
+				limit = { check_variable = { cwic_ai_bank > 34999 } }
+				cwic_ai_queue = yes
 			}
+		}
+	}
+}
+
+# One factory or office park in the own state where its workers would produce most.
+cwic_ai_queue = {
+	set_temp_variable = { cwic_ai_best = 0 }
+	every_owned_state = {
+		limit = {
+			is_controlled_by = PREV
+			check_variable = { cwic_idle > 30 }
+			free_building_slots = { building = industrial_complex size > 0 include_locked = no }
+		}
+		set_temp_variable = { cwic_ai_t = { value = cwic_idle min = 300 multiply = cwic_pi } }
+		if = {
+			limit = { check_variable = { cwic_ai_t > cwic_ai_best } }
+			set_temp_variable = { cwic_ai_best = cwic_ai_t }
+			set_temp_variable = { cwic_ai_id = THIS.id }
 		}
 	}
 	if = {
-		limit = {
-			check_variable = {
-				num_of_civilian_factories_available_for_projects > gamma
-			}
-			is_ai = yes
+		limit = { check_variable = { cwic_ai_best > 0 } }
+		if = {
+			limit = { check_variable = { cwic_ai_build = 1 } }
+			subtract_from_variable = { cwic_ai_bank = 30000 }
+			var:cwic_ai_id = { add_building_construction = { type = industrial_complex level = 1 instant_build = no } }
 		}
-		random_owned_controlled_state = {
-			limit = {
-				agri_industrial_complex > 0
-				free_building_slots = {
-					building = water_infrastructure
-					size > 0
-					include_locked = no
-				}
-			}
-			add_building_construction = {
-				type = water_infrastructure
-				level = 1
-				instant_build = no				#ADDS TO QUEUE
-			}
+		else = {
+			subtract_from_variable = { cwic_ai_bank = 35000 }
+			var:cwic_ai_id = { add_building_construction = { type = office_park level = 1 instant_build = no } }
 		}
 	}
-	if = {
-		limit = {
-			check_variable = {
-				num_of_civilian_factories_available_for_projects > delta
-			}
-			is_ai = yes
-		}
-		random_owned_controlled_state = {
-			limit = {
-				agri_industrial_complex > 0
-				free_building_slots = {
-					building = water_infrastructure
-					size > 0
-					include_locked = no
-				}
-			}
-			add_building_construction = {
-				type = water_infrastructure
-				level = 1
-				instant_build = no				#ADDS TO QUEUE
-			}
-		}
-	}
-	#Creates flags for ai strategies
-	set_temp_variable = {
-		office_parks_x50p = ROOT.office_park_total
-	}
-	multiply_temp_variable = {
-		office_parks_x50p = 1.5
-	}	#1.5x office parks.
-	if = {
-		limit = {
-			check_variable = {
-				office_parks_x50p > num_owned_controlled_states
-			}
-		}		#AI has 2/3 the office parks as it does owned and controlled states
-		set_country_flag = ai_country_is_well_off		#AI believes it is well off and has a strong income foundation to spend on ambitious projects
-	}
-	##### MAKE AN EXTRA SCRIPT FOR THE AI TO DETERMINE IF ITS DEBT IS BAD #####
 }
 
 social_indices = {
